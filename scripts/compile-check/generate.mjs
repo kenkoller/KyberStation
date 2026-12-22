@@ -167,8 +167,9 @@ for (const [name, fields] of drivers) {
   }
 }
 
-// The template tree's Argify button, run on what the app exports for each style.
-const [{ argifyTemplate }, { styleToString }, { parseTemplateString }] = await Promise.all(
+// The template tree's Argify and Expand buttons. Argify runs on what the app
+// exports for each style.
+const [{ argifyTemplate, expandTemplate }, { styleToString }, { parseTemplateString }] = await Promise.all(
   [
     'apps/web/lib/templateTransformations.ts',
     'apps/web/lib/templateSerializer.ts',
@@ -181,6 +182,24 @@ for (const preset of matrix) {
     presetName: `argify ${preset.presetName}`,
     styleCodes: [styleToString(argifyTemplate(parseTemplateString(preset.styleCodes[0])))],
   });
+}
+
+for (const shorthand of [
+  'StyleNormalPtr<Red,Yellow,300,500,Blue,Green>()',
+  'StyleNormalPtrX<Red,Yellow,Int<300>,Int<500>>()',
+  'StyleRainbowPtr<300,500>()',
+  'StyleRainbowPtrX<Int<300>,Int<500>,Red>()',
+  'StyleStrobePtr<White,Red,15,300,800>()',
+  'StyleFirePtr<Red,Yellow>()',
+  'StyleFirePtr<Red,Yellow,0,1,3,0,2000,2,2000,0,0,0,4000,8,0,0,5>()',
+]) {
+  const name = shorthand.slice(0, shorthand.indexOf('<'));
+  const expanded = expandTemplate(parseTemplateString(shorthand));
+  live.push(
+    { ...matrix[0], presetName: `original ${name}`, styleCodes: [shorthand] },
+    { ...matrix[0], presetName: `expand ${name}`, styleCodes: [styleToString(expanded)] },
+    { ...matrix[0], presetName: `both ${name}`, styleCodes: [styleToString(argifyTemplate(expanded))] },
+  );
 }
 
 const files = { matrix: stockConfig(matrix), 'edit-and-modulation': stockConfig(live) };

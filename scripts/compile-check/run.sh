@@ -9,6 +9,7 @@
 #   PROFFIEOS_REF   tag to build against            (default v7.12)
 #   PROFFIEOS_SRC   repo to clone it from, URL or local path
 #   WORK_DIR        scratch folder                  (default: a new temp dir)
+#   USB             USB mode of the build        (default cdc_msc)
 #   JOBS            builds to run at once           (default 3)
 set -euo pipefail
 
@@ -17,6 +18,7 @@ REF="${PROFFIEOS_REF:-v7.12}"
 SRC="${PROFFIEOS_SRC:-https://github.com/profezzorn/ProffieOS.git}"
 WORK="${WORK_DIR:-$(mktemp -d)}"
 JOBS="${JOBS:-3}"
+export USB="${USB:-cdc_msc}"
 mkdir -p "$WORK"
 
 node "$ROOT/scripts/compile-check/generate.mjs" "$WORK/configs"
@@ -46,7 +48,7 @@ build_one() {
     { echo '#define CONFIG_FILE "config/kyberstation.h"'; cat "$WORK/ProffieOS/ProffieOS.ino"; } \
         > "$dir/ProffieOS/ProffieOS.ino"
     if arduino-cli compile \
-        --fqbn "proffieboard:stm32l4:$board,usb=cdc_msc" \
+        --fqbn "proffieboard:stm32l4:$board,usb=$USB" \
         --build-path "$dir/out" "$dir/ProffieOS" > "$dir/log" 2>&1; then
         echo "PASS $name — $(grep -m1 'Sketch uses' "$dir/log" || true)"
     elif grep -q 'will not fit in region' "$dir/log" && ! grep -q 'error:' "$dir/log"; then

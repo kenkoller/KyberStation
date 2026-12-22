@@ -786,40 +786,75 @@ export class BlastFadeoutTemplate extends BaseStyleTemplate {
   }
 }
 
-// ─── Lockup<Base, LockupColor, DragColor, LockupShape?, DragShape?> ───
-// Lockup style — shows LockupColor during lockup, DragColor during drag.
+// ─── LockupL<Lockup, Drag = Lockup, LockupShape?, DragShape?, LbShape?> ───
+// Shows the lockup color while a lockup is held, transparent otherwise
+// (`styles/lockup.h`). Drag and melt sit at the tip by default. One gap:
+// lightning block covers the blade unless LbShape is given, where ProffieOS
+// defaults to three moving bumps.
 
-export class LockupTemplate extends BaseStyleTemplate {
-  private readonly base: StyleTemplate;
-  private readonly lockupColor: StyleTemplate;
-  private readonly dragColor: StyleTemplate;
+export class LockupLTemplate extends BaseStyleTemplate {
+  private readonly lockup: StyleTemplate;
+  private readonly drag: StyleTemplate;
+  private readonly lockupShape?: StyleTemplate;
+  private readonly dragShape?: StyleTemplate;
+  private readonly lbShape?: StyleTemplate;
 
   constructor(args: StyleTemplate[]) {
     super();
-    this.base = args[0]!;
-    this.lockupColor = args[1]!;
-    this.dragColor = args[2] ?? args[1]!;
+    this.lockup = args[0]!;
+    this.drag = args[1] ?? this.lockup;
+    [this.lockupShape, this.dragShape, this.lbShape] = args.slice(2);
   }
 
   run(state: BladeState, effects: EffectSystem): void {
     super.run(state, effects);
-    this.base.run(state, effects);
-    this.lockupColor.run(state, effects);
-    this.dragColor.run(state, effects);
+    for (const child of this.getChildren()) child.run(state, effects);
+  }
+
+  private isDrag(): boolean {
+    const type = this.effects?.lockupType;
+    return type === 'LOCKUP_DRAG' || type === 'LOCKUP_MELT';
+  }
+
+  /** How much of the color shows at `led`, 0-1. */
+  private coverage(led: number): number {
+    const type = this.effects?.lockupType ?? 'LOCKUP_NONE';
+    if (type === 'LOCKUP_NONE') return 0;
+    if (this.isDrag() && !this.dragShape) {
+      // SmoothStep<Int<28671>, Int<4096>>
+      const here = (led / (this.state.numLeds || 144)) * PROFFIE_MAX;
+      const t = clamp((here - (28671 - 2048)) / 4096, 0, 1);
+      return t * t * (3 - 2 * t);
+    }
+    const shape = this.isDrag()
+      ? this.dragShape
+      : type === 'LOCKUP_LIGHTNING_BLOCK' ? this.lbShape : this.lockupShape;
+    return clamp((shape?.getInteger(led) ?? PROFFIE_MAX) / PROFFIE_MAX, 0, 1);
   }
 
   getColor(led: number): Color {
-    if (this.effects?.lockupType === 'LOCKUP_DRAG') {
-      return this.dragColor.getColor(led);
-    }
-    if (this.effects?.lockupType === 'LOCKUP_NORMAL') {
-      return this.lockupColor.getColor(led);
-    }
-    return this.base.getColor(led);
+    const amount = this.coverage(led);
+    if (amount === 0) return BLACK;
+    const c = (this.isDrag() ? this.drag : this.lockup).getColor(led);
+    return {
+      r: Math.round(c.r * amount),
+      g: Math.round(c.g * amount),
+      b: Math.round(c.b * amount),
+    };
   }
 
   getChildren(): StyleTemplate[] {
-    return [this.base, this.lockupColor, this.dragColor];
+    const all = [this.lockup, this.drag, this.lockupShape, this.dragShape, this.lbShape];
+    return [...new Set(all.filter((t): t is StyleTemplate => t !== undefined))];
+  }
+}
+
+// ─── Lockup<Base, …LockupL arguments> ───
+// ProffieOS defines it as `Layers<Base, LockupL<…>>`.
+
+export class LockupTemplate extends LayersTemplate {
+  constructor(args: StyleTemplate[]) {
+    super([args[0]!, new LockupLTemplate(args.slice(1))]);
   }
 }
 

@@ -3,7 +3,7 @@
 // Phase 6: AST-to-AST transformations for ProffieOS template editing.
 // Four tools matching Fredrik's Style Editor toolbar:
 //
-//   1. Expand   — expand shorthand (StylePtr, StyleNormalPtr) to full form
+//   1. Expand   — expand shorthand (StyleNormalPtr, StyleFirePtr, …) to full form
 //   2. Layerize — wrap non-Layers root in Layers<>
 //   3. Argify   — let Fett263 Edit Mode change colors and on/off times
 //   4. Rotate   — rotate ColorChange color arguments
@@ -70,175 +70,145 @@ const NAMED_COLORS = new Set([
 ]);
 
 // ─── 1. Expand ─
+//
+// Each expansion is what the ProffieOS function builds (`styles/legacy_styles.h`
+// and `styles/fire.h`), with one change: ignition and retraction become
+// `InOutTr<…, TrWipe<…>, TrWipeIn<…>>`, the same wipe in a form that can be
+// swapped for another transition.
+
+function withDefaults(args: TemplateNode[], defaults: string[]): TemplateNode[] {
+  return defaults.map((value, i) => deepClone(args[i] ?? node(value)));
+}
+
+function lockupFlicker(color: TemplateNode): TemplateNode {
+  return node('LockupL', [node('AudioFlickerL', [color])]);
+}
+
+function inOut(
+  layers: TemplateNode[],
+  outMs: TemplateNode,
+  inMs: TemplateNode,
+  suffix = '',
+): TemplateNode {
+  return node('InOutTr', [
+    node('Layers', layers),
+    node(`TrWipe${suffix}`, [deepClone(outMs)]),
+    node(`TrWipeIn${suffix}`, [deepClone(inMs)]),
+  ]);
+}
+
+/** Shorthand → how many arguments ProffieOS requires. */
+const SHORTHANDS: Record<string, number> = {
+  StyleNormalPtr: 4,
+  StyleNormalPtrX: 4,
+  StyleRainbowPtr: 2,
+  StyleRainbowPtrX: 2,
+  StyleFirePtr: 2,
+  StyleStrobePtr: 5,
+};
 
 /**
- * Expand shorthand template wrappers into their full form.
- *
- * - StyleNormalPtr<C, CLASH, ignMs, retMs>
- *     → Layers<C, SimpleClashL<CLASH>, InOutTrL<TrWipe<ignMs>, TrWipeIn<retMs>>>
- *
- * - StylePtr<C>  (single-arg shorthand)
- *     → InOutTrL<Layers<C>, TrWipe<300>, TrWipeIn<500>>
- *
- * - StyleFirePtr<C1, C2>
- *     → InOutTrL<Layers<StyleFire<C1, C2>>, TrWipe<300>, TrWipeIn<500>>
- *
- * - StyleRainbowPtr<ignMs, retMs>
- *     → InOutTrL<Layers<Rainbow>, TrWipe<ignMs>, TrWipeIn<retMs>>
- *
- * - StyleStrobePtr<C, CLASH, ignMs, retMs>
- *     → InOutTrL<Layers<Strobe<C, White, 15, 1>, SimpleClashL<CLASH>>,
- *                TrWipe<ignMs>, TrWipeIn<retMs>>
- *
- * Returns the original node unchanged if it's not a shorthand wrapper.
- * Recursively expands children (in case of nested shorthands).
+ * Expand a shorthand style into the layers it stands for, so each part can be
+ * edited. Anything else is returned unchanged. Only the root is looked at:
+ * these are functions, so C++ doesn't allow them inside another template.
  */
 export function expandTemplate(root: TemplateNode): TemplateNode {
-  // Recursively expand children first
-  const expanded: TemplateNode = {
-    ...root,
-    args: root.args.map(expandTemplate),
-  };
+  if (!isExpandable(root)) return root;
+  const suffix = root.name.endsWith('X') ? 'X' : '';
 
-  switch (expanded.name) {
-    case 'StyleNormalPtr': {
-      // StyleNormalPtr<Color, ClashColor, ignMs, retMs>
-      const [color, clashColor, ignMs, retMs] = expanded.args;
-      if (!color) return expanded;
-      const clashNode = clashColor ?? node('White');
-      const ignition = ignMs ?? node('300');
-      const retraction = retMs ?? node('500');
-      return node('InOutTrL', [
-        node('Layers', [
+  switch (root.name) {
+    case 'StyleNormalPtr':
+    case 'StyleNormalPtrX': {
+      const [color, clash, outMs, inMs] = root.args;
+      const [lockup, blast] = withDefaults(root.args.slice(4), ['White', 'White']);
+      return inOut(
+        [
           deepClone(color),
-          node('SimpleClashL', [deepClone(clashNode)]),
-        ]),
-        node('TrWipe', [deepClone(ignition)]),
-        node('TrWipeIn', [deepClone(retraction)]),
-      ]);
+          node('SimpleClashL', [deepClone(clash)]),
+          lockupFlicker(lockup),
+          node('BlastL', [blast]),
+        ],
+        outMs,
+        inMs,
+        suffix,
+      );
     }
 
-    case 'StylePtr': {
-      // StylePtr<Style, ...> — wraps everything in InOutTrL with default transitions
-      if (expanded.args.length === 0) return expanded;
-      // If it has a single style arg, wrap it
-      return node('InOutTrL', [
-        node('Layers', expanded.args.map(deepClone)),
-        node('TrWipe', [node('300')]),
-        node('TrWipeIn', [node('500')]),
-      ]);
-    }
-
-    case 'StyleFirePtr': {
-      // StyleFirePtr<C1, C2, ignMs, retMs>
-      const [c1, c2, ignMs, retMs] = expanded.args;
-      if (!c1) return expanded;
-      const color2 = c2 ?? node('Red');
-      const ignition = ignMs ?? node('300');
-      const retraction = retMs ?? node('500');
-      return node('InOutTrL', [
-        node('Layers', [
-          node('StyleFire', [deepClone(c1), deepClone(color2)]),
-        ]),
-        node('TrWipe', [deepClone(ignition)]),
-        node('TrWipeIn', [deepClone(retraction)]),
-      ]);
-    }
-
-    case 'StyleRainbowPtr': {
-      // StyleRainbowPtr<ignMs, retMs>
-      const [ignMs, retMs] = expanded.args;
-      const ignition = ignMs ?? node('300');
-      const retraction = retMs ?? node('500');
-      return node('InOutTrL', [
-        node('Layers', [node('Rainbow')]),
-        node('TrWipe', [deepClone(ignition)]),
-        node('TrWipeIn', [deepClone(retraction)]),
-      ]);
+    case 'StyleRainbowPtr':
+    case 'StyleRainbowPtrX': {
+      const [outMs, inMs] = root.args;
+      const [clash, lockup] = withDefaults(root.args.slice(2), ['White', 'White']);
+      return inOut(
+        [node('Rainbow'), lockupFlicker(lockup), node('SimpleClashL', [clash])],
+        outMs,
+        inMs,
+        suffix,
+      );
     }
 
     case 'StyleStrobePtr': {
-      // StyleStrobePtr<Color, ClashColor, ignMs, retMs>
-      const [color, clashColor, ignMs, retMs] = expanded.args;
-      if (!color) return expanded;
-      const clashNode = clashColor ?? node('White');
-      const ignition = ignMs ?? node('300');
-      const retraction = retMs ?? node('500');
-      return node('InOutTrL', [
-        node('Layers', [
-          node('Strobe', [
-            deepClone(color),
-            node('White'),
-            node('15'),
-            node('1'),
-          ]),
-          node('SimpleClashL', [deepClone(clashNode)]),
-        ]),
-        node('TrWipe', [deepClone(ignition)]),
-        node('TrWipeIn', [deepClone(retraction)]),
-      ]);
+      const [color, clash, frequency, outMs, inMs] = root.args;
+      const strobe = (hz: string) =>
+        node('Strobe', [node('Black'), deepClone(color), node(hz), node('1')]);
+      return inOut(
+        [
+          strobe(frequency.name),
+          node('LockupL', [strobe(String(3 * Number(frequency.name)))]),
+          node('SimpleClashL', [deepClone(clash)]),
+        ],
+        outMs,
+        inMs,
+      );
     }
 
-    default:
-      return expanded;
+    default: {
+      // StyleFirePtr. Fire turns itself on and off, and the third argument
+      // (blade number) no longer does anything.
+      const [c1, c2] = root.args;
+      const [delay, speed, ...heat] = withDefaults(root.args.slice(3), [
+        '0', '2',
+        '0', '2000', '5', // normal
+        '3000', '0', '0', // clash
+        '0', '5000', '10', // lockup
+        '0', '0', '10', // off
+      ]);
+      const configs = [0, 3, 6, 9].map((i) => node('FireConfig', heat.slice(i, i + 3)));
+      return node('StyleFire', [deepClone(c1), deepClone(c2), delay, speed, ...configs]);
+    }
   }
 }
 
-/**
- * Check whether a template is in an expandable shorthand form.
- */
+/** Whether the style is a shorthand with everything ProffieOS requires. */
 export function isExpandable(root: TemplateNode): boolean {
-  const expandableNames = new Set([
-    'StyleNormalPtr', 'StylePtr', 'StyleFirePtr',
-    'StyleRainbowPtr', 'StyleStrobePtr',
-  ]);
-  if (expandableNames.has(root.name)) return true;
-  // Check children recursively
-  return root.args.some(isExpandable);
+  const required = Object.hasOwn(SHORTHANDS, root.name) ? SHORTHANDS[root.name] : Infinity;
+  if (root.args.length < required) return false;
+  // Lockup triples the strobe frequency, which needs a number.
+  return root.name !== 'StyleStrobePtr' || isIntegerLiteral(root.args[2].name);
 }
 
 // ─── 2. Layerize ─
 
 /**
- * Wrap a non-Layers root node in Layers<>.
+ * Put the style in `Layers<>`, ready for more layers on top.
  *
- * If the root is already a Layers<> node, returns it unchanged.
- * If the root is an InOutTrL<> whose first arg is already Layers<>,
- * returns unchanged (already layerized).
- *
- * Otherwise: root → Layers<root>
+ * `InOutTr<style, …>` keeps its transitions outside and gets the `Layers<>`
+ * around its first argument, so added layers turn on and off with the blade.
  */
 export function layerizeTemplate(root: TemplateNode): TemplateNode {
-  if (root.name === 'Layers') return root;
-
-  // If it's InOutTrL<Layers<...>, ...>, already layerized
-  if (root.name === 'InOutTrL' && root.args.length > 0 && root.args[0].name === 'Layers') {
-    return root;
+  if (!isLayerizable(root)) return root;
+  if (root.name === 'InOutTr') {
+    const [base, ...transitions] = root.args;
+    return { ...root, args: [node('Layers', [deepClone(base)]), ...transitions.map(deepClone)] };
   }
-
-  // If it's InOutTrL<NonLayers, ...>, wrap the first arg in Layers
-  if (root.name === 'InOutTrL' && root.args.length > 0 && root.args[0].name !== 'Layers') {
-    return {
-      ...root,
-      args: [
-        node('Layers', [deepClone(root.args[0])]),
-        ...root.args.slice(1).map(deepClone),
-      ],
-    };
-  }
-
   return node('Layers', [deepClone(root)]);
 }
 
-/**
- * Check whether a template can be layerized (i.e., is not already in Layers<> form).
- */
+/** Whether Layerize would change anything. */
 export function isLayerizable(root: TemplateNode): boolean {
   if (root.name === 'Layers') return false;
-  if (root.name === 'InOutTrL' && root.args.length > 0 && root.args[0].name === 'Layers') {
-    return false;
-  }
-  return true;
+  // A shorthand is a function call: expand it first.
+  if (Object.hasOwn(SHORTHANDS, root.name)) return false;
+  return !(root.name === 'InOutTr' && (root.args.length === 0 || root.args[0].name === 'Layers'));
 }
 
 // ─── 3. Argify ─

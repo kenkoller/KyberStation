@@ -17,6 +17,7 @@ A second whole-repo pass, planned in [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/D
 
 - **Color Boost on export** — Off / Vivid / Max in the Card Writer, for colors that look washed out on the blade. Off by default; saved designs don't change.
 - **Theme browser** in Settings → Appearance (30 themes, remembered between visits) and the **OLED frame editor** in Output → Preview OLED. Both existed but nothing opened them.
+- **A bench test guide** for the older 89sabers V3.9 board ([`docs/BENCH_TEST_BLACKBOARD.md`](docs/BENCH_TEST_BLACKBOARD.md)). Not run yet.
 - **A real compile check** (`scripts/compile-check/`) — builds generated configs with the ARM toolchain against ProffieOS 7.12, and runs in CI.
 
 #### Fixed
@@ -32,6 +33,9 @@ A second whole-repo pass, planned in [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/D
   - Fett263 Edit Mode edited the wrong colors.
 - **Design settings that never reached the saber:** shimmer (on the six styles that use it), gradient stops, and real color bands for Aurora and Prism instead of a plain rainbow.
 - **Template tree:** edits no longer drop the `StylePtr<…>()` around an imported style, which stopped it compiling. Argify now uses ProffieOS's own Edit Mode arguments for colors and ignition/retraction times, and leaves other numbers alone.
+- **Template tree: Expand and Layerize** now produce what ProffieOS builds from `StyleNormalPtr`, `StyleRainbowPtr`, `StyleStrobePtr` and `StyleFirePtr`. Before, the result didn't compile and lost the lockup and blast colors.
+- **Hardware Preview stopped on imported styles that use `LockupL<…>`**, or drew the lockup color all the time. It now shows only during a lockup. Styles built on `InOutTr<…>` previewed as a black blade; those work too.
+- **`restore-factory.sh` refused every backup except the V3.9-BT's**, including the one `safe-flash.sh` told you to restore. Use `--other-board` for the rest; it checks the backup against its own checksums.
 - **Hardware Preview** now agrees with ProffieOS on pulse speed, stripes and multi-step transitions, so several styles look different in the editor.
 - **Sound font import** recognizes `in.wav` / `out.wav`, `lswing` / `hswing`, power-off sounds and files named only by their folder.
 - **Write to Card** now copies and verifies every file it would replace, on every board, and writes nothing if a backup fails.

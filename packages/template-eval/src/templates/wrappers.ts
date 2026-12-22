@@ -6,6 +6,7 @@
 import { BaseStyleTemplate } from '../BaseStyle.js';
 import type { BladeState, Color, EffectSystem, StyleTemplate } from '../types.js';
 import { BLACK, clamp, PROFFIE_MAX, mixColors } from '../types.js';
+import { LayersTemplate } from './styles.js';
 
 // ─── InOutTrL<TrIgnition, TrRetraction, OffColor?> ───
 // The standard ignition/retraction wrapper. Manages the on/off state
@@ -137,6 +138,15 @@ export class InOutTrLTemplate extends BaseStyleTemplate {
 
   getChildren(): StyleTemplate[] {
     return [this.trIgnition, this.trRetraction, this.offColor];
+  }
+}
+
+// ─── InOutTr<On, OutTr, InTr, Off?> ───
+// ProffieOS defines it as `Layers<On, InOutTrL<OutTr, InTr, Off>>`.
+
+export class InOutTrTemplate extends LayersTemplate {
+  constructor(args: StyleTemplate[]) {
+    super([args[0]!, new InOutTrLTemplate(args.slice(1))]);
   }
 }
 
