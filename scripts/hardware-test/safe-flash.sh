@@ -29,9 +29,9 @@
 #                     Use it when more than one board is plugged in.
 #   --no-leave        write without :leave (you handle reset manually).
 #   --skip-fingerprint-check
-#                     allow proceeding if the backup hashes don't match
-#                     the May 14 V3.9-BT fingerprint (needed for any other
-#                     board).
+#                     for any board other than the V3.9-BT: check the backup
+#                     against its own SHA256SUMS.txt instead of the May 14
+#                     factory hashes.
 #
 # What this script does NOT do:
 #   - Touch Option Bytes (alt=1) or OTP. ProffieOS doesn't need either.
@@ -141,12 +141,19 @@ if [ "$SKIP_FINGERPRINT" = "0" ]; then
        [ "$BANK2_SHA" != "$EXPECTED_BANK2_SHA" ]; then
         echo "ERROR: backup fingerprint mismatch — refusing to flash." >&2
         echo "  This backup is not the known 2026-05-14 V3.9-BT factory dump." >&2
-        echo "  Pass --skip-fingerprint-check if you know what you're doing." >&2
+        echo "  For any other board, pass --skip-fingerprint-check." >&2
         exit 1
     fi
     echo "==> Backup fingerprints match May 14 V3.9-BT factory dump ✓"
 else
-    echo "==> Skipping fingerprint check (--skip-fingerprint-check)."
+    echo "==> Not the V3.9-BT: checking the backup against its own SHA256SUMS.txt"
+    for f in bank1-pre.bin bank2-pre.bin; do
+        if ! (cd "$BACKUP_DIR" && grep " $f\$" SHA256SUMS.txt | shasum -a 256 -c -); then
+            echo "ERROR: $f does not match SHA256SUMS.txt. Refusing to flash without" >&2
+            echo "  a good backup." >&2
+            exit 1
+        fi
+    done
 fi
 
 # --- verify dfu-util sees the chip ---
@@ -159,7 +166,10 @@ if ! dfu-util -l 2>&1 | grep -q "0483:df11"; then
 fi
 
 # --- print recovery handle, then flash ---
-RECOVERY_CMD="scripts/hardware-test/restore-factory.sh \"$BACKUP_DIR\""
+RECOVERY_CMD="$HERE/restore-factory.sh"
+[ "$SKIP_FINGERPRINT" = "0" ] || RECOVERY_CMD="$RECOVERY_CMD --other-board"
+[ -z "$SERIAL" ] || RECOVERY_CMD="$RECOVERY_CMD --serial $SERIAL"
+RECOVERY_CMD="$RECOVERY_CMD \"$BACKUP_DIR\""
 echo
 echo "==> If this flash fails, recovery command (paste in another terminal):"
 echo "      $RECOVERY_CMD"
