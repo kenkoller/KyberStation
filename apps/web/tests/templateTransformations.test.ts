@@ -16,7 +16,7 @@ import {
   isRotatable,
   getApplicableTransformations,
 } from '../lib/templateTransformations';
-import { templateNodeToString } from '../lib/templateSerializer';
+import { styleToString, templateNodeToString } from '../lib/templateSerializer';
 import { parseTemplateString } from '../../../packages/template-eval/src/index';
 import { STANDARD_COLOR_ARGS } from '../../../packages/codegen/src/EditArgManager';
 
@@ -33,245 +33,103 @@ function n(name: string, ...args: TemplateNode[]): TemplateNode {
 
 // ─── 1. Expand ─
 
+/** Expand written C++, so expectations read like the exported code. */
+function expand(code: string): string {
+  return styleToString(expandTemplate(parseTemplateString(code)!));
+}
+
 describe('expandTemplate', () => {
-  it('expands StyleNormalPtr with all 4 args', () => {
-    const root = n('StyleNormalPtr',
-      n('Red'), n('White'), n('300'), n('500'),
+  it('expands StyleNormalPtr to what ProffieOS builds', () => {
+    expect(expand('StyleNormalPtr<Red,Yellow,300,500>()')).toBe(
+      'StylePtr<InOutTr<Layers<Red,SimpleClashL<Yellow>,LockupL<AudioFlickerL<White>>,BlastL<White>>,' +
+        'TrWipe<300>,TrWipeIn<500>>>()',
     );
-    const result = expandTemplate(root);
-    expect(result.name).toBe('InOutTrL');
-    expect(result.args[0].name).toBe('Layers');
-    expect(result.args[0].args[0].name).toBe('Red');
-    expect(result.args[0].args[1].name).toBe('SimpleClashL');
-    expect(result.args[0].args[1].args[0].name).toBe('White');
-    expect(result.args[1].name).toBe('TrWipe');
-    expect(result.args[1].args[0].name).toBe('300');
-    expect(result.args[2].name).toBe('TrWipeIn');
-    expect(result.args[2].args[0].name).toBe('500');
+    expect(expand('StyleNormalPtr<Red,Yellow,300,500,Blue,Green>()')).toContain(
+      'LockupL<AudioFlickerL<Blue>>,BlastL<Green>>',
+    );
   });
 
-  it('expands StyleNormalPtr with defaults when args are missing', () => {
-    const root = n('StyleNormalPtr', n('Blue'));
-    const result = expandTemplate(root);
-    expect(result.name).toBe('InOutTrL');
-    expect(result.args[0].args[0].name).toBe('Blue');
-    // Default clash = White
-    expect(result.args[0].args[1].args[0].name).toBe('White');
-    // Default ignition = 300
-    expect(result.args[1].args[0].name).toBe('300');
-    // Default retraction = 500
-    expect(result.args[2].args[0].name).toBe('500');
+  it('keeps function times in the X versions', () => {
+    expect(expand('StyleNormalPtrX<Red,White,Int<300>,Int<500>>()')).toContain(
+      'TrWipeX<Int<300>>,TrWipeInX<Int<500>>>',
+    );
   });
 
-  it('expands StylePtr single-arg', () => {
-    const root = n('StylePtr', n('AudioFlicker', n('Red'), n('Blue')));
-    const result = expandTemplate(root);
-    expect(result.name).toBe('InOutTrL');
-    expect(result.args[0].name).toBe('Layers');
-    expect(result.args[0].args[0].name).toBe('AudioFlicker');
-    expect(result.args[1].name).toBe('TrWipe');
-    expect(result.args[1].args[0].name).toBe('300');
-    expect(result.args[2].name).toBe('TrWipeIn');
-    expect(result.args[2].args[0].name).toBe('500');
+  it('expands StyleRainbowPtr', () => {
+    expect(expand('StyleRainbowPtr<150,250>()')).toBe(
+      'StylePtr<InOutTr<Layers<Rainbow,LockupL<AudioFlickerL<White>>,SimpleClashL<White>>,' +
+        'TrWipe<150>,TrWipeIn<250>>>()',
+    );
   });
 
-  it('returns StylePtr unchanged when no args', () => {
-    const root = n('StylePtr');
-    const result = expandTemplate(root);
-    expect(result.name).toBe('StylePtr');
-    expect(result.args.length).toBe(0);
+  it('expands StyleStrobePtr, with a faster strobe for lockup', () => {
+    expect(expand('StyleStrobePtr<White,Red,15,300,800>()')).toBe(
+      'StylePtr<InOutTr<Layers<Strobe<Black,White,15,1>,LockupL<Strobe<Black,White,45,1>>,' +
+        'SimpleClashL<Red>>,TrWipe<300>,TrWipeIn<800>>>()',
+    );
   });
 
-  it('expands StyleFirePtr with defaults', () => {
-    const root = n('StyleFirePtr', n('Blue'));
-    const result = expandTemplate(root);
-    expect(result.name).toBe('InOutTrL');
-    expect(result.args[0].args[0].name).toBe('StyleFire');
-    expect(result.args[0].args[0].args[0].name).toBe('Blue');
-    // Default C2 = Red
-    expect(result.args[0].args[0].args[1].name).toBe('Red');
+  it('expands StyleFirePtr without adding an ignition, and drops the blade number', () => {
+    expect(expand('StyleFirePtr<Red,Yellow>()')).toBe(
+      'StylePtr<StyleFire<Red,Yellow,0,2,FireConfig<0,2000,5>,FireConfig<3000,0,0>,' +
+        'FireConfig<0,5000,10>,FireConfig<0,0,10>>>()',
+    );
+    expect(expand('StyleFirePtr<Red,Yellow,1,3,4,10,20,30>()')).toContain(
+      'StyleFire<Red,Yellow,3,4,FireConfig<10,20,30>,FireConfig<3000,0,0>',
+    );
   });
 
-  it('expands StyleFirePtr with explicit args', () => {
-    const root = n('StyleFirePtr', n('Green'), n('Yellow'), n('200'), n('400'));
-    const result = expandTemplate(root);
-    expect(result.args[0].args[0].args[0].name).toBe('Green');
-    expect(result.args[0].args[0].args[1].name).toBe('Yellow');
-    expect(result.args[1].args[0].name).toBe('200');
-    expect(result.args[2].args[0].name).toBe('400');
+  it('leaves everything else alone', () => {
+    for (const code of [
+      'StylePtr<AudioFlicker<Red,Blue>>()',
+      'StylePtr<InOutTrL<TrWipe<300>,TrWipeIn<500>>>()',
+      'StyleNormalPtr<Red>()', // ProffieOS requires all four
+    ]) {
+      const node = parseTemplateString(code)!;
+      expect(isExpandable(node)).toBe(false);
+      expect(expandTemplate(node)).toBe(node);
+    }
   });
 
-  it('expands StyleRainbowPtr with defaults', () => {
-    const root = n('StyleRainbowPtr');
-    const result = expandTemplate(root);
-    expect(result.name).toBe('InOutTrL');
-    expect(result.args[0].args[0].name).toBe('Rainbow');
-    expect(result.args[1].args[0].name).toBe('300');
-    expect(result.args[2].args[0].name).toBe('500');
-  });
-
-  it('expands StyleRainbowPtr with explicit timing', () => {
-    const root = n('StyleRainbowPtr', n('150'), n('250'));
-    const result = expandTemplate(root);
-    expect(result.args[1].args[0].name).toBe('150');
-    expect(result.args[2].args[0].name).toBe('250');
-  });
-
-  it('expands StyleStrobePtr with all args', () => {
-    const root = n('StyleStrobePtr', n('Red'), n('Blue'), n('200'), n('400'));
-    const result = expandTemplate(root);
-    expect(result.name).toBe('InOutTrL');
-    expect(result.args[0].name).toBe('Layers');
-    // Strobe<Red, White, 15, 1>
-    const strobe = result.args[0].args[0];
-    expect(strobe.name).toBe('Strobe');
-    expect(strobe.args[0].name).toBe('Red');
-    expect(strobe.args[1].name).toBe('White');
-    expect(strobe.args[2].name).toBe('15');
-    expect(strobe.args[3].name).toBe('1');
-    // SimpleClashL<Blue>
-    expect(result.args[0].args[1].name).toBe('SimpleClashL');
-    expect(result.args[0].args[1].args[0].name).toBe('Blue');
-    expect(result.args[1].args[0].name).toBe('200');
-    expect(result.args[2].args[0].name).toBe('400');
-  });
-
-  it('returns non-shorthand nodes unchanged', () => {
-    const root = n('Layers', n('Red'), n('BlastL', n('White')));
-    const result = expandTemplate(root);
-    expect(result.name).toBe('Layers');
-    expect(result.args.length).toBe(2);
-  });
-
-  it('recursively expands nested shorthands', () => {
-    // Layers<StyleNormalPtr<Red, White, 300, 500>>
-    const root = n('Layers', n('StyleNormalPtr', n('Red'), n('White'), n('300'), n('500')));
-    const result = expandTemplate(root);
-    expect(result.name).toBe('Layers');
-    expect(result.args[0].name).toBe('InOutTrL');
-  });
-
-  it('does not mutate the original tree', () => {
-    const root = n('StyleNormalPtr', n('Red'), n('White'), n('300'), n('500'));
-    const originalName = root.name;
-    expandTemplate(root);
-    expect(root.name).toBe(originalName);
-    expect(root.args.length).toBe(4);
-  });
-});
-
-describe('isExpandable', () => {
-  it('returns true for StyleNormalPtr', () => {
-    expect(isExpandable(n('StyleNormalPtr', n('Red')))).toBe(true);
-  });
-
-  it('returns true for StylePtr', () => {
-    expect(isExpandable(n('StylePtr', n('Red')))).toBe(true);
-  });
-
-  it('returns true for StyleFirePtr', () => {
-    expect(isExpandable(n('StyleFirePtr', n('Red')))).toBe(true);
-  });
-
-  it('returns true for StyleRainbowPtr', () => {
-    expect(isExpandable(n('StyleRainbowPtr'))).toBe(true);
-  });
-
-  it('returns true for StyleStrobePtr', () => {
-    expect(isExpandable(n('StyleStrobePtr', n('Red')))).toBe(true);
-  });
-
-  it('returns false for already-expanded Layers', () => {
-    expect(isExpandable(n('Layers', n('Red')))).toBe(false);
-  });
-
-  it('returns true when child is expandable', () => {
-    const root = n('InOutTrL', n('StylePtr', n('Red')));
-    expect(isExpandable(root)).toBe(true);
-  });
-
-  it('returns false for leaf nodes', () => {
-    expect(isExpandable(n('Red'))).toBe(false);
+  it('does not mutate its input, and is done after one pass', () => {
+    const node = parseTemplateString('StyleNormalPtr<Red,White,300,500>()')!;
+    const before = JSON.stringify(node);
+    expect(isExpandable(node)).toBe(true);
+    expect(isExpandable(expandTemplate(node))).toBe(false);
+    expect(JSON.stringify(node)).toBe(before);
   });
 });
 
 // ─── 2. Layerize ─
 
 describe('layerizeTemplate', () => {
-  it('returns Layers node unchanged', () => {
-    const root = n('Layers', n('Red'), n('BlastL', n('White')));
-    const result = layerizeTemplate(root);
-    expect(result).toBe(root);
+  const layerize = (code: string) =>
+    templateNodeToString(layerizeTemplate(parseTemplateString(code)!));
+
+  it('wraps a style in Layers', () => {
+    expect(layerize('AudioFlicker<Red,Blue>')).toBe('Layers<AudioFlicker<Red,Blue>>');
+    expect(layerize('Red')).toBe('Layers<Red>');
   });
 
-  it('returns InOutTrL with Layers first arg unchanged', () => {
-    const root = n('InOutTrL',
+  it('wraps the style inside InOutTr, not its transitions', () => {
+    expect(layerize('InOutTr<Red,TrWipe<300>,TrWipeIn<500>>')).toBe(
+      'InOutTr<Layers<Red>,TrWipe<300>,TrWipeIn<500>>',
+    );
+    // InOutTrL has no style in it: its first argument is the ignition.
+    expect(layerize('InOutTrL<TrWipe<300>,TrWipeIn<500>>')).toBe(
+      'Layers<InOutTrL<TrWipe<300>,TrWipeIn<500>>>',
+    );
+  });
+
+  it('leaves layered styles and shorthands alone', () => {
+    for (const root of [
       n('Layers', n('Red')),
-      n('TrWipe', n('300')),
-      n('TrWipeIn', n('500')),
-    );
-    const result = layerizeTemplate(root);
-    expect(result).toBe(root);
-  });
-
-  it('wraps InOutTrL with non-Layers first arg', () => {
-    const root = n('InOutTrL',
-      n('AudioFlicker', n('Red'), n('Blue')),
-      n('TrWipe', n('300')),
-      n('TrWipeIn', n('500')),
-    );
-    const result = layerizeTemplate(root);
-    expect(result.name).toBe('InOutTrL');
-    expect(result.args[0].name).toBe('Layers');
-    expect(result.args[0].args[0].name).toBe('AudioFlicker');
-    // Transition args preserved
-    expect(result.args[1].name).toBe('TrWipe');
-    expect(result.args[2].name).toBe('TrWipeIn');
-  });
-
-  it('wraps a plain style in Layers', () => {
-    const root = n('AudioFlicker', n('Red'), n('Blue'));
-    const result = layerizeTemplate(root);
-    expect(result.name).toBe('Layers');
-    expect(result.args.length).toBe(1);
-    expect(result.args[0].name).toBe('AudioFlicker');
-  });
-
-  it('wraps a simple color in Layers', () => {
-    const root = n('Red');
-    const result = layerizeTemplate(root);
-    expect(result.name).toBe('Layers');
-    expect(result.args[0].name).toBe('Red');
-  });
-
-  it('does not mutate the original tree', () => {
-    const root = n('AudioFlicker', n('Red'), n('Blue'));
-    layerizeTemplate(root);
-    expect(root.name).toBe('AudioFlicker');
-  });
-});
-
-describe('isLayerizable', () => {
-  it('returns false for Layers root', () => {
-    expect(isLayerizable(n('Layers', n('Red')))).toBe(false);
-  });
-
-  it('returns false for InOutTrL with Layers first arg', () => {
-    const root = n('InOutTrL', n('Layers', n('Red')), n('TrWipe', n('300')));
-    expect(isLayerizable(root)).toBe(false);
-  });
-
-  it('returns true for plain style', () => {
-    expect(isLayerizable(n('AudioFlicker', n('Red'), n('Blue')))).toBe(true);
-  });
-
-  it('returns true for InOutTrL with non-Layers first arg', () => {
-    const root = n('InOutTrL', n('Red'), n('TrWipe', n('300')));
-    expect(isLayerizable(root)).toBe(true);
-  });
-
-  it('returns true for bare color', () => {
-    expect(isLayerizable(n('Red'))).toBe(true);
+      n('InOutTr', n('Layers', n('Red')), n('TrWipe', n('300')), n('TrWipeIn', n('500'))),
+      n('StyleNormalPtr', n('Red'), n('White'), n('300'), n('500')),
+    ]) {
+      expect(isLayerizable(root)).toBe(false);
+      expect(layerizeTemplate(root)).toBe(root);
+    }
   });
 });
 
@@ -502,16 +360,14 @@ describe('isRotatable', () => {
 // ─── 5. getApplicableTransformations ─
 
 describe('getApplicableTransformations', () => {
-  it('detects all applicable for StyleNormalPtr with ColorChange', () => {
-    const root = n('StyleNormalPtr',
-      n('ColorChange', n('TrInstant'), n('Red'), n('Blue')),
-      n('White'), n('300'), n('500'),
-    );
-    const t = getApplicableTransformations(root);
-    expect(t.expand).toBe(true);
-    expect(t.layerize).toBe(true);
-    expect(t.argify).toBe(true);
-    expect(t.rotate).toBe(true);
+  it('offers Expand before Layerize for a shorthand', () => {
+    const shorthand = parseTemplateString('StyleNormalPtr<ColorChange<TrInstant,Red,Blue>,White,300,500>()')!;
+    expect(getApplicableTransformations(shorthand)).toEqual({
+      expand: true,
+      layerize: false,
+      argify: true,
+      rotate: true,
+    });
   });
 
   it('nothing applicable for fully-processed Layers', () => {
@@ -541,15 +397,15 @@ describe('getApplicableTransformations', () => {
 // ─── 6. Integration: compound transformations ─
 
 describe('compound transformations', () => {
-  it('expand → layerize pipeline', () => {
-    // StylePtr<Red> should already produce Layers after expand
-    const root = n('StylePtr', n('Red'));
+  it('expand → argify pipeline', () => {
+    const root = parseTemplateString('StyleNormalPtr<Red,Yellow,300,500>()')!;
     const expanded = expandTemplate(root);
-    expect(expanded.name).toBe('InOutTrL');
-    expect(expanded.args[0].name).toBe('Layers');
-    // Already layerized by expand, so layerize is a no-op
-    const layerized = layerizeTemplate(expanded);
-    expect(layerized).toBe(expanded);
+    expect(isLayerizable(expanded)).toBe(false);
+    expect(templateNodeToString(argifyTemplate(expanded))).toBe(
+      'InOutTr<Layers<RgbArg<BASE_COLOR_ARG,Red>,SimpleClashL<RgbArg<CLASH_COLOR_ARG,Yellow>>,' +
+        'LockupL<AudioFlickerL<RgbArg<LOCKUP_COLOR_ARG,White>>>,BlastL<RgbArg<BLAST_COLOR_ARG,White>>>,' +
+        'TrWipeX<IgnitionTime<300>>,TrWipeInX<RetractionTime<500>>>',
+    );
   });
 
   it('layerize → argify pipeline', () => {
