@@ -17,11 +17,13 @@
 
 ## Phase 1 — Bench session (Ken, about an hour)
 
+Everything for step 1 is prepared: follow [`BENCH_TEST_BLACKBOARD.md`](BENCH_TEST_BLACKBOARD.md), which also tries a KyberStation export on that board.
+
 This decides most of what follows. Order matters: start with the board that has nothing to lose.
 
 | Step | Board | Image | What it settles |
 |---|---|---|---|
-| 1 | Retired V3.9 (non-BT) | Any known-good `.dfu`, via `scripts/hardware-test/safe-flash.sh --skip-fingerprint-check` | Whether the root cause is right, and whether that board was ever damaged |
+| 1 | Retired V3.9 (non-BT) | The May 18 build that failed, this time with its boot block, then a KyberStation export | Whether the root cause is right, and whether that board was ever damaged |
 | 2 | V3.9-BT, after a fresh full backup | 89sabers' own factory config | Whether custom firmware boots on this chassis |
 | 3 | V3.9-BT | A KyberStation export | The first unmodified export confirmed on hardware |
 | 4 | V3.9-BT | One preset per runtime verb on the SD card | How each verb compares with the preview. All eight were accepted by the firmware in May, but nobody compared them one by one |

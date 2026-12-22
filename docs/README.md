@@ -21,6 +21,8 @@ reference for what you're doing.
 
 - [HARDWARE_COMPATIBILITY.md](./HARDWARE_COMPATIBILITY.md) — Per-chassis
   matrix: which delivery path works on which saber. Check this first.
+- [BENCH_TEST_BLACKBOARD.md](./BENCH_TEST_BLACKBOARD.md) — Prepared bench session
+  for the older 89sabers V3.9 board
 - [FLASH_GUIDE.md](./FLASH_GUIDE.md) — Compile + flash walkthrough, mandatory
   backup step, vendor-board warnings, recovery.
 - [research/PROFFIEOS_RUNTIME_PRESET_FORMAT.md](./research/PROFFIEOS_RUNTIME_PRESET_FORMAT.md)
