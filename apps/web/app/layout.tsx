@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono, Orbitron, Exo_2 } from 'next/font/google';
 import localFont from 'next/font/local';
 import { MobileTabBar } from '@/components/layout/MobileTabBar';
 import './globals.css';
@@ -7,31 +6,38 @@ import './globals.css';
 // UX North Star §5/§6/§8 — Inter (chrome + labels), JetBrains Mono (data /
 // numerics / code / identifiers), Orbitron (cinematic titles, §5 ratified
 // third ceremonial face), Exo 2 (SW-body fallback paired with Aurebesh).
-// All four self-hosted via next/font for CLS-safe loads.
-const inter = Inter({
-  subsets: ['latin'],
+//
+// The files are committed (app/fonts, SIL OFL) instead of using
+// next/font/google, which downloads them on every build: a failed Google
+// Fonts request broke CI on 2026-09-30, and offline builds couldn't work.
+// Each is a variable font holding the Latin subset; other scripts use the
+// system fallback.
+const inter = localFont({
+  src: './fonts/Inter-latin.woff2',
+  weight: '100 900',
   display: 'swap',
   variable: '--font-inter',
 });
 
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
+const jetBrainsMono = localFont({
+  src: './fonts/JetBrainsMono-latin.woff2',
+  weight: '100 800',
   display: 'swap',
   variable: '--font-jetbrains-mono',
 });
 
-const orbitron = Orbitron({
-  subsets: ['latin'],
+const orbitron = localFont({
+  src: './fonts/Orbitron-latin.woff2',
+  weight: '400 900',
   display: 'swap',
   variable: '--font-orbitron',
-  weight: ['400', '500', '600', '700', '800', '900'],
 });
 
-const exo2 = Exo_2({
-  subsets: ['latin'],
+const exo2 = localFont({
+  src: './fonts/Exo2-latin.woff2',
+  weight: '300 700',
   display: 'swap',
   variable: '--font-exo2',
-  weight: ['300', '400', '500', '600', '700'],
 });
 
 // Aurebesh AF — 4 variants self-hosted via next/font/local so the
