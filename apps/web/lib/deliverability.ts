@@ -429,8 +429,8 @@ const PROFFIE_COMPILE_FLASH_TABLE: KnobTable = {
   retraction: { capability: 'deliverable', reason: 'Emitted as the retraction half of InOutTrL<>/InOutFunc<>.' },
   retractionMs: { capability: 'deliverable', reason: 'Emitted as Int<N> argument to the retraction template.' },
   shimmer: {
-    capability: 'dropped-silently',
-    reason: 'The compile+flash codegen does not read the shimmer value: each style\'s flicker is fixed by its template (e.g. Stable\'s AudioFlicker at 50% white), so shimmer only changes the non-Hardware-Preview editor view. A modulation binding that targets shimmer is handled separately (see modulation bindings).',
+    capability: 'partial',
+    reason: 'Exported as a noise layer for Stable, Unstable, Gradient, Painted, Prism and Rotoscope. The other styles have their own fixed flicker and ignore the shimmer value, in the editor and on the saber.',
   },
   modulation: {
     capability: 'partial',

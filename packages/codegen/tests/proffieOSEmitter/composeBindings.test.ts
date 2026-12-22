@@ -260,7 +260,7 @@ describe('composeBindings — single binding (swing → shimmer @ 60%)', () => {
 // ─── 3. Breathing heuristic — sin(time * 0.001) * 0.5 + 0.5 ───────────
 
 describe('composeBindings — breathing heuristic', () => {
-  it('emits a Sin<Int<period>> driver when the binding expression matches the breathing shape', () => {
+  it('emits a PulsingF<Int<period>> driver when the binding expression matches the breathing shape', () => {
     const breathingExpr: ExpressionNode = {
       kind: 'binary',
       op: '+',
@@ -296,7 +296,7 @@ describe('composeBindings — breathing heuristic', () => {
 
     const { mappable } = mapBindings([binding], config, evalCtx);
     expect(mappable).toHaveLength(1);
-    // Sanity: matchSinBreathingEnvelope detected this and wrapped a Sin<Int<…>>.
+    // Sanity: matchSinBreathingEnvelope detected this and wrapped a PulsingF<Int<…>>.
     expect(mappable[0]!.note).toMatch(/Breathing envelope/);
 
     const result = composeBindings(ast, mappable);
@@ -304,12 +304,12 @@ describe('composeBindings — breathing heuristic', () => {
     expect(result.composed).toHaveLength(1);
     expect(result.deferred).toHaveLength(0);
 
-    // Mix slot first child: Scale<Sin<Int<6283>>, Int<0>, Int<32768>>
+    // Mix slot first child: Scale<PulsingF<Int<6283>>, Int<0>, Int<32768>>
     const newMix = findFirstMix(result.ast)!;
     const scale = newMix.args[0]!;
     expect(scale.name).toBe('Scale');
     const driver = scale.args[0]!;
-    expect(driver.name).toBe('Sin');
+    expect(driver.name).toBe('PulsingF');
     expect(driver.args[0]!.name).toBe('Int');
     // 2π / 0.001 ≈ 6283.185 → rounded to 6283.
     expect(driver.args[0]!.args[0]!.name).toBe('6283');

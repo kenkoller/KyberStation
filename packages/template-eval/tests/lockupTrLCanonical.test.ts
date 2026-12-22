@@ -210,12 +210,14 @@ describe('restartTransition', () => {
     const tr = evaluateTemplateString('TrConcat<TrFade<100>,Rgb<255,0,0>,TrFade<100>>');
     const effects = new EffectManager();
     tr.run(stateAt(0), effects);
+    tr.run(stateAt(500), effects); // first fade over, second begins
     tr.run(stateAt(1000), effects);
     expect(tr.getInteger(0)).toBe(32768); // long done
     restartTransition(tr, 1000);
     tr.run(stateAt(1050), effects);
-    const mid = tr.getInteger(0);
-    expect(mid).toBeGreaterThan(10000);
-    expect(mid).toBeLessThan(22000);
+    // Half-way into the first fade: half red, and no end color yet.
+    expect(tr.getColor(0).r).toBeGreaterThan(80);
+    expect(tr.getColor(0).r).toBeLessThan(175);
+    expect(tr.getInteger(0)).toBe(0);
   });
 });

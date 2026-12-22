@@ -30,9 +30,11 @@ import type { SoundCategory, SoundFile, SmoothSwingPair, FontManifest, FontForma
  */
 const CATEGORY_PATTERNS: Array<[RegExp, SoundCategory]> = [
   [/^hum\d*/i, 'hum'],
-  [/^swingl\d*/i, 'swingl'],
-  [/^swingh\d*/i, 'swingh'],
-  [/^(swng|swing)\d*/i, 'swing'],
+  // `lswing` / `hswing` is Plecter's naming, which ProffieOS reads too.
+  [/^(swingl|lswing)\d*/i, 'swingl'],
+  [/^(swingh|hswing)\d*/i, 'swingh'],
+  // `slsh` (slash) and `spin` are accent swings.
+  [/^(swng|swing|slsh|spin)\d*/i, 'swing'],
   [/^(clsh|clash)\d*/i, 'clash'],
   [/^(blst|blast)\d*/i, 'blast'],
   // Lockup transitions — must precede the bare lockup pattern below.
@@ -51,8 +53,10 @@ const CATEGORY_PATTERNS: Array<[RegExp, SoundCategory]> = [
   [/^bgnlb\d*/i, 'bgnlb'],
   [/^endlb\d*/i, 'endlb'],
   [/^lb\d*/i, 'lb'],
-  [/^(in\d|poweroff|pstoff)/i, 'in'],
-  [/^(out\d|poweron)/i, 'out'],
+  // `in.wav` / `out.wav` without a number are the most common names; the dot
+  // keeps e.g. `inert.wav` out.
+  [/^(in\d*\.|poweroff|pwroff|pstoff)/i, 'in'],
+  [/^(out\d*\.|poweron)/i, 'out'],
   [/^force\d*/i, 'force'],
   [/^stab\d*/i, 'stab'],
   [/^boot\d*/i, 'boot'],
@@ -73,6 +77,10 @@ const CATEGORY_PATTERNS: Array<[RegExp, SoundCategory]> = [
 function extractIndex(filename: string): number | undefined {
   const match = filename.match(/(\d+)\.\w+$/);
   return match ? parseInt(match[1], 10) : undefined;
+}
+
+function baseNameOf(path: string): string {
+  return path.split('/').pop() ?? path;
 }
 
 /** Detect the category of a single file by its name */
@@ -102,15 +110,20 @@ function detectFormat(files: SoundFile[]): FontFormat {
 export function parseFileList(files: FileList | File[]): FontManifest {
   const fileArray = Array.from(files);
   const wavFiles = fileArray.filter(
-    (f) => f.name.toLowerCase().endsWith('.wav') && !f.name.startsWith('.'),
+    (f) => f.name.toLowerCase().endsWith('.wav') && !baseNameOf(f.name).startsWith('.'),
   );
 
   const soundFiles: SoundFile[] = [];
   const warnings: string[] = [];
 
   for (const file of wavFiles) {
-    const baseName = file.name.split('/').pop() ?? file.name;
-    const category = detectCategory(baseName);
+    const baseName = baseNameOf(file.name);
+    const path = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
+    // `clsh/001.wav`: the file has no telling name, its folder does. Not the
+    // top folder, which is the font's own name.
+    const folders = path.split('/').slice(1, -1);
+    const folder = folders[folders.length - 1];
+    const category = detectCategory(baseName) ?? (folder ? detectCategory(`${folder}.wav`) : null);
 
     if (!category) {
       warnings.push(`Unrecognized file: ${baseName}`);
@@ -121,7 +134,7 @@ export function parseFileList(files: FileList | File[]): FontManifest {
       name: baseName,
       category,
       index: extractIndex(baseName),
-      path: (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name,
+      path,
     });
   }
 
@@ -284,7 +297,7 @@ export async function scanDirectoryHandle(
           // Subfolder name itself often signals the category (e.g. "clsh",
           // "swingl"). Use that as a fallback when individual files inside
           // lack a numbered suffix that the file-name patterns expect.
-          const subCategory = detectCategory(child.name + '01.wav');
+          const subCategory = detectCategory(`${child.name}.wav`);
           const subHandle = await dirHandle.getDirectoryHandle(child.name);
           for await (const grand of (subHandle as DirHandleWithIter).values()) {
             if (grand.kind !== 'file') continue;
@@ -411,7 +424,7 @@ export async function decodeFilesByCategory(
 ): Promise<{ buffers: Map<string, AudioBuffer[]>; warnings: string[] }> {
   const fileArray = Array.from(files);
   const wavFiles = fileArray.filter(
-    (f) => f.name.toLowerCase().endsWith('.wav') && !f.name.startsWith('.'),
+    (f) => f.name.toLowerCase().endsWith('.wav') && !baseNameOf(f.name).startsWith('.'),
   );
 
   const buffers = new Map<string, AudioBuffer[]>();

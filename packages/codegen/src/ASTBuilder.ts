@@ -2,6 +2,8 @@
 // Converts a BladeConfig into a ProffieOS style AST (StyleNode tree).
 
 import type { StyleNode } from './types.js';
+import { editColorArgName, type EditColorKey } from './EditArgManager.js';
+import { readStops, sampleStops } from './emitters/runtimeVerbs.js';
 
 // ─── Local BladeConfig / RGB types ───
 // These are a subset mirror of the canonical types in @kyberstation/engine.
@@ -77,7 +79,7 @@ function rawNode(value: string): StyleNode {
 }
 
 function intNode(value: number): StyleNode {
-  return { type: 'integer', name: String(value), args: [] };
+  return { type: 'integer', name: String(Math.round(value)), args: [] };
 }
 
 function intTemplateNode(value: number): StyleNode {
@@ -112,6 +114,71 @@ function brighten(color: RGB, factor: number): RGB {
     g: Math.min(255, Math.round(color.g + (255 - color.g) * factor)),
     b: Math.min(255, Math.round(color.b + (255 - color.b) * factor)),
   };
+}
+
+// ─── Sin rate ───
+
+/** `Sin<Int<RPM>>`: ProffieOS counts cycles per MINUTE, not a period in ms. */
+function sinNode(cyclesPerMinute: number): StyleNode {
+  return templateNode('function', 'Sin', intTemplateNode(Math.max(1, Math.round(cyclesPerMinute))));
+}
+
+// ─── Moving color bands (aurora, prism) ───
+
+const DEFAULT_LED_COUNT = 144;
+const PRISM_HUES = [0, 120, 240];
+
+/** h 0-360, s and l 0-1. */
+function hslToRgb(h: number, s: number, l: number): RGB {
+  const a = s * Math.min(l, 1 - l);
+  const channel = (n: number) => {
+    const k = (n + h / 30) % 12;
+    return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+  };
+  return { r: channel(0), g: channel(8), b: channel(4) };
+}
+
+/**
+ * `Stripes<WIDTH, SPEED, …>` showing `cycles` runs of the color list along
+ * the blade, each moving one run toward the hilt per `seconds`. Constants
+ * from `styles/stripes.h`: a color is 341 units wide, an LED is
+ * 50000 / WIDTH units, and SPEED / 333 / 1024 units pass per microsecond.
+ */
+function bandsNode(config: BladeConfig, colors: RGB[], cycles: number, seconds: number): StyleNode {
+  const run = 341 * colors.length;
+  const leds = config.ledCount > 0 ? config.ledCount : DEFAULT_LED_COUNT;
+  const width = Math.max(1, Math.round((50000 * leds) / (run * Math.max(0.1, cycles))));
+  const speed = Number.isFinite(seconds) ? Math.round((run * 1024 * 333) / (seconds * 1e6)) : 0;
+  return templateNode('color', 'Stripes', intNode(width), intNode(speed), ...colors.map(rgbNode));
+}
+
+/** Most colors a stop list is resampled to; ProffieOS nests a Mix per color. */
+const MAX_GRADIENT_SAMPLES = 9;
+
+/**
+ * Colors for `Gradient<>`, which spaces them evenly from hilt to tip. Uses
+ * the fewest evenly spaced samples that land on every stop, else the most.
+ */
+function gradientStopColors(config: BladeConfig): RGB[] | null {
+  const stops = readStops(config, 'gradientStops');
+  if (stops.length < 2) return null;
+  const interpolation =
+    config.gradientInterpolation === 'smooth' || config.gradientInterpolation === 'step'
+      ? config.gradientInterpolation
+      : 'linear';
+  let samples = MAX_GRADIENT_SAMPLES;
+  if (interpolation === 'linear') {
+    for (let n = 2; n < MAX_GRADIENT_SAMPLES; n++) {
+      if (stops.every(({ position: p }) => Math.abs(p * (n - 1) - Math.round(p * (n - 1))) < 0.02)) {
+        samples = n;
+        break;
+      }
+    }
+  }
+  return Array.from({ length: samples }, (_, i) => {
+    const c = sampleStops(stops, i / (samples - 1), interpolation);
+    return { r: Math.round(c.r), g: Math.round(c.g), b: Math.round(c.b) };
+  });
 }
 
 // ─── Base Style Mapping ───
@@ -188,7 +255,8 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
       );
 
     case 'rotoscope':
-      // Mix<SwingSpeed<400>, Rgb, Mix<Sin<Int<3>>, Rgb, Rgb<brightened>>>
+      // Mix<SwingSpeed<400>, Rgb, Mix<Sin<Int<19>>, Rgb, Rgb<brightened>>>
+      // 19 RPM: RotoscopeStyle's sin(t * 2), one cycle per 3.14 s.
       return templateNode(
         'mix',
         'Mix',
@@ -197,19 +265,20 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         templateNode(
           'mix',
           'Mix',
-          templateNode(
-            'function',
-            'Sin',
-            intTemplateNode(3),
-          ),
+          sinNode((2 * 60) / (2 * Math.PI)),
           rgbNode(config.baseColor),
           rgbNode(brighten(config.baseColor, 0.6)),
         ),
       );
 
-    case 'gradient':
-      // Gradient<Rgb, Rgb_end>
-      return templateNode('color', 'Gradient', base, gradEnd);
+    case 'gradient': {
+      // Gradient<Rgb, Rgb_end>, or the user's own stops. The engine's slow
+      // drift along the blade has no ProffieOS equivalent; this one holds.
+      const stops = gradientStopColors(config);
+      return stops
+        ? templateNode('color', 'Gradient', ...stops.map(rgbNode))
+        : templateNode('color', 'Gradient', base, gradEnd);
+    }
 
     case 'darksaber':
       // Mandalorian Darksaber — 1D-hardware-accurate approximation of the
@@ -231,10 +300,10 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
     case 'sithFlicker': {
       // Sith Flicker — Vader / Inquisitor unstable-weapon flicker.
       // ProffieOS shape:
-      //   Mix<Sin<period_ms>, Mix<Int<floor>, Black, baseRgb>, baseRgb>
+      //   Mix<Sin<rpm>, Mix<Int<floor>, Black, baseRgb>, baseRgb>
       // Sin<> outputs a 0..32768 sine; Mix<Sin, dim, full> blends between
-      // the dim "floor" color and the full base color once per period_ms.
-      // period_ms = 1000 / flickerRate (Hz). floor = minBright * 32768.
+      // the dim "floor" color and the full base color once per cycle.
+      // rpm = flickerRate (Hz) * 60. floor = minBright * 32768.
       // Hardware-fidelity check (per docs/HARDWARE_FIDELITY_PRINCIPLE.md):
       // this template runs natively on real Proffieboard ProffieOS — no
       // visualizer-only fakes. The visualizer's `SithFlickerStyle` mirrors
@@ -244,14 +313,13 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         (config.flickerRate as number | undefined) ?? 5;
       const minBright =
         (config.flickerMinBright as number | undefined) ?? 0.1;
-      const periodMs = Math.round(1000 / Math.max(0.1, rate));
       const floorScalar = Math.round(
         Math.max(0, Math.min(1, minBright)) * 32768,
       );
       return templateNode(
         'mix',
         'Mix',
-        templateNode('function', 'Sin', intTemplateNode(periodMs)),
+        sinNode(Math.max(0.1, rate) * 60),
         templateNode(
           'mix',
           'Mix',
@@ -308,23 +376,22 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
 
     case 'tempoLock': {
       // Tempo Lock — BPM-locked brightness pulse. ProffieOS shape:
-      //   Mix<Sin<period_ms>, Mix<Int<floor>, Black, baseRgb>, baseRgb>
-      // period_ms = 60000 / BPM (one full sin cycle per beat).
+      //   Mix<Sin<BPM>, Mix<Int<floor>, Black, baseRgb>, baseRgb>
+      // Sin<> counts cycles per minute: one full cycle per beat.
       // floor = (1 - depth) * 32768 — dim color at trough.
       // Hardware-fidelity: same template family as Sith Flicker; just a
-      // different period mapping. Static-BPM only (modulation-driven BPM
+      // different rate mapping. Static-BPM only (modulation-driven BPM
       // is v1.2+ per the v0.15.x effects proposal open question 1).
       const bpm = (config.tempoBpm as number | undefined) ?? 120;
       const depth = (config.tempoDepth as number | undefined) ?? 0.5;
       const clampedBpm = Math.max(1, Math.min(300, bpm));
-      const periodMs = Math.round(60000 / clampedBpm);
       const floorScalar = Math.round(
         Math.max(0, Math.min(1, 1 - depth)) * 32768,
       );
       return templateNode(
         'mix',
         'Mix',
-        templateNode('function', 'Sin', intTemplateNode(periodMs)),
+        sinNode(clampedBpm),
         templateNode(
           'mix',
           'Mix',
@@ -367,7 +434,9 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
       );
 
     case 'crystalShatter':
-      // Stripes<3000,-2000,Rgb,Mix<Sin<Int<5>>,Rgb,White>,Rgb>
+      // Stripes<3000,-2000,Rgb,Mix<Sin<Int<60>>,Rgb,White>,Rgb>
+      // 60 RPM: CrystalShatterStyle re-rolls its facets twice a second, so
+      // a bright-dim pair takes a second.
       return templateNode(
         'color',
         'Stripes',
@@ -377,15 +446,29 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         templateNode(
           'mix',
           'Mix',
-          templateNode('function', 'Sin', intTemplateNode(5)),
+          sinNode(60),
           rgbNode(config.baseColor),
           rawNode('White'),
         ),
         rgbNode(config.baseColor),
       );
 
-    case 'aurora':
-      return rawNode('Rainbow');
+    case 'aurora': {
+      // Base color blended half-and-half with an 80% / 55% hue that swings
+      // over a 100-degree arc from `base.r`, as AuroraStyle does. Its main
+      // wave is sin(pos * waves * 2 + t * drift * 3).
+      const waves = (config.waveCount as number | undefined) ?? 3;
+      const drift = (config.driftSpeed as number | undefined) ?? 0.5;
+      const [low, mid, high] = [15, 50, 85].map((offset) => {
+        const hue = hslToRgb((config.baseColor.r + offset) % 360, 0.8, 0.55);
+        return {
+          r: Math.round((config.baseColor.r + hue.r) / 2),
+          g: Math.round((config.baseColor.g + hue.g) / 2),
+          b: Math.round((config.baseColor.b + hue.b) / 2),
+        };
+      });
+      return bandsNode(config, [low, mid, high, mid], waves / Math.PI, (2 * Math.PI) / (drift * 3));
+    }
 
     case 'cinder':
       // Mix<SwingSpeed<300>,StyleFire<Rgb,Rgb<255,100,0>,0,2>,Rgb>
@@ -404,8 +487,14 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         rgbNode(config.baseColor),
       );
 
-    case 'prism':
-      return rawNode('Rainbow');
+    case 'prism': {
+      // PrismStyle's hue wheel (90% / 55%), `facets / 6` turns along the
+      // blade, one turn per 6 s. ProffieOS's own Rainbow takes 0.34 s.
+      const facets = (config.facets as number | undefined) ?? 6;
+      const rotation = (config.rotationSpeed as number | undefined) ?? 1;
+      const wheel = PRISM_HUES.map((hue) => hslToRgb(hue, 0.9, 0.55));
+      return bandsNode(config, wheel, facets / 6, 6 / rotation);
+    }
 
     case 'imageScroll': {
       // Sample image at evenly-spaced columns, emit as multi-stop Gradient<>
@@ -420,7 +509,7 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
       const midRow = Math.floor(imgH / 2);
       const sampleColors: StyleNode[] = [];
       for (let i = 0; i < sampleCount; i++) {
-        const col = Math.floor((i / (sampleCount - 1)) * (imgW - 1));
+        const col = Math.floor((i / Math.max(1, sampleCount - 1)) * (imgW - 1));
         const idx = (midRow * imgW + col) * 3;
         const color: RGB = {
           r: imgData[idx] ?? 0,
@@ -429,6 +518,7 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         };
         sampleColors.push(rgbNode(color));
       }
+      if (sampleColors.length === 1) return sampleColors[0]!;
       return templateNode('color', 'Gradient', ...sampleColors);
     }
 
@@ -536,9 +626,10 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
       // CrystalShatter but with longer period + sin-gated brightness
       // instead of static-white crack):
       //   Stripes<2000,-1500, baseColor,
-      //          Mix<Sin<Int<3>>, baseColor, brightenedBase>,
+      //          Mix<Sin<Int<54>>, baseColor, brightenedBase>,
       //          baseColor>
-      // 3-second sin period synchronously pulses every "shard" segment;
+      // 54 RPM is the middle of ShatterStyle's 0.3-1.5 Hz per-shard rates;
+      // it synchronously pulses every "shard" segment;
       // negative scroll direction gives the crack-lines-at-boundaries
       // look without needing per-segment noise.
       return templateNode(
@@ -550,7 +641,7 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         templateNode(
           'mix',
           'Mix',
-          templateNode('function', 'Sin', intTemplateNode(3)),
+          sinNode(0.9 * 60),
           rgbNode(config.baseColor),
           rgbNode(brighten(config.baseColor, 0.7)),
         ),
@@ -560,8 +651,9 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
     case 'neutron':
       // Neutron — fast bright point bouncing along the blade with
       // phosphor-persistence trail. ProffieOS shape:
-      //   Mix<Sin<Int<800>>, Mix<Int<8000>, Black, baseColor>, White>
-      // 800ms sin period gives the bounce timing; outer Mix toggles
+      //   Mix<Sin<Int<90>>, Mix<Int<8000>, Black, baseColor>, White>
+      // NeutronStyle crosses the blade `neutronSpeed` (1.5) times a second,
+      // so 90 RPM pulses once per crossing; outer Mix toggles
       // between dim base (8000/32768 ≈ 25%) and white at sin peaks
       // for the "neutron passing through" highlight. Real-hardware
       // approximation of the 1D-canvas neutron — the canvas style's
@@ -569,7 +661,7 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
       return templateNode(
         'mix',
         'Mix',
-        templateNode('function', 'Sin', intTemplateNode(800)),
+        sinNode(((config.neutronSpeed as number | undefined) ?? 1.5) * 60),
         templateNode(
           'mix',
           'Mix',
@@ -606,12 +698,11 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
     case 'gravity':
       // Gravity — color pools toward the down-pointing end of the blade.
       // ProffieOS shape uses BladeAngle<> as the modulator:
-      //   Mix<BladeAngle<>, GradientHiltBright, GradientTipBright>
-      // BladeAngle<> outputs 0..32768 based on tilt (0 = pommel up,
-      // 32768 = blade tip up). When blade points down, BladeAngle is
-      // high so Mix favors the GradientTipBright side (pool at tip);
-      // when blade points up, BladeAngle is low so Mix favors
-      // GradientHiltBright. This is the same composer pattern used by
+      //   Mix<BladeAngle<>, GradientTipBright, GradientHiltBright>
+      // BladeAngle<> is 0 pointing straight down and 32768 straight up
+      // (functions/blade_angle.h). Pointing down picks Mix's first color
+      // (pool at the tip), pointing up its second (pool at the hilt).
+      // This is the same composer pattern used by
       // `bladeCharge`. Sigma + EMA smoothing in the canvas style aren't
       // representable here; the approximation is "directional pool"
       // without the smoothing.
@@ -626,8 +717,8 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
           'mix',
           'Mix',
           templateNode('function', 'BladeAngle'),
-          templateNode('color', 'Gradient', rgbNode(bright), rgbNode(dim)),
           templateNode('color', 'Gradient', rgbNode(dim), rgbNode(bright)),
+          templateNode('color', 'Gradient', rgbNode(bright), rgbNode(dim)),
         );
       }
 
@@ -635,12 +726,14 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
       // Moiré — interference pattern from two overlapping frequency
       // grids. The canvas style multiplies two sines at slightly
       // different frequencies. ProffieOS shape:
-      //   Mix<Sin<Int<5000>>, dimBase, Mix<Sin<Int<4500>>, base, brightenedBase>>
-      // Two sin periods (5000 + 4500 ms) yield slow beating interference.
+      //   Mix<Sin<Int<6>>, dimBase, Mix<Sin<Int<5>>, base, brightenedBase>>
+      // MoireStyle drifts its two grids at 0.5x and 0.4x of the wave speed
+      // (0.1 and 0.08 Hz by default): slow beating interference.
       // The nested Mix multiplies (not literally — ProffieOS Mix is
       // linear) but the resulting visual pattern is the honest moiré
       // approximation for 1D Neopixel hardware.
       {
+        const drift = ((config.spatialWaveSpeed as number | undefined) ?? 20) / 100;
         const dim = {
           r: Math.round(config.baseColor.r * 0.06),
           g: Math.round(config.baseColor.g * 0.06),
@@ -649,12 +742,12 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         return templateNode(
           'mix',
           'Mix',
-          templateNode('function', 'Sin', intTemplateNode(5000)),
+          sinNode(drift * 0.5 * 60),
           rgbNode(dim),
           templateNode(
             'mix',
             'Mix',
-            templateNode('function', 'Sin', intTemplateNode(4500)),
+            sinNode(drift * 0.4 * 60),
             rgbNode(config.baseColor),
             rgbNode(brighten(config.baseColor, 0.5)),
           ),
@@ -818,37 +911,91 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
   }
 }
 
+// ─── Shimmer ───
+
+/**
+ * Largest LED-to-LED step of the shimmer noise (32768 = full range). Gives
+ * ripples of about 15 LEDs, like the engine styles; smaller steps make the
+ * whole blade flicker at once.
+ */
+const SHIMMER_GRADE = 12000;
+
+/** Engine styles that dim each LED by up to `shimmer`. */
+const SHIMMER_DIMS: ReadonlySet<string> = new Set([
+  'stable',
+  'unstable',
+  'gradient',
+  'painted',
+  'prism',
+]);
+
+/**
+ * `AlphaL<Color, Scale<BrownNoiseF<Int<grade>>, Int<0>, Int<shimmer>>>` right
+ * above the base style, or null when the style shows no shimmer. The other
+ * engine styles ignore `shimmer` (gravity's ±12% of it is not visible), so
+ * they get no layer and cost no flash.
+ */
+function buildShimmerLayer(config: BladeConfig): StyleNode | null {
+  const amount = Math.round(clamp01(config.shimmer) * 32768);
+  if (!(amount > 0)) return null;
+
+  let toward: StyleNode;
+  if (SHIMMER_DIMS.has(config.style)) {
+    toward = rawNode('Black');
+  } else if (config.style === 'rotoscope') {
+    // RotoscopeStyle shimmers toward its brighter core instead.
+    const { r, g, b } = config.baseColor;
+    toward = rgbNode({ r: Math.min(255, r + 80), g: Math.min(255, g + 80), b: Math.min(255, b + 80) });
+  } else {
+    return null;
+  }
+  return templateNode(
+    'template',
+    'AlphaL',
+    toward,
+    templateNode(
+      'function',
+      'Scale',
+      templateNode('function', 'BrownNoiseF', intTemplateNode(SHIMMER_GRADE)),
+      intTemplateNode(0),
+      intTemplateNode(amount),
+    ),
+  );
+}
+
+// ─── Preon ───
+
+/**
+ * Preon flash, fired by ProffieOS on EFFECT_PREON just before ignition:
+ *   TransitionEffectL<TrConcat<TrInstant, Rgb<preon>, TrFade<ms>>, EFFECT_PREON>
+ *
+ * Goes ABOVE InOutTrL: the blade is still off during preon, and InOutTrL
+ * paints everything below it black.
+ */
+function buildPreonLayer(config: BladeConfig): StyleNode | null {
+  if (!config.preonEnabled) return null;
+  return templateNode(
+    'template',
+    'TransitionEffectL',
+    templateNode(
+      'transition',
+      'TrConcat',
+      rawNode('TrInstant'),
+      rgbNode(config.preonColor ?? config.baseColor),
+      templateNode('transition', 'TrFade', intNode(config.preonMs ?? 300)),
+    ),
+    rawNode('EFFECT_PREON'),
+  );
+}
+
 // ─── Effect Layers ───
+
+const DEFAULT_DRAG_COLOR: RGB = { r: 255, g: 150, b: 0 };
+const DEFAULT_LIGHTNING_COLOR: RGB = { r: 100, g: 100, b: 255 };
+const DEFAULT_MELT_COLOR: RGB = { r: 255, g: 200, b: 0 };
 
 function buildEffectLayers(config: BladeConfig): StyleNode[] {
   const layers: StyleNode[] = [];
-
-  // ── Preon (ProffieOS 7+) ──
-  // TransitionEffectL fires the wrapped transition on an EFFECT_PREON event,
-  // which ProffieOS raises automatically before ignition when the preon
-  // style layer is present. Shape:
-  //   TransitionEffectL<
-  //     TrConcat<TrInstant, Rgb<preonColor>, TrFade<preonMs>>,
-  //     EFFECT_PREON
-  //   >
-  if (config.preonEnabled) {
-    const preonColor = config.preonColor ?? config.baseColor;
-    const preonMs = config.preonMs ?? 300;
-    layers.push(
-      templateNode(
-        'template',
-        'TransitionEffectL',
-        templateNode(
-          'transition',
-          'TrConcat',
-          rawNode('TrInstant'),
-          rgbNode(preonColor),
-          templateNode('transition', 'TrFade', intNode(preonMs)),
-        ),
-        rawNode('EFFECT_PREON'),
-      ),
-    );
-  }
 
   // ── Stab layer (v0.10.0) ──
   // Stab is not emitted in the baseline preset output. When `stabPosition`
@@ -983,7 +1130,7 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
   // When `dragPosition` is set, wrap the LockupTrL in AlphaL<..., Bump<>>
   // so drag energy concentrates at the placed position rather than
   // covering the entire blade contact zone.
-  const dragColor = config.dragColor ?? { r: 255, g: 150, b: 0 };
+  const dragColor = config.dragColor ?? DEFAULT_DRAG_COLOR;
   const dragLayer = templateNode(
     'template',
     'LockupTrL',
@@ -1013,7 +1160,7 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
   }
 
   // Lightning block lockup
-  const lightningColor = config.lightningColor ?? { r: 100, g: 100, b: 255 };
+  const lightningColor = config.lightningColor ?? DEFAULT_LIGHTNING_COLOR;
   layers.push(
     templateNode(
       'template',
@@ -1034,26 +1181,27 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
   );
 
   // Melt lockup
-  const meltColor = config.meltColor ?? { r: 255, g: 200, b: 0 };
+  const meltColor = config.meltColor ?? DEFAULT_MELT_COLOR;
   const meltLayer = templateNode(
     'template',
     'LockupTrL',
+    // Only the tip melts. AlphaL leaves the rest of the blade showing; a
+    // Mix with Black would blank it.
     templateNode(
-      'mix',
-      'Mix',
-      templateNode(
-        'function',
-        'SmoothStep',
-        intTemplateNode(26000),
-        intTemplateNode(4000),
-      ),
-      rawNode('Black'),
+      'template',
+      'AlphaL',
       templateNode(
         'mix',
         'Mix',
         templateNode('function', 'NoisySoundLevel'),
         rgbNode(meltColor),
         rawNode('White'),
+      ),
+      templateNode(
+        'function',
+        'SmoothStep',
+        intTemplateNode(26000),
+        intTemplateNode(4000),
       ),
     ),
     rawNode('TrInstant'),
@@ -1097,12 +1245,36 @@ import { positionToProffie, clamp01 } from './astBinding.js';
  * fall back to the single-mode transition map lookup.
  *
  * Emitted shape (dual mode):
- *   TrSelect<BladeAngle<>, downTransition, upTransition>
+ *   TrSelect<Scale<IsLessThan<BladeAngle<>,Int<T>>,Int<1>,Int<0>>, down, up>
  *
- * Where `downTransition` is used when the blade is pointed down (angle below
- * threshold) and `upTransition` when angled up. Matches Fett263's behaviour
- * when `DUAL_MODE_IGNITION` / `DUAL_MODE_RETRACTION` defines are active.
+ * Where `down` is used when the blade is pointed below the threshold and
+ * `up` above it. TrSelect takes an index (value % count), so the angle has
+ * to be turned into 0 or 1 first: a raw BladeAngle<> would pick whichever
+ * transition matched the angle's lowest bit.
  */
+
+/** Same default as `BladeEngine.resolveSegmentIgnition`. */
+const DEFAULT_ANGLE_THRESHOLD = 0.3;
+
+/** 0 while the blade points below the configured threshold, 1 above it. */
+function buildUpDownSelector(config: BladeConfig): StyleNode {
+  // Editor angle -1 (down) … 1 (up) → BladeAngle<> 0 … 32768.
+  const configured = config.ignitionAngleThreshold;
+  const angle = typeof configured === 'number' ? configured : DEFAULT_ANGLE_THRESHOLD;
+  const threshold = Math.round(clamp01((angle + 1) / 2) * 32768);
+  return templateNode(
+    'function',
+    'Scale',
+    templateNode(
+      'function',
+      'IsLessThan',
+      templateNode('function', 'BladeAngle'),
+      intTemplateNode(threshold),
+    ),
+    intTemplateNode(1),
+    intTemplateNode(0),
+  );
+}
 
 function buildIgnitionTransition(config: BladeConfig): StyleNode {
   if (config.dualModeIgnition && (config.ignitionUp || config.ignitionDown)) {
@@ -1117,7 +1289,7 @@ function buildIgnitionTransition(config: BladeConfig): StyleNode {
     return templateNode(
       'transition',
       'TrSelect',
-      templateNode('function', 'BladeAngle'),
+      buildUpDownSelector(config),
       down,
       up,
     );
@@ -1138,7 +1310,7 @@ function buildRetractionTransition(config: BladeConfig): StyleNode {
     return templateNode(
       'transition',
       'TrSelect',
-      templateNode('function', 'BladeAngle'),
+      buildUpDownSelector(config),
       down,
       up,
     );
@@ -1155,6 +1327,7 @@ function buildRetractionTransition(config: BladeConfig): StyleNode {
  *   StylePtr<
  *     Layers<
  *       BaseStyle,
+ *       AlphaL<...>       (shimmer, when the style has any)
  *       BlastL<...>,
  *       SimpleClashL<...>,
  *       LockupTrL<...>  (normal)
@@ -1162,11 +1335,12 @@ function buildRetractionTransition(config: BladeConfig): StyleNode {
  *       LockupTrL<...>  (lightning)
  *       LockupTrL<...>  (melt)
  *       InOutTrL<ignition, retraction>
+ *       TransitionEffectL<..., EFFECT_PREON>  (when preon is on)
  *     >
  *   >()
  */
 export interface BuildOptions {
-  /** Enable Fett263 Edit Mode wrapping (RgbArg/IntArg) */
+  /** Wrap the editable colors in RgbArg for Fett263 Edit Mode. */
   editMode?: boolean;
 }
 
@@ -1184,91 +1358,105 @@ export function buildAST(config: BladeConfig, options?: BuildOptions): StyleNode
     retractionTr,
   );
 
-  // Layers<base, effects..., InOutTrL>
+  const shimmerLayer = buildShimmerLayer(config);
+  const preonLayer = buildPreonLayer(config);
+
+  // Layers<base, shimmer?, effects..., InOutTrL, preon?>
   const layersNode = templateNode(
     'template',
     'Layers',
     baseStyle,
+    ...(shimmerLayer ? [shimmerLayer] : []),
     ...effectLayers,
     inOutLayer,
+    ...(preonLayer ? [preonLayer] : []),
   );
 
-  // StylePtr<Layers<...>>()
-  let stylePtrNode: StyleNode = {
+  // StylePtr<Layers<...>>(), with colors as RgbArg in Edit Mode
+  return {
     type: 'wrapper',
     name: 'StylePtr',
-    args: [layersNode],
+    args: [options?.editMode ? wrapEditModeArgs(layersNode, config) : layersNode],
   };
-
-  // Wrap colors in RgbArg for Edit Mode
-  if (options?.editMode) {
-    stylePtrNode = wrapEditModeArgs(stylePtrNode, config);
-  }
-
-  return stylePtrNode;
 }
 
 // ─── Edit Mode Wrapping ───
+//
+// Every use of an editable color becomes `RgbArg<X_COLOR_ARG, Rgb<…>>`.
+// Which argument depends on the layer the color sits in, not on its value:
+// two roles may share a color, and one role may use its color many times.
 
-// Each entry gets its own unique RgbArg index (1-based), even if
-// two config colors have the same RGB value.
-const EDIT_COLOR_ORDER = [
-  'baseColor',    // ARG 1
-  'blastColor',   // ARG 2
-  'clashColor',   // ARG 3
-  'lockupColor',  // ARG 4
-];
+type EditableColor = readonly [color: RGB | undefined, configKey: EditColorKey];
 
-interface ColorArgEntry {
-  key: string; // "r,g,b"
-  argIndex: number;
-  consumed: boolean;
-}
+const LOCKUP_ROLES: Readonly<Record<string, EditColorKey>> = {
+  'SaberBase::LOCKUP_NORMAL': 'lockupColor',
+  'SaberBase::LOCKUP_DRAG': 'dragColor',
+  'SaberBase::LOCKUP_LIGHTNING_BLOCK': 'lightningColor',
+  'SaberBase::LOCKUP_MELT': 'meltColor',
+};
 
-function colorKey(node: StyleNode): string | null {
-  if (node.name !== 'Rgb' || node.args.length !== 3) return null;
-  return node.args.map((a) => a.name).join(',');
-}
-
-function wrapEditModeArgs(root: StyleNode, config: BladeConfig): StyleNode {
-  // Build an ordered list of color entries; each position gets its own
-  // arg index regardless of whether the RGB value is shared with another.
-  const entries: ColorArgEntry[] = [];
-  let nextIndex = 1;
-
-  for (const field of EDIT_COLOR_ORDER) {
-    const color = config[field] as RGB | undefined;
-    if (color) {
-      entries.push({
-        key: `${color.r},${color.g},${color.b}`,
-        argIndex: nextIndex,
-        consumed: false,
-      });
-    }
-    nextIndex++;
+/** The editable role of an effect layer, or null if it has none. */
+function editRoleOf(layer: StyleNode): EditColorKey | null {
+  switch (layer.name) {
+    case 'BlastL':
+      return 'blastColor';
+    case 'SimpleClashL':
+      return 'clashColor';
+    case 'ResponsiveLockupL':
+      return 'lockupColor';
+    case 'LockupTrL':
+      return LOCKUP_ROLES[layer.args[3]?.name ?? ''] ?? null;
+    case 'TransitionEffectL':
+      return layer.args[1]?.name === 'EFFECT_PREON' ? 'preonColor' : 'stabColor';
+    case 'AlphaL': // spatial placement wraps the layer proper
+      return layer.args[0] ? editRoleOf(layer.args[0]) : null;
+    default:
+      return null;
   }
-
-  // Recursively wrap Rgb nodes, consuming entries in order so that
-  // duplicate color values each get their own unique arg index.
-  return wrapNode(root, entries);
 }
 
-function wrapNode(node: StyleNode, entries: ColorArgEntry[]): StyleNode {
-  // Check if this is an Rgb<r,g,b> node that matches an unconsumed entry
-  const ck = colorKey(node);
-  if (ck !== null) {
-    const match = entries.find((e) => !e.consumed && e.key === ck);
-    if (match) {
-      match.consumed = true;
-      // RgbArg<index, Rgb<r,g,b>>
-      return templateNode('color', 'RgbArg', intNode(match.argIndex), node);
-    }
+/** Wrap every `Rgb<>` below `node` that shows one of `colors`. */
+function wrapColors(node: StyleNode, colors: readonly EditableColor[]): StyleNode {
+  if (node.name === 'Rgb' && node.args.length === 3) {
+    const shown = node.args.map((a) => a.name).join(',');
+    const match = colors.find(([c]) => c && `${c.r},${c.g},${c.b}` === shown);
+    return match
+      ? templateNode('color', 'RgbArg', rawNode(editColorArgName(match[1])), node)
+      : node;
   }
-
-  // Recurse into children
   if (node.args.length === 0) return node;
-  const newArgs = node.args.map((a) => wrapNode(a, entries));
-  return { ...node, args: newArgs };
+  return { ...node, args: node.args.map((a) => wrapColors(a, colors)) };
+}
+
+/** Wrap all colors of an effect layer; its fixed accents stay literal. */
+function wrapEffectLayer(layer: StyleNode, config: BladeConfig): StyleNode {
+  const role = editRoleOf(layer);
+  if (role === null) return layer;
+  const roleColors: Record<string, RGB | undefined> = {
+    blastColor: config.blastColor,
+    clashColor: config.clashColor,
+    lockupColor: config.lockupColor,
+    dragColor: config.dragColor ?? DEFAULT_DRAG_COLOR,
+    lightningColor: config.lightningColor ?? DEFAULT_LIGHTNING_COLOR,
+    meltColor: config.meltColor ?? DEFAULT_MELT_COLOR,
+    preonColor: config.preonColor ?? config.baseColor,
+    stabColor: config.clashColor, // the stab flash borrows the clash color
+  };
+  return wrapColors(layer, [[roleColors[role], role]]);
+}
+
+/** `layers` is the `Layers<>` node built by `buildAST`. */
+function wrapEditModeArgs(layers: StyleNode, config: BladeConfig): StyleNode {
+  const [base, ...rest] = layers.args;
+  if (!base) return layers;
+  const baseColors: EditableColor[] = [
+    [config.baseColor, 'baseColor'],
+    [config.gradientEnd, 'gradientEnd'],
+  ];
+  return {
+    ...layers,
+    args: [wrapColors(base, baseColors), ...rest.map((l) => wrapEffectLayer(l, config))],
+  };
 }
 
 export type { BladeConfig, RGB };

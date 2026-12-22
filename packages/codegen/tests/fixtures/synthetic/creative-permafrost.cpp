@@ -5,7 +5,7 @@ StylePtr<
       -2000,
       Rgb<150,200,255>,
       Mix<
-        Sin<Int<5>>,
+        Sin<Int<60>>,
         Rgb<150,200,255>,
         White
       >,
@@ -47,16 +47,15 @@ StylePtr<
       SaberBase::LOCKUP_LIGHTNING_BLOCK
     >,
     LockupTrL<
-      Mix<
-        SmoothStep<
-          Int<26000>,
-          Int<4000>
-        >,
-        Black,
+      AlphaL<
         Mix<
           NoisySoundLevel,
           Rgb<255,200,0>,
           White
+        >,
+        SmoothStep<
+          Int<26000>,
+          Int<4000>
         >
       >,
       TrInstant,

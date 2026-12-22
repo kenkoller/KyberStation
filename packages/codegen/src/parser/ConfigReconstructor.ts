@@ -101,6 +101,8 @@ export interface ReconstructedConfig {
   lockupPosition?: number;
   /** Spatial lockup size (radius) 0..1 recovered from `ResponsiveLockupL<>` SIZE. */
   lockupRadius?: number;
+  /** Shimmer 0..1 recovered from the `AlphaL<…, Scale<BrownNoiseF<…>, …>>` layer. */
+  shimmer?: number;
   /** True when a `TransitionEffectL<..., EFFECT_PREON>` layer is present. */
   preonEnabled?: boolean;
   /** Preon colour recovered from the preon layer's Rgb node. */
@@ -268,6 +270,25 @@ const COLOR_CHANGE_WRAPPERS = new Set([
   'ColorChangeL',
 ]);
 
+/** `Stripes<W, S, …>` over the evenly spaced hue wheel `prism` emits. */
+function isPrismWheel(stripes: StyleNode): boolean {
+  const colors = stripes.args.slice(2).map((c) => c.args.map((a) => Number(a.name)));
+  // Red, green and blue of equal strength, in that order.
+  return (
+    colors.length === 3 &&
+    colors.every((c, i) => c.length === 3 && c.every((v, ch) => (ch === i) === (v > 200)))
+  );
+}
+
+/** Four plain colors of which the 2nd and 4th are the same. */
+function isAuroraBands(stripes: StyleNode): boolean {
+  const colors = stripes.args.slice(2);
+  const show = (c: StyleNode) => c.args.map((a) => a.name).join(',');
+  return (
+    colors.length === 4 && colors.every((c) => c.name === 'Rgb') && show(colors[1]!) === show(colors[3]!)
+  );
+}
+
 /**
  * Detect the base style from the AST root pattern.
  *
@@ -295,7 +316,8 @@ const COLOR_CHANGE_WRAPPERS = new Set([
  *        - `Mix<SwingSpeed<400>,...>` → rotoscope
  *        - `Mix<SwingSpeed<300>, StyleFire<>, ...>` → cinder
  *        - `Gradient<>`             → gradient (2 args) / painted (more args)
- *        - `Rainbow`                → aurora (prism collides; we always return aurora)
+ *        - `Stripes` of 3 wheel hues → prism; of 4 (low, mid, high, mid) → aurora
+ *        - `Rainbow`                → aurora (what aurora and prism used to emit)
  */
 function detectStyle(node: StyleNode): { style: string; confidence: number } {
   // Pre-OS7 legacy wrappers describe the WHOLE style — handle them BEFORE
@@ -332,7 +354,10 @@ function detectStyle(node: StyleNode): { style: string; confidence: number } {
 
   if (name === 'AudioFlicker') return { style: 'stable', confidence: 0.9 };
   if (name === 'HumpFlicker') return { style: 'stable', confidence: 0.8 };
-  if (name === 'BrownNoiseFlicker') return { style: 'stable', confidence: 0.85 };
+  if (name === 'BrownNoiseFlicker') {
+    // Over a Gradient it may be candle or mirage.
+    return { style: 'stable', confidence: core.args[0]?.name === 'Gradient' ? 0.5 : 0.85 };
+  }
   if (name === 'RandomFlicker') return { style: 'stable', confidence: 0.8 };
   if (name === 'RandomPerLEDFlicker') return { style: 'unstable', confidence: 0.75 };
 
@@ -347,7 +372,9 @@ function detectStyle(node: StyleNode): { style: string; confidence: number } {
     // fire: 2nd arg is a plain Rgb (the hardcoded {255,200,50} default or
     // user-tuned), FireConfig first arg = 2.
     if (secondArg?.name === 'Rgb' && fireConfigFirstArg === 2) {
-      return { style: 'fire', confidence: 0.95 };
+      // Fire's own edge color is fixed; another one may be ember.
+      const edge = secondArg.args.map((a) => a.name).join(',');
+      return { style: 'fire', confidence: edge === '255,200,50' ? 0.95 : 0.6 };
     }
     // plasma: FireConfig<4,...>
     if (fireConfigFirstArg === 4) {
@@ -376,6 +403,8 @@ function detectStyle(node: StyleNode): { style: string; confidence: number } {
     if (t0 === 3000 && t1 === -2000) {
       return { style: 'crystalShatter', confidence: 0.9 };
     }
+    if (isPrismWheel(core)) return { style: 'prism', confidence: 0.8 };
+    if (isAuroraBands(core)) return { style: 'aurora', confidence: 0.7 };
     // Unknown Stripes timing — prefer photon (more common community use).
     return { style: 'photon', confidence: 0.5 };
   }
@@ -392,7 +421,10 @@ function detectStyle(node: StyleNode): { style: string; confidence: number } {
     const first = core.args[0];
     if (first?.name === 'SwingSpeed') {
       const speed = extractInt(first.args[0]);
-      if (speed === 400) return { style: 'rotoscope', confidence: 0.9 };
+      if (speed === 400) {
+        // Between two Stripes it is torrent rather than rotoscope.
+        return { style: 'rotoscope', confidence: core.args[1]?.name === 'Stripes' ? 0.5 : 0.9 };
+      }
       if (speed === 300) return { style: 'cinder', confidence: 0.9 };
       // Unknown SwingSpeed — prefer rotoscope (more common pattern).
       return { style: 'rotoscope', confidence: 0.5 };
@@ -422,7 +454,7 @@ function detectStyle(node: StyleNode): { style: string; confidence: number } {
     return { style: 'gradient', confidence: 0.85 };
   }
 
-  // Rainbow: aurora and prism emit the same node. Pick aurora as canonical.
+  // Exports before 2026-12 emitted this for both aurora and prism.
   if (name === 'Rainbow') return { style: 'aurora', confidence: 0.6 };
 
   if (name === 'Rgb') return { style: 'stable', confidence: 0.6 };
@@ -665,6 +697,17 @@ function resolveSpatialLockup(ast: StyleNode): {
   const position = (top + bottom) / 2 / 32768;
   const radius = size / 32768;
   return { lockupPosition: position, lockupRadius: radius };
+}
+
+/** Inverse of `buildShimmerLayer` (ASTBuilder.ts). */
+function resolveShimmer(ast: StyleNode): number | undefined {
+  const [layer] = findNodes(
+    ast,
+    (n) =>
+      n.name === 'AlphaL' && n.args[1]?.name === 'Scale' && n.args[1].args[0]?.name === 'BrownNoiseF',
+  );
+  const amount = layer ? extractInt(layer.args[1]?.args[2]) : null;
+  return amount === null ? undefined : Math.round((amount / 32768) * 1000) / 1000;
 }
 
 /**
@@ -1206,6 +1249,8 @@ export function reconstructConfig(ast: StyleNode): ReconstructedConfig {
   // Spatial lockup params from ResponsiveLockupL<>, if present.
   const spatialLockup = resolveSpatialLockup(ast);
 
+  const shimmer = resolveShimmer(ast);
+
   // Preon config from TransitionEffectL<..., EFFECT_PREON>, if present.
   const preon = resolvePreon(ast);
 
@@ -1297,6 +1342,7 @@ export function reconstructConfig(ast: StyleNode): ReconstructedConfig {
     preonEnabled: preon.preonEnabled,
     preonColor: preon.preonColor,
     preonMs: preon.preonMs,
+    ...(shimmer !== undefined ? { shimmer } : {}),
     blastPosition: spatialBlast.blastPosition,
     blastRadius: spatialBlast.blastRadius,
     dragPosition: lockupFamily.dragPosition,

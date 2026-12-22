@@ -12,10 +12,10 @@ import type { RGB, StyleContext } from '../types.js';
  * `trigger()` / `release()` / `isActive()`). Implementing as a style means it
  * composes correctly with combat effects (clash flashes still appear over
  * the BPM-driven base) and the codegen pattern stays simple — a single
- * `Mix<Sin<period_ms>, dimRgb, fullRgb>` template.
+ * `Mix<Sin<BPM>, dimRgb, fullRgb>` template.
  *
  * Hardware-fidelity check: ProffieOS emits this as
- *   `Mix<Sin<period_ms>, Mix<Int<minScalar>, Black, baseRgb>, baseRgb>`
+ *   `Mix<Sin<BPM>, Mix<Int<minScalar>, Black, baseRgb>, baseRgb>`
  * where `period_ms = 60000 / BPM` (one full sin cycle per beat). See the
  * codegen entry in `packages/codegen/src/ASTBuilder.ts`.
  *
@@ -62,7 +62,7 @@ export class TempoLockStyle extends BaseStyle {
  *   - At depth=0.5 (default): brightness oscillates 0.5..1.0 each beat
  *   - At depth=1: brightness oscillates 0..1 each beat
  *
- * The formula matches what ProffieOS `Mix<Sin<period_ms>, ...>` produces:
+ * The formula matches what ProffieOS `Mix<Sin<BPM>, ...>` produces:
  * a smooth sine-driven mix between the dim color and full color, one full
  * cycle per beat (period_ms = 60000 / bpm).
  */

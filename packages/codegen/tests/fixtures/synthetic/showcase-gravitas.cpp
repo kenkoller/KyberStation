@@ -2,7 +2,7 @@
 //
 // This blade carries 4 live-modulation bindings in KyberStation's editor.
 // Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,
-// Sin<...>, etc.) so the flashed saber reacts in real time. Bindings
+// PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings
 // that don't fit a current template slot snapshot to a static value.
 //
 // Snapshotted to static values (source -> target * combinator * amount -> snapshot):
@@ -19,14 +19,14 @@
 StylePtr<
   Layers<
     Mix<
-      BladeAngle,
-      Gradient<
-        Rgb<185,201,249>,
-        Rgb<24,36,72>
-      >,
+      BladeAngle<>,
       Gradient<
         Rgb<24,36,72>,
         Rgb<185,201,249>
+      >,
+      Gradient<
+        Rgb<185,201,249>,
+        Rgb<24,36,72>
       >
     >,
     BlastL<
@@ -65,16 +65,15 @@ StylePtr<
       SaberBase::LOCKUP_LIGHTNING_BLOCK
     >,
     LockupTrL<
-      Mix<
-        SmoothStep<
-          Int<26000>,
-          Int<4000>
-        >,
-        Black,
+      AlphaL<
         Mix<
           NoisySoundLevel,
           Rgb<255,200,0>,
           White
+        >,
+        SmoothStep<
+          Int<26000>,
+          Int<4000>
         >
       >,
       TrInstant,
@@ -84,8 +83,9 @@ StylePtr<
     InOutTrL<
       TrFade<580>,
       TrConcat<
-        TrFade<504>,
-        TrFade<216>
+        TrWipe<720>,
+        Black,
+        TrInstant
       >
     >
   >

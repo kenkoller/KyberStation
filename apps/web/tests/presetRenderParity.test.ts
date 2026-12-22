@@ -131,6 +131,8 @@ interface Measurement {
   onMean: [number, number, number] | null;
   /** Brightness at the first IGNITING frame with extension ≥ 0.4, vs ON. */
   midIgnitionRatio: number | null;
+  /** Lit LEDs in that same frame, vs ON. */
+  midIgnitionLitRatio: number | null;
   lockupChangedLeds: number;
   /** Sum of |Δ| between the lockup engine and the reference after release + fade. */
   lockupResidue: number;
@@ -171,6 +173,7 @@ function measure(preset: Preset, presetIndex: number, rng: SeededRandom): Measur
     on: null,
     onMean: null,
     midIgnitionRatio: null,
+    midIgnitionLitRatio: null,
     lockupChangedLeds: 0,
     lockupResidue: 0,
     midRetractionRatio: null,
@@ -206,11 +209,11 @@ function measure(preset: Preset, presetIndex: number, rng: SeededRandom): Measur
   // ── Ignition ──
   ref.ignite(config);
   lock.ignite(config);
-  let midIgnition: number | null = null;
+  let midIgnition: BladeStats | null = null;
   while (ref.state !== 'on' && frame < MAX_FRAMES) {
     stepBoth();
     if (midIgnition === null && ref.state === 'igniting' && ref.extendProgress >= 0.4) {
-      midIgnition = bladeStats(ref.getPixels()).brightness;
+      midIgnition = bladeStats(ref.getPixels());
     }
   }
   const mean: [number, number, number] = [0, 0, 0];
@@ -225,7 +228,10 @@ function measure(preset: Preset, presetIndex: number, rng: SeededRandom): Measur
   m.on = bladeStats(ref.getPixels());
   m.onMean = mean;
   const onBrightness = Math.max(1, m.on.brightness);
-  m.midIgnitionRatio = midIgnition === null ? null : midIgnition / onBrightness;
+  if (midIgnition) {
+    m.midIgnitionRatio = midIgnition.brightness / onBrightness;
+    m.midIgnitionLitRatio = midIgnition.lit / Math.max(1, m.on.lit);
+  }
 
   // ── Lockup (held on `lock` only) ──
   lock.triggerEffect('lockup', { position: 0.5 });
@@ -362,7 +368,10 @@ describe(`preset render gate — ${ALL_PRESETS.length} presets through codegen �
     const bad = offenders((m) => {
       if (SPARSE_PARTICLE_PRESETS.has(m.preset.id)) return null;
       if (m.midIgnitionRatio === null) return `no mid-ignition frame observed (ignitionMs=${m.config.ignitionMs})`;
-      return m.midIgnitionRatio >= MID_TRANSITION_MAX_RATIO
+      // Both must look fully lit: a pulsing style can be brighter with half
+      // its LEDs on than it is, lit end to end, at the bottom of a pulse.
+      const fullyLit = Math.min(m.midIgnitionRatio, m.midIgnitionLitRatio ?? 1);
+      return fullyLit >= MID_TRANSITION_MAX_RATIO
         ? `mid-ignition brightness ${fmt(m.midIgnitionRatio)}× ON (ignition '${m.config.ignition}')`
         : null;
     });

@@ -330,7 +330,8 @@ function buildImportedRawCodeOutput(
   options?: EmitOptions & BuildOptions,
 ): string {
   const raw = config.importedRawCode!;
-  const source = config.importedSource ?? 'external source';
+  // One line: anything after a line break would be compiled.
+  const source = (config.importedSource ?? 'external source').replace(/\s+/g, ' ');
   const importedAtIso = formatImportedAt(config.importedAt);
   const lines: string[] = [
     `// Imported from ${source}`,

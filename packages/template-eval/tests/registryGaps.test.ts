@@ -45,10 +45,10 @@ describe('registry gap templates', () => {
     }
   });
 
-  it('registry count increased (from 153 to 408)', () => {
+  it('registry count increased (from 153 to 409)', () => {
     // Phase 3 Step 2 added 36 entries: 7 SaberBase::LOCKUP_* tags +
-    // 7 unqualified LOCKUP_* aliases + 21 EFFECT_* tags + 1 FireConfig.
-    expect(registrySize()).toBe(408);
+    // 7 unqualified LOCKUP_* aliases + 22 EFFECT_* tags + 1 FireConfig.
+    expect(registrySize()).toBe(409);
   });
 
   // ─── PulsingF ───

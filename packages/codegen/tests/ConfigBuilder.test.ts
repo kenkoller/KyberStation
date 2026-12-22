@@ -393,3 +393,76 @@ describe('buildConfigFile', () => {
     });
   });
 });
+
+// ─── User text inside C++ ───
+
+describe('user text cannot break the generated C++', () => {
+  const entry = (overrides: Partial<PresetEntry>): string =>
+    buildConfigFile(
+      makeOptions({
+        presets: [
+          { fontName: 'font1', styleCodes: ['StylePtr<Blue>()'], presetName: 'Blue', ...overrides },
+        ],
+      }),
+    );
+
+  it('never cuts an escape sequence in half', () => {
+    const output = entry({ presetName: `${'a'.repeat(63)}"tail` });
+    expect(output).toContain(`"${'a'.repeat(63)}\\""`);
+    expect(entry({ presetName: `${'a'.repeat(63)}\\tail` })).toContain(`"${'a'.repeat(63)}\\\\"`);
+  });
+
+  it('cuts by character, not in the middle of an emoji', () => {
+    expect(entry({ presetName: `${'a'.repeat(63)}😀😀` })).toContain(`"${'a'.repeat(63)}😀"`);
+  });
+
+  it('drops control characters', () => {
+    expect(entry({ presetName: 'Blue\n\t\u0000Blade' })).toContain('"BlueBlade"');
+  });
+
+  it('keeps track file names that exist on the SD card', () => {
+    const track = "tracks/Duel of the Fates (live) - it's Ünïque & loud... v2.wav";
+    expect(entry({ trackFile: track })).toContain(`"${track}"`);
+    const long = `tracks/${'x'.repeat(80)}.wav`;
+    expect(entry({ trackFile: long })).toContain(`"${long}"`);
+  });
+
+  it('strips only what breaks the path literal', () => {
+    expect(entry({ trackFile: 'tracks\\a"b\n.wav' })).toContain('"tracks/ab.wav"');
+    expect(entry({ trackFile: '../../tracks/a.wav' })).toContain('"tracks/a.wav"');
+  });
+
+  it.each([
+    ['a trailing comment', 'StylePtr<Blue>() // my favourite', 'StylePtr<Blue>(), // my favourite'],
+    ['a trailing comma', 'StylePtr<Blue>(),', 'StylePtr<Blue>(),'],
+    ['a comma and a comment', 'StylePtr<Blue>(), // fav', 'StylePtr<Blue>(), // fav'],
+    ['a semicolon', 'StylePtr<Blue>();\n', 'StylePtr<Blue>(),'],
+    ['a block comment', 'StylePtr<Blue>() /* a, b */', 'StylePtr<Blue>(), /* a, b */'],
+  ])('separates pasted code with %s from the preset name', (_, code, expected) => {
+    expect(entry({ styleCodes: [code] })).toContain(`    ${expected}\n    "Blue"`);
+  });
+
+  it('leaves comments inside the style alone', () => {
+    const code = 'StylePtr<Layers<\n  Blue, // base, really\n  Red>>()';
+    expect(entry({ styleCodes: [code] })).toContain(`    ${code},\n`);
+  });
+});
+
+describe('SubBlades of one strip', () => {
+  const sub = (pin: string, start: number, end: number): BladeHardwareConfig => ({
+    type: 'subblade',
+    ledCount: 144,
+    pin,
+    subBladeStart: start,
+    subBladeEnd: end,
+  });
+
+  it('defines the strip once and passes NULL for the rest', () => {
+    const output = buildConfigFile(
+      makeOptions({ numBlades: 3, bladeConfig: [sub('bladePin', 0, 71), sub('bladePin', 72, 143), sub('blade2Pin', 0, 9)] }),
+    );
+    expect(output).toContain('SubBlade(0, 71, WS281XBladePtr<144, bladePin');
+    expect(output).toContain('SubBlade(72, 143, NULL),');
+    expect(output).toContain('SubBlade(0, 9, WS281XBladePtr<144, blade2Pin');
+  });
+});

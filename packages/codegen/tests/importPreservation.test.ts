@@ -352,3 +352,17 @@ describe('generateStyleCode — regenerated path regression sentinel', () => {
     expect(clearedOut).toBe(cleanOut);
   });
 });
+
+// ─── Source name with line breaks ────────────────────────────────────
+
+describe('generateStyleCode — importedSource', () => {
+  it('stays on the comment line', () => {
+    const out = generateStyleCode({
+      ...BASELINE,
+      importedRawCode: 'StylePtr<Blue>()',
+      importedSource: 'my saber\nint x;\r\nmore',
+    });
+    expect(out).toContain('// Imported from my saber int x; more\n');
+    for (const line of out.split('\n').slice(0, -1)) expect(line).toMatch(/^\/\//);
+  });
+});

@@ -15,7 +15,7 @@
 // reduce amount via the binding row.
 //
 // The ProffieOS emitter's sin-breathing heuristic (mapBindings.ts) will
-// recognize this exact shape and emit `Sin<Int<6283>>` — so the flashed
+// recognize this exact shape and emit `PulsingF<Int<6283>>` — so the flashed
 // blade breathes live on hardware too, not just a snapshot value.
 
 import type {

@@ -10,6 +10,7 @@ import {
   RT_PHASE2_FIELDS,
   RT_PHASE3_FIELDS,
 } from './helpers/roundTrip.js';
+import { parseStyleCode, reconstructConfig } from '../src/index.js';
 import type { BladeConfig } from '../src/index.js';
 
 function makeConfig(overrides: Partial<BladeConfig> = {}): BladeConfig {
@@ -244,7 +245,7 @@ describe('round-trip: Config → AST → Code → AST → Config', () => {
     it('emits bare BlastL without Bump when blastPosition is absent', () => {
       const result = roundTrip(makeConfig());
       expect(result.emittedCode).toContain('BlastL<');
-      expect(result.emittedCode).not.toContain('AlphaL<');
+      expect(result.emittedCode).not.toContain('Bump<');
     });
 
     it('round-trips blastPosition across a sweep', () => {
@@ -326,5 +327,37 @@ describe('round-trip: Config → AST → Code → AST → Config', () => {
       expect(result.reconstructedConfig?.stabPosition).toBeUndefined();
       expect(result.emittedCode).not.toContain('EFFECT_STAB');
     });
+  });
+});
+
+describe('import confidence and recovery', () => {
+  const base = (style: string, extra: Partial<BladeConfig> = {}) =>
+    roundTrip(makeConfig({ style, ...extra })).reconstructedConfig!;
+
+  it('is lower where another style prints the same shape', () => {
+    expect(base('ember').confidence).toBeLessThan(base('fire').confidence);
+    expect(base('torrent').confidence).toBeLessThan(base('rotoscope').confidence);
+    expect(base('candle').confidence).toBeLessThan(base('stable').confidence);
+  });
+
+  it('recovers shimmer', () => {
+    expect(base('stable', { shimmer: 0.35 }).shimmer).toBeCloseTo(0.35, 2);
+    expect(base('stable', { shimmer: 0 }).shimmer).toBeUndefined();
+  });
+
+  it('still reads transitions exported before 2026-12', () => {
+    const ids = (ignition: string, retraction: string) => {
+      const { ast } = parseStyleCode(
+        `StylePtr<Layers<Rgb<0,0,255>,InOutTrL<${ignition},${retraction}>>>()`,
+      );
+      const c = reconstructConfig(ast!);
+      return [c.ignition, c.retraction];
+    };
+    const wipeIn = 'TrWipeIn<400>';
+    expect(ids('TrConcat<TrWipe<100>,TrDelay<50>,TrWipe<100>>', wipeIn)[0]).toBe('stutter');
+    expect(ids('TrConcat<TrFade<75>,TrDelay<37>,TrWipe<150>>', wipeIn)[0]).toBe('glitch');
+    expect(ids('TrConcat<TrInstant,TrWipe<300>>', wipeIn)[0]).toBe('flash-fill');
+    expect(ids('TrConcat<TrFade<60>,TrWipe<240>>', wipeIn)[0]).toBe('swing');
+    expect(ids('TrWipe<300>', 'TrConcat<TrFade<60>,TrFade<340>>')[1]).toBe('flickerOut');
   });
 });

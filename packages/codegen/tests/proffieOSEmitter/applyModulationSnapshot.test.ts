@@ -244,3 +244,38 @@ describe('formatSnapshotCommentBlock', () => {
     expect(block).toMatch(/target path/);
   });
 });
+
+describe('snapshots fit C++ integer arguments', () => {
+  const config = {
+    baseColor: { r: 10, g: 20, b: 30 },
+    ignitionMs: 300,
+    shimmer: 0.25,
+  } as unknown as Parameters<typeof applyModulationSnapshot>[0];
+  const snapshot = (target: string, amount: number) =>
+    applyModulationSnapshot(config, {
+      version: 1,
+      bindings: [
+        // battery rests at 1, so the snapshot adds `amount`.
+        { id: 'b', source: 'battery', expression: null, target, combinator: 'add', amount, bypassed: false },
+      ],
+    } as unknown as Parameters<typeof applyModulationSnapshot>[1]).config as unknown as {
+      baseColor: { r: number };
+      ignitionMs: number;
+      shimmer: number;
+    };
+
+  it('rounds and clamps color channels', () => {
+    expect(snapshot('baseColor.r', 2.4).baseColor.r).toBe(12);
+    expect(snapshot('baseColor.r', 400).baseColor.r).toBe(255);
+    expect(snapshot('baseColor.r', -40).baseColor.r).toBe(0);
+  });
+
+  it('rounds durations and keeps them positive', () => {
+    expect(snapshot('ignitionMs', 0.4).ignitionMs).toBe(300);
+    expect(snapshot('ignitionMs', -900).ignitionMs).toBe(1);
+  });
+
+  it('leaves fractions alone', () => {
+    expect(snapshot('shimmer', 0.1).shimmer).toBeCloseTo(0.35);
+  });
+});

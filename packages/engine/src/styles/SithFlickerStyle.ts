@@ -18,7 +18,7 @@ import type { RGB, StyleContext } from '../types.js';
  *
  * Configurable via:
  *   - `flickerRate` (Hz, default 5) — base frequency. Hardware ProffieOS
- *     emits the matching `Sin<period_ms>` int (period_ms = 1000/Hz).
+ *     emits the matching `Sin<rpm>` int (rpm = 60 * Hz).
  *   - `flickerMinBright` (0..1, default 0.10) — brightness floor during dip.
  */
 export class SithFlickerStyle extends BaseStyle {
@@ -64,7 +64,7 @@ export class SithFlickerStyle extends BaseStyle {
  *
  * @returns Brightness scalar in [minBright, 1.0]. Uses `sin(t*ω) > 0` as the
  *  high/low gate so the duty cycle is exactly 50% — matching what
- *  `Mix<Sin<period_ms>, dim, full>` produces on real ProffieOS hardware.
+ *  `Mix<Sin<rpm>, dim, full>` produces on real ProffieOS hardware.
  */
 export function sithFlickerBrightness(
   time: number,
@@ -72,7 +72,7 @@ export function sithFlickerBrightness(
   minBright: number,
 ): number {
   // Convert ms-time to phase. `time * rateHz / 1000 * 2π` is one cycle per
-  // (1000/rateHz) ms — matches a ProffieOS `Sin<period_ms>` template.
+  // (1000/rateHz) ms — matches a ProffieOS `Sin<60 * rateHz>` template.
   const phase = (time * rateHz) / 1000;
   const sin = Math.sin(phase * Math.PI * 2);
 

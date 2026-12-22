@@ -1,7 +1,7 @@
 // ─── CodeEmitter Tests ───
 
 import { describe, it, expect } from 'vitest';
-import { buildAST, emitCode, generateStyleCode } from '../src/index.js';
+import { buildAST, emitCode, generateStyleCode, parseStyleCode } from '../src/index.js';
 import type { StyleNode, EmitOptions } from '../src/index.js';
 import type { BladeConfig } from '../src/index.js';
 
@@ -290,5 +290,30 @@ describe('emitCode', () => {
       const minified = generateStyleCode(config, { minified: true });
       expect(minified).not.toContain('\n');
     });
+  });
+});
+
+describe('templates whose arguments all have defaults', () => {
+  const bare = (name: string): StyleNode => ({ type: 'function', name, args: [] });
+
+  it.each(['BladeAngle', 'TwistAngle', 'ClashImpactF', 'SwingAcceleration', 'WavLen'])(
+    '%s prints with empty brackets, pretty and minified',
+    (name) => {
+      expect(emitCode(bare(name))).toBe(`${name}<>`);
+      expect(emitCode(bare(name), { minified: true })).toBe(`${name}<>`);
+    },
+  );
+
+  it('non-templates stay bare', () => {
+    for (const name of ['NoisySoundLevel', 'BatteryLevel', 'TrInstant']) {
+      expect(emitCode(bare(name), { minified: true })).toBe(name);
+    }
+  });
+
+  it('survive parsing and printing again', () => {
+    const code = 'StylePtr<Layers<Mix<BladeAngle<>,Red,Blue>,AlphaL<White,ClashImpactF<>>>>()';
+    const parsed = parseStyleCode(code);
+    expect(parsed.errors).toEqual([]);
+    expect(emitCode(parsed.ast!, { minified: true })).toBe(code);
   });
 });

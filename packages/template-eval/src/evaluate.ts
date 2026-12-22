@@ -12,13 +12,18 @@ import { parseTemplateString } from './parser.js';
  *
  * Resolution order:
  * 1. Integer literal nodes (name is a numeric string) → IntegerLiteral
- * 2. Registry lookup by name → instantiate with resolved child args
- * 3. Unknown name → throws with the unresolved template name
+ * 2. Edit Mode argument constant → IntegerLiteral
+ * 3. Registry lookup by name → instantiate with resolved child args
+ * 4. Unknown name → throws with the unresolved template name
  */
 export function evaluateTemplate(node: TemplateNode): StyleTemplate {
   if (/^-?\d+$/.test(node.name)) {
     return new IntegerLiteral(parseInt(node.name, 10));
   }
+
+  // Edit Mode argument constants (`BASE_COLOR_ARG`, …) in RgbArg / IntArg.
+  // Only the menu on the saber uses them; the default value is what shows.
+  if (/^[A-Z][A-Z0-9_]*_ARG$/.test(node.name)) return new IntegerLiteral(0);
 
   const resolvedArgs = node.args.map((child) => evaluateTemplate(child));
 

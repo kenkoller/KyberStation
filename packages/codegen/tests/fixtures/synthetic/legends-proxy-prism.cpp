@@ -1,6 +1,22 @@
 StylePtr<
   Layers<
-    Rainbow,
+    Stripes<
+      5279,
+      145,
+      Rgb<244,37,37>,
+      Rgb<37,244,37>,
+      Rgb<37,37,244>
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        Int<13107>
+      >
+    >,
     BlastL<
       Rgb<255,200,100>
     >,
@@ -37,16 +53,15 @@ StylePtr<
       SaberBase::LOCKUP_LIGHTNING_BLOCK
     >,
     LockupTrL<
-      Mix<
-        SmoothStep<
-          Int<26000>,
-          Int<4000>
-        >,
-        Black,
+      AlphaL<
         Mix<
           NoisySoundLevel,
           Rgb<255,200,0>,
           White
+        >,
+        SmoothStep<
+          Int<26000>,
+          Int<4000>
         >
       >,
       TrInstant,
@@ -55,9 +70,15 @@ StylePtr<
     >,
     InOutTrL<
       TrConcat<
-        TrFade<45>,
-        TrDelay<23>,
-        TrWipe<90>
+        TrWipe<180>,
+        AlphaL<
+          Black,
+          IsLessThan<
+            RandomPerLEDF,
+            Int<983>
+          >
+        >,
+        TrInstant
       >,
       TrFade<250>
     >

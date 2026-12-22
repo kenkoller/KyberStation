@@ -17,6 +17,7 @@ import type {
   ButtonEventWrapper,
   PropFileEvent,
 } from '../../src/proffieOSEmitter/buttonEventMap.js';
+import { emitCode } from '../../src/CodeEmitter.js';
 import type { StyleNode } from '../../src/types.js';
 
 // Engine drift sentinel — the canonical type lives in
@@ -94,7 +95,6 @@ describe('BUTTON_EVENT_EMIT_MAP — table coverage', () => {
   it('every entry has a recognised wrapper template', () => {
     const validWrappers: ButtonEventWrapper[] = [
       'EffectPulseF',
-      'TransitionEffectL',
       'Trigger',
     ];
     for (const [event, spec] of Object.entries(BUTTON_EVENT_EMIT_MAP)) {
@@ -164,7 +164,7 @@ describe('lookupButtonEventEmit — runtime lookup', () => {
     const holdSpec = lookupButtonEventEmit('hold');
     expect(holdSpec).not.toBeNull();
     expect(holdSpec?.effectConstant).toBe('EFFECT_LOCKUP_BEGIN');
-    expect(holdSpec?.defaultWrapper).toBe('TransitionEffectL');
+    expect(holdSpec?.defaultWrapper).toBe('Trigger');
   });
 
   it('returns the expected spec for known gesture events', () => {
@@ -211,24 +211,18 @@ describe('buildButtonEventWrapper — AST shapes', () => {
     expect(node.args[0].type).toBe('raw');
   });
 
-  it('emits TransitionEffectL<TrInstant, inner, EFFECT_X> for TransitionEffectL wrapper', () => {
+  it('takes the Trigger envelope from the spec', () => {
     const spec: ButtonEventEmitSpec = {
       effectConstant: 'EFFECT_FORCE',
-      defaultWrapper: 'TransitionEffectL',
+      defaultWrapper: 'Trigger',
+      timing: { fadeInMs: 10, sustainMs: 20, fadeOutMs: 30 },
       notes: 'test',
     };
     const node = buildButtonEventWrapper(spec, innerStub);
-    expect(node.type).toBe('function');
-    expect(node.name).toBe('TransitionEffectL');
-    expect(node.args).toHaveLength(3);
-    expect(node.args[0].name).toBe('TrInstant');
-    expect(node.args[0].type).toBe('raw');
-    expect(node.args[1]).toBe(innerStub);
-    expect(node.args[2].name).toBe('EFFECT_FORCE');
-    expect(node.args[2].type).toBe('raw');
+    expect(node.args.slice(1).map((a) => a.args[0].name)).toEqual(['10', '20', '30']);
   });
 
-  it('emits Trigger<EFFECT_X, inner> for Trigger wrapper', () => {
+  it('emits Trigger<EFFECT_X, in, hold, out> for Trigger wrapper', () => {
     const spec: ButtonEventEmitSpec = {
       effectConstant: 'EFFECT_USER6',
       defaultWrapper: 'Trigger',
@@ -237,17 +231,17 @@ describe('buildButtonEventWrapper — AST shapes', () => {
     const node = buildButtonEventWrapper(spec, innerStub);
     expect(node.type).toBe('function');
     expect(node.name).toBe('Trigger');
-    expect(node.args).toHaveLength(2);
+    expect(node.args).toHaveLength(4);
     expect(node.args[0].name).toBe('EFFECT_USER6');
     expect(node.args[0].type).toBe('raw');
-    expect(node.args[1]).toBe(innerStub);
+    expect(node.args.slice(1).map((a) => a.name)).toEqual(['Int', 'Int', 'Int']);
   });
 
   it('respects wrapperOverride when supplied', () => {
-    // Spec defaults to TransitionEffectL but the override forces EffectPulseF.
+    // Spec defaults to Trigger but the override forces EffectPulseF.
     const spec: ButtonEventEmitSpec = {
       effectConstant: 'EFFECT_LOCKUP_BEGIN',
-      defaultWrapper: 'TransitionEffectL',
+      defaultWrapper: 'Trigger',
       notes: 'test',
     };
     const node = buildButtonEventWrapper(spec, innerStub, 'EffectPulseF');
@@ -300,15 +294,9 @@ describe('round-trip snapshot — (triggerEvent → emitted template)', () => {
     const inner: StyleNode = { type: 'integer', name: '16384', args: [] };
     const node = buildButtonEventWrapper(spec!, inner);
 
-    expect(node).toEqual({
-      type: 'function',
-      name: 'TransitionEffectL',
-      args: [
-        { type: 'raw', name: 'TrInstant', args: [] },
-        inner,
-        { type: 'raw', name: 'EFFECT_FORCE', args: [] },
-      ],
-    });
+    expect(emitCode(node, { minified: true })).toBe(
+      'Trigger<EFFECT_FORCE,Int<100>,Int<300>,Int<400>>',
+    );
   });
 
   it('shake emits the canonical Trigger<EFFECT_USER6, ...> shape', () => {
@@ -317,13 +305,8 @@ describe('round-trip snapshot — (triggerEvent → emitted template)', () => {
     const inner: StyleNode = { type: 'integer', name: '32768', args: [] };
     const node = buildButtonEventWrapper(spec!, inner);
 
-    expect(node).toEqual({
-      type: 'function',
-      name: 'Trigger',
-      args: [
-        { type: 'raw', name: 'EFFECT_USER6', args: [] },
-        inner,
-      ],
-    });
+    expect(emitCode(node, { minified: true })).toBe(
+      'Trigger<EFFECT_USER6,Int<100>,Int<500>,Int<300>>',
+    );
   });
 });

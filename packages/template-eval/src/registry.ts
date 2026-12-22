@@ -585,6 +585,7 @@ registerEffectTag('EFFECT_USER2', 'EFFECT_USER2');
 registerEffectTag('EFFECT_USER3', 'EFFECT_USER3');
 registerEffectTag('EFFECT_USER4', 'EFFECT_USER4');
 registerEffectTag('EFFECT_USER5', 'EFFECT_USER5');
+registerEffectTag('EFFECT_USER6', 'EFFECT_USER6');
 registerEffectTag('EFFECT_CHANGE', 'EFFECT_CHANGE');
 
 // ─── Structured Leaf Templates ───

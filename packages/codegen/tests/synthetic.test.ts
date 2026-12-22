@@ -104,8 +104,8 @@ const OPTIONAL_COLOUR_FIELDS = ['dragColor', 'lightningColor', 'meltColor'] as c
  * fails and asks for the entry to be removed.
  */
 const BASE_COLOR_NOT_RECOVERABLE: Readonly<Record<string, string>> = {
-  aurora: 'not emitted: the base layer is a bare Rainbow',
-  prism: 'not emitted: the base layer is a bare Rainbow',
+  aurora: 'not emitted: only blends of it with the aurora hues',
+  prism: 'not emitted: fixed hue wheel',
   candle: 'not emitted: fixed flame palette Gradient<Rgb<255,140,40>,Rgb<255,80,10>>',
   gravity: 'not emitted: only lightened/darkened shades, inside Mix<BladeAngle, Gradient<…>, …>',
   ember: "not emitted: only a darkened (~1/6) copy, as StyleFire's first colour",
@@ -138,6 +138,7 @@ const STYLES_THAT_ROUND_TRIP: ReadonlySet<string> = new Set([
   'rotoscope',
   'cinder',
   'aurora',
+  'prism',
 ]);
 
 /**
@@ -146,7 +147,6 @@ const STYLES_THAT_ROUND_TRIP: ReadonlySet<string> = new Set([
  * parser/ConfigReconstructor.ts).
  */
 const STYLE_RECONSTRUCTED_AS: Readonly<Record<string, Reconstruction>> = {
-  prism: { as: 'aurora', why: 'bare Rainbow core, same as aurora' },
   darksaber: { as: 'painted', why: '4-stop Gradient<White, base, base, White>; 3+ stop Gradients detect as painted' },
   shatter: { as: 'photon', why: 'Stripes core with non-photon timing; the Stripes fallback is photon' },
   dataStream: { as: 'photon', why: 'Stripes core with non-photon timing; the Stripes fallback is photon' },
@@ -175,6 +175,8 @@ const IGNITIONS_THAT_ROUND_TRIP: ReadonlySet<string> = new Set([
   'flash-fill',
   'swing',
   'pulse-wave',
+  'crackle',
+  'hyperspace',
 ]);
 
 /**
@@ -185,8 +187,6 @@ const IGNITION_RECONSTRUCTED_AS: Readonly<Record<string, Reconstruction>> = {
   scroll: { as: 'standard', why: 'both emit TrWipe<ms>; ScrollIgnition draws exactly like standard' },
   wipe: { as: 'standard', why: 'both emit TrWipe<ms>' },
   stab: { as: 'center', why: 'both emit TrCenterWipe<ms>' },
-  crackle: { as: 'swing', why: 'both emit TrConcat<TrFade<ms/5>, TrWipe<4ms/5>>' },
-  hyperspace: { as: 'swing', why: "approximated with swing's TrConcat<TrFade, TrWipe>" },
   fracture: { as: 'standard', why: 'low-confidence fallback emits TrWipe<ms>, the standard ignition shape' },
   summon: { as: 'standard', why: 'low-confidence fallback emits TrWipe<ms>, the standard ignition shape' },
   seismic: { as: 'standard', why: 'low-confidence fallback emits TrWipe<ms>, the standard ignition shape' },
@@ -200,12 +200,12 @@ const RETRACTIONS_THAT_ROUND_TRIP: ReadonlySet<string> = new Set([
   'center',
   'flickerOut',
   'spaghettify',
+  'drain',
 ]);
 
 /** Retraction IDs whose emission is shared with (or falls back to) another ID. */
 const RETRACTION_RECONSTRUCTED_AS: Readonly<Record<string, Reconstruction>> = {
   scroll: { as: 'standard', why: 'both emit TrWipeIn<ms>; ScrollIgnition retracts exactly like standard' },
-  drain: { as: 'flickerOut', why: 'both emit TrConcat<TrFade, TrFade> (70/30 vs 15/85 split)' },
   implode: { as: 'center', why: 'both emit TrCenterWipeIn<ms>' },
   shatter: { as: 'fadeout', why: 'both emit TrFade<ms>' },
   dissolve: { as: 'fadeout', why: 'low-confidence fallback emits TrFade<ms>' },
@@ -229,6 +229,17 @@ function expectedReconstruction(field: IdField, id: string): Reconstruction {
   throw new Error(
     `Unclassified ${field} "${id}": add it to the ${field} round-trip set or alias table in tests/synthetic.test.ts`,
   );
+}
+
+/** The user's own gradient stops replace baseColor / gradientEnd in the code. */
+function hasGradientStops(config: BladeConfig): boolean {
+  return config.style === 'gradient' && Array.isArray(config.gradientStops);
+}
+
+/** …so baseColor only comes back where the first stop happens to equal it. */
+function firstStopIsBase(config: BladeConfig): boolean {
+  const [first] = config.gradientStops as Array<{ color: unknown }>;
+  return JSON.stringify(first?.color) === JSON.stringify(config.baseColor);
 }
 
 /** Format a preset's config as a stable JSON string for fixture comparison. */
@@ -269,7 +280,11 @@ describe('synthetic fixtures — full preset round-trip', () => {
       it('round-trips colour fields (or loses baseColor in the documented way)', () => {
         expect(reconstructed, `${preset.id}: reconstruction failed`).not.toBeNull();
 
-        const baseLoss = BASE_COLOR_NOT_RECOVERABLE[config.style];
+        const baseLoss = hasGradientStops(config)
+          ? firstStopIsBase(config)
+            ? undefined
+            : 'not emitted: the gradient stops are'
+          : BASE_COLOR_NOT_RECOVERABLE[config.style];
         if (baseLoss) {
           expect(
             reconstructed!.baseColor,
@@ -312,7 +327,10 @@ describe('synthetic fixtures — full preset round-trip', () => {
         expect(reconstructed, `${preset.id}: reconstruction failed`).not.toBeNull();
         for (const field of Object.keys(ID_TABLES) as IdField[]) {
           const id = String(config[field]);
-          const expected = expectedReconstruction(field, id);
+          const expected =
+            field === 'style' && hasGradientStops(config)
+              ? { as: 'painted', why: '3+ stop Gradients detect as painted' }
+              : expectedReconstruction(field, id);
           expect(
             reconstructed![field],
             `${preset.id}.${field}: "${id}" should reconstruct as ${JSON.stringify(expected.as)} (${expected.why})`,

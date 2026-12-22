@@ -44,16 +44,15 @@ StylePtr<
       SaberBase::LOCKUP_LIGHTNING_BLOCK
     >,
     LockupTrL<
-      Mix<
-        SmoothStep<
-          Int<26000>,
-          Int<4000>
-        >,
-        Black,
+      AlphaL<
         Mix<
           NoisySoundLevel,
           Rgb<255,200,0>,
           White
+        >,
+        SmoothStep<
+          Int<26000>,
+          Int<4000>
         >
       >,
       TrInstant,
@@ -63,8 +62,22 @@ StylePtr<
     InOutTrL<
       TrConcat<
         TrWipe<400>,
-        TrDelay<200>,
-        TrWipe<600>
+        AlphaL<
+          Black,
+          SmoothStep<
+            Int<10923>,
+            Int<0>
+          >
+        >,
+        TrWipe<400>,
+        AlphaL<
+          Black,
+          SmoothStep<
+            Int<21845>,
+            Int<0>
+          >
+        >,
+        TrWipe<400>
       >,
       TrFade<2000>
     >

@@ -29,6 +29,47 @@ const LOCKUP_COMMENTS: Record<string, string> = {
 };
 
 /**
+ * ProffieOS class templates whose parameters all have defaults. C++ still
+ * requires the angle brackets: `Mix<BladeAngle, …>` doesn't compile,
+ * `Mix<BladeAngle<>, …>` does. Names that aren't templates (Rainbow,
+ * TrInstant, NoisySoundLevel, BatteryLevel, …) must stay bare.
+ *
+ * Taken from ProffieOS 7.12 functions/, styles/ and transitions/.
+ */
+export const EMPTY_BRACKET_TEMPLATES: ReadonlySet<string> = new Set([
+  'BladeAngle',
+  'BladeAngleX',
+  'BlastF',
+  'BlastFadeoutF',
+  'CenterDistF',
+  'ClashImpactF',
+  'ClashImpactFX',
+  'EffectPosition',
+  'IgnitionTime',
+  'LengthFinder',
+  'LocalizedClashL',
+  'OnSparkF',
+  'OnSparkL',
+  'OriginalBlastF',
+  'ResponsiveMeltL',
+  'RetractionTime',
+  'SimpleClashL',
+  'SparkleF',
+  'SparkleL',
+  'SwingAcceleration',
+  'SwingAccelerationX',
+  'TimeSinceEffect',
+  'TwistAcceleration',
+  'TwistAngle',
+  'WavLen',
+  'WavNum',
+]);
+
+function emitWithoutArgs(node: StyleNode): string {
+  return EMPTY_BRACKET_TEMPLATES.has(node.name) ? `${node.name}<>` : node.name;
+}
+
+/**
  * Emit ProffieOS C++ code from a StyleNode AST.
  */
 export function emitCode(ast: StyleNode, options?: EmitOptions): string {
@@ -60,7 +101,7 @@ function emitMinified(node: StyleNode): string {
 
   if (node.args.length === 0) {
     // No-arg templates like Rainbow, TrInstant, NoisySoundLevel
-    return node.name;
+    return emitWithoutArgs(node);
   }
 
   // StylePtr wraps with ()
@@ -94,7 +135,7 @@ function emitPretty(
 
   // No-arg templates (Rainbow, TrInstant, NoisySoundLevel, BatteryLevel, etc.)
   if (node.args.length === 0) {
-    return node.name;
+    return emitWithoutArgs(node);
   }
 
   // Decide if this node should be inlined (simple enough)

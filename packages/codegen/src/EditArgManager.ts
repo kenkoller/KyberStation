@@ -1,13 +1,11 @@
 // ─── Edit Mode Argument Index Manager ───
 // Tracks argument index allocation for Fett263 Edit Mode.
 //
-// Standard Fett263 argument assignments:
-//   ARG 1: Base Color
-//   ARG 2: Blast Color
-//   ARG 3: Clash Color
-//   ARG 4: Lockup Color
-//   ARG 5-8: Other effect colors (drag, lightning, melt, etc.)
-//   ARG 9+: IntArgs for ignition/retraction times, shimmer, etc.
+// Argument numbers are ProffieOS's own (`styles/edit_mode.h`, enum
+// ArgumentName). The Fett263 menu edits "Blast Color" by writing argument 9,
+// so a style that keeps its blast color anywhere else is edited wrongly.
+//
+// Numbers after the last ProffieOS one are free for our own arguments.
 
 export type ArgType = 'rgb' | 'int';
 
@@ -17,21 +15,54 @@ export interface ArgAllocation {
   label: string;
 }
 
-/** Standard color argument assignments for Fett263 Edit Mode */
-const STANDARD_COLOR_ARGS: Array<{ index: number; label: string; configKey: string }> = [
-  { index: 1, label: 'Base Color', configKey: 'baseColor' },
-  { index: 2, label: 'Blast Color', configKey: 'blastColor' },
-  { index: 3, label: 'Clash Color', configKey: 'clashColor' },
-  { index: 4, label: 'Lockup Color', configKey: 'lockupColor' },
-  { index: 5, label: 'Drag Color', configKey: 'dragColor' },
-  { index: 6, label: 'Lightning Color', configKey: 'lightningColor' },
-  { index: 7, label: 'Melt Color', configKey: 'meltColor' },
-  { index: 8, label: 'Gradient End', configKey: 'gradientEnd' },
+export type EditColorKey =
+  | 'baseColor'
+  | 'gradientEnd'
+  | 'blastColor'
+  | 'clashColor'
+  | 'lockupColor'
+  | 'dragColor'
+  | 'lightningColor'
+  | 'meltColor'
+  | 'stabColor'
+  | 'preonColor';
+
+export interface ColorArg {
+  index: number;
+  /** Constant in ProffieOS `styles/edit_mode.h`. */
+  name: string;
+  label: string;
+  configKey: EditColorKey;
+}
+
+/** Color argument assignments for Fett263 Edit Mode */
+const STANDARD_COLOR_ARGS: ColorArg[] = [
+  { index: 1, name: 'BASE_COLOR_ARG', label: 'Base Color', configKey: 'baseColor' },
+  { index: 2, name: 'ALT_COLOR_ARG', label: 'Gradient End', configKey: 'gradientEnd' },
+  { index: 9, name: 'BLAST_COLOR_ARG', label: 'Blast Color', configKey: 'blastColor' },
+  { index: 10, name: 'CLASH_COLOR_ARG', label: 'Clash Color', configKey: 'clashColor' },
+  { index: 11, name: 'LOCKUP_COLOR_ARG', label: 'Lockup Color', configKey: 'lockupColor' },
+  { index: 13, name: 'DRAG_COLOR_ARG', label: 'Drag Color', configKey: 'dragColor' },
+  { index: 15, name: 'LB_COLOR_ARG', label: 'Lightning Color', configKey: 'lightningColor' },
+  // ProffieOS has one argument for both: "Stab / Melt Color".
+  { index: 16, name: 'STAB_COLOR_ARG', label: 'Melt Color', configKey: 'meltColor' },
+  { index: 16, name: 'STAB_COLOR_ARG', label: 'Stab Color', configKey: 'stabColor' },
+  { index: 22, name: 'PREON_COLOR_ARG', label: 'Preon Color', configKey: 'preonColor' },
 ];
+
+/** First argument after ProffieOS's last (RETRACTION_OPTION2_ARG = 38). */
+const FIRST_FREE_ARG = 39;
+
+/** ProffieOS constant for an editable color, e.g. `BASE_COLOR_ARG`. */
+export function editColorArgName(configKey: EditColorKey): string {
+  const arg = STANDARD_COLOR_ARGS.find((a) => a.configKey === configKey);
+  if (!arg) throw new Error(`No Edit Mode argument for ${configKey}`);
+  return arg.name;
+}
 
 export class EditArgManager {
   private allocations: Map<number, ArgAllocation> = new Map();
-  private nextIntArgIndex = 9;
+  private nextIntArgIndex = FIRST_FREE_ARG;
 
   constructor() {
     this.reset();
@@ -79,7 +110,7 @@ export class EditArgManager {
    */
   reset(): void {
     this.allocations.clear();
-    this.nextIntArgIndex = 9;
+    this.nextIntArgIndex = FIRST_FREE_ARG;
   }
 }
 
