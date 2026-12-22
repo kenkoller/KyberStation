@@ -5,7 +5,7 @@
 The replacement **89sabers V3.9-BT** (the BT-enabled variant, on bench 2026-05-14 onward) has its own validation profile: 8 custom-firmware flash attempts across 2 bench sessions (2026-05-15 and 2026-05-17) have **all failed** — `dfu-util` reports success but the chip never re-enumerates after `:leave`. Only full dual-bank restores from the factory backup at `backups/89sabers-v39bt-factory-2026-05-14/` produce a booting saber. Custom flash is currently **not a sanctioned workflow** for this chassis; see [`docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md`](research/PROFFIE_V39BT_FLASH_FEASIBILITY.md). The runtime-preset path (PR #325, `proffie_runtime` board mode) **is** validated on this chassis (2026-05-16 bench, 15 custom presets loaded end-to-end without flashing).
 
 **Remaining validation surface for the WebUSB FlashPanel:**
-- ST-Link/SWD bench session on the V3.9-BT to characterize the Bank 1 boot dependency and unblock custom flash (highest priority)
+- **Highest priority: retest custom flash with a correct image.** The failed flashes used `.iap` files, which have no boot block (see [FLASH_GUIDE §11](FLASH_GUIDE.md#11-vendor-customized-boards)). Flash `ProffieOS.ino.dfu` with `scripts/hardware-test/safe-flash.sh`: first the retired non-BT board, then the V3.9-BT with 89sabers' own config, then a KyberStation export. ST-Link work only makes sense if that fails.
 - Stock Proffieboard V3.9 from Fredrik direct — confirms WebUSB FlashPanel works on a non-vendor-customized board
 - Windows / Linux cross-platform sweep (community-driven, post-launch)
 - Proffieboard V2.2 (STM32L433CC, different memory layout)

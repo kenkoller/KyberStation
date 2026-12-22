@@ -6,6 +6,10 @@
 
 ---
 
+> **Corrected 2026-12.** Earlier versions of this guide told you to flash `ProffieOS.ino.iap`. That file has no boot block, so a board flashed that way will not start. If you followed the old steps and your saber went dark, it is very likely fine: re-enter DFU mode and flash the `.dfu` file as described in [§8](#8-flash), or restore your backup ([§12](#12-recovery--restoring-from-backup)). The corrected steps match what the Arduino uploader does, but we have not yet re-tested them on our own bench boards.
+
+---
+
 ## TL;DR — the entire workflow in one block
 
 ```bash
@@ -26,10 +30,9 @@ arduino-cli compile \
   --output-dir /tmp/proffie-build \
   ~/ProffieOS/ProffieOS.ino
 
-# 5. Strip the .iap DFU suffix so dfu-util accepts it
-SIZE=$(stat -f%z /tmp/proffie-build/ProffieOS.ino.iap 2>/dev/null \
-  || stat -c%s /tmp/proffie-build/ProffieOS.ino.iap)
-head -c $((SIZE - 16)) /tmp/proffie-build/ProffieOS.ino.iap \
+# 5. Drop the 16-byte DFU suffix from ProffieOS.ino.dfu (NOT the .iap: see §8)
+SIZE=$(wc -c < /tmp/proffie-build/ProffieOS.ino.dfu)
+head -c $((SIZE - 16)) /tmp/proffie-build/ProffieOS.ino.dfu \
   > /tmp/proffie-build/firmware.bin
 
 # 6. Enter DFU mode on the saber (vendor button combo — see §6)
@@ -173,7 +176,7 @@ arduino-cli compile \
   ~/ProffieOS/ProffieOS.ino
 ```
 
-For a Proffieboard V2 board, swap `ProffieboardV3-L452RE` for `ProffieboardV2-L433CC`.
+For a Proffieboard V2 board, use `ProffieboardV2-L433CC:dosfs=sdspi` in place of `ProffieboardV3-L452RE:dosfs=sdmmc1` (V2 reads its SD card over SPI, and the compiler rejects `sdmmc1` there).
 
 You should see something like:
 
@@ -269,20 +272,28 @@ ls -la ~/my-saber-backup-*.bin
 
 **Store this somewhere safe** — same folder as your config, a Dropbox/iCloud sync folder, a tagged Git repo, whatever you'll be able to find in 6 months. If your saber came from a vendor with a custom bootloader (89sabers, KR, Saberbay), this backup is **the only copy** of that bootloader you control. Don't lose it.
 
-> **Vendor-customized boards have a second alternate.** If your saber came pre-flashed by a vendor, run `dfu-util -l` and look for `alt=1` (Option Bytes). Some vendors set custom Option Bytes (notably 89sabers's `BFB2=1`, "Boot from Bank 2"). Read [§11](#11-vendor-customized-boards) before flashing those boards.
+> **Vendor-customized boards have a second alternate.** If your saber came pre-flashed by a vendor, run `dfu-util -l` and look for `alt=1` (Option Bytes). You never need to write to it to flash ProffieOS. Read [§11](#11-vendor-customized-boards) before flashing those boards.
 
 ---
 
 ## 8. Flash
 
-Strip the DFU suffix from the compiled `.iap` file (arduino-cli embeds Proffieboard's VID/PID in the suffix; `dfu-util` talking to the STMicro ROM bootloader rejects mismatched VID/PID):
+A compile leaves two firmware files in the output folder. **Use the `.dfu` one:**
+
+| File | Contents | Flash it? |
+|---|---|---|
+| `ProffieOS.ino.dfu` | 1 KiB boot block + ProffieOS | **Yes**, at `0x08000000` |
+| `ProffieOS.ino.iap` | ProffieOS only, built to sit *after* the boot block | **No.** Written to `0x08000000` it erases the boot block and the saber won't start |
+
+The file ends in a 16-byte suffix naming Proffieboard's own USB ID, which `dfu-util` rejects when talking to the chip's built-in bootloader, so drop those bytes first:
 
 ```bash
-SIZE=$(stat -f%z /tmp/proffie-build/ProffieOS.ino.iap 2>/dev/null \
-  || stat -c%s /tmp/proffie-build/ProffieOS.ino.iap)
-head -c $((SIZE - 16)) /tmp/proffie-build/ProffieOS.ino.iap \
+SIZE=$(wc -c < /tmp/proffie-build/ProffieOS.ino.dfu)
+head -c $((SIZE - 16)) /tmp/proffie-build/ProffieOS.ino.dfu \
   > /tmp/proffie-build/firmware.bin
 ```
+
+If you have this repo checked out, [`scripts/hardware-test/prepare-image.sh`](../scripts/hardware-test/prepare-image.sh) does the same and refuses a file that can't boot.
 
 Flash it:
 
@@ -410,21 +421,19 @@ The FlashPanel will be revisited in v0.16+ once we've root-caused the manifest-p
 
 Some saber vendors customize the Proffieboard before shipping — different bootloader, different Option Bytes, different memory layout. **A stock ProffieOS firmware compiled with default settings may not boot on a vendor-customized board.**
 
-### 89sabers V3.9-BT — **custom flashing is currently not reliable**
+### 89sabers V3.9-BT — **custom flashing not proven yet**
 
-The 89sabers Proffieboard V3.9-BT (the BT-enabled variant, shipping 2026-05+) has resisted every custom-firmware flash attempt: 11 builds across four bench sessions (2026-05-14 → 05-19), 0 booting sabers. That includes 89sabers' own factory `89sabers-config.h` compiled with the standard toolchain, and custom images written to Bank 1, to Bank 2 only, and to Bank 1 with a 256K-constrained link. The board boots only when **both** physical flash banks are restored to factory contents byte-for-byte; every custom write produces a chip that disappears from USB after `:leave` and needs a DFU recovery + full factory restore.
+Every custom-firmware flash we tried on this board failed: 11 builds across four bench sessions (2026-05-14 → 05-19), including 89sabers' own factory config. Only a full restore of the factory image brought it back.
 
-Forensic notes: the factory image spans both banks — Bank 1 is 256 KB of dense code, Bank 2 holds 78 KB including the ProffieOS strings, and Bank 1 code references Bank 2 data directly. Its reset path also does extra early hardware setup that stock ProffieOS startup code doesn't. Whether that, a vendor validation gate, or something else is what rejects custom builds is not yet known, and can't be settled without ST-Link/SWD on the board's backside debug pads.
+**Likely cause (found 2026-10-01, not yet confirmed on the bench):** our own recipe. The flashes we could check wrote a `.iap` image, which has no boot block, to `0x08000000`. Such an image can't start on *any* Proffieboard. The factory image has the normal layout: a boot block at `0x08000000` and ProffieOS at `0x08000400`. Earlier versions of this guide blamed a vendor lock or a "boot from Bank 2" setting; ST's headers define no such option bit for this chip, and "Bank 1/2" are just two halves of one image.
 
-**Recommendation:** do not flash custom firmware on the V3.9-BT. Use the ProffieOS Runtime Presets path instead — KyberStation emits a `presets.ini` you drop on the SD card (together with an identical `presets.tmp`), no firmware flash required. Bench-validated 2026-05-16 and re-validated end-to-end 2026-05-18/19, most recently with a 22-preset deck. See [`docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md`](research/PROFFIE_V39BT_FLASH_FEASIBILITY.md) for the full audit, [`SESSION_2026-05-19_DEEP_DIVE_V39BT_FLASH.md`](research/SESSION_2026-05-19_DEEP_DIVE_V39BT_FLASH.md) for the latest experiments, and the recovery scripts (`scripts/hardware-test/restore-factory.sh`, `scripts/hardware-test/safe-flash.sh`).
+**Recommendation until a corrected flash has been tested:** use ProffieOS Runtime Presets. KyberStation writes `presets.ini` and an identical `presets.tmp` to the SD card, with no firmware flash. This is bench-validated, most recently with a 22-preset deck on 2026-05-19. If you do experiment, take a full 512 KiB backup first and use `scripts/hardware-test/safe-flash.sh`; `scripts/hardware-test/restore-factory.sh` restores the factory image on our bench board. The older investigation is kept in [`PROFFIE_V39BT_FLASH_FEASIBILITY.md`](research/PROFFIE_V39BT_FLASH_FEASIBILITY.md).
 
-### 89sabers V3.9 (non-BT, retired variant)
+### 89sabers V3.9 (non-BT)
 
-The non-BT 89sabers V3.9 ships V3.9 boards with **BFB2=1** in Option Bytes — "boot from Bank 2" — meaning their factory firmware lives at `0x08040000`, not the standard `0x08000000`. They also use a 4-config layout (`89V3_OBI.h`, `89V3_Purple.h`, `89V3_green.h`, `89V3_allfont.h`); the four configs are functionally identical, differing only in the first preset's blade color.
+89sabers publishes a 4-config layout (`89V3_OBI.h`, `89V3_Purple.h`, `89V3_green.h`, `89V3_allfont.h`); the four are functionally identical, differing only in the first preset's blade color. The board needs a two-blade config (128-LED main blade + 30-LED crystal chamber), so pick the 89sabers V3.9 chassis in KyberStation before exporting.
 
-**Do not write to alt=1 (Option Bytes) on an 89sabers board** unless you have an ST-Link wired up and STM32CubeProgrammer ready as a recovery path. Clearing BFB2 makes the standard ProffieOS Bank 1 layout work but **also overwrites their bootloader stage**, and the chip will refuse to boot until the bootloader is restored — the original validation board was bricked this way 2026-04-29 and retired 2026-05-01.
-
-If you have a non-BT 89sabers board: stick to flashing Bank 1 (`0x08000000:leave`) with the standard arduino-cli output. The board will tolerate this and run your config — `dfu-util` writes both banks, but the chip's BFB2 flag determines which one runs at boot. If your custom config doesn't boot, capture a boot log first ([§9](#9-if-the-flash-fails--capture-boot-logs)) so you have a useful bug report, then restore from your backup ([§11](#11-recovery--restoring-from-backup)) and check that you flashed the right bank. **The original 2026-04-20 WebUSB validation cited elsewhere in these docs was on this non-BT variant board, which is now retired**; treat that prior "validated" status as historical until a fresh non-BT board is re-validated.
+**Do not write to alt=1 (Option Bytes)** unless you have an ST-Link and STM32CubeProgrammer ready as a recovery path. Flashing ProffieOS never needs it. Our original V3.9 board stopped running firmware after an Option Byte experiment on 2026-04-29. The later "it's damaged" diagnosis relied on the same incomplete images described above, so that board is also waiting for a retest.
 
 #### Known Option Byte fingerprints (89sabers V3.9 family)
 
@@ -432,7 +441,7 @@ For sanity-checking a fresh backup against known states. SHA256 of the 64-byte O
 
 | SHA256 prefix | State | Origin |
 |---|---|---|
-| `5e98c71ace8fafc1…` | **89sabers V3.9 pristine, variant A.** Documented as "BFB2=1, boot from Bank 2" by 89sabers support, though subsequent analysis suggests this may have been variant-specific rather than universal. | 89sabers V3.9 board #1, 2026-04-30 pre-incident |
+| `5e98c71ace8fafc1…` | **89sabers V3.9 pristine, variant A.** | 89sabers V3.9 board #1, 2026-04-30 pre-incident |
 | `4c2b2194ca8148d1…` | **89sabers V3.9-BT pristine** AND **89sabers V3.9 board #1 post-recovery-attempt**. Differs from variant A by a single bit at OPTR byte 2 bit 4. Bank 1 contains a valid ARM Cortex-M vector table and a full firmware image (~99% flash populated); chip boots normally. | 89sabers V3.9-BT board, 2026-05-14 pristine; 89sabers V3.9 board #1 after 2026-04-29 OB writes |
 
 **Key takeaway:** the fingerprint table is informational, not authoritative for brick detection. A non-matching fingerprint is **not** itself a brick signal. The actual brick signal is "chip will not boot when DFU is exited and the BOOT0 pin is released" — a runtime test, not a hash comparison. Always pair an OB hash check with a boot-test (let the saber try to boot normally; if it does, the OB state is functional regardless of fingerprint).
@@ -441,7 +450,7 @@ The helper script `scripts/hardware-test/backup-proffieboard-v3.sh` runs this co
 
 ### KR Sabers, Saberbay, Vader's Vault
 
-These vendors use similar customization patterns to 89sabers — vendor splash screens, custom font selections in the default config, sometimes BFB2 set. The same rule applies: **don't touch Option Bytes**, flash Bank 1 only, keep your backup.
+These vendors use similar customization patterns to 89sabers — vendor splash screens, custom font selections in the default config, and sometimes their own prop files. **Don't touch Option Bytes**, start from the vendor's own config, and keep your backup.
 
 ### Stock Proffieboards (Fredrik Hubbe / direct from the vendor)
 
@@ -458,7 +467,7 @@ If your new firmware doesn't boot, you can always restore the backup you took in
 # 2. Verify the chip is visible:
 dfu-util -l
 
-# 3. Write the backup to Bank 1:
+# 3. Write the backup to the start of flash:
 dfu-util -d 0x0483:0xdf11 -a 0 -s 0x08000000:leave \
   -D ~/my-saber-backup-YYYYMMDD.bin
 ```
@@ -514,7 +523,7 @@ You probably flashed before loading sound fonts onto the SD card. The default `s
 
 ### Chip stuck in DFU after manifest phase (`dfu-util: can't detach`)
 
-Known issue with certain board firmware combinations — particularly seen on 89sabers V3.9 with BFB2=1 after an Option Byte clear. The chip is alive but won't run the new firmware. Restore from backup ([§12](#12-recovery--restoring-from-backup)) — if you cleared Option Bytes, you may need ST-Link for full recovery.
+Seen on 89sabers V3.9 boards. The chip is alive but won't run the new firmware. First check that you flashed the `.dfu` file, not the `.iap` ([§8](#8-flash)). Otherwise restore from backup ([§12](#12-recovery--restoring-from-backup)) — if you cleared Option Bytes, you may need ST-Link for full recovery.
 
 ---
 
@@ -522,7 +531,7 @@ Known issue with certain board firmware combinations — particularly seen on 89
 
 ### "Can I just use Arduino IDE instead of arduino-cli?"
 
-Yes. Open `~/ProffieOS/ProffieOS.ino` in Arduino IDE, select **Tools → Board → Proffieboard V3** (or V2), and use **Sketch → Export Compiled Binary**. The output is the same `.iap` file as `arduino-cli` produces; the [§8](#8-flash) suffix-strip + dfu-util steps are unchanged.
+Yes. Open `~/ProffieOS/ProffieOS.ino` in Arduino IDE, select **Tools → Board → Proffieboard V3** (or V2), and use **Sketch → Export Compiled Binary**. That gives you the same `ProffieOS.ino.dfu` and `.iap` pair as `arduino-cli`; use the `.dfu` with the [§8](#8-flash) steps. With a stock board you can also press **Upload** in the IDE and skip `dfu-util` entirely.
 
 ### "Why not let KyberStation flash directly from the browser?"
 

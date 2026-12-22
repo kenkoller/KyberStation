@@ -181,7 +181,7 @@ arduino-cli compile \
 
 ### Required board options
 
-- `dosfs=sdmmc1` — SDIO High Speed (required for SD card)
+- `dosfs=sdmmc1` — SDIO High Speed (required for SD card) on V3; V2 uses `dosfs=sdspi`
 - `speed=80` — 80 MHz CPU
 - `opt=os` — Smallest Code optimization
 

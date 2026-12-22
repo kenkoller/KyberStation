@@ -9,6 +9,8 @@ import {
   DfuError,
   WebUsbUnsupportedError,
   FIRMWARE_MAX_BYTES,
+  inspectFirmwareImage,
+  firmwareImageProblem,
   type ConnectedProffieboard,
   type FlashProgress,
   type FlashPhase,
@@ -22,9 +24,12 @@ import { byId, getDeliveryGuidance } from '@kyberstation/hardware-profiles';
 //
 // Binaries are produced by the `firmware-build` GitHub Action and dropped
 // into `apps/web/public/firmware/`. The array below lists the variants we
-// ship; each entry's `path` is resolved relative to the app's `/` root.
+// ship; each entry's `path` is resolved under the deployment's base path
+// (`/KyberStation` on GitHub Pages).
 // If the binary is absent at runtime (fetch returns 404), the UI surfaces
 // a clear "firmware not bundled — use a custom .bin" hint.
+
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
 interface FirmwareVariant {
   id: string;
@@ -38,19 +43,19 @@ const FIRMWARE_VARIANTS: FirmwareVariant[] = [
     id: 'v3-standard',
     label: 'ProffieOS 7.x — Proffieboard V3',
     description: 'Standard build. Fett263 prop. SD + audio + WS2811. No OLED.',
-    path: '/firmware/proffieos-7x-v3-standard.bin',
+    path: `${BASE_PATH}/firmware/proffieos-7x-v3-standard.bin`,
   },
   {
     id: 'v3-oled',
     label: 'ProffieOS 7.x — Proffieboard V3 + OLED',
     description: 'Standard build with SSD1306 OLED display driver enabled.',
-    path: '/firmware/proffieos-7x-v3-oled.bin',
+    path: `${BASE_PATH}/firmware/proffieos-7x-v3-oled.bin`,
   },
   {
     id: 'v2-standard',
     label: 'ProffieOS 7.x — Proffieboard V2',
     description: 'Standard build for V2 boards. Fett263 prop. SD + audio.',
-    path: '/firmware/proffieos-7x-v2-standard.bin',
+    path: `${BASE_PATH}/firmware/proffieos-7x-v2-standard.bin`,
   },
 ];
 
@@ -93,8 +98,8 @@ export interface FlashPanelProps {
 }
 
 export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
-  // Chassis gate: when the active saber profile's chassis is known to
-  // reject custom firmware (e.g. 89sabers V3.9-BT, 11/11 failed), warn on
+  // Chassis gate: when custom firmware has not booted on the active
+  // profile's chassis (e.g. 89sabers V3.9-BT, 11/11 failed), warn on
   // every visit — the generic disclaimer below is acknowledged once per
   // session — and require an explicit opt-in before connecting.
   const activeChassisId = useSaberProfileStore((s) => s.getActiveProfile()?.hardwareProfileId);
@@ -122,6 +127,7 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
   const [selectedVariant, setSelectedVariant] = useState<string>(FIRMWARE_VARIANTS[0].id);
   const [customFirmware, setCustomFirmware] = useState<Uint8Array | null>(null);
   const [customFirmwareName, setCustomFirmwareName] = useState<string | null>(null);
+  const [firmwareProblem, setFirmwareProblem] = useState<string | null>(null);
   const [dryRun, setDryRun] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -233,6 +239,16 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
       return;
     }
     const buf = new Uint8Array(await file.arrayBuffer());
+    // Let the same file be picked again after an error.
+    e.target.value = '';
+    const problem = firmwareImageProblem(inspectFirmwareImage(buf), file.name);
+    if (problem) {
+      setCustomFirmware(null);
+      setCustomFirmwareName(null);
+      setFirmwareProblem(problem);
+      return;
+    }
+    setFirmwareProblem(null);
     setCustomFirmware(buf);
     setCustomFirmwareName(file.name);
     setSelectedVariant('custom');
@@ -253,7 +269,7 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
         if (!res.ok) {
           setState({
             kind: 'error',
-            message: `Firmware "${variant.label}" is not bundled in this build. Supply your own .bin via the file picker below.`,
+            message: `Firmware "${variant.label}" is not bundled in this build. Choose your own compiled .dfu file below.`,
           });
           return;
         }
@@ -269,8 +285,20 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
     if (!firmware || firmware.byteLength === 0) {
       setState({
         kind: 'error',
-        message: 'No firmware selected. Pick a bundled variant or upload a .bin.',
+        message: 'No firmware selected. Pick a bundled variant or choose a compiled .dfu file.',
       });
+      return;
+    }
+
+    // Last check before anything is erased: covers bundled builds too, and
+    // drops the DFU suffix so it isn't written to flash.
+    const image = inspectFirmwareImage(firmware);
+    const problem = firmwareImageProblem(
+      image,
+      (selectedVariant === 'custom' && customFirmwareName) || 'This firmware',
+    );
+    if (problem) {
+      setState({ kind: 'error', message: problem });
       return;
     }
 
@@ -286,7 +314,7 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
 
     try {
       await flasher.flash({
-        firmware,
+        firmware: image.bytes,
         dryRun,
         signal: ctrl.signal,
         onProgress: (progress) => {
@@ -315,7 +343,7 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
     } finally {
       abortRef.current = null;
     }
-  }, [state, selectedVariant, customFirmware, dryRun]);
+  }, [state, selectedVariant, customFirmware, customFirmwareName, dryRun]);
 
   const handleCancel = useCallback(() => {
     abortRef.current?.abort();
@@ -346,7 +374,7 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
       </div>
       <p className="text-ui-xs text-text-muted mb-4 leading-relaxed">
         One-click firmware flash over WebUSB. It writes a firmware binary: one of the
-        prebuilt ProffieOS builds below, or a <strong>.bin</strong> you compiled yourself
+        prebuilt ProffieOS builds below, or a <strong>.dfu</strong> you compiled yourself
         from an exported <strong>config.h</strong>.{' '}
         <strong>For v1.0 the recommended path is the dfu-util CLI workflow</strong> —
         see the{' '}
@@ -391,6 +419,7 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
             selectedVariant={selectedVariant}
             onSelectVariant={setSelectedVariant}
             customFirmwareName={customFirmwareName}
+            firmwareProblem={firmwareProblem}
             fileInputRef={fileInputRef}
             onFileChange={handleCustomFirmware}
             disabled={state.kind === 'connecting' || state.kind === 'flashing'}
@@ -455,12 +484,12 @@ function ChassisFlashWarning({
       }}
     >
       <p className="text-ui-xs font-semibold mb-1.5" style={{ color: 'rgb(var(--status-error))' }}>
-        Custom firmware doesn&apos;t boot on your saber&apos;s chassis ({chassisLabel})
+        Custom firmware hasn&apos;t booted on your saber&apos;s chassis yet ({chassisLabel})
       </p>
       <p className="text-ui-xs text-text-primary leading-relaxed mb-2">
-        Every custom build tried on this chassis has left the saber dark until both flash
-        banks were restored from a backup. Put your designs on it with SD-card runtime
-        presets instead.
+        Every custom build tried on this chassis left the saber dark until its full backup
+        was restored. We now think those builds were flashed from the wrong file, but that
+        hasn&apos;t been retested. Put your designs on it with SD-card runtime presets instead.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         {onOpenCardWriter && (
@@ -479,7 +508,7 @@ function ChassisFlashWarning({
             onChange={(e) => onAckChange(e.target.checked)}
             className="mt-0.5 accent-accent shrink-0"
           />
-          <span>Flash anyway: I have a full backup of both flash banks and know how to restore it.</span>
+          <span>Flash anyway: I have a full 512 KB backup and know how to restore it.</span>
         </label>
       </div>
     </div>
@@ -587,9 +616,11 @@ function DisclaimerCard({
         <p className="text-ui-xs text-text-primary leading-relaxed mb-2">
           Eleven custom firmware builds have failed on the 89sabers V3.9-BT across four
           bench sessions (2026-05-14 to 05-19), including 89sabers&apos; own factory source.
-          The flash reports success, but the saber stays dark until both flash banks are
-          restored from a backup. <strong>We do not recommend flashing custom firmware on
-          the V3.9-BT.</strong>
+          The flash reported success, but the saber stayed dark until a full backup was
+          restored. The likely cause is our own flashing recipe, which used a file without
+          the boot block. That hasn&apos;t been retested on a board, so{' '}
+          <strong>we do not recommend flashing custom firmware on the V3.9-BT
+          yet.</strong>
         </p>
         <p className="text-ui-xs text-text-primary leading-relaxed">
           Use the <strong>Card Writer</strong> instead — KyberStation writes your presets
@@ -701,6 +732,7 @@ function FirmwareSelector({
   selectedVariant,
   onSelectVariant,
   customFirmwareName,
+  firmwareProblem,
   fileInputRef,
   onFileChange,
   disabled,
@@ -709,6 +741,7 @@ function FirmwareSelector({
   selectedVariant: string;
   onSelectVariant: (id: string) => void;
   customFirmwareName: string | null;
+  firmwareProblem: string | null;
   fileInputRef: React.RefObject<HTMLInputElement>;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   disabled: boolean;
@@ -741,7 +774,7 @@ function FirmwareSelector({
             </div>
           </label>
         ))}
-        {/* The "Custom .bin" option has two discrete actions — selecting
+        {/* The custom firmware option has two discrete actions — selecting
             the radio variant and opening the file picker. They used to
             share a click target via a nested <button> inside <label>,
             which triggers both on any interior click. Now the radio
@@ -760,9 +793,10 @@ function FirmwareSelector({
               className="mt-1 accent-accent shrink-0"
             />
             <div className="min-w-0">
-              <div className="text-ui-xs text-text-primary">Custom .bin (power user)</div>
+              <div className="text-ui-xs text-text-primary">Custom firmware (power user)</div>
               <div className="text-ui-xs text-text-muted mb-1">
-                Compile ProffieOS yourself, then upload the output .bin here.
+                Compile ProffieOS yourself, then choose <code>ProffieOS.ino.dfu</code> from the
+                build folder. The <code>.iap</code> file won&apos;t boot.
               </div>
             </div>
           </label>
@@ -771,6 +805,15 @@ function FirmwareSelector({
               <div className="text-ui-xs font-mono text-accent truncate max-w-full">
                 {customFirmwareName}
               </div>
+            )}
+            {firmwareProblem && (
+              <p
+                role="alert"
+                className="text-ui-xs leading-relaxed"
+                style={{ color: 'rgb(var(--status-error))' }}
+              >
+                {firmwareProblem}
+              </p>
             )}
             <button
               type="button"
@@ -783,12 +826,12 @@ function FirmwareSelector({
               disabled={disabled}
               className="text-ui-xs underline text-text-secondary hover:text-accent transition-colors disabled:opacity-50"
             >
-              {customFirmwareName ? 'Choose different file' : 'Choose .bin file…'}
+              {customFirmwareName ? 'Choose different file' : 'Choose .dfu file…'}
             </button>
             <input
               ref={fileInputRef}
               type="file"
-              accept=".bin,application/octet-stream"
+              accept=".dfu,.bin,application/octet-stream"
               onChange={onFileChange}
               className="hidden"
             />

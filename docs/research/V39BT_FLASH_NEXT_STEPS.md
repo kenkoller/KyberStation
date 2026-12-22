@@ -1,5 +1,7 @@
 # 89sabers V3.9-BT — Custom-Flash R&D Next Steps
 
+> **Update 2026-12 — read this first.** The conclusion below is probably wrong. The firmware files flashed in these sessions were `.iap` files, which lack the Proffieboard's 1 KiB boot block and can't start at `0x08000000` on any board. The vendor-lock, "boot from Bank 2" and damaged-hardware theories are likely unnecessary. A retest with the correct `.dfu` image is pending; see [`FLASH_GUIDE.md` §11](../FLASH_GUIDE.md#11-vendor-customized-boards). The bench records themselves are kept unchanged.
+
 **Status:** Active plan. Living document. **Updated 2026-05-19** with the W2-prime-bis + W2-prime-tris results and the new L7 hypothesis — see "2026-05-19 Deep dive" section below.
 **Companion docs:** [`PROFFIE_V39BT_FLASH_FEASIBILITY.md`](PROFFIE_V39BT_FLASH_FEASIBILITY.md) (the audit, including §7 postscript with the 2026-05-19 deep dive), [`SESSION_2026-05-19_DEEP_DIVE_V39BT_FLASH.md`](SESSION_2026-05-19_DEEP_DIVE_V39BT_FLASH.md) (full session writeup), [`PROFFIEOS_RUNTIME_PRESET_FORMAT.md`](PROFFIEOS_RUNTIME_PRESET_FORMAT.md) (the working alternative), [`HARDWARE_COMPATIBILITY_STRATEGY.md`](HARDWARE_COMPATIBILITY_STRATEGY.md) (the broader Hardware Profiles direction).
 **Owner:** Ken Koller. Plan author: 2026-05-17. Last revision: 2026-05-19 (deep dive complete).
