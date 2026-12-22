@@ -20,7 +20,7 @@
 //   twist       → TwistAngle<>
 //   sound       → NoisySoundLevel<>        (ProffieOS SoundLevel equivalent)
 //   battery     → BatteryLevel<>
-//   time        → Sin<Int<period>>         (only when expression is
+//   time        → PulsingF<Int<period>>    (only when expression is
 //                                           sin(time * k) * 0.5 + 0.5)
 //   clash       → ClashImpactF<>
 //   lockup      → UNMAPPABLE                (layer-state; defer to v1.1)
@@ -392,7 +392,7 @@ export function computeSnapshotValue(
  *
  * The UI's common-idiom shortcut produces this shape for "breathing"
  * presets. We recognize it so breathing blades can round-trip to
- * `Sin<Int<period>>` without the user paying the snapshot-fallback cost.
+ * `PulsingF<Int<period>>` without the user paying the snapshot-fallback cost.
  *
  * Returns the period in ms if the shape matches, otherwise null.
  *
@@ -427,7 +427,7 @@ function matchSinBreathingEnvelope(expr: ExpressionNode): number | null {
   }
   if (kValue === null || !Number.isFinite(kValue) || kValue === 0) return null;
 
-  // Sin<Int<N>> in ProffieOS: N = period in ms. Our expression's `time`
+  // PulsingF<Int<N>>: N = period in ms (Sin<> would take RPM). Our expression's `time`
   // is in ms, so `sin(time * k)` completes one cycle every `2π / k` ms.
   const period = Math.max(1, Math.round((2 * Math.PI) / Math.abs(kValue)));
   return period;
@@ -644,10 +644,10 @@ export function mapBindings(
         continue;
       }
 
-      // Common-idiom: sin(time * k) * 0.5 + 0.5 → Sin<Int<period>>.
+      // Common-idiom: sin(time * k) * 0.5 + 0.5 → PulsingF<Int<period>>.
       const period = matchSinBreathingEnvelope(binding.expression);
       if (period !== null) {
-        const driver = functionNode('Sin', intTemplateNode(period));
+        const driver = functionNode('PulsingF', intTemplateNode(period));
         mappable.push({
           binding,
           targetPath: binding.target,
@@ -782,17 +782,8 @@ export function mapBindings(
 // For `EffectPulseF`-wrapped events the driver is the bare pulse:
 //   Scale<EffectPulseF<EFFECT_X>, Int<0>, Int<hi>>
 //
-// For `TransitionEffectL`-wrapped events the inner becomes an `Int<hi>`
-// placeholder so the wrapper is well-formed:
-//   Scale<TransitionEffectL<TrInstant, Int<hi>, EFFECT_X>, Int<0>, Int<hi>>
-//
-// For `Trigger`-wrapped events the inner is the `Int<hi>` placeholder:
-//   Scale<Trigger<EFFECT_X, Int<hi>>, Int<0>, Int<hi>>
-//
-// The placeholder shape lets the composer / consumer round-trip the
-// binding without crashing on a missing inner; a future wave may pipe
-// per-binding inner expressions through the UI when the routing
-// sub-tab exposes that knob.
+// For `Trigger`-wrapped events it is a timed envelope:
+//   Scale<Trigger<EFFECT_X, Int<in>, Int<hold>, Int<out>>, Int<0>, Int<hi>>
 function buildButtonEventAstPatch(
   spec: ButtonEventEmitSpec,
   amount: number,

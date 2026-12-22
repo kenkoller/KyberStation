@@ -1,5 +1,6 @@
 'use client';
 
+import { withBasePath } from '@/lib/basePath';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
@@ -25,15 +26,7 @@ export interface GalleryData {
 const GALLERY_CACHE_KEY = 'kyberstation-community-gallery';
 const GALLERY_CACHE_TTL = 1000 * 60 * 30; // 30 minutes
 
-// Build the gallery JSON URL using the GitHub Pages basePath. The
-// `NEXT_PUBLIC_BASE_PATH` env var is inlined at build time (see
-// `apps/web/next.config.mjs`), so it's available in client code without
-// runtime lookup. Falls back to '' for local dev / preview deploys.
-const GALLERY_BASE_PATH =
-  typeof process !== 'undefined' && process.env.NEXT_PUBLIC_BASE_PATH
-    ? process.env.NEXT_PUBLIC_BASE_PATH
-    : '';
-const GALLERY_URL = `${GALLERY_BASE_PATH}/community-gallery.json`;
+const GALLERY_URL = withBasePath('/community-gallery.json');
 
 // Hardcoded fallback used when both the network fetch AND the localStorage
 // cache fail. This is the exact same data as `apps/web/public/community-gallery.json`

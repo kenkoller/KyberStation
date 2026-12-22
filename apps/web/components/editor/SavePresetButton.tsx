@@ -31,8 +31,9 @@ export function SavePresetButton(): JSX.Element {
 
     setSaving(true);
     try {
-      savePreset(name.trim(), { ...config });
-      toast.success(`Saved "${name.trim()}"`);
+      savePreset(name.trim(), { ...config }, {
+        onSaved: () => toast.success(`Saved "${name.trim()}"`),
+      });
     } finally {
       setSaving(false);
     }

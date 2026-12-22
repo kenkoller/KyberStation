@@ -34,7 +34,7 @@ import type {
   ValidationError,
 } from './types.js';
 import { isKnownTemplate } from './templates/index.js';
-import { emitCode } from './CodeEmitter.js';
+import { emitCode, EMPTY_BRACKET_TEMPLATES } from './CodeEmitter.js';
 import { parseStyleCode, tokenize } from './parser/index.js';
 import type { Token } from './parser/index.js';
 
@@ -99,8 +99,6 @@ const KNOWN_RAW_VALUES: ReadonlySet<string> = new Set([
   'TrInstant',
   'NoisySoundLevel',
   'BatteryLevel',
-  'BladeAngle',
-  'TwistAngle',
   ...PROFFIE_EFFECTS.map((e) => `EFFECT_${e}`),
   ...PROFFIE_LOCKUP_TYPES.map((l) => `SaberBase::LOCKUP_${l}`),
 ]);
@@ -260,6 +258,10 @@ function validateNode(
     if (!isLeafToken(name)) {
       error(
         `Raw value "${name}" is not a C++ identifier or integer literal — raw nodes are emitted verbatim, so template syntax here escapes validation (model it as a template node)`,
+      );
+    } else if (EMPTY_BRACKET_TEMPLATES.has(name)) {
+      error(
+        `"${name}" is a template whose arguments all have defaults — bare "${name}" does not compile, use a template node (emitted as "${name}<>")`,
       );
     } else if (!isKnownLeaf(name)) {
       warn(`Unknown raw value: "${name}"`);

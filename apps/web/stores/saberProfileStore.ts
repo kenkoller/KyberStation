@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 import type { PresetListEntry } from './presetListStore';
 import type { BladeConfig } from '@kyberstation/engine';
+import { validateBladeConfig } from '@/lib/bladeConfigIO';
+import { reportSaveFailure } from '@/lib/persistFailure';
+import { toast } from '@/lib/toastManager';
 
 // ─── Card Preset types ───
 
@@ -135,6 +138,23 @@ interface SaberProfileStore {
 
 const STORAGE_KEY = 'kyberstation-saber-profiles';
 
+/** Presets in an imported profile file that `importProfile` has to leave out. */
+function countUnusableEntries(data: { presetEntries?: unknown; cardConfigs?: unknown }): number {
+  const cards: unknown[] = Array.isArray(data.cardConfigs) ? data.cardConfigs : [];
+  // Legacy presetEntries only matter when there are no card configs.
+  const lists: unknown[] =
+    cards.length > 0
+      ? cards.map((c) => (c as { entries?: unknown } | null)?.entries)
+      : [data.presetEntries];
+  return lists
+    .flatMap((list): unknown[] => (Array.isArray(list) ? list : []))
+    .filter((e) => !validateBladeConfig((e as { config?: unknown } | null)?.config)).length;
+}
+
+function hasConfig(entry: { config?: unknown } | null): boolean {
+  return typeof entry?.config === 'object' && entry.config !== null;
+}
+
 /**
  * Migrate a profile from older formats. Two concerns layered:
  *   1. Legacy `presetEntries` → modern `cardConfigs` (existing migration).
@@ -152,10 +172,19 @@ function migrateProfile(profile: SaberProfile): SaberProfile {
     description: profile.description ?? '',
   };
 
-  if (withDefaults.cardConfigs && withDefaults.cardConfigs.length > 0) return withDefaults;
+  if (withDefaults.cardConfigs && withDefaults.cardConfigs.length > 0) {
+    // Older versions stored imported entries whose config was null, which
+    // crashes every panel that lists them. Drop those, keep the rest.
+    return {
+      ...withDefaults,
+      cardConfigs: withDefaults.cardConfigs.map((cc) =>
+        cc.entries.every(hasConfig) ? cc : { ...cc, entries: cc.entries.filter(hasConfig) },
+      ),
+    };
+  }
 
   // Build card entries from legacy presetEntries
-  const entries: CardPresetEntry[] = (withDefaults.presetEntries ?? []).map((e, i) => ({
+  const entries: CardPresetEntry[] = (withDefaults.presetEntries ?? []).filter(hasConfig).map((e, i) => ({
     id: crypto.randomUUID(),
     order: i,
     presetName: e.presetName,
@@ -197,10 +226,22 @@ function loadFromStorage(): { profiles: SaberProfile[]; activeProfileId: string 
   return { profiles: [], activeProfileId: null };
 }
 
+let lastSaveOk = true;
+
+/** Whether the latest profile change reached browser storage. */
+export function didProfilesPersist(): boolean {
+  return lastSaveOk;
+}
+
 function saveToStorage(profiles: SaberProfile[], activeProfileId: string | null) {
+  if (typeof window === 'undefined' && typeof localStorage === 'undefined') return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ profiles, activeProfileId }));
-  } catch { /* ignore */ }
+    lastSaveOk = true;
+  } catch {
+    lastSaveOk = false;
+    reportSaveFailure('your saber profiles');
+  }
 }
 
 const initial = loadFromStorage();
@@ -346,6 +387,11 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
       // Accept profiles with presetEntries (old) or cardConfigs (new)
       if (!Array.isArray(data.presetEntries) && !Array.isArray(data.cardConfigs)) return null;
 
+      const unusable = countUnusableEntries(data);
+      if (unusable > 0) {
+        toast.warning(`Skipped ${unusable} preset(s) with missing or damaged blade settings`);
+      }
+
       const configId = crypto.randomUUID();
       // Build a clean profile from validated fields only (no blind spread)
       const profile: SaberProfile = {
@@ -364,7 +410,7 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
             : undefined,
         presetEntries: Array.isArray(data.presetEntries)
           ? data.presetEntries
-              .filter((e: Record<string, unknown>) => typeof e === 'object' && e !== null && 'presetName' in e)
+              .filter((e: Record<string, unknown>) => typeof e === 'object' && e !== null && 'presetName' in e && validateBladeConfig(e.config))
               .slice(0, 200)
           : [],
         fontAssignments: typeof data.fontAssignments === 'object' && data.fontAssignments !== null && !Array.isArray(data.fontAssignments)
@@ -388,9 +434,10 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
                         typeof e === 'object' && e !== null &&
                         typeof (e as Record<string, unknown>).id === 'string' &&
                         typeof (e as Record<string, unknown>).presetName === 'string' &&
-                        typeof (e as Record<string, unknown>).config === 'object',
+                        validateBladeConfig((e as Record<string, unknown>).config),
                       )
                       .slice(0, 200)
+                      .map((e) => ({ ...e, fontName: typeof e.fontName === 'string' ? e.fontName : '' }))
                   : [],
               }))
           : [{

@@ -320,7 +320,7 @@ describe('mapBindings — other built-in driver shapes', () => {
 });
 
 describe('mapBindings — expression handling', () => {
-  it('recognizes sin(time * k) * 0.5 + 0.5 as a breathing envelope and maps to Sin<Int<period>>', () => {
+  it('recognizes sin(time * k) * 0.5 + 0.5 as a breathing envelope and maps to PulsingF<Int<period>>', () => {
     // sin(time * 0.001) * 0.5 + 0.5 → period ≈ 2π / 0.001 ≈ 6283 ms
     const breathingExpr: ExpressionNode = {
       kind: 'binary', op: '+',
@@ -353,7 +353,7 @@ describe('mapBindings — expression handling', () => {
     const patch = result.mappable[0].astPatch;
     expect(patch.name).toBe('Scale');
     const driver = patch.args[0];
-    expect(driver.name).toBe('Sin');
+    expect(driver.name).toBe('PulsingF');
     // period = round(2π / 0.001) = 6283
     const periodArg = driver.args[0];
     expect(periodArg.name).toBe('Int');
@@ -671,7 +671,7 @@ describe('mapBindings — Wave 8 triggerEvent emit path', () => {
     expect(result.mappable[0].note).toMatch(/click.*EFFECT_BLAST/);
   });
 
-  it('emits TransitionEffectL<TrInstant, ..., EFFECT_FORCE> wrapper for aux-hold + long-press trigger', () => {
+  it('emits a Trigger<EFFECT_FORCE, in, hold, out> wrapper for aux-hold + long-press trigger', () => {
     const binding = makeBinding({
       source: 'aux-hold',
       triggerEvent: 'long-press',
@@ -682,10 +682,9 @@ describe('mapBindings — Wave 8 triggerEvent emit path', () => {
 
     expect(result.mappable.length).toBe(1);
     const driver = result.mappable[0].astPatch.args[0];
-    expect(driver.name).toBe('TransitionEffectL');
-    expect(driver.args).toHaveLength(3);
-    expect(driver.args[0].name).toBe('TrInstant');
-    expect(driver.args[2].name).toBe('EFFECT_FORCE');
+    expect(driver.name).toBe('Trigger');
+    expect(driver.args).toHaveLength(4);
+    expect(driver.args[0].name).toBe('EFFECT_FORCE');
   });
 
   it('emits Trigger<EFFECT_USER6, ...> wrapper for gesture-shake + shake trigger', () => {
@@ -819,10 +818,7 @@ describe('mapBindings — Wave 8 triggerEvent emit path', () => {
     // Every emitted patch wraps a known ProffieOS effect constant.
     for (const m of result.mappable) {
       const driver = m.astPatch.args[0];
-      // Either driver.args[0] (EffectPulseF / Trigger) or driver.args[2]
-      // (TransitionEffectL) holds the EFFECT_* constant.
-      const effectArg =
-        driver.name === 'TransitionEffectL' ? driver.args[2] : driver.args[0];
+      const effectArg = driver.args[0];
       expect(effectArg.type).toBe('raw');
       expect(effectArg.name).toMatch(/^EFFECT_[A-Z0-9_]+$/);
     }

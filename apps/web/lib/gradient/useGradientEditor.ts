@@ -19,6 +19,7 @@ import {
   type GradientInterpolation,
   type GradientStop,
 } from './types';
+import { isTextEntryTarget } from '@/lib/keyboardTargets';
 
 export interface UseGradientEditorReturn {
   stops: GradientStop[];
@@ -175,6 +176,7 @@ export function useGradientEditor(): UseGradientEditorReturn {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const handler = (e: KeyboardEvent) => {
+      if (isTextEntryTarget(e.target)) return;
       if ((e.key === 'Delete' || e.key === 'Backspace') && selectedIndex !== null) {
         e.preventDefault();
         handleDeleteStop(selectedIndex);

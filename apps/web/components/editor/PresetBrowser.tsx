@@ -6,6 +6,7 @@ import { usePresetListStore } from '@/stores/presetListStore';
 import { useUserPresetStore, type UserPreset } from '@/stores/userPresetStore';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import type { BladeConfig } from '@kyberstation/engine';
+import { editorShareUrl } from '@/lib/basePath';
 import { downloadConfigAsFile, readConfigFromFile } from '@/lib/bladeConfigIO';
 import { encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
 import { usePresetAnimation } from '@/hooks/usePresetAnimation';
@@ -576,7 +577,7 @@ export function PresetBrowser() {
   const handleShareLink = useCallback(async () => {
     try {
       const glyph = encodeGlyphFromConfig(config);
-      const url = `${window.location.origin}/editor?s=${glyph}`;
+      const url = editorShareUrl(glyph);
       await navigator.clipboard.writeText(url);
       setShareCopied(true);
       setTimeout(() => setShareCopied(false), 2000);

@@ -1,5 +1,7 @@
 # 89sabers Proffieboard V3.9-BT — Custom-Firmware Flash Feasibility
 
+> **Update 2026-12 — read this first.** The conclusion below is probably wrong. The firmware files flashed in these sessions were `.iap` files, which lack the Proffieboard's 1 KiB boot block and can't start at `0x08000000` on any board. The vendor-lock, "boot from Bank 2" and damaged-hardware theories are likely unnecessary. A retest with the correct `.dfu` image is pending; see [`FLASH_GUIDE.md` §11](../FLASH_GUIDE.md#11-vendor-customized-boards). The bench records themselves are kept unchanged.
+
 **Status:** Research / strategy. Captures the 2026-05-17 audit of whether KyberStation can ship a reliable "flash custom firmware" path for the current hardware-validation board.
 **Companion docs:** [`docs/FLASH_GUIDE.md`](../FLASH_GUIDE.md) §10, [`docs/archive/SESSION_2026-05-15_V39BT_BENCH.md`](../archive/SESSION_2026-05-15_V39BT_BENCH.md), [`docs/research/PROFFIEOS_RUNTIME_PRESET_FORMAT.md`](PROFFIEOS_RUNTIME_PRESET_FORMAT.md).
 **Decision authority:** Ken Koller. Audit author: Claude Code (Opus 4.7).

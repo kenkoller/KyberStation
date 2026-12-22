@@ -71,6 +71,7 @@ export type EffectType =
   | 'EFFECT_USER3'
   | 'EFFECT_USER4'
   | 'EFFECT_USER5'
+  | 'EFFECT_USER6'
   | 'EFFECT_CHANGE';
 
 /**
@@ -135,6 +136,11 @@ export interface StyleTemplate {
   getColor(led: number): Color;
   /** Get the integer value (0-32768) for functions. */
   getInteger(led: number): number;
+  /**
+   * Opacity (0-32768) of a layer that knows it. Without it the compositor
+   * uses the brightest channel, which makes black transparent.
+   */
+  getAlpha?(led: number): number | undefined;
   /** Child templates for tree walking (empty for leaf templates). */
   getChildren(): StyleTemplate[];
 }

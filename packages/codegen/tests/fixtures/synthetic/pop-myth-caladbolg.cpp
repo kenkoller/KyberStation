@@ -1,8 +1,25 @@
 StylePtr<
   Layers<
     Gradient<
-      Rgb<120,180,255>,
-      Rgb<174,210,255>
+      Rgb<255,50,50>,
+      Rgb<255,131,43>,
+      Rgb<255,198,49>,
+      Rgb<212,236,64>,
+      Rgb<60,220,80>,
+      Rgb<60,176,209>,
+      Rgb<98,122,255>,
+      Rgb<158,80,247>,
+      Rgb<220,80,220>
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        Int<5898>
+      >
     >,
     BlastL<
       Rgb<255,255,255>
@@ -40,16 +57,15 @@ StylePtr<
       SaberBase::LOCKUP_LIGHTNING_BLOCK
     >,
     LockupTrL<
-      Mix<
-        SmoothStep<
-          Int<26000>,
-          Int<4000>
-        >,
-        Black,
+      AlphaL<
         Mix<
           NoisySoundLevel,
           Rgb<255,200,0>,
           White
+        >,
+        SmoothStep<
+          Int<26000>,
+          Int<4000>
         >
       >,
       TrInstant,

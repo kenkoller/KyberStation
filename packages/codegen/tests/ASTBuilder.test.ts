@@ -1,7 +1,7 @@
 // ─── ASTBuilder Tests ───
 
 import { describe, it, expect } from 'vitest';
-import { buildAST } from '../src/index.js';
+import { buildAST, emitCode } from '../src/index.js';
 import type { StyleNode } from '../src/index.js';
 import type { BladeConfig } from '../src/index.js';
 
@@ -210,18 +210,18 @@ describe('buildAST', () => {
       expect(baseStyle.name).toBe('Pulsing');
     });
 
-    it('aurora produces Rainbow raw node', () => {
-      const ast = buildAST(makeConfig({ style: 'aurora' }));
-      const baseStyle = ast.args[0].args[0];
-      expect(baseStyle.name).toBe('Rainbow');
-      expect(baseStyle.type).toBe('raw');
+    it('aurora and prism produce moving color bands, not the plain Rainbow', () => {
+      const aurora = buildAST(makeConfig({ style: 'aurora' })).args[0].args[0];
+      const prism = buildAST(makeConfig({ style: 'prism' })).args[0].args[0];
+      expect(aurora.name).toBe('Stripes');
+      expect(prism.name).toBe('Stripes');
+      expect(emitCode(aurora)).not.toBe(emitCode(prism));
     });
 
-    it('prism produces Rainbow raw node', () => {
-      const ast = buildAST(makeConfig({ style: 'prism' }));
-      const baseStyle = ast.args[0].args[0];
-      expect(baseStyle.name).toBe('Rainbow');
-      expect(baseStyle.type).toBe('raw');
+    it('aurora is tinted by the base color', () => {
+      const bands = (baseColor: { r: number; g: number; b: number }) =>
+        emitCode(buildAST(makeConfig({ style: 'aurora', baseColor })).args[0].args[0]);
+      expect(bands({ r: 0, g: 255, b: 0 })).not.toBe(bands({ r: 0, g: 0, b: 255 }));
     });
 
     it('gradient produces Gradient', () => {
@@ -359,7 +359,8 @@ describe('buildAST', () => {
       const inOut = findByName(ast, 'InOutTrL');
       const ignitionTr = inOut!.args[0];
       expect(ignitionTr.name).toBe('TrConcat');
-      expect(ignitionTr.args.length).toBe(3);
+      // 3 wipes with a color between each two.
+      expect(ignitionTr.args.length).toBe(5);
     });
 
     it('glitch ignition maps to TrConcat', () => {
@@ -473,7 +474,7 @@ describe('buildAST', () => {
       expect(inOut.args[1].name).not.toBe('TrSelect');
     });
 
-    it('wraps ignition in TrSelect<BladeAngle, down, up> when dual-mode is on', () => {
+    it('wraps ignition in TrSelect<angle above threshold, down, up> when dual-mode is on', () => {
       const config = makeConfig({
         dualModeIgnition: true,
         ignition: 'standard',
@@ -484,7 +485,10 @@ describe('buildAST', () => {
       const inOut = findInOutTrL(ast);
       const ignitionTr = inOut.args[0];
       expect(ignitionTr.name).toBe('TrSelect');
-      expect(ignitionTr.args[0].name).toBe('BladeAngle');
+      // 0 = down, 1 = up; a bare BladeAngle would index by angle modulo 2.
+      expect(emitCode(ignitionTr.args[0], { minified: true })).toBe(
+        'Scale<IsLessThan<BladeAngle<>,Int<21299>>,Int<1>,Int<0>>',
+      );
       // down came first, then up.
       expect(ignitionTr.args[1].name).toBe('TrConcat'); // stutter
       expect(ignitionTr.args[2].name).toBe('TrWipeSparkTip'); // spark
@@ -501,7 +505,7 @@ describe('buildAST', () => {
       const inOut = findInOutTrL(ast);
       const retractionTr = inOut.args[1];
       expect(retractionTr.name).toBe('TrSelect');
-      expect(retractionTr.args[0].name).toBe('BladeAngle');
+      expect(retractionTr.args[0].name).toBe('Scale');
       expect(retractionTr.args[1].name).toBe('TrCenterWipeIn'); // center (down)
       expect(retractionTr.args[2].name).toBe('TrFade'); // fadeout (up)
     });

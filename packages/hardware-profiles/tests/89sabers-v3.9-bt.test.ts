@@ -246,8 +246,9 @@ describe('profileToConfigOptions — 89sabers-v3.9-bt', () => {
     expect(options.propFile).toBe('saber_fett263_buttons.h');
   });
 
-  it('forwards the preset list unchanged', () => {
-    expect(options.presets).toBe(SAMPLE_PRESETS);
+  it('forwards the preset list with the style repeated for blade 2', () => {
+    const [{ styleCodes, ...rest }] = SAMPLE_PRESETS;
+    expect(options.presets).toEqual([{ ...rest, styleCodes: [styleCodes[0], styleCodes[0]] }]);
   });
 
   it('uses 2-button config (V3.9-BT chassis is 2-button)', () => {

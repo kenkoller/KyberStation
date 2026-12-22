@@ -6,11 +6,7 @@
 // statements in ASTBuilder.ts (lines 399-459) and the inverted inverse in
 // ConfigReconstructor.ts:141-148.
 //
-// Coverage note: this sprint wires the 7 ID pairs ASTBuilder currently
-// emits. The 11 other ignition IDs listed in UI dropdowns (twist, swing,
-// stab, crackle, fracture, flash-fill, pulse-wave, drip-up, hyperspace,
-// summon, seismic) currently fall through to a `TrWipe` default in
-// ASTBuilder; extending codegen coverage is tracked for a follow-up sprint.
+// Unknown ids fall through to the standard wipe.
 
 import type { StyleNode } from './types.js';
 
@@ -19,7 +15,7 @@ import type { StyleNode } from './types.js';
 // cheap to import from parser/ConfigReconstructor.ts.
 
 function intNode(value: number): StyleNode {
-  return { type: 'integer', name: String(value), args: [] };
+  return { type: 'integer', name: String(Math.round(value)), args: [] };
 }
 
 function tr(name: string, ...args: StyleNode[]): StyleNode {
@@ -28,6 +24,67 @@ function tr(name: string, ...args: StyleNode[]): StyleNode {
 
 function raw(name: string): StyleNode {
   return { type: 'raw', name, args: [] };
+}
+
+function fn(name: string, ...args: StyleNode[]): StyleNode {
+  return { type: 'function', name, args };
+}
+
+/** `AlphaL<Black, F>`: the blade, darkened where F says so. */
+function darkenedBy(f: StyleNode): StyleNode {
+  return { type: 'template', name: 'AlphaL', args: [raw('Black'), f] };
+}
+
+/** Blade lit from the hilt up to `fraction`, dark beyond it. */
+function litUpTo(fraction: number): StyleNode {
+  const pos = Math.round(fraction * 32768);
+  return darkenedBy(fn('SmoothStep', fn('Int', intNode(pos)), fn('Int', intNode(0))));
+}
+
+/** Blade with a random `chance` (0-1) of its LEDs dark in every frame. */
+function withDropouts(chance: number): StyleNode {
+  const limit = Math.round(chance * 32768);
+  return darkenedBy(fn('IsLessThan', raw('RandomPerLEDF'), fn('Int', intNode(limit))));
+}
+
+/**
+ * Hilt → tip in `steps` equal jumps. Each wipe ends on a blade lit a step
+ * further, so nothing that is lit goes dark again.
+ */
+function steppedWipe(ms: number, steps: number): StyleNode {
+  const args: StyleNode[] = [];
+  for (let i = 1; i <= steps; i++) {
+    args.push(tr('TrWipe', intNode(Math.round(ms / steps))));
+    if (i < steps) args.push(litUpTo(i / steps));
+  }
+  return tr('TrConcat', ...args);
+}
+
+function isSteppedWipe(n: StyleNode, steps: number): boolean {
+  return (
+    n.name === 'TrConcat' &&
+    n.args.length === steps * 2 - 1 &&
+    n.args.every((a, i) => (i % 2 === 0 ? isWipe(a) : a.name === 'AlphaL'))
+  );
+}
+
+/** Sum of the ms of a TrConcat's transitions at the given arg indices. */
+function sumMs(n: StyleNode, ...indices: number[]): number | null {
+  let total = 0;
+  for (const i of indices) {
+    const ms = extractInt(n.args[i]?.args[0]);
+    if (ms === null) return null;
+    total += ms;
+  }
+  return total;
+}
+
+function isConcatOf(n: StyleNode, ...names: string[]): boolean {
+  return (
+    n.name === 'TrConcat' &&
+    n.args.length === names.length &&
+    names.every((name, i) => n.args[i]?.name === name)
+  );
 }
 
 // ─── Helpers for the inverse direction ───
@@ -74,12 +131,55 @@ function isAnyWipe(n?: StyleNode): boolean {
   return isWipe(n) || isWipeIn(n);
 }
 
+/** `TrWipeX<Scale<SwingSpeed<…>, Int<slow>, Int<fast>>>`, what `swing` emits. */
+function isSwingWipe(n?: StyleNode): boolean {
+  const ms = n?.args[0];
+  return n?.name === 'TrWipeX' && ms?.name === 'Scale' && ms.args[0]?.name === 'SwingSpeed';
+}
+
 function isCenterWipe(n?: StyleNode): boolean {
   return !!n && (n.name === 'TrCenterWipe' || n.name === 'TrCenterWipeX');
 }
 
 function isCenterWipeIn(n?: StyleNode): boolean {
   return !!n && (n.name === 'TrCenterWipeIn' || n.name === 'TrCenterWipeInX');
+}
+
+// ─── Shapes exported before 2026-12 ───
+// TrConcat without intermediate colors. No longer emitted, still imported.
+
+function isLegacyGlitch(n: StyleNode): boolean {
+  return (
+    n.name === 'TrConcat' &&
+    n.args.length === 3 &&
+    n.args[0]?.name === 'TrFade' &&
+    n.args[1]?.name === 'TrDelay' &&
+    isAnyWipe(n.args[2])
+  );
+}
+
+function isLegacyFlashFill(n: StyleNode): boolean {
+  return (
+    n.name === 'TrConcat' &&
+    n.args.length === 2 &&
+    n.args[0]?.name === 'TrInstant' &&
+    isAnyWipe(n.args[1])
+  );
+}
+
+function isLegacySwing(n: StyleNode): boolean {
+  return (
+    n.name === 'TrConcat' &&
+    n.args.length === 2 &&
+    n.args[0]?.name === 'TrFade' &&
+    isAnyWipe(n.args[1])
+  );
+}
+
+/** `ms` recovered from a transition that carries `ms / parts`. */
+function scaleMs(node: StyleNode | undefined, parts: number): number | null {
+  const ms = extractInt(node?.args[0]);
+  return ms === null ? null : ms * parts;
 }
 
 // ─── Map Entry Shape ───
@@ -119,15 +219,21 @@ export interface TransitionMapping {
 //   center   (ret)    → TrCenterWipeIn<ms>      ends → center
 //   fadeout  (ret)    → TrFade<ms>
 //   shatter  (ret)    → TrFade<ms>              -- alias of fadeout
-//   stutter  (ign)    → TrConcat<TrWipe<ms/3>, TrDelay<ms/6>, TrWipe<ms/2>>
-//   glitch   (ign)    → TrConcat<TrFade<ms/4>, TrDelay<ms/8>, TrWipe<ms/2>>
+//   stutter / glitch / swing / crackle / pulse-wave / hyperspace /
+//   flash-fill / flickerOut / drain → see their entries.
+//
+// TrConcat: `TrConcat<A, B>` runs A off → blade and then B off → blade
+// AGAIN, so the blade blanks and re-ignites in the middle. Between two
+// transitions there must be a color: what A ends on and B starts from
+// (`transitions/concat.h`). Exports before 2026-12 lacked it; their shapes
+// still import (the `legacy` matchers below).
 
 export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   {
     id: 'standard',
     kind: 'ignition',
     buildAST: (ms) => tr('TrWipe', intNode(ms)),
-    matches: isAnyWipe,
+    matches: (n) => isAnyWipe(n) && !isSwingWipe(n),
     extractMs: (n) => extractInt(n.args[0]),
     preferForInverse: true,
   },
@@ -208,49 +314,26 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
     extractMs: (n) => extractInt(n.args[0]),
     preferForInverse: false, // alias — inverse lookup should pick 'fadeout'
   },
+  // stutter: a hilt → tip wipe that catches twice on the way.
   {
     id: 'stutter',
     kind: 'ignition',
-    buildAST: (ms) =>
-      tr(
-        'TrConcat',
-        tr('TrWipe', intNode(Math.round(ms / 3))),
-        tr('TrDelay', intNode(Math.round(ms / 6))),
-        tr('TrWipe', intNode(Math.round(ms / 2))),
-      ),
-    matches: (n) =>
-      n.name === 'TrConcat' &&
-      n.args.length === 3 &&
-      n.args[0]?.name === 'TrWipe' &&
-      n.args[1]?.name === 'TrDelay' &&
-      n.args[2]?.name === 'TrWipe',
-    extractMs: (n) => {
-      // Recover ms by inverting the forward split: first TrWipe carried ms/3.
-      const first = extractInt(n.args[0]?.args[0]);
-      return first === null ? null : first * 3;
-    },
+    buildAST: (ms) => steppedWipe(ms, 3),
+    matches: (n) => isSteppedWipe(n, 3) || isConcatOf(n, 'TrWipe', 'TrDelay', 'TrWipe'),
+    // Both shapes start with a wipe of ms/3.
+    extractMs: (n) => scaleMs(n.args[0], 3),
     preferForInverse: true,
   },
+  // glitch: a hilt → tip wipe with 3% of the LEDs dropping out at random
+  // (GlitchIgnition's default density), clean once it reaches the tip.
   {
     id: 'glitch',
     kind: 'ignition',
     buildAST: (ms) =>
-      tr(
-        'TrConcat',
-        tr('TrFade', intNode(Math.round(ms / 4))),
-        tr('TrDelay', intNode(Math.round(ms / 8))),
-        tr('TrWipe', intNode(Math.round(ms / 2))),
-      ),
+      tr('TrConcat', tr('TrWipe', intNode(ms)), withDropouts(0.03), raw('TrInstant')),
     matches: (n) =>
-      n.name === 'TrConcat' &&
-      n.args.length === 3 &&
-      n.args[0]?.name === 'TrFade' &&
-      n.args[1]?.name === 'TrDelay' &&
-      isAnyWipe(n.args[2]),
-    extractMs: (n) => {
-      const first = extractInt(n.args[0]?.args[0]);
-      return first === null ? null : first * 4;
-    },
+      isConcatOf(n, 'TrWipe', 'AlphaL', 'TrInstant') || isLegacyGlitch(n),
+    extractMs: (n) => (isLegacyGlitch(n) ? scaleMs(n.args[0], 4) : sumMs(n, 0)),
     preferForInverse: true,
   },
 
@@ -270,23 +353,25 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
     preferForInverse: false,
   },
 
-  // flash-fill: instant white flash, then color wipe.
-  //  → TrConcat<TrInstant, TrWipe<ms>>
+  // flash-fill: the whole blade flashes for 8% of the time, then a hilt →
+  // tip wipe over the dark blade (FlashFillIgnition's two phases).
   {
     id: 'flash-fill',
     kind: 'ignition',
-    buildAST: (ms) =>
-      tr(
+    buildAST: (ms) => {
+      const flash = Math.round(ms * 0.08);
+      return tr(
         'TrConcat',
         raw('TrInstant'),
-        tr('TrWipe', intNode(ms)),
-      ),
+        raw('White'),
+        tr('TrDelay', intNode(flash)),
+        raw('Black'),
+        tr('TrWipe', intNode(ms - flash)),
+      );
+    },
     matches: (n) =>
-      n.name === 'TrConcat' &&
-      n.args.length === 2 &&
-      n.args[0]?.name === 'TrInstant' &&
-      isAnyWipe(n.args[1]),
-    extractMs: (n) => extractInt(n.args[1]?.args[0]),
+      isConcatOf(n, 'TrInstant', 'White', 'TrDelay', 'Black', 'TrWipe') || isLegacyFlashFill(n),
+    extractMs: (n) => (isLegacyFlashFill(n) ? sumMs(n, 1) : sumMs(n, 2, 4)),
     preferForInverse: true,
   },
 
@@ -305,96 +390,85 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
 
   // ─── Medium-confidence additions (v0.2.1) ───
   //
-  // swing: speed-reactive acceleration fill.
-  //  → TrConcat<TrFade<ms/5>, TrWipe<ms*4/5>>
+  // swing: a hilt → tip wipe, up to 1.4x faster when ignited mid-swing
+  // (SwingIgnition's speed boost).
   {
     id: 'swing',
     kind: 'ignition',
     buildAST: (ms) =>
       tr(
-        'TrConcat',
-        tr('TrFade', intNode(Math.round(ms / 5))),
-        tr('TrWipe', intNode(Math.round((ms * 4) / 5))),
+        'TrWipeX',
+        fn(
+          'Scale',
+          fn('SwingSpeed', intNode(400)),
+          fn('Int', intNode(ms)),
+          fn('Int', intNode(Math.round(ms / 1.4))),
+        ),
       ),
-    matches: (n) =>
-      n.name === 'TrConcat' &&
-      n.args.length === 2 &&
-      n.args[0]?.name === 'TrFade' &&
-      isAnyWipe(n.args[1]),
-    extractMs: (n) => {
-      const first = extractInt(n.args[0]?.args[0]);
-      return first === null ? null : first * 5;
-    },
+    matches: (n) => isSwingWipe(n) || isLegacySwing(n),
+    extractMs: (n) => (isLegacySwing(n) ? scaleMs(n.args[0], 5) : extractInt(n.args[0]?.args[1])),
     preferForInverse: true,
   },
 
-  // crackle: random-flicker fill. Same approximation as swing but with a
-  // smaller initial fade-in proportion (hence swing vs crackle share shape).
-  // Collides with swing; swing is preferred canonical.
+  // crackle: the whole blade comes up crackling, a quarter of the LEDs
+  // dropping out at random, and turns solid at 80% (CrackleIgnition).
   {
     id: 'crackle',
     kind: 'ignition',
-    buildAST: (ms) =>
-      tr(
+    buildAST: (ms) => {
+      const crackle = Math.round(ms * 0.8);
+      return tr(
         'TrConcat',
-        tr('TrFade', intNode(Math.round(ms / 5))),
-        tr('TrWipe', intNode(Math.round((ms * 4) / 5))),
-      ),
-    matches: (n) =>
-      n.name === 'TrConcat' &&
-      n.args.length === 2 &&
-      n.args[0]?.name === 'TrFade' &&
-      isAnyWipe(n.args[1]),
-    extractMs: (n) => {
-      const first = extractInt(n.args[0]?.args[0]);
-      return first === null ? null : first * 5;
+        tr('TrFade', intNode(crackle)),
+        withDropouts(0.25),
+        tr('TrFade', intNode(ms - crackle)),
+      );
     },
-    preferForInverse: false,
-  },
-
-  // pulse-wave: multi-wave chained ignition.
-  //  → TrConcat<TrWipe<ms/4>, TrDelay<ms/8>, TrWipe<ms/4>,
-  //             TrDelay<ms/8>, TrWipe<ms/2>>
-  {
-    id: 'pulse-wave',
-    kind: 'ignition',
-    buildAST: (ms) =>
-      tr(
-        'TrConcat',
-        tr('TrWipe', intNode(Math.round(ms / 4))),
-        tr('TrDelay', intNode(Math.round(ms / 8))),
-        tr('TrWipe', intNode(Math.round(ms / 4))),
-        tr('TrDelay', intNode(Math.round(ms / 8))),
-        tr('TrWipe', intNode(Math.round(ms / 2))),
-      ),
-    matches: (n) =>
-      n.name === 'TrConcat' &&
-      n.args.length === 5 &&
-      isAnyWipe(n.args[0]) &&
-      n.args[1]?.name === 'TrDelay' &&
-      isAnyWipe(n.args[2]) &&
-      n.args[3]?.name === 'TrDelay' &&
-      isAnyWipe(n.args[4]),
-    extractMs: (n) => {
-      const first = extractInt(n.args[0]?.args[0]);
-      return first === null ? null : first * 4;
-    },
+    matches: (n) => isConcatOf(n, 'TrFade', 'AlphaL', 'TrFade'),
+    extractMs: (n) => sumMs(n, 0, 2),
     preferForInverse: true,
   },
 
-  // hyperspace: streak acceleration, approximated same as swing.
+  // pulse-wave: four waves from the hilt, each a quarter blade further.
+  {
+    id: 'pulse-wave',
+    kind: 'ignition',
+    buildAST: (ms) => steppedWipe(ms, 4),
+    matches: (n) =>
+      isSteppedWipe(n, 4) ||
+      (n.name === 'TrConcat' &&
+        n.args.length === 5 &&
+        n.args.every((a, i) => (i % 2 === 0 ? isAnyWipe(a) : a.name === 'TrDelay'))),
+    // Both shapes start with a wipe of ms/4.
+    extractMs: (n) => scaleMs(n.args[0], 4),
+    preferForInverse: true,
+  },
+
+  // hyperspace: dark charge-up (20%), a white-tipped streak that leaves a
+  // half-bright trail (50%), then a wipe to full (30%), as in
+  // HyperspaceIgnition. The charge's two-pixel glow at the hilt is left out.
   {
     id: 'hyperspace',
     kind: 'ignition',
-    buildAST: (ms) =>
-      tr(
+    buildAST: (ms) => {
+      const charge = Math.round(ms * 0.2);
+      const streak = Math.round(ms * 0.5);
+      return tr(
         'TrConcat',
-        tr('TrFade', intNode(Math.round(ms / 5))),
-        tr('TrWipe', intNode(Math.round((ms * 4) / 5))),
-      ),
-    matches: () => false, // handled by the swing pattern
-    extractMs: () => null,
-    preferForInverse: false,
+        tr('TrDelay', intNode(charge)),
+        raw('Black'),
+        tr('TrWipeSparkTip', raw('White'), intNode(streak)),
+        darkenedBy(fn('Int', intNode(16384))),
+        tr('TrWipe', intNode(ms - charge - streak)),
+      );
+    },
+    matches: (n) => isConcatOf(n, 'TrDelay', 'Black', 'TrWipeSparkTip', 'AlphaL', 'TrWipe'),
+    extractMs: (n) => {
+      const ends = sumMs(n, 0, 4);
+      const streak = extractInt(n.args[2]?.args[1]);
+      return ends === null || streak === null ? null : ends + streak;
+    },
+    preferForInverse: true,
   },
 
   // ─── Low-confidence fallbacks (v0.2.1) ───
@@ -421,36 +495,35 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
     buildAST: (ms) => tr('TrWipe', intNode(ms)),
     matches: () => false, extractMs: () => null, preferForInverse: false },
 
-  // Retractions: flickerOut / drain / spaghettify get medium-confidence
-  // shapes; dissolve / unravel / evaporate get neutral fades.
+  // Retractions. dissolve / unravel / evaporate get neutral fades.
+  //
+  // flickerOut: the blade starts to flicker (15%), then dies tip → hilt
+  // while flickering (FlickerOutRetraction).
   { id: 'flickerOut', kind: 'retraction',
-    buildAST: (ms) =>
-      tr(
+    buildAST: (ms) => {
+      const flicker = Math.round(ms * 0.15);
+      return tr(
         'TrConcat',
-        tr('TrFade', intNode(Math.round((ms * 15) / 100))),
-        tr('TrFade', intNode(Math.round((ms * 85) / 100))),
-      ),
-    matches: (n) =>
-      n.name === 'TrConcat' && n.args.length === 2 &&
-      n.args[0]?.name === 'TrFade' && n.args[1]?.name === 'TrFade',
-    extractMs: (n) => {
-      const a = extractInt(n.args[0]?.args[0]);
-      const b = extractInt(n.args[1]?.args[0]);
-      return a !== null && b !== null ? a + b : null;
+        tr('TrFade', intNode(flicker)),
+        withDropouts(0.25),
+        tr('TrWipeIn', intNode(ms - flicker)),
+      );
     },
+    matches: (n) =>
+      isConcatOf(n, 'TrFade', 'AlphaL', 'TrWipeIn') || isConcatOf(n, 'TrFade', 'TrFade'),
+    extractMs: (n) => sumMs(n, 0, n.args.length - 1),
     preferForInverse: true },
 
+  // drain: hilt → tip, the hilt goes dark first (DrainRetraction). A bare
+  // TrWipe would import as 'scroll', which is what old exports meant by it.
   { id: 'drain',      kind: 'retraction',
     buildAST: (ms) =>
-      tr(
-        'TrConcat',
-        tr('TrFade', intNode(Math.round((ms * 70) / 100))),
-        tr('TrFade', intNode(Math.round((ms * 30) / 100))),
-      ),
-    matches: () => false, // shape shared with flickerOut; flickerOut wins
-    extractMs: () => null,
-    preferForInverse: false },
+      tr('TrConcat', tr('TrWipe', intNode(ms)), raw('Black'), raw('TrInstant')),
+    matches: (n) => isConcatOf(n, 'TrWipe', 'Black', 'TrInstant'),
+    extractMs: (n) => sumMs(n, 0),
+    preferForInverse: true },
 
+  // spaghettify: no color needed before the TrInstant, the fade is over.
   { id: 'spaghettify', kind: 'retraction',
     buildAST: (ms) =>
       tr('TrConcat', tr('TrFade', intNode(Math.round((ms * 90) / 100))), raw('TrInstant')),

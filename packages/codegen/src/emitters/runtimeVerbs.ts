@@ -422,12 +422,12 @@ function readNumber(cfg: RuntimeStyleInput, key: string): number | undefined {
   return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
 }
 
-interface ColorStop {
+export interface ColorStop {
   position: number;
   color: RuntimeRGB;
 }
 
-function readStops(cfg: RuntimeStyleInput, key: string): ColorStop[] {
+export function readStops(cfg: Readonly<Record<string, unknown>>, key: string): ColorStop[] {
   const v = cfg[key];
   if (!Array.isArray(v)) return [];
   const out: ColorStop[] = [];
@@ -446,7 +446,7 @@ function readStops(cfg: RuntimeStyleInput, key: string): ColorStop[] {
  * (minus its slow time offset): bracket by stops, else first→last with the
  * lerp clamped, so positions outside the stop range hold the end color.
  */
-function sampleStops(
+export function sampleStops(
   stops: ColorStop[],
   pos: number,
   interpolation: 'linear' | 'smooth' | 'step',
@@ -799,7 +799,7 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
       };
 
     case 'sithFlicker': {
-      // Codegen: Mix<Sin<1000/rate ms>, Mix<floor, Black, base>, base>.
+      // Codegen: Mix<Sin<rate * 60>, Mix<floor, Black, base>, base>.
       const rate = Math.max(0.1, readNumber(cfg, 'flickerRate') ?? 5);
       const floor = clamp01(readNumber(cfg, 'flickerMinBright') ?? 0.1);
       return {
@@ -811,7 +811,7 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
     }
 
     case 'tempoLock': {
-      // Codegen: Mix<Sin<60000/BPM ms>, Mix<(1-depth), Black, base>, base>.
+      // Codegen: Mix<Sin<BPM>, Mix<(1-depth), Black, base>, base>.
       const bpm = Math.max(1, Math.min(300, readNumber(cfg, 'tempoBpm') ?? 120));
       const depth = clamp01(readNumber(cfg, 'tempoDepth') ?? 0.5);
       return {

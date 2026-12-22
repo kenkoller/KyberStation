@@ -77,10 +77,10 @@ exports[`blade engine golden hashes — template-eval > animated-din-djarin-dark
 
 exports[`blade engine golden hashes — template-eval > animated-grand-inquisitor-red :: template-eval timeline 1`] = `
 {
-  "igniting-40": "c5cb4592",
+  "igniting-40": "f0a6002a",
   "lockup-held": "a81c8615",
-  "on": "2f36dd3d",
-  "retracting-50": "249bacbc",
+  "on": "b6f36372",
+  "retracting-50": "b176617f",
 }
 `;
 
@@ -95,10 +95,10 @@ exports[`blade engine golden hashes — template-eval > animated-grogu :: templa
 
 exports[`blade engine golden hashes — template-eval > prequel-obi-wan-ep3 :: template-eval timeline 1`] = `
 {
-  "igniting-40": "ad720f59",
+  "igniting-40": "6eafa141",
   "lockup-held": "bce5adb5",
-  "on": "3d915498",
-  "retracting-50": "96c82e8c",
+  "on": "9a0ef299",
+  "retracting-50": "6e75c418",
 }
 `;
 
@@ -113,9 +113,9 @@ exports[`blade engine golden hashes — template-eval > showcase-living-force ::
 
 exports[`blade engine golden hashes — template-eval > st-kylo-ren :: template-eval timeline 1`] = `
 {
-  "igniting-40": "71f35750",
+  "igniting-40": "dbc6e275",
   "lockup-held": "83e24a35",
-  "on": "eb92cb6f",
-  "retracting-50": "3bd24d73",
+  "on": "194205af",
+  "retracting-50": "62cfb3a9",
 }
 `;

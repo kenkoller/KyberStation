@@ -23,7 +23,7 @@ import { useBladeStore } from '../../../stores/bladeStore';
 import { TemplateTreeNode } from './TemplateTreeNode';
 import { TemplateInsertionPalette } from './TemplateInsertionPalette';
 import {
-  templateNodeToString,
+  styleToString,
   updateNodeAtPath,
   getNodeAtPath,
   moveChildAtPath,
@@ -132,20 +132,19 @@ function TransformToolbar({ node, onTransform }: TransformToolbarProps) {
   if (noneApplicable) return null;
 
   const handleExpand = () => {
-    onTransform(templateNodeToString(expandTemplate(node)));
+    onTransform(styleToString(expandTemplate(node)));
   };
 
   const handleLayerize = () => {
-    onTransform(templateNodeToString(layerizeTemplate(node)));
+    onTransform(styleToString(layerizeTemplate(node)));
   };
 
   const handleArgify = () => {
-    const { result } = argifyTemplate(node);
-    onTransform(templateNodeToString(result));
+    onTransform(styleToString(argifyTemplate(node)));
   };
 
   const handleRotate = () => {
-    onTransform(templateNodeToString(rotateTemplate(node, 1)));
+    onTransform(styleToString(rotateTemplate(node, 1)));
   };
 
   return (
@@ -173,7 +172,7 @@ function TransformToolbar({ node, onTransform }: TransformToolbarProps) {
         <button
           onClick={handleArgify}
           className="px-2 py-0.5 text-[10px] rounded bg-bg-card/60 hover:bg-accent/20 text-text-muted hover:text-text-primary border border-border-subtle transition-colors"
-          title="Wrap values in IntArg/RgbArg for OLED editing"
+          title="Make colors and ignition times editable on the saber with Fett263 Edit Mode"
         >
           Argify
         </button>
@@ -250,7 +249,7 @@ export function TemplateTreePanel({ templateString }: TemplateTreePanelProps) {
       if (!currentNode) return;
 
       const updatedRoot = updateNodeAtPath(currentNode, path, () => newNode);
-      const newCode = templateNodeToString(updatedRoot);
+      const newCode = styleToString(updatedRoot);
 
       // Write back to store — triggers re-render → re-parse → tree update
       updateConfig({ importedRawCode: newCode });
@@ -268,7 +267,7 @@ export function TemplateTreePanel({ templateString }: TemplateTreePanelProps) {
       const currentNode = parseResult.node;
       if (!currentNode) return;
       const updatedRoot = moveChildAtPath(currentNode, parentPath, fromIndex, toIndex);
-      updateConfig({ importedRawCode: templateNodeToString(updatedRoot) });
+      updateConfig({ importedRawCode: styleToString(updatedRoot) });
     },
     [parseResult.node, updateConfig],
   );
@@ -278,7 +277,7 @@ export function TemplateTreePanel({ templateString }: TemplateTreePanelProps) {
       const currentNode = parseResult.node;
       if (!currentNode) return;
       const updatedRoot = removeChildAtPath(currentNode, parentPath, childIndex);
-      updateConfig({ importedRawCode: templateNodeToString(updatedRoot) });
+      updateConfig({ importedRawCode: styleToString(updatedRoot) });
     },
     [parseResult.node, updateConfig],
   );
@@ -288,7 +287,7 @@ export function TemplateTreePanel({ templateString }: TemplateTreePanelProps) {
       const currentNode = parseResult.node;
       if (!currentNode) return;
       const updatedRoot = duplicateChildAtPath(currentNode, parentPath, childIndex);
-      updateConfig({ importedRawCode: templateNodeToString(updatedRoot) });
+      updateConfig({ importedRawCode: styleToString(updatedRoot) });
     },
     [parseResult.node, updateConfig],
   );
@@ -301,7 +300,7 @@ export function TemplateTreePanel({ templateString }: TemplateTreePanelProps) {
       const parent = getNodeAtPath(currentNode, parentPath);
       const insertAt = parent ? parent.args.length : 0;
       const updatedRoot = insertChildAtPath(currentNode, parentPath, insertAt, child);
-      updateConfig({ importedRawCode: templateNodeToString(updatedRoot) });
+      updateConfig({ importedRawCode: styleToString(updatedRoot) });
     },
     [parseResult.node, updateConfig],
   );
@@ -338,7 +337,7 @@ export function TemplateTreePanel({ templateString }: TemplateTreePanelProps) {
               ? currentNode.args.length
               : 1; // For InOutTrL, insert after the first arg (the Layers body)
             const updatedRoot = insertChildAtPath(currentNode, [], insertAt, childNode);
-            updateConfig({ importedRawCode: templateNodeToString(updatedRoot) });
+            updateConfig({ importedRawCode: styleToString(updatedRoot) });
             return;
           }
         } catch {

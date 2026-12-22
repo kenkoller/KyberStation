@@ -37,3 +37,10 @@ export {
 } from './constants';
 
 export { parseDfuMemoryLayout, findInternalFlash, pagesToErase } from './memoryLayout';
+
+export {
+  inspectFirmwareImage,
+  firmwareImageProblem,
+  type FirmwareImage,
+  type FirmwareImageKind,
+} from './firmwareImage';

@@ -1,8 +1,9 @@
 # KyberStation firmware build configs
 
 These `config.h` files drive the `firmware-build` GitHub Actions workflow
-(`.github/workflows/firmware-build.yml`). Each file is dropped into
-`ProffieOS/config/config.h` before compile.
+(`.github/workflows/firmware-build.yml`). Each file is copied to
+`ProffieOS/config/kyberstation.h` and selected with `CONFIG_FILE` before
+compile. CI also compiles them on every PR (`scripts/compile-check/`).
 
 The goal is a neutral, widely-compatible build — **not** a user's personal
 blade configuration. Every variant:

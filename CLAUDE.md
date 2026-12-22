@@ -65,7 +65,7 @@ kyberstation/
 │   └── hardware-profiles/    # Vendor chassis profiles (89sabers, Sabertrio, …) + codegen adapter
 ├── scripts/                  # Local build/serve runners; hardware-test/ bench + recovery scripts
 ├── docs/                     # FLASH_GUIDE, HARDWARE_COMPATIBILITY, POST_LAUNCH_BACKLOG,
-│                             #   DEVELOPMENT_PLAN_2026-09, user-guide/, research/, archive/
+│                             #   DEVELOPMENT_PLAN_2026-12, user-guide/, research/, archive/
 ├── turbo.json · pnpm-workspace.yaml · tsconfig.base.json · package.json
 ├── README.md · CHANGELOG.md · LICENSE (MIT)
 └── CLAUDE.md                 # This file
@@ -331,27 +331,30 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 
 ---
 
-## Current State (2026-09-28 — re-entry sprint merged)
+## Current State (2026-12-22 — deep-dive sprint)
 
-**Start with [`docs/DEVELOPMENT_PLAN_2026-09.md`](docs/DEVELOPMENT_PLAN_2026-09.md)** — plan, lane status, and the decisions waiting on Ken. The audit behind it: [`docs/research/AUDIT_2026-09-24_FABLE.md`](docs/research/AUDIT_2026-09-24_FABLE.md). Treat this section as a snapshot and re-verify against the code before relying on it — a shipped feature (Wave 8) once stayed listed as "open" here for four months.
+**Start with [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md)** (plan and decisions waiting on Ken), then [`docs/archive/SESSION_LEARNINGS_2026-12-22.md`](docs/archive/SESSION_LEARNINGS_2026-12-22.md). Treat this section as a snapshot and re-verify against the code before relying on it.
 
-**Releases** (detail in CHANGELOG.md). Latest tag is **v0.23.1** (2026-05-17). `main` carries an untagged re-entry sprint (2026-09-24 → 09-28, PRs [#363](https://github.com/kenkoller/KyberStation/pull/363), [#366](https://github.com/kenkoller/KyberStation/pull/366)–[#371](https://github.com/kenkoller/KyberStation/pull/371)) — see CHANGELOG `[Unreleased]`. Earlier: v0.22.x Runtime Presets + Polyglot Audit; v0.23.0 Visualizer Upgrade; v0.23.1 white-out fix; Wave 8 button-routing sub-tab ([#354](https://github.com/kenkoller/KyberStation/pull/354)–[#356](https://github.com/kenkoller/KyberStation/pull/356), `apps/web/components/editor/routing/ButtonRoutingSubTab.tsx`).
+**Releases** (detail in CHANGELOG.md). Latest tag is **v0.23.1** (2026-05-17). `main` carries two untagged sprints, September and December 2026 — see CHANGELOG `[Unreleased]`.
 
 **How the pieces fit now:**
-- **Render mode** is decided in one place (`apps/web/lib/engineRenderMode.ts`, used by `useBladeEngine`). Hardware Preview — the template-eval interpreter running the generated ProffieOS code — is on by default on every layout and draws the configured ignition/retraction and lockups (#371). Desktop runs one `BladeEngine` (owned by `WorkbenchLayout`; `CompactShell` owns it on tablet/mobile). A CI gate renders all 455 presets through the interpreter.
-- **Chassis → delivery path.** Each hardware profile records `recommendedDelivery` and `customFirmware` (`packages/hardware-profiles`, `getDeliveryGuidance()`). Onboarding's YOUR SABER step, the chassis picker, the Flash panel gate, and the Card Writer's defaults act on it (#368, #370).
-- **Runtime presets** (SD card) write `presets.ini` + an identical `presets.tmp`, read `install_time` past the firmware's 512-byte header, and map blade styles onto ProffieOS 7.12's runtime verbs — 246 faithful / 114 approximate / 95 colors-only of 455 (#369, `packages/codegen/src/emitters/runtimeVerbs.ts`).
-- **Codegen gates:** `validateAST` can fail and runs over every preset in tests; golden `.cpp` fixtures are compared byte for byte — regenerate with `KYBERSTATION_WRITE_FIXTURES=1` when generated code or presets change on purpose (#367).
-- **Ignition direction:** `InOutTrL`'s first argument is the ignition (off → blade), second the retraction. Ignitions that grow from the hilt emit `TrWipe`, center-out ones `TrCenterWipe`; retractions use `TrWipeIn` / `TrCenterWipeIn` (`packages/codegen/src/transitionMap.ts`, #373). `apps/web/tests/ignitionDirection.test.ts` checks every id against the interpreter.
+- **ProffieOS source is the reference, not our interpreter.** Codegen and template-eval once shared the same misreadings, so previews and tests agreed while the saber didn't. Check a template against ProffieOS, then run `scripts/compile-check/run.sh` (real ARM toolchain, ProffieOS 7.12; also a CI job). With a local clone: `PROFFIEOS_SRC=<repo> WORK_DIR=<dir> JOBS=2`.
+- **Render mode** is decided in `apps/web/lib/engineRenderMode.ts`. Hardware Preview (template-eval running the generated code) is on by default; ignition and retraction are drawn from the engine's masks. Desktop runs one `BladeEngine` (`WorkbenchLayout`); `CompactShell` owns it on tablet and mobile.
+- **config.h for a chassis** is built only by `apps/web/lib/chassisConfig.ts` (code panel and Card Writer). Each preset needs exactly `NUM_BLADES` styles; `padPresetStyles()` handles it.
+- **Raw URLs** (`fetch`, workers, share links) go through `apps/web/lib/basePath.ts`, or they 404 under `/KyberStation`.
+- **Card writes** back up and verify first, and stop if the backup fails (`backupFilesBeforeWrite`). Runtime presets write `presets.ini` + an identical `presets.tmp`.
+- **Delivery path per chassis:** `recommendedDelivery` / `customFirmware` in `packages/hardware-profiles`, read by onboarding, the chassis picker, the Flash panel and the Card Writer.
+- **Codegen gates:** golden `.cpp` fixtures are compared byte for byte; regenerate with `KYBERSTATION_WRITE_FIXTURES=1` when output changes on purpose. Templates whose arguments all have defaults need `Name<>` (`EMPTY_BRACKET_TEMPLATES`). `Sin<>` takes RPM. `TrConcat` needs a color between transitions.
 
 **Hardware delivery status:**
-- **Proffieboard V3.9-BT** ("gray board", 89sabers, current bench saber): custom firmware failed **11/11** (2026-05-14 → 05-19) — including 89sabers' own factory source, and custom images on Bank 1, Bank 2 only, and Bank 1 with a 256K link. Only a byte-perfect dual-bank factory restore boots it. **Runtime presets (SD card: `presets.ini` + an identical `presets.tmp`) is the only supported path** — validated with a 22-preset deck on 2026-05-19 (only the `advanced` and `builtin` verbs are validated on the SD path so far). R&D record: [`PROFFIE_V39BT_FLASH_FEASIBILITY.md`](docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md) and [`SESSION_2026-05-19_DEEP_DIVE_V39BT_FLASH.md`](docs/research/SESSION_2026-05-19_DEEP_DIVE_V39BT_FLASH.md). Recovery: `scripts/hardware-test/restore-factory.sh` or `backups/w2prime-bis-prep-2026-05-18/recover-grayboard.sh`.
-- **Proffieboard V3.9 non-BT** ("blackboard", retired): DFU works, but no firmware boots in application mode (likely clock-circuit damage). Flash-pipeline test bench only.
-- **Stock Hubbe boards:** untested. No unmodified KyberStation `config.h` export has been bench-confirmed to boot on any board.
+- **Likely cause of every failed custom flash:** we wrote `ProffieOS.ino.iap`, which has no boot block, to `0x08000000`. Use the `.dfu` via `scripts/hardware-test/prepare-image.sh` / `safe-flash.sh`. **Not bench-confirmed**, so the V3.9-BT profile still says `customFirmware: 'fails'`. Older notes about a vendor lock, BFB2, or bank-by-bank flashing are wrong.
+- **V3.9-BT** ("gray board", 89sabers, bench saber): runs a 20-preset SD-card deck. The factory firmware accepts all eight runtime verbs (2026-05-17); nobody has compared each with its preview. Recovery: `scripts/hardware-test/restore-factory.sh`.
+- **V3.9 non-BT** ("blackboard", retired): the "damaged" diagnosis came from the same bad images. First board to retest.
+- **Stock Hubbe boards:** untested. No unmodified KyberStation `config.h` export has been confirmed on any board.
 
-**Verified counts (2026-09-28):** 9,733 tests, all green (web 3,952 · codegen 3,602 · engine 1,331 · boards 278 · template-eval 249 · presets 138 · hardware-profiles 121 · sound 62). A full local `pnpm test` under heavy machine load can time out a few tests — re-run with `npx vitest run --maxWorkers=4` inside the package before treating a failure as real. 455 presets (`ALL_PRESETS.length`). 33 blade styles, 22 effects, 30 themes. Seven packages under `packages/` plus `apps/web`.
+**Tests:** 9,911 on 2026-12-22, all green (web 4,013 · codegen 3,679 · engine 1,333 · boards 278 · template-eval 269 · presets 138 · hardware-profiles 126 · sound 75). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 455 presets, 33 blade styles, 22 effects, 30 themes.
 
-**Open, in priority order** (full list: plan Phase 2/3 and the "Open now" table in [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): bench-validate each runtime verb + the `.tmp` fix; stock Proffieboard reference run; shimmer never reaches generated code; Aurora/Prism emit plain `Rainbow`; config.h ignores gradient stops; web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
+**Open, in priority order** (full list: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): bench-test a correct image; compare each runtime verb with its preview; lossless re-import; edit the saber's existing deck; web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
 
 ---
 

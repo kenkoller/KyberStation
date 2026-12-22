@@ -1,0 +1,216 @@
+// Writes config.h files that together cover everything KyberStation's codegen
+// can emit, for run.sh to compile against real ProffieOS.
+//
+//   node scripts/compile-check/generate.mjs <out-dir>
+//
+// Needs built packages (pnpm build). Imports dist/
+// by path because workspace packages aren't linked for plain Node.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const load = (path) => import(pathToFileURL(join(root, 'packages', path)).href);
+
+// The one piece taken from apps/web imports a package by name.
+registerHooks({
+  resolve(specifier, context, next) {
+    const [, name] = /^@kyberstation\/([\w-]+)$/.exec(specifier) ?? [];
+    return next(name ? pathToFileURL(join(root, 'packages', name, 'dist/index.js')).href : specifier, context);
+  },
+});
+
+const outDir = process.argv[2];
+if (!outDir) {
+  console.error('usage: generate.mjs <out-dir>');
+  process.exit(1);
+}
+mkdirSync(outDir, { recursive: true });
+
+const [codegen, presetsPkg, profilesPkg, engineStyles, engineIgnitions, buttonEvents] = await Promise.all(
+  [
+    'codegen/dist/index.js',
+    'presets/dist/index.js',
+    'hardware-profiles/dist/index.js',
+    'engine/dist/styles/index.js',
+    'engine/dist/ignition/index.js',
+    'codegen/dist/proffieOSEmitter/buttonEventMap.js',
+  ].map(load),
+);
+
+const BASE = {
+  baseColor: { r: 0, g: 140, b: 255 },
+  clashColor: { r: 255, g: 255, b: 255 },
+  lockupColor: { r: 255, g: 200, b: 80 },
+  blastColor: { r: 255, g: 255, b: 255 },
+  style: 'stable',
+  ignition: 'standard',
+  retraction: 'standard',
+  ignitionMs: 300,
+  retractionMs: 800,
+  shimmer: 0.1,
+  ledCount: 144,
+};
+
+const entry = (name, config, options = {}) => ({
+  fontName: 'font1',
+  presetName: name,
+  styleCodes: [codegen.generateStyleCode(config, { comments: false, ...options })],
+});
+
+/** AST of `sin(time * k) * 0.5 + 0.5`, one cycle per `periodMs`. */
+function breathingExpression(periodMs) {
+  const literal = (value) => ({ kind: 'literal', value });
+  const binary = (op, lhs, rhs) => ({ kind: 'binary', op, lhs, rhs });
+  const phase = binary('*', { kind: 'var', id: 'time' }, literal((2 * Math.PI) / periodMs));
+  return binary(
+    '+',
+    binary('*', { kind: 'call', fn: 'sin', args: [phase] }, literal(0.5)),
+    literal(0.5),
+  );
+}
+
+const stockConfig = (presets) =>
+  codegen.buildConfigFile({
+    boardType: 'proffieboard_v3',
+    propFile: 'saber_fett263_buttons.h',
+    numBlades: 1,
+    numButtons: 2,
+    volume: 1500,
+    clashThresholdG: 3.0,
+    maxClashStrength: 200,
+    fett263Defines: ['FETT263_EDIT_MODE_MENU'],
+    presets,
+    bladeConfig: [
+      {
+        type: 'ws281x',
+        ledCount: 144,
+        pin: 'bladePin',
+        colorOrder: 'Color8::GRB',
+        powerPins: ['bladePowerPin2', 'bladePowerPin3'],
+      },
+    ],
+  });
+
+const styles = Object.keys(engineStyles.STYLE_REGISTRY);
+const ignitions = Object.keys(engineIgnitions.IGNITION_REGISTRY);
+const retractions = Object.keys(engineIgnitions.RETRACTION_REGISTRY);
+
+// Every style, ignition and retraction at least once, plus option combinations.
+const matrix = [];
+const rows = Math.max(styles.length, ignitions.length, retractions.length);
+for (let i = 0; i < rows; i++) {
+  const style = styles[i % styles.length];
+  matrix.push(
+    entry(`matrix ${style}`, {
+      ...BASE,
+      style,
+      ignition: ignitions[i % ignitions.length],
+      retraction: retractions[i % retractions.length],
+    }),
+  );
+}
+matrix.push(
+  entry('dual mode', {
+    ...BASE,
+    dualModeIgnition: true,
+    ignitionUp: 'center',
+    ignitionDown: 'standard',
+    retractionUp: 'center',
+    retractionDown: 'standard',
+  }),
+  entry('preon', { ...BASE, preonEnabled: true, preonColor: { r: 0, g: 88, b: 224 }, preonMs: 300 }),
+  entry('edit mode', BASE, { editMode: true }),
+  entry('gradient stops', {
+    ...BASE,
+    style: 'gradient',
+    gradientStops: [
+      { position: 0, color: { r: 255, g: 0, b: 0 } },
+      { position: 0.2, color: { r: 0, g: 255, b: 0 } },
+      { position: 1, color: { r: 0, g: 0, b: 255 } },
+    ],
+  }),
+);
+
+// Edit Mode wraps colors in every style; live modulation grafts drivers
+// (sensors, a breathing envelope, button and gesture events) into the style.
+const live = styles.map((style) =>
+  entry(`edit ${style}`, { ...BASE, style, gradientEnd: { r: 255, g: 0, b: 90 } }, { editMode: true }),
+);
+const binding = (id, fields) => ({
+  id,
+  source: 'swing',
+  expression: null,
+  target: 'shimmer',
+  combinator: 'replace',
+  amount: 0.6,
+  ...fields,
+});
+const withBinding = (name, target, fields) =>
+  entry(`${name} ${target}`, {
+    ...BASE,
+    modulation: { version: 1, bindings: [binding(name, { ...fields, target })] },
+  });
+const breathing = breathingExpression(2000);
+const drivers = [
+  ...['swing', 'angle', 'twist', 'sound', 'battery', 'clash'].map((source) => [source, { source }]),
+  ['breathing', { source: null, expression: breathing }],
+  ...Object.keys(buttonEvents.BUTTON_EVENT_EMIT_MAP).map((event) => [
+    event,
+    { source: 'aux-click', triggerEvent: event },
+  ]),
+];
+for (const [name, fields] of drivers) {
+  for (const target of ['shimmer', 'baseColor.r', 'ignitionMs']) {
+    live.push(withBinding(name, target, fields));
+  }
+}
+
+// The template tree's Argify button, run on what the app exports for each style.
+const [{ argifyTemplate }, { styleToString }, { parseTemplateString }] = await Promise.all(
+  [
+    'apps/web/lib/templateTransformations.ts',
+    'apps/web/lib/templateSerializer.ts',
+    'packages/template-eval/dist/index.js',
+  ].map((path) => import(new URL(`../../${path}`, import.meta.url))),
+);
+for (const preset of matrix) {
+  live.push({
+    ...preset,
+    presetName: `argify ${preset.presetName}`,
+    styleCodes: [styleToString(argifyTemplate(parseTemplateString(preset.styleCodes[0])))],
+  });
+}
+
+const files = { matrix: stockConfig(matrix), 'edit-and-modulation': stockConfig(live) };
+
+// Gallery presets, deduplicated by generated code, split so each fits one build.
+const unique = new Map();
+for (const preset of presetsPkg.ALL_PRESETS) {
+  const e = entry(preset.id ?? preset.name, { ...BASE, ...preset.config });
+  if (!unique.has(e.styleCodes[0])) unique.set(e.styleCodes[0], e);
+}
+const gallery = [...unique.values()];
+const PARTS = 3;
+for (let part = 0; part < PARTS; part++) {
+  files[`gallery-${part + 1}`] = stockConfig(gallery.filter((_, i) => i % PARTS === part));
+}
+
+// Chassis profiles: blade count, pins and defines differ per vendor.
+// Sabertrio's prop file comes with the saber, not with ProffieOS, so a stock
+// one stands in for it here.
+const VENDOR_PROPS = new Set(['s3button_config.h']);
+for (const profile of profilesPkg.ALL_PROFILES) {
+  const options = profilesPkg.profileToConfigOptions(profile, [entry('one', BASE), entry('two', BASE)]);
+  if (VENDOR_PROPS.has(options.propFile)) options.propFile = 'saber_fett263_buttons.h';
+  files[`profile-${profile.id}`] = codegen.buildConfigFile(options);
+}
+
+for (const [name, contents] of Object.entries(files)) {
+  writeFileSync(join(outDir, `${name}.h`), contents);
+}
+console.log(
+  `${Object.keys(files).length} configs: ${matrix.length} matrix entries, ` +
+    `${gallery.length} distinct styles from ${presetsPkg.ALL_PRESETS.length} gallery presets`,
+);

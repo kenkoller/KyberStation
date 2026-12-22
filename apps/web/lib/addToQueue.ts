@@ -7,8 +7,9 @@
  * bladeStore config and adds it as a new card entry.
  */
 import type { BladeConfig } from '@kyberstation/engine';
-import { useSaberProfileStore, type CardPresetEntry } from '@/stores/saberProfileStore';
+import { didProfilesPersist, useSaberProfileStore, type CardPresetEntry } from '@/stores/saberProfileStore';
 import { getSaberColorName } from '@/lib/namingMath';
+import { sanitizeFontName } from '@/lib/fontNames';
 import { toast } from '@/lib/toastManager';
 
 /** Maximum queue size before we warn the user. */
@@ -35,6 +36,8 @@ export interface AddToQueueResult {
   presetCount: number;
   profileName: string;
   createdProfile: boolean;
+  /** False when the browser refused to store the queue (it lives in memory only). */
+  persisted: boolean;
 }
 
 /**
@@ -61,7 +64,7 @@ export function addConfigToQueue(config: BladeConfig): AddToQueueResult {
 
   if (!cardConfig) {
     // Shouldn't happen — createProfile always makes a "Default" card config
-    return { success: false, presetCount: 0, profileName: profile.name, createdProfile };
+    return { success: false, presetCount: 0, profileName: profile.name, createdProfile, persisted: false };
   }
 
   const presetName = generatePresetName(config);
@@ -69,7 +72,7 @@ export function addConfigToQueue(config: BladeConfig): AddToQueueResult {
   // Build the entry (id + order are set by addCardEntry)
   const entry: Omit<CardPresetEntry, 'id' | 'order'> = {
     presetName,
-    fontName: '',
+    fontName: sanitizeFontName(config.name ?? presetName),
     source: { type: 'inline' },
     config: { ...config },
   };
@@ -83,6 +86,7 @@ export function addConfigToQueue(config: BladeConfig): AddToQueueResult {
     presetCount: newCount,
     profileName: profile.name,
     createdProfile,
+    persisted: didProfilesPersist(),
   };
 }
 
@@ -97,6 +101,9 @@ export function addToQueueWithToast(config: BladeConfig): AddToQueueResult {
     toast.error('Could not add to queue');
     return result;
   }
+
+  // The store has already reported a failed save; don't claim success on top.
+  if (!result.persisted) return result;
 
   toast.success(`Added to queue (${result.presetCount} presets)`);
 

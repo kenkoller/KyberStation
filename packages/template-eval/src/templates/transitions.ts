@@ -9,7 +9,7 @@
 
 import { BaseStyleTemplate } from '../BaseStyle.js';
 import type { BladeState, Color, EffectSystem, StyleTemplate } from '../types.js';
-import { BLACK, clamp, PROFFIE_MAX } from '../types.js';
+import { BLACK, clamp, colorAlpha, PROFFIE_MAX } from '../types.js';
 import { hashPair } from '../utils.js';
 
 // ─── Restarting a transition ───
@@ -31,9 +31,74 @@ export function restartTransition(node: StyleTemplate, timeMs: number): void {
   if (typeof clock.startTime === 'number') {
     clock.startTime = timeMs;
   }
+  if (node instanceof TrConcatTemplate) node.rewind();
   for (const child of node.getChildren()) {
     restartTransition(child, timeMs);
   }
+}
+
+// ─── Blending two colors through a transition ───
+//
+// ProffieOS transitions are `getColor(A, B, led)`: they blend color A into
+// color B and may paint colors of their own on the way (a spark tip, the
+// intermediate colors of a TrConcat). `getInteger` only carries how far B
+// has come, which is enough for the plain ones; `blendTransition` gives the
+// whole picture for all of them.
+
+/** Premultiplied color with opacity `a` (0-1). */
+export interface LayerColor extends Color {
+  a: number;
+}
+
+export const CLEAR: LayerColor = { r: 0, g: 0, b: 0, a: 0 };
+
+/** A color as a layer; `alpha` defaults to fully opaque. */
+export function toLayerColor(c: Color, alpha = 1): LayerColor {
+  return { r: c.r, g: c.g, b: c.b, a: alpha };
+}
+
+function mixLayers(a: LayerColor, b: LayerColor, t: number): LayerColor {
+  return {
+    r: a.r + (b.r - a.r) * t,
+    g: a.g + (b.g - a.g) * t,
+    b: a.b + (b.b - a.b) * t,
+    a: a.a + (b.a - a.a) * t,
+  };
+}
+
+/** What `tr` shows at `led` on its way from color `from` to color `to`. */
+export function blendTransition(
+  tr: StyleTemplate,
+  from: LayerColor,
+  to: LayerColor,
+  led: number,
+): LayerColor {
+  if (tr instanceof TrConcatTemplate || tr instanceof TrJoinTemplate || tr instanceof TrSelectTemplate) {
+    return tr.blend(from, to, led);
+  }
+  const mixed = mixLayers(from, to, clamp(tr.getInteger(led) / PROFFIE_MAX, 0, 1));
+  const own = tr.getColor(led); // e.g. the spark of a TrWipeSparkTip
+  if (own.r === 0 && own.g === 0 && own.b === 0) return mixed;
+  return {
+    r: Math.min(255, mixed.r + own.r),
+    g: Math.min(255, mixed.g + own.g),
+    b: Math.min(255, mixed.b + own.b),
+    a: Math.max(mixed.a, colorAlpha(own) / 255),
+  };
+}
+
+/** True once `tr` has fully reached its end color on all `numLeds` LEDs. */
+export function isTransitionDone(tr: StyleTemplate, numLeds: number): boolean {
+  if (tr instanceof TrConcatTemplate || tr instanceof TrJoinTemplate || tr instanceof TrSelectTemplate) {
+    return tr.isDone(numLeds);
+  }
+  if (tr instanceof TrBoingTemplate || tr instanceof TrBoingXTemplate || tr instanceof TrBlinkTemplate) {
+    return tr.isDone(); // these touch the end color before they finish
+  }
+  for (let led = 0; led < numLeds; led++) {
+    if (tr.getInteger(led) < PROFFIE_MAX) return false;
+  }
+  return true;
 }
 
 // ─── TrInstant ───
@@ -425,59 +490,104 @@ export class TrDelayTemplate extends BaseStyleTemplate {
   }
 }
 
-// ─── TrConcat<Tr1, Color1, Tr2, Color2, ..., TrN> ───
-// Concatenates transitions with intermediate colors.
-// Odd indices are transitions, even indices are colors.
-// The last element is always a transition.
+// ─── TrConcat<Tr1, [Color1,] Tr2, [Color2,] ..., TrN> ───
+// Runs its transitions one after another. A color between two transitions
+// is what the first one blends to and the next one blends from. Without a
+// color (`transitions/concat.h` TrConcat2) both blend between the same two
+// colors, so the blade jumps back to the start color when the next begins.
 
 export class TrConcatTemplate extends BaseStyleTemplate {
-  private readonly transitions: StyleTemplate[];
-  private readonly intermediateColors: StyleTemplate[];
+  private readonly transitions: StyleTemplate[] = [];
+  /** `colorsAfter[i]` sits between transition i and i + 1, if given. */
+  private readonly colorsAfter: (StyleTemplate | null)[] = [];
   private startTime = -1;
+  private index = 0;
 
   constructor(args: StyleTemplate[]) {
     super();
-    // Parse: Tr1, Color1, Tr2, Color2, ..., TrN
-    // Transitions at indices 0, 2, 4, ...
-    // Colors at indices 1, 3, 5, ...
-    this.transitions = [];
-    this.intermediateColors = [];
-    for (let i = 0; i < args.length; i++) {
-      if (i % 2 === 0) {
-        this.transitions.push(args[i]);
-      } else {
-        this.intermediateColors.push(args[i]);
+    for (const arg of args) {
+      const last = this.transitions.length - 1;
+      if (isTransition(arg)) {
+        this.transitions.push(arg);
+        this.colorsAfter.push(null);
+      } else if (last >= 0) {
+        this.colorsAfter[last] = arg;
       }
     }
   }
 
+  /** Back to the first transition. Its clock is restarted by the caller. */
+  rewind(): void {
+    this.index = 0;
+  }
+
   run(state: BladeState, effects: EffectSystem): void {
     super.run(state, effects);
-    if (this.startTime < 0) {
-      this.startTime = state.timeMs;
+    if (this.startTime < 0) this.startTime = state.timeMs;
+    for (const c of this.colorsAfter) c?.run(state, effects);
+
+    this.transitions[this.index]?.run(state, effects);
+    while (
+      this.index < this.transitions.length - 1 &&
+      isTransitionDone(this.transitions[this.index], state.numLeds)
+    ) {
+      const next = this.transitions[++this.index];
+      restartTransition(next, state.timeMs);
+      next.run(state, effects);
     }
-    for (const tr of this.transitions) tr.run(state, effects);
-    for (const c of this.intermediateColors) c.run(state, effects);
   }
 
+  isDone(numLeds: number): boolean {
+    if (this.transitions.length === 0) return true;
+    return (
+      this.index === this.transitions.length - 1 &&
+      isTransitionDone(this.transitions[this.index], numLeds)
+    );
+  }
+
+  blend(from: LayerColor, to: LayerColor, led: number): LayerColor {
+    const current = this.transitions[this.index];
+    if (!current) return to;
+    // The nearest color before / after the running transition, else A / B.
+    let a = from;
+    for (let i = this.index - 1; i >= 0; i--) {
+      const c = this.colorsAfter[i];
+      if (c) { a = intermediateColor(c, led); break; }
+    }
+    let b = to;
+    for (let i = this.index; i < this.colorsAfter.length; i++) {
+      const c = this.colorsAfter[i];
+      if (c) { b = intermediateColor(c, led); break; }
+    }
+    return blendTransition(current, a, b, led);
+  }
+
+  /** How much of the end color shows: 0 while heading for an intermediate color. */
   getInteger(led: number): number {
-    // For now, treat the whole concat as the first transition's progress
-    if (this.transitions.length > 0) {
-      return this.transitions[0].getInteger(led);
-    }
-    return PROFFIE_MAX;
+    const current = this.transitions[this.index];
+    if (!current) return PROFFIE_MAX;
+    if (this.colorsAfter.slice(this.index).some((c) => c !== null)) return 0;
+    return current.getInteger(led);
   }
 
+  /** What the intermediate colors contribute on their own. */
   getColor(led: number): Color {
-    if (this.intermediateColors.length > 0) {
-      return this.intermediateColors[0].getColor(led);
-    }
-    return BLACK;
+    const { r, g, b } = this.blend(CLEAR, CLEAR, led);
+    return { r: Math.round(r), g: Math.round(g), b: Math.round(b) };
   }
 
   getChildren(): StyleTemplate[] {
-    return [...this.transitions, ...this.intermediateColors];
+    return [...this.transitions, ...this.colorsAfter.filter((c): c is StyleTemplate => c !== null)];
   }
+}
+
+function isTransition(node: StyleTemplate): boolean {
+  return TRANSITION_CLASSES.some((cls) => node instanceof cls);
+}
+
+function intermediateColor(node: StyleTemplate, led: number): LayerColor {
+  const alpha = node.getAlpha?.(led);
+  return toLayerColor(node.getColor(led), alpha === undefined ? 1 : alpha / PROFFIE_MAX);
 }
 
 // ─── TrJoin<Tr1, Tr2> ───
@@ -501,6 +611,14 @@ export class TrJoinTemplate extends BaseStyleTemplate {
 
   getInteger(led: number): number {
     return Math.max(this.tr1.getInteger(led), this.tr2.getInteger(led));
+  }
+
+  isDone(numLeds: number): boolean {
+    return isTransitionDone(this.tr1, numLeds) && isTransitionDone(this.tr2, numLeds);
+  }
+
+  blend(from: LayerColor, to: LayerColor, led: number): LayerColor {
+    return blendTransition(this.tr2, blendTransition(this.tr1, from, to, led), to, led);
   }
 
   getColor(_led: number): Color {
@@ -850,6 +968,10 @@ export class TrBoingXTemplate extends BaseStyleTemplate {
     return Math.round(clamp(boing, 0, 1) * PROFFIE_MAX);
   }
 
+  isDone(): boolean {
+    return this.state.timeMs - this.startTime >= this.durationFunc.getInteger(0);
+  }
+
   getColor(_led: number): Color {
     return BLACK;
   }
@@ -890,6 +1012,10 @@ export class TrBoingTemplate extends BaseStyleTemplate {
     const oscillation = Math.cos(t * n * Math.PI);
     const boing = 1 - decay * oscillation;
     return Math.round(clamp(boing, 0, 1) * PROFFIE_MAX);
+  }
+
+  isDone(): boolean {
+    return this.state.timeMs - this.startTime >= this.durationMs;
   }
 
   getColor(_led: number): Color {
@@ -1077,6 +1203,18 @@ export class TrSelectTemplate extends BaseStyleTemplate {
     return this.transitions[idx].getInteger(led);
   }
 
+  isDone(numLeds: number): boolean {
+    if (this.transitions.length === 0) return true;
+    const idx = Math.abs(this.selection.getInteger(0)) % this.transitions.length;
+    return isTransitionDone(this.transitions[idx], numLeds);
+  }
+
+  blend(from: LayerColor, to: LayerColor, led: number): LayerColor {
+    if (this.transitions.length === 0) return to;
+    const idx = Math.abs(this.selection.getInteger(led)) % this.transitions.length;
+    return blendTransition(this.transitions[idx], from, to, led);
+  }
+
   getColor(led: number): Color {
     if (this.transitions.length === 0) return BLACK;
     const sel = this.selection.getInteger(led);
@@ -1163,7 +1301,7 @@ export class TrSparkXTemplate extends BaseStyleTemplate {
   }
 }
 
-// ─── TrWipeSparkTip<Ms, SparkColor> ───
+// ─── TrWipeSparkTip<SparkColor, Ms> ───
 // Wipe from hilt to tip with spark particles at the leading edge.
 // Combines TrWipe geometry with spark randomization near the wipe front.
 
@@ -1174,8 +1312,8 @@ export class TrWipeSparkTipTemplate extends BaseStyleTemplate {
 
   constructor(args: StyleTemplate[]) {
     super();
-    this.durationMs = args[0]?.getInteger(0) ?? 300;
-    this.sparkColor = args[1]!;
+    this.sparkColor = args[0]!;
+    this.durationMs = args[1]?.getInteger(0) ?? 300;
   }
 
   run(state: BladeState, effects: EffectSystem): void {
@@ -1229,7 +1367,7 @@ export class TrWipeSparkTipTemplate extends BaseStyleTemplate {
   }
 }
 
-// ─── TrWipeSparkTipX<Ms, SparkColor> ───
+// ─── TrWipeSparkTipX<SparkColor, Ms> ───
 // Function-arg version of TrWipeSparkTip.
 
 export class TrWipeSparkTipXTemplate extends BaseStyleTemplate {
@@ -1239,8 +1377,8 @@ export class TrWipeSparkTipXTemplate extends BaseStyleTemplate {
 
   constructor(args: StyleTemplate[]) {
     super();
-    this.durationFunc = args[0]!;
-    this.sparkColor = args[1]!;
+    this.sparkColor = args[0]!;
+    this.durationFunc = args[1]!;
   }
 
   run(state: BladeState, effects: EffectSystem): void {
@@ -1333,6 +1471,10 @@ export class TrBlinkTemplate extends BaseStyleTemplate {
     const period = onMs + offMs;
     const phase = elapsed % period;
     return phase < onMs ? PROFFIE_MAX : 0;
+  }
+
+  isDone(): boolean {
+    return this.state.timeMs - this.startTime >= this.durationMs.getInteger(0);
   }
 
   getColor(_led: number): Color { return BLACK; }
@@ -1528,3 +1670,42 @@ export class TrSequenceTemplate extends BaseStyleTemplate {
     return [...this.transitions];
   }
 }
+
+// ─── Class list (for `isTransition`) ───
+
+const TRANSITION_CLASSES: ReadonlyArray<new (args: StyleTemplate[]) => StyleTemplate> = [
+  TrInstantTemplate,
+  TrFadeTemplate,
+  TrFadeXTemplate,
+  TrSmoothFadeTemplate,
+  TrWipeTemplate,
+  TrWipeXTemplate,
+  TrWipeInTemplate,
+  TrWipeInXTemplate,
+  TrCenterWipeTemplate,
+  TrCenterWipeXTemplate,
+  TrDelayTemplate,
+  TrConcatTemplate,
+  TrJoinTemplate,
+  TrJoinRTemplate,
+  TrExtendTemplate,
+  TrWaveXTemplate,
+  TrCenterWipeInTemplate,
+  TrCenterWipeInXTemplate,
+  TrCenterWipeInSparkTemplate,
+  TrBoingXTemplate,
+  TrBoingTemplate,
+  TrColorCycleXTemplate,
+  TrDelayXTemplate,
+  TrDoEffectTemplate,
+  TrDoEffectAlwaysXTemplate,
+  TrSelectTemplate,
+  TrSparkXTemplate,
+  TrWipeSparkTipTemplate,
+  TrWipeSparkTipXTemplate,
+  TrBlinkTemplate,
+  TrCenterWipeSparkTemplate,
+  TrLoopNTemplate,
+  TrLoopUntilTemplate,
+  TrSequenceTemplate,
+];

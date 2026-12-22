@@ -6,9 +6,10 @@ import type { RGB, StyleContext } from '../types.js';
  * GravityStyle — color pools toward whichever end of the blade points down.
  *
  * The gravity center is derived from context.bladeAngle (-1 to 1):
- *   -1 = tip pointing straight up  → pooling at hilt (position 0)
- *    0 = horizontal               → pooling at centre (position 0.5)
- *   +1 = tip pointing straight down → pooling at tip (position 1)
+ * (same convention as MotionSimulator and ProffieOS's BladeAngle<>):
+ *   -1 = tip pointing straight down → pooling at tip (position 1)
+ *    0 = horizontal                 → pooling at centre (position 0.5)
+ *   +1 = tip pointing straight up   → pooling at hilt (position 0)
  *
  * A Gaussian distribution (sigma ~0.21 blade-length, i.e. ~30 LEDs at 144)
  * weights each pixel.  The bright "pool" colour is the configured base color
@@ -38,10 +39,8 @@ export class GravityStyle extends BaseStyle {
   getColor(position: number, time: number, context: StyleContext): RGB {
     const base = context.config.baseColor;
 
-    // Map bladeAngle (-1 → 1) to gravity centre position (0 → 1)
-    // bladeAngle = -1 → blade tip up → gravity at hilt (0)
-    // bladeAngle = +1 → blade tip down → gravity at tip (1)
-    const targetCenter = (context.bladeAngle + 1) / 2;
+    // Pointing down (-1) pools at the tip (1), pointing up (+1) at the hilt (0)
+    const targetCenter = (1 - context.bladeAngle) / 2;
 
     // Update smoothed centre — use time delta approximation at 60 fps
     this.smoothedCenter += this.ALPHA * (targetCenter - this.smoothedCenter);

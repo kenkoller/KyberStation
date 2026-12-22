@@ -7,6 +7,7 @@ import { BaseStyleTemplate } from '../BaseStyle.js';
 import type { BladeState, Color, EffectSystem, StyleTemplate } from '../types.js';
 import { BLACK, clamp, PROFFIE_MAX } from '../types.js';
 import { sinWave, bump as bumpFn, ledToBladePos, scaleValue, hashPair, smoothStep as smoothStepFn } from '../utils.js';
+import { EffectDetector, isEffectTypeTag } from './tags.js';
 
 // ─── Int<N> ───
 // Constant integer value.
@@ -165,31 +166,37 @@ export class VariationTemplate extends BaseStyleTemplate {
   }
 }
 
-// ─── Sin<PeriodMs, Low?, High?> ───
-// Sine wave oscillator.
+// ─── Sin<RPM, Low?, High?> ───
+// Sine wave oscillator. ProffieOS `functions/sin.h`: RPM is cycles per
+// MINUTE, not a period. (`PulsingF<ms>` is the one that takes a period.)
 
 export class SinTemplate extends BaseStyleTemplate {
-  private readonly periodMs: StyleTemplate;
+  private readonly rpm: StyleTemplate;
   private readonly low: StyleTemplate | null;
   private readonly high: StyleTemplate | null;
+  /** Position in the cycle, 0-1. Accumulated, so RPM may change live. */
+  private phase = 0;
+  private lastTimeMs = 0;
 
   constructor(args: StyleTemplate[]) {
     super();
-    this.periodMs = args[0]!;
+    this.rpm = args[0]!;
     this.low = args[1] ?? null;
     this.high = args[2] ?? null;
   }
 
   run(state: BladeState, effects: EffectSystem): void {
     super.run(state, effects);
-    this.periodMs.run(state, effects);
+    this.rpm.run(state, effects);
     this.low?.run(state, effects);
     this.high?.run(state, effects);
+    const cycles = ((state.timeMs - this.lastTimeMs) / 60000) * this.rpm.getInteger(0);
+    this.phase = (((this.phase + cycles) % 1) + 1) % 1;
+    this.lastTimeMs = state.timeMs;
   }
 
   getInteger(led: number): number {
-    const period = this.periodMs.getInteger(led);
-    const raw = sinWave(this.state.timeMs, period);
+    const raw = sinWave(this.phase, 1);
     if (this.low && this.high) {
       const lo = this.low.getInteger(led);
       const hi = this.high.getInteger(led);
@@ -199,7 +206,7 @@ export class SinTemplate extends BaseStyleTemplate {
   }
 
   getChildren(): StyleTemplate[] {
-    const children: StyleTemplate[] = [this.periodMs];
+    const children: StyleTemplate[] = [this.rpm];
     if (this.low) children.push(this.low);
     if (this.high) children.push(this.high);
     return children;
@@ -237,35 +244,38 @@ export class BumpTemplate extends BaseStyleTemplate {
   }
 }
 
-// ─── SmoothStep<Start, End> ───
-// Smooth step function along the blade.
+// ─── SmoothStep<Pos, Width> ───
+// 0 toward the hilt, 32768 toward the tip, with a smooth ramp of `Width`
+// centered on `Pos` (`functions/smoothstep.h`). A negative width flips it.
 
 export class SmoothStepTemplate extends BaseStyleTemplate {
-  private readonly start: StyleTemplate;
-  private readonly end: StyleTemplate;
+  private readonly pos: StyleTemplate;
+  private readonly width: StyleTemplate;
 
   constructor(args: StyleTemplate[]) {
     super();
-    this.start = args[0]!;
-    this.end = args[1]!;
+    this.pos = args[0]!;
+    this.width = args[1]!;
   }
 
   run(state: BladeState, effects: EffectSystem): void {
     super.run(state, effects);
-    this.start.run(state, effects);
-    this.end.run(state, effects);
+    this.pos.run(state, effects);
+    this.width.run(state, effects);
   }
 
   getInteger(led: number): number {
-    const pos = ledToBladePos(led, this.state.numLeds);
-    const start = this.start.getInteger(led);
-    const end = this.end.getInteger(led);
-    const val = smoothStepFn(start, end, pos);
+    const width = this.width.getInteger(led);
+    const start = this.pos.getInteger(led) - width / 2;
+    const here = (led / (this.state.numLeds || 144)) * PROFFIE_MAX;
+    // No width: a hard step.
+    if (width === 0) return here >= start ? PROFFIE_MAX : 0;
+    const val = smoothStepFn(0, 1, (here - start) / width);
     return Math.round(val * PROFFIE_MAX);
   }
 
   getChildren(): StyleTemplate[] {
-    return [this.start, this.end];
+    return [this.pos, this.width];
   }
 }
 
@@ -717,24 +727,33 @@ export class VolumeLevelTemplate extends BaseStyleTemplate {
   }
 }
 
-// ─── EffectPulseF<EffectType, PulseMs> ───
-// Returns a pulse (32768 → 0) triggered by a specified effect, decaying over time.
+// ─── EffectPulseF<EffectType> ───
+// ProffieOS (`functions/effect_increment.h`): 32768 for the single frame the
+// effect arrives in, else 0. The older two-argument form decays over PulseMs.
 
 export class EffectPulseFTemplate extends BaseStyleTemplate {
   private readonly effectArg: StyleTemplate;
-  private readonly pulseMsArg: StyleTemplate;
+  private readonly pulseMsArg: StyleTemplate | null;
+  private readonly detector: EffectDetector | null;
+  private fired = false;
   private lastTriggerTime = -1;
 
   constructor(args: StyleTemplate[]) {
     super();
     this.effectArg = args[0]!;
-    this.pulseMsArg = args[1]!;
+    this.pulseMsArg = args[1] ?? null;
+    const tag = isEffectTypeTag(this.effectArg) ? this.effectArg.getTag() : null;
+    this.detector = tag && !this.pulseMsArg ? new EffectDetector(tag) : null;
   }
 
   run(state: BladeState, effects: EffectSystem): void {
     super.run(state, effects);
     this.effectArg.run(state, effects);
-    this.pulseMsArg.run(state, effects);
+    this.pulseMsArg?.run(state, effects);
+    if (this.detector) {
+      this.fired = this.detector.detect(state, effects) !== null;
+      return;
+    }
 
     // Check for recent effect activity — use clash as a proxy trigger
     if (effects) {
@@ -746,7 +765,8 @@ export class EffectPulseFTemplate extends BaseStyleTemplate {
   }
 
   getInteger(led: number): number {
-    if (this.lastTriggerTime < 0) return 0;
+    if (this.detector) return this.fired ? PROFFIE_MAX : 0;
+    if (this.lastTriggerTime < 0 || !this.pulseMsArg) return 0;
     const pulseMs = this.pulseMsArg.getInteger(led);
     if (pulseMs <= 0) return 0;
     const elapsed = this.state.timeMs - this.lastTriggerTime;
@@ -760,7 +780,7 @@ export class EffectPulseFTemplate extends BaseStyleTemplate {
   }
 
   getChildren(): StyleTemplate[] {
-    return [this.effectArg, this.pulseMsArg];
+    return this.pulseMsArg ? [this.effectArg, this.pulseMsArg] : [this.effectArg];
   }
 }
 
@@ -1564,28 +1584,32 @@ export class RetractionDelayTemplate extends BaseStyleTemplate {
   getChildren(): StyleTemplate[] { return [this.delay]; }
 }
 
-// ─── BrownNoiseF<SPEED> ───
-// Brown noise function returning 0..32768. Slower random walk than white noise.
+// ─── BrownNoiseF<GRADE> ───
+// 0..32768, with nearby LEDs similar. A fresh random walk along the blade
+// every frame; GRADE is the largest step (`functions/brown_noise.h`).
 export class BrownNoiseFTemplate extends BaseStyleTemplate {
-  private readonly speed: StyleTemplate;
-  private value = PROFFIE_MAX / 2;
+  private readonly grade: StyleTemplate;
+  private values: number[] = [];
 
   constructor(args: StyleTemplate[]) {
     super();
-    this.speed = args[0]!;
+    this.grade = args[0]!;
   }
 
   run(state: BladeState, effects: EffectSystem): void {
     super.run(state, effects);
-    this.speed.run(state, effects);
-    const speed = this.speed.getInteger(0);
-    const delta = (hashPair(state.timeMs, 0) % (speed + 1)) - speed / 2;
-    this.value = clamp(Math.round(this.value + delta * state.deltaMsF / 1000), 0, PROFFIE_MAX);
+    this.grade.run(state, effects);
+    let mix = hashPair(state.timeMs, 7927) * PROFFIE_MAX;
+    this.values = Array.from({ length: state.numLeds || 144 }, (_, led) => {
+      const step = (hashPair(led, state.timeMs) * 2 - 1) * this.grade.getInteger(led);
+      mix = clamp(mix + step, 0, PROFFIE_MAX);
+      return Math.round(mix);
+    });
   }
 
-  getInteger(_led: number): number { return this.value; }
+  getInteger(led: number): number { return this.values[led] ?? 0; }
   getColor(_led: number): Color { return BLACK; }
-  getChildren(): StyleTemplate[] { return [this.speed]; }
+  getChildren(): StyleTemplate[] { return [this.grade]; }
 }
 
 // ─── StrobeF<FREQUENCY, PULSE_MILLIS> ───
@@ -1770,24 +1794,37 @@ export class InOutFuncTemplate extends BaseStyleTemplate {
   getChildren(): StyleTemplate[] { return [this.outMs, this.inMs]; }
 }
 
-// ─── Trigger<EFFECT, MILLIS, OUT_MILLIS, OFF_MILLIS> ───
-// Returns MAX on effect trigger, ramps according to parameters.
+// ─── Trigger<EFFECT, FADE_IN, SUSTAIN, FADE_OUT, DELAY = 0> ───
+// 0 until EFFECT occurs, then ramps to 32768, holds, and fades back
+// (`functions/trigger.h`). All times in ms.
 export class TriggerTemplate extends BaseStyleTemplate {
   private readonly args: StyleTemplate[];
+  private readonly detector: EffectDetector | null;
+  private startTime = -1;
 
   constructor(args: StyleTemplate[]) {
     super();
     this.args = args;
+    this.detector = isEffectTypeTag(args[0]) ? new EffectDetector(args[0].getTag()) : null;
   }
 
   run(state: BladeState, effects: EffectSystem): void {
     super.run(state, effects);
     for (const a of this.args) a.run(state, effects);
+    const event = this.detector?.detect(state, effects);
+    if (event) this.startTime = event.startTimeMs;
   }
 
   getInteger(_led: number): number {
-    // Simplified: return 0 when no effect is active
-    return 0;
+    if (this.startTime < 0) return 0;
+    const ms = (i: number) => Math.max(0, this.args[i]?.getInteger(0) ?? 0);
+    let t = this.state.timeMs - this.startTime - ms(4);
+    if (t < 0) return 0;
+    if (t < ms(1)) return Math.round((t / ms(1)) * PROFFIE_MAX);
+    t -= ms(1);
+    if (t < ms(2)) return PROFFIE_MAX;
+    t -= ms(2);
+    return t < ms(3) ? Math.round((1 - t / ms(3)) * PROFFIE_MAX) : 0;
   }
 
   getColor(_led: number): Color { return BLACK; }

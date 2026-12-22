@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
+import { sanitizeFontName } from '@/lib/fontNames';
 import type { SaberProfile, CardPresetEntry } from '@/stores/saberProfileStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAudioFontStore } from '@/stores/audioFontStore';
@@ -19,15 +20,6 @@ import { useModalDialog } from '@/hooks/useModalDialog';
 
 function rgbToHex(r: number, g: number, b: number): string {
   return '#' + [r, g, b].map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0')).join('');
-}
-
-function sanitizeFontName(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9_-]/g, '_')
-    .replace(/_+/g, '_')
-    .replace(/^_|_$/g, '')
-    .substring(0, 32) || 'font';
 }
 
 /**

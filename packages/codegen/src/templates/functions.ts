@@ -32,7 +32,16 @@ export const functionTemplates: Map<string, TemplateDefinition> = new Map([
     {
       name: 'Sin',
       argTypes: ['INTEGER'],
-      description: 'Sine wave with period parameter',
+      description: 'Sine wave; the parameter is cycles per minute (RPM), not a period',
+    },
+  ],
+  [
+    'PulsingF',
+    {
+      // Per functions/sin.h: PulsingF<PULSE_MILLIS>.
+      name: 'PulsingF',
+      argTypes: ['INTEGER'],
+      description: 'Sine wave with its period in ms',
     },
   ],
   [

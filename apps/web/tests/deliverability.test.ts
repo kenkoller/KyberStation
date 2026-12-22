@@ -13,7 +13,9 @@ import {
   getRuntimeFidelityBadge,
   humanizeKnob,
 } from '@/lib/deliverability';
+import { generateStyleCode } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
+import { STYLE_REGISTRY } from '../../../packages/engine/src/styles/index';
 
 function defaultConfig(): BladeConfig {
   return {
@@ -218,18 +220,21 @@ describe('getDeliverability — proffie (compile+flash)', () => {
     }
   });
 
-  it('shimmer is honestly reported as dropped (ASTBuilder never reads config.shimmer)', () => {
-    const report = getDeliverability(defaultConfig(), 'proffie');
-    const shimmer = report.knobs.find((k) => k.knob === 'shimmer');
-    expect(shimmer?.capability).toBe('dropped-silently');
-    expect(shimmer?.reason).toMatch(/does not read the shimmer value/);
-    expect(shimmer?.reason).not.toMatch(/emitted as AudioFlicker/i);
+  it('shimmer is "partial": codegen emits it for some styles only', () => {
+    const shimmer = getDeliverability(defaultConfig(), 'proffie').knobs.find((k) => k.knob === 'shimmer');
+    expect(shimmer?.capability).toBe('partial');
+
+    // The styles the reason names, checked against what codegen really does.
+    const usesShimmer = (style: string) =>
+      generateStyleCode({ ...defaultConfig(), style, shimmer: 0.1 }) !==
+      generateStyleCode({ ...defaultConfig(), style, shimmer: 0.6 });
+    const named = ['stable', 'unstable', 'gradient', 'painted', 'prism', 'rotoscope'];
+    expect(Object.keys(STYLE_REGISTRY).filter(usesShimmer).sort()).toEqual([...named].sort());
+    for (const style of named) expect(shimmer?.reason.toLowerCase()).toContain(style);
   });
 
-  it('a customized shimmer shows up in the summary as not transferring', () => {
-    const c = defaultConfig();
-    c.shimmer = 0.3;
-    expect(getDeliverability(c, 'proffie').summary).toMatch(/shimmer will NOT transfer/);
+  it('a customized shimmer is not reported as lost', () => {
+    expect(getDeliverability({ ...defaultConfig(), shimmer: 0.3 }, 'proffie').summary).not.toMatch(/NOT transfer/);
   });
 
   it('style is "partial" (engine parity gap)', () => {

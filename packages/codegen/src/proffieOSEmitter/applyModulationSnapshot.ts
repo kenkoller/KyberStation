@@ -139,6 +139,18 @@ function makeDefaultEvalContext(config: BladeConfig): EvalContext {
 // ─── Path helpers ────────────────────────────────────────────────────
 
 /**
+ * Color channels and durations end up as C++ integer template arguments,
+ * where `Rgb<12.5, …>` or `TrFade<-3>` doesn't compile.
+ */
+function toEmittable(parent: string, leaf: string, value: number): number {
+  if (/^[rgb]$/.test(leaf) && /color|gradientEnd/i.test(parent)) {
+    return Math.max(0, Math.min(255, Math.round(value)));
+  }
+  if (/Ms$/.test(leaf)) return Math.max(1, Math.round(value));
+  return value;
+}
+
+/**
  * Write a dotted-path numeric value into a BladeConfig. Shallow-clones
  * intermediate objects so the input config isn't mutated. Returns the
  * original object unchanged if any intermediate segment is missing or
@@ -176,7 +188,8 @@ function writeConfigPath(
     return { config, wrote: false };
   }
 
-  cursor[leaf] = value;
+  const parent = segments[segments.length - 2] ?? '';
+  cursor[leaf] = toEmittable(parent, leaf, value);
   return { config: rootClone as BladeConfig, wrote: true };
 }
 
@@ -345,7 +358,7 @@ export function formatSnapshotCommentBlock(
     lines.push('// This blade carries ' + totalForBlock + ' live-modulation binding' +
       (totalForBlock !== 1 ? 's' : '') + ' in KyberStation\'s editor.');
     lines.push('// Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,');
-    lines.push('// Sin<...>, etc.) so the flashed saber reacts in real time. Bindings');
+    lines.push('// PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings');
     lines.push('// that don\'t fit a current template slot snapshot to a static value.');
     lines.push('//');
   } else {
@@ -356,7 +369,7 @@ export function formatSnapshotCommentBlock(
     lines.push('// For v1.0 Preview every binding was SNAPSHOTTED to its current value at');
     lines.push('// export time — the flashed saber shows a static "frozen-mid-design" view');
     lines.push('// of your modulation intent. True live-modulation templates (Scale<...>,');
-    lines.push('// Sin<...>, etc.) ship in the v1.1 Core release.');
+    lines.push('// PulsingF<...>, etc.) ship in the v1.1 Core release.');
     lines.push('//');
   }
 

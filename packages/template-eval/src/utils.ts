@@ -54,7 +54,6 @@ export function scaleValue(input: number, min: number, max: number): number {
 
 /**
  * Sine wave oscillator. Returns 0-32768 with configurable period.
- * Matches ProffieOS Sin<period_ms> behavior.
  */
 export function sinWave(timeMs: number, periodMs: number): number {
   if (periodMs <= 0) return PROFFIE_MAX / 2;

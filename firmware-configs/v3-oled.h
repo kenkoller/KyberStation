@@ -33,7 +33,7 @@ const unsigned int maxLedsPerStrip = 144;
 #ifdef CONFIG_PRESETS
 Preset presets[] = {
   { "font1", "",
-    StylePtr<InOutTrL<TrWipe<300>, TrWipeIn<500>, Blue>>(),
+    StylePtr<Layers<Blue, InOutTrL<TrWipe<300>, TrWipeIn<500>>>>(),
     "KyberStation" }
 };
 

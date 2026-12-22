@@ -540,3 +540,20 @@ describe('template registry', () => {
     expect(all.has('InOutTrL')).toBe(true);
   });
 });
+
+describe('bare template names in raw nodes', () => {
+  it.each(['BladeAngle', 'TwistAngle', 'ClashImpactF'])('%s is an error', (name) => {
+    const ast: StyleNode = {
+      type: 'mix',
+      name: 'Mix',
+      args: [
+        { type: 'raw', name, args: [] },
+        { type: 'raw', name: 'Red', args: [] },
+        { type: 'raw', name: 'Blue', args: [] },
+      ],
+    };
+    const result = validateAST(ast);
+    expect(result.valid).toBe(false);
+    expect(JSON.stringify(result.errors)).toContain(`${name}<>`);
+  });
+});

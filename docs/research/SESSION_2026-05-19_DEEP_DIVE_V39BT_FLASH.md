@@ -1,5 +1,7 @@
 # Session 2026-05-18 → 2026-05-19 — V3.9-BT Custom Flash Deep Dive + Path C Win
 
+> **Update 2026-12 — read this first.** The conclusion below is probably wrong. The firmware files flashed in these sessions were `.iap` files, which lack the Proffieboard's 1 KiB boot block and can't start at `0x08000000` on any board. The vendor-lock, "boot from Bank 2" and damaged-hardware theories are likely unnecessary. A retest with the correct `.dfu` image is pending; see [`FLASH_GUIDE.md` §11](../FLASH_GUIDE.md#11-vendor-customized-boards). The bench records themselves are kept unchanged.
+
 **Session window:** evening 2026-05-18 through ~03:30 2026-05-19 (PDT)
 **Authors:** Ken Koller, Claude Code (Opus 4.7)
 **Status:** Comprehensive empirical + forensic session. Wraps with: production gray board deployment success, three additional flash experiments ruled out, and Reset_Handler hypothesis identified as the highest-leverage next-session direction.

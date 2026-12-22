@@ -13,6 +13,7 @@ import { useEffect, useRef } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useHistoryStore } from '@/stores/historyStore';
 import { isRestoringFromHistory } from '@/stores/historyRestoreFlag';
+import { setPendingHistoryFlush } from '@/stores/pendingHistory';
 import type { BladeConfig } from '@kyberstation/engine';
 
 const DEBOUNCE_MS = 300;
@@ -109,14 +110,19 @@ export function useHistoryTracking() {
       // Debounce: cancel pending push and restart the timer.
       if (debounceRef.current) clearTimeout(debounceRef.current);
 
-      debounceRef.current = setTimeout(() => {
-        pushState(label, next);
+      const commit = () => {
+        if (debounceRef.current) clearTimeout(debounceRef.current);
         debounceRef.current = null;
-      }, DEBOUNCE_MS);
+        setPendingHistoryFlush(null);
+        pushState(label, next);
+      };
+      debounceRef.current = setTimeout(commit, DEBOUNCE_MS);
+      setPendingHistoryFlush(commit);
     });
 
     return () => {
       unsubscribe();
+      setPendingHistoryFlush(null);
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
   }, [pushState]);

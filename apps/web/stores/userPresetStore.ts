@@ -8,6 +8,9 @@ import {
   bulkPutUserPresets,
 } from '@/lib/fontDB';
 
+import { reportSaveFailure } from '@/lib/persistFailure';
+import { toast } from '@/lib/toastManager';
+
 export type { UserPreset } from '@/lib/fontDB';
 
 interface UserPresetStore {
@@ -27,6 +30,8 @@ interface UserPresetStore {
       fontAssociation?: string;
       sourcePresetId?: string;
       thumbnail?: string;
+      /** Runs once the preset is really stored. Announce "Saved" from here. */
+      onSaved?: () => void;
     },
   ) => string;
 
@@ -49,13 +54,33 @@ interface UserPresetStore {
   reorderPresets: (fromIndex: number, toIndex: number) => void;
 }
 
+/** Run an IndexedDB write in the background and tell the user if it fails. */
+function persist(write: () => Promise<void>, onSaved?: () => void): void {
+  void (async () => {
+    try {
+      await write();
+    } catch {
+      reportSaveFailure('your presets');
+      return;
+    }
+    onSaved?.();
+  })();
+}
+
 export const useUserPresetStore = create<UserPresetStore>((set, get) => ({
   presets: [],
   isLoading: true,
 
   hydrate: async () => {
     set({ isLoading: true });
-    const presets = await getAllUserPresets();
+    let presets: UserPreset[];
+    try {
+      presets = await getAllUserPresets();
+    } catch {
+      toast.error("Couldn't load your saved presets. Browser storage is blocked or unavailable.");
+      set({ isLoading: false });
+      return;
+    }
     // Sort by creation time (newest first)
     presets.sort((a, b) => b.createdAt - a.createdAt);
     set({ presets, isLoading: false });
@@ -77,7 +102,7 @@ export const useUserPresetStore = create<UserPresetStore>((set, get) => ({
       thumbnail: options?.thumbnail,
     };
     set((state) => ({ presets: [preset, ...state.presets] }));
-    saveUserPresetToDB(preset);
+    persist(() => saveUserPresetToDB(preset), options?.onSaved);
     return id;
   },
 
@@ -89,12 +114,12 @@ export const useUserPresetStore = create<UserPresetStore>((set, get) => ({
       ),
     }));
     const updated = get().presets.find((p) => p.id === id);
-    if (updated) saveUserPresetToDB(updated);
+    if (updated) persist(() => saveUserPresetToDB(updated));
   },
 
   deletePreset: (id) => {
     set((state) => ({ presets: state.presets.filter((p) => p.id !== id) }));
-    deleteUserPresetFromDB(id);
+    persist(() => deleteUserPresetFromDB(id));
   },
 
   duplicatePreset: (id, newName) => {
@@ -110,7 +135,7 @@ export const useUserPresetStore = create<UserPresetStore>((set, get) => ({
       updatedAt: now,
     };
     set((state) => ({ presets: [dup, ...state.presets] }));
-    saveUserPresetToDB(dup);
+    persist(() => saveUserPresetToDB(dup));
     return newId;
   },
 
@@ -123,7 +148,7 @@ export const useUserPresetStore = create<UserPresetStore>((set, get) => ({
       return { ...p, id: crypto.randomUUID(), name };
     });
     set((state) => ({ presets: [...toImport, ...state.presets] }));
-    bulkPutUserPresets(toImport);
+    persist(() => bulkPutUserPresets(toImport));
   },
 
   exportPresets: (ids) => {

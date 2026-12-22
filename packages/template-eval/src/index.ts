@@ -50,7 +50,10 @@ export { ColorChangeTemplate } from './templates/colors.js';
 export { InOutTrLTemplate } from './templates/wrappers.js';
 
 // Transition helpers
-export { restartTransition } from './templates/transitions.js';
+export {
+  blendTransition, CLEAR, isTransitionDone, restartTransition, toLayerColor,
+} from './templates/transitions.js';
+export type { LayerColor } from './templates/transitions.js';
 
 // Function templates (for registry gap coverage)
 export {

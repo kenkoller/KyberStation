@@ -9,6 +9,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Deep-dive sprint (2026-12-22)
+
+A second whole-repo pass, planned in [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md). Two findings matter most: our flashing guide had people write a firmware file that can't boot, and some config.h exports had never compiled. Both are fixed in the code; **neither has been tried on a saber yet**.
+
+#### Added
+
+- **Color Boost on export** — Off / Vivid / Max in the Card Writer, for colors that look washed out on the blade. Off by default; saved designs don't change.
+- **Theme browser** in Settings → Appearance (30 themes, remembered between visits) and the **OLED frame editor** in Output → Preview OLED. Both existed but nothing opened them.
+- **A real compile check** (`scripts/compile-check/`) — builds generated configs with the ARM toolchain against ProffieOS 7.12, and runs in CI.
+
+#### Fixed
+
+- **Flashing wrote the wrong file.** `ProffieOS.ino.iap` has no boot block, so it can't start when written to `0x08000000`, on any Proffieboard. The guide, `safe-flash.sh` and the Flash panel now use the `.dfu` image and refuse one without a boot block. This probably explains the failed V3.9-BT flashes below; until a corrected image is bench-tested, the app still sends V3.9-BT owners to the SD-card path.
+- **The bundled-firmware workflow could not succeed** — no config selected, wrong file names, an SD option that doesn't exist on V2, and two configs that didn't compile.
+- **Exports for two-blade 89sabers chassis didn't compile** (one style for two blades), and the Card Writer ignored the selected chassis.
+- **More exports that didn't compile:** the Gravity style, dual-mode ignition, some modulation drivers (button and gesture triggers, snapshotted colors), and names or track paths with special characters. All 455 gallery presets, every style and every chassis profile now build with the real compiler.
+- **Exports that compiled but looked wrong on the saber:**
+  - Stutter, Glitch, Swing and Pulse Wave ignitions, and Drain and Flicker Out retractions, went dark partway and started over.
+  - Pulsing styles ran at the wrong speed (a 120 BPM Tempo Lock ran at 500), because ProffieOS reads that number as RPM, not milliseconds.
+  - Gravity pooled light at the wrong end, dual-mode ignition picked a side almost at random, the pre-ignition flash was hidden, and a melt lockup blanked the rest of the blade.
+  - Fett263 Edit Mode edited the wrong colors.
+- **Design settings that never reached the saber:** shimmer (on the six styles that use it), gradient stops, and real color bands for Aurora and Prism instead of a plain rainbow.
+- **Template tree:** edits no longer drop the `StylePtr<…>()` around an imported style, which stopped it compiling. Argify now uses ProffieOS's own Edit Mode arguments for colors and ignition/retraction times, and leaves other numbers alone.
+- **Hardware Preview** now agrees with ProffieOS on pulse speed, stripes and multi-step transitions, so several styles look different in the editor.
+- **Sound font import** recognizes `in.wav` / `out.wav`, `lswing` / `hswing`, power-off sounds and files named only by their folder.
+- **Write to Card** now copies and verifies every file it would replace, on every board, and writes nothing if a backup fails.
+- **Lost work:** loading a design could overwrite the active preset-list entry; an earlier import could replace a shared design; "Saved" appeared even when browser storage refused the write; undo skipped very recent edits.
+- **Links on the live site** — share and QR links, Cmd+1–4, GIF export and the web manifest left out `/KyberStation`.
+- **Smaller things** — the phone header no longer clips Retract, Space works on focused buttons, Backspace no longer deletes timeline events while typing, the hum stops after a quick retract, and a damaged profile file no longer crashes the panels.
+
+#### Changed
+
+- UI fonts are committed instead of downloaded on each build; a failed download broke CI on 2026-09-30.
+
 **Re-entry sprint (2026-09-24 → 09-28).** First work after 129 idle days, planned from a verified whole-repo audit ([`docs/DEVELOPMENT_PLAN_2026-09.md`](docs/DEVELOPMENT_PLAN_2026-09.md)). Headline: the SD-card runtime-presets path — the only way onto the bench 89sabers V3.9-BT — no longer silently reverts, carries blade styles instead of flat colors for 79% of the gallery, and is now where the app sends V3.9-BT owners by default. The visualizer's Hardware Preview (on by default) now actually draws ignitions, retractions and lockups.
 
 ### Added

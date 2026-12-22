@@ -19,6 +19,7 @@ import { useRouter } from 'next/navigation';
 import type { Preset } from '@kyberstation/presets';
 import type { BladeConfig } from '@kyberstation/engine';
 import { useBladeStore } from '@/stores/bladeStore';
+import { editorShareUrl } from '@/lib/basePath';
 import { encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
 import { playUISound } from '@/lib/uiSounds';
 import { MiniSaber } from '@/components/shared/MiniSaber';
@@ -75,7 +76,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
   const handleShare = useCallback(async () => {
     try {
       const glyph = encodeGlyphFromConfig(preset.config as BladeConfig);
-      const url = `${window.location.origin}/editor?s=${glyph}`;
+      const url = editorShareUrl(glyph);
       await navigator.clipboard.writeText(url);
       playUISound('copy');
       setCopyState('copied');

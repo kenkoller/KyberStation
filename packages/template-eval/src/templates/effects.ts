@@ -5,11 +5,13 @@
 // Clean-room implementations based on ProffieOS documented behavior.
 
 import { BaseStyleTemplate } from '../BaseStyle.js';
-import type { BladeState, Color, EffectSystem, EffectType, LockupType, StyleTemplate } from '../types.js';
-import { BLACK, clamp, PROFFIE_MAX } from '../types.js';
+import type { BladeState, Color, EffectSystem, LockupType, StyleTemplate } from '../types.js';
+import { BLACK, clamp, colorAlpha, PROFFIE_MAX } from '../types.js';
 import { bump, ledToBladePos } from '../utils.js';
-import { isLockupTypeTag } from './tags.js';
-import { restartTransition } from './transitions.js';
+import { EffectDetector, isEffectTypeTag, isLockupTypeTag } from './tags.js';
+import {
+  blendTransition, CLEAR, isTransitionDone, restartTransition, toLayerColor, TrConcatTemplate,
+} from './transitions.js';
 
 /** Stand-in for an omitted transition argument — behaves like `TrInstant`. */
 const INSTANT: StyleTemplate = {
@@ -400,25 +402,15 @@ export class LockupTrLTemplate extends BaseStyleTemplate {
   getColor(led: number): Color {
     if (this.phase === 'idle') return BLACK;
 
-    let alpha: number;
-    if (this.phase === 'active') {
-      // BeginTr ramps transparent → COLOR (legacy shape: the hold
-      // transition carries the alpha, as it always did).
-      const tr = this.trHold ?? this.trBegin;
-      alpha = tr.getInteger(led) / PROFFIE_MAX;
-    } else {
-      // EndTr ramps COLOR → transparent.
-      alpha = 1 - this.trEnd.getInteger(led) / PROFFIE_MAX;
-    }
-    alpha = clamp(alpha, 0, 1);
-    if (alpha <= 0) return BLACK;
-
     const c = this.color.getColor(led);
-    return {
-      r: Math.round(c.r * alpha),
-      g: Math.round(c.g * alpha),
-      b: Math.round(c.b * alpha),
-    };
+    const color = toLayerColor(c, colorAlpha(c) / 255);
+    // BeginTr blends transparent → COLOR (legacy shape: the hold transition
+    // does, as it always did); EndTr blends COLOR → transparent.
+    const { r, g, b } =
+      this.phase === 'active'
+        ? blendTransition(this.trHold ?? this.trBegin, CLEAR, color, led)
+        : blendTransition(this.trEnd, color, CLEAR, led);
+    return { r: Math.round(r), g: Math.round(g), b: Math.round(b) };
   }
 
   getChildren(): StyleTemplate[] {
@@ -672,32 +664,40 @@ export class ResponsiveMeltLTemplate extends BaseStyleTemplate {
 }
 
 // ─── TransitionEffectL<Tr, Effect> ───
-// Triggers a transition when a specific effect fires.
+// Transparent until the effect fires, then runs the transition from
+// transparent to transparent: what shows is what the transition paints on
+// the way, e.g. the middle color of `TrConcat<TrInstant, C, TrFade<ms>>`
+// (`styles/transition_effect.h`). Also takes the pre-OS7 form
+// `TransitionEffectL<Color, TrIn, TrOut, Effect>`.
 
 export class TransitionEffectLTemplate extends BaseStyleTemplate {
   private readonly transition: StyleTemplate;
-  private readonly effectType: EffectType;
-  private lastEventTime = -1;
+  private readonly detector: EffectDetector;
+  private running = false;
 
   constructor(args: StyleTemplate[]) {
     super();
-    this.transition = args[0]!;
-    // The effect type is the second argument, usually an enum like EFFECT_CLASH
-    this.effectType = 'EFFECT_CLASH'; // Default
+    const tag = args.find(isEffectTypeTag);
+    this.transition =
+      args.length >= 4 ? new TrConcatTemplate([args[1]!, args[0]!, args[2]!]) : args[0]!;
+    this.detector = new EffectDetector(tag?.getTag() ?? 'EFFECT_CLASH');
   }
 
   run(state: BladeState, effects: EffectSystem): void {
     super.run(state, effects);
-    this.transition.run(state, effects);
-
-    const event = effects.getLastEffect(this.effectType);
-    if (event && event.startTimeMs > this.lastEventTime) {
-      this.lastEventTime = event.startTimeMs;
+    if (this.detector.detect(state, effects)) {
+      restartTransition(this.transition, state.timeMs);
+      this.running = true;
     }
+    if (!this.running) return;
+    this.transition.run(state, effects);
+    if (isTransitionDone(this.transition, state.numLeds)) this.running = false;
   }
 
   getColor(led: number): Color {
-    return this.transition.getColor?.(led) ?? BLACK;
+    if (!this.running) return BLACK;
+    const { r, g, b } = blendTransition(this.transition, CLEAR, CLEAR, led);
+    return { r: Math.round(r), g: Math.round(g), b: Math.round(b) };
   }
 
   getChildren(): StyleTemplate[] {

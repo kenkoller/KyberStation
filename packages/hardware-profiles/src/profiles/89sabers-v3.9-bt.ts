@@ -25,9 +25,11 @@ import type { HardwareProfile } from '../types.js';
  * (2026-05-14 → 05-19), including this profile's emitted `config.h`,
  * CCSabers' `89V3_allfont.h`, and 89sabers' own factory
  * `89sabers-config.h` compiled with the standard toolchain — flashed
- * cleanly and then left the saber dark with no USB enumeration, whether
- * written to Bank 1, Bank 2 only, or Bank 1 with a 256K-constrained link.
- * Only a byte-perfect dual-bank factory restore boots it again. See
+ * cleanly and then left the saber dark with no USB enumeration until the
+ * full factory image was restored. Likely cause (2026-10-01, not yet
+ * bench-confirmed): the flashed `.iap` images have no boot block and can't
+ * start on any Proffieboard; see FLASH_GUIDE.md §11. Keep `'fails'` until a
+ * corrected flash has booted this chassis. Session record:
  * [`docs/research/SESSION_2026-05-19_DEEP_DIVE_V39BT_FLASH.md`](../../../../docs/research/SESSION_2026-05-19_DEEP_DIVE_V39BT_FLASH.md).
  * Hence `customFirmware: 'fails'` and `recommendedDelivery:
  * 'runtime-presets'` (SD-card `presets.ini`, bench-validated through
@@ -117,9 +119,10 @@ export const SABERS89_V3_9_BT: HardwareProfile = {
   notes:
     'Shares physical topology with 89sabers V3.9 (non-BT): 128 LED main + 30 LED crystal. ' +
     'Adds ENABLE_SERIAL for the on-board Feasycom FSC-BT909 BT module (UART3). ' +
-    'Custom firmware does not boot on this chassis: 11/11 builds failed on the bench ' +
-    "(2026-05-14 → 05-19), including 89sabers' own factory source, whichever flash bank " +
-    'was written. Use runtime presets (SD card; PR #325, bench-validated through 2026-05-19). ' +
+    'Custom firmware has not booted on this chassis: 11/11 builds failed on the bench ' +
+    "(2026-05-14 → 05-19), including 89sabers' own factory source, " +
+    'most likely because the flashed files lacked the boot block (retest pending). ' +
+    'Use runtime presets (SD card; PR #325, bench-validated through 2026-05-19). ' +
     'If a flash is attempted anyway, FLASH_GUIDE.md covers boot diagnostics and the ' +
-    'dual-bank factory restore.',
+    'factory restore.',
 };

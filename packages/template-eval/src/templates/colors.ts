@@ -442,6 +442,15 @@ export class AlphaLTemplate extends BaseStyleTemplate {
     };
   }
 
+  /**
+   * `AlphaL<Black, F>` darkens what is below it, so its opacity can't be
+   * read off its color. Other colors keep the brightest-channel rule.
+   */
+  getAlpha(led: number): number | undefined {
+    if (!(this.color instanceof Black)) return undefined;
+    return clamp(this.shape.getInteger(led), 0, PROFFIE_MAX);
+  }
+
   getChildren(): StyleTemplate[] {
     return [this.color, this.shape];
   }

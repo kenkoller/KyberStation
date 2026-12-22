@@ -52,6 +52,10 @@ export function useImportBatchHydration(): void {
     const preset = presets.find((p) => p.id === firstMatching.id);
     if (!preset) return;
 
+    // Only fill an untouched editor. A share link, `?preset=`, a gallery pick
+    // or an edit made while IndexedDB was loading is what the user wants.
+    if (useBladeStore.getState().config !== useBladeStore.getInitialState().config) return;
+
     useBladeStore.getState().loadPreset(preset.config);
   }, [presets, isLoading]);
 }

@@ -18,9 +18,12 @@
 import { describe, it, expect } from 'vitest';
 import { emitCode, ignitionFromID, retractionFromID } from '@kyberstation/codegen';
 import {
+  blendTransition,
+  CLEAR,
   evaluateTemplateString,
   EffectManager,
   PROFFIE_MAX,
+  toLayerColor,
 } from '@kyberstation/template-eval';
 import type { BladeState } from '@kyberstation/template-eval';
 
@@ -49,6 +52,19 @@ function transitionedAt(transitionCode: string, fraction: number): number[] {
   tr.run(bladeState(0), effects); // latches the start time
   tr.run(bladeState(MS * fraction), effects);
   return Array.from({ length: NUM_LEDS }, (_, led) => tr.getInteger(led) / PROFFIE_MAX);
+}
+
+/**
+ * Per-LED light (0..1) of a white blade `fraction` into the InOutTrL slot,
+ * stepping every frame so that TrConcat moves through its segments.
+ */
+function litAt(transitionCode: string, fraction: number, slot: 'ignition' | 'retraction'): number[] {
+  const tr = evaluateTemplateString(transitionCode);
+  const effects = new EffectManager();
+  const off = toLayerColor({ r: 0, g: 0, b: 0 });
+  const [from, to] = slot === 'ignition' ? [off, CLEAR] : [CLEAR, off];
+  for (let t = 0; t <= MS * fraction; t += 10) tr.run(bladeState(t), effects);
+  return Array.from({ length: NUM_LEDS }, (_, led) => 1 - blendTransition(tr, from, to, led).a);
 }
 
 const HILT = 5;
@@ -105,15 +121,22 @@ describe('ignition slot: the blade appears where the editor shows it', () => {
     expect(ignitionFromID('spark', MS).name).toBe('TrWipeSparkTip');
   });
 
-  // TrConcat restarts each part from the same colors, so the last part
-  // decides the final sweep; it must run hilt → tip.
-  it.each(['stutter', 'glitch', 'flash-fill', 'swing', 'crackle', 'pulse-wave', 'hyperspace'])(
-    "%s ends with a hilt-first TrWipe",
+  // The multi-part ignitions, all of which fill from the hilt.
+  it.each(['stutter', 'flash-fill', 'swing', 'pulse-wave'])(
+    '%s fills from the hilt',
     (id) => {
-      const node = ignitionFromID(id, MS);
-      expect(node.name).toBe('TrConcat');
-      expect(node.args[node.args.length - 1]?.name).toBe('TrWipe');
-      expect(code(node)).not.toContain('TrWipeIn');
+      const lit = litAt(code(ignitionFromID(id, MS)), 0.5, 'ignition');
+      expect(lit[HILT]).toBe(1);
+      expect(lit[TIP]).toBe(0);
+    },
+  );
+
+  it.each(['stutter', 'glitch', 'flash-fill', 'swing', 'crackle', 'pulse-wave', 'hyperspace'])(
+    '%s never wipes from the tip and ends fully lit',
+    (id) => {
+      const transition = code(ignitionFromID(id, MS));
+      expect(transition).not.toContain('TrWipeIn');
+      expect(Math.min(...litAt(transition, 1.05, 'ignition'))).toBe(1);
     },
   );
 });
@@ -124,6 +147,18 @@ describe('retraction slot: the blade goes dark where the editor shows it', () =>
     const t = transitionedAt(code(retractionFromID(id, MS)), 0.5);
     expect(t[TIP]).toBe(1);
     expect(t[HILT]).toBe(0);
+  });
+
+  it('drain goes dark at the hilt first', () => {
+    const lit = litAt(code(retractionFromID('drain', MS)), 0.5, 'retraction');
+    expect(lit[HILT]).toBe(0);
+    expect(lit[TIP]).toBe(1);
+  });
+
+  it('flickerOut dies from the tip', () => {
+    const lit = litAt(code(retractionFromID('flickerOut', MS)), 0.6, 'retraction');
+    expect(lit[TIP]).toBe(0);
+    expect(lit.slice(0, 30).some((l) => l > 0.9)).toBe(true);
   });
 
   it.each(['center', 'implode'])('%s collapses toward the middle', (id) => {

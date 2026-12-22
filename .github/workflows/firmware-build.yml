@@ -4,6 +4,10 @@ name: Firmware build
 # flash panel. Uploads each .bin as a workflow artefact, and — when the
 # trigger is a release — attaches the same binaries to the release.
 #
+# "Binary" here is the arduino .dfu output without its 16-byte DFU suffix:
+# boot block at 0x08000000 followed by ProffieOS. The .iap output has no boot
+# block and does not start when written to 0x08000000.
+#
 # Triggers:
 #   - manual (workflow_dispatch) — rebuild binaries without cutting a release
 #   - release published — attach fresh binaries to the release
@@ -18,7 +22,7 @@ on:
       proffieos_ref:
         description: 'ProffieOS git ref to build (tag, branch, or commit)'
         required: false
-        default: 'master'
+        default: 'v7.12'
   release:
     types: [published]
 
@@ -41,7 +45,7 @@ jobs:
             config: v3-oled.h
           - id: v2-standard
             name: Proffieboard V2 (standard)
-            fqbn: 'proffieboard:stm32l4:ProffieboardV2-L433CC:dosfs=sdmmc1,usb=cdc_msc'
+            fqbn: 'proffieboard:stm32l4:ProffieboardV2-L433CC:dosfs=sdspi,usb=cdc_msc'
             config: v2-standard.h
 
     steps:
@@ -52,7 +56,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: profezzorn/ProffieOS
-          ref: ${{ inputs.proffieos_ref || 'master' }}
+          ref: ${{ inputs.proffieos_ref || 'v7.12' }}
           path: ProffieOS
 
       - name: Install Arduino CLI
@@ -60,6 +64,7 @@ jobs:
 
       - name: Install Proffieboard core
         run: |
+          arduino-cli config init
           arduino-cli config add board_manager.additional_urls \
             https://profezzorn.github.io/arduino-proffieboard/package_proffieboard_index.json
           arduino-cli core update-index
@@ -67,7 +72,10 @@ jobs:
 
       - name: Stage build config
         run: |
-          cp firmware-configs/${{ matrix.variant.config }} ProffieOS/config/config.h
+          cp firmware-configs/${{ matrix.variant.config }} ProffieOS/config/kyberstation.h
+          # ProffieOS 7.x reads only the file named by CONFIG_FILE, which is
+          # commented out in the sketch by default.
+          sed -i '1i #define CONFIG_FILE "config/kyberstation.h"' ProffieOS/ProffieOS.ino
 
       - name: Compile
         run: |
@@ -76,10 +84,11 @@ jobs:
             --output-dir build/${{ matrix.variant.id }} \
             ProffieOS
 
-      - name: Rename binary
+      - name: Strip DFU suffix and check the image
         run: |
-          cp build/${{ matrix.variant.id }}/*.bin \
-             build/${{ matrix.variant.id }}/proffieos-7x-${{ matrix.variant.id }}.bin
+          scripts/hardware-test/prepare-image.sh \
+            build/${{ matrix.variant.id }}/ProffieOS.ino.dfu \
+            build/${{ matrix.variant.id }}/proffieos-7x-${{ matrix.variant.id }}.bin
 
       - name: Upload artefact
         uses: actions/upload-artifact@v4

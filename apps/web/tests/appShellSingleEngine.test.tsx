@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/hooks/useBladeEngine', () => ({
   useBladeEngine: mocks.useBladeEngine,
 }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/hooks/useBreakpoint', () => ({
   useBreakpoint: () => mocks.breakpoint,
 }));

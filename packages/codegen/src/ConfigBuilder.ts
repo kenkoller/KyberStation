@@ -3,22 +3,59 @@
 
 import type { ConfigOptions, BladeHardwareConfig, PresetEntry } from './types.js';
 
-/** Sanitize a string for safe interpolation into C++ string literals. */
+/** ASCII control characters. None may appear raw in a C++ string literal. */
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARS = /[\u0000-\u001f\u007f]/g;
+
+/**
+ * Make text safe inside a C++ string literal. Cuts to `maxLen` characters
+ * BEFORE escaping, so an escape sequence is never cut in half.
+ */
 function sanitizeCppString(value: string, maxLen = 64): string {
-  return value
+  return Array.from(value.replace(CONTROL_CHARS, ''))
+    .slice(0, maxLen)
+    .join('')
     .replace(/\\/g, '\\\\')
-    .replace(/"/g, '\\"')
-    .replace(/\n/g, '')
-    .replace(/\r/g, '')
-    .slice(0, maxLen);
+    .replace(/"/g, '\\"');
 }
 
-/** Sanitize a file path for safe use in #include directives. */
+/**
+ * Make a relative path safe inside a C++ string literal or an #include.
+ * Spaces, brackets, accents etc. stay: the path has to match a real file.
+ */
 function sanitizeCppPath(value: string): string {
   return value
-    .replace(/[^a-zA-Z0-9_\-./]/g, '')
-    .replace(/\.\./g, '')
-    .slice(0, 64);
+    .replace(CONTROL_CHARS, '')
+    .replace(/"/g, '')
+    .replace(/\\/g, '/')
+    .split('/')
+    .filter((segment) => segment !== '..')
+    .join('/');
+}
+
+/**
+ * Split pasted style code into the expression and what trails it, dropping
+ * the `,` or `;` that came along from the array it was copied from.
+ */
+function splitTrailingComments(code: string): { style: string; trailing: string } {
+  let end = 0; // just past the last character that is neither space nor comment
+  let i = 0;
+  while (i < code.length) {
+    if (code.startsWith('//', i)) {
+      const eol = code.indexOf('\n', i);
+      i = eol === -1 ? code.length : eol + 1;
+    } else if (code.startsWith('/*', i)) {
+      const close = code.indexOf('*/', i + 2);
+      i = close === -1 ? code.length : close + 2;
+    } else {
+      i += 1;
+      if (!/[\s,;]/.test(code[i - 1]!)) end = i;
+    }
+  }
+  return {
+    style: code.slice(0, end),
+    trailing: code.slice(end).replace(/^[\s,;]+/, '').trimEnd(),
+  };
 }
 
 /**
@@ -36,9 +73,10 @@ export function buildPresetsArray(presets: PresetEntry[]): string {
   for (const preset of presets) {
     const trackPart = preset.trackFile ? `"${sanitizeCppPath(preset.trackFile)}"` : '"tracks/track.wav"';
     lines.push(`  { "${sanitizeCppString(preset.fontName)}", ${trackPart},`);
-    for (let i = 0; i < preset.styleCodes.length; i++) {
-      const comma = i < preset.styleCodes.length - 1 ? ',' : ',';
-      lines.push(`    ${preset.styleCodes[i]}${comma}`);
+    for (const code of preset.styleCodes) {
+      const { style, trailing } = splitTrailingComments(code);
+      // The comma goes before any comment, which would swallow it.
+      lines.push(`    ${style},${trailing ? ` ${trailing}` : ''}`);
     }
     lines.push(`    "${sanitizeCppString(preset.presetName)}"`);
     lines.push('  },');
@@ -177,9 +215,7 @@ function buildConfigPresets(options: ConfigOptions): string {
   lines.push(`  { 0,`);
   for (let i = 0; i < options.bladeConfig.length; i++) {
     const blade = options.bladeConfig[i];
-    const bladeStr = formatBladePtr(blade);
-    const comma = i < options.bladeConfig.length - 1 ? ',' : ',';
-    lines.push(`    ${bladeStr}${comma}`);
+    lines.push(`    ${formatBladePtr(blade, options.bladeConfig[i - 1])},`);
   }
   lines.push('    CONFIGARRAY(presets) }');
   lines.push('};');
@@ -207,12 +243,23 @@ function buildConfigButtons(options: ConfigOptions): string {
 
 // ─── Blade Pointer Formatting ───
 
-function formatBladePtr(blade: BladeHardwareConfig): string {
+function isSubBlade(blade: BladeHardwareConfig | undefined): boolean {
+  return (
+    blade?.type === 'subblade' && blade.subBladeStart !== undefined && blade.subBladeEnd !== undefined
+  );
+}
+
+function formatBladePtr(blade: BladeHardwareConfig, previous?: BladeHardwareConfig): string {
   const colorOrder = blade.colorOrder ?? 'Color8::GRB';
   const powerPins = blade.powerPins ?? ['bladePowerPin2', 'bladePowerPin3'];
   const powerStr = powerPins.join(', ');
 
-  if (blade.type === 'subblade' && blade.subBladeStart !== undefined && blade.subBladeEnd !== undefined) {
+  if (isSubBlade(blade)) {
+    // Only the first SubBlade of a strip defines it, the rest pass NULL
+    // (`blades/sub_blade.h`); a second definition would claim the pin twice.
+    if (isSubBlade(previous) && previous?.pin === blade.pin) {
+      return `SubBlade(${blade.subBladeStart}, ${blade.subBladeEnd}, NULL)`;
+    }
     return `SubBlade(${blade.subBladeStart}, ${blade.subBladeEnd}, WS281XBladePtr<${blade.ledCount}, ${blade.pin}, ${colorOrder}, PowerPINS<${powerStr}>>())`;
   }
 

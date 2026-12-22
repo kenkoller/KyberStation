@@ -6,6 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   templateNodeToString,
+  styleToString,
   updateNodeAtPath,
   rgbToHex,
   hexToRgb,
@@ -74,6 +75,13 @@ describe('templateNodeToString', () => {
     expect(templateNodeToString(makeNode('TrFade', [makeNode('300')]))).toBe(
       'TrFade<300>',
     );
+  });
+
+  it('keeps what C++ needs: () on style functions, <> on all-default templates', () => {
+    const mix = makeNode('Mix', [makeNode('BladeAngle'), makeNode('Red'), makeNode('Rainbow')]);
+    expect(styleToString(mix)).toBe('StylePtr<Mix<BladeAngle<>,Red,Rainbow>>()');
+    const shorthand = makeNode('StyleFirePtr', [makeNode('Red'), makeNode('Blue')]);
+    expect(styleToString(shorthand)).toBe('StyleFirePtr<Red,Blue>()');
   });
 
   it('handles empty args array as leaf', () => {

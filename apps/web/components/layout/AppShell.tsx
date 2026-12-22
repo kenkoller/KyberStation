@@ -1,4 +1,5 @@
 'use client';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBladeEngine } from '@/hooks/useBladeEngine';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
@@ -196,6 +197,7 @@ interface CompactShellProps {
 }
 
 function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel }: CompactShellProps) {
+  const router = useRouter();
   const { engineRef, toggle, triggerEffect, releaseEffect } = useBladeEngine();
   const renderMode = useUIStore((s) => s.renderMode);
   const isOn = useBladeStore((s) => s.isOn);
@@ -238,8 +240,13 @@ function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel }: Comp
   }, [engineRef]);
 
   const handlers = useMemo(
-    () => ({ toggle: toggleWithAudio, triggerEffect: triggerEffectWithAudio, releaseEffect }),
-    [toggleWithAudio, triggerEffectWithAudio, releaseEffect],
+    () => ({
+      toggle: toggleWithAudio,
+      triggerEffect: triggerEffectWithAudio,
+      releaseEffect,
+      navigate: (route: string) => router.push(route),
+    }),
+    [toggleWithAudio, triggerEffectWithAudio, releaseEffect, router],
   );
 
   useKeyboardShortcuts(handlers);

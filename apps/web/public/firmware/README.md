@@ -5,13 +5,15 @@ KyberStation WebUSB flash panel can send to a connected Proffieboard.
 
 ## How binaries land here
 
-Binaries are produced by the `firmware-build` GitHub Actions workflow
-(see `.github/workflows/firmware-build.yml`) and committed to the
-repository as release artefacts on every `v*` tag. The workflow checks
-out ProffieOS 7.x, compiles one binary per variant, and copies the
-resulting `.bin` files into this directory.
+Run the `firmware-build` GitHub Actions workflow
+(see `.github/workflows/firmware-build.yml`), download its artefacts, and
+commit them here by hand. The workflow compiles one image per variant from
+a pinned ProffieOS 7.x tag and ships `ProffieOS.ino.dfu` without its DFU
+suffix, so each file starts with the Proffieboard boot block.
 
-## Variants shipped (v0.11.0)
+No binaries are committed yet.
+
+## Variants
 
 | File                          | Board | OLED | Notes                          |
 |-------------------------------|-------|------|--------------------------------|
@@ -23,9 +25,9 @@ resulting `.bin` files into this directory.
 
 If a binary is absent at runtime (the `fetch` request 404s), the
 FlashPanel surfaces a user-friendly error and points the user at the
-"Custom .bin" file picker. Pre-built binaries are a convenience, not
+custom firmware file picker. Pre-built binaries are a convenience, not
 a requirement — power users can always compile ProffieOS themselves and
-upload the resulting `.bin` directly.
+choose the resulting `ProffieOS.ino.dfu` directly (not the `.iap`).
 
 ## Licensing
 

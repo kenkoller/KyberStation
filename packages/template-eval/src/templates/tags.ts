@@ -15,7 +15,9 @@
 // purely as inert payloads that parent templates inspect.
 
 import { BaseStyleTemplate } from '../BaseStyle.js';
-import type { EffectType, LockupType, StyleTemplate } from '../types.js';
+import type {
+  BladeState, EffectEvent, EffectSystem, EffectType, LockupType, StyleTemplate,
+} from '../types.js';
 
 // ─── LockupTypeTagTemplate ───
 // Carries one of: LOCKUP_NORMAL, LOCKUP_DRAG, LOCKUP_LIGHTNING_BLOCK,
@@ -93,4 +95,29 @@ export function isLockupTypeTag(t: StyleTemplate | undefined | null): t is Locku
 
 export function isFireConfig(t: StyleTemplate | undefined | null): t is FireConfigTemplate {
   return t instanceof FireConfigTemplate;
+}
+
+export function isEffectTypeTag(t: StyleTemplate | undefined | null): t is EffectTypeTagTemplate {
+  return t instanceof EffectTypeTagTemplate;
+}
+
+// ─── Effect detection ───
+// ProffieOS `OneshotEffectDetector`: reports each event of one type once.
+
+export class EffectDetector {
+  private lastEventTime = -1;
+  private started = false;
+
+  constructor(private readonly type: EffectType) {}
+
+  /** The event if a new one arrived since the previous frame, else null. */
+  detect(state: BladeState, effects: EffectSystem): EffectEvent | null {
+    const event = effects.getLastEffect(this.type);
+    // A style that was just loaded must not replay an old event.
+    const stale = !this.started && !!event && event.startTimeMs < state.timeMs - state.deltaMsF;
+    this.started = true;
+    if (!event || event.startTimeMs <= this.lastEventTime) return null;
+    this.lastEventTime = event.startTimeMs;
+    return stale ? null : event;
+  }
 }

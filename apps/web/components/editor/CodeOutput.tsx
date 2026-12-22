@@ -1,5 +1,7 @@
 'use client';
 import { useMemo, useCallback, useState, useRef } from 'react';
+import { editorShareUrl } from '@/lib/basePath';
+import { buildChassisConfigFile } from '@/lib/chassisConfig';
 import { playUISound } from '@/lib/uiSounds';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -10,13 +12,8 @@ import {
   buildConfigFile,
   parseStyleCode,
   reconstructConfig,
-  splicePresetsIntoConfig,
 } from '@kyberstation/codegen';
-import type { ConfigOptions, PresetEntry, ReconstructedConfig } from '@kyberstation/codegen';
-import {
-  byId as hardwareProfileById,
-  profileToConfigOptions,
-} from '@kyberstation/hardware-profiles';
+import type { PresetEntry, ReconstructedConfig } from '@kyberstation/codegen';
 import {
   useChassisPickerStore,
 } from '@/stores/chassisPickerStore';
@@ -288,40 +285,11 @@ export function CodeOutput() {
           };
         });
 
-        // Custom-paste passthrough: the user pasted their factory
-        // config.h; splice in KyberStation's presets[] only, preserve
-        // everything else verbatim (CONFIG_TOP, BladeConfig, prop
-        // includes, BLE defines, etc.). The safe-by-default path for
-        // any vendor chassis we don't yet profile.
-        if (
-          hardwareProfileId === CUSTOM_PASTE_PROFILE_ID &&
-          customPasteConfig &&
-          customPasteConfig.trim().length > 0
-        ) {
-          return splicePresetsIntoConfig(customPasteConfig, presets);
-        }
-
-        // If the saber profile has a HardwareProfile assigned, drive
-        // codegen from the chassis-specific topology + defines. Phase 2
-        // wiring point — without this, defaults assume stock-Proffieboard
-        // and don't boot on vendor chassis (see SESSION_2026-05-14_V39BT_BENCH.md).
-        const hwProfile = hardwareProfileId ? hardwareProfileById(hardwareProfileId) : undefined;
-        if (hwProfile) {
-          const options: ConfigOptions = profileToConfigOptions(hwProfile, presets);
-          if (editMode && !options.fett263Defines?.includes('FETT263_EDIT_MODE_MENU')) {
-            options.fett263Defines = [
-              ...(options.fett263Defines ?? []),
-              'FETT263_EDIT_MODE_MENU',
-            ];
-          }
-          if (gestureDefines.length > 0) {
-            options.fett263Defines = [
-              ...(options.fett263Defines ?? []),
-              ...gestureDefines,
-            ];
-          }
-          return buildConfigFile(options);
-        }
+        const chassisConfig = buildChassisConfigFile(
+          { hardwareProfileId, customPasteConfig, editMode, gestureDefines },
+          presets,
+        );
+        if (chassisConfig !== null) return chassisConfig;
 
         // Fallback path — no HardwareProfile assigned. Preserves the
         // pre-v0.17 hardcoded defaults so users who haven't yet picked
@@ -447,7 +415,7 @@ export function CodeOutput() {
   const handleShareLink = useCallback(async () => {
     try {
       const glyph = encodeGlyphFromConfig(config);
-      const url = `${window.location.origin}/editor?s=${glyph}`;
+      const url = editorShareUrl(glyph);
       await navigator.clipboard.writeText(url);
       playUISound('copy');
       setShareCopied(true);
@@ -460,7 +428,7 @@ export function CodeOutput() {
   const handleShowQR = useCallback(async () => {
     try {
       const glyph = encodeGlyphFromConfig(config);
-      const url = `${window.location.origin}/editor?s=${glyph}`;
+      const url = editorShareUrl(glyph);
       // QR codes are machine-read — use fixed high-contrast colours
       // rather than theme tokens so scanners consistently recognise them
       // regardless of which UI theme is active.
@@ -478,7 +446,7 @@ export function CodeOutput() {
   const handleDownloadQR = useCallback(async () => {
     try {
       const glyph = encodeGlyphFromConfig(config);
-      const url = `${window.location.origin}/editor?s=${glyph}`;
+      const url = editorShareUrl(glyph);
       downloadQR(url, config.name?.replace(/\s+/g, '_') || 'blade_preset');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Unknown error';
@@ -859,6 +827,7 @@ export function CodeOutput() {
                       // config — preset 1 is index 0.
                       const batch: Array<{ id: string; name: string }> = [];
                       let firstPresetConfig: BladeConfig | null = null;
+                      let savedCount = 0;
                       extractedPresets.forEach((preset, idx) => {
                         const parsed = parseStyleCode(preset.styleBlock);
                         if (!parsed.ast) return;
@@ -875,7 +844,17 @@ export function CodeOutput() {
                           sourceLabel,
                         );
                         presetConfig.name = presetName;
-                        const id = savePreset(presetName, presetConfig);
+                        const id = savePreset(presetName, presetConfig, {
+                          onSaved: () => {
+                            savedCount++;
+                            if (savedCount !== batch.length) return;
+                            toast.success(
+                              batch.length === 1
+                                ? `Imported 1 preset to your library`
+                                : `Imported ${batch.length} presets to your library`,
+                            );
+                          },
+                        });
                         batch.push({ id, name: presetName });
                         if (idx === 0) firstPresetConfig = presetConfig;
                       });
@@ -901,11 +880,6 @@ export function CodeOutput() {
                       // Sprint 5E: register the batch so the banner can
                       // render the per-preset switcher.
                       setRecentImportBatch(batch.length > 1 ? batch : null);
-                      toast.success(
-                        batch.length === 1
-                          ? `Imported 1 preset to your library`
-                          : `Imported ${batch.length} presets to your library`,
-                      );
                     } else {
                       loadPreset(
                         applyReconstructedConfig(

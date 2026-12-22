@@ -86,12 +86,15 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
         : `Imported preset ${new Date().toLocaleTimeString()}`;
     const name = window.prompt('Name this preset:', defaultName);
     if (!name || name.trim().length === 0) return;
-    savePreset(name.trim(), { ...config });
-    toast.success(`Saved "${name.trim()}"`);
-    setSaved(true);
-    // Reset the "Saved" affordance after a beat — banner stays as long as
-    // the import does, so users can save multiple revisions if they want.
-    setTimeout(() => setSaved(false), 2400);
+    savePreset(name.trim(), { ...config }, {
+      onSaved: () => {
+        toast.success(`Saved "${name.trim()}"`);
+        setSaved(true);
+        // Reset the "Saved" affordance after a beat — banner stays as long as
+        // the import does, so users can save multiple revisions if they want.
+        setTimeout(() => setSaved(false), 2400);
+      },
+    });
   }, [config, savePreset]);
 
   const handleSwitchPreset = useCallback(

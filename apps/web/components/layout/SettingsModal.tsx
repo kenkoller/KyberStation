@@ -8,6 +8,7 @@ import { type AurebeshMode, type AurebeshVariant } from '@/lib/aurebesh';
 import { useLayoutStore } from '@/stores/layoutStore';
 import { useAccessibilityStore, type DensityMode } from '@/stores/accessibilityStore';
 import { useUIStore } from '@/stores/uiStore';
+import { ThemePickerPanel } from '@/components/editor/ThemePickerPanel';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -150,6 +151,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   // within a tab (mirrors the previous flat list's behavior).
   const [sections, setSections] = useState({
     // Appearance
+    theme: false,
     aurebesh: false,
     display: false,
     density: false,
@@ -189,6 +191,10 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   // AppPerfStrip already covers HIGH/MED/LOW). The auto-detect "Reset"
   // affordance was deferred to a follow-up that adds a small button on
   // AppPerfStrip itself.
+
+  // ── Theme — all 30 themes; the command palette lists only the base nine. ──
+  const canvasTheme = useUIStore((s) => s.canvasTheme);
+  const setCanvasTheme = useUIStore((s) => s.setCanvasTheme);
 
   // ── Row density — §6 North Star. Flips data-density on <html> via
   //    useAccessibilityApplier; no layout shift today (components opt in later). ──
@@ -284,6 +290,23 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   // ─── Section renderers ───
   // Each renders a complete `<section>` including its `<SectionToggle>`
   // header and collapsible body. Composed into the tab panels below.
+
+  const renderTheme = (): ReactNode => (
+    <section className="py-4">
+      <SectionToggle
+        label="Theme"
+        open={sections.theme}
+        onToggle={() => toggleSection('theme')}
+      />
+      {sections.theme && (
+        <ThemePickerPanel
+          activeThemeId={canvasTheme}
+          onSelectTheme={setCanvasTheme}
+          className="mt-3"
+        />
+      )}
+    </section>
+  );
 
   const renderAurebesh = (): ReactNode => (
     <section className="py-4">
@@ -987,7 +1010,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
         {/* ── Scrollable body — one tabpanel per tab ── */}
         <div className="flex-1 overflow-y-auto px-5 py-4">
-          {/* Appearance: Aurebesh Mode → Display → Row density */}
+          {/* Appearance: Theme → Aurebesh Mode → Display → Row density */}
           <div
             role="tabpanel"
             id="settings-tabpanel-appearance"
@@ -996,7 +1019,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             hidden={activeTab !== 'appearance'}
             className="divide-y divide-border-subtle"
           >
-            <div className="first:[&>section]:pt-0">{renderAurebesh()}</div>
+            <div className="first:[&>section]:pt-0">{renderTheme()}</div>
+            <div>{renderAurebesh()}</div>
             <div>{renderDisplay()}</div>
             <div>{renderDensity()}</div>
           </div>

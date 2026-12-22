@@ -11,7 +11,7 @@
 //     panel for each step:
 //       generate-code   → <CodeOutput />
 //       config-summary  → <ConfigSummary />
-//       preview-oled    → <OLEDPreview />
+//       preview-oled    → <OLEDPreview /> + <OLEDEditor />
 //       export-card     → <CardWriter />
 //       flash-board     → <FlashPanel />
 //
@@ -27,6 +27,7 @@
 
 import { CodeOutput } from '../CodeOutput';
 import { CardWriter } from '../CardWriter';
+import { OLEDEditor } from '../OLEDEditor';
 import { OLEDPreview } from '../OLEDPreview';
 import { FlashPanel } from '../FlashPanel';
 import { ConfigSummary } from './ConfigSummary';
@@ -48,7 +49,12 @@ function renderStepBody(stepId: OutputStepId): React.ReactNode {
     case 'config-summary':
       return <ConfigSummary />;
     case 'preview-oled':
-      return <OLEDPreview />;
+      return (
+        <div className="space-y-6">
+          <OLEDPreview />
+          <OLEDEditor />
+        </div>
+      );
     case 'export-card':
       return <CardWriter />;
     case 'flash-board':

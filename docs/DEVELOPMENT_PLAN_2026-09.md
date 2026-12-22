@@ -1,5 +1,7 @@
 # KyberStation Development Plan — Fall 2026
 
+> **Superseded 2026-12-22 by [`DEVELOPMENT_PLAN_2026-12.md`](DEVELOPMENT_PLAN_2026-12.md).** Phase 1 below is complete. Items 7 and 8 of Phase 2 (vendor outreach, L7 Reset_Handler) rest on a flash diagnosis that turned out to be wrong.
+
 **Written:** 2026-09-24 · **Updated:** 2026-09-28 · **Owner:** Ken Koller · **Status:** Phase 1 complete — all lanes merged (A–F)
 
 **Inputs:** the [2026-09-24 whole-repo audit](research/AUDIT_2026-09-24_FABLE.md) (claims re-verified against the code, see its §5), the [2026-05-19 V3.9-BT session record](research/SESSION_2026-05-19_DEEP_DIVE_V39BT_FLASH.md), and [`POST_LAUNCH_BACKLOG.md`](POST_LAUNCH_BACKLOG.md).

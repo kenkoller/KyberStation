@@ -59,21 +59,21 @@ describe('Priority 5 effects — codegen', () => {
       expect(baseStyle.args[2].name).toBe('Rgb');
     });
 
-    it('Sin period_ms = 1000 / flickerRate', () => {
-      // Default rate = 5 Hz → period = 200ms
+    it('Sin RPM = flickerRate * 60', () => {
+      // Default rate = 5 Hz → 300 cycles per minute
       const ast = buildAST(makeConfig({ style: 'sithFlicker' }));
       const baseStyle = ast.args[0].args[0];
       const sinNode = baseStyle.args[0];
-      // Sin<Int<200>>
+      // Sin<Int<300>>
       expect(sinNode.args[0].name).toBe('Int');
-      expect(sinNode.args[0].args[0].name).toBe('200');
+      expect(sinNode.args[0].args[0].name).toBe('300');
     });
 
-    it('custom flickerRate = 8 Hz produces Sin<Int<125>>', () => {
+    it('custom flickerRate = 8 Hz produces Sin<Int<480>>', () => {
       const ast = buildAST(makeConfig({ style: 'sithFlicker', flickerRate: 8 }));
       const baseStyle = ast.args[0].args[0];
       const sinNode = baseStyle.args[0];
-      expect(sinNode.args[0].args[0].name).toBe('125');
+      expect(sinNode.args[0].args[0].name).toBe('480');
     });
 
     it('floor scalar = minBright * 32768', () => {
@@ -92,8 +92,8 @@ describe('Priority 5 effects — codegen', () => {
         buildAST(makeConfig({ style: 'sithFlicker' })),
         { minified: true },
       );
-      // Mix<Sin<Int<200>>,Mix<Int<3277>,Black,Rgb<200,0,0>>,Rgb<200,0,0>>
-      expect(code).toContain('Mix<Sin<Int<200>>');
+      // Mix<Sin<Int<300>>,Mix<Int<3277>,Black,Rgb<200,0,0>>,Rgb<200,0,0>>
+      expect(code).toContain('Mix<Sin<Int<300>>');
       expect(code).toContain('Black');
       expect(code).toContain('Rgb<200,0,0>');
     });
@@ -175,25 +175,25 @@ describe('Priority 5 effects — codegen', () => {
       expect(baseStyle.args[2].name).toBe('Rgb');
     });
 
-    it('default BPM=120 produces Sin<Int<500>> (500ms period)', () => {
+    it('default BPM=120 produces Sin<Int<120>>', () => {
       const ast = buildAST(makeConfig({ style: 'tempoLock' }));
       const baseStyle = ast.args[0].args[0];
       const sin = baseStyle.args[0];
-      expect(sin.args[0].args[0].name).toBe('500');
+      expect(sin.args[0].args[0].name).toBe('120');
     });
 
-    it('BPM=60 produces Sin<Int<1000>> (1s period — heartbeat)', () => {
+    it('BPM=60 produces Sin<Int<60>> (heartbeat)', () => {
       const ast = buildAST(makeConfig({ style: 'tempoLock', tempoBpm: 60 }));
       const baseStyle = ast.args[0].args[0];
       const sin = baseStyle.args[0];
-      expect(sin.args[0].args[0].name).toBe('1000');
+      expect(sin.args[0].args[0].name).toBe('60');
     });
 
-    it('BPM=180 produces Sin<Int<333>> (333ms period — fast)', () => {
+    it('BPM=180 produces Sin<Int<180>> (fast)', () => {
       const ast = buildAST(makeConfig({ style: 'tempoLock', tempoBpm: 180 }));
       const baseStyle = ast.args[0].args[0];
       const sin = baseStyle.args[0];
-      expect(sin.args[0].args[0].name).toBe('333');
+      expect(sin.args[0].args[0].name).toBe('180');
     });
 
     it('default depth=0.5 produces floor scalar (1-0.5)*32768 = 16384', () => {
@@ -212,12 +212,12 @@ describe('Priority 5 effects — codegen', () => {
       expect(intNode.args[0].name).toBe('0');
     });
 
-    it('emitted code contains Mix<Sin<Int<500>>... shape', () => {
+    it('emitted code contains Mix<Sin<Int<120>>... shape', () => {
       const code = emitCode(
         buildAST(makeConfig({ style: 'tempoLock' })),
         { minified: true },
       );
-      expect(code).toContain('Mix<Sin<Int<500>>');
+      expect(code).toContain('Mix<Sin<Int<120>>');
     });
   });
 

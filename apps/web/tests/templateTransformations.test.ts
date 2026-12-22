@@ -16,6 +16,9 @@ import {
   isRotatable,
   getApplicableTransformations,
 } from '../lib/templateTransformations';
+import { templateNodeToString } from '../lib/templateSerializer';
+import { parseTemplateString } from '../../../packages/template-eval/src/index';
+import { STANDARD_COLOR_ARGS } from '../../../packages/codegen/src/EditArgManager';
 
 // ─── TemplateNode helper ─
 
@@ -274,169 +277,85 @@ describe('isLayerizable', () => {
 
 // ─── 3. Argify ─
 
+/** Argify written C++, so expectations read like the exported code. */
+function argify(code: string): string {
+  return templateNodeToString(argifyTemplate(parseTemplateString(code)!));
+}
+
 describe('argifyTemplate', () => {
-  it('wraps bare integers in IntArg', () => {
-    const root = n('TrWipe', n('300'));
-    const { result, nextArgNum } = argifyTemplate(root);
-    expect(result.args[0].name).toBe('IntArg');
-    expect(result.args[0].args[0].name).toBe('1');
-    expect(result.args[0].args[1].name).toBe('300');
-    expect(nextArgNum).toBe(2);
-  });
-
-  it('wraps named colors in RgbArg', () => {
-    const root = n('Layers', n('Red'));
-    const { result, nextArgNum } = argifyTemplate(root);
-    expect(result.args[0].name).toBe('RgbArg');
-    expect(result.args[0].args[0].name).toBe('1');
-    expect(result.args[0].args[1].name).toBe('Red');
-    expect(nextArgNum).toBe(2);
-  });
-
-  it('wraps Rgb<r,g,b> in RgbArg', () => {
-    const root = n('Layers', n('Rgb', n('255'), n('0'), n('128')));
-    const { result, nextArgNum } = argifyTemplate(root);
-    expect(result.args[0].name).toBe('RgbArg');
-    expect(result.args[0].args[0].name).toBe('1');
-    expect(result.args[0].args[1].name).toBe('Rgb');
-    expect(result.args[0].args[1].args[0].name).toBe('255');
-    expect(nextArgNum).toBe(2);
-  });
-
-  it('wraps Rgb16 in RgbArg', () => {
-    const root = n('Layers', n('Rgb16', n('65535'), n('0'), n('32768')));
-    const { result } = argifyTemplate(root);
-    expect(result.args[0].name).toBe('RgbArg');
-    expect(result.args[0].args[1].name).toBe('Rgb16');
-  });
-
-  it('numbers args sequentially', () => {
-    const outerRoot = n('InOutTrL',
-      n('Layers', n('Red')),
-      n('TrWipe', n('300')),
-      n('TrWipeIn', n('500')),
-    );
-    const { result, nextArgNum } = argifyTemplate(outerRoot);
-    // Red → RgbArg<1, Red>
-    expect(result.args[0].args[0].name).toBe('RgbArg');
-    expect(result.args[0].args[0].args[0].name).toBe('1');
-    // 300 → IntArg<2, 300>
-    expect(result.args[1].args[0].name).toBe('IntArg');
-    expect(result.args[1].args[0].args[0].name).toBe('2');
-    // 500 → IntArg<3, 500>
-    expect(result.args[2].args[0].name).toBe('IntArg');
-    expect(result.args[2].args[0].args[0].name).toBe('3');
-    expect(nextArgNum).toBe(4);
-  });
-
-  it('respects startArgNum', () => {
-    const root = n('TrWipe', n('300'));
-    const { result, nextArgNum } = argifyTemplate(root, 5);
-    expect(result.args[0].args[0].name).toBe('5');
-    expect(nextArgNum).toBe(6);
-  });
-
-  it('skips already-wrapped IntArg', () => {
-    const root = n('TrWipe', n('IntArg', n('1'), n('300')));
-    const { result, nextArgNum } = argifyTemplate(root);
-    expect(result.args[0].name).toBe('IntArg');
-    expect(result.args[0].args[0].name).toBe('1');
-    expect(nextArgNum).toBe(1); // No new args assigned
-  });
-
-  it('skips already-wrapped RgbArg', () => {
-    const root = n('Layers', n('RgbArg', n('1'), n('Red')));
-    const { result, nextArgNum } = argifyTemplate(root);
-    expect(result.args[0].name).toBe('RgbArg');
-    expect(result.args[0].args[0].name).toBe('1');
-    expect(nextArgNum).toBe(1);
-  });
-
-  it('handles negative integers', () => {
-    const root = n('Scale', n('-100'));
-    const { result } = argifyTemplate(root);
-    expect(result.args[0].name).toBe('IntArg');
-    expect(result.args[0].args[1].name).toBe('-100');
-  });
-
-  it('does not wrap non-integer non-color template names', () => {
-    const root = n('Scale', n('SwingSpeed', n('400')));
-    const { result } = argifyTemplate(root);
-    expect(result.name).toBe('Scale');
-    expect(result.args[0].name).toBe('SwingSpeed');
-    // Inner 400 should be wrapped
-    expect(result.args[0].args[0].name).toBe('IntArg');
-    expect(result.args[0].args[0].args[1].name).toBe('400');
-  });
-
-  it('does not mutate original tree', () => {
-    const root = n('TrWipe', n('300'));
-    argifyTemplate(root);
-    expect(root.args[0].name).toBe('300');
-  });
-
-  it('handles complex nested tree', () => {
-    const root = n('InOutTrL',
-      n('Layers',
-        n('AudioFlicker', n('Red'), n('Rgb', n('128'), n('0'), n('255'))),
-        n('SimpleClashL', n('White')),
+  it('gives each color the argument ProffieOS uses for its job', () => {
+    expect(
+      argify(
+        'Layers<AudioFlicker<Blue,Cyan>,BlastL<White>,SimpleClashL<Yellow>,' +
+          'LockupTrL<Orange,TrInstant,TrFade<200>,SaberBase::LOCKUP_DRAG>,' +
+          'TransitionEffectL<TrConcat<TrInstant,Green,TrFade<300>>,EFFECT_PREON>,' +
+          'InOutTrL<TrWipe<250>,TrWipeIn<600>>>',
       ),
-      n('TrWipe', n('300')),
-      n('TrWipeIn', n('500')),
+    ).toBe(
+      'Layers<AudioFlicker<RgbArg<BASE_COLOR_ARG,Blue>,RgbArg<ALT_COLOR_ARG,Cyan>>,' +
+        'BlastL<RgbArg<BLAST_COLOR_ARG,White>>,SimpleClashL<RgbArg<CLASH_COLOR_ARG,Yellow>>,' +
+        'LockupTrL<RgbArg<DRAG_COLOR_ARG,Orange>,TrInstant,TrFade<200>,SaberBase::LOCKUP_DRAG>,' +
+        'TransitionEffectL<TrConcat<TrInstant,RgbArg<PREON_COLOR_ARG,Green>,TrFade<300>>,EFFECT_PREON>,' +
+        'InOutTrL<TrWipeX<IgnitionTime<250>>,TrWipeInX<RetractionTime<600>>>>',
     );
-    const { result, nextArgNum } = argifyTemplate(root);
-    // Red → RgbArg<1, Red>
-    expect(result.args[0].args[0].args[0].name).toBe('RgbArg');
-    expect(result.args[0].args[0].args[0].args[0].name).toBe('1');
-    // Rgb<128,0,255> → RgbArg<2, Rgb<128,0,255>>
-    expect(result.args[0].args[0].args[1].name).toBe('RgbArg');
-    expect(result.args[0].args[0].args[1].args[0].name).toBe('2');
-    // White → RgbArg<3, White>
-    expect(result.args[0].args[1].args[0].name).toBe('RgbArg');
-    expect(result.args[0].args[1].args[0].args[0].name).toBe('3');
-    // 300 → IntArg<4, 300>
-    expect(result.args[1].args[0].name).toBe('IntArg');
-    expect(result.args[1].args[0].args[0].name).toBe('4');
-    // 500 → IntArg<5, 500>
-    expect(result.args[2].args[0].name).toBe('IntArg');
-    expect(result.args[2].args[0].args[0].name).toBe('5');
-    expect(nextArgNum).toBe(6);
-  });
-});
-
-describe('isArgifiable', () => {
-  it('returns true for bare integer', () => {
-    expect(isArgifiable(n('300'))).toBe(true);
   });
 
-  it('returns true for named color', () => {
-    expect(isArgifiable(n('Red'))).toBe(true);
+  it('leaves the base of older templates to the blade colors', () => {
+    expect(argify('SimpleClash<Lockup<Blast<Blue,White>,Red,Yellow>,Green>')).toBe(
+      'SimpleClash<Lockup<Blast<RgbArg<BASE_COLOR_ARG,Blue>,RgbArg<BLAST_COLOR_ARG,White>>,' +
+        'RgbArg<LOCKUP_COLOR_ARG,Red>,RgbArg<DRAG_COLOR_ARG,Yellow>>,RgbArg<CLASH_COLOR_ARG,Green>>',
+    );
   });
 
-  it('returns true for Rgb node', () => {
-    expect(isArgifiable(n('Rgb', n('255'), n('0'), n('128')))).toBe(true);
+  it('never puts an argument where ProffieOS needs a plain number', () => {
+    const code = 'Layers<BlastL<Black,200,100,400>,AlphaL<Black,SwingSpeed<400>>,TrFade<300>>';
+    expect(argify(code)).toBe(code);
   });
 
-  it('returns false for IntArg', () => {
-    expect(isArgifiable(n('IntArg', n('1'), n('300')))).toBe(false);
+  it('shares an argument between equal colors and leaves the rest when none is free', () => {
+    expect(argify('Stripes<1000,1000,Red,Blue,Red>')).toBe(
+      'Stripes<1000,1000,RgbArg<BASE_COLOR_ARG,Red>,RgbArg<ALT_COLOR_ARG,Blue>,RgbArg<BASE_COLOR_ARG,Red>>',
+    );
+    expect(argify('Layers<BlastL<White>,BlastL<Red>>')).toBe(
+      'Layers<BlastL<RgbArg<BLAST_COLOR_ARG,White>>,BlastL<Red>>',
+    );
+    expect(argify('Stripes<1,1,Red,Blue,Green,White,Yellow>')).toMatch(/ALT_COLOR3_ARG,White>,Yellow>$/);
   });
 
-  it('returns false for RgbArg', () => {
-    expect(isArgifiable(n('RgbArg', n('1'), n('Red')))).toBe(false);
+  it('works around arguments already in the style, by name or number', () => {
+    expect(argify('Layers<Red,Mix<Int<9>,RgbArg<1,Blue>,Green>>')).toBe(
+      'Layers<RgbArg<ALT_COLOR_ARG,Red>,Mix<Int<9>,RgbArg<1,Blue>,RgbArg<ALT_COLOR2_ARG,Green>>>',
+    );
+    const timed = 'InOutTrL<TrWipe<300>,TrWipeInX<RetractionTime<0>>>';
+    expect(argify(timed)).toBe('InOutTrL<TrWipeX<IgnitionTime<300>>,TrWipeInX<RetractionTime<0>>>');
   });
 
-  it('returns true when child is argifiable', () => {
-    expect(isArgifiable(n('TrWipe', n('300')))).toBe(true);
+  it('handles a wipe position, Int<> times, off colors, and leaves 0 ms alone', () => {
+    expect(argify('InOutTr<Red,TrCenterWipe<300,8000>,TrWipeInX<Int<500>>,Blue>')).toBe(
+      'InOutTr<RgbArg<BASE_COLOR_ARG,Red>,TrCenterWipeX<IgnitionTime<300>,Int<8000>>,' +
+        'TrWipeInX<RetractionTime<500>>,RgbArg<OFF_COLOR_ARG,Blue>>',
+    );
+    expect(argify('InOutTrL<TrWipe<0>,TrInstant>')).toBe('InOutTrL<TrWipe<0>,TrInstant>');
   });
 
-  it('returns false when fully argified', () => {
-    const root = n('TrWipe', n('IntArg', n('1'), n('300')));
-    expect(isArgifiable(root)).toBe(false);
+  it('changes nothing the second time, and does not mutate its input', () => {
+    const node = parseTemplateString('Layers<Red,BlastL<White>,InOutTrL<TrWipe<300>,TrWipeIn<500>>>');
+    const before = JSON.stringify(node);
+    const once = argifyTemplate(node!);
+    expect(JSON.stringify(node)).toBe(before);
+    expect(isArgifiable(node!)).toBe(true);
+    expect(isArgifiable(once)).toBe(false);
   });
 
-  it('returns true for template name that is not a color', () => {
-    // 'Layers' is not a color and has no args to wrap
-    expect(isArgifiable(n('Layers', n('Red')))).toBe(true);
+  it('numbers arguments the way the generator does', () => {
+    // ProffieOS `styles/edit_mode.h`: a numbered argument counts as its name.
+    for (const { index, name } of STANDARD_COLOR_ARGS) {
+      const code = `Layers<RgbArg<${index},Red>,RgbArg<${name},Red>>`;
+      expect(argify(code)).toBe(code);
+    }
+    expect(argify('Layers<RgbArg<9,Red>,BlastL<White>>')).toBe('Layers<RgbArg<9,Red>,BlastL<White>>');
+    expect(argify('Layers<RgbArg<22,Red>,TransitionEffectL<TrConcat<TrInstant,Blue,TrInstant>,EFFECT_PREON>>'))
+      .not.toContain('PREON_COLOR_ARG');
   });
 });
 
@@ -633,39 +552,11 @@ describe('compound transformations', () => {
     expect(layerized).toBe(expanded);
   });
 
-  it('expand → argify pipeline', () => {
-    const root = n('StyleNormalPtr', n('Red'), n('White'), n('300'), n('500'));
-    const expanded = expandTemplate(root);
-    const { result } = argifyTemplate(expanded);
-    // Red → RgbArg<1,Red>
-    expect(result.args[0].args[0].name).toBe('RgbArg');
-    // White in SimpleClashL → RgbArg<2,White>
-    expect(result.args[0].args[1].args[0].name).toBe('RgbArg');
-    // 300 in TrWipe → IntArg<3,300>
-    expect(result.args[1].args[0].name).toBe('IntArg');
-    // 500 in TrWipeIn → IntArg<4,500>
-    expect(result.args[2].args[0].name).toBe('IntArg');
-  });
-
   it('layerize → argify pipeline', () => {
     const root = n('AudioFlicker', n('Red'), n('Rgb', n('0'), n('0'), n('255')));
-    const layerized = layerizeTemplate(root);
-    const { result, nextArgNum } = argifyTemplate(layerized);
-    expect(result.name).toBe('Layers');
-    expect(result.args[0].args[0].name).toBe('RgbArg'); // Red
-    expect(result.args[0].args[1].name).toBe('RgbArg'); // Rgb<0,0,255>
-    expect(nextArgNum).toBe(3);
-  });
-
-  it('full pipeline: expand → layerize → argify', () => {
-    const root = n('StyleFirePtr', n('Blue'), n('Red'));
-    let result = expandTemplate(root);
-    result = layerizeTemplate(result);
-    const { result: argified, nextArgNum } = argifyTemplate(result);
-    // Should be InOutTrL<Layers<...>, ...> with all values wrapped
-    expect(argified.name).toBe('InOutTrL');
-    expect(argified.args[0].name).toBe('Layers');
-    // All colors and integers should be wrapped
-    expect(nextArgNum).toBeGreaterThan(1);
+    const result = argifyTemplate(layerizeTemplate(root));
+    expect(templateNodeToString(result)).toBe(
+      'Layers<AudioFlicker<RgbArg<BASE_COLOR_ARG,Red>,RgbArg<ALT_COLOR_ARG,Rgb<0,0,255>>>>',
+    );
   });
 });

@@ -167,7 +167,7 @@ describe('FlashPanel chassis gate', () => {
     withActiveChassis('89sabers-v3.9-bt');
     render(createElement(FlashPanel, { onOpenCardWriter: () => {} }));
 
-    expect(screen.getByRole('alert').textContent).toMatch(/Custom firmware doesn.t boot on your saber.s chassis/);
+    expect(screen.getByRole('alert').textContent).toMatch(/Custom firmware hasn.t booted on your saber.s chassis yet/);
     expect(connectButton().disabled).toBe(true);
 
     fireEvent.click(screen.getByRole('checkbox', { name: /Flash anyway/ }));
@@ -192,13 +192,13 @@ describe('FlashPanel chassis gate', () => {
   it('stock Proffieboard: no chassis warning, Connect enabled', () => {
     withActiveChassis('stock-proffieboard-v3');
     render(createElement(FlashPanel, {}));
-    expect(screen.queryByText(/Custom firmware doesn.t boot on your saber.s chassis/)).toBeNull();
+    expect(screen.queryByText(/Custom firmware hasn.t booted on your saber.s chassis yet/)).toBeNull();
     expect(connectButton().disabled).toBe(false);
   });
 
   it('no chassis assigned: no chassis warning', () => {
     withActiveChassis(undefined);
     render(createElement(FlashPanel, {}));
-    expect(screen.queryByText(/Custom firmware doesn.t boot on your saber.s chassis/)).toBeNull();
+    expect(screen.queryByText(/Custom firmware hasn.t booted on your saber.s chassis yet/)).toBeNull();
   });
 });

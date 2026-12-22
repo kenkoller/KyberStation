@@ -122,18 +122,25 @@ export type PropFileEvent = ButtonEvent | GestureEvent;
  * - `EffectPulseF`     — fires a one-shot pulse (0→1→0 envelope) on
  *                        the matching EFFECT_* event. Best for
  *                        discrete blast / stab / clash semantics.
- * - `TransitionEffectL` — runs a `Tr*` transition over the layer in
- *                        response to the EFFECT_*. Best for time-
- *                        bounded fade-style responses (lockup begin,
- *                        force push).
- * - `Trigger`          — sustained trigger that holds 1 while the
- *                        event is active. Best for hold-style
- *                        events (sustained press, sustained shake).
+ * - `Trigger`          — 0→1, hold, 1→0 envelope timed by the spec's
+ *                        `timing`. Best for hold-style events (lockup
+ *                        begin, force push, sustained shake).
+ *
+ * Both are ProffieOS FUNCTIONs. A layer such as `TransitionEffectL<>`
+ * returns a color and can't drive a `Scale<>`.
  */
 export type ButtonEventWrapper =
   | 'EffectPulseF'
-  | 'TransitionEffectL'
   | 'Trigger';
+
+/** Envelope of a `Trigger<>`, in ms. */
+export interface TriggerTiming {
+  readonly fadeInMs: number;
+  readonly sustainMs: number;
+  readonly fadeOutMs: number;
+}
+
+const DEFAULT_TRIGGER_TIMING: TriggerTiming = { fadeInMs: 100, sustainMs: 500, fadeOutMs: 300 };
 
 // ─── Public spec ─────────────────────────────────────────────────────
 
@@ -148,12 +155,11 @@ export interface ButtonEventEmitSpec {
    */
   readonly effectConstant: string;
   /**
-   * Recommended wrapper template. The emit-time composer picks the
-   * default unless the binding's `combinator` overrides it
-   * (`replace` ⇒ `EffectPulseF`, `add`/`multiply`/`min`/`max` ⇒
-   * `TransitionEffectL`).
+   * Wrapper template used unless the caller overrides it.
    */
   readonly defaultWrapper: ButtonEventWrapper;
+  /** Envelope when the wrapper is `Trigger`. */
+  readonly timing?: TriggerTiming;
   /** Human-readable docstring for the mapping rationale. */
   readonly notes: string;
 }
@@ -178,12 +184,14 @@ export const BUTTON_EVENT_EMIT_MAP: Readonly<Record<PropFileEvent, ButtonEventEm
   }),
   'long-press': Object.freeze({
     effectConstant: 'EFFECT_FORCE',
-    defaultWrapper: 'TransitionEffectL',
+    defaultWrapper: 'Trigger',
+    timing: { fadeInMs: 100, sustainMs: 300, fadeOutMs: 400 },
     notes: 'Force-push / force-effect trigger on long-press. Canonical Fett263/SA22C mapping.',
   }),
   'hold': Object.freeze({
     effectConstant: 'EFFECT_LOCKUP_BEGIN',
-    defaultWrapper: 'TransitionEffectL',
+    defaultWrapper: 'Trigger',
+    timing: { fadeInMs: 100, sustainMs: 600, fadeOutMs: 400 },
     notes: 'Lockup begin on sustained aux hold. Canonical Fett263/SA22C/BC/Default mapping.',
   }),
   'double-click': Object.freeze({
@@ -198,7 +206,8 @@ export const BUTTON_EVENT_EMIT_MAP: Readonly<Record<PropFileEvent, ButtonEventEm
   }),
   'click-and-hold': Object.freeze({
     effectConstant: 'EFFECT_LOCKUP_BEGIN',
-    defaultWrapper: 'TransitionEffectL',
+    defaultWrapper: 'Trigger',
+    timing: { fadeInMs: 100, sustainMs: 600, fadeOutMs: 400 },
     notes: 'Composite gesture commonly used for lockup in BC button controls — same semantics as `hold`.',
   }),
   'held-plus-other-click': Object.freeze({
@@ -230,6 +239,7 @@ export const BUTTON_EVENT_EMIT_MAP: Readonly<Record<PropFileEvent, ButtonEventEm
   'shake': Object.freeze({
     effectConstant: 'EFFECT_USER6',
     defaultWrapper: 'Trigger',
+    timing: DEFAULT_TRIGGER_TIMING,
     notes: 'Fett263-only sustained shake — Trigger wrapper picked over EffectPulseF since shake is sustained, not one-shot.',
   }),
 });
@@ -255,65 +265,41 @@ export function lookupButtonEventEmit(
 // ─── AST builders ────────────────────────────────────────────────────
 
 /**
- * Build the ProffieOS template wrapper that fires `inner` on the
- * given EFFECT_* event.
- *
- * Output shapes per wrapper:
+ * Build the ProffieOS function that turns an EFFECT_* event into 0-32768.
  *
  *   EffectPulseF<EFFECT_X>
- *     One-shot pulse function — emits when the event fires, decays
- *     per ProffieOS firmware. Used directly as a driver in
- *     `Scale<>`-style compositions.
+ *     32768 for the one frame the event arrives in.
  *
- *   TransitionEffectL<TrInstant, inner, EFFECT_X>
- *     Layer-level transition wrapper — the `inner` template is
- *     instantly substituted when the event fires. `TrInstant` is
- *     used as the default transition; the UI can grow knobs for
- *     other transition shapes later.
+ *   Trigger<EFFECT_X, Int<fade in>, Int<sustain>, Int<fade out>>
+ *     Fades up, holds and fades down again.
  *
- *   Trigger<EFFECT_X, inner>
- *     Sustained trigger — `inner` is active for the duration of the
- *     event. Used for hold-style events.
- *
- * The choice between wrappers is the spec's `defaultWrapper`; the
- * caller may override via the wrapper arg. `inner` is the driver
- * sub-AST (typically a `Scale<...>` from `mapBindings`'s standard
- * builder, or the bare modulator if the caller composes its own).
+ * Neither takes an inner template: the caller scales the result (see
+ * `mapBindings`), so `_inner` is unused and kept for the call signature.
  */
 export function buildButtonEventWrapper(
   spec: ButtonEventEmitSpec,
-  inner: StyleNode,
+  _inner: StyleNode,
   wrapperOverride?: ButtonEventWrapper,
 ): StyleNode {
   const wrapper = wrapperOverride ?? spec.defaultWrapper;
   const effectConst: StyleNode = { type: 'raw', name: spec.effectConstant, args: [] };
-
-  switch (wrapper) {
-    case 'EffectPulseF':
-      // EffectPulseF<EFFECT_X> — discards `inner` because EffectPulseF
-      // is itself a numeric driver. We keep `inner` as a sibling Scale<>
-      // wrapping on the outside (handled by the caller), but the
-      // wrapper template here is just the bare pulse function.
-      return { type: 'function', name: 'EffectPulseF', args: [effectConst] };
-    case 'TransitionEffectL':
-      // TransitionEffectL<TrInstant, inner, EFFECT_X>
-      return {
-        type: 'function',
-        name: 'TransitionEffectL',
-        args: [
-          { type: 'raw', name: 'TrInstant', args: [] },
-          inner,
-          effectConst,
-        ],
-      };
-    case 'Trigger':
-      // Trigger<EFFECT_X, inner>
-      return {
-        type: 'function',
-        name: 'Trigger',
-        args: [effectConst, inner],
-      };
+  if (wrapper === 'EffectPulseF') {
+    return { type: 'function', name: 'EffectPulseF', args: [effectConst] };
   }
+  const { fadeInMs, sustainMs, fadeOutMs } = spec.timing ?? DEFAULT_TRIGGER_TIMING;
+  return {
+    type: 'function',
+    name: 'Trigger',
+    args: [effectConst, intFunction(fadeInMs), intFunction(sustainMs), intFunction(fadeOutMs)],
+  };
+}
+
+function intFunction(value: number): StyleNode {
+  return {
+    type: 'function',
+    name: 'Int',
+    args: [{ type: 'integer', name: String(value), args: [] }],
+  };
 }
 
 // ─── Validation helper ──────────────────────────────────────────────

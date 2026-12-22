@@ -40,11 +40,7 @@ describe('ProffieOS in/out naming convention', () => {
   it('in##.wav is categorized as "in" (retraction sound)', () => {
     const files = [makeFile('in01.wav'), makeFile('in1.wav'), makeFile('in.wav')];
     const manifest = parseFileList(files);
-    expect(manifest.categories.in).toBe(2); // in01, in1 — bare 'in.wav' has no digit so doesn't match /^(in\d|...)/
-    // Bare 'in.wav' fails the regex; that's intentional — ProffieOS fonts
-    // always use indexed names. If users hit this, it surfaces as a parse
-    // warning rather than silently mis-categorizing.
-    expect(manifest.warnings).toContainEqual(expect.stringContaining('in.wav'));
+    expect(manifest.categories.in).toBe(3); // ProffieOS reads the unnumbered name too
   });
 
   it('out##.wav is categorized as "out" (ignition sound)', () => {
@@ -108,5 +104,46 @@ describe('ProffieOS in/out naming convention', () => {
     const outFiles = manifest.files.filter((f) => f.category === 'out').map((f) => f.name);
     expect(inFiles).toEqual(['in1.wav', 'in2.wav']);
     expect(outFiles).toEqual(['out1.wav', 'out2.wav', 'out3.wav']);
+  });
+});
+
+describe('ProffieOS effect names (sound/effect.h)', () => {
+  const categoryOf = (name: string, path?: string) =>
+    parseFileList([makeFile(name, path)]).files[0]?.category;
+
+  it.each([
+    ['in.wav', 'in'],
+    ['out.wav', 'out'],
+    ['IN.WAV', 'in'],
+    ['pwroff.wav', 'in'],
+    ['lswing1.wav', 'swingl'],
+    ['hswing1.wav', 'swingh'],
+    ['slsh01.wav', 'swing'],
+    ['spin1.wav', 'swing'],
+  ])('%s is %s', (name, category) => {
+    expect(categoryOf(name)).toBe(category);
+  });
+
+  it('does not take other words for in / out', () => {
+    expect(categoryOf('inert.wav')).toBeUndefined();
+    expect(categoryOf('outro.wav')).toBeUndefined();
+  });
+
+  it('pairs Plecter-named smooth swings', () => {
+    const { smoothSwingPairs } = parseFileList([makeFile('lswing1.wav'), makeFile('hswing1.wav')]);
+    expect(smoothSwingPairs).toHaveLength(1);
+  });
+
+  it('goes by the subfolder when the file name says nothing', () => {
+    expect(categoryOf('001.wav', 'MyFont/clsh/001.wav')).toBe('clash');
+    expect(categoryOf('001.wav', 'MyFont/in/001.wav')).toBe('in');
+  });
+
+  it('never goes by the font folder itself', () => {
+    expect(categoryOf('001.wav', 'Force Font/001.wav')).toBeUndefined();
+  });
+
+  it('skips macOS sidecar files in subfolders', () => {
+    expect(parseFileList([makeFile('clsh/._clsh01.wav')]).files).toEqual([]);
   });
 });

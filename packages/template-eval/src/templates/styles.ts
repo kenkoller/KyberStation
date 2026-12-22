@@ -5,7 +5,7 @@
 import { BaseStyleTemplate } from '../BaseStyle.js';
 import type { BladeState, Color, EffectSystem, StyleTemplate } from '../types.js';
 import { BLACK, clamp, colorAlpha, alphaBlend, mixColors, PROFFIE_MAX } from '../types.js';
-import { hashPair, lerp, ledToBladePos } from '../utils.js';
+import { hashPair, ledToBladePos } from '../utils.js';
 import { isFireConfig } from './tags.js';
 
 // ─── Layers<Base, L1, L2, ...> ───
@@ -34,8 +34,10 @@ export class LayersTemplate extends BaseStyleTemplate {
 
     // Apply each subsequent layer on top
     for (let i = 1; i < this.layers.length; i++) {
-      const layerColor = this.layers[i].getColor(led);
-      const alpha = colorAlpha(layerColor);
+      const layer = this.layers[i];
+      const layerColor = layer.getColor(led);
+      const own = layer.getAlpha?.(led);
+      const alpha = own === undefined ? colorAlpha(layerColor) : (own * 255) / PROFFIE_MAX;
       if (alpha > 0) {
         result = alphaBlend(result, layerColor, alpha);
       }
@@ -233,10 +235,20 @@ export class PulsingTemplate extends BaseStyleTemplate {
 // ─── Stripes<Width, Speed, C1, C2, ...> ───
 // Moving stripe pattern along the blade.
 
+// ─── Stripes<Width, Speed, C1, C2, ...> ───
+// `styles/stripes.h`: each color is a half sine 512 units wide, 341 apart;
+// an LED is 50000 / WIDTH units and SPEED / 333 / 1024 units pass per µs.
+
+/** Units from one stripe color to the next. */
+const STRIPE_SPACING = 341;
+
 export class StripesTemplate extends BaseStyleTemplate {
   private readonly width: StyleTemplate;
   private readonly speed: StyleTemplate;
   private readonly colors: StyleTemplate[];
+  private offset = 0;
+  private unitsPerLed = 0;
+  private lastMs: number | null = null;
 
   constructor(args: StyleTemplate[]) {
     super();
@@ -250,34 +262,36 @@ export class StripesTemplate extends BaseStyleTemplate {
     this.width.run(state, effects);
     this.speed.run(state, effects);
     for (const c of this.colors) c.run(state, effects);
+
+    const deltaMs = state.timeMs - (this.lastMs ?? 0);
+    this.lastMs = state.timeMs;
+    const total = Math.max(1, this.colors.length) * STRIPE_SPACING;
+    const moved = this.offset + (deltaMs * 1000 * this.speed.getInteger(0)) / 333 / 1024;
+    this.offset = ((moved % total) + total) % total;
+    this.unitsPerLed = 50000 / Math.max(1, this.width.getInteger(0));
   }
 
   getColor(led: number): Color {
-    if (this.colors.length === 0) return BLACK;
+    const total = this.colors.length * STRIPE_SPACING;
+    if (total === 0) return BLACK;
+    const position = (this.offset + led * this.unitsPerLed) % total;
 
-    const width = Math.max(1, this.width.getInteger(led));
-    const speed = this.speed.getInteger(led);
-    const numLeds = this.state.numLeds || 144;
-
-    // Position with time-based scroll
-    const scroll = (this.state.timeMs * speed) / 1000000;
-    const pos = ((led / numLeds) * PROFFIE_MAX + scroll) % width;
-    const normalizedPos = pos / width;
-
-    // Map position to color in the stripe pattern
-    const segments = this.colors.length;
-    const segFloat = ((normalizedPos % 1) + 1) % 1 * segments;
-    const seg = Math.floor(segFloat) % segments;
-    const nextSeg = (seg + 1) % segments;
-    const segT = segFloat - Math.floor(segFloat);
-
-    const a = this.colors[seg].getColor(led);
-    const b = this.colors[nextSeg].getColor(led);
-
+    const sum = { r: 0, g: 0, b: 0 };
+    this.colors.forEach((color, i) => {
+      // The second pass wraps the last colors around to the first.
+      for (const p of [position - i * STRIPE_SPACING, position - i * STRIPE_SPACING + total]) {
+        if (p <= 0 || p >= 512) continue;
+        const c = color.getColor(led);
+        const weight = Math.sin((p * Math.PI) / 512);
+        sum.r += c.r * weight;
+        sum.g += c.g * weight;
+        sum.b += c.b * weight;
+      }
+    });
     return {
-      r: clamp(Math.round(lerp(a.r, b.r, segT)), 0, 255),
-      g: clamp(Math.round(lerp(a.g, b.g, segT)), 0, 255),
-      b: clamp(Math.round(lerp(a.b, b.b, segT)), 0, 255),
+      r: clamp(Math.round(sum.r), 0, 255),
+      g: clamp(Math.round(sum.g), 0, 255),
+      b: clamp(Math.round(sum.b), 0, 255),
     };
   }
 
@@ -286,16 +300,10 @@ export class StripesTemplate extends BaseStyleTemplate {
   }
 }
 
-// ─── StripesX<Speed, C1, C2, ...> ───
-// Like Stripes but width is determined by number of colors.
+// ─── StripesX<Width, Speed, C1, C2, ...> ───
+// Stripes whose width and speed are functions.
 
-export class StripesXTemplate extends StripesTemplate {
-  constructor(args: StyleTemplate[]) {
-    // StripesX: speed is first arg, width is auto
-    const width = { run() { /* noop */ }, getColor() { return BLACK; }, getInteger() { return 10000; }, getChildren() { return []; } } as StyleTemplate;
-    super([width, args[0]!, ...args.slice(1)]);
-  }
-}
+export class StripesXTemplate extends StripesTemplate {}
 
 // ─── Blinking<A, B, OnMs, OffMs> ───
 // Alternating blink between two colors.

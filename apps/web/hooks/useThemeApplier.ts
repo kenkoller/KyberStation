@@ -10,6 +10,8 @@ const MATERIAL_CLASSES = ['material-matte', 'material-satin', 'material-gloss'] 
 const CORNER_CLASSES = ['corner-rounded', 'corner-angular', 'corner-clipped'] as const;
 const BORDER_CLASSES = ['border-subtle', 'border-lined', 'border-glow'] as const;
 
+const THEME_STORAGE_KEY = 'kyberstation-theme';
+
 /**
  * Applies the selected canvas theme to the entire UI by:
  *
@@ -26,6 +28,28 @@ const BORDER_CLASSES = ['border-subtle', 'border-lined', 'border-glow'] as const
  */
 export function useThemeApplier() {
   const canvasTheme = useUIStore((s) => s.canvasTheme);
+
+  // Remember the chosen theme across visits. Restored after mount so the
+  // static-export HTML and the first client render still match.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved && getThemeById(saved).id === saved) {
+        useUIStore.getState().setCanvasTheme(saved);
+      }
+    } catch {
+      // Storage blocked: the default theme still works.
+    }
+    return useUIStore.subscribe((state, prev) => {
+      if (state.canvasTheme === prev.canvasTheme) return;
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, state.canvasTheme);
+      } catch {
+        // Same as above.
+      }
+    });
+  }, []);
+
   // Track the previously applied class set so we only touch what changed.
   const prevExtendedRef = useRef<{
     material: string;

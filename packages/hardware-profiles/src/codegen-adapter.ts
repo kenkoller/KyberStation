@@ -51,6 +51,27 @@ export interface CodegenBladeHardwareConfigLike {
 }
 
 /**
+ * ProffieOS needs one style per blade in every preset, or config.h doesn't
+ * compile. Editor presets carry a single style, so repeat it on the other
+ * blades. Presets that already have enough styles are left alone.
+ */
+export function padPresetStyles<P extends { styleCodes: string[] }>(
+  presets: P[],
+  numBlades: number,
+): P[] {
+  if (presets.every((p) => p.styleCodes.length >= numBlades)) return presets;
+  return presets.map((preset) => {
+    const main = preset.styleCodes[0];
+    const missing = numBlades - preset.styleCodes.length;
+    if (main === undefined || missing <= 0) return preset;
+    return {
+      ...preset,
+      styleCodes: [...preset.styleCodes, ...Array<string>(missing).fill(main)],
+    };
+  });
+}
+
+/**
  * Translate a `HardwareProfile` into the `ConfigOptions` shape consumed
  * by `buildConfigFile()` in `@kyberstation/codegen`. Pure function: no
  * I/O, no globals; tests pin the field-by-field mapping.
@@ -87,7 +108,7 @@ export function profileToConfigOptions(
     maxClashStrength: 16,
     maxLedsPerStrip: maxLedsPerStrip > 0 ? maxLedsPerStrip : undefined,
     fett263Defines: profile.propDefines.length > 0 ? profile.propDefines : undefined,
-    presets,
+    presets: padPresetStyles(presets, profile.numBlades),
     bladeConfig: profile.blades.map((blade) => ({
       type: 'ws281x',
       ledCount: blade.ledCount,

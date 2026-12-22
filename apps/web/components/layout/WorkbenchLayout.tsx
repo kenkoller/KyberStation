@@ -472,8 +472,9 @@ export function WorkbenchLayout() {
       releaseEffect,
       openHelp: openShortcutsHelp,
       engineRef,
+      navigate: (route: string) => router.push(route),
     }),
-    [toggleWithAudio, triggerEffectWithAudio, releaseEffect, openShortcutsHelp, engineRef],
+    [toggleWithAudio, triggerEffectWithAudio, releaseEffect, openShortcutsHelp, engineRef, router],
   );
   useKeyboardShortcuts(handlers);
   useTimelinePlayback(toggleWithAudio, triggerEffectWithAudio);
@@ -493,8 +494,9 @@ export function WorkbenchLayout() {
         : `My Preset ${new Date().toLocaleTimeString()}`;
     const name = window.prompt('Name your preset:', defaultName);
     if (!name || name.trim().length === 0) return;
-    savePreset(name.trim(), { ...current });
-    toast.success(`Saved "${name.trim()}"`);
+    savePreset(name.trim(), { ...current }, {
+      onSaved: () => toast.success(`Saved "${name.trim()}"`),
+    });
   }, [savePreset]);
 
   const handleAddToQueue = useCallback(() => {
