@@ -293,7 +293,7 @@ export function MobileShell({
           </span>
         </button>
 
-        <h1 className="font-cinematic text-ui-sm font-bold tracking-[0.15em] select-none">
+        <h1 className="font-cinematic text-ui-xs sm:text-ui-sm font-bold tracking-[0.1em] sm:tracking-[0.15em] select-none min-w-0 overflow-hidden whitespace-nowrap">
           <span className="text-white">KYBER</span>
           <span className="text-accent">STATION</span>
         </h1>

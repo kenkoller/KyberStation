@@ -63,25 +63,29 @@ export function PauseButton() {
             : 'border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light',
         ].join(' ')}
       >
-        <span aria-hidden="true" className="mr-1">
+        <span aria-hidden="true" className="sm:mr-1">
           {isPaused ? '▶' : '⏸'}
         </span>
-        {activeLabel}
+        {/* Icon only on phones: the label pushed the header past 375px. */}
+        <span className="hidden sm:inline">{activeLabel}</span>
       </button>
-      <button
-        onClick={handleSpeedClick}
-        aria-label={`Playback speed: ${speedLabel}. Click to cycle.`}
-        title="Cycle playback speed: 1× → ½× → ¼×"
-        className={[
-          'px-1.5 py-1 rounded-r text-ui-xs font-mono font-medium border border-l-0 transition-colors',
-          'touch-target',
-          isSlowed
-            ? 'border-accent-border/60 text-accent bg-accent-dim/30'
-            : 'border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light',
-        ].join(' ')}
-      >
-        {speedLabel}
-      </button>
+      {/* No room in the phone header; Settings > Behavior has speed too. */}
+      <span className="hidden sm:inline-flex">
+        <button
+          onClick={handleSpeedClick}
+          aria-label={`Playback speed: ${speedLabel}. Click to cycle.`}
+          title="Cycle playback speed: 1× → ½× → ¼×"
+          className={[
+            'px-1.5 py-1 rounded-r text-ui-xs font-mono font-medium border border-l-0 transition-colors',
+            'touch-target',
+            isSlowed
+              ? 'border-accent-border/60 text-accent bg-accent-dim/30'
+              : 'border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light',
+          ].join(' ')}
+        >
+          {speedLabel}
+        </button>
+      </span>
     </span>
   );
 }
