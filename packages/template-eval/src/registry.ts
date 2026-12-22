@@ -73,7 +73,7 @@ import {
   HumpFlickerTemplate, HumpFlickerLTemplate,
   RandomPerLEDFlickerLTemplate, StrobeTemplate, OnSparkTemplate,
   AlphaMixLTemplate, AudioFlickerLTemplate, BlastFadeoutTemplate,
-  LockupTemplate, LocalizedClashTemplate, LocalizedClashLTemplate,
+  LockupTemplate, LockupLTemplate, LocalizedClashTemplate, LocalizedClashLTemplate,
   RandomBlinkTemplate, RandomPerLEDFlickerTemplate, SparkleTemplate,
   StaticFireTemplate,
 } from './templates/styles.js';
@@ -109,7 +109,7 @@ import {
 
 // Wrapper templates
 import {
-  InOutTrLTemplate, InOutHelperLTemplate,
+  InOutTrLTemplate, InOutTrTemplate, InOutHelperLTemplate,
   StyleNormalPtrTemplate, TransitionLoopTemplate,
   SequenceLTemplate,
   StylePtrTemplate, StyleFirePtrTemplate, StyleRainbowPtrTemplate,
@@ -410,7 +410,7 @@ registerClass('AudioFlickerL', AudioFlickerLTemplate);
 registerClass('BlastFadeout', BlastFadeoutTemplate);
 registerClass('BlastFadeoutL', BlastFadeoutTemplate);
 registerClass('Lockup', LockupTemplate);
-registerClass('LockupL', LockupTemplate);
+registerClass('LockupL', LockupLTemplate);
 registerClass('LocalizedClash', LocalizedClashTemplate);
 registerClass('LocalizedClashL', LocalizedClashLTemplate);
 registerClass('RandomBlink', RandomBlinkTemplate);
@@ -521,7 +521,7 @@ registerClass('InOutSparkTipL', InOutSparkTipLTemplate);
 registerClass('InOutSparkTip', InOutSparkTipLTemplate);
 registerClass('TransitionEffect', TransitionEffectTemplate);
 registerClass('TransitionLoopL', TransitionLoopLTemplate);
-registerClass('InOutTr', InOutTrLTemplate);
+registerClass('InOutTr', InOutTrTemplate);
 registerClass('InOutHelperF', InOutHelperLTemplate);
 registerClass('InOutSparkTipLX', InOutSparkTipLTemplate);
 registerClass('ChargingStylePtr', StylePtrTemplate);
