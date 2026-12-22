@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import { withBasePath } from '@/lib/basePath';
 import { MobileTabBar } from '@/components/layout/MobileTabBar';
 import './globals.css';
 
@@ -82,7 +83,7 @@ export const metadata: Metadata = {
   title: 'KyberStation — Lightsaber Style Editor',
   description:
     'Universal Saber Style Engine — Design, preview, and export lightsaber blade styles',
-  manifest: '/manifest.json',
+  manifest: withBasePath('/manifest.json'),
   // Favicon + apple-touch-icon provided via Next's file-based convention:
   // apps/web/app/icon.svg + apps/web/app/apple-icon.svg.
   appleWebApp: {

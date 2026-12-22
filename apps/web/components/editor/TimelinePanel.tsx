@@ -10,6 +10,7 @@ import {
   getTemplatesByCategory,
 } from '@kyberstation/engine';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
+import { isTextEntryTarget } from '@/lib/keyboardTargets';
 
 const EASING_OPTIONS: EasingCurve[] = [
   'linear', 'ease-in-quad', 'ease-out-quad', 'ease-in-out-quad',
@@ -259,6 +260,7 @@ export function TimelinePanel() {
   /* ----- keyboard: delete selected ----- */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (isTextEntryTarget(e.target)) return;
       if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
         removeEvent(selectedId);
         setSelectedId(null);

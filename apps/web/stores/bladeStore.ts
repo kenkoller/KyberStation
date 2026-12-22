@@ -93,6 +93,13 @@ export interface BladeStore {
   convertImportToNative: () => void;
 }
 
+let presetLoadCount = 0;
+
+/** How many times a whole design has been loaded, as opposed to edited. */
+export function getPresetLoadCount(): number {
+  return presetLoadCount;
+}
+
 export const useBladeStore = create<BladeStore>((set) => ({
   config: DEFAULT_CONFIG,
   topology: DEFAULT_TOPOLOGY,
@@ -148,7 +155,8 @@ export const useBladeStore = create<BladeStore>((set) => ({
 
   setActiveSegment: (segmentId) => set({ activeSegmentId: segmentId }),
 
-  loadPreset: (config) =>
+  loadPreset: (config) => {
+    presetLoadCount++;
     set((state) => {
       // If the preset's ledCount differs from the current topology, rebuild
       // the topology so the engine's LEDArray matches the expected LED count.
@@ -164,7 +172,8 @@ export const useBladeStore = create<BladeStore>((set) => ({
         return { config, topology: updatedTopology };
       }
       return { config };
-    }),
+    });
+  },
 
   convertImportToNative: () =>
     set((state) => {

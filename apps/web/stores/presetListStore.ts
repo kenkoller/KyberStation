@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import type { BladeConfig } from '@kyberstation/engine';
+import { sanitizeFontName } from '@/lib/fontNames';
+import { reportSaveFailure } from '@/lib/persistFailure';
 
 export interface PresetListEntry {
   id: string;
@@ -21,15 +23,6 @@ interface PresetListStore {
   updateEntryConfig: (id: string, config: BladeConfig) => void;
   setActiveEntry: (id: string | null) => void;
   clearList: () => void;
-}
-
-function sanitizeFontName(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9_-]/g, '_')
-    .replace(/_+/g, '_')
-    .replace(/^_|_$/g, '')
-    .substring(0, 32) || 'font';
 }
 
 function deduplicateFontName(name: string, existing: string[]): string {
@@ -55,9 +48,12 @@ function loadFromStorage(): { entries: PresetListEntry[]; activeEntryId: string 
 }
 
 function saveToStorage(entries: PresetListEntry[], activeEntryId: string | null) {
+  if (typeof window === 'undefined' && typeof localStorage === 'undefined') return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ entries, activeEntryId }));
-  } catch { /* ignore */ }
+  } catch {
+    reportSaveFailure('your preset list');
+  }
 }
 
 const initial = loadFromStorage();

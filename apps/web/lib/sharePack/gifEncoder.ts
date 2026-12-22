@@ -16,6 +16,8 @@
 //   encoder Promise resolves with a mocked GIF Blob without spawning a
 //   real Web Worker (which doesn't exist in node).
 
+import { withBasePath } from '@/lib/basePath';
+
 // ─── Public types ───
 
 export interface GifEncoderOptions {
@@ -29,7 +31,7 @@ export interface GifEncoderOptions {
   quality?: number;
   /** Number of encoder web workers to spawn. Default 2. */
   workers?: number;
-  /** URL of the gif.worker.js script. Default '/gif.worker.js'. */
+  /** URL of the gif.worker.js script. Default `/gif.worker.js` under the site's base path. */
   workerScript?: string;
   /** Override the per-frame delay (ms). Defaults to round(1000 / fps). */
   delayMs?: number;
@@ -43,6 +45,9 @@ export interface GifEncoderInstance {
   on(event: 'progress', listener: (percent: number) => void): void;
   render(): void;
   abort?(): void;
+  /** gif.js keeps its workers here once `render()` has started them. */
+  freeWorkers?: Worker[];
+  activeWorkers?: Worker[];
 }
 
 export type GifEncoderFactory = (opts: {
@@ -136,7 +141,7 @@ export async function encodeGifStreamed(
     quality: options.quality ?? 10,
     width: options.width,
     height: options.height,
-    workerScript: options.workerScript ?? '/gif.worker.js',
+    workerScript: options.workerScript ?? withBasePath('/gif.worker.js'),
   };
   const gif: GifEncoderInstance = factoryOverride
     ? factoryOverride(factoryOpts)
@@ -170,6 +175,17 @@ export async function encodeGifStreamed(
     });
     try {
       gif.render();
+      // gif.js never listens for worker errors, so a worker script that
+      // fails to load would leave this promise pending forever.
+      const workers = [...(gif.freeWorkers ?? []), ...(gif.activeWorkers ?? [])];
+      for (const worker of workers) {
+        worker.addEventListener('error', () => {
+          if (settled) return;
+          settled = true;
+          for (const w of workers) w.terminate();
+          reject(new Error('encodeGif: the GIF worker failed to load or crashed'));
+        });
+      }
     } catch (err) {
       if (settled) return;
       settled = true;

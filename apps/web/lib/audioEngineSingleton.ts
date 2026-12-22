@@ -199,6 +199,13 @@ let audioContextCreationCount = 0;
 // independent instances could each be playing hum on their own player.
 // Now there's one player so one flag suffices.
 let humActive = false;
+/** Pending "start the hum after the ignition sound" timer. */
+let humStartTimer: ReturnType<typeof setTimeout> | null = null;
+
+function cancelHumStart(): void {
+  if (humStartTimer !== null) clearTimeout(humStartTimer);
+  humStartTimer = null;
+}
 
 // Subscriptions installed once at first init. The cleanup fns get
 // invoked from `__resetAudioEngineForTesting` (tests only); in
@@ -461,7 +468,9 @@ export function playIgnition(): void {
   if (inBuf) nodes.player.playOneShot(inBuf);
 
   // Start hum after ignition finishes
-  setTimeout(() => {
+  cancelHumStart();
+  humStartTimer = setTimeout(() => {
+    humStartTimer = null;
     const humBuf = getBufferFor('hum');
     if (humBuf) {
       nodes.player.playHum(humBuf);
@@ -474,6 +483,7 @@ export function playIgnition(): void {
 }
 
 export function playRetraction(): void {
+  cancelHumStart();
   if (!ensureAudioEngineInit()) return;
   const nodes = engineNodes!;
   nodes.player.stopHum();
@@ -536,6 +546,7 @@ export function playEvent(category: string): boolean {
 
 /** Stop the hum loop. */
 export function stopHum(): void {
+  cancelHumStart();
   if (!engineNodes) return;
   engineNodes.player.stopHum();
   humActive = false;
@@ -770,6 +781,7 @@ export function __resetAudioEngineForTesting(): void {
 
   engineNodes = null;
   initFailed = false;
+  cancelHumStart();
   humActive = false;
   audioContextCreationCount = 0;
   restoreInProgress = null;

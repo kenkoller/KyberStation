@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import type { CodegenPresetEntryLike } from '../src/index.js';
 import {
+  ALL_PROFILES,
+  padPresetStyles,
   profileToConfigOptions,
   SABERS89_V3_9,
   STOCK_PROFFIEBOARD_V3,
@@ -129,5 +131,18 @@ describe('profileToConfigOptions — 89sabers-v3.9', () => {
   it('uses VOLUME 1800 and CLASH_THRESHOLD_G 4.5', () => {
     expect(options.volume).toBe(1800);
     expect(options.clashThresholdG).toBe(4.5);
+  });
+});
+
+describe('one style per blade', () => {
+  it.each(ALL_PROFILES.map((p) => [p.id, p] as const))('%s: presets match numBlades', (_id, profile) => {
+    const { numBlades, presets } = profileToConfigOptions(profile, SAMPLE_PRESETS);
+    expect(presets.map((p) => p.styleCodes)).toEqual([Array(numBlades).fill('StylePtr<Black>()')]);
+  });
+
+  it('repeats the main style and keeps every style the caller supplied', () => {
+    const preset = (...styleCodes: string[]) => ({ fontName: 'f', presetName: 'p', styleCodes });
+    expect(padPresetStyles([preset('a', 'b')], 3)[0].styleCodes).toEqual(['a', 'b', 'a']);
+    expect(padPresetStyles([preset('a', 'b')], 1)[0].styleCodes).toEqual(['a', 'b']);
   });
 });

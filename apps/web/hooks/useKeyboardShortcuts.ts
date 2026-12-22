@@ -2,6 +2,8 @@
 import { useEffect } from 'react';
 import { EFFECT_SHORTCUTS_BY_CODE } from '@/lib/keyboardShortcuts';
 import { toggleOrTriggerEffect } from '@/lib/effectToggle';
+import { isOnRoute, withBasePath } from '@/lib/basePath';
+import { isSpaceActivatedTarget, isTypingTarget } from '@/lib/keyboardTargets';
 import { useUIStore, type SectionId } from '@/stores/uiStore';
 import { TIME_SCALE_PRESETS } from '@/components/editor/TimeScaleControl';
 
@@ -36,16 +38,15 @@ export interface KeyboardShortcutHandlers {
    * through TIME_SCALE_PRESETS. When omitted, the keys are ignored.
    */
   engineRef?: React.MutableRefObject<{ timeScale: number } | null>;
+  /** Client-side navigation (`router.push`). Without it, ⌘1–⌘4 load the page anew. */
+  navigate?: (route: string) => void;
 }
 
-/** Returns true when the event target is a text-input surface; skip
- *  shortcut dispatch in that case so typing isn't hijacked. */
-function isTypingTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target instanceof HTMLInputElement) return true;
-  if (target instanceof HTMLTextAreaElement) return true;
-  if (target.isContentEditable) return true;
-  return false;
+/** Go to an app route. The router keeps the unsaved design; a page load drops it. */
+function goToRoute(route: string, navigate?: (route: string) => void): void {
+  if (isOnRoute(route)) return;
+  if (navigate) navigate(route);
+  else window.location.assign(withBasePath(route));
 }
 
 export function useKeyboardShortcuts(handlers: KeyboardShortcutHandlers) {
@@ -79,21 +80,14 @@ export function useKeyboardShortcuts(handlers: KeyboardShortcutHandlers) {
         if (target) {
           e.preventDefault();
           if (target === 'gallery') {
-            if (typeof window !== 'undefined' && window.location.pathname !== '/gallery') {
-              window.location.href = '/gallery';
-            }
+            goToRoute('/gallery', handlers.navigate);
             return;
           }
           // ⌘2–⌘4 → flip the sidebar's active section. If the user is
           // on /gallery (or any other route), route them back to /editor
           // so the section change has a visible effect.
           useUIStore.getState().setActiveSection(target);
-          if (
-            typeof window !== 'undefined' &&
-            window.location.pathname !== '/editor'
-          ) {
-            window.location.href = '/editor';
-          }
+          goToRoute('/editor', handlers.navigate);
           return;
         }
         if (e.key === '5') {
@@ -139,7 +133,9 @@ export function useKeyboardShortcuts(handlers: KeyboardShortcutHandlers) {
       }
 
       // ── Space: ignite / retract ──
+      // A focused button or link keeps Space, or it can't be used by keyboard.
       if (e.code === 'Space') {
+        if (isSpaceActivatedTarget(e.target)) return;
         e.preventDefault();
         handlers.toggle();
         return;

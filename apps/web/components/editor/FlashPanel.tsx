@@ -15,6 +15,7 @@ import {
   type FlashProgress,
   type FlashPhase,
 } from '@/lib/webusb';
+import { withBasePath } from '@/lib/basePath';
 import { playUISound } from '@/lib/uiSounds';
 import { useWebusbStore } from '@/stores/webusbStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
@@ -29,8 +30,6 @@ import { byId, getDeliveryGuidance } from '@kyberstation/hardware-profiles';
 // If the binary is absent at runtime (fetch returns 404), the UI surfaces
 // a clear "firmware not bundled — use a custom .bin" hint.
 
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
-
 interface FirmwareVariant {
   id: string;
   label: string;
@@ -43,19 +42,19 @@ const FIRMWARE_VARIANTS: FirmwareVariant[] = [
     id: 'v3-standard',
     label: 'ProffieOS 7.x — Proffieboard V3',
     description: 'Standard build. Fett263 prop. SD + audio + WS2811. No OLED.',
-    path: `${BASE_PATH}/firmware/proffieos-7x-v3-standard.bin`,
+    path: withBasePath('/firmware/proffieos-7x-v3-standard.bin'),
   },
   {
     id: 'v3-oled',
     label: 'ProffieOS 7.x — Proffieboard V3 + OLED',
     description: 'Standard build with SSD1306 OLED display driver enabled.',
-    path: `${BASE_PATH}/firmware/proffieos-7x-v3-oled.bin`,
+    path: withBasePath('/firmware/proffieos-7x-v3-oled.bin'),
   },
   {
     id: 'v2-standard',
     label: 'ProffieOS 7.x — Proffieboard V2',
     description: 'Standard build for V2 boards. Fett263 prop. SD + audio.',
-    path: `${BASE_PATH}/firmware/proffieos-7x-v2-standard.bin`,
+    path: withBasePath('/firmware/proffieos-7x-v2-standard.bin'),
   },
 ];
 

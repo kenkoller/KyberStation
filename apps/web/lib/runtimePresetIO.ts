@@ -31,12 +31,24 @@
 // The binary header also means a firmware-written presets.ini does NOT start
 // with `installed=` — `parseInstallTimeFromBytes()` looks past the header.
 
+import { bytesEqual, readFileBytesIfExists, writeFileToDirectory } from './cardDetector';
+
 export const RUNTIME_PRESETS_INI = 'presets.ini';
 export const RUNTIME_PRESETS_TMP = 'presets.tmp';
 
 /** Both on-card preset files, in the order ProffieOS tries plain-text files. */
 export const RUNTIME_PRESET_FILES = [RUNTIME_PRESETS_INI, RUNTIME_PRESETS_TMP] as const;
 export type RuntimePresetFileName = (typeof RUNTIME_PRESET_FILES)[number];
+
+/**
+ * Placeholder install_time value emitted when the user is downloading a ZIP
+ * (no direct-write path to read it from the SD card automatically). They
+ * MUST replace this with their firmware's compile-time install_time string
+ * — readable via the `pli` / `list_presets` command over USB CDC — or
+ * ProffieOS will reject the file silently.
+ */
+export const PROFFIE_RUNTIME_INSTALL_TIME_PLACEHOLDER =
+  '<<REPLACE_WITH_YOUR_FIRMWARE_INSTALL_TIME>>';
 
 const INSTALLED_PREFIX = 'installed=';
 
@@ -97,6 +109,8 @@ export function parseInstallTime(rawText: string): string | null {
       return null;
     }
     const value = trimmed.slice(INSTALLED_PREFIX.length).trim();
+    // A file from an unedited ZIP export still holds our placeholder.
+    if (value === PROFFIE_RUNTIME_INSTALL_TIME_PLACEHOLDER) return null;
     return value.length > 0 ? value : null;
   }
   return null;
@@ -201,32 +215,38 @@ export function runtimePresetBackupName(
 /**
  * Copy the card's existing `presets.ini` and `presets.tmp` (whichever exist)
  * to backup files, byte-for-byte. Firmware-written files are binary (header +
- * zero padding), so this never round-trips through text decoding.
+ * zero padding), so this never round-trips through text decoding. Throws if a
+ * file can't be read or copied; the caller must then not write.
  */
 export async function backupRuntimePresetFiles(
   dirHandle: FileSystemDirectoryHandle,
   stamp: string,
 ): Promise<RuntimePresetBackup[]> {
-  const backups: RuntimePresetBackup[] = [];
+  const originals: Array<{ name: RuntimePresetFileName; bytes: Uint8Array<ArrayBuffer> }> = [];
   for (const name of RUNTIME_PRESET_FILES) {
-    const bytes = await readRuntimePresetFileBytes(dirHandle, name);
-    if (!bytes) continue;
-    const to = runtimePresetBackupName(name, stamp);
-    const fileHandle = await dirHandle.getFileHandle(to, { create: true });
-    const writable = await fileHandle.createWritable();
-    await writable.write(bytes);
-    await writable.close();
+    const bytes = await readFileBytesIfExists(dirHandle, name);
+    if (bytes) originals.push({ name, bytes });
+  }
+
+  // Never overwrite an earlier backup.
+  let freeStamp = stamp;
+  const isTaken = async () => {
+    for (const { name } of originals) {
+      if (await readFileBytesIfExists(dirHandle, runtimePresetBackupName(name, freeStamp))) return true;
+    }
+    return false;
+  };
+  for (let n = 2; await isTaken(); n++) freeStamp = `${stamp}_${n}`;
+
+  const backups: RuntimePresetBackup[] = [];
+  for (const { name, bytes } of originals) {
+    const to = runtimePresetBackupName(name, freeStamp);
+    await writeFileToDirectory(dirHandle, to, bytes);
+    const copy = await readFileBytesIfExists(dirHandle, to);
+    if (!copy || !bytesEqual(copy, bytes)) throw new Error(`backup of ${name} did not verify`);
     backups.push({ from: name, to, bytes: bytes.length });
   }
   return backups;
-}
-
-function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) {
-    if (a[i] !== b[i]) return false;
-  }
-  return true;
 }
 
 /**

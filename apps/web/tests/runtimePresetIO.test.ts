@@ -98,6 +98,16 @@ describe('readExistingInstallTime / inspectRuntimePresetFiles', () => {
     expect(await readExistingInstallTime(card.handle)).toBe('From Tmp');
   });
 
+  it('ignores our own unedited ZIP placeholder and uses presets.tmp instead', async () => {
+    const placeholder = 'installed=<<REPLACE_WITH_YOUR_FIRMWARE_INSTALL_TIME>>\nend\n';
+    const card = createMemoryDirectory({
+      'presets.ini': placeholder,
+      'presets.tmp': 'installed=From Tmp\nend\n',
+    });
+    expect(await readExistingInstallTime(card.handle)).toBe('From Tmp');
+    expect(await readExistingInstallTime(createMemoryDirectory({ 'presets.ini': placeholder }).handle)).toBeNull();
+  });
+
   it('returns null for a card with neither file', async () => {
     const card = createMemoryDirectory();
     expect(await readExistingInstallTime(card.handle)).toBeNull();

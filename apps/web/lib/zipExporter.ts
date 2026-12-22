@@ -23,9 +23,15 @@ import {
   XENO_RETRACTION_SPEED_MAX,
 } from '@kyberstation/codegen';
 import type { ConfigOptions, PresetEntry } from '@kyberstation/codegen';
+import { buildChassisConfigFile, type ChassisConfigSource } from './chassisConfig';
+import { fontNameOrDefault, resolveExportFont, type ExportFont } from './fontNames';
 import { useXenopixelSettingsStore } from '@/stores/xenopixelSettingsStore';
 import { ensureDirectory, writeFileToDirectory } from './cardDetector';
-import { RUNTIME_PRESETS_INI, RUNTIME_PRESETS_TMP } from './runtimePresetIO';
+import {
+  PROFFIE_RUNTIME_INSTALL_TIME_PLACEHOLDER,
+  RUNTIME_PRESETS_INI,
+  RUNTIME_PRESETS_TMP,
+} from './runtimePresetIO';
 
 // ─── Board Identifiers ───
 
@@ -56,15 +62,7 @@ export const BOARDS: Record<BoardId, BoardInfo> = {
   xenopixel: { id: 'xenopixel', label: 'Xenopixel V3', configFileName: 'fontconfig.ini' },
 };
 
-/**
- * Placeholder install_time value emitted when the user is downloading a ZIP
- * (no direct-write path to read it from the SD card automatically). They
- * MUST replace this with their firmware's compile-time install_time string
- * — readable via the `pli` / `list_presets` command over USB CDC — or
- * ProffieOS will reject the file silently.
- */
-export const PROFFIE_RUNTIME_INSTALL_TIME_PLACEHOLDER =
-  '<<REPLACE_WITH_YOUR_FIRMWARE_INSTALL_TIME>>';
+export { PROFFIE_RUNTIME_INSTALL_TIME_PLACEHOLDER };
 
 // ─── Preset Export Shape ───
 
@@ -101,16 +99,19 @@ export interface MultiExportOptions {
   presets: ExportPreset[];
   boardId: BoardId;
   boardOptions?: ConfigOptions;
+  /** The user's chassis, for boardId === 'proffie'. Decides config.h's hardware section. */
+  chassis?: ChassisConfigSource;
+  /**
+   * Font folders already on the SD card (direct write). A preset whose font
+   * is there keeps that exact name, and no placeholder folder is added.
+   */
+  foldersOnCard?: readonly string[];
   runtimeInstallTime?: string;
   runtimeNumBlades?: 1 | 2 | 3 | 4;
   runtimeUseAdvancedVerb?: boolean;
 }
 
 // ─── Helpers ───
-
-function sanitizeFolderName(name: string): string {
-  return name.replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
-}
 
 function rgbToCfxHex(r: number, g: number, b: number): string {
   return [r, g, b]
@@ -120,17 +121,25 @@ function rgbToCfxHex(r: number, g: number, b: number): string {
 
 // ─── ProffieOS Config Generator ───
 
-function generateProffieConfig(presets: ExportPreset[], boardOptions?: ConfigOptions): string {
+function generateProffieConfig(
+  presets: ExportPreset[],
+  fonts: ExportFont[],
+  boardOptions?: ConfigOptions,
+  chassis?: ChassisConfigSource,
+): string {
   if (boardOptions) {
     return buildConfigFile(boardOptions);
   }
 
   // Build a minimal config.h from presets
   const presetEntries: PresetEntry[] = presets.map((p, i) => ({
-    fontName: p.fontName ?? `font${i + 1}`,
-    styleCodes: [generateStyleCode(p.config, { comments: false })],
+    fontName: fonts[i].configName,
+    styleCodes: [generateStyleCode(p.config, { comments: false, editMode: chassis?.editMode })],
     presetName: p.name,
   }));
+
+  const chassisConfig = chassis ? buildChassisConfigFile(chassis, presetEntries) : null;
+  if (chassisConfig !== null) return chassisConfig;
 
   const options: ConfigOptions = {
     boardType: 'proffieboard_v3',
@@ -790,6 +799,8 @@ export async function exportMultiPresetZip(options: MultiExportOptions): Promise
     presets,
     boardId,
     boardOptions,
+    chassis,
+    foldersOnCard,
     runtimeInstallTime,
     runtimeNumBlades,
     runtimeUseAdvancedVerb,
@@ -799,15 +810,14 @@ export async function exportMultiPresetZip(options: MultiExportOptions): Promise
   switch (boardId) {
     case 'proffie': {
       // config.h at root
-      const configH = generateProffieConfig(presets, boardOptions);
+      const fonts = presets.map((p, i) => resolveExportFont(p.fontName, i, foldersOnCard));
+      const configH = generateProffieConfig(presets, fonts, boardOptions, chassis);
       zip.file('config.h', configH);
 
-      // Font folders: font1/, font2/, ...
+      // One folder per font, named exactly as config.h refers to it.
       for (let i = 0; i < presets.length; i++) {
-        const folderName = presets[i].fontName
-          ? sanitizeFolderName(presets[i].fontName!)
-          : `font${i + 1}`;
-        addFontFolder(zip, folderName, presets[i].soundFiles);
+        if (fonts[i].onCard && !presets[i].soundFiles?.length) continue;
+        addFontFolder(zip, fonts[i].folder, presets[i].soundFiles);
       }
       break;
     }
@@ -829,7 +839,8 @@ export async function exportMultiPresetZip(options: MultiExportOptions): Promise
         useAdvancedVerb,
         presets: presets.map((p, i) => ({
           presetName: p.name,
-          fontName: p.fontName ?? `font${i + 1}`,
+          // Names a folder that is already on the card, so it isn't rewritten.
+          fontName: fontNameOrDefault(p.fontName, i),
           builtinPresetIndex: i,
           // Phase C ("Custom styles"): map the design's style to the
           // closest ProffieOS 7.12 runtime verb so the blade animation —

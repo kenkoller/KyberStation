@@ -15,6 +15,8 @@
 // font / track file references") — the audit flagged this gap as an
 // UNVERIFIED item to fix.
 
+import { BACKUP_FOLDER_PREFIX } from './cardDetector';
+
 export interface FontReference {
   presetName: string;
   fontName: string;
@@ -41,6 +43,7 @@ export async function listAvailableFonts(
   for await (const [name, handle] of dirHandle.entries()) {
     if (handle.kind !== 'directory') continue;
     if (name.startsWith('.')) continue; // skip macOS metadata dirs
+    if (name.startsWith(BACKUP_FOLDER_PREFIX)) continue; // our own backups
     folders.push(name);
   }
   return folders.sort((a, b) => a.localeCompare(b));

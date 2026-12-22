@@ -100,6 +100,10 @@ export function createMemoryDirectory(
       }
       return child.handle;
     },
+    async *entries() {
+      for (const name of [...dir.files.keys()]) yield [name, fileHandle(name)];
+      for (const [name, child] of [...dir.dirs]) yield [name, child.handle];
+    },
   } as unknown as FileSystemDirectoryHandle;
 
   return dir;

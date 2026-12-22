@@ -9,6 +9,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useBladeStore } from '@/stores/bladeStore';
+import { editorShareUrl } from '@/lib/basePath';
 import { selectForm, CRYSTAL_FORMS } from '@/lib/crystal';
 import type { CrystalHandle, AnimationTrigger } from '@/lib/crystal';
 import { encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
@@ -196,7 +197,7 @@ export function CrystalPanel() {
 
   const copyShareUrl = useCallback(async () => {
     try {
-      const url = `${window.location.origin}/editor?s=${encodeURIComponent(glyph)}`;
+      const url = editorShareUrl(glyph);
       await navigator.clipboard.writeText(url);
       toast.success('Share link copied');
       setLastAction('Link copied');

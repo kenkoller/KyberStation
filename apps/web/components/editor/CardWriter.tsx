@@ -4,6 +4,10 @@ import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
+import { useUIStore } from '@/stores/uiStore';
+import type { ChassisConfigSource } from '@/lib/chassisConfig';
+import { boostConfigColors, COLOR_BOOST_LEVELS, type ColorBoostLevel } from '@/lib/ledColorBoost';
+import { primaryFontFolder, resolveExportFont } from '@/lib/fontNames';
 import {
   exportMultiPresetZip,
   writeZipEntriesToDirectory,
@@ -15,8 +19,7 @@ import {
 import {
   detectBoardFromDirectory,
   listExistingPresets,
-  backupConfig,
-  writeFileToDirectory,
+  backupFilesBeforeWrite,
   verifyFileContents,
   type DetectedBoard,
   type ExistingPreset,
@@ -145,6 +148,7 @@ export function CardWriter() {
 
   // Backup toggle
   const [autoBackup, setAutoBackup] = useState(true);
+  const [colorBoost, setColorBoost] = useState<ColorBoostLevel>('off');
 
   // Post-export instructions
   const [showPostExport, setShowPostExport] = useState(false);
@@ -205,6 +209,17 @@ export function CardWriter() {
     if (!hpId || hpId === 'custom-paste') return undefined;
     return hardwareProfileById(hpId);
   }, [activeProfileId, profiles]);
+  // Same chassis inputs as CodeOutput, so both panels emit the same config.h.
+  const editMode = useUIStore((s) => s.editMode);
+  const chassisSource = useMemo<ChassisConfigSource>(() => {
+    const profile = profiles.find((p) => p.id === activeProfileId);
+    return {
+      hardwareProfileId: profile?.hardwareProfileId,
+      customPasteConfig: profile?.customPasteConfig,
+      editMode,
+      gestureDefines: config.gestureDefines as string[] | undefined,
+    };
+  }, [activeProfileId, profiles, editMode, config.gestureDefines]);
   const chassisGuidance = chassis ? getDeliveryGuidance(chassis) : null;
   const runtimeNumBlades: 1 | 2 | 3 | 4 = chassis?.numBlades ?? 1;
 
@@ -239,7 +254,8 @@ export function CardWriter() {
     return null; // Will use current editor config
   }, [activeProfileId, profiles, presetListEntries]);
 
-  const buildExportPresets = useCallback((): ExportPreset[] => {
+  /** The chosen presets as designed. Exports go through `buildExportPresets`. */
+  const listPresets = useCallback((): ExportPreset[] => {
     if (resolvedEntries) {
       return resolvedEntries.map((entry) => ({
         name: entry.presetName,
@@ -259,13 +275,22 @@ export function CardWriter() {
     return presets;
   }, [resolvedEntries, selectedPresets, config]);
 
+  const buildExportPresets = useCallback(
+    (): ExportPreset[] =>
+      listPresets().map((p) => ({ ...p, config: boostConfigColors(p.config, colorBoost) })),
+    [listPresets, colorBoost],
+  );
+
   // ─── Runtime style fidelity (custom-styles mode) ───
   // Same mapping the export uses (mapBladeConfigToRuntimeStyle), so each
   // label describes exactly what will be written for that preset.
   const runtimeBadges = useMemo<RuntimeFidelityBadge[] | null>(() => {
     if (boardId !== 'proffie_runtime' || !useAdvancedRuntimeVerb) return null;
-    return buildExportPresets().map((p) => getRuntimeFidelityBadge(p.config));
-  }, [boardId, useAdvancedRuntimeVerb, buildExportPresets]);
+    return listPresets().map((p) => getRuntimeFidelityBadge(p.config));
+  }, [boardId, useAdvancedRuntimeVerb, listPresets]);
+
+  // `builtin` lines point at styles compiled into the firmware.
+  const runtimeColorsUnused = boardId === 'proffie_runtime' && !useAdvancedRuntimeVerb;
 
   const runtimeFidelityTally = useMemo((): string | null => {
     if (!runtimeBadges || runtimeBadges.length === 0) return null;
@@ -291,7 +316,7 @@ export function CardWriter() {
 
     // LED count mismatch (Proffie default maxLedsPerStrip is 144)
     if (boardId === 'proffie') {
-      const maxLeds = 144;
+      const maxLeds = chassis ? Math.max(...chassis.blades.map((b) => b.ledCount)) : 144;
       for (const preset of presets) {
         if (preset.config.ledCount !== maxLeds) {
           notices.push({
@@ -377,18 +402,13 @@ export function CardWriter() {
     }
 
     return notices;
-  }, [buildExportPresets, boardId, outputMethod, discoveredInstallTime, useAdvancedRuntimeVerb]);
+  }, [buildExportPresets, boardId, outputMethod, discoveredInstallTime, useAdvancedRuntimeVerb, chassis]);
 
   // ─── Config Summary ───
 
   const configSummary = useMemo(() => {
     const presets = buildExportPresets();
-    const fontFolders = presets.map(
-      (p, i) =>
-        p.fontName ??
-        (p.name ?? 'custom').replace(/\s+/g, '_').toLowerCase() ??
-        `font${i + 1}`,
-    );
+    const fontFolders = presets.map((p, i) => resolveExportFont(p.fontName, i).folder);
 
     // Estimate config.h size: generate the style code for each preset + overhead
     let estimatedSize = 0;
@@ -405,8 +425,14 @@ export function CardWriter() {
       }
     }
 
+    // The generic config always turns the edit menu on; a chassis decides itself.
+    const editMenuOnChassis =
+      editMode ||
+      (chassis?.propDefines ?? [chassisSource.customPasteConfig ?? '']).some((d) =>
+        d.includes('FETT263_EDIT_MODE_MENU'),
+      );
     const editModeEnabled =
-      boardId === 'proffie'; // zipExporter always includes FETT263_EDIT_MODE_MENU for proffie
+      boardId === 'proffie' && (chassisSource.hardwareProfileId ? editMenuOnChassis : true);
 
     return {
       presetCount: presets.length,
@@ -415,7 +441,7 @@ export function CardWriter() {
       fontFolders,
       editModeEnabled,
     };
-  }, [buildExportPresets, boardId]);
+  }, [buildExportPresets, boardId, chassis, chassisSource, editMode]);
 
   // ─── Download ZIP ───
 
@@ -435,6 +461,7 @@ export function CardWriter() {
       const blob = await exportMultiPresetZip({
         presets,
         boardId,
+        chassis: chassisSource,
         // ZIP path uses the placeholder when there's nothing discovered yet.
         runtimeInstallTime: discoveredInstallTime ?? undefined,
         runtimeNumBlades,
@@ -467,7 +494,7 @@ export function CardWriter() {
         text: `Failed to create ZIP: ${err instanceof Error ? err.message : String(err)}`,
       });
     }
-  }, [buildExportPresets, boardId, addStatus, clearStatus, discoveredInstallTime, runtimeNumBlades, useAdvancedRuntimeVerb]);
+  }, [buildExportPresets, boardId, addStatus, clearStatus, discoveredInstallTime, runtimeNumBlades, useAdvancedRuntimeVerb, chassisSource]);
 
   // ─── Write to Card ───
 
@@ -498,11 +525,18 @@ export function CardWriter() {
     // failure mode where a preset references a font folder that isn't
     // on the card — ProffieOS would activate to the default font with
     // no surfaced error. See `docs/research/EMIT_PARSER_AUDIT.md` § I.
+    let foldersOnCard: string[] = [];
     try {
       const availableFonts = await listAvailableFonts(dirHandle);
-      const fontRefs: FontReference[] = presets
-        .filter((p) => typeof p.fontName === 'string' && p.fontName!.trim().length > 0)
-        .map((p) => ({ presetName: p.name, fontName: p.fontName as string }));
+      foldersOnCard = availableFonts;
+      // Only ProffieOS finds fonts by name; the other boards number their folders.
+      const usesNamedFonts = boardId === 'proffie' || boardId === 'proffie_runtime';
+      const fontRefs: FontReference[] = !usesNamedFonts
+        ? []
+        : presets.map((p, i) => ({
+            presetName: p.name,
+            fontName: primaryFontFolder(p.fontName, i),
+          }));
       const missing = findMissingFontReferences(fontRefs, availableFonts);
       if (missing.length > 0) {
         const proceed = await useSoundFontWarningStore
@@ -598,59 +632,66 @@ export function CardWriter() {
 
       setProgress(25);
 
-      // Step 3: Backup
-      const backupStamp = new Date().toISOString().replace(/[:.]/g, '-');
-      if (autoBackup && boardId === 'proffie_runtime') {
-        // The runtime write overwrites BOTH preset files, and presets.tmp
-        // may hold the saber's latest on-device edits — copy both,
-        // byte-for-byte (saber-written files are binary).
-        setPhase('backing_up');
-        addStatus({ type: 'info', text: 'Backing up existing presets.ini / presets.tmp...' });
-        const backups = await backupRuntimePresetFiles(dirHandle, backupStamp);
-        if (backups.length > 0) {
-          for (const b of backups) {
-            addStatus({ type: 'success', text: `Backed up ${b.from} as ${b.to}` });
-          }
-        } else {
-          addStatus({ type: 'info', text: 'No existing presets.ini / presets.tmp to back up.' });
-        }
-        setProgress(40);
-      }
-      if (autoBackup && detected) {
-        setPhase('backing_up');
-        addStatus({ type: 'info', text: 'Backing up existing configuration...' });
-
-        const existingConfig = await backupConfig(dirHandle);
-        if (existingConfig) {
-          const backupName = `config_backup_${backupStamp}.txt`;
-          await writeFileToDirectory(dirHandle, backupName, existingConfig);
-          addStatus({ type: 'success', text: `Backup saved as ${backupName}` });
-        } else {
-          addStatus({ type: 'info', text: 'No existing config to back up.' });
-        }
-
-        setProgress(40);
-      }
-
-      // Step 4: Write files
-      setPhase('writing');
-      addStatus({ type: 'info', text: `Writing ${BOARDS[boardId].label} configuration...` });
-
-      // Generate the ZIP and extract contents to write directly
+      // Step 3: Build the files. Same content as the ZIP path. Done before
+      // the backup, which needs to know what is about to be replaced.
       const blob = await exportMultiPresetZip({
         presets,
         boardId,
+        chassis: chassisSource,
+        foldersOnCard,
         runtimeInstallTime: runtimeInstallTimeToUse,
         runtimeNumBlades,
         runtimeUseAdvancedVerb:
           boardId === 'proffie_runtime' ? useAdvancedRuntimeVerb : undefined,
       });
-      setProgress(60);
-
-      // We need to unzip and write files individually using File System Access API.
       // Import JSZip dynamically for reading the blob back.
       const JSZip = (await import('jszip')).default;
       const zip = await JSZip.loadAsync(blob);
+
+      // Step 4: Backup. A failure here stops the write: with Auto-backup on,
+      // nothing of the user's is replaced without a copy.
+      if (autoBackup) {
+        setPhase('backing_up');
+        addStatus({ type: 'info', text: 'Backing up existing files...' });
+        const backupStamp = new Date().toISOString().replace(/[:.]/g, '-');
+        try {
+          // presets.tmp may hold the saber's latest on-device edits, so both
+          // preset files are copied beside the originals, ready to rename.
+          const runtimeBackups =
+            boardId === 'proffie_runtime' ? await backupRuntimePresetFiles(dirHandle, backupStamp) : [];
+          for (const b of runtimeBackups) {
+            addStatus({ type: 'success', text: `Backed up ${b.from} as ${b.to}` });
+          }
+          const alreadySaved = new Set<string>(runtimeBackups.map((b) => b.from));
+          const incoming = await Promise.all(
+            Object.values(zip.files)
+              .filter((entry) => !entry.dir && !alreadySaved.has(entry.name))
+              .map(async (entry) => ({
+                path: entry.name,
+                content: await entry.async('uint8array'),
+              })),
+          );
+          const backup = await backupFilesBeforeWrite(dirHandle, incoming, backupStamp);
+          if (backup) {
+            addStatus({
+              type: 'success',
+              text: `Backed up ${backup.paths.length} file(s) to ${backup.folder}/: ${backup.paths.join(', ')}`,
+            });
+          } else if (runtimeBackups.length === 0) {
+            addStatus({ type: 'info', text: 'No existing files would change, so there is nothing to back up.' });
+          }
+        } catch (err) {
+          throw new Error(
+            `backup did not complete, so nothing was replaced (${err instanceof Error ? err.message : String(err)})`,
+          );
+        }
+        setProgress(40);
+      }
+
+      // Step 5: Write files
+      setPhase('writing');
+      addStatus({ type: 'info', text: `Writing ${BOARDS[boardId].label} configuration...` });
+      setProgress(60);
 
       // Same files as the ZIP path — for proffie_runtime that is
       // presets.ini + the byte-identical presets.tmp + the README.
@@ -666,7 +707,7 @@ export function CardWriter() {
         text: `Wrote ${writeResult.written.length} file(s) to SD card.`,
       });
 
-      // Step 5: Verify
+      // Step 6: Verify
       setPhase('verifying');
       setProgress(90);
       addStatus({ type: 'info', text: 'Verifying written files...' });
@@ -714,7 +755,7 @@ export function CardWriter() {
         text: `Write failed: ${err instanceof Error ? err.message : String(err)}`,
       });
     }
-  }, [buildExportPresets, boardId, autoBackup, addStatus, clearStatus, runtimeNumBlades, useAdvancedRuntimeVerb]);
+  }, [buildExportPresets, boardId, autoBackup, addStatus, clearStatus, runtimeNumBlades, useAdvancedRuntimeVerb, chassisSource]);
 
   // ─── Preset toggle ───
 
@@ -736,11 +777,8 @@ export function CardWriter() {
   const canWrite = selectedPresets.size > 0 && !isWorking;
   const fsApiAvailable = supportsFileSystemAccess();
 
-  const currentPresetColor = rgbToHex(
-    config.baseColor.r,
-    config.baseColor.g,
-    config.baseColor.b,
-  );
+  const { r, g, b } = boostConfigColors(config, colorBoost).baseColor;
+  const currentPresetColor = rgbToHex(r, g, b);
 
   // ─── Commit Ceremony (UX North Star §7) ───
   // Map granular WritePhase to ceremonial stage and drive the ambient
@@ -979,7 +1017,8 @@ export function CardWriter() {
         {resolvedEntries ? (
           <div className="bg-bg-surface rounded-panel border border-border-subtle p-2 space-y-1">
             {resolvedEntries.map((entry, i) => {
-              const entryHex = rgbToHex(entry.config.baseColor.r, entry.config.baseColor.g, entry.config.baseColor.b);
+              const { r, g, b } = boostConfigColors(entry.config, colorBoost).baseColor;
+              const entryHex = rgbToHex(r, g, b);
               return (
                 <div key={entry.id} className="flex items-center gap-2.5 px-2 py-1.5 rounded bg-bg-primary/30">
                   <span className="text-ui-sm text-text-muted tabular-nums w-4 text-right shrink-0">{i + 1}.</span>
@@ -1047,10 +1086,41 @@ export function CardWriter() {
           for the currently-selected board. Always rendered so users build
           intuition; entries are color-coded by capability. */}
       <DeliverabilityPanel
-        presets={buildExportPresets()}
+        presets={listPresets()}
         boardId={boardId}
         runtimeUseAdvancedVerb={useAdvancedRuntimeVerb}
       />
+
+      <div className="mb-4">
+        <span
+          id="color-boost-label"
+          className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5"
+        >
+          Color Boost
+        </span>
+        <div role="group" aria-labelledby="color-boost-label" className="flex gap-2">
+          {COLOR_BOOST_LEVELS.map((level) => (
+            <button
+              key={level.id}
+              onClick={() => setColorBoost(level.id)}
+              disabled={isWorking || runtimeColorsUnused}
+              aria-pressed={colorBoost === level.id}
+              className={`touch-target flex-1 px-3 py-2 rounded text-ui-xs font-medium transition-colors border ${
+                colorBoost === level.id
+                  ? 'bg-accent-dim border-accent-border text-accent'
+                  : 'bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
+              } disabled:opacity-50`}
+            >
+              {level.label}
+            </button>
+          ))}
+        </div>
+        <p className="text-ui-xs text-text-muted mt-1.5">
+          {runtimeColorsUnused
+            ? 'Factory styles keep their own colors, so there is nothing to boost.'
+            : 'Makes colors richer on the saber if they look washed out. Whites stay white, and your saved designs do not change.'}
+        </p>
+      </div>
 
       {/* Output Files Preview — runtime path emits presets.ini + an
           identical presets.tmp (never one without the other) */}

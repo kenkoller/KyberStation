@@ -45,7 +45,7 @@ async function listDirectoryNames(
 ): Promise<string[]> {
   const names: string[] = [];
   for await (const [name, handle] of (dirHandle as any).entries()) {
-    if (handle.kind === 'directory') {
+    if (handle.kind === 'directory' && !name.startsWith(BACKUP_FOLDER_PREFIX)) {
       names.push(name);
     }
   }
@@ -151,6 +151,13 @@ export async function detectBoardFromDirectory(
   }
 
   // --- Xenopixel detection ---
+  if (dirs.includes('set')) {
+    const setDir = await dirHandle.getDirectoryHandle('set');
+    if (await fileExists(setDir, 'config.ini')) {
+      evidence.push('Found set/config.ini (Xenopixel V3 layout)');
+      return { boardId: 'xenopixel', confidence: 'high', evidence };
+    }
+  }
   const hasConfigJson = files.includes('config.json');
   if (hasConfigJson) {
     evidence.push('Found config.json');
@@ -332,7 +339,7 @@ export async function listExistingPresets(
       }
       if (presets.length === 0) {
         for (const dir of dirs) {
-          if (/^font\d+$/i.test(dir)) {
+          if (/^(font)?\d+$/i.test(dir)) {
             presets.push({ name: dir, fontFolder: dir });
           }
         }
@@ -346,35 +353,90 @@ export async function listExistingPresets(
 
 // ─── Backup ───
 
+/** Every "Write to Card" backup lands in one folder with this prefix. */
+export const BACKUP_FOLDER_PREFIX = 'kyberstation_backup_';
+
 /**
- * Read the existing config file from the SD card and return it as a string
- * for backup purposes.
+ * Read a file's bytes, or null when it doesn't exist. Any other failure
+ * throws: treating an unreadable file as missing would let a write replace
+ * it without a backup.
  */
-export async function backupConfig(
+export async function readFileBytesIfExists(
   dirHandle: FileSystemDirectoryHandle,
-): Promise<string | null> {
-  // Try each known config file name in priority order
-  const configFiles = ['config.h', 'config.txt', 'config.ini', 'config.json'];
-
-  for (const fileName of configFiles) {
-    const content = await readFileText(dirHandle, fileName);
-    if (content !== null) {
-      return content;
-    }
+  path: string,
+): Promise<Uint8Array<ArrayBuffer> | null> {
+  const parts = path.split('/');
+  const fileName = parts.pop()!;
+  let fileHandle: FileSystemFileHandle;
+  try {
+    let dir = dirHandle;
+    for (const part of parts) dir = await dir.getDirectoryHandle(part);
+    fileHandle = await dir.getFileHandle(fileName);
+  } catch (err) {
+    if ((err as { name?: unknown } | null)?.name === 'NotFoundError') return null;
+    throw err;
   }
+  return new Uint8Array(await (await fileHandle.getFile()).arrayBuffer());
+}
 
-  return null;
+export function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
+  return a.length === b.length && a.every((byte, i) => byte === b[i]);
+}
+
+export interface FileAboutToBeWritten {
+  path: string;
+  content: Uint8Array;
+}
+
+/**
+ * Copy every existing file that `incoming` would change into a new backup
+ * folder, keeping the paths, and read each copy back to be sure. Throws if
+ * anything can't be backed up; the caller must then not write.
+ *
+ * Returns the folder name and the paths saved, or null when nothing on the
+ * card would change.
+ */
+export async function backupFilesBeforeWrite(
+  dirHandle: FileSystemDirectoryHandle,
+  incoming: FileAboutToBeWritten[],
+  stamp: string,
+): Promise<{ folder: string; paths: string[] } | null> {
+  const originals: FileAboutToBeWritten[] = [];
+  for (const { path, content } of incoming) {
+    const existing = await readFileBytesIfExists(dirHandle, path);
+    if (existing && !bytesEqual(existing, content)) originals.push({ path, content: existing });
+  }
+  if (originals.length === 0) return null;
+
+  // Never reuse a folder: it would overwrite an earlier backup.
+  const taken = new Set<string>();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  for await (const [name] of (dirHandle as any).entries()) taken.add(name);
+  let folder = `${BACKUP_FOLDER_PREFIX}${stamp}`;
+  for (let n = 2; taken.has(folder); n++) folder = `${BACKUP_FOLDER_PREFIX}${stamp}_${n}`;
+
+  const root = await ensureDirectory(dirHandle, folder);
+  for (const { path, content } of originals) {
+    const parts = path.split('/');
+    const fileName = parts.pop()!;
+    let dir = root;
+    for (const part of parts) dir = await ensureDirectory(dir, part);
+    await writeFileToDirectory(dir, fileName, content as Uint8Array<ArrayBuffer>);
+    const copy = await readFileBytesIfExists(root, path);
+    if (!copy || !bytesEqual(copy, content)) throw new Error(`backup of ${path} did not verify`);
+  }
+  return { folder, paths: originals.map((o) => o.path) };
 }
 
 // ─── Write Utilities ───
 
 /**
- * Write a string to a file within a directory, creating or overwriting.
+ * Write a string or bytes to a file within a directory, creating or overwriting.
  */
 export async function writeFileToDirectory(
   dirHandle: FileSystemDirectoryHandle,
   fileName: string,
-  content: string,
+  content: string | Uint8Array<ArrayBuffer>,
 ): Promise<void> {
   const fileHandle = await dirHandle.getFileHandle(fileName, { create: true });
   const writable = await fileHandle.createWritable();

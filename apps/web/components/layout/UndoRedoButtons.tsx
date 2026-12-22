@@ -7,6 +7,8 @@ import {
   beginHistoryRestore,
   endHistoryRestore,
 } from '@/stores/historyRestoreFlag';
+import { flushPendingHistory } from '@/stores/pendingHistory';
+import { isTextEntryTarget } from '@/lib/keyboardTargets';
 import { playUISound } from '@/lib/uiSounds';
 
 /**
@@ -28,7 +30,9 @@ export function UndoRedoButtons() {
   const setConfig = useBladeStore((s) => s.setConfig);
 
   const handleUndo = useCallback(() => {
-    if (!canUndo) return;
+    flushPendingHistory();
+    // The flush may have just made this possible; the rendered flag is older.
+    if (!useHistoryStore.getState().canUndo) return;
     const entry = undo();
     if (entry) {
       // Guard the setConfig call so useHistoryTracking's subscription
@@ -42,10 +46,11 @@ export function UndoRedoButtons() {
       }
       playUISound('button-click');
     }
-  }, [canUndo, undo, setConfig]);
+  }, [undo, setConfig]);
 
   const handleRedo = useCallback(() => {
-    if (!canRedo) return;
+    flushPendingHistory();
+    if (!useHistoryStore.getState().canRedo) return;
     const entry = redo();
     if (entry) {
       beginHistoryRestore();
@@ -56,13 +61,15 @@ export function UndoRedoButtons() {
       }
       playUISound('button-click');
     }
-  }, [canRedo, redo, setConfig]);
+  }, [redo, setConfig]);
 
   // ── Keyboard shortcuts ──────────────────────────────────────────────────
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const mod = e.metaKey || e.ctrlKey;
       if (!mod) return;
+      // Text fields keep their own undo.
+      if (isTextEntryTarget(e.target)) return;
 
       if (e.key === 'z' && !e.shiftKey) {
         e.preventDefault();

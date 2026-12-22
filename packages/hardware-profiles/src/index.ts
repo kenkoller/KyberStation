@@ -42,4 +42,4 @@ export type {
   CodegenConfigOptionsLike,
   CodegenPresetEntryLike,
 } from './codegen-adapter.js';
-export { profileToConfigOptions } from './codegen-adapter.js';
+export { padPresetStyles, profileToConfigOptions } from './codegen-adapter.js';
