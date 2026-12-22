@@ -29,7 +29,7 @@ export { buildAST } from './ASTBuilder.js';
 // field to engine's BladeConfig, add it to the mirror in ASTBuilder.ts too.
 export type { BladeConfig, RGB, BuildOptions } from './ASTBuilder.js';
 export { EditArgManager, STANDARD_COLOR_ARGS } from './EditArgManager.js';
-export { emitCode } from './CodeEmitter.js';
+export { emitCode, EMPTY_BRACKET_TEMPLATES } from './CodeEmitter.js';
 export { buildConfigFile, buildPresetsArray } from './ConfigBuilder.js';
 export {
   splicePresetsIntoConfig,

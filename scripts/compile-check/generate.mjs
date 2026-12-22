@@ -6,11 +6,20 @@
 // Needs built packages (pnpm build). Imports dist/
 // by path because workspace packages aren't linked for plain Node.
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const load = (path) => import(pathToFileURL(join(root, 'packages', path)).href);
+
+// The one piece taken from apps/web imports a package by name.
+registerHooks({
+  resolve(specifier, context, next) {
+    const [, name] = /^@kyberstation\/([\w-]+)$/.exec(specifier) ?? [];
+    return next(name ? pathToFileURL(join(root, 'packages', name, 'dist/index.js')).href : specifier, context);
+  },
+});
 
 const outDir = process.argv[2];
 if (!outDir) {
@@ -156,6 +165,22 @@ for (const [name, fields] of drivers) {
   for (const target of ['shimmer', 'baseColor.r', 'ignitionMs']) {
     live.push(withBinding(name, target, fields));
   }
+}
+
+// The template tree's Argify button, run on what the app exports for each style.
+const [{ argifyTemplate }, { styleToString }, { parseTemplateString }] = await Promise.all(
+  [
+    'apps/web/lib/templateTransformations.ts',
+    'apps/web/lib/templateSerializer.ts',
+    'packages/template-eval/dist/index.js',
+  ].map((path) => import(new URL(`../../${path}`, import.meta.url))),
+);
+for (const preset of matrix) {
+  live.push({
+    ...preset,
+    presetName: `argify ${preset.presetName}`,
+    styleCodes: [styleToString(argifyTemplate(parseTemplateString(preset.styleCodes[0])))],
+  });
 }
 
 const files = { matrix: stockConfig(matrix), 'edit-and-modulation': stockConfig(live) };

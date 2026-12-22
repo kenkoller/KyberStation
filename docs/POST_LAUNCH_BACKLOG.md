@@ -26,6 +26,7 @@ Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-12.m
 | **Read the saber's existing deck** (`presets.ini` import) | M | Today every write replaces the whole deck. |
 | **Preview vs. ProffieOS comparison** | M | Render generated code with ProffieOS's own classes. |
 | **Run the firmware-build workflow and bundle its output** | S | The Flash panel's bundled options return 404 until then. |
+| **Template tree: Expand** | S | It writes `InOutTrL<style, on, off>`; ProffieOS wants `InOutTr<…>` there, so expanded styles don't compile. Expanding a plain `StylePtr` also adds an ignition the style may already have. |
 | **Closer matches for a few styles** | S–M | Crackle lights 70–80% at once, Hyperspace is approximate, Gradient drift isn't exported, and button-triggered shimmer that uses `EffectPulseF` lasts one frame. |
 | **`app/error.tsx`** | S | A render error blanks the whole page. |
 | **Offline support** | S–M | The service worker is never registered. |

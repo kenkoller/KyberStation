@@ -31,6 +31,7 @@ A second whole-repo pass, planned in [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/D
   - Gravity pooled light at the wrong end, dual-mode ignition picked a side almost at random, the pre-ignition flash was hidden, and a melt lockup blanked the rest of the blade.
   - Fett263 Edit Mode edited the wrong colors.
 - **Design settings that never reached the saber:** shimmer (on the six styles that use it), gradient stops, and real color bands for Aurora and Prism instead of a plain rainbow.
+- **Template tree:** edits no longer drop the `StylePtr<…>()` around an imported style, which stopped it compiling. Argify now uses ProffieOS's own Edit Mode arguments for colors and ignition/retraction times, and leaves other numbers alone.
 - **Hardware Preview** now agrees with ProffieOS on pulse speed, stripes and multi-step transitions, so several styles look different in the editor.
 - **Sound font import** recognizes `in.wav` / `out.wav`, `lswing` / `hswing`, power-off sounds and files named only by their folder.
 - **Write to Card** now copies and verifies every file it would replace, on every board, and writes nothing if a backup fails.

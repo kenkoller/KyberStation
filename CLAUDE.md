@@ -352,7 +352,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **V3.9 non-BT** ("blackboard", retired): the "damaged" diagnosis came from the same bad images. First board to retest.
 - **Stock Hubbe boards:** untested. No unmodified KyberStation `config.h` export has been confirmed on any board.
 
-**Tests:** 9,924 on 2026-12-22, all green (web 4,026 · codegen 3,679 · engine 1,333 · boards 278 · template-eval 269 · presets 138 · hardware-profiles 126 · sound 75). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 455 presets, 33 blade styles, 22 effects, 30 themes.
+**Tests:** 9,911 on 2026-12-22, all green (web 4,013 · codegen 3,679 · engine 1,333 · boards 278 · template-eval 269 · presets 138 · hardware-profiles 126 · sound 75). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 455 presets, 33 blade styles, 22 effects, 30 themes.
 
 **Open, in priority order** (full list: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): bench-test a correct image; compare each runtime verb with its preview; lossless re-import; edit the saber's existing deck; web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
 

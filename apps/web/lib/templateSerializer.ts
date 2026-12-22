@@ -7,6 +7,8 @@
 // user edits a value in the tree → AST is updated → serialized back to
 // a string → written to bladeStore.importedRawCode.
 
+import { EMPTY_BRACKET_TEMPLATES } from '@kyberstation/codegen';
+
 /**
  * Minimal TemplateNode shape (avoids importing the full package
  * in SSR-test contexts where the ESM re-exports break vitest).
@@ -30,9 +32,25 @@ interface TemplateNode {
  *   → '42'
  */
 export function templateNodeToString(node: TemplateNode): string {
-  if (node.args.length === 0) return node.name;
+  if (node.args.length === 0) {
+    return EMPTY_BRACKET_TEMPLATES.has(node.name) ? `${node.name}<>` : node.name;
+  }
   const args = node.args.map(templateNodeToString).join(',');
-  return `${node.name}<${args}>`;
+  // StyleNormalPtr<…>() and friends are function calls.
+  const call = STYLE_FUNCTION.test(node.name) ? '()' : '';
+  return `${node.name}<${args}>${call}`;
+}
+
+/** StylePtr, StyleNormalPtr, StyleFirePtr, ChargingStylePtr, StyleNormalPtrX… */
+const STYLE_FUNCTION = /^(Charging)?Style\w*PtrX?$/;
+
+/**
+ * Serialize a whole style for a preset. `parseTemplateString()` drops the
+ * outer `StylePtr<…>()`, and a preset doesn't compile without it.
+ */
+export function styleToString(root: TemplateNode): string {
+  const code = templateNodeToString(root);
+  return STYLE_FUNCTION.test(root.name) ? code : `StylePtr<${code}>()`;
 }
 
 // ─── Immutable AST Updates ─
