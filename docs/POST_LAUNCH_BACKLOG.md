@@ -4,7 +4,9 @@ Single index of deferred work as of **2026-04-27 overnight** (post-overnight UI/
 
 **Update cadence:** review at the start of every multi-PR sprint. Move items to ✅ when they ship; promote items between target versions as priorities shift.
 
-> **Last audited: 2026-09-24** — whole-repo audit ([`research/AUDIT_2026-09-24_FABLE.md`](research/AUDIT_2026-09-24_FABLE.md)) after 129 idle days. **The active plan is [`DEVELOPMENT_PLAN_2026-09.md`](DEVELOPMENT_PLAN_2026-09.md); it supersedes the 2026-05-16 "Recommended next sequence" below.** Corrections from that audit: Wave 8 (button-routing sub-tab) shipped 2026-05-16/17 in #354–#356 and is marked ✅ below; V3.9-BT custom flash is now 11/11 failed (2026-05-19 session record recovered to `research/SESSION_2026-05-19_DEEP_DIVE_V39BT_FLASH.md`).
+> **Last audited: 2026-12-22** — see [`DEVELOPMENT_PLAN_2026-12.md`](DEVELOPMENT_PLAN_2026-12.md), now the active plan. Everything below about V3.9-BT flashing predates the finding that we were writing an image without a boot block.
+>
+> **Previously audited: 2026-09-24** — whole-repo audit ([`research/AUDIT_2026-09-24_FABLE.md`](research/AUDIT_2026-09-24_FABLE.md)) after 129 idle days. **The active plan is [`DEVELOPMENT_PLAN_2026-09.md`](DEVELOPMENT_PLAN_2026-09.md); it supersedes the 2026-05-16 "Recommended next sequence" below.** Corrections from that audit: Wave 8 (button-routing sub-tab) shipped 2026-05-16/17 in #354–#356 and is marked ✅ below; V3.9-BT custom flash is now 11/11 failed (2026-05-19 session record recovered to `research/SESSION_2026-05-19_DEEP_DIVE_V39BT_FLASH.md`).
 >
 > **Previously audited: 2026-05-17** — 2026-05-17 V3.9-BT custom-firmware flash audit ([`docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md`](research/PROFFIE_V39BT_FLASH_FEASIBILITY.md)) concluded that **custom-firmware flashing on the 89sabers V3.9-BT is not currently reliable** — 8 attempts across 2 bench sessions all failed. Runtime presets (`proffie_runtime` board mode, PR #325) is the only sanctioned preset-loading path for that chassis. Doc + UI claims updated across README, FLASH_GUIDE, BOARD_COMPATIBILITY_ROADMAP, HARDWARE_VALIDATION_TODO, WEBUSB_FLASH, PROFFIEOS_FLASHING_GUIDE, FlashPanel UI, LandingBetaNotice, CompatibilityPanel. Next-steps R&D plan at [`docs/research/V39BT_FLASH_NEXT_STEPS.md`](research/V39BT_FLASH_NEXT_STEPS.md). Helper scripts shipped: `scripts/hardware-test/restore-factory.sh`, `scripts/hardware-test/safe-flash.sh`.
 >
@@ -12,22 +14,23 @@ Single index of deferred work as of **2026-04-27 overnight** (post-overnight UI/
 
 ---
 
-## 🧭 Open now (2026-09-28)
+## 🧭 Open now (2026-12-22)
 
-Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-09.md`](DEVELOPMENT_PLAN_2026-09.md) (Phase 2 and 3). Items found during the re-entry sprint, not yet fixed:
+Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-12.md`](DEVELOPMENT_PLAN_2026-12.md).
 
 | Item | Size | Notes |
 |---|---|---|
-| ✅ **config.h ignition ran tip → hilt** — fixed in [#373](https://github.com/kenkoller/KyberStation/pull/373) | — | Bench check on a stock board still pending (see the stock-board row). |
-| **Bench-validate runtime verbs + `.tmp` fix** on the V3.9-BT | S (Ken, ~1 h) | Only `advanced` + `builtin` are validated on the SD path. Checklist in [#369](https://github.com/kenkoller/KyberStation/pull/369). |
-| **Shimmer never reaches generated code** | M | `ASTBuilder` ignores `shimmer`; needs a ProffieOS construct choice, fixture regeneration, bench check. |
-| **Aurora / Prism emit plain `Rainbow`** in config.h codegen, ignoring the base color | S–M | Runtime mapper keeps Aurora's hue (#369), so the paths disagree. |
-| **Gradient stops ignored by config.h codegen** | S–M | Runtime `advanced` verb already uses them (#369). |
-| **Mobile header clips the Retract button** at 375px | S | ~26px overflow in `AppShell.tsx`. |
-| **Wire in `OLEDEditor` and `ThemePickerPanel`** — or delete them | S each | Both work but nothing mounts them (#367 kept them). Needs a product call. |
-| **Stock Proffieboard V3.9 reference run** | S + ~$80 | Plan Phase 2 item 2 — the only way to confirm or retract the compile + flash claim. |
-| **Web stack upgrade** (Next 14 → 16, React 19, R3F 9, Vitest) | L | Plan Phase 2 item 3; Next 14 is past end of life. |
-| **ESLint + Dependabot + CodeQL re-enable + strict status checks** | S | Plan Phase 2 item 4; needs Ken's OK for the lockfile + repo-setting changes. |
+| **Bench-test a correct firmware image** | S (Ken, ~1 h) | Decides whether custom firmware works on the V3.9-BT and whether the older V3.9 was ever damaged. Plan Phase 1. |
+| **Compare each runtime verb with its preview** on the V3.9-BT | S (Ken) | All eight were accepted by the firmware in May; nobody compared them one by one. |
+| **Lossless re-import of our own exports** | S–M | 104 of 455 presets lose their style when pasted back. |
+| **Read the saber's existing deck** (`presets.ini` import) | M | Today every write replaces the whole deck. |
+| **Preview vs. ProffieOS comparison** | M | Render generated code with ProffieOS's own classes. |
+| **Run the firmware-build workflow and bundle its output** | S | The Flash panel's bundled options return 404 until then. |
+| **Closer matches for a few styles** | S–M | Crackle lights 70–80% at once, Hyperspace is approximate, Gradient drift isn't exported, and button-triggered shimmer that uses `EffectPulseF` lasts one frame. |
+| **`app/error.tsx`** | S | A render error blanks the whole page. |
+| **Offline support** | S–M | The service worker is never registered. |
+| **Web stack upgrade** (Next 14 → 16, React 19, R3F 9, Vitest) | L | Next 14 is past end of life; needs Ken's OK. |
+| **ESLint + Dependabot + CodeQL + strict status checks** | S | Needs Ken's OK for the lockfile and repo settings. |
 
 ---
 

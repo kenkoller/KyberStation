@@ -5,7 +5,7 @@ reference for what you're doing.
 
 ## Start here
 
-- [DEVELOPMENT_PLAN_2026-09.md](./DEVELOPMENT_PLAN_2026-09.md) — Current
+- [DEVELOPMENT_PLAN_2026-12.md](./DEVELOPMENT_PLAN_2026-12.md) — Current
   plan: what's in flight, what's next, and the decisions it's waiting on.
 - [POST_LAUNCH_BACKLOG.md](./POST_LAUNCH_BACKLOG.md) — Single source of truth
   for open work.
