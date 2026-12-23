@@ -159,7 +159,7 @@ fi
 # --- verify dfu-util sees the chip ---
 echo
 echo "==> Checking dfu-util sees the chip..."
-if ! dfu-util -l 2>&1 | grep -q "0483:df11"; then
+if ! grep -q "0483:df11" <<< "$(dfu-util -l 2>&1)"; then
     echo "ERROR: No DFU device at 0483:df11." >&2
     echo "  Enter DFU mode and re-run." >&2
     exit 1

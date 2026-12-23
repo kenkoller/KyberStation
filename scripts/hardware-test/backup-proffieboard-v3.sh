@@ -35,7 +35,7 @@ KNOWN_89SABERS_VARIANT_A_OB_SHA="5e98c71ace8fafc19938b38bb62ab94117b11a0b0cff56d
 KNOWN_89SABERS_BT_PRISTINE_OB_SHA="4c2b2194ca8148d12dc751e2cba1cf0039169b6d08f80fab6aa9c74b4c3a2112"
 
 echo "==> Verifying dfu-util sees the saber..."
-if ! dfu-util -l 2>&1 | grep -q "0483:df11"; then
+if ! grep -q "0483:df11" <<< "$(dfu-util -l 2>&1)"; then
     echo
     echo "ERROR: No DFU device at 0483:df11."
     echo "  - Is the saber in DFU mode? Hold POWER+AUX while plugging in USB."
