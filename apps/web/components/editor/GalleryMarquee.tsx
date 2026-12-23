@@ -19,9 +19,9 @@ import { playUISound } from '@/lib/uiSounds';
 import {
   MarqueeCard,
   MarqueeRow,
-  spreadByHue,
   type MarqueeCardPreset,
 } from '@/components/shared/SaberMarqueeArray';
+import { spreadByHue } from '@/lib/hueSpread';
 import { NewSaberCard } from './NewSaberCard';
 import { SurpriseMeCard } from './SurpriseMeCard';
 import { SaberWizard } from '@/components/onboarding/SaberWizard';

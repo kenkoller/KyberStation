@@ -4,7 +4,7 @@
 // or saved.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { useImportBatchHydration } from '@/hooks/useImportBatchHydration';
 import { activatePresetEntry, usePresetListSync } from '@/hooks/usePresetListSync';
 import { useSharedConfig } from '@/hooks/useSharedConfig';
@@ -34,13 +34,15 @@ describe('restoring the last import', () => {
     useUserPresetStore.setState({ presets: [], isLoading: true });
   });
 
-  it('does not replace a design opened from a share link', () => {
+  it.each(['before', 'after'])('does not replace a design opened from a share link %s it', async (order) => {
     window.history.replaceState(null, '', `/editor?s=${encodeGlyphFromConfig(named('Friend Share'))}`);
-    renderHook(() => {
-      useSharedConfig();
+    const { result } = renderHook(() => {
       useImportBatchHydration();
+      return useSharedConfig();
     });
-    finishLoading();
+    if (order === 'after') finishLoading();
+    await waitFor(() => expect(result.current.settled).toBe(true));
+    if (order === 'before') finishLoading();
     expect(bladeName()).toBe('Friend Share');
   });
 

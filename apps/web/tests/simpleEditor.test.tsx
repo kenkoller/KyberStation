@@ -171,16 +171,17 @@ describe('SimpleEditor', () => {
     expect(advancedParts({ ...config, dualModeIgnition: true }, topology)).toBe('settings');
   });
 
-  it('asks for the saber once, at the last step', () => {
+  it('asks for the saber once, at the last step', async () => {
     render(<Editor />);
     openTab('Put it on my saber');
+    await screen.findByRole('button', { name: '89sabers V3.9' }, { timeout: 20_000 });
     expect(screen.queryByRole('button', { name: 'Open the SD card' })).toBeNull();
     press('89sabers V3.9-BT');
     expect(useSaberProfileStore.getState().profiles).toHaveLength(0);
     press('Open the SD card');
     expect(useSaberProfileStore.getState().getActiveProfile()?.hardwareProfileId).toBe('89sabers-v3.9-bt');
     expect(screen.getByRole('dialog', { name: 'Copy to your SD card' })).toBeTruthy();
-  });
+  }, 30_000);
 
   it('downloads a config.h made for the chosen saber', async () => {
     let file: Blob | undefined;
@@ -190,6 +191,7 @@ describe('SimpleEditor', () => {
     render(<Editor />);
     press(/^Vader/);
     openTab('Put it on my saber');
+    await screen.findByRole('button', { name: '89sabers V3.9' }, { timeout: 20_000 });
     press('89sabers V3.9');
     press('Download the file');
     const text = await new Promise<string>((done) => {

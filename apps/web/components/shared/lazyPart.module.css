@@ -1,0 +1,10 @@
+/* A part that loads quickly never shows its notice. */
+.late {
+  animation: late 120ms 200ms both;
+}
+
+@keyframes late {
+  from {
+    opacity: 0;
+  }
+}

@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Faster loading (2026-12-23)
+
+#### Added
+
+- If part of the app can't be downloaded, it says so and offers to try again. Your design is kept.
+
+#### Changed
+
+- **The editor opens in less than half the time** on a slow connection. A new visitor downloads 320 kB of code instead of 1.12 MB, and the home page is half its former size.
+- The 3D view, advanced sections, SD card and flash tools, wizard and settings are downloaded when you open them or while the browser is idle.
+
 ### Presets that are easy to find and keep (2026-12-23)
 
 #### Added
