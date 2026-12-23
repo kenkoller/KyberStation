@@ -10,6 +10,8 @@
 //
 // All transformations are immutable — they return new TemplateNode trees.
 
+import { NAMED_COLORS } from '@kyberstation/codegen';
+
 /**
  * Minimal TemplateNode shape (same contract as templateSerializer.ts).
  */
@@ -35,7 +37,7 @@ function isIntegerLiteral(name: string): boolean {
 
 /** Check if this node is a simple named color (Red, Blue, White, etc.). */
 function isNamedColor(name: string): boolean {
-  return NAMED_COLORS.has(name);
+  return Object.hasOwn(NAMED_COLORS, name);
 }
 
 /** Check if this node is an Rgb<r,g,b> or Rgb16<r,g,b> call with 3 integer args. */
@@ -53,21 +55,6 @@ function _isColorValue(n: TemplateNode): boolean {
 }
 // Exported for potential future use in advanced argify heuristics
 export { _isColorValue as isColorValue };
-
-const NAMED_COLORS = new Set([
-  'Red', 'Green', 'Blue', 'White', 'Black', 'Yellow', 'Cyan', 'Magenta',
-  'Orange', 'Pink', 'DeepSkyBlue', 'DodgerBlue', 'Purple', 'Brown',
-  'Gray', 'Silver', 'Gold', 'Lime', 'Maroon', 'Navy', 'Olive', 'Teal',
-  'Crimson', 'Coral', 'Salmon', 'Tomato', 'Violet', 'Indigo', 'Turquoise',
-  'AliceBlue', 'Aqua', 'Aquamarine', 'Azure', 'Bisque', 'BlanchedAlmond',
-  'Chartreuse', 'Cornsilk', 'DarkOrange', 'DeepPink', 'FloralWhite',
-  'ForestGreen', 'Fuchsia', 'GhostWhite', 'GreenYellow', 'HoneyDew',
-  'HotPink', 'Ivory', 'LavenderBlush', 'LemonChiffon', 'LightCyan',
-  'LightPink', 'LightSalmon', 'LightSkyBlue', 'LightYellow', 'MintCream',
-  'MistyRose', 'Moccasin', 'NavajoWhite', 'PaleGreen', 'PapayaWhip',
-  'PeachPuff', 'RoyalBlue', 'SeaShell', 'Snow', 'SpringGreen', 'SteelBlue',
-  'Amber',
-]);
 
 // ─── 1. Expand ─
 //

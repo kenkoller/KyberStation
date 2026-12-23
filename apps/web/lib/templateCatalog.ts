@@ -242,7 +242,7 @@ const COLOR_ENTRIES: TemplateCatalogEntry[] = [
     name: 'Orange',
     category: 'colors',
     signature: 'Orange',
-    description: 'Named color: orange (255, 165, 0).',
+    description: 'Named color: orange (255, 97, 0).',
     defaultArgs: [],
   },
   {
@@ -256,7 +256,7 @@ const COLOR_ENTRIES: TemplateCatalogEntry[] = [
     name: 'DeepSkyBlue',
     category: 'colors',
     signature: 'DeepSkyBlue',
-    description: 'Named color: deep sky blue (0, 191, 255).',
+    description: 'Named color: deep sky blue (0, 135, 255).',
     defaultArgs: [],
   },
 ];

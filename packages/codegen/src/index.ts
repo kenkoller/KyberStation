@@ -1,6 +1,7 @@
 // ─── ProffieOS Code Generator ───
 // Public API for the codegen package.
 
+export { NAMED_COLORS } from './namedColors.js';
 export type {
   StyleNode,
   StyleNodeType,

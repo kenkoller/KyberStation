@@ -335,7 +335,6 @@ describe('import confidence and recovery', () => {
     roundTrip(makeConfig({ style, ...extra })).reconstructedConfig!;
 
   it('is lower where another style prints the same shape', () => {
-    expect(base('ember').confidence).toBeLessThan(base('fire').confidence);
     expect(base('torrent').confidence).toBeLessThan(base('rotoscope').confidence);
     expect(base('candle').confidence).toBeLessThan(base('stable').confidence);
   });

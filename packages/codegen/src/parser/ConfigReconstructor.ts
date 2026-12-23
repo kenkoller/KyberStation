@@ -1,6 +1,7 @@
 // ─── AST → BladeConfig Reconstructor ───
 // Pattern matching to reverse-engineer BladeConfig from a parsed AST.
 
+import { NAMED_COLORS } from '../namedColors.js';
 import type { StyleNode } from '../types.js';
 import { ignitionFromAST, retractionFromAST } from '../transitionMap.js';
 
@@ -11,33 +12,6 @@ interface RGB {
   g: number;
   b: number;
 }
-
-/** Named color constants in ProffieOS */
-const NAMED_COLORS: Record<string, RGB> = {
-  Black: { r: 0, g: 0, b: 0 },
-  White: { r: 255, g: 255, b: 255 },
-  Red: { r: 255, g: 0, b: 0 },
-  Green: { r: 0, g: 255, b: 0 },
-  Blue: { r: 0, g: 0, b: 255 },
-  Yellow: { r: 255, g: 255, b: 0 },
-  Orange: { r: 255, g: 165, b: 0 },
-  Cyan: { r: 0, g: 255, b: 255 },
-  Magenta: { r: 255, g: 0, b: 255 },
-  DeepSkyBlue: { r: 0, g: 191, b: 255 },
-  DodgerBlue: { r: 30, g: 144, b: 255 },
-  // Legacy uppercase forms that appear in pre-OS6 configs and the Fredrik
-  // Style Editor exports — same values as the canonical names.
-  WHITE: { r: 255, g: 255, b: 255 },
-  RED: { r: 255, g: 0, b: 0 },
-  GREEN: { r: 0, g: 255, b: 0 },
-  BLUE: { r: 0, g: 0, b: 255 },
-  YELLOW: { r: 255, g: 255, b: 0 },
-  ORANGE: { r: 255, g: 165, b: 0 },
-  CYAN: { r: 0, g: 255, b: 255 },
-  MAGENTA: { r: 255, g: 0, b: 255 },
-  BLACK: { r: 0, g: 0, b: 0 },
-  PURPLE: { r: 128, g: 0, b: 128 },
-};
 
 /**
  * Named ARG-slot identifiers used by Fett263 OS7 Edit Mode.
@@ -307,8 +281,8 @@ function isAuroraBands(stripes: StyleNode): boolean {
  *        - `BrownNoiseFlicker`      → stable (Fett263 default for "stable" presets)
  *        - `RandomFlicker`          → stable
  *        - `RandomPerLEDFlicker`    → unstable (gritty per-LED flicker)
- *        - `StyleFire`, 2nd = Mix   → unstable (5-arg with FireConfig)
- *        - `StyleFire`, 2nd = Rgb<255,200,50>, FireConfig<2,...> → fire
+ *        - `StyleFire`, 2nd = Mix   → unstable
+ *        - `StyleFire`, 2nd = Rgb<255,200,50> → fire
  *        - `StyleFire`, 2nd = Rgb  (edge), FireConfig<4,2500,8>  → plasma
  *        - `Pulsing`                → pulse
  *        - `Stripes<5000,-1500,...>` → photon
@@ -369,19 +343,18 @@ function detectStyle(node: StyleNode): { style: string; confidence: number } {
     const fireConfigFirstArg =
       fireConfig?.name === 'FireConfig' ? extractInt(fireConfig.args[0]) : null;
 
-    // fire: 2nd arg is a plain Rgb (the hardcoded {255,200,50} default or
-    // user-tuned), FireConfig first arg = 2.
-    if (secondArg?.name === 'Rgb' && fireConfigFirstArg === 2) {
-      // Fire's own edge color is fixed; another one may be ember.
-      const edge = secondArg.args.map((a) => a.name).join(',');
+    const edge = secondArg?.name === 'Rgb' ? secondArg.args.map((a) => a.name).join(',') : null;
+    // Both the current heat settings and the ones exported before 2027.
+    if (edge === '255,80,20' && (fireConfigFirstArg === 0 || fireConfigFirstArg === 2)) {
+      return { style: 'ember', confidence: 0.95 };
+    }
+    if (edge && (fireConfigFirstArg === 100 || fireConfigFirstArg === 2)) {
       return { style: 'fire', confidence: edge === '255,200,50' ? 0.95 : 0.6 };
     }
-    // plasma: FireConfig<4,...>
     if (fireConfigFirstArg === 4) {
       return { style: 'plasma', confidence: 0.9 };
     }
-    // unstable: 2nd arg is Mix<>, FireConfig<3,...>
-    if (secondArg?.name === 'Mix' || fireConfigFirstArg === 3) {
+    if (secondArg?.name === 'Mix' || fireConfigFirstArg === 200 || fireConfigFirstArg === 3) {
       return { style: 'unstable', confidence: 0.9 };
     }
     // Unknown FireConfig shape — prefer fire as the most common default.

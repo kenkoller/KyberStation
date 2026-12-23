@@ -208,8 +208,10 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         ),
       );
 
+    // FireConfig is <heat, random extra heat, cooling>, fed in at the hilt.
+    // Steady heat keeps the blade lit; the random part makes the flames.
     case 'unstable':
-      // StyleFire<Rgb, Mix<Int<10000>, Rgb, White>, 0, 4, FireConfig<3,2000,5>>
+      // StyleFire<Rgb, Mix<Int<10000>, Rgb, White>, 0, 4, FireConfig<200,2500,6>>
       return templateNode(
         'color',
         'StyleFire',
@@ -223,11 +225,11 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         ),
         intNode(0),
         intNode(4),
-        templateNode('template', 'FireConfig', intNode(3), intNode(2000), intNode(5)),
+        templateNode('template', 'FireConfig', intNode(200), intNode(2500), intNode(6)),
       );
 
     case 'fire':
-      // StyleFire<Rgb, Rgb<255,200,50>, 0, 3, FireConfig<2,1500,5>>
+      // StyleFire<Rgb, Rgb<255,200,50>, 0, 3, FireConfig<100,2000,5>>
       return templateNode(
         'color',
         'StyleFire',
@@ -235,7 +237,7 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         rgbNode({ r: 255, g: 200, b: 50 }),
         intNode(0),
         intNode(3),
-        templateNode('template', 'FireConfig', intNode(2), intNode(1500), intNode(5)),
+        templateNode('template', 'FireConfig', intNode(100), intNode(2000), intNode(5)),
       );
 
     case 'pulse':
@@ -581,12 +583,10 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
       );
 
     case 'ember':
-      // Ember — glowing embers drifting up a dying fire. ProffieOS
-      // shape uses StyleFire with low intensity + warm gradient:
-      //   StyleFire<Rgb<30,5,0>, Rgb<255,80,20>, 0, 1, FireConfig<2,1000,4>>
-      // StyleFire<base, hot, low_brightness, high_brightness, FireConfig>
-      // is the documented ember/glow idiom in the Fett263 prop library.
-      // Low brightness values + slow drift give the smoldering effect.
+      // Ember — glowing embers drifting up a dying fire:
+      //   StyleFire<Rgb<30,5,0>, Rgb<255,80,20>, 0, 1, FireConfig<0,4000,4>>
+      // Speed 1 drifts slowly. No steady heat, so the blade is dark between
+      // embers, but enough of it at random for them to reach the tip.
       return templateNode(
         'color',
         'StyleFire',
@@ -594,7 +594,7 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         rgbNode({ r: 255, g: 80, b: 20 }),
         intNode(0),
         intNode(1),
-        templateNode('template', 'FireConfig', intNode(2), intNode(1000), intNode(4)),
+        templateNode('template', 'FireConfig', intNode(0), intNode(4000), intNode(4)),
       );
 
     case 'dataStream':
