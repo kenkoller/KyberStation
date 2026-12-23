@@ -54,7 +54,14 @@ export const AudioAB = lazyPart(() => import('@/components/editor/audio').then((
 export const RoutingAB = lazyPart(() => import('@/components/editor/routing').then((m) => m.RoutingAB), { name });
 export const OutputAB = lazyPart(() => import('@/components/editor/output').then((m) => m.OutputAB), { name });
 
-export const LayerStack = lazyPart(() => import('@/components/editor/LayerStack').then((m) => m.LayerStack), { name });
+export const LayersPanel = lazyPart(
+  () => import('@/components/editor/composition/LayersPanel').then((m) => m.LayersPanel),
+  { name },
+);
+export const ReactionsPanel = lazyPart(
+  () => import('@/components/editor/composition/ReactionsPanel').then((m) => m.ReactionsPanel),
+  { name },
+);
 export const TemplateTreePanel = lazyPart(
   () => import('@/components/editor/template-tree/TemplateTreePanel').then((m) => m.TemplateTreePanel),
   { name },
@@ -144,7 +151,8 @@ export function preloadSections(): void {
     IgnitionRetractionAB,
     CombatEffectsAB,
     HardwarePanel,
-    LayerStack,
+    LayersPanel,
+    ReactionsPanel,
     TemplateTreePanel,
     RoutingAB,
     MotionSimPanel,

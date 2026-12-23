@@ -1,6 +1,7 @@
 // The reference on /docs. Only the server page imports this file, so the
 // packages it reads its lists from never reach the browser.
 
+import { MAX_LAYERS, MAX_REACTIONS, REACTION_ACTIONS, REACTION_TRIGGERS } from '@kyberstation/codegen';
 import { generateStyleCode } from '@kyberstation/codegen';
 import { BLADE_LENGTH_PRESETS, ENGINE_EFFECT_TO_TEMPLATE, type BladeConfig, type EffectType } from '@kyberstation/engine';
 import { ALL_PRESETS } from '@kyberstation/presets';
@@ -63,6 +64,8 @@ const calmStyles: ReferenceItem[] = [
   ...BLADE_STYLES.filter((s) => !interactive.has(s.id)).map((s) => ({ name: s.label, text: STYLE_TEXT[s.id] ?? `${s.desc}.` })),
   ...(BLADE_STYLES.some((s) => s.id === 'darksaber') ? [] : [DARKSABER]),
 ];
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 export const STYLE_COUNT = calmStyles.length + INTERACTIVE_STYLES.length;
 
 const EFFECT_TEXT: Record<string, string> = {
@@ -235,7 +238,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         items: [
           { name: 'Setup', text: 'Your sabers, and the blade and battery in them.' },
           { name: 'Design', text: 'Style, color, ignition, effects and layers. Templates are a beta.' },
-          { name: 'Reactivity', text: 'Routing (beta), a motion simulation, and gestures.' },
+          { name: 'Reactivity', text: 'Your own reactions, routing (beta), a motion simulation, and gestures.' },
           { name: 'Output', text: 'Sound, and everything to put the blade on your saber.' },
         ],
       },
@@ -284,6 +287,37 @@ export const REFERENCE: readonly ReferenceSection[] = [
       },
       { title: `Ignitions (${IGNITION_STYLES.length})`, items: transitions('ignition', IGNITION_STYLES, IGNITION_TEXT) },
       { title: `Retractions (${RETRACTION_STYLES.length})`, items: transitions('retraction', RETRACTION_STYLES, RETRACTION_TEXT) },
+    ],
+  },
+  {
+    id: 'layers-and-reactions',
+    title: 'Layers and reactions',
+    parts: [
+      { text: ['Both are in Advanced and work on top of any style, in the preview and on the saber. They need new software on the saber: SD card presets leave them out.'] },
+      {
+        title: 'Layers',
+        text: [`Up to ${MAX_LAYERS} colors or styles stacked on your blade style. Each has a place, soft edges and a strength.`],
+        items: [
+          { name: 'Drift, run to the tip, run to the hilt', text: 'The layer moves by itself, at the speed you set.' },
+          { name: 'Follow the tilt or the roll', text: 'It slides along the blade as you hold the hilt differently.' },
+          { name: 'Pushed by a swing or the sound', text: 'It rides toward the tip, then comes back.' },
+        ],
+      },
+      {
+        title: `What can set off a reaction (${REACTION_TRIGGERS.length})`,
+        text: [`Up to ${MAX_REACTIONS} in one design. Anything that lasts, such as pointing down, can also be a condition for another reaction.`],
+        items: REACTION_TRIGGERS.map((t) => ({
+          name: capital(t.label),
+          text: [t.amount ? `You set: ${t.amount.label.toLowerCase()}.` : 'Nothing to set.', t.gradual ? 'It can also grow: the more, the stronger.' : ''].filter(Boolean).join(' '),
+        })),
+      },
+      {
+        title: `What the blade can do (${REACTION_ACTIONS.length})`,
+        items: REACTION_ACTIONS.map((a) => ({
+          name: capital(a.label),
+          text: a.place ? 'All along the blade, in one place, or in a new spot each time.' : 'From the hilt up.',
+        })),
+      },
     ],
   },
   {

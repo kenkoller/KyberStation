@@ -5,6 +5,7 @@
 //
 // Needs built packages (pnpm build). Imports dist/
 // by path because workspace packages aren't linked for plain Node.
+import { COMPOSITION_CASES } from '../composition-cases.mjs';
 import { TUNING_CASES } from '../tuning-cases.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -115,6 +116,7 @@ for (let i = 0; i < rows; i++) {
   );
 }
 matrix.push(
+  ...Object.entries(COMPOSITION_CASES).map(([name, extra]) => entry(`own ${name}`, { ...BASE, ...extra })),
   ...Object.entries(TUNING_CASES).map(([name, extra]) => entry(`tuning ${name}`, { ...BASE, ...extra })),
   entry('swing reactions', {
     ...BASE,

@@ -391,6 +391,46 @@ export type RenderMode = 'proffie' | 'xenopixel' | 'template-eval';
 
 // ─── Blade Configuration ───
 
+/** A style or color stacked on the blade style. Same as in codegen's composition.ts. */
+export interface StyleLayer {
+  id: string;
+  name?: string;
+  hidden?: boolean;
+  kind: 'color' | 'style';
+  color: RGB;
+  style?: string;
+  strength: number;
+  from: number;
+  to: number;
+  softness: number;
+  moves?: 'none' | 'drift' | 'up' | 'down' | 'tilt' | 'twist' | 'swing' | 'sound';
+  speed?: number;
+}
+
+/** "When this happens, do that." Same as in codegen's composition.ts. */
+export interface Reaction {
+  id: string;
+  off?: boolean;
+  when:
+    | 'clash' | 'hardClash' | 'clashes' | 'blast' | 'stab' | 'force' | 'ignite'
+    | 'swing' | 'still' | 'up' | 'down' | 'level' | 'twist'
+    | 'lockup' | 'drag' | 'melt' | 'lightning'
+    | 'loud' | 'on' | 'battery' | 'often' | 'random';
+  amount?: number;
+  gradual?: boolean;
+  while?: Reaction['when'];
+  whileAmount?: number;
+  do: 'color' | 'dark' | 'crackle' | 'sparks' | 'flicker' | 'wave' | 'fill' | 'style';
+  color: RGB;
+  style?: string;
+  place: 'all' | 'spot' | 'new';
+  at: number;
+  size: number;
+  strength: number;
+  holdMs: number;
+  fadeMs: number;
+}
+
 export interface BladeConfig {
   name?: string;
   baseColor: RGB;
@@ -542,6 +582,11 @@ export interface BladeConfig {
   blendSecondaryStyle?: string;     // Optional second style to blend with
   blendSecondaryAmount?: number;    // Mix amount for secondary (0-100, default 0)
   blendMaskType?: 'none' | 'gradient' | 'noise' | 'wave'; // Mask pattern between layers
+
+  // ── Your own layers and reactions ──
+  // Exported by packages/codegen/src/composition.ts, which defines the fields.
+  layers?: StyleLayer[];
+  reactions?: Reaction[];
 
   // ── Tip & Emitter ──
   tipColor?: RGB;                   // Different color at blade tip

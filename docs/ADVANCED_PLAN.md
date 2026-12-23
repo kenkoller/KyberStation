@@ -11,7 +11,7 @@ Sizes: **S** a few hours of work, **M** about a day, **L** several days.
 | | What | Size | State |
 |---|---|---|---|
 | A1 | **All 21 sliders**: noise, waves, blending two styles, tip color, emitter glow, hue, flicker, tilt and twist | M | Done, compared with ProffieOS |
-| A2 | **Layers that are real.** Stack styles, accents and effects; each layer's order, strength and place on the blade reaches the saber | L | Not connected to anything today |
+| A2 | **Layers that are real.** Stack styles, accents and effects; each layer's order, strength and place on the blade reaches the saber | L | Done, compared with ProffieOS |
 | A3 | **Routing to any slider.** Let swing, sound, tilt, twist, battery or a button drive any slider live. Today only Shimmer stays live, on six styles | L | A1 made this possible |
 | A4 | **Each style's own sliders** for Fire, Plasma Storm, Gradient, Pulse, Unstable and Blade Charge | S | Not exported today |
 | A5 | **Prop file picker** that changes the export, with the props ProffieOS 7.12 really has | M | Ignored today |
@@ -21,7 +21,7 @@ Sizes: **S** a few hours of work, **M** about a day, **L** several days.
 
 | | What | Size |
 |---|---|---|
-| B1 | **Reactions.** Build your own interactive blade in plain sentences: *When* I swing hard / clash three times / point down / twist / it gets loud / the battery is low, *do* a flash, color change, spark, wave or glow, *here* on the blade, *for this long*. No code. Our 24 interactive blades become starting points you can take apart | L |
+| B1 (done) | **Reactions.** Build your own interactive blade in plain sentences: *When* I swing hard / clash three times / point down / twist / it gets loud / the battery is low, *do* a flash, color change, spark, wave or glow, *here* on the blade, *for this long*. No code. Our 24 interactive blades become starting points you can take apart | L |
 | B2 | **Phases.** Several complete looks in one preset, switched on the saber itself. Each phase has its own style, colors and reactions | M |
 | B3 | **Ignition builder.** Chain and overlap steps (wipe, wave, sparks, pause, color) on a timeline and drag them until it feels right | M |
 | B4 | **Live code.** Type ProffieOS code beside the blade and see it change as you type, with errors marked at the spot | M |
@@ -36,6 +36,8 @@ Sizes: **S** a few hours of work, **M** about a day, **L** several days.
 | C4 | **What it costs.** Firmware space and battery time for each layer and reaction, before you build | M | |
 
 ## Later
+
+**Swing sound tuning:** the old Layers page had SmoothSwing settings that went nowhere. ProffieOS reads them from `smoothsw.ini` in each font folder, so they belong with the font and could be written there.
 
 Crossguards, staffs and crystal chambers with their own style per blade (needs hardware we don't have), and recording a motion to replay on every design.
 

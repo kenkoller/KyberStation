@@ -37,6 +37,7 @@ export type SectionId =
   | 'combat-effects'
   | 'layer-compositor'
   // REACTIVITY — how does it respond?
+  | 'reactions'
   | 'routing'
   | 'motion-simulation'
   | 'gesture-controls'
@@ -469,7 +470,7 @@ const VALID_SECTION_IDS: ReadonlyArray<SectionId> = [
   // DESIGN
   'blade-style', 'color', 'ignition-retraction', 'combat-effects', 'layer-compositor',
   // REACTIVITY
-  'routing', 'motion-simulation', 'gesture-controls',
+  'reactions', 'routing', 'motion-simulation', 'gesture-controls',
   // TEMPLATE
   'template-tree',
   // OUTPUT

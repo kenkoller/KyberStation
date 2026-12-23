@@ -23,13 +23,14 @@ import {
   HardwarePanel,
   IgnitionRetractionAB,
   IgnitionRetractionPanel,
-  LayerStack,
+  LayersPanel,
   MotionSimPanel,
   MySaberAB,
   MySaberPanel,
   OutputAB,
   OutputPanel,
   RoutingAB,
+  ReactionsPanel,
   RoutingPanel,
   StylePanel,
   TemplateTreePanel,
@@ -67,6 +68,7 @@ const SECTION_LABELS: Record<SectionId, string> = {
   'ignition-retraction': 'Ignition & Retraction',
   'combat-effects':      'Combat Effects',
   'layer-compositor':    'Layers',
+  'reactions':           'Reactions',
   'template-tree':       'Template',
   'routing':             'Routing',
   'motion-simulation':   'Motion Simulation',
@@ -76,7 +78,11 @@ const SECTION_LABELS: Record<SectionId, string> = {
   'my-crystal':          'My Crystal',
 };
 
-function renderLegacySection(activeSection: SectionId, isXenopixel: boolean): React.ReactNode {
+function renderLegacySection(
+  activeSection: SectionId,
+  isXenopixel: boolean,
+  effects: Pick<MainContentProps, 'triggerEffect' | 'releaseEffect'>,
+): React.ReactNode {
   // Xenopixel board swaps — simpler panels for the fixed-firmware board
   if (isXenopixel) {
     switch (activeSection) {
@@ -99,7 +105,8 @@ function renderLegacySection(activeSection: SectionId, isXenopixel: boolean): Re
     case 'color':               return <ColorPanel />;
     case 'ignition-retraction': return <IgnitionRetractionPanel />;
     case 'combat-effects':      return <EffectPanel />;
-    case 'layer-compositor':    return <LayerStack />;
+    case 'layer-compositor':    return <LayersPanel />;
+    case 'reactions':           return <ReactionsPanel {...effects} />;
     case 'template-tree':       return <TemplateTreePanel />;
     case 'routing':             return <RoutingPanel />;
     case 'motion-simulation':   return <MotionSimPanel />;
@@ -216,7 +223,7 @@ export function MainContent({
         </h2>
       </header>
       <div className="flex-1 min-h-0 overflow-y-auto p-3">
-        {renderLegacySection(activeSection, isXenopixel)}
+        {renderLegacySection(activeSection, isXenopixel, { triggerEffect, releaseEffect })}
       </div>
     </main>
   );

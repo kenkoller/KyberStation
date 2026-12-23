@@ -132,10 +132,16 @@ export default function AdvancedGuidePage() {
           You fill that stack from <strong>Blade Style</strong>, <strong>Color</strong>,{' '}
           <strong>Combat Effects</strong> and <strong>Ignition &amp; Retraction</strong>.
         </p>
-        <GuideNote>
-          <strong>The Layers page is not connected yet.</strong> You can add and sort layers there, but they change
-          neither the blade nor the exported code. For your own layers, import the exported code after a small edit and use the Template page, or write them by hand.
-        </GuideNote>
+        <p>
+          <strong>Layers</strong> adds your own right above the style: a color or a second style, with its own place,
+          strength and movement. A layer can drift, follow the tilt of the blade, or ride up on a swing.
+        </p>
+        <p>
+          <strong>Reactions</strong> are sentences: when this happens, do that, here, for this long. Pick a trigger such
+          as a swing, a hard hit or holding still, and add a condition if you like (only while it points down). Press{' '}
+          <strong>Try it</strong> to play it on the preview. The saber can&apos;t tell where it was hit, so a burn lands
+          in a new spot each time.
+        </p>
         <p>
           <strong>Routing</strong> connects an input, such as swing speed, to a setting. It is a beta, and today only
           one setting stays live on the saber: <strong>Shimmer</strong>, on the styles Stable, Unstable, Pulse, Photon

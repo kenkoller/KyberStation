@@ -2,6 +2,7 @@
 // Converts a BladeConfig into a ProffieOS style AST (StyleNode tree).
 
 import * as motion from './motionStyles.js';
+import { customLayers, reactionLayers, type Reaction, type StyleLayer } from './composition.js';
 import { endLayers, refineBase, shadingLayers, swingAmount } from './refinements.js';
 import type { StyleNode } from './types.js';
 import { editColorArgName, type EditColorKey } from './EditArgManager.js';
@@ -66,6 +67,9 @@ interface BladeConfig {
   motionSwingBrighten?: number;
   // Advanced sliders, 0-100 unless noted; see refinements.ts
   tipColor?: RGB;
+  // Your own layers and reactions; see composition.ts
+  layers?: StyleLayer[];
+  reactions?: Reaction[];
   // ── v0.15.x effects priority 5 — Unstable Kylo clash variant ──
   // When true, codegen emits a SimpleClashL<White, 60> overlay alongside
   // the standard clash. See engine `BladeConfig.unstableKylo`.
@@ -1244,15 +1248,17 @@ export function buildAST(config: BladeConfig, options?: BuildOptions): StyleNode
   const shimmerLayer = buildShimmerLayer(config);
   const preonLayer = buildPreonLayer(config);
 
-  // Layers<base, shimmer?, shading?, swing?, ends?, effects..., InOutTrL, preon?>
+  // Layers<base, own layers?, shimmer?, shading?, swing?, ends?, reactions?, effects..., InOutTrL, preon?>
   const layersNode = templateNode(
     'template',
     'Layers',
     baseStyle,
+    ...customLayers(config, buildBaseStyle),
     ...(shimmerLayer ? [shimmerLayer] : []),
     ...shadingLayers(config),
     ...buildSwingLayers(config),
     ...endLayers(config),
+    ...reactionLayers(config, buildBaseStyle),
     ...effectLayers,
     inOutLayer,
     ...(preonLayer ? [preonLayer] : []),

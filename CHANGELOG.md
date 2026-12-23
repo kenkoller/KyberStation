@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Layers and Reactions (2026-12-23)
+
+#### Added
+
+- **Reactions:** build your own interactive blade in plain sentences. When something happens (22 triggers, from a hard hit to holding still), the blade does something (8 actions), where and for as long as you choose. Add a condition, press Try it, or start from nine ready-made ones.
+- **Layers now work.** Stack colors and other styles on any blade, each with its own place, strength and movement. Layers can follow the tilt, the roll, a swing or the sound.
+- Both are part of the design: undo, saving, sharing, the preview and the exported code all include them.
+
+#### Changed
+
+- The old Layers page was connected to nothing, including its bypass, mute, solo and SmoothSwing settings. The new one replaces it.
+
 ### Advanced sliders that work (2026-12-23)
 
 #### Added

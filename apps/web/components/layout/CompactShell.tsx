@@ -43,6 +43,7 @@ interface TabletShellProps {
   isOn: boolean;
   toggleWithAudio: () => void;
   triggerEffectWithAudio: (type: string) => void;
+  releaseEffect: (type: string) => void;
   renderMode: RenderMode;
   pixelBufRef: React.RefObject<Uint8Array | null>;
   ledCount: number;
@@ -60,6 +61,7 @@ function TabletShell({
   isOn,
   toggleWithAudio,
   triggerEffectWithAudio,
+  releaseEffect,
   renderMode,
   pixelBufRef,
   ledCount,
@@ -160,7 +162,7 @@ function TabletShell({
           aria-label="Section navigation and content"
         >
           <Sidebar style={{ width: 240 }} />
-          <MainContent />
+          <MainContent triggerEffect={triggerEffectWithAudio} releaseEffect={releaseEffect} />
         </div>
       </div>
 
@@ -255,6 +257,7 @@ export function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel 
           isOn={isOn}
           toggleWithAudio={toggleWithAudio}
           triggerEffectWithAudio={triggerEffectWithAudio}
+          releaseEffect={releaseEffect}
           renderMode={renderMode}
           pixelBufRef={pixelBufRef}
           ledCount={ledCount}

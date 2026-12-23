@@ -43,6 +43,8 @@ export type {
   IgnitionAnimation,
   IgnitionContext,
   LayerDirection,
+  Reaction,
+  StyleLayer,
   BlendMode,
   LayerConfig,
   BladeSegment,
