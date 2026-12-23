@@ -9,15 +9,13 @@
 // Three tag families live here:
 //   - `LockupTypeTagTemplate`   — `SaberBase::LOCKUP_NORMAL` etc.
 //   - `EffectTypeTagTemplate`   — `EFFECT_PREON` etc.
-//   - `FireConfigTemplate`      — `FireConfig<Cooling, Heating, IntensityBase>`
+//   - `FireConfigTemplate`      — `FireConfig<IntensityBase, IntensityRand, Cooling>`
 //
 // Tag templates are no-ops at the per-LED rendering level — they exist
 // purely as inert payloads that parent templates inspect.
 
 import { BaseStyleTemplate } from '../BaseStyle.js';
-import type {
-  BladeState, EffectEvent, EffectSystem, EffectType, LockupType, StyleTemplate,
-} from '../types.js';
+import type { EffectType, LockupType, StyleTemplate } from '../types.js';
 
 // ─── LockupTypeTagTemplate ───
 // Carries one of: LOCKUP_NORMAL, LOCKUP_DRAG, LOCKUP_LIGHTNING_BLOCK,
@@ -57,30 +55,20 @@ export class EffectTypeTagTemplate extends BaseStyleTemplate {
   }
 }
 
-// ─── FireConfig<Cooling, Heating, IntensityBase> ───
-// Structured leaf used as the trailing arg of `StyleFire<>` for the
-// `unstable` and `fire` style families. ProffieOS interprets these
-// three integers as fire-simulation parameters:
-//   - Cooling: per-step heat dissipation rate
-//   - Heating: spark intensity at the base
-//   - IntensityBase: how much heat persists each frame
-// We expose the three values so the parent StyleFire template can use
-// them in its heat-map simulation.
+// ─── FireConfig<IntensityBase, IntensityRand, Cooling> ───
+// How much heat a StyleFire feeds in, how much of that is random, and how
+// fast it cools.
 
 export class FireConfigTemplate extends BaseStyleTemplate {
+  readonly base: number;
+  readonly rand: number;
   readonly cooling: number;
-  readonly heating: number;
-  readonly intensityBase: number;
 
   constructor(args: StyleTemplate[]) {
     super();
-    this.cooling = args[0]?.getInteger(0) ?? 3;
-    this.heating = args[1]?.getInteger(0) ?? 2000;
-    this.intensityBase = args[2]?.getInteger(0) ?? 5;
-  }
-
-  getChildren(): StyleTemplate[] {
-    return [];
+    this.base = args[0]?.getInteger(0) ?? 0;
+    this.rand = args[1]?.getInteger(0) ?? 2000;
+    this.cooling = args[2]?.getInteger(0) ?? 5;
   }
 }
 
@@ -99,25 +87,4 @@ export function isFireConfig(t: StyleTemplate | undefined | null): t is FireConf
 
 export function isEffectTypeTag(t: StyleTemplate | undefined | null): t is EffectTypeTagTemplate {
   return t instanceof EffectTypeTagTemplate;
-}
-
-// ─── Effect detection ───
-// ProffieOS `OneshotEffectDetector`: reports each event of one type once.
-
-export class EffectDetector {
-  private lastEventTime = -1;
-  private started = false;
-
-  constructor(private readonly type: EffectType) {}
-
-  /** The event if a new one arrived since the previous frame, else null. */
-  detect(state: BladeState, effects: EffectSystem): EffectEvent | null {
-    const event = effects.getLastEffect(this.type);
-    // A style that was just loaded must not replay an old event.
-    const stale = !this.started && !!event && event.startTimeMs < state.timeMs - state.deltaMsF;
-    this.started = true;
-    if (!event || event.startTimeMs <= this.lastEventTime) return null;
-    this.lastEventTime = event.startTimeMs;
-    return stale ? null : event;
-  }
 }

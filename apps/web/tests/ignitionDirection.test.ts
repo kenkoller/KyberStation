@@ -18,14 +18,13 @@
 import { describe, it, expect } from 'vitest';
 import { emitCode, ignitionFromID, retractionFromID } from '@kyberstation/codegen';
 import {
-  blendTransition,
+  alphaOf,
   CLEAR,
   evaluateTemplateString,
   EffectManager,
   PROFFIE_MAX,
-  toLayerColor,
 } from '@kyberstation/template-eval';
-import type { BladeState } from '@kyberstation/template-eval';
+import type { BladeState, Transition } from '@kyberstation/template-eval';
 
 const NUM_LEDS = 100;
 const MS = 1000;
@@ -47,7 +46,8 @@ function bladeState(timeMs: number): BladeState {
 
 /** Per-LED fraction (0..1) that has reached color B at `fraction` of `MS`. */
 function transitionedAt(transitionCode: string, fraction: number): number[] {
-  const tr = evaluateTemplateString(transitionCode);
+  const tr = evaluateTemplateString(transitionCode) as Transition;
+  tr.begin();
   const effects = new EffectManager();
   tr.run(bladeState(0), effects); // latches the start time
   tr.run(bladeState(MS * fraction), effects);
@@ -59,12 +59,13 @@ function transitionedAt(transitionCode: string, fraction: number): number[] {
  * stepping every frame so that TrConcat moves through its segments.
  */
 function litAt(transitionCode: string, fraction: number, slot: 'ignition' | 'retraction'): number[] {
-  const tr = evaluateTemplateString(transitionCode);
+  const tr = evaluateTemplateString(transitionCode) as Transition;
+  tr.begin();
   const effects = new EffectManager();
-  const off = toLayerColor({ r: 0, g: 0, b: 0 });
+  const off = { r: 0, g: 0, b: 0 };
   const [from, to] = slot === 'ignition' ? [off, CLEAR] : [CLEAR, off];
   for (let t = 0; t <= MS * fraction; t += 10) tr.run(bladeState(t), effects);
-  return Array.from({ length: NUM_LEDS }, (_, led) => 1 - blendTransition(tr, from, to, led).a);
+  return Array.from({ length: NUM_LEDS }, (_, led) => 1 - alphaOf(tr.blend(from, to, led)));
 }
 
 const HILT = 5;

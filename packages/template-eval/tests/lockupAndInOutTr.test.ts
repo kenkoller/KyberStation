@@ -28,7 +28,7 @@ function colorAt(code: string, lockup: LockupType, led: number): Color {
   const style = evaluateTemplateString(code);
   const effects = new EffectManager();
   effects.lockupType = lockup;
-  style.run(STATE, effects);
+  style.run({ ...STATE }, effects);
   return style.getColor(led);
 }
 
@@ -75,8 +75,8 @@ describe('InOutTr', () => {
   });
 
   it('shows the lockup in the expanded style', () => {
-    // The flicker varies per LED, so look for green anywhere on the blade.
-    const greens = Array.from({ length: 144 }, (_, led) => colorAt(EXPANDED, 'LOCKUP_NORMAL', led).g);
+    // The flicker is random, and off about half the time.
+    const greens = Array.from({ length: 60 }, () => colorAt(EXPANDED, 'LOCKUP_NORMAL', HILT).g);
     expect(Math.max(...greens)).toBeGreaterThan(0);
   });
 });

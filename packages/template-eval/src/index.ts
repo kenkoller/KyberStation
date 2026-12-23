@@ -46,26 +46,11 @@ export { BaseStyleTemplate, IntegerLiteral } from './BaseStyle.js';
 // Color templates (for variant cycling introspection)
 export { ColorChangeTemplate } from './templates/colors.js';
 
-// Wrapper templates (the engine detects InOutTrL to own the ignition mask)
-export { InOutTrLTemplate } from './templates/wrappers.js';
+// The engine detects InOutTrL to own the ignition mask
+export { InOutTrLTemplate } from './templates/styles.js';
 
-// Transition helpers
-export {
-  blendTransition, CLEAR, isTransitionDone, restartTransition, toLayerColor,
-} from './templates/transitions.js';
-export type { LayerColor } from './templates/transitions.js';
-
-// Function templates (for registry gap coverage)
-export {
-  PulsingFTemplate,
-  VolumeLevelTemplate,
-  EffectPulseFTemplate,
-  ModFTemplate,
-  BendTimePowXTemplate,
-} from './templates/functions.js';
-
-// Transition templates (for registry gap coverage)
-export { TrCenterWipeInSparkTemplate } from './templates/transitions.js';
+// Building blocks: opacity-aware colors and the transition base class
+export { alphaOf, CLEAR, paint, Transition } from './templates/core.js';
 
 // Tag templates (constant enum / structured-leaf payloads)
 export {
@@ -78,3 +63,4 @@ export {
 
 // Registry introspection
 export { isRegistered, registrySize, registeredNames } from './registry.js';
+export { NAMED_COLORS } from './templates/namedColors.js';

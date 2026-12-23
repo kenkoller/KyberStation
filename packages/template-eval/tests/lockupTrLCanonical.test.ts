@@ -14,7 +14,7 @@
 import { describe, it, expect } from 'vitest';
 import { evaluateTemplateString } from '../src/evaluate.js';
 import { EffectManager } from '../src/EffectSystem.js';
-import { restartTransition } from '../src/templates/transitions.js';
+import { CLEAR, type Transition } from '../src/templates/core.js';
 import type { BladeState, Color, LockupType, StyleTemplate } from '../src/types.js';
 
 function stateAt(timeMs: number, overrides: Partial<BladeState> = {}): BladeState {
@@ -44,7 +44,7 @@ describe('LockupTrL — canonical 4-arg layout (codegen shape)', () => {
   it('is dormant while no lockup is held', () => {
     const tmpl = evaluateTemplateString(NORMAL);
     const effects = new EffectManager();
-    expect(runAt(tmpl, effects, 1000)).toEqual({ r: 0, g: 0, b: 0 });
+    expect(runAt(tmpl, effects, 1000)).toEqual(CLEAR);
   });
 
   it('shows the lockup colour while its lockup type is held', () => {
@@ -61,7 +61,7 @@ describe('LockupTrL — canonical 4-arg layout (codegen shape)', () => {
       const tmpl = evaluateTemplateString(NORMAL);
       const effects = new EffectManager();
       effects.lockupType = other;
-      expect(runAt(tmpl, effects, 1000)).toEqual({ r: 0, g: 0, b: 0 });
+      expect(runAt(tmpl, effects, 1000)).toEqual(CLEAR);
     });
   }
 
@@ -78,8 +78,8 @@ describe('LockupTrL — canonical 4-arg layout (codegen shape)', () => {
     const mid = runAt(tmpl, effects, 5150);
     expect(mid.r).toBeGreaterThan(100);
     expect(mid.r).toBeLessThan(155);
-    expect(runAt(tmpl, effects, 5300)).toEqual({ r: 0, g: 0, b: 0 });
-    expect(runAt(tmpl, effects, 9000)).toEqual({ r: 0, g: 0, b: 0 });
+    expect(runAt(tmpl, effects, 5310)).toEqual(CLEAR);
+    expect(runAt(tmpl, effects, 9000)).toEqual(CLEAR);
   });
 
   it('restarts BeginTr when the lockup begins', () => {
@@ -103,7 +103,7 @@ describe('LockupTrL — canonical 4-arg layout (codegen shape)', () => {
     runAt(tmpl, effects, 0);
     effects.lockupType = 'LOCKUP_NONE';
     runAt(tmpl, effects, 100);
-    expect(runAt(tmpl, effects, 1000)).toEqual({ r: 0, g: 0, b: 0 });
+    expect(runAt(tmpl, effects, 1000)).toEqual(CLEAR);
     effects.lockupType = 'LOCKUP_NORMAL';
     expect(runAt(tmpl, effects, 2000)).toEqual({ r: 255, g: 200, b: 0 });
   });
@@ -117,7 +117,7 @@ describe('LockupTrL — canonical 4-arg layout (codegen shape)', () => {
     );
     const effects = new EffectManager();
     effects.lockupType = 'LOCKUP_NORMAL';
-    expect(runAt(off, effects, 1000)).toEqual({ r: 0, g: 0, b: 0 });
+    expect(runAt(off, effects, 1000)).toEqual(CLEAR);
     expect(runAt(on, effects, 1000)).toEqual({ r: 255, g: 0, b: 0 });
   });
 });
@@ -169,7 +169,7 @@ describe('ResponsiveLockupL — LockupTrL<AlphaL<…, Bump<Scale<BladeAngle,TOP,
       const tmpl = evaluateTemplateString(CODE);
       const effects = new EffectManager();
       effects.lockupType = other;
-      expect(runAt(tmpl, effects, 1000)).toEqual({ r: 0, g: 0, b: 0 });
+      expect(runAt(tmpl, effects, 1000)).toEqual(CLEAR);
     }
     const tmpl = evaluateTemplateString(CODE);
     const effects = new EffectManager();
@@ -187,8 +187,8 @@ describe('ResponsiveLockupL — LockupTrL<AlphaL<…, Bump<Scale<BladeAngle,TOP,
     const hilt = tmpl.getColor(5);
     const tip = tmpl.getColor(140);
     expect(centre.r).toBeGreaterThan(200);
-    expect(hilt).toEqual({ r: 0, g: 0, b: 0 });
-    expect(tip).toEqual({ r: 0, g: 0, b: 0 });
+    expect(hilt).toEqual(CLEAR);
+    expect(tip).toEqual(CLEAR);
   });
 
   it('fades out over TR2 after release', () => {
@@ -201,23 +201,24 @@ describe('ResponsiveLockupL — LockupTrL<AlphaL<…, Bump<Scale<BladeAngle,TOP,
     const mid = runAt(tmpl, effects, 4150);
     expect(mid.r).toBeGreaterThan(0);
     expect(mid.r).toBeLessThan(200);
-    expect(runAt(tmpl, effects, 4300)).toEqual({ r: 0, g: 0, b: 0 });
+    expect(runAt(tmpl, effects, 4310)).toEqual(CLEAR);
   });
 });
 
-describe('restartTransition', () => {
-  it('re-arms nested transition clocks', () => {
-    const tr = evaluateTemplateString('TrConcat<TrFade<100>,Rgb<255,0,0>,TrFade<100>>');
+describe('beginning a transition again', () => {
+  it('starts its parts over', () => {
+    const tr = evaluateTemplateString('TrConcat<TrFade<100>,Rgb<255,0,0>,TrFade<100>>') as Transition;
     const effects = new EffectManager();
-    tr.run(stateAt(0), effects);
-    tr.run(stateAt(500), effects); // first fade over, second begins
-    tr.run(stateAt(1000), effects);
-    expect(tr.getInteger(0)).toBe(32768); // long done
-    restartTransition(tr, 1000);
-    tr.run(stateAt(1050), effects);
-    // Half-way into the first fade: half red, and no end color yet.
-    expect(tr.getColor(0).r).toBeGreaterThan(80);
-    expect(tr.getColor(0).r).toBeLessThan(175);
-    expect(tr.getInteger(0)).toBe(0);
+    for (const start of [0, 1000]) {
+      tr.begin();
+      tr.run(stateAt(start), effects);
+      tr.run(stateAt(start + 50), effects);
+      // Half-way into the first fade: half red, and no end color yet.
+      expect(tr.getColor(0).r).toBeCloseTo(127.5, 0);
+      tr.run(stateAt(start + 110), effects); // the second fade begins
+      tr.run(stateAt(start + 220), effects);
+      expect(tr.getInteger(0)).toBe(32768);
+      expect(tr.done).toBe(true);
+    }
   });
 });

@@ -76,6 +76,8 @@ const NEAR_WHITE_PRESETS: ReadonlySet<string> = new Set([
 
 /** Ignited-blade share of LEDs that must be visibly lit. */
 const MIN_LIT_FRACTION = 0.5;
+/** Ember is dark between its embers. */
+const EMBER_LIT_FRACTION = 0.2;
 /** Share of pure-white LEDs that counts as a white-out. */
 const WHITE_OUT_FRACTION = 0.9;
 /** Brightness (vs. steady ON) above which a mid-transition frame looks "fully lit". */
@@ -116,8 +118,10 @@ const STABLE_PARITY = {
 
 const DT = 20; // ms per frame
 const SETTLE_FRAMES = 10; // after reaching ON
-const LOCKUP_FRAMES = 5;
-const RELEASE_FRAMES = 20; // 400 ms > the 300 ms lockup end transition
+const LOCKUP_FRAMES = 20;
+const RELEASE_FRAMES = 40; // 800 ms: a 300 ms fade, then hotter lockup flames leave the blade
+const SLOW_FLAMES = ['ember', 'cinder']; // drift one or two LEDs per 20 ms frame
+const SLOW_RELEASE_FRAMES = 160;
 const MAX_FRAMES = 500; // guard against a state machine that never settles
 
 interface Measurement {
@@ -217,9 +221,11 @@ function measure(preset: Preset, presetIndex: number, rng: SeededRandom): Measur
     }
   }
   const mean: [number, number, number] = [0, 0, 0];
+  let onBrightness = 1; // the brightest settled frame: flicker dims others
   for (let i = 0; i < SETTLE_FRAMES; i++) {
     stepBoth();
     const s = bladeStats(ref.getPixels());
+    onBrightness = Math.max(onBrightness, s.brightness);
     mean[0] += s.mean[0] / SETTLE_FRAMES;
     mean[1] += s.mean[1] / SETTLE_FRAMES;
     mean[2] += s.mean[2] / SETTLE_FRAMES;
@@ -227,7 +233,6 @@ function measure(preset: Preset, presetIndex: number, rng: SeededRandom): Measur
   m.path = ref.lastRenderPath;
   m.on = bladeStats(ref.getPixels());
   m.onMean = mean;
-  const onBrightness = Math.max(1, m.on.brightness);
   if (midIgnition) {
     m.midIgnitionRatio = midIgnition.brightness / onBrightness;
     m.midIgnitionLitRatio = midIgnition.lit / Math.max(1, m.on.lit);
@@ -235,10 +240,13 @@ function measure(preset: Preset, presetIndex: number, rng: SeededRandom): Measur
 
   // ── Lockup (held on `lock` only) ──
   lock.triggerEffect('lockup', { position: 0.5 });
-  for (let i = 0; i < LOCKUP_FRAMES; i++) stepBoth();
-  m.lockupChangedLeds = changedLeds(ref.getPixels(), lock.getPixels());
+  // Flicker follows the sound, so it is off in some frames: keep the most.
+  for (let i = 0; i < LOCKUP_FRAMES; i++) {
+    stepBoth();
+    m.lockupChangedLeds = Math.max(m.lockupChangedLeds, changedLeds(ref.getPixels(), lock.getPixels()));
+  }
   lock.releaseEffect('lockup');
-  for (let i = 0; i < RELEASE_FRAMES; i++) stepBoth();
+  for (let i = SLOW_FLAMES.includes(config.style) ? SLOW_RELEASE_FRAMES : RELEASE_FRAMES; i > 0; i--) stepBoth();
   m.lockupResidue = absDiff(ref.getPixels(), lock.getPixels());
 
   // ── Retraction (reference engine only) ──
@@ -346,7 +354,7 @@ describe(`preset render gate — ${ALL_PRESETS.length} presets through codegen �
     const bad = offenders((m) => {
       if (!m.on) return 'never reached ON';
       if (m.on.lit === 0) return 'no LED lit';
-      if (!SPARSE_PARTICLE_PRESETS.has(m.preset.id) && m.on.lit < m.on.count * MIN_LIT_FRACTION) {
+      if (!SPARSE_PARTICLE_PRESETS.has(m.preset.id) && m.on.lit < m.on.count * (m.config.style === 'ember' ? EMBER_LIT_FRACTION : MIN_LIT_FRACTION)) {
         return `only ${m.on.lit}/${m.on.count} LEDs lit`;
       }
       return null;

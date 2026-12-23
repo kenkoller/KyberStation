@@ -5,7 +5,7 @@
 // The three template families covered here:
 //   - `SaberBase::LOCKUP_*` tags drive LockupTrL filtering
 //   - `EFFECT_*` tags appear as TransitionEffectL's trailing arg
-//   - `FireConfig<Cooling, Heating, IntensityBase>` parameterizes StyleFire
+//   - `FireConfig<IntensityBase, IntensityRand, Cooling>` parameterizes StyleFire
 
 import { describe, it, expect } from 'vitest';
 import { isRegistered } from '../src/registry.js';
@@ -107,19 +107,19 @@ describe('FireConfig template', () => {
     expect(isRegistered('FireConfig')).toBe(true);
   });
 
-  it('parses three integer args into Cooling / Heating / IntensityBase fields', () => {
+  it('parses three integer args into base / random / cooling, in the order ProffieOS uses', () => {
     const tmpl = evaluateTemplate(parseTemplateString('FireConfig<3,2000,5>')!);
     expect(isFireConfig(tmpl)).toBe(true);
-    expect((tmpl as FireConfigTemplate).cooling).toBe(3);
-    expect((tmpl as FireConfigTemplate).heating).toBe(2000);
-    expect((tmpl as FireConfigTemplate).intensityBase).toBe(5);
+    expect((tmpl as FireConfigTemplate).base).toBe(3);
+    expect((tmpl as FireConfigTemplate).rand).toBe(2000);
+    expect((tmpl as FireConfigTemplate).cooling).toBe(5);
   });
 
   it('uses defaults when args are missing', () => {
     const tmpl = new FireConfigTemplate([]);
-    expect(tmpl.cooling).toBe(3);
-    expect(tmpl.heating).toBe(2000);
-    expect(tmpl.intensityBase).toBe(5);
+    expect(tmpl.base).toBe(0);
+    expect(tmpl.rand).toBe(2000);
+    expect(tmpl.cooling).toBe(5);
   });
 
   it('round-trips an `unstable`-style codegen string without throwing', () => {
@@ -166,7 +166,7 @@ describe('LockupTrL with LockupType tag', () => {
   // immediately — otherwise `TrFade<300>` ramps from 0 over 300ms
   // and our single-frame `run()` calls show black.
   function makeLockupCode(tag: string): string {
-    return `LockupTrL<AudioFlickerL<Rgb<255,255,255>>,TrInstant,TrInstant,TrFade<300>,${tag}>`;
+    return `LockupTrL<Rgb<255,255,255>,TrInstant,TrInstant,TrFade<300>,${tag}>`;
   }
 
   it('parses with SaberBase::LOCKUP_NORMAL tag', () => {
@@ -219,18 +219,15 @@ describe('LockupTrL with LockupType tag', () => {
     expect(c.r + c.g + c.b).toBeGreaterThan(0);
   });
 
-  it('preserves 4-arg backwards compatibility — activates on any non-NONE lockup', () => {
-    // No trailing tag — emulates the older codegen output. Uses TrInstant
-    // for the hold transition so it's at full alpha immediately.
-    const code = 'LockupTrL<AudioFlickerL<Rgb<255,255,255>>,TrInstant,TrInstant,TrFade<300>>';
-    const tmpl = evaluateTemplateString(code);
-    const state = makeState(1000);
-    const effects = new EffectManager();
-    effects.lockupType = 'LOCKUP_LIGHTNING_BLOCK';
-
-    tmpl.run(state, effects);
-    const c = tmpl.getColor(72);
-    expect(c.r + c.g + c.b).toBeGreaterThan(0);
+  it('is for normal lockups when it names no type', () => {
+    const code = 'LockupTrL<Rgb<255,255,255>,TrInstant,TrInstant>';
+    for (const [type, lit] of [['LOCKUP_NORMAL', 255], ['LOCKUP_LIGHTNING_BLOCK', 0]] as const) {
+      const tmpl = evaluateTemplateString(code);
+      const effects = new EffectManager();
+      effects.lockupType = type;
+      tmpl.run(makeState(1000), effects);
+      expect(tmpl.getColor(72).r).toBe(lit);
+    }
   });
 
   it('LOCKUP_NONE deactivates a tagged layer (state machine reset)', () => {

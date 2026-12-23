@@ -1,0 +1,99 @@
+// Details that show on the blade, taken from what ProffieOS itself renders.
+// `scripts/preview-check` compares whole styles against the real thing.
+
+import { describe, expect, it } from 'vitest';
+import { EffectManager, evaluateTemplateString, PROFFIE_MAX } from '../src/index';
+import type { BladeState, LockupType } from '../src/index';
+
+const LEDS = 100;
+const state = (timeMs: number, over: Partial<BladeState> = {}): BladeState => ({
+  isOn: true, numLeds: LEDS, timeMs, deltaMsF: 10, swingSpeed: 0, bladeAngle: 16384, twistAngle: 16384,
+  soundLevel: 16384, batteryLevel: PROFFIE_MAX, variation: 0, ...over,
+});
+
+function first(code: string, over: Partial<BladeState> = {}, lockup: LockupType = 'LOCKUP_NONE') {
+  const style = evaluateTemplateString(code);
+  const effects = new EffectManager();
+  effects.lockupType = lockup;
+  style.run(state(0, over), effects);
+  return style;
+}
+
+describe('opacity', () => {
+  it('keeps a dark layer opaque', () => {
+    expect(first('Layers<White,AlphaL<Black,Int<32768>>>').getColor(0)).toEqual({ r: 0, g: 0, b: 0 });
+  });
+
+  it('is independent of how bright the layer is', () => {
+    const c = first('Layers<Rgb<0,0,200>,AlphaL<Rgb<50,0,0>,Int<16384>>>').getColor(0);
+    expect(c).toEqual({ r: 25, g: 0, b: 100 });
+  });
+
+  it('dims a half-transparent lockup above a clash layer, as ProffieOS does', () => {
+    const lockup = 'LockupTrL<AlphaL<Rgb<200,0,0>,Int<16384>>,TrInstant,TrInstant,SaberBase::LOCKUP_NORMAL>';
+    const red = (style: string) => first(style, {}, 'LOCKUP_NORMAL').getColor(0).r;
+    expect(red(`Layers<Blue,${lockup}>`)).toBeCloseTo(100);
+    expect(red(`Layers<Blue,SimpleClashL<White>,${lockup}>`)).toBeCloseTo(50);
+    expect(red(`Layers<Blue,${lockup},SimpleClashL<White>>`)).toBeCloseTo(100);
+  });
+});
+
+describe('stab', () => {
+  const run = (code: string) => {
+    const style = evaluateTemplateString(code);
+    const effects = new EffectManager();
+    style.run(state(0), effects);
+    effects.triggerEffectAt('EFFECT_STAB', 10);
+    style.run(state(10), effects);
+    return [style.getColor(5).b, style.getColor(LEDS - 1).b];
+  };
+
+  it('counts as a clash at the tip', () => {
+    const [hilt, tip] = run('Layers<Red,SimpleClashL<Blue>>');
+    expect(hilt).toBe(0);
+    expect(tip).toBeGreaterThan(200);
+  });
+
+  it('is left to a layer made for it', () => {
+    expect(run('Layers<Red,SimpleClashL<Blue>,TransitionEffectL<TrConcat<TrInstant,Green,TrFade<100>>,EFFECT_STAB>>'))
+      .toEqual([0, 0]);
+  });
+});
+
+describe('lockup', () => {
+  it('leaves a type to the LockupTrL that is made for it', () => {
+    const code = 'Layers<Red,LockupL<Green,Green,Int<32768>,Int<32768>>,LockupTrL<Blue,TrInstant,TrInstant,SaberBase::LOCKUP_DRAG>>';
+    expect(first(code, {}, 'LOCKUP_DRAG').getColor(0)).toEqual({ r: 0, g: 0, b: 255 });
+    expect(first(code, {}, 'LOCKUP_MELT').getColor(0)).toEqual({ r: 0, g: 255, b: 0 });
+  });
+});
+
+describe('functions', () => {
+  const value = (code: string, over: Partial<BladeState> = {}, led = 0) => first(code, over).getInteger(led);
+
+  it('reads swing speed in degrees per second', () => {
+    expect(value('SwingSpeed<500>', { swingSpeed: 16384 })).toBe(16384);
+    expect(value('SwingSpeed<250>', { swingSpeed: 16384 })).toBe(PROFFIE_MAX);
+  });
+
+  it('fits the blade angle to its range', () => {
+    expect(value('BladeAngle<16384,32768>', { bladeAngle: 24576 })).toBe(16384);
+    expect(value('BladeAngle<16384,32768>', { bladeAngle: 10000 })).toBe(0);
+  });
+
+  it('gives the whole blade one sound level per frame', () => {
+    const style = first('NoisySoundLevel');
+    expect(new Set([0, 30, 99].map((led) => style.getInteger(led))).size).toBe(1);
+  });
+
+  it('reads binary numbers', () => {
+    expect(value('Int<0b1010>')).toBe(10);
+  });
+});
+
+describe('named colors', () => {
+  it('are the ones ProffieOS uses, not the web ones', () => {
+    expect(first('Orange').getColor(0)).toEqual({ r: 255, g: 97, b: 0 });
+    expect(first('DeepSkyBlue').getColor(0)).toEqual({ r: 0, g: 135, b: 255 });
+  });
+});

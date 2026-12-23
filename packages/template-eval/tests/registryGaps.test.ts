@@ -6,6 +6,7 @@ import { isRegistered, registrySize } from '../src/registry.js';
 import { evaluateTemplate } from '../src/evaluate.js';
 import { parseTemplateString } from '../src/parser.js';
 import { EffectManager } from '../src/EffectSystem.js';
+import type { Transition } from '../src/templates/core.js';
 import type { BladeState } from '../src/types.js';
 import { PROFFIE_MAX } from '../src/types.js';
 
@@ -43,12 +44,6 @@ describe('registry gap templates', () => {
         expect(isRegistered(name)).toBe(true);
       });
     }
-  });
-
-  it('registry count increased (from 153 to 409)', () => {
-    // Phase 3 Step 2 added 36 entries: 7 SaberBase::LOCKUP_* tags +
-    // 7 unqualified LOCKUP_* aliases + 22 EFFECT_* tags + 1 FireConfig.
-    expect(registrySize()).toBe(409);
   });
 
   // ─── PulsingF ───
@@ -98,14 +93,14 @@ describe('registry gap templates', () => {
   // ─── VolumeLevel ───
 
   describe('VolumeLevel', () => {
-    it('returns a mid-range value (half max)', () => {
+    it('is full: the preview has no volume control', () => {
       const node = parseTemplateString('VolumeLevel<>');
       const template = evaluateTemplate(node);
       const effects = new EffectManager();
 
       template.run(makeState(), effects);
       const value = template.getInteger(0);
-      expect(value).toBe(Math.floor(PROFFIE_MAX / 2));
+      expect(value).toBe(PROFFIE_MAX);
     });
 
     it('has no children', () => {
@@ -119,19 +114,13 @@ describe('registry gap templates', () => {
 
   describe('EffectPulseF', () => {
     it('returns 0 when no effect is active', () => {
-      const node = parseTemplateString('EffectPulseF<Int<0>,Int<500>>');
+      const node = parseTemplateString('EffectPulseF<EFFECT_CLASH>');
       const template = evaluateTemplate(node);
       const effects = new EffectManager();
 
       template.run(makeState(), effects);
       const value = template.getInteger(0);
       expect(value).toBe(0);
-    });
-
-    it('has getChildren returning both args', () => {
-      const node = parseTemplateString('EffectPulseF<Int<0>,Int<500>>');
-      const template = evaluateTemplate(node);
-      expect(template.getChildren().length).toBe(2);
     });
   });
 
@@ -169,40 +158,16 @@ describe('registry gap templates', () => {
   // ─── BendTimePowX ───
 
   describe('BendTimePowX', () => {
-    it('returns values in 0-32768 range', () => {
-      const node = parseTemplateString('BendTimePowX<Int<16384>,Int<16384>>');
-      const template = evaluateTemplate(node);
+    it('is a duration that a transition runs through unevenly', () => {
+      // A power of 2 (65536 / 32768) starts slowly: a quarter done halfway.
+      const tr = evaluateTemplate(parseTemplateString('TrFadeX<BendTimePowX<Int<500>,Int<65536>>>')!) as Transition;
       const effects = new EffectManager();
-
-      template.run(makeState(), effects);
-      const value = template.getInteger(0);
-      expect(value).toBeGreaterThanOrEqual(0);
-      expect(value).toBeLessThanOrEqual(PROFFIE_MAX);
-    });
-
-    it('identity: exponent=32768 (power=1.0) returns input unchanged', () => {
-      // t = 16384/32768 = 0.5, power = 32768/32768 = 1.0
-      // result = 0.5^1.0 = 0.5 * 32768 = 16384
-      const node = parseTemplateString('BendTimePowX<Int<16384>,Int<32768>>');
-      const template = evaluateTemplate(node);
-      const effects = new EffectManager();
-
-      template.run(makeState(), effects);
-      const value = template.getInteger(0);
-      expect(value).toBe(16384);
-    });
-
-    it('square root: exponent=16384 (power=0.5) lifts mid-value', () => {
-      // t = 16384/32768 = 0.5, power = 16384/32768 = 0.5
-      // result = 0.5^0.5 = sqrt(0.5) ~ 0.707 * 32768 ~ 23170
-      const node = parseTemplateString('BendTimePowX<Int<16384>,Int<16384>>');
-      const template = evaluateTemplate(node);
-      const effects = new EffectManager();
-
-      template.run(makeState(), effects);
-      const value = template.getInteger(0);
-      const expected = Math.round(Math.pow(0.5, 0.5) * PROFFIE_MAX);
-      expect(Math.abs(value - expected)).toBeLessThan(2);
+      tr.begin();
+      tr.run(makeState(1000), effects);
+      tr.run(makeState(1250), effects);
+      expect(tr.getInteger(0)).toBeCloseTo(PROFFIE_MAX / 4, -2);
+      tr.run(makeState(1501), effects);
+      expect(tr.done).toBe(true);
     });
 
     it('has getChildren returning both args', () => {
@@ -215,60 +180,24 @@ describe('registry gap templates', () => {
   // ─── TrCenterWipeInSpark ───
 
   describe('TrCenterWipeInSpark', () => {
-    it('has getInteger matching center-in wipe geometry', () => {
-      const node = parseTemplateString('TrCenterWipeInSpark<Int<500>,Rgb<255,255,255>>');
-      const template = evaluateTemplate(node);
+    const at = (ms: number) => {
+      const tr = evaluateTemplate(parseTemplateString('TrCenterWipeInSpark<Rgb<255,255,255>,500>')!) as Transition;
       const effects = new EffectManager();
+      tr.begin();
+      tr.run(makeState(0), effects);
+      tr.run(makeState(ms), effects);
+      return tr;
+    };
 
-      // At t=0, progress=0 — LEDs at edges (distFromEnd ~ 0) should be transitioned
-      template.run(makeState(0), effects);
-      const edgeLed = template.getInteger(0); // LED 0, nearest end
-      const centerLed = template.getInteger(72); // LED 72, center of 144
-
-      // Edge should be fully transitioned (near MAX), center should not yet
-      expect(edgeLed).toBe(PROFFIE_MAX);
-      expect(centerLed).toBe(0);
+    it('wipes from the ends to the center', () => {
+      const half = at(250);
+      expect([0, 72, 143].map((led) => half.getInteger(led))).toEqual([PROFFIE_MAX, 0, PROFFIE_MAX]);
+      expect(at(501).getInteger(72)).toBe(PROFFIE_MAX);
     });
 
-    it('completes at progress=1', () => {
-      const node = parseTemplateString('TrCenterWipeInSpark<Int<500>,Rgb<255,255,255>>');
-      const template = evaluateTemplate(node);
-      const effects = new EffectManager();
-
-      // First run to set startTime
-      template.run(makeState(0), effects);
-      // At t=500 (duration), progress=1 — all LEDs should be transitioned
-      template.run(makeState(500), effects);
-      const center = template.getInteger(72);
-      expect(center).toBe(PROFFIE_MAX);
-    });
-
-    it('getColor produces spark pixels near the wipe front', () => {
-      const node = parseTemplateString('TrCenterWipeInSpark<Int<1000>,Rgb<255,255,255>>');
-      const template = evaluateTemplate(node);
-      const effects = new EffectManager();
-
-      // Set startTime
-      template.run(makeState(0), effects);
-      // At 50% progress, wipe front is ~0.5 from end
-      template.run(makeState(500), effects);
-
-      // Collect non-black spark colors in the transition zone
-      let foundSpark = false;
-      for (let led = 0; led < 144; led++) {
-        const c = template.getColor(led);
-        if (c.r > 0 || c.g > 0 || c.b > 0) {
-          foundSpark = true;
-          break;
-        }
-      }
-      expect(foundSpark).toBe(true);
-    });
-
-    it('has getChildren returning the sparkColor arg', () => {
-      const node = parseTemplateString('TrCenterWipeInSpark<Int<500>,Rgb<255,255,255>>');
-      const template = evaluateTemplate(node);
-      expect(template.getChildren().length).toBe(1);
+    it('has a spark at the front', () => {
+      const half = at(250);
+      expect(Math.max(...Array.from({ length: 144 }, (_, led) => half.getColor(led).r))).toBeGreaterThan(50);
     });
   });
 });

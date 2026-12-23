@@ -68,54 +68,54 @@ exports[`blade engine golden hashes > yoda-green-stable :: retracting-50 1`] = `
 
 exports[`blade engine golden hashes — template-eval > animated-din-djarin-darksaber :: template-eval timeline 1`] = `
 {
-  "igniting-40": "cc9a7e91",
-  "lockup-held": "d39439ef",
-  "on": "f547ac6d",
-  "retracting-50": "cc9a7e91",
+  "igniting-40": "1db3d8f9",
+  "lockup-held": "e1c4bc1f",
+  "on": "909e1f35",
+  "retracting-50": "1db3d8f9",
 }
 `;
 
 exports[`blade engine golden hashes — template-eval > animated-grand-inquisitor-red :: template-eval timeline 1`] = `
 {
-  "igniting-40": "f0a6002a",
-  "lockup-held": "a81c8615",
-  "on": "b6f36372",
-  "retracting-50": "b176617f",
+  "igniting-40": "25ea4d85",
+  "lockup-held": "f8daa5b5",
+  "on": "99f2eba3",
+  "retracting-50": "2092ac6c",
 }
 `;
 
 exports[`blade engine golden hashes — template-eval > animated-grogu :: template-eval timeline 1`] = `
 {
-  "igniting-40": "89bc352c",
-  "lockup-held": "e8f26769",
-  "on": "7e200371",
-  "retracting-50": "ee7c156f",
+  "igniting-40": "74813958",
+  "lockup-held": "56a3a17d",
+  "on": "fc794d51",
+  "retracting-50": "ba1a3ece",
 }
 `;
 
 exports[`blade engine golden hashes — template-eval > prequel-obi-wan-ep3 :: template-eval timeline 1`] = `
 {
-  "igniting-40": "6eafa141",
-  "lockup-held": "bce5adb5",
-  "on": "9a0ef299",
-  "retracting-50": "6e75c418",
+  "igniting-40": "06c38725",
+  "lockup-held": "325a6ef2",
+  "on": "940f7d93",
+  "retracting-50": "eed4514c",
 }
 `;
 
 exports[`blade engine golden hashes — template-eval > showcase-living-force :: template-eval timeline 1`] = `
 {
-  "igniting-40": "1b3c3855",
-  "lockup-held": "488c5e99",
-  "on": "ca2336c5",
-  "retracting-50": "6aaee934",
+  "igniting-40": "2c7d6451",
+  "lockup-held": "8c17c6d8",
+  "on": "f58df312",
+  "retracting-50": "d2c15d03",
 }
 `;
 
 exports[`blade engine golden hashes — template-eval > st-kylo-ren :: template-eval timeline 1`] = `
 {
-  "igniting-40": "dbc6e275",
-  "lockup-held": "83e24a35",
-  "on": "194205af",
-  "retracting-50": "62cfb3a9",
+  "igniting-40": "38d36cff",
+  "lockup-held": "a13a3278",
+  "on": "ebe4d6e5",
+  "retracting-50": "25ea4d85",
 }
 `;

@@ -215,7 +215,8 @@ describe('blade engine golden hashes — template-eval', () => {
       hashes.on = fnv1a(engine.getPixels());
 
       engine.triggerEffect('lockup', { position: 0.5 });
-      for (let i = 0; i < 5; i++) step();
+      // Flicker follows the sound, so it is off in some frames: take a lit one.
+      do step(); while (fnv1a(engine.getPixels()) === hashes.on && frames < TE_MAX_FRAMES);
       hashes['lockup-held'] = fnv1a(engine.getPixels());
 
       engine.releaseEffect('lockup');

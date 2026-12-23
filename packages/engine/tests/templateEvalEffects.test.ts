@@ -138,6 +138,15 @@ function tick(engine: BladeEngine, config: BladeConfig, frames: number, dt = 16)
   for (let i = 0; i < frames; i++) engine.update(dt, config);
 }
 
+/** The reddest of the next frames. Flicker follows the sound, so it is off in some. */
+function mostRed(engine: BladeEngine, config: BladeConfig): number {
+  const reds = Array.from({ length: 40 }, () => {
+    tick(engine, config, 1);
+    return meanRed(engine);
+  });
+  return Math.max(...reds);
+}
+
 describe('BladeEngine lockup under template-eval', () => {
   it('lockup visibly changes the blade, and release fades it back', () => {
     const config = makeConfig();
@@ -150,8 +159,7 @@ describe('BladeEngine lockup under template-eval', () => {
     expect(meanRed(engine)).toBe(0);
 
     engine.triggerEffect('lockup', { position: 0.5 });
-    tick(engine, config, 6);
-    expect(meanRed(engine)).toBeGreaterThan(20);
+    expect(mostRed(engine, config)).toBeGreaterThan(20);
 
     engine.releaseEffect('lockup');
     tick(engine, config, 30); // 480 ms > TrFade<300>
@@ -166,8 +174,7 @@ describe('BladeEngine lockup under template-eval', () => {
       engine.ignite(config);
       tick(engine, config, 40);
       engine.triggerEffect(effect, { position: 0.5 });
-      tick(engine, config, 6);
-      expect(meanRed(engine), effect).toBeGreaterThan(0);
+      expect(mostRed(engine, config), effect).toBeGreaterThan(0);
       engine.releaseEffect(effect);
       tick(engine, config, 40);
       expect(meanRed(engine), `${effect} released`).toBe(0);

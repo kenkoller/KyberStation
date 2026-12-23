@@ -98,6 +98,8 @@ export class TemplateEvalBridge {
   private currentTemplateStr = '';
   private elapsedMs = 0;
   private hasInOutTrL = false;
+  /** Effects since the last frame. They start with the next one. */
+  private pending: { type: TemplateEffectType; location?: number }[] = [];
   /** A template that didn't build or broke while running, and why. */
   private failed: { code: string; message: string } | null = null;
 
@@ -175,6 +177,10 @@ export class TemplateEvalBridge {
     }
 
     this.elapsedMs += deltaMs;
+    for (const { type, location } of this.pending) {
+      this.effects.triggerEffectAt(type, this.elapsedMs, location);
+    }
+    this.pending = [];
 
     const bladeState: TemplateBladeState = {
       isOn,
@@ -217,7 +223,7 @@ export class TemplateEvalBridge {
       : undefined;
 
     if (binding.kind === 'event') {
-      this.effects.triggerEffectAt(binding.event, this.elapsedMs, location);
+      this.pending.push({ type: binding.event, location });
       return;
     }
 
@@ -227,7 +233,7 @@ export class TemplateEvalBridge {
     if (current === binding.lockupType) return;
     if (current !== 'LOCKUP_NONE') this.endLockup(current);
     this.effects.lockupType = binding.lockupType;
-    this.effects.triggerEffectAt(binding.begin, this.elapsedMs, location);
+    this.pending.push({ type: binding.begin, location });
   }
 
   /**
@@ -249,7 +255,7 @@ export class TemplateEvalBridge {
   private endLockup(lockupType: TemplateLockupType): void {
     const endEvent: TemplateEffectType =
       lockupType === 'LOCKUP_DRAG' ? 'EFFECT_DRAG_END' : 'EFFECT_LOCKUP_END';
-    this.effects.triggerEffectAt(endEvent, this.elapsedMs);
+    this.pending.push({ type: endEvent });
     this.effects.lockupType = 'LOCKUP_NONE';
   }
 
@@ -262,6 +268,7 @@ export class TemplateEvalBridge {
     this.hasInOutTrL = false;
     this.failed = null;
     this.effects.clear();
+    this.pending = [];
     this.elapsedMs = 0;
   }
 
