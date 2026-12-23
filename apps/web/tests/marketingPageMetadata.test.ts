@@ -21,6 +21,11 @@ describe('pageMetadata', () => {
     expect(meta.alternates?.canonical).toBe(`${siteConfig.url}/faq`);
   });
 
+  it('keeps the /KyberStation path GitHub Pages serves the app from', () => {
+    const meta = pageMetadata({ title: 'FAQ', description: 'd', path: '/faq' });
+    expect(meta.alternates?.canonical).toBe('https://kenkoller.github.io/KyberStation/faq');
+  });
+
   it('points OG image at siteConfig.ogImage with correct dimensions', () => {
     const meta = pageMetadata({
       title: 'Showcase',
@@ -30,7 +35,7 @@ describe('pageMetadata', () => {
     const ogImages = meta.openGraph?.images as
       | Array<{ url: string; width?: number; height?: number; alt?: string }>
       | undefined;
-    expect(ogImages?.[0]?.url).toBe(siteConfig.ogImage);
+    expect(ogImages?.[0]?.url).toBe(`${siteConfig.url}${siteConfig.ogImage}`);
     expect(ogImages?.[0]?.width).toBe(siteConfig.ogImageWidth);
     expect(ogImages?.[0]?.height).toBe(siteConfig.ogImageHeight);
   });

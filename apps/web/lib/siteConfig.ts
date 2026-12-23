@@ -7,12 +7,12 @@
  */
 export const siteConfig = {
   /**
-   * Canonical production origin. Override via NEXT_PUBLIC_SITE_URL
+   * Where the app is served, including the path. Override via NEXT_PUBLIC_SITE_URL
    * for preview deploys so OG tags point at the preview, not prod.
    */
   url:
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ||
-    'https://kyberstation.com',
+    'https://kenkoller.github.io/KyberStation',
   name: 'KyberStation',
   tagline: 'Universal Saber Style Engine',
   description:
