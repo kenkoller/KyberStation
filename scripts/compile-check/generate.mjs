@@ -5,6 +5,7 @@
 //
 // Needs built packages (pnpm build). Imports dist/
 // by path because workspace packages aren't linked for plain Node.
+import { STYLE_SLIDER_CASES } from '../style-slider-cases.mjs';
 import { TUNING_CASES } from '../tuning-cases.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -116,6 +117,7 @@ for (let i = 0; i < rows; i++) {
 }
 matrix.push(
   ...Object.entries(TUNING_CASES).map(([name, extra]) => entry(`tuning ${name}`, { ...BASE, ...extra })),
+  ...Object.entries(STYLE_SLIDER_CASES).map(([name, extra]) => entry(`slider ${name}`, { ...BASE, ...extra })),
   entry('swing reactions', {
     ...BASE,
     motionSwingColorShift: { r: 255, g: 30, b: 130 },

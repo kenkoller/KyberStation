@@ -20,7 +20,7 @@ export class GradientStyle extends BaseStyle {
     const pos = position;
     const t = timeMs / 1000;
 
-    const gradientSpeed = (context.config.gradientSpeed as number | undefined) ?? 0.5;
+    const gradientSpeed = (context.config.gradientSpeed as number | undefined) ?? 0;
     const stops = context.config.gradientStops as Array<{ position: number; color: RGB }> | undefined;
     const interpolation = context.config.gradientInterpolation ?? 'linear';
 

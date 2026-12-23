@@ -772,6 +772,17 @@ export const STYLE_THUMBNAILS: Record<string, StyleThumbnailEntry> = {
     ),
   },
 
+  darksaber: {
+    label: 'Darksaber',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <line x1="8" y1={BLADE_Y} x2="14" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
+        <line x1="86" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
+      </Svg>
+    ),
+  },
+
   livingDarksaber: {
     label: 'Living Darksaber',
     thumbnail: (

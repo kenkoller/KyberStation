@@ -1,13 +1,17 @@
 StylePtr<
   Layers<
     Pulsing<
-      Rgb<180,10,20>,
+      Mix<
+        Int<29491>,
+        Rgb<180,10,20>,
+        Black
+      >,
       Mix<
         Int<8000>,
         Rgb<180,10,20>,
         White
       >,
-      3000
+      5000
     >,
     BlastL<
       Rgb<255,200,200>

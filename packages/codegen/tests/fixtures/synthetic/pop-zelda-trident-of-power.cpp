@@ -7,7 +7,7 @@ StylePtr<
         Rgb<255,200,30>,
         White
       >,
-      3000
+      5000
     >,
     BlastL<
       Rgb<255,230,120>
