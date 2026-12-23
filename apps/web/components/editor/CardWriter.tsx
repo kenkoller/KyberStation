@@ -726,13 +726,18 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
             });
           }
         }
-      } else if (configEntry) {
-        const expectedContent = await configEntry.async('string');
-        const verified = await verifyFileContents(dirHandle, configFileName, expectedContent);
-        if (verified) {
-          addStatus({ type: 'success', text: `Verified ${configFileName} matches expected content.` });
-        } else {
-          addStatus({ type: 'warning', text: `Verification warning: ${configFileName} contents may not match.` });
+      } else {
+        // Xenopixel keeps its settings in folders: set/config.ini and N/fontconfig.ini.
+        const settings = configEntry
+          ? [configEntry]
+          : Object.values(zip.files).filter((entry) => !entry.dir && entry.name.endsWith('.ini'));
+        for (const entry of settings) {
+          const verified = await verifyFileContents(dirHandle, entry.name, await entry.async('string'));
+          addStatus(
+            verified
+              ? { type: 'success', text: `Verified ${entry.name} matches expected content.` }
+              : { type: 'warning', text: `Verification warning: ${entry.name} contents may not match.` },
+          );
         }
       }
 
@@ -1174,16 +1179,20 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
               }
               return (
                 <div className="space-y-1">
-                  {exportPresets.map((p) => (
+                  {exportPresets.map((p, i) => (
                     <div key={p.id} className="flex items-center gap-2 text-ui-sm font-mono">
                       <span className="text-text-muted">/</span>
-                      <span className="text-text-secondary">{p.name}/</span>
-                      <span className="text-text-muted">sound folder</span>
+                      <span className="text-text-secondary">
+                        {boardId === 'xenopixel' ? `${i + 1}/${BOARDS.xenopixel.configFileName}` : `${p.name}/`}
+                      </span>
+                      <span className="text-text-muted">{boardId === 'xenopixel' ? p.name : 'sound folder'}</span>
                     </div>
                   ))}
                   <div className="flex items-center gap-2 text-ui-sm font-mono mt-1 pt-1 border-t border-border-subtle">
                     <span className="text-text-muted">/</span>
-                    <span className="text-accent">{BOARDS[boardId].configFileName}</span>
+                    <span className="text-accent">
+                      {boardId === 'xenopixel' ? 'set/config.ini' : BOARDS[boardId].configFileName}
+                    </span>
                   </div>
                 </div>
               );
@@ -1361,7 +1370,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
                       key={i}
                       className="inline-block px-1.5 py-0.5 rounded bg-bg-primary/50 text-text-secondary font-mono text-ui-xs"
                     >
-                      {folder}/
+                      {boardId === 'xenopixel' ? i + 1 : folder}/
                     </span>
                   ))}
                 </div>

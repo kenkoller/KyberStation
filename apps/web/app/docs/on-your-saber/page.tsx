@@ -97,14 +97,14 @@ export default function OnYourSaberGuide() {
             <strong>89sabers V3.9</strong> (without BT). Use new firmware. It worked on the one we tested.
           </li>
           <li>
-            <strong>A plain Proffieboard V3.</strong> Choose <strong>Another Proffieboard</strong> and use new firmware.
+            <strong>A plain Proffieboard V3.</strong> Use new firmware.
             Our files build without errors, but nobody has confirmed them on a real saber yet. They are not for the older
             V2.
           </li>
           <li>
             <strong>A Proffie saber from another shop.</strong> Each shop wires its sabers differently, so you need the
-            shop’s own settings file, <code>config.h</code>. Switch to <strong>Advanced</strong>, open{' '}
-            <strong>Output</strong> and choose <strong>A Proffie saber from another shop</strong>. This is untested.
+            shop’s own settings file, <code>config.h</code>. You paste it in <strong>Advanced</strong>, under{' '}
+            <strong>Output</strong>. This is untested.
           </li>
           <li>
             <strong>Xenopixel V3.</strong> You can download files for the SD card. The blade color and speeds carry over.
@@ -141,10 +141,10 @@ export default function OnYourSaberGuide() {
         </p>
         <GuidePicture
           src="/guides/on-your-saber/choose-saber.webp"
-          alt="The Put it on my saber tab with 89sabers V3.9-BT chosen. It suggests copying the blade to the SD card and says: It leaves out: blade style."
+          alt="The Put it on my saber tab with 89sabers V3.9-BT chosen. It suggests copying the blade to the SD card and says: It leaves out: how the blade moves and reacts."
           width={1800}
           height={576}
-          caption="The app tells you what the card can’t carry. Here, Battle Scars would lose its blade style."
+          caption="The app tells you what the card can’t carry. Here, Battle Scars would no longer keep its marks."
         />
         <h3>Choose firmware if you want the whole blade</h3>
         <p>
@@ -189,8 +189,8 @@ export default function OnYourSaberGuide() {
           </li>
           <li>Change names and sounds if you like. The arrows change the order.</li>
           <li>
-            Press <strong>Save deck to card</strong> and wait for the message that starts with “Saved”. Don’t press{' '}
-            <strong>Close</strong> before that, or your changes are lost.
+            Press <strong>Save deck to card</strong> and wait for the message that starts with “Saved”. Your changes are
+            on the card only after that.
           </li>
           <li>Eject the card, put it back and turn the saber on.</li>
         </ol>

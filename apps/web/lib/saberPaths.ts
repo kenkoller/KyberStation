@@ -35,16 +35,6 @@ export interface SaberChoice {
   name: string;
 }
 
-/** The short list, for the simple editor. */
-export const SABERS: readonly SaberChoice[] = [
-  { id: '89sabers-v3.9-bt', name: '89sabers V3.9-BT' },
-  { id: '89sabers-v3.9', name: '89sabers V3.9' },
-  { id: 'stock-proffieboard-v3', name: 'Another Proffieboard' },
-  { id: 'xenopixel', name: 'Xenopixel' },
-  { id: 'unsure', name: "I'm not sure" },
-];
-
-/** The advanced editor can also take a shop's own settings file. */
 export const ALL_SABERS: readonly SaberChoice[] = [
   { id: '89sabers-v3.9-bt', name: '89sabers V3.9-BT' },
   { id: '89sabers-v3.9', name: '89sabers V3.9' },
@@ -58,7 +48,7 @@ export const ALL_SABERS: readonly SaberChoice[] = [
 /** The saber already set up, as a choice of `list`. */
 export function knownSaber(
   profile: SaberProfile | null | undefined,
-  list: readonly SaberChoice[] = SABERS,
+  list: readonly SaberChoice[] = ALL_SABERS,
 ): SaberId | null {
   const id = profile?.hardwareProfileId;
   if (!id) return null;
@@ -143,7 +133,7 @@ export function leftBehind(config: BladeConfig): string[] {
   const used = customizedKnobs(config);
   return getDeliverability(config, 'proffie_runtime', { runtimeUseAdvancedVerb: true })
     .knobs.filter((k) => k.capability === 'dropped-silently' && used.has(k.knob))
-    .map((k) => humanizeKnob(k.knob));
+    .map((k) => (k.knob === 'style' ? 'how the blade moves and reacts' : humanizeKnob(k.knob)));
 }
 
 export function describeWay(
@@ -183,10 +173,10 @@ export function describeWay(
         about: bluetooth
           ? 'This carries your whole design, moving styles included. It replaces the software from the shop and its presets, and controlling the saber from a phone app is untested afterwards.'
           : hardware?.id === 'stock-proffieboard-v3'
-            ? 'You build it with the free Arduino app, after making a backup. This is for a plain Proffieboard V3. If a shop built your saber, it needs that shop’s own settings.'
+            ? 'You build it on your computer with free tools, after making a backup. This is for a plain Proffieboard V3, not the older V2. If a shop built your saber, it needs that shop’s own settings.'
             : hardware
-              ? 'This saber needs new software to show your blade. You build it with the free Arduino app, after making a backup.'
-              : 'Made from the settings file you pasted, with your presets put in. You build it with the free Arduino app, after making a backup.',
+              ? 'This saber needs new software to show your blade. You build it on your computer with free tools, after making a backup.'
+              : 'Made from the settings file you pasted, with your presets put in. You build it on your computer with free tools, after making a backup.',
         tested: tested
           ? { yes: true, text: `Tested on one real ${hardware.vendor} ${hardware.model}.` }
           : { yes: false, text: 'Not tested on this saber yet. The backup is your way back.' },

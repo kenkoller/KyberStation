@@ -149,12 +149,9 @@ KyberStation's codegen targets ProffieOS 7.x. Newer 7.x point releases should wo
 ## 4. Generate your config from KyberStation
 
 1. In the KyberStation editor, design your saber.
-2. Confirm the **CHASSIS** chip in the StatusBar shows your hardware vendor + model (e.g. `89SABERS · V3.9`). If it shows `NOT SET` in amber, click it and pick your chassis. Without this, codegen falls back to stock-Proffieboard defaults that won't boot on vendor hardware.
-   - **Vendor not listed?** Click the chip, then choose **CUSTOM · Paste your config.h**. Paste your factory `config.h` (the one your saber came with, or the one your vendor distributes). KyberStation will preserve everything except the `Preset presets[]` array on export — your `CONFIG_TOP` defines, `BladeConfig`, prop file, and BLE settings ship verbatim, and only the presets get swapped to what you designed in the editor. This is the safe-by-default path for Sabertrio, KR Sabers, Saberbay, Vader's Vault, Electrum, DIY builds, and anything else we don't yet profile.
-3. Open the **OUTPUT** panel (left sidebar → OUTPUT, or `⌘4` / `Ctrl+4`).
-4. Click **Download config.h**. If you haven't picked a chassis yet, KyberStation will open the picker before downloading.
-
-> **Known v1.0 limitation:** in **single-preset mode**, the OUTPUT panel currently exports a style snippet only, not a full `config.h`. To get a complete config, add at least one entry to the preset list (My Saber → Card Preset Composer) before exporting. This is tracked as a post-launch fix.
+2. Say which saber you have. In **Simple**, open **Put it on my saber**. In **Advanced**, open **Output**. Without this, the file is made for a plain Proffieboard V3 and won't start a saber that a shop wired differently.
+   - **Saber from another shop?** Choose **A Proffie saber from another shop** in Advanced, then **Paste your config.h**. Paste your factory `config.h` (the one your saber came with, or the one your vendor distributes). KyberStation will preserve everything except the `Preset presets[]` array on export — your `CONFIG_TOP` defines, `BladeConfig`, prop file, and BLE settings ship verbatim, and only the presets get swapped to what you designed in the editor. This is the safe-by-default path for Sabertrio, KR Sabers, Saberbay, Vader's Vault, Electrum, DIY builds, and anything else we don't yet profile.
+3. Download `config.h`. From Simple it holds the one blade that is open. In Advanced it holds your whole preset list, if you made one.
 
 Save the downloaded file to `~/ProffieOS/config/my-saber.h`.
 
@@ -457,7 +454,7 @@ These vendors use similar customization patterns to 89sabers — vendor splash s
 
 ### Stock Proffieboards (Fredrik Hubbe / direct from the vendor)
 
-If you bought your Proffieboard directly from [fredrik.hubbe.net](https://fredrik.hubbe.net/lightsaber/v3/) or assembled it yourself, you have a stock board. No Option Byte gotchas, no vendor bootloader stage. The standard workflow Just Works.
+If you bought your Proffieboard directly from [fredrik.hubbe.net](https://fredrik.hubbe.net/lightsaber/v3/) or assembled it yourself, you have a stock board. No Option Byte gotchas, no vendor bootloader stage. The standard steps should work, and our files compile for these boards, but nobody has confirmed one on a stock board yet. If you try it, please [tell us](https://github.com/kenkoller/KyberStation/issues).
 
 ---
 
@@ -508,7 +505,7 @@ Expected — `dfu-util` warns about this but proceeds. Make sure you stripped th
 Your config references something the current ProffieOS source doesn't have, or your fqbn is wrong for the board variant. Confirm:
 - `~/ProffieOS` is on a recent stable tag (`git -C ~/ProffieOS describe --tags`).
 - Your fqbn matches your board (V3 vs V2).
-- The downloaded `config.h` from KyberStation is the **full** config, not a single-preset style snippet (see [§4](#4-generate-your-config-from-kyberstation) limitation note).
+- The downloaded `config.h` from KyberStation is the whole file (see [§4](#4-generate-your-config-from-kyberstation)), not just the style code copied from the code panel.
 
 ### Sound cuts out or stutters
 

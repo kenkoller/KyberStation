@@ -22,6 +22,7 @@ import { createPortal } from 'react-dom';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { CardWriter } from '@/components/editor/CardWriter';
 import { ExportFlow } from '@/components/editor/output/ExportFlow';
+import { mayDropDeck } from '@/lib/unsavedDeck';
 import type { BoardId } from '@/lib/zipExporter';
 
 export interface CardWriterModalProps {
@@ -31,7 +32,10 @@ export interface CardWriterModalProps {
   board?: BoardId;
 }
 
-export function CardWriterModal({ isOpen, onClose, board }: CardWriterModalProps) {
+export function CardWriterModal({ isOpen, onClose: close, board }: CardWriterModalProps) {
+  const onClose = () => {
+    if (mayDropDeck()) close();
+  };
   const { dialogRef } = useModalDialog<HTMLDivElement>({ isOpen, onClose });
 
   // SSR safety — createPortal(..., document.body) needs a client-side

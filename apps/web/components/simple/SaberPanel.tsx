@@ -14,10 +14,11 @@ import {
   openDesign,
   recommendedWay,
   rememberSaber,
-  SABERS,
+  ALL_SABERS,
   type SaberId,
 } from '@/lib/saberPaths';
 import { toast } from '@/lib/toastManager';
+import { mayDropDeck } from '@/lib/unsavedDeck';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
@@ -53,7 +54,7 @@ export function SaberPanel() {
         {known === 'mine' && (
           <Choice name={profile?.name ?? 'My saber'} selected={saber === 'mine'} onPick={() => setPicked('mine')} />
         )}
-        {SABERS.map((s) => (
+        {ALL_SABERS.map((s) => (
           <Choice key={s.id} name={s.name} selected={saber === s.id} onPick={() => setPicked(s.id)} />
         ))}
       </Group>
@@ -99,6 +100,13 @@ export function SaberPanel() {
           </button>
         </Next>
       )}
+      {info && way === 'notes' && (
+        <Next title={info.title} about={`${info.about} The download is in Advanced, under Output.`}>
+          <button type="button" className={styles.go} onClick={() => setLevel('advanced')}>
+            Open Advanced
+          </button>
+        </Next>
+      )}
       {info && way === 'find-out' && <Next title={info.title} about={info.about} />}
 
       {open === 'card' && <CardDialog onClose={() => setOpen(null)} />}
@@ -120,7 +128,10 @@ function Next({ title, about, children }: { title: string; about: string; childr
 }
 
 /** Puts the open blade on one of the presets already on the card. */
-function CardDialog({ onClose }: { onClose: () => void }) {
+function CardDialog({ onClose: close }: { onClose: () => void }) {
+  const onClose = () => {
+    if (mayDropDeck()) close();
+  };
   const { dialogRef } = useModalDialog<HTMLDivElement>({ isOpen: true, onClose });
   const config = useBladeStore((s) => s.config);
   const setLevel = useEditorLevelStore((s) => s.setLevel);
@@ -137,14 +148,14 @@ function CardDialog({ onClose }: { onClose: () => void }) {
               ))}
             </ol>
             <div className={styles.deck}>
-              <DeckEditor designs={[{ name: config.name ?? 'My blade', config, fontName: '' }]} intro={null} />
+              <DeckEditor designs={[{ name: config.name ?? 'My blade', config, fontName: '' }]} intro={null} canEditLook={false} />
             </div>
           </>
         ) : (
           <p>This browser can&apos;t write to SD cards. Save or share your blade, then open it in Chrome or Edge on a computer.</p>
         )}
         <div className={styles.buttons}>
-          <button type="button" onClick={() => setLevel('advanced')}>
+          <button type="button" onClick={() => mayDropDeck() && setLevel('advanced')}>
             More options in Advanced
           </button>
           <button type="button" className={styles.go} onClick={onClose}>

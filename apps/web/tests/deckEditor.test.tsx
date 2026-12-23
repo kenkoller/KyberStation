@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { DeckEditor } from '@/components/editor/DeckEditor';
+import { mayDropDeck } from '@/lib/unsavedDeck';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { createMemoryDirectory } from './fixtures/runtimePresets/memoryDirectoryHandle';
 
@@ -40,4 +41,26 @@ it('opens a card, edits the deck and saves it', async () => {
   const saved = new TextDecoder().decode(card.files.get('presets.ini'));
   expect([...saved.matchAll(/^name=(.*)/gm)].map((m) => m[1])).toEqual(['Flame', 'First', 'Mine']);
   expect(saved).toContain('font=Maul;common\ntrack=t.wav\nstyle=fire 65535,0,0 0,65535,0');
+});
+
+it('asks before unsaved changes are thrown away', async () => {
+  const card = createMemoryDirectory({ 'presets.ini': `installed=X\n${preset('First', 'builtin 0 1')}end\n` });
+  card.dirs.set('Luke', createMemoryDirectory());
+  vi.stubGlobal('showDirectoryPicker', async () => card.handle);
+  const ask = vi.fn(() => false);
+  vi.stubGlobal('confirm', ask);
+  render(<DeckEditor designs={[{ name: 'Mine', config: DEFAULT_CONFIG, fontName: '' }]} canEditLook={false} />);
+
+  fireEvent.click(screen.getByText('Open card'));
+  await screen.findByDisplayValue('First');
+  expect(screen.queryByText('Edit look')).toBeNull();
+  expect(mayDropDeck()).toBe(true);
+  expect(ask).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByLabelText('Use design on First'));
+  expect(mayDropDeck()).toBe(false);
+  expect(ask).toHaveBeenCalledTimes(1);
+
+  cleanup();
+  expect(mayDropDeck()).toBe(true);
 });

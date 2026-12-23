@@ -4,7 +4,7 @@
 >
 > **Status (2026-12-23):** KyberStation `config.h` exports are confirmed on two sabers, the 89sabers V3.9 and V3.9-BT (one board of each). No stock Hubbe board has been tested (see [Honesty layer](#honesty-layer)). The **majority of community installs** — vendor-built sabers from 89sabers, Sabertrio, KR Sabers, Saberbay, Vader's Vault, Electrum, and others — need either a **vendor chassis profile** (so codegen targets their pin map / blade count / prop defines) or a **factory config import** (so KyberStation preserves the vendor's `config.h` and only swaps the `presets[]` array).
 >
-> For the **runtime presets** path (drop `presets.ini` on the SD card, no firmware flash), compatibility is far broader — any ProffieOS 7.x chassis that ships with `SAVE_PRESET` and stock parser styles will accept KyberStation-emitted preset lists. Empirically validated on 89sabers V3.9-BT (2026-05-16, PR #325 + #331).
+> For the **runtime presets** path (drop `presets.ini` on the SD card, no firmware flash), compatibility should be broader: a ProffieOS 7.x chassis that ships with `SAVE_PRESET` and stock parser styles should accept KyberStation preset lists. Only the 89sabers V3.9-BT has been confirmed (2026-05-16, PR #325 + #331).
 >
 > Architectural plan for closing the compile-flash gap is in [`docs/research/HARDWARE_COMPATIBILITY_STRATEGY.md`](research/HARDWARE_COMPATIBILITY_STRATEGY.md). Test plan for runtime presets is in [`docs/research/RUNTIME_PRESETS_HARDWARE_TEST_PLAN.md`](research/RUNTIME_PRESETS_HARDWARE_TEST_PLAN.md).
 

@@ -26,6 +26,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - On a phone, the advanced editor's top bar no longer cuts off the name, and sound has its own icon instead of a second "OFF" button.
 
+### Safer SD cards and clearer saber choices (2026-12-23)
+
+#### Changed
+
+- The simple editor offers the same saber choices as the advanced one, so a saber from another shop is no longer pointed at the file for a plain Proffieboard.
+- When the SD card can't carry how a blade moves and reacts, the app says so in those words.
+
+#### Fixed
+
+- **Closing the SD card window asks first** when your deck changes aren't on the card yet. They used to be lost without a word.
+- Xenopixel settings are checked after they are written to the card, and the file list shows the folders they really go in.
+- The instructions in the preset ZIP start with taking the SD card out. They used to ask for a USB mode many sabers don't have.
+- The Flash Guide matches how the app exports today.
+
 ### Presets that are easy to find and keep (2026-12-23)
 
 #### Added

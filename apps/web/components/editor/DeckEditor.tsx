@@ -4,9 +4,10 @@
 // change fonts, swap in designs, and leave everything else as it was.
 // Reading and saving live in lib/runtimeDeck.ts.
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { listAvailableFonts } from '@/lib/soundFontValidation';
+import { setUnsavedDeck } from '@/lib/unsavedDeck';
 import type { ExportPreset } from '@/lib/zipExporter';
 import {
   applyDesign,
@@ -53,12 +54,14 @@ interface DeckEditorProps {
   disabled?: boolean;
   /** Replaces the line about the Card Writer around it; null for none. */
   intro?: string | null;
+  /** False where the editor is behind this window, out of reach. */
+  canEditLook?: boolean;
 }
 
 const CARD_WRITER_INTRO =
   'Change single presets and keep the rest of the deck. Write to Card below replaces the whole deck instead.';
 
-export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO }: DeckEditorProps) {
+export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO, canEditLook = true }: DeckEditorProps) {
   const loadPreset = useBladeStore((s) => s.loadPreset);
   const dirRef = useRef<FileSystemDirectoryHandle | null>(null);
   const nextId = useRef(0);
@@ -74,6 +77,11 @@ export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO }: Dec
   const changed = deck !== null && JSON.stringify(presets) !== JSON.stringify(deck.presets);
   const problem = deck ? deckProblem({ installTime: deck.installTime, presets }) : null;
   const locked = busy || disabled;
+
+  useEffect(() => {
+    setUnsavedDeck(changed);
+    return () => setUnsavedDeck(false);
+  }, [changed]);
 
   const show = (loaded: CardDeck) => {
     setDeck(loaded);
@@ -235,12 +243,14 @@ export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO }: Dec
                         onClick={() => edit(id, (p) => applyDesign(p, design.config))}>
                         Use design
                       </button>
-                      <button type="button" className={BUTTON} disabled={locked || !designFromStyle(preset.styles[0] ?? '')}
-                        aria-label={`Open ${preset.name} in the editor`}
-                        title={designFromStyle(preset.styles[0] ?? '') ? undefined : 'This style can’t be opened as a design'}
-                        onClick={() => openInEditor(preset)}>
-                        Edit look
-                      </button>
+                      {canEditLook && (
+                        <button type="button" className={BUTTON} disabled={locked || !designFromStyle(preset.styles[0] ?? '')}
+                          aria-label={`Open ${preset.name} in the editor`}
+                          title={designFromStyle(preset.styles[0] ?? '') ? undefined : 'This style can’t be opened as a design'}
+                          onClick={() => openInEditor(preset)}>
+                          Edit look
+                        </button>
+                      )}
                       <button type="button" className={BUTTON} disabled={locked || i === 0}
                         aria-label={`Move ${preset.name} up`} onClick={() => move(i, -1)}>
                         ↑

@@ -671,12 +671,11 @@ presets.tmp with an identical copy removes that trap.
 
 HOW TO INSTALL
 --------------
-  1. Plug your saber into USB. The board enumerates as a serial device
-     ("Proffieboard").
-  2. From a serial terminal, send the saber's "switch to USB mass storage"
-     command. With the Fett263 prop file this is typically the on-device
-     edit-menu button combo OR the serial command 'storage on'.
-  3. The SD card mounts as a USB drive on your computer.
+  1. Turn the saber off and take out its SD card.
+  2. Put the card in your computer. (Some sabers can also show their card
+     as a USB drive, but many can't: the factory software on the 89sabers
+     V3.9-BT has no such mode.)
+  3. Open the card on your computer.
   4. Back up the existing presets.ini AND presets.tmp on the SD card
      (copy them somewhere safe on your computer).
   5. Find your firmware's install_time. The easiest way is the "pli"
@@ -695,8 +694,8 @@ HOW TO INSTALL
      compiled-in presets. Keep the two files identical.
   7. Copy BOTH presets.ini and presets.tmp onto the SD card root,
      replacing the existing files.
-  8. Eject the SD card / disconnect storage mode safely.
-  9. Reboot your saber. Your new presets are active.
+  8. Eject the card safely and put it back in the saber.
+  9. Turn the saber on. Your new presets are active.
 
 FINDING YOUR FIRMWARE'S install_time WITHOUT READING THE EXISTING FILE
 ----------------------------------------------------------------------

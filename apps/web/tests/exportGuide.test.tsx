@@ -9,7 +9,7 @@ vi.mock('@/components/editor/CardWriter', () => ({
 
 import { all } from '@kyberstation/hardware-profiles';
 import { ExportFlow } from '@/components/editor/output/ExportFlow';
-import { ALL_SABERS, describeWay, recommendedWay, SABERS, stepsFor } from '@/lib/saberPaths';
+import { ALL_SABERS, describeWay, recommendedWay, stepsFor } from '@/lib/saberPaths';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
 import { usePresetListStore } from '@/stores/presetListStore';
@@ -142,7 +142,7 @@ describe('saberPaths', () => {
   });
 
   it('claims new software is tested only on the two sabers it was tested on', () => {
-    const tested = [...SABERS, ...ALL_SABERS]
+    const tested = ALL_SABERS
       .filter((s) => describeWay('software', s.id, null, config).tested?.yes)
       .map((s) => s.id);
     expect(new Set(tested)).toEqual(new Set(['89sabers-v3.9-bt', '89sabers-v3.9']));

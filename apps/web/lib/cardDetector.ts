@@ -462,6 +462,13 @@ export async function verifyFileContents(
   fileName: string,
   expected: string,
 ): Promise<boolean> {
-  const actual = await readFileText(dirHandle, fileName);
-  return actual === expected;
+  const folders = fileName.split('/');
+  const name = folders.pop()!;
+  let dir = dirHandle;
+  try {
+    for (const folder of folders) dir = await dir.getDirectoryHandle(folder);
+  } catch {
+    return false;
+  }
+  return (await readFileText(dir, name)) === expected;
 }
