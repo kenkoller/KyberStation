@@ -24,7 +24,7 @@ import type { Preset } from '@kyberstation/presets';
 import { ALL_PRESETS } from '@kyberstation/presets';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
 import { useUserPresetStore, type UserPreset } from '@/stores/userPresetStore';
-import { useBladeStore } from '@/stores/bladeStore';
+import { openSavedPreset } from '@/stores/openPresetStore';
 import { toast } from '@/lib/toastManager';
 import {
   type GalleryFilters,
@@ -34,6 +34,11 @@ import {
   type StyleFilter,
   type ContinuityFilter,
   presetContinuity,
+  COLOR_OPTIONS,
+  ERA_OPTIONS,
+  FACTION_OPTIONS,
+  SOURCE_OPTIONS,
+  STYLE_OPTIONS,
 } from './galleryAB.types';
 
 export interface GalleryColumnAProps {
@@ -59,7 +64,6 @@ export function GalleryColumnA({
   const isLoadingPresets = useUserPresetStore((s) => s.isLoading);
   const hydratePresets = useUserPresetStore((s) => s.hydrate);
   const deletePreset = useUserPresetStore((s) => s.deletePreset);
-  const loadPreset = useBladeStore((s) => s.loadPreset);
 
   // Hydrate user presets from IndexedDB on mount
   useEffect(() => {
@@ -68,10 +72,10 @@ export function GalleryColumnA({
 
   const handleLoadUserPreset = useCallback(
     (preset: UserPreset) => {
-      loadPreset(preset.config);
+      openSavedPreset(preset);
       toast.success(`Loaded "${preset.name}"`);
     },
-    [loadPreset],
+    [],
   );
 
   const handleDeleteUserPreset = useCallback(
@@ -137,71 +141,35 @@ export function GalleryColumnA({
         <FilterRow<EraFilter>
           label="Era"
           value={filters.era}
-          options={[
-            { id: 'all', label: 'All' },
-            { id: 'prequel', label: 'PT' },
-            { id: 'original-trilogy', label: 'OT' },
-            { id: 'sequel', label: 'ST' },
-            { id: 'animated', label: 'Anim' },
-            { id: 'expanded-universe', label: 'EU' },
-          ]}
+          options={ERA_OPTIONS}
           onChange={(v) => update('era', v)}
         />
 
         <FilterRow<FactionFilter>
           label="Side"
           value={filters.faction}
-          options={[
-            { id: 'all', label: 'All' },
-            { id: 'jedi', label: 'Jedi' },
-            { id: 'sith', label: 'Sith' },
-            { id: 'neutral', label: 'Grey' },
-            { id: 'other', label: 'Other' },
-          ]}
+          options={FACTION_OPTIONS}
           onChange={(v) => update('faction', v)}
         />
 
         <FilterRow<ColorFilter>
           label="Color"
           value={filters.colorFamily}
-          options={[
-            { id: 'all', label: 'All' },
-            { id: 'blue', label: 'Blue' },
-            { id: 'green', label: 'Green' },
-            { id: 'red', label: 'Red' },
-            { id: 'purple', label: 'Purple' },
-            { id: 'yellow', label: 'Yellow' },
-            { id: 'white', label: 'White' },
-          ]}
+          options={COLOR_OPTIONS}
           onChange={(v) => update('colorFamily', v)}
         />
 
         <FilterRow<StyleFilter>
           label="Style"
           value={filters.styleFamily}
-          options={[
-            { id: 'all', label: 'All' },
-            { id: 'steady', label: 'Steady' },
-            { id: 'animated', label: 'Anim' },
-            { id: 'particle', label: 'Particle' },
-            { id: 'color', label: 'Color' },
-            { id: 'kinetic', label: 'Kinetic' },
-          ]}
+          options={STYLE_OPTIONS}
           onChange={(v) => update('styleFamily', v)}
         />
 
         <FilterRow<ContinuityFilter>
           label="Source"
           value={filters.continuity}
-          options={[
-            { id: 'all', label: 'All' },
-            { id: 'canon', label: 'Canon' },
-            { id: 'legends', label: 'Legends' },
-            { id: 'creative', label: 'Creative' },
-            { id: 'pop-culture', label: 'Pop' },
-            { id: 'mythology', label: 'Myth' },
-            { id: 'showcase', label: '✦ Showcase' },
-          ]}
+          options={SOURCE_OPTIONS}
           onChange={(v) => update('continuity', v)}
         />
 
@@ -381,7 +349,7 @@ function FilterRow<T extends string>({
             onClick={() => onChange(opt.id)}
             aria-pressed={active}
             className={[
-              'px-1.5 py-0.5 rounded text-ui-xs font-mono uppercase tracking-[0.06em]',
+              'px-1.5 min-h-6 rounded text-ui-xs',
               'border transition-colors',
               active
                 ? 'border-accent-border text-accent bg-accent-dim/30'

@@ -1,15 +1,12 @@
 'use client';
 
 import { memo, useEffect, useRef } from 'react';
-import { BladeEngine } from '@kyberstation/engine';
 import type { BladeConfig } from '@kyberstation/engine';
-import { BladeLight, type BladeLook } from '@/lib/blade/light';
-import { applyDesign, lightUp } from '@/lib/blade/litEngine';
+import type { BladeLook } from '@/lib/blade/light';
+import { drawBladePicture, PICTURE_HEIGHT as HEIGHT, PICTURE_WIDTH as WIDTH } from '@/lib/blade/picture';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import styles from './SimpleEditor.module.css';
 
-const WIDTH = 320;
-const HEIGHT = 72;
 const KEEP = 120;
 /** Pictures already made, so changing tabs doesn't make them again. */
 const made = new Map<string, HTMLCanvasElement>();
@@ -17,18 +14,7 @@ const made = new Map<string, HTMLCanvasElement>();
 function picture(key: string, config: BladeConfig, look: BladeLook): HTMLCanvasElement {
   const ready = made.get(key);
   if (ready) return ready;
-  const canvas = document.createElement('canvas');
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    const engine = new BladeEngine();
-    applyDesign(engine, config);
-    lightUp(engine, config);
-    new BladeLight().draw(ctx, engine.leds, {
-      look, startX: 26, length: 268, centerY: HEIGHT / 2, radius: 6, width: WIDTH, height: HEIGHT, fadeAtEdges: true,
-    });
-  }
+  const canvas = drawBladePicture(config, look);
   if (made.size >= KEEP) made.delete(made.keys().next().value as string);
   made.set(key, canvas);
   return canvas;

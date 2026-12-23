@@ -22,11 +22,15 @@ import type { BladeConfig } from '@kyberstation/engine';
 import { useBladeStore } from '@/stores/bladeStore';
 import { editorShareUrl } from '@/lib/basePath';
 import { encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
+import { deliveryLabel } from '@/lib/deliveryLabel';
 import { playUISound } from '@/lib/uiSounds';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { MiniSaber } from '@/components/shared/MiniSaber';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
-import { presetContinuity } from './galleryAB.types';
+import { DeliveryBadge } from './DeliveryBadge';
+import { FavoriteButton } from './FavoriteButton';
+import { ERA_NAMES, presetContinuity } from './galleryAB.types';
 
 export interface GalleryDetailModalProps {
   preset: Preset;
@@ -43,6 +47,7 @@ export function GalleryDetailModal({
     'idle',
   );
 
+  const reducedMotion = useReducedMotion();
   const { dialogRef } = useModalDialog<HTMLDivElement>({
     isOpen: true,
     onClose,
@@ -131,7 +136,8 @@ export function GalleryDetailModal({
               bladeThickness={6}
               hiltLength={88}
               controlledIgnited={true}
-              animated={false}
+              animated={!reducedMotion}
+              trick
               fps={30}
               ariaLabel={`${preset.name} blade preview`}
             />
@@ -154,7 +160,7 @@ export function GalleryDetailModal({
                 aria-label="Preset metadata badges"
               >
                 <EraBadge era={preset.era} legends={isLegends} size="md">
-                  {isLegends ? 'Legends' : eraLabel(preset.era)}
+                  {isLegends ? 'Legends' : ERA_NAMES[preset.era]}
                 </EraBadge>
                 <FactionBadge faction={preset.affiliation} size="md">
                   {factionLabel(preset.affiliation)}
@@ -173,6 +179,11 @@ export function GalleryDetailModal({
                   <span aria-hidden="true">{screenAccurate ? '✓' : '✦'}</span>
                   {screenAccurate ? 'Canon-accurate' : 'Creative'}
                 </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-ui-xs text-text-secondary">
+                <FavoriteButton preset={preset} />
+                <DeliveryBadge config={preset.config as BladeConfig} />
+                <span>{deliveryLabel(preset.config as BladeConfig).detail}</span>
               </div>
             </header>
 
@@ -345,21 +356,6 @@ function SpecRow({
       </span>
     </div>
   );
-}
-
-function eraLabel(era: Preset['era']): string {
-  switch (era) {
-    case 'prequel':
-      return 'Prequel';
-    case 'original-trilogy':
-      return 'OT';
-    case 'sequel':
-      return 'Sequel';
-    case 'animated':
-      return 'Animated';
-    case 'expanded-universe':
-      return 'EU';
-  }
 }
 
 function factionLabel(f: Preset['affiliation']): string {

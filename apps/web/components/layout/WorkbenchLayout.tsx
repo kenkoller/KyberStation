@@ -10,10 +10,8 @@ import { useUIStore } from '@/stores/uiStore';
 import type { SectionId } from '@/stores/uiStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
-import { useUserPresetStore } from '@/stores/userPresetStore';
 import { addToQueueWithToast } from '@/lib/addToQueue';
 import { useSurpriseMe } from '@/components/editor/Randomizer';
-import { toast } from '@/lib/toastManager';
 import { playUISound, getUISoundEngine } from '@/lib/uiSounds';
 import { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useThemeApplier } from '@/hooks/useThemeApplier';
@@ -27,6 +25,7 @@ import { ShareButton } from '@/components/layout/ShareButton';
 import { UndoRedoButtons } from '@/components/layout/UndoRedoButtons';
 import { HeaderButton } from '@/components/layout/HeaderButton';
 // W11: StatusBar retired — all its segments folded into AppPerfStrip.
+import { SaveDialog } from '@/components/simple/SaveDialog';
 import { SettingsModal } from '@/components/layout/SettingsModal';
 import { KeyboardShortcutsModal } from '@/components/layout/KeyboardShortcutsModal';
 import { SaberWizard } from '@/components/onboarding/SaberWizard';
@@ -252,7 +251,6 @@ export function WorkbenchLayout() {
   // AddToQueueButton), Surprise Me (delegates to the standalone
   // useSurpriseMe hook, which is what the Inspector + Gallery cards
   // already call).
-  const savePreset = useUserPresetStore((s) => s.savePreset);
   const { surprise: surpriseMe } = useSurpriseMe();
 
   // Build the HUD ticker content by interleaving the static lore pool
@@ -475,19 +473,9 @@ export function WorkbenchLayout() {
   useCommandPalette();
 
   // EDIT-group palette helpers. Each wraps a side-effecting action with
-  // a UI sound + the same toast / prompt UX the action-bar buttons use.
-  const handleSavePreset = useCallback(() => {
-    const current = useBladeStore.getState().config;
-    const defaultName =
-      (current as Record<string, unknown>).name
-        ? String((current as Record<string, unknown>).name)
-        : `My Preset ${new Date().toLocaleTimeString()}`;
-    const name = window.prompt('Name your preset:', defaultName);
-    if (!name || name.trim().length === 0) return;
-    savePreset(name.trim(), { ...current }, {
-      onSaved: () => toast.success(`Saved "${name.trim()}"`),
-    });
-  }, [savePreset]);
+  // a UI sound + the same toast / save panel the action-bar buttons use.
+  const [savingPreset, setSavingPreset] = useState(false);
+  const handleSavePreset = useCallback(() => setSavingPreset(true), []);
 
   const handleAddToQueue = useCallback(() => {
     const current = useBladeStore.getState().config;
@@ -1425,6 +1413,7 @@ export function WorkbenchLayout() {
         isOpen={showShortcutsHelp}
         onClose={() => setShowShortcutsHelp(false)}
       />
+      {savingPreset && <SaveDialog onClose={() => setSavingPreset(false)} />}
       <SaberWizard open={showWizard} onClose={() => setShowWizard(false)} />
 
       {/* ════════════════════════════════════════════════════

@@ -4,8 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 import { useUIStore } from '@/stores/uiStore';
+import { SaveDialog } from '@/components/simple/SaveDialog';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
-import { toast } from '@/lib/toastManager';
 
 /**
  * Render a relative-time string for the imported-at timestamp.
@@ -48,11 +48,11 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
   const importedSource = config.importedSource;
   const convertImportToNative = useBladeStore((s) => s.convertImportToNative);
   const loadPreset = useBladeStore((s) => s.loadPreset);
-  const savePreset = useUserPresetStore((s) => s.savePreset);
   const userPresets = useUserPresetStore((s) => s.presets);
   const recentImportBatch = useUIStore((s) => s.recentImportBatch);
   const setRecentImportBatch = useUIStore((s) => s.setRecentImportBatch);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   // Auto-scroll the banner into view whenever a new import lands. Tracks
   // the `importedAt` timestamp so we re-scroll for each distinct import
@@ -79,23 +79,12 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
     return formatRelativeTime(importedAt, nowMs ?? Date.now());
   }, [importedAt, nowMs]);
 
-  const handleSave = useCallback(() => {
-    const defaultName =
-      typeof config.name === 'string' && config.name.length > 0
-        ? `${config.name} (imported)`
-        : `Imported preset ${new Date().toLocaleTimeString()}`;
-    const name = window.prompt('Name this preset:', defaultName);
-    if (!name || name.trim().length === 0) return;
-    savePreset(name.trim(), { ...config }, {
-      onSaved: () => {
-        toast.success(`Saved "${name.trim()}"`);
-        setSaved(true);
-        // Reset the "Saved" affordance after a beat — banner stays as long as
-        // the import does, so users can save multiple revisions if they want.
-        setTimeout(() => setSaved(false), 2400);
-      },
-    });
-  }, [config, savePreset]);
+  const handleSaved = useCallback(() => {
+    setSaved(true);
+    // Reset the "Saved" affordance after a beat — banner stays as long as
+    // the import does, so users can save multiple revisions if they want.
+    setTimeout(() => setSaved(false), 2400);
+  }, []);
 
   const handleSwitchPreset = useCallback(
     (presetId: string) => {
@@ -270,7 +259,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
         <div className="flex flex-wrap gap-2 shrink-0">
           <button
             type="button"
-            onClick={handleSave}
+            onClick={() => setSaving(true)}
             data-testid="import-banner-save-button"
             className="touch-target px-3 py-1.5 rounded-interactive text-ui-xs font-medium border focus-visible:ring-2 focus-visible:ring-accent transition-colors"
             style={{
@@ -303,6 +292,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
           </button>
         </div>
       </div>
+      {saving && <SaveDialog onClose={() => setSaving(false)} onSaved={handleSaved} />}
     </div>
   );
 }

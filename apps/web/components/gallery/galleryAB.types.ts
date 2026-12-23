@@ -48,6 +48,61 @@ export const STAR_WARS_CONTINUITIES: ReadonlySet<ContinuityFilter> = new Set([
   'creative',
 ]);
 
+interface FilterOption<T extends string> {
+  id: T;
+  label: string;
+}
+
+export const ERA_NAMES: Readonly<Record<Preset['era'], string>> = {
+  prequel: 'Prequels',
+  'original-trilogy': 'Original trilogy',
+  sequel: 'Sequels',
+  animated: 'Animated',
+  'expanded-universe': 'Expanded universe',
+};
+
+export const ERA_OPTIONS: FilterOption<EraFilter>[] = [
+  { id: 'all', label: 'All' },
+  ...(Object.keys(ERA_NAMES) as Preset['era'][]).map((id) => ({ id, label: ERA_NAMES[id] })),
+];
+
+export const FACTION_OPTIONS: FilterOption<FactionFilter>[] = [
+  { id: 'all', label: 'All' },
+  { id: 'jedi', label: 'Jedi' },
+  { id: 'sith', label: 'Sith' },
+  { id: 'neutral', label: 'Grey' },
+  { id: 'other', label: 'Other' },
+];
+
+export const COLOR_OPTIONS: FilterOption<ColorFilter>[] = [
+  { id: 'all', label: 'All' },
+  { id: 'blue', label: 'Blue' },
+  { id: 'green', label: 'Green' },
+  { id: 'red', label: 'Red' },
+  { id: 'purple', label: 'Purple' },
+  { id: 'yellow', label: 'Yellow' },
+  { id: 'white', label: 'White' },
+];
+
+export const STYLE_OPTIONS: FilterOption<StyleFilter>[] = [
+  { id: 'all', label: 'All' },
+  { id: 'steady', label: 'Steady' },
+  { id: 'animated', label: 'Animated' },
+  { id: 'particle', label: 'Particles' },
+  { id: 'color', label: 'Color' },
+  { id: 'kinetic', label: 'Motion' },
+];
+
+export const SOURCE_OPTIONS: FilterOption<ContinuityFilter>[] = [
+  { id: 'all', label: 'All' },
+  { id: 'canon', label: 'Canon' },
+  { id: 'legends', label: 'Legends' },
+  { id: 'creative', label: 'Creative' },
+  { id: 'pop-culture', label: 'Pop culture' },
+  { id: 'mythology', label: 'Mythology' },
+  { id: 'showcase', label: 'Showcase' },
+];
+
 export interface GalleryFilters {
   era: EraFilter;
   faction: FactionFilter;
@@ -86,6 +141,12 @@ export const DEFAULT_FILTERS: GalleryFilters = {
  */
 export function presetContinuity(preset: Preset): ContinuityFilter {
   return preset.continuity ?? 'canon';
+}
+
+/** How many filters are narrowing the list. Search and shuffle don't count. */
+export function countFilters(filters: GalleryFilters): number {
+  const { era, faction, colorFamily, styleFamily, continuity, starWarsOnly } = filters;
+  return [era, faction, colorFamily, styleFamily, continuity].filter((v) => v !== 'all').length + (starWarsOnly ? 1 : 0);
 }
 
 /** Pure filter — used by both the wrapper and tests. */

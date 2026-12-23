@@ -18,6 +18,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import ToastContainer from '@/components/shared/ToastContainer';
 import { DataTicker } from '@/components/hud/DataTicker';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
 import { useTickerStore } from '@/stores/tickerStore';
@@ -41,6 +42,7 @@ export function GalleryPage() {
         <h1 className="sr-only">Preset gallery</h1>
         {galleryView === 'grid' ? <GalleryGridView /> : <GalleryAB />}
       </main>
+      <ToastContainer />
       {showTicker && (
         <div
           className="shrink-0 border-t border-border-subtle bg-bg-deep/60 overflow-hidden"

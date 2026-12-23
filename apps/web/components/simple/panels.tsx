@@ -7,6 +7,7 @@ import { ALL_PRESETS } from '@kyberstation/presets';
 import { changesBlade, nameAfterEdit, openLook, swingReaction, withSwingReaction, type SwingReaction } from '@/lib/simple/design';
 import { IGNITIONS, SHELVES, SHIMMERS, SPEEDS, type Look } from '@/lib/simple/looks';
 import { useBladeStore } from '@/stores/bladeStore';
+import { linkOpenPreset } from '@/stores/openPresetStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 import { LookThumb } from './LookThumb';
 import { Choice, ColorPick, Group } from './parts';
@@ -65,7 +66,10 @@ export function LookPanel({ replay }: { replay: () => void }) {
           <h3>My blades</h3>
           <div className={styles.cards}>
             {mine.map((p) => (
-              <Card key={p.id} name={p.name} config={p.config} selected={isOpen(p)} onPick={pick} />
+              <Card key={p.id} name={p.name} config={p.config} selected={isOpen(p)} onPick={(design) => {
+                pick(design);
+                linkOpenPreset(p.id);
+              }} />
             ))}
           </div>
         </section>

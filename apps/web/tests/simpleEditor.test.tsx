@@ -141,9 +141,17 @@ describe('SimpleEditor', () => {
     expect(useUserPresetStore.getState().presets.map((p) => p.name)).toEqual(['Mine']);
     expect(screen.getByRole('region', { name: 'My blades' })).toBeTruthy();
     act(() => useBladeStore.getState().updateConfig({ style: 'fire' }));
-    save('Replace it');
+    save('Save');
     expect(useUserPresetStore.getState().presets).toHaveLength(1);
     expect(useUserPresetStore.getState().presets[0].config.style).toBe('fire');
+
+    // Another design, so saving it must not touch the first one unasked.
+    const openAnother = () =>
+      act(() => useBladeStore.getState().loadPreset({ ...DEFAULT_CONFIG, name: 'Another', style: 'aurora' }));
+    openAnother();
+    save('Replace it');
+    expect(useUserPresetStore.getState().presets.map((p) => p.config.style)).toEqual(['aurora']);
+    openAnother();
     save('Keep both');
     expect(useUserPresetStore.getState().presets).toHaveLength(2);
   });

@@ -3,8 +3,11 @@
 import { useEffect } from 'react';
 import type { BladeConfig } from '@kyberstation/engine';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
+import { linkOpenPreset, useOpenPresetStore } from '@/stores/openPresetStore';
 
 export const WORKING_DESIGN_KEY = 'kyberstation-working-design';
+/** The saved preset that design belongs to. Always written along with it. */
+export const WORKING_PRESET_KEY = 'kyberstation-working-preset';
 const SAVE_DELAY_MS = 400;
 
 /** The design from the last visit, or null when there is none we can use. */
@@ -24,7 +27,11 @@ export function readWorkingDesign(): BladeConfig | null {
 
 function writeWorkingDesign(config: BladeConfig): void {
   try {
+    // Cleared first: if the design below doesn't fit, no stale link is left.
+    localStorage.removeItem(WORKING_PRESET_KEY);
     localStorage.setItem(WORKING_DESIGN_KEY, JSON.stringify(config));
+    const { id } = useOpenPresetStore.getState();
+    if (id) localStorage.setItem(WORKING_PRESET_KEY, id);
   } catch {
     // Storage is full or blocked. Saving a preset reports that; this is a
     // convenience and shouldn't interrupt editing.
@@ -42,7 +49,11 @@ export function useDesignAutosave(): void {
     const store = useBladeStore;
     if (store.getState().config === store.getInitialState().config) {
       const saved = readWorkingDesign();
-      if (saved) store.getState().loadPreset(saved);
+      if (saved) {
+        store.getState().loadPreset(saved);
+        const presetId = localStorage.getItem(WORKING_PRESET_KEY);
+        if (presetId) linkOpenPreset(presetId);
+      }
     }
 
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -63,9 +74,11 @@ export function useDesignAutosave(): void {
     const unsubscribe = store.subscribe((state, prev) => {
       if (state.config !== prev.config) schedule();
     });
+    const unsubscribeLink = useOpenPresetStore.subscribe(schedule);
     window.addEventListener('pagehide', flush);
     return () => {
       unsubscribe();
+      unsubscribeLink();
       window.removeEventListener('pagehide', flush);
       flush();
     };
