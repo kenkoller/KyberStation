@@ -46,6 +46,8 @@ interface CanvasLayoutProps {
    * buttons drive + defines the node; CanvasLayout just renders it.
    */
   viewControls?: React.ReactNode;
+  /** Replaces the 2D blade, for the 3D view. The controls stay the same. */
+  bladeView?: React.ReactNode;
 }
 
 /**
@@ -67,6 +69,7 @@ export function CanvasLayout({
   onTriggerEffect,
   onReleaseEffect,
   viewControls,
+  bladeView,
 }: CanvasLayoutProps) {
   const showBladePanel = useUIStore((s) => s.showBladePanel);
   const showPixelPanel = useUIStore((s) => s.showPixelPanel);
@@ -225,7 +228,9 @@ export function CanvasLayout({
           <div className="flex-1 min-h-0 overflow-hidden">
             {/* `compact` selects the 240-tall design-space layout (bladeY=60)
                 which is sized for small panel renders. */}
-            <BladeCanvas engineRef={engineRef} vertical={false} renderMode="photorealistic" panelMode compact />
+            {bladeView ?? (
+              <BladeCanvas engineRef={engineRef} vertical={false} renderMode="photorealistic" panelMode compact />
+            )}
           </div>
         </div>
       )}

@@ -22,6 +22,46 @@ Hand-written, tried and approved in the hilt of an 89sabers V3.9-BT, then added 
   - *In the dark:* Light Painter.
 - **Clashes in the preview have a strength.** Each one hits a little harder or softer, as on a saber, so High Striker climbs to a different height every time.
 
+### A simple editor (2026-12-23)
+
+#### Added
+
+- **Simple and Advanced.** New visitors get a simple editor: a large blade you can drag to swing, and five small panels (Pick a look, Color, Ignition, How it reacts, Put it on my saber). One switch, always visible, opens the full editor. Your design comes along, and your choice is remembered. People who used KyberStation before stay in Advanced.
+- **Undo, Share and Save on phones and tablets.** They were missing there.
+- **Saving asks before replacing** a blade with the same name, in the simple editor.
+
+#### Changed
+
+- **No splash screen and no setup questions.** The editor opens right away, and asks for your saber only when you want to put a blade on it.
+- The scrolling Aurebesh strip is off by default. You can turn it on in Settings.
+
+#### Fixed
+
+- **Swing Brighten and Swing Color Shift now reach the saber.** The controls were in the editor, but exports left them out. Files for the SD card (runtime presets) and Xenopixel still can't carry them, and the app says so.
+
+
+### One blade look (2026-12-23)
+
+#### Added
+
+- **Two ways to see your blade:** *To the eye* shows rich color as in a room and is the default; *On camera* shows the white core of photos and films. The switch is above the blade and in Settings. It never changes an export.
+
+#### Changed
+
+- **Every blade is drawn the same way,** in the editor, the gallery, the home page, share cards, GIFs and 3D. Bright colors keep their hue: blue no longer turns cyan, and orange no longer turns yellow.
+- **Gallery and home page blades run the code you would export,** so a card matches what opens when you click it. They are also sharp on high-resolution screens.
+- The 3D view shows the whole saber, with a metal hilt.
+
+#### Fixed
+
+- **The 3D view keeps its controls.** Before, the toolbar disappeared and only a reload brought back 2D.
+- 3D shows the LEDs that are lit, also for ignitions that don't start at the hilt.
+- The light share card no longer has a dark spot in the middle.
+
+#### Removed
+
+- The unused package `@react-three/postprocessing`.
+
 ### Release preparation (2026-12-23)
 
 An audit of the whole site, with the plan in `docs/RELEASE_PLAN.md`.

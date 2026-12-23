@@ -161,7 +161,7 @@ const PARAMETER_DESCRIPTORS_MUTABLE: ParameterDescriptor[] = [
   { path: 'motionAngleInfluence', displayName: 'Angle Influence', group: 'motion', range: { min: 0, max: 100 }, default: 30, unit: '', isModulatable: true },
   { path: 'motionTwistResponse', displayName: 'Twist Response', group: 'motion', range: { min: 0, max: 100 }, default: 20, unit: '', isModulatable: true },
   { path: 'motionSmoothing', displayName: 'Motion Smoothing', group: 'motion', range: { min: 0, max: 100 }, default: 60, unit: '', isModulatable: true },
-  { path: 'motionSwingBrighten', displayName: 'Swing Brighten', group: 'motion', range: { min: 0, max: 100 }, default: 30, unit: '', isModulatable: true },
+  { path: 'motionSwingBrighten', displayName: 'Swing Brighten', group: 'motion', range: { min: 0, max: 100 }, default: 0, unit: '', isModulatable: true },
 
   // ── Color dynamics ───────────────────────────────────────────────────
   { path: 'colorHueShiftSpeed', displayName: 'Hue Shift Speed', group: 'color', range: { min: 0, max: 100 }, default: 0, unit: '', isModulatable: true },

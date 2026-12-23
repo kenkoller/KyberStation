@@ -3,8 +3,6 @@
 import { Suspense, useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { AppShell } from '@/components/layout/AppShell';
-import { SplashScreen } from '@/components/layout/SplashScreen';
-import { OnboardingFlow, isOnboardingComplete } from '@/components/layout/OnboardingFlow';
 import ToastContainer from '@/components/layout/ToastContainer';
 import { ChassisPicker } from '@/components/layout/ChassisPicker';
 import { EngineOnlyWarningModal } from '@/components/layout/EngineOnlyWarningModal';
@@ -17,10 +15,7 @@ import { useUIStore, type ActiveTab } from '@/stores/uiStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 import { useImportBatchHydration } from '@/hooks/useImportBatchHydration';
 import { useDesignAutosave } from '@/hooks/useDesignAutosave';
-import { arrivedWithIntent } from '@/lib/editorArrival';
-import { LATEST_VERSION } from '@/lib/version';
-
-const SPLASH_SEEN_KEY = 'kyberstation-splash-seen';
+import { useEditorLevelStore } from '@/stores/editorLevelStore';
 
 // Valid tab identifiers accepted by the `?tab=` URL param. Kept in sync with
 // `ActiveTab` in `uiStore.ts`; a runtime guard is used so unknown values are
@@ -50,8 +45,7 @@ function resolveTab(v: string): ActiveTab | null {
 
 /**
  * Drops one parameter from the address without a navigation. In a production
- * build `router.replace` remounts this page, which then takes a visitor from a
- * link for a plain visit and starts first-run setup.
+ * build `router.replace` remounts this page.
  */
 function stripParam(name: string) {
   const live = new URLSearchParams(window.location.search);
@@ -60,21 +54,8 @@ function stripParam(name: string) {
   window.history.replaceState(null, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash);
 }
 
-/**
- * Editor entry point.
- *
- * Orchestrates the launch sequence:
- *   1. SplashScreen — always shown on first visit, skipped on repeat visits.
- *   2. OnboardingFlow — shown once after the splash, first visit only.
- *      A link to a design, a preset or the wizard skips both.
- *   3. AppShell — the main editor UI.
- *   4. ToastContainer — always mounted, renders nothing when there are no toasts.
- */
+/** Loads what the address asks for, then opens the editor. */
 function EditorPageContent() {
-  // Read before the effects below strip the link's parameters.
-  const [skipIntro] = useState(
-    () => typeof window !== 'undefined' && arrivedWithIntent(window.location),
-  );
   const { shareError } = useSharedConfig();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -130,98 +111,39 @@ function EditorPageContent() {
     const resolved = resolveTab(normalized);
     if (resolved) {
       useUIStore.getState().setActiveTab(resolved);
+      // These sections are in the advanced editor only.
+      useEditorLevelStore.getState().setLevel('advanced', { remember: false });
     }
     // Strip the param whether valid or not, so a refresh doesn't re-fire it.
     stripParam('tab');
   }, [searchParams, router]);
 
-  // ── Splash ──────────────────────────────────────────────────────────────────
-  // splashDone: true once the animation has finished (or was skipped).
-  // showSplash: null until localStorage is read (avoids hydration flicker).
-  const [splashDone, setSplashDone] = useState(false);
-  const [showSplash, setShowSplash] = useState<boolean | null>(null);
-
-  // ── Onboarding ───────────────────────────────────────────────────────────────
-  const [onboardingNeeded, setOnboardingNeeded] = useState(false);
-  const [onboardingDone, setOnboardingDone] = useState(false);
-
-  // Read localStorage once on client mount
-  useEffect(() => {
-    if (skipIntro) {
-      setShowSplash(false);
-      setSplashDone(true);
-      return;
-    }
-    const seen = localStorage.getItem(SPLASH_SEEN_KEY) === 'true';
-    const needsOnboarding = !isOnboardingComplete();
-
-    setOnboardingNeeded(needsOnboarding);
-
-    if (seen) {
-      // Returning user — skip splash entirely
-      setShowSplash(false);
-      setSplashDone(true);
-    } else {
-      // First visit — show splash, mark as seen for future visits
-      setShowSplash(true);
-      localStorage.setItem(SPLASH_SEEN_KEY, 'true');
-    }
-  }, [skipIntro]);
-
-  const handleSplashComplete = () => setSplashDone(true);
-  const handleOnboardingComplete = () => setOnboardingDone(true);
-
-  // App is ready when splash is done AND (no onboarding needed, or onboarding is done)
-  const appReady = splashDone && (!onboardingNeeded || onboardingDone);
-
-  // During SSR / before localStorage is read, render nothing to avoid flash
-  if (showSplash === null) return null;
+  // One render later, so the effects above have put the right design in the
+  // store before the editor starts its blade.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  if (!ready) return null;
 
   return (
     <>
-      {/* ── Splash screen (first visit only) ── */}
-      {showSplash && !splashDone && (
-        <SplashScreen
-          version={LATEST_VERSION}
-          onComplete={handleSplashComplete}
-        />
+      {shareError && (
+        <div
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-md text-ui-xs font-mono shadow-lg border"
+          style={{
+            background: 'rgb(var(--status-error) / 0.2)',
+            borderColor: 'rgb(var(--status-error) / 0.5)',
+            color: 'rgb(var(--status-error))',
+          }}
+        >
+          {shareError}
+        </div>
       )}
-
-      {/* ── First-run onboarding (shown after splash, first visit only) ── */}
-      {splashDone && onboardingNeeded && !onboardingDone && (
-        <OnboardingFlow onComplete={handleOnboardingComplete} />
-      )}
-
-      {/* ── Main editor shell ── */}
-      {appReady && (
-        <>
-          {shareError && (
-            <div
-              className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-md text-ui-xs font-mono shadow-lg border"
-              style={{
-                background: 'rgb(var(--status-error) / 0.2)',
-                borderColor: 'rgb(var(--status-error) / 0.5)',
-                color: 'rgb(var(--status-error))',
-              }}
-            >
-              {shareError}
-            </div>
-          )}
-          <AppShell />
-        </>
-      )}
-
-      {/* ── Toast notifications (always mounted) ── */}
+      <AppShell />
       <ToastContainer />
-
-      {/* ── Chassis picker (opens from StatusBar chip + export guard) ── */}
-      {appReady && <ChassisPicker />}
-
-      {/* ── Engine-only-style warning modal (opens from export guard) ── */}
-      {appReady && <EngineOnlyWarningModal />}
-
-      {/* ── Sound-font missing-folder warning modal (opens from CardWriter direct-write) ── */}
-      {appReady && <SoundFontWarningModal />}
+      {/* Opened by the status bar and by exports that need an answer first. */}
+      <ChassisPicker />
+      <EngineOnlyWarningModal />
+      <SoundFontWarningModal />
     </>
   );
 }

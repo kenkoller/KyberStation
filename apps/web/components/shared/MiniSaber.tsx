@@ -1,9 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { BladeEngine } from '@kyberstation/engine';
-import type { BladeConfig, RGB } from '@kyberstation/engine';
+import type { BladeConfig } from '@kyberstation/engine';
 import { HiltRenderer } from '@/components/hilt/HiltRenderer';
+import { BladeLight } from '@/lib/blade/light';
+import { applyDesign, lightUp } from '@/lib/blade/litEngine';
+import { useAccessibilityStore } from '@/stores/accessibilityStore';
+import { useBladeLookStore } from '@/stores/bladeLookStore';
 
 /**
  * Neutral chrome tint applied to the hilt's accent parts. The design
@@ -55,12 +59,6 @@ export interface MiniSaberProps {
    */
   controlledIgnited?: boolean;
   /**
-   * Override the hilt's accent colour. Defaults to a neutral cool
-   * silver so the blade stays the hero. Pass `'blade'` to use the
-   * current blade colour as the accent (legacy color-tinted behaviour).
-   */
-  hiltAccent?: string | 'blade';
-  /**
    * When `false`, the engine warms up to the ignited steady state and
    * draws a single frame, then STOPS. The blade stays rendered but the
    * engine doesn't tick — zero per-frame CPU cost. When toggled back
@@ -85,21 +83,16 @@ export interface MiniSaberProps {
   ariaLabel?: string;
 }
 
+/** Room around the blade for its halo, in blade thicknesses. */
+const HALO_MARGIN = 5;
+
 /**
- * Lightweight saber renderer: canonical hilt (SVG line-art) + live blade
- * (2D canvas driven by BladeEngine) + CSS drop-shadow glow.
+ * A small saber: line-art hilt plus a live blade. It draws with the same
+ * light model as the editor and runs the same generated code, so a gallery
+ * card matches what opens when you click it.
  *
- * Intentionally NOT the full photoreal BladeCanvas pipeline — that's
- * 2.6k lines, 14-pass bloom, diffusion blur, and neopixel gamma, tuned
- * for a single editor-grade hero at ~1440px. For the landing page we
- * want to render many sabers at once without burning frame budget, and
- * the canvas + CSS drop-shadow reads as "lightsaber" just fine.
- *
- * Design note: the canvas's intrinsic dimensions match the display
- * dimensions 1:1, and the draw code is orientation-aware (horizontal:
- * LEDs laid out along X, hilt at left. vertical: LEDs laid out along
- * Y, hilt at bottom). This avoids any post-layout transform trickery
- * that would desync the layout box from the visible content.
+ * The canvas is larger than the blade, to hold the halo, and overlaps its
+ * surroundings; the layout box is only the blade itself.
  */
 export function MiniSaber({
   config,
@@ -113,7 +106,6 @@ export function MiniSaber({
   initialDelayMs = 0,
   cycle = true,
   controlledIgnited,
-  hiltAccent,
   animated = true,
   fps,
   className,
@@ -129,17 +121,14 @@ export function MiniSaber({
   const controlledRef = useRef(controlledIgnited);
   controlledRef.current = controlledIgnited;
   const isControlled = controlledIgnited !== undefined;
-  const [accent, setAccent] = useState<RGB>(config.baseColor);
+  const look = useBladeLookStore((s) => s.look);
+  const reduceBloom = useAccessibilityStore((s) => s.reduceBloom);
+
+  const drawOptionsRef = useRef({ look, reduceBloom });
+  drawOptionsRef.current = { look, reduceBloom };
 
   const isVertical = orientation === 'vertical';
-  const ledCount = config.ledCount ?? 144;
-
-  // Canvas intrinsic = display px 1:1 (no DPR multiplication — would
-  // cause an SSR vs client hydration mismatch since `window` is only
-  // available after mount, and the CSS drop-shadow hides any aliasing
-  // that 1:1 would otherwise show).
-  const canvasW = Math.round(isVertical ? bladeThickness : bladeLength);
-  const canvasH = Math.round(isVertical ? bladeLength : bladeThickness);
+  const margin = Math.round(bladeThickness * HALO_MARGIN);
 
   // ─── Engine setup + initial draw (mount-once) ────────────────────────────
   //
@@ -154,79 +143,50 @@ export function MiniSaber({
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    const light = new BladeLight();
+    applyDesign(engine, configRef.current);
 
     const startIgnited = isControlled
       ? controlledRef.current === true
       : cycle === false || initialDelayMs <= 0;
     if (startIgnited) {
-      engine.ignite();
-      const FRAME_DT = 16;
-      const warmupFrames =
-        Math.ceil((configRef.current.ignitionMs ?? 320) / FRAME_DT) + 10;
-      for (let i = 0; i < warmupFrames; i++) {
-        engine.update(FRAME_DT, configRef.current);
-      }
+      lightUp(engine, configRef.current);
     }
 
-    const drawPixels = () => {
-      const pixels = engine.getPixels();
-      const count = Math.min(ledCount, pixels.length / 3);
-      ctx.clearRect(0, 0, canvasW, canvasH);
-      if (count === 0) return;
-
-      const longAxis = isVertical ? canvasH : canvasW;
-      const shortAxis = isVertical ? canvasW : canvasH;
-      const slice = longAxis / count;
-
-      for (let i = 0; i < count; i++) {
-        const off = i * 3;
-        const r = pixels[off];
-        const g = pixels[off + 1];
-        const b = pixels[off + 2];
-        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        if (lum < 8) continue;
-        ctx.fillStyle = `rgb(${r},${g},${b})`;
-
-        // LED 0 always sits next to the hilt; direction flips based on
-        // hiltPosition so the blade grows away from the hilt.
-        if (isVertical) {
-          const y =
-            hiltPosition === 'end'
-              ? i * slice
-              : canvasH - (i + 1) * slice;
-          ctx.fillRect(0, y, shortAxis, slice + 0.5);
-        } else {
-          const x =
-            hiltPosition === 'end'
-              ? canvasW - (i + 1) * slice
-              : i * slice;
-          ctx.fillRect(x, 0, slice + 0.5, shortAxis);
-        }
+    drawPixelsRef.current = () => {
+      const { look, reduceBloom } = drawOptionsRef.current;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const along = Math.round((bladeLength + margin * 2) * dpr);
+      const across = Math.round((bladeThickness + margin * 2) * dpr);
+      const w = isVertical ? across : along;
+      const h = isVertical ? along : across;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
       }
-    };
-    drawPixelsRef.current = drawPixels;
-
-    // Seed accent from the current engine state so the halo matches
-    // the first-painted frame without waiting for the RAF loop.
-    const pixels = engine.getPixels();
-    let sumR = 0, sumG = 0, sumB = 0, lit = 0;
-    const pxCount = pixels.length / 3;
-    for (let i = 0; i < pxCount; i++) {
-      const r = pixels[i * 3];
-      const g = pixels[i * 3 + 1];
-      const b = pixels[i * 3 + 2];
-      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      if (lum > 32) { sumR += r; sumG += g; sumB += b; lit++; }
-    }
-    if (lit > 0) {
-      setAccent({
-        r: Math.round(sumR / lit),
-        g: Math.round(sumG / lit),
-        b: Math.round(sumB / lit),
+      // The light model draws from left to right; turn that so LED 0 always
+      // sits next to the hilt.
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      if (isVertical) {
+        if (hiltPosition === 'end') ctx.setTransform(0, 1, -1, 0, w, 0);
+        else ctx.setTransform(0, -1, 1, 0, 0, h);
+      } else if (hiltPosition === 'end') {
+        ctx.setTransform(-1, 0, 0, -1, w, h);
+      }
+      light.draw(ctx, engine.leds, {
+        look,
+        startX: margin * dpr,
+        length: bladeLength * dpr,
+        centerY: across / 2,
+        radius: (bladeThickness * dpr) / 2,
+        width: along,
+        height: across,
+        haloScale: reduceBloom ? 0.4 : 1,
+        fadeAtEdges: true,
       });
-    }
-
-    drawPixels();
+    };
+    drawPixelsRef.current();
 
     return () => {
       engineRef.current = null;
@@ -235,6 +195,17 @@ export function MiniSaber({
   // in via refs without re-subscribing.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // A new design, look or setting shows at once, also on a still card.
+  useEffect(() => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    applyDesign(engine, config);
+    if (!animatedRef.current) {
+      engine.update(0, config);
+      drawPixelsRef.current();
+    }
+  }, [config, look, reduceBloom]);
 
   // ─── RAF tick loop (only when `animated` is true) ────────────────────────
   //
@@ -308,24 +279,6 @@ export function MiniSaber({
 
       engine.update(dt, configRef.current);
 
-      const pixels = engine.getPixels();
-      const count = pixels.length / 3;
-      let sumR = 0, sumG = 0, sumB = 0, lit = 0;
-      for (let i = 0; i < count; i++) {
-        const r = pixels[i * 3];
-        const g = pixels[i * 3 + 1];
-        const b = pixels[i * 3 + 2];
-        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        if (lum > 32) { sumR += r; sumG += g; sumB += b; lit++; }
-      }
-      if (lit > 0) {
-        setAccent({
-          r: Math.round(sumR / lit),
-          g: Math.round(sumG / lit),
-          b: Math.round(sumB / lit),
-        });
-      }
-
       drawPixelsRef.current();
       raf = requestAnimationFrame(tick);
     };
@@ -337,14 +290,6 @@ export function MiniSaber({
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animated, fps]);
-
-  const accentCss = `rgb(${accent.r | 0},${accent.g | 0},${accent.b | 0})`;
-  // Hilt accent: neutral chrome by default so the blade stays the hero.
-  // Callers can pass 'blade' to get the old color-tinted behaviour.
-  const resolvedHiltAccent =
-    hiltAccent === 'blade'
-      ? accentCss
-      : (hiltAccent ?? NEUTRAL_HILT_ACCENT);
 
   // Flex direction reflects hiltPosition. For vertical, `flex-col-reverse`
   // puts the first child (hilt) at the bottom (hiltPosition='start');
@@ -383,46 +328,30 @@ export function MiniSaber({
           assemblyId={hiltId}
           orientation={orientation}
           longAxisSize={hiltLength}
-          accentOverride={resolvedHiltAccent}
+          accentOverride={NEUTRAL_HILT_ACCENT}
           ariaLabel=""
         />
       </div>
-      {/* Blade */}
-      <canvas
-        ref={canvasRef}
-        width={canvasW}
-        height={canvasH}
+      {/* Blade: the box is the blade, the canvas adds room for the halo. */}
+      <div
         aria-hidden="true"
-        className="block shrink-0"
+        className="relative shrink-0 pointer-events-none"
         style={{
-          width: isVertical ? `${bladeThickness}px` : `${bladeLength}px`,
-          height: isVertical ? `${bladeLength}px` : `${bladeThickness}px`,
-          // Safari/WebKit shows visible step-edge banding on chained
-          // `drop-shadow(...)` filters when the source is a static canvas
-          // with steep gradients. We tried GPU compositing hints first
-          // (`will-change: filter` + `translateZ(0)`); that didn't clear
-          // the banding. Switched to `box-shadow` — the canvas IS
-          // rectangular (LED draws fill the box), so a chained
-          // box-shadow produces an identical-looking glow halo via
-          // Safari's stable rendering path. Visually equivalent on
-          // Chromium; eliminates the precision-loss banding on Safari.
-          boxShadow: `0 0 6px ${accentCss}, 0 0 18px ${accentCss}`,
-          // Round only the tip end so the hilt end sits flush against
-          // the emitter. border-radius order is top-left top-right
-          // bottom-right bottom-left.
-          borderRadius: (() => {
-            const r = Math.max(2, bladeThickness / 2);
-            if (isVertical) {
-              return hiltPosition === 'end'
-                ? `0 0 ${r}px ${r}px` // hilt at top, tip at bottom → round bottom
-                : `${r}px ${r}px 0 0`; // hilt at bottom, tip at top → round top
-            }
-            return hiltPosition === 'end'
-              ? `${r}px 0 0 ${r}px` // hilt at right, tip at left → round left
-              : `0 ${r}px ${r}px 0`; // hilt at left, tip at right → round right
-          })(),
+          width: isVertical ? bladeThickness : bladeLength,
+          height: isVertical ? bladeLength : bladeThickness,
         }}
-      />
+      >
+        <canvas
+          ref={canvasRef}
+          className="absolute max-w-none"
+          style={{
+            width: (isVertical ? bladeThickness : bladeLength) + margin * 2,
+            height: (isVertical ? bladeLength : bladeThickness) + margin * 2,
+            left: -margin,
+            top: -margin,
+          }}
+        />
+      </div>
     </div>
   );
 }

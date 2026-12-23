@@ -113,6 +113,11 @@ for (let i = 0; i < rows; i++) {
   );
 }
 matrix.push(
+  entry('swing reactions', {
+    ...BASE,
+    motionSwingColorShift: { r: 255, g: 30, b: 130 },
+    motionSwingBrighten: 45,
+  }),
   entry('dual mode', {
     ...BASE,
     dualModeIgnition: true,

@@ -1,92 +1,13 @@
 'use client';
 
-import { useEffect, useCallback } from 'react';
+import { useUndoRedo } from '@/hooks/useUndoRedo';
 import { useHistoryStore } from '@/stores/historyStore';
-import { useBladeStore } from '@/stores/bladeStore';
-import {
-  beginHistoryRestore,
-  endHistoryRestore,
-} from '@/stores/historyRestoreFlag';
-import { flushPendingHistory } from '@/stores/pendingHistory';
-import { isTextEntryTarget } from '@/lib/keyboardTargets';
-import { playUISound } from '@/lib/uiSounds';
 
-/**
- * UndoRedoButtons — compact undo / redo controls for the header bar.
- *
- * - Reads canUndo / canRedo / labels from historyStore.
- * - On undo/redo, applies the restored snapshot to bladeStore via setConfig.
- * - Registers Cmd/Ctrl+Z (undo) and Cmd/Ctrl+Shift+Z (redo) keyboard shortcuts.
- * - Plays a 'button-click' UI sound on each action.
- */
+/** Undo and redo buttons for the header bar, with their keyboard shortcuts. */
 export function UndoRedoButtons() {
-  const canUndo = useHistoryStore((s) => s.canUndo);
-  const canRedo = useHistoryStore((s) => s.canRedo);
+  const { canUndo, canRedo, undo, redo } = useUndoRedo();
   const undoLabel = useHistoryStore((s) => s.undoLabel);
   const redoLabel = useHistoryStore((s) => s.redoLabel);
-  const undo = useHistoryStore((s) => s.undo);
-  const redo = useHistoryStore((s) => s.redo);
-
-  const setConfig = useBladeStore((s) => s.setConfig);
-
-  const handleUndo = useCallback(() => {
-    flushPendingHistory();
-    // The flush may have just made this possible; the rendered flag is older.
-    if (!useHistoryStore.getState().canUndo) return;
-    const entry = undo();
-    if (entry) {
-      // Guard the setConfig call so useHistoryTracking's subscription
-      // does not re-push this restored snapshot onto the stack. See
-      // historyRestoreFlag.ts for rationale.
-      beginHistoryRestore();
-      try {
-        setConfig(entry.snapshot);
-      } finally {
-        endHistoryRestore();
-      }
-      playUISound('button-click');
-    }
-  }, [undo, setConfig]);
-
-  const handleRedo = useCallback(() => {
-    flushPendingHistory();
-    if (!useHistoryStore.getState().canRedo) return;
-    const entry = redo();
-    if (entry) {
-      beginHistoryRestore();
-      try {
-        setConfig(entry.snapshot);
-      } finally {
-        endHistoryRestore();
-      }
-      playUISound('button-click');
-    }
-  }, [redo, setConfig]);
-
-  // ── Keyboard shortcuts ──────────────────────────────────────────────────
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const mod = e.metaKey || e.ctrlKey;
-      if (!mod) return;
-      // Text fields keep their own undo.
-      if (isTextEntryTarget(e.target)) return;
-
-      if (e.key === 'z' && !e.shiftKey) {
-        e.preventDefault();
-        handleUndo();
-        return;
-      }
-
-      // Cmd/Ctrl+Shift+Z  OR  Cmd/Ctrl+Y (Windows-style redo)
-      if ((e.key === 'z' && e.shiftKey) || e.key === 'y') {
-        e.preventDefault();
-        handleRedo();
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleUndo, handleRedo]);
 
   // ── Shared button styles ────────────────────────────────────────────────
   const baseClass =
@@ -100,7 +21,7 @@ export function UndoRedoButtons() {
     <div className="flex items-center gap-0.5" role="group" aria-label="Undo/Redo">
       {/* Undo */}
       <button
-        onClick={handleUndo}
+        onClick={undo}
         disabled={!canUndo}
         title={undoLabel ? `Undo: ${undoLabel}` : 'Nothing to undo'}
         aria-label={undoLabel ? `Undo: ${undoLabel}` : 'Undo'}
@@ -135,7 +56,7 @@ export function UndoRedoButtons() {
 
       {/* Redo */}
       <button
-        onClick={handleRedo}
+        onClick={redo}
         disabled={!canRedo}
         title={redoLabel ? `Redo: ${redoLabel}` : 'Nothing to redo'}
         aria-label={redoLabel ? `Redo: ${redoLabel}` : 'Redo'}

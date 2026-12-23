@@ -1,9 +1,11 @@
 'use client';
 
+import { BladeLookSwitch } from '@/components/shared/BladeLookSwitch';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { playUISound } from '@/lib/uiSounds';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { useAurebesh } from '@/hooks/useAurebesh';
+import { useTickerStore } from '@/stores/tickerStore';
 import { type AurebeshMode, type AurebeshVariant } from '@/lib/aurebesh';
 import { useLayoutStore } from '@/stores/layoutStore';
 import { useAccessibilityStore, type DensityMode } from '@/stores/accessibilityStore';
@@ -228,6 +230,9 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const showCrystal = useAccessibilityStore((s) => s.showCrystal);
   const setShowCrystal = useAccessibilityStore((s) => s.setShowCrystal);
 
+  const showTicker = useTickerStore((s) => s.on);
+  const setShowTicker = useTickerStore((s) => s.setOn);
+
   // ── Aurebesh mode + variant — real hook: reads/writes localStorage and applies CSS classes to <html> ──
   const { mode: aurebeshMode, setMode: setAurebeshMode, variant: aurebeshVariant, setVariant: setAurebeshVariant } = useAurebesh();
 
@@ -361,6 +366,16 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             ))}
           </div>
 
+          <label className="flex items-center gap-3 px-3 py-2 min-h-[44px] text-ui-sm text-text-secondary cursor-pointer">
+            <input
+              type="checkbox"
+              checked={showTicker}
+              onChange={(e) => setShowTicker(e.target.checked)}
+              className="accent-[rgb(var(--accent))]"
+            />
+            Scrolling Aurebesh strip at the bottom of the screen
+          </label>
+
           {/* Variant picker — which Aurebesh font-face to render. Always
               available (even when mode === 'off') so the user's preferred
               variant is also picked up by decorative .sw-aurebesh elements. */}
@@ -415,6 +430,17 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               onChange={setShowFpsCounter}
               label="FPS counter visibility"
             />
+          </div>
+
+          {/* Blade look */}
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-ui-sm text-text-secondary">Blade look</p>
+              <p className="text-ui-xs text-text-muted">
+                Rich color as you see it in a room, or the white core of a photo. Your export stays the same.
+              </p>
+            </div>
+            <BladeLookSwitch />
           </div>
 
           {/* Reduce bloom */}

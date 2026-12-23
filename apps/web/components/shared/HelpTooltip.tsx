@@ -155,7 +155,6 @@ export function HelpTooltip({ text, proffie, position = 'top' }: HelpTooltipProp
         //   50 — modals + onboarding flow
         //   40 — toast stack
         //   30 — floating UI (fullscreen preview, status bar)
-        //   100 — splash screen (hard gate, first-run only)
         zIndex: 60,
       }}
       className={`w-56 max-w-[75vw] p-2.5 rounded-lg bg-bg-card border border-border-light shadow-xl

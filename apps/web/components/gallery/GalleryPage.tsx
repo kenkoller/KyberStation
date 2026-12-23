@@ -21,6 +21,8 @@ import { useRouter } from 'next/navigation';
 import { ShiftLightRail } from '@/components/layout/ShiftLightRail';
 import { AppPerfStrip } from '@/components/layout/AppPerfStrip';
 import { DataTicker } from '@/components/hud/DataTicker';
+import { useEditorLevelStore } from '@/stores/editorLevelStore';
+import { useTickerStore } from '@/stores/tickerStore';
 import { useUIStore, type ActiveTab, type GalleryView } from '@/stores/uiStore';
 import { playUISound } from '@/lib/uiSounds';
 import { GalleryAB } from './GalleryAB';
@@ -29,6 +31,7 @@ import { GalleryGridView } from './GalleryGridView';
 export function GalleryPage() {
   const galleryView = useUIStore((s) => s.galleryView);
 
+  const showTicker = useTickerStore((s) => s.on);
   return (
     <div className="flex flex-col h-screen bg-bg-primary text-text-primary overflow-hidden">
       <GalleryHeader />
@@ -44,17 +47,19 @@ export function GalleryPage() {
       {/* Footer chrome — same as /editor for visual continuity. */}
       <ShiftLightRail engineRef={{ current: null }} />
       <AppPerfStrip />
-      <div
-        className="shrink-0 border-t border-border-subtle bg-bg-deep/60 overflow-hidden"
-        style={{ height: 12 }}
-        aria-hidden="true"
-      >
-        <DataTicker
-          data={GALLERY_TICKER_MESSAGES}
-          speed={60}
-          className="h-full flex items-center pointer-events-none"
-        />
-      </div>
+      {showTicker && (
+        <div
+          className="shrink-0 border-t border-border-subtle bg-bg-deep/60 overflow-hidden"
+          style={{ height: 12 }}
+          aria-hidden="true"
+        >
+          <DataTicker
+            data={GALLERY_TICKER_MESSAGES}
+            speed={60}
+            className="h-full flex items-center pointer-events-none"
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -101,6 +106,8 @@ function GalleryHeader() {
   const goEditor = (tab: ActiveTab) => () => {
     playUISound('tab-switch');
     setActiveTab(tab);
+    // These sections are in the advanced editor only.
+    useEditorLevelStore.getState().setLevel('advanced', { remember: false });
     router.push('/editor');
   };
 

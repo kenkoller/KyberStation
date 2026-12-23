@@ -35,7 +35,7 @@
 // 2. Intentional: `pnpm vitest run -u tests/rendererGoldenHash/cardSnapshot`.
 // 3. Unintentional: bisect the commit that changed drawer output.
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { drawBackdrop } from '@/lib/sharePack/card/drawBackdrop';
 import { drawBlade } from '@/lib/sharePack/card/drawBlade';
 import { DEFAULT_LAYOUT, LAYOUT_CATALOG } from '@/lib/sharePack/card/cardLayout';
@@ -161,6 +161,14 @@ describe('drawBackdrop golden-hash', () => {
 
   // Cross-color check: backdrop wash is tinted by baseColor,
   // so different configs should produce different hashes.
+  it('the light card has a light middle', () => {
+    const { width, height } = DEFAULT_LAYOUT;
+    const canvas = createTestCanvas(width, height);
+    drawBackdrop(buildCardContext(canvas, OBI_WAN_BLUE, DEFAULT_LAYOUT, LIGHT_THEME));
+    const [r, g, b] = canvas.getContext('2d').getImageData(width / 2, Math.round(height * 0.42), 1, 1).data;
+    expect(Math.min(r!, g!, b!)).toBeGreaterThan(180);
+  });
+
   it('backdrop wash varies by baseColor', () => {
     const canvasBlue = createTestCanvas(
       DEFAULT_LAYOUT.width,
@@ -199,6 +207,13 @@ describe('drawBackdrop golden-hash', () => {
 // (capsule rasterizer + bloom mips), no text rendering involved.
 
 describe('drawBlade golden-hash', () => {
+  // Blades flicker at random; give every run the same flicker.
+  beforeEach(() => {
+    let seed = 1;
+    vi.spyOn(Math, 'random').mockImplementation(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
+  });
+  afterEach(() => { vi.restoreAllMocks(); });
+
   const configs: [string, BladeConfig][] = [
     ['obi-wan-blue', OBI_WAN_BLUE],
     ['vader-red', VADER_RED],
@@ -242,6 +257,11 @@ describe('drawBlade golden-hash', () => {
 
   // Theme composite mode: lighter vs source-over should differ.
   it('dark (lighter) vs light (source-over) produce different hashes', () => {
+    // On an empty canvas both modes give the same picture.
+    const fillGray = ({ ctx }: ReturnType<typeof buildCardContext>) => {
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, DEFAULT_LAYOUT.width, DEFAULT_LAYOUT.height);
+    };
     const canvasDark = createTestCanvas(
       DEFAULT_LAYOUT.width,
       DEFAULT_LAYOUT.height,
@@ -252,6 +272,7 @@ describe('drawBlade golden-hash', () => {
       DEFAULT_LAYOUT,
       DEFAULT_THEME,
     );
+    fillGray(cardDark);
     drawBlade(cardDark);
     const hashDark = hashCanvas(canvasDark);
 
@@ -265,6 +286,7 @@ describe('drawBlade golden-hash', () => {
       DEFAULT_LAYOUT,
       LIGHT_THEME,
     );
+    fillGray(cardLight);
     drawBlade(cardLight);
     const hashLight = hashCanvas(canvasLight);
 

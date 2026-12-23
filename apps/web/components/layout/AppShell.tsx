@@ -1,7 +1,8 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useBladeEngine } from '@/hooks/useBladeEngine';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useBladeControls } from '@/hooks/useBladeControls';
+import { useHistoryTracking } from '@/hooks/useHistoryTracking';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useTimelinePlayback } from '@/hooks/useTimelinePlayback';
 import { useDeviceMotion } from '@/hooks/useDeviceMotion';
@@ -36,6 +37,9 @@ import { VisualizationStack } from '@/components/editor/VisualizationStack';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { MainContent } from '@/components/layout/MainContent';
 import { MobileShell } from '@/components/layout/MobileShell';
+import { CompactDesignBar } from '@/components/layout/CompactDesignBar';
+import { SimpleEditor } from '@/components/simple/SimpleEditor';
+import { useEditorLevelStore } from '@/stores/editorLevelStore';
 import { SaberWizard } from '@/components/onboarding/SaberWizard';
 import { useWizardLink } from '@/hooks/useWizardLink';
 
@@ -122,6 +126,7 @@ function TabletShell({
           </button>
         </div>
       </header>
+      <CompactDesignBar />
 
       {/* ── Main Content ────────────────────────────────────────────────── */}
       <div id="main-content" className="flex-1 min-h-0 flex flex-col overflow-hidden">
@@ -202,37 +207,15 @@ interface CompactShellProps {
 
 function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel }: CompactShellProps) {
   const router = useRouter();
-  const { engineRef, toggle, triggerEffect, releaseEffect } = useBladeEngine();
+  const {
+    engineRef,
+    toggle: toggleWithAudio,
+    trigger: triggerEffectWithAudio,
+    release: releaseEffect,
+  } = useBladeControls(audio);
   const renderMode = useUIStore((s) => s.renderMode);
   const isOn = useBladeStore((s) => s.isOn);
   const ledCount = useBladeStore((s) => s.config.ledCount);
-
-  // Wrap toggle with audio
-  const toggleWithAudio = useCallback(() => {
-    const wasOn = useBladeStore.getState().isOn;
-    toggle();
-    if (wasOn) {
-      audio.playRetraction();
-    } else {
-      audio.playIgnition();
-    }
-  }, [toggle, audio]);
-
-  // Wrap effect triggers with audio
-  const triggerEffectWithAudio = useCallback((type: string) => {
-    triggerEffect(type);
-    const audioMap: Record<string, () => void> = {
-      clash: audio.playClash,
-      blast: audio.playBlast,
-      stab: audio.playStab,
-      lockup: audio.playLockup,
-      lightning: audio.playClash,
-      drag: audio.playLockup,
-      melt: audio.playLockup,
-      force: audio.playSwing,
-    };
-    audioMap[type]?.();
-  }, [triggerEffect, audio]);
 
   // ── Pixel buffer for VisualizationStack (tablet layout) ──
   // Same pattern as WorkbenchLayout: capture the engine's live Uint8Array once after
@@ -303,6 +286,9 @@ export function AppShell() {
   useAurebesh();
   usePauseSystem();
   usePresetListSync();
+  // Here rather than in one editor, so changing level keeps the undo steps.
+  useHistoryTracking();
+  const level = useEditorLevelStore((s) => s.level);
   const setSidebarWidth = useUIStore((s) => s.setSidebarWidth);
   const setMotionSim = useBladeStore((s) => s.setMotionSim);
 
@@ -359,6 +345,8 @@ export function AppShell() {
     });
     return unsub;
   }, [audio]);
+
+  if (level === 'simple') return <SimpleEditor audio={audio} />;
 
   // ─── Desktop Layout ───
   // WorkbenchLayout owns the desktop BladeEngine — one simulation, one rAF

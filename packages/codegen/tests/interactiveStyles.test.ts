@@ -3,7 +3,7 @@
 // Plays the same motion, sound and clashes to an engine style and to its
 // generated code, then compares the two blades.
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { createStyle } from '../../engine/src/styles/index.js';
 import type { StyleContext } from '../../engine/src/types.js';
 import { EffectManager, PROFFIE_MAX, evaluateTemplateString } from '@kyberstation/template-eval';
@@ -324,12 +324,15 @@ describe('frequency', () => {
 
 describe('comet', () => {
   it('streaks to the tip on a flick and not on a slow swing', () => {
+    // No stars: a bright one would be mistaken for the streak.
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const at = (ms: number, swing: number) => play('comet', 1000 + ms, (t) => ({ swing: t >= 1000 ? swing : 0 }), 20);
     for (const side of ['preview', 'saber'] as const) {
       expect(brightest(at(80, 0.6)[side])).toBeLessThan(0.4);
       expect(brightest(at(300, 0.6)[side])).toBeGreaterThan(0.4);
       expect(total(meanOf(at(150, 0.6)[side]))).toBeGreaterThan(2 * total(meanOf(at(150, 0.2)[side])));
     }
+    random.mockRestore();
   });
 });
 

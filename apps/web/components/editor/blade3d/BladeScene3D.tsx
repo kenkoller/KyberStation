@@ -7,8 +7,7 @@
 // Features:
 //   - Per-LED color accuracy (same data as the 2D canvas)
 //   - Polycarbonate diffusion simulation (Gaussian blur along blade)
-//   - Ignition/retraction animation via extendProgress uniform
-//   - Additive bloom glow via HDR emissive intensity
+//   - Halo from the bloom pass
 //   - Orbit controls for rotation (click + drag)
 //   - Mouse interaction (Phase 2C):
 //     - Click on blade → clash at that LED position
@@ -22,8 +21,8 @@
 'use client';
 
 import { useRef, useMemo, useCallback, useEffect } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Environment, Lightformer, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useBladeStore } from '../../../stores/bladeStore';
@@ -31,12 +30,13 @@ import { useMouseSwing } from '../../../hooks/useMouseSwing';
 import { createBladeGeometry, createBladeTipGeometry } from './BladeGeometry';
 import {
   createBladeMaterial,
-  createLedTexture,
   updateLedTexture,
   getLedTextureFromMaterial,
+  setBladeMaterialLook,
 } from './BladeMaterial';
 import { createHiltGeometry3D, createHiltMaterial } from './HiltGeometry3D';
 import { BladePostProcessing } from './postprocessing';
+import { useBladeLookStore } from '../../../stores/bladeLookStore';
 import { useAccessibilityStore } from '../../../stores/accessibilityStore';
 import { useBreakpoint } from '../../../hooks/useBreakpoint';
 
@@ -153,60 +153,6 @@ export function updateDragAccumulator(
   return false;
 }
 
-// ─── Glow Shell ─
-// A slightly larger, more transparent copy of the blade for outer glow
-
-function createGlowMaterial(ledCount: number): THREE.ShaderMaterial {
-  const vertexShader = /* glsl */ `
-    varying vec2 vUv;
-    varying vec3 vNormal;
-    void main() {
-      vUv = uv;
-      vNormal = normalize(normalMatrix * normal);
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }
-  `;
-
-  const fragmentShader = /* glsl */ `
-    uniform sampler2D uLedTexture;
-    uniform float uExtendProgress;
-
-    varying vec2 vUv;
-    varying vec3 vNormal;
-
-    void main() {
-      float v = vUv.y;
-      if (v > uExtendProgress) discard;
-
-      vec3 ledColor = texture2D(uLedTexture, vec2(clamp(v, 0.0, 1.0), 0.5)).rgb;
-
-      // Fresnel edge glow — bright at glancing angles
-      float fresnel = 1.0 - abs(dot(normalize(vNormal), vec3(0.0, 0.0, 1.0)));
-      float glow = pow(fresnel, 1.5) * 0.6;
-
-      // Tip fade
-      float tipFade = clamp((uExtendProgress - v) / 0.05, 0.0, 1.0);
-
-      gl_FragColor = vec4(ledColor * 1.8, glow * tipFade);
-    }
-  `;
-
-  const ledTexture = createLedTexture(ledCount);
-
-  return new THREE.ShaderMaterial({
-    vertexShader,
-    fragmentShader,
-    uniforms: {
-      uLedTexture: { value: ledTexture },
-      uExtendProgress: { value: 1.0 },
-    },
-    transparent: true,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-}
-
 // ─── Emitter Glow ─
 // Point light at the hilt junction that tints the hilt area
 
@@ -240,7 +186,7 @@ function HiltMesh() {
 }
 
 // ─── Blade Mesh ─
-// The core blade with per-LED emissive + outer glow shell
+// The blade; the halo around it comes from the bloom pass
 
 interface BladeMeshProps {
   engineRef: React.RefObject<BladeEngine | null>;
@@ -250,53 +196,37 @@ interface BladeMeshProps {
 
 function BladeMesh({ engineRef, ledCount, bladeLength }: BladeMeshProps) {
   const bladeRef = useRef<THREE.Mesh>(null);
-  const glowRef = useRef<THREE.Mesh>(null);
   const emitterColorRef = useRef(new THREE.Color(0, 0, 0));
 
   // Create geometries
   const bladeGeo = useMemo(
-    () => createBladeGeometry({ ledCount, length: bladeLength, radialSegments: 16 }),
+    () => createBladeGeometry({ ledCount, length: bladeLength, radialSegments: 32, cappedTip: false }),
     [ledCount, bladeLength],
   );
 
   const tipGeo = useMemo(
-    () => createBladeTipGeometry({ ledCount, length: bladeLength, radialSegments: 16, radius: 0.018 }),
-    [ledCount, bladeLength],
-  );
-
-  const glowGeo = useMemo(
-    () => createBladeGeometry({ ledCount, length: bladeLength, radialSegments: 16, radius: 0.028 }),
+    () => createBladeTipGeometry({ ledCount, length: bladeLength, radialSegments: 32, radius: 0.018 }),
     [ledCount, bladeLength],
   );
 
   // Create materials
   const bladeMat = useMemo(
-    () => createBladeMaterial({ ledCount, emissiveIntensity: 2.5, diffusionRadius: 1.5 }),
+    () => createBladeMaterial({ ledCount, diffusionRadius: 1.5 }),
     [ledCount],
   );
+  const look = useBladeLookStore((s) => s.look);
+  useEffect(() => setBladeMaterialLook(bladeMat, look), [bladeMat, look]);
 
-  const glowMat = useMemo(
-    () => createGlowMaterial(ledCount),
-    [ledCount],
-  );
-
-  // Per-frame: upload LED buffer to both materials' textures
+  // Per-frame: upload the LED buffer to the material's texture
   useFrame(() => {
     const engine = engineRef.current;
     if (!engine) return;
 
     const pixels = engine.getPixels();
-    const extendProgress = engine.extendProgress;
 
     // Update blade material
     const bladeTexture = getLedTextureFromMaterial(bladeMat);
     updateLedTexture(bladeTexture, pixels, ledCount);
-    bladeMat.uniforms.uExtendProgress.value = extendProgress;
-
-    // Update glow material (shares the same LED data)
-    const glowTexture = glowMat.uniforms.uLedTexture.value as THREE.DataTexture;
-    updateLedTexture(glowTexture, pixels, ledCount);
-    glowMat.uniforms.uExtendProgress.value = extendProgress;
 
     // Update emitter color from the first few LEDs
     if (pixels.length >= 3) {
@@ -313,11 +243,9 @@ function BladeMesh({ engineRef, ledCount, bladeLength }: BladeMeshProps) {
     return () => {
       bladeGeo.dispose();
       tipGeo.dispose();
-      glowGeo.dispose();
       bladeMat.dispose();
-      glowMat.dispose();
     };
-  }, [bladeGeo, tipGeo, glowGeo, bladeMat, glowMat]);
+  }, [bladeGeo, tipGeo, bladeMat]);
 
   return (
     <group>
@@ -327,9 +255,6 @@ function BladeMesh({ engineRef, ledCount, bladeLength }: BladeMeshProps) {
       {/* Blade tip */}
       <mesh geometry={tipGeo} material={bladeMat} />
 
-      {/* Outer glow shell */}
-      <mesh ref={glowRef} geometry={glowGeo} material={glowMat} />
-
       {/* Emitter point light */}
       <EmitterGlow color={emitterColorRef.current} intensity={0.5} />
     </group>
@@ -338,6 +263,41 @@ function BladeMesh({ engineRef, ledCount, bladeLength }: BladeMeshProps) {
 
 // ─── Scene Driver ─
 // Manages the full 3D scene inside the R3F Canvas
+
+/** Metal only looks like metal with something to reflect: two soft lights. */
+function Reflections() {
+  return (
+    <Environment resolution={64} frames={1}>
+      <Lightformer intensity={3} position={[0, 4, 2]} scale={[8, 2, 1]} />
+      <Lightformer intensity={0.8} position={[0, -1, 5]} scale={[8, 3, 1]} />
+    </Environment>
+  );
+}
+
+const HILT_LENGTH = 0.16;
+/** Narrow, like a long lens, so the near end doesn't look fatter. */
+const CAMERA_FOV = 12;
+
+/**
+ * Stand where the whole saber fits, slightly above it and to one side.
+ * Runs when the panel changes shape, and otherwise leaves the camera alone.
+ */
+function FrameSaber({ bladeLength }: { bladeLength: number }) {
+  const camera = useThree((s) => s.camera);
+  const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
+  useEffect(() => {
+    const distance = cameraDistance(bladeLength, aspect);
+    camera.position.set(distance * 0.12, distance * 0.16, distance);
+    camera.lookAt(0, 0, 0);
+  }, [camera, aspect, bladeLength]);
+  return null;
+}
+
+/** How far away the saber, lying across the view, just fits with some room. */
+export function cameraDistance(bladeLength: number, aspect: number): number {
+  const half = ((bladeLength + HILT_LENGTH) / 2) * 1.15;
+  return half / (Math.tan((CAMERA_FOV * Math.PI) / 360) * aspect) + 0.1;
+}
 
 interface SceneDriverProps {
   engineRef: React.RefObject<BladeEngine | null>;
@@ -450,8 +410,13 @@ function SceneDriver({
   return (
     <>
       {/* Scene lighting — minimal, blade is self-luminous */}
-      <ambientLight intensity={0.05} />
+      <directionalLight position={[0.5, 2, 1.5]} intensity={1} />
+      <Reflections />
+      <FrameSaber bladeLength={bladeLength} />
 
+      {/* The saber is built upright; lay it down, hilt on the left as in the
+          2D view, with its middle at the center of the view. */}
+      <group rotation={[0, 0, -Math.PI / 2]} position={[-(bladeLength - HILT_LENGTH) / 2, 0, 0]}>
       {/* Blade mesh group — interactive */}
       <group
         onPointerDown={handlePointerDown as unknown as (e: unknown) => void}
@@ -467,6 +432,7 @@ function SceneDriver({
 
       {/* Hilt mesh (LatheGeometry from SVG profile) */}
       <HiltMesh />
+      </group>
 
       {/* Camera controls — Phase 2C: rotateSpeed tuned slightly below the
           drei default of 1.0 so casual drags don't whip the camera around
@@ -477,8 +443,8 @@ function SceneDriver({
         enablePan={false}
         enableZoom={true}
         minDistance={0.5}
-        maxDistance={3.0}
-        target={[0, bladeLength * 0.4, 0]}
+        maxDistance={12}
+        target={[0, 0, 0]}
         autoRotate={false}
         rotateSpeed={ORBIT_ROTATE_SPEED}
       />
@@ -545,16 +511,15 @@ export function BladeScene3D({
     >
       <Canvas
         camera={{
-          position: [0.5, 0.4, 0.8],
-          fov: 40,
+          fov: CAMERA_FOV,
           near: 0.01,
-          far: 10,
+          far: 20,
         }}
         gl={{
           antialias: true,
           alpha: true,
-          toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.2,
+          // The blade shader already fits its colors to the screen.
+          toneMapping: THREE.NoToneMapping,
         }}
         style={{ background: 'transparent' }}
       >

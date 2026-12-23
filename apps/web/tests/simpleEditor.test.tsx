@@ -1,0 +1,195 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { generateStyleCode } from '@kyberstation/codegen';
+import { decodeGlyphToConfig, encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
+
+const mocks = vi.hoisted(() => ({
+  toggle: vi.fn(), trigger: vi.fn(), release: vi.fn(), replayIgnition: vi.fn(),
+}));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@/hooks/useBladeControls', () => ({
+  useBladeControls: () => ({ engineRef: { current: { replayIgnition: mocks.replayIgnition } }, ...mocks }),
+}));
+vi.mock('@/components/simple/SimpleStage', () => ({ SimpleStage: () => null }));
+vi.mock('@/components/simple/LookThumb', () => ({ LookThumb: () => null }));
+
+import { SimpleEditor } from '@/components/simple/SimpleEditor';
+import { useHistoryTracking } from '@/hooks/useHistoryTracking';
+import { advancedParts, changesBlade, nameAfterEdit, swingReaction, withSwingReaction } from '@/lib/simple/design';
+import { IGNITIONS, SHELVES, SPEEDS } from '@/lib/simple/looks';
+import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
+import { savedEditorLevel, useEditorLevelStore } from '@/stores/editorLevelStore';
+import { useHistoryStore } from '@/stores/historyStore';
+import { useSaberProfileStore } from '@/stores/saberProfileStore';
+import { useUserPresetStore } from '@/stores/userPresetStore';
+
+const design = () => useBladeStore.getState().config;
+const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+const openTab = (name: string) => fireEvent.click(screen.getByRole('tab', { name }));
+
+function Editor() {
+  useHistoryTracking();
+  return <SimpleEditor audio={{ muted: true, toggleMute: vi.fn() } as never} />;
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.clearAllMocks();
+  useBladeStore.setState(useBladeStore.getInitialState(), true);
+  useHistoryStore.getState().clearHistory();
+  useUserPresetStore.setState({ presets: [] });
+  useSaberProfileStore.setState({ profiles: [], activeProfileId: null });
+  useEditorLevelStore.setState({ level: 'simple' });
+});
+afterEach(cleanup);
+
+describe('which editor opens', () => {
+  it('new visitors get Simple', () => expect(savedEditorLevel()).toBe('simple'));
+  it.each(['kyberstation-splash-seen', 'kyberstation-onboarding-complete'])('people with %s keep Advanced', (key) => {
+    localStorage.setItem(key, 'true');
+    expect(savedEditorLevel()).toBe('advanced');
+  });
+  it('the choice is remembered, unless told not to', () => {
+    useEditorLevelStore.getState().setLevel('advanced', { remember: false });
+    expect(savedEditorLevel()).toBe('simple');
+    useEditorLevelStore.getState().setLevel('advanced');
+    expect(savedEditorLevel()).toBe('advanced');
+  });
+});
+
+describe('what Simple offers really exports', () => {
+  const code = (c: Parameters<typeof generateStyleCode>[0]) => generateStyleCode(c, { comments: false });
+  const vader = SHELVES[0].looks[1].config;
+
+  it('every look has its own code', () => {
+    const all = SHELVES.flatMap((s) => s.looks.map((l) => code(l.config)));
+    expect(new Set(all).size).toBe(all.length);
+  });
+  it('every ignition and speed changes the code', () => {
+    const all = IGNITIONS.map((i) => code({ ...vader, ignition: i.id }));
+    expect(new Set(all).size).toBe(IGNITIONS.length);
+    expect(new Set(SPEEDS.map((s) => code({ ...vader, ignitionMs: s.ms }))).size).toBe(SPEEDS.length);
+  });
+  it('swing reactions change the code, survive a share link and can be taken off', () => {
+    for (const reaction of ['brighter', 'color'] as const) {
+      const next = withSwingReaction(vader, reaction);
+      expect(swingReaction(next)).toBe(reaction);
+      expect(code(next)).not.toBe(code(vader));
+      expect(code(decodeGlyphToConfig(encodeGlyphFromConfig(next)))).toBe(code(next));
+      expect(code(withSwingReaction(next, 'none'))).toBe(code(withSwingReaction(vader, 'none')));
+    }
+  });
+  it('knows when a style ignores the blade color', () => {
+    expect(changesBlade({ ...vader, style: 'prism' }, { baseColor: { r: 1, g: 2, b: 3 } })).toBe(false);
+    expect(changesBlade({ ...vader, style: 'stable' }, { baseColor: { r: 1, g: 2, b: 3 } })).toBe(true);
+  });
+});
+
+describe('names', () => {
+  it('an edited film blade becomes "My blade"; a name someone chose stays', () => {
+    expect(nameAfterEdit('Yoda', new Set())).toBe('My blade');
+    expect(nameAfterEdit('Some preset', new Set(['Some preset']))).toBe('My blade');
+    expect(nameAfterEdit("Kim's blade", new Set())).toBe("Kim's blade");
+  });
+});
+
+describe('SimpleEditor', () => {
+  it('opens a look, marks it and keeps the LED count', () => {
+    useBladeStore.getState().updateConfig({ ledCount: 128 });
+    render(<Editor />);
+    press(/^Vader/);
+    expect(design()).toMatchObject({ name: 'Vader', ledCount: 128 });
+    expect(screen.getByRole('button', { name: /^Vader/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(mocks.replayIgnition).toHaveBeenCalled();
+  });
+
+  it('changes a color, and Undo brings the design back', async () => {
+    render(<Editor />);
+    press(/^Vader/);
+    act(() => { fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true }); });
+    expect(design().name).toBe(DEFAULT_CONFIG.name);
+    openTab('Color');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Green' })[0]);
+    expect(design()).toMatchObject({ name: 'My blade', baseColor: { r: 20, g: 255, b: 20 } });
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Undo' }).disabled).toBe(false));
+    press('Undo');
+    expect(design()).toEqual(DEFAULT_CONFIG);
+  });
+
+  it('holds a lockup for as long as the button is down', () => {
+    render(<Editor />);
+    const hold = screen.getByRole('button', { name: 'Hold for lockup' });
+    fireEvent.pointerDown(hold);
+    expect(mocks.trigger).toHaveBeenCalledWith('lockup');
+    expect(mocks.release).not.toHaveBeenCalled();
+    fireEvent.pointerUp(hold);
+    fireEvent.pointerLeave(hold);
+    expect(mocks.release).toHaveBeenCalledExactlyOnceWith('lockup');
+  });
+
+  it('saves under a name, and offers to replace one with the same name', () => {
+    render(<Editor />);
+    const save = (button: string) => {
+      press('Save');
+      fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Mine' } });
+      fireEvent.click(within(button));
+    };
+    const within = (button: string) =>
+      [...screen.getByRole('dialog').querySelectorAll('button')].find((b) => b.textContent === button)!;
+    save('Save');
+    expect(useUserPresetStore.getState().presets.map((p) => p.name)).toEqual(['Mine']);
+    expect(screen.getByRole('region', { name: 'My blades' })).toBeTruthy();
+    act(() => useBladeStore.getState().updateConfig({ style: 'fire' }));
+    save('Replace it');
+    expect(useUserPresetStore.getState().presets).toHaveLength(1);
+    expect(useUserPresetStore.getState().presets[0].config.style).toBe('fire');
+    save('Keep both');
+    expect(useUserPresetStore.getState().presets).toHaveLength(2);
+  });
+
+  it('says so when a design runs pasted code, instead of offering dead controls', () => {
+    act(() => useBladeStore.getState().updateConfig({ importedRawCode: 'StylePtr<Blue>()' }));
+    render(<Editor />);
+    openTab('Color');
+    expect(screen.queryByRole('button', { name: 'Green' })).toBeNull();
+    press('Open Advanced');
+    expect(useEditorLevelStore.getState().level).toBe('advanced');
+  });
+
+  it('finds other advanced settings', () => {
+    const { config, topology } = useBladeStore.getState();
+    expect(advancedParts(config, topology)).toBeNull();
+    expect(advancedParts({ ...config, dualModeIgnition: true }, topology)).toBe('settings');
+  });
+
+  it('asks for the saber once, at the last step', () => {
+    render(<Editor />);
+    openTab('Put it on my saber');
+    expect(screen.queryByRole('button', { name: 'Open the SD card' })).toBeNull();
+    press('89sabers V3.9-BT');
+    expect(useSaberProfileStore.getState().profiles).toHaveLength(0);
+    press('Open the SD card');
+    expect(useSaberProfileStore.getState().getActiveProfile()?.hardwareProfileId).toBe('89sabers-v3.9-bt');
+    expect(screen.getByRole('dialog', { name: 'Copy to your SD card' })).toBeTruthy();
+  });
+
+  it('downloads a config.h made for the chosen saber', async () => {
+    let file: Blob | undefined;
+    URL.createObjectURL = vi.fn((b: Blob) => ((file = b), 'blob:x')) as never;
+    URL.revokeObjectURL = vi.fn();
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    render(<Editor />);
+    press(/^Vader/);
+    openTab('Put it on my saber');
+    press('89sabers V3.9');
+    press('Download the file');
+    const text = await new Promise<string>((done) => {
+      const reader = new FileReader();
+      reader.onload = () => done(String(reader.result));
+      reader.readAsText(file!);
+    });
+    expect(text).toContain('Preset presets[]');
+    expect(text).toContain('"vader"');
+  });
+});

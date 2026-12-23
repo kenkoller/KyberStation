@@ -1,5 +1,6 @@
 'use client';
 
+import { BladeLookSwitch } from '@/components/shared/BladeLookSwitch';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBladeEngine } from '@/hooks/useBladeEngine';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
@@ -21,7 +22,6 @@ import { usePerformanceTier } from '@/hooks/usePerformanceTier';
 import { useAurebesh } from '@/hooks/useAurebesh';
 import { usePauseSystem } from '@/hooks/usePauseSystem';
 import { usePresetListSync } from '@/hooks/usePresetListSync';
-import { useHistoryTracking } from '@/hooks/useHistoryTracking';
 import { useWizardLink } from '@/hooks/useWizardLink';
 import { ShareButton } from '@/components/layout/ShareButton';
 import { UndoRedoButtons } from '@/components/layout/UndoRedoButtons';
@@ -45,6 +45,8 @@ import { SaberProfileSwitcher } from '@/components/editor/SaberProfileSwitcher';
 // layout. DesignPanel owns everything now via ReorderableSections.
 import { FullscreenPreview, FullscreenButton } from '@/components/editor/FullscreenPreview';
 import { DataTicker } from '@/components/hud/DataTicker';
+import { EditorLevelSwitch } from '@/components/shared/EditorLevelSwitch';
+import { useTickerStore } from '@/stores/tickerStore';
 import { CornerBrackets } from '@/components/hud/CornerBrackets';
 import { CanvasSkeleton } from '@/components/shared/Skeleton';
 import { CommandPalette } from '@/components/shared/CommandPalette';
@@ -178,7 +180,6 @@ export function WorkbenchLayout() {
   useAurebesh();
   usePauseSystem();
   usePresetListSync();
-  useHistoryTracking();
   // Hardware Preview (the "HW" toggle) is resolved inside useBladeEngine
   // together with the board-driven render mode — see lib/engineRenderMode.
 
@@ -265,10 +266,7 @@ export function WorkbenchLayout() {
   // Pattern: every 4th slot gets a live entry, then trailing live
   // entries flush at the end. Result: live data is spread through the
   // loop rather than clumped in one spot.
-  // Phase 1.5r: view-controls JSX shared between CanvasLayout's
-  // BLADE PREVIEW PanelHeader (primary) and the absolute fallback
-  // overlay (for 3D / StateGrid modes where CanvasLayout isn't
-  // mounted). Memoised on the state each button reads.
+  // View controls for CanvasLayout's BLADE PREVIEW header.
   const viewControlsNode = useMemo(
     () => (
       <>
@@ -325,6 +323,7 @@ export function WorkbenchLayout() {
             3D
           </button>
         </div>
+        <BladeLookSwitch />
         {/* Hardware Preview toggle — generates ProffieOS code from current
             config and feeds it through template-eval for pixel-accurate
             rendering. Lets users verify visualizer matches real hardware. */}
@@ -346,6 +345,7 @@ export function WorkbenchLayout() {
     [showStateGrid, toggleStateGrid, bladeView3D, toggleBladeView3D, hardwarePreview, toggleHardwarePreview, kbdFor],
   );
 
+  const showTicker = useTickerStore((s) => s.on);
   const tickerMessages = useMemo(() => {
     const live = [
       `SECTION · ${activeSection.toUpperCase()}`,
@@ -1073,6 +1073,8 @@ export function WorkbenchLayout() {
           >
             ⚙
           </HeaderButton>
+
+          <EditorLevelSwitch />
         </div>
       </header>
 
@@ -1161,35 +1163,6 @@ export function WorkbenchLayout() {
           <div className="h-full relative">
             {!engineReady ? (
               <CanvasSkeleton className="h-full" />
-            ) : bladeView3D ? (
-              <BladeScene3D
-                engineRef={engineRef}
-                className="h-full"
-                // Phase 2C — engine.triggerEffect is fired inside SceneDriver
-                // with a precise blade-position. These callbacks only play
-                // the audio side-effect + emit an effect-log entry, so we
-                // call the bare audio helper instead of triggerEffectWithAudio
-                // (which would double-trigger the engine effect).
-                onBladeClick={(_ledIndex, _position) => {
-                  audio.playClash();
-                  useBladeStore.getState().addEffectLog(
-                    `${new Date().toLocaleTimeString()}: CLASH`,
-                  );
-                }}
-                onBladeHold={(_ledIndex, _position) => {
-                  audio.playLockup();
-                  useBladeStore.getState().addEffectLog(
-                    `${new Date().toLocaleTimeString()}: LOCKUP`,
-                  );
-                }}
-                onDragRetract={() => {
-                  audio.playRetraction();
-                  useBladeStore.getState().setIsOn(false);
-                  useBladeStore.getState().addEffectLog(
-                    `${new Date().toLocaleTimeString()}: RETRACTION (drag)`,
-                  );
-                }}
-              />
             ) : (
               <CanvasLayout
                 engineRef={engineRef}
@@ -1199,6 +1172,36 @@ export function WorkbenchLayout() {
                 onTriggerEffect={triggerEffectWithAudio}
                 onReleaseEffect={releaseEffect}
                 viewControls={viewControlsNode}
+                bladeView={bladeView3D ? (
+                  <BladeScene3D
+                    engineRef={engineRef}
+                    className="h-full"
+                    // Phase 2C — engine.triggerEffect is fired inside SceneDriver
+                    // with a precise blade-position. These callbacks only play
+                    // the audio side-effect + emit an effect-log entry, so we
+                    // call the bare audio helper instead of triggerEffectWithAudio
+                    // (which would double-trigger the engine effect).
+                    onBladeClick={(_ledIndex, _position) => {
+                      audio.playClash();
+                      useBladeStore.getState().addEffectLog(
+                        `${new Date().toLocaleTimeString()}: CLASH`,
+                      );
+                    }}
+                    onBladeHold={(_ledIndex, _position) => {
+                      audio.playLockup();
+                      useBladeStore.getState().addEffectLog(
+                        `${new Date().toLocaleTimeString()}: LOCKUP`,
+                      );
+                    }}
+                    onDragRetract={() => {
+                      audio.playRetraction();
+                      useBladeStore.getState().setIsOn(false);
+                      useBladeStore.getState().addEffectLog(
+                        `${new Date().toLocaleTimeString()}: RETRACTION (drag)`,
+                      );
+                    }}
+                  />
+                ) : undefined}
               />
             )}
             {/* Pixel debug overlay — CanvasLayout (2D) is the only mode now,
@@ -1398,17 +1401,19 @@ export function WorkbenchLayout() {
        * slower drift reads as "environmental" rather than "breaking
        * news." Pure decorative chrome; no interactive content.
        * ════════════════════════════════════════════════════ */}
-      <div
-        className="shrink-0 border-t border-border-subtle bg-bg-deep/60 overflow-hidden"
-        style={{ height: 18 }}
-        aria-hidden="true"
-      >
-        <DataTicker
-          data={tickerMessages}
-          speed={60}
-          className="h-full flex items-center pointer-events-none"
-        />
-      </div>
+      {showTicker && (
+        <div
+          className="shrink-0 border-t border-border-subtle bg-bg-deep/60 overflow-hidden"
+          style={{ height: 18 }}
+          aria-hidden="true"
+        >
+          <DataTicker
+            data={tickerMessages}
+            speed={60}
+            className="h-full flex items-center pointer-events-none"
+          />
+        </div>
+      )}
 
       {/* ════════════════════════════════════════════════════
        * FULLSCREEN PREVIEW — portal-style fixed overlay

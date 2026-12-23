@@ -326,7 +326,17 @@ describe('getBundleDeliverability', () => {
 
   it('empty bundle falls back to a default config instead of throwing', () => {
     const report = getBundleDeliverability([], 'proffie_runtime');
-    expect(report.knobs).toHaveLength(16);
+    expect(report.knobs).toHaveLength(17);
+  });
+
+  it('says a swing reaction needs a compiled file', () => {
+    const config = { ...defaultConfig(), motionSwingBrighten: 45 };
+    const swing = (target: 'proffie_runtime' | 'proffie') =>
+      getDeliverability(config, target).knobs.find((k) => k.knob === 'swingReaction')!.capability;
+    expect(swing('proffie_runtime')).toBe('dropped-silently');
+    expect(swing('proffie')).toBe('deliverable');
+    expect(customizedKnobs(config).has('swingReaction')).toBe(true);
+    expect(customizedKnobs(defaultConfig()).has('swingReaction')).toBe(false);
   });
 
   it('reports the worst capability per knob and says how many presets it applies to', () => {

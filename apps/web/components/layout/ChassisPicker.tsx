@@ -374,8 +374,7 @@ function PasteView({ initialText, onSave, onBack }: PasteViewProps) {
  *     no `hardwareProfileId` set yet).
  *
  * Not shown automatically on app mount — the StatusBar chip's visible
- * "NOT SET" warning state is the discovery surface, so the picker
- * doesn't compete with `OnboardingFlow` for the first-run moment.
+ * "NOT SET" warning state is the discovery surface.
  */
 export function ChassisPicker() {
   const isOpen = useChassisPickerStore((s) => s.isOpen);

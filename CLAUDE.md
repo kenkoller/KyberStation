@@ -333,13 +333,15 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 
 ## Current State (2026-12-22 — deep-dive sprint)
 
-**Release work: [`docs/RELEASE_PLAN.md`](docs/RELEASE_PLAN.md) (waiting for approval).** Then [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md) (plan and decisions waiting on Ken) and [`docs/archive/SESSION_LEARNINGS_2026-12-22.md`](docs/archive/SESSION_LEARNINGS_2026-12-22.md). Treat this section as a snapshot and re-verify against the code before relying on it.
+**Release work: [`docs/RELEASE_PLAN.md`](docs/RELEASE_PLAN.md) (approved; its Status line says what is done).** Then [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md) (plan and decisions waiting on Ken) and [`docs/archive/SESSION_LEARNINGS_2026-12-22.md`](docs/archive/SESSION_LEARNINGS_2026-12-22.md). Treat this section as a snapshot and re-verify against the code before relying on it.
 
 **Releases** (detail in CHANGELOG.md). Latest tag is **v0.23.1** (2026-05-17). `main` carries two untagged sprints, September and December 2026 — see CHANGELOG `[Unreleased]`.
 
 **How the pieces fit now:**
 - **ProffieOS source is the reference, not our interpreter.** Codegen and template-eval once shared the same misreadings, so previews and tests agreed while the saber didn't. Check a template against ProffieOS, then run `scripts/compile-check/run.sh` (real ARM toolchain, ProffieOS 7.12; also a CI job). With a local clone: `PROFFIEOS_SRC=<repo> WORK_DIR=<dir> JOBS=2`.
+- **Two editors, one design:** `editorLevelStore` picks Simple (`components/simple/`, the default for new visitors) or Advanced (`WorkbenchLayout` / `CompactShell`). `AppShell` mounts one of them, so one engine runs. Simple may only offer what reaches the exported code; `tests/simpleEditor.test.tsx` checks its looks, ignitions, speeds and swing reactions.
 - **Render mode** is decided in `apps/web/lib/engineRenderMode.ts`. Hardware Preview (template-eval running the generated code) is on by default; ignition and retraction are drawn from the engine's masks. Desktop runs one `BladeEngine` (`WorkbenchLayout`); `CompactShell` owns it on tablet and mobile.
+- **Blade drawing:** `apps/web/lib/blade/light.ts` is the only light model (looks `eye` and `camera`), used by BladeCanvas, MiniSaber, share cards and GIFs; `blade3d/BladeMaterial.ts` repeats its steps in a shader. It may change how light glows, never which LEDs are lit or their color.
 - **Preview vs. ProffieOS:** `scripts/preview-check/run.sh [filter]` renders styles with ProffieOS's own classes and lists the differences. Run it after touching template-eval or codegen; sparks and flames differ by chance.
 - **Motion styles** (`packages/codegen/src/motionStyles.ts` + `FrameStyle` in the engine) must react the same in both; `interactiveStyles.test.ts` plays the same motion to each. The 13 blades from Duality to Light Painter were approved on a saber first; keep their numbers. A clash carries a strength in g (`EffectParams.strength`, random when left out). `getColor` gets time in **ms**.
 - **Exports carry their design** in a `/* KyberStation design … */` comment (`designComment.ts`); `lib/import/savedDesign.ts` restores it unless the code was edited.
@@ -347,7 +349,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **config.h for a chassis** is built only by `apps/web/lib/chassisConfig.ts` (code panel and Card Writer). Each preset needs exactly `NUM_BLADES` styles; `padPresetStyles()` handles it.
 - **Raw URLs** (`fetch`, workers, share links) go through `apps/web/lib/basePath.ts`, or they 404 under `/KyberStation`.
 - **Card writes** back up and verify first, and stop if the backup fails (`backupFilesBeforeWrite`). Runtime presets write `presets.ini` + an identical `presets.tmp`.
-- **Delivery path per chassis:** `recommendedDelivery` / `customFirmware` in `packages/hardware-profiles`, read by onboarding, the chassis picker, the Flash panel and the Card Writer.
+- **Delivery path per chassis:** `recommendedDelivery` / `customFirmware` in `packages/hardware-profiles`, read by the chassis picker, the Flash panel and the Card Writer.
 - **Codegen gates:** golden `.cpp` fixtures are compared byte for byte; regenerate with `KYBERSTATION_WRITE_FIXTURES=1` when output changes on purpose. Templates whose arguments all have defaults need `Name<>` (`EMPTY_BRACKET_TEMPLATES`). `Sin<>` takes RPM. `TrConcat` needs a color between transitions.
 
 **Hardware delivery status:**

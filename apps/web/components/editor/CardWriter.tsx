@@ -134,12 +134,17 @@ function chassisPrefersRuntime(): boolean {
 
 // ─── Component ───
 
-export function CardWriter() {
+interface CardWriterProps {
+  /** Start on this board and export only the open design, not the preset list. */
+  onlyOpenDesignFor?: BoardId;
+}
+
+export function CardWriter({ onlyOpenDesignFor }: CardWriterProps = {}) {
   const config = useBladeStore((s) => s.config);
 
   // Board selection — chassis-aware default (see chassisPrefersRuntime)
   const [boardId, setBoardId] = useState<BoardId>(() =>
-    chassisPrefersRuntime() ? 'proffie_runtime' : 'proffie',
+    onlyOpenDesignFor ?? (chassisPrefersRuntime() ? 'proffie_runtime' : 'proffie'),
   );
 
   // Preset selection — the current config is always an option
@@ -228,6 +233,7 @@ export function CardWriter() {
 
   // Resolve which entries to use: active card config > preset list > current editor config
   const resolvedEntries = useMemo(() => {
+    if (onlyOpenDesignFor) return null;
     // Prefer active profile's active card config
     if (activeProfileId) {
       const profile = profiles.find((p) => p.id === activeProfileId);
@@ -255,7 +261,7 @@ export function CardWriter() {
       }));
     }
     return null; // Will use current editor config
-  }, [activeProfileId, profiles, presetListEntries]);
+  }, [onlyOpenDesignFor, activeProfileId, profiles, presetListEntries]);
 
   /** The chosen presets as designed. Exports go through `buildExportPresets`. */
   const listPresets = useCallback((): ExportPreset[] => {

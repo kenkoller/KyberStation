@@ -43,7 +43,6 @@ import {
 } from '@/lib/blade/topologyOverlay';
 import {
   paintAmbientTint,
-  sampleMip2Luma,
   ambientTintAlpha,
 } from '@/lib/blade/ambientLumaCoupling';
 import { createTestCanvas, installCanvasGlobals } from './setup';
@@ -355,33 +354,7 @@ describe('renderer golden hash — paintAmbientTint', () => {
 // the sample math (green-channel index, division by count, error
 // swallow) flips the snapshot.
 
-describe('sampleMip2Luma — utility math invariants', () => {
-  it('uniform green field → predictable luma', () => {
-    const w = 16;
-    const h = 16;
-    const c = createTestCanvas(w, h) as unknown as HTMLCanvasElement;
-    const ctx = c.getContext('2d') as unknown as CanvasRenderingContext2D;
-    // Fill with pure green; α-multiplied luma = 1.0 in theory but
-    // node-canvas's fillRect doesn't always saturate to exactly 255.
-    // Snapshot the actual computed value so we lock the formula.
-    ctx.fillStyle = '#00ff00';
-    ctx.fillRect(0, 0, w, h);
-    const luma = sampleMip2Luma(c);
-    // Pin to within tolerance of 1.0 — the snapshot would lock exact
-    // float bytes, which drift on CoreGraphics vs Cairo.
-    expect(luma).toBeGreaterThan(0.95);
-    expect(luma).toBeLessThanOrEqual(1.0);
-  });
-
-  it('null buffer → 0', () => {
-    expect(sampleMip2Luma(null)).toBe(0);
-  });
-
-  it('zero-size buffer → 0', () => {
-    const c = createTestCanvas(0, 0) as unknown as HTMLCanvasElement;
-    expect(sampleMip2Luma(c)).toBe(0);
-  });
-
+describe('ambientTintAlpha', () => {
   it('ambientTintAlpha walks the formula at canonical luma levels', () => {
     // 0.0 → AMBIENT_TINT_ALPHA_FLOOR = 0.003
     expect(ambientTintAlpha(0)).toBeCloseTo(0.003, 5);

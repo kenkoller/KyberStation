@@ -63,6 +63,7 @@ export type DesignKnob =
   | 'retraction'
   | 'retractionMs'
   | 'shimmer'
+  | 'swingReaction'
   | 'modulation';
 
 /** Per-knob delivery status with a user-facing rationale. */
@@ -160,6 +161,9 @@ export function customizedKnobs(config: BladeConfig): Set<DesignKnob> {
   if (config.ignitionMs !== DEFAULT_BASELINE.ignitionMs) customized.add('ignitionMs');
   if (config.retractionMs !== DEFAULT_BASELINE.retractionMs) customized.add('retractionMs');
   if (config.shimmer !== DEFAULT_BASELINE.shimmer) customized.add('shimmer');
+  if (config.motionSwingColorShift || (config.motionSwingBrighten ?? 0) > 0) {
+    customized.add('swingReaction');
+  }
   // Modulation: any non-empty bindings array counts as customized.
   const modulation = (config as BladeConfig & { modulation?: { bindings?: unknown[] } }).modulation;
   if (modulation?.bindings && modulation.bindings.length > 0) {
@@ -229,6 +233,10 @@ const PROFFIE_RUNTIME_PHASE_A_TABLE: KnobTable = {
   shimmer: {
     capability: 'dropped-silently',
     reason: 'Runtime preset format has no shimmer slot.',
+  },
+  swingReaction: {
+    capability: 'dropped-silently',
+    reason: 'Runtime presets have no slot for a swing reaction; it needs custom firmware.',
   },
   modulation: {
     capability: 'dropped-silently',
@@ -382,6 +390,10 @@ function buildProffieRuntimeCustomTable(config: BladeConfig): KnobTable {
       capability: 'dropped-silently',
       reason: 'Runtime preset format has no shimmer slot.',
     },
+    swingReaction: {
+      capability: 'dropped-silently',
+      reason: 'Runtime presets have no slot for a swing reaction; it needs custom firmware.',
+    },
     modulation: {
       capability: 'dropped-silently',
       reason: 'Runtime preset format does not carry modulation bindings — those need compiled-in style templates (compile+flash path).',
@@ -432,6 +444,7 @@ const PROFFIE_COMPILE_FLASH_TABLE: KnobTable = {
     capability: 'partial',
     reason: 'Exported as a noise layer for Stable, Unstable, Gradient, Painted, Prism and Rotoscope. The other styles have their own fixed flicker and ignore the shimmer value, in the editor and on the saber.',
   },
+  swingReaction: { capability: 'deliverable', reason: 'Emitted as layers driven by SwingSpeed<400>.' },
   modulation: {
     capability: 'partial',
     reason: 'Mappable bindings become live ProffieOS templates via the v1.1 composer; unmappable bindings are snapshotted into the AST (the live blade does not respond to that input).',
@@ -459,6 +472,7 @@ const XENOPIXEL_TABLE: KnobTable = {
   retraction: { capability: 'dropped-silently', reason: 'Xenopixel V3 fontconfig.ini does not carry a separate retraction style.' },
   retractionMs: { capability: 'deliverable', reason: 'Transfers as the retractionSpeed field in fontconfig.ini.' },
   shimmer: { capability: 'dropped-silently', reason: 'Xenopixel firmware does not expose a shimmer parameter.' },
+  swingReaction: { capability: 'dropped-silently', reason: 'Xenopixel firmware has no color or brightness reaction to swings.' },
   modulation: { capability: 'dropped-silently', reason: 'Xenopixel firmware has no equivalent of ProffieOS modulation bindings.' },
 };
 
@@ -511,6 +525,7 @@ const ALL_KNOBS: DesignKnob[] = [
   'retraction',
   'retractionMs',
   'shimmer',
+  'swingReaction',
   'modulation',
 ];
 
@@ -600,6 +615,7 @@ const KNOB_LABELS: Record<DesignKnob, string> = {
   retraction: 'retraction animation',
   retractionMs: 'retraction timing',
   shimmer: 'shimmer',
+  swingReaction: 'swing reaction',
   modulation: 'modulation bindings',
 };
 

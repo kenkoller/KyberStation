@@ -1,0 +1,54 @@
+import type { ReactNode } from 'react';
+import type { RGB } from '@kyberstation/engine';
+import { fromHex, sameColor, toHex } from '@/lib/simple/design';
+import { COLORS } from '@/lib/simple/looks';
+import styles from './SimpleEditor.module.css';
+
+export function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className={styles.group} role="group" aria-label={title}>
+      <h3>{title}</h3>
+      <div className={styles.row}>{children}</div>
+    </div>
+  );
+}
+
+interface ChoiceProps {
+  name: string;
+  about?: string;
+  selected: boolean;
+  onPick: () => void;
+}
+
+export function Choice({ name, about, selected, onPick }: ChoiceProps) {
+  return (
+    <button type="button" className={styles.choice} aria-pressed={selected} onClick={onPick}>
+      <b>{name}</b>
+      {about && <span>{about}</span>}
+    </button>
+  );
+}
+
+/** Ready-made colors, and any other. */
+export function ColorPick({ value, onPick }: { value: RGB; onPick: (color: RGB) => void }) {
+  return (
+    <>
+      {COLORS.map(({ name, color }) => (
+        <button
+          key={name}
+          type="button"
+          title={name}
+          aria-label={name}
+          aria-pressed={sameColor(value, color)}
+          className={styles.swatch}
+          style={{ backgroundColor: toHex(color) }}
+          onClick={() => onPick(color)}
+        />
+      ))}
+      <label className={styles.any}>
+        Any color
+        <input type="color" value={toHex(value)} onChange={(e) => onPick(fromHex(e.target.value))} />
+      </label>
+    </>
+  );
+}

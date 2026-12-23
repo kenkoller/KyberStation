@@ -37,7 +37,6 @@
 import { useEffect, useState, useRef, type RefObject } from 'react';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useUIStore, type SectionId } from '@/stores/uiStore';
-import { useBladeStore } from '@/stores/bladeStore';
 import { BladeCanvas } from '@/components/editor/BladeCanvas';
 import { Inspector } from '@/components/editor/Inspector';
 import { MainContent } from '@/components/layout/MainContent';
@@ -45,6 +44,8 @@ import { PixelStripPanel } from '@/components/editor/PixelStripPanel';
 import { AccessibilityPanel } from '@/components/editor/AccessibilityPanel';
 import { FullscreenPreview, FullscreenButton } from '@/components/editor/FullscreenPreview';
 import { PauseButton } from '@/components/layout/PauseButton';
+import { CompactDesignBar } from '@/components/layout/CompactDesignBar';
+import { useNoTabBarGutter } from '@/hooks/useNoTabBarGutter';
 import { MobileSidebarDrawer } from '@/components/layout/MobileSidebarDrawer';
 import { MobileActionBar } from '@/components/layout/mobile/MobileActionBar';
 import { MobileSectionTabs } from '@/components/layout/mobile/MobileSectionTabs';
@@ -216,31 +217,7 @@ export function MobileShell({
     };
   }, []);
 
-  // Neutralize the global MobileTabBar bottom padding from layout.tsx —
-  // the editor mobile shell uses its own status bar at the bottom, so
-  // the 56px gutter is wasted space here.
-  useEffect(() => {
-    const prev = document.body.style.paddingBottom;
-    document.body.style.paddingBottom = '0';
-    return () => {
-      document.body.style.paddingBottom = prev;
-    };
-  }, []);
-
-  // Auto-ignite the blade ~500ms after the engine mounts (carried from
-  // Phase 4.1). Without this the mobile editor opens with a retracted
-  // blade since the engine starts at extendProgress=0.
-  const autoIgnitedRef = useRef(false);
-  useEffect(() => {
-    if (autoIgnitedRef.current) return;
-    if (!engineRef.current) return;
-    useBladeStore.getState().setIsOn(false);
-    const timer = setTimeout(() => {
-      autoIgnitedRef.current = true;
-      toggleWithAudio();
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [engineRef, toggleWithAudio]);
+  useNoTabBarGutter();
 
   return (
     <div
@@ -351,6 +328,7 @@ export function MobileShell({
           </button>
         </div>
       </header>
+      <CompactDesignBar />
 
       {/* ── Slide-out Sidebar Drawer ────────────────────────────────── */}
       <MobileSidebarDrawer

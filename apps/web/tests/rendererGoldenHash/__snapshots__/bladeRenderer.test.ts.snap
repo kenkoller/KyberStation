@@ -2,58 +2,58 @@
 
 exports[`renderer golden hash — drawWorkbenchBlade > FNV-1a hash function is stable for a known input 1`] = `"163e4e7b"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > aurora-style :: on 1`] = `"56586dea"`;
+exports[`renderer golden hash — drawWorkbenchBlade > aurora-style :: on 1`] = `"07444430"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > candle-style :: on 1`] = `"1c59a634"`;
+exports[`renderer golden hash — drawWorkbenchBlade > candle-style :: on 1`] = `"a466ed28"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > crystal-shatter-style :: on 1`] = `"4d787f41"`;
+exports[`renderer golden hash — drawWorkbenchBlade > crystal-shatter-style :: on 1`] = `"30305f73"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > cyan-stable :: on 1`] = `"01e2c512"`;
+exports[`renderer golden hash — drawWorkbenchBlade > cyan-stable :: on 1`] = `"7f1bcb78"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > darksaber :: on 1`] = `"0767f62b"`;
+exports[`renderer golden hash — drawWorkbenchBlade > darksaber :: on 1`] = `"c19d2b06"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > data-stream-style :: on 1`] = `"1a3e0149"`;
+exports[`renderer golden hash — drawWorkbenchBlade > data-stream-style :: on 1`] = `"b9c512bb"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > fire-style :: on 1`] = `"94578836"`;
+exports[`renderer golden hash — drawWorkbenchBlade > fire-style :: on 1`] = `"943331f1"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > gradient-style :: on 1`] = `"163014fa"`;
+exports[`renderer golden hash — drawWorkbenchBlade > gradient-style :: on 1`] = `"af904955"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > helix-style :: on 1`] = `"a31cce83"`;
+exports[`renderer golden hash — drawWorkbenchBlade > helix-style :: on 1`] = `"96ba3288"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > mace-purple-stable :: on 1`] = `"f2a0023d"`;
+exports[`renderer golden hash — drawWorkbenchBlade > mace-purple-stable :: on 1`] = `"3ec5c8cb"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > obi-wan-blue :: igniting-50 1`] = `"2eb08fca"`;
+exports[`renderer golden hash — drawWorkbenchBlade > obi-wan-blue :: igniting-50 1`] = `"5f1e4091"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > obi-wan-blue :: long-200-led :: on 1`] = `"2eb08fca"`;
+exports[`renderer golden hash — drawWorkbenchBlade > obi-wan-blue :: long-200-led :: on 1`] = `"5f1e4091"`;
 
 exports[`renderer golden hash — drawWorkbenchBlade > obi-wan-blue :: off 1`] = `"209d87c5"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > obi-wan-blue :: on 1`] = `"2eb08fca"`;
+exports[`renderer golden hash — drawWorkbenchBlade > obi-wan-blue :: on 1`] = `"5f1e4091"`;
 
 exports[`renderer golden hash — drawWorkbenchBlade > obi-wan-blue :: retracting-50 1`] = `"209d87c5"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > obi-wan-blue :: shimmer-0 :: on 1`] = `"6eaa5161"`;
+exports[`renderer golden hash — drawWorkbenchBlade > obi-wan-blue :: shimmer-0 :: on 1`] = `"4b0b1769"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > obi-wan-blue :: shimmer-30pct :: on 1`] = `"cd17c2e5"`;
+exports[`renderer golden hash — drawWorkbenchBlade > obi-wan-blue :: shimmer-30pct :: on 1`] = `"0f53977f"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > obi-wan-blue :: short-50-led :: on 1`] = `"2eb08fca"`;
+exports[`renderer golden hash — drawWorkbenchBlade > obi-wan-blue :: short-50-led :: on 1`] = `"5f1e4091"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > prism-style :: on 1`] = `"567cc628"`;
+exports[`renderer golden hash — drawWorkbenchBlade > prism-style :: on 1`] = `"11d5a126"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > pulse-style :: on 1`] = `"0efd9056"`;
+exports[`renderer golden hash — drawWorkbenchBlade > pulse-style :: on 1`] = `"aa4adc60"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > rey-yellow-stable :: on 1`] = `"698c352c"`;
+exports[`renderer golden hash — drawWorkbenchBlade > rey-yellow-stable :: on 1`] = `"d03297eb"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > rotoscope-style :: on 1`] = `"29ff61d3"`;
+exports[`renderer golden hash — drawWorkbenchBlade > rotoscope-style :: on 1`] = `"89697584"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > saturated-orange-stable :: on 1`] = `"deb0ed24"`;
+exports[`renderer golden hash — drawWorkbenchBlade > saturated-orange-stable :: on 1`] = `"234dc0e6"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > vader-red-unstable :: igniting-25 1`] = `"350308d2"`;
+exports[`renderer golden hash — drawWorkbenchBlade > vader-red-unstable :: igniting-25 1`] = `"06b4a39b"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > vader-red-unstable :: igniting-75 1`] = `"c7e8c4a7"`;
+exports[`renderer golden hash — drawWorkbenchBlade > vader-red-unstable :: igniting-75 1`] = `"61be675c"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > vader-red-unstable :: on 1`] = `"c7e8c4a7"`;
+exports[`renderer golden hash — drawWorkbenchBlade > vader-red-unstable :: on 1`] = `"61be675c"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > vader-red-unstable :: retracting-25 1`] = `"9fc6b44a"`;
+exports[`renderer golden hash — drawWorkbenchBlade > vader-red-unstable :: retracting-25 1`] = `"807dbedb"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > yoda-green-stable :: on 1`] = `"c3e3da54"`;
+exports[`renderer golden hash — drawWorkbenchBlade > yoda-green-stable :: on 1`] = `"af1a3257"`;

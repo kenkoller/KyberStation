@@ -6,12 +6,12 @@
 // it based on the fragment's V coordinate (position along the blade).
 //
 // The material uses:
-//   - Emissive lighting only (blade is self-luminous, no external light)
+//   - The looks from `lib/blade/light.ts`, so 3D matches the 2D view
 //   - Gaussian blur along the V axis to simulate polycarbonate diffusion
-//   - Alpha falloff at the tip for a soft glow termination
-//   - HDR emissive intensity for bloom post-processing
+// Which LEDs are lit comes from the LED colors alone.
 
 import * as THREE from 'three';
+import { BLADE_LOOKS, DEFAULT_BLADE_LOOK, type BladeLook } from '../../../lib/blade/light';
 
 /** Vertex shader — passes UV and normal to fragment */
 const vertexShader = /* glsl */ `
@@ -32,10 +32,9 @@ const vertexShader = /* glsl */ `
 const fragmentShader = /* glsl */ `
   uniform sampler2D uLedTexture;
   uniform float uLedCount;
-  uniform float uExtendProgress;
-  uniform float uEmissiveIntensity;
   uniform float uDiffusionRadius;
-  uniform float uGlowFalloff;
+  uniform vec3 uTube;  // edge, core, coreWidth
+  uniform vec3 uWhite; // from, full, max
 
   varying vec2 vUv;
   varying vec3 vNormal;
@@ -45,7 +44,7 @@ const fragmentShader = /* glsl */ `
   vec3 sampleLed(float v) {
     // LED texture is 1D (width=ledCount, height=1)
     float u = clamp(v, 0.0, 1.0);
-    return texture2D(uLedTexture, vec2(u, 0.5)).rgb;
+    return pow(texture2D(uLedTexture, vec2(u, 0.5)).rgb, vec3(2.2));
   }
 
   // Gaussian-weighted blur along the blade axis for polycarbonate diffusion
@@ -55,7 +54,6 @@ const fragmentShader = /* glsl */ `
     }
 
     // 5-tap Gaussian kernel
-    float sigma = uDiffusionRadius / uLedCount;
     float weights[5];
     float offsets[5];
     weights[0] = 0.382925;
@@ -78,44 +76,33 @@ const fragmentShader = /* glsl */ `
 
   void main() {
     // V coordinate = position along blade (0 = hilt, 1 = tip)
-    float v = vUv.y;
+    vec3 led = sampleWithDiffusion(vUv.y);
+    float lit = min(1.0, max(led.r, max(led.g, led.b)) * 60.0);
+    if (lit < 0.004) discard;
 
-    // Mask by extend progress (ignition/retraction animation)
-    if (v > uExtendProgress) {
-      discard;
-    }
+    // How far from the middle of the tube, as seen: 0 in the middle, 1 at
+    // the edge. Then the same steps as tubeLight() and showLight().
+    float facing = clamp(abs(normalize(vNormal).z), 0.0, 1.0);
+    float d = sqrt(1.0 - facing * facing) / uTube.z;
+    vec3 light = led * (uTube.x + uTube.y * exp(-0.5 * d * d));
+    float m = max(light.r, max(light.g, light.b));
+    float white = smoothstep(uWhite.x, uWhite.y, m) * uWhite.z;
+    float shown = m / sqrt(sqrt(1.0 + m * m * m * m));
+    gl_FragColor = vec4(mix(light / m, vec3(1.0), white) * shown, lit);
 
-    // Sample LED color with diffusion
-    vec3 ledColor = sampleWithDiffusion(v);
-
-    // Fresnel-like edge glow (brighter at glancing angles)
-    float fresnel = 1.0 - abs(dot(normalize(vNormal), vec3(0.0, 0.0, 1.0)));
-    float edgeGlow = pow(fresnel, 2.0) * 0.3;
-
-    // Tip falloff (soft termination near the tip)
-    float tipFade = 1.0;
-    if (v > uExtendProgress - uGlowFalloff) {
-      tipFade = (uExtendProgress - v) / uGlowFalloff;
-      tipFade = clamp(tipFade, 0.0, 1.0);
-      tipFade = tipFade * tipFade; // Quadratic falloff
-    }
-
-    // Final emissive color
-    vec3 emissive = ledColor * (1.0 + edgeGlow) * tipFade * uEmissiveIntensity;
-
-    gl_FragColor = vec4(emissive, tipFade);
+    // Only do something when there is no post-processing after this.
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
   }
 `;
 
 export interface BladeMaterialOptions {
   /** Number of LEDs. Default: 144 */
   ledCount?: number;
-  /** Emissive intensity (HDR, > 1 for bloom). Default: 2.5 */
-  emissiveIntensity?: number;
   /** Diffusion radius in LED units (how far light bleeds). Default: 1.5 */
   diffusionRadius?: number;
-  /** Tip glow falloff distance as fraction of blade. Default: 0.03 */
-  glowFalloff?: number;
+  /** Default: `eye` */
+  look?: BladeLook;
 }
 
 /**
@@ -183,9 +170,7 @@ export function updateLedTexture(
  */
 export function createBladeMaterial(options?: BladeMaterialOptions): THREE.ShaderMaterial {
   const ledCount = options?.ledCount ?? 144;
-  const emissiveIntensity = options?.emissiveIntensity ?? 2.5;
   const diffusionRadius = options?.diffusionRadius ?? 1.5;
-  const glowFalloff = options?.glowFalloff ?? 0.03;
 
   const ledTexture = createLedTexture(ledCount);
 
@@ -195,18 +180,22 @@ export function createBladeMaterial(options?: BladeMaterialOptions): THREE.Shade
     uniforms: {
       uLedTexture: { value: ledTexture },
       uLedCount: { value: ledCount },
-      uExtendProgress: { value: 1.0 },
-      uEmissiveIntensity: { value: emissiveIntensity },
       uDiffusionRadius: { value: diffusionRadius },
-      uGlowFalloff: { value: glowFalloff },
+      uTube: { value: new THREE.Vector3() },
+      uWhite: { value: new THREE.Vector3() },
     },
     transparent: true,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
     depthWrite: false,
   });
+  setBladeMaterialLook(material, options?.look ?? DEFAULT_BLADE_LOOK);
 
   return material;
+}
+
+export function setBladeMaterialLook(material: THREE.ShaderMaterial, look: BladeLook): void {
+  const s = BLADE_LOOKS[look];
+  material.uniforms.uTube.value.set(s.edge, s.core, s.coreWidth);
+  material.uniforms.uWhite.value.set(s.whiteFrom, s.whiteFull, s.whiteMax);
 }
 
 /**

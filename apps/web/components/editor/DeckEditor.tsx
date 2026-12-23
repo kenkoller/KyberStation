@@ -48,7 +48,17 @@ const FIELD =
 
 const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
-export function DeckEditor({ designs, disabled }: { designs: ExportPreset[]; disabled?: boolean }) {
+interface DeckEditorProps {
+  designs: ExportPreset[];
+  disabled?: boolean;
+  /** Replaces the line about the Card Writer around it; null for none. */
+  intro?: string | null;
+}
+
+const CARD_WRITER_INTRO =
+  'Change single presets and keep the rest of the deck. Write to Card below replaces the whole deck instead.';
+
+export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO }: DeckEditorProps) {
   const loadPreset = useBladeStore((s) => s.loadPreset);
   const dirRef = useRef<FileSystemDirectoryHandle | null>(null);
   const nextId = useRef(0);
@@ -159,9 +169,7 @@ export function DeckEditor({ designs, disabled }: { designs: ExportPreset[]; dis
         Edit the deck on your card
       </h4>
       <div className="bg-bg-surface rounded-panel border border-border-subtle p-3 space-y-3">
-        <p className="text-ui-xs text-text-secondary">
-          Change single presets and keep the rest of the deck. Write to Card below replaces the whole deck instead.
-        </p>
+        {intro && <p className="text-ui-xs text-text-secondary">{intro}</p>}
         <button type="button" className={BUTTON} onClick={openCard} disabled={locked}>
           {deck ? 'Open card again' : 'Open card'}
         </button>

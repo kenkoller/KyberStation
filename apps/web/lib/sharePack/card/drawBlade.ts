@@ -21,8 +21,9 @@
 
 import type { CardContext, Ctx } from './cardTypes';
 import type { RGB } from '@kyberstation/engine';
-import { BladeEngine, BladeState } from '@kyberstation/engine';
-import { drawWorkbenchBlade, ledBufferFrom } from '../bladeRenderHeadless';
+import { BladeEngine } from '@kyberstation/engine';
+import { drawWorkbenchBlade } from '@/lib/blade/pipeline';
+import { applyDesign, lightUp } from '@/lib/blade/litEngine';
 
 export function drawBlade(card: CardContext): void {
   const { ctx, options, layout, theme } = card;
@@ -80,17 +81,13 @@ function drawBladeHorizontalWorkbench(
   bladeComposite: GlobalCompositeOperation,
 ): void {
   const engine = new BladeEngine();
-  const ledRgb = engine.captureStateFrame(BladeState.ON, config);
-  const leds = ledBufferFrom(ledRgb);
+  applyDesign(engine, config);
+  lightUp(engine, config);
 
-  // coreH (lit strip thickness) is ~80 % of the layout's blade
-  // thickness — matches the workbench's per-LED capsule height
-  // relative to its blade container. drawWorkbenchBlade extends
-  // the capsule's left cap behind bladeStartX by `hiltTuck` so the
-  // bloom bleeds onto the hilt naturally; default is `coreH`.
+  // The lit tube is slimmer than the layout's blade slot.
   const coreH = thickness * 0.8;
 
-  drawWorkbenchBlade(ctx, leds, {
+  drawWorkbenchBlade(ctx, engine.leds, {
     bladeStartPx: bladeStartX,
     bladeLenPx: length,
     bladeYPx: cy,

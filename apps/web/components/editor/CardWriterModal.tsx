@@ -22,13 +22,16 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { CardWriter } from '@/components/editor/CardWriter';
+import type { BoardId } from '@/lib/zipExporter';
 
 export interface CardWriterModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Export only the open design, for this board. */
+  board?: BoardId;
 }
 
-export function CardWriterModal({ isOpen, onClose }: CardWriterModalProps) {
+export function CardWriterModal({ isOpen, onClose, board }: CardWriterModalProps) {
   const { dialogRef } = useModalDialog<HTMLDivElement>({ isOpen, onClose });
 
   // SSR safety — createPortal(..., document.body) needs a client-side
@@ -95,7 +98,7 @@ export function CardWriterModal({ isOpen, onClose }: CardWriterModalProps) {
 
         {/* ── Body ── */}
         <div className="flex-1 overflow-y-auto p-4">
-          <CardWriter />
+          <CardWriter onlyOpenDesignFor={board} />
         </div>
       </div>
     </div>

@@ -29,9 +29,12 @@ export function drawBackdrop(card: CardContext): void {
     width * 0.75,
   );
   const wash = theme.backdropBladeWash;
+  // Dark cards start from black, light ones from white; otherwise the wash
+  // is a black hole in the middle of a white card.
+  const base = theme.bladeComposite === 'source-over' ? 255 * (1 - wash) : 0;
   grad.addColorStop(
     0,
-    `rgba(${Math.round(r * wash)}, ${Math.round(g * wash)}, ${Math.round(b * wash)}, 1)`,
+    `rgba(${Math.round(base + r * wash)}, ${Math.round(base + g * wash)}, ${Math.round(base + b * wash)}, 1)`,
   );
   grad.addColorStop(0.35, theme.backdropMid);
   grad.addColorStop(0.75, theme.backdropOuter);
