@@ -1,0 +1,396 @@
+import type { ReactNode } from 'react';
+import { Guide, GuideNote, GuidePicture, GuideSection } from '@/components/guides/Guide';
+import { FLASH_GUIDE_URL, ISSUES_URL } from '@/components/guides/guides';
+import { pageMetadata } from '@/lib/marketing/pageMetadata';
+
+export const metadata = pageMetadata({
+  title: 'Go further',
+  description:
+    'For people who flash their own Proffieboard: routing, gestures, interactive blades, importing a config, and how the exported ProffieOS code works.',
+  path: '/docs/advanced',
+});
+
+const CONTENTS = [
+  { id: 'editor', title: 'The Advanced editor' },
+  { id: 'layers-and-routing', title: 'Layers and routing' },
+  { id: 'gestures', title: 'Gestures and buttons' },
+  { id: 'interactive', title: 'Interactive blades' },
+  { id: 'import', title: 'Import a config you have' },
+  { id: 'export', title: 'Export and compile' },
+  { id: 'flash', title: 'Back up and flash' },
+  { id: 'boards', title: 'What works on which board' },
+  { id: 'code', title: 'Read and edit the code' },
+];
+
+// The samples below are output of generateStyleCode() and designComment() in
+// packages/codegen. `…` marks what was cut.
+
+const LAYER_ORDER = `StylePtr<
+  Layers<
+    AudioFlicker<…>,  // blade style
+    AlphaL<Black, …>, // shimmer
+    BlastL<…>,
+    SimpleClashL<…>,
+    LockupTrL<…>,     // lockup
+    …                 // drag and more
+    InOutTrL<
+      TrWipe<300>,    // ignition
+      TrWipeIn<800>   // retraction
+    >
+  >
+>()`;
+
+const ROUTED = `AudioFlicker<
+  Rgb<0,140,255>,
+  Mix<
+    Scale<
+      SwingSpeed<400>,
+      Int<0>,
+      Int<19661>
+    >,
+    Rgb<0,140,255>,
+    White
+  >
+>`;
+
+const FURY = `Layers<
+  Rgb<0,140,255>,
+  AlphaL<
+    BrownNoiseFlicker<
+      Rgb<255,60,0>,
+      Rgb<255,158,128>,
+      50
+    >,
+    SmoothStep<
+      Scale<
+        ChangeSlowly<
+          SwingSpeed<200>,
+          …
+        >,
+        Int<-3932>,
+        Int<36045>
+      >,
+      Int<-5898>
+    >
+  >
+>`;
+
+const DESIGN_COMMENT = `/* KyberStation design 19kfpkg, for pasting back in: {"name":"Fury","baseColor":{"r":0,"g":140,"b":255},…,"style":"fury","ignition":"standard",…} */`;
+
+function Code({ label, children }: { label: string; children: string }) {
+  return (
+    <pre
+      tabIndex={0}
+      aria-label={label}
+      className="overflow-x-auto rounded border border-border-subtle bg-bg-secondary p-4 font-mono text-ui-sm leading-relaxed [font-variant-ligatures:none] text-text-primary"
+    >
+      {children}
+    </pre>
+  );
+}
+
+function Out({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className="inline-flex min-h-6 items-center">
+      {children}
+    </a>
+  );
+}
+
+export default function AdvancedGuidePage() {
+  return (
+    <Guide
+      slug="advanced"
+      contents={CONTENTS}
+      intro={
+        <p>
+          This guide is for people who already compile ProffieOS and flash their own Proffieboard. It shows what the
+          Advanced editor adds, what really ends up in the exported code, and where the limits are. The code is written
+          for ProffieOS 7.x, and we compile it against 7.12.
+        </p>
+      }
+    >
+      <GuideSection id="editor" title="The Advanced editor">
+        <p>
+          Press <strong>Advanced</strong> at the top right. It is the same design as in Simple, with more controls. The
+          list on the left goes from setup, to design, to how the blade reacts, to output. The blade stays at the top.
+          Keep the <strong>HW</strong> button above it on: the preview then runs the generated ProffieOS code, so you
+          see what you export. On a narrow window, scroll that row sideways to find the button.
+        </p>
+        <GuidePicture
+          src="/guides/advanced/editor.webp"
+          alt="The Advanced editor with the Duality blade open: the blade and its color graph at the top, the list of sections on the left, the list of styles in the middle and the style's settings on the right."
+          width={2560}
+          height={2000}
+        />
+      </GuideSection>
+
+      <GuideSection id="layers-and-routing" title="Layers and routing">
+        <p>Every design is exported as one stack of ProffieOS layers. This one is Stable, shortened:</p>
+        <Code label="The order of layers in an exported style">{LAYER_ORDER}</Code>
+        <p>
+          You fill that stack from <strong>Blade Style</strong>, <strong>Color</strong>,{' '}
+          <strong>Combat Effects</strong> and <strong>Ignition &amp; Retraction</strong>.
+        </p>
+        <GuideNote>
+          <strong>The Layers page is not connected yet.</strong> You can add and sort layers there, but they change
+          neither the blade nor the exported code. For your own layers, import the exported code after a small edit and use the Template page, or write them by hand.
+        </GuideNote>
+        <p>
+          <strong>Routing</strong> connects an input, such as swing speed, to a setting. It is a beta, and today only
+          one setting stays live on the saber: <strong>Shimmer</strong>, on the styles Stable, Unstable, Pulse, Photon
+          Blade, Sith Flicker and Tempo Lock. The inputs that work are swing, angle, twist, sound, battery and clash.
+        </p>
+        <p>
+          To try it, choose Stable, open Routing and press <strong>Reactive Shimmer</strong>. The base layer becomes:
+        </p>
+        <Code label="The base layer with swing routed to shimmer">{ROUTED}</Code>
+        <p>
+          <code>Scale</code> now sits where a fixed <code>Int&lt;16384&gt;</code> was. Swing harder and more white
+          flickers in. The amount of 60% became 19661 of 32768. Add, multiply and the other ways to combine make no
+          difference to this live part.
+        </p>
+        <GuidePicture
+          src="/guides/advanced/routing.webp"
+          alt="The Routing page: eleven starter recipes on the left, with Reactive Shimmer first, and a form on the right to connect a source to a target with an amount."
+          width={1980}
+          height={930}
+        />
+        <p>
+          All other routes are frozen at one value when you export, or left out. That includes the other ten starter
+          recipes. The comment above the code on the <strong>config.h</strong> page lists what is live and what is
+          frozen. It can list a live route as frozen too; the live list is the right one.
+        </p>
+      </GuideSection>
+
+      <GuideSection id="gestures" title="Gestures and buttons">
+        <p>
+          <strong>Gesture Controls</strong> has switches for the Fett263 prop, such as Twist On or Force Push. Each one
+          becomes a <code>#define</code> in <code>config.h</code>. They belong to the whole file, not to one preset,
+          and they are taken from the design that is open when you export. Some limits:
+        </p>
+        <ul>
+          <li>
+            The export uses the prop file of your saber&apos;s profile: <code>saber_fett263_buttons.h</code> for
+            89sabers and the stock V3. Choosing another prop on this page does not change the export.
+          </li>
+          <li>
+            If you pasted your own <code>config.h</code>, these switches are not added. Write the defines in your file.
+          </li>
+          <li>
+            Leave <strong>Special Abilities</strong> off here. Those profiles already use{' '}
+            <code>FETT263_MULTI_PHASE</code>, and ProffieOS refuses to compile the two together.
+          </li>
+          <li>
+            The <strong>Routing</strong> tab on this page connects buttons to Shimmer. Don&apos;t count on it yet. A
+            click lasts a single frame, and events such as double-click use ProffieOS user effects that the Fett263
+            prop sends for other movements.
+          </li>
+        </ul>
+      </GuideSection>
+
+      <GuideSection id="interactive" title="Interactive blades">
+        <p>
+          The last 24 entries in Blade Style, from Rolling Star to Echo, answer to how you move. They are normal
+          ProffieOS styles, with no changes to ProffieOS. Most follow the same recipe:
+        </p>
+        <ol>
+          <li>
+            Read an input: <code>SwingSpeed</code>, <code>BladeAngle</code>, <code>TwistAngle</code>, or an event such
+            as <code>EFFECT_CLASH</code>.
+          </li>
+          <li>
+            Smooth it with <code>ChangeSlowly</code>, so the blade has some weight.
+          </li>
+          <li>
+            Turn it into a place on the blade with <code>Scale</code>, and into light with <code>SmoothStep</code> or{' '}
+            <code>Bump</code>.
+          </li>
+        </ol>
+        <p>This is Fury. Keep swinging and heat climbs from the hilt:</p>
+        <Code label="The Fury style, shortened">{FURY}</Code>
+        <GuidePicture
+          src="/guides/advanced/fury.webp"
+          alt="Fury in the preview at a slow swing: the third of the blade nearest the hilt glows orange, the rest is still blue. The graph below shows red falling and blue rising along the blade."
+          width={1344}
+          height={448}
+          caption="Fury at a slow swing. The Motion Simulation page has sliders for swing, angle and twist."
+        />
+        <p>
+          The first twenty were tried on our own 89sabers saber. The last four,{' '}
+          <strong>Two Spells, Fuel Gauge, Combo and Echo</strong>, have only been checked against ProffieOS code on a
+          computer. A saber can&apos;t feel where it was hit, so Battle Scars places its burns in turn. High Striker
+          depends on your clash settings and may need tuning.
+        </p>
+        <GuideNote>
+          <strong>Two Spells changes the whole config.</strong> It needs <code>FETT263_SPECIAL_ABILITIES</code>, which
+          the export turns on by itself. It takes the place of <code>FETT263_MULTI_PHASE</code>, so holding a button and
+          twisting no longer changes presets, in any preset of that file.
+        </GuideNote>
+      </GuideSection>
+
+      <GuideSection id="import" title="Import a config you have">
+        <p>There are two kinds of import.</p>
+        <h3>Your styles</h3>
+        <ol>
+          <li>
+            Open <strong>Output</strong>, then <strong>config.h</strong>, and scroll down to{' '}
+            <strong>Import C++ Style</strong>.
+          </li>
+          <li>
+            Press <strong>Paste C++</strong> and paste one style, or a whole <code>config.h</code>. Press{' '}
+            <strong>Parse</strong>.
+          </li>
+          <li>
+            Press <strong>Apply to Editor</strong>. With several presets, the button says how many it will import, and
+            each one is saved in your library.
+          </li>
+        </ol>
+        <p>
+          Your code is kept as it is, and exported as it is. Changing colors in the normal pages does not change it. The{' '}
+          <strong>Template</strong> page does: it shows the code as a tree where you can edit numbers and colors.{' '}
+          <strong>Convert to Native</strong> gives you the normal controls back, but keeps only what KyberStation
+          recognized. A complex style can turn into a plain one, so save it first.
+        </p>
+        <GuidePicture
+          src="/guides/advanced/imported.webp"
+          alt="The config.h page after an import: a box says the original ProffieOS code is preserved on export, with the buttons Save Preset and Convert to Native, and the imported code below."
+          width={1400}
+          height={920}
+        />
+        <GuideNote>
+          If your <code>config.h</code> has only one preset, paste just the style, from <code>StylePtr&lt;</code> to{' '}
+          <code>&gt;()</code>. With the whole file, the next full export contains one config inside another and does not
+          compile.
+        </GuideNote>
+        <h3>Your hardware</h3>
+        <p>
+          If your saber has no built-in profile, open <strong>Output</strong>, choose{' '}
+          <strong>A Proffie saber from another shop</strong>, open the saber list and pick the option to paste your{' '}
+          <code>config.h</code>. The export then replaces the <code>presets[]</code> array and leaves your blades, pins
+          and other settings alone. It only adds a define when a preset, such as Two Spells, can&apos;t work without it. If
+          that define clashes with one of yours, it leaves a comment in the file instead, and you decide.
+        </p>
+      </GuideSection>
+
+      <GuideSection id="export" title="Export and compile">
+        <ol>
+          <li>
+            For more than one preset, open each design and press <strong>Queue</strong>. Without a queue, the file holds
+            the open design only.
+          </li>
+          <li>
+            Open <strong>Output</strong>, then <strong>Put it on my saber</strong>, and choose your saber.
+          </li>
+          <li>
+            On a V3.9-BT, which starts with the SD card way, open <strong>Other ways</strong> and choose{' '}
+            <strong>Build new software for your saber</strong>.
+          </li>
+          <li>
+            Press <strong>Download config.h</strong>. It replaces the presets on the saber, so compare it with the
+            config you use now: number of blades, LED count, pins, buttons and volume.
+          </li>
+          <li>
+            Put it in the <code>config</code> folder of ProffieOS, point <code>CONFIG_FILE</code> at it, and compile as
+            usual. The board settings are in the Flash Guide.
+          </li>
+        </ol>
+        <GuidePicture
+          src="/guides/advanced/output.webp"
+          alt="The Output page asks What do you have? 89sabers V3.9 is chosen. Below, it recommends building new software, says it was tested on one real 89sabers V3.9, and lists the steps."
+          width={1980}
+          height={1070}
+        />
+        <p>
+          If you only want one style for a config you maintain yourself, copy it from the <strong>config.h</strong>{' '}
+          page. With more than one blade in <code>NUM_BLADES</code>, each preset needs a style for each blade.
+        </p>
+      </GuideSection>
+
+      <GuideSection id="flash" title="Back up and flash">
+        <p>
+          <strong>Save the firmware that is on the saber before you write anything.</strong> On a saber from a shop, it
+          may be the only copy you can get. Check that the backup has the full size: 524288 bytes on a V3, 262144 on a
+          V2.
+        </p>
+        <p>
+          If you flash with <code>dfu-util</code>, use the <code>.dfu</code> file, prepared as the guide shows. Do not
+          write the <code>.iap</code> file to <code>0x08000000</code>. It has no boot block and the saber will not
+          start. We made that mistake many times.
+        </p>
+        <p>
+          <Out href={FLASH_GUIDE_URL}>Open the Flash Guide</Out>
+        </p>
+        <p>
+          Flashing from the browser is in the app too, but nobody has confirmed it on a real saber. Please use the Flash
+          Guide.
+        </p>
+      </GuideSection>
+
+      <GuideSection id="boards" title="What works on which board">
+        <ul>
+          <li>
+            <strong>89sabers V3.9 and V3.9-BT:</strong> custom firmware is confirmed, on one saber of each. Bluetooth
+            after flashing the V3.9-BT is untested.
+          </li>
+          <li>
+            <strong>Stock Proffieboard V3:</strong> compiles, but we have not tried it on a board. If you do, please{' '}
+            <Out href={ISSUES_URL}>tell us how it went</Out>.
+          </li>
+          <li>
+            <strong>Proffieboard V2:</strong> no profile for a stock board. Paste your own <code>config.h</code>. Also
+            untested on a board.
+          </li>
+          <li>
+            <strong>Sabertrio:</strong> paste the factory config. The built-in profile covers only one of its four blades and needs a
+            prop file that is not part of ProffieOS.
+          </li>
+          <li>
+            <strong>SD card presets</strong> (confirmed on the V3.9-BT): colors and a simple look carry over. Routing,
+            the interactive blades and your own templates need firmware.
+          </li>
+          <li>
+            <strong>Xenopixel, CFX and Golden Harvest:</strong> they don&apos;t run ProffieOS code. Xenopixel gets its
+            own files, not yet tried on a saber. The other two get notes to copy by hand.
+          </li>
+        </ul>
+      </GuideSection>
+
+      <GuideSection id="code" title="Read and edit the code">
+        <p>
+          The file has the usual ProffieOS parts: <code>CONFIG_TOP</code>, <code>CONFIG_PROP</code>,{' '}
+          <code>CONFIG_PRESETS</code> and <code>CONFIG_BUTTONS</code>. After each preset&apos;s name there is a comment
+          like this one, shortened here:
+        </p>
+        <Code label="A KyberStation design comment, shortened">{DESIGN_COMMENT}</Code>
+        <p>
+          ProffieOS ignores it. KyberStation uses it to open the export again: paste the code back in, and the design
+          returns with all its settings. The short key, here <code>19kfpkg</code>, is made from the style code.
+        </p>
+        <ul>
+          <li>
+            <strong>You changed only spaces, line breaks or comments:</strong> the key still fits and the design comes
+            back.
+          </li>
+          <li>
+            <strong>You changed the code, even one number:</strong> your code wins. The old design is ignored, and the
+            style is imported like any other ProffieOS code. Other presets in the file still come back.
+          </li>
+          <li>
+            <strong>You deleted the comment:</strong> the code still compiles, and it is imported as code. A few very
+            large designs, such as image styles, are exported without the comment.
+          </li>
+        </ul>
+        <p>
+          Two habits help. Make changes in KyberStation for as long as it can do what you want, and edit by hand last.
+          And save a copy of the design before you edit, with <strong>Save</strong> or <strong>Export Config</strong>.
+        </p>
+        <p>
+          If the exported code does not compile, or the saber shows something else than the preview, please{' '}
+          <Out href={ISSUES_URL}>report it</Out> with your <code>config.h</code>. This is a hobby project, and such
+          reports help a lot.
+        </p>
+      </GuideSection>
+    </Guide>
+  );
+}
