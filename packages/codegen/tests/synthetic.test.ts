@@ -43,6 +43,7 @@ import { ALL_PRESETS } from '@kyberstation/presets';
 import type { Preset } from '@kyberstation/presets';
 import {
   buildConfigFile,
+  describeRoutes,
   generateStyleCode,
   validateAST,
   validateStyleCode,
@@ -284,6 +285,9 @@ function stableJson(config: BladeConfig): string {
   return JSON.stringify(sort(config), null, 2) + '\n';
 }
 
+const hasRoutedColor = (config: BladeConfig) =>
+  describeRoutes(config).some((route) => route.live && /^(baseColor\.|colorHueShiftSpeed$)/.test(route.target));
+
 describe('synthetic fixtures — full preset round-trip', () => {
   if (SHOULD_WRITE && !existsSync(FIXTURE_DIR)) {
     mkdirSync(FIXTURE_DIR, { recursive: true });
@@ -353,9 +357,11 @@ describe('synthetic fixtures — full preset round-trip', () => {
         for (const field of Object.keys(ID_TABLES) as IdField[]) {
           const id = String(config[field]);
           const expected =
-            field === 'style' && hasGradientStops(config)
-              ? { as: 'painted', why: '3+ stop Gradients detect as painted' }
-              : expectedReconstruction(field, id);
+            field === 'style' && hasRoutedColor(config)
+              ? { as: 'custom', why: 'routed color wraps the whole style; the design comment restores it' }
+              : field === 'style' && hasGradientStops(config)
+                ? { as: 'painted', why: '3+ stop Gradients detect as painted' }
+                : expectedReconstruction(field, id);
           expect(
             reconstructed![field],
             `${preset.id}.${field}: "${id}" should reconstruct as ${JSON.stringify(expected.as)} (${expected.why})`,

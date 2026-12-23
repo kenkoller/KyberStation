@@ -235,7 +235,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         items: [
           { name: 'Setup', text: 'Your sabers, and the blade and battery in them.' },
           { name: 'Design', text: 'Style, color, ignition, effects and layers. Templates are a beta.' },
-          { name: 'Reactivity', text: 'Routing (beta), a motion simulation, and gestures.' },
+          { name: 'Reactivity', text: 'Routing, a motion simulation, and gestures.' },
           { name: 'Output', text: 'Sound, and everything to put the blade on your saber.' },
         ],
       },
@@ -579,7 +579,8 @@ export const REFERENCE: readonly ReferenceSection[] = [
     parts: [
       {
         text: [
-          'Routing (beta) connects a signal, like swing speed, twist or a button, to a setting of the blade. It is in Advanced, under Reactivity.',
+          'Routing lets a signal, like swing speed, twist, sound or a clash, move a slider while the blade is lit. It is in Advanced, under Reactivity.',
+          'It works on a Proffieboard with firmware from KyberStation. SD card presets leave it out.',
         ],
         links: [
           { label: 'Guide: Go further', href: '/docs/advanced' },

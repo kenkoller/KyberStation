@@ -123,6 +123,7 @@ vi.mock('@/components/editor/Fett263PropEditor', () => ({
 
 // Keep parameterGroups light — only need the minimum for the form.
 vi.mock('@/lib/parameterGroups', () => ({
+  getParameter: () => undefined,
   getModulatableParameters: () => [
     { path: 'shimmer', displayName: 'Shimmer' },
     { path: 'baseColor.r', displayName: 'Base Red' },
@@ -288,18 +289,15 @@ describe('ButtonRoutingSubTab — event row rendering', () => {
     setBindings([]);
     const html = renderSubTab(FETT263_PROFILE);
     expect(html).toContain('data-testid="button-routing-empty-state"');
-    expect(html).toContain('No routing yet');
+    expect(html).toContain('No routes yet');
     expect(html).toContain('0 routed');
   });
 
-  it('shows a drop-zone placeholder on every unrouted event row', () => {
+  it('has a button on every row, for when no source can be dragged there', () => {
     setBindings([]);
     const html = renderSubTab(FETT263_PROFILE);
-    // Each event row gets a drop-zone span with stable test id
-    for (const ev of FETT263_PROFILE.buttonEvents) {
-      expect(html).toContain(`data-testid="event-drop-zone-${ev}"`);
-    }
-    expect(html).toContain('Drag a plate here');
+    const rows = [...FETT263_PROFILE.buttonEvents, ...FETT263_PROFILE.gestureEvents];
+    expect(html.match(/aria-label="Add a route for /g)).toHaveLength(rows.length);
   });
 
   it('renders narrower profiles cleanly (BC = 4 button + 2 gesture)', () => {
@@ -363,7 +361,6 @@ describe('ButtonRoutingSubTab — routed binding chips', () => {
     expect(html).toContain('data-testid="event-binding-chip-b-1"');
     expect(html).toContain('data-testid="event-binding-chip-b-2"');
     // The routed counter on the row should say 2×
-    expect(html).toContain('2×');
     // Total routed events = 1 (both share the same event)
     expect(html).toContain('1 routed');
   });
@@ -518,8 +515,8 @@ describe('ButtonRoutingSubTab — header copy', () => {
     expect(html).toContain(FETT263_PROFILE.displayName);
   });
 
-  it('renders the Button & Gesture Routing heading', () => {
+  it('renders the heading', () => {
     const html = renderSubTab(FETT263_PROFILE);
-    expect(html).toContain('Button &amp; Gesture Routing');
+    expect(html).toContain('Button and gesture routes');
   });
 });

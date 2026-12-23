@@ -89,7 +89,7 @@ const GROUPS: GroupDef[] = [
     id: 'reactivity',
     label: 'Reactivity',
     sections: [
-      { id: 'routing',           label: 'Routing', modulationGated: true, beta: true },
+      { id: 'routing',           label: 'Routing', modulationGated: true },
       { id: 'motion-simulation', label: 'Motion Simulation', proffieOnly: true },
       { id: 'gesture-controls',  label: 'Gesture Controls' },
     ],

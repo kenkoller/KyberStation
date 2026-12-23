@@ -366,11 +366,11 @@ describe('applyBindings — nested paths', () => {
     const ctx = makeEvalContext({ clash: 1 }, config);
     const result = applyBindings(
       config,
-      [binding({ target: 'baseColor.r', source: 'clash', combinator: 'replace', amount: 200 })],
+      [binding({ target: 'baseColor.r', source: 'clash', combinator: 'replace', amount: 0.8 })],
       ctx,
       clampRanges([['baseColor.r', COLOR_CHANNEL_CLAMP]]),
     );
-    expect(result.baseColor.r).toBe(200);
+    expect(result.baseColor.r).toBeCloseTo(204, 6);
     // Original unchanged
     expect(config.baseColor.r).toBe(10);
     // Other channels on the clone preserved
@@ -500,5 +500,52 @@ describe('applyBindings — readPath/writePath internals', () => {
     expect(next.baseColor).not.toBe(config.baseColor);
     expect(next.baseColor.r).toBe(99);
     expect(config.baseColor.r).toBe(10);
+  });
+});
+
+// ─── Same scale as the exported code ────────────────────────────────
+
+describe('applyBindings — same scale as the exported code', () => {
+  const PERCENT: ParameterClampRange = { min: 0, max: 100, default: 0 };
+  const flareAt = (source: string, value: number, extra: Partial<ModulationBinding> = {}, start = 0) => {
+    const config = { ...makeConfig(), emitterFlare: start };
+    const result = applyBindings(
+      config,
+      [binding({ target: 'emitterFlare', source: source as ModulatorId, combinator: 'add', ...extra })],
+      makeEvalContext({ [source]: value }, config),
+      clampRanges([['emitterFlare', PERCENT]]),
+    );
+    return result.emitterFlare as number;
+  };
+
+  it('moves a 0-100 slider by its amount in percent', () => {
+    expect(flareAt('swing', 1, { amount: 0.6 }, 20)).toBeCloseTo(80, 6);
+    expect(flareAt('swing', 0.5, { combinator: 'multiply' }, 80)).toBeCloseTo(40, 6);
+  });
+
+  it('counts angle from straight down to straight up', () => {
+    expect([-1, 0, 1].map((v) => flareAt('angle', v))).toEqual([0, 50, 100]);
+  });
+
+  it('is full at a quarter turn either way for twist', () => {
+    expect([0, 0.5, -0.5, 1].map((v) => flareAt('twist', v))).toEqual([0, 100, 100, 0]);
+  });
+
+  it('turns time into a slow wave', () => {
+    expect(flareAt('time', 0)).toBeCloseTo(0, 6);
+    expect(flareAt('time', 5000)).toBeCloseTo(100, 6);
+    expect(flareAt('time', 10000)).toBeCloseTo(0, 6);
+  });
+
+  it('uses the size of a twist in formulas', () => {
+    const twist = { kind: 'var', id: 'twist' as ModulatorId } as const;
+    const config = { ...makeConfig(), emitterFlare: 0 };
+    const result = applyBindings(
+      config,
+      [binding({ target: 'emitterFlare', expression: twist })],
+      makeEvalContext({ twist: -0.4 }, config),
+      clampRanges([['emitterFlare', PERCENT]]),
+    );
+    expect(result.emitterFlare).toBeCloseTo(40, 6);
   });
 });

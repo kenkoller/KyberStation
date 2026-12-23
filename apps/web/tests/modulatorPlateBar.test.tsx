@@ -1,22 +1,4 @@
-// ─── ModulatorPlateBar — Wave 8 UI shell tests ───────────────────────
-//
-// Pins down the Wave 8 UI shell additions:
-//
-//   1. All 19 modulator descriptors render as plates (11 v1.1 Core + 8
-//      Wave 8 LITE aux/gesture event modulators).
-//   2. The category-section structure surfaces correctly (MOTION /
-//      AUDIO / POWER / STATE / BUTTON / GESTURE) so users see the new
-//      BUTTON + GESTURE families as a distinct intent surface.
-//   3. The 8 new plates carry the drag-source attributes required for
-//      Wave 5 drag-to-route (draggable + the modulator id surfaces in
-//      the markup).
-//   4. The board-gating early return still kicks in on non-modulating
-//      boards.
-//
-// Tests use `react-dom/server`'s `renderToStaticMarkup` matching the
-// rest of apps/web/tests. The mocked store + board hooks are kept
-// minimal — the real BUILT_IN_MODULATORS registry is imported live so
-// drift between the engine and the UI is caught here.
+// ─── Source plates ───
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -91,7 +73,6 @@ const V1_CORE_MODULATOR_IDS = [
   'time',
   'clash',
   'lockup',
-  'preon',
   'ignition',
   'retraction',
 ] as const;
@@ -131,15 +112,15 @@ describe('ModulatorPlateBar — board gating', () => {
   it('renders the toolbar when the board supports modulation', () => {
     setBoardId('proffieboard-v3');
     const markup = html();
-    expect(markup).toContain('aria-label="Modulator plates"');
+    expect(markup).toContain('aria-label="Sources"');
   });
 
   it('shows a not-supported message on boards without modulation', () => {
     setBoardId('xenopixel-v2');
     const markup = html();
     // Early-return path — no toolbar, no plates.
-    expect(markup).not.toContain('aria-label="Modulator plates"');
-    expect(markup).toContain('Modulation not supported');
+    expect(markup).not.toContain('aria-label="Sources"');
+    expect(markup).toContain('run routes');
   });
 });
 
@@ -148,41 +129,31 @@ describe('ModulatorPlateBar — full plate surface', () => {
     setBoardId('proffieboard-v3');
   });
 
-  it('renders all 11 v1.1 Core modulator plates', () => {
+  it('renders the sensor and effect modulator plates', () => {
     const markup = html();
     for (const id of V1_CORE_MODULATOR_IDS) {
-      // Every plate carries its id under aria-label "Arm <Name> modulator".
-      // Look for the id appearing in the visible compact slug too.
       expect(
         markup,
         `expected plate for "${id}" to render`,
-      ).toContain(`>${id}<`);
+      ).toContain(`data-modulator="${id}"`);
     }
   });
 
-  it('renders all 8 Wave 8 LITE aux/gesture event-modulator plates', () => {
+  it('renders the button and gesture plates', () => {
     const markup = html();
     for (const id of WAVE_8_LITE_MODULATOR_IDS) {
       expect(
         markup,
         `expected Wave 8 LITE plate for "${id}" to render`,
-      ).toContain(`>${id}<`);
+      ).toContain(`data-modulator="${id}"`);
     }
   });
 
-  it('renders 19 plates in total (11 + 8)', () => {
+  it('renders 18 plates in total, without preon', () => {
     const markup = html();
-    // Count modulator IDs that appear inside compact-slug spans
-    // (`>id<` form). This is a coarse assertion — duplicate hits
-    // could in principle inflate the count if a plate's display name
-    // happens to equal an id, but our display names are distinct
-    // ("Aux Click" vs "aux-click"), so the slug-form occurrences
-    // count exactly 19.
-    let total = 0;
-    for (const id of ALL_MODULATOR_IDS) {
-      if (markup.includes(`>${id}<`)) total += 1;
-    }
-    expect(total).toBe(19);
+    expect(markup.match(/data-modulator="/g)).toHaveLength(ALL_MODULATOR_IDS.length);
+    expect(ALL_MODULATOR_IDS).toHaveLength(18);
+    expect(markup).not.toContain('data-modulator="preon"');
   });
 });
 
@@ -226,7 +197,7 @@ describe('ModulatorPlateBar — category sections', () => {
 
   it('every category section carries its label as a heading', () => {
     const markup = html();
-    for (const label of ['Motion', 'Audio', 'Power', 'State', 'Button', 'Gesture']) {
+    for (const label of ['Motion', 'Audio', 'Power and time', 'Effects', 'Buttons', 'Gestures']) {
       expect(markup).toContain(`>${label}<`);
     }
   });
@@ -248,14 +219,9 @@ describe('ModulatorPlateBar — drag-to-route attribute on Wave 8 plates', () =>
   });
 
   it('exposes every Wave 8 LITE id as a label fragment so drag handlers can read it', () => {
-    // We can't fire a real dragstart event under static markup, but we
-    // can verify the plate's onClick + onDragStart bind to the correct
-    // id by checking that the id appears in the plate's attributes /
-    // visible label. The per-plate aria-label "Arm <displayName>
-    // modulator" + the compact slug `>id<` together prove the binding.
     const markup = html();
     for (const id of WAVE_8_LITE_MODULATOR_IDS) {
-      expect(markup).toContain(`>${id}<`);
+      expect(markup).toContain(`data-modulator="${id}"`);
     }
   });
 });

@@ -204,8 +204,8 @@ mv ProffieOS/ProffieOS.ino.bak ProffieOS/ProffieOS.ino
 Edit the `modulation` constant in `build-modulation-test-config.mjs`. The
 binding shape must match what the codegen consumes — see
 `packages/engine/src/modulation/types.ts` for `SerializedBinding` and
-`packages/codegen/src/proffieOSEmitter/mapBindings.ts` for the
-mappable-source heuristics. Note especially the canonical expression AST
+`packages/codegen/src/routes.ts` for what can run live. Note especially the canonical expression AST
 format (`{ kind: 'literal' | 'var' | 'binary' | 'call' }`, NOT
 `{ type: 'BinaryOp' | 'Number' | 'Variable' }` — the latter looks correct
-but silently snapshots).
+but the route is left out). Since 2026-12 swing→shimmer is a layer of its own,
+so the script's color patches no longer match and it says so.

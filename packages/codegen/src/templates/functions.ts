@@ -277,6 +277,14 @@ export const functionTemplates: Map<string, TemplateDefinition> = new Map([
     },
   ],
   [
+    'SwingSpeedX',
+    {
+      name: 'SwingSpeedX',
+      argTypes: ['FUNCTION'],
+      description: 'Returns swing speed with a threshold that can move',
+    },
+  ],
+  [
     'SwingAcceleration',
     {
       name: 'SwingAcceleration',

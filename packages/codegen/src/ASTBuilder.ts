@@ -3,6 +3,7 @@
 
 import * as motion from './motionStyles.js';
 import { endLayers, refineBase, shadingLayers, swingAmount } from './refinements.js';
+import { dial, isOn, live, withColorRoutes } from './routes.js';
 import type { StyleNode } from './types.js';
 import { editColorArgName, type EditColorKey } from './EditArgManager.js';
 import { readStops, sampleStops } from './emitters/runtimeVerbs.js';
@@ -787,14 +788,15 @@ const SHIMMER_DIMS: ReadonlySet<string> = new Set([
  * `AlphaL<Color, Scale<BrownNoiseF<Int<grade>>, Int<0>, Int<shimmer>>>` right
  * above the base style, or null when the style shows no shimmer. The other
  * engine styles ignore `shimmer` (gravity's ±12% of it is not visible), so
- * they get no layer and cost no flash.
+ * they get no layer and cost no flash, unless a route drives it.
  */
 function buildShimmerLayer(config: BladeConfig): StyleNode | null {
   const amount = Math.round(clamp01(config.shimmer) * 32768);
-  if (!(amount > 0)) return null;
+  const routed = live(config, 'shimmer') !== null;
+  if (!(amount > 0) && !routed) return null;
 
   let toward: StyleNode;
-  if (SHIMMER_DIMS.has(config.style)) {
+  if (SHIMMER_DIMS.has(config.style) || (routed && config.style !== 'rotoscope')) {
     toward = rawNode('Black');
   } else if (config.style === 'rotoscope') {
     // RotoscopeStyle shimmers toward its brighter core instead.
@@ -812,7 +814,7 @@ function buildShimmerLayer(config: BladeConfig): StyleNode | null {
       'Scale',
       templateNode('function', 'BrownNoiseF', intTemplateNode(SHIMMER_GRADE)),
       intTemplateNode(0),
-      intTemplateNode(amount),
+      dial(config, 'shimmer', (v) => clamp01(v) * 32768),
     ),
   );
 }
@@ -830,14 +832,14 @@ function buildSwingLayers(config: BladeConfig): StyleNode[] {
   if (config.motionSwingColorShift) {
     layers.push(templateNode('template', 'AlphaL', rgbNode(config.motionSwingColorShift), swing));
   }
-  const light = Math.round(clamp01((config.motionSwingBrighten ?? 0) / 100) * 32768);
-  if (light > 0) {
+  if (isOn(config, 'motionSwingBrighten')) {
+    const light = dial(config, 'motionSwingBrighten', (v) => clamp01(v / 100) * 32768);
     layers.push(
       templateNode(
         'template',
         'AlphaL',
         rawNode('White'),
-        templateNode('function', 'Scale', swing, intTemplateNode(0), intTemplateNode(light)),
+        templateNode('function', 'Scale', swing, intTemplateNode(0), light),
       ),
     );
   }
@@ -1228,7 +1230,7 @@ export interface BuildOptions {
 }
 
 export function buildAST(config: BladeConfig, options?: BuildOptions): StyleNode {
-  const baseStyle = refineBase(config, buildBaseStyle);
+  const baseStyle = refineBase(config, withColorRoutes(buildBaseStyle));
   const effectLayers = buildEffectLayers(config);
   const ignitionTr = buildIgnitionTransition(config);
   const retractionTr = buildRetractionTransition(config);

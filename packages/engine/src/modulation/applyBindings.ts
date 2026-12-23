@@ -17,6 +17,7 @@ import type {
   BindingCombinator,
   EvalContext,
   ModulationBinding,
+  ModulatorId,
   ParameterPath,
 } from './types.js';
 
@@ -198,6 +199,33 @@ function isValidTriggerEventBinding(binding: ModulationBinding): boolean {
 }
 
 /**
+ * What a source puts out as a route: 0 to 1, like the exported code
+ * (`ROUTE_SOURCES` in codegen).
+ */
+function asDriver(source: string, raw: number): number {
+  switch (source) {
+    // Straight down to straight up.
+    case 'angle':
+      return (raw + 1) / 2;
+    // Full at a quarter turn either way, back to nothing at half a turn.
+    case 'twist':
+      return 1 - Math.abs(1 - 2 * (Math.abs(raw) % 1));
+    // A slow rise and fall, ten seconds each round.
+    case 'time':
+      return (1 - Math.cos((raw * 2 * Math.PI) / 10000)) / 2;
+    default:
+      return raw;
+  }
+}
+
+/** In a formula, twist is how far the hilt is turned, whichever way. */
+function forFormula(ctx: EvalContext): EvalContext {
+  const twist = ctx.modulators.get('twist' as ModulatorId);
+  if (!twist || twist > 0) return ctx;
+  return { ...ctx, modulators: new Map(ctx.modulators).set('twist' as ModulatorId, -twist) };
+}
+
+/**
  * Resolve a binding's driver value.
  *
  * Simple-route bindings read the modulator value directly from the
@@ -208,8 +236,7 @@ function isValidTriggerEventBinding(binding: ModulationBinding): boolean {
  */
 function resolveDriver(binding: ModulationBinding, ctx: EvalContext): number {
   if (binding.source !== null) {
-    const raw = ctx.modulators.get(binding.source);
-    return raw ?? 0;
+    return asDriver(binding.source as string, ctx.modulators.get(binding.source) ?? 0);
   }
 
   if (binding.expression !== null) {
@@ -217,7 +244,7 @@ function resolveDriver(binding: ModulationBinding, ctx: EvalContext): number {
     // inside the expression evaluate to 0 (design doc §4.4).
     // NaN / Infinity propagate; `sanitize` below cleans up against
     // the parameter's declared range.
-    return evaluate(binding.expression, ctx);
+    return evaluate(binding.expression, forFormula(ctx));
   }
 
   // Neither set — ill-formed binding.
@@ -270,6 +297,8 @@ export function applyBindings(
     if (!isValidTriggerEventBinding(binding)) continue;
 
     const clampRange = parameterClampRanges.get(binding.target);
+    // The caller lists what a route may move. Without a list, everything.
+    if (!clampRange && parameterClampRanges.size > 0) continue;
 
     // `staticValue` comes from the current in-progress accumulator —
     // this is what makes multi-binding composition chain correctly
@@ -286,7 +315,13 @@ export function applyBindings(
     // sanitizer then converts to `default`. That's acceptable as a
     // fallback behavior; the UI should surface invalid targets to the
     // user before they reach this code path.
-    const composed = combine(staticValue, scaledDriver, binding.combinator);
+    //
+    // With a known range, both sides count in parts of it, so 100% moves
+    // a 0-100 slider as far as a 0-1 one.
+    const span = clampRange ? clampRange.max - clampRange.min : 1;
+    const floor = clampRange ? clampRange.min : 0;
+    const composed =
+      floor + span * combine((staticValue - floor) / span, scaledDriver, binding.combinator);
 
     // Sanitize + clamp.
     const sanitized = sanitize(composed, clampRange);

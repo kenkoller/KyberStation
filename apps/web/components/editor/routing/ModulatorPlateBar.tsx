@@ -2,9 +2,8 @@
 
 // ─── ModulatorPlateBar — v1.1 Core + Wave 8 UI shell ──────────────────
 //
-// Renders all 19 built-in modulators as clickable "plates", organized
-// into category sections (MOTION / AUDIO / POWER / STATE / BUTTON /
-// GESTURE) so the user can find related signals at a glance. The
+// Renders every source that runs on the saber (`SOURCE_GROUPS`) as a
+// clickable "plate", in sections so the user can find related signals at a glance. The
 // underlying interaction model is unchanged — each plate still arms
 // click-to-route AND acts as an HTML5 drag source for drag-to-route.
 //
@@ -28,8 +27,7 @@
 //        click-vs-drag automatically when a drag actually starts;
 //        the plate's onClick still fires for non-drag clicks.
 //
-// Plates hidden entirely when the current board doesn't support
-// modulation (CFX / Xenopixel / Verso / Proffie V2.2 for v1.0).
+// Hidden when the current board can't run routes.
 //
 // Live viz is a lightweight CSS-driven shape per modulator kind:
 //   - swing:               traveling wave bars (kinetic feel)
@@ -67,69 +65,7 @@ import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { canBoardModulate } from '@/lib/boardProfiles';
 import { getParameter } from '@/lib/parameterGroups';
 import { MODULATOR_DRAG_MIME_TYPE } from '@/hooks/useClickToRoute';
-
-// ─── Category groupings ──────────────────────────────────────────────
-//
-// Wave 8 UI shell (2026-05-01). At 11 plates the bar fit one tidy
-// `auto-fill` grid; at 19 the user benefits from explicit grouping so
-// related signals stay adjacent and the BUTTON / GESTURE families read
-// as a separate intent surface from the existing motion/effect signals.
-//
-// Each category renders as its own `auto-fill` minmax grid with a
-// caption header. Drag + click semantics on individual plates are
-// identical across categories — categorization is purely organizational.
-
-interface ModulatorCategory {
-  readonly id: string;
-  readonly label: string;
-  readonly description: string;
-  readonly modulatorIds: readonly string[];
-}
-
-const MODULATOR_CATEGORIES: readonly ModulatorCategory[] = [
-  {
-    id: 'motion',
-    label: 'Motion',
-    description: 'Continuous orientation + movement signals',
-    modulatorIds: ['swing', 'angle', 'twist'],
-  },
-  {
-    id: 'audio',
-    label: 'Audio',
-    description: 'Sound envelope',
-    modulatorIds: ['sound'],
-  },
-  {
-    id: 'power',
-    label: 'Power',
-    description: 'System time + battery',
-    modulatorIds: ['battery', 'time'],
-  },
-  {
-    id: 'state',
-    label: 'State',
-    description: 'Effect lifecycle + impact signals',
-    modulatorIds: ['clash', 'lockup', 'preon', 'ignition', 'retraction'],
-  },
-  {
-    id: 'button',
-    label: 'Button',
-    description: 'Aux button events',
-    modulatorIds: ['aux-click', 'aux-hold', 'aux-double-click'],
-  },
-  {
-    id: 'gesture',
-    label: 'Gesture',
-    description: 'IMU-detected gesture events',
-    modulatorIds: [
-      'gesture-twist',
-      'gesture-stab',
-      'gesture-swing',
-      'gesture-clash',
-      'gesture-shake',
-    ],
-  },
-];
+import { SOURCE_GROUPS, sourceName, sourceSays } from '@/lib/routing';
 
 // Stable empty array reference — passing `[]` as a Zustand selector
 // fallback creates a new reference every render and triggers an
@@ -155,33 +91,26 @@ export function ModulatorPlateBar() {
   if (!canBoardModulate(boardId)) {
     return (
       <div className="p-3 text-ui-xs text-text-muted text-center">
-        Modulation not supported on this board. Pick a Proffie V3.9 or
-        Golden Harvest V3 to unlock routing.
+        This board can’t run routes. Pick a Proffieboard V3.9 or Golden
+        Harvest V3.
       </div>
     );
   }
 
-  // v1.1 Core + Wave 8 LITE: surface all 19 built-in modulators
-  // organized into 6 category sections.
   const descriptorsById = new Map<string, ModulatorDescriptor>(
     BUILT_IN_MODULATORS.map((d) => [d.id as string, d]),
   );
 
   return (
-    <div className="space-y-3" role="toolbar" aria-label="Modulator plates">
+    <div className="space-y-3" role="toolbar" aria-label="Sources">
       <p className="text-ui-xs text-text-muted leading-snug">
-        Drag a modulator onto any numeric parameter to wire it up — or
-        click to arm, then click the parameter. Press <kbd className="font-mono text-ui-xs px-1 rounded bg-bg-deep border border-border-subtle">Esc</kbd> to cancel.
+        Drag a source onto a slider, or click it and then click the slider’s
+        name. Press <kbd className="font-mono text-ui-xs px-1 rounded bg-bg-deep border border-border-subtle">Esc</kbd> to cancel.
       </p>
-      {MODULATOR_CATEGORIES.map((category) => {
+      {SOURCE_GROUPS.map((category) => {
         const categoryPlates = category.modulatorIds
           .map((id) => descriptorsById.get(id))
           .filter((d): d is ModulatorDescriptor => d !== undefined);
-
-        // Defensive: if the registry is reshaped and a category ends up
-        // empty, skip it rather than render an empty header. Shouldn't
-        // happen in practice — a typecheck-clean registry has all 19.
-        if (categoryPlates.length === 0) return null;
 
         return (
           <section
@@ -192,21 +121,12 @@ export function ModulatorPlateBar() {
           >
             <h5
               id={`modulator-category-${category.id}-label`}
-              className="font-mono uppercase text-ui-xs tracking-[0.14em] text-text-muted px-0.5"
-              title={category.description}
+              className="text-ui-xs text-text-muted px-0.5"
             >
               {category.label}
             </h5>
             <div
-              // Column-width-aware grid. Tailwind responsive breakpoints
-              // (sm/lg/xl) respond to VIEWPORT width, not container width
-              // — when the plate bar is rendered inside a 220-400px
-              // sidebar A/B Column A, viewport-based `xl:grid-cols-6`
-              // activated and squished plates so badly that
-              // "RETRACTION" / "IGNITION" / "LOCKUP" labels overflowed
-              // and the live glyphs visibly overlapped each other (Bug
-              // fix 2026-04-30). `auto-fill` minmax sizes by available
-              // width regardless of where the bar is mounted.
+              // Sized by its own width: viewport breakpoints squash it in a sidebar.
               className="grid gap-2"
               style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))' }}
             >
@@ -240,9 +160,7 @@ export function ModulatorPlateBar() {
           aria-live="polite"
         >
           <span aria-hidden="true">◎</span>
-          <span className="font-mono uppercase tracking-wider">
-            {armedModulatorId} armed — click any numeric parameter to wire
-          </span>
+          <span>{sourceName(armedModulatorId)} picked. Now click a slider’s name.</span>
         </div>
       )}
     </div>
@@ -259,8 +177,8 @@ interface ModulatorPlateProps {
 
 function ModulatorPlate({ descriptor, armed, onClick }: ModulatorPlateProps) {
   const color = descriptor.colorVar;
-  const name = descriptor.displayName;
   const id = descriptor.id as string;
+  const name = sourceName(id);
   const setHoveredModulator = useUIStore((s) => s.setHoveredModulator);
 
   // Reciprocal hover (Wave 2): when the user hovers a parameter row in
@@ -306,7 +224,7 @@ function ModulatorPlate({ descriptor, armed, onClick }: ModulatorPlateProps) {
         e.dataTransfer.effectAllowed = 'link';
       }}
       className={[
-        'relative group flex flex-col gap-1 px-2 py-2 rounded border transition-all text-left',
+        'relative group overflow-hidden flex flex-col gap-1 px-2 py-2 rounded border transition-all text-left',
         'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
         armed ? 'scale-[1.02]' : 'hover:scale-[1.01]',
       ].join(' ')}
@@ -329,27 +247,16 @@ function ModulatorPlate({ descriptor, armed, onClick }: ModulatorPlateProps) {
       }}
       title={
         showReciprocal && reciprocalParamLabel
-          ? `${name} modulator · drives ${reciprocalParamLabel}`
-          : `${name} modulator · range ${descriptor.range[0]}..${descriptor.range[1]}${descriptor.unit ? ' ' + descriptor.unit : ''}`
+          ? `${name} drives ${reciprocalParamLabel}`
+          : sourceSays(id)
       }
       aria-pressed={armed}
-      aria-label={`${armed ? 'Disarm' : 'Arm'} ${name} modulator`}
+      aria-label={`${armed ? 'Put back' : 'Pick'} ${name}`}
+      data-modulator={id}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span
-          className="font-mono uppercase tracking-[0.1em] text-ui-xs font-semibold"
-          style={{ color }}
-        >
-          {name}
-        </span>
-        <span
-          className="text-ui-xs font-mono uppercase tracking-wider"
-          style={{ color, opacity: showReciprocal ? 1 : 0.7 }}
-          aria-hidden="true"
-        >
-          {id}
-        </span>
-      </div>
+      <span className="text-ui-xs font-semibold" style={{ color }}>
+        {name}
+      </span>
       <ModulatorGlyph kind={id} color={color} />
       {armed && (
         <span

@@ -1,18 +1,8 @@
-// ─── Modulation Routing — v1.1 Core ──────────────────────
-//
-// This blade carries 4 live-modulation bindings in KyberStation's editor.
-// Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,
-// PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings
-// that don't fit a current template slot snapshot to a static value.
-//
-// Snapshotted to static values (source -> target * combinator * amount -> snapshot):
-//   (expression) -> shimmer * replace * 100% -> 0
-//   sound -> shimmer * add * 50% -> 0  [no AST slot - deferred]
-//   clash -> shimmer * add * 70% -> 0  [no AST slot - deferred]
-//   (expression) -> shimmer * add * 30% -> 0
-//
-// See docs/MODULATION_ROUTING_ROADMAP.md for the v1.1+ ladder.
-// ───────────────────────────────────────────────────────────
+// Routing in this design:
+//   live: abs(sin(time * 0.0011)) * 0.3 + 0.25 -> shimmer, replace 100%
+//   live: sound -> shimmer, add 50%
+//   live: clash -> shimmer, add 70%
+//   live: clamp(1 - battery, 0, 0.5) -> shimmer, add 30%
 
 StylePtr<
   Layers<
@@ -29,6 +19,91 @@ StylePtr<
         Rgb<217,204,153>,
         Rgb<179,70,7>,
         Rgb<90,10,3>
+      >
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        ClampF<
+          HoldPeakF<
+            Sum<
+              ClampF<
+                HoldPeakF<
+                  Sum<
+                    ClampF<
+                      HoldPeakF<
+                        Sum<
+                          Scale<
+                            PulsingF<
+                              Int<2856>
+                            >,
+                            Int<8192>,
+                            Int<18022>
+                          >,
+                          Scale<
+                            NoisySoundLevel,
+                            Int<0>,
+                            Int<16384>
+                          >
+                        >,
+                        Int<0>,
+                        Int<1000000000>
+                      >,
+                      8192,
+                      32768
+                    >,
+                    Scale<
+                      Mult<
+                        Trigger<
+                          EFFECT_CLASH,
+                          Int<0>,
+                          Int<100>,
+                          Int<500>
+                        >,
+                        Scale<
+                          ClashImpactF<>,
+                          Int<13107>,
+                          Int<32768>
+                        >
+                      >,
+                      Int<0>,
+                      Int<22938>
+                    >
+                  >,
+                  Int<0>,
+                  Int<1000000000>
+                >,
+                8192,
+                32768
+              >,
+              Scale<
+                ClampF<
+                  HoldPeakF<
+                    Scale<
+                      BatteryLevel,
+                      Int<32768>,
+                      Int<0>
+                    >,
+                    Int<0>,
+                    Int<1000000000>
+                  >,
+                  0,
+                  16384
+                >,
+                Int<0>,
+                Int<9830>
+              >
+            >,
+            Int<0>,
+            Int<1000000000>
+          >,
+          8192,
+          32768
+        >
       >
     >,
     BlastL<

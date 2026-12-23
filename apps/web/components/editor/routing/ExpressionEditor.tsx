@@ -1,25 +1,9 @@
 'use client';
 
-// ─── ExpressionEditor — v1.1 Core math-formula UI ────────────────────
+// ─── Write a formula that drives a slider ───
 //
-// Small inline editor for authoring expression-driven modulation
-// bindings. The engine's peggy parser + tree-walk evaluator are live
-// (714 tests); this is the UI that feeds them.
-//
-// Interaction:
-//   - A Slider renders a tiny "fx" button next to its amount readout
-//   - Click opens this component as a popover below the slider
-//   - User types the expression (e.g. `sin(time * 0.001) * 0.5 + 0.5`)
-//   - Live parse status: green ✓ parses, red ✕ with peggy error text
-//   - Apply button creates a binding with source: null + expression
-//     set, bypassed: false, combinator: 'replace' (expressions drive
-//     the full target value by default; user can change combinator
-//     afterwards via the binding row)
-//   - Escape / click outside closes without saving
-//
-// Scope: v1.1 Core. v1.0 Preview already ships the BETA label on the
-// ROUTING pill so users know to expect rough edges here. The parser
-// fixtures (63 accept / 61 reject) cover the grammar comprehensively.
+// Checks two things while you type: that the formula reads, and that the
+// saber can run it (`describeRoutes` in codegen). Only then can it be saved.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -30,6 +14,8 @@ import {
 import { useBladeStore } from '@/stores/bladeStore';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { canBoardModulate } from '@/lib/boardProfiles';
+import { describeRoutes, type BladeConfig as ExportConfig } from '@kyberstation/codegen';
+import { newBindingId } from '@/lib/routing';
 
 export interface ExpressionEditorProps {
   /** Target parameter path the expression drives. */
@@ -67,19 +53,12 @@ function parseState(source: string): ParseState {
   }
 }
 
-function newBindingId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return `expr-${Date.now().toString(36)}-${Math.floor(Math.random() * 1_000_000).toString(36)}`;
-}
-
 const SAMPLE_EXPRESSIONS = [
   { label: 'Breathing', source: 'sin(time * 0.001) * 0.5 + 0.5' },
   { label: 'Heartbeat', source: 'abs(sin(time * 0.002))' },
-  { label: 'Battery dim', source: 'clamp(1 - battery, 0, 0.5)' },
-  { label: 'Swing doubled', source: 'clamp(swing * 2, 0, 1)' },
-  { label: 'Loud OR fast', source: 'max(sound, swing)' },
+  { label: 'Low battery', source: '1 - battery' },
+  { label: 'Half a swing is enough', source: 'clamp(swing * 2, 0, 1)' },
+  { label: 'Loud or fast', source: 'max(sound, swing)' },
 ];
 
 export function ExpressionEditor({
@@ -132,10 +111,19 @@ export function ExpressionEditor({
   }, []);
 
   const boardSupports = canBoardModulate(boardId);
+  const config = useBladeStore((s) => s.config);
+  const cannotRun = useMemo(() => {
+    if (parsed.kind !== 'ok' || !parsed.ast) return null;
+    const route = {
+      id: 'draft', source: null, expression: parsed.ast, target: targetPath, combinator: 'replace', amount: 1,
+    };
+    const [report] = describeRoutes({ ...config, modulation: { version: 1, bindings: [route] } } as unknown as ExportConfig);
+    return report && !report.live ? report.note : null;
+  }, [config, parsed, targetPath]);
+  const canSave = parsed.kind === 'ok' && boardSupports && cannotRun === null;
 
   const handleApply = useCallback(() => {
-    if (parsed.kind !== 'ok' || !parsed.ast) return;
-    if (!boardSupports) return;
+    if (!canSave || !parsed.ast) return;
     const trimmedSource = source.trim();
     if (existingBindingId) {
       updateBinding(existingBindingId, {
@@ -159,7 +147,7 @@ export function ExpressionEditor({
   }, [
     parsed,
     source,
-    boardSupports,
+    canSave,
     existingBindingId,
     addBinding,
     updateBinding,
@@ -168,7 +156,6 @@ export function ExpressionEditor({
     onClose,
   ]);
 
-  const canSave = parsed.kind === 'ok' && boardSupports;
 
   return (
     <div
@@ -179,26 +166,18 @@ export function ExpressionEditor({
         boxShadow: '0 8px 24px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(var(--status-magenta), 0.3)',
       }}
       role="dialog"
-      aria-label={`Edit expression for ${targetLabel}`}
+      aria-label={`Formula for ${targetLabel}`}
     >
       <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="flex flex-col gap-0.5">
-          <span
-            className="font-mono uppercase tracking-wider text-ui-xs"
-            style={{ color: 'rgb(var(--status-magenta))' }}
-          >
-            fx · {targetLabel}
-          </span>
-          <span className="text-ui-xs font-mono uppercase text-text-muted">
-            {targetPath}
-          </span>
-        </div>
+        <span className="text-ui-xs" style={{ color: 'rgb(var(--status-magenta))' }}>
+          Formula for {targetLabel}
+        </span>
         <button
           type="button"
           onClick={onClose}
-          className="text-text-muted hover:text-text-primary text-ui-sm"
+          className="w-6 h-6 text-text-muted hover:text-text-primary text-ui-sm"
           title="Close (Esc)"
-          aria-label="Close expression editor"
+          aria-label="Close formula editor"
         >
           ×
         </button>
@@ -219,7 +198,7 @@ export function ExpressionEditor({
         spellCheck={false}
         className="w-full px-2 py-1.5 font-mono text-ui-sm bg-bg-surface border border-border-subtle rounded focus:outline-none focus:border-accent resize-y"
         style={{ minHeight: 44 }}
-        aria-label="Expression source"
+        aria-label="Formula"
         aria-invalid={parsed.kind === 'error'}
       />
 
@@ -227,12 +206,12 @@ export function ExpressionEditor({
       <div className="mt-1.5 min-h-[20px] text-ui-xs">
         {parsed.kind === 'empty' && (
           <span className="text-text-muted">
-            Type an expression. ⌘+Enter to apply.
+            Type a formula. It should go from 0 to 1. ⌘+Enter saves it.
           </span>
         )}
         {parsed.kind === 'ok' && (
-          <span style={{ color: 'rgb(var(--status-ok))' }}>
-            ✓ Valid expression
+          <span style={{ color: cannotRun ? 'rgb(var(--status-warn))' : 'rgb(var(--status-ok))' }}>
+            {cannotRun ?? 'Runs live on the saber.'}
           </span>
         )}
         {parsed.kind === 'error' && (
@@ -247,8 +226,8 @@ export function ExpressionEditor({
 
       {/* Quick-insert templates */}
       <div className="mt-2 pt-2 border-t border-border-subtle">
-        <div className="text-ui-xs font-mono uppercase tracking-wider text-text-muted mb-1">
-          Starters
+        <div className="text-ui-xs text-text-muted mb-1">
+          Examples
         </div>
         <div className="flex flex-wrap gap-1">
           {SAMPLE_EXPRESSIONS.map((s) => (
@@ -256,7 +235,7 @@ export function ExpressionEditor({
               key={s.label}
               type="button"
               onClick={() => setSource(s.source)}
-              className="px-2 py-0.5 rounded text-ui-xs font-mono border border-border-subtle text-text-muted hover:text-accent hover:border-accent transition-colors"
+              className="px-2 min-h-[24px] rounded text-ui-xs border border-border-subtle text-text-muted hover:text-accent hover:border-accent transition-colors"
               title={s.source}
             >
               {s.label}
@@ -267,8 +246,8 @@ export function ExpressionEditor({
 
       {/* Footer actions */}
       <div className="mt-2 flex items-center justify-between gap-2">
-        <span className="text-ui-xs font-mono uppercase tracking-wider text-text-muted">
-          vars: swing · angle · twist · sound · battery · time · clash
+        <span className="text-ui-xs font-mono text-text-muted">
+          swing angle twist sound battery time clash lockup
         </span>
         <div className="flex gap-1">
           <button
@@ -282,7 +261,7 @@ export function ExpressionEditor({
             type="button"
             onClick={handleApply}
             disabled={!canSave}
-            className="px-3 py-1 rounded text-ui-xs font-mono uppercase tracking-wider border transition-colors"
+            className="px-3 py-1 rounded text-ui-xs border transition-colors"
             style={{
               color: canSave ? 'rgb(var(--status-magenta))' : 'rgb(var(--text-muted))',
               background: canSave ? 'rgba(var(--status-magenta), 0.1)' : 'transparent',
@@ -292,9 +271,9 @@ export function ExpressionEditor({
               cursor: canSave ? 'pointer' : 'not-allowed',
               opacity: canSave ? 1 : 0.5,
             }}
-            title={canSave ? 'Apply expression (⌘+Enter)' : 'Fix errors first'}
+            title={canSave ? 'Save this formula (⌘+Enter)' : 'This formula can’t be saved yet'}
           >
-            {existingBindingId ? 'Update' : 'Wire'}
+            {existingBindingId ? 'Update' : 'Add route'}
           </button>
         </div>
       </div>

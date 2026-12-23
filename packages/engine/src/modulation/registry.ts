@@ -178,6 +178,9 @@ export const BUILT_IN_MODULATORS: readonly ModulatorDescriptor[] = [
   // because changing decay-feel is a UX/registry concern, not a
   // sampler-internals concern.
   //
+  // Names say what sets each off on the saber (`ROUTE_SOURCES` in codegen):
+  // styles there see effects, not button presses.
+  //
   // The IDs use kebab-case (`aux-click`, `gesture-twist`) to keep them
   // visually distinct from the camelCase / single-word built-ins above
   // when scanning binding tables in the UI. As of the Wave 8 UI shell
@@ -187,7 +190,7 @@ export const BUILT_IN_MODULATORS: readonly ModulatorDescriptor[] = [
   // the registry-map check, so consumers get strict type narrowing.
   {
     id: 'aux-click',
-    displayName: 'Aux Click',
+    displayName: 'Blaster block',
     colorVar: 'var(--mod-aux-click)',         // cyan — discrete button event
     range: [0, 1],
     unit: '',
@@ -196,7 +199,7 @@ export const BUILT_IN_MODULATORS: readonly ModulatorDescriptor[] = [
   },
   {
     id: 'aux-hold',
-    displayName: 'Aux Hold',
+    displayName: 'Lightning block',
     colorVar: 'var(--mod-aux-hold)',          // deep-cyan — sustained button
     range: [0, 1],
     unit: '',
@@ -205,7 +208,7 @@ export const BUILT_IN_MODULATORS: readonly ModulatorDescriptor[] = [
   },
   {
     id: 'aux-double-click',
-    displayName: 'Aux Double Click',
+    displayName: '2 blocks in a row',
     colorVar: 'var(--mod-aux-double-click)',  // bright-cyan — double tap
     range: [0, 1],
     unit: '',
@@ -214,7 +217,7 @@ export const BUILT_IN_MODULATORS: readonly ModulatorDescriptor[] = [
   },
   {
     id: 'gesture-twist',
-    displayName: 'Gesture Twist',
+    displayName: 'Twist flick',
     colorVar: 'var(--mod-gesture-twist)',     // violet-pink — rotation gesture
     range: [0, 1],
     unit: '',
@@ -223,7 +226,7 @@ export const BUILT_IN_MODULATORS: readonly ModulatorDescriptor[] = [
   },
   {
     id: 'gesture-stab',
-    displayName: 'Gesture Stab',
+    displayName: 'Stab',
     colorVar: 'var(--mod-gesture-stab)',      // yellow — thrust gesture
     range: [0, 1],
     unit: '',
@@ -232,7 +235,7 @@ export const BUILT_IN_MODULATORS: readonly ModulatorDescriptor[] = [
   },
   {
     id: 'gesture-swing',
-    displayName: 'Gesture Swing',
+    displayName: 'Swing start',
     colorVar: 'var(--mod-gesture-swing)',     // sky-blue — IMU swing event
     range: [0, 1],
     unit: '',
@@ -241,7 +244,7 @@ export const BUILT_IN_MODULATORS: readonly ModulatorDescriptor[] = [
   },
   {
     id: 'gesture-clash',
-    displayName: 'Gesture Clash',
+    displayName: 'Clash hit',
     colorVar: 'var(--mod-gesture-clash)',     // pearl — IMU clash gesture
     range: [0, 1],
     unit: '',
@@ -250,7 +253,7 @@ export const BUILT_IN_MODULATORS: readonly ModulatorDescriptor[] = [
   },
   {
     id: 'gesture-shake',
-    displayName: 'Gesture Shake',
+    displayName: 'Shake',
     colorVar: 'var(--mod-gesture-shake)',     // orange — sustained shake
     range: [0, 1],
     unit: '',

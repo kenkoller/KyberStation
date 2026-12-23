@@ -1,18 +1,8 @@
-// ─── Modulation Routing — v1.1 Core ──────────────────────
-//
-// This blade carries 4 live-modulation bindings in KyberStation's editor.
-// Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,
-// PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings
-// that don't fit a current template slot snapshot to a static value.
-//
-// Snapshotted to static values (source -> target * combinator * amount -> snapshot):
-//   (expression) -> shimmer * replace * 100% -> 0
-//   sound -> shimmer * add * 40% -> 0  [no AST slot - deferred]
-//   clash -> shimmer * add * 90% -> 0  [no AST slot - deferred]
-//   (expression) -> shimmer * add * 30% -> 0
-//
-// See docs/MODULATION_ROUTING_ROADMAP.md for the v1.1+ ladder.
-// ───────────────────────────────────────────────────────────
+// Routing in this design:
+//   live: abs(sin(time * 0.0006)) * 0.25 + 0.15 -> shimmer, replace 100%
+//   live: sound -> shimmer, add 40%
+//   live: clash -> shimmer, add 90%
+//   live: clamp(1 - battery, 0, 0.4) -> shimmer, add 30%
 
 StylePtr<
   Layers<
@@ -30,6 +20,83 @@ StylePtr<
         Bump<
           Sin<Scale<SwingSpeed<500>,Int<45>,Int<158>>>,
           Int<2294>
+        >
+      >
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        ClampF<
+          HoldPeakF<
+            Sum<
+              ClampF<
+                HoldPeakF<
+                  Sum<
+                    Sum<
+                      Scale<
+                        PulsingF<
+                          Int<5236>
+                        >,
+                        Int<4915>,
+                        Int<13107>
+                      >,
+                      Scale<
+                        NoisySoundLevel,
+                        Int<0>,
+                        Int<13107>
+                      >
+                    >,
+                    Scale<
+                      Mult<
+                        Trigger<
+                          EFFECT_CLASH,
+                          Int<0>,
+                          Int<100>,
+                          Int<500>
+                        >,
+                        Scale<
+                          ClashImpactF<>,
+                          Int<13107>,
+                          Int<32768>
+                        >
+                      >,
+                      Int<0>,
+                      Int<29491>
+                    >
+                  >,
+                  Int<0>,
+                  Int<1000000000>
+                >,
+                4915,
+                32768
+              >,
+              Scale<
+                ClampF<
+                  HoldPeakF<
+                    Scale<
+                      BatteryLevel,
+                      Int<32768>,
+                      Int<0>
+                    >,
+                    Int<0>,
+                    Int<1000000000>
+                  >,
+                  0,
+                  13107
+                >,
+                Int<0>,
+                Int<9830>
+              >
+            >,
+            Int<0>,
+            Int<1000000000>
+          >,
+          4915,
+          32768
         >
       >
     >,

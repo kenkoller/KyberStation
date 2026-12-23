@@ -207,7 +207,7 @@ describe('getDeliverability — cfx + golden_harvest (design-reference)', () => 
 });
 
 describe('getDeliverability — proffie (compile+flash)', () => {
-  it('overall is "partial" because style + modulation are partial', () => {
+  it('overall is "partial" because the style is', () => {
     const report = getDeliverability(defaultConfig(), 'proffie');
     expect(report.overall).toBe('partial');
   });
@@ -243,10 +243,15 @@ describe('getDeliverability — proffie (compile+flash)', () => {
     expect(style?.capability).toBe('partial');
   });
 
-  it('modulation is "partial" (composer + snapshot fallback)', () => {
-    const report = getDeliverability(defaultConfig(), 'proffie');
-    const mod = report.knobs.find((k) => k.knob === 'modulation');
-    expect(mod?.capability).toBe('partial');
+  it('routing arrives, unless a route can’t run on the saber', () => {
+    const routed = (target: string) => {
+      const config = { ...defaultConfig(), modulation: { version: 1, bindings: [
+        { id: 'a', source: 'swing', expression: null, target, combinator: 'add', amount: 0.5, bypassed: false },
+      ] } } as unknown as BladeConfig;
+      return getDeliverability(config, 'proffie').knobs.find((k) => k.knob === 'modulation')?.capability;
+    };
+    expect(routed('emitterFlare')).toBe('deliverable');
+    expect(routed('ignitionMs')).toBe('partial');
   });
 });
 

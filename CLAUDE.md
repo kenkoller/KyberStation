@@ -57,7 +57,7 @@ kyberstation/
 │   ├── template-eval/        # ProffieOS C++ template parser + per-LED interpreter (Hardware Preview)
 │   ├── codegen/              # ASTBuilder → CodeEmitter → ConfigBuilder (config.h), Validator,
 │   │                         #   emitters/ (runtime presets.ini, Xenopixel, CFX, GH),
-│   │                         #   proffieOSEmitter/ (modulation + button bindings),
+│   │                         #   routes.ts (live routing), refinements.ts (sliders),
 │   │                         #   parser/ (import existing ProffieOS code)
 │   ├── presets/              # 472 gallery presets (characters/, recipes/, templates/)
 │   ├── sound/                # FontParser, FontPlayer, SmoothSwingEngine, filters/
@@ -348,6 +348,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **Exports carry their design** in a `/* KyberStation design … */` comment (`designComment.ts`); `lib/import/savedDesign.ts` restores it unless the code was edited.
 - **Guides:** `/docs` holds three guides (`app/docs/{first-blade,on-your-saber,advanced}`, frame in `components/guides/`) and a reference (`components/docs/referenceData.ts`) that reads styles, effects and shortcuts from the code. `tests/docsPage.test.tsx` checks its claims about what reaches the saber; when a control starts or stops working, update both.
 - **Advanced sliders** are ProffieOS layers added to any style in `packages/codegen/src/refinements.ts`; the preview follows because it runs that code. At rest they add no code. `scripts/tuning-cases.mjs` feeds both hardware checks.
+- **Routing** (`packages/codegen/src/routes.ts`) puts a live ProffieOS function where a slider's number would be. That file holds the only lists of sources and sliders, with the reason when one can't be live; the UI, docs and tests read them. Checks: `scripts/route-cases.mjs`.
 - **Controls that do nothing yet** (2026-12-23): the Layers page, the prop file picker and the own sliders of six styles. Next steps: [`docs/ADVANCED_PLAN.md`](docs/ADVANCED_PLAN.md).
 - **SD deck editing:** `apps/web/lib/runtimeDeck.ts` + `DeckEditor.tsx`.
 - **config.h for a chassis** is built only by `apps/web/lib/chassisConfig.ts` (code panel and Card Writer). Each preset needs exactly `NUM_BLADES` styles; `padPresetStyles()` handles it.

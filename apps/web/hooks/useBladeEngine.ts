@@ -4,7 +4,7 @@ import { BladeEngine } from '@kyberstation/engine';
 import type { EffectType } from '@kyberstation/engine';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
-import { PARAMETER_DESCRIPTORS } from '@/lib/parameterGroups';
+import { getModulatableParameters } from '@/lib/parameterGroups';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { applyEngineRenderPlan, planEngineRender } from '@/lib/engineRenderMode';
 
@@ -48,14 +48,13 @@ export function useBladeEngine() {
   const prevStyleRef = useRef(config.style);
 
   // Lazy init engine + push parameter clamp ranges for modulation routing.
-  // Without these, `applyBindings` falls back to permissive sanitization —
-  // which works, but NaN/∞ go to 0 or MAX_VALUE instead of the parameter's
-  // declared default/max. Done once at mount; ranges are static for v1.0.
+  // Only what the saber can move is in there, so the approximate preview
+  // leaves the same routes out as the export.
   useEffect(() => {
     if (!engineRef.current) {
       engineRef.current = new BladeEngine();
       const clampRanges = new Map<string, { min: number; max: number; default: number }>(
-        PARAMETER_DESCRIPTORS.map((p) => [
+        getModulatableParameters().map((p) => [
           p.path,
           { min: p.range.min, max: p.range.max, default: p.default },
         ]),

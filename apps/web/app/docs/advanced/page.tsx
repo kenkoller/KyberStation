@@ -40,16 +40,16 @@ const LAYER_ORDER = `StylePtr<
   >
 >()`;
 
-const ROUTED = `AudioFlicker<
-  Rgb<0,140,255>,
-  Mix<
+const ROUTED = `AlphaL<
+  Black,
+  Scale<
+    BrownNoiseF<Int<12000>>,
+    Int<0>,
     Scale<
       SwingSpeed<400>,
-      Int<0>,
-      Int<19661>
-    >,
-    Rgb<0,140,255>,
-    White
+      Int<3277>,
+      Int<22938>
+    >
   >
 >`;
 
@@ -137,29 +137,30 @@ export default function AdvancedGuidePage() {
           neither the blade nor the exported code. For your own layers, import the exported code after a small edit and use the Template page, or write them by hand.
         </GuideNote>
         <p>
-          <strong>Routing</strong> connects an input, such as swing speed, to a setting. It is a beta, and today only
-          one setting stays live on the saber: <strong>Shimmer</strong>, on the styles Stable, Unstable, Pulse, Photon
-          Blade, Sith Flicker and Tempo Lock. The inputs that work are swing, angle, twist, sound, battery and clash.
+          <strong>Routing</strong> lets the saber move a slider for you, while the blade is lit. Pick a source, such
+          as swing speed, tilt, twist, sound, battery, a clash or a blaster block, and a slider. The saber works it out
+          itself, so what you see in the preview is what it does.
         </p>
         <p>
-          To try it, choose Stable, open Routing and press <strong>Reactive Shimmer</strong>. The base layer becomes:
+          To try it, choose Stable, open Routing and press <strong>Reactive Shimmer</strong>. It adds this layer:
         </p>
-        <Code label="The base layer with swing routed to shimmer">{ROUTED}</Code>
+        <Code label="The shimmer layer with swing routed to it">{ROUTED}</Code>
         <p>
-          <code>Scale</code> now sits where a fixed <code>Int&lt;16384&gt;</code> was. Swing harder and more white
-          flickers in. The amount of 60% became 19661 of 32768. Add, multiply and the other ways to combine make no
-          difference to this live part.
+          The last <code>Scale</code> is the slider. At rest it stays at your setting, 10%. A fast swing adds the
+          route&apos;s 60%. <strong>Combine</strong> decides how the two meet: add, multiply, replace, or the higher or
+          lower one. Several routes can share a slider, and they are worked out from top to bottom.
         </p>
         <GuidePicture
           src="/guides/advanced/routing.webp"
-          alt="The Routing page: eleven starter recipes on the left, with Reactive Shimmer first, and a form on the right to connect a source to a target with an amount."
-          width={1980}
+          alt="The Routing page: eleven recipes on the left, with Reactive Shimmer first, and a form on the right with a source, a slider, how to combine them and an amount."
+          width={1904}
           height={930}
         />
         <p>
-          All other routes are frozen at one value when you export, or left out. That includes the other ten starter
-          recipes. The comment above the code on the <strong>config.h</strong> page lists what is live and what is
-          frozen. It can list a live route as frozen too; the live list is the right one.
+          Some things can&apos;t move while the saber runs: the ignition and retraction settings, the size of clash and
+          lockup effects, the number of waves, and every color except the base color. The app tells you when you pick
+          one. A formula can use any source, but it can&apos;t round, or divide by something that moves. The comment
+          above the code on the <strong>config.h</strong> page lists your routes.
         </p>
       </GuideSection>
 
@@ -182,9 +183,9 @@ export default function AdvancedGuidePage() {
             use otherwise. ProffieOS can&apos;t compile the two together.
           </li>
           <li>
-            The <strong>Routing</strong> tab on this page connects buttons to Shimmer. Don&apos;t count on it yet. A
-            click lasts a single frame, and events such as double-click use ProffieOS user effects that the Fett263
-            prop sends for other movements.
+            The <strong>Routing</strong> tab on this page connects events to a slider. A blade style can see effects,
+            not buttons, so &ldquo;Click&rdquo; there means the blaster block that a click sets off, and
+            &ldquo;Twist&rdquo; means a quick turn of the hilt. Each row says what sets it off.
           </li>
         </ul>
       </GuideSection>

@@ -12,7 +12,7 @@ Sizes: **S** a few hours of work, **M** about a day, **L** several days.
 |---|---|---|---|
 | A1 | **All 21 sliders**: noise, waves, blending two styles, tip color, emitter glow, hue, flicker, tilt and twist | M | Done, compared with ProffieOS |
 | A2 | **Layers that are real.** Stack styles, accents and effects; each layer's order, strength and place on the blade reaches the saber | L | Not connected to anything today |
-| A3 | **Routing to any slider.** Let swing, sound, tilt, twist, battery or a button drive any slider live. Today only Shimmer stays live, on six styles | L | A1 made this possible |
+| A3 | **Routing to any slider.** Swing, sound, tilt, twist, battery, clash, blocks and gestures drive 24 sliders and the base color live | L | Done, compared with ProffieOS, not tried on a saber |
 | A4 | **Each style's own sliders** for Fire, Plasma Storm, Gradient, Pulse, Unstable and Blade Charge | S | Not exported today |
 | A5 | **Prop file picker** that changes the export, with the props ProffieOS 7.12 really has | M | Ignored today |
 | A6 | **Small gaps:** Unstable Kylo's sparks, Darksaber in the style list, one name for each thing | S | |

@@ -68,58 +68,21 @@ const V1_1_EXPRESSION_RECIPES = [
 // signal.
 
 /**
- * Mirror of `PARAMETER_DESCRIPTORS` paths where `isModulatable === true`.
- * Source: `apps/web/lib/parameterGroups.ts` (v1.0 launch registry,
- * Agent C).
+ * Mirror of what a route can move on the saber: `ROUTE_SLIDERS` in
+ * `packages/codegen/src/routes.ts`, plus base color. The web test
+ * `routingLive.test.ts` runs every recipe through the real thing.
  */
 const MODULATABLE_PARAMETER_PATHS = new Set<string>([
-  // baseColor
   'baseColor.r', 'baseColor.g', 'baseColor.b',
-  // clashColor
-  'clashColor.r', 'clashColor.g', 'clashColor.b',
-  // lockupColor
-  'lockupColor.r', 'lockupColor.g', 'lockupColor.b',
-  // blastColor
-  'blastColor.r', 'blastColor.g', 'blastColor.b',
-  // optional effect colors
-  'dragColor.r', 'dragColor.g', 'dragColor.b',
-  'meltColor.r', 'meltColor.g', 'meltColor.b',
-  'lightningColor.r', 'lightningColor.g', 'lightningColor.b',
-  'preonColor.r', 'preonColor.g', 'preonColor.b',
-  'gradientEnd.r', 'gradientEnd.g', 'gradientEnd.b',
-  'edgeColor.r', 'edgeColor.g', 'edgeColor.b',
-  'tipColor.r', 'tipColor.g', 'tipColor.b',
-  // core scalars
   'shimmer',
-  // timing
-  'ignitionMs', 'retractionMs', 'preonMs', 'ignitionAngleThreshold',
-  // spatial effect positions
-  'lockupPosition', 'lockupRadius',
-  'dragPosition', 'dragRadius',
-  'meltPosition', 'meltRadius',
-  'stabPosition', 'stabRadius',
-  'blastPosition', 'blastRadius',
-  // noise
   'noiseScale', 'noiseSpeed', 'noiseOctaves', 'noiseTurbulence', 'noiseIntensity',
-  // motion reactivity
   'motionSwingSensitivity', 'motionAngleInfluence', 'motionTwistResponse',
   'motionSmoothing', 'motionSwingBrighten',
-  // color dynamics
   'colorHueShiftSpeed', 'colorSaturationPulse', 'colorBrightnessWave',
   'colorFlickerRate', 'colorFlickerDepth',
-  // spatial pattern
-  'spatialWaveFrequency', 'spatialWaveSpeed', 'spatialSpread', 'spatialPhase',
-  // blend
+  'spatialWaveSpeed', 'spatialSpread', 'spatialPhase',
   'blendSecondaryAmount',
-  // tip/emitter
   'tipLength', 'tipFade', 'emitterFlare', 'emitterFlareWidth',
-  // image scroll
-  'scrollSpeed',
-  // ignition/retraction knobs
-  'stutterCount', 'stutterAmplitude', 'glitchDensity', 'glitchIntensity',
-  'sparkSize', 'sparkTrail', 'wipeSoftness', 'shatterScale', 'shatterDimSpeed',
-  // effect customization
-  'clashLocation', 'clashIntensity', 'blastCount', 'blastSpread', 'stabDepth',
 ]);
 
 /**
@@ -388,28 +351,6 @@ describe('Twist-Drives-Hue recipe (recipe 5)', () => {
   });
 });
 
-describe('Breathing Blade recipe (recipe 6 — v1.1 expression)', () => {
-  const recipe: ModulationRecipe = BREATHING_BLADE_RECIPE;
-
-  it('has one expression-based binding on shimmer with replace @ 100%', () => {
-    expect(recipe.bindings).toHaveLength(1);
-    const [binding] = recipe.bindings;
-    expect(binding.source).toBeNull();
-    expect(binding.target).toBe('shimmer');
-    expect(binding.combinator).toBe('replace');
-    expect(binding.amount).toBeCloseTo(1.0, 5);
-  });
-
-  it('expression source matches the canonical sin(time) breathing idiom', () => {
-    const [binding] = recipe.bindings;
-    expect(binding.expression).not.toBeNull();
-    if (binding.expression !== null) {
-      expect(binding.expression.source).toBe('sin(time * 0.001) * 0.5 + 0.5');
-      // ast top-level is a binary + node adding 0.5 to a scaled sin
-      expect(binding.expression.ast.kind).toBe('binary');
-    }
-  });
-});
 
 describe('Idle Hue Drift recipe (v1.1 bare-source)', () => {
   const recipe: ModulationRecipe = IDLE_HUE_DRIFT_RECIPE;
@@ -440,66 +381,27 @@ describe('Sound-Driven Hue recipe (v1.1 bare-source)', () => {
 describe('Twist-Driven Saturation recipe (v1.1 bare-source)', () => {
   const recipe: ModulationRecipe = TWIST_DRIVEN_SATURATION_RECIPE;
 
-  it('has one binding wiring twist → colorSaturationPulse with multiply @ 100%', () => {
+  it('has one binding wiring twist → colorSaturationPulse with add @ 100%', () => {
     expect(recipe.bindings).toHaveLength(1);
     const [binding] = recipe.bindings;
     expect(binding.source).toBe('twist');
     expect(binding.target).toBe('colorSaturationPulse');
-    expect(binding.combinator).toBe('multiply');
+    expect(binding.combinator).toBe('add');
     expect(binding.amount).toBeCloseTo(1.0, 5);
   });
 });
 
-describe('Heartbeat Pulse recipe (v1.1 expression)', () => {
-  const recipe: ModulationRecipe = HEARTBEAT_PULSE_RECIPE;
-
-  it('has one expression-based binding on shimmer with replace @ 100%', () => {
-    expect(recipe.bindings).toHaveLength(1);
-    const [binding] = recipe.bindings;
-    expect(binding.source).toBeNull();
-    expect(binding.target).toBe('shimmer');
-    expect(binding.combinator).toBe('replace');
-    expect(binding.amount).toBeCloseTo(1.0, 5);
-  });
-
-  it('expression source matches the abs(sin(time)) heartbeat idiom', () => {
-    const [binding] = recipe.bindings;
-    expect(binding.expression).not.toBeNull();
-    if (binding.expression !== null) {
-      expect(binding.expression.source).toBe('abs(sin(time * 0.002))');
-      // ast top-level is a `call abs(...)` node
-      expect(binding.expression.ast.kind).toBe('call');
-      if (binding.expression.ast.kind === 'call') {
-        expect(binding.expression.ast.fn).toBe('abs');
-        expect(binding.expression.ast.args).toHaveLength(1);
-      }
-    }
-  });
-});
-
-describe('Battery Saver recipe (v1.1 expression)', () => {
-  const recipe: ModulationRecipe = BATTERY_SAVER_RECIPE;
-
-  it('has one expression-based binding on shimmer with replace @ 100%', () => {
-    expect(recipe.bindings).toHaveLength(1);
-    const [binding] = recipe.bindings;
-    expect(binding.source).toBeNull();
-    expect(binding.target).toBe('shimmer');
-    expect(binding.combinator).toBe('replace');
-    expect(binding.amount).toBeCloseTo(1.0, 5);
-  });
-
-  it('expression source matches the clamp(1 - battery, 0, 0.5) idiom', () => {
-    const [binding] = recipe.bindings;
-    expect(binding.expression).not.toBeNull();
-    if (binding.expression !== null) {
-      expect(binding.expression.source).toBe('clamp(1 - battery, 0, 0.5)');
-      // ast top-level is a `call clamp(...)` node with 3 args
-      expect(binding.expression.ast.kind).toBe('call');
-      if (binding.expression.ast.kind === 'call') {
-        expect(binding.expression.ast.fn).toBe('clamp');
-        expect(binding.expression.ast.args).toHaveLength(3);
-      }
+describe('recipes that dim and brighten the blade', () => {
+  it.each([
+    ['Breathing Blade', BREATHING_BLADE_RECIPE, 'sin(time * 0.001) * 0.35 + 0.65'],
+    ['Heartbeat Pulse', HEARTBEAT_PULSE_RECIPE, 'abs(sin(time * 0.003)) * 0.6 + 0.4'],
+    ['Battery Saver', BATTERY_SAVER_RECIPE, 'clamp(battery + 0.3, 0, 1)'],
+  ])('%s multiplies red, green and blue by one formula', (_name, recipe, source) => {
+    expect(recipe.bindings.map((b) => b.target)).toEqual(['baseColor.r', 'baseColor.g', 'baseColor.b']);
+    for (const binding of recipe.bindings) {
+      expect(binding.combinator).toBe('multiply');
+      expect(binding.amount).toBe(1);
+      expect(binding.expression?.source).toBe(source);
     }
   });
 });

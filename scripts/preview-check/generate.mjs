@@ -1,11 +1,12 @@
 // Writes styles.json (what to compare) and shard-*.inc (the same styles for the
 // native harness).   node generate.mjs <out-dir> <shards> [filter]
+import { routeCases } from '../route-cases.mjs';
 import { TUNING_CASES } from '../tuning-cases.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const load = (path) => import(new URL(`../../packages/${path}`, import.meta.url));
-const [codegen, { ALL_PRESETS }, styles, ignition] = await Promise.all(
+const [codegen, { ALL_PRESETS, MODULATION_RECIPES }, styles, ignition] = await Promise.all(
   ['codegen/dist/index.js', 'presets/dist/index.js', 'engine/dist/styles/index.js', 'engine/dist/ignition/index.js'].map(load),
 );
 const [outDir, shards, filter] = process.argv.slice(2);
@@ -34,6 +35,7 @@ const all = [
   ...Object.keys(styles.STYLE_REGISTRY).map((style) => ({ name: `style ${style}`, code: generate({ ...BASE, style }) })),
   ...Object.keys(ignition.IGNITION_REGISTRY).map((id) => ({ name: `ignition ${id}`, code: generate({ ...BASE, ignition: id }) })),
   ...Object.entries(TUNING_CASES).map(([name, extra]) => ({ name: `tuning ${name}`, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
+  ...Object.entries(routeCases(codegen, MODULATION_RECIPES)).map(([name, extra]) => ({ name: `route ${name}`, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
   ...ALL_PRESETS.map((p) => ({ name: `preset ${p.id}`, code: generate({ ...BASE, ...p.config }) })),
 ];
 const seen = new Set();

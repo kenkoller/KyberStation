@@ -5,6 +5,7 @@
 //
 // Needs built packages (pnpm build). Imports dist/
 // by path because workspace packages aren't linked for plain Node.
+import { routeCases } from '../route-cases.mjs';
 import { TUNING_CASES } from '../tuning-cases.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -29,14 +30,13 @@ if (!outDir) {
 }
 mkdirSync(outDir, { recursive: true });
 
-const [codegen, presetsPkg, profilesPkg, engineStyles, engineIgnitions, buttonEvents] = await Promise.all(
+const [codegen, presetsPkg, profilesPkg, engineStyles, engineIgnitions] = await Promise.all(
   [
     'codegen/dist/index.js',
     'presets/dist/index.js',
     'hardware-profiles/dist/index.js',
     'engine/dist/styles/index.js',
     'engine/dist/ignition/index.js',
-    'codegen/dist/proffieOSEmitter/buttonEventMap.js',
   ].map(load),
 );
 
@@ -61,18 +61,6 @@ const entry = (name, config, options = {}) => ({
   design: codegen.designComment(config, ''),
   propDefines: codegen.requiredPropDefines(config),
 });
-
-/** AST of `sin(time * k) * 0.5 + 0.5`, one cycle per `periodMs`. */
-function breathingExpression(periodMs) {
-  const literal = (value) => ({ kind: 'literal', value });
-  const binary = (op, lhs, rhs) => ({ kind: 'binary', op, lhs, rhs });
-  const phase = binary('*', { kind: 'var', id: 'time' }, literal((2 * Math.PI) / periodMs));
-  return binary(
-    '+',
-    binary('*', { kind: 'call', fn: 'sin', args: [phase] }, literal(0.5)),
-    literal(0.5),
-  );
-}
 
 const stockConfig = (presets) =>
   codegen.buildConfigFile({
@@ -142,39 +130,12 @@ matrix.push(
   }),
 );
 
-// Edit Mode wraps colors in every style; live modulation grafts drivers
-// (sensors, a breathing envelope, button and gesture events) into the style.
+// Edit Mode wraps colors in every style; routes put sensors and events into it.
 const live = styles.map((style) =>
   entry(`edit ${style}`, { ...BASE, style, gradientEnd: { r: 255, g: 0, b: 90 } }, { editMode: true }),
 );
-const binding = (id, fields) => ({
-  id,
-  source: 'swing',
-  expression: null,
-  target: 'shimmer',
-  combinator: 'replace',
-  amount: 0.6,
-  ...fields,
-});
-const withBinding = (name, target, fields) =>
-  entry(`${name} ${target}`, {
-    ...BASE,
-    modulation: { version: 1, bindings: [binding(name, { ...fields, target })] },
-  });
-const breathing = breathingExpression(2000);
-const drivers = [
-  ...['swing', 'angle', 'twist', 'sound', 'battery', 'clash'].map((source) => [source, { source }]),
-  ['breathing', { source: null, expression: breathing }],
-  ...Object.keys(buttonEvents.BUTTON_EVENT_EMIT_MAP).map((event) => [
-    event,
-    { source: 'aux-click', triggerEvent: event },
-  ]),
-];
-for (const [name, fields] of drivers) {
-  for (const target of ['shimmer', 'baseColor.r', 'ignitionMs']) {
-    live.push(withBinding(name, target, fields));
-  }
-}
+const routes = Object.entries(routeCases(codegen, presetsPkg.MODULATION_RECIPES));
+matrix.push(...routes.map(([name, extra]) => entry(`route ${name}`, { ...BASE, ...extra })));
 
 // The template tree's Argify and Expand buttons. Argify runs on what the app
 // exports for each style.
@@ -211,7 +172,7 @@ for (const shorthand of [
   );
 }
 
-const files = { matrix: stockConfig(matrix), 'edit-and-modulation': stockConfig(live) };
+const files = { matrix: stockConfig(matrix), 'edit-mode': stockConfig(live) };
 
 // Gallery presets, deduplicated by generated code, split so each fits one build.
 const unique = new Map();

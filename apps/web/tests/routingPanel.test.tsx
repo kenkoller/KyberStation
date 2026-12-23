@@ -106,8 +106,8 @@ describe('RoutingPanel — composition', () => {
     // The two section wrappers are present + named for assistive tech.
     expect(markup).toContain('data-testid="routing-panel-modulators"');
     expect(markup).toContain('data-testid="routing-panel-bindings"');
-    expect(markup).toContain('aria-label="Modulators"');
-    expect(markup).toContain('aria-label="Active modulation bindings"');
+    expect(markup).toContain('aria-label="Sources"');
+    expect(markup).toContain('aria-label="Routes"');
   });
 
   it('renders modulators first, then divider, then binding list (top-to-bottom order)', () => {
@@ -121,10 +121,10 @@ describe('RoutingPanel — composition', () => {
     expect(bindingsIdx).toBeGreaterThan(dividerIdx);
   });
 
-  it('section header for the modulators reads "Modulators"', () => {
+  it('section header for the modulators reads "Sources"', () => {
     const markup = html(createElement(RoutingPanel));
     // The label is rendered inside the modulator section's <h4>.
-    expect(markup).toContain('>Modulators<');
+    expect(markup).toContain('>Sources<');
   });
 });
 
@@ -159,10 +159,10 @@ describe('RoutingPanel — divider and binding count', () => {
     expect(markup).toContain('(7)');
   });
 
-  it('divider label includes the words "Active Bindings" verbatim', () => {
+  it('divider label says Routes', () => {
     setBindingCount(3);
     const markup = html(createElement(RoutingPanel));
-    expect(markup).toContain('Active Bindings');
+    expect(markup).toContain('Routes');
   });
 
   it('divider is hidden from assistive tech via aria-hidden on its container', () => {

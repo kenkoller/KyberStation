@@ -1,50 +1,126 @@
-// ─── Modulation Routing — v1.1 Core ──────────────────────
-//
-// This blade carries 4 live-modulation bindings in KyberStation's editor.
-// Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,
-// PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings
-// that don't fit a current template slot snapshot to a static value.
-//
-// Snapshotted to static values (source -> target * combinator * amount -> snapshot):
-//   angle -> shimmer * add * 50% -> 0.2000  [no AST slot - deferred]
-//   swing -> shimmer * add * 40% -> 0.2000  [no AST slot - deferred]
-//   (expression) -> baseColor.r * add * 30% -> 80
-//
-// Skipped bindings:
-//   colorSaturationPulse - target path invalid or non-numeric
-//
-// See docs/MODULATION_ROUTING_ROADMAP.md for the v1.1+ ladder.
-// ───────────────────────────────────────────────────────────
+// Routing in this design:
+//   live: angle -> shimmer, add 50%
+//   live: swing -> shimmer, add 40%
+//   live: sin(time * 0.00025) * 0.4 + 0.4 -> baseColor.r, add 30%
+//   live: clash -> colorSaturationPulse, add 70%
 
 StylePtr<
   Layers<
-    Layers<
-      Rgb<6,10,19>,
-      AlphaL<
-        Rgb<80,120,240>,
-        Bump<
-          ChangeSlowly<
-            Scale<
-              BladeAngle<>,
-              Int<32768>,
-              Int<0>
-            >,
-            Sum<
-              Int<39322>,
-              IntSelect<
-                Trigger<
-                  EFFECT_IGNITION,
-                  Int<0>,
-                  Int<250>,
-                  Int<0>
-                >,
-                0,
-                0,
-                2000000000
+    Mix<
+      PulsingF<
+        Int<25133>
+      >,
+      Layers<
+        Rgb<6,10,19>,
+        AlphaL<
+          Rgb<80,120,240>,
+          Bump<
+            ChangeSlowly<
+              Scale<
+                BladeAngle<>,
+                Int<32768>,
+                Int<0>
+              >,
+              Sum<
+                Int<39322>,
+                IntSelect<
+                  Trigger<
+                    EFFECT_IGNITION,
+                    Int<0>,
+                    Int<250>,
+                    Int<0>
+                  >,
+                  0,
+                  0,
+                  2000000000
+                >
               >
+            >,
+            Int<39322>
+          >
+        >
+      >,
+      Layers<
+        Rgb<11,10,19>,
+        AlphaL<
+          Rgb<141,120,240>,
+          Bump<
+            ChangeSlowly<
+              Scale<
+                BladeAngle<>,
+                Int<32768>,
+                Int<0>
+              >,
+              Sum<
+                Int<39322>,
+                IntSelect<
+                  Trigger<
+                    EFFECT_IGNITION,
+                    Int<0>,
+                    Int<250>,
+                    Int<0>
+                  >,
+                  0,
+                  0,
+                  2000000000
+                >
+              >
+            >,
+            Int<39322>
+          >
+        >
+      >
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        ClampF<
+          HoldPeakF<
+            Sum<
+              Scale<
+                BladeAngle<>,
+                Int<6554>,
+                Int<22938>
+              >,
+              Scale<
+                SwingSpeed<400>,
+                Int<0>,
+                Int<13107>
+              >
+            >,
+            Int<0>,
+            Int<1000000000>
+          >,
+          6554,
+          32768
+        >
+      >
+    >,
+    AlphaL<
+      White,
+      Scale<
+        Sin<Int<15>>,
+        Int<0>,
+        Scale<
+          Mult<
+            Trigger<
+              EFFECT_CLASH,
+              Int<0>,
+              Int<100>,
+              Int<500>
+            >,
+            Scale<
+              ClashImpactF<>,
+              Int<13107>,
+              Int<32768>
             >
           >,
-          Int<39322>
+          Int<0>,
+          Int<16056>
         >
       >
     >,

@@ -10,6 +10,8 @@ import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { canBoardModulate } from '@/lib/boardProfiles';
 import { BUILT_IN_MODULATORS, type SerializedBinding } from '@kyberstation/engine';
 import { ExpressionEditor } from './routing/ExpressionEditor';
+import { toast } from '@/lib/toastManager';
+import { sourceName, whyNoRoute } from '@/lib/routing';
 import { INTERACTIVE_STYLES } from './blade-style/styleCatalog';
 
 // Stable empty-array reference for the modulation bindings selector.
@@ -257,11 +259,14 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
   const bindings = useBladeStore((s) => s.config.modulation?.bindings ?? EMPTY_BINDINGS);
   const { onParameterClick, dragBind } = useClickToRoute();
 
+  /** Why the saber can't move this slider while it runs, or null. */
+  const noRoute = whyNoRoute(param.key);
+
   const armedColor = useMemo(() => {
-    if (!armedModulatorId) return null;
+    if (!armedModulatorId || noRoute) return null;
     const desc = BUILT_IN_MODULATORS.find((m) => (m.id as string) === armedModulatorId);
     return desc?.colorVar ?? null;
-  }, [armedModulatorId]);
+  }, [armedModulatorId, noRoute]);
 
   const hoverDrivenColor = useMemo(() => {
     if (armedModulatorId) return null;
@@ -283,10 +288,10 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
   }, [armedColor, hoverDrivenColor, bindings, param.key]);
 
   const handleLabelClick = useCallback(() => {
-    if (armedModulatorId) {
-      onParameterClick(param.key);
-    }
-  }, [armedModulatorId, onParameterClick, param.key]);
+    if (!armedModulatorId) return;
+    if (noRoute) toast.error(`${param.label} can’t take a route. ${noRoute}`);
+    else onParameterClick(param.key);
+  }, [armedModulatorId, noRoute, onParameterClick, param.key, param.label]);
 
   const effectiveLabelColor = armedColor ?? hoverDrivenColor;
 
@@ -333,8 +338,9 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
     dragDepthRef.current = 0;
     setDragModulatorId(null);
     if (!modulatorId) return;
-    dragBind(modulatorId, param.key);
-  }, [dragBind, param.key]);
+    if (noRoute) toast.error(`${param.label} can’t take a route. ${noRoute}`);
+    else dragBind(modulatorId, param.key);
+  }, [dragBind, noRoute, param.key, param.label]);
 
   const isDropTarget = dragModulatorId !== null;
 
@@ -375,9 +381,9 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
         className="text-ui-base w-24 shrink-0 truncate transition-colors cursor-pointer"
         title={
           armedModulatorId
-            ? `Click to wire ${armedModulatorId} → ${param.label}`
-            : hoverDrivenColor
-              ? `${hoveredModulatorId} drives ${param.label}`
+            ? (noRoute ?? `Click to let ${sourceName(armedModulatorId)} drive ${param.label}`)
+            : hoverDrivenColor && hoveredModulatorId
+              ? `${sourceName(hoveredModulatorId)} drives ${param.label}`
               : param.description
         }
         onClick={armedModulatorId ? handleLabelClick : undefined}
@@ -418,7 +424,8 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
         <button
           type="button"
           onClick={() => setShowFx((v) => !v)}
-          className="shrink-0 px-1.5 py-0.5 rounded text-ui-xs font-mono uppercase tracking-wider border transition-colors"
+          disabled={noRoute !== null}
+          className="shrink-0 h-6 px-1.5 rounded text-ui-xs font-mono border transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           style={
             showFx
               ? {
@@ -431,9 +438,9 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
                   borderColor: 'rgb(var(--border-subtle))',
                 }
           }
-          title="Author a math-expression binding (v1.1)"
+          title={noRoute ?? 'Drive this slider with a formula'}
           aria-pressed={showFx}
-          aria-label={`Open expression editor for ${param.label}`}
+          aria-label={`Formula for ${param.label}`}
         >
           fx
         </button>

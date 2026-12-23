@@ -9,7 +9,7 @@ import { pageMetadata } from '@/lib/marketing/pageMetadata';
 export const metadata = pageMetadata({
   title: 'Features',
   description:
-    'Explore KyberStation feature pillars — 57 blade styles, 22 combat effects, modulation routing, ProffieOS codegen, and more.',
+    'Explore KyberStation feature pillars — 57 blade styles, 22 combat effects, live routing, ProffieOS codegen, and more.',
   path: '/features',
 });
 
@@ -145,35 +145,33 @@ const PILLARS: Pillar[] = [
       'Ignitions: Standard, Scroll, Spark, Center, Wipe, Stutter, Glitch, Crackle, Fracture, Flash Fill, Pulse Wave, Drip Up, and more',
       'Retractions: Dissolve, Flicker Out, Unravel, Drain, Implode, Fade, and more',
       'Per-style timing curves; tune ignitionMs / retractionMs independently',
-      'Wave 5 picker — drag-to-route from the modulator plates onto any timing parameter',
+      'Preview each one before you pick it',
     ],
   },
   {
     anchor: 'modulation',
     glyph: '◈',
-    title: 'Modulation Routing',
+    title: 'Routing',
     intro:
-      'Wire any swing, sound, angle, twist, clash, time, lockup, preon, ignition, retraction, or battery signal to any blade parameter. Live driver evaluation in the visualizer; AST-level template injection in the codegen.',
+      'Let swing, sound, tilt, twist, battery, a clash or a blaster block move a slider while the blade is lit. The saber works it out itself, so the preview and the blade agree.',
     bullets: [
-      '11 modulators with bespoke live-viz glyphs',
-      'Per-binding combinator (replace, add, multiply, scale)',
-      'Math expression editor — peggy parser + evaluator, with live ✓/✕ feedback',
-      '11 starter recipes (heartbeat, breathing, battery saver, twist-driven hue, more)',
-      'AST-level template injection — emits live `Mix<Scale<SwingSpeed<...>, ...>>`',
+      '18 sources and 24 sliders, plus the base color',
+      'Add, multiply, replace, or take the higher or lower one',
+      'Write a formula with several sources. It says right away whether the saber can run it',
+      '11 recipes to start from, such as heartbeat, breathing and battery saver',
     ],
     code: {
-      caption: 'Modulation emit · swing → shimmer',
+      caption: 'Swing moves the shimmer',
       language: 'C++',
-      body: `// MODULATION (v1.1 Core)
-// LIVE: shimmer ← scale(swing, 0..0.6) × 100%
-StylePtr<InOutTrL<
-  TrWipe<300>, TrWipeIn<500>,
-  AudioFlicker<
-    Mix<Scale<SwingSpeed<400>, Int<0>, Int<19660>>,
-        Rgb<15,105,245>, White>,
-    White
+      body: `// live: swing -> shimmer, add 60%
+AlphaL<
+  Black,
+  Scale<
+    BrownNoiseF<Int<12000>>,
+    Int<0>,
+    Scale<SwingSpeed<400>, Int<3277>, Int<22938>>
   >
->>()`,
+>`,
     },
   },
   {
