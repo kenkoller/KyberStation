@@ -1,5 +1,6 @@
 'use client';
 
+import { BladeLookSwitch } from '@/components/shared/BladeLookSwitch';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { playUISound } from '@/lib/uiSounds';
 import { useModalDialog } from '@/hooks/useModalDialog';
@@ -415,6 +416,17 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               onChange={setShowFpsCounter}
               label="FPS counter visibility"
             />
+          </div>
+
+          {/* Blade look */}
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-ui-sm text-text-secondary">Blade look</p>
+              <p className="text-ui-xs text-text-muted">
+                Rich color as you see it in a room, or the white core of a photo. Your export stays the same.
+              </p>
+            </div>
+            <BladeLookSwitch />
           </div>
 
           {/* Reduce bloom */}

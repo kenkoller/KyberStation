@@ -10,7 +10,7 @@
 // working without churn.
 //
 // New code should import from `@/lib/blade/pipeline` (or one of the
-// sibling modules: `rasterizer`, `bloom`, `colorMath`, `glowProfile`)
+// sibling modules)
 // directly. This shim will be removed once all consumers migrate.
 
 export {
@@ -19,11 +19,7 @@ export {
 export {
   ledBufferFrom,
 } from '@/lib/blade/ledBuffer';
-export {
-  getGlowProfileHeadless as getGlowProfile,
-} from '@/lib/blade/glowProfile';
 export type {
   LedBufferLike,
   BladeRenderOptions,
 } from '@/lib/blade/types';
-export type { BaseGlowProfile as GlowProfile } from '@/lib/blade/types';

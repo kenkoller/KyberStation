@@ -9,6 +9,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### One blade look (2026-12-23)
+
+#### Added
+
+- **Two ways to see your blade:** *To the eye* shows rich color as in a room and is the default; *On camera* shows the white core of photos and films. The switch is above the blade and in Settings. It never changes an export.
+
+#### Changed
+
+- **Every blade is drawn the same way,** in the editor, the gallery, the home page, share cards, GIFs and 3D. Bright colors keep their hue: blue no longer turns cyan, and orange no longer turns yellow.
+- **Gallery and home page blades run the code you would export,** so a card matches what opens when you click it. They are also sharp on high-resolution screens.
+- The 3D view shows the whole saber, with a metal hilt.
+
+#### Fixed
+
+- **The 3D view keeps its controls.** Before, the toolbar disappeared and only a reload brought back 2D.
+- 3D shows the LEDs that are lit, also for ignitions that don't start at the hilt.
+- The light share card no longer has a dark spot in the middle.
+
+#### Removed
+
+- The unused package `@react-three/postprocessing`.
+
 ### Release preparation (2026-12-23)
 
 An audit of the whole site, with the plan in `docs/RELEASE_PLAN.md`.

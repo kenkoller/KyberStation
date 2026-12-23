@@ -14,8 +14,8 @@ export function createBladeBloom(intensity: number): BloomEffect {
     luminanceThreshold: 0.1,
     luminanceSmoothing: 0.4,
     mipmapBlur: true,
-    levels: 6,
-    radius: 0.85,
+    levels: 5,
+    radius: 0.5,
   });
 }
 

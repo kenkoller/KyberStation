@@ -9,6 +9,7 @@ import {
   createBladeMaterial,
   getLedTextureFromMaterial,
 } from '../../components/editor/blade3d/BladeMaterial';
+import { BLADE_LOOKS } from '@/lib/blade/light';
 import * as THREE from 'three';
 
 describe('BladeMaterial', () => {
@@ -171,30 +172,20 @@ describe('BladeMaterial', () => {
       const mat = createBladeMaterial();
       expect(mat).toBeInstanceOf(THREE.ShaderMaterial);
       expect(mat.uniforms.uLedCount.value).toBe(144);
-      expect(mat.uniforms.uEmissiveIntensity.value).toBe(2.5);
       expect(mat.uniforms.uDiffusionRadius.value).toBe(1.5);
-      expect(mat.uniforms.uGlowFalloff.value).toBe(0.03);
-      expect(mat.uniforms.uExtendProgress.value).toBe(1.0);
+      expect(mat.uniforms.uWhite.value.z).toBe(BLADE_LOOKS.eye.whiteMax);
       mat.dispose();
     });
 
     it('respects custom options', () => {
       const mat = createBladeMaterial({
         ledCount: 72,
-        emissiveIntensity: 3.0,
         diffusionRadius: 2.0,
-        glowFalloff: 0.05,
+        look: 'camera',
       });
       expect(mat.uniforms.uLedCount.value).toBe(72);
-      expect(mat.uniforms.uEmissiveIntensity.value).toBe(3.0);
       expect(mat.uniforms.uDiffusionRadius.value).toBe(2.0);
-      expect(mat.uniforms.uGlowFalloff.value).toBe(0.05);
-      mat.dispose();
-    });
-
-    it('uses additive blending for HDR bloom', () => {
-      const mat = createBladeMaterial();
-      expect(mat.blending).toBe(THREE.AdditiveBlending);
+      expect(mat.uniforms.uTube.value.y).toBe(BLADE_LOOKS.camera.core);
       mat.dispose();
     });
 
@@ -202,12 +193,6 @@ describe('BladeMaterial', () => {
       const mat = createBladeMaterial();
       expect(mat.transparent).toBe(true);
       expect(mat.depthWrite).toBe(false);
-      mat.dispose();
-    });
-
-    it('renders on both sides (DoubleSide)', () => {
-      const mat = createBladeMaterial();
-      expect(mat.side).toBe(THREE.DoubleSide);
       mat.dispose();
     });
 
