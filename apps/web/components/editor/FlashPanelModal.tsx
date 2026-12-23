@@ -75,9 +75,9 @@ export function FlashPanelModal({ isOpen, onClose, onOpenCardWriter }: FlashPane
         >
           <h2
             id="flashpanel-modal-heading"
-            className="font-mono uppercase tracking-[0.12em] text-ui-sm text-accent"
+            className="text-ui-lg font-semibold text-text-primary"
           >
-            Flash to Saber
+            Install from the browser
           </h2>
           <button
             type="button"

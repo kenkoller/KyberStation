@@ -82,12 +82,14 @@ export function inspectFirmwareImage(file: Uint8Array): FirmwareImage {
 
 /** Why an image was refused, in words for the flash panel; null if it's fine. */
 export function firmwareImageProblem(image: FirmwareImage, fileName: string): string | null {
-  switch (image.kind) {
+  // The core never puts a boot block in a .iap, so refuse it by name as well.
+  const kind = /\.iap$/i.test(fileName) ? 'missing-boot-block' : image.kind;
+  switch (kind) {
     case 'full':
       return null;
     case 'missing-boot-block':
-      return `${fileName} is missing the Proffieboard boot block, so the saber would not start. This is what a compiled .iap file contains. Choose the ProffieOS.ino.dfu file from the same build folder instead.`;
+      return `${fileName} is missing its first part, the boot block, so the saber would not start. That is what a .iap file is. Choose the ProffieOS.ino.dfu file from the same build folder instead.`;
     case 'unrecognized':
-      return `${fileName} doesn't look like Proffieboard firmware. Choose the ProffieOS.ino.dfu file from your build folder, or a full backup that starts at 0x08000000.`;
+      return `${fileName} doesn't look like Proffieboard firmware. Choose the ProffieOS.ino.dfu file from your build folder, or a full backup of your saber.`;
   }
 }

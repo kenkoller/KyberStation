@@ -313,14 +313,14 @@ export function DeliveryRail() {
         {/* Shown when the card is filling up. */}
         <StorageSegment compact={compact} />
 
-        {/* EXPORT — opens CardWriter modal. */}
+        {/* EXPORT — asks which saber, then shows the way to it. */}
         <div className="flex items-center h-full px-2">
           <ActionSegment
             label="Export"
             shortLabel="EXP"
             glyph="⬇"
             onClick={() => setExportOpen(true)}
-            ariaLabel="Open export to SD card"
+            ariaLabel="Export: put it on my saber"
             compact={compact}
             accent="accent"
           />

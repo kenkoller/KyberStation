@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Export in plain language (2026-12-23)
+
+#### Changed
+
+- **Export asks which saber you have,** then shows one recommended way with its steps. The other ways are still there.
+- Export screens use plain words, and say what `config.h` is and what to do with it.
+- **Installing from the browser** shows each warning at the step it is about, and says it isn't confirmed on a real saber yet.
+
+#### Fixed
+
+- The flash panel no longer offers three firmware files that didn't exist.
+- `.iap` files, which would stop a saber from starting, are refused by name as well as by contents.
+- The card page no longer suggests that copying `config.h` to the card is enough.
+- Links to the closed GitHub Discussions now go to Issues.
+
 ### Thirteen blades designed on a real saber (2026-12-23)
 
 Hand-written, tried and approved in the hilt of an 89sabers V3.9-BT, then added here. The exported code has the same structure as the approved blades, with side shades now worked out from the main color. It was compared with ProffieOS's own code and compiles, but has not been flashed again. They need custom firmware; SD-card presets keep only the colors.

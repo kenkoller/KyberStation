@@ -1,43 +1,36 @@
 'use client';
 
-// ─── OutputAB — Sidebar A/B v2 Phase 4f wrapper ────────────────────────
-//
-// Owns the local `activeStep` state and threads it into both columns.
-// Mounted by MainContent inside MainContentABLayout when the active
-// sidebar section is `output` AND useABLayout is true.
-//
-// Per `docs/SIDEBAR_AB_LAYOUT_v2_DESIGN.md` §4.9, the output surface is
-// a multi-step pipeline rather than a list-of-things. Column A is a
-// vertical stepper indicating which step the user is on; Column B
-// mounts the active step's body (one of: <CodeOutput />,
-// <ConfigSummary />, <OLEDPreview />, <CardWriter />, <FlashPanel />).
-//
-// Selection state is intentionally NOT persisted — it's a transient
-// "where am I in the pipeline" cursor. Mirrors `RoutingAB` /
-// `IgnitionRetractionAB` / `CombatEffectsAB` patterns.
-//
-// Default selection: first step in the canonical OUTPUT_STEPS array
-// (currently `generate-code`). Switching is purely a Column A click /
-// keyboard event; there's no auto-advance because the steps are not
-// strictly sequential — users may want to flash without exporting,
-// or preview the OLED multiple times.
+// The Output section on a computer: pages on the left, the open one on the
+// right. Which page is open and which saber was picked last until you leave.
 
 import { useState } from 'react';
 import { MainContentABLayout } from '@/components/layout/MainContentABLayout';
+import type { SaberId } from '@/lib/saberPaths';
+import type { BoardId } from '@/lib/zipExporter';
+import { ExportGuide } from './ExportGuide';
 import { OutputColumnA } from './OutputColumnA';
 import { OutputColumnB } from './OutputColumnB';
 import { DEFAULT_OUTPUT_STEP, type OutputStepId } from './outputCatalog';
+import { OutputPage } from './OutputPage';
 
 export function OutputAB(): JSX.Element {
-  const [activeStep, setActiveStep] = useState<OutputStepId>(DEFAULT_OUTPUT_STEP);
+  const [page, setPage] = useState<{ id: OutputStepId; board?: BoardId }>({ id: DEFAULT_OUTPUT_STEP });
+  const [saber, setSaber] = useState<SaberId | null>(null);
+  const open = (id: OutputStepId, board?: BoardId) => setPage({ id, board });
 
   return (
     <MainContentABLayout
-      columnA={
-        <OutputColumnA activeStep={activeStep} onSelect={setActiveStep} />
+      columnA={<OutputColumnA activeStep={page.id} onSelect={open} />}
+      columnB={
+        <OutputColumnB activeStep={page.id}>
+          {page.id === 'start' ? (
+            <ExportGuide picked={saber} onPick={setSaber} onOpen={open} />
+          ) : (
+            <OutputPage tool={page.id} board={page.board} onOpen={open} />
+          )}
+        </OutputColumnB>
       }
-      columnB={<OutputColumnB activeStep={activeStep} />}
-      resizeLabel="Pipeline step list width"
+      resizeLabel="Export list width"
     />
   );
 }

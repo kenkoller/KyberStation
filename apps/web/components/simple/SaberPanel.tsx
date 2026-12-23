@@ -1,57 +1,28 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import type { BladeConfig } from '@kyberstation/engine';
-import { byId } from '@kyberstation/hardware-profiles';
+import { useState } from 'react';
 import { CardWriterModal } from '@/components/editor/CardWriterModal';
 import { DeckEditor } from '@/components/editor/DeckEditor';
 import { useModalDialog } from '@/hooks/useModalDialog';
-import { buildChassisConfigFile, configPreset } from '@/lib/chassisConfig';
-import { customizedKnobs, getDeliverability, humanizeKnob } from '@/lib/deliverability';
+import {
+  buildSettingsFile,
+  CARD_STEPS,
+  describeWay,
+  downloadText,
+  FLASH_GUIDE_URL,
+  knownSaber,
+  openDesign,
+  recommendedWay,
+  rememberSaber,
+  SABERS,
+  type SaberId,
+} from '@/lib/saberPaths';
 import { toast } from '@/lib/toastManager';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
-import { useSaberProfileStore, type SaberProfile } from '@/stores/saberProfileStore';
+import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { Choice, Group } from './parts';
 import styles from './SimpleEditor.module.css';
-
-const FLASH_GUIDE_URL = 'https://github.com/kenkoller/KyberStation/blob/main/docs/FLASH_GUIDE.md';
-
-type SaberId = 'mine' | '89sabers-v3.9-bt' | '89sabers-v3.9' | 'stock-proffieboard-v3' | 'xenopixel' | 'unsure';
-
-const SABERS: ReadonlyArray<{ id: SaberId; name: string }> = [
-  { id: '89sabers-v3.9-bt', name: '89sabers V3.9-BT' },
-  { id: '89sabers-v3.9', name: '89sabers V3.9' },
-  { id: 'stock-proffieboard-v3', name: 'Another Proffieboard' },
-  { id: 'xenopixel', name: 'Xenopixel' },
-  { id: 'unsure', name: "I'm not sure" },
-];
-
-/** The saber already set up, as a choice of this list. */
-function knownSaber(profile: SaberProfile | undefined): SaberId | null {
-  const id = profile?.hardwareProfileId;
-  if (!id) return null;
-  return SABERS.some((s) => s.id === id) ? (id as SaberId) : 'mine';
-}
-
-const fontFolder = (name: string | undefined) => (name ?? '').replace(/[^\w]+/g, '_').toLowerCase() || 'my_blade';
-
-function downloadText(text: string, fileName: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
-/** What this design loses when it is copied to the card instead of compiled. */
-function leftBehind(config: BladeConfig): string[] {
-  const used = customizedKnobs(config);
-  return getDeliverability(config, 'proffie_runtime', { runtimeUseAdvancedVerb: true })
-    .knobs.filter((k) => k.capability === 'dropped-silently' && used.has(k.knob))
-    .map((k) => humanizeKnob(k.knob));
-}
 
 export function SaberPanel() {
   const config = useBladeStore((s) => s.config);
@@ -60,27 +31,14 @@ export function SaberPanel() {
   const [open, setOpen] = useState<'card' | 'xenopixel' | null>(null);
   const known = knownSaber(profile);
   const saber = picked ?? known;
-  const lost = useMemo(() => (saber === '89sabers-v3.9-bt' ? leftBehind(config) : []), [saber, config]);
-
-  const remember = () => {
-    const hardware = saber && saber !== 'mine' ? byId(saber) : undefined;
-    if (hardware && profile?.hardwareProfileId !== hardware.id) {
-      useSaberProfileStore.getState().assignChassis(hardware.id, `${hardware.vendor} ${hardware.model}`);
-    }
-  };
+  const setLevel = useEditorLevelStore((s) => s.setLevel);
+  const way = saber && recommendedWay(saber, profile);
+  const info = saber && way && describeWay(way, saber, profile, config);
+  const design = openDesign(config);
 
   const downloadConfig = () => {
-    remember();
-    const active = useSaberProfileStore.getState().getActiveProfile();
-    const file = buildChassisConfigFile(
-      {
-        hardwareProfileId: active?.hardwareProfileId,
-        customPasteConfig: active?.customPasteConfig,
-        tapThresholdG: active?.tapThresholdG,
-        gestureDefines: config.gestureDefines as string[] | undefined,
-      },
-      [configPreset(config, { fontName: fontFolder(config.name), presetName: config.name ?? 'My blade' })],
-    );
+    rememberSaber(saber);
+    const file = buildSettingsFile([design], { gestureDefines: config.gestureDefines as string[] | undefined });
     if (!file) {
       toast.error("This saber isn't fully set up. Open Advanced, then Output, to finish it.");
       return;
@@ -88,23 +46,6 @@ export function SaberPanel() {
     downloadText(file, 'config.h');
     toast.success('config.h is downloaded. The guide shows what to do with it.');
   };
-
-  const guide = (
-    <a className={styles.textLink} href={FLASH_GUIDE_URL} target="_blank" rel="noreferrer">
-      Read the guide
-    </a>
-  );
-  const settingsFile = (about: string) => (
-    <Next
-      title="Download a settings file"
-      about={`${about} The file replaces the presets on your saber with this one blade, and looks for its sounds in a folder named ${fontFolder(config.name)}.`}
-    >
-      <button type="button" className={styles.go} onClick={downloadConfig}>
-        Download the file
-      </button>
-      {guide}
-    </Next>
-  );
 
   return (
     <>
@@ -117,21 +58,13 @@ export function SaberPanel() {
         ))}
       </Group>
 
-      {saber === '89sabers-v3.9-bt' && (
-        <Next
-          title="Copy your blade to the SD card"
-          about={
-            'Your saber keeps its own software and its other presets. ' +
-            (lost.length > 0
-              ? `This way can't carry everything over. It leaves out: ${lost.join(', ')}.`
-              : 'Animations come out a little simpler than here.')
-          }
-        >
+      {info && way === 'sd-card' && (
+        <Next title={info.title} about={info.about}>
           <button
             type="button"
             className={styles.go}
             onClick={() => {
-              remember();
+              rememberSaber(saber);
               setOpen('card');
             }}
           >
@@ -139,27 +72,34 @@ export function SaberPanel() {
           </button>
         </Next>
       )}
-      {saber === '89sabers-v3.9' &&
-        settingsFile('This saber needs new software to show your blade. You build it with the free Arduino app, after making a backup. We have tested this on one V3.9.')}
-      {saber === 'stock-proffieboard-v3' &&
-        settingsFile('This file is for a plain Proffieboard V3, built with the free Arduino app. We have not tested it on one yet. If a shop built your saber, it needs that shop’s own settings: open Advanced to paste them.')}
-      {saber === 'mine' && settingsFile('Made for the saber you set up in Advanced.')}
-      {saber === 'xenopixel' && (
+      {info && way === 'software' && (
         <Next
-          title="Download files for the SD card"
-          about="The blade color and speed carry over. Looks and ignitions become the closest ones Xenopixel has, and other colors stay as they are on your saber."
+          title={info.title}
+          about={`${info.about} ${info.tested?.text ?? ''} The settings file replaces the presets on your saber with this one blade, and looks for its sounds in a folder named ${design.fontName}.`}
         >
+          <button type="button" className={styles.go} onClick={downloadConfig}>
+            Download the file
+          </button>
+          <a className={styles.textLink} href={FLASH_GUIDE_URL} target="_blank" rel="noreferrer">
+            Read the guide
+          </a>
+        </Next>
+      )}
+      {info && way === 'paste-config' && (
+        <Next title={info.title} about={`${info.about} You can paste it in Advanced, under Output.`}>
+          <button type="button" className={styles.go} onClick={() => setLevel('advanced')}>
+            Open Advanced
+          </button>
+        </Next>
+      )}
+      {info && way === 'xenopixel' && (
+        <Next title={info.title} about={`${info.about} ${info.tested?.text ?? ''}`}>
           <button type="button" className={styles.go} onClick={() => setOpen('xenopixel')}>
             Get the files
           </button>
         </Next>
       )}
-      {saber === 'unsure' && (
-        <Next
-          title="Look at the page where you bought it"
-          about="It usually names the electronics, often as “board” or “core”. If it says Proffie or Xenopixel, choose that here. KyberStation can't make files for other electronics yet, but you can still design, save and share."
-        />
-      )}
+      {info && way === 'find-out' && <Next title={info.title} about={info.about} />}
 
       {open === 'card' && <CardDialog onClose={() => setOpen(null)} />}
       <CardWriterModal isOpen={open === 'xenopixel'} onClose={() => setOpen(null)} board="xenopixel" />
@@ -192,10 +132,9 @@ function CardDialog({ onClose }: { onClose: () => void }) {
         {canOpenCards ? (
           <>
             <ol className={styles.steps}>
-              <li>Turn the saber off, take out its SD card and put it in this computer.</li>
-              <li>Press Open card and choose the card itself, not a folder on it.</li>
-              <li>Press Use design next to the preset you want to change, or add your blade as a new one.</li>
-              <li>Press Save deck to card. The old files are backed up on the card first.</li>
+              {CARD_STEPS.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
             </ol>
             <div className={styles.deck}>
               <DeckEditor designs={[{ name: config.name ?? 'My blade', config, fontName: '' }]} intro={null} />

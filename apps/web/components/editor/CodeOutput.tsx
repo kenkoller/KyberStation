@@ -501,10 +501,19 @@ export function CodeOutput() {
       {/* Helper text for non-technical users */}
       <div className="mb-3 px-3 py-2.5 bg-bg-surface rounded-lg border border-border-subtle">
         <p className="text-ui-xs text-text-secondary leading-relaxed">
-          This is the generated configuration code for your {isProffie ? 'Proffieboard' : profileBoard}.
-          <span className="text-text-muted"> You don&apos;t need to understand C++ &mdash; KyberStation
-          writes this automatically from your design choices. Use the Card Writer panel to export
-          everything to your SD card, or download the .h file below if you prefer manual setup.</span>
+          {isMultiPreset ? (
+            <>
+              This is <span className="font-mono">config.h</span>, the settings file a Proffie saber&apos;s software
+              is built from: your presets, how the saber is wired and how it reacts. KyberStation writes it for
+              you. It changes nothing on the saber until you build the software with it.
+            </>
+          ) : (
+            <>
+              This is the code for one blade, to paste into a <span className="font-mono">config.h</span> you
+              already have. That is the settings file a Proffie saber&apos;s software is built from. For a complete
+              file, use “Put it on my saber”.
+            </>
+          )}
         </p>
       </div>
 
@@ -514,8 +523,8 @@ export function CodeOutput() {
 
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
-          {isMultiPreset ? `Full Config (${presetListEntries.length} presets)` : `Generated ${isProffie ? 'ProffieOS' : profileBoard} Code`}
-          <HelpTooltip text="AST-validated ProffieOS C++ code generated from your current configuration. Copy and paste into your config.h presets[] array, or download as a .h file. Multi-preset mode generates a complete config.h ready to flash." proffie="StylePtr<Layers<...>>" />
+          {isMultiPreset ? `Full file (${presetListEntries.length} presets)` : `Generated ${isProffie ? 'ProffieOS' : profileBoard} Code`}
+          <HelpTooltip text="ProffieOS code made from your design. With presets on your list, this is a complete config.h. Without, it is one style to paste into the presets[] part of your own config.h." proffie="StylePtr<Layers<...>>" />
         </h3>
         <div className="flex gap-2">
           <button
@@ -524,7 +533,7 @@ export function CodeOutput() {
             className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border
               bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
           >
-            Download .h
+            {isMultiPreset ? 'Download config.h' : 'Download this style'}
           </button>
           <button
             onClick={handleCopy}
@@ -564,11 +573,11 @@ export function CodeOutput() {
 
       <p className="text-ui-xs text-text-muted mt-2">
         {!hasCodegen ? (
-          `${profileBoard} does not support custom code generation. KyberStation can preview styles, and produces flashable code for Proffie boards. CFX, Golden Harvest, and Xenopixel get a design-reference export only — see ZIP README for usage.`
+          `KyberStation can't make files for ${profileBoard} yet. You can still design, save and share.`
         ) : isMultiPreset ? (
-          `Complete config for ${profileBoard} with ${presetListEntries.length} preset(s) in order.${isProffie ? ' Ready to flash with ProffieOS 7.x.' : ' Design-reference only — not flashable firmware. See ZIP README for usage.'}`
+          `Complete config for ${profileBoard} with ${presetListEntries.length} preset(s) in order.${isProffie ? ' Build it with ProffieOS 7.x.' : ' This code is for Proffieboards; your saber cannot read it.'}`
         ) : (
-          `Generated for ${profileBoard}.${isProffie ? ' Paste into your config.h presets[] array. AST-validated with balanced angle brackets.' : ' Design reference, not flashable firmware. ZIP export includes a README explaining how to apply these values to your board.'}`
+          `Generated for ${profileBoard}.${isProffie ? ' Paste it into the presets[] part of your config.h.' : ' This code is for Proffieboards; your saber cannot read it.'}`
         )}
       </p>
 
@@ -593,7 +602,7 @@ export function CodeOutput() {
             <span className="text-ui-sm font-mono text-text-muted w-12 text-right tabular-nums">{volume}</span>
           </div>
           <p className="text-ui-xs text-text-muted mt-1">
-            Outputs <code className="font-mono">#define VOLUME {volume}</code> in CONFIG_TOP. Range 500–3000.
+            Sets how loud the saber is, from 500 to 3000.
           </p>
           <div className="mt-4">
             <TapSensitivity id="tap-force-code" />
@@ -614,20 +623,20 @@ export function CodeOutput() {
               />
               <span className="text-ui-sm font-medium text-text-secondary flex items-center gap-1">
                 Fett263 Edit Mode
-                <HelpTooltip text="Wraps color values in RgbArg<>/IntArg<> so you can change colors directly on the saber without re-uploading config. Requires Fett263 prop file. See also: Gesture Control Panel for button mapping." proffie="FETT263_EDIT_MODE_MENU" />
+                <HelpTooltip text="Lets you change colors on the saber itself with its buttons, without building the software again. Needs the Fett263 button controls." proffie="FETT263_EDIT_MODE_MENU" />
               </span>
             </label>
           </div>
           {editMode && (
             <span className="text-ui-xs text-accent">
-              RgbArg / IntArg wrappers active
+              On
             </span>
           )}
         </div>
         <p className="text-ui-xs text-text-muted mt-1">
           {editMode
-            ? 'Colors wrapped in RgbArg<> for on-saber editing without re-uploading config. Requires Fett263 prop file.'
-            : 'Enable to wrap colors in RgbArg<>/IntArg<> for on-saber color editing with Fett263 Edit Mode.'}
+            ? 'You can change colors on the saber itself. Needs the Fett263 button controls.'
+            : 'Turn on to change colors on the saber itself, using its buttons.'}
         </p>
         {gestureDefines.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1">
