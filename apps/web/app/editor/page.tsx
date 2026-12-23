@@ -16,6 +16,9 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore, type ActiveTab } from '@/stores/uiStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 import { useImportBatchHydration } from '@/hooks/useImportBatchHydration';
+import { useDesignAutosave } from '@/hooks/useDesignAutosave';
+import { arrivedWithIntent } from '@/lib/editorArrival';
+import { LATEST_VERSION } from '@/lib/version';
 
 const SPLASH_SEEN_KEY = 'kyberstation-splash-seen';
 
@@ -51,10 +54,15 @@ function resolveTab(v: string): ActiveTab | null {
  * Orchestrates the launch sequence:
  *   1. SplashScreen — always shown on first visit, skipped on repeat visits.
  *   2. OnboardingFlow — shown once after the splash, first visit only.
+ *      A link to a design, a preset or the wizard skips both.
  *   3. AppShell — the main editor UI.
  *   4. ToastContainer — always mounted, renders nothing when there are no toasts.
  */
 function EditorPageContent() {
+  // Read before the effects below strip the link's parameters.
+  const [skipIntro] = useState(
+    () => typeof window !== 'undefined' && arrivedWithIntent(window.location),
+  );
   const { shareError } = useSharedConfig();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -86,6 +94,9 @@ function EditorPageContent() {
     router.replace(query ? `/editor?${query}` : '/editor', { scroll: false });
     // searchParams is a stable reference in app router; safe to depend on.
   }, [searchParams, router]);
+
+  // After the share-link and preset effects, so either of those wins.
+  useDesignAutosave();
 
   // ── Tab query-param handoff (e.g. from landing-page "BROWSE GALLERY" CTA)
   // If the URL carries ?tab=<name> and <name> maps to a valid ActiveTab,
@@ -135,6 +146,11 @@ function EditorPageContent() {
 
   // Read localStorage once on client mount
   useEffect(() => {
+    if (skipIntro) {
+      setShowSplash(false);
+      setSplashDone(true);
+      return;
+    }
     const seen = localStorage.getItem(SPLASH_SEEN_KEY) === 'true';
     const needsOnboarding = !isOnboardingComplete();
 
@@ -149,7 +165,7 @@ function EditorPageContent() {
       setShowSplash(true);
       localStorage.setItem(SPLASH_SEEN_KEY, 'true');
     }
-  }, []);
+  }, [skipIntro]);
 
   const handleSplashComplete = () => setSplashDone(true);
   const handleOnboardingComplete = () => setOnboardingDone(true);
@@ -165,7 +181,7 @@ function EditorPageContent() {
       {/* ── Splash screen (first visit only) ── */}
       {showSplash && !splashDone && (
         <SplashScreen
-          version="0.3.0-alpha"
+          version={LATEST_VERSION}
           onComplete={handleSplashComplete}
         />
       )}
