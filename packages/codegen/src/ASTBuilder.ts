@@ -730,6 +730,18 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
     case 'ghost':
       return motion.ghost(config.baseColor);
 
+    case 'twoSpells':
+      return motion.twoSpells(config.baseColor);
+
+    case 'fuelGauge':
+      return motion.fuelGauge(config.baseColor);
+
+    case 'combo':
+      return motion.combo(config.baseColor);
+
+    case 'echo':
+      return motion.echo(config.baseColor, config.gradientEnd);
+
     case 'lightPainter':
       return motion.lightPainter(config.baseColor);
 

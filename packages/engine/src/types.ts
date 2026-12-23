@@ -32,6 +32,8 @@ export interface StyleContext {
   clashStrength?: number;
   /** Whether a lockup is being held. */
   lockupHeld?: boolean;
+  /** The last special ability used, and how many there have been. */
+  ability?: { readonly id: UserAbility; readonly count: number };
   /**
    * Pre-ignition flash progress, 0..1. `0` outside the PREON state.
    * Smoothly counts up while PREON is active. The modulation sampler
@@ -88,6 +90,12 @@ export type EffectType =
   | 'siphon'
   | 'unstableKylo'
   | 'change';
+
+/**
+ * The Fett263 prop's special abilities while the blade is on:
+ * 1 and 2 are hold Power and twist right or left, 3 and 4 the same with Aux.
+ */
+export type UserAbility = 1 | 2 | 3 | 4;
 
 export interface EffectParams {
   position?: number; // 0-1, where on the blade the effect occurs

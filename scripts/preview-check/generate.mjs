@@ -46,11 +46,13 @@ const events = timeline.events.flatMap((e) => {
   const row = (kind, value) => `  { ${e.at}, Event::${kind}, (float)(${value}) },`;
   return [
     'on' in e && row('ON', e.on ? 1 : 0),
+    'soundMs' in e && row('SOUND', e.soundMs / 1000),
     'effect' in e && row('EFFECT', `EFFECT_${e.effect.toUpperCase()}`),
     'lockup' in e && row('LOCKUP', `SaberBase::LOCKUP_${LOCKUP[e.lockup]}`),
     'swing' in e && row('SWING', e.swing * timeline.fullSwing),
     'angle' in e && row('ANGLE', e.angle),
     'twist' in e && row('TWIST', e.twist),
+    'battery' in e && row('BATTERY', e.battery),
   ].filter(Boolean);
 });
 const windows = Object.entries(timeline.windows);

@@ -33,7 +33,7 @@ import re, sys
 os_dir, here, out = sys.argv[1:]
 s = open(f'{os_dir}/styles/tests.cpp').read()
 s = s[:s.index('struct TestResult')]
-s = s.replace('struct MockDynamicMixer {', '''struct MockBattery { int battery_percent() { return 100; } float battery() { return 4.2; } };
+s = s.replace('struct MockDynamicMixer {', '''struct MockBattery { float percent_ = 100; float battery_percent() { return percent_; } float battery() { return 4.2; } };
 static MockBattery battery_monitor;
 #define VOLUME 1000
 const int maxLedsPerStrip = 144;

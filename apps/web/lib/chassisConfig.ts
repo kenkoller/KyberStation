@@ -1,4 +1,4 @@
-import { buildConfigFile, designComment, generateStyleCode, splicePresetsIntoConfig } from '@kyberstation/codegen';
+import { buildConfigFile, designComment, generateStyleCode, requiredPropDefines, splicePresetsIntoConfig } from '@kyberstation/codegen';
 import type { ConfigOptions, PresetEntry } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import {
@@ -26,7 +26,7 @@ export function configPreset(
   editMode?: boolean,
 ): PresetEntry {
   const styleCode = generateStyleCode(config, { comments: false, editMode });
-  return { ...names, styleCodes: [styleCode], design: designComment(config, styleCode) };
+  return { ...names, styleCodes: [styleCode], design: designComment(config, styleCode), propDefines: requiredPropDefines(config) };
 }
 
 /**

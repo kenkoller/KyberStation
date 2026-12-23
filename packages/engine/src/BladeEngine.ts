@@ -16,6 +16,7 @@ import type {
   RGB,
   StyleContext,
   EffectScoping,
+  UserAbility,
 } from './types.js';
 import { BladeState, DEFAULT_TOPOLOGY } from './types.js';
 import { LEDArray, lerpColor, scaleColor, clampColor } from './LEDArray.js';
@@ -136,6 +137,9 @@ export class BladeEngine {
   private _clashCount = 0;
   private _blastCount = 0;
   private _clashStrength = 8;
+  private _ability: StyleContext['ability'];
+  /** Battery charge, 0-1. The preview is full unless the UI says otherwise. */
+  batteryLevel = 1;
   /** Preon elapsed ms — counts up while in PREON state, resets on leave. */
   private _preonElapsed: number = 0;
   /** Time-scale multiplier for slow-motion / fast-forward inspection.
@@ -431,6 +435,13 @@ export class BladeEngine {
     if (!effect.isHeld()) this._oneShotPulses.add(type);
   }
 
+  /** Use one of the Fett263 prop's special abilities. Only styles made for one react. */
+  triggerUserEffect(id: UserAbility): void {
+    if (this._state !== BladeState.ON && this._state !== BladeState.IGNITING) return;
+    this._ability = { id, count: (this._ability?.count ?? 0) + 1 };
+    if (this._renderMode === 'template-eval') this._templateEvalBridge?.triggerUserEffect(id);
+  }
+
   /**
    * Release a sustained effect (lockup, drag, melt, lightning).
    */
@@ -542,7 +553,7 @@ export class BladeEngine {
       bladeAngle: this.motion.bladeAngle,
       twistAngle: this.motion.twistAngle,
       soundLevel: this.motion.soundLevel,
-      batteryLevel: 1.0,
+      batteryLevel: this.batteryLevel,
       ...progressFields,
       config,
     };
@@ -702,7 +713,7 @@ export class BladeEngine {
           this.motion.bladeAngle,
           this.motion.twistAngle,
           this.motion.soundLevel,
-          1.0, // batteryLevel — simulated, always full
+          this.batteryLevel,
           0,   // variation — default 0
         );
       if (ok) {
@@ -747,11 +758,12 @@ export class BladeEngine {
       bladeAngle: this.motion.bladeAngle,
       twistAngle: this.motion.twistAngle,
       soundLevel: this.motion.soundLevel,
-      batteryLevel: 1.0, // simulated — always full
+      batteryLevel: this.batteryLevel,
       clashCount: this._clashCount,
       blastCount: this._blastCount,
       clashStrength: this._clashStrength,
       lockupHeld: this.isEffectHeldAnywhere('lockup'),
+      ability: this._ability,
       ...progressFields,
       config: modulatedConfig,
     };
@@ -871,6 +883,8 @@ export class BladeEngine {
     this._elapsedTime = 0;
     this._clashCount = 0;
     this._blastCount = 0;
+    this._ability = undefined;
+    this.batteryLevel = 1;
     this._timeScale = 1.0;
     this.leds.clear();
     this._lastRenderPath = 'off';

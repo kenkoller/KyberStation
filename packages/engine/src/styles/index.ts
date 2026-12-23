@@ -52,6 +52,10 @@ import { LivingDarksaberStyle } from './LivingDarksaberStyle.js';
 import { DragonsBreathStyle } from './DragonsBreathStyle.js';
 import { GhostStyle } from './GhostStyle.js';
 import { LightPainterStyle } from './LightPainterStyle.js';
+import { TwoSpellsStyle } from './TwoSpellsStyle.js';
+import { FuelGaugeStyle } from './FuelGaugeStyle.js';
+import { ComboStyle } from './ComboStyle.js';
+import { EchoStyle } from './EchoStyle.js';
 
 export { BaseStyle, FrameStyle } from './BaseStyle.js';
 export { StableStyle } from './StableStyle.js';
@@ -107,6 +111,10 @@ export { LivingDarksaberStyle } from './LivingDarksaberStyle.js';
 export { DragonsBreathStyle } from './DragonsBreathStyle.js';
 export { GhostStyle } from './GhostStyle.js';
 export { LightPainterStyle } from './LightPainterStyle.js';
+export { TwoSpellsStyle } from './TwoSpellsStyle.js';
+export { FuelGaugeStyle } from './FuelGaugeStyle.js';
+export { ComboStyle } from './ComboStyle.js';
+export { EchoStyle } from './EchoStyle.js';
 
 // ─── Xenopixel Styles ───
 export { XenoFireStyle } from './xenopixel/XenoFireStyle.js';
@@ -174,6 +182,10 @@ export const STYLE_REGISTRY: Record<string, () => BladeStyle> = {
   dragonsBreath: () => new DragonsBreathStyle(),
   ghost: () => new GhostStyle(),
   lightPainter: () => new LightPainterStyle(),
+  twoSpells: () => new TwoSpellsStyle(),
+  fuelGauge: () => new FuelGaugeStyle(),
+  combo: () => new ComboStyle(),
+  echo: () => new EchoStyle(),
 };
 
 /**

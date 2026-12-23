@@ -5,6 +5,7 @@ import type {
   BladeState,
   SerializedBinding,
   ModulationPayload,
+  UserAbility,
 } from '@kyberstation/engine';
 import { DEFAULT_TOPOLOGY } from '@kyberstation/engine';
 
@@ -46,9 +47,13 @@ export interface BladeStore {
     swing: number;
     angle: number;
     twist: number;
+    battery: number;
     autoSwing: boolean;
     autoDuel: boolean;
   };
+
+  /** The last special ability used (Fett263 prop), and how many there have been. */
+  ability: { id: UserAbility; count: number } | null;
 
   // Effect log
   effectLog: string[];
@@ -64,6 +69,7 @@ export interface BladeStore {
   setIsOn: (on: boolean) => void;
   setFps: (fps: number) => void;
   setMotionSim: (partial: Partial<BladeStore['motionSim']>) => void;
+  castAbility: (id: UserAbility) => void;
   addEffectLog: (entry: string) => void;
   setTopology: (topology: BladeTopology) => void;
   setActiveSegment: (segmentId: string) => void;
@@ -115,9 +121,11 @@ export const useBladeStore = create<BladeStore>((set) => ({
     swing: 0,
     angle: 50,
     twist: 50,
+    battery: 100,
     autoSwing: false,
     autoDuel: false,
   },
+  ability: null,
   effectLog: [],
 
   updateConfig: (partial) =>
@@ -145,6 +153,9 @@ export const useBladeStore = create<BladeStore>((set) => ({
 
   setMotionSim: (partial) =>
     set((state) => ({ motionSim: { ...state.motionSim, ...partial } })),
+
+  castAbility: (id) =>
+    set((state) => ({ ability: { id, count: (state.ability?.count ?? 0) + 1 } })),
 
   addEffectLog: (entry) =>
     set((state) => ({

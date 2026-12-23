@@ -22,6 +22,7 @@ const ALL_STYLES = [
   'rollingStar', 'fury', 'kyberDial', 'soundMeter', 'storm', 'resonance', 'heartbeat',
   'duality', 'hourglass', 'highStriker', 'kineticBattery', 'battleScars', 'meltdown', 'zen',
   'frequency', 'comet', 'livingDarksaber', 'dragonsBreath', 'ghost', 'lightPainter',
+  'twoSpells', 'fuelGauge', 'combo', 'echo',
 ] as const;
 
 /**

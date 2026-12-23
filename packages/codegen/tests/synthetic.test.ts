@@ -122,6 +122,7 @@ const BASE_COLOR_NOT_RECOVERABLE: Readonly<Record<string, string>> = {
   livingDarksaber: 'not first: the black core is read first',
   dragonsBreath: 'not first: the embers, 10% of base, are read first',
   ghost: 'not first: base dimmed to 4.5% is read first',
+  echo: 'not first: base dimmed to 60% is read first',
 };
 
 // ─── IDs ───
@@ -183,6 +184,10 @@ const STYLE_RECONSTRUCTED_AS: Readonly<Record<string, Reconstruction>> = {
   ghost: { as: 'custom', why: 'Layers<Mix<…>, …> core matches no heuristic' },
   frequency: { as: 'custom', why: 'StripesX core matches no heuristic' },
   lightPainter: { as: 'custom', why: 'StripesX core matches no heuristic' },
+  twoSpells: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
+  fuelGauge: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
+  echo: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
+  combo: { as: 'stable', why: 'AudioFlicker colors detect as stable' },
 };
 
 /** Ignition IDs that come back unchanged. */

@@ -89,6 +89,8 @@ export interface EffectEvent {
   startTimeMs: number;
   /** Random wave number for this effect instance. */
   wavnum: number;
+  /** How long the effect's sound lasts, in ms. Left out, a typical length. */
+  soundMs?: number;
 }
 
 /**

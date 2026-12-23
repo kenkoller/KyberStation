@@ -19,7 +19,7 @@ export interface BladeStyleCatalogEntry {
 }
 
 /** What to move to see a style react. */
-export type MotionInput = 'angle' | 'twist' | 'swing' | 'clash' | 'lockup' | 'none';
+export type MotionInput = 'angle' | 'twist' | 'swing' | 'clash' | 'lockup' | 'spells' | 'battery' | 'none';
 
 /** Styles that answer to motion, sound or clashes. Shared by every style picker. */
 export const INTERACTIVE_STYLES: ReadonlyArray<BladeStyleCatalogEntry & { input: MotionInput }> = [
@@ -43,6 +43,10 @@ export const INTERACTIVE_STYLES: ReadonlyArray<BladeStyleCatalogEntry & { input:
   { id: 'dragonsBreath', label: "Dragon's Breath", desc: 'Embers that turn to fire while you swing', input: 'swing' },
   { id: 'ghost', label: 'Ghost', desc: 'Almost invisible until you swing it', input: 'swing' },
   { id: 'lightPainter', label: 'Light Painter', desc: 'Dots that draw rainbow rings in the air', input: 'none' },
+  { id: 'twoSpells', label: 'Two Spells', desc: 'Hold Aux and twist to freeze it or set it on fire', input: 'spells' },
+  { id: 'fuelGauge', label: 'Fuel Gauge', desc: 'Point it straight down to see the battery', input: 'battery' },
+  { id: 'combo', label: 'Combo', desc: 'Quick clashes climb through the colors', input: 'clash' },
+  { id: 'echo', label: 'Echo', desc: 'Shimmers for as long as the clash sound', input: 'clash' },
 ];
 
 export const BLADE_STYLES: ReadonlyArray<BladeStyleCatalogEntry> = [

@@ -117,6 +117,10 @@ function mapStyleToXenoEffect(style: string): {
     dragonsBreath: { id: 0, reason: "Dragon's Breath approximated as Fire Blade — always burning, not only when swung" },
     ghost: { id: 1, reason: 'Ghost approximated as Steady Blade — always visible' },
     lightPainter: { id: 4, reason: 'Light Painter approximated as Candy Blade — its own fixed bands' },
+    twoSpells: { id: 1, reason: 'Two Spells approximated as Steady Blade — no ice or fire' },
+    fuelGauge: { id: 1, reason: 'Fuel Gauge approximated as Steady Blade — no battery meter' },
+    combo: { id: 1, reason: 'Combo approximated as Steady Blade — clashes do not change the color' },
+    echo: { id: 1, reason: 'Echo approximated as Steady Blade — no shimmer after a clash' },
 
     // Additional flowing-motion styles → Unstable Blade
     cascade:      { id: 2, reason: 'Cascade approximated as Unstable Blade — flowing motion closest to unstable' },

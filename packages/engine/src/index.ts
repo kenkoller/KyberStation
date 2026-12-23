@@ -36,6 +36,7 @@ export type {
   BladeStyle,
   EffectType,
   EffectParams,
+  UserAbility,
   EffectContext,
   EffectTiming,
   BladeEffect,

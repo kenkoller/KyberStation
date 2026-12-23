@@ -1,4 +1,4 @@
-import type { BladeStyle, RGB, StyleContext } from '../types.js';
+import type { BladeStyle, RGB, StyleContext, UserAbility } from '../types.js';
 
 export abstract class BaseStyle implements BladeStyle {
   abstract readonly id: string;
@@ -14,6 +14,9 @@ export abstract class FrameStyle extends BaseStyle {
   /** Whether a clash or a blast came in since the last frame. */
   protected clashed = false;
   protected blasted = false;
+  /** The special ability used since the last frame, or 0. */
+  protected ability: UserAbility | 0 = 0;
+  private abilityCount: number | null = null;
 
   getColor(position: number, timeMs: number, context: StyleContext): RGB {
     if (timeMs !== this.lastMs) {
@@ -23,6 +26,9 @@ export abstract class FrameStyle extends BaseStyle {
       this.clashed = this.counts !== null && counts[0] > this.counts[0];
       this.blasted = this.counts !== null && counts[1] > this.counts[1];
       this.counts = counts;
+      const used = context.ability?.count ?? 0;
+      this.ability = context.ability && this.abilityCount !== null && used > this.abilityCount ? context.ability.id : 0;
+      this.abilityCount = used;
       this.step(Math.max(0, Math.min(0.1, seconds)), context);
     }
     return this.shade(position, context);

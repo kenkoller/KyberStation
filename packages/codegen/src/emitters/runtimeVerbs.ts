@@ -505,6 +505,10 @@ const STYLE_LABELS: Record<string, string> = {
   dragonsBreath: "Dragon's Breath",
   ghost: 'Ghost',
   lightPainter: 'Light Painter',
+  twoSpells: 'Two Spells',
+  fuelGauge: 'Fuel Gauge',
+  combo: 'Combo',
+  echo: 'Echo',
 };
 
 function effectAndTiming(cfg: RuntimeStyleInput): Pick<

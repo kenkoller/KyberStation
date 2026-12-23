@@ -119,3 +119,30 @@ export function stripesAt(colors: readonly RGB[], offset: number): RGB {
   });
   return out;
 }
+
+const CELLS = 144;
+const FEED = 5;
+
+/** Heat that enters at the hilt and cools on its way up, like StyleFire<>. */
+export class Flames {
+  private readonly heat: number[] = new Array(CELLS + FEED + 3).fill(0);
+  private due = 0;
+
+  step(seconds: number): void {
+    const { heat } = this;
+    for (this.due += seconds; this.due >= 0.01; this.due -= 0.01) {
+      for (let i = 0; i < FEED; i++) heat[CELLS + i] = 4 + 2200 * Math.random() * Math.random() * Math.random();
+      for (let i = 0; i < CELLS; i++) {
+        const drifted = (heat[i + FEED - 1] * 3 + heat[i + FEED] * 10 + heat[i + FEED + 1] * 3) / 16;
+        heat[i] = Math.max(0, drifted - Math.floor(Math.random() * 4));
+      }
+    }
+  }
+
+  /** From black through `low` and `high` to white, the hotter the further. */
+  color(position: number, low: RGB, high: RGB): RGB {
+    const heat = this.heat[CELLS - 1 - Math.round(position * (CELLS - 1))] / 256;
+    if (heat < 1) return scaleColor(low, heat);
+    return heat < 2 ? blend(low, high, heat - 1) : blend(high, WHITE, heat - 2);
+  }
+}

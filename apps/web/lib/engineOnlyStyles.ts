@@ -109,4 +109,8 @@ export const CODEGEN_SUPPORTED_STYLE_IDS: readonly string[] = [
   'dragonsBreath',
   'ghost',
   'lightPainter',
+  'twoSpells',
+  'fuelGauge',
+  'combo',
+  'echo',
 ] as const;
