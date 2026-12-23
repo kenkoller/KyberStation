@@ -87,7 +87,8 @@ export default function OnYourSaberGuide() {
         <p>
           Inside the handle is a small computer called the <strong>board</strong>. It controls the light and sound, and
           it decides what you can do here. Look at the shop page where you bought the saber. The board’s name is often
-          next to the word “board” or “core”.
+          next to the word “board” or “core”. Then choose your saber in the editor, under{' '}
+          <strong>Put it on my saber</strong>:
         </p>
         <ul>
           <li>
@@ -97,9 +98,8 @@ export default function OnYourSaberGuide() {
             <strong>89sabers V3.9</strong> (without BT). Use new firmware. It worked on the one we tested.
           </li>
           <li>
-            <strong>A plain Proffieboard V3.</strong> Use new firmware.
-            Our files build without errors, but nobody has confirmed them on a real saber yet. They are not for the older
-            V2.
+            <strong>A plain Proffieboard V3.</strong> Use new firmware. Our files build without errors, but nobody has
+            confirmed them on a real saber yet. They are not for the older V2.
           </li>
           <li>
             <strong>A Proffie saber from another shop.</strong> Each shop wires its sabers differently, so you need the
@@ -131,9 +131,8 @@ export default function OnYourSaberGuide() {
         <p>
           Your saber keeps its own firmware and its other presets. Plain, gradient, fire and unstable blades should come
           out close to what you see, though we haven’t compared each one on a real saber. Some details are left out, such
-          as shimmer, swing reactions and special ignitions.
-          The interactive blades, like Battle Scars, keep only their colors. They won’t react the way they do on the
-          screen.
+          as shimmer, swing reactions and special ignitions. The interactive blades, like Battle Scars, keep only their
+          colors. They won’t react the way they do on the screen.
         </p>
         <p>
           We have tested this only on the 89sabers V3.9-BT. Another Proffie saber needs firmware that reads presets from
@@ -141,7 +140,7 @@ export default function OnYourSaberGuide() {
         </p>
         <GuidePicture
           src="/guides/on-your-saber/choose-saber.webp"
-          alt="The Put it on my saber tab with 89sabers V3.9-BT chosen. It suggests copying the blade to the SD card and says: It leaves out: how the blade moves and reacts."
+          alt="The Put it on my saber tab. It lists seven choices, and 89sabers V3.9-BT is chosen. The The app suggests copying the blade to the SD card and says: It leaves out: how the blade moves and reacts."
           width={1800}
           height={576}
           caption="The app tells you what the card can’t carry. Here, Battle Scars would no longer keep its marks."
@@ -250,8 +249,8 @@ export default function OnYourSaberGuide() {
           Don’t panic. Put your backup back, as shown in the <TextLink href={FLASH_GUIDE_URL}>Flash Guide</TextLink>.
         </p>
         <p>
-          This is a hobby project, and we have tested only two sabers. If something here is wrong, or if it worked on a saber we
-          haven’t tested, please <TextLink href={ISSUES_URL}>tell us on GitHub</TextLink>.
+          This is a hobby project, and we have tested only two sabers. If something here is wrong, or if it worked on a
+          saber we haven’t tested, please <TextLink href={ISSUES_URL}>tell us on GitHub</TextLink>.
         </p>
       </GuideSection>
     </Guide>
