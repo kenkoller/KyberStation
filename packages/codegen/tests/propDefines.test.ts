@@ -30,6 +30,10 @@ describe('special abilities in config.h', () => {
   it('leaves other designs alone', () => {
     expect(defines(build(['stable', 'combo']))).toEqual(['FETT263_TWIST_ON', 'FETT263_MULTI_PHASE', 'FETT263_SAVE_CHOREOGRAPHY']);
     expect(build(['stable'])).not.toContain('SPECIAL_ABILITIES');
+    // Switched on by hand, it still replaces the defaults it can't be built with.
+    const byHand = build(['stable'], { fett263Defines: ['FETT263_MULTI_PHASE', 'FETT263_TWIST_ON', 'FETT263_SPECIAL_ABILITIES'] });
+    expect(defines(byHand)).toEqual(['FETT263_TWIST_ON', 'FETT263_SPECIAL_ABILITIES']);
+    expect(byHand).toContain("MULTI_PHASE is left out: it can't be combined with FETT263_SPECIAL_ABILITIES.");
   });
 
   it('Two Spells brings the define once, in place of the two it conflicts with, and says so', () => {

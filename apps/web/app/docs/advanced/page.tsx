@@ -178,8 +178,8 @@ export default function AdvancedGuidePage() {
             If you pasted your own <code>config.h</code>, these switches are not added. Write the defines in your file.
           </li>
           <li>
-            Leave <strong>Special Abilities</strong> off here. Those profiles already use{' '}
-            <code>FETT263_MULTI_PHASE</code>, and ProffieOS refuses to compile the two together.
+            <strong>Special Abilities</strong> takes the place of <code>FETT263_MULTI_PHASE</code>, which those profiles
+            use otherwise. ProffieOS can&apos;t compile the two together.
           </li>
           <li>
             The <strong>Routing</strong> tab on this page connects buttons to Shimmer. Don&apos;t count on it yet. A
@@ -259,9 +259,8 @@ export default function AdvancedGuidePage() {
           height={920}
         />
         <GuideNote>
-          If your <code>config.h</code> has only one preset, paste just the style, from <code>StylePtr&lt;</code> to{' '}
-          <code>&gt;()</code>. With the whole file, the next full export contains one config inside another and does not
-          compile.
+          This keeps the blade styles, not the rest of the file. To keep your own hardware settings, do the next step
+          too.
         </GuideNote>
         <h3>Your hardware</h3>
         <p>

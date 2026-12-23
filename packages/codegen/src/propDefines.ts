@@ -25,20 +25,25 @@ function neededBy(presets: readonly PresetEntry[]): string[] {
   return [...new Set(presets.flatMap((preset) => preset.propDefines ?? []))];
 }
 
-/** `defines` plus what the presets need, minus what can't be built with it. */
+/**
+ * `defines` plus what the presets need, minus what can't be built with it.
+ * Special abilities win over the chassis defaults, also when the user turned
+ * them on without a preset that needs them.
+ */
 export function withRequiredDefines(
   defines: readonly string[],
   presets: readonly PresetEntry[],
   propFile: string | undefined,
 ): { defines: string[]; notes: string[] } {
   const needed = propFile?.includes('fett263') ? neededBy(presets) : [];
-  const conflicts = new Set(needed.flatMap(conflictsOf));
+  const wanted = [...new Set([...needed, ...defines.map(nameOf)])];
+  const conflicts = new Set(wanted.flatMap(conflictsOf));
   const kept = defines.filter((define) => !conflicts.has(nameOf(define)));
   const dropped = defines.filter((define) => conflicts.has(nameOf(define))).map(nameOf);
   const present = new Set(kept.map(nameOf));
   return {
     defines: [...kept, ...needed.filter((define) => !present.has(define))],
-    notes: [...new Set(dropped)].map((name) => `${name} is left out: it can't be combined with ${needed.join(', ')}, which a preset here needs.`),
+    notes: [...new Set(dropped)].map((name) => `${name} is left out: it can't be combined with ${SPECIAL_ABILITIES}${needed.length > 0 ? ', which a preset here needs' : ''}.`),
   };
 }
 

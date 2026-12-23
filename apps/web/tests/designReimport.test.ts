@@ -5,7 +5,7 @@ import { readDesigns, splicePresetsIntoConfig } from '@kyberstation/codegen';
 import { ALL_PROFILES } from '@kyberstation/hardware-profiles';
 import { ALL_PRESETS } from '@kyberstation/presets';
 import { buildChassisConfigFile, configPreset } from '@/lib/chassisConfig';
-import { extractPresets } from '@/lib/import/configShapeDetect';
+import { extractPresets, styleOnly } from '@/lib/import/configShapeDetect';
 import { savedDesignFor } from '@/lib/import/savedDesign';
 import { presetBladeConfig } from './presetRenderHarness';
 
@@ -31,6 +31,17 @@ describe('pasting an exported config.h back in', () => {
   it('works inside a factory config too', () => {
     const factory = '#ifdef CONFIG_PRESETS\nPreset presets[] = {\n  { "a", "b", StylePtr<Red>(), "c" },\n};\n#endif';
     expect(reimport(splicePresetsIntoConfig(factory, entries.slice(0, 3))).map((p) => p.design)).toEqual(configs.slice(0, 3));
+  });
+
+  it('keeps only the style of a config.h with one preset, so the next export is one config', () => {
+    const file = buildChassisConfigFile({ hardwareProfileId: 'stock-proffieboard-v3' }, entries.slice(0, 1))!;
+    const importedRawCode = styleOnly(readDesigns(file).code);
+    const again = buildChassisConfigFile({ hardwareProfileId: 'stock-proffieboard-v3' }, [
+      configPreset({ ...configs[0]!, importedRawCode }, { fontName: 'a', presetName: 'b' }),
+    ])!;
+    expect(again.match(/#ifdef CONFIG_TOP/g)).toHaveLength(1);
+    expect(again).toContain(importedRawCode.trim().split('\n')[0]);
+    expect(styleOnly('StylePtr<Red>()')).toBe('StylePtr<Red>()');
   });
 
   it('falls back to the code once it was edited', () => {

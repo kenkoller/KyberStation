@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Fixed
 
+- **Turning on Special Abilities no longer gives a file that won't compile.** It now replaces the Multi-Phase setting it clashes with.
+- **Importing a `config.h` with a single preset keeps just its style.** The next export used to put one file inside the other, which didn't compile.
 - The FAQ no longer says that installing from the browser works on stock boards. Nobody has confirmed it.
 
 

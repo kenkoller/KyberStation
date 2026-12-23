@@ -308,3 +308,12 @@ function extractStringLiterals(snippet: string): string[] {
   }
   return out;
 }
+
+/**
+ * The style to keep when one design is imported. From a whole config.h with a
+ * single preset that is its style, not the file around it: the next export
+ * would otherwise put one config inside another.
+ */
+export function styleOnly(code: string): string {
+  return (detectConfigShape(code).isFullConfig && extractPresets(code)[0]?.styleBlock) || code;
+}

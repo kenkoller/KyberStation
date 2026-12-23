@@ -21,7 +21,7 @@ import { useRouter } from 'next/navigation';
 import ToastContainer from '@/components/shared/ToastContainer';
 import { DataTicker } from '@/components/hud/DataTicker';
 import { useTickerStore } from '@/stores/tickerStore';
-import { useUIStore, type ActiveTab, type GalleryView } from '@/stores/uiStore';
+import { useUIStore, type GalleryView } from '@/stores/uiStore';
 import { playUISound } from '@/lib/uiSounds';
 import { GalleryAB } from './GalleryAB';
 import { GalleryGridView } from './GalleryGridView';

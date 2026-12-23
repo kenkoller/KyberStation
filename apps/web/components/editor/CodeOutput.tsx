@@ -37,6 +37,7 @@ import {
   detectConfigShape,
   extractFirstStylePtr,
   extractPresets,
+  styleOnly,
   type ConfigShape,
 } from '@/lib/import/configShapeDetect';
 import { savedDesignFor } from '@/lib/import/savedDesign';
@@ -906,7 +907,7 @@ export function CodeOutput() {
                         cppDesign ?? applyReconstructedConfig(
                           cppResult,
                           config.ledCount || 144,
-                          designs.code,
+                          styleOnly(designs.code),
                           'Pasted ProffieOS C++',
                         ),
                       );
@@ -970,9 +971,10 @@ export function CodeOutput() {
                     </>
                   ) : (
                     <>
-                      The full file (including <code>#ifdef</code>{' '}
-                      blocks and <code>#define</code> directives) is
-                      preserved verbatim on export.
+                      Its blade style is kept exactly as it is. The rest of
+                      the file isn&apos;t: to keep your own hardware
+                      settings, paste the file under <strong>Output</strong>,
+                      where you choose your saber.
                     </>
                   )}
                 </div>

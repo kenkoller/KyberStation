@@ -238,6 +238,11 @@ files['two-spells'] = codegen.buildConfigFile(
   profilesPkg.profileToConfigOptions(profilesPkg.byId('89sabers-v3.9-bt'), [entry('two spells', { ...BASE, style: 'twoSpells' })]),
 );
 
+// The same clash when someone turns the switch on by hand.
+const byHand = profilesPkg.profileToConfigOptions(profilesPkg.byId('stock-proffieboard-v3'), [entry('one', BASE)]);
+byHand.fett263Defines = [...(byHand.fett263Defines ?? []), 'FETT263_SPECIAL_ABILITIES'];
+files['special-abilities'] = codegen.buildConfigFile(byHand);
+
 for (const [name, contents] of Object.entries(files)) {
   writeFileSync(join(outDir, `${name}.h`), contents);
 }
