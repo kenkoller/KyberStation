@@ -156,7 +156,7 @@ describe('namedColorToRgb', () => {
   });
 
   it('maps DodgerBlue to correct RGB', () => {
-    expect(namedColorToRgb('DodgerBlue')).toEqual({ r: 30, g: 144, b: 255 });
+    expect(namedColorToRgb('DodgerBlue')).toEqual({ r: 2, g: 72, b: 255 });
   });
 
   it('returns null for unknown color names', () => {

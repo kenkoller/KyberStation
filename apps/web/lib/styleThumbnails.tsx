@@ -603,6 +603,82 @@ export const STYLE_THUMBNAILS: Record<string, StyleThumbnailEntry> = {
       </Svg>
     ),
   },
+
+  rollingStar: {
+    label: 'Rolling Star',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <circle cx="72" cy={BLADE_Y} r="6" fill={ACCENT} />
+      </Svg>
+    ),
+  },
+
+  fury: {
+    label: 'Fury',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <path d={`M8 ${BLADE_Y - 6} L52 ${BLADE_Y - 3} L60 ${BLADE_Y} L52 ${BLADE_Y + 3} L8 ${BLADE_Y + 6} Z`} fill={ACCENT} />
+      </Svg>
+    ),
+  },
+
+  kyberDial: {
+    label: 'Kyber Dial',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="50" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" strokeLinecap="round" />
+        <line x1="50" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <path d={`M20 ${BLADE_Y - 12} A13 13 0 0 1 20 ${BLADE_Y + 12}`} stroke={ACCENT} strokeWidth="2" fill="none" />
+      </Svg>
+    ),
+  },
+
+  soundMeter: {
+    label: 'Sound Meter',
+    thumbnail: (
+      <Svg>
+        {[14, 24, 34, 44, 54, 64, 74, 84].map((x, i) => (
+          <line key={x} x1={x} y1={BLADE_Y - 4} x2={x} y2={BLADE_Y + 4} stroke={i < 5 || i === 6 ? ACCENT : ACCENT_DIM} strokeWidth="6" />
+        ))}
+      </Svg>
+    ),
+  },
+
+  storm: {
+    label: 'Storm',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <path d={`M34 ${BLADE_Y - 9} L46 ${BLADE_Y + 2} L42 ${BLADE_Y - 2} L58 ${BLADE_Y + 9}`} stroke={ACCENT} strokeWidth="2.5" fill="none" />
+      </Svg>
+    ),
+  },
+
+  resonance: {
+    label: 'Resonance',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" strokeLinecap="round" />
+        {[6, 10, 14].map((r) => (
+          <circle key={r} cx="56" cy={BLADE_Y} r={r} stroke={ACCENT_DIM} strokeWidth="1.5" fill="none" />
+        ))}
+      </Svg>
+    ),
+  },
+
+  heartbeat: {
+    label: 'Heartbeat',
+    thumbnail: (
+      <Svg>
+        <path
+          d={`M8 ${BLADE_Y} H30 L35 ${BLADE_Y - 11} L41 ${BLADE_Y + 8} L46 ${BLADE_Y} H54 L58 ${BLADE_Y - 6} L62 ${BLADE_Y} H92`}
+          stroke={ACCENT} strokeWidth="3" fill="none" strokeLinejoin="round"
+        />
+      </Svg>
+    ),
+  },
 };
 
 /** Resolve a styleId to its thumbnail + label, falling back to the default. */

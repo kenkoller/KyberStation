@@ -1,1080 +1,607 @@
-// ─── Style Templates ───
-// AudioFlicker, Layers, StyleFire, Pulsing, Stripes, etc.
-// Clean-room implementations based on ProffieOS documented behavior.
+// ─── Styles and layers ───
+// Compositing, animated styles, and the layers that react to effects,
+// lockups and ignition.
+//
+// ProffieOS builds many of its styles out of a few others, for example
+// `Pulsing<A, B, Ms>` is B at a pulsing opacity over A. So do we.
 
 import { BaseStyleTemplate } from '../BaseStyle.js';
-import type { BladeState, Color, EffectSystem, StyleTemplate } from '../types.js';
-import { BLACK, clamp, colorAlpha, alphaBlend, mixColors, PROFFIE_MAX } from '../types.js';
-import { hashPair, ledToBladePos } from '../utils.js';
-import { isFireConfig } from './tags.js';
+import type { BladeState, Color, EffectEvent, EffectSystem, LockupType, StyleTemplate } from '../types.js';
+import { clamp, PROFFIE_MAX } from '../types.js';
+import { alphaL, COLORS } from './colors.js';
+import {
+  ActiveTransition, arg, type Args, blendedKind, CLEAR, color, constant, currentEffect, effectArg, EffectDetector,
+  type Factory, fade, handles, hump, int, kindOf, mix, need, paint, random, stack, Transition, withEffect, withKind,
+} from './core.js';
+import { FUNCTIONS } from './functions.js';
+import { FireConfigTemplate, isEffectTypeTag, isFireConfig, isLockupTypeTag } from './tags.js';
+import { optionalTransition, TRANSITIONS } from './transitions.js';
 
-// ─── Layers<Base, L1, L2, ...> ───
-// THE fundamental compositor. Applies layers bottom-up.
-// Each layer's color is blended onto the base using its max channel as alpha.
-// This is the core of ProffieOS style composition.
+const MAX = PROFFIE_MAX;
+const K = constant;
+const { Bump, SmoothStep, Scale, BladeAngle, TwistAngle, SwingSpeed, SlowNoise, BrownNoiseF, NoisySoundLevel,
+  NoisySoundLevelCompat, IsLessThan, LayerFunctions } = FUNCTIONS;
+const WHITE = () => COLORS.Rgb([K(255), K(255), K(255)]);
 
-export class LayersTemplate extends BaseStyleTemplate {
-  private readonly layers: StyleTemplate[];
+// ─── Layers ───
 
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.layers = args;
-  }
+export const layers: Factory = (args) => {
+  if (args.length === 0) throw new Error('Layers needs a base color');
+  return stack(args);
+};
 
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    for (const layer of this.layers) layer.run(state, effects);
-  }
+/** `<Base, …layer arguments>` for a layer that stands on its own as `…L`. */
+const onBase = (layer: Factory): Factory => (args) =>
+  layers([need(args, 0, 'Style'), layer(args.slice(1))]);
 
-  getColor(led: number): Color {
-    if (this.layers.length === 0) return BLACK;
+/** A layer of `args[0]` whose opacity is a function of the other arguments. */
+const shown = (f: Factory): Factory => (args) => alphaL([args[0] ?? WHITE(), f(args.slice(1))]);
 
-    // Start with base layer
-    let result = this.layers[0].getColor(led);
+// ─── Animated styles ───
 
-    // Apply each subsequent layer on top
-    for (let i = 1; i < this.layers.length; i++) {
-      const layer = this.layers[i];
-      const layerColor = layer.getColor(led);
-      const own = layer.getAlpha?.(led);
-      const alpha = own === undefined ? colorAlpha(layerColor) : (own * 255) / PROFFIE_MAX;
-      if (alpha > 0) {
-        result = alphaBlend(result, layerColor, alpha);
-      }
-    }
-
-    return result;
-  }
-
-  getChildren(): StyleTemplate[] {
-    return this.layers;
-  }
-}
-
-// ─── AudioFlicker<A, B> ───
-// Random per-LED blend between A and B based on audio level.
-// Each LED gets an independent random value per frame, biased by sound.
-
-export class AudioFlickerTemplate extends BaseStyleTemplate {
-  private readonly colorA: StyleTemplate;
-  private readonly colorB: StyleTemplate;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.colorA = args[0]!;
-    this.colorB = args[1]!;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.colorA.run(state, effects);
-    this.colorB.run(state, effects);
-  }
-
-  getColor(led: number): Color {
-    const a = this.colorA.getColor(led);
-    const b = this.colorB.getColor(led);
-
-    // Audio-driven random mix per LED
-    // Higher sound level = more LED "b" color mixed in (flickering)
-    const soundBias = this.state.soundLevel / PROFFIE_MAX; // 0-1
-    const rng = hashPair(led, Math.floor(this.state.timeMs / 30));
-    // When sound is low, mostly color A; when high, random mix
-    const threshold = 0.3 + soundBias * 0.5;
-    const mixFactor = rng < threshold ? 0 : (rng - threshold) / (1 - threshold);
-
-    return mixColors(a, b, Math.round(mixFactor * PROFFIE_MAX));
-  }
-
-  getChildren(): StyleTemplate[] {
-    return [this.colorA, this.colorB];
-  }
-}
-
-// ─── StyleFire<Color1, Color2, Delay?, Speed?, FireConfig?> ───
-// Fire simulation along the blade. The optional trailing `FireConfig`
-// arg carries three integers — Cooling, Heating, IntensityBase — that
-// tune the heat-map simulation. When absent, falls back to defaults
-// that match the original (pre-FireConfig) ProffieOS behavior.
-
-export class StyleFireTemplate extends BaseStyleTemplate {
-  private readonly color1: StyleTemplate;
-  private readonly color2: StyleTemplate;
-  private readonly delay: number;
-  private readonly speed: number;
-  /** FireConfig Cooling — higher values dissipate heat faster (default 3). */
-  private readonly cooling: number;
-  /** FireConfig Heating — spark intensity at the base (default 2000). */
-  private readonly heating: number;
-  /** FireConfig IntensityBase — heat persistence per frame (default 5). */
-  private readonly intensityBase: number;
-  private heatMap: number[] = [];
-  private lastUpdate = 0;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.color1 = args[0]!;
-    this.color2 = args[1]!;
-    this.delay = args[2]?.getInteger(0) ?? 0;
-    this.speed = args[3]?.getInteger(0) ?? 2;
-    // 5th arg: FireConfig<Cooling, Heating, IntensityBase>. The codegen
-    // emits this for the `unstable` and `fire` style families; the
-    // older `cinder` shape (4-arg) doesn't pass it, in which case we
-    // use defaults that match the pre-FireConfig simulation.
-    const fireConfig = args[4];
-    if (isFireConfig(fireConfig)) {
-      this.cooling = fireConfig.cooling;
-      this.heating = fireConfig.heating;
-      this.intensityBase = fireConfig.intensityBase;
-    } else {
-      this.cooling = 3;
-      this.heating = 2000;
-      this.intensityBase = 5;
-    }
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.color1.run(state, effects);
-    this.color2.run(state, effects);
-
-    const numLeds = state.numLeds || 144;
-
-    // Initialize heat map
-    if (this.heatMap.length !== numLeds) {
-      this.heatMap = new Array(numLeds).fill(0);
-      for (let i = 0; i < numLeds; i++) {
-        this.heatMap[i] = Math.random() * 128;
-      }
-    }
-
-    const updateInterval = Math.max(10, 30 + this.delay);
-    if (state.timeMs - this.lastUpdate > updateInterval) {
-      this.lastUpdate = state.timeMs;
-
-      // Cooling per-step is scaled by both the legacy `speed` arg and
-      // the FireConfig Cooling param. Higher product = faster decay.
-      const coolFactor = Math.max(1, this.speed * 5 * (this.cooling / 3));
-      for (let i = 0; i < numLeds; i++) {
-        this.heatMap[i] = Math.max(0, this.heatMap[i] - Math.random() * coolFactor);
-      }
-
-      // Heat rises (diffusion upward)
-      for (let i = numLeds - 1; i >= 2; i--) {
-        this.heatMap[i] = (this.heatMap[i - 1] + this.heatMap[i - 2] * 2) / 3;
-      }
-
-      // Spark at base — scaled by FireConfig Heating relative to default
-      // 2000. Higher heating = brighter sparks. IntensityBase contributes
-      // an always-on floor for the base region.
-      if (Math.random() < 0.5) {
-        const spark = Math.floor(Math.random() * 7);
-        const heatScale = this.heating / 2000;
-        const baseFloor = this.intensityBase * 3;
-        this.heatMap[spark] = Math.min(
-          255,
-          this.heatMap[spark] + baseFloor + (128 + Math.random() * 128) * heatScale,
-        );
-      }
-    }
-  }
-
-  getColor(led: number): Color {
-    const heat = clamp(Math.round(this.heatMap[led] ?? 0), 0, 255);
-    const t = heat / 255;
-    const c1 = this.color1.getColor(led);
-    const c2 = this.color2.getColor(led);
-    return mixColors(c2, c1, Math.round(t * PROFFIE_MAX));
-  }
-
-  getChildren(): StyleTemplate[] {
-    return [this.color1, this.color2];
-  }
-}
-
-// ─── Pulsing<A, B, PulseMs> ───
-// Alternating pulse between two colors.
-
-export class PulsingTemplate extends BaseStyleTemplate {
-  private readonly colorA: StyleTemplate;
-  private readonly colorB: StyleTemplate;
-  private readonly pulseMs: StyleTemplate;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.colorA = args[0]!;
-    this.colorB = args[1]!;
-    this.pulseMs = args[2]!;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.colorA.run(state, effects);
-    this.colorB.run(state, effects);
-    this.pulseMs.run(state, effects);
-  }
-
-  getColor(led: number): Color {
-    const period = this.pulseMs.getInteger(led);
-    if (period <= 0) return this.colorA.getColor(led);
-
-    const phase = (this.state.timeMs % period) / period;
-    const t = (Math.cos(phase * 2 * Math.PI) + 1) / 2; // 0 to 1
-    return mixColors(
-      this.colorA.getColor(led),
-      this.colorB.getColor(led),
-      Math.round(t * PROFFIE_MAX)
-    );
-  }
-
-  getChildren(): StyleTemplate[] {
-    return [this.colorA, this.colorB, this.pulseMs];
-  }
-}
-
-// ─── Stripes<Width, Speed, C1, C2, ...> ───
-// Moving stripe pattern along the blade.
-
-// ─── Stripes<Width, Speed, C1, C2, ...> ───
-// `styles/stripes.h`: each color is a half sine 512 units wide, 341 apart;
-// an LED is 50000 / WIDTH units and SPEED / 333 / 1024 units pass per µs.
-
-/** Units from one stripe color to the next. */
-const STRIPE_SPACING = 341;
-
-export class StripesTemplate extends BaseStyleTemplate {
-  private readonly width: StyleTemplate;
-  private readonly speed: StyleTemplate;
-  private readonly colors: StyleTemplate[];
-  private offset = 0;
-  private unitsPerLed = 0;
-  private lastMs: number | null = null;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.width = args[0]!;
-    this.speed = args[1]!;
-    this.colors = args.slice(2);
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.width.run(state, effects);
-    this.speed.run(state, effects);
-    for (const c of this.colors) c.run(state, effects);
-
-    const deltaMs = state.timeMs - (this.lastMs ?? 0);
-    this.lastMs = state.timeMs;
-    const total = Math.max(1, this.colors.length) * STRIPE_SPACING;
-    const moved = this.offset + (deltaMs * 1000 * this.speed.getInteger(0)) / 333 / 1024;
-    this.offset = ((moved % total) + total) % total;
-    this.unitsPerLed = 50000 / Math.max(1, this.width.getInteger(0));
-  }
-
-  getColor(led: number): Color {
-    const total = this.colors.length * STRIPE_SPACING;
-    if (total === 0) return BLACK;
-    const position = (this.offset + led * this.unitsPerLed) % total;
-
-    const sum = { r: 0, g: 0, b: 0 };
-    this.colors.forEach((color, i) => {
-      // The second pass wraps the last colors around to the first.
-      for (const p of [position - i * STRIPE_SPACING, position - i * STRIPE_SPACING + total]) {
-        if (p <= 0 || p >= 512) continue;
-        const c = color.getColor(led);
-        const weight = Math.sin((p * Math.PI) / 512);
-        sum.r += c.r * weight;
-        sum.g += c.g * weight;
-        sum.b += c.b * weight;
-      }
-    });
-    return {
-      r: clamp(Math.round(sum.r), 0, 255),
-      g: clamp(Math.round(sum.g), 0, 255),
-      b: clamp(Math.round(sum.b), 0, 255),
+const stripes: Factory = (args) => {
+  const [width, speed] = [need(args, 0, 'Stripes'), need(args, 1, 'Stripes')];
+  const colors = args.slice(2);
+  if (colors.length === 0) throw new Error('Stripes needs colors');
+  // Each color is a sine bump half as wide again as its share of the cycle.
+  const [spacing, bumpWidth] = [341, 512];
+  const cycle = colors.length * spacing;
+  let offset = 0;
+  return color(args, ({ delta }) => {
+    const shift = (delta * 1000 * speed.getInteger(0)) / 333 / 1024;
+    offset = (((offset + shift) % cycle) + cycle) % cycle;
+    const step = 50000 / Math.max(1, width.getInteger(0));
+    return (led) => {
+      const p = (offset + led * step) % cycle;
+      const out: Color = { r: 0, g: 0, b: 0 };
+      colors.forEach((c, i) => {
+        for (const x of [p - i * spacing, p - i * spacing + cycle]) {
+          if (x <= 0 || x >= bumpWidth) continue;
+          const amount = Math.sin((x / bumpWidth) * Math.PI);
+          const { r, g, b } = c.getColor(led);
+          out.r = Math.min(255, out.r + r * amount);
+          out.g = Math.min(255, out.g + g * amount);
+          out.b = Math.min(255, out.b + b * amount);
+        }
+      });
+      return out;
     };
-  }
-
-  getChildren(): StyleTemplate[] {
-    return [this.width, this.speed, ...this.colors];
-  }
-}
-
-// ─── StripesX<Width, Speed, C1, C2, ...> ───
-// Stripes whose width and speed are functions.
-
-export class StripesXTemplate extends StripesTemplate {}
-
-// ─── Blinking<A, B, OnMs, OffMs> ───
-// Alternating blink between two colors.
-
-export class BlinkingTemplate extends BaseStyleTemplate {
-  private readonly colorA: StyleTemplate;
-  private readonly colorB: StyleTemplate;
-  private readonly onMs: StyleTemplate;
-  private readonly offMs: StyleTemplate;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.colorA = args[0]!;
-    this.colorB = args[1]!;
-    this.onMs = args[2]!;
-    this.offMs = args[3]!;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.colorA.run(state, effects);
-    this.colorB.run(state, effects);
-    this.onMs.run(state, effects);
-    this.offMs.run(state, effects);
-  }
-
-  getColor(led: number): Color {
-    const onTime = this.onMs.getInteger(led);
-    const offTime = this.offMs.getInteger(led);
-    const period = onTime + offTime;
-    if (period <= 0) return this.colorA.getColor(led);
-
-    const phase = this.state.timeMs % period;
-    return phase < onTime
-      ? this.colorA.getColor(led)
-      : this.colorB.getColor(led);
-  }
-}
-
-// ─── Cylon<Color, Size, Speed> ───
-// Knight Rider scanner effect — a bright spot bouncing back and forth.
-
-export class CylonTemplate extends BaseStyleTemplate {
-  private readonly color: StyleTemplate;
-  private readonly size: number;
-  private readonly speed: number;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.color = args[0]!;
-    this.size = args[1]?.getInteger(0) ?? 10;
-    this.speed = args[2]?.getInteger(0) ?? 400;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.color.run(state, effects);
-  }
-
-  getColor(led: number): Color {
-    const numLeds = this.state.numLeds || 144;
-    const period = this.speed * 2;
-    const t = (this.state.timeMs % period) / period;
-    // Bounce: 0→1→0
-    const pos = t < 0.5 ? t * 2 : 2 - t * 2;
-    const center = pos * numLeds;
-    const dist = Math.abs(led - center);
-
-    if (dist < this.size) {
-      const brightness = 1 - dist / this.size;
-      const c = this.color.getColor(led);
-      return {
-        r: Math.round(c.r * brightness),
-        g: Math.round(c.g * brightness),
-        b: Math.round(c.b * brightness),
-      };
-    }
-    return BLACK;
-  }
-}
-
-// ─── RandomFlicker<A, B> ───
-// Random per-LED flickering between two colors.
-
-export class RandomFlickerTemplate extends BaseStyleTemplate {
-  private readonly colorA: StyleTemplate;
-  private readonly colorB: StyleTemplate;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.colorA = args[0]!;
-    this.colorB = args[1]!;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.colorA.run(state, effects);
-    this.colorB.run(state, effects);
-  }
-
-  getColor(led: number): Color {
-    const rng = hashPair(led, Math.floor(this.state.timeMs / 50));
-    return rng > 0.5
-      ? this.colorA.getColor(led)
-      : this.colorB.getColor(led);
-  }
-}
-
-// ─── BrownNoiseFlicker<A, B, Grade> ───
-// Brownian motion flickering between two colors.
-
-export class BrownNoiseFlickerTemplate extends BaseStyleTemplate {
-  private readonly colorA: StyleTemplate;
-  private readonly colorB: StyleTemplate;
-  private readonly grade: number;
-  private noiseValues: number[] = [];
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.colorA = args[0]!;
-    this.colorB = args[1]!;
-    this.grade = args[2]?.getInteger(0) ?? 300;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.colorA.run(state, effects);
-    this.colorB.run(state, effects);
-
-    const numLeds = state.numLeds || 144;
-    if (this.noiseValues.length !== numLeds) {
-      this.noiseValues = new Array(numLeds).fill(0).map(() => Math.random());
-    }
-
-    // Brownian walk
-    const step = this.grade / 10000;
-    for (let i = 0; i < numLeds; i++) {
-      this.noiseValues[i] += (Math.random() - 0.5) * step;
-      this.noiseValues[i] = clamp(this.noiseValues[i], 0, 1);
-    }
-  }
-
-  getColor(led: number): Color {
-    const t = this.noiseValues[led] ?? 0.5;
-    return mixColors(
-      this.colorA.getColor(led),
-      this.colorB.getColor(led),
-      Math.round(t * PROFFIE_MAX)
-    );
-  }
-}
-
-// ─── BrownNoiseFlickerL<Color, Grade> ───
-// Layer variant of BrownNoiseFlicker — single color with alpha from noise.
-
-export class BrownNoiseFlickerLTemplate extends BaseStyleTemplate {
-  private readonly color: StyleTemplate;
-  private readonly grade: number;
-  private noiseValues: number[] = [];
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.color = args[0]!;
-    this.grade = args[1]?.getInteger(0) ?? 300;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.color.run(state, effects);
-
-    const numLeds = state.numLeds || 144;
-    if (this.noiseValues.length !== numLeds) {
-      this.noiseValues = new Array(numLeds).fill(0).map(() => Math.random());
-    }
-
-    const step = this.grade / 10000;
-    for (let i = 0; i < numLeds; i++) {
-      this.noiseValues[i] += (Math.random() - 0.5) * step;
-      this.noiseValues[i] = clamp(this.noiseValues[i], 0, 1);
-    }
-  }
-
-  getColor(led: number): Color {
-    const c = this.color.getColor(led);
-    const alpha = this.noiseValues[led] ?? 0.5;
-    return {
-      r: Math.round(c.r * alpha),
-      g: Math.round(c.g * alpha),
-      b: Math.round(c.b * alpha),
-    };
-  }
-}
-
-// ─── HumpFlicker<A, B, HumpCount> ───
-// Smooth sine hump pattern flickering.
-
-export class HumpFlickerTemplate extends BaseStyleTemplate {
-  private readonly colorA: StyleTemplate;
-  private readonly colorB: StyleTemplate;
-  private readonly humpCount: number;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.colorA = args[0]!;
-    this.colorB = args[1]!;
-    this.humpCount = args[2]?.getInteger(0) ?? 10;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.colorA.run(state, effects);
-    this.colorB.run(state, effects);
-  }
-
-  getColor(led: number): Color {
-    const numLeds = this.state.numLeds || 144;
-    const phase = (this.state.timeMs / 500) + (led / numLeds) * this.humpCount * Math.PI * 2;
-    const t = (Math.sin(phase) + 1) / 2;
-    return mixColors(
-      this.colorA.getColor(led),
-      this.colorB.getColor(led),
-      Math.round(t * PROFFIE_MAX)
-    );
-  }
-}
-
-// ─── HumpFlickerL<Color, HumpCount> ───
-
-export class HumpFlickerLTemplate extends BaseStyleTemplate {
-  private readonly color: StyleTemplate;
-  private readonly humpCount: number;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.color = args[0]!;
-    this.humpCount = args[1]?.getInteger(0) ?? 10;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.color.run(state, effects);
-  }
-
-  getColor(led: number): Color {
-    const numLeds = this.state.numLeds || 144;
-    const phase = (this.state.timeMs / 500) + (led / numLeds) * this.humpCount * Math.PI * 2;
-    const alpha = (Math.sin(phase) + 1) / 2;
-    const c = this.color.getColor(led);
-    return {
-      r: Math.round(c.r * alpha),
-      g: Math.round(c.g * alpha),
-      b: Math.round(c.b * alpha),
-    };
-  }
-}
-
-// ─── RandomPerLEDFlickerL<Color> ───
-// Random per-LED flicker as a layer.
-
-export class RandomPerLEDFlickerLTemplate extends BaseStyleTemplate {
-  private readonly color: StyleTemplate;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.color = args[0]!;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.color.run(state, effects);
-  }
-
-  getColor(led: number): Color {
-    const c = this.color.getColor(led);
-    const rng = hashPair(led, Math.floor(this.state.timeMs / 30));
-    return {
-      r: Math.round(c.r * rng),
-      g: Math.round(c.g * rng),
-      b: Math.round(c.b * rng),
-    };
-  }
-}
-
-// ─── Strobe<Color, StrobeColor, Frequency, StrobeMs> ───
-// Strobe effect — flashes strobe color at given frequency.
-
-export class StrobeTemplate extends BaseStyleTemplate {
-  private readonly color: StyleTemplate;
-  private readonly strobeColor: StyleTemplate;
-  private readonly frequency: number;
-  private readonly strobeMs: number;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.color = args[0]!;
-    this.strobeColor = args[1]!;
-    this.frequency = args[2]?.getInteger(0) ?? 50;
-    this.strobeMs = args[3]?.getInteger(0) ?? 1;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.color.run(state, effects);
-    this.strobeColor.run(state, effects);
-  }
-
-  getColor(led: number): Color {
-    if (this.frequency <= 0) return this.color.getColor(led);
-    const period = 1000 / this.frequency;
-    const phase = this.state.timeMs % period;
-    return phase < this.strobeMs
-      ? this.strobeColor.getColor(led)
-      : this.color.getColor(led);
-  }
-}
-
-// ─── OnSpark<SparkColor, SparkMs?> ───
-// Spark effect at ignition — decaying flash.
-
-export class OnSparkTemplate extends BaseStyleTemplate {
-  private readonly color: StyleTemplate;
-  private readonly durationMs: number;
-  private ignitionTime = -1;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.color = args[0]!;
-    this.durationMs = args[1]?.getInteger(0) ?? 200;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.color.run(state, effects);
-    // Track ignition
-    if (state.isOn && this.ignitionTime < 0) {
-      this.ignitionTime = state.timeMs;
-    }
-    if (!state.isOn) {
-      this.ignitionTime = -1;
-    }
-  }
-
-  getColor(led: number): Color {
-    if (this.ignitionTime < 0) return BLACK;
-    const elapsed = this.state.timeMs - this.ignitionTime;
-    if (elapsed >= this.durationMs) return BLACK;
-
-    const fade = 1 - elapsed / this.durationMs;
-    const c = this.color.getColor(led);
-    return {
-      r: Math.round(c.r * fade),
-      g: Math.round(c.g * fade),
-      b: Math.round(c.b * fade),
-    };
-  }
-}
-
-// ─── AlphaMixL<Position, Shape, Color1, Color2> ───
-// Mixes two colors based on a position-aware shape function.
-// Shape provides the mix factor at each LED position.
-
-export class AlphaMixLTemplate extends BaseStyleTemplate {
-  private readonly position: StyleTemplate;
-  private readonly shape: StyleTemplate;
-  private readonly color1: StyleTemplate;
-  private readonly color2: StyleTemplate;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.position = args[0]!;
-    this.shape = args[1]!;
-    this.color1 = args[2]!;
-    this.color2 = args[3]!;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.position.run(state, effects);
-    this.shape.run(state, effects);
-    this.color1.run(state, effects);
-    this.color2.run(state, effects);
-  }
-
-  getColor(led: number): Color {
-    const factor = clamp(this.shape.getInteger(led), 0, PROFFIE_MAX);
-    const c1 = this.color1.getColor(led);
-    const c2 = this.color2.getColor(led);
-    return mixColors(c1, c2, factor);
-  }
-
-  getChildren(): StyleTemplate[] {
-    return [this.position, this.shape, this.color1, this.color2];
-  }
-}
-
-// ─── AudioFlickerL<Color> ───
-// Layer version of AudioFlicker — flickers a color based on audio level.
-// As a layer, it's used inside Layers<> and blended via max-channel alpha.
-
-export class AudioFlickerLTemplate extends BaseStyleTemplate {
-  private readonly color: StyleTemplate;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.color = args[0]!;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.color.run(state, effects);
-  }
-
-  getColor(led: number): Color {
-    const audioLevel = this.state.soundLevel ?? 0;
-    const baseFlicker = 0.5 + audioLevel * 0.5;
-    const flickerHash = hashPair(led, Math.floor(this.state.timeMs / 30));
-    const flicker = baseFlicker * (0.7 + flickerHash * 0.3);
-    const c = this.color.getColor(led);
-    return {
-      r: Math.round(c.r * clamp(flicker, 0, 1)),
-      g: Math.round(c.g * clamp(flicker, 0, 1)),
-      b: Math.round(c.b * clamp(flicker, 0, 1)),
-    };
-  }
-
-  getChildren(): StyleTemplate[] {
-    return [this.color];
-  }
-}
-
-// ─── BlastFadeout<Color, Ms> ───
-// Blast effect that fades out over Ms milliseconds.
-
-export class BlastFadeoutTemplate extends BaseStyleTemplate {
-  private readonly color: StyleTemplate;
-  private readonly durationMs: number;
-  private blastTime = -1;
-  private blastLocation = 0;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.color = args[0]!;
-    this.durationMs = args[1]?.getInteger(0) ?? 250;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.color.run(state, effects);
-    const blast = effects.getLastEffect('EFFECT_BLAST');
-    if (blast && blast.startTimeMs > this.blastTime) {
-      this.blastTime = blast.startTimeMs;
-      this.blastLocation = blast.location ?? 0.5;
-    }
-  }
-
-  getColor(led: number): Color {
-    if (this.blastTime < 0) return BLACK;
-    const elapsed = this.state.timeMs - this.blastTime;
-    if (elapsed >= this.durationMs) return BLACK;
-
-    const fade = 1 - elapsed / this.durationMs;
-    const numLeds = this.state.numLeds || 144;
-    const ledPos = ledToBladePos(led, numLeds);
-    const dist = Math.abs(ledPos - this.blastLocation) * PROFFIE_MAX;
-    const width = PROFFIE_MAX * 0.1;
-    if (dist > width) return BLACK;
-
-    const proximity = 1 - dist / width;
-    const intensity = fade * proximity;
-    const c = this.color.getColor(led);
-    return {
-      r: Math.round(c.r * intensity),
-      g: Math.round(c.g * intensity),
-      b: Math.round(c.b * intensity),
-    };
-  }
-
-  getChildren(): StyleTemplate[] {
-    return [this.color];
-  }
-}
-
-// ─── LockupL<Lockup, Drag = Lockup, LockupShape?, DragShape?, LbShape?> ───
-// Shows the lockup color while a lockup is held, transparent otherwise
-// (`styles/lockup.h`). Drag and melt sit at the tip by default. One gap:
-// lightning block covers the blade unless LbShape is given, where ProffieOS
-// defaults to three moving bumps.
-
-export class LockupLTemplate extends BaseStyleTemplate {
-  private readonly lockup: StyleTemplate;
-  private readonly drag: StyleTemplate;
-  private readonly lockupShape?: StyleTemplate;
-  private readonly dragShape?: StyleTemplate;
-  private readonly lbShape?: StyleTemplate;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.lockup = args[0]!;
-    this.drag = args[1] ?? this.lockup;
-    [this.lockupShape, this.dragShape, this.lbShape] = args.slice(2);
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    for (const child of this.getChildren()) child.run(state, effects);
-  }
-
-  private isDrag(): boolean {
-    const type = this.effects?.lockupType;
-    return type === 'LOCKUP_DRAG' || type === 'LOCKUP_MELT';
-  }
-
-  /** How much of the color shows at `led`, 0-1. */
-  private coverage(led: number): number {
-    const type = this.effects?.lockupType ?? 'LOCKUP_NONE';
-    if (type === 'LOCKUP_NONE') return 0;
-    if (this.isDrag() && !this.dragShape) {
-      // SmoothStep<Int<28671>, Int<4096>>
-      const here = (led / (this.state.numLeds || 144)) * PROFFIE_MAX;
-      const t = clamp((here - (28671 - 2048)) / 4096, 0, 1);
-      return t * t * (3 - 2 * t);
-    }
-    const shape = this.isDrag()
-      ? this.dragShape
-      : type === 'LOCKUP_LIGHTNING_BLOCK' ? this.lbShape : this.lockupShape;
-    return clamp((shape?.getInteger(led) ?? PROFFIE_MAX) / PROFFIE_MAX, 0, 1);
-  }
-
-  getColor(led: number): Color {
-    const amount = this.coverage(led);
-    if (amount === 0) return BLACK;
-    const c = (this.isDrag() ? this.drag : this.lockup).getColor(led);
-    return {
-      r: Math.round(c.r * amount),
-      g: Math.round(c.g * amount),
-      b: Math.round(c.b * amount),
-    };
-  }
-
-  getChildren(): StyleTemplate[] {
-    const all = [this.lockup, this.drag, this.lockupShape, this.dragShape, this.lbShape];
-    return [...new Set(all.filter((t): t is StyleTemplate => t !== undefined))];
-  }
-}
-
-// ─── Lockup<Base, …LockupL arguments> ───
-// ProffieOS defines it as `Layers<Base, LockupL<…>>`.
-
-export class LockupTemplate extends LayersTemplate {
-  constructor(args: StyleTemplate[]) {
-    super([args[0]!, new LockupLTemplate(args.slice(1))]);
-  }
-}
-
-// ─── LocalizedClash<Color, Ms?, Width?, Top?> ───
-// Non-layer version of clash at impact location.
-
-export class LocalizedClashTemplate extends BaseStyleTemplate {
-  private readonly color: StyleTemplate;
-  private readonly durationMs: number;
-  private readonly width: number;
-  private clashTime = -1;
-  private clashLocation = 0;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.color = args[0]!;
-    this.durationMs = args[1]?.getInteger(0) ?? 400;
-    this.width = args[2]?.getInteger(0) ?? 16384;
-    // args[3] is top position (optional)
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.color.run(state, effects);
-    const clash = effects.getLastEffect('EFFECT_CLASH');
-    if (clash && clash.startTimeMs > this.clashTime) {
-      this.clashTime = clash.startTimeMs;
-      this.clashLocation = clash.location ?? 0.7;
-    }
-  }
-
-  getColor(led: number): Color {
-    if (this.clashTime < 0) return BLACK;
-    const elapsed = this.state.timeMs - this.clashTime;
-    if (elapsed >= this.durationMs) return BLACK;
-
-    const fade = 1 - elapsed / this.durationMs;
-    const numLeds = this.state.numLeds || 144;
-    const ledPos = led / Math.max(1, numLeds - 1);
-    const dist = Math.abs(ledPos - this.clashLocation);
-    const halfWidth = (this.width / PROFFIE_MAX) * 0.5;
-    if (dist > halfWidth) return BLACK;
-
-    const intensity = fade * (1 - dist / halfWidth);
-    const c = this.color.getColor(led);
-    return {
-      r: Math.round(c.r * intensity),
-      g: Math.round(c.g * intensity),
-      b: Math.round(c.b * intensity),
-    };
-  }
-
-  getChildren(): StyleTemplate[] {
-    return [this.color];
-  }
-}
-
-// ─── LocalizedClashL<Color, Ms?, Width?, Top?> ───
-// Layer version of localized clash.
-
-export class LocalizedClashLTemplate extends LocalizedClashTemplate {}
-
-// ─── RandomBlink<Ms, OnMs?, OffMs?> ───
-// Random per-LED blinking with configurable timing.
-
-export class RandomBlinkTemplate extends BaseStyleTemplate {
-  private readonly periodMs: StyleTemplate;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.periodMs = args[0]!;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.periodMs.run(state, effects);
-  }
-
-  getInteger(led: number): number {
-    const period = Math.max(10, this.periodMs.getInteger(led));
-    const phase = hashPair(led, 9999) * period;
-    const t = ((this.state.timeMs + phase) % period) / period;
-    return t < 0.5 ? PROFFIE_MAX : 0;
-  }
-
-  getColor(led: number): Color {
-    return this.getInteger(led) > 0 ? { r: 255, g: 255, b: 255 } : BLACK;
-  }
-
-  getChildren(): StyleTemplate[] {
-    return [this.periodMs];
-  }
-}
-
-// ─── RandomPerLEDFlicker<Color1, Color2> ───
-// Each LED randomly flickers between two colors per frame.
-
-export class RandomPerLEDFlickerTemplate extends BaseStyleTemplate {
-  private readonly colorA: StyleTemplate;
-  private readonly colorB: StyleTemplate;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.colorA = args[0]!;
-    this.colorB = args[1]!;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.colorA.run(state, effects);
-    this.colorB.run(state, effects);
-  }
-
-  getColor(led: number): Color {
-    const rng = hashPair(led, Math.floor(this.state.timeMs / 16));
-    return rng > 0.5 ? this.colorA.getColor(led) : this.colorB.getColor(led);
-  }
-
-  getChildren(): StyleTemplate[] {
-    return [this.colorA, this.colorB];
-  }
-}
-
-// ─── Sparkle<SparkColor, SparkChance?, SparkMs?> ───
-// Random sparkle effect on top of other colors.
-
-export class SparkleTemplate extends BaseStyleTemplate {
-  private readonly color: StyleTemplate;
-  private readonly chance: number;
-  private readonly durationMs: number;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.color = args[0]!;
-    this.chance = args[1]?.getInteger(0) ?? 3;
-    this.durationMs = args[2]?.getInteger(0) ?? 100;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.color.run(state, effects);
-  }
-
-  getColor(led: number): Color {
-    if (this.chance <= 0) return BLACK;
-    const timeSlot = Math.floor(this.state.timeMs / this.durationMs);
-    const rng = hashPair(led, timeSlot);
-    if (rng < 1 / this.chance) {
-      return this.color.getColor(led);
-    }
-    return BLACK;
-  }
-
-  getChildren(): StyleTemplate[] {
-    return [this.color];
-  }
-}
-
-// ─── StaticFire<Color1, Color2, Delay?, Speed?, Norm?> ───
-// Static fire pattern — similar to StyleFire but with fixed parameters.
-
-export class StaticFireTemplate extends BaseStyleTemplate {
-  private readonly color1: StyleTemplate;
-  private readonly color2: StyleTemplate;
-  private heatMap: number[] = [];
-  private lastUpdate = 0;
-  private readonly delay: number;
-  private readonly speed: number;
-
-  constructor(args: StyleTemplate[]) {
-    super();
-    this.color1 = args[0]!;
-    this.color2 = args[1]!;
-    this.delay = args[2]?.getInteger(0) ?? 0;
-    this.speed = args[3]?.getInteger(0) ?? 2;
-  }
-
-  run(state: BladeState, effects: EffectSystem): void {
-    super.run(state, effects);
-    this.color1.run(state, effects);
-    this.color2.run(state, effects);
-
-    const numLeds = state.numLeds || 144;
-
-    if (this.heatMap.length !== numLeds) {
-      this.heatMap = new Array(numLeds).fill(0);
-      for (let i = 0; i < numLeds; i++) {
-        this.heatMap[i] = Math.random() * 128;
+  });
+};
+
+interface Fire { base: number; rand: number; cooling: number }
+
+const fireConfig = (args: Args, i: number, base: number, rand: number, cooling: number): Fire => {
+  const given = args[i];
+  return isFireConfig(given) ? given : { base, rand, cooling };
+};
+
+/**
+ * Heat enters at the hilt and drifts to the tip while it cools. Heat 0 is
+ * black, 256 the first color, 512 the second, 768 and up white.
+ */
+function fire(c1: StyleTemplate, c2: StyleTemplate, delay: number, speed: number,
+  configs: { normal: Fire; clash: Fire; lockup: Fire; off: Fire }): StyleTemplate {
+  const clash = new EffectDetector('EFFECT_CLASH');
+  const [black, white]: Color[] = [{ r: 0, g: 0, b: 0 }, { r: 255, g: 255, b: 255 }];
+  let heat: number[] = [];
+  let [last, onSince] = [0, Infinity];
+  let clashed = false;
+  return color([c1, c2], ({ state, effects, n, now }) => {
+    if (heat.length !== n + speed + 3) heat = new Array(n + speed + 3).fill(0);
+    if (!state.isOn) onSince = Infinity;
+    else if (onSince === Infinity) onSince = now;
+    if (clash.detect(state, effects)) clashed = true;
+    // The saber moves the heat along at most every 10 ms.
+    if (now - last > 50) last = now - 10;
+    for (; now - last >= 10; last += 10) {
+      const config = clashed ? configs.clash
+        : now - onSince < delay || !state.isOn ? configs.off
+          : effects.lockupType === 'LOCKUP_NONE' ? configs.normal : configs.lockup;
+      clashed = false;
+      for (let i = 0; i < speed; i++) heat[n + i] = config.base + random(random(random(config.rand)));
+      for (let i = 0; i < n; i++) {
+        const x = Math.floor(((heat[i + speed - 1] * 3) + (heat[i + speed] * 10) + (heat[i + speed + 1] * 3)) / 16);
+        heat[i] = Math.max(0, x - random(config.cooling));
       }
     }
+    return (led) => {
+      const h = (heat[n - 1 - led] ?? 0) / 256;
+      if (h < 1) return mix(black, c1.getColor(led), h);
+      if (h < 2) return mix(c1.getColor(led), c2.getColor(led), h - 1);
+      return mix(c2.getColor(led), white, h - 2);
+    };
+  });
+}
 
-    const updateInterval = Math.max(10, 30 + this.delay);
-    if (state.timeMs - this.lastUpdate > updateInterval) {
-      this.lastUpdate = state.timeMs;
+/** StyleFire<C1, C2, Delay, Speed, Normal, Clash, Lockup, Off> */
+const styleFire: Factory = (args) => {
+  const normal = fireConfig(args, 4, 0, 2000, 5);
+  return fire(need(args, 0, 'StyleFire'), need(args, 1, 'StyleFire'), int(args, 2, 0), Math.max(1, int(args, 3, 2)), {
+    normal,
+    clash: fireConfig(args, 5, 3000, 0, 0),
+    lockup: fireConfig(args, 6, 0, 5000, 10),
+    off: fireConfig(args, 7, 0, 0, normal.cooling),
+  });
+};
 
-      const coolFactor = Math.max(1, this.speed * 5);
-      for (let i = 0; i < numLeds; i++) {
-        this.heatMap[i] = Math.max(0, this.heatMap[i] - Math.random() * coolFactor);
-      }
+const staticFire: Factory = (args) => {
+  const always = { base: int(args, 4, 0), rand: int(args, 5, 2000), cooling: int(args, 6, 5) };
+  return fire(need(args, 0, 'StaticFire'), need(args, 1, 'StaticFire'), int(args, 2, 0), Math.max(1, int(args, 3, 2)),
+    { normal: always, clash: always, lockup: always, off: always });
+};
 
-      for (let i = numLeds - 1; i >= 2; i--) {
-        this.heatMap[i] = (this.heatMap[i - 1] + this.heatMap[i - 2] * 2) / 3;
-      }
+// ─── Clashes ───
 
-      if (Math.random() < 0.5) {
-        const spark = Math.floor(Math.random() * 7);
-        this.heatMap[spark] = Math.min(255, this.heatMap[spark] + 128 + Math.random() * 128);
-      }
+/** SimpleClashL<Color, Ms, Effect, StabShape> */
+const simpleClash: Factory = (args) => {
+  const base = args[0] ?? WHITE();
+  const ms = int(args, 1, 40);
+  const type = effectArg(args, 2, 'EFFECT_CLASH');
+  const stabShape = args[3] ?? SmoothStep([K(16384), K(24000)]);
+  const detector = new EffectDetector(type);
+  let [since, active, stab] = [0, false, false];
+  return withKind(color([base, stabShape], ({ state, effects, now }) => {
+    if (active && now - since > ms) active = false;
+    const event = detector.detect(state, effects);
+    if (event) [since, active, stab] = [event.startTimeMs, true, type === 'EFFECT_CLASH' && event.type === 'EFFECT_STAB'];
+    if (!active) return () => CLEAR;
+    return (led) => (stab ? fade(base.getColor(led), stabShape.getInteger(led) / MAX) : base.getColor(led));
+  }), { overdrive: true, form: kindOf(base).form === 'multiplied' ? 'multiplied' : 'plain' });
+};
+
+/** LocalizedClashL<Color, Ms, WidthPercent, Effect> */
+const localizedClash: Factory = (args) => {
+  const base = args[0] ?? WHITE();
+  const [ms, percent] = [int(args, 1, 40), Math.max(1, int(args, 2, 50))];
+  const detector = new EffectDetector(effectArg(args, 3, 'EFFECT_CLASH'));
+  let [since, active, center] = [0, false, 0];
+  return color([base], ({ state, effects, now, n }) => {
+    if (active && now - since > ms) active = false;
+    const event = detector.detect(state, effects);
+    if (event) [since, active, center] = [event.startTimeMs, true, event.location / MAX];
+    if (!active) return () => CLEAR;
+    return (led) => fade(base.getColor(led), hump((Math.abs(led / n - center) * 6400) / percent));
+  });
+};
+
+// ─── Lockups ───
+
+const lockupType = (args: Args, i: number): LockupType => {
+  const tag = args[i];
+  return isLockupTypeTag(tag) ? tag.getTag() : 'LOCKUP_NORMAL';
+};
+
+/** Three bumps that jump around, for a lightning block without a shape. */
+const lightningShape = () => {
+  const noise = (speed: number) => SlowNoise([K(speed)]);
+  const range = (f: StyleTemplate, a: number, b: number) => Scale([f, K(a), K(b)]);
+  return LayerFunctions([
+    Bump([range(noise(2000), 3000, 16000), range(BrownNoiseF([K(10)]), 14000, 8000)]),
+    Bump([range(noise(2300), 26000, 8000), range(NoisySoundLevel([]), 5000, 10000)]),
+    Bump([range(noise(2300), 20000, 30000),
+      Scale([IsLessThan([noise(1500), K(8000)]), range(NoisySoundLevel([]), 5000, 0), K(0)])]),
+  ]);
+};
+
+/** LockupL<Lockup, Drag, LockupShape, DragShape, LightningShape> */
+const lockup: Factory = (args) => {
+  const main = need(args, 0, 'LockupL');
+  const drag = args[1] ?? main;
+  const shape = arg(args, 2, MAX);
+  const dragShape = args[3] ?? SmoothStep([K(28671), K(4096)]);
+  const lightning = args[4] ?? lightningShape();
+  const others = handles();
+  return withKind(color([...new Set([main, drag, shape, dragShape, lightning])], ({ effects }) => {
+    const type = effects.lockupType;
+    if (type === 'LOCKUP_NONE' || others.has(type)) return () => CLEAR;
+    const isDrag = type === 'LOCKUP_DRAG' || type === 'LOCKUP_MELT';
+    const alpha = isDrag ? dragShape : type === 'LOCKUP_LIGHTNING_BLOCK' ? lightning : shape;
+    return (led) => fade((isDrag ? drag : main).getColor(led), alpha.getInteger(led) / MAX);
+  }), blendedKind([main, drag], kindOf(main).form === 'multiplied' ? 'multiplied' : 'plain'));
+};
+
+/** LockupTrL<Color, Begin, End, LockupType, Condition> */
+class LockupTr extends BaseStyleTemplate {
+  private phase: 'idle' | 'held' | 'skipped' = 'idle';
+
+  constructor(
+    private readonly base: StyleTemplate,
+    private readonly beginTr: ActiveTransition,
+    private readonly endTr: ActiveTransition,
+    private readonly type: LockupType,
+    private readonly condition: StyleTemplate,
+  ) {
+    super();
+    if (type !== 'LOCKUP_NORMAL') handles(type);
+    withKind(this, blendedKind(this.getChildren(), 'multiplied'));
+  }
+
+  run(state: BladeState, effects: EffectSystem): void {
+    super.run(state, effects);
+    this.base.run(state, effects);
+    this.condition.run(state, effects);
+    const held = effects.lockupType === this.type;
+    if (this.phase === 'idle' && held) {
+      this.phase = this.condition.getInteger(0) ? 'held' : 'skipped';
+      if (this.phase === 'held') this.beginTr.begin();
+    } else if (this.phase !== 'idle' && !held) {
+      if (this.phase === 'held') this.endTr.begin();
+      this.phase = 'idle';
     }
+    this.beginTr.run(state, effects);
+    this.endTr.run(state, effects);
   }
 
   getColor(led: number): Color {
-    const heat = clamp(Math.round(this.heatMap[led] ?? 0), 0, 255);
-    const t = heat / 255;
-    const c1 = this.color1.getColor(led);
-    const c2 = this.color2.getColor(led);
-    return mixColors(c2, c1, Math.round(t * PROFFIE_MAX));
+    const held = this.phase === 'held';
+    if (!this.beginTr.active && !this.endTr.active) return held ? this.base.getColor(led) : CLEAR;
+    const c = this.base.getColor(led);
+    return held
+      ? this.beginTr.blend(this.endTr.blend(c, CLEAR, led), c, led)
+      : this.endTr.blend(this.beginTr.blend(CLEAR, c, led), CLEAR, led);
   }
 
   getChildren(): StyleTemplate[] {
-    return [this.color1, this.color2];
+    return [this.base, this.beginTr.transition, this.endTr.transition, this.condition];
   }
 }
+
+const lockupTr: Factory = (given) => {
+  // Older KyberStation exports had a third transition before the type.
+  const args = given[3] instanceof Transition ? [given[0], given[1], given[3], given[4]] : given;
+  return new LockupTr(
+    need(args, 0, 'LockupTrL'),
+    new ActiveTransition(optionalTransition(args, 1, 'LockupTrL')),
+    new ActiveTransition(optionalTransition(args, 2, 'LockupTrL')),
+    lockupType(args, 3),
+    arg(args, 4, 1),
+  );
+};
+
+// ─── Transitions set off by something ───
+
+/** The colors a transition passes through. */
+const colorsIn = (tr: StyleTemplate): StyleTemplate[] =>
+  tr.getChildren().flatMap((child) => (child instanceof Transition ? colorsIn(child) : [child]));
+
+/** Plays a transition over the blade each time `start` returns an event. */
+class Triggered extends BaseStyleTemplate {
+  private readonly runs: { tr: ActiveTransition; event: EffectEvent | null }[];
+  private next = 0;
+
+  constructor(
+    transitions: Transition[],
+    private readonly start: (state: BladeState, effects: EffectSystem) => EffectEvent | boolean | null,
+    private readonly source: StyleTemplate[] = [],
+  ) {
+    super();
+    this.runs = transitions.map((tr) => ({ tr: new ActiveTransition(tr), event: null }));
+    withKind(this, blendedKind(transitions.flatMap(colorsIn), 'multiplied'));
+  }
+
+  run(state: BladeState, effects: EffectSystem): void {
+    super.run(state, effects);
+    for (const s of this.source) s.run(state, effects);
+    const event = this.start(state, effects);
+    if (event) {
+      const slot = this.runs[this.next];
+      slot.event = typeof event === 'object' ? event : currentEffect();
+      slot.tr.begin();
+      this.next = (this.next + 1) % this.runs.length;
+    }
+    for (const slot of this.runs) withEffect(slot.event, () => slot.tr.run(state, effects));
+  }
+
+  getColor(led: number): Color {
+    let c = CLEAR;
+    for (let i = 0; i < this.runs.length; i++) {
+      const { tr } = this.runs[(this.next + i) % this.runs.length];
+      if (tr.active) c = paint(c, tr.blend(CLEAR, CLEAR, led));
+    }
+    return c;
+  }
+
+  getChildren(): StyleTemplate[] {
+    return [...this.source, ...this.runs.map((r) => r.tr.transition)];
+  }
+}
+
+/** TransitionEffectL<Transition, Effect> */
+const transitionEffect: Factory = (given) => {
+  // Before ProffieOS 7: <Color, In, Out, Effect>
+  const args = given[0] instanceof Transition || given.length < 3 ? given
+    : [TRANSITIONS.TrConcat([given[1], given[0], given[2]]), given[3]];
+  const detector = new EffectDetector(effectArg(args, 1, 'EFFECT_CLASH'));
+  return new Triggered([optionalTransition(args, 0, 'TransitionEffectL')], (s, e) => detector.detect(s, e));
+};
+
+/** `<Base, Color, In, Out, Effect>` */
+const betweenTransitions = (layer: Factory): Factory => (args) => layers([
+  need(args, 0, 'TransitionEffect'),
+  layer([TRANSITIONS.TrConcat([need(args, 2, 'TransitionEffect'), args[1], need(args, 3, 'TransitionEffect')]), args[4]]),
+]);
+
+/** Several at once: a new blast doesn't cut off the last one. */
+const multiEffect = (make: () => StyleTemplate, count: number, effect: StyleTemplate | undefined): StyleTemplate => {
+  const type = isEffectTypeTag(effect) ? effect.getTag() : 'EFFECT_BLAST';
+  const detector = new EffectDetector(type);
+  const transitions = Array.from({ length: count }, make).map((tr) => optionalTransition([tr], 0, 'MultiTransitionEffectL'));
+  return new Triggered(transitions, (s, e) => detector.detect(s, e));
+};
+
+/** TransitionPulseL<Transition, Pulse> */
+const transitionPulse: Factory = (args) => {
+  const pulse = need(args, 1, 'TransitionPulseL');
+  return new Triggered([optionalTransition(args, 0, 'TransitionPulseL')], () => pulse.getInteger(0) !== 0, [pulse]);
+};
+
+/** A transition that starts over for as long as `condition` holds. */
+const loopWhile = (tr: Transition, condition: StyleTemplate): StyleTemplate => {
+  const active = new ActiveTransition(tr);
+  return new Triggered([active.transition], () => tr.done && condition.getInteger(0) !== 0, [condition]);
+};
+
+const transitionLoop: Factory = (args) => loopWhile(optionalTransition(args, 0, 'TransitionLoopL'), K(1));
+
+// ─── Ignition ───
+
+/**
+ * InOutTrL<Out, In, OffColor> shows nothing here: the engine draws the
+ * ignition and retraction itself (`TemplateEvalBridge.delegatesIgnitionMask`)
+ * so that every ignition style looks as designed.
+ */
+export class InOutTrLTemplate extends BaseStyleTemplate {
+  constructor(private readonly args: Args) {
+    super();
+  }
+
+  getColor(): Color {
+    return CLEAR;
+  }
+
+  getChildren(): StyleTemplate[] {
+    return this.args;
+  }
+}
+
+const inOutHelper: Factory = (args) =>
+  alphaL([args[1] ?? COLORS.Rgb([]), FUNCTIONS.InOutHelperF([need(args, 0, 'InOutHelperL')])]);
+
+/** `<Base, OutMs, InMs, OffColor>` */
+const inOutHelperMs: Factory = (args) =>
+  layers([need(args, 0, 'InOutHelper'), inOutHelper([FUNCTIONS.InOutFunc([arg(args, 1, 300), arg(args, 2, 800)]), args[3]])]);
+
+/** InOutSparkTip<Base, OutMs, InMs, Tip, OffColor>: a bright growing end. */
+const inOutSparkTipX: Factory = (args) => {
+  const [base, extension, tip, off] = [need(args, 0, 'InOutSparkTipX'), need(args, 1, 'InOutSparkTipX'),
+    args[2] ?? WHITE(), args[3] ?? COLORS.Rgb([])];
+  return color([base, extension, tip, off], ({ state, n }) => {
+    const out = (extension.getInteger(0) / MAX) * (n + 4);
+    return (led) => {
+      const c = state.isOn
+        ? mix(tip.getColor(led), base.getColor(led), clamp(out - 4 - led, 0, 1))
+        : base.getColor(led);
+      return mix(off.getColor(led), c, clamp(out - led, 0, 1));
+    };
+  });
+};
+const inOutSparkTip: Factory = (args) => inOutSparkTipX([need(args, 0, 'InOutSparkTip'),
+  FUNCTIONS.InOutFunc([arg(args, 1, 300), arg(args, 2, 800)]), args[3], args[4]]);
+
+/** Delays what `base` sees of the blade turning on (or off). */
+const delayed = (turningOn: boolean): Factory => (args) => {
+  const [ms, base] = [need(args, 0, 'IgnitionDelay'), need(args, 1, 'IgnitionDelay')];
+  let since = -Infinity;
+  let was = false;
+  let seen = false;
+  return new (class extends BaseStyleTemplate {
+    run(state: BladeState, effects: EffectSystem): void {
+      super.run(state, effects);
+      ms.run(state, effects);
+      if (state.isOn !== was) [was, since] = [state.isOn, state.timeMs];
+      if (state.isOn !== turningOn || state.timeMs - since > ms.getInteger(0)) seen = state.isOn;
+      base.run({ ...state, isOn: seen }, effects);
+    }
+
+    getColor(led: number): Color {
+      return base.getColor(led);
+    }
+
+    getChildren(): StyleTemplate[] {
+      return [ms, base];
+    }
+  })();
+};
+
+// ─── Ready-made layers ───
+
+const simpleClashOn = onBase(simpleClash);
+const lockupOn = onBase(lockup);
+const audioFlickerL = shown(NoisySoundLevelCompat);
+const audioFlicker = onBase(audioFlickerL);
+const blastL = shown(FUNCTIONS.BlastF);
+const blinkingL = shown(FUNCTIONS.BlinkingF);
+const pulsingL = shown(FUNCTIONS.PulsingF);
+const strobeL: Factory = (a) => alphaL([a[0] ?? WHITE(), FUNCTIONS.StrobeF([arg(a, 1, 15), arg(a, 2, 1)])]);
+const onSparkL = shown(FUNCTIONS.OnSparkF);
+const sparkleL = shown(FUNCTIONS.SparkleF);
+const randomL = shown(FUNCTIONS.RandomF);
+const randomPerLedL = shown(FUNCTIONS.RandomPerLEDF);
+const humpL = shown(FUNCTIONS.HumpFlickerF);
+const brownNoiseL = shown(BrownNoiseF);
+const blastFadeoutL = shown(FUNCTIONS.BlastFadeoutF);
+const originalBlastL = shown(FUNCTIONS.OriginalBlastF);
+
+const sequenceL = shown(FUNCTIONS.SequenceF);
+/** Sequence<Lit, Unlit, …> puts the first color on top. */
+const sequence: Factory = ([lit, unlit, ...rest]) => layers([unlit, sequenceL([lit, ...rest])]);
+
+/** RandomBlink<Millihz, Color1, Color2> */
+const randomBlinkL: Factory = (a) => alphaL([a[1] ?? WHITE(), FUNCTIONS.RandomBlinkF([need(a, 0, 'RandomBlinkL')])]);
+const randomBlink: Factory = (a) => layers([a[2] ?? COLORS.Rgb([]), randomBlinkL(a)]);
+
+/** The older styles take a grade in 1/256 of the newer ones. */
+const brownNoiseFlicker: Factory = (a) =>
+  layers([need(a, 0, 'BrownNoiseFlicker'), brownNoiseL([a[1], K(int(a, 2, 50) * 128)])]);
+
+// ─── Layers that follow how the saber is held ───
+// Fett263's Responsive styles: the hit moves with the blade angle, and the
+// size with swing speed or twist.
+
+const byAngle = (low: StyleTemplate, high: StyleTemplate) => Scale([BladeAngle([]), low, high]);
+const byTwist = (a: StyleTemplate, b: StyleTemplate) => Scale([TwistAngle([]), a, b]);
+const defaultTop = () => Scale([BladeAngle([K(0), K(16000)]), K(4000), K(26000)]);
+const hitSpot = (args: Args, top: number, size: StyleTemplate) =>
+  Bump([byAngle(args[top] ?? defaultTop(), arg(args, top + 1, 6000)), size]);
+
+const heldLockup = (args: Args, shape: StyleTemplate, begin: Transition, end: Transition,
+  type: LockupType, condition: StyleTemplate) =>
+  new LockupTr(alphaL([need(args, 0, 'Responsive lockup'), shape]), new ActiveTransition(begin), new ActiveTransition(end), type, condition);
+const tr = (args: Args, i: number, name: string, ms: number) =>
+  optionalTransition([args[i] ?? TRANSITIONS[name]([K(ms)])], 0, 'Responsive layer');
+
+const responsiveLockup: Factory = (a) => heldLockup(a,
+  hitSpot(a, 3, a[5] ?? Scale([SwingSpeed([K(100)]), K(9000), K(14000)])),
+  tr(a, 1, 'TrInstant', 0), tr(a, 2, 'TrInstant', 0), 'LOCKUP_NORMAL', arg(a, 6, 1));
+
+const tipShape = (a: Args, first: number, size1: number, size2: number, where: number, by = byTwist) =>
+  SmoothStep([arg(a, first + 2, where), by(arg(a, first, size1), arg(a, first + 1, size2))]);
+
+const responsiveDrag: Factory = (a) => heldLockup(a, tipShape(a, 3, 2000, 10000, 32000),
+  tr(a, 1, 'TrInstant', 0), tr(a, 2, 'TrInstant', 0), 'LOCKUP_DRAG', arg(a, 6, 1));
+const responsiveMelt: Factory = (a) => heldLockup(
+  [a[0] ?? COLORS.Mix([TwistAngle([]), COLORS.Rgb([K(255), K(14), K(0)]), COLORS.Rgb([K(255)])])],
+  tipShape(a, 3, 4000, 10000, 30000),
+  tr(a, 1, 'TrWipeIn', 600), tr(a, 2, 'TrWipe', 600), 'LOCKUP_MELT', arg(a, 6, 1));
+const responsiveLightningShape = () => {
+  const noise = (speed: number) => SlowNoise([K(speed)]);
+  const tilt = (a: number, b: number) => Scale([BladeAngle([K(24000), K(MAX)]), K(a), K(b)]);
+  const twist = (a: number, b: number) => byTwist(K(a), K(b));
+  return LayerFunctions([
+    Bump([Scale([SlowNoise([tilt(2100, 1000)]), tilt(3000, 10000), K(16000)]),
+      Scale([BrownNoiseF([K(10)]), twist(4000, 10000), twist(9000, 14000)])]),
+    Bump([Scale([noise(2200), tilt(26000, 18000), K(8000)]),
+      Scale([NoisySoundLevel([]), twist(6000, 10000), twist(10000, 14000)])]),
+    Bump([Scale([noise(2300), tilt(20000, 16000), tilt(30000, 24000)]),
+      Scale([IsLessThan([noise(2000), K(12000)]), Scale([NoisySoundLevel([]), twist(9000, 5000), K(0)]), K(0)])]),
+  ]);
+};
+const responsiveLightning: Factory = (a) => heldLockup(a, responsiveLightningShape(),
+  tr(a, 1, 'TrInstant', 0), tr(a, 2, 'TrInstant', 0), 'LOCKUP_LIGHTNING_BLOCK', arg(a, 3, 1));
+
+const onEffect = (type: 'EFFECT_CLASH' | 'EFFECT_STAB', args: Args, shape: StyleTemplate, begin: Transition, end: Transition) => {
+  const detector = new EffectDetector(type);
+  const between = TRANSITIONS.TrConcat([begin, alphaL([need(args, 0, 'Responsive layer'), shape]), end]) as Transition;
+  return new Triggered([between], (s, e) => detector.detect(s, e));
+};
+const responsiveClash: Factory = (a) => onEffect('EFFECT_CLASH', a, hitSpot(a, 3, arg(a, 5, 10000)),
+  tr(a, 1, 'TrInstant', 0), tr(a, 2, 'TrFade', 200));
+const responsiveStab: Factory = (a) => onEffect('EFFECT_STAB', a, tipShape(a, 3, 14000, 8000, 32000, byAngle),
+  tr(a, 1, 'TrWipeIn', 600), tr(a, 2, 'TrWipe', 600));
+
+const blastSpot = (a: Args, i: number) => byAngle(arg(a, i, 28000), arg(a, i + 1, 8000));
+const responsiveBlastWave: Factory = (a) => multiEffect(
+  () => TRANSITIONS.TrWaveX([need(a, 0, 'ResponsiveBlastWaveL'), arg(a, 1, 400), arg(a, 2, 100), arg(a, 3, 400), blastSpot(a, 4)]),
+  3, a[6]);
+const responsiveBlast: Factory = (a) => alphaL([responsiveBlastWave(a), Bump([blastSpot(a, 4), K(24000)])]);
+const responsiveBlastFade: Factory = (a) => multiEffect(() => TRANSITIONS.TrConcat([
+  TRANSITIONS.TrInstant([]),
+  alphaL([need(a, 0, 'ResponsiveBlastFadeL'), Bump([blastSpot(a, 3), arg(a, 1, 8000)])]),
+  TRANSITIONS.TrFadeX([arg(a, 2, 400)]),
+]), 3, a[5]);
+
+// ─── Complete styles ───
+
+/** The root of a style. Colors come out as whole numbers. */
+const stylePtr: Factory = (args) => {
+  const base = need(args, 0, 'StylePtr');
+  return color([base], () => (led) => {
+    const { r, g, b } = base.getColor(led);
+    return { r: Math.round(r), g: Math.round(g), b: Math.round(b) };
+  });
+};
+
+const finished = (style: StyleTemplate, clash: StyleTemplate, outMs: StyleTemplate, inMs: StyleTemplate) =>
+  stylePtr([inOutHelperMs([simpleClashOn([style, clash]), outMs, inMs])]);
+
+/** StyleNormalPtr<Base, Clash, OutMs, InMs, LockupFlicker, Blast> */
+const styleNormal: Factory = (a) => {
+  const base = need(a, 0, 'StyleNormalPtr');
+  const blasted = layers([base, blastL([a[5] ?? WHITE()])]);
+  return finished(lockupOn([blasted, audioFlicker([base, a[4] ?? WHITE()])]), a[1] ?? WHITE(), arg(a, 2, 300), arg(a, 3, 800));
+};
+const styleRainbow: Factory = (a) => {
+  const base = COLORS.Rainbow([]);
+  return finished(lockupOn([base, audioFlicker([base, a[3] ?? WHITE()])]), a[2] ?? WHITE(), arg(a, 0, 300), arg(a, 1, 800));
+};
+const styleStrobe: Factory = (a) => {
+  const flash = a[0] ?? WHITE();
+  const at = (rate: number) => layers([COLORS.Rgb([]), strobeL([flash, K(int(a, 2, 15) * rate), K(1)])]);
+  return finished(lockupOn([at(1), at(3)]), a[1] ?? WHITE(), arg(a, 3, 300), arg(a, 4, 800));
+};
+/** StyleFirePtr<C1, C2, BladeNum, Delay, Speed, …three numbers per state> */
+const styleFirePtr: Factory = (a) => {
+  const config = (i: number, d: number[]) => new FireConfigTemplate(d.map((x, k) => arg(a, i + k, x)));
+  return stylePtr([styleFire([need(a, 0, 'StyleFirePtr'), need(a, 1, 'StyleFirePtr'), arg(a, 3, 0), arg(a, 4, 2),
+    config(5, [0, 2000, 5]), config(8, [3000, 0, 0]), config(11, [0, 5000, 10]), config(14, [0, 0, 10])])]);
+};
+
+const same = (i: number): Factory => (args) => need(args, i, 'Style');
+
+export const STYLES: Record<string, Factory> = {
+  Layers: layers,
+  AudioFlicker: audioFlicker, AudioFlickerL: audioFlickerL,
+  Pulsing: onBase(pulsingL), PulsingX: onBase(pulsingL), PulsingL: pulsingL,
+  Blinking: (a) => layers([need(a, 0, 'Blinking'), blinkingL([a[1], a[2], a[3] ?? K(500)])]),
+  BlinkingX: onBase(blinkingL), BlinkingL: blinkingL,
+  Strobe: onBase(strobeL), StrobeX: onBase(strobeL), StrobeL: strobeL,
+  OnSpark: onBase(onSparkL), OnSparkX: onBase(onSparkL), OnSparkL: onSparkL,
+  Sparkle: onBase(sparkleL), SparkleL: sparkleL,
+  RandomFlicker: onBase(randomL), RandomFlickerL: randomL, RandomL: randomL,
+  RandomPerLEDFlicker: onBase(randomPerLedL), RandomPerLEDFlickerL: randomPerLedL,
+  RandomBlink: randomBlink, RandomBlinkX: randomBlink, RandomBlinkL: randomBlinkL,
+  HumpFlicker: onBase(humpL), HumpFlickerL: humpL,
+  BrownNoiseFlicker: brownNoiseFlicker, BrownNoiseFlickerL: brownNoiseL,
+  Sequence: sequence, SequenceX: sequence, SequenceL: sequenceL,
+  Stripes: stripes, StripesX: stripes, HardStripes: stripes,
+  StyleFire: styleFire, StaticFire: staticFire, StaticFireL: staticFire, StaticFireX: staticFire,
+
+  SimpleClash: simpleClashOn, SimpleClashL: simpleClash,
+  LocalizedClash: onBase(localizedClash), LocalizedClashL: localizedClash,
+  Blast: onBase(blastL), BlastL: blastL,
+  BlastFadeout: onBase(blastFadeoutL), BlastFadeoutL: blastFadeoutL,
+  OriginalBlast: onBase(originalBlastL), OriginalBlastL: originalBlastL,
+  Lockup: lockupOn, LockupL: lockup,
+  LockupTr: onBase(lockupTr), LockupTrL: lockupTr,
+
+  TransitionEffect: betweenTransitions(transitionEffect),
+  TransitionEffectL: transitionEffect, TransitionEffectLX: transitionEffect,
+  TransitionPulseL: transitionPulse, TransitionPulse: transitionPulse,
+  TransitionLoop: onBase(transitionLoop), TransitionLoopL: transitionLoop,
+  TransitionLoopWhileL: (a) => loopWhile(optionalTransition(a, 0, 'TransitionLoopWhileL'), need(a, 1, 'TransitionLoopWhileL')),
+
+  ResponsiveLockupL: responsiveLockup, ResponsiveDragL: responsiveDrag,
+  ResponsiveMeltL: responsiveMelt, ResponsiveLightningBlockL: responsiveLightning,
+  ResponsiveClashL: responsiveClash, ResponsiveStabL: responsiveStab,
+  ResponsiveBlastL: responsiveBlast, ResponsiveBlastFadeoutL: responsiveBlastFade,
+  ResponsiveBlastWaveL: responsiveBlastWave, ResponsiveBlastWaveLX: responsiveBlastWave,
+  ResponsiveBlastFadeL: responsiveBlastFade, ResponsiveBlastFadeLX: responsiveBlastFade,
+
+  InOutTrL: (a) => new InOutTrLTemplate(a),
+  InOutTr: onBase((a) => new InOutTrLTemplate(a)),
+  InOutHelperL: inOutHelper, InOutHelperX: onBase(inOutHelper), InOutHelper: inOutHelperMs,
+  InOutSparkTip: inOutSparkTip, InOutSparkTipX: inOutSparkTipX,
+  // Not in ProffieOS; older imports use them.
+  InOutSparkTipL: inOutSparkTip, InOutSparkTipLX: inOutSparkTip,
+  IgnitionDelay: delayed(true), IgnitionDelayX: delayed(true),
+  RetractionDelay: delayed(false), RetractionDelayX: delayed(false),
+
+  StylePtr: stylePtr, ChargingStylePtr: stylePtr,
+  StyleNormalPtr: styleNormal, StyleNormalPtrX: styleNormal,
+  StyleRainbowPtr: styleRainbow, StyleRainbowPtrX: styleRainbow,
+  StyleStrobePtr: styleStrobe, StyleFirePtr: styleFirePtr,
+  DisplayStyle: same(0), LengthFinder: same(0), ByteOrderStyle: same(1),
+  // Not in ProffieOS: white at a set brightness.
+  DimBlade: (a) => alphaL([WHITE(), need(a, 0, 'DimBlade')]),
+};

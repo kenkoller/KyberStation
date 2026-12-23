@@ -387,7 +387,7 @@ describe('mapBladeConfigToRuntimeStyle — pinned derivations', () => {
   });
 
   it('styles with no runtime verb → advanced colors-only', () => {
-    for (const style of ['photon', 'helix', 'vortex', 'gravity', 'automata', 'neutron', 'tidal']) {
+    for (const style of ['photon', 'helix', 'vortex', 'gravity', 'automata', 'neutron', 'tidal', 'fury', 'resonance']) {
       const m = mapBladeConfigToRuntimeStyle(cfg({ style }));
       expect(m).toMatchObject({ verb: 'advanced', fidelity: 'colors-only' });
       expect(m.note).toMatch(/firmware flash/);

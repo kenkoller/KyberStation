@@ -199,6 +199,12 @@ export interface UIStore {
   hardwarePreview: boolean;
 
   /**
+   * Why the current ProffieOS style can't be shown in the preview, or null.
+   * Mirrored from the engine by `useBladeEngine`; not persisted.
+   */
+  previewError: string | null;
+
+  /**
    * Which AnalysisRail layer is "expanded" below the pixel strip.
    * Defaults to `rgb-luma` on first load so the vertically-stacked
    * blade preview / pixel strip / detail graph reads like the prior
@@ -327,6 +333,7 @@ export interface UIStore {
   setBladeView3D: (on: boolean) => void;
   toggleHardwarePreview: () => void;
   setHardwarePreview: (on: boolean) => void;
+  setPreviewError: (message: string | null) => void;
   setExpandedAnalysisLayerId: (id: VisualizationLayerId | null) => void;
 
   // ── OV11 setters ──
@@ -691,6 +698,7 @@ export const useUIStore = create<UIStore>((set) => ({
   showStateGrid: false,
   bladeView3D: false,
   hardwarePreview: true,
+  previewError: null,
   expandedAnalysisLayerId: 'rgb-luma',
   analysisRailWidth: clampRegion(
     'analysisRailWidth',
@@ -815,6 +823,7 @@ export const useUIStore = create<UIStore>((set) => ({
   setBladeView3D: (bladeView3D) => set({ bladeView3D }),
   toggleHardwarePreview: () => set((state) => ({ hardwarePreview: !state.hardwarePreview })),
   setHardwarePreview: (hardwarePreview) => set({ hardwarePreview }),
+  setPreviewError: (previewError) => set({ previewError }),
   setExpandedAnalysisLayerId: (expandedAnalysisLayerId) => set({ expandedAnalysisLayerId }),
 
   setAnalysisRailWidth: (w) =>

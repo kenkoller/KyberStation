@@ -3,11 +3,15 @@
 
 /**
  * RGB color in 0-255 range (ProffieOS Rgb<r,g,b> scale).
+ *
+ * `a` is the opacity, 0-1, and the channels are already multiplied by it.
+ * A color without `a` is opaque.
  */
 export interface Color {
   r: number; // 0-255
   g: number;
   b: number;
+  a?: number;
 }
 
 /**
@@ -136,11 +140,6 @@ export interface StyleTemplate {
   getColor(led: number): Color;
   /** Get the integer value (0-32768) for functions. */
   getInteger(led: number): number;
-  /**
-   * Opacity (0-32768) of a layer that knows it. Without it the compositor
-   * uses the brightest channel, which makes black transparent.
-   */
-  getAlpha?(led: number): number | undefined;
   /** Child templates for tree walking (empty for leaf templates). */
   getChildren(): StyleTemplate[];
 }

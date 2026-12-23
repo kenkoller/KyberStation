@@ -8,11 +8,11 @@ export class RotoscopeStyle extends BaseStyle {
   readonly name = 'Rotoscope';
   readonly description = 'Original-trilogy rotoscope look with core brightening and shimmer.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
     const base = context.config.baseColor;
     const shimmer = context.config.shimmer;
     const pos = position;
-    const t = time;
+    const t = timeMs / 1000;
 
     const roto = Math.sin(pos * Math.PI * 2 + t * 2) * 0.5 + 0.5;
     const shimmerVal = noise(pos * 4 + t * 2) * shimmer;

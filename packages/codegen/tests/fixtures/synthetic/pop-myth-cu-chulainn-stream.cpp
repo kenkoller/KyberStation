@@ -1,13 +1,21 @@
 StylePtr<
   Layers<
-    Mix<
-      Sin<Int<90>>,
-      Mix<
-        Int<8000>,
-        Black,
-        Rgb<255,130,30>
+    Layers<
+      Rgb<10,5,1>,
+      AlphaL<
+        Rgb<255,130,30>,
+        Bump<
+          Sin<Scale<SwingSpeed<500>,Int<45>,Int<158>>>,
+          Int<8192>
+        >
       >,
-      White
+      AlphaL<
+        Rgb<255,255,240>,
+        Bump<
+          Sin<Scale<SwingSpeed<500>,Int<45>,Int<158>>>,
+          Int<2294>
+        >
+      >
     >,
     BlastL<
       Rgb<255,200,130>

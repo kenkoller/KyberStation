@@ -8,11 +8,11 @@ export class CinderStyle extends BaseStyle {
   readonly name = 'Cinder';
   readonly description = 'Smoldering ember effect — dark blade with glowing hot spots.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
     const base = context.config.baseColor;
     const dir = context.config.spatialDirection ?? 'hilt-to-tip';
     const pos = directionalPosition(position, dir);
-    const t = time;
+    const t = timeMs / 1000;
 
     const ember = noise(pos * 25 + t * 2, t * 0.5);
     const glow = ember > 0.6 ? (ember - 0.6) * 2.5 : 0;

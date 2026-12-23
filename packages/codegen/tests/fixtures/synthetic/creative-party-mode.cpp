@@ -1,11 +1,8 @@
 StylePtr<
   Layers<
     BrownNoiseFlicker<
-      Gradient<
-        Rgb<255,20,147>,
-        Rgb<255,114,190>
-      >,
-      White,
+      Rgb<255,20,147>,
+      Rgb<179,14,103>,
       30
     >,
     BlastL<

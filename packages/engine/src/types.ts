@@ -24,6 +24,8 @@ export interface StyleContext {
   twistAngle: number; // -1 to 1
   soundLevel: number; // 0-1 normalized
   batteryLevel: number; // 0-1
+  /** Clashes since the engine was reset. */
+  clashCount?: number;
   /**
    * Pre-ignition flash progress, 0..1. `0` outside the PREON state.
    * Smoothly counts up while PREON is active. The modulation sampler
@@ -50,7 +52,7 @@ export interface BladeStyle {
   id: string;
   name: string;
   description: string;
-  /** Returns the color for a given LED position (0-1) at a given time */
+  /** Returns the color for a given LED position (0-1) at a given time in ms */
   getColor(position: number, time: number, context: StyleContext): RGB;
 }
 

@@ -18,7 +18,8 @@ export class CandleStyle extends BaseStyle {
   readonly name = 'Candle';
   readonly description = 'Realistic candle flame — warm gradient with per-pixel noise flicker that intensifies near the tip.';
 
-  getColor(position: number, time: number, _context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, _context: StyleContext): RGB {
+    const time = timeMs / 1000;
     const t = time;
     const pos = position; // 0 = hilt (base of flame), 1 = tip (flame top)
 

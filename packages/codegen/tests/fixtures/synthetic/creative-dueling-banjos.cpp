@@ -1,12 +1,17 @@
 StylePtr<
   Layers<
-    AudioFlicker<
-      Mix<
-        Int<16000>,
-        Rgb<100,0,255>,
-        Rgb<193,153,255>
+    Layers<
+      Stripes<
+        5414,
+        39,
+        Rgb<112,64,143>,
+        Rgb<148,46,185>,
+        Rgb<152,25,224>
       >,
-      White
+      AlphaL<
+        Rgb<255,250,200>,
+        SparkleF<28,1600>
+      >
     >,
     BlastL<
       Rgb<0,255,100>

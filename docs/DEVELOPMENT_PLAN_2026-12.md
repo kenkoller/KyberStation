@@ -43,18 +43,17 @@ Ordered by value for the effort.
 
 | Feature | Size | Why |
 |---|---|---|
-| **Edit the deck already on the saber** | M | Read `presets.ini` back into the editor, change it, write it back. Today every write replaces the whole deck. |
+| ~~Edit the deck already on the saber~~ | M | Done 2026-12-22: Card Writer, on the SD-card path. |
 | **Per-saber color calibration** | M | The new export color boost is one fixed curve. A short calibration (show a few test colors, pick the closest match) would fit it to a real blade. |
-| **Preview vs. saber comparison** | M | Render the generated code with ProffieOS's own classes and compare it to Hardware Preview for every preset. This would have caught every "looks different" bug above. |
+| ~~Preview vs. saber comparison~~ | M | Done 2026-12-22: `scripts/preview-check/run.sh`. Not in CI yet. |
 | **Font-aware deck builder** | M | Read the font folders on the card, suggest a font per preset, and block missing ones. |
-| **Lossless re-import** | S–M | Our own exports lose the style on 104 of 455 presets when pasted back. Embed the design in a comment and prefer it on import. |
+| ~~Lossless re-import~~ | S–M | Done 2026-12-22: the design travels in a comment. |
 | **Presets over Bluetooth** | L | Skips pulling the SD card. Needs the measurements in §9 of [`BLUETOOTH_FEASIBILITY.md`](research/BLUETOOTH_FEASIBILITY.md) first. |
 
 ## Phase 4 — Upkeep
 
 - **Web stack upgrade** (L, needs Ken's OK): Next 14 is past end of life.
 - **ESLint, Dependabot, CodeQL, strict status checks** (S, needs Ken's OK).
-- **`app/error.tsx`** (S): a render error currently blanks the whole page.
 - **Offline support** (S–M): the manifest and service worker aren't wired up in production, though the project calls itself offline-first.
 
 ## Decisions waiting on Ken

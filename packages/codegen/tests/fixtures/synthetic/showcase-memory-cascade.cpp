@@ -1,15 +1,12 @@
 // ─── Modulation Routing — v1.1 Core ──────────────────────
 //
-// This blade carries 5 live-modulation bindings in KyberStation's editor.
+// This blade carries 4 live-modulation bindings in KyberStation's editor.
 // Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,
 // PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings
 // that don't fit a current template slot snapshot to a static value.
 //
-// Mapped to live templates (source -> target * combinator * amount):
-//   sound -> shimmer * add * 60%
-//
 // Snapshotted to static values (source -> target * combinator * amount -> snapshot):
-//   sound -> shimmer * add * 60% -> 0.2000
+//   sound -> shimmer * add * 60% -> 0.2000  [no AST slot - deferred]
 //   (expression) -> baseColor.b * add * 40% -> 240
 //   swing -> shimmer * add * 40% -> 0.2000  [no AST slot - deferred]
 //
@@ -21,19 +18,63 @@
 
 StylePtr<
   Layers<
-    Stripes<
-      2000,
-      -3000,
-      Mix<
-        Scale<
-          NoisySoundLevel,
-          Int<0>,
-          Int<19661>
-        >,
-        Black,
-        Rgb<80,200,240>
+    Layers<
+      Rgb<12,30,36>,
+      AlphaL<
+        Rgb<255,255,255>,
+        Bump<
+          Saw<
+            Int<19>,
+            Int<0>,
+            Int<32768>
+          >,
+          Int<1311>
+        >
       >,
-      Rgb<203,239,251>
+      AlphaL<
+        Rgb<255,255,255>,
+        Bump<
+          Saw<
+            Int<31>,
+            Int<0>,
+            Int<32768>
+          >,
+          Int<1311>
+        >
+      >,
+      AlphaL<
+        Rgb<255,255,255>,
+        Bump<
+          Saw<
+            Int<43>,
+            Int<0>,
+            Int<32768>
+          >,
+          Int<1311>
+        >
+      >,
+      AlphaL<
+        Rgb<255,255,255>,
+        Bump<
+          Saw<
+            Int<59>,
+            Int<0>,
+            Int<32768>
+          >,
+          Int<1311>
+        >
+      >,
+      AlphaL<
+        Rgb<255,255,255>,
+        Bump<
+          Saw<
+            Int<71>,
+            Int<0>,
+            Int<32768>
+          >,
+          Int<1311>
+        >
+      >
     >,
     BlastL<
       Rgb<220,240,255>

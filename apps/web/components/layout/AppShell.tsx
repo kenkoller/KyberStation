@@ -9,6 +9,7 @@ import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { useUIStore } from '@/stores/uiStore';
 import type { RenderMode } from '@/stores/uiStore';
 import { useBladeStore } from '@/stores/bladeStore';
+import { PreviewErrorNotice } from '@/components/editor/PreviewErrorNotice';
 import { BladeCanvas } from '@/components/editor/BladeCanvas';
 
 import { EffectTriggerBar } from '@/components/editor/EffectTriggerBar';
@@ -129,7 +130,8 @@ function TabletShell({
           role="region"
           aria-label="Blade preview"
         >
-          <div className="h-full p-1">
+          <div className="h-full p-1 flex flex-col">
+            <PreviewErrorNotice />
             <BladeCanvas engineRef={engineRef} compact vertical={false} renderMode={renderMode} />
           </div>
         </div>

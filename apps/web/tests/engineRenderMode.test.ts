@@ -164,13 +164,15 @@ describe('applyEngineRenderPlan on a live engine', () => {
     engine.ignite(config);
     tick(engine, config, 30);
     engine.triggerEffect('lockup', { position: 0.5 });
-    tick(engine, config, 4);
-    const redWhileHeld = engine.getPixels()[0]!;
-    expect(redWhileHeld).toBeGreaterThan(100);
+    // Flicker follows the sound, so it is off in some frames.
+    const mostRed = () => Math.max(...Array.from({ length: 40 }, () => {
+      tick(engine, config, 1);
+      return engine.getPixels()[0]!;
+    }));
+    expect(mostRed()).toBeGreaterThan(100);
 
     applyEngineRenderPlan(engine, plan()); // e.g. a board switch between Proffie boards
-    tick(engine, config, 4);
-    expect(engine.getPixels()[0]!).toBeGreaterThan(100);
+    expect(mostRed()).toBeGreaterThan(100);
   });
 
   it('uses imported raw code instead of a preview template', () => {

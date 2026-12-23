@@ -1,14 +1,33 @@
 StylePtr<
   Layers<
-    Mix<
-      BladeAngle<>,
-      Gradient<
-        Rgb<77,18,0>,
-        Rgb<255,177,153>
-      >,
-      Gradient<
-        Rgb<255,177,153>,
-        Rgb<77,18,0>
+    Layers<
+      Rgb<20,5,0>,
+      AlphaL<
+        Rgb<255,60,0>,
+        Bump<
+          ChangeSlowly<
+            Scale<
+              BladeAngle<>,
+              Int<32768>,
+              Int<0>
+            >,
+            Sum<
+              Int<39322>,
+              IntSelect<
+                Trigger<
+                  EFFECT_IGNITION,
+                  Int<0>,
+                  Int<250>,
+                  Int<0>
+                >,
+                0,
+                0,
+                2000000000
+              >
+            >
+          >,
+          Int<39322>
+        >
       >
     >,
     BlastL<

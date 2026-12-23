@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Interactive styles and preview accuracy (2026-12-22)
+
+Everything here was checked against ProffieOS 7.12's own code and compiled for the board. **None of it has been tried on a saber yet.**
+
+#### Added
+
+- **Seven styles that react to you.** Rolling Star (tilt), Fury (swinging heats the blade, resting cools it), Kyber Dial (twist to change color), Sound Meter, Storm (lightning on hard swings), Resonance (every clash changes the color) and Heartbeat. The style panel has a slider to try each one. They need custom firmware; SD-card presets keep only their colors.
+- **Edit the deck that is already on the SD card.** The Card Writer can open a runtime deck, reorder, rename or restyle single presets, and save it back after a backup.
+- **Exports restore exactly when pasted back in.** Exported code carries the design in a comment. If the code was edited by hand, KyberStation reads the code instead.
+- **A comparison with ProffieOS itself** (`scripts/preview-check/`): plays the same timeline through ProffieOS's style classes and Hardware Preview and lists the differences.
+
+#### Fixed
+
+- **Exports that did not look like their preview:** Neutron, Gravity, Darksaber, Data Stream, Cascade, Vortex, Moiré, Tidal, Mirage, Candle, Nebula and Painted. Several came out almost white.
+- **Automata has an export.** It blinks random cells, so it is close to the preview's Rule 30 pattern but not the same. Before, it silently became Stable.
+- **Hardware Preview** now follows ProffieOS on many more functions, and tells styles when the blade ignites and retracts.
+- **Engine-drawn styles and layer thumbnails ran 1000 times too fast**, which looked like noise.
+- **A style the preview can't run no longer stops the editor.** It shows an approximation and says so.
+
 ### Deep-dive sprint (2026-12-22)
 
 A second whole-repo pass, planned in [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md). Two findings matter most: our flashing guide had people write a firmware file that can't boot, and some config.h exports had never compiled. Both are fixed in the code; **neither has been tried on a saber yet**.

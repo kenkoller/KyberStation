@@ -25,7 +25,8 @@ export class CascadeStyle extends BaseStyle {
     return x - Math.floor(x);
   }
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
+    const time = timeMs / 1000;
     const base = context.config.baseColor;
 
     // Dim background: 10% of base color

@@ -1,13 +1,15 @@
 StylePtr<
   Layers<
-    Mix<
-      Sin<Int<6>>,
-      Rgb<12,0,12>,
-      Mix<
-        Sin<Int<5>>,
+    Stripes<
+      1408,
+      -19,
+      Stripes<
+        1508,
+        23,
         Rgb<200,0,200>,
-        Rgb<228,128,228>
-      >
+        Rgb<12,0,12>
+      >,
+      Rgb<12,0,12>
     >,
     BlastL<
       Rgb<100,255,255>

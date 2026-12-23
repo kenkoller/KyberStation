@@ -18,6 +18,20 @@ export interface BladeStyleCatalogEntry {
   desc: string;
 }
 
+/** What to move to see a style react. */
+export type MotionInput = 'angle' | 'twist' | 'swing' | 'clash';
+
+/** Styles that answer to motion, sound or clashes. Shared by every style picker. */
+export const INTERACTIVE_STYLES: ReadonlyArray<BladeStyleCatalogEntry & { input: MotionInput }> = [
+  { id: 'rollingStar', label: 'Rolling Star', desc: 'Tilt it and a star rolls to the low end', input: 'angle' },
+  { id: 'fury', label: 'Fury', desc: 'Keep swinging and it heats up from the hilt', input: 'swing' },
+  { id: 'kyberDial', label: 'Kyber Dial', desc: 'Twist the hilt to change color', input: 'twist' },
+  { id: 'soundMeter', label: 'Sound Meter', desc: "Level meter for the saber's own sound", input: 'swing' },
+  { id: 'storm', label: 'Storm', desc: 'Dark cloud, lightning on hard swings', input: 'swing' },
+  { id: 'resonance', label: 'Resonance', desc: 'Every clash moves it to the next color', input: 'clash' },
+  { id: 'heartbeat', label: 'Heartbeat', desc: 'Double pulse that races when you move', input: 'swing' },
+];
+
 export const BLADE_STYLES: ReadonlyArray<BladeStyleCatalogEntry> = [
   { id: 'stable',         label: 'Stable',          desc: 'Classic solid blade' },
   { id: 'unstable',       label: 'Unstable',        desc: 'Kylo Ren crackling energy' },
@@ -34,7 +48,7 @@ export const BLADE_STYLES: ReadonlyArray<BladeStyleCatalogEntry> = [
   { id: 'dataStream',     label: 'Data Stream',     desc: 'Traveling data packets' },
   { id: 'gravity',        label: 'Gravity',         desc: 'Accelerometer-driven pooling' },
   { id: 'ember',          label: 'Ember',           desc: 'Rising ember particles' },
-  { id: 'automata',       label: 'Automata',        desc: 'Cellular automaton pattern' },
+  { id: 'automata',       label: 'Automata',        desc: 'Cells switching on and off' },
   { id: 'helix',          label: 'Helix',           desc: 'Double helix sine waves' },
   { id: 'candle',         label: 'Candle',          desc: 'Fbm flicker with gust events' },
   { id: 'shatter',        label: 'Shatter',         desc: 'Independent shard pulses' },
@@ -51,6 +65,7 @@ export const BLADE_STYLES: ReadonlyArray<BladeStyleCatalogEntry> = [
   { id: 'sithFlicker',    label: 'Sith Flicker',    desc: 'Vader / Inquisitor unstable flicker' },
   { id: 'bladeCharge',    label: 'Blade Charge',    desc: 'Energy pools to tip on swing' },
   { id: 'tempoLock',      label: 'Tempo Lock',      desc: 'BPM-locked rhythmic pulse' },
+  ...INTERACTIVE_STYLES,
 ];
 
 // ─── Style-specific parameter defs ─────────────────────────────────────

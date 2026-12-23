@@ -10,6 +10,7 @@ import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { canBoardModulate } from '@/lib/boardProfiles';
 import { BUILT_IN_MODULATORS, type SerializedBinding } from '@kyberstation/engine';
 import { ExpressionEditor } from './routing/ExpressionEditor';
+import { INTERACTIVE_STYLES } from './blade-style/styleCatalog';
 
 // Stable empty-array reference for the modulation bindings selector.
 // Without this, `?? []` returns a new reference every render and
@@ -172,6 +173,7 @@ const PARAM_GROUPS: ParamGroup[] = [
         { value: 'nebula', label: 'Nebula' },
         { value: 'tidal', label: 'Tidal' },
         { value: 'mirage', label: 'Mirage' },
+        ...INTERACTIVE_STYLES.map((s) => ({ value: s.id, label: s.label })),
       ]},
       { key: 'blendSecondaryAmount', label: 'Mix Amount', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
       { key: 'blendMaskType', label: 'Mask', type: 'select', default: 'none', options: [

@@ -1,5 +1,6 @@
-import { buildConfigFile, splicePresetsIntoConfig } from '@kyberstation/codegen';
+import { buildConfigFile, designComment, generateStyleCode, splicePresetsIntoConfig } from '@kyberstation/codegen';
 import type { ConfigOptions, PresetEntry } from '@kyberstation/codegen';
+import type { BladeConfig } from '@kyberstation/engine';
 import {
   byId as hardwareProfileById,
   padPresetStyles,
@@ -13,6 +14,16 @@ export interface ChassisConfigSource {
   customPasteConfig?: string;
   editMode?: boolean;
   gestureDefines?: string[];
+}
+
+/** A preset for config.h, with its design alongside so it can be pasted back in. */
+export function configPreset(
+  config: BladeConfig,
+  names: Pick<PresetEntry, 'fontName' | 'presetName'>,
+  editMode?: boolean,
+): PresetEntry {
+  const styleCode = generateStyleCode(config, { comments: false, editMode });
+  return { ...names, styleCodes: [styleCode], design: designComment(config, styleCode) };
 }
 
 /**

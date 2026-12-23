@@ -8,10 +8,10 @@ export class PhotonStyle extends BaseStyle {
   readonly name = 'Photon';
   readonly description = 'Fast-moving particle stream effect with white-hot highlights.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
     const base = context.config.baseColor;
     const pos = position;
-    const t = time;
+    const t = timeMs / 1000;
 
     const particle = Math.sin(pos * 40 + t * 15) * 0.5 + 0.5;
     const stream = noise(pos * 20 + t * 10) * 0.5 + particle * 0.5;

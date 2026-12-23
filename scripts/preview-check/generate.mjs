@@ -1,0 +1,68 @@
+// Writes styles.json (what to compare) and shard-*.inc (the same styles for the
+// native harness).   node generate.mjs <out-dir> <shards> [filter]
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const load = (path) => import(new URL(`../../packages/${path}`, import.meta.url));
+const [codegen, { ALL_PRESETS }, styles, ignition] = await Promise.all(
+  ['codegen/dist/index.js', 'presets/dist/index.js', 'engine/dist/styles/index.js', 'engine/dist/ignition/index.js'].map(load),
+);
+const [outDir, shards, filter] = process.argv.slice(2);
+mkdirSync(outDir, { recursive: true });
+
+const BASE = {
+  baseColor: { r: 0, g: 140, b: 255 },
+  clashColor: { r: 255, g: 255, b: 255 },
+  lockupColor: { r: 255, g: 200, b: 80 },
+  blastColor: { r: 255, g: 255, b: 255 },
+  style: 'stable',
+  ignition: 'standard',
+  retraction: 'standard',
+  ignitionMs: 300,
+  retractionMs: 800,
+  shimmer: 0.1,
+  ledCount: 128,
+};
+const generate = (config) => codegen.generateStyleCode(config, { comments: false });
+
+const units = readFileSync(new URL('./units.txt', import.meta.url), 'utf8')
+  .split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('//'));
+
+const all = [
+  ...units.map((code) => ({ name: `unit ${code}`, code: `StylePtr<${code}>()` })),
+  ...Object.keys(styles.STYLE_REGISTRY).map((style) => ({ name: `style ${style}`, code: generate({ ...BASE, style }) })),
+  ...Object.keys(ignition.IGNITION_REGISTRY).map((id) => ({ name: `ignition ${id}`, code: generate({ ...BASE, ignition: id }) })),
+  ...ALL_PRESETS.map((p) => ({ name: `preset ${p.id}`, code: generate({ ...BASE, ...p.config }) })),
+];
+const seen = new Set();
+const list = all
+  .filter(({ name, code }) => (!filter || name.includes(filter)) && !seen.has(code) && seen.add(code))
+  .map((s, id) => ({ id, ...s }));
+writeFileSync(join(outDir, 'styles.json'), JSON.stringify(list));
+
+const timeline = JSON.parse(readFileSync(new URL('./timeline.json', import.meta.url), 'utf8'));
+const LOCKUP = { none: 'NONE', normal: 'NORMAL', drag: 'DRAG', melt: 'MELT', lightning: 'LIGHTNING_BLOCK' };
+const events = timeline.events.flatMap((e) => {
+  const row = (kind, value) => `  { ${e.at}, Event::${kind}, (float)(${value}) },`;
+  return [
+    'on' in e && row('ON', e.on ? 1 : 0),
+    'effect' in e && row('EFFECT', `EFFECT_${e.effect.toUpperCase()}`),
+    'lockup' in e && row('LOCKUP', `SaberBase::LOCKUP_${LOCKUP[e.lockup]}`),
+    'swing' in e && row('SWING', e.swing * timeline.fullSwing),
+    'angle' in e && row('ANGLE', e.angle),
+    'twist' in e && row('TWIST', e.twist),
+  ].filter(Boolean);
+});
+const windows = Object.entries(timeline.windows);
+const end = Math.max(...windows.map(([, [, to]]) => to));
+const common = [
+  'static const Event kEvents[] = {', ...events, '};',
+  'static const Window kWindows[] = {', ...windows.map(([n, [a, b]]) => `  { "${n}", ${a}, ${b} },`), '};',
+  `#define RUN(ID, ...) RunTimeline(ID, __VA_ARGS__, kEvents, ${events.length}, kWindows, ${windows.length}, ${timeline.leds}, ${timeline.stepMs}, ${end}, ${timeline.runs})`,
+  'int main() {',
+];
+for (let i = 0; i < Number(shards); i++) {
+  const mine = list.filter((s) => s.id % shards === i);
+  writeFileSync(join(outDir, `shard-${i}.inc`), [...common, ...mine.map((s) => `  RUN(${s.id}, ${s.code.trim().replace(/[;,]$/, '')});`), '}', ''].join('\n'));
+}
+console.log(`${list.length} styles in ${shards} parts`);

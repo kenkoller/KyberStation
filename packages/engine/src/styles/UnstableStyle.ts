@@ -8,12 +8,12 @@ export class UnstableStyle extends BaseStyle {
   readonly name = 'Unstable';
   readonly description = 'Crackling, volatile blade with white-hot spikes — Kylo Ren style.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
     const base = context.config.baseColor;
     const shimmer = context.config.shimmer;
     const dir = context.config.spatialDirection ?? 'hilt-to-tip';
     const pos = directionalPosition(position, dir);
-    const t = time;
+    const t = timeMs / 1000;
 
     const flicker = (context.config.flicker as number | undefined) ?? 0.5;
 

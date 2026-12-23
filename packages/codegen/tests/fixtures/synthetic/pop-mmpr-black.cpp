@@ -1,10 +1,21 @@
 StylePtr<
   Layers<
-    Gradient<
-      White,
+    Layers<
       Rgb<5,5,5>,
-      Rgb<5,5,5>,
-      White
+      AlphaL<
+        White,
+        SmoothStep<
+          Int<1802>,
+          Int<-1638>
+        >
+      >,
+      AlphaL<
+        White,
+        SmoothStep<
+          Int<30966>,
+          Int<1638>
+        >
+      >
     >,
     BlastL<
       Rgb<220,200,240>

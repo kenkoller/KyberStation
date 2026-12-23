@@ -6,10 +6,10 @@ export class PulseStyle extends BaseStyle {
   readonly name = 'Pulse';
   readonly description = 'Smooth sine-wave pulsing along the blade length.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
     const base = context.config.baseColor;
     const pos = position;
-    const t = time;
+    const t = timeMs / 1000;
 
     const pulseSpeed = (context.config.pulseSpeed as number | undefined) ?? 1;
     const pulseMinBright = (context.config.pulseMinBright as number | undefined) ?? 0.3;

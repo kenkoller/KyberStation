@@ -36,7 +36,8 @@ export class GravityStyle extends BaseStyle {
   /** Minimum brightness for the tail (0-1). */
   private readonly TAIL_MIN = 0.08;
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
+    const time = timeMs / 1000;
     const base = context.config.baseColor;
 
     // Pointing down (-1) pools at the tip (1), pointing up (+1) at the hilt (0)

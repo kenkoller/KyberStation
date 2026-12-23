@@ -65,7 +65,8 @@ function tokenize(input: string): Token[] {
     if (/\d/.test(ch) || (ch === '-' && pos + 1 < input.length && /\d/.test(input[pos + 1]))) {
       const start = pos;
       if (ch === '-') pos++;
-      while (pos < input.length && /\d/.test(input[pos])) pos++;
+      // Decimal, 0x… or 0b…
+      while (pos < input.length && /[0-9a-fA-FxX]/.test(input[pos])) pos++;
       tokens.push({ type: 'INTEGER', value: input.slice(start, pos), pos: start });
       continue;
     }

@@ -15,9 +15,9 @@ export class ShatterStyle extends BaseStyle {
   readonly name = 'Shatter';
   readonly description = 'Blade split into crystal segments each pulsing independently, with bright crack lines at boundaries.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
     const base = context.config.baseColor;
-    const t = time;
+    const t = timeMs / 1000;
     const ledCount = Math.max(1, context.config.ledCount ?? 132);
 
     // ── Generate segment boundaries deterministically ─────────────────────

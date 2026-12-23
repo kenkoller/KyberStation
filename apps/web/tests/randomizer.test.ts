@@ -3,7 +3,7 @@
 // Validates the Surprise Me randomizer covers all current engine features:
 //   - Full ignition catalog (minus custom-curve)
 //   - Full retraction catalog (minus custom-curve)
-//   - All 27 styles present in STYLE_LABELS
+//   - All 34 styles present in STYLE_LABELS
 //   - clashDecay generation + lock preservation
 //   - Modulation binding generation from bare-source recipes
 //   - Lock system prevents re-randomization of locked fields
@@ -72,9 +72,9 @@ describe('STYLE_LABELS', () => {
     }
   });
 
-  it('covers all 27 styles', () => {
-    expect(ALL_STYLES).toHaveLength(27);
-    expect(Object.keys(STYLE_LABELS)).toHaveLength(27);
+  it('covers all 34 styles', () => {
+    expect(ALL_STYLES).toHaveLength(34);
+    expect(Object.keys(STYLE_LABELS)).toHaveLength(34);
   });
 });
 
@@ -292,8 +292,8 @@ describe('applyLocks', () => {
 // ── Theme coverage ──────────────────────────────────────────────────────
 
 describe('Themes', () => {
-  it('random theme includes all 27 styles', () => {
-    expect(THEMES.random.styles).toHaveLength(27);
+  it('random theme includes all 34 styles', () => {
+    expect(THEMES.random.styles).toHaveLength(34);
   });
 
   it('every theme defines valid hue/sat/light ranges', () => {

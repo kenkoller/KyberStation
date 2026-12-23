@@ -14,6 +14,7 @@ import {
   ENGINE_EFFECT_TO_TEMPLATE,
   TemplateEvalBridge,
 } from '../src/templateEval/TemplateEvalBridge';
+import { LEDArray } from '../src/LEDArray';
 import type { BladeConfig, EffectType } from '../src/types';
 
 const ALL_ENGINE_EFFECTS = Object.keys(EFFECT_REGISTRY) as EffectType[];
@@ -138,6 +139,15 @@ function tick(engine: BladeEngine, config: BladeConfig, frames: number, dt = 16)
   for (let i = 0; i < frames; i++) engine.update(dt, config);
 }
 
+/** The reddest of the next frames. Flicker follows the sound, so it is off in some. */
+function mostRed(engine: BladeEngine, config: BladeConfig): number {
+  const reds = Array.from({ length: 40 }, () => {
+    tick(engine, config, 1);
+    return meanRed(engine);
+  });
+  return Math.max(...reds);
+}
+
 describe('BladeEngine lockup under template-eval', () => {
   it('lockup visibly changes the blade, and release fades it back', () => {
     const config = makeConfig();
@@ -150,8 +160,7 @@ describe('BladeEngine lockup under template-eval', () => {
     expect(meanRed(engine)).toBe(0);
 
     engine.triggerEffect('lockup', { position: 0.5 });
-    tick(engine, config, 6);
-    expect(meanRed(engine)).toBeGreaterThan(20);
+    expect(mostRed(engine, config)).toBeGreaterThan(20);
 
     engine.releaseEffect('lockup');
     tick(engine, config, 30); // 480 ms > TrFade<300>
@@ -166,11 +175,29 @@ describe('BladeEngine lockup under template-eval', () => {
       engine.ignite(config);
       tick(engine, config, 40);
       engine.triggerEffect(effect, { position: 0.5 });
-      tick(engine, config, 6);
-      expect(meanRed(engine), effect).toBeGreaterThan(0);
+      expect(mostRed(engine, config), effect).toBeGreaterThan(0);
       engine.releaseEffect(effect);
       tick(engine, config, 40);
       expect(meanRed(engine), `${effect} released`).toBe(0);
     }
+  });
+});
+
+describe('ignition and retraction events', () => {
+  it('reach the template when the blade turns on and off', () => {
+    const bridge = new TemplateEvalBridge();
+    const leds = new LEDArray(10);
+    // Black, red for a moment after ignition, blue for a moment after retraction.
+    bridge.setTemplate(
+      'Layers<Black,AlphaL<Red,Trigger<EFFECT_IGNITION,Int<0>,Int<100>,Int<0>>>,AlphaL<Blue,Trigger<EFFECT_RETRACTION,Int<0>,Int<100>,Int<0>>>>',
+    );
+    const frame = (on: boolean, ms = 20) => {
+      bridge.renderFrame(leds, ms, on, on ? 1 : 0, 0, 0, 0, 0, 1, 0);
+      return [leds.buffer[0], leds.buffer[2]].map((x) => x! > 200);
+    };
+    expect(frame(false)).toEqual([false, false]);
+    expect(frame(true)).toEqual([true, false]);
+    expect(frame(true, 200)).toEqual([false, false]);
+    expect(frame(false)).toEqual([false, true]);
   });
 });

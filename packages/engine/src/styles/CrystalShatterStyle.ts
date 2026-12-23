@@ -8,11 +8,11 @@ export class CrystalShatterStyle extends BaseStyle {
   readonly name = 'Crystal Shatter';
   readonly description = 'Fractured crystal segments with visible cracks and per-segment variation.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
     const base = context.config.baseColor;
     const dir = context.config.spatialDirection ?? 'hilt-to-tip';
     const pos = directionalPosition(position, dir);
-    const t = time;
+    const t = timeMs / 1000;
 
     const seg = Math.floor(pos * 12);
     const segOffset = noise(seg * 3.7, Math.floor(t * 2));

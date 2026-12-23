@@ -8,11 +8,11 @@ export class PlasmaStyle extends BaseStyle {
   readonly name = 'Plasma';
   readonly description = 'Roiling plasma arcs with bright edge highlights, swing-responsive.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
     const base = context.config.baseColor;
     const dir = context.config.spatialDirection ?? 'hilt-to-tip';
     const pos = directionalPosition(position, dir);
-    const t = time;
+    const t = timeMs / 1000;
     const swingInfluence = context.swingSpeed;
     const frequency = (context.config.frequency as number | undefined) ?? 1;
     const phaseSpeed = (context.config.phaseSpeed as number | undefined) ?? 1;

@@ -95,6 +95,16 @@ function mapStyleToXenoEffect(style: string): {
     moire:        { id: 3, reason: 'Moire approximated as Rainbow Blade — pattern-based effect closest to rainbow' },
     vortex:       { id: 3, reason: 'Vortex approximated as Rainbow Blade — rotational multi-color closest to rainbow' },
 
+    // Motion and sound styles. The Xenopixel only runs its built-in effects,
+    // so none of these react the way they do on a Proffieboard.
+    fury:         { id: 0, reason: 'Fury approximated as Fire Blade — the build-up from swinging is lost' },
+    storm:        { id: 2, reason: 'Storm approximated as Unstable Blade — lightning on swings is lost' },
+    heartbeat:    { id: 6, reason: 'Heartbeat approximated as Pulse Blade — one steady pulse' },
+    rollingStar:  { id: 1, reason: 'Rolling Star approximated as Steady Blade — no reaction to tilt' },
+    kyberDial:    { id: 1, reason: 'Kyber Dial approximated as Steady Blade — no reaction to twist' },
+    soundMeter:   { id: 1, reason: 'Sound Meter approximated as Steady Blade — no reaction to sound' },
+    resonance:    { id: 1, reason: 'Resonance approximated as Steady Blade — clashes do not change the color' },
+
     // Additional flowing-motion styles → Unstable Blade
     cascade:      { id: 2, reason: 'Cascade approximated as Unstable Blade — flowing motion closest to unstable' },
     torrent:      { id: 2, reason: 'Torrent approximated as Unstable Blade — flowing motion closest to unstable' },

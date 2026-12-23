@@ -113,6 +113,10 @@ The following styles are in the engine but their codegen emission has not
 been verified. A post-launch audit should confirm each can emit equivalent
 ProffieOS templates:
 
+Since 2026-12-22 `scripts/preview-check/run.sh` compares every style's export
+with ProffieOS's own rendering. `automata` exports random blinking cells, not
+Rule 30.
+
 - `automata` (Rule 30 cellular automaton)
 - `helix` (double helix sine waves)
 - `aurora` (color halo)

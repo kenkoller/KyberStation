@@ -7,10 +7,10 @@ export class AuroraStyle extends BaseStyle {
   readonly name = 'Aurora';
   readonly description = 'Shimmering aurora borealis waves with hue-shifting color bands.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
     const base = context.config.baseColor;
     const pos = position;
-    const t = time;
+    const t = timeMs / 1000;
     const waveCount = (context.config.waveCount as number | undefined) ?? 3;
     const driftSpeed = (context.config.driftSpeed as number | undefined) ?? 0.5;
 

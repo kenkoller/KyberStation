@@ -98,24 +98,43 @@ export class TemplateEvalBridge {
   private currentTemplateStr = '';
   private elapsedMs = 0;
   private hasInOutTrL = false;
+  /** Effects since the last frame. They start with the next one. */
+  private pending: { type: TemplateEffectType; location?: number }[] = [];
+  private wasOn = false;
+  /** A template that didn't build or broke while running, and why. */
+  private failed: { code: string; message: string } | null = null;
 
   /**
    * Compile a new template string. No-ops if the string hasn't changed.
-   * Returns false if parsing fails (caller should fall back to approximation).
+   * Returns false if it can't be used (caller should fall back to the
+   * approximation). A template that failed is not tried again until the
+   * string changes.
    */
   setTemplate(templateStr: string): boolean {
     if (templateStr === this.currentTemplateStr && this.template) return true;
+    if (this.failed?.code === templateStr) return false;
     try {
       this.template = evaluateTemplateString(templateStr);
       this.currentTemplateStr = templateStr;
       this.hasInOutTrL = findTemplate(this.template, (n) => n instanceof InOutTrLTemplate) !== null;
+      this.failed = null;
       return true;
-    } catch {
-      this.template = null;
-      this.currentTemplateStr = '';
-      this.hasInOutTrL = false;
+    } catch (error) {
+      this.fail(templateStr, error);
       return false;
     }
+  }
+
+  /** Why the last template can't be shown, or null when it works. */
+  get error(): string | null {
+    return this.failed?.message ?? null;
+  }
+
+  private fail(code: string, error: unknown): void {
+    this.failed = { code, message: error instanceof Error ? error.message : String(error) };
+    this.template = null;
+    this.currentTemplateStr = '';
+    this.hasInOutTrL = false;
   }
 
   /**
@@ -134,6 +153,7 @@ export class TemplateEvalBridge {
 
   /**
    * Run one frame of the template evaluator and write results into the LED buffer.
+   * Returns false when the template broke; see `error`.
    *
    * `_extendProgress` is intentionally unused: the ignition / retraction
    * mask is applied by the engine after evaluation (see
@@ -151,13 +171,21 @@ export class TemplateEvalBridge {
     soundLevel: number,
     batteryLevel: number,
     variation: number,
-  ): void {
+  ): boolean {
     if (!this.template) {
       leds.clear();
-      return;
+      return false;
     }
 
     this.elapsedMs += deltaMs;
+    if (isOn !== this.wasOn) {
+      this.effects.triggerEffectAt(isOn ? 'EFFECT_IGNITION' : 'EFFECT_RETRACTION', this.elapsedMs);
+      this.wasOn = isOn;
+    }
+    for (const { type, location } of this.pending) {
+      this.effects.triggerEffectAt(type, this.elapsedMs, location);
+    }
+    this.pending = [];
 
     const bladeState: TemplateBladeState = {
       isOn,
@@ -172,11 +200,18 @@ export class TemplateEvalBridge {
       variation: Math.round(variation * PROFFIE_MAX),
     };
 
-    this.template.run(bladeState, this.effects);
-
-    for (let i = 0; i < leds.count; i++) {
-      const color = this.template.getColor(i);
-      leds.setPixel(i, color.r, color.g, color.b);
+    // Imported code can use shapes the interpreter doesn't know. That must
+    // not stop the animation loop.
+    try {
+      this.template.run(bladeState, this.effects);
+      for (let i = 0; i < leds.count; i++) {
+        const color = this.template.getColor(i);
+        leds.setPixel(i, color.r, color.g, color.b);
+      }
+      return true;
+    } catch (error) {
+      this.fail(this.currentTemplateStr, error);
+      return false;
     }
   }
 
@@ -193,7 +228,7 @@ export class TemplateEvalBridge {
       : undefined;
 
     if (binding.kind === 'event') {
-      this.effects.triggerEffectAt(binding.event, this.elapsedMs, location);
+      this.pending.push({ type: binding.event, location });
       return;
     }
 
@@ -203,7 +238,7 @@ export class TemplateEvalBridge {
     if (current === binding.lockupType) return;
     if (current !== 'LOCKUP_NONE') this.endLockup(current);
     this.effects.lockupType = binding.lockupType;
-    this.effects.triggerEffectAt(binding.begin, this.elapsedMs, location);
+    this.pending.push({ type: binding.begin, location });
   }
 
   /**
@@ -225,7 +260,7 @@ export class TemplateEvalBridge {
   private endLockup(lockupType: TemplateLockupType): void {
     const endEvent: TemplateEffectType =
       lockupType === 'LOCKUP_DRAG' ? 'EFFECT_DRAG_END' : 'EFFECT_LOCKUP_END';
-    this.effects.triggerEffectAt(endEvent, this.elapsedMs);
+    this.pending.push({ type: endEvent });
     this.effects.lockupType = 'LOCKUP_NONE';
   }
 
@@ -236,7 +271,10 @@ export class TemplateEvalBridge {
     this.template = null;
     this.currentTemplateStr = '';
     this.hasInOutTrL = false;
+    this.failed = null;
     this.effects.clear();
+    this.pending = [];
+    this.wasOn = false;
     this.elapsedMs = 0;
   }
 

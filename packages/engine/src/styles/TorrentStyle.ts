@@ -26,7 +26,8 @@ export class TorrentStyle extends BaseStyle {
     [1.2, 9.0, 5.6],
   ];
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
+    const time = timeMs / 1000;
     const base = context.config.baseColor;
 
     // Base speed: 0.8 blade-lengths/sec, boosted by swing

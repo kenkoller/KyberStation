@@ -99,6 +99,7 @@ export function useBladeEngine() {
           // live updates (e.g. colour changes) are picked up immediately.
           engine.update(delta, useBladeStore.getState().config);
         }
+        if (engine.templateError !== ui.previewError) ui.setPreviewError(engine.templateError);
         // Mirror engine state into store. Zustand dedupes identical writes,
         // but we compare explicitly to skip work when state hasn't transitioned.
         const currentState = useBladeStore.getState().bladeState;

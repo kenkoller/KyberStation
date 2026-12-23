@@ -216,6 +216,17 @@ export function mapBladeEffect(style: string): [number, string | null] {
       return [6, `Style "neutron" degraded to Pulse (6)`];
     case 'gravity':
       return [1, `Style "gravity" degraded to Steady (1)`];
+    case 'fury':
+      return [0, `Style "fury" degraded to Fire (0)`];
+    case 'storm':
+      return [2, `Style "storm" degraded to Unstable (2)`];
+    case 'heartbeat':
+      return [6, `Style "heartbeat" degraded to Pulse (6)`];
+    case 'rollingStar':
+    case 'kyberDial':
+    case 'soundMeter':
+    case 'resonance':
+      return [1, `Style "${style}" degraded to Steady (1)`];
     default:
       return [1, `Style "${style}" not supported by Xenopixel; defaulted to Steady (1)`];
   }

@@ -17,7 +17,8 @@ export class MoireStyle extends BaseStyle {
   readonly description =
     'Interference pattern from two overlapping frequency grids creating mesmerizing slow-moving waves.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
+    const time = timeMs / 1000;
     const base = context.config.baseColor;
 
     // Configurable frequencies via spatialWaveFrequency; default pair: 7 and 7.5

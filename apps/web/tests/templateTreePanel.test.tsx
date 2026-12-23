@@ -247,7 +247,7 @@ describe('TemplateTreeNode', () => {
     it('renders color swatch for named color DeepSkyBlue', () => {
       const node = makeNode('DeepSkyBlue');
       const html = renderNode(node);
-      expect(html).toContain('rgb(0,191,255)');
+      expect(html).toContain('rgb(0,135,255)');
     });
 
     it('does not render swatch for non-color nodes', () => {

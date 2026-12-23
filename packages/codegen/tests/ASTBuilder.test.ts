@@ -230,54 +230,15 @@ describe('buildAST', () => {
       expect(baseStyle.name).toBe('Gradient');
     });
 
-    it('darksaber produces Gradient<White, Rgb<5,5,5>, Rgb<5,5,5>, White>', () => {
-      const ast = buildAST(makeConfig({ style: 'darksaber' }));
-      const baseStyle = ast.args[0].args[0];
-      expect(baseStyle.name).toBe('Gradient');
-      expect(baseStyle.args).toHaveLength(4);
-
-      // Arg 0: raw White
-      expect(baseStyle.args[0].type).toBe('raw');
-      expect(baseStyle.args[0].name).toBe('White');
-
-      // Arg 1: Rgb<5,5,5>
-      expect(baseStyle.args[1].name).toBe('Rgb');
-      expect(baseStyle.args[1].args.map((a) => a.name)).toEqual(['5', '5', '5']);
-
-      // Arg 2: Rgb<5,5,5>
-      expect(baseStyle.args[2].name).toBe('Rgb');
-      expect(baseStyle.args[2].args.map((a) => a.name)).toEqual(['5', '5', '5']);
-
-      // Arg 3: raw White
-      expect(baseStyle.args[3].type).toBe('raw');
-      expect(baseStyle.args[3].name).toBe('White');
-    });
-
-    it('darksaber body colors are independent of config.baseColor', () => {
-      // User may set any baseColor (e.g. for the emitter/tip flare white);
-      // the Gradient body colors must still be the canonical near-black
-      // {5,5,5} for the Darksaber look on real Neopixel hardware.
-      const ast = buildAST(
-        makeConfig({ style: 'darksaber', baseColor: { r: 200, g: 50, b: 100 } }),
+    it('darksaber is near black with a white glow only at the ends, whatever the base color', () => {
+      const code = emitCode(
+        buildAST(makeConfig({ style: 'darksaber', baseColor: { r: 200, g: 50, b: 100 }, ignitionMs: 300, retractionMs: 400 })),
+        { minified: true },
       );
-      const baseStyle = ast.args[0].args[0];
-      expect(baseStyle.args[1].args.map((a) => a.name)).toEqual(['5', '5', '5']);
-      expect(baseStyle.args[2].args.map((a) => a.name)).toEqual(['5', '5', '5']);
-    });
-
-    it('darksaber full emitted code matches canonical ProffieOS shape', async () => {
-      const { emitCode } = await import('../src/index.js');
-      const ast = buildAST(
-        makeConfig({ style: 'darksaber', ignitionMs: 300, retractionMs: 400 }),
-      );
-      const code = emitCode(ast, { minified: true });
-      // The base-style body should contain the canonical Darksaber gradient.
-      expect(code).toContain('Gradient<White,Rgb<5,5,5>,Rgb<5,5,5>,White>');
-      // Ignition + retraction are wrapped by InOutTrL (standard pipeline).
-      expect(code).toContain('InOutTrL<');
-      // Default 'standard': TrWipe<300> ignition (hilt → tip), TrWipeIn<400>
-      // retraction (tip → hilt) — ProffieOS's canonical InOutTrL pairing.
-      expect(code).toContain('InOutTrL<TrWipe<300>,TrWipeIn<400>');
+      expect(code).toContain('Layers<Rgb<5,5,5>,AlphaL<White,SmoothStep<');
+      expect(code).not.toContain('Rgb<200,50,100>');
+      // The default ignition and retraction: hilt to tip, then tip to hilt.
+      expect(code).toContain('InOutTrL<TrWipe<300>,TrWipeIn<400>>');
     });
 
     it('photon produces Stripes', () => {

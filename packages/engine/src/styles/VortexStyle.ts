@@ -16,7 +16,8 @@ export class VortexStyle extends BaseStyle {
   readonly description =
     'Swirling spiral energy rotating around the blade like a barber pole with two interlocked helices.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
+    const time = timeMs / 1000;
     const base = context.config.baseColor;
     const accent: RGB = (context.config.edgeColor as RGB | undefined) ?? {
       r: Math.min(255, base.r + 80),

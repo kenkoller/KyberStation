@@ -1,6 +1,5 @@
 import JSZip from 'jszip';
 import type { BladeConfig } from '@kyberstation/engine';
-import { generateStyleCode } from '@kyberstation/codegen';
 import {
   buildConfigFile,
   buildRuntimePresetsFile,
@@ -22,8 +21,8 @@ import {
   XENO_RETRACTION_SPEED_MIN,
   XENO_RETRACTION_SPEED_MAX,
 } from '@kyberstation/codegen';
-import type { ConfigOptions, PresetEntry } from '@kyberstation/codegen';
-import { buildChassisConfigFile, type ChassisConfigSource } from './chassisConfig';
+import type { ConfigOptions } from '@kyberstation/codegen';
+import { buildChassisConfigFile, configPreset, type ChassisConfigSource } from './chassisConfig';
 import { fontNameOrDefault, resolveExportFont, type ExportFont } from './fontNames';
 import { useXenopixelSettingsStore } from '@/stores/xenopixelSettingsStore';
 import { ensureDirectory, writeFileToDirectory } from './cardDetector';
@@ -132,11 +131,9 @@ function generateProffieConfig(
   }
 
   // Build a minimal config.h from presets
-  const presetEntries: PresetEntry[] = presets.map((p, i) => ({
-    fontName: fonts[i].configName,
-    styleCodes: [generateStyleCode(p.config, { comments: false, editMode: chassis?.editMode })],
-    presetName: p.name,
-  }));
+  const presetEntries = presets.map((p, i) =>
+    configPreset(p.config, { fontName: fonts[i].configName, presetName: p.name }, chassis?.editMode),
+  );
 
   const chassisConfig = chassis ? buildChassisConfigFile(chassis, presetEntries) : null;
   if (chassisConfig !== null) return chassisConfig;

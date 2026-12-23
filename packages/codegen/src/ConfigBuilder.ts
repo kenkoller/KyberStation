@@ -79,6 +79,7 @@ export function buildPresetsArray(presets: PresetEntry[]): string {
       lines.push(`    ${style},${trailing ? ` ${trailing}` : ''}`);
     }
     lines.push(`    "${sanitizeCppString(preset.presetName)}"`);
+    if (preset.design) lines.push(`    ${preset.design}`);
     lines.push('  },');
   }
   lines.push('};');

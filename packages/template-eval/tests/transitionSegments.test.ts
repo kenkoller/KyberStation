@@ -1,15 +1,7 @@
 // ─── TrConcat, Sin and friends behave as in ProffieOS ───
 
 import { describe, it, expect } from 'vitest';
-import {
-  blendTransition,
-  CLEAR,
-  EffectManager,
-  evaluateTemplateString,
-  isTransitionDone,
-  PROFFIE_MAX,
-  toLayerColor,
-} from '../src/index';
+import { CLEAR, EffectManager, evaluateTemplateString, PROFFIE_MAX, Transition } from '../src/index';
 import type { BladeState, StyleTemplate } from '../src/index';
 
 const LEDS = 100;
@@ -35,14 +27,21 @@ function step(tr: StyleTemplate, from: number, until: number, effects = new Effe
   for (let t = from; t <= until; t += 10) tr.run(state(t), effects);
 }
 
-const RED = toLayerColor({ r: 255, g: 0, b: 0 });
-const BLUE = toLayerColor({ r: 0, g: 0, b: 255 });
+const RED = { r: 255, g: 0, b: 0 };
+const BLUE = { r: 0, g: 0, b: 255 };
+
+/** A transition that starts with the next frame. */
+function transition(code: string): Transition {
+  const tr = evaluateTemplateString(code) as Transition;
+  tr.begin();
+  return tr;
+}
 
 describe('TrConcat', () => {
   const at = (code: string, ms: number, led = 50) => {
-    const tr = evaluateTemplateString(code);
+    const tr = transition(code);
     step(tr, 0, ms);
-    const { r, g, b } = blendTransition(tr, RED, BLUE, led);
+    const { r, g, b } = tr.blend(RED, BLUE, led);
     return { r: Math.round(r), g: Math.round(g), b: Math.round(b), tr };
   };
 
@@ -58,7 +57,7 @@ describe('TrConcat', () => {
     expect(second.b).toBeGreaterThan(90);
     const done = at(code, 350);
     expect(done).toMatchObject({ r: 0, g: 0, b: 255 });
-    expect(isTransitionDone(done.tr, LEDS)).toBe(true);
+    expect(done.tr.done).toBe(true);
   });
 
   it('without a middle color restarts from A, as the firmware does', () => {
@@ -78,7 +77,7 @@ describe('TrConcat', () => {
       step(tr, start, start + 20, effects);
       expect(tr.getColor(50).g).toBeGreaterThan(150);
       step(tr, start + 30, start + 200, effects);
-      expect(tr.getColor(50)).toEqual({ r: 0, g: 0, b: 0 });
+      expect(tr.getColor(50)).toEqual(CLEAR);
     }
   });
 });
@@ -123,7 +122,7 @@ describe('Sin', () => {
   it('takes cycles per minute', () => {
     const sin = evaluateTemplateString('Sin<Int<60>>');
     const value = (ms: number) => {
-      sin.run(state(ms), new EffectManager());
+      sin.run(state(ms, { deltaMsF: 0 }), new EffectManager());
       return sin.getInteger(0);
     };
     expect(value(0)).toBeCloseTo(16384, -2);
@@ -166,6 +165,7 @@ describe('event functions', () => {
     };
     expect(at(0)).toBe(0);
     effects.triggerEffectAt('EFFECT_FORCE', 10);
+    expect(at(10)).toBe(0);
     expect(at(60)).toBeCloseTo(0.5, 1);
     expect(at(200)).toBe(1);
     expect(at(360)).toBeCloseTo(0.5, 1);
@@ -214,9 +214,9 @@ describe('layers', () => {
   });
 
   it('CLEAR stays invisible through any transition', () => {
-    const tr = evaluateTemplateString('TrFade<100>');
+    const tr = transition('TrFade<100>');
     step(tr, 0, 50);
-    expect(blendTransition(tr, CLEAR, CLEAR, 0)).toEqual(CLEAR);
+    expect(tr.blend(CLEAR, CLEAR, 0)).toEqual(CLEAR);
   });
 });
 

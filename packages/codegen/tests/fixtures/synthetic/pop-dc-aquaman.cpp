@@ -1,22 +1,72 @@
 StylePtr<
   Layers<
-    Mix<
-      SwingSpeed<500>,
-      Stripes<
-        6000,
-        2500,
-        Rgb<0,160,230>,
-        Mix<
-          Int<24000>,
-          Rgb<0,160,230>,
-          White
+    Layers<
+      Rgb<11,77,118>,
+      AlphaL<
+        Rgb<30,150,170>,
+        Bump<
+          Subtract<
+            Saw<
+              Scale<
+                SwingSpeed<500>,
+                Int<7>,
+                Int<28>
+              >,
+              Int<-6554>,
+              Int<42598>
+            >,
+            Int<2621>
+          >,
+          Int<13107>
         >
       >,
-      Stripes<
-        2500,
-        4000,
-        Rgb<0,160,230>,
-        White
+      AlphaL<
+        Rgb<200,235,250>,
+        Bump<
+          Saw<
+            Scale<
+              SwingSpeed<500>,
+              Int<7>,
+              Int<28>
+            >,
+            Int<-6554>,
+            Int<42598>
+          >,
+          Int<4260>
+        >
+      >,
+      AlphaL<
+        Rgb<30,150,170>,
+        Bump<
+          Subtract<
+            Saw<
+              Scale<
+                SwingSpeed<500>,
+                Int<11>,
+                Int<47>
+              >,
+              Int<-6554>,
+              Int<42598>
+            >,
+            Int<2621>
+          >,
+          Int<13107>
+        >
+      >,
+      AlphaL<
+        Rgb<200,235,250>,
+        Bump<
+          Saw<
+            Scale<
+              SwingSpeed<500>,
+              Int<11>,
+              Int<47>
+            >,
+            Int<-6554>,
+            Int<42598>
+          >,
+          Int<4260>
+        >
       >
     >,
     BlastL<

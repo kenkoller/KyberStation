@@ -43,7 +43,8 @@ export class NeutronStyle extends BaseStyle {
     return { pos, nearEnd };
   }
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
+    const time = timeMs / 1000;
     const base = context.config.baseColor;
     const t = time;
 

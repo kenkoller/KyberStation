@@ -114,7 +114,8 @@ export class NebulaStyle extends BaseStyle {
     return lerpColor(teal, purple, t);
   }
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
+    const time = timeMs / 1000;
     this.ensureFlarePool();
     this.updateFlares(time);
 

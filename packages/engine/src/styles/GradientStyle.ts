@@ -14,11 +14,11 @@ export class GradientStyle extends BaseStyle {
   readonly name = 'Gradient';
   readonly description = 'Smooth color gradient from base to end color along the blade.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
     const base = context.config.baseColor;
     const shimmer = context.config.shimmer;
     const pos = position;
-    const t = time;
+    const t = timeMs / 1000;
 
     const gradientSpeed = (context.config.gradientSpeed as number | undefined) ?? 0.5;
     const stops = context.config.gradientStops as Array<{ position: number; color: RGB }> | undefined;

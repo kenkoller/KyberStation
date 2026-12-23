@@ -1,6 +1,7 @@
 // ─── AST Builder ───
 // Converts a BladeConfig into a ProffieOS style AST (StyleNode tree).
 
+import * as motion from './motionStyles.js';
 import type { StyleNode } from './types.js';
 import { editColorArgName, type EditColorKey } from './EditArgManager.js';
 import { readStops, sampleStops } from './emitters/runtimeVerbs.js';
@@ -116,6 +117,10 @@ function brighten(color: RGB, factor: number): RGB {
   };
 }
 
+function dimmed({ r, g, b }: RGB, k: number): RGB {
+  return { r: Math.round(r * k), g: Math.round(g * k), b: Math.round(b * k) };
+}
+
 // ─── Sin rate ───
 
 /** `Sin<Int<RPM>>`: ProffieOS counts cycles per MINUTE, not a period in ms. */
@@ -144,12 +149,13 @@ function hslToRgb(h: number, s: number, l: number): RGB {
  * from `styles/stripes.h`: a color is 341 units wide, an LED is
  * 50000 / WIDTH units, and SPEED / 333 / 1024 units pass per microsecond.
  */
-function bandsNode(config: BladeConfig, colors: RGB[], cycles: number, seconds: number): StyleNode {
+function bandsNode(config: BladeConfig, colors: Array<RGB | StyleNode>, cycles: number, seconds: number): StyleNode {
   const run = 341 * colors.length;
   const leds = config.ledCount > 0 ? config.ledCount : DEFAULT_LED_COUNT;
   const width = Math.max(1, Math.round((50000 * leds) / (run * Math.max(0.1, cycles))));
   const speed = Number.isFinite(seconds) ? Math.round((run * 1024 * 333) / (seconds * 1e6)) : 0;
-  return templateNode('color', 'Stripes', intNode(width), intNode(speed), ...colors.map(rgbNode));
+  return templateNode('color', 'Stripes', intNode(width), intNode(speed),
+    ...colors.map((c) => ('type' in c ? c : rgbNode(c))));
 }
 
 /** Most colors a stop list is resampled to; ProffieOS nests a Mix per color. */
@@ -208,8 +214,10 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         ),
       );
 
+    // FireConfig is <heat, random extra heat, cooling>, fed in at the hilt.
+    // Steady heat keeps the blade lit; the random part makes the flames.
     case 'unstable':
-      // StyleFire<Rgb, Mix<Int<10000>, Rgb, White>, 0, 4, FireConfig<3,2000,5>>
+      // StyleFire<Rgb, Mix<Int<10000>, Rgb, White>, 0, 4, FireConfig<200,2500,6>>
       return templateNode(
         'color',
         'StyleFire',
@@ -223,11 +231,11 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         ),
         intNode(0),
         intNode(4),
-        templateNode('template', 'FireConfig', intNode(3), intNode(2000), intNode(5)),
+        templateNode('template', 'FireConfig', intNode(200), intNode(2500), intNode(6)),
       );
 
     case 'fire':
-      // StyleFire<Rgb, Rgb<255,200,50>, 0, 3, FireConfig<2,1500,5>>
+      // StyleFire<Rgb, Rgb<255,200,50>, 0, 3, FireConfig<100,2000,5>>
       return templateNode(
         'color',
         'StyleFire',
@@ -235,7 +243,7 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         rgbNode({ r: 255, g: 200, b: 50 }),
         intNode(0),
         intNode(3),
-        templateNode('template', 'FireConfig', intNode(2), intNode(1500), intNode(5)),
+        templateNode('template', 'FireConfig', intNode(100), intNode(2000), intNode(5)),
       );
 
     case 'pulse':
@@ -281,21 +289,7 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
     }
 
     case 'darksaber':
-      // Mandalorian Darksaber — 1D-hardware-accurate approximation of the
-      // 2D-outlined blade. Canonical ProffieOS shape (see Fett263 libraries):
-      //   Gradient<White, Rgb<5,5,5>, Rgb<5,5,5>, White>
-      // Gradient<> interpolates between 4 color stops across the blade:
-      // white at position 0 (emitter), near-black at 1/3 and 2/3, white at
-      // position 1 (tip). That's the Darksaber on real Neopixel hardware —
-      // see docs/HARDWARE_FIDELITY_PRINCIPLE.md.
-      return templateNode(
-        'color',
-        'Gradient',
-        rawNode('White'),
-        rgbNode({ r: 5, g: 5, b: 5 }),
-        rgbNode({ r: 5, g: 5, b: 5 }),
-        rawNode('White'),
-      );
+      return motion.darksaber();
 
     case 'sithFlicker': {
       // Sith Flicker — Vader / Inquisitor unstable-weapon flicker.
@@ -523,18 +517,8 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
     }
 
     case 'painted': {
-      // Map colorPositions to a multi-stop Gradient<>
-      const colorPositions = (config.colorPositions as Array<{ position: number; color: RGB; width: number }>) ?? [];
-      if (colorPositions.length === 0) {
-        return templateNode('color', 'Gradient', base, gradEnd);
-      }
-      const sorted = [...colorPositions].sort((a, b) => a.position - b.position);
-      const gradientArgs: StyleNode[] = sorted.map((cp) => rgbNode(cp.color));
-      if (gradientArgs.length === 1) {
-        // Single region — solid color
-        return gradientArgs[0];
-      }
-      return templateNode('color', 'Gradient', ...gradientArgs);
+      const regions = (config.colorPositions as Array<{ position: number; color: RGB; width: number }>) ?? [];
+      return regions.length > 0 ? motion.painted(regions) : templateNode('color', 'Gradient', base, gradEnd);
     }
 
     case 'helix':
@@ -557,36 +541,13 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
       );
 
     case 'candle':
-      // Candle — warm gradient with per-pixel noise flicker that
-      // intensifies near the tip. ProffieOS shape:
-      //   BrownNoiseFlicker<
-      //     Gradient<Rgb<255,140,40>, Rgb<255,80,10>>,  // base candle gradient
-      //     White,                                       // flicker top
-      //     50>                                          // intensity
-      // BrownNoiseFlicker<> is a documented ProffieOS template that
-      // produces 1/f-style "brown-noise" intensity wobble — perfect
-      // candle-flame proxy on real hardware. Color hardcodes warm
-      // candle palette (the canvas style does the same internally).
-      return templateNode(
-        'color',
-        'BrownNoiseFlicker',
-        templateNode(
-          'color',
-          'Gradient',
-          rgbNode({ r: 255, g: 140, b: 40 }),
-          rgbNode({ r: 255, g: 80, b: 10 }),
-        ),
-        rawNode('White'),
-        intNode(50),
-      );
+      return motion.candle();
 
     case 'ember':
-      // Ember — glowing embers drifting up a dying fire. ProffieOS
-      // shape uses StyleFire with low intensity + warm gradient:
-      //   StyleFire<Rgb<30,5,0>, Rgb<255,80,20>, 0, 1, FireConfig<2,1000,4>>
-      // StyleFire<base, hot, low_brightness, high_brightness, FireConfig>
-      // is the documented ember/glow idiom in the Fett263 prop library.
-      // Low brightness values + slow drift give the smoldering effect.
+      // Ember — glowing embers drifting up a dying fire:
+      //   StyleFire<Rgb<30,5,0>, Rgb<255,80,20>, 0, 1, FireConfig<0,4000,4>>
+      // Speed 1 drifts slowly. No steady heat, so the blade is dark between
+      // embers, but enough of it at random for them to reach the tip.
       return templateNode(
         'color',
         'StyleFire',
@@ -594,31 +555,11 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         rgbNode({ r: 255, g: 80, b: 20 }),
         intNode(0),
         intNode(1),
-        templateNode('template', 'FireConfig', intNode(2), intNode(1000), intNode(4)),
+        templateNode('template', 'FireConfig', intNode(0), intNode(4000), intNode(4)),
       );
 
     case 'dataStream':
-      // Data Stream — pseudo-random packets racing hilt→tip over a dim
-      // base. ProffieOS shape:
-      //   Stripes<2000, -3000, Mix<Int<8000>, Black, baseColor>, brightAccent>
-      // 2000-pixel stripe period scrolling at -3000 ms/cycle (negative =
-      // hilt-to-tip direction) creates the packet effect. Dim base
-      // (8000/32768 ≈ 25% brightness) over the accent stripes gives the
-      // characteristic "data flowing on a faded backbone" look.
-      return templateNode(
-        'color',
-        'Stripes',
-        intNode(2000),
-        intNode(-3000),
-        templateNode(
-          'mix',
-          'Mix',
-          intTemplateNode(8000),
-          rawNode('Black'),
-          rgbNode(config.baseColor),
-        ),
-        rgbNode(brighten(config.baseColor, 0.7)),
-      );
+      return motion.dataStream(config.baseColor, config.edgeColor);
 
     case 'shatter':
       // Shatter — blade split into independent pulsing segments with
@@ -649,109 +590,24 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
       );
 
     case 'neutron':
-      // Neutron — fast bright point bouncing along the blade with
-      // phosphor-persistence trail. ProffieOS shape:
-      //   Mix<Sin<Int<90>>, Mix<Int<8000>, Black, baseColor>, White>
-      // NeutronStyle crosses the blade `neutronSpeed` (1.5) times a second,
-      // so 90 RPM pulses once per crossing; outer Mix toggles
-      // between dim base (8000/32768 ≈ 25%) and white at sin peaks
-      // for the "neutron passing through" highlight. Real-hardware
-      // approximation of the 1D-canvas neutron — the canvas style's
-      // moving "point" maps to the sin-driven brightness peak.
-      return templateNode(
-        'mix',
-        'Mix',
-        sinNode(((config.neutronSpeed as number | undefined) ?? 1.5) * 60),
-        templateNode(
-          'mix',
-          'Mix',
-          intTemplateNode(8000),
-          rawNode('Black'),
-          rgbNode(config.baseColor),
-        ),
-        rawNode('White'),
-      );
+      return motion.neutron(config.baseColor, (config.neutronSpeed as number | undefined) ?? 1.5);
 
     case 'cascade':
-      // Cascade — waterfall of bright bands flowing tip-to-hilt over a
-      // dim base. The canvas style runs 8 random gravity-accelerated
-      // Gaussians; the 1D-Neopixel approximation is a scrolling stripe
-      // pattern with negative direction (= tip-to-hilt motion):
-      //   Stripes<2500, -2000, Mix<Int<3300>, Black, base>, brightenedBase>
-      // 2500-pixel stripe period; dim-base background (3300/32768 ≈ 10%)
-      // mirrors the canvas's 10% dim BG; -2000 scroll = waterfall direction.
-      return templateNode(
-        'color',
-        'Stripes',
-        intNode(2500),
-        intNode(-2000),
-        templateNode(
-          'mix',
-          'Mix',
-          intTemplateNode(3300),
-          rawNode('Black'),
-          rgbNode(config.baseColor),
-        ),
-        rgbNode(brighten(config.baseColor, 0.7)),
-      );
+      // Cascade: bands of light falling to the hilt over a 10% background.
+      return bandsNode(config, [config.baseColor, dimmed(config.baseColor, 0.1), dimmed(config.baseColor, 0.1)], 3, 0.75);
 
     case 'gravity':
-      // Gravity — color pools toward the down-pointing end of the blade.
-      // ProffieOS shape uses BladeAngle<> as the modulator:
-      //   Mix<BladeAngle<>, GradientTipBright, GradientHiltBright>
-      // BladeAngle<> is 0 pointing straight down and 32768 straight up
-      // (functions/blade_angle.h). Pointing down picks Mix's first color
-      // (pool at the tip), pointing up its second (pool at the hilt).
-      // This is the same composer pattern used by
-      // `bladeCharge`. Sigma + EMA smoothing in the canvas style aren't
-      // representable here; the approximation is "directional pool"
-      // without the smoothing.
-      {
-        const bright = brighten(config.baseColor, 0.6);
-        const dim = {
-          r: Math.round(config.baseColor.r * 0.3),
-          g: Math.round(config.baseColor.g * 0.3),
-          b: Math.round(config.baseColor.b * 0.3),
-        };
-        return templateNode(
-          'mix',
-          'Mix',
-          templateNode('function', 'BladeAngle'),
-          templateNode('color', 'Gradient', rgbNode(dim), rgbNode(bright)),
-          templateNode('color', 'Gradient', rgbNode(bright), rgbNode(dim)),
-        );
-      }
+      return motion.gravity(config.baseColor);
 
     case 'moire':
-      // Moiré — interference pattern from two overlapping frequency
-      // grids. The canvas style multiplies two sines at slightly
-      // different frequencies. ProffieOS shape:
-      //   Mix<Sin<Int<6>>, dimBase, Mix<Sin<Int<5>>, base, brightenedBase>>
-      // MoireStyle drifts its two grids at 0.5x and 0.4x of the wave speed
-      // (0.1 and 0.08 Hz by default): slow beating interference.
-      // The nested Mix multiplies (not literally — ProffieOS Mix is
-      // linear) but the resulting visual pattern is the honest moiré
-      // approximation for 1D Neopixel hardware.
+      // Moiré: two grids of slightly different pitch drift against each other.
+      // Stripes of stripes multiplies them, as MoireStyle does.
       {
         const drift = ((config.spatialWaveSpeed as number | undefined) ?? 20) / 100;
-        const dim = {
-          r: Math.round(config.baseColor.r * 0.06),
-          g: Math.round(config.baseColor.g * 0.06),
-          b: Math.round(config.baseColor.b * 0.06),
-        };
-        return templateNode(
-          'mix',
-          'Mix',
-          sinNode(drift * 0.5 * 60),
-          rgbNode(dim),
-          templateNode(
-            'mix',
-            'Mix',
-            sinNode(drift * 0.4 * 60),
-            rgbNode(config.baseColor),
-            rgbNode(brighten(config.baseColor, 0.5)),
-          ),
-        );
+        const pitch = (config.spatialWaveFrequency as number | undefined) ?? 7;
+        const dark = dimmed(config.baseColor, 0.06);
+        const grid = bandsNode(config, [config.baseColor, dark], pitch, 1 / (drift * 0.5));
+        return bandsNode(config, [grid, dark], pitch + 0.5, -1 / (drift * 0.4));
       }
 
     case 'torrent':
@@ -794,105 +650,46 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
       }
 
     case 'vortex':
-      // Vortex — swirling spiral with two interlocked helices, twist-
-      // modulated rotation. ProffieOS shape uses Stripes<> with the
-      // edge color (defaulting to a brightened base) as the secondary
-      // strand. The canvas's two 180°-offset spirals reduce on 1D
-      // hardware to a two-color stripe alternation:
-      //   Stripes<1800, 1500, base, edgeColor>
-      // Twist-modulated speed isn't representable here without a
-      // TwistAngle wrapper — left as constant 1500 ms/cycle.
-      return templateNode(
-        'color',
-        'Stripes',
-        intNode(1800),
-        intNode(1500),
-        base,
-        edge,
-      );
+      // Vortex: two strands with dark gaps between them, turning twice a second.
+      {
+        const gap = dimmed(config.baseColor, 0.06);
+        const turns = (config.spatialWaveFrequency as number | undefined) ?? 4;
+        return bandsNode(config, [base, rgbNode(gap), edge, rgbNode(gap)], turns, 0.5);
+      }
 
     case 'tidal':
-      // Tidal — ocean waves with foam crests, swing-modulated wave
-      // behavior. ProffieOS shape uses Mix<SwingSpeed,...> to switch
-      // between calm and choppy stripes, with white "foam" peaks:
-      //   Mix<SwingSpeed<500>,
-      //       Stripes<6000, 2500, base, Mix<Int<24000>, base, White>>,
-      //       Stripes<2500, 4000, base, White>>
-      // Calm (idle): long 6000-pixel wave period scrolling 2500 ms,
-      // foam peaks at 75% white (24000/32768). Choppy (high swing):
-      // short 2500-pixel period at 4000 ms with full white crests.
-      return templateNode(
-        'mix',
-        'Mix',
-        templateNode('function', 'SwingSpeed', intNode(500)),
-        templateNode(
-          'color',
-          'Stripes',
-          intNode(6000),
-          intNode(2500),
-          base,
-          templateNode(
-            'mix',
-            'Mix',
-            intTemplateNode(24000),
-            rgbNode(config.baseColor),
-            rawNode('White'),
-          ),
-        ),
-        templateNode(
-          'color',
-          'Stripes',
-          intNode(2500),
-          intNode(4000),
-          base,
-          rawNode('White'),
-        ),
-      );
+      return motion.tidal(config.baseColor);
 
     case 'mirage':
-      // Mirage — desert heat haze with shimmering distortion. The canvas
-      // style multiplies two perpendicular noise fields. ProffieOS shape
-      // approximates the shimmer with BrownNoiseFlicker<> over a warm
-      // gradient:
-      //   BrownNoiseFlicker<Gradient<baseColor, brightenedBase>, White, 30>
-      // 30/255 intensity gives the subtle wobble characteristic of heat
-      // haze without overwhelming the base color.
-      return templateNode(
-        'color',
-        'BrownNoiseFlicker',
-        templateNode(
-          'color',
-          'Gradient',
-          base,
-          rgbNode(brighten(config.baseColor, 0.4)),
-        ),
-        rawNode('White'),
-        intNode(30),
-      );
+      // Mirage: heat haze ripples that dim the color a little.
+      return templateNode('color', 'BrownNoiseFlicker', base, rgbNode(dimmed(config.baseColor, 0.7)), intNode(30));
 
     case 'nebula':
-      // Nebula — churning interstellar gas with star-birth flares. The
-      // canvas style multi-layers noise + sparkle. ProffieOS shape:
-      //   AudioFlicker<
-      //     Mix<Int<16000>, baseColor, brightenedBase>,
-      //     White>
-      // Audio-driven flicker over a mid-bright nebula base color gives
-      // the "churning gas" feel; AudioFlicker<>'s default behavior
-      // sparkles brighter peaks (the star-birth flares) when sound is
-      // active. 1D-Neopixel-accurate approximation of the canvas
-      // 2D-cloud illusion.
-      return templateNode(
-        'color',
-        'AudioFlicker',
-        templateNode(
-          'mix',
-          'Mix',
-          intTemplateNode(16000),
-          rgbNode(config.baseColor),
-          rgbNode(brighten(config.baseColor, 0.6)),
-        ),
-        rawNode('White'),
-      );
+      return motion.nebula(config.baseColor, (colors, cycles, seconds) => bandsNode(config, colors, cycles, seconds));
+
+    case 'automata':
+      return motion.automata(config.baseColor, (config.generationSpeed as number | undefined) ?? 8);
+
+    case 'rollingStar':
+      return motion.rollingStar(config.baseColor);
+
+    case 'fury':
+      return motion.fury(config.baseColor, config.gradientEnd);
+
+    case 'kyberDial':
+      return motion.kyberDial(config.baseColor);
+
+    case 'soundMeter':
+      return motion.soundMeter(config.baseColor, config.edgeColor);
+
+    case 'storm':
+      return motion.storm(config.baseColor);
+
+    case 'resonance':
+      return motion.resonance(config.baseColor);
+
+    case 'heartbeat':
+      return motion.heartbeat(config.baseColor);
 
     default:
       // Default to stable style

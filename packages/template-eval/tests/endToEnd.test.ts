@@ -142,44 +142,13 @@ describe('end-to-end template evaluation', () => {
   });
 
   describe('InOutTrL ignition/retraction wrapper', () => {
-    // ── Regression test for fix/blade-canvas-render-loop-regression ──
-    //
-    // Pre-fix this test expected `{255, 255, 255}` because InOutTrL's
-    // stable-on branch returned WHITE intending to encode "alpha = 255 =
-    // blade fully visible". But the Layers compositor uses
-    // alphaBlend(base, layer, alpha) which reduces to pure WHITE when
-    // layer color is white and alpha is 255 — so every blade rendered
-    // through `Layers<base, ..., InOutTrL>` turned pure white the moment
-    // the ignition transition latched. Hardware Preview (codegen →
-    // template-eval) hit this path on every preset.
-    //
-    // The fix makes InOutTrL a no-op in the per-frame render — the
-    // visible ignition / retraction wipe is owned by BladeCanvas via
-    // `engine.extendProgress`, and the engine never invokes template-eval
-    // when the blade is fully OFF. So the correct stable-on output is
-    // BLACK (colorAlpha = 0 → Layers skips the blend → composition below
-    // shines through unchanged).
-    it('returns transparent (BLACK with alpha 0) when blade is on and stable', () => {
+    // The engine draws ignition and retraction (see `delegatesIgnitionMask`).
+    // This layer once painted its own mask color, which turned every blade
+    // white, so it must stay invisible.
+    it.each([true, false])('is invisible with the blade on: %s', (isOn) => {
       const tmpl = evaluateTemplateString('InOutTrL<TrInstant, TrInstant>');
-      const effects = new EffectManager();
-
-      tmpl.run(makeState({ isOn: false, timeMs: 0 }), effects);
-      tmpl.run(makeState({ isOn: true, timeMs: 100 }), effects);
-      tmpl.run(makeState({ isOn: true, timeMs: 200 }), effects);
-
-      const c = tmpl.getColor(72);
-      // BLACK so colorAlpha(c) = 0 → Layers skips this layer.
-      expect(c).toEqual({ r: 0, g: 0, b: 0 });
-    });
-
-    it('returns black when blade is off', () => {
-      const tmpl = evaluateTemplateString('InOutTrL<TrInstant, TrInstant>');
-      const effects = new EffectManager();
-
-      tmpl.run(makeState({ isOn: false, timeMs: 0 }), effects);
-
-      const c = tmpl.getColor(72);
-      expect(c).toEqual({ r: 0, g: 0, b: 0 });
+      tmpl.run(makeState({ isOn, timeMs: 100 }), new EffectManager());
+      expect(tmpl.getColor(72)).toEqual({ r: 0, g: 0, b: 0, a: 0 });
     });
 
     it('does NOT obliterate the underlying base color when used as the last layer in Layers<>', () => {
