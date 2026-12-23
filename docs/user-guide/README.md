@@ -1,8 +1,13 @@
 # KyberStation User Guide
 
-Welcome. This is where you'll find walkthroughs, recipes, and tips for designing your saber in KyberStation.
+The guides are on the website:
 
-The guide is written for saber builders and cosplayers first, engineers second. If something's jargon-heavy, let us know.
+- [Your first blade](https://kenkoller.github.io/KyberStation/docs/first-blade): pick a blade, change it, save it and share it
+- [Put it on your saber](https://kenkoller.github.io/KyberStation/docs/on-your-saber): which saber you have, and which way fits
+- [Go further](https://kenkoller.github.io/KyberStation/docs/advanced): layers, motion, gestures and code
+- [Reference](https://kenkoller.github.io/KyberStation/docs): styles, effects, shortcuts and fixes, with a search
+
+This folder has the longer texts about routing and ignitions.
 
 ---
 
@@ -24,12 +29,6 @@ Wire live signals — swing, sound, angle, time, clash — to any blade paramete
 ## Other topics
 
 - [Ignition Styles](./ignitions.md) — picking the visual choreography for blade-on
-- Landing Page Tour *(coming soon)*
-- Editor Tour *(coming soon)*
-- Flash to Saber *(coming soon)*
-- Share & Gallery *(coming soon)*
-- Sound Fonts & Presets *(coming soon)*
-- Saber Profiles & SD Cards *(coming soon)*
 
 ---
 

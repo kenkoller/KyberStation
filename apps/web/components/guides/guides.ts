@@ -22,5 +22,7 @@ export const GUIDES = [
 
 export type GuideSlug = (typeof GUIDES)[number]['slug'];
 
+export const guideHref = (slug: GuideSlug) => `/docs/${slug}`;
+
 export const FLASH_GUIDE_URL = 'https://github.com/kenkoller/KyberStation/blob/main/docs/FLASH_GUIDE.md';
 export const ISSUES_URL = 'https://github.com/kenkoller/KyberStation/issues';

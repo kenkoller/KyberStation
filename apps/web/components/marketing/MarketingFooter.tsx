@@ -29,7 +29,7 @@ export const PRIMARY_LINKS: readonly FooterLink[] = [
 /**
  * Shared marketing footer. Used by both the landing page and the
  * marketing sub-routes (`/features`, `/showcase`, `/changelog`,
- * `/community`, `/faq`). Tone matches `docs/LAUNCH_PLAN.md` — humble,
+ * `/community`, `/faq`, `/docs`). Tone matches `docs/LAUNCH_PLAN.md` — humble,
  * clear about the GPL-3.0 ProffieOS aggregate-work boundary, and
  * explicit that nothing here is affiliated with Lucasfilm.
  */

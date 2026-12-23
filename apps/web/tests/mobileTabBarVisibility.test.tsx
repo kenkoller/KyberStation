@@ -104,3 +104,11 @@ describe('MobileTabBar — visibility', () => {
     });
   });
 });
+
+describe('MobileTabBar — active tab', () => {
+  it('marks Docs on the guides too', () => {
+    mockState.pathname = '/docs/first-blade';
+    const html = renderToStaticMarkup(createElement(MobileTabBar));
+    expect(html).toMatch(/<a(?=[^>]*aria-current="page")[^>]*href="\/docs"/);
+  });
+});

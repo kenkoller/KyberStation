@@ -11,20 +11,21 @@ export const NAV_LINKS: readonly NavLink[] = [
   { href: '/changelog', label: 'Changelog' },
   { href: '/community', label: 'Community' },
   { href: '/faq', label: 'FAQ' },
+  { href: '/docs', label: 'Docs' },
 ] as const;
 
 interface MarketingHeaderProps {
   /** Slug of the page that's currently active (e.g. "features"). */
-  active?: 'features' | 'showcase' | 'changelog' | 'community' | 'faq';
+  active?: 'features' | 'showcase' | 'changelog' | 'community' | 'faq' | 'docs';
 }
 
 /**
  * Shared header for marketing pages (`/features`, `/showcase`,
- * `/changelog`, `/community`, `/faq`). The landing route (`/`) renders
+ * `/changelog`, `/community`, `/faq`, `/docs`). The landing route (`/`) renders
  * its own inline hero instead.
  *
  * Visual language: matches the landing — Orbitron wordmark on the
- * left, four sub-route nav links + an "Open Editor" CTA on the right.
+ * left, the sub-route nav links + an "Open Editor" CTA on the right.
  * Mobile collapses the sub-route links into a horizontal scroll row
  * directly under the wordmark.
  */

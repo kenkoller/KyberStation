@@ -8,8 +8,10 @@
 // A click on a card opens `GalleryDetailModal`; it does NOT load the preset,
 // which would replace unsaved work. Loading happens only from the modal.
 
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ALL_PRESETS, type Preset } from '@kyberstation/presets';
+import { guideHref } from '@/components/guides/guides';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { GALLERY_SHELVES, presetsById } from '@/lib/galleryShelves';
@@ -229,9 +231,17 @@ function GalleryToolbar({
             </span>
           </>
         ) : (
-          <button type="button" className={BUTTON} onClick={onShowAll} data-testid="gallery-see-all">
-            See all {ALL_PRESETS.length}
-          </button>
+          <>
+            <button type="button" className={BUTTON} onClick={onShowAll} data-testid="gallery-see-all">
+              See all {ALL_PRESETS.length}
+            </button>
+            <Link
+              href={guideHref('first-blade')}
+              className="ml-auto inline-flex min-h-9 items-center px-2 text-ui-sm text-text-secondary underline underline-offset-4 hover:text-text-primary"
+            >
+              Guide
+            </Link>
+          </>
         )}
       </div>
 

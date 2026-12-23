@@ -24,7 +24,7 @@ Design and visualize blade styles for many boards. Export ProffieOS `config.h` f
 
 > **Still a beta.** KyberStation is a **design tool first**: visual editor + simulator + ProffieOS code generator. To flash a generated config to a real Proffieboard, use the documented `dfu-util` workflow in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md). The in-browser WebUSB FlashPanel is experimental; see the Flash section below.
 
-**Docs:** [User Guide](docs/user-guide/README.md) · [Flash Guide](docs/FLASH_GUIDE.md) · [Hardware compatibility](docs/HARDWARE_COMPATIBILITY.md) · [Changelog](CHANGELOG.md)
+**Docs:** [Your first blade](https://kenkoller.github.io/KyberStation/docs/first-blade) · [Put it on your saber](https://kenkoller.github.io/KyberStation/docs/on-your-saber) · [Go further](https://kenkoller.github.io/KyberStation/docs/advanced) · [Reference](https://kenkoller.github.io/KyberStation/docs) · [Routing](docs/user-guide/README.md) · [Flash Guide](docs/FLASH_GUIDE.md) · [Hardware compatibility](docs/HARDWARE_COMPATIBILITY.md) · [Changelog](CHANGELOG.md)
 
 ## Features
 
@@ -74,7 +74,7 @@ Design and visualize blade styles for many boards. Export ProffieOS `config.h` f
 2. Drop it into a ProffieOS source tree, point `ProffieOS.ino` at it, compile with `arduino-cli`.
 3. Take `ProffieOS.ino.dfu` from the build folder (not the `.iap`, which won't boot), enter DFU mode, **back up your existing firmware**, flash with `dfu-util`.
 
-Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, Saberbay), and recovery procedure live in [FLASH_GUIDE.md](docs/FLASH_GUIDE.md). For per-chassis compatibility status (which vendor sabers are bench-confirmed vs TBD vs known-not-working under each delivery path), see the public [hardware compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) — community-PR-able as more boards get tested. **89sabers V3.9-BT owners:** see [`docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md`](docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md) — custom firmware has not booted on this chassis in 11 bench attempts. We now think our own flashing recipe was at fault (see [FLASH_GUIDE §11](docs/FLASH_GUIDE.md#11-vendor-customized-boards)), but that hasn't been re-tested, so the runtime-preset Card Writer stays the recommended workflow.
+Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, Saberbay), and recovery procedure live in [FLASH_GUIDE.md](docs/FLASH_GUIDE.md). For per-chassis compatibility status (which vendor sabers are bench-confirmed vs TBD vs known-not-working under each delivery path), see the public [hardware compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) — community-PR-able as more boards get tested. **89sabers V3.9-BT owners:** see [`docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md`](docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md) — custom firmware works on this chassis since 2026-12-23 (one board tested; the 11 earlier failures came from our own flashing recipe, see [FLASH_GUIDE §11](docs/FLASH_GUIDE.md#11-vendor-customized-boards)). The runtime-preset Card Writer is easier, keeps the factory firmware, and stays the recommended workflow.
 
 **WebUSB FlashPanel (experimental, v1.0):**
 - KyberStation also includes a one-click in-browser WebUSB FlashPanel.
