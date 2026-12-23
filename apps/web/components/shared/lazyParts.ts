@@ -30,7 +30,7 @@ export const SettingsModal = lazyPart(
 
 export const CardWriterModal = lazyPart(
   () => import('@/components/editor/CardWriterModal').then((m) => openAfterMount(m.CardWriterModal)),
-  { name: 'the SD card writer', as: 'dialog', onClose: (p) => p.onClose() },
+  { name: 'the export steps', as: 'dialog', onClose: (p) => p.onClose() },
 );
 
 export const FlashPanelModal = lazyPart(
