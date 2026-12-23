@@ -54,6 +54,7 @@ import {
 import { generateStyleCode } from '@kyberstation/codegen';
 import { playUISound } from '@/lib/uiSounds';
 import { useCommitCeremony, phaseToStage } from '@/hooks/useCommitCeremony';
+import { DeckEditor } from './DeckEditor';
 
 // ─── Preset Registry ───
 // Same presets used in PresetBrowser, kept minimal here for the card writer.
@@ -280,6 +281,16 @@ export function CardWriter() {
       listPresets().map((p) => ({ ...p, config: boostConfigColors(p.config, colorBoost) })),
     [listPresets, colorBoost],
   );
+
+  /** What the deck editor can put on a preset: the open design, then the list. */
+  const deckDesigns = useMemo((): ExportPreset[] => {
+    const open = {
+      name: config.name ?? 'Custom Style',
+      config: boostConfigColors(config, colorBoost),
+      fontName: '',
+    };
+    return resolvedEntries ? [open, ...buildExportPresets()] : [open];
+  }, [config, colorBoost, resolvedEntries, buildExportPresets]);
 
   // ─── Runtime style fidelity (custom-styles mode) ───
   // Same mapping the export uses (mapBladeConfigToRuntimeStyle), so each
@@ -948,6 +959,10 @@ export function CardWriter() {
           </p>
         )}
       </div>
+
+      {boardId === 'proffie_runtime' && supportsFileSystemAccess() && (
+        <DeckEditor designs={deckDesigns} disabled={isWorking} />
+      )}
 
       {/* Runtime-preset blade-style source. Only surfaced for
           proffie_runtime. "Keep factory blade styles" (builtin N M) is the

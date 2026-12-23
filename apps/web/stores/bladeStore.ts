@@ -14,7 +14,7 @@ import { DEFAULT_TOPOLOGY } from '@kyberstation/engine';
 type BladeConfigPlusModulation = BladeConfig & { modulation?: ModulationPayload };
 
 // Default config matching the prototype's Obi-Wan ANH preset
-const DEFAULT_CONFIG: BladeConfigPlusModulation = {
+export const DEFAULT_CONFIG: BladeConfigPlusModulation = {
   name: 'Obi-Wan ANH',
   baseColor: { r: 0, g: 140, b: 255 },
   clashColor: { r: 255, g: 255, b: 255 },
