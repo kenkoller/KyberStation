@@ -22,7 +22,7 @@
     "g": 200,
     "r": 255
   },
-  "name": "LightPainter",
+  "name": "Light Painter",
   "retraction": "standard",
   "retractionMs": 500,
   "shimmer": 0,

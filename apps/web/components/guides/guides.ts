@@ -1,0 +1,26 @@
+/** The guides, in reading order. */
+export const GUIDES = [
+  {
+    slug: 'first-blade',
+    title: 'Your first blade',
+    minutes: 5,
+    summary: 'Pick a blade, swing it, make it yours, then save and share it. You don’t need a saber.',
+  },
+  {
+    slug: 'on-your-saber',
+    title: 'Put it on your saber',
+    minutes: 15,
+    summary: 'Find out which saber you have, choose between SD card and firmware, and fix common problems.',
+  },
+  {
+    slug: 'advanced',
+    title: 'Go further',
+    minutes: 20,
+    summary: 'Layers, motion, gestures, importing a config, and how the exported code works.',
+  },
+] as const;
+
+export type GuideSlug = (typeof GUIDES)[number]['slug'];
+
+export const FLASH_GUIDE_URL = 'https://github.com/kenkoller/KyberStation/blob/main/docs/FLASH_GUIDE.md';
+export const ISSUES_URL = 'https://github.com/kenkoller/KyberStation/issues';
