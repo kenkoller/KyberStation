@@ -57,6 +57,7 @@ import {
   type ContinuityFilter,
 } from './galleryAB.types';
 import { GalleryDetailModal } from './GalleryDetailModal';
+import { MyPresetsRow } from './MyPresetsRow';
 
 export function GalleryGridView(): JSX.Element {
   const [filters, setFilters] = useState<GalleryFilters>(DEFAULT_FILTERS);
@@ -84,6 +85,7 @@ export function GalleryGridView(): JSX.Element {
         className="flex-1 min-h-0 overflow-y-auto"
         data-testid="gallery-grid-scroll"
       >
+        <MyPresetsRow />
         {filtered.length === 0 ? (
           <div
             className="px-3 py-12 flex flex-col items-center justify-center gap-2 text-center"
