@@ -49,6 +49,18 @@ function resolveTab(v: string): ActiveTab | null {
 }
 
 /**
+ * Drops one parameter from the address without a navigation. In a production
+ * build `router.replace` remounts this page, which then takes a visitor from a
+ * link for a plain visit and starts first-run setup.
+ */
+function stripParam(name: string) {
+  const live = new URLSearchParams(window.location.search);
+  live.delete(name);
+  const query = live.toString();
+  window.history.replaceState(null, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash);
+}
+
+/**
  * Editor entry point.
  *
  * Orchestrates the launch sequence:
@@ -88,12 +100,8 @@ function EditorPageContent() {
       useBladeStore.getState().loadPreset(preset.config as BladeConfig);
     }
     // Strip the param regardless — stale ids shouldn't poison future loads.
-    const next = new URLSearchParams(searchParams.toString());
-    next.delete('preset');
-    const query = next.toString();
-    router.replace(query ? `/editor?${query}` : '/editor', { scroll: false });
-    // searchParams is a stable reference in app router; safe to depend on.
-  }, [searchParams, router]);
+    stripParam('preset');
+  }, [searchParams]);
 
   // After the share-link and preset effects, so either of those wins.
   useDesignAutosave();
@@ -123,15 +131,8 @@ function EditorPageContent() {
     if (resolved) {
       useUIStore.getState().setActiveTab(resolved);
     }
-    // Strip the param whether valid or not — prevents stale values from
-    // re-firing on refresh. Read from `window.location.search` rather than
-    // the (possibly stale) `searchParams` snapshot so we don't clobber
-    // writes made by other effects that already ran this cycle (e.g.
-    // `useSharedConfig` stripping `?s=<glyph>` via `history.replaceState`).
-    const live = new URLSearchParams(window.location.search);
-    live.delete('tab');
-    const query = live.toString();
-    router.replace(query ? `/editor?${query}` : '/editor', { scroll: false });
+    // Strip the param whether valid or not, so a refresh doesn't re-fire it.
+    stripParam('tab');
   }, [searchParams, router]);
 
   // ── Splash ──────────────────────────────────────────────────────────────────
