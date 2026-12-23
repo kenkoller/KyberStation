@@ -109,7 +109,7 @@ export function ItemRow({ name, color, shown, open, onOpen, onShown, onUp, onDow
         <button type="button" className={ICON} role="switch" aria-checked={shown} onClick={onShown}
           aria-label={`${name} on`} title={shown ? 'Turn off' : 'Turn on'}>{shown ? '◉' : '○'}</button>
         <button type="button" onClick={onOpen} aria-expanded={open} aria-controls={id}
-          className={`flex flex-1 basis-[calc(100%-36px)] sm:basis-0 min-w-0 min-h-[32px] items-center gap-2 text-left text-ui-sm ${shown ? 'text-text-primary' : 'text-text-muted line-through'}`}>
+          className={`flex flex-1 basis-[calc(100%-36px)] sm:basis-0 min-w-0 min-h-[calc(var(--row-h)+6px)] items-center gap-2 text-left text-ui-sm ${shown ? 'text-text-primary' : 'text-text-muted line-through'}`}>
           {color && <span aria-hidden className="w-3 h-3 shrink-0 rounded-full border border-border-light" style={{ backgroundColor: toHex(color) }} />}
           <span className="min-w-0">{name}</span>
         </button>

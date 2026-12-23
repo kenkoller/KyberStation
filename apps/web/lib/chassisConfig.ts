@@ -6,15 +6,16 @@ import {
   padPresetStyles,
   profileToConfigOptions,
 } from '@kyberstation/hardware-profiles';
+import { resolveProp, type PropChoice } from './propFiles';
 import { setTapThresholdInConfig } from './tapSensitivity';
 
 const CUSTOM_PASTE_PROFILE_ID = 'custom-paste';
+const EDIT_MODE = 'FETT263_EDIT_MODE_MENU';
 
-export interface ChassisConfigSource {
+export interface ChassisConfigSource extends PropChoice {
   hardwareProfileId?: string;
   customPasteConfig?: string;
   editMode?: boolean;
-  gestureDefines?: string[];
   /** The user's tap sensitivity; leave unset for the chassis's own value. */
   tapThresholdG?: number;
 }
@@ -40,7 +41,7 @@ export function buildChassisConfigFile(
   source: ChassisConfigSource,
   presets: PresetEntry[],
 ): string | null {
-  const { hardwareProfileId, customPasteConfig, editMode, gestureDefines = [], tapThresholdG } = source;
+  const { hardwareProfileId, customPasteConfig, editMode, tapThresholdG } = source;
 
   // Custom-paste passthrough: splice in KyberStation's presets[] only and
   // preserve everything else verbatim (CONFIG_TOP, BladeConfig, prop
@@ -63,11 +64,18 @@ export function buildChassisConfigFile(
 
   const options: ConfigOptions = profileToConfigOptions(profile, presets);
   if (tapThresholdG !== undefined) options.clashThresholdG = tapThresholdG;
-  const defines = [...(options.fett263Defines ?? [])];
-  if (editMode && !defines.includes('FETT263_EDIT_MODE_MENU')) {
-    defines.push('FETT263_EDIT_MODE_MENU');
-  }
-  defines.push(...gestureDefines);
-  if (defines.length > 0) options.fett263Defines = defines;
-  return buildConfigFile(options);
+  return buildConfigFile({ ...options, ...propOptions(source, profile, editMode) });
+}
+
+/** The prop part of `ConfigOptions`: which file, its defines, and what was left out. */
+export function propOptions(
+  choice: PropChoice,
+  profile?: Parameters<typeof resolveProp>[1],
+  editMode?: boolean,
+): Pick<ConfigOptions, 'propFile' | 'fett263Defines' | 'propNotes'> {
+  const { prop, header, defines, notes } = resolveProp(choice, profile);
+  const propDefines = [...defines];
+  // Edit Mode is a menu of the Fett263 prop; no other prop has it.
+  if (editMode && prop?.id === 'fett263' && !propDefines.includes(EDIT_MODE)) propDefines.push(EDIT_MODE);
+  return { propFile: header, fett263Defines: propDefines.length > 0 ? propDefines : undefined, propNotes: notes };
 }

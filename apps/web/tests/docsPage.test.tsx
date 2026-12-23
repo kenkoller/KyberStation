@@ -126,10 +126,10 @@ describe('what the reference says', () => {
   });
 
   it('is right about which style sliders are exported', () => {
-    const exported = Object.entries(STYLE_PARAMS)
-      .filter(([style, params]) => params.some((p) => code({ style, [p.key]: p.min }) !== code({ style, [p.key]: p.max })))
-      .map(([style]) => style);
-    expect(exported.sort()).toEqual(['aurora', 'prism', 'sithFlicker', 'tempoLock']);
+    const dead = Object.entries(STYLE_PARAMS).flatMap(([style, params]) =>
+      params.filter((p) => code({ style, [p.key]: p.min }) === code({ style, [p.key]: p.max })).map((p) => `${style} ${p.key}`),
+    );
+    expect(dead).toEqual([]);
   });
 
   it('uses no em dashes', () => {

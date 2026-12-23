@@ -5,6 +5,7 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 import { useUIStore } from '@/stores/uiStore';
 import { SaveDialog } from '@/components/simple/SaveDialog';
+import { importCoverage } from '@/lib/import/importCoverage';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 
 /**
@@ -94,6 +95,17 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
     },
     [userPresets, loadPreset],
   );
+
+  // What converting would drop, shown before it happens. Null: not asked yet.
+  const [lost, setLost] = useState<string[] | null>(null);
+  useEffect(() => setLost(null), [importedRawCode]);
+
+  const askToConvert = () => {
+    if (!importedRawCode) return;
+    const coverage = importCoverage(importedRawCode, config);
+    if (coverage.same) handleConvert();
+    else setLost(coverage.lost);
+  };
 
   const handleConvert = useCallback(() => {
     convertImportToNative();
@@ -279,7 +291,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
           </button>
           <button
             type="button"
-            onClick={handleConvert}
+            onClick={askToConvert}
             className="touch-target px-3 py-1.5 rounded-interactive text-ui-xs font-medium border focus-visible:ring-2 focus-visible:ring-accent transition-colors"
             style={{
               background: 'rgb(var(--badge-creative) / 0.18)',
@@ -292,6 +304,38 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
           </button>
         </div>
       </div>
+      {lost && (
+        <div role="alert" className="mt-3 pt-3 border-t border-border-subtle space-y-2 text-ui-sm text-text-primary">
+          <p>
+            {lost.length > 0
+              ? 'Converting loses parts of this style, and the blade will look or react differently. KyberStation can’t rebuild these:'
+              : 'Converting rebuilds this style with KyberStation’s own numbers, so the blade can look or react a little differently.'}
+          </p>
+          {lost.length > 0 && (
+            <p className="font-mono text-ui-xs text-text-secondary break-words">
+              {lost.slice(0, 12).join(', ')}
+              {lost.length > 12 && ` and ${lost.length - 12} more`}
+            </p>
+          )}
+          <p className="text-text-secondary">You can&rsquo;t get the original code back from here, so save the preset first.</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setLost(null)}
+              className="min-h-8 px-3 rounded-interactive border border-accent text-accent bg-accent-dim text-ui-sm"
+            >
+              Keep the original code
+            </button>
+            <button
+              type="button"
+              onClick={handleConvert}
+              className="min-h-8 px-3 rounded-interactive border border-border-light text-ui-sm text-text-primary"
+            >
+              Convert anyway
+            </button>
+          </div>
+        </div>
+      )}
       {saving && <SaveDialog onClose={() => setSaving(false)} onSaved={handleSaved} />}
     </div>
   );

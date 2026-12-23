@@ -26,6 +26,7 @@ import { useEditorLevelStore } from '@/stores/editorLevelStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { Choice, Group } from './parts';
 import styles from './SimpleEditor.module.css';
+import { propChoice } from '@/lib/propFiles';
 
 export function SaberPanel() {
   const config = useBladeStore((s) => s.config);
@@ -41,7 +42,7 @@ export function SaberPanel() {
 
   const downloadConfig = () => {
     rememberSaber(saber);
-    const file = buildSettingsFile([design], { gestureDefines: config.gestureDefines as string[] | undefined });
+    const file = buildSettingsFile([design], propChoice(config));
     if (!file) {
       toast.error("This saber isn't fully set up. Open Advanced, then Output, to finish it.");
       return;

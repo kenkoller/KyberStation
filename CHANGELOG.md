@@ -21,6 +21,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The old Layers page was connected to nothing, including its bypass, mute, solo and SmoothSwing settings. The new one replaces it.
 
+### Nothing half-finished in Advanced (2026-12-23)
+
+#### Added
+
+- **Choose your prop file.** Six ProffieOS props with their switches and a map of what each button does. The choice goes into config.h.
+- White-hot clashes, Darksaber in Blade Style, and contrast, color-blind and text size settings on a computer.
+
+#### Changed
+
+- The own sliders of Fire, Plasma Storm, Gradient, Pulse, Unstable and Blade Charge reach the saber. 20 gallery blades already used them and now look as designed.
+- Importing code shows how much was recognized, and Convert to Native asks before anything is lost.
+
+#### Fixed
+
+- Imported styles keep their Shimmer. The HW button is no longer cut off.
+
+#### Removed
+
+- Plasma's Frequency slider, seven Fett263 switches ProffieOS doesn't have, and three settings that did nothing.
+
 ### Advanced sliders that work (2026-12-23)
 
 #### Added

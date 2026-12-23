@@ -57,6 +57,7 @@ import { generateStyleCode } from '@kyberstation/codegen';
 import { playUISound } from '@/lib/uiSounds';
 import { useCommitCeremony, phaseToStage } from '@/hooks/useCommitCeremony';
 import { DeckEditor } from './DeckEditor';
+import { propChoice } from '@/lib/propFiles';
 
 // ─── Preset Registry ───
 // Same presets used in PresetBrowser, kept minimal here for the card writer.
@@ -228,9 +229,9 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       customPasteConfig: profile?.customPasteConfig,
       tapThresholdG: profile?.tapThresholdG,
       editMode,
-      gestureDefines: config.gestureDefines as string[] | undefined,
+      ...propChoice(config),
     };
-  }, [activeProfileId, profiles, editMode, config.gestureDefines]);
+  }, [activeProfileId, profiles, editMode, config]);
   const chassisGuidance = chassis ? getDeliveryGuidance(chassis) : null;
   const runtimeNumBlades: 1 | 2 | 3 | 4 = chassis?.numBlades ?? 1;
 

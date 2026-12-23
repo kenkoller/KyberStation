@@ -1,9 +1,7 @@
 // ─── Blade-style catalog — Sidebar A/B v2 Phase 2 ──────────────────────
 //
-// Shared between BladeStyleColumnA (the 29-row list) and BladeStyleColumnB
-// (the deep-editor header). Mirrors the `BLADE_STYLES` array that legacy
-// `StylePanel.tsx` keeps inline; if a new style ships, both lists need to
-// grow together.
+// Shared by BladeStyleColumnA (the list), BladeStyleColumnB (the deep-editor
+// header) and StylePanel (phones).
 //
 // Kept alongside the column components rather than promoted to /lib
 // because it's the single source of truth for ONE feature (the A/B
@@ -82,14 +80,15 @@ export const BLADE_STYLES: ReadonlyArray<BladeStyleCatalogEntry> = [
   { id: 'sithFlicker',    label: 'Sith Flicker',    desc: 'Vader / Inquisitor unstable flicker' },
   { id: 'bladeCharge',    label: 'Blade Charge',    desc: 'Energy pools to tip on swing' },
   { id: 'tempoLock',      label: 'Tempo Lock',      desc: 'BPM-locked rhythmic pulse' },
+  { id: 'darksaber',      label: 'Darksaber',       desc: 'Black blade, white at the hilt and tip' },
   ...INTERACTIVE_STYLES,
 ];
 
 // ─── Style-specific parameter defs ─────────────────────────────────────
 //
-// Mirrors the inline `STYLE_PARAMS` table in legacy `StylePanel.tsx`. Same
-// shape (key / label / min / max / step / defaultValue) so consumers can
-// drop in either source and the rendered slider grid is identical.
+// Every slider reaches the exported code: `buildBaseStyle` in
+// packages/codegen/src/ASTBuilder.ts reads the same keys. `defaultValue` is
+// what the code uses while the slider has not been moved.
 
 export interface StyleParamDef {
   key: string;
@@ -102,28 +101,28 @@ export interface StyleParamDef {
 
 export const STYLE_PARAMS: Record<string, StyleParamDef[]> = {
   fire: [
-    { key: 'fireSize',   label: 'Fire Size',   min: 0, max: 1, step: 0.05, defaultValue: 0.5 },
-    { key: 'sparkRate',  label: 'Spark Rate',  min: 0, max: 1, step: 0.05, defaultValue: 0.3 },
-    { key: 'heatSpread', label: 'Heat Spread', min: 0, max: 1, step: 0.05, defaultValue: 0.5 },
+    { key: 'fireSize',   label: 'Flame Height', min: 0, max: 1, step: 0.1,  defaultValue: 0.5 },
+    { key: 'sparkRate',  label: 'Sparks',       min: 0, max: 1, step: 0.05, defaultValue: 0.3 },
+    // The saber moves flames a whole number of LEDs at a time: five speeds.
+    { key: 'heatSpread', label: 'Flame Speed',  min: 0, max: 1, step: 0.25, defaultValue: 0.5 },
   ],
   aurora: [
     { key: 'waveCount',  label: 'Wave Count',  min: 1, max: 8, step: 1,   defaultValue: 3 },
     { key: 'driftSpeed', label: 'Drift Speed', min: 0, max: 2, step: 0.1, defaultValue: 0.5 },
   ],
   plasma: [
-    { key: 'frequency',  label: 'Frequency',   min: 0.5, max: 5, step: 0.1, defaultValue: 1 },
-    { key: 'phaseSpeed', label: 'Phase Speed', min: 0,   max: 3, step: 0.1, defaultValue: 1 },
+    { key: 'phaseSpeed', label: 'Flow Speed', min: 0.2, max: 3, step: 0.2, defaultValue: 1 },
   ],
   prism: [
     { key: 'facets',         label: 'Facets',         min: 2, max: 12, step: 1,   defaultValue: 6 },
     { key: 'rotationSpeed',  label: 'Rotation Speed', min: 0, max: 5,  step: 0.1, defaultValue: 1 },
   ],
   gradient: [
-    { key: 'gradientSpeed', label: 'Scroll Speed', min: 0, max: 3, step: 0.1, defaultValue: 0.5 },
+    { key: 'gradientSpeed', label: 'Scroll Speed', min: 0, max: 3, step: 0.1, defaultValue: 0 },
   ],
   pulse: [
     { key: 'pulseSpeed',     label: 'Pulse Speed',     min: 0.5, max: 5, step: 0.1,  defaultValue: 1 },
-    { key: 'pulseMinBright', label: 'Min Brightness',  min: 0,   max: 1, step: 0.05, defaultValue: 0.3 },
+    { key: 'pulseMinBright', label: 'Min Brightness',  min: 0,   max: 1, step: 0.05, defaultValue: 1 },
   ],
   unstable: [
     { key: 'flicker', label: 'Flicker Intensity', min: 0, max: 1, step: 0.05, defaultValue: 0.5 },
@@ -135,7 +134,7 @@ export const STYLE_PARAMS: Record<string, StyleParamDef[]> = {
     { key: 'flickerMinBright', label: 'Min Brightness',    min: 0, max: 0.3, step: 0.01, defaultValue: 0.1 },
   ],
   bladeCharge: [
-    { key: 'chargeExponent', label: 'Tip Pooling',  min: 1,   max: 3, step: 0.1,  defaultValue: 1.5 },
+    { key: 'chargeExponent', label: 'Tip Pooling',  min: 1,   max: 3, step: 0.1,  defaultValue: 1 },
     { key: 'chargeBoost',    label: 'Charge Boost', min: 0.1, max: 1, step: 0.05, defaultValue: 0.6 },
   ],
   tempoLock: [

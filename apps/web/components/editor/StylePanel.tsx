@@ -2,7 +2,7 @@
 // Note: color editing (4 channels + HSL/RGB/hex picker + harmony +
 // GradientBuilder + GradientMixer) lives in ColorPanel (sidebar →
 // Design → Color). ParameterBank (7 quick + 7 grouped sliders)
-// lives in Inspector → TUNE tab. StylePanel is purely the 29-style
+// lives in Inspector → TUNE tab. StylePanel is purely the style
 // picker + style-specific UI per docs/SIDEBAR_IA_AUDIT_2026-04-27.md
 // §6 dedup.
 import { useMemo } from 'react';
@@ -17,83 +17,7 @@ import { CollapsibleSection } from '@/components/shared/CollapsibleSection';
 import { ScrubField } from '@/components/shared/ScrubField';
 import { MiniGalleryPicker } from '@/components/shared/MiniGalleryPicker';
 import { getStyleThumbnail } from '@/lib/styleThumbnails';
-import { INTERACTIVE_STYLES } from './blade-style/styleCatalog';
-
-const BLADE_STYLES = [
-  { id: 'stable', label: 'Stable', desc: 'Classic solid blade' },
-  { id: 'unstable', label: 'Unstable', desc: 'Kylo Ren crackling energy' },
-  { id: 'fire', label: 'Fire', desc: 'Flame-like animated blade' },
-  { id: 'pulse', label: 'Pulse', desc: 'Rhythmic energy pulse' },
-  { id: 'rotoscope', label: 'Rotoscope', desc: 'Film-accurate OT shimmer' },
-  { id: 'gradient', label: 'Gradient', desc: 'Multi-color gradient blend' },
-  { id: 'photon', label: 'Photon Blade', desc: 'Particle stream effect' },
-  { id: 'plasma', label: 'Plasma Storm', desc: 'Chaotic plasma arcs' },
-  { id: 'crystalShatter', label: 'Crystal Shatter', desc: 'Fractured kyber effect' },
-  { id: 'aurora', label: 'Aurora', desc: 'Northern lights shimmer' },
-  { id: 'cinder', label: 'Cinder', desc: 'Dying ember trail' },
-  { id: 'prism', label: 'Prism', desc: 'Rainbow refraction' },
-  { id: 'dataStream', label: 'Data Stream', desc: 'Traveling data packets' },
-  { id: 'gravity', label: 'Gravity', desc: 'Accelerometer-driven pooling' },
-  { id: 'ember', label: 'Ember', desc: 'Rising ember particles' },
-  { id: 'automata', label: 'Automata', desc: 'Cells switching on and off' },
-  { id: 'helix', label: 'Helix', desc: 'Double helix sine waves' },
-  { id: 'candle', label: 'Candle', desc: 'Fbm flicker with gust events' },
-  { id: 'shatter', label: 'Shatter', desc: 'Independent shard pulses' },
-  { id: 'neutron', label: 'Neutron', desc: 'Bouncing particle with trail' },
-  { id: 'torrent', label: 'Torrent', desc: 'Rushing energy torrent' },
-  { id: 'moire', label: 'Moiré', desc: 'Moiré interference pattern' },
-  { id: 'cascade', label: 'Cascade', desc: 'Cascading energy waves' },
-  { id: 'vortex', label: 'Vortex', desc: 'Swirling vortex effect' },
-  { id: 'nebula', label: 'Nebula', desc: 'Cosmic nebula clouds' },
-  { id: 'tidal', label: 'Tidal', desc: 'Tidal wave oscillation' },
-  { id: 'mirage', label: 'Mirage', desc: 'Heat shimmer mirage' },
-  { id: 'painted', label: 'Painted', desc: 'Hand-painted blade colors' },
-  { id: 'imageScroll', label: 'Image Scroll', desc: 'Scroll an image for light painting' },
-  ...INTERACTIVE_STYLES,
-];
-
-// ─── Style-Specific Parameter Definitions ───
-
-interface StyleParamDef {
-  key: string;
-  label: string;
-  min: number;
-  max: number;
-  step: number;
-  defaultValue: number;
-}
-
-const STYLE_PARAMS: Record<string, StyleParamDef[]> = {
-  fire: [
-    { key: 'fireSize', label: 'Fire Size', min: 0, max: 1, step: 0.05, defaultValue: 0.5 },
-    { key: 'sparkRate', label: 'Spark Rate', min: 0, max: 1, step: 0.05, defaultValue: 0.3 },
-    { key: 'heatSpread', label: 'Heat Spread', min: 0, max: 1, step: 0.05, defaultValue: 0.5 },
-  ],
-  aurora: [
-    { key: 'waveCount', label: 'Wave Count', min: 1, max: 8, step: 1, defaultValue: 3 },
-    { key: 'driftSpeed', label: 'Drift Speed', min: 0, max: 2, step: 0.1, defaultValue: 0.5 },
-  ],
-  plasma: [
-    { key: 'frequency', label: 'Frequency', min: 0.5, max: 5, step: 0.1, defaultValue: 1 },
-    { key: 'phaseSpeed', label: 'Phase Speed', min: 0, max: 3, step: 0.1, defaultValue: 1 },
-  ],
-  prism: [
-    { key: 'facets', label: 'Facets', min: 2, max: 12, step: 1, defaultValue: 6 },
-    { key: 'rotationSpeed', label: 'Rotation Speed', min: 0, max: 5, step: 0.1, defaultValue: 1 },
-  ],
-  gradient: [
-    { key: 'gradientSpeed', label: 'Scroll Speed', min: 0, max: 3, step: 0.1, defaultValue: 0.5 },
-  ],
-  pulse: [
-    { key: 'pulseSpeed', label: 'Pulse Speed', min: 0.5, max: 5, step: 0.1, defaultValue: 1 },
-    { key: 'pulseMinBright', label: 'Min Brightness', min: 0, max: 1, step: 0.05, defaultValue: 0.3 },
-  ],
-  unstable: [
-    { key: 'flicker', label: 'Flicker Intensity', min: 0, max: 1, step: 0.05, defaultValue: 0.5 },
-  ],
-  painted: [],
-  imageScroll: [],
-};
+import { BLADE_STYLES, STYLE_PARAMS, type StyleParamDef } from './blade-style/styleCatalog';
 
 function StyleParamSlider({
   param,

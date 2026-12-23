@@ -190,7 +190,7 @@ export function CanvasLayout({
             </div>
           )}
           <PanelHeader
-            title="Blade Preview"
+            title="Blade"
             onToggle={toggleBladePanel}
           >
             <button
@@ -441,17 +441,15 @@ function PanelHeader({
   // in WorkbenchLayout (moved DOWN to top-11 in 1.5e so it no longer
   // competes with this row for horizontal space).
   //
-  // Phase 1.5j: `pr-20` spacer dropped now that the overlay is moved
-  // vertically out of the collision zone. The children row gets the
-  // full horizontal space it needs for the consolidated IGNITE +
-  // effects + view toggles.
+  // The buttons wrap onto a second line when the panel is narrow. They used to
+  // scroll sideways without a scrollbar, which hid HW at 1280 px.
   return (
-    <div className="flex items-center justify-between px-2 h-8 bg-bg-secondary/80 border-b border-border-subtle shrink-0 gap-2">
-      <div className="flex items-center gap-2 min-w-0 overflow-x-auto scrollbar-none">
+    <div className="flex items-center justify-between px-2 py-0.5 min-h-8 bg-bg-secondary/80 border-b border-border-subtle shrink-0 gap-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
         <span className="text-ui-xs text-text-muted uppercase tracking-wider font-medium select-none shrink-0">
           {title}
         </span>
-        <div className="flex items-center gap-1 whitespace-nowrap [&>*]:shrink-0">
+        <div className="flex flex-wrap items-center gap-1 whitespace-nowrap [&_button]:min-h-6 [&_button]:min-w-6">
           {children}
         </div>
       </div>

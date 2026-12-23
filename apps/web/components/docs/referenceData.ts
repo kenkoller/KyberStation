@@ -51,21 +51,16 @@ const STYLE_TEXT: Record<string, string> = {
   imageScroll: 'Shows a picture one column at a time, for photos with a long exposure.',
   sithFlicker: 'The whole blade drops to almost dark, several times a second.',
   bladeCharge: 'The color gathers at the tip as you swing faster.',
+  darksaber: 'Bright at the hilt and the tip, almost black in between. It ignores the blade color.',
   tempoLock: 'Pulses at a tempo you set in beats per minute.',
 };
 
-const DARKSABER: ReferenceItem = {
-  name: 'Darksaber',
-  text: 'Bright at the hilt and the tip, almost black in between. Not in the style list: open a Darksaber from the gallery.',
-};
-
 const interactive = new Set(INTERACTIVE_STYLES.map((s) => s.id));
-const calmStyles: ReferenceItem[] = [
-  ...BLADE_STYLES.filter((s) => !interactive.has(s.id)).map((s) => ({ name: s.label, text: STYLE_TEXT[s.id] ?? `${s.desc}.` })),
-  ...(BLADE_STYLES.some((s) => s.id === 'darksaber') ? [] : [DARKSABER]),
-];
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
+const calmStyles: ReferenceItem[] = BLADE_STYLES.filter((s) => !interactive.has(s.id)).map((s) => ({
+  name: s.label,
+  text: STYLE_TEXT[s.id] ?? `${s.desc}.`,
+}));
 export const STYLE_COUNT = calmStyles.length + INTERACTIVE_STYLES.length;
 
 const EFFECT_TEXT: Record<string, string> = {
@@ -77,7 +72,7 @@ const EFFECT_TEXT: Record<string, string> = {
   melt: 'A hot glow at the tip, as if it burns through a door.',
   lightning: 'Arcs along the blade while it blocks lightning.',
   force: 'A wave that runs along the blade.',
-  unstableKylo: 'A normal clash, here and on the saber. With Hardware Preview off you see white sparks.',
+  unstableKylo: 'A clash. Turn on White-hot clashes here or under Clash, and every clash is a longer white flash, on the saber too.',
   shockwave: 'Two rings that move away from the point of impact.',
   scatter: 'Small sparks all over the blade.',
   fragment: 'The blade splits into pieces, then comes back together.',
@@ -383,9 +378,15 @@ export const REFERENCE: readonly ReferenceSection[] = [
       },
       {
         title: 'A style’s own sliders',
-        text: [
-          'Some styles have extra sliders under Blade Style. Those of Aurora, Prism, Sith Flicker and Tempo Lock are exported.',
-          'Those of Fire, Plasma Storm, Gradient, Pulse, Unstable and Blade Charge are not, so the saber and Hardware Preview use fixed values.',
+        text: ['Some styles have extra sliders under Blade Style. All of them are exported.'],
+        items: [
+          { name: 'Fire', text: 'How high the flames reach, how much they spark and how fast they move.' },
+          { name: 'Plasma Storm', text: 'How fast the arcs run along the blade.' },
+          { name: 'Gradient', text: 'How fast the colors scroll. At 0 they stand still.' },
+          { name: 'Pulse', text: 'How fast it pulses, and how dark it gets in between.' },
+          { name: 'Unstable', text: 'How much it flares.' },
+          { name: 'Blade Charge', text: 'How much brighter the tip gets, and how much of the light gathers there.' },
+          { name: 'Aurora, Prism, Sith Flicker and Tempo Lock', text: 'Their speed, and the number of bands or how dark they get.' },
         ],
       },
     ],
@@ -497,7 +498,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       },
       {
         title: 'Share',
-        text: ['Share copies a link. The whole design is in the link, so nothing is uploaded and no account is needed. In Advanced the button is called Kyber Code.'],
+        text: ['Share copies a link. The whole design is in the link, so nothing is uploaded and no account is needed.'],
       },
       {
         id: 'undo-redo',
@@ -633,7 +634,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         items: [
           { name: 'Theme', text: `Colors for the whole editor. Places: ${themeNames(CANVAS_THEMES)}. The rest: ${themeNames(ALL_EXTENDED_THEMES)}.` },
           { name: 'Aurebesh', text: 'Shows labels, or all text, in the alphabet from the films.' },
-          { name: 'Row density', text: 'More or less space between rows.' },
+          { name: 'Row density', text: 'The height of the rows on the Layers and Reactions pages.' },
         ],
       },
       {
@@ -647,9 +648,9 @@ export const REFERENCE: readonly ReferenceSection[] = [
         id: 'accessibility',
         title: 'Easier to see and use',
         items: [
-          { name: 'Reduce Bloom', text: 'Makes the glow around the blade much weaker, for people who are sensitive to light. On a computer it is under Appearance.' },
-          { name: 'Less motion', text: 'KyberStation follows the setting of your computer or phone. The blade itself still moves.' },
-          { name: 'Contrast, text size and color blindness', text: 'Behind the gear in Advanced, on a tablet or phone only.' },
+          { name: 'Reduce Bloom', text: 'Makes the glow around the blade much weaker, for people who are sensitive to light.' },
+          { name: 'Less motion', text: 'KyberStation follows the setting of your computer or phone, until you change it behind the gear. The blade itself still moves.' },
+          { name: 'Contrast, text size and color blindness', text: 'Behind the gear in Advanced: on a computer under Appearance, Easier to see.' },
           { name: 'Keyboard', text: 'Tab moves between controls and Esc closes a window.' },
         ],
       },

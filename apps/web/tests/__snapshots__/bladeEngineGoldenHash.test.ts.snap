@@ -2,11 +2,11 @@
 
 exports[`blade engine golden hashes > FNV-1a hash function is stable for a known input 1`] = `"2dbca23d"`;
 
-exports[`blade engine golden hashes > kit-fisto-cyan-pulse :: igniting-50 1`] = `"6ad3365d"`;
+exports[`blade engine golden hashes > kit-fisto-cyan-pulse :: igniting-50 1`] = `"759312c1"`;
 
 exports[`blade engine golden hashes > kit-fisto-cyan-pulse :: off 1`] = `"9e38d0b5"`;
 
-exports[`blade engine golden hashes > kit-fisto-cyan-pulse :: on 1`] = `"6ad3365d"`;
+exports[`blade engine golden hashes > kit-fisto-cyan-pulse :: on 1`] = `"759312c1"`;
 
 exports[`blade engine golden hashes > kit-fisto-cyan-pulse :: retracting-50 1`] = `"9e38d0b5"`;
 
@@ -86,10 +86,10 @@ exports[`blade engine golden hashes — template-eval > animated-grand-inquisito
 
 exports[`blade engine golden hashes — template-eval > animated-grogu :: template-eval timeline 1`] = `
 {
-  "igniting-40": "74813958",
-  "lockup-held": "28daf069",
-  "on": "fc794d51",
-  "retracting-50": "ba1a3ece",
+  "igniting-40": "ac95c6b9",
+  "lockup-held": "a4390dc9",
+  "on": "ba8b89f9",
+  "retracting-50": "ccd06921",
 }
 `;
 

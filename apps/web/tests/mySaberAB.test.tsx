@@ -8,7 +8,7 @@
 //   4. Column A renders the empty-state message when there are 0 profiles.
 //   5. Column A surfaces each profile's chassis + LED count + board.
 //   6. Column B's header reflects the active profile's name.
-//   7. Column B's header falls back to "My Saber" when no profile is active.
+//   7. Column B's header falls back to "Saber Profiles" when no profile is active.
 //   8. Column B mounts SaberProfileManager (the spec's character sheet).
 //   9. The MySaberAB wrapper composes Column A + Column B + the
 //      MainContentABLayout split shell (data-mainab-layout="split").
@@ -322,9 +322,9 @@ describe('MySaberColumnB — character sheet shell', () => {
     expect(html).toContain('89sabers Vader');
   });
 
-  it('falls back to "My Saber" when no profile is active', () => {
+  it('falls back to "Saber Profiles" when no profile is active', () => {
     const html = renderToStaticMarkup(createElement(MySaberColumnB));
-    expect(html).toContain('My Saber');
+    expect(html).toContain('Saber Profiles');
   });
 
   it('mounts SaberProfileManager — its panel header lives in the body', () => {

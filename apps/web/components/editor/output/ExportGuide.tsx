@@ -31,6 +31,7 @@ import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
 import type { OpenTool } from './OutputPage';
+import { propChoice, propWarnings } from '@/lib/propFiles';
 
 interface ExportGuideProps {
   /** The saber chosen here; null follows the one already set up. */
@@ -73,11 +74,20 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
   const designs = queued ?? [openDesign(config)];
   const steps = way ? stepsFor(way, soundFolders(designs)) : [];
 
+  const buttonWarnings =
+    way === 'software' || way === 'paste-config'
+      ? propWarnings(
+          propChoice(config),
+          saber === 'mine' ? profile?.hardwareProfileId : saber === 'shop-proffieboard' ? 'custom-paste' : saber ?? undefined,
+          designs.map((d) => d.config),
+        )
+      : [];
+
   const downloadConfig = () => {
     rememberSaber(saber);
     const file = buildSettingsFile(designs, {
       editMode,
-      gestureDefines: config.gestureDefines as string[] | undefined,
+      ...propChoice(config),
     });
     if (!file) {
       toast.error("This saber isn't set up yet. Choose it from the saber list first.");
@@ -198,6 +208,11 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
               {way === 'software' && ' This replaces the presets now on the saber.'}
             </p>
           )}
+          {buttonWarnings.map((text) => (
+            <p key={text} role="note" className="mt-2 text-ui-base text-text-primary">
+              <span aria-hidden="true">⚠</span> {text}
+            </p>
+          ))}
           {steps.length > 0 && (
             <ol className="mt-4 list-decimal pl-5 space-y-1.5 text-ui-base text-text-primary max-w-[70ch]">
               {steps.map((step) => (

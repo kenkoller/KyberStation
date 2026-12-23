@@ -334,7 +334,7 @@ export function WorkbenchLayout() {
               ? 'bg-accent-dim text-accent border-accent-border/40'
               : 'bg-transparent text-text-muted hover:text-text-secondary border-border-subtle'
           }`}
-          title="Hardware Preview — render using real ProffieOS template evaluation"
+          title="Hardware Preview: run the code you export, so you see what the saber shows"
           aria-pressed={hardwarePreview}
         >
           HW
@@ -581,7 +581,7 @@ export function WorkbenchLayout() {
       {
         id: 'nav:my-saber',
         group: 'NAVIGATE',
-        title: 'Go to My Saber',
+        title: 'Go to Saber Profiles',
         subtitle: 'Saber profile manager',
         icon: '⚒',
         run: goToSection('my-saber'),
@@ -895,7 +895,7 @@ export function WorkbenchLayout() {
         id: 'wizard:open',
         group: 'WIZARD',
         title: 'Open Saber Wizard',
-        subtitle: '3-step guided preset — archetype / colour / vibe',
+        subtitle: 'Four steps: saber, character, color, feel',
         icon: '✦',
         run: () => setShowWizard(true),
       },
@@ -1049,7 +1049,7 @@ export function WorkbenchLayout() {
           <HeaderButton
             onClick={() => setShowWizard(true)}
             variant="accent"
-            title="Launch the guided Saber Wizard — 4 steps to a complete preset"
+            title="Saber Wizard: a preset in four steps"
             aria-label="Open Saber Wizard"
             style={{
               // Subtle crystal-colour glow on hover — the var is set by

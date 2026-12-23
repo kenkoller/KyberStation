@@ -4,8 +4,8 @@ StylePtr<
       Rgb<255,20,10>,
       Rgb<255,138,133>,
       0,
-      5,
-      FireConfig<4,2500,8>
+      3,
+      FireConfig<4,2500,5>
     >,
     BlastL<
       Rgb<255,180,150>

@@ -35,7 +35,9 @@ export function withRequiredDefines(
   presets: readonly PresetEntry[],
   propFile: string | undefined,
 ): { defines: string[]; notes: string[] } {
-  const needed = propFile?.includes('fett263') ? neededBy(presets) : [];
+  const wantedByPresets = neededBy(presets);
+  const hasProp = propFile?.includes('fett263') ?? false;
+  const needed = hasProp ? wantedByPresets : [];
   const wanted = [...new Set([...needed, ...defines.map(nameOf)])];
   const conflicts = new Set(wanted.flatMap(conflictsOf));
   const kept = defines.filter((define) => !conflicts.has(nameOf(define)));
@@ -43,7 +45,10 @@ export function withRequiredDefines(
   const present = new Set(kept.map(nameOf));
   return {
     defines: [...kept, ...needed.filter((define) => !present.has(define))],
-    notes: [...new Set(dropped)].map((name) => `${name} is left out: it can't be combined with ${SPECIAL_ABILITIES}${needed.length > 0 ? ', which a preset here needs' : ''}.`),
+    notes: [
+      ...(hasProp ? [] : wantedByPresets.map((define) => `A preset here needs ${define} of the Fett263 prop. With this prop its special abilities do nothing.`)),
+      ...[...new Set(dropped)].map((name) => `${name} is left out: it can't be combined with ${SPECIAL_ABILITIES}${needed.length > 0 ? ', which a preset here needs' : ''}.`),
+    ],
   };
 }
 

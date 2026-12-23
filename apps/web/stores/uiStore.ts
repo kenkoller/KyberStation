@@ -346,6 +346,8 @@ export interface UIStore {
   setPixelStripHeight: (h: number) => void;
   setExpandedSlotHeight: (h: number) => void;
   setBladeStartFrac: (n: number) => void;
+  /** Every dragged panel edge back to its default. */
+  resetLayoutSizes: () => void;
   setPinnedEffects: (effects: string[]) => void;
   togglePinnedEffect: (effect: string) => void;
 
@@ -874,6 +876,14 @@ export const useUIStore = create<UIStore>((set) => ({
       const useABLayout = enabled === true;
       savePersistedLayout({ ...snapshotLayout(s), useABLayout });
       return { useABLayout };
+    }),
+  resetLayoutSizes: () =>
+    set((s) => {
+      const sizes = Object.fromEntries(
+        Object.entries(REGION_LIMITS).map(([key, limits]) => [key, limits.default]),
+      ) as Record<keyof typeof REGION_LIMITS, number>;
+      savePersistedLayout({ ...snapshotLayout(s), ...sizes });
+      return sizes;
     }),
   setPinnedEffects: (effects) => {
     savePinnedEffects(effects);

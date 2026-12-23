@@ -86,7 +86,10 @@ export interface ConfigOptions {
   clashThresholdG: number;
   maxClashStrength: number;
   maxLedsPerStrip?: number;
+  /** Defines for the prop file, whichever one it is. */
   fett263Defines?: string[];
+  /** Comments to put above them, such as what was left out and why. */
+  propNotes?: string[];
   presets: PresetEntry[];
   bladeConfig: BladeHardwareConfig[];
   /**

@@ -12,6 +12,7 @@ import { customizedKnobs, getDeliverability, humanizeKnob } from '@/lib/delivera
 import { resolveExportFont } from '@/lib/fontNames';
 import type { PresetListEntry } from '@/stores/presetListStore';
 import { useSaberProfileStore, type SaberProfile } from '@/stores/saberProfileStore';
+import type { PropChoice } from './propFiles';
 
 export const FLASH_GUIDE_URL = 'https://github.com/kenkoller/KyberStation/blob/main/docs/FLASH_GUIDE.md';
 
@@ -298,7 +299,7 @@ export function soundFolders(designs: readonly NamedDesign[]): string[] {
 /** A complete config.h for the active saber, or null when it isn't set up. */
 export function buildSettingsFile(
   designs: readonly NamedDesign[],
-  options: { editMode?: boolean; gestureDefines?: string[] } = {},
+  options: { editMode?: boolean } & PropChoice = {},
 ): string | null {
   const saber = useSaberProfileStore.getState().getActiveProfile();
   return buildChassisConfigFile(

@@ -16,7 +16,7 @@ exports[`renderer golden hash — drawWorkbenchBlade > data-stream-style :: on 1
 
 exports[`renderer golden hash — drawWorkbenchBlade > fire-style :: on 1`] = `"943331f1"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > gradient-style :: on 1`] = `"af904955"`;
+exports[`renderer golden hash — drawWorkbenchBlade > gradient-style :: on 1`] = `"94ff1427"`;
 
 exports[`renderer golden hash — drawWorkbenchBlade > helix-style :: on 1`] = `"96ba3288"`;
 
@@ -40,7 +40,7 @@ exports[`renderer golden hash — drawWorkbenchBlade > obi-wan-blue :: short-50-
 
 exports[`renderer golden hash — drawWorkbenchBlade > prism-style :: on 1`] = `"11d5a126"`;
 
-exports[`renderer golden hash — drawWorkbenchBlade > pulse-style :: on 1`] = `"aa4adc60"`;
+exports[`renderer golden hash — drawWorkbenchBlade > pulse-style :: on 1`] = `"4cb349ad"`;
 
 exports[`renderer golden hash — drawWorkbenchBlade > rey-yellow-stable :: on 1`] = `"d03297eb"`;
 

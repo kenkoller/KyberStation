@@ -48,8 +48,7 @@ vi.mock('@/lib/performanceTier', () => ({
   applyPerformanceTier: () => {},
 }));
 
-// layoutStore + accessibilityStore are real Zustand stores. Their
-// initial state is fine for static rendering — selectors return defaults.
+// uiStore + accessibilityStore are real Zustand stores. Their initial state is fine for static rendering — selectors return defaults.
 
 import { SettingsModal } from '@/components/layout/SettingsModal';
 
@@ -142,7 +141,7 @@ describe('SettingsModal — tab panels', () => {
 
 // ─── Section grouping (per docs/SIDEBAR_IA_AUDIT_2026-04-27.md §6) ───
 //
-// Appearance: Aurebesh Mode, Display, Row density
+// Appearance: Aurebesh Mode, Display, Easier to see, Row density
 // Behavior:   Effect auto-release, Feedback
 // Advanced:   Layout
 // DELETED v0.15.0: Performance Bar (entire section gone),

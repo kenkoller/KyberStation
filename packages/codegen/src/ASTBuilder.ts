@@ -131,6 +131,11 @@ function dimmed({ r, g, b }: RGB, k: number): RGB {
   return { r: Math.round(r * k), g: Math.round(g * k), b: Math.round(b * k) };
 }
 
+function blendRgb(a: RGB, b: RGB, k: number): RGB {
+  const at = (from: number, to: number) => Math.round(from + (to - from) * k);
+  return { r: at(a.r, b.r), g: at(a.g, b.g), b: at(a.b, b.b) };
+}
+
 // ─── Sin rate ───
 
 /** `Sin<Int<RPM>>`: ProffieOS counts cycles per MINUTE, not a period in ms. */
@@ -199,6 +204,24 @@ function gradientStopColors(config: BladeConfig): RGB[] | null {
 
 // ─── Base Style Mapping ───
 
+/** A style's own slider, held between its ends; `atRest` when it was never moved. */
+function slider(value: unknown, atRest: number, min: number, max: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : atRest;
+}
+
+/**
+ * `FireConfig<steady heat, random extra heat, cooling>`. `speed` is LEDs per
+ * 10 ms. Heat cools once per step, so a faster flame gets proportionally more
+ * cooling and still reaches equally far. `random(1)` is 0: 2 is the least.
+ */
+function fireNode(steady: number, extra: number, cooling: number, speed: number, normalSpeed: number): StyleNode[] {
+  return [
+    intNode(speed),
+    templateNode('template', 'FireConfig', intNode(steady), intNode(extra),
+      intNode(Math.max(2, Math.round((cooling * speed) / normalSpeed)))),
+  ];
+}
+
 function buildBaseStyle(config: BladeConfig): StyleNode {
   const base = rgbNode(config.baseColor);
   const edge = config.edgeColor
@@ -228,6 +251,7 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
     // Steady heat keeps the blade lit; the random part makes the flames.
     case 'unstable':
       // StyleFire<Rgb, Mix<Int<10000>, Rgb, White>, 0, 4, FireConfig<200,2500,6>>
+      // Flicker: more of the heat comes in bursts instead of steadily.
       return templateNode(
         'color',
         'StyleFire',
@@ -240,28 +264,34 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
           rawNode('White'),
         ),
         intNode(0),
-        intNode(4),
-        templateNode('template', 'FireConfig', intNode(200), intNode(2500), intNode(6)),
+        ...fireNode(300 - 200 * slider(config.flicker, 0.5, 0, 1), 5000 * slider(config.flicker, 0.5, 0, 1), 6, 4, 4),
       );
 
-    case 'fire':
+    case 'fire': {
       // StyleFire<Rgb, Rgb<255,200,50>, 0, 3, FireConfig<100,2000,5>>
+      // Size: how slowly the heat cools on its way to the tip.
+      // Sparks: random heat. Speed: LEDs per step, 1 to 5.
+      const extra = 500 + 5000 * slider(config.sparkRate, 0.3, 0, 1);
+      const cooling = 10 - 10 * slider(config.fireSize, 0.5, 0, 1);
+      const speed = Math.round(1 + 4 * slider(config.heatSpread, 0.5, 0, 1));
       return templateNode(
         'color',
         'StyleFire',
         base,
         rgbNode({ r: 255, g: 200, b: 50 }),
         intNode(0),
-        intNode(3),
-        templateNode('template', 'FireConfig', intNode(100), intNode(2000), intNode(5)),
+        ...fireNode(100, extra, cooling, speed, 3),
       );
+    }
 
-    case 'pulse':
-      // Pulsing<Rgb, Mix<Int<8000>, Rgb, White>, 3000>
+    case 'pulse': {
+      // Pulsing<Rgb, Mix<Int<8000>, Rgb, White>, 3000>, from a dimmed color
+      // when the low point is below full brightness.
+      const low = slider(config.pulseMinBright, 1, 0, 1);
       return templateNode(
         'color',
         'Pulsing',
-        base,
+        low < 1 ? templateNode('mix', 'Mix', intTemplateNode(Math.round((1 - low) * 32768)), base, rawNode('Black')) : base,
         templateNode(
           'mix',
           'Mix',
@@ -269,8 +299,9 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
           rgbNode(config.baseColor),
           rawNode('White'),
         ),
-        intNode(3000),
+        intNode(3000 / slider(config.pulseSpeed, 1, 0.5, 5)),
       );
+    }
 
     case 'rotoscope':
       // Mix<SwingSpeed<400>, Rgb, Mix<Sin<Int<19>>, Rgb, Rgb<brightened>>>
@@ -290,9 +321,16 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
       );
 
     case 'gradient': {
-      // Gradient<Rgb, Rgb_end>, or the user's own stops. The engine's slow
-      // drift along the blade has no ProffieOS equivalent; this one holds.
+      // Gradient<Rgb, Rgb_end>, or the user's own stops. Gradient<> cannot
+      // move, so scrolling uses Stripes of the same colors: one blade length
+      // from the first color to the last, then back round to the first.
       const stops = gradientStopColors(config);
+      const scroll = slider(config.gradientSpeed, 0, 0, 3);
+      if (scroll > 0) {
+        const colors = stops ?? [config.baseColor, config.gradientEnd ?? brighten(config.baseColor, 0.4)];
+        const run = colors.length / (colors.length - 1); // blade lengths
+        return bandsNode(config, colors, 1 / run, run / (scroll * 0.1));
+      }
       return stops
         ? templateNode('color', 'Gradient', ...stops.map(rgbNode))
         : templateNode('color', 'Gradient', base, gradEnd);
@@ -351,17 +389,16 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         base,
         rgbNode(config.baseColor),
       );
-      const brightTip = brighten(config.baseColor, 0.6);
-      const dimHilt = {
-        r: Math.round(config.baseColor.r * 0.6),
-        g: Math.round(config.baseColor.g * 0.6),
-        b: Math.round(config.baseColor.b * 0.6),
-      };
+      const boost = slider(config.chargeBoost, 0.6, 0, 1);
+      const pooling = slider(config.chargeExponent, 1, 1, 3);
+      const brightTip = brighten(config.baseColor, boost);
+      const dimHilt = dimmed(config.baseColor, 1 - (boost * 2) / 3);
+      // Gradient<> spaces its colors evenly, so a curve needs more of them.
+      const steps = pooling > 1 ? 4 : 1;
       const chargedGradient = templateNode(
         'color',
         'Gradient',
-        rgbNode(dimHilt),
-        rgbNode(brightTip),
+        ...Array.from({ length: steps + 1 }, (_, i) => rgbNode(blendRgb(dimHilt, brightTip, (i / steps) ** pooling))),
       );
       return templateNode(
         'mix',
@@ -427,14 +464,14 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
 
     case 'plasma':
       // StyleFire<Rgb, EdgeRgb, 0, 5, FireConfig<4,2500,8>>
+      // Flow speed: LEDs per step, 1 to 15.
       return templateNode(
         'color',
         'StyleFire',
         base,
         edge,
         intNode(0),
-        intNode(5),
-        templateNode('template', 'FireConfig', intNode(4), intNode(2500), intNode(8)),
+        ...fireNode(4, 2500, 8, Math.max(1, Math.round(5 * slider(config.phaseSpeed, 1, 0, 3))), 5),
       );
 
     case 'crystalShatter':

@@ -48,8 +48,10 @@ describe('special abilities in config.h', () => {
     expect(defines(build(['twoSpells'], { fett263Defines: undefined }))).toEqual(['FETT263_SPECIAL_ABILITIES']);
   });
 
-  it('means nothing to another prop', () => {
-    expect(build(['twoSpells'], { propFile: 's3button_config.h', fett263Defines: undefined })).not.toContain('SPECIAL_ABILITIES');
+  it('is not defined for another prop, and the file says what that means', () => {
+    const config = build(['twoSpells'], { propFile: 's3button_config.h', fett263Defines: undefined });
+    expect(config).not.toContain('#define FETT263_SPECIAL_ABILITIES');
+    expect(config).toContain('With this prop its special abilities do nothing.');
   });
 
   it('is not added for imported code, which the app exports as it is', () => {

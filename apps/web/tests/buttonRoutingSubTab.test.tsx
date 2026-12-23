@@ -109,15 +109,15 @@ vi.mock('@/components/shared/HelpTooltip', () => ({
     createElement('span', { 'data-tooltip': text }),
 }));
 
-// Mock the heavy Fett263PropEditor — its content is exercised in
-// `fett263PropEditor.test.tsx`; here we only need to confirm it renders
+// Mock the heavy PropDefinesEditor; its content is exercised in
+// `gestureControlPanel.test.tsx`; here we only need to confirm it renders
 // inside the DEFINES tab.
-vi.mock('@/components/editor/Fett263PropEditor', () => ({
-  Fett263PropEditor: ({ activeDefines }: { activeDefines: string[] }) =>
+vi.mock('@/components/editor/PropDefinesEditor', () => ({
+  PropDefinesEditor: ({ activeDefines }: { activeDefines: string[] }) =>
     createElement(
       'div',
-      { 'data-testid': 'fett263-prop-editor-mock' },
-      `Fett263 editor (${activeDefines.length} defines)`,
+      { 'data-testid': 'prop-defines-editor-mock' },
+      `Editor (${activeDefines.length} defines)`,
     ),
 }));
 
@@ -191,10 +191,10 @@ describe('GestureControlPanel — tab strip', () => {
     );
   });
 
-  it('renders the DEFINES tabpanel content by default (Fett263 editor)', () => {
+  it('renders the DEFINES tabpanel content by default ', () => {
     const html = renderPanel();
     expect(html).toContain('id="gesture-subtab-defines-panel"');
-    expect(html).toContain('data-testid="fett263-prop-editor-mock"');
+    expect(html).toContain('data-testid="prop-defines-editor-mock"');
     // ROUTING panel is NOT mounted while DEFINES is active.
     expect(html).not.toContain('id="gesture-subtab-routing-panel"');
   });
@@ -229,35 +229,35 @@ describe('GestureControlPanel — DEFINES tab regression', () => {
   it('still renders the prop-file picker above the tab strip', () => {
     const html = renderPanel();
     // The prop file picker heading
-    expect(html).toContain('Prop File');
-    // All five prop file options should still render
+    expect(html).toContain('Prop file');
+    // Every prop file option should still render
     for (const label of [
-      'Fett263 Buttons',
-      'SA22C Buttons',
-      'BC Buttons',
-      'Shtok Buttons',
-      'Default (Fredrik)',
+      'saber_fett263_buttons.h',
+      'saber_sa22c_buttons.h',
+      'saber_BC_buttons.h',
+      'saber_shtok_buttons.h',
+      'saber_caiwyn_buttons.h',
+      'saber.h',
     ]) {
       expect(html).toContain(label);
     }
   });
 
-  it('still renders Fett263PropEditor under the DEFINES tab', () => {
+  it('still renders the switches under the DEFINES tab', () => {
     setPropFileId('fett263');
     const html = renderPanel();
-    expect(html).toContain('data-testid="fett263-prop-editor-mock"');
+    expect(html).toContain('data-testid="prop-defines-editor-mock"');
   });
 
-  it('still renders the Button Action Map (collapsible) for fett263', () => {
+  it('still renders the Button Action Map for fett263', () => {
     setPropFileId('fett263');
     const html = renderPanel();
     expect(html).toContain('Button Action Map');
   });
 
-  it('still renders the non-Fett263 callout when an incompatible prop is active', () => {
+  it('shows the switches of another prop too', () => {
     setPropFileId('sa22c');
-    const html = renderPanel();
-    expect(html).toContain('Gesture controls are Fett263-specific');
+    expect(renderPanel()).toContain('data-testid="prop-defines-editor-mock"');
   });
 });
 

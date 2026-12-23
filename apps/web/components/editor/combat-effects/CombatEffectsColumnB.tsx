@@ -550,6 +550,24 @@ function EffectView({
           </CollapsibleSection>
         )}
 
+        {(effectId === 'clash' || effectId === 'unstableKylo') && (
+          <label className="flex items-start gap-2 min-h-6 bg-bg-surface rounded-panel p-2 border border-border-subtle cursor-pointer">
+            <input
+              type="checkbox"
+              checked={config.unstableKylo === true}
+              onChange={(e) => updateConfig({ unstableKylo: e.target.checked || undefined })}
+              className="w-4 h-4 mt-0.5 shrink-0 accent-accent"
+            />
+            <span>
+              <span className="block text-ui-sm text-text-primary">White-hot clashes</span>
+              <span className="block text-ui-xs text-text-secondary">
+                Every clash is a longer white flash, for an unstable blade like Kylo Ren&rsquo;s. It covers the clash
+                color. On the saber too.
+              </span>
+            </span>
+          </label>
+        )}
+
         {/* Spatial position — only for effects that store position on config. */}
         {block?.spatial && (
           <CollapsibleSection

@@ -9,7 +9,7 @@ StylePtr<
       >,
       0,
       4,
-      FireConfig<200,2500,6>
+      FireConfig<180,3000,6>
     >,
     AlphaL<
       Black,

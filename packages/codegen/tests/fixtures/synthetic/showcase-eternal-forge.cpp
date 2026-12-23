@@ -26,7 +26,7 @@ StylePtr<
       Rgb<255,200,50>,
       0,
       3,
-      FireConfig<100,2000,5>
+      FireConfig<100,2000,3>
     >,
     AlphaL<
       BlastL<
