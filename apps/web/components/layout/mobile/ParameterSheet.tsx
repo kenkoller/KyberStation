@@ -317,7 +317,7 @@ function ParameterSheetContent({
         >
           <h2
             id={titleId.current}
-            className="font-mono text-text-primary uppercase tracking-[0.08em] text-[12px] font-semibold"
+            className="font-mono text-text-primary uppercase tracking-[0.08em] text-ui-xs font-semibold"
           >
             {title}
           </h2>

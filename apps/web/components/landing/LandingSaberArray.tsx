@@ -217,7 +217,7 @@ export function LandingSaberArray({ className }: LandingSaberArrayProps) {
         >
           ONE HILT. INFINITE BLADES.
         </h2>
-        <p className="dot-matrix" style={{ fontSize: 'clamp(11px, 1.2vw, 14px)' }}>
+        <p className="dot-matrix" style={{ fontSize: 'clamp(12px, 1.2vw, 14px)' }}>
           HOVER TO IGNITE · CLICK TO OPEN IN EDITOR
         </p>
       </div>

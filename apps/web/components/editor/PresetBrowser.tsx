@@ -155,7 +155,7 @@ function PresetCard({
         </div>
 
         {/* Identity subtitle — character + tier */}
-        <div className="text-ui-xs text-text-muted/70 font-mono mt-0.5 truncate">
+        <div className="text-ui-xs text-text-muted font-mono mt-0.5 truncate">
           {preset.character} <span className="opacity-40">·</span>{' '}
           <span className="uppercase tracking-wider">{preset.tier}</span>
         </div>
@@ -311,7 +311,7 @@ function SavePresetModal({ onClose }: { onClose: () => void }) {
               value={tagsInput}
               onChange={(e) => setTagsInput(e.target.value)}
               placeholder="dark side, dueling, favorite"
-              className="w-full bg-bg-deep border border-border-subtle rounded px-2.5 py-1.5 text-ui-sm text-text-primary placeholder:text-text-muted/50 focus:outline-none focus:border-accent"
+              className="w-full bg-bg-deep border border-border-subtle rounded px-2.5 py-1.5 text-ui-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent"
             />
           </div>
           {/* Font association */}
@@ -323,7 +323,7 @@ function SavePresetModal({ onClose }: { onClose: () => void }) {
               value={fontAssociation}
               onChange={(e) => setFontAssociation(e.target.value)}
               placeholder="e.g. KSith_Vader"
-              className="w-full bg-bg-deep border border-border-subtle rounded px-2.5 py-1.5 text-ui-sm text-text-primary placeholder:text-text-muted/50 focus:outline-none focus:border-accent"
+              className="w-full bg-bg-deep border border-border-subtle rounded px-2.5 py-1.5 text-ui-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent"
             />
             {fontName && fontAssociation !== fontName && (
               <button
@@ -418,7 +418,7 @@ function UserPresetCard({
               }}
             />
           )}
-          <span className="absolute top-0.5 left-1 text-ui-xs text-accent/80 font-bold uppercase bg-black/40 px-1 rounded">
+          <span className="absolute top-0.5 left-1 text-ui-xs text-accent font-bold uppercase bg-black/40 px-1 rounded">
             Custom
           </span>
         </div>
@@ -430,7 +430,7 @@ function UserPresetCard({
           <div className="text-ui-xs text-text-muted mt-0.5 truncate">
             {STYLE_LABELS[preset.config.style] ?? preset.config.style} &middot; {preset.config.ignitionMs}ms
             {preset.fontAssociation && (
-              <span className="ml-1 text-text-muted/70">&middot; {preset.fontAssociation}</span>
+              <span className="ml-1 text-text-muted">&middot; {preset.fontAssociation}</span>
             )}
           </div>
           {preset.tags.length > 0 && (
@@ -442,7 +442,7 @@ function UserPresetCard({
               ))}
             </div>
           )}
-          <div className="text-ui-xs text-text-muted/50 mt-1">{formatRelativeDate(preset.createdAt)}</div>
+          <div className="text-ui-xs text-text-muted mt-1">{formatRelativeDate(preset.createdAt)}</div>
         </div>
       </button>
 
@@ -450,7 +450,7 @@ function UserPresetCard({
       <div className="absolute top-0.5 right-0.5">
         <button
           onClick={(e) => { e.stopPropagation(); setShowMenu(!showMenu); }}
-          className="w-6 h-6 flex items-center justify-center rounded text-text-muted/60 hover:text-text-primary hover:bg-bg-deep/60 transition-colors text-ui-sm"
+          className="w-6 h-6 flex items-center justify-center rounded text-text-muted hover:text-text-primary hover:bg-bg-deep/60 transition-colors text-ui-sm"
           aria-label={`Actions for ${preset.name}`}
         >
           &hellip;

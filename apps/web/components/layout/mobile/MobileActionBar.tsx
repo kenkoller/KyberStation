@@ -183,7 +183,7 @@ export function MobileActionBar({
         <Icon d={chip.iconPath} size={18} />
         <span
           aria-hidden="true"
-          className="absolute right-1 bottom-0.5 font-mono text-[9px] font-semibold tracking-[0.08em] leading-none"
+          className="absolute right-1 bottom-0.5 font-mono text-ui-xs font-semibold tracking-[0.08em] leading-none"
         >
           {chip.letter}
         </span>

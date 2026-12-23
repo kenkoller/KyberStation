@@ -61,7 +61,7 @@ const STATUS_GLYPHS: Record<StatusVariant, GlyphSpec> = {
 };
 
 const SIZE_TO_FONT_SIZE: Record<StatusSize, string> = {
-  sm: '0.6875rem', // 11px — matches text-ui-xs
+  sm: '0.75rem', // 12px — matches text-ui-xs
   md: '0.8125rem', // 13px — matches text-ui-sm
 };
 

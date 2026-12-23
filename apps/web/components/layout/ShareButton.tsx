@@ -70,7 +70,7 @@ export function ShareButton() {
             <line x1="4.9" y1="7.1" x2="11.1" y2="4.0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             <line x1="4.9" y1="8.9" x2="11.1" y2="12.0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
-          <span>Kyber Code</span>
+          <span className="phone-sm:hidden">Kyber Code</span>
         </>
       )}
     </button>

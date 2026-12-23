@@ -97,19 +97,19 @@ function CategorySection({
         aria-expanded={!collapsed}
       >
         <span
-          className={`text-[10px] transition-transform ${collapsed ? '' : 'rotate-90'}`}
+          className={`text-ui-xs transition-transform ${collapsed ? '' : 'rotate-90'}`}
           aria-hidden="true"
         >
           ▶
         </span>
         <h4
           id={`fett263-cat-${category}`}
-          className="text-[11px] text-text-primary uppercase tracking-wider font-semibold flex-1"
+          className="text-ui-xs text-text-primary uppercase tracking-wider font-semibold flex-1"
         >
           {FETT263_CATEGORY_LABELS[category]}
         </h4>
         {activeCount > 0 && (
-          <span className="text-[10px] text-accent font-mono px-1.5 py-0.5 rounded bg-accent/10">
+          <span className="text-ui-xs text-accent font-mono px-1.5 py-0.5 rounded bg-accent/10">
             {activeCount}
           </span>
         )}
@@ -199,7 +199,7 @@ function DefineRow({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
             <span
-              className={`text-[11px] font-medium ${
+              className={`text-ui-xs font-medium ${
                 isActive
                   ? hasWarning
                     ? 'text-status-error'
@@ -210,23 +210,23 @@ function DefineRow({
               {entry.label}
             </span>
             {isNoBm && (
-              <span className="text-[9px] text-text-muted font-mono px-1 py-0 rounded bg-bg-deep">
+              <span className="text-ui-xs text-text-muted font-mono px-1 py-0 rounded bg-bg-deep">
                 NO BM
               </span>
             )}
             {noBmActive && !isNoBm && (
-              <span className="text-[9px] text-amber-400 font-mono px-1 py-0 rounded bg-amber-400/10">
+              <span className="text-ui-xs text-amber-400 font-mono px-1 py-0 rounded bg-amber-400/10">
                 NO BM active
               </span>
             )}
           </div>
-          <p className="text-[10px] text-text-muted leading-tight mt-0.5">
+          <p className="text-ui-xs text-text-muted leading-tight mt-0.5">
             {entry.description}
           </p>
 
           {/* Dependency / conflict warnings */}
           {isActive && isMissing && (
-            <p className="text-[10px] text-status-error mt-0.5">
+            <p className="text-ui-xs text-status-error mt-0.5">
               ⚠ Requires:{' '}
               {validation!.missingRequires
                 .map((r) => r.replace('FETT263_', ''))
@@ -234,7 +234,7 @@ function DefineRow({
             </p>
           )}
           {isActive && hasConflict && (
-            <p className="text-[10px] text-status-error mt-0.5">
+            <p className="text-ui-xs text-status-error mt-0.5">
               ⚠ Conflicts with:{' '}
               {validation!.activeConflicts
                 .map((c) => c.replace('FETT263_', ''))
@@ -259,10 +259,10 @@ function DefineRow({
                 onValueChange(entry.define, v);
               }
             }}
-            className="w-16 px-1.5 py-0.5 text-[11px] font-mono bg-bg-deep border border-border-subtle rounded text-text-primary text-right focus:outline-none focus:border-accent/40"
+            className="w-16 px-1.5 py-0.5 text-ui-xs font-mono bg-bg-deep border border-border-subtle rounded text-text-primary text-right focus:outline-none focus:border-accent/40"
           />
           {entry.unit && (
-            <span className="text-[9px] text-text-muted">{entry.unit}</span>
+            <span className="text-ui-xs text-text-muted">{entry.unit}</span>
           )}
         </div>
       )}
@@ -293,7 +293,7 @@ function SearchBar({
         value={query}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Search defines..."
-        className="w-full px-2 py-1 text-[11px] bg-bg-deep/40 border border-border-subtle rounded placeholder:text-text-muted/40 focus:outline-none focus:border-accent/40"
+        className="w-full px-2 py-1 text-ui-xs bg-bg-deep/40 border border-border-subtle rounded placeholder:text-text-muted focus:outline-none focus:border-accent/40"
       />
     </div>
   );
@@ -388,7 +388,7 @@ export function Fett263PropEditor({
     <div className="space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h3 className="text-[11px] text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
+        <h3 className="text-ui-xs text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
           Fett263 Prop Defines
           <HelpTooltip
             text="Configure all Fett263 prop file #define options. Each toggle adds a #define to your config.h that changes saber behavior."
@@ -396,11 +396,11 @@ export function Fett263PropEditor({
         </h3>
         <div className="flex items-center gap-2">
           {warningCount > 0 && (
-            <span className="text-[10px] text-status-error font-medium">
+            <span className="text-ui-xs text-status-error font-medium">
               {warningCount} warning{warningCount !== 1 ? 's' : ''}
             </span>
           )}
-          <span className="text-[10px] text-text-muted font-mono">
+          <span className="text-ui-xs text-text-muted font-mono">
             {activeNames.size} active
           </span>
         </div>
@@ -413,7 +413,7 @@ export function Fett263PropEditor({
       {filteredDefines !== null ? (
         <div className="space-y-px">
           {filteredDefines.length === 0 ? (
-            <p className="text-[10px] text-text-muted text-center py-3">
+            <p className="text-ui-xs text-text-muted text-center py-3">
               No defines match &ldquo;{searchQuery}&rdquo;
             </p>
           ) : (
@@ -461,18 +461,18 @@ export function Fett263PropEditor({
 
       {/* Codegen preview footer */}
       <div
-        className="text-[10px] text-text-muted bg-bg-deep/40 rounded p-2 border border-border-subtle font-mono space-y-0.5"
+        className="text-ui-xs text-text-muted bg-bg-deep/40 rounded p-2 border border-border-subtle font-mono space-y-0.5"
         role="status"
         aria-live="polite"
       >
-        <p className="text-text-secondary font-sans text-[10px] mb-1">
+        <p className="text-text-secondary font-sans text-ui-xs mb-1">
           Output preview — these lines appear in your config.h:
         </p>
         {activeDefines.length === 0 ? (
           <p className="text-text-muted italic font-sans">No defines active</p>
         ) : (
           activeDefines.map((d) => (
-            <p key={d} className="text-accent/80">
+            <p key={d} className="text-accent">
               #define {d}
             </p>
           ))

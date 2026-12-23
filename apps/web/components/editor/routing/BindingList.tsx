@@ -76,7 +76,7 @@ export function BindingList() {
             <button
               type="button"
               onClick={clearAllBindings}
-              className="text-ui-xs text-text-muted/70 hover:text-red-400 underline decoration-dotted transition-colors"
+              className="text-ui-xs text-text-muted hover:text-red-400 underline decoration-dotted transition-colors"
               title="Remove every binding on this blade"
             >
               Clear all
@@ -156,7 +156,7 @@ function BindingRow({ binding }: BindingRowProps) {
 
       {/* → arrow */}
       <span
-        className="text-center text-text-muted/60"
+        className="text-center text-text-muted"
         aria-hidden="true"
       >
         →
@@ -177,7 +177,7 @@ function BindingRow({ binding }: BindingRowProps) {
         <button
           type="button"
           onClick={() => setIsEditing((v) => !v)}
-          className="px-1.5 py-0.5 rounded text-[9px] font-mono uppercase tracking-wider border transition-colors"
+          className="px-1.5 py-0.5 rounded text-ui-xs font-mono uppercase tracking-wider border transition-colors"
           style={
             isEditing
               ? {
@@ -263,7 +263,7 @@ function BindingRow({ binding }: BindingRowProps) {
       <button
         type="button"
         onClick={() => removeBinding(binding.id)}
-        className="w-5 h-5 text-text-muted/50 hover:text-red-400 transition-colors text-ui-sm"
+        className="w-5 h-5 text-text-muted hover:text-red-400 transition-colors text-ui-sm"
         title="Remove binding"
         aria-label="Remove binding"
       >

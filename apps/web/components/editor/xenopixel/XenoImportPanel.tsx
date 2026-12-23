@@ -100,7 +100,7 @@ export function XenoImportPanel({ onApplyFont }: XenoImportPanelProps) {
             </p>
             <ul className="space-y-0.5">
               {result.warnings.map((w, i) => (
-                <li key={i} className="text-[10px] text-[rgb(var(--text-muted))]">
+                <li key={i} className="text-ui-xs text-[rgb(var(--text-muted))]">
                   {w}
                 </li>
               ))}
@@ -163,7 +163,7 @@ export function XenoImportPanel({ onApplyFont }: XenoImportPanelProps) {
           <label className="text-xs font-mono font-medium text-[rgb(var(--color-accent))]">
             set/config.ini
           </label>
-          <span className="text-[10px] text-[rgb(var(--text-muted))]">
+          <span className="text-ui-xs text-[rgb(var(--text-muted))]">
             (optional)
           </span>
         </div>
@@ -217,7 +217,7 @@ function FontRow({
       <span className="text-xs text-[rgb(var(--text-primary))]">
         Font {font.fontNumber}
       </span>
-      <span className="text-[10px] text-[rgb(var(--text-muted))] ml-auto font-mono">
+      <span className="text-ui-xs text-[rgb(var(--text-muted))] ml-auto font-mono">
         ({r},{g},{b})
       </span>
     </button>

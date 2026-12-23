@@ -221,7 +221,7 @@ export function MobileShell({
 
   return (
     <div
-      className="h-[100dvh] flex flex-col bg-bg-primary text-text-primary font-mono overflow-hidden"
+      className="h-[100dvh] flex flex-col bg-bg-primary text-text-primary font-sans overflow-hidden"
       data-inspect-mode={isInspecting || undefined}
       onPointerDown={(e) => {
         // Tap-outside-blade-and-HUD exits Inspect mode. We let the
@@ -270,7 +270,7 @@ export function MobileShell({
           </span>
         </button>
 
-        <h1 className="font-cinematic text-ui-xs sm:text-ui-sm font-bold tracking-[0.1em] sm:tracking-[0.15em] select-none min-w-0 overflow-hidden whitespace-nowrap">
+        <h1 className="font-cinematic px-1 text-ui-xs sm:text-ui-sm font-bold tracking-normal sm:tracking-[0.15em] select-none min-w-0 overflow-hidden whitespace-nowrap">
           <span className="text-white">KYBER</span>
           <span className="text-accent">STATION</span>
         </h1>
@@ -282,7 +282,7 @@ export function MobileShell({
             onClick={audio.toggleMute}
             aria-label={audio.muted ? 'Unmute audio' : 'Mute audio'}
             className={[
-              'flex items-center justify-center rounded-interactive border transition-colors text-[10px]',
+              'flex items-center justify-center rounded-interactive border transition-colors text-ui-xs',
               audio.muted
                 ? 'border-border-subtle text-text-muted'
                 : 'border-accent-border/40 text-accent bg-accent-dim/30',

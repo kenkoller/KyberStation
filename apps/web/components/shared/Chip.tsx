@@ -141,7 +141,7 @@ export function Chip({
       ) : null}
       <span className="block truncate font-medium leading-tight">{label}</span>
       {subtitle ? (
-        <span className="block truncate text-[10px] leading-tight text-text-muted/80 mt-0.5">
+        <span className="block truncate text-ui-xs leading-tight text-text-muted mt-0.5">
           {subtitle}
         </span>
       ) : null}

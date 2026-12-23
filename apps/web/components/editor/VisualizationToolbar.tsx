@@ -273,7 +273,7 @@ function ResetButton({ onReset }: ResetButtonProps) {
           'transition-colors duration-100',
         ].join(' ')}
       >
-        <span aria-hidden="true" className="text-[11px] leading-none">{'\u21BA'}</span>
+        <span aria-hidden="true" className="text-ui-xs leading-none">{'\u21BA'}</span>
       </button>
 
       <PortalTooltip

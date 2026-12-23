@@ -212,7 +212,7 @@ function ReorderableSection({
           draggable
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
-          className="flex items-center justify-center w-4 h-5 cursor-grab active:cursor-grabbing text-text-muted/30 hover:text-text-muted/60 transition-colors shrink-0 select-none"
+          className="flex items-center justify-center w-4 h-5 cursor-grab active:cursor-grabbing text-text-muted hover:text-text-primary transition-colors shrink-0 select-none"
           title="Drag to reorder"
           aria-label={`Drag to reorder ${section.title}`}
         >
@@ -249,7 +249,7 @@ function ReorderableSection({
           {onMoveUp && (
             <button
               onClick={onMoveUp}
-              className="text-text-muted/30 hover:text-text-muted/70 transition-colors p-0.5"
+              className="text-text-muted hover:text-text-primary transition-colors p-0.5"
               aria-label={`Move ${section.title} up`}
               title="Move up"
             >
@@ -261,7 +261,7 @@ function ReorderableSection({
           {onMoveDown && (
             <button
               onClick={onMoveDown}
-              className="text-text-muted/30 hover:text-text-muted/70 transition-colors p-0.5"
+              className="text-text-muted hover:text-text-primary transition-colors p-0.5"
               aria-label={`Move ${section.title} down`}
               title="Move down"
             >

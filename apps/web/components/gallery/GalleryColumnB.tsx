@@ -152,7 +152,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
               </FactionBadge>
               <span
                 className={[
-                  'inline-flex items-center gap-1 font-mono uppercase tracking-[0.08em] text-[10px]',
+                  'inline-flex items-center gap-1 font-mono uppercase tracking-[0.08em] text-ui-xs',
                   screenAccurate
                     ? 'text-accent'
                     : 'text-text-muted',
@@ -315,7 +315,7 @@ function SpecRow({
 }): JSX.Element {
   return (
     <div className="flex items-center justify-between gap-3 py-0.5 border-b border-border-subtle/30">
-      <span className="font-mono uppercase text-[10px] tracking-[0.10em] text-text-muted">
+      <span className="font-mono uppercase text-ui-xs tracking-[0.10em] text-text-muted">
         {label}
       </span>
       <span

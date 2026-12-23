@@ -18,8 +18,8 @@ export function LandingReleaseStrip() {
           href={REPO_RELEASES_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="dot-matrix hover:text-text-primary transition-colors"
-          style={{ color: 'rgb(var(--accent) / 0.8)' }}
+          className="dot-matrix inline-flex min-h-6 items-center hover:text-text-primary transition-colors"
+          style={{ color: 'rgb(var(--accent))' }}
         >
           RELEASE NOTES →
         </a>

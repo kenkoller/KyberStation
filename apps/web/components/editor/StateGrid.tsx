@@ -184,7 +184,7 @@ function StateGridRowView({ label, frame, ledCount, bladeStartFrac, onClick }: S
           line up exactly with the main BLADE PREVIEW above. */}
       <span
         className="absolute top-1/2 -translate-y-1/2 left-2 font-mono uppercase text-text-secondary pointer-events-none"
-        style={{ fontSize: 9, letterSpacing: '0.08em' }}
+        style={{ fontSize: 12, letterSpacing: '0.08em' }}
       >
         {label}
       </span>

@@ -102,7 +102,7 @@ export function XenoConfigPreview({ fontNumber = 1 }: XenoConfigPreviewProps) {
         <pre className="rounded-lg border border-[var(--border-subtle)] bg-[rgb(var(--bg-deep))]/50 p-3 text-xs font-mono text-[rgb(var(--text-primary))] overflow-x-auto whitespace-pre">
           {fontconfigIni}
         </pre>
-        <pre className="rounded-lg border border-[var(--border-subtle)]/50 bg-transparent p-2 text-[10px] font-mono text-[rgb(var(--text-muted))] overflow-x-auto whitespace-pre leading-relaxed">
+        <pre className="rounded-lg border border-[var(--border-subtle)]/50 bg-transparent p-2 text-ui-xs font-mono text-[rgb(var(--text-muted))] overflow-x-auto whitespace-pre leading-relaxed">
           {fontconfigAnnotation}
         </pre>
       </div>

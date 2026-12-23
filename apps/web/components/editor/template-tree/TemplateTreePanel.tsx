@@ -80,8 +80,8 @@ function ParseError({ message, raw }: { message: string; raw: string }) {
         <span className="text-base">✕</span>
         <span>Parse error</span>
       </div>
-      <p className="text-[11px] text-text-muted">{message}</p>
-      <pre className="text-[10px] text-text-muted/60 font-mono bg-bg-deep/40 p-2 rounded overflow-x-auto max-h-32">
+      <p className="text-ui-xs text-text-muted">{message}</p>
+      <pre className="text-ui-xs text-text-muted font-mono bg-bg-deep/40 p-2 rounded overflow-x-auto max-h-32">
         {raw.slice(0, 500)}
         {raw.length > 500 && '...'}
       </pre>
@@ -95,7 +95,7 @@ function EmptyState() {
   return (
     <div className="p-4 text-center space-y-2">
       <p className="text-xs text-text-muted">No template loaded</p>
-      <p className="text-[11px] text-text-muted/60">
+      <p className="text-ui-xs text-text-muted">
         Import a Fett263 or ProffieOS style in the Output tab to see its template tree here.
       </p>
     </div>
@@ -106,7 +106,7 @@ function EmptyState() {
 
 function StatsBar({ stats }: { stats: TreeStats }) {
   return (
-    <div className="flex items-center gap-3 px-3 py-1.5 text-[10px] text-text-muted border-b border-border-subtle">
+    <div className="flex items-center gap-3 px-3 py-1.5 text-ui-xs text-text-muted border-b border-border-subtle">
       <span>{stats.totalNodes} nodes</span>
       <span>depth {stats.maxDepth}</span>
       {stats.colorNodes > 0 && <span>{stats.colorNodes} colors</span>}
@@ -149,11 +149,11 @@ function TransformToolbar({ node, onTransform }: TransformToolbarProps) {
 
   return (
     <>
-      <span className="text-[10px] text-text-muted mr-1">Transform</span>
+      <span className="text-ui-xs text-text-muted mr-1">Transform</span>
       {canExpand && (
         <button
           onClick={handleExpand}
-          className="px-2 py-0.5 text-[10px] rounded bg-bg-card/60 hover:bg-accent/20 text-text-muted hover:text-text-primary border border-border-subtle transition-colors"
+          className="px-2 py-0.5 text-ui-xs rounded bg-bg-card/60 hover:bg-accent/20 text-text-muted hover:text-text-primary border border-border-subtle transition-colors"
           title="Expand shorthand (StylePtr, StyleNormalPtr) to full form"
         >
           Expand
@@ -162,7 +162,7 @@ function TransformToolbar({ node, onTransform }: TransformToolbarProps) {
       {canLayerize && (
         <button
           onClick={handleLayerize}
-          className="px-2 py-0.5 text-[10px] rounded bg-bg-card/60 hover:bg-accent/20 text-text-muted hover:text-text-primary border border-border-subtle transition-colors"
+          className="px-2 py-0.5 text-ui-xs rounded bg-bg-card/60 hover:bg-accent/20 text-text-muted hover:text-text-primary border border-border-subtle transition-colors"
           title="Wrap root in Layers<> for layer editing"
         >
           Layerize
@@ -171,7 +171,7 @@ function TransformToolbar({ node, onTransform }: TransformToolbarProps) {
       {canArgify && (
         <button
           onClick={handleArgify}
-          className="px-2 py-0.5 text-[10px] rounded bg-bg-card/60 hover:bg-accent/20 text-text-muted hover:text-text-primary border border-border-subtle transition-colors"
+          className="px-2 py-0.5 text-ui-xs rounded bg-bg-card/60 hover:bg-accent/20 text-text-muted hover:text-text-primary border border-border-subtle transition-colors"
           title="Make colors and ignition times editable on the saber with Fett263 Edit Mode"
         >
           Argify
@@ -180,7 +180,7 @@ function TransformToolbar({ node, onTransform }: TransformToolbarProps) {
       {canRotate && (
         <button
           onClick={handleRotate}
-          className="px-2 py-0.5 text-[10px] rounded bg-bg-card/60 hover:bg-accent/20 text-text-muted hover:text-text-primary border border-border-subtle transition-colors"
+          className="px-2 py-0.5 text-ui-xs rounded bg-bg-card/60 hover:bg-accent/20 text-text-muted hover:text-text-primary border border-border-subtle transition-colors"
           title="Rotate ColorChange color arguments"
         >
           Rotate
@@ -384,7 +384,7 @@ export function TemplateTreePanel({ templateString }: TemplateTreePanelProps) {
           <TransformToolbar node={node} onTransform={handleTransform} />
           <button
             onClick={() => setShowPalette((p) => !p)}
-            className={`ml-auto px-2 py-0.5 text-[10px] rounded border transition-colors ${
+            className={`ml-auto px-2 py-0.5 text-ui-xs rounded border transition-colors ${
               showPalette
                 ? 'bg-accent/20 text-accent border-accent/40'
                 : 'bg-bg-card/60 hover:bg-accent/20 text-text-muted hover:text-text-primary border-border-subtle'

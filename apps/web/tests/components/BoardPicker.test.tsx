@@ -326,7 +326,7 @@ describe('BoardPicker — inline variant', () => {
   beforeEach(() => installStorageShim());
   afterEach(() => uninstallStorageShim());
 
-  it('renders as a compact button with BOARD label + board name', () => {
+  it('renders as a compact button with Board label + board name', () => {
     const markup = html(
       createElement(BoardPicker, {
         selectedBoardId: DEFAULT_BOARD_ID,
@@ -335,7 +335,7 @@ describe('BoardPicker — inline variant', () => {
       }),
     );
     expect(markup).toContain('data-testid="board-picker-inline"');
-    expect(markup).toContain('BOARD');
+    expect(markup).toContain('Board');
     expect(markup).toContain('Proffieboard V3.9');
     // The inline button includes min-width in style so it stays compact
     expect(markup).toContain('min-width:160px');

@@ -513,8 +513,8 @@ export function TimelinePanel() {
             {/* Empty-state guide */}
             {events.length === 0 && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 pointer-events-none">
-                <span className="text-ui-sm text-text-muted/60 font-medium">No events yet</span>
-                <span className="text-ui-xs text-text-muted/40 text-center max-w-[260px] leading-relaxed">
+                <span className="text-ui-sm text-text-muted font-medium">No events yet</span>
+                <span className="text-ui-xs text-text-muted text-center max-w-[260px] leading-relaxed">
                   Click anywhere on this track to place a blade effect (clash, blast, lockup, etc.),
                   or expand Animation Templates below to drop a preset combo.
                 </span>
@@ -1116,8 +1116,8 @@ function CueListView({
   if (events.length === 0) {
     return (
       <div className="rounded border border-border-subtle bg-bg-deep p-6 flex flex-col items-center justify-center gap-1.5">
-        <span className="text-ui-sm text-text-muted/60 font-medium">No cues yet</span>
-        <span className="text-ui-xs text-text-muted/40 text-center max-w-[360px] leading-relaxed">
+        <span className="text-ui-sm text-text-muted font-medium">No cues yet</span>
+        <span className="text-ui-xs text-text-muted text-center max-w-[360px] leading-relaxed">
           Switch to Timeline view and click the track to place a cue, or expand
           Animation Templates below to drop a preset combo.
         </span>
@@ -1333,7 +1333,7 @@ function CueListView({
                       }}
                       title="Click to add a note"
                     >
-                      {evt.label ? evt.label : <span className="text-text-muted/50 italic">add note</span>}
+                      {evt.label ? evt.label : <span className="text-text-muted italic">add note</span>}
                     </button>
                   )}
                 </td>

@@ -214,7 +214,7 @@ export function LiveBladePreview({
       </div>
       {label ? (
         <div
-          className="dot-matrix tabular-nums mt-1 text-center text-[10px] opacity-70"
+          className="dot-matrix tabular-nums mt-1 text-center text-ui-xs opacity-70"
           style={{ width }}
         >
           {label}

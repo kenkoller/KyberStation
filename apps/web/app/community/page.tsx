@@ -181,7 +181,7 @@ export default function CommunityPage() {
                 style={{ borderRadius: 'var(--r-chrome, 2px)' }}
               >
                 <div
-                  className="font-mono text-[11px] tracking-widest mb-3 tabular-nums"
+                  className="font-mono text-ui-xs tracking-widest mb-3 tabular-nums"
                   style={{ color: 'rgb(var(--accent))' }}
                 >
                   {way.index}
@@ -215,7 +215,7 @@ export default function CommunityPage() {
               href={BUG_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center px-4 py-2 font-cinematic text-[11px] tracking-[0.22em] uppercase transition-colors"
+              className="inline-flex items-center px-4 py-2 font-cinematic text-ui-xs tracking-[0.22em] uppercase transition-colors"
               style={{
                 background: 'rgb(var(--accent) / 0.10)',
                 border: '1px solid rgb(var(--accent) / 0.45)',
@@ -229,7 +229,7 @@ export default function CommunityPage() {
               href={FEATURE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center px-4 py-2 border border-border-light text-text-secondary hover:text-text-primary font-cinematic text-[11px] tracking-[0.22em] uppercase transition-colors hover:bg-bg-surface"
+              className="inline-flex items-center px-4 py-2 border border-border-light text-text-secondary hover:text-text-primary font-cinematic text-ui-xs tracking-[0.22em] uppercase transition-colors hover:bg-bg-surface"
               style={{ borderRadius: 'var(--r-chrome, 2px)' }}
             >
               Request a feature
@@ -334,7 +334,7 @@ export default function CommunityPage() {
                 style={{ borderRadius: 'var(--r-chrome, 2px)' }}
               >
                 <div
-                  className="font-mono text-[11px] tracking-widest mb-3 tabular-nums"
+                  className="font-mono text-ui-xs tracking-widest mb-3 tabular-nums"
                   style={{ color: 'rgb(var(--accent))' }}
                 >
                   {item.version}
@@ -345,7 +345,7 @@ export default function CommunityPage() {
                 <p className="font-sans text-[14px] leading-relaxed text-text-secondary flex-1">
                   {item.description}
                 </p>
-                <p className="font-mono text-[11px] tracking-widest text-text-muted uppercase mt-4">
+                <p className="font-mono text-ui-xs tracking-widest text-text-muted uppercase mt-4">
                   Planned — subject to change
                 </p>
               </article>

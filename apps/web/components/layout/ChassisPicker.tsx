@@ -46,7 +46,6 @@ function ProvenanceBadge({ source }: { source: HardwareProfile['source'] }) {
         border: `1px solid ${PROVENANCE_COLOR[source]}`,
         padding: '2px 6px',
         borderRadius: '2px',
-        opacity: 0.85,
       }}
     >
       {PROVENANCE_LABEL[source]}
@@ -136,7 +135,6 @@ function ProfileCard({
           className="text-ui-xs"
           style={{
             color: 'rgb(var(--text-muted))',
-            opacity: 0.7,
             fontStyle: 'italic',
             lineHeight: 1.4,
           }}

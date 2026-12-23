@@ -140,11 +140,11 @@ function BoardPickerInline({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`Board: ${selected.displayName} (${statusLabel})`}
-        className="flex items-center gap-2 h-7 px-2 text-ui-xs font-mono uppercase tracking-wider
+        className="flex items-center gap-2 h-7 px-2 text-ui-sm
           text-text-primary bg-bg-surface border border-border-subtle
           hover:border-accent/50 hover:bg-bg-card transition-colors
           rounded-chrome"
-        style={{ minWidth: 160, maxWidth: 220 }}
+        style={{ minWidth: 160, maxWidth: 260 }}
         data-testid="board-picker-inline"
       >
         <span
@@ -158,10 +158,7 @@ function BoardPickerInline({
             flexShrink: 0,
           }}
         />
-        <span className="text-text-muted shrink-0">BOARD</span>
-        <span className="text-text-muted" aria-hidden="true">
-          ·
-        </span>
+        <span className="text-text-muted shrink-0">Board</span>
         <span className="truncate text-text-primary">
           {selected.displayName}
         </span>

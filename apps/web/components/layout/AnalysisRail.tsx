@@ -154,10 +154,10 @@ export function AnalysisRail({
             className="flex flex-col gap-1 p-2 text-ui-xs text-text-muted font-mono"
             aria-live="polite"
           >
-            <span className="uppercase tracking-[0.12em] text-text-muted/70">
+            <span className="uppercase tracking-[0.12em] text-text-muted">
               Analysis
             </span>
-            <span className="leading-snug text-text-muted/80">
+            <span className="leading-snug text-text-muted">
               No layers available.
             </span>
           </div>
@@ -238,7 +238,8 @@ function AnalysisRailRow({
 
         {!icon && (
           <div className="flex items-center gap-1.5 shrink-0">
-            {showReadout && (
+            {/* Four channel values don't fit here; the open view lists them. */}
+            {showReadout && layer.id !== 'rgb-luma' && (
               <LayerReadout
                 layerId={layer.id}
                 pixels={pixels}
@@ -248,7 +249,7 @@ function AnalysisRailRow({
             )}
             <span
               aria-hidden="true"
-              className={`text-ui-xs transition-colors ${isExpanded ? 'text-accent' : 'text-text-muted/70'}`}
+              className={`text-ui-xs transition-colors ${isExpanded ? 'text-accent' : 'text-text-muted'}`}
             >
               ↗
             </span>
@@ -319,7 +320,7 @@ function LayerReadout({
 
   if (!readout) return null;
   return (
-    <span className="text-ui-xs font-mono tabular-nums text-text-muted/80 truncate max-w-[96px]">
+    <span className="text-ui-xs font-mono tabular-nums text-text-muted truncate max-w-[96px]">
       {readout}
     </span>
   );

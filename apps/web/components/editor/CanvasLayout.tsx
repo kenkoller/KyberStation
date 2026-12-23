@@ -159,7 +159,7 @@ export function CanvasLayout({
           */}
           {canMountActionBar && (
             <div
-              className="shrink-0 flex items-center gap-1.5 px-2 h-8 border-b border-border-subtle bg-bg-secondary/40 flex-wrap"
+              className="shrink-0 flex items-center gap-1.5 px-2 min-h-8 border-b border-border-subtle bg-bg-secondary/40 flex-wrap"
               role="toolbar"
               aria-label="Blade actions and effects"
             >
@@ -197,8 +197,8 @@ export function CanvasLayout({
               onClick={toggleShowHilt}
               className={`text-ui-xs px-1.5 py-0.5 rounded transition-colors ${
                 showHilt
-                  ? 'text-accent/70 bg-accent/10'
-                  : 'text-text-muted/40 hover:text-text-muted'
+                  ? 'text-accent bg-accent/10'
+                  : 'text-text-muted hover:text-text-primary'
               }`}
               aria-label={showHilt ? 'Hide hilt' : 'Show hilt'}
               title={showHilt ? 'Hide hilt' : 'Show hilt'}
@@ -209,8 +209,8 @@ export function CanvasLayout({
               onClick={toggleShowGrid}
               className={`text-ui-xs px-1.5 py-0.5 rounded transition-colors ${
                 showGrid
-                  ? 'text-accent/70 bg-accent/10'
-                  : 'text-text-muted/40 hover:text-text-muted'
+                  ? 'text-accent bg-accent/10'
+                  : 'text-text-muted hover:text-text-primary'
               }`}
               aria-label={showGrid ? 'Hide inch-ruler grid' : 'Show inch-ruler grid'}
               title={showGrid ? 'Hide grid' : 'Show grid'}
@@ -416,7 +416,7 @@ function PixelStripHeader({
       </div>
       <button
         onClick={togglePixelPanel}
-        className="text-ui-xs text-text-muted/50 hover:text-text-muted transition-colors px-1 shrink-0"
+        className="text-ui-xs text-text-muted hover:text-text-primary transition-colors px-1 shrink-0"
         aria-label="Hide Pixel Strip panel"
         title="Hide Pixel Strip"
       >
@@ -447,17 +447,17 @@ function PanelHeader({
   // effects + view toggles.
   return (
     <div className="flex items-center justify-between px-2 h-8 bg-bg-secondary/80 border-b border-border-subtle shrink-0 gap-2">
-      <div className="flex items-center gap-2 min-w-0 flex-wrap">
+      <div className="flex items-center gap-2 min-w-0 overflow-x-auto scrollbar-none">
         <span className="text-ui-xs text-text-muted uppercase tracking-wider font-medium select-none shrink-0">
           {title}
         </span>
-        <div className="flex items-center gap-1 min-w-0 flex-wrap">
+        <div className="flex items-center gap-1 whitespace-nowrap [&>*]:shrink-0">
           {children}
         </div>
       </div>
       <button
         onClick={onToggle}
-        className="text-ui-xs text-text-muted/50 hover:text-text-muted transition-colors px-1 shrink-0"
+        className="text-ui-xs text-text-muted hover:text-text-primary transition-colors px-1 shrink-0"
         aria-label={`Hide ${title} panel`}
         title={`Hide ${title}`}
       >
@@ -652,7 +652,7 @@ function ExpandedAnalysisSlot({
         <button
           type="button"
           onClick={() => setExpandedId(null)}
-          className="text-ui-xs text-text-muted/60 hover:text-text-primary transition-colors px-1 shrink-0"
+          className="text-ui-xs text-text-muted hover:text-text-primary transition-colors px-1 shrink-0"
           aria-label={`Close ${layer.label} expanded view`}
           title="Close expanded view"
         >
@@ -697,7 +697,7 @@ function RgbLumaSlotChips() {
             aria-label={`Toggle ${c.label} channel`}
             aria-pressed={enabled}
             title={`${c.label} channel · ${enabled ? 'on' : 'off'}`}
-            className="w-4 h-4 rounded-[2px] border text-[9px] font-mono leading-none inline-flex items-center justify-center transition-colors"
+            className="w-4 h-4 rounded-[2px] border text-ui-xs font-mono leading-none inline-flex items-center justify-center transition-colors"
             style={{
               borderColor: enabled ? c.color : 'rgba(255,255,255,0.18)',
               color: enabled ? c.color : 'rgba(255,255,255,0.35)',
@@ -748,7 +748,7 @@ function SlotHeaderReadout({
 
   if (!readout) return null;
   return (
-    <span className="text-ui-xs font-mono tabular-nums text-text-muted/80 truncate min-w-0">
+    <span className="text-ui-xs font-mono tabular-nums text-text-muted truncate min-w-0">
       {readout}
     </span>
   );

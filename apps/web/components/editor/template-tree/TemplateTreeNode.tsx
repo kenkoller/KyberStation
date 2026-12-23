@@ -362,14 +362,14 @@ export function TemplateTreeNode({
 
         {/* Child count badge when collapsed with many children */}
         {hasChildren && collapsed && node.args.length > 4 && (
-          <span className="text-[10px] text-text-muted ml-1.5 bg-bg-deep/60 px-1 rounded">
+          <span className="text-ui-xs text-text-muted ml-1.5 bg-bg-deep/60 px-1 rounded">
             {node.args.length} args
           </span>
         )}
 
         {/* Annotation from parent */}
         {annotation && (
-          <span className="text-[10px] text-text-muted/60 ml-2 italic truncate">
+          <span className="text-ui-xs text-text-muted ml-2 italic truncate">
             {annotation}
           </span>
         )}
@@ -380,7 +380,7 @@ export function TemplateTreeNode({
             {canMoveUp && (
               <button
                 onClick={(e) => { e.stopPropagation(); onMoveChild?.(path!.slice(0, -1), argIndex!, argIndex! - 1); }}
-                className="w-4 h-4 flex items-center justify-center text-[10px] text-text-muted hover:text-text-primary hover:bg-bg-card/60 rounded"
+                className="w-4 h-4 flex items-center justify-center text-ui-xs text-text-muted hover:text-text-primary hover:bg-bg-card/60 rounded"
                 title="Move layer up"
                 aria-label="Move layer up"
               >
@@ -390,7 +390,7 @@ export function TemplateTreeNode({
             {canMoveDown && (
               <button
                 onClick={(e) => { e.stopPropagation(); onMoveChild?.(path!.slice(0, -1), argIndex!, argIndex! + 1); }}
-                className="w-4 h-4 flex items-center justify-center text-[10px] text-text-muted hover:text-text-primary hover:bg-bg-card/60 rounded"
+                className="w-4 h-4 flex items-center justify-center text-ui-xs text-text-muted hover:text-text-primary hover:bg-bg-card/60 rounded"
                 title="Move layer down"
                 aria-label="Move layer down"
               >
@@ -399,7 +399,7 @@ export function TemplateTreeNode({
             )}
             <button
               onClick={(e) => { e.stopPropagation(); onDuplicateChild?.(path!.slice(0, -1), argIndex!); }}
-              className="w-4 h-4 flex items-center justify-center text-[10px] text-text-muted hover:text-text-primary hover:bg-bg-card/60 rounded"
+              className="w-4 h-4 flex items-center justify-center text-ui-xs text-text-muted hover:text-text-primary hover:bg-bg-card/60 rounded"
               title="Duplicate layer"
               aria-label="Duplicate layer"
             >
@@ -408,7 +408,7 @@ export function TemplateTreeNode({
             {canRemove && (
               <button
                 onClick={(e) => { e.stopPropagation(); onRemoveChild?.(path!.slice(0, -1), argIndex!); }}
-                className="w-4 h-4 flex items-center justify-center text-[10px] text-status-error/70 hover:text-status-error hover:bg-bg-card/60 rounded"
+                className="w-4 h-4 flex items-center justify-center text-ui-xs text-status-error/70 hover:text-status-error hover:bg-bg-card/60 rounded"
                 title="Remove layer"
                 aria-label="Remove layer"
               >
@@ -443,7 +443,7 @@ export function TemplateTreeNode({
             <div style={{ paddingLeft: (depth + 1) * 16 + 4 }}>
               <button
                 onClick={() => onAddChild?.(path ?? [], { name: 'AlphaL', args: [{ name: 'White', args: [] }, { name: 'Int', args: [{ name: '0', args: [] }] }] })}
-                className="flex items-center gap-1 text-[10px] text-text-muted hover:text-accent py-0.5 px-1 rounded hover:bg-bg-card/40 transition-colors"
+                className="flex items-center gap-1 text-ui-xs text-text-muted hover:text-accent py-0.5 px-1 rounded hover:bg-bg-card/40 transition-colors"
                 title="Add new layer — inserts AlphaL<White, Int<0>> (transparent overlay)"
                 aria-label="Add layer"
               >

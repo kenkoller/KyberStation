@@ -205,7 +205,7 @@ function GalleryFilterToolbar({
         value={filters.search}
         onChange={(e) => update('search', e.target.value)}
         placeholder={`Search ${ALL_PRESETS.length} presets…`}
-        className="bg-bg-surface border border-border-subtle rounded px-2 py-1 text-ui-xs font-mono placeholder:text-text-muted/60 focus:border-accent-border outline-none"
+        className="bg-bg-surface border border-border-subtle rounded px-2 py-1 text-ui-xs font-mono placeholder:text-text-muted focus:border-accent-border outline-none"
         style={{ minWidth: 180, maxWidth: 240 }}
         aria-label="Search presets"
       />
@@ -283,7 +283,7 @@ function GalleryFilterToolbar({
 
       {/* Star-Wars-only toggle — purist mode */}
       <label
-        className="flex items-center gap-2 px-2 py-0.5 cursor-pointer text-ui-xs font-mono uppercase tracking-[0.08em] text-text-muted hover:text-text-primary select-none"
+        className="flex items-center gap-2 px-2 min-h-6 cursor-pointer text-ui-xs font-mono uppercase tracking-[0.08em] text-text-muted hover:text-text-primary select-none"
         title="Hide all non-Star-Wars entries (pop-culture tributes, real-world mythology, KyberStation showcase tech demos)"
       >
         <input
@@ -361,11 +361,11 @@ function ToolbarFilter<T extends string>({
 }): JSX.Element {
   return (
     <div
-      className="flex items-center gap-1"
+      className="flex flex-wrap items-center gap-1"
       role="group"
       aria-label={label}
     >
-      <span className="font-mono uppercase text-[9px] text-text-muted tracking-[0.10em] mr-0.5">
+      <span className="font-mono uppercase text-ui-xs text-text-muted tracking-[0.10em] mr-0.5">
         {label}
       </span>
       {options.map((opt) => {
@@ -377,7 +377,7 @@ function ToolbarFilter<T extends string>({
             onClick={() => onChange(opt.id)}
             aria-pressed={active}
             className={[
-              'px-1.5 py-0.5 rounded text-[10px] font-mono uppercase tracking-[0.06em]',
+              'px-1.5 py-0.5 rounded text-ui-xs font-mono uppercase tracking-[0.06em]',
               'border transition-colors',
               active
                 ? 'border-accent-border text-accent bg-accent-dim/30'
@@ -521,10 +521,10 @@ function GalleryGridCard({
 
       {/* Title + subtitle region */}
       <div className="relative text-center pb-3 px-3 pt-2 flex-1 flex flex-col justify-end">
-        <div className="font-cinematic text-ui-base font-bold tracking-[0.06em] text-text-primary truncate">
+        <div className="font-cinematic text-ui-base font-bold tracking-[0.06em] text-text-primary line-clamp-3 break-words text-balance">
           {preset.name}
         </div>
-        <div className="text-ui-xs text-text-muted font-mono mt-0.5 truncate">
+        <div className="text-ui-xs text-text-muted mt-0.5 line-clamp-2">
           {preset.character}
         </div>
         {/* Era + faction badges */}

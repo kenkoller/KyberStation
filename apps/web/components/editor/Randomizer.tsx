@@ -578,7 +578,7 @@ export function Randomizer() {
             className={`px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border ${
               history.length > 0
                 ? 'border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
-                : 'border-border-subtle/50 text-text-muted/50 cursor-not-allowed'
+                : 'border-border-subtle/50 text-text-muted cursor-not-allowed'
             }`}
             title={history.length > 0 ? `Undo (${history.length} steps)` : 'No history'}
           >
@@ -682,7 +682,7 @@ export function Randomizer() {
                 className={`flex-1 px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border ${
                   selectedBatchIdx !== null
                     ? 'border-accent bg-accent-dim text-accent hover:bg-accent/20'
-                    : 'border-border-subtle/50 text-text-muted/50 cursor-not-allowed'
+                    : 'border-border-subtle/50 text-text-muted cursor-not-allowed'
                 }`}
               >
                 Apply Selected

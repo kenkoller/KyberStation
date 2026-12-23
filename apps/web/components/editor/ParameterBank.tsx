@@ -418,7 +418,7 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
         <button
           type="button"
           onClick={() => setShowFx((v) => !v)}
-          className="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono uppercase tracking-wider border transition-colors"
+          className="shrink-0 px-1.5 py-0.5 rounded text-ui-xs font-mono uppercase tracking-wider border transition-colors"
           style={
             showFx
               ? {

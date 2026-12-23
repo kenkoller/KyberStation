@@ -129,7 +129,7 @@ export function LayerStack() {
       )}
 
       {/* ProffieOS mapping hint */}
-      <div className="text-ui-xs text-text-muted/50 text-center pt-1">
+      <div className="text-ui-xs text-text-muted text-center pt-1">
         Maps to ProffieOS Layers&lt;&gt; template nesting
       </div>
     </div>

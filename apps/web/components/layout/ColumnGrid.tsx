@@ -116,7 +116,7 @@ function ColumnDropZone({
           aria-hidden
           className="flex-1 min-h-[40px] rounded border border-dashed border-accent/40 bg-accent/5 flex items-center justify-center"
         >
-          <span className="text-ui-xs text-accent/60 pointer-events-none">Drop here</span>
+          <span className="text-ui-xs text-accent pointer-events-none">Drop here</span>
         </div>
       )}
       {children}
@@ -459,7 +459,7 @@ export function ColumnGrid({
         {/* Column label — only shown when count > 1 */}
         {count > 1 && (
           <div
-            className="text-ui-xs text-text-muted/40 uppercase tracking-widest px-1 pb-1 select-none"
+            className="text-ui-xs text-text-muted uppercase tracking-widest px-1 pb-1 select-none"
             aria-hidden
           >
             {colLabels[colIdx] ?? `Col ${colIdx + 1}`}

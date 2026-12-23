@@ -48,20 +48,20 @@ export function MarketingFooter() {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-text-secondary transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-text-secondary transition-colors"
                 >
                   {link.label}
                 </a>
               ) : (
                 <a
                   href={link.href}
-                  className="hover:text-text-secondary transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-text-secondary transition-colors"
                 >
                   {link.label}
                 </a>
               )}
               {index < PRIMARY_LINKS.length - 1 && (
-                <span aria-hidden="true" className="text-text-muted/50">
+                <span aria-hidden="true" className="text-text-muted">
                   ·
                 </span>
               )}
@@ -69,7 +69,7 @@ export function MarketingFooter() {
           ))}
         </div>
 
-        <p className="text-[13px] max-w-2xl mx-auto leading-relaxed text-text-secondary/80">
+        <p className="text-[13px] max-w-2xl mx-auto leading-relaxed text-text-secondary">
           KyberStation source is MIT-licensed. ProffieOS template reference
           material is GPL-3.0 and is distributed as an aggregate work under the
           terms of that license.

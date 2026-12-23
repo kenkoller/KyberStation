@@ -69,7 +69,7 @@ function AuditionButton({
   return (
     <button
       onClick={onClick}
-      className="touch-target shrink-0 w-5 h-5 text-ui-xs leading-none flex items-center justify-center rounded border transition-colors font-mono"
+      className="touch-target shrink-0 w-6 h-6 text-ui-xs leading-none flex items-center justify-center rounded border transition-colors font-mono"
       style={{
         color: active ? tokens.colorOn : tokens.colorOff,
         background: active ? tokens.bgOn : 'transparent',
@@ -256,8 +256,8 @@ export function LayerRow({
             e.stopPropagation();
             toggleVisibility(layer.id);
           }}
-          className={`touch-target text-ui-sm shrink-0 w-5 text-center transition-colors ${
-            layer.visible ? 'text-text-secondary hover:text-accent' : 'text-text-muted/30'
+          className={`touch-target text-ui-sm shrink-0 w-6 h-6 text-center transition-colors ${
+            layer.visible ? 'text-text-secondary hover:text-accent' : 'text-text-muted'
           }`}
           title={layer.visible ? 'Hide layer' : 'Show layer'}
           role="switch"
@@ -355,7 +355,7 @@ export function LayerRow({
             e.stopPropagation();
             duplicateLayer(layer.id);
           }}
-          className="touch-target text-ui-sm text-text-muted/50 hover:text-accent focus:opacity-100 transition-colors opacity-0 group-hover:opacity-100 shrink-0 w-5"
+          className="touch-target text-ui-sm text-text-muted hover:text-accent focus:opacity-100 transition-colors opacity-0 group-hover:opacity-100 shrink-0 w-5"
           title="Duplicate layer"
           aria-label="Duplicate layer"
         >
@@ -368,7 +368,7 @@ export function LayerRow({
             e.stopPropagation();
             removeLayer(layer.id);
           }}
-          className="touch-target text-ui-sm text-text-muted/50 hover:text-red-400 focus:opacity-100 transition-colors opacity-0 group-hover:opacity-100 shrink-0 w-5"
+          className="touch-target text-ui-sm text-text-muted hover:text-red-400 focus:opacity-100 transition-colors opacity-0 group-hover:opacity-100 shrink-0 w-5"
           title="Remove layer"
           aria-label="Remove layer"
         >

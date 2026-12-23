@@ -165,7 +165,7 @@ export function EffectsPinDropdown() {
                       {s.label}
                     </span>
                   </span>
-                  <span className="text-text-muted/70 shrink-0">{s.key}</span>
+                  <span className="text-text-muted shrink-0">{s.key}</span>
                 </label>
               );
             })}

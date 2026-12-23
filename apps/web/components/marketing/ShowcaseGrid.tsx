@@ -293,7 +293,7 @@ export function ShowcaseGrid() {
           </div>
           <div className="w-full text-center space-y-1">
             <div
-              className="font-mono text-[10px] tracking-widest tabular-nums"
+              className="font-mono text-ui-xs tracking-widest tabular-nums"
               style={{ color: ERA_TINT[entry.era] ?? 'rgb(var(--accent))' }}
             >
               {entry.era}
@@ -301,7 +301,7 @@ export function ShowcaseGrid() {
             <h3 className="font-sans text-[14px] tracking-[0.06em] font-semibold text-text-primary group-hover:text-accent transition-colors">
               {entry.label}
             </h3>
-            <p className="font-sans text-[12px] leading-relaxed text-text-muted">
+            <p className="font-sans text-ui-xs leading-relaxed text-text-muted">
               {entry.subtitle}
             </p>
           </div>

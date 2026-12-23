@@ -55,7 +55,7 @@ export function MobileInspectHUD() {
             data-zoom-value={btn.value}
             data-active={active || undefined}
             className={[
-              'flex items-center justify-center rounded-interactive font-mono text-[11px] font-semibold tracking-wide transition-colors',
+              'flex items-center justify-center rounded-interactive font-mono text-ui-xs font-semibold tracking-wide transition-colors',
               active
                 ? 'bg-accent text-bg-deep'
                 : 'text-text-primary hover:bg-bg-surface/40',

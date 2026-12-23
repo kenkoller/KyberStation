@@ -292,7 +292,7 @@ export function StateTab({
     <div className="p-2 space-y-1">
       <div
         className="font-mono uppercase text-text-muted px-1"
-        style={{ fontSize: 9, letterSpacing: '0.1em', lineHeight: '12px' }}
+        style={{ fontSize: 12, letterSpacing: '0.1em', lineHeight: '12px' }}
       >
         Click to audition · effects loop every 1.2s
       </div>
@@ -315,7 +315,7 @@ export function StateTab({
           );
         })}
       </div>
-      <p className="text-ui-xs text-text-muted/60 pt-1 px-1">
+      <p className="text-ui-xs text-text-muted pt-1 px-1">
         {ledCount} LEDs · Click active row to release.
       </p>
     </div>
@@ -383,7 +383,7 @@ function StateRow({
         className={`font-mono uppercase shrink-0 ${
           isActive ? 'text-accent' : 'text-text-secondary group-hover:text-text-primary'
         }`}
-        style={{ fontSize: 9, letterSpacing: '0.06em', width: 72 }}
+        style={{ fontSize: 12, letterSpacing: '0.06em', width: 72 }}
       >
         {row.label}
       </span>
@@ -431,7 +431,7 @@ function StateRow({
           style={{
             width: 12,
             height: 12,
-            fontSize: 9,
+            fontSize: 12,
             lineHeight: '10px',
           }}
         >

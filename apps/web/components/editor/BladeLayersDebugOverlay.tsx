@@ -184,7 +184,7 @@ function LayerThumbnail({
         <div className="font-mono text-xs text-accent font-semibold truncate">
           {capture.name}
         </div>
-        <div className="font-mono text-[11px] text-text-muted leading-snug mt-1 line-clamp-2">
+        <div className="font-mono text-ui-xs text-text-muted leading-snug mt-1 line-clamp-2">
           {capture.description}
         </div>
       </div>

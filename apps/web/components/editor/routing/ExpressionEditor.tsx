@@ -189,7 +189,7 @@ export function ExpressionEditor({
           >
             fx · {targetLabel}
           </span>
-          <span className="text-[9px] font-mono uppercase text-text-muted/70">
+          <span className="text-ui-xs font-mono uppercase text-text-muted">
             {targetPath}
           </span>
         </div>
@@ -226,7 +226,7 @@ export function ExpressionEditor({
       {/* Parse status */}
       <div className="mt-1.5 min-h-[20px] text-ui-xs">
         {parsed.kind === 'empty' && (
-          <span className="text-text-muted/70">
+          <span className="text-text-muted">
             Type an expression. ⌘+Enter to apply.
           </span>
         )}
@@ -247,7 +247,7 @@ export function ExpressionEditor({
 
       {/* Quick-insert templates */}
       <div className="mt-2 pt-2 border-t border-border-subtle">
-        <div className="text-[9px] font-mono uppercase tracking-wider text-text-muted/70 mb-1">
+        <div className="text-ui-xs font-mono uppercase tracking-wider text-text-muted mb-1">
           Starters
         </div>
         <div className="flex flex-wrap gap-1">
@@ -256,7 +256,7 @@ export function ExpressionEditor({
               key={s.label}
               type="button"
               onClick={() => setSource(s.source)}
-              className="px-2 py-0.5 rounded text-[10px] font-mono border border-border-subtle text-text-muted hover:text-accent hover:border-accent transition-colors"
+              className="px-2 py-0.5 rounded text-ui-xs font-mono border border-border-subtle text-text-muted hover:text-accent hover:border-accent transition-colors"
               title={s.source}
             >
               {s.label}
@@ -267,7 +267,7 @@ export function ExpressionEditor({
 
       {/* Footer actions */}
       <div className="mt-2 flex items-center justify-between gap-2">
-        <span className="text-[9px] font-mono uppercase tracking-wider text-text-muted/70">
+        <span className="text-ui-xs font-mono uppercase tracking-wider text-text-muted">
           vars: swing · angle · twist · sound · battery · time · clash
         </span>
         <div className="flex gap-1">

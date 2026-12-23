@@ -82,7 +82,7 @@ export function EffectChip({
       */}
       <span className="hidden xl:inline">{label}</span>
       <span className="xl:hidden">{hotkey}</span>
-      <kbd className="hidden xl:inline ml-1 text-ui-xs text-text-muted/50">{hotkey}</kbd>
+      <kbd className="hidden xl:inline ml-1 text-ui-xs text-text-muted">{hotkey}</kbd>
     </button>
   );
 }
