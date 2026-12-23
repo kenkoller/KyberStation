@@ -98,24 +98,40 @@ export class TemplateEvalBridge {
   private currentTemplateStr = '';
   private elapsedMs = 0;
   private hasInOutTrL = false;
+  /** A template that didn't build or broke while running, and why. */
+  private failed: { code: string; message: string } | null = null;
 
   /**
    * Compile a new template string. No-ops if the string hasn't changed.
-   * Returns false if parsing fails (caller should fall back to approximation).
+   * Returns false if it can't be used (caller should fall back to the
+   * approximation). A template that failed is not tried again until the
+   * string changes.
    */
   setTemplate(templateStr: string): boolean {
     if (templateStr === this.currentTemplateStr && this.template) return true;
+    if (this.failed?.code === templateStr) return false;
     try {
       this.template = evaluateTemplateString(templateStr);
       this.currentTemplateStr = templateStr;
       this.hasInOutTrL = findTemplate(this.template, (n) => n instanceof InOutTrLTemplate) !== null;
+      this.failed = null;
       return true;
-    } catch {
-      this.template = null;
-      this.currentTemplateStr = '';
-      this.hasInOutTrL = false;
+    } catch (error) {
+      this.fail(templateStr, error);
       return false;
     }
+  }
+
+  /** Why the last template can't be shown, or null when it works. */
+  get error(): string | null {
+    return this.failed?.message ?? null;
+  }
+
+  private fail(code: string, error: unknown): void {
+    this.failed = { code, message: error instanceof Error ? error.message : String(error) };
+    this.template = null;
+    this.currentTemplateStr = '';
+    this.hasInOutTrL = false;
   }
 
   /**
@@ -134,6 +150,7 @@ export class TemplateEvalBridge {
 
   /**
    * Run one frame of the template evaluator and write results into the LED buffer.
+   * Returns false when the template broke; see `error`.
    *
    * `_extendProgress` is intentionally unused: the ignition / retraction
    * mask is applied by the engine after evaluation (see
@@ -151,10 +168,10 @@ export class TemplateEvalBridge {
     soundLevel: number,
     batteryLevel: number,
     variation: number,
-  ): void {
+  ): boolean {
     if (!this.template) {
       leds.clear();
-      return;
+      return false;
     }
 
     this.elapsedMs += deltaMs;
@@ -172,11 +189,18 @@ export class TemplateEvalBridge {
       variation: Math.round(variation * PROFFIE_MAX),
     };
 
-    this.template.run(bladeState, this.effects);
-
-    for (let i = 0; i < leds.count; i++) {
-      const color = this.template.getColor(i);
-      leds.setPixel(i, color.r, color.g, color.b);
+    // Imported code can use shapes the interpreter doesn't know. That must
+    // not stop the animation loop.
+    try {
+      this.template.run(bladeState, this.effects);
+      for (let i = 0; i < leds.count; i++) {
+        const color = this.template.getColor(i);
+        leds.setPixel(i, color.r, color.g, color.b);
+      }
+      return true;
+    } catch (error) {
+      this.fail(this.currentTemplateStr, error);
+      return false;
     }
   }
 
@@ -236,6 +260,7 @@ export class TemplateEvalBridge {
     this.template = null;
     this.currentTemplateStr = '';
     this.hasInOutTrL = false;
+    this.failed = null;
     this.effects.clear();
     this.elapsedMs = 0;
   }

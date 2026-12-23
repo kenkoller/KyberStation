@@ -299,6 +299,14 @@ export class BladeEngine {
     }
   }
 
+  /**
+   * Why the current ProffieOS template can't be rendered, or null. While set,
+   * the blade shows the parameter-engine approximation instead.
+   */
+  get templateError(): string | null {
+    return this._renderMode === 'template-eval' ? this._templateEvalBridge?.error ?? null : null;
+  }
+
   /** Whether a hardware-preview template is currently active. */
   get hasPreviewTemplate(): boolean {
     return this._previewTemplateCode !== null;
@@ -674,8 +682,8 @@ export class BladeEngine {
       if (!this._templateEvalBridge) {
         this._templateEvalBridge = new TemplateEvalBridge();
       }
-      const ok = this._templateEvalBridge.setTemplate(templateCode);
-      if (ok) {
+      const ok =
+        this._templateEvalBridge.setTemplate(templateCode) &&
         this._templateEvalBridge.renderFrame(
           this.leds,
           scaledDelta,
@@ -688,6 +696,7 @@ export class BladeEngine {
           1.0, // batteryLevel — simulated, always full
           0,   // variation — default 0
         );
+      if (ok) {
         // The template's InOutTrL is a per-frame no-op in the interpreter;
         // draw its ignition / retraction with the same mask the parameter
         // engine uses, so the configured ignition style is what you see.
@@ -698,7 +707,7 @@ export class BladeEngine {
         this.cleanupEffects();
         return;
       }
-      // Template parse failed — fall through to approximation pipeline
+      // The template can't be shown (see `templateError`) — fall through to approximation pipeline
     }
 
     this._lastRenderPath = this._renderMode === 'xenopixel' ? 'xenopixel' : 'parameter';

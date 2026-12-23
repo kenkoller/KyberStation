@@ -12,6 +12,7 @@ import { PinnedEffectChips, EffectsPinDropdown } from '@/components/editor/Effec
 import { SavePresetButton } from '@/components/editor/SavePresetButton';
 import { toggleOrTriggerEffect } from '@/lib/effectToggle';
 import { AddToQueueButton } from './AddToQueueButton';
+import { PreviewErrorNotice } from './PreviewErrorNotice';
 import { VariantCycler } from './VariantCycler';
 import { TimeScaleControl } from './TimeScaleControl';
 import { BladeCanvas } from './BladeCanvas';
@@ -220,6 +221,7 @@ export function CanvasLayout({
               </>
             )}
           </PanelHeader>
+          <PreviewErrorNotice />
           <div className="flex-1 min-h-0 overflow-hidden">
             {/* `compact` selects the 240-tall design-space layout (bladeY=60)
                 which is sized for small panel renders. */}
