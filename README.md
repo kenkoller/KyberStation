@@ -16,7 +16,7 @@
 
 **Free · browser-based · MIT licensed · no accounts · no backend · hobby project · beta**
 
-> **53** styles · **22** effects · **19+13** ignition/retraction animations · **468** presets · **~10,000** automated tests
+> **57** styles · **22** effects · **19+13** ignition/retraction animations · **472** presets · **~10,000** automated tests
 
 Design and visualize blade styles for many boards. Export ProffieOS `config.h` firmware for **stock Proffieboard V3** (the compile-and-flash path, documented in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md); not yet bench-confirmed on a stock board, see the [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md)) and **ProffieOS Runtime Presets** for SAVE_PRESET sabers like 89sabers, Sabertrio, KR Sabers — Phase A (reorder/rename/duplicate factory presets) + Phase C (custom colors and timing via the `advanced` verb), no firmware flash required and bench-validated on the 89sabers V3.9-BT (2026-05-16 through 05-19). Also: real SD-card files for **Xenopixel V3** (constrained effect subset). For **CFX**, **Golden Harvest**, and other boards, KyberStation generates design-reference notes only — not flashable firmware. **Note:** custom firmware was confirmed on the 89sabers V3.9 and V3.9-BT on 2026-12-23, one board of each. Other vendor boards are untested, so back up first; runtime presets are the easier path where the saber supports them. KyberStation's in-app deliverability panel tells you exactly what transfers to your saber before you export. Runs in the browser on desktop, tablet and phone.
 
@@ -30,7 +30,7 @@ Design and visualize blade styles for many boards. Export ProffieOS `config.h` f
 
 ### Blade Engine
 
-- **53 blade styles**. Twenty react to how you hold, swing and hit: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat, Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon's Breath, Ghost and Light Painter. The rest: Stable, Unstable, Fire, Pulse, Rotoscope, Gradient, Photon, Plasma, Crystal Shatter, Aurora, Cinder, Prism, Painted, Image Scroll, Gravity, Data Stream, Ember, Automata, Helix, Candle, Shatter, Neutron, Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage, Darksaber, Sith Flicker, Blade Charge, Tempo Lock
+- **57 blade styles**. Twenty-four react to how you hold, swing and hit: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat, Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon's Breath, Ghost, Light Painter, Two Spells, Fuel Gauge, Combo and Echo (the last four haven't been tried on a saber yet). The rest: Stable, Unstable, Fire, Pulse, Rotoscope, Gradient, Photon, Plasma, Crystal Shatter, Aurora, Cinder, Prism, Painted, Image Scroll, Gravity, Data Stream, Ember, Automata, Helix, Candle, Shatter, Neutron, Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage, Darksaber, Sith Flicker, Blade Charge, Tempo Lock
 - **22 effect types**, Clash, Lockup, Blast, Drag, Melt, Lightning, Stab, Force, Shockwave, Scatter, Fragment, Ripple, Freeze, Overcharge, Bifurcate, Invert, Ghost Echo, Splinter, Coronary, Glitch Matrix, Siphon, Unstable Kylo
 - **19 ignition + 13 retraction animations** with 10 easing curves and custom easing support
 - Multi-directional layer compositing with per-segment effect scoping
@@ -123,7 +123,7 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 
 <img src="apps/web/public/marketing/color-cycle.gif" alt="A blade cycling through eight canonical saber colors" width="600" />
 
-- **468 presets** across canon, Legends, kinetic-style cuts, and pop-culture sources (LOTR, Marvel, DC, Zelda, mythology, anime, gaming, kids' cartoons, Power Rangers, mascots)
+- **472 presets** across canon, Legends, kinetic-style cuts, and pop-culture sources (LOTR, Marvel, DC, Zelda, mythology, anime, gaming, kids' cartoons, Power Rangers, mascots)
 - **Grid view as default** with view toggle, color/style/era filter rail, click-to-open detail modal showing full config + load/share actions
 - Every preset is `continuity`-tagged so you can filter to just canon
 - Surprise Me randomizer pulls from the full ignition + retraction + modulation catalogs
@@ -234,7 +234,7 @@ kyberstation/
 │   ├── stores/                 # Zustand stores (blade, ui, layout, history, presets, audio, …)
 │   └── lib/                    # Config I/O, Kyber Code encoding, SD-card export, WebUSB flash
 ├── packages/engine/            # Headless blade simulation engine
-│   ├── styles/                 # 53 style implementations
+│   ├── styles/                 # 57 style implementations
 │   ├── effects/                # 22 effect types
 │   ├── ignition/               # 19 ignition + 13 retraction animations
 │   ├── modulation/             # Modulation routing (modulators, bindings, sampler)
@@ -242,7 +242,7 @@ kyberstation/
 │   └── motion/                 # Motion simulation
 ├── packages/template-eval/     # ProffieOS C++ template parser + per-LED interpreter
 ├── packages/codegen/           # AST-based ProffieOS C++ generator, runtime presets.ini + Xenopixel emitters
-├── packages/presets/           # Character preset library (468 presets, all eras)
+├── packages/presets/           # Character preset library (472 presets, all eras)
 ├── packages/sound/             # Sound font parser, player, filter chain
 ├── packages/boards/            # 16 board profiles + compatibility scoring
 ├── packages/hardware-profiles/ # Vendor chassis profiles (pin maps, blade topology, prop defines)

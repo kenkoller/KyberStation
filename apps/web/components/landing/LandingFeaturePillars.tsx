@@ -36,9 +36,9 @@ function Pillar({ glyph, title, description }: PillarProps) {
 const PILLARS: PillarProps[] = [
   {
     glyph: '◇',
-    title: '53 Blade Styles',
+    title: '57 Blade Styles',
     description:
-      'Stable, Unstable, Fire, Plasma, Crystal Shatter, Aurora, Helix, Candle — and 45 more. Mix layers, stack effects, build something unique.',
+      'Stable, Unstable, Fire, Plasma, Crystal Shatter, Aurora, Helix, Candle — and 49 more. Mix layers, stack effects, build something unique.',
   },
   {
     glyph: '★',

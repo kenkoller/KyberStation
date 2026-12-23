@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BladeEngine } from '@kyberstation/engine';
 import type { BladeConfig } from '@kyberstation/engine';
 import { ALL_PRESETS, INTERACTIVE_PRESETS } from '@kyberstation/presets';
@@ -6,34 +6,34 @@ import { applyDesign, lightUp } from '@/lib/blade/litEngine';
 import { playTrick, strikePose, trickFor } from '@/lib/blade/trick';
 import { deliveryLabel } from '@/lib/deliveryLabel';
 
-/** How far apart the blade is, on average, with and without its trick. */
-function difference(config: BladeConfig, play: boolean): number {
-  const trick = trickFor(config)!;
-  const [moved, still] = [0, 1].map(() => {
-    const engine = new BladeEngine();
-    applyDesign(engine, config);
-    lightUp(engine, config);
-    return engine;
-  });
-  let total = 0;
-  let count = 0;
+afterEach(() => vi.restoreAllMocks());
+
+/** Every LED shown over five seconds, with the same flicker each time. */
+function frames(config: BladeConfig, play: boolean): number[] {
+  let seed = 1;
+  vi.spyOn(Math, 'random').mockImplementation(() => (seed = (seed * 48271) % 2147483647) / 2147483647);
+  const engine = new BladeEngine();
+  applyDesign(engine, config);
+  lightUp(engine, config);
+  const seen: number[] = [];
   for (let ms = 33; ms < 5000; ms += 33) {
-    if (play) playTrick(moved, trick, ms, 33);
-    moved.update(33, config);
-    still.update(33, config);
-    for (let i = 0; i < moved.leds.buffer.length; i += 7) {
-      total += Math.abs(moved.leds.buffer[i] - still.leds.buffer[i]);
-      count++;
-    }
+    if (play) playTrick(engine, trickFor(config)!, ms, 33);
+    engine.update(33, config);
+    for (let i = 0; i < engine.leds.buffer.length; i += 7) seen.push(engine.leds.buffer[i]);
   }
-  return total / count;
+  return seen;
+}
+
+/** How far apart the blade is, on average, with and without its trick. */
+function difference(config: BladeConfig): number {
+  const still = frames(config, false);
+  return frames(config, true).reduce((sum, v, i) => sum + Math.abs(v - still[i]), 0) / still.length;
 }
 
 describe('card tricks', () => {
   it.each(INTERACTIVE_PRESETS.filter((p) => p.config.style !== 'lightPainter').map((p) => [p.name, p.config as BladeConfig] as const))('%s shows what it does', (_, config) => {
     expect(trickFor(config)).not.toBeNull();
-    // Flicker is random, so two still blades differ a little too.
-    expect(difference(config, true)).toBeGreaterThan(difference(config, false) * 1.3 + 1);
+    expect(difference(config)).toBeGreaterThan(1.5);
   });
 
   it('leaves blades that react to nothing alone', () => {
@@ -42,8 +42,10 @@ describe('card tricks', () => {
 });
 
 describe('still pictures', () => {
-  it.each(['interactive-kinetic-battery', 'interactive-battle-scars'])('%s shows more than a blade at rest', (id) => {
+  it.each(['interactive-kinetic-battery', 'interactive-battle-scars', 'interactive-comet', 'interactive-ghost'])('%s shows more than a blade at rest', (id) => {
     const config = ALL_PRESETS.find((p) => p.id === id)!.config as BladeConfig;
+    // Flicker is random and would hide the difference.
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
     const brighter = (posed: boolean) => {
       const engine = new BladeEngine();
       applyDesign(engine, config);

@@ -23,6 +23,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **One save panel everywhere,** with notes, tags and a picture. Save updates the blade you opened; Save as new makes a copy.
 - The simple editor's "Reacts to you" shelf features six of the new interactive blades.
 
+### Four more interactive blades (2026-12-23)
+
+Compiled for a real board and compared with ProffieOS's own code, but not tried on a saber yet. They need custom firmware.
+
+#### Added
+
+- **Two Spells:** hold Aux and twist, right for ice, left for fire. A config.h with this blade turns on the Fett263 prop's special abilities, which replaces hold-and-twist preset changing for every preset in that config.
+- **Fuel Gauge:** point it straight down and the blade shows how full the battery is.
+- **Combo:** quick clashes climb through the colors, up to white sparks.
+- **Echo:** a clash makes the blade shimmer for as long as its sound lasts.
+- Both editors can cast the spells in the preview. The style panel also sets the battery level, and the simple editor can point a blade down.
+
+#### Fixed
+
+- Imported code that uses `WavLen` now previews with no length until its effect happens, as on a saber.
+
 ### Export in plain language (2026-12-23)
 
 #### Changed

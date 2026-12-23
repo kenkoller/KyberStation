@@ -27,6 +27,7 @@ import { playUISound } from '@/lib/uiSounds';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { MiniSaber } from '@/components/shared/MiniSaber';
+import { readableOn } from '@/lib/readableOn';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
 import { DeliveryBadge } from './DeliveryBadge';
 import { FavoriteButton } from './FavoriteButton';
@@ -223,7 +224,7 @@ export function GalleryDetailModal({
               <SpecRow
                 label="Base"
                 value={`rgb(${r}, ${g}, ${b})`}
-                valueColor={accentCss}
+                valueColor={`rgb(${readableOn('5 5 8', `${r} ${g} ${b}`, 4.5).split(' ').join(', ')})`}
               />
             </section>
 

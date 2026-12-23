@@ -28,7 +28,7 @@ const interactive = (
   author: 'KyberStation',
   description,
   config: {
-    name: name.replace(/[^A-Za-z]/g, ''),
+    name,
     baseColor,
     clashColor: { r: 255, g: 255, b: 255 },
     lockupColor: { r: 255, g: 200, b: 80 },

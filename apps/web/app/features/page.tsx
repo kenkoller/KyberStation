@@ -9,7 +9,7 @@ import { pageMetadata } from '@/lib/marketing/pageMetadata';
 export const metadata = pageMetadata({
   title: 'Features',
   description:
-    'Explore KyberStation feature pillars — 53 blade styles, 22 combat effects, modulation routing, ProffieOS codegen, and more.',
+    'Explore KyberStation feature pillars — 57 blade styles, 22 combat effects, modulation routing, ProffieOS codegen, and more.',
   path: '/features',
 });
 
@@ -84,7 +84,7 @@ const PILLARS: Pillar[] = [
   {
     anchor: 'blade-styles',
     glyph: '◇',
-    title: '53 Blade Styles',
+    title: '57 Blade Styles',
     intro:
       'Every base style ships as a typed engine class with codegen parity. Mix and match in the layer compositor; stack effects on top.',
     bullets: [

@@ -1,7 +1,7 @@
 import type { BladeConfig, BladeEngine } from '@kyberstation/engine';
 
 /** What a hand would do to show off a blade. */
-export type Trick = 'tilt' | 'swing' | 'twist' | 'still' | 'clash' | 'charge' | 'lockup';
+export type Trick = 'tilt' | 'swing' | 'twist' | 'still' | 'clash' | 'charge' | 'lockup' | 'combo' | 'spells' | 'gauge';
 
 /** The input each style reads; see the styles in packages/engine/src/styles. */
 const TRICKS: Readonly<Record<string, Trick>> = {
@@ -13,8 +13,12 @@ const TRICKS: Readonly<Record<string, Trick>> = {
   kyberDial: 'twist',
   vortex: 'twist',
   battleScars: 'clash',
+  echo: 'clash',
   highStriker: 'clash',
   resonance: 'clash',
+  combo: 'combo',
+  twoSpells: 'spells',
+  fuelGauge: 'gauge',
   kineticBattery: 'charge',
   meltdown: 'lockup',
   zen: 'still',
@@ -67,6 +71,19 @@ export function playTrick(engine: BladeEngine, trick: Trick, ms: number, dt: num
       motion.targetSwing = ms % 5000 < 3000 && ms % 600 < 300 ? 0.9 : 0;
       if (due(3500, 5000)) engine.triggerEffect('clash', { strength: 9 });
       break;
+    case 'combo':
+      // Five quick clashes, then long enough for it to start over.
+      if (ms % 8000 < 3500 && due(200, 700)) engine.triggerEffect('clash', { strength: 9 });
+      break;
+    case 'spells':
+      if (due(200, 9000)) engine.triggerUserEffect(3);
+      if (due(4700, 9000)) engine.triggerUserEffect(4);
+      break;
+    case 'gauge':
+      // Partly used, so it looks like a meter.
+      engine.batteryLevel = 0.65;
+      motion.targetAngle = ms % 6000 > 500 && ms % 6000 < 4000 ? -1 : 0;
+      break;
     case 'lockup':
       if (due(200, 7500)) engine.triggerEffect('lockup');
       if (due(5400, 7500)) engine.releaseEffect('lockup');
@@ -75,7 +92,7 @@ export function playTrick(engine: BladeEngine, trick: Trick, ms: number, dt: num
 }
 
 /** Milliseconds of its trick that a still picture is taken after. Without it these look off, or plain. */
-const POSES: Readonly<Record<string, number>> = { kineticBattery: 2000, battleScars: 900 };
+const POSES: Readonly<Record<string, number>> = { kineticBattery: 2000, battleScars: 900, comet: 420, ghost: 420 };
 
 /** Bring a lit blade into the state its picture should show. */
 export function strikePose(engine: BladeEngine, config: BladeConfig): void {

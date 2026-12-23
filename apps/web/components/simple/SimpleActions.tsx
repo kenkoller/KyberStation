@@ -15,7 +15,17 @@ const MOTIONS = {
   Swing: { move: { swing: 100 }, ms: 700 },
   Tilt: { move: { angle: 100 }, ms: 1600 },
   Twist: { move: { twist: 100 }, ms: 1200 },
+  'Point down': { move: { angle: 0 }, ms: 3000 },
 };
+
+/** Blades that do something special when they point straight down. */
+const POINTS_DOWN = ['fuelGauge', 'hourglass'];
+
+/** The prop's special abilities 3 and 4; see TwoSpellsStyle in the engine. */
+const SPELLS = [
+  { id: 3, label: 'Freeze' },
+  { id: 4, label: 'Set on fire' },
+] as const;
 
 /** Moves the blade for a moment, then lets it rest. */
 export function useDemoMotion(toggle: () => void) {
@@ -38,6 +48,7 @@ export function useDemoMotion(toggle: () => void) {
 
 export const SimpleActions = memo(function SimpleActions({ toggle, trigger, release }: SimpleActionsProps) {
   const isOn = useBladeStore((s) => s.isOn);
+  const style = useBladeStore((s) => s.config.style);
   const move = useDemoMotion(toggle);
   const holding = useRef(false);
 
@@ -62,11 +73,19 @@ export const SimpleActions = memo(function SimpleActions({ toggle, trigger, rele
       <button type="button" className={styles.power} onClick={toggle}>
         {isOn ? 'Turn off' : 'Ignite'}
       </button>
-      {(Object.keys(MOTIONS) as Array<keyof typeof MOTIONS>).map((name) => (
-        <button key={name} type="button" onClick={() => move(name)}>
-          {name}
-        </button>
-      ))}
+      {style === 'twoSpells' &&
+        SPELLS.map(({ id, label }) => (
+          <button key={id} type="button" onClick={() => { light(); useBladeStore.getState().castAbility(id); }}>
+            {label}
+          </button>
+        ))}
+      {(Object.keys(MOTIONS) as Array<keyof typeof MOTIONS>)
+        .filter((name) => name !== 'Point down' || POINTS_DOWN.includes(style))
+        .map((name) => (
+          <button key={name} type="button" onClick={() => move(name)}>
+            {name}
+          </button>
+        ))}
       <button type="button" onClick={() => { light(); trigger('clash'); }}>
         Clash
       </button>
