@@ -114,6 +114,8 @@ export interface PresetEntry {
   trackFile?: string;
   styleCodes: string[];
   presetName: string;
+  /** The design behind the style, from `designComment`. */
+  design?: string;
 }
 
 export interface BladeHardwareConfig {

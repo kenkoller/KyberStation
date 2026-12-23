@@ -57,6 +57,7 @@ const entry = (name, config, options = {}) => ({
   fontName: 'font1',
   presetName: name,
   styleCodes: [codegen.generateStyleCode(config, { comments: false, ...options })],
+  design: codegen.designComment(config, ''),
 });
 
 /** AST of `sin(time * k) * 0.5 + 0.5`, one cycle per `periodMs`. */

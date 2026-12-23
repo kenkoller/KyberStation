@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useCallback, useState, useRef } from 'react';
 import { editorShareUrl } from '@/lib/basePath';
-import { buildChassisConfigFile } from '@/lib/chassisConfig';
+import { buildChassisConfigFile, configPreset } from '@/lib/chassisConfig';
 import { playUISound } from '@/lib/uiSounds';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -10,10 +10,12 @@ import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import {
   generateStyleCode,
   buildConfigFile,
+  designComment,
+  readDesigns,
   parseStyleCode,
   reconstructConfig,
 } from '@kyberstation/codegen';
-import type { PresetEntry, ReconstructedConfig } from '@kyberstation/codegen';
+import type { ReconstructedConfig } from '@kyberstation/codegen';
 import {
   useChassisPickerStore,
 } from '@/stores/chassisPickerStore';
@@ -35,6 +37,7 @@ import {
   extractPresets,
   type ConfigShape,
 } from '@/lib/import/configShapeDetect';
+import { savedDesignFor } from '@/lib/import/savedDesign';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 
 /**
@@ -261,6 +264,7 @@ export function CodeOutput() {
   const [cppResult, setCppResult] = useState<ReconstructedConfig | null>(null);
   const [cppErrors, setCppErrors] = useState<string[]>([]);
   const [cppWarnings, setCppWarnings] = useState<string[]>([]);
+  const [cppDesign, setCppDesign] = useState<BladeConfig | null>(null);
   const [cppConfigShape, setCppConfigShape] = useState<ConfigShape | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -276,14 +280,9 @@ export function CodeOutput() {
     try {
       if (presetListEntries.length > 0) {
         // Generate full config.h with all presets from the list
-        const presets: PresetEntry[] = presetListEntries.map((entry) => {
-          const styleCode = generateStyleCode(entry.config, { comments: false, editMode });
-          return {
-            fontName: entry.fontName,
-            styleCodes: [styleCode],
-            presetName: entry.presetName,
-          };
-        });
+        const presets = presetListEntries.map(({ config: design, fontName, presetName }) =>
+          configPreset(design, { fontName, presetName }, editMode),
+        );
 
         const chassisConfig = buildChassisConfigFile(
           { hardwareProfileId, customPasteConfig, editMode, gestureDefines },
@@ -324,7 +323,9 @@ export function CodeOutput() {
           ],
         });
       }
-      return generateStyleCode(config, { comments: true, editMode });
+      const styleCode = generateStyleCode(config, { comments: true, editMode });
+      const design = designComment(config, styleCode);
+      return design ? `${styleCode}\n\n${design}\n` : styleCode;
     } catch {
       return '// Error generating code — check your configuration';
     }
@@ -771,6 +772,8 @@ export function CodeOutput() {
                 // "Detected N presets" notice doesn't linger after
                 // the user paste-overwrites with a different blob.
                 setCppConfigShape(null);
+                setCppResult(null);
+                setCppDesign(null);
               }}
               placeholder="Paste ProffieOS C++ style code here, e.g. StylePtr<Layers<AudioFlicker<Rgb<0,0,255>,...>>>() — or paste your entire config.h file"
               aria-label="ProffieOS C++ style code input"
@@ -787,11 +790,13 @@ export function CodeOutput() {
                   // gets a clean reconstruction; the export path
                   // separately preserves the FULL pasted text via
                   // applyReconstructedConfig's rawCode parameter.
-                  const shape = detectConfigShape(cppInput);
+                  const designs = readDesigns(cppInput);
+                  const shape = detectConfigShape(designs.code);
+                  if (shape.isFullConfig) shape.styleCount = extractPresets(designs.code).length;
                   setCppConfigShape(shape);
-                  const codeForParser = shape.isFullConfig
-                    ? extractFirstStylePtr(cppInput) ?? cppInput
-                    : cppInput;
+                  const firstStyle = extractFirstStylePtr(designs.code) ?? designs.code;
+                  setCppDesign(savedDesignFor(designs, firstStyle));
+                  const codeForParser = shape.isFullConfig ? firstStyle : designs.code;
                   const result = parseStyleCode(codeForParser);
                   setCppErrors(result.errors.map((e) => e.message));
                   setCppWarnings(
@@ -811,6 +816,7 @@ export function CodeOutput() {
                 <button
                   onClick={() => {
                     if (!cppResult) return;
+                    const designs = readDesigns(cppInput);
                     const isMulti =
                       cppConfigShape?.isFullConfig &&
                       cppConfigShape.styleCount > 1;
@@ -820,7 +826,7 @@ export function CodeOutput() {
                       // with its OWN style block as importedRawCode
                       // (so each preset exports just its own style on
                       // re-flash, not the entire pasted file).
-                      const extractedPresets = extractPresets(cppInput);
+                      const extractedPresets = extractPresets(designs.code);
                       // Sprint 5E: capture the saved IDs + display
                       // names so the ImportStatusBanner can render a
                       // switcher dropdown. Order matches the source
@@ -837,7 +843,7 @@ export function CodeOutput() {
                         const sourceLabel = preset.fontName
                           ? `Pasted ProffieOS C++ — ${preset.fontName}`
                           : 'Pasted ProffieOS C++';
-                        const presetConfig = applyReconstructedConfig(
+                        const presetConfig = savedDesignFor(designs, preset.styleBlock) ?? applyReconstructedConfig(
                           reconstructed,
                           config.ledCount || 144,
                           preset.styleBlock,
@@ -872,7 +878,7 @@ export function CodeOutput() {
                           applyReconstructedConfig(
                             cppResult,
                             config.ledCount || 144,
-                            cppInput,
+                            designs.code,
                             'Pasted ProffieOS C++ — full config',
                           ),
                         );
@@ -882,10 +888,10 @@ export function CodeOutput() {
                       setRecentImportBatch(batch.length > 1 ? batch : null);
                     } else {
                       loadPreset(
-                        applyReconstructedConfig(
+                        cppDesign ?? applyReconstructedConfig(
                           cppResult,
                           config.ledCount || 144,
-                          cppInput,
+                          designs.code,
                           'Pasted ProffieOS C++',
                         ),
                       );
@@ -896,6 +902,7 @@ export function CodeOutput() {
                     setCppErrors([]);
                     setCppWarnings([]);
                     setCppConfigShape(null);
+                    setCppDesign(null);
                   }}
                   className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium border"
                   style={{
@@ -998,7 +1005,7 @@ export function CodeOutput() {
                 additions without owner-side hardware. */}
             {(cppErrors.length > 0 ||
               cppWarnings.length >= 5 ||
-              (cppResult && cppResult.confidence < 0.3)) && (
+              (cppResult && !cppDesign && cppResult.confidence < 0.3)) && (
               <div
                 data-testid="report-failing-snippet"
                 className="text-ui-xs rounded p-2 border"
@@ -1031,7 +1038,14 @@ export function CodeOutput() {
               </div>
             )}
 
-            {cppResult && (
+            {cppResult && cppDesign && (
+              <p role="status" className="text-ui-sm" style={{ color: 'rgb(var(--status-ok))' }}>
+                KyberStation made this code, so the original design comes back with
+                every setting{cppDesign.name ? `: ${cppDesign.name}` : ''}.
+              </p>
+            )}
+
+            {cppResult && !cppDesign && (
               <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="text-ui-sm text-text-secondary font-medium">Parse Result</span>

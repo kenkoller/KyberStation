@@ -1,6 +1,8 @@
 // ─── ProffieOS Code Generator ───
 // Public API for the codegen package.
 
+export { designComment, readDesigns } from './designComment.js';
+export type { SavedDesigns } from './designComment.js';
 export { NAMED_COLORS } from './namedColors.js';
 export type {
   StyleNode,

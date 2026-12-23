@@ -4,9 +4,8 @@
 
 import { describe, expect, it } from 'vitest';
 import JSZip from 'jszip';
-import { generateStyleCode } from '@kyberstation/codegen';
 import { ALL_PROFILES } from '@kyberstation/hardware-profiles';
-import { buildChassisConfigFile, type ChassisConfigSource } from '@/lib/chassisConfig';
+import { buildChassisConfigFile, configPreset, type ChassisConfigSource } from '@/lib/chassisConfig';
 import { resolveExportFont } from '@/lib/fontNames';
 import { CANONICAL_DEFAULT_CONFIG as config } from '@/lib/sharePack/kyberGlyph';
 import { exportMultiPresetZip, type BoardId } from '@/lib/zipExporter';
@@ -36,11 +35,10 @@ describe('config.h hardware section', () => {
     async (id, profile) => {
       const chassis = { hardwareProfileId: id, editMode: true };
       const configH = await (await exportZip(['jedi', 'sith'], { chassis })).text('config.h');
-      const styleCodes = [generateStyleCode(config, { comments: false, editMode: true })];
       expect(configH).toBe(
         buildChassisConfigFile(chassis, [
-          { fontName: 'jedi', presetName: 'P0', styleCodes },
-          { fontName: 'sith', presetName: 'P1', styleCodes },
+          configPreset(config, { fontName: 'jedi', presetName: 'P0' }, true),
+          configPreset(config, { fontName: 'sith', presetName: 'P1' }, true),
         ]),
       );
       expect(numBlades(configH)).toBe(profile.numBlades);

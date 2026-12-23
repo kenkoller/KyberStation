@@ -205,11 +205,18 @@ export interface ExtractedPreset {
  * `null`.
  */
 export function extractPresets(rawCode: string): ExtractedPreset[] {
-  const blocks = findStylePtrBlocks(rawCode);
-  if (blocks.length === 0) return [];
+  // A preset has a style per blade; on a chassis with several LED strips they
+  // are usually copies of one. Those are one design, not several.
+  const seen = new Set<string>();
+  const entries = findStylePtrBlocks(rawCode)
+    .map((styleBlock) => ({ styleBlock, enclosing: findEnclosingBraceBlock(rawCode, styleBlock.index) }))
+    .filter(({ styleBlock, enclosing }) => {
+      if (enclosing === null) return true;
+      const key = `${rawCode.lastIndexOf(enclosing, styleBlock.index)} ${styleBlock.block}`;
+      return !seen.has(key) && seen.add(key);
+    });
 
-  return blocks.map((styleBlock) => {
-    const enclosing = findEnclosingBraceBlock(rawCode, styleBlock.index);
+  return entries.map(({ styleBlock, enclosing }) => {
     if (enclosing === null) {
       return {
         fontName: null,
