@@ -33,8 +33,8 @@ export function ShareButton() {
   return (
     <button
       onClick={handleShare}
-      title="Share Kyber Code — copies a shareable URL for this blade configuration"
-      aria-label="Share Kyber Code"
+      title="Share: copy a link to this blade"
+      aria-label="Share: copy a link to this blade"
       className={[
         'inline-flex items-center gap-1 h-7 px-2 rounded-interactive text-ui-xs font-medium border transition-colors select-none',
         'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-secondary',
@@ -72,7 +72,7 @@ export function ShareButton() {
             <line x1="4.9" y1="7.1" x2="11.1" y2="4.0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             <line x1="4.9" y1="8.9" x2="11.1" y2="12.0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
-          <span className="phone-sm:hidden">Kyber Code</span>
+          <span className="phone-sm:hidden">Share</span>
         </>
       )}
     </button>

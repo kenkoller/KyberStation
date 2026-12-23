@@ -70,7 +70,7 @@ const EFFECT_TEXT: Record<string, string> = {
   melt: 'A hot glow at the tip, as if it burns through a door.',
   lightning: 'Arcs along the blade while it blocks lightning.',
   force: 'A wave that runs along the blade.',
-  unstableKylo: 'A normal clash, here and on the saber. With Hardware Preview off you see white sparks.',
+  unstableKylo: 'A clash. Turn on White-hot clashes here or under Clash, and every clash is a longer white flash, on the saber too.',
   shockwave: 'Two rings that move away from the point of impact.',
   scatter: 'Small sparks all over the blade.',
   fragment: 'The blade splits into pieces, then comes back together.',
@@ -465,7 +465,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       },
       {
         title: 'Share',
-        text: ['Share copies a link. The whole design is in the link, so nothing is uploaded and no account is needed. In Advanced the button is called Kyber Code.'],
+        text: ['Share copies a link. The whole design is in the link, so nothing is uploaded and no account is needed.'],
       },
       {
         id: 'undo-redo',
@@ -601,7 +601,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         items: [
           { name: 'Theme', text: `Colors for the whole editor. Places: ${themeNames(CANVAS_THEMES)}. The rest: ${themeNames(ALL_EXTENDED_THEMES)}.` },
           { name: 'Aurebesh', text: 'Shows labels, or all text, in the alphabet from the films.' },
-          { name: 'Row density', text: 'More or less space between rows.' },
+          { name: 'Row density', text: 'The height of modulator rows on the Layers page.' },
         ],
       },
       {
@@ -615,9 +615,9 @@ export const REFERENCE: readonly ReferenceSection[] = [
         id: 'accessibility',
         title: 'Easier to see and use',
         items: [
-          { name: 'Reduce Bloom', text: 'Makes the glow around the blade much weaker, for people who are sensitive to light. On a computer it is under Appearance.' },
-          { name: 'Less motion', text: 'KyberStation follows the setting of your computer or phone. The blade itself still moves.' },
-          { name: 'Contrast, text size and color blindness', text: 'Behind the gear in Advanced, on a tablet or phone only.' },
+          { name: 'Reduce Bloom', text: 'Makes the glow around the blade much weaker, for people who are sensitive to light.' },
+          { name: 'Less motion', text: 'KyberStation follows the setting of your computer or phone, until you change it behind the gear. The blade itself still moves.' },
+          { name: 'Contrast, text size and color blindness', text: 'Behind the gear in Advanced: on a computer under Appearance, Easier to see.' },
           { name: 'Keyboard', text: 'Tab moves between controls and Esc closes a window.' },
         ],
       },

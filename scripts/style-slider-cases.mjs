@@ -1,4 +1,4 @@
-// Each style's own sliders at both ends, for compile-check and preview-check.
+// Each style's own sliders at both ends, and White-hot clashes, for compile-check and preview-check.
 const red = { r: 255, g: 20, b: 0 };
 const stops = [
   { position: 0, color: { r: 255, g: 0, b: 0 } },
@@ -18,4 +18,5 @@ export const STYLE_SLIDER_CASES = {
   'unstable wild': { style: 'unstable', flicker: 1 },
   'charge flat': { style: 'bladeCharge', chargeBoost: 0 },
   'charge pooled': { style: 'bladeCharge', chargeBoost: 1, chargeExponent: 3 },
+  'white-hot clash': { style: 'stable', clashColor: red, unstableKylo: true },
 };

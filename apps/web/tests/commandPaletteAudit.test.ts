@@ -80,7 +80,7 @@ function buildAuditedCommands(env: MockEnv): Command[] {
     { id: 'nav:routing',             group: 'NAVIGATE', title: 'Go to Routing',              icon: '⚒', run: goToSection('routing') },
     { id: 'nav:motion-simulation',   group: 'NAVIGATE', title: 'Go to Motion Simulation',    icon: '⚒', run: goToSection('motion-simulation') },
     { id: 'nav:gesture-controls',    group: 'NAVIGATE', title: 'Go to Gesture Controls',     icon: '⚒', run: goToSection('gesture-controls') },
-    { id: 'nav:my-saber',            group: 'NAVIGATE', title: 'Go to My Saber',             icon: '⚒', run: goToSection('my-saber') },
+    { id: 'nav:my-saber',            group: 'NAVIGATE', title: 'Go to Saber Profiles',       icon: '⚒', run: goToSection('my-saber') },
     { id: 'nav:hardware',            group: 'NAVIGATE', title: 'Go to Hardware',             icon: '⚒', run: goToSection('hardware') },
     { id: 'nav:my-crystal',          group: 'NAVIGATE', title: 'Go to My Crystal',           icon: '⚒', run: goToSection('my-crystal') },
     { id: 'nav:audio',               group: 'NAVIGATE', title: 'Go to Audio',                icon: '⚒', run: goToSection('audio') },
@@ -360,7 +360,7 @@ describe('command palette — store registration round-trip', () => {
     expect(ids).toContain('toggle:pause');
   });
 
-  it('typing "my saber" surfaces the NAVIGATE.my-saber command', () => {
+  it('typing "saber profiles" surfaces the NAVIGATE.my-saber command', () => {
     resetStore();
     const env = makeMockEnv();
     const cmds = buildAuditedCommands(env);
@@ -368,7 +368,7 @@ describe('command palette — store registration round-trip', () => {
 
     const groups = selectGroupedFilteredCommands({
       commands: useCommandStore.getState().commands,
-      query: 'my saber',
+      query: 'saber profiles',
     });
     const ids = groups.flatMap((g) => g.items.map((c) => c.id));
     expect(ids).toContain('nav:my-saber');

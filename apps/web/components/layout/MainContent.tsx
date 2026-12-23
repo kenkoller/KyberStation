@@ -60,7 +60,7 @@ interface MainContentProps {
 }
 
 const SECTION_LABELS: Record<SectionId, string> = {
-  'my-saber':            'My Saber',
+  'my-saber':            'Saber Profiles',
   'hardware':            'Hardware',
   'blade-style':         'Blade Style',
   'color':               'Color',

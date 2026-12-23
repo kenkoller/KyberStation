@@ -25,12 +25,12 @@ import { SaberProfileManager } from '../SaberProfileManager';
 export function MySaberColumnB(): JSX.Element {
   // Pull the active profile name for the sticky header so users can see
   // which profile they're editing without scrolling. Falls back to the
-  // generic "My Saber" label when no profile is selected (empty state
+  // generic "Saber Profiles" label when no profile is selected (empty state
   // before the user clicks + New Profile in Column A).
   const profiles = useSaberProfileStore((s) => s.profiles);
   const activeProfileId = useSaberProfileStore((s) => s.activeProfileId);
   const activeProfile = profiles.find((p) => p.id === activeProfileId) ?? null;
-  const headerLabel = activeProfile?.name ?? 'My Saber';
+  const headerLabel = activeProfile?.name ?? 'Saber Profiles';
 
   return (
     <div className="flex flex-col h-full" data-testid="my-saber-column-b">
