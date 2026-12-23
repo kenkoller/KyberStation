@@ -183,7 +183,7 @@ describe('GalleryDetailModal — render contract', () => {
     expect(markup).toContain(`data-preset-id="${preset.id}"`);
     expect(markup).toContain(preset.name);
     expect(markup).toContain('data-testid="gallery-detail-open"');
-    expect(markup).toContain('Open in Workbench');
+    expect(markup).toContain('Open in the editor');
     expect(markup).toContain('data-testid="gallery-detail-cancel"');
     expect(markup).toContain('Cancel');
     expect(markup).toContain('data-testid="gallery-detail-close"');
@@ -212,7 +212,7 @@ describe('GalleryDetailModal — render contract', () => {
     expect(markup).toContain(`${preset.name} blade preview`);
   });
 
-  it('exposes the Kyber Code share button and explicit aria-modal=true', () => {
+  it('exposes the share button and explicit aria-modal=true', () => {
     const preset = ALL_PRESETS[0];
     const markup = renderToStaticMarkup(
       createElement(GalleryDetailModal, {
@@ -220,7 +220,7 @@ describe('GalleryDetailModal — render contract', () => {
         onClose: () => {},
       }),
     );
-    expect(markup).toContain('Kyber Code');
+    expect(markup).toContain('Copy a link to this preset');
     expect(markup).toContain('aria-modal="true"');
     expect(markup).toContain('role="dialog"');
   });
@@ -247,7 +247,7 @@ describe('GalleryDetailModal — render contract', () => {
       }),
     );
     // The whole point of the modal is that mounting it does NOT load
-    // the preset — only clicking Open in Workbench should. SSR doesn't
+    // the preset — only clicking Open in the editor should. SSR doesn't
     // fire useEffect so loadPreset shouldn't be touched here.
     expect(mockState.loadPresetCalls).toBe(0);
     expect(mockState.routerPushCalls).toEqual([]);

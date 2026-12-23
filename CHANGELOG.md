@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Guides (2026-12-23)
+
+#### Added
+
+- **Three short guides with pictures:** Your first blade, Put it on your saber, and Go further. The editors, the gallery and the export panel link to them.
+- **A reference you can search,** under the guides on the Docs page. It matches the current app, and says which effects, ignitions and sliders reach your saber and which don't.
+
+#### Changed
+
+- "Editor" in the gallery's top bar opens the editor you were using. It used to switch everyone to Advanced.
+- The gallery's buttons say "Open in the editor" and "Share".
+
+#### Fixed
+
+- The FAQ no longer says that installing from the browser works on stock boards. Nobody has confirmed it.
+
+
 ### Faster loading (2026-12-23)
 
 #### Added

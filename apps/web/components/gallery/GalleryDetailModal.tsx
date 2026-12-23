@@ -286,7 +286,7 @@ export function GalleryDetailModal({
                       ? 'border-red-700/50 text-red-400 bg-red-900/20'
                       : 'border-border-subtle text-text-muted hover:text-text-primary hover:border-border-light',
                 ].join(' ')}
-                title="Copy a Kyber Code link to this preset"
+                title="Copy a link to this preset"
                 aria-label="Copy share link"
               >
                 {copyState === 'copied' ? (
@@ -302,7 +302,7 @@ export function GalleryDetailModal({
                 ) : (
                   <>
                     <span aria-hidden="true">⧉</span>
-                    Kyber Code
+                    Share
                   </>
                 )}
               </button>
@@ -322,7 +322,7 @@ export function GalleryDetailModal({
                 data-testid="gallery-detail-open"
               >
                 <span aria-hidden="true">▸</span>
-                Open in Workbench
+                Open in the editor
               </button>
             </footer>
           </div>

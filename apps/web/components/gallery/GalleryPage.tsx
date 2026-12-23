@@ -20,7 +20,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ToastContainer from '@/components/shared/ToastContainer';
 import { DataTicker } from '@/components/hud/DataTicker';
-import { useEditorLevelStore } from '@/stores/editorLevelStore';
 import { useTickerStore } from '@/stores/tickerStore';
 import { useUIStore, type ActiveTab, type GalleryView } from '@/stores/uiStore';
 import { playUISound } from '@/lib/uiSounds';
@@ -95,15 +94,10 @@ function GalleryHeader() {
   const galleryView = useUIStore((s) => s.galleryView);
   const setGalleryView = useUIStore((s) => s.setGalleryView);
 
-  // Helper for the Design / Audio / Output entries: set the target tab
-  // in the ui store, then route-push to /editor so the editor mounts
-  // with the correct active tab. `playUISound` mirrors the click
-  // feedback in WorkbenchLayout's header nav.
-  const goEditor = (tab: ActiveTab) => () => {
+  // Back to whichever editor they use, Simple or Advanced.
+  const goEditor = () => {
     playUISound('tab-switch');
-    setActiveTab(tab);
-    // These sections are in the advanced editor only.
-    useEditorLevelStore.getState().setLevel('advanced', { remember: false });
+    setActiveTab('design');
     router.push('/editor');
   };
 
@@ -114,8 +108,8 @@ function GalleryHeader() {
           KYBER<span className="text-accent">STATION</span>
         </Link>
         <nav className="phone:hidden flex items-center gap-1" aria-label="Top-level navigation">
-          <button type="button" onClick={goEditor('design')} className={headerNavLinkClass(false)}>
-            Design
+          <button type="button" onClick={goEditor} className={headerNavLinkClass(false)}>
+            Editor
           </button>
           <Link
             href="/gallery"

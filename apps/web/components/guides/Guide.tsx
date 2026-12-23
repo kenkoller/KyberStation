@@ -70,7 +70,7 @@ export function GuideSection({ id, title, children }: { id: string; title: strin
   return (
     <section
       id={id}
-      className="mt-10 scroll-mt-6 space-y-3 text-base leading-relaxed text-text-secondary [&_a]:text-accent [&_a]:underline [&_code]:font-mono [&_code]:text-[0.9em] [&_h3]:pt-3 [&_h3]:font-semibold [&_h3]:text-text-primary [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_strong]:font-semibold [&_strong]:text-text-primary [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
+      className="mt-10 scroll-mt-6 space-y-3 text-base leading-relaxed text-text-secondary [&_a]:text-accent [&_a]:inline-block [&_a]:underline [&_code]:font-mono [&_code]:text-[0.9em] [&_h3]:pt-3 [&_h3]:font-semibold [&_h3]:text-text-primary [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_strong]:font-semibold [&_strong]:text-text-primary [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
     >
       <h2 className="text-xl font-semibold text-text-primary">{title}</h2>
       {children}

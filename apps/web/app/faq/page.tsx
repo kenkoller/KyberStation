@@ -107,17 +107,14 @@ const FAQ: FAQEntry[] = [
     answer: (
       <>
         <p>
-          The browser-based flasher (WebUSB + DFU) works fine on stock
-          boards, but vendor-customized Proffieboards (89sabers, KR
-          Sabers, Saberbay, Vader&apos;s Vault, etc.) sometimes ship
-          with non-standard Option Bytes or custom bootloaders that
-          break the WebUSB manifest phase.
+          Because nobody has confirmed it on a real saber yet. It is
+          tested only against a simulated board.
         </p>
         <p>
-          For v1.0 we kept the WebUSB path behind a 3-checkbox
-          disclaimer (responsibility / firmware backup / recovery
-          procedure) and recommend <code>dfu-util</code> as the
-          reliable path. The{' '}
+          It asks you to confirm three things before it starts, a
+          backup among them. We recommend <code>dfu-util</code>{' '}
+          instead: that way has worked on two real sabers, an 89sabers
+          V3.9 and a V3.9-BT. The{' '}
           <a
             href={FLASH_GUIDE_URL}
             target="_blank"
@@ -126,7 +123,7 @@ const FAQ: FAQEntry[] = [
           >
             Flash Guide
           </a>{' '}
-          walks through the safe workflow start to finish.
+          shows every step.
         </p>
       </>
     ),
@@ -142,10 +139,8 @@ const FAQ: FAQEntry[] = [
           browsers; that&apos;s tracked as a known issue.
         </p>
         <p>
-          On iOS — partially. The editor renders, but Apple&apos;s
-          policy disallows USB I/O on iOS browsers, so flashing won&apos;t
-          work. Mobile Safari is best used as a read-only preview
-          surface or for the Kyber Code share-link receiving end.
+          On an iPhone or iPad you can design, save and share blades.
+          Copying to an SD card or flashing a saber needs a computer.
         </p>
       </>
     ),
@@ -246,16 +241,14 @@ const FAQ: FAQEntry[] = [
           >
             Flash Guide
           </a>
-          , recovery is a 30-second{' '}
-          <code>dfu-util --download backup.bin</code> away. Hold BOOT
-          → tap RESET → release BOOT to enter DFU mode, then re-flash.
+          , you can put it back. The guide&apos;s recovery section has
+          the exact commands.
         </p>
         <p>
           If you didn&apos;t back up first: the recovery path depends
-          on your specific board. For most stock boards, re-flashing a
-          standard ProffieOS image will recover them. Vendor-customized
-          boards may need an ST-Link adapter and STM32CubeProgrammer.
-          The Flash Guide&apos;s recovery section covers both paths.
+          on your board. If the computer still finds it in DFU mode, you
+          can put new software on it. Ask the shop for the software or
+          the <code>config.h</code> your saber came with.
         </p>
       </>
     ),

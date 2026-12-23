@@ -350,10 +350,10 @@ describe('GalleryColumnB — render contract', () => {
     expect(markup).toContain(`${preset.name} blade preview`);
   });
 
-  it('exposes the Kyber Code share button', () => {
+  it('exposes the share button', () => {
     const preset = ALL_PRESETS[0];
     const markup = htmlB({ preset });
-    expect(markup).toContain('Kyber Code');
+    expect(markup).toContain('Copy a link to this preset');
     expect(markup).toContain('aria-label="Copy share link"');
   });
 

@@ -41,7 +41,7 @@ export default function FirstBladePage() {
         </p>
         <p>
           Want more to choose from? Open the <Link className={LINK} href="/gallery">Gallery</Link>, select a blade, then{' '}
-          <strong>Open in Workbench</strong>. That brings it into the editor.
+          <strong>Open in the editor</strong>. That brings it into the editor.
         </p>
       </GuideSection>
 
