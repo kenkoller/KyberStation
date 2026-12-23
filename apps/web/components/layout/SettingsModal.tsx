@@ -807,7 +807,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             </a>
 
             <a
-              href="https://github.com/kenkoller/KyberStation/discussions"
+              href="https://github.com/kenkoller/KyberStation/issues/new"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary transition-colors"
@@ -815,7 +815,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             >
               <span className="text-lg leading-none mt-0.5" aria-hidden="true">💬</span>
               <div className="min-w-0">
-                <div className="text-ui-sm font-medium text-text-primary">Ask a question / start a discussion</div>
+                <div className="text-ui-sm font-medium text-text-primary">Ask a question</div>
                 <div className="text-ui-xs text-text-muted mt-0.5">For anything that isn't a bug or concrete feature</div>
               </div>
             </a>

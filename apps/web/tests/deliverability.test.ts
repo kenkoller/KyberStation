@@ -95,12 +95,12 @@ describe('getDeliverability — proffie_runtime (Phase A)', () => {
     const report = getDeliverability(c, 'proffie_runtime');
     expect(report.summary).toContain('base color');
     expect(report.summary).toContain('ignition timing');
-    expect(report.summary).toContain('NOT transfer');
+    expect(report.summary).toContain('will not reach the saber');
   });
 
   it('summary is neutral when nothing customized', () => {
     const report = getDeliverability(defaultConfig(), 'proffie_runtime');
-    expect(report.summary).toMatch(/not customized any of the dropped knobs/i);
+    expect(report.summary).toMatch(/Nothing you changed is left out/);
   });
 
   it('reason text names the custom-styles option (in plain language) as the lift path for color knobs', () => {
@@ -159,12 +159,12 @@ describe('getDeliverability — proffie_runtime Phase C (advanced verb)', () => 
     expect(style?.capability).toBe('deliverable');
   });
 
-  it('rationale mentions DISABLE_BASIC_PARSER_STYLES caveat for color knobs', () => {
+  it('says some shops turn the needed styles off', () => {
     const report = getDeliverability(defaultConfig(), 'proffie_runtime', {
       runtimeUseAdvancedVerb: true,
     });
     const baseColor = report.knobs.find((k) => k.knob === 'baseColor');
-    expect(baseColor?.reason).toMatch(/DISABLE_BASIC_PARSER_STYLES/);
+    expect(baseColor?.reason).toMatch(/Some shops turn these styles off/);
   });
 
   it('Phase A behavior preserved when runtimeUseAdvancedVerb=false', () => {
@@ -200,9 +200,9 @@ describe('getDeliverability — cfx + golden_harvest (design-reference)', () => 
     }
   });
 
-  it('summary says KyberStation cannot write flashable firmware', () => {
+  it('summary says these are notes the saber cannot read', () => {
     const report = getDeliverability(defaultConfig(), 'cfx');
-    expect(report.summary).toMatch(/cannot write flashable firmware/i);
+    expect(report.summary).toMatch(/notes, not files your saber can read/);
   });
 });
 
@@ -234,7 +234,7 @@ describe('getDeliverability — proffie (compile+flash)', () => {
   });
 
   it('a customized shimmer is not reported as lost', () => {
-    expect(getDeliverability({ ...defaultConfig(), shimmer: 0.3 }, 'proffie').summary).not.toMatch(/NOT transfer/);
+    expect(getDeliverability({ ...defaultConfig(), shimmer: 0.3 }, 'proffie').summary).not.toMatch(/will not reach/);
   });
 
   it('style is "partial" (engine parity gap)', () => {
@@ -364,20 +364,20 @@ describe('getBundleDeliverability', () => {
 });
 
 describe('describeRuntimeFidelity / getRuntimeFidelityBadge', () => {
-  it('faithful → "Faithful · <verb> verb"', () => {
+  it('faithful → "Close match"', () => {
     const badge = getRuntimeFidelityBadge({ ...defaultConfig(), style: 'unstable' });
-    expect(badge).toMatchObject({ label: 'Faithful · unstable verb', tone: 'ok' });
+    expect(badge).toMatchObject({ label: 'Close match', tone: 'ok' });
     expect(badge.detail.length).toBeGreaterThan(0);
   });
 
   it('approximate cycle → flags it as audio-reactive', () => {
     const badge = getRuntimeFidelityBadge({ ...defaultConfig(), style: 'aurora' });
-    expect(badge).toMatchObject({ label: 'Approximate · cycle verb (audio-reactive)', tone: 'partial' });
+    expect(badge).toMatchObject({ label: 'Similar, follows the sound', tone: 'partial' });
   });
 
   it('colors-only → says the style needs a firmware flash', () => {
     const badge = getRuntimeFidelityBadge({ ...defaultConfig(), style: 'photon' });
-    expect(badge).toMatchObject({ label: 'Colors only — this style needs a firmware flash', tone: 'warn' });
+    expect(badge).toMatchObject({ label: 'Colors only: this style needs new software', tone: 'warn' });
   });
 });
 
@@ -385,6 +385,6 @@ describe('humanizeKnob', () => {
   it('returns lowercase human-friendly labels', () => {
     expect(humanizeKnob('baseColor')).toBe('base color');
     expect(humanizeKnob('ignitionMs')).toBe('ignition timing');
-    expect(humanizeKnob('modulation')).toBe('modulation bindings');
+    expect(humanizeKnob('modulation')).toBe('routing');
   });
 });

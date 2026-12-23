@@ -71,3 +71,11 @@ describe('firmwareImageProblem', () => {
     expect(firmwareImageProblem(inspectFirmwareImage(fullImage()), 'x.dfu')).toBeNull();
   });
 });
+
+describe('.iap by name', () => {
+  it('is refused even if its contents look complete', () => {
+    const image = inspectFirmwareImage(fullImage());
+    expect(firmwareImageProblem(image, 'ProffieOS.ino.dfu')).toBeNull();
+    expect(firmwareImageProblem(image, 'ProffieOS.ino.IAP')).toMatch(/would not start.*ProffieOS\.ino\.dfu/);
+  });
+});
