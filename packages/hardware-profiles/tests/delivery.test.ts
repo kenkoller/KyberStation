@@ -35,11 +35,11 @@ describe('profile delivery fields', () => {
     }
   });
 
-  it('stock V3 and non-BT V3.9 default to compile + flash, untested', () => {
+  it('stock V3 (untested) and non-BT V3.9 (confirmed 2026-12-23) default to compile + flash', () => {
     expect(STOCK_PROFFIEBOARD_V3.recommendedDelivery).toBe('compile-flash');
     expect(STOCK_PROFFIEBOARD_V3.customFirmware).toBe('untested');
     expect(SABERS89_V3_9.recommendedDelivery).toBe('compile-flash');
-    expect(SABERS89_V3_9.customFirmware).toBe('untested');
+    expect(SABERS89_V3_9.customFirmware).toBe('works');
   });
 
   it('Sabertrio recommends pasting the factory config', () => {

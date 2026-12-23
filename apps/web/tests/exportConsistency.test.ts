@@ -64,6 +64,11 @@ describe('config.h hardware section', () => {
     expect(stylesIn(configH)).toBe(3);
   });
 
+  it('no chassis: still uses the chosen tap sensitivity', async () => {
+    const configH = await (await exportZip(['jedi'], { chassis: { tapThresholdG: 2.25 } })).text('config.h');
+    expect(configH).toContain('#define CLASH_THRESHOLD_G 2.25\n');
+  });
+
   it('no chassis: keeps the generic single-blade config', async () => {
     const configH = await (await exportZip(['jedi'], { chassis: {} })).text('config.h');
     expect(numBlades(configH)).toBe(1);

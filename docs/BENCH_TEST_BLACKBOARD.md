@@ -1,5 +1,9 @@
 # Bench test: does the blackboard boot from a full image?
 
+> **Result, 2026-12-23: yes.** Test 1 and test 2 both passed. The board was never damaged; the May images were missing their boot block. An 11-preset image (four basics and the seven motion styles) then worked with a blade in the hilt. Follow-ups: taps needed to be too hard at 4.5 G, so exports now have a Tap force setting, and some audio stuttering is still unexplained.
+>
+> Once the board runs, `./proffie-serial.sh RebootDFU` enters DFU mode without any buttons.
+
 About 20 minutes. Uses the **blackboard** (89sabers V3.9 without Bluetooth, DFU serial `2081399A4B30`), not the gray board.
 
 ## What this settles

@@ -344,10 +344,10 @@ export const FETT263_DEFINES: Fett263Define[] = [
   {
     define: 'FETT263_EDIT_SETTINGS_MENU',
     label: 'Edit Settings Menu',
-    description: 'Enable the settings sub-menu in Edit Mode for volume, clash threshold, etc.',
+    description: 'Change volume, tap sensitivity and brightness on the saber. Edit Mode already includes this.',
     category: 'edit-mode',
     type: 'boolean',
-    requires: ['FETT263_EDIT_MODE_MENU'],
+    conflicts: ['FETT263_EDIT_MODE_MENU'],
     proffieRef: '#define FETT263_EDIT_SETTINGS_MENU',
   },
   {

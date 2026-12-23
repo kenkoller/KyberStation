@@ -6,6 +6,7 @@ import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
 import type { ChassisConfigSource } from '@/lib/chassisConfig';
+import { TapSensitivity } from './output/TapSensitivity';
 import { boostConfigColors, COLOR_BOOST_LEVELS, type ColorBoostLevel } from '@/lib/ledColorBoost';
 import { primaryFontFolder, resolveExportFont } from '@/lib/fontNames';
 import {
@@ -217,6 +218,7 @@ export function CardWriter() {
     return {
       hardwareProfileId: profile?.hardwareProfileId,
       customPasteConfig: profile?.customPasteConfig,
+      tapThresholdG: profile?.tapThresholdG,
       editMode,
       gestureDefines: config.gestureDefines as string[] | undefined,
     };
@@ -1136,6 +1138,12 @@ export function CardWriter() {
             : 'Makes colors richer on the saber if they look washed out. Whites stay white, and your saved designs do not change.'}
         </p>
       </div>
+
+      {boardId === 'proffie' && (
+        <div className="mb-4">
+          <TapSensitivity id="tap-force-card" />
+        </div>
+      )}
 
       {/* Output Files Preview — runtime path emits presets.ini + an
           identical presets.tmp (never one without the other) */}

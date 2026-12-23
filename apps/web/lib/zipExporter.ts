@@ -23,6 +23,7 @@ import {
 } from '@kyberstation/codegen';
 import type { ConfigOptions } from '@kyberstation/codegen';
 import { buildChassisConfigFile, configPreset, type ChassisConfigSource } from './chassisConfig';
+import { DEFAULT_TAP_THRESHOLD } from './tapSensitivity';
 import { fontNameOrDefault, resolveExportFont, type ExportFont } from './fontNames';
 import { useXenopixelSettingsStore } from '@/stores/xenopixelSettingsStore';
 import { ensureDirectory, writeFileToDirectory } from './cardDetector';
@@ -144,7 +145,7 @@ function generateProffieConfig(
     numBlades: 1,
     numButtons: 2,
     volume: 2000,
-    clashThresholdG: 3.0,
+    clashThresholdG: chassis?.tapThresholdG ?? DEFAULT_TAP_THRESHOLD,
     maxClashStrength: 16,
     fett263Defines: [
       'FETT263_EDIT_MODE_MENU',

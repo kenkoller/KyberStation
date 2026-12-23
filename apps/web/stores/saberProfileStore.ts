@@ -3,6 +3,7 @@ import type { PresetListEntry } from './presetListStore';
 import type { BladeConfig } from '@kyberstation/engine';
 import { validateBladeConfig } from '@/lib/bladeConfigIO';
 import { reportSaveFailure } from '@/lib/persistFailure';
+import { parseTapThreshold } from '@/lib/tapSensitivity';
 import { toast } from '@/lib/toastManager';
 
 // ─── Card Preset types ───
@@ -61,6 +62,8 @@ export interface SaberProfile {
    * their BLE password, custom font references, etc.
    */
   customPasteConfig?: string;
+  /** Tap sensitivity for config.h (CLASH_THRESHOLD_G). Unset keeps the chassis's own value. */
+  tapThresholdG?: number;
   /** @deprecated Use cardConfigs instead. Kept for migration. */
   presetEntries: PresetListEntry[];
   fontAssignments: Record<string, string>;
@@ -408,6 +411,7 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
           typeof data.customPasteConfig === 'string' && data.customPasteConfig.length <= 262144
             ? data.customPasteConfig
             : undefined,
+        tapThresholdG: parseTapThreshold(data.tapThresholdG),
         presetEntries: Array.isArray(data.presetEntries)
           ? data.presetEntries
               .filter((e: Record<string, unknown>) => typeof e === 'object' && e !== null && 'presetName' in e && validateBladeConfig(e.config))

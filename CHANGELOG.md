@@ -9,9 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### First firmware confirmed on a saber (2026-12-23)
+
+A KyberStation `config.h` was compiled, flashed and tried in the hilt of an 89sabers V3.9 (without Bluetooth). All 11 test presets worked, including the seven motion styles.
+
+#### Added
+
+- **Tap force setting** for firmware exports, in Generate Code and Export to SD Card. It sets how hard a tap must be to count as a clash, and is saved with the saber.
+
+#### Changed
+
+- The 89sabers V3.9 profile is marked as confirmed for custom firmware.
+
+#### Fixed
+
+- **Turning on both on-saber menus no longer breaks the build.** Edit Mode already includes the settings menu, so only one is exported. The settings menu now also works by itself.
+
+#### Known issue
+
+- Some audio stuttering was heard during the test. The cause is not known yet.
+
 ### Interactive styles and preview accuracy (2026-12-22)
 
-Everything here was checked against ProffieOS 7.12's own code and compiled for the board. **None of it has been tried on a saber yet.**
+Everything here was checked against ProffieOS 7.12's own code and compiled for the board. The seven motion styles were tried on a saber on 2026-12-23; the other changes were not checked one by one.
 
 #### Added
 
@@ -30,7 +50,7 @@ Everything here was checked against ProffieOS 7.12's own code and compiled for t
 
 ### Deep-dive sprint (2026-12-22)
 
-A second whole-repo pass, planned in [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md). Two findings matter most: our flashing guide had people write a firmware file that can't boot, and some config.h exports had never compiled. Both are fixed in the code; **neither has been tried on a saber yet**.
+A second whole-repo pass, planned in [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md). Two findings matter most: our flashing guide had people write a firmware file that can't boot, and some config.h exports had never compiled. Both are fixed in the code; the first was confirmed on a saber on 2026-12-23.
 
 #### Added
 

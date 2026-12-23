@@ -115,9 +115,9 @@ describe('SABERS89_V3_9', () => {
     expect(SABERS89_V3_9.motionTimeoutMs).toBe(144000);
   });
 
-  it('is community-validated, not boot-confirmed by KyberStation', () => {
+  it('is community-validated and confirmed on a real saber', () => {
     expect(SABERS89_V3_9.source).toBe('community-validated');
-    expect(SABERS89_V3_9.validatedBy).toEqual([]);
+    expect(SABERS89_V3_9.validatedBy).toHaveLength(1);
   });
 });
 

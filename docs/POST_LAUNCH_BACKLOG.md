@@ -20,7 +20,8 @@ Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-12.m
 
 | Item | Size | Notes |
 |---|---|---|
-| **Bench-test a correct firmware image** | S (Ken, ~1 h) | Decides whether custom firmware works on the V3.9-BT and whether the older V3.9 was ever damaged. Plan Phase 1. |
+| **Test corrected firmware on the V3.9-BT** | S (Ken, ~1 h) | The older V3.9 passed on 2026-12-23. Decides the V3.9-BT profile's `customFirmware` value. |
+| **Find the audio stutter** | S-M | Heard on the V3.9 with the motion styles. ProffieOS buffers about 12 ms per voice, so slow SD reads are the first suspect. |
 | **Compare each runtime verb with its preview** on the V3.9-BT | S (Ken) | All eight were accepted by the firmware in May; nobody compared them one by one. |
 | **Try the interactive styles on a saber** | S (Ken) | Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance and Heartbeat match ProffieOS's code but have only run in simulation. Speeds and sound levels may need tuning. Needs a board that takes custom firmware. |
 | **Preview vs. ProffieOS comparison** | M | Render generated code with ProffieOS's own classes. |
