@@ -115,7 +115,7 @@ export default function AdvancedGuidePage() {
           Press <strong>Advanced</strong> at the top right. It is the same design as in Simple, with more controls. The
           list on the left goes from setup, to design, to how the blade reacts, to output. The blade stays at the top.
           Keep the <strong>HW</strong> button above it on: the preview then runs the generated ProffieOS code, so you
-          see what you export. On a narrow window, scroll that row sideways to find the button.
+          see what you export.
         </p>
         <GuidePicture
           src="/guides/advanced/editor.webp"
@@ -165,21 +165,30 @@ export default function AdvancedGuidePage() {
 
       <GuideSection id="gestures" title="Gestures and buttons">
         <p>
-          <strong>Gesture Controls</strong> has switches for the Fett263 prop, such as Twist On or Force Push. Each one
-          becomes a <code>#define</code> in <code>config.h</code>. They belong to the whole file, not to one preset,
-          and they are taken from the design that is open when you export. Some limits:
+          On <strong>Gesture Controls</strong> you choose the prop file, the part of ProffieOS that decides what buttons
+          and gestures do. There are six: Fett263, SA22C, BC, Shtok, Caiwyn and the ProffieOS standard. The page shows
+          what each press does, for one and for two buttons, and has the switches of that prop, such as Twist On or
+          Force Push. Your choice goes into <code>config.h</code>. It counts for the whole file, not for one preset, and
+          is taken from the design that is open when you export. Good to know:
         </p>
         <ul>
           <li>
-            The export uses the prop file of your saber&apos;s profile: <code>saber_fett263_buttons.h</code> for
-            89sabers and the stock V3. Choosing another prop on this page does not change the export.
+            Until you choose, the export uses the prop of your saber&apos;s profile: Fett263 for 89sabers and the stock
+            V3. A saber with its own prop, such as Sabertrio, may not work fully with another one.
           </li>
           <li>
-            If you pasted your own <code>config.h</code>, these switches are not added. Write the defines in your file.
+            If you pasted your own <code>config.h</code>, it keeps its prop and defines. Change them in your file.
+          </li>
+          <li>
+            Some switches can&apos;t be compiled together. The page says which. The one you turned on last wins, and a
+            comment in the file names what was left out.
           </li>
           <li>
             <strong>Special Abilities</strong> takes the place of <code>FETT263_MULTI_PHASE</code>, which those profiles
             use otherwise. ProffieOS can&apos;t compile the two together.
+          </li>
+          <li>
+            We compiled every prop with its switches, but tried only Fett263 on a saber.
           </li>
           <li>
             The <strong>Routing</strong> tab on this page connects buttons to Shimmer. Don&apos;t count on it yet. A
@@ -225,7 +234,8 @@ export default function AdvancedGuidePage() {
         <GuideNote>
           <strong>Two Spells changes the whole config.</strong> It needs <code>FETT263_SPECIAL_ABILITIES</code>, which
           the export turns on by itself. It takes the place of <code>FETT263_MULTI_PHASE</code>, so holding a button and
-          twisting no longer changes presets, in any preset of that file.
+          twisting no longer changes presets, in any preset of that file. With any other prop file its spells never
+          start.
         </GuideNote>
       </GuideSection>
 
@@ -250,7 +260,8 @@ export default function AdvancedGuidePage() {
           Your code is kept as it is, and exported as it is. Changing colors in the normal pages does not change it. The{' '}
           <strong>Template</strong> page does: it shows the code as a tree where you can edit numbers and colors.{' '}
           <strong>Convert to Native</strong> gives you the normal controls back, but keeps only what KyberStation
-          recognized. A complex style can turn into a plain one, so save it first.
+          recognized. If parts of your code would be lost, it tells you which and asks first. Save the original before you
+          go on.
         </p>
         <GuidePicture
           src="/guides/advanced/imported.webp"

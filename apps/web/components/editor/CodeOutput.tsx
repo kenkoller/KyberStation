@@ -1,7 +1,9 @@
 'use client';
 import { useMemo, useCallback, useState, useRef } from 'react';
 import { editorShareUrl } from '@/lib/basePath';
-import { buildChassisConfigFile, configPreset } from '@/lib/chassisConfig';
+import { buildChassisConfigFile, configPreset, propOptions } from '@/lib/chassisConfig';
+import { propChoice, resolveProp } from '@/lib/propFiles';
+import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
 import { DEFAULT_TAP_THRESHOLD } from '@/lib/tapSensitivity';
 import { TapSensitivity } from './output/TapSensitivity';
 import { playUISound } from '@/lib/uiSounds';
@@ -40,6 +42,7 @@ import {
   styleOnly,
   type ConfigShape,
 } from '@/lib/import/configShapeDetect';
+import { honestConfidence } from '@/lib/import/importCoverage';
 import { savedDesignFor } from '@/lib/import/savedDesign';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 
@@ -98,7 +101,7 @@ export function applyReconstructedConfig(
     preonEnabled: cppResult.preonEnabled,
     preonColor: cppResult.preonColor,
     preonMs: cppResult.preonMs,
-    shimmer: 0,
+    shimmer: cppResult.shimmer ?? 0,
     ledCount: ledCount || 144,
     // Sprint 5C plumbing (2026-05-03): surface alternate-phase colors +
     // detected effect ids on the BladeConfig so ImportStatusBanner can
@@ -273,9 +276,6 @@ export function CodeOutput() {
 
   const isMultiPreset = presetListEntries.length > 0;
 
-  // Merge gesture defines from config with base Fett263 defines
-  const gestureDefines = (config.gestureDefines as string[] | undefined) ?? [];
-
   const hardwareProfileId = activeProfile?.hardwareProfileId;
   const customPasteConfig = activeProfile?.customPasteConfig;
   const tapThresholdG = activeProfile?.tapThresholdG;
@@ -289,7 +289,7 @@ export function CodeOutput() {
         );
 
         const chassisConfig = buildChassisConfigFile(
-          { hardwareProfileId, customPasteConfig, editMode, gestureDefines, tapThresholdG },
+          { hardwareProfileId, customPasteConfig, editMode, tapThresholdG, ...propChoice(config) },
           presets,
         );
         if (chassisConfig !== null) return chassisConfig;
@@ -298,13 +298,7 @@ export function CodeOutput() {
         // pre-v0.17 hardcoded defaults so users who haven't yet picked
         // a chassis still see a config in the panel (export-time guard
         // in `handleDownload` blocks actual download until they pick).
-        const baseDefines = [
-          'MOTION_TIMEOUT 60 * 15 * 1000',
-        ];
-        if (editMode) {
-          baseDefines.push('FETT263_EDIT_MODE_MENU');
-        }
-        const allDefines = [...baseDefines, ...gestureDefines];
+        const prop = propOptions(propChoice(config), undefined, editMode);
 
         return buildConfigFile({
           boardType: proffieBoardType,
@@ -313,8 +307,8 @@ export function CodeOutput() {
           volume,
           clashThresholdG: tapThresholdG ?? DEFAULT_TAP_THRESHOLD,
           maxClashStrength: 200,
-          propFile: (config.propFile as string | undefined) ?? 'saber_fett263_buttons.h',
-          fett263Defines: allDefines,
+          ...prop,
+          fett263Defines: ['MOTION_TIMEOUT 60 * 15 * 1000', ...(prop.fett263Defines ?? [])],
           presets,
           bladeConfig: [
             {
@@ -333,7 +327,15 @@ export function CodeOutput() {
     } catch {
       return '// Error generating code — check your configuration';
     }
-  }, [config, presetListEntries, editMode, gestureDefines, volume, proffieBoardType, hardwareProfileId, customPasteConfig, tapThresholdG]);
+  }, [config, presetListEntries, editMode, volume, proffieBoardType, hardwareProfileId, customPasteConfig, tapThresholdG]);
+
+  const exportedProp = useMemo(
+    () => resolveProp(propChoice(config), hardwareProfileId ? hardwareProfileById(hardwareProfileId) : undefined),
+    [config, hardwareProfileId],
+  );
+  const hasEditMode = hardwareProfileId === CUSTOM_PASTE_PROFILE_ID || exportedProp.prop?.id === 'fett263';
+  const ownDefines =
+    hardwareProfileId === CUSTOM_PASTE_PROFILE_ID ? [] : exportedProp.defines.filter((d) => !exportedProp.setup.includes(d));
 
   const lines = useMemo(() => code.split('\n'), [code]);
 
@@ -635,13 +637,15 @@ export function CodeOutput() {
           )}
         </div>
         <p className="text-ui-xs text-text-muted mt-1">
-          {editMode
+          {editMode && !hasEditMode
+            ? 'Your prop file has no Edit Mode. Choose Fett263 in Gesture Controls to use this.'
+            : editMode
             ? 'You can change colors on the saber itself. Needs the Fett263 button controls.'
             : 'Turn on to change colors on the saber itself, using its buttons.'}
         </p>
-        {gestureDefines.length > 0 && (
+        {ownDefines.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1">
-            {gestureDefines.map((d) => (
+            {ownDefines.map((d) => (
               <span
                 key={d}
                 className="text-ui-xs font-mono text-accent bg-accent-dim px-1.5 py-0.5 rounded"
@@ -657,7 +661,7 @@ export function CodeOutput() {
       <div className="mt-4 pt-4 border-t border-border-subtle">
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3 flex items-center gap-1">
           Import / Export / Share
-          <HelpTooltip text="Export your config as a .kyberstation.json file for backup, share via URL (Kyber Code), or generate a QR code. Import loads a previously exported config or one shared by another user." />
+          <HelpTooltip text="Export your config as a .kyberstation.json file for backup, share with a link, or generate a QR code. Import loads a previously exported config or one shared by another user." />
         </h3>
         <div className="flex flex-wrap gap-2">
           <button
@@ -819,7 +823,8 @@ export function CodeOutput() {
                     result.warnings?.map((w) => w.message) ?? [],
                   );
                   if (result.ast) {
-                    setCppResult(reconstructConfig(result.ast));
+                    const found = reconstructConfig(result.ast);
+                    setCppResult(honestConfidence(found, codeForParser, applyReconstructedConfig(found, config.ledCount)));
                   } else {
                     setCppResult(null);
                   }
@@ -1086,11 +1091,17 @@ export function CodeOutput() {
                           : cppResult.confidence >= 0.4
                             ? 'Medium'
                             : 'Low'}
-                        : {Math.round(cppResult.confidence * 100)}% confidence
+                        : {Math.round(cppResult.confidence * 100)}% recognized
                       </span>
                     );
                   })()}
                 </div>
+                {cppResult.confidence < 0.7 && (
+                  <p className="text-ui-sm text-text-secondary">
+                    We don&rsquo;t know this style well, so the name below is only the closest match. Your code is kept
+                    and exported as it is.
+                  </p>
+                )}
                 <div className="text-ui-sm text-text-muted space-y-0.5">
                   <div>Style: <span className="text-text-secondary">{cppResult.style}</span></div>
                   {cppResult.baseColor && (

@@ -174,11 +174,13 @@ function buildConfigTop(options: ConfigOptions): string {
     lines.push(`#define ENABLE_PROP_FILE`);
   }
 
-  // Fett263 defines
+  // Prop defines
   const { defines, notes } = withRequiredDefines(options.fett263Defines ?? [], options.presets, options.propFile);
-  if (defines.length > 0) {
+  notes.unshift(...(options.propNotes ?? []));
+  if (defines.length > 0 || notes.length > 0) {
+    const fett263 = !options.propFile || options.propFile.includes('fett263');
     lines.push('');
-    lines.push('// Fett263 prop defines');
+    lines.push(fett263 ? '// Fett263 prop defines' : '// Prop defines');
     lines.push(...notes.map((note) => `// ${note}`));
     // Both on-saber menus require ENABLE_ALL_EDIT_OPTIONS. ProffieOS refuses
     // to build with both, and Edit Mode already contains the settings menu.

@@ -15,9 +15,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const load = (path) => import(pathToFileURL(join(root, 'packages', path)).href);
 
-// The one piece taken from apps/web imports a package by name.
+// The pieces taken from apps/web import packages by name and each other
+// without an extension.
 registerHooks({
   resolve(specifier, context, next) {
+    if (/^\.\/\w+$/.test(specifier) && context.parentURL?.includes('/apps/web/')) return next(`${specifier}.ts`, context);
     const [, name] = /^@kyberstation\/([\w-]+)$/.exec(specifier) ?? [];
     return next(name ? pathToFileURL(join(root, 'packages', name, 'dist/index.js')).href : specifier, context);
   },
@@ -246,6 +248,33 @@ files['two-spells'] = codegen.buildConfigFile(
 const byHand = profilesPkg.profileToConfigOptions(profilesPkg.byId('stock-proffieboard-v3'), [entry('one', BASE)]);
 byHand.fett263Defines = [...(byHand.fett263Defines ?? []), 'FETT263_SPECIAL_ABILITIES'];
 files['special-abilities'] = codegen.buildConfigFile(byHand);
+
+// Each prop file the app offers, with as many of its switches as go together.
+// What had to stay out goes into a second and third config.
+const [{ PROP_FILES, resolveProp }, { defineName, formatDefine }] = await Promise.all(
+  ['propFiles', 'propDefineCatalog'].map((name) => import(new URL(`../../apps/web/lib/${name}.ts`, import.meta.url))),
+);
+const stock = profilesPkg.byId('stock-proffieboard-v3');
+for (const prop of PROP_FILES) {
+  let rest = prop.defines.map((d) => d.define);
+  for (let part = 1; part === 1 || (rest.length > 0 && part <= 5); part++) {
+    // The switches still to try come last, so they win.
+    const wanted = [...prop.defines.map((d) => d.define).filter((d) => !rest.includes(d)), ...rest]
+      // Codegen drops Save Choreography and Multi-Phase next to this one, so it waits for the second config.
+      .filter((d) => part > 1 || d !== 'FETT263_SPECIAL_ABILITIES');
+    const { header, defines, notes } = resolveProp({ propFileId: prop.id, gestureDefines: wanted.map((d) => formatDefine(d)) }, stock);
+    files[`prop-${prop.id}${part > 1 ? `-${part}` : ''}`] = codegen.buildConfigFile({
+      ...profilesPkg.profileToConfigOptions(stock, [entry('one', BASE)]),
+      propFile: header,
+      fett263Defines: defines,
+      propNotes: notes,
+    });
+    const used = new Set(defines.map(defineName));
+    const left = rest.filter((d) => !used.has(d));
+    if (left.length === rest.length) break;
+    rest = left;
+  }
+}
 
 for (const [name, contents] of Object.entries(files)) {
   writeFileSync(join(outDir, `${name}.h`), contents);

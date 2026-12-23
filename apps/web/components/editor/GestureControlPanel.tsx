@@ -1,190 +1,150 @@
 'use client';
 import { useState } from 'react';
-import { useBladeStore } from '@/stores/bladeStore';
+import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
-import { Fett263PropEditor } from './Fett263PropEditor';
-import { ButtonRoutingSubTab } from './routing/ButtonRoutingSubTab';
 import { getPropFileProfile } from '@/lib/propFileProfiles';
+import { PROP_FILES, propChoice, propWarnings, resolveProp, type PropFile, type PropFileId } from '@/lib/propFiles';
+import { useBladeStore } from '@/stores/bladeStore';
+import { usePresetListStore } from '@/stores/presetListStore';
+import { useSaberProfileStore } from '@/stores/saberProfileStore';
+import { PropDefinesEditor } from './PropDefinesEditor';
+import { ButtonRoutingSubTab } from './routing/ButtonRoutingSubTab';
 
-// ─── Prop file presets ──────────────────────────────────────────────────
-//
-// ProffieOS `prop` files determine the blade's button behaviour. The
-// community-standard files come with their own conventions; KyberStation
-// currently emits whichever is selected here into `#define PROP_FILE` in
-// the generated config.h.
-
-interface PropFileOption {
-  id: string;
-  label: string;
-  headerName: string;
-  tagline: string;
-  gestureCompatible: boolean;
-}
-
-const PROP_FILES: PropFileOption[] = [
-  {
-    id: 'fett263',
-    label: 'Fett263 Buttons',
-    headerName: 'saber_fett263_buttons.h',
-    tagline: 'Full gesture + edit-mode prop. 1–3 button variants.',
-    gestureCompatible: true,
-  },
-  {
-    id: 'sa22c',
-    label: 'SA22C Buttons',
-    headerName: 'saber_sa22c_buttons.h',
-    tagline: 'Classic 2-button prop. Less gesture coverage.',
-    gestureCompatible: false,
-  },
-  {
-    id: 'bc',
-    label: 'BC Buttons',
-    headerName: 'saber_BC_buttons.h',
-    tagline: 'Brian Conner original. Minimal, reliable.',
-    gestureCompatible: false,
-  },
-  {
-    id: 'shtok',
-    label: 'Shtok Buttons',
-    headerName: 'saber_shtok_buttons.h',
-    tagline: 'Shtok Sabers custom prop. Russian conventions.',
-    gestureCompatible: false,
-  },
-  {
-    id: 'default',
-    label: 'Default (Fredrik)',
-    headerName: 'saber_fredrik_buttons.h',
-    tagline: 'Stock ProffieOS default. No extras.',
-    gestureCompatible: false,
-  },
-];
-
-// ─── Bridge from local PROP_FILES ids to the propFileProfiles registry ─
-//
-// The local `PROP_FILES` table predates `apps/web/lib/propFileProfiles.ts`
-// and uses short ids (`bc`, `default`) that don't match the
-// registry's longer ids (`bc-button-controls`, `default-fett`). The
-// Routing sub-tab consumes the registry profiles, so we map across.
-// `shtok` has no registry entry yet — routing is hidden for it.
-const PROFILE_ID_BY_PROP_FILE_ID: Record<string, string | undefined> = {
+// The Routing tab has its own list of props, with other ids. A prop without an
+// entry there has no routing.
+const PROFILE_ID_BY_PROP_FILE_ID: Partial<Record<PropFileId, string>> = {
   fett263: 'fett263',
   sa22c: 'sa22c',
   bc: 'bc-button-controls',
-  shtok: undefined,
   default: 'default-fett',
 };
 
-// ─── Gesture defines ───────────────────────────────────────────────────
-//
-// The comprehensive Fett263 define catalog now lives in
-// `lib/fett263Defines.ts` with full dependency/conflict validation.
-// The Fett263PropEditor component renders the complete ~42-define set.
-
-// ─── Button action reference (Fett263 defaults) ─────────────────────────
-//
-// Displayed to users as a non-interactive table so they understand what
-// each click pattern does when the blade is off vs on. This is read-only
-// reference material; the gesture toggles above modify behaviour on top
-// of these defaults.
-
-interface ButtonActionRow {
-  input: string;
-  whenOff: string;
-  whenOn: string;
+function ButtonMap({ prop }: { prop: PropFile }) {
+  const [picked, setPicked] = useState<1 | 2>(2);
+  const buttons = prop.actions[1] ? picked : 2;
+  const rows = prop.actions[buttons] ?? prop.actions[2];
+  return (
+    <section aria-label="Button Action Map" className="border border-border-subtle rounded-panel p-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <h3 className="text-ui-sm text-text-primary font-semibold">What the buttons do</h3>
+        {prop.actions[1] ? (
+          <div className="flex gap-1" role="group" aria-label="Buttons on the saber">
+            {([2, 1] as const).map((n) => (
+              <button
+                key={n}
+                type="button"
+                aria-pressed={buttons === n}
+                onClick={() => setPicked(n)}
+                className={`min-h-6 px-2 rounded border text-ui-xs ${
+                  buttons === n ? 'border-accent text-accent bg-accent-dim' : 'border-border-subtle text-text-secondary'
+                }`}
+              >
+                {n === 1 ? '1 button' : '2 buttons'}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <span className="text-ui-xs text-text-secondary">2 buttons</span>
+        )}
+      </div>
+      <table className="w-full text-ui-xs border-collapse">
+        <thead>
+          <tr className="text-text-secondary text-left">
+            <th className="px-2 py-1 font-semibold">Do this</th>
+            <th className="px-2 py-1 font-semibold">Blade off</th>
+            <th className="px-2 py-1 font-semibold">Blade on</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([input, off, on]) => (
+            <tr key={input} className="border-t border-border-subtle align-top">
+              <th scope="row" className="px-2 py-1 text-left font-medium text-text-primary">{input}</th>
+              <td className="px-2 py-1 text-text-secondary">{off}</td>
+              <td className="px-2 py-1 text-text-secondary">{on}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-ui-xs text-text-secondary mt-2 px-2">
+        {buttons === 1 && 'KyberStation exports two buttons for every saber it knows. '}
+        A hit is a clash and a stab is the tip pushed into something; both work without buttons.
+        {prop.defines.length > 0 && ' The switches below can change this list.'}
+      </p>
+    </section>
+  );
 }
-
-const FETT263_BUTTON_ACTIONS: ButtonActionRow[] = [
-  { input: 'Click (Power)', whenOff: 'Ignite', whenOn: 'Blast (deflect)' },
-  { input: 'Double-Click', whenOff: 'Next preset', whenOn: 'Force effect' },
-  { input: 'Hold + Swing', whenOff: '—', whenOn: 'Clash override' },
-  { input: 'Hold (1s)', whenOff: 'Volume menu', whenOn: 'Lockup' },
-  { input: 'Hold (2s+)', whenOff: 'Preset-select menu', whenOn: 'Drag (tip-down) / Melt' },
-  { input: 'Twist', whenOff: 'Track/music toggle', whenOn: 'Force push (if enabled)' },
-];
-
-// ─── Component ──────────────────────────────────────────────────────────
 
 type SubTabId = 'defines' | 'routing';
 
 export function GestureControlPanel() {
   const config = useBladeStore((s) => s.config);
   const updateConfig = useBladeStore((s) => s.updateConfig);
+  const saber = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
+  const queue = usePresetListStore((s) => s.entries);
 
-  const activeDefines = (config.gestureDefines as string[] | undefined) ?? [];
-  const currentPropId =
-    (config.propFileId as string | undefined) ?? 'fett263';
-  const currentProp =
-    PROP_FILES.find((p) => p.id === currentPropId) ?? PROP_FILES[0];
+  const profileId = saber?.hardwareProfileId;
+  const profile = profileId ? hardwareProfileById(profileId) : undefined;
+  const choice = propChoice(config);
+  const { prop, header, defines, setup, notes } = resolveProp(choice, profile);
+  const usual = resolveProp({}, profile);
+  const propLabel = prop?.label ?? 'The saber\u2019s own prop';
+  const pasted = profileId === 'custom-paste';
+  const card = saber?.cardConfigs.find((c) => c.id === saber.activeCardConfigId) ?? saber?.cardConfigs[0];
+  const designs = [config, ...queue.map((e) => e.config), ...(card?.entries ?? []).map((e) => e.config)];
+  const warnings = propWarnings(choice, profileId, designs);
 
-  // Resolve the propFileProfiles registry entry for the active prop file.
-  // Used to gate the ROUTING sub-tab + feed event rows to ButtonRoutingSubTab.
-  const profileRegistryId = PROFILE_ID_BY_PROP_FILE_ID[currentProp.id];
-  const profile = profileRegistryId
-    ? getPropFileProfile(profileRegistryId)
-    : undefined;
+  // The Routing tab needs a prop its own registry knows.
+  const registryId = prop && PROFILE_ID_BY_PROP_FILE_ID[prop.id];
+  const routingProfile = registryId ? getPropFileProfile(registryId) : undefined;
   const routingAvailable =
-    profile !== undefined &&
-    (profile.buttonEvents.length > 0 || profile.gestureEvents.length > 0);
+    routingProfile !== undefined && (routingProfile.buttonEvents.length > 0 || routingProfile.gestureEvents.length > 0);
 
-  const [showMap, setShowMap] = useState(false);
-  const [subTab, setSubTab] = useState<SubTabId>('defines');
+  const [chosenTab, setSubTab] = useState<SubTabId>('defines');
+  const subTab = routingAvailable ? chosenTab : 'defines';
 
-  // If the prop file flips to one without a routing profile, snap back to DEFINES.
-  if (subTab === 'routing' && !routingAvailable) {
-    // Don't update state inside render — use a microtask via setTimeout(0).
-    // Cheaper than a useEffect since the visible state is the next render's tab.
-    queueMicrotask(() => setSubTab('defines'));
-  }
-
-  const setPropFile = (id: string) => {
-    const opt = PROP_FILES.find((p) => p.id === id);
-    if (!opt) return;
-    updateConfig({
-      propFileId: id,
-      propFile: opt.headerName,
-      // Fett263 gesture defines are meaningless with other prop files — clear them.
-      ...(opt.gestureCompatible ? {} : { gestureDefines: [] }),
-    });
-  };
+  const propCard = (key: string, selected: boolean, title: string, tagline: string, file: string, isUsual: boolean, pick: () => void) => (
+    <button
+      key={key}
+      type="button"
+      aria-pressed={selected}
+      onClick={pick}
+      className={`text-left px-2 py-1.5 rounded-panel border transition-colors ${
+        selected ? 'bg-accent-dim border-accent' : 'bg-bg-surface border-border-subtle hover:border-border-light'
+      }`}
+    >
+      <span className="text-ui-sm font-semibold text-text-primary">{title}</span>
+      {isUsual && <span className="ml-2 text-ui-xs text-accent">{profile ? 'Usual for your saber' : 'Usual'}</span>}
+      <span className="block text-ui-xs text-text-secondary mt-0.5">{tagline}</span>
+      <span className="block text-ui-xs text-text-secondary font-mono mt-0.5 truncate">{file}</span>
+    </button>
+  );
 
   return (
     <div className="space-y-3">
-      {/* Prop file picker */}
       <div>
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1 mb-1.5">
-          Prop File
+        <h3 className="text-ui-sm text-text-primary font-semibold flex items-center gap-1 mb-1.5">
+          Prop file
           <HelpTooltip
-            text="Which button-behaviour prop file ProffieOS compiles into your firmware. Determines what clicks, holds, twists, and swings do. Only Fett263 exposes the gesture options below."
-            proffie='#define PROP_FILE "saber_fett263_buttons.h"'
+            text="The part of ProffieOS that decides what buttons and gestures do. Your choice goes into config.h and counts for every preset in it."
+            proffie={`#include "../props/${header}"`}
           />
         </h3>
-        <div className="grid grid-cols-1 tablet:grid-cols-2 gap-1.5">
-          {PROP_FILES.map((p) => (
-            <button
-              key={p.id}
-              onClick={() => setPropFile(p.id)}
-              className={`text-left px-2 py-1.5 rounded-panel border transition-colors ${
-                currentProp.id === p.id
-                  ? 'bg-accent-dim border-accent text-accent'
-                  : 'bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
-              }`}
-            >
-              <div className="flex items-center gap-1.5">
-                <span className="text-ui-sm font-semibold">{p.label}</span>
-                {p.gestureCompatible && (
-                  <span className="text-ui-xs uppercase tracking-wider font-mono px-1 py-0 rounded bg-accent/20 text-accent">
-                    Gestures
-                  </span>
-                )}
-              </div>
-              <p className="text-ui-xs text-text-muted mt-0.5">{p.tagline}</p>
-              <p className="text-ui-xs text-text-muted font-mono mt-0.5 truncate">
-                {p.headerName}
-              </p>
-            </button>
-          ))}
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-1.5">
+          {!usual.prop &&
+            propCard('own', !prop, 'The saber\u2019s own prop', 'Comes from the maker of your saber, not with ProffieOS.', usual.header, true, () =>
+              updateConfig({ propFileId: undefined }),
+            )}
+          {PROP_FILES.map((p) =>
+            propCard(p.id, p === prop, p.label, p.tagline, p.header, p === usual.prop, () => updateConfig({ propFileId: p.id })),
+          )}
         </div>
       </div>
+
+      {warnings.map((text) => (
+        <p key={text} role="note" className="text-ui-sm text-text-primary border border-[rgb(var(--status-warn))] rounded-panel px-3 py-2">
+          {text}
+        </p>
+      ))}
 
       {/* ── Sub-tab strip: DEFINES vs ROUTING ───────────────────────── */}
       <div
@@ -204,9 +164,9 @@ export function GestureControlPanel() {
               ? 'bg-accent-dim text-accent'
               : 'text-text-muted hover:text-text-secondary'
           }`}
-          title="Prop-file #define toggles (Fett263 catalog)"
+          title="What the buttons do, and the prop's switches"
         >
-          Defines
+          Buttons
         </button>
         <button
           role="tab"
@@ -226,100 +186,42 @@ export function GestureControlPanel() {
           title={
             routingAvailable
               ? 'Wire button + gesture events to modulation bindings'
-              : `${currentProp.label} doesn't expose button or gesture events for routing.`
+              : `${propLabel} doesn't expose button or gesture events for routing.`
           }
         >
           Routing
         </button>
       </div>
 
-      {/* ── DEFINES tab panel ───────────────────────────────────────── */}
       {subTab === 'defines' && (
-        <div
-          role="tabpanel"
-          id="gesture-subtab-defines-panel"
-          aria-labelledby="gesture-subtab-defines"
-          className="space-y-3"
-        >
-          {/* Button action reference — collapsible */}
-          {currentProp.gestureCompatible && (
-            <div className="border border-border-subtle rounded-panel overflow-hidden">
-              <button
-                onClick={() => setShowMap((v) => !v)}
-                className="w-full flex items-center justify-between px-3 py-2 bg-bg-surface hover:bg-bg-card transition-colors"
-              >
-                <span className="text-ui-sm text-text-secondary font-medium">
-                  Button Action Map ({currentProp.label} defaults)
-                </span>
-                <span className="text-ui-xs text-text-muted">
-                  {showMap ? '▾ hide' : '▸ show'}
-                </span>
-              </button>
-              {showMap && (
-                <div className="p-2 bg-bg-deep/40">
-                  <table className="w-full text-ui-xs border-collapse">
-                    <thead>
-                      <tr className="text-text-muted uppercase tracking-wider">
-                        <th className="text-left px-2 py-1 font-semibold">Input</th>
-                        <th className="text-left px-2 py-1 font-semibold">When OFF</th>
-                        <th className="text-left px-2 py-1 font-semibold">When ON</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {FETT263_BUTTON_ACTIONS.map((row, i) => (
-                        <tr
-                          key={row.input}
-                          className={`border-t border-border-subtle/50 ${
-                            i % 2 === 1 ? 'bg-bg-surface/40' : ''
-                          }`}
-                        >
-                          <td className="px-2 py-1 text-text-primary font-medium">
-                            {row.input}
-                          </td>
-                          <td className="px-2 py-1 text-text-secondary">{row.whenOff}</td>
-                          <td className="px-2 py-1 text-text-secondary">{row.whenOn}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <p className="text-ui-xs text-text-muted mt-2 px-2">
-                    Reference values — your toggles below supplement these defaults. Actual
-                    behaviour may vary with 1-button vs 2-button hilt configurations.
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Fett263 prop defines — full editor with all ~42 defines */}
-          {currentProp.gestureCompatible ? (
-            <Fett263PropEditor
-              activeDefines={activeDefines}
-              onDefinesChange={(defines) => updateConfig({ gestureDefines: defines })}
-            />
+        <div role="tabpanel" id="gesture-subtab-defines-panel" aria-labelledby="gesture-subtab-defines" className="space-y-3">
+          {prop ? (
+            <ButtonMap prop={prop} />
           ) : (
-            <div className="text-ui-sm text-text-muted bg-bg-primary rounded p-3 border border-border-subtle">
-              Gesture controls are Fett263-specific. Switch to{' '}
-              <button
-                onClick={() => setPropFile('fett263')}
-                className="text-accent hover:underline"
-              >
-                Fett263 Buttons
-              </button>{' '}
-              above to unlock twist-on, stab-on, force-push, and other gesture defines.
-            </div>
+            <p className="text-ui-sm text-text-secondary">
+              We don&rsquo;t know what the buttons of this prop do. See the manual of your saber.
+            </p>
           )}
+          {prop && prop.defines.length > 0 && (
+            <PropDefinesEditor
+              key={prop.id}
+              prop={prop}
+              activeDefines={choice.gestureDefines ?? []}
+              onDefinesChange={(gestureDefines) => updateConfig({ gestureDefines })}
+              setup={setup}
+              exported={pasted ? [] : defines.filter((d) => !setup.includes(d))}
+            />
+          )}
+          {prop && prop.defines.length === 0 && (
+            <p className="text-ui-sm text-text-secondary">This prop has no switches to set.</p>
+          )}
+          {!pasted && notes.map((note) => <p key={note} className="text-ui-xs text-text-secondary">{note}</p>)}
         </div>
       )}
 
-      {/* ── ROUTING tab panel ───────────────────────────────────────── */}
-      {subTab === 'routing' && routingAvailable && profile && (
-        <div
-          role="tabpanel"
-          id="gesture-subtab-routing-panel"
-          aria-labelledby="gesture-subtab-routing"
-        >
-          <ButtonRoutingSubTab profile={profile} />
+      {subTab === 'routing' && routingProfile && (
+        <div role="tabpanel" id="gesture-subtab-routing-panel" aria-labelledby="gesture-subtab-routing">
+          <ButtonRoutingSubTab profile={routingProfile} />
         </div>
       )}
     </div>
