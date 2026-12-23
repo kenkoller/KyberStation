@@ -60,6 +60,9 @@ interface BladeConfig {
   retractionDown?: string;
   gradientEnd?: RGB;
   edgeColor?: RGB;
+  // Swing reaction (mirrors engine types)
+  motionSwingColorShift?: RGB;
+  motionSwingBrighten?: number;
   // ── v0.15.x effects priority 5 — Unstable Kylo clash variant ──
   // When true, codegen emits a SimpleClashL<White, 60> overlay alongside
   // the standard clash. See engine `BladeConfig.unstableKylo`.
@@ -760,6 +763,33 @@ function buildShimmerLayer(config: BladeConfig): StyleNode | null {
   );
 }
 
+// ─── Swing reaction ───
+
+/**
+ * What a swing adds to any style, right above it and below the effects:
+ * a second color (`motionSwingColorShift`) and extra light
+ * (`motionSwingBrighten`, 0-100). `SwingSpeed<400>` is full at 400°/s.
+ */
+function buildSwingLayers(config: BladeConfig): StyleNode[] {
+  const swing = templateNode('function', 'SwingSpeed', intNode(400));
+  const layers: StyleNode[] = [];
+  if (config.motionSwingColorShift) {
+    layers.push(templateNode('template', 'AlphaL', rgbNode(config.motionSwingColorShift), swing));
+  }
+  const light = Math.round(clamp01((config.motionSwingBrighten ?? 0) / 100) * 32768);
+  if (light > 0) {
+    layers.push(
+      templateNode(
+        'template',
+        'AlphaL',
+        rawNode('White'),
+        templateNode('function', 'Scale', swing, intTemplateNode(0), intTemplateNode(light)),
+      ),
+    );
+  }
+  return layers;
+}
+
 // ─── Preon ───
 
 /**
@@ -1158,12 +1188,13 @@ export function buildAST(config: BladeConfig, options?: BuildOptions): StyleNode
   const shimmerLayer = buildShimmerLayer(config);
   const preonLayer = buildPreonLayer(config);
 
-  // Layers<base, shimmer?, effects..., InOutTrL, preon?>
+  // Layers<base, shimmer?, swing?, effects..., InOutTrL, preon?>
   const layersNode = templateNode(
     'template',
     'Layers',
     baseStyle,
     ...(shimmerLayer ? [shimmerLayer] : []),
+    ...buildSwingLayers(config),
     ...effectLayers,
     inOutLayer,
     ...(preonLayer ? [preonLayer] : []),

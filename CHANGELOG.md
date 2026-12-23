@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### A simple editor (2026-12-23)
+
+#### Added
+
+- **Simple and Advanced.** New visitors get a simple editor: a large blade you can drag to swing, and five small panels (Pick a look, Color, Ignition, How it reacts, Put it on my saber). One switch, always visible, opens the full editor. Your design comes along, and your choice is remembered. People who used KyberStation before stay in Advanced.
+- **Undo, Share and Save on phones and tablets.** They were missing there.
+- **Saving asks before replacing** a blade with the same name, in the simple editor.
+
+#### Changed
+
+- **No splash screen and no setup questions.** The editor opens right away, and asks for your saber only when you want to put a blade on it.
+- The scrolling Aurebesh strip is off by default. You can turn it on in Settings.
+
+#### Fixed
+
+- **Swing Brighten and Swing Color Shift now reach the saber.** The controls were in the editor, but exports left them out. Files for the SD card (runtime presets) and Xenopixel still can't carry them, and the app says so.
+
+
 ### One blade look (2026-12-23)
 
 #### Added

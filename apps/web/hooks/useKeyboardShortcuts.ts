@@ -40,6 +40,8 @@ export interface KeyboardShortcutHandlers {
   engineRef?: React.MutableRefObject<{ timeScale: number } | null>;
   /** Client-side navigation (`router.push`). Without it, ⌘1–⌘4 load the page anew. */
   navigate?: (route: string) => void;
+  /** `false` leaves ⌘1–⌘5 to the browser, for screens without those sections. */
+  sectionKeys?: boolean;
 }
 
 /** Go to an app route. The router keeps the unsaved design; a page load drops it. */
@@ -75,7 +77,7 @@ export function useKeyboardShortcuts(handlers: KeyboardShortcutHandlers) {
       // on the Design tab (the Inspector STATE tab is what it drives),
       // so route it through uiStore and let the render path gate the
       // visible effect.
-      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) {
+      if (handlers.sectionKeys !== false && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) {
         const target = SECTION_BY_DIGIT[e.key];
         if (target) {
           e.preventDefault();

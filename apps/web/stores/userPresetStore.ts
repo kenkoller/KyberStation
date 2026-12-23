@@ -36,7 +36,11 @@ interface UserPresetStore {
   ) => string;
 
   /** Update an existing preset's metadata or config. */
-  updatePreset: (id: string, updates: Partial<Omit<UserPreset, 'id' | 'createdAt'>>) => void;
+  updatePreset: (
+    id: string,
+    updates: Partial<Omit<UserPreset, 'id' | 'createdAt'>>,
+    options?: { onSaved?: () => void },
+  ) => void;
 
   /** Delete a preset by id. */
   deletePreset: (id: string) => void;
@@ -106,7 +110,7 @@ export const useUserPresetStore = create<UserPresetStore>((set, get) => ({
     return id;
   },
 
-  updatePreset: (id, updates) => {
+  updatePreset: (id, updates, options) => {
     const now = Date.now();
     set((state) => ({
       presets: state.presets.map((p) =>
@@ -114,7 +118,7 @@ export const useUserPresetStore = create<UserPresetStore>((set, get) => ({
       ),
     }));
     const updated = get().presets.find((p) => p.id === id);
-    if (updated) persist(() => saveUserPresetToDB(updated));
+    if (updated) persist(() => saveUserPresetToDB(updated), options?.onSaved);
   },
 
   deletePreset: (id) => {

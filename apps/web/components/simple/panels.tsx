@@ -1,0 +1,205 @@
+'use client';
+
+import { memo, useCallback, useMemo } from 'react';
+import Link from 'next/link';
+import type { BladeConfig } from '@kyberstation/engine';
+import { ALL_PRESETS } from '@kyberstation/presets';
+import { changesBlade, nameAfterEdit, openLook, swingReaction, withSwingReaction, type SwingReaction } from '@/lib/simple/design';
+import { IGNITIONS, SHELVES, SHIMMERS, SPEEDS, type Look } from '@/lib/simple/looks';
+import { useBladeStore } from '@/stores/bladeStore';
+import { useUserPresetStore } from '@/stores/userPresetStore';
+import { LookThumb } from './LookThumb';
+import { Choice, ColorPick, Group } from './parts';
+import styles from './SimpleEditor.module.css';
+
+const GALLERY_NAMES = new Set(ALL_PRESETS.map((p) => p.name));
+
+/** The choice closest to a design's own value, so one is always marked. */
+const nearest = (values: number[], value: number) =>
+  values.reduce((a, b) => (Math.abs(b - value) < Math.abs(a - value) ? b : a));
+
+/** Changes the open design. A changed film blade no longer has its name. */
+function edit(change: Partial<BladeConfig>) {
+  const { config, setConfig } = useBladeStore.getState();
+  setConfig({ ...config, ...change, name: nameAfterEdit(config.name, GALLERY_NAMES) });
+}
+
+// ─── Pick a look ───
+
+interface CardProps {
+  name: string;
+  about?: string;
+  config: BladeConfig;
+  selected: boolean;
+  onPick: (config: BladeConfig) => void;
+}
+
+const Card = memo(function Card({ name, about, config, selected, onPick }: CardProps) {
+  return (
+    <button type="button" className={styles.card} aria-pressed={selected} onClick={() => onPick(config)}>
+      <LookThumb config={config} />
+      <b>{name}</b>
+      {about && <span>{about}</span>}
+    </button>
+  );
+});
+
+export function LookPanel({ replay }: { replay: () => void }) {
+  const config = useBladeStore((s) => s.config);
+  const mine = useUserPresetStore((s) => s.presets);
+  const current = useMemo(() => JSON.stringify(config), [config]);
+  const isOpen = (look: Pick<Look, 'config'>) => JSON.stringify(openLook(look, config)) === current;
+  const pick = useCallback(
+    (design: BladeConfig) => {
+      const { config: open, loadPreset } = useBladeStore.getState();
+      loadPreset(openLook({ config: design }, open));
+      replay();
+    },
+    [replay],
+  );
+
+  return (
+    <>
+      {mine.length > 0 && (
+        <section className={styles.shelf} aria-label="My blades">
+          <h3>My blades</h3>
+          <div className={styles.cards}>
+            {mine.map((p) => (
+              <Card key={p.id} name={p.name} config={p.config} selected={isOpen(p)} onPick={pick} />
+            ))}
+          </div>
+        </section>
+      )}
+      {SHELVES.map(({ title, looks }) => (
+        <section key={title} className={styles.shelf} aria-label={title}>
+          <h3>{title}</h3>
+          <div className={styles.cards}>
+            {looks.map((look) => (
+              <Card key={look.name} {...look} selected={isOpen(look)} onPick={pick} />
+            ))}
+          </div>
+        </section>
+      ))}
+      <section className={styles.shelf} aria-label="More">
+        <h3>More</h3>
+        <Link href="/gallery" className={styles.all}>
+          See all {ALL_PRESETS.length} blades
+        </Link>
+      </section>
+    </>
+  );
+}
+
+// ─── Color ───
+
+export function ColorPanel() {
+  const config = useBladeStore((s) => s.config);
+  const usesColor = useMemo(() => {
+    const { r, g, b } = config.baseColor;
+    return changesBlade(config, { baseColor: { r: 255 - r, g: 255 - g, b: 255 - b } });
+  }, [config]);
+  const shimmer = nearest(SHIMMERS.map((s) => s.amount), config.shimmer);
+  const shimmers = useMemo(() => changesBlade({ ...config, shimmer: 0 }, { shimmer: 0.25 }), [config]);
+  return (
+    <>
+      {usesColor ? (
+        <Group title="Blade color">
+          <ColorPick value={config.baseColor} onPick={(baseColor) => edit({ baseColor })} />
+        </Group>
+      ) : (
+        <p className={styles.note}>This look brings its own colors.</p>
+      )}
+      {shimmers && (
+        <Group title="Shimmer">
+          {SHIMMERS.map(({ name, amount }) => (
+            <Choice key={name} name={name} selected={shimmer === amount} onPick={() => edit({ shimmer: amount })} />
+          ))}
+        </Group>
+      )}
+    </>
+  );
+}
+
+// ─── Ignition ───
+
+export function IgnitionPanel({ replay }: { replay: () => void }) {
+  const ignition = useBladeStore((s) => s.config.ignition);
+  const speed = useBladeStore((s) => nearest(SPEEDS.map((o) => o.ms), s.config.ignitionMs));
+  return (
+    <>
+      <Group title="How it turns on">
+        {IGNITIONS.map(({ id, name, about }) => (
+          <Choice
+            key={id}
+            name={name}
+            about={about}
+            selected={ignition === id}
+            onPick={() => {
+              edit({ ignition: id });
+              replay();
+            }}
+          />
+        ))}
+      </Group>
+      <Group title="Speed">
+        {SPEEDS.map(({ name, ms }) => (
+          <Choice
+            key={name}
+            name={name}
+            selected={speed === ms}
+            onPick={() => {
+              edit({ ignitionMs: ms });
+              replay();
+            }}
+          />
+        ))}
+      </Group>
+    </>
+  );
+}
+
+// ─── How it reacts ───
+
+const SWINGS: ReadonlyArray<{ id: SwingReaction; name: string }> = [
+  { id: 'none', name: 'As designed' },
+  { id: 'brighter', name: 'Gets brighter' },
+  { id: 'color', name: 'Changes color' },
+];
+
+interface ReactPanelProps {
+  swing: () => void;
+  clash: () => void;
+}
+
+export function ReactPanel({ swing, clash }: ReactPanelProps) {
+  const config = useBladeStore((s) => s.config);
+  const reaction = swingReaction(config);
+  const react = (to: SwingReaction, color?: BladeConfig['baseColor']) => {
+    const { config: open, setConfig } = useBladeStore.getState();
+    setConfig({ ...withSwingReaction(open, to, color), name: nameAfterEdit(open.name, GALLERY_NAMES) });
+    if (to !== 'none') swing();
+  };
+  return (
+    <>
+      <Group title="When you swing">
+        {SWINGS.map(({ id, name }) => (
+          <Choice key={id} name={name} selected={reaction === id} onPick={() => react(id)} />
+        ))}
+      </Group>
+      {config.motionSwingColorShift && (
+        <Group title="Color at full swing">
+          <ColorPick value={config.motionSwingColorShift} onPick={(color) => react('color', color)} />
+        </Group>
+      )}
+      <Group title="Flash when blades clash">
+        <ColorPick
+          value={config.clashColor}
+          onPick={(clashColor) => {
+            edit({ clashColor });
+            clash();
+          }}
+        />
+      </Group>
+    </>
+  );
+}

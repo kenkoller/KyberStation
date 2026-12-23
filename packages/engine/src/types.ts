@@ -498,7 +498,7 @@ export interface BladeConfig {
   motionTwistResponse?: number;     // How much twist affects blade (0-100, default 20)
   motionSmoothing?: number;         // Smoothing factor for motion input (0-100, default 60)
   motionSwingColorShift?: RGB;      // Color to shift toward on swing
-  motionSwingBrighten?: number;     // Brightness boost on swing (0-100, default 30)
+  motionSwingBrighten?: number;     // Extra light on swing (0-100, default 0)
 
   // ── Color Dynamics ──
   colorHueShiftSpeed?: number;      // Hue rotation speed (0-100, 0 = static)

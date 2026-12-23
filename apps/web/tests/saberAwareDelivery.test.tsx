@@ -9,7 +9,7 @@
 //   1. `assignChassis` — sets the chassis, creating + activating a saber
 //      profile when none exists (the chassis picker used to dead-end with
 //      "create a profile, then come back").
-//   2. ChassisPicker + OnboardingFlow — both can assign a chassis on a
+//   2. ChassisPicker — can assign a chassis on a
 //      fresh install with zero profiles.
 //   3. FlashPanel — when the chassis is known to reject custom firmware,
 //      it warns on every
@@ -27,7 +27,6 @@ import { toast } from '@/components/layout/ToastContainer';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
 import { ChassisPicker } from '@/components/layout/ChassisPicker';
-import { OnboardingFlow } from '@/components/layout/OnboardingFlow';
 import { FlashPanel } from '@/components/editor/FlashPanel';
 
 const DISCLAIMER_ACK_KEY = 'kyberstation:webusb-disclaimer-ack';
@@ -107,43 +106,6 @@ describe('ChassisPicker', () => {
     render(createElement(ChassisPicker));
     expect(screen.getAllByText('SD CARD PRESETS').length).toBeGreaterThan(0);
     expect(screen.getByText(/Custom firmware also works/)).toBeTruthy();
-  });
-});
-
-describe('OnboardingFlow — YOUR SABER step', () => {
-  beforeEach(() => {
-    // jsdom has no matchMedia; the performance-tier auto-detect calls it.
-    window.matchMedia = ((query: string) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
-      dispatchEvent: () => false,
-    })) as unknown as typeof window.matchMedia;
-  });
-
-  it('assigns the picked chassis when the user leaves the step', () => {
-    render(createElement(OnboardingFlow, { onComplete: () => {} }));
-    fireEvent.click(screen.getByRole('button', { name: 'GET STARTED' }));
-
-    expect(screen.getByText('YOUR SABER')).toBeTruthy();
-    fireEvent.click(screen.getByText('89SABERS · V3.9-BT'));
-    fireEvent.click(screen.getByRole('button', { name: 'NEXT' }));
-
-    expect(activeProfile()?.hardwareProfileId).toBe('89sabers-v3.9-bt');
-    expect(screen.getByText('VISUAL QUALITY')).toBeTruthy();
-  });
-
-  it('"Just designing" leaves the install without a profile', () => {
-    render(createElement(OnboardingFlow, { onComplete: () => {} }));
-    fireEvent.click(screen.getByRole('button', { name: 'GET STARTED' }));
-    fireEvent.click(screen.getByRole('button', { name: 'NEXT' }));
-
-    expect(useSaberProfileStore.getState().profiles).toHaveLength(0);
-    expect(screen.getByText('VISUAL QUALITY')).toBeTruthy();
   });
 });
 

@@ -42,9 +42,14 @@ vi.mock('@/components/layout/MobileShell', () => ({
   ),
 }));
 
+vi.mock('@/components/simple/SimpleStage', () => ({ SimpleStage: () => null }));
+vi.mock('@/components/simple/LookThumb', () => ({ LookThumb: () => null }));
+
 import { AppShell } from '@/components/layout/AppShell';
+import { useEditorLevelStore } from '@/stores/editorLevelStore';
 
 beforeEach(() => {
+  useEditorLevelStore.setState({ level: 'advanced' });
   // jsdom has no matchMedia (used by the accessibility / theme appliers).
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
     matches: false,
@@ -83,5 +88,14 @@ describe('AppShell engine ownership', () => {
     const { getByTestId } = render(<AppShell />);
     expect(mocks.useBladeEngine).toHaveBeenCalled();
     expect(getByTestId('mobile').getAttribute('data-has-engine')).toBe('yes');
+  });
+
+  it('simple: one engine, on every screen size, and no advanced editor', () => {
+    useEditorLevelStore.setState({ level: 'simple' });
+    mocks.breakpoint = { isMobile: false, isTablet: false };
+    const { getByRole, queryByTestId } = render(<AppShell />);
+    expect(getByRole('tab', { name: 'Pick a look' })).toBeTruthy();
+    expect(queryByTestId('workbench')).toBeNull();
+    expect(mocks.useBladeEngine).toHaveBeenCalled();
   });
 });

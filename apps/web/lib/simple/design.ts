@@ -1,0 +1,69 @@
+import type { BladeConfig, BladeTopology, RGB } from '@kyberstation/engine';
+import { generateStyleCode } from '@kyberstation/codegen';
+import { DEFAULT_CONFIG } from '@/stores/bladeStore';
+import { COLORS, SHELVES, type Look } from './looks';
+
+export const sameColor = (a: RGB | undefined, b: RGB | undefined): boolean =>
+  a !== undefined && b !== undefined && a.r === b.r && a.g === b.g && a.b === b.b;
+
+/** The design a look opens as. The blade keeps its number of LEDs. */
+export function openLook(look: Pick<Look, 'config'>, current: BladeConfig): BladeConfig {
+  return { ...look.config, ledCount: current.ledCount };
+}
+
+const LOOK_NAMES = new Set([DEFAULT_CONFIG.name, ...SHELVES.flatMap((s) => s.looks.map((l) => l.name))]);
+
+/** An edited "Yoda" isn't Yoda any more. Names people chose are kept. */
+export function nameAfterEdit(name: string | undefined, galleryNames: ReadonlySet<string>): string {
+  return !name || LOOK_NAMES.has(name) || galleryNames.has(name) ? 'My blade' : name;
+}
+
+/** Whether changing these settings would change the exported blade at all. */
+export function changesBlade(config: BladeConfig, change: Partial<BladeConfig>): boolean {
+  try {
+    const code = (c: BladeConfig) => generateStyleCode(c, { comments: false });
+    return code(config) !== code({ ...config, ...change });
+  } catch {
+    return true;
+  }
+}
+
+/** Settings the simple editor can't show, if the design uses any. */
+export function advancedParts(config: BladeConfig, topology: BladeTopology): 'code' | 'settings' | null {
+  if (config.importedRawCode) return 'code';
+  const { modulation } = config as { modulation?: { bindings?: readonly unknown[] } };
+  return modulation?.bindings?.length || topology.segments.length > 1 || config.dualModeIgnition ? 'settings' : null;
+}
+
+export type SwingReaction = 'none' | 'brighter' | 'color';
+
+export function swingReaction(config: BladeConfig): SwingReaction {
+  if (config.motionSwingColorShift) return 'color';
+  return (config.motionSwingBrighten ?? 0) > 0 ? 'brighter' : 'none';
+}
+
+/** The settings behind a swing reaction. Leaves out what it doesn't use. */
+export function withSwingReaction(config: BladeConfig, reaction: SwingReaction, color?: RGB): BladeConfig {
+  const next = { ...config };
+  delete next.motionSwingBrighten;
+  delete next.motionSwingColorShift;
+  if (reaction === 'brighter') next.motionSwingBrighten = 45;
+  if (reaction === 'color') next.motionSwingColorShift = color ?? contrastingColor(config.baseColor);
+  return next;
+}
+
+/** The palette color furthest from this one. White is left out. */
+function contrastingColor(from: RGB): RGB {
+  const distance = (c: RGB) => (c.r - from.r) ** 2 + (c.g - from.g) ** 2 + (c.b - from.b) ** 2;
+  return COLORS.filter((c) => c.name !== 'White').reduce((best, c) =>
+    distance(c.color) > distance(best.color) ? c : best,
+  ).color;
+}
+
+export const toHex = ({ r, g, b }: RGB): string =>
+  '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+
+export function fromHex(hex: string): RGB {
+  const n = parseInt(hex.slice(1), 16);
+  return { r: n >> 16, g: (n >> 8) & 255, b: n & 255 };
+}
