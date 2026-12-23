@@ -230,9 +230,9 @@ StylePtr<InOutTrL<
   {
     anchor: 'offline',
     glyph: '◊',
-    title: 'Offline-First, Local-Only',
+    title: 'Private and Local',
     intro:
-      'No login. No backend. No analytics. No telemetry. Every project stays in your browser unless you export it. Installable as a PWA for offline editing.',
+      'No login. No backend. No analytics. No telemetry. Every project stays in your browser unless you export it. Installable as an app from the browser menu; opening it needs a connection.',
     bullets: [
       'IndexedDB for projects, presets, profiles, and card queues',
       'localStorage for layout + accessibility + theme preferences',

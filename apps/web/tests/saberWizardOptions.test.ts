@@ -75,14 +75,11 @@ describe('SaberWizard BLADE_LENGTHS', () => {
 });
 
 describe('SaberWizard BOARDS', () => {
-  it('lists Proffie V3 first as the only verified board', () => {
+  it('lists Proffie V3 first, without claiming a stock board has been confirmed', () => {
     expect(BOARDS[0]?.id).toBe('proffie-v3');
-    expect(BOARDS[0]?.compatibility).toBe('verified');
-    // Per CLAUDE.md, V3 is the only board with end-to-end hardware
-    // validation as of 2026-04-22. If a second board gets validated,
-    // bump it to 'verified' and update this assertion.
-    const verified = BOARDS.filter((b) => b.compatibility === 'verified');
-    expect(verified.map((b) => b.id)).toEqual(['proffie-v3']);
+    // The one confirmed saber is an 89sabers V3.9. Set a board to 'verified'
+    // only when docs/HARDWARE_COMPATIBILITY.md says that board has run an export.
+    expect(BOARDS.filter((b) => b.compatibility === 'verified')).toEqual([]);
   });
 
   it('Proffie V2 is flagged untested, not verified', () => {

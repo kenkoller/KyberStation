@@ -2,7 +2,7 @@
 
 ### 🪐 [**Open KyberStation →**](https://kenkoller.github.io/KyberStation/)
 
-**No install. Works in any modern browser.** Mobile, tablet, laptop, or desktop.
+**No install. Works in any modern browser.** The full editor is on desktop; phones and tablets get a smaller one.
 
 [![CI](https://github.com/kenkoller/KyberStation/actions/workflows/ci.yml/badge.svg)](https://github.com/kenkoller/KyberStation/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -16,19 +16,19 @@
 
 **Free · browser-based · MIT licensed · no accounts · no backend · hobby project · beta**
 
-> **40** styles · **22** effects · **19+13** ignition/retraction animations · **455+** presets · **7** board families · **~8,900** tests
+> **40** styles · **22** effects · **19+13** ignition/retraction animations · **455** presets · **~10,000** automated tests
 
-Design and visualize blade styles for many boards. Export ProffieOS `config.h` firmware for **stock Proffieboard V3** (the compile-and-flash path, documented in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md); not yet bench-confirmed on a stock board, see the [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md)) and **ProffieOS Runtime Presets** for SAVE_PRESET sabers like 89sabers, Sabertrio, KR Sabers — Phase A (reorder/rename/duplicate factory presets) + Phase C (custom colors and timing via the `advanced` verb), no firmware flash required and bench-validated on the 89sabers V3.9-BT (2026-05-16 through 05-19). Also: real SD-card files for **Xenopixel V3** (constrained effect subset). For **CFX**, **Golden Harvest**, and other boards, KyberStation generates design-reference notes only — not flashable firmware. **Note:** custom firmware flashing on the 89sabers V3.9-BT (and likely peer BT-equipped vendor chassis) is **not currently reliable** — see [`docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md`](docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md) for the audit; runtime presets is the sanctioned path for those chassis. KyberStation's in-app deliverability panel tells you exactly what transfers to your saber before you export. Works on any device, phone, tablet, laptop, or desktop. Installable as a PWA.
+Design and visualize blade styles for many boards. Export ProffieOS `config.h` firmware for **stock Proffieboard V3** (the compile-and-flash path, documented in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md); confirmed on one 89sabers V3.9, not yet on a stock board, see the [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md)) and **ProffieOS Runtime Presets** for SAVE_PRESET sabers like 89sabers, Sabertrio, KR Sabers — Phase A (reorder/rename/duplicate factory presets) + Phase C (custom colors and timing via the `advanced` verb), no firmware flash required and bench-validated on the 89sabers V3.9-BT (2026-05-16 through 05-19). Also: real SD-card files for **Xenopixel V3** (constrained effect subset). For **CFX**, **Golden Harvest**, and other boards, KyberStation generates design-reference notes only — not flashable firmware. **Note:** custom firmware flashing on the 89sabers V3.9-BT (and likely peer BT-equipped vendor chassis) is **not currently reliable** — see [`docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md`](docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md) for the audit; runtime presets is the sanctioned path for those chassis. KyberStation's in-app deliverability panel tells you exactly what transfers to your saber before you export. Runs in the browser on desktop, tablet and phone.
 
 > Think "DAW for lightsabers", if GarageBand let you design blade animations instead of music tracks.
 
-> **Beta posture:** This is the first public release. KyberStation v1.0 is a **design tool first**, visual editor + simulator + ProffieOS code generator. To flash a generated config to a real Proffieboard, use the documented `dfu-util` workflow in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md). The in-browser WebUSB FlashPanel is shipped as experimental in v1.0; see the Flash section below.
+> **Still a beta.** KyberStation is a **design tool first**: visual editor + simulator + ProffieOS code generator. To flash a generated config to a real Proffieboard, use the documented `dfu-util` workflow in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md). The in-browser WebUSB FlashPanel is experimental; see the Flash section below.
 
 **Docs:** [User Guide](docs/user-guide/README.md) · [Flash Guide](docs/FLASH_GUIDE.md) · [Hardware compatibility](docs/HARDWARE_COMPATIBILITY.md) · [Changelog](CHANGELOG.md)
 
 ## Features
 
-### Blade Engine (150+ source files across packages, ~8,900 tests)
+### Blade Engine
 
 - **40 blade styles**, Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance and Heartbeat (these seven react to tilt, twist, swings, sound and clashes), Stable, Unstable, Fire, Pulse, Rotoscope, Gradient, Photon, Plasma, Crystal Shatter, Aurora, Cinder, Prism, Painted, Image Scroll, Gravity, Data Stream, Ember, Automata, Helix, Candle, Shatter, Neutron, Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage, Darksaber, Sith Flicker, Blade Charge, Tempo Lock
 - **22 effect types**, Clash, Lockup, Blast, Drag, Melt, Lightning, Stab, Force, Shockwave, Scatter, Fragment, Ripple, Freeze, Overcharge, Bifurcate, Invert, Ghost Echo, Splinter, Coronary, Glitch Matrix, Siphon, Unstable Kylo
@@ -123,7 +123,7 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 
 <img src="apps/web/public/marketing/color-cycle.gif" alt="A blade cycling through eight canonical saber colors" width="600" />
 
-- **354+ character presets** across canon, Legends, kinetic-style cuts, and pop-culture sources (LOTR, Marvel, DC, Zelda, mythology, anime, gaming, kids' cartoons, Power Rangers, mascots)
+- **455 presets** across canon, Legends, kinetic-style cuts, and pop-culture sources (LOTR, Marvel, DC, Zelda, mythology, anime, gaming, kids' cartoons, Power Rangers, mascots)
 - **Grid view as default** with view toggle, color/style/era filter rail, click-to-open detail modal showing full config + load/share actions
 - Every preset is `continuity`-tagged so you can filter to just canon
 - Surprise Me randomizer pulls from the full ignition + retraction + modulation catalogs
@@ -138,7 +138,6 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 - Keyboard-only drag-and-drop alternative (Alt+Arrow keys)
 - ARIA labels, focus traps, and color-only indicator text fallbacks
 - Responsive grid layouts, 44px minimum touch targets
-- 9 scene themes for full UI theming
 
 ### Desktop Workbench Layout
 - Horizontal blade canvas with multi-column panel workspace below
@@ -150,7 +149,7 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 ### Mobile Shell
 - **Vertical-stack layout with sidebar drawer** at 375px and up, purpose-built for phones, not a squashed desktop
 - Bottom tab bar for primary navigation between editor, gallery, and saved sabers
-- Full editing parity for color, style, and effect tuning, design a saber from your phone
+- Color, style and effect tuning. Saving presets, sharing and the full undo history are desktop-only for now
 
 ### Marketing Pages
 - **`/features`**, long-form ledger of 10 feature pillars with deep-link anchors and inline ProffieOS code peeks
@@ -181,95 +180,14 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 
 ![KyberStation editor, workbench with blade preview, sidebar, and analysis rail](apps/web/public/og-hero.png)
 
-### v0.23.1: White-out patch (2026-05-17)
+The latest tagged release is v0.23.1 (2026-05-17). Work since then is listed under
+"Unreleased" in the [CHANGELOG](CHANGELOG.md), along with the full history.
 
-Fixes a blade-canvas regression from v0.23.0 where every preset rendered pure white in the editor. See [CHANGELOG](CHANGELOG.md#0231--2026-05-17).
-
-### v0.23.0: Visualizer Upgrade (2026-05-16)
-
-- **3D blade interaction** — orbit the hilt, click to clash, hold for lockup, drag to retract
-- **Post-processing** — bloom, polycarbonate diffusion, and directional motion blur, with performance gating
-- **Hardware Preview on by default** — the editor renders your blade through the template-eval interpreter, which evaluates the same ProffieOS template code the export produces; all 455 gallery presets parse
-
-### v0.22.0 / v0.22.1: Runtime Presets + Polyglot Audit (2026-05-16)
-
-- **ProffieOS Runtime Presets (SD card)** — design presets, write `presets.ini` to your saber's SD card, reboot; no firmware flash. Includes `install_time` auto-discovery and a 16-bit RGB encoding fix found on the bench
-- **Audit sprint** — gallery preset accuracy, multi-board codegen field coverage, and editor messaging, across 16 PRs
-
-### v0.21.1: Polyglot Release (2026-05-12)
-
-First big consolidation past launch. 118 commits since v0.20.3 spanning the May 2026 sprint cycle:
-- **Xenopixel V3 full board support** — second-board parity with Proffieboard: 8 blade effect styles, 10 ignition animations, real `fontconfig.ini` / `config.ini` generation, 5 firmware versions, SD card import, Proffie→Xenopixel compatibility analysis
-- **Fredrik Style Editor integration** — Phases 1–7: tree walking, variant cycling, AST-to-tree renderer with inline editing, layer controls, style transformations, template insertion palette
-- **Template-eval interpreter** — new `packages/template-eval` workspace parses real ProffieOS C++ template syntax into evaluable ASTs; engine bridge wires it as a new render mode; registry expanded 153 → 372 entries
-- **Visualizer 3D blade + Hardware Preview mode** — Three.js / React-Three-Fiber blade mesh with emissive LED material and orbit controls (Phases 1–2 of the Visualizer Upgrade Plan)
-- **Fett263 Prop File Editor Level 1** — toggle panel for ~30–40 Fett263 `#define`s; covers ~90% of Proffie users' prop customization without authoring a full prop file
-- **40 new Preset Cartography presets** — KOTOR-adjacent, animated series, creative-community designs; library at **455**
-- **Mouse-driven swing simulation + slow-motion playback** + **renderer-level golden-hash regression tests** for card snapshots and the workbench blade pipeline
-- **Comprehensive 4-wave audit cleanup** — accuracy, hygiene, dead code, structural; CLAUDE.md compressed 3,043 → 573 lines, 44 historical docs archived
-
-Tests: **8,283** across 7 packages. Typecheck clean across 13 workspace packages.
-
-### v0.16.0: Launch (2026-04-30)
-
-The first publicly-released version. Includes:
-- **Save Preset + Add to Queue** action-bar buttons, one-click flow from "I built something" to "it's saved" or "it's on a card"
-- **Battery selector with manufacturer-spec power warnings**, pick from a catalog of common 18650 / 21700 cells; Hardware panel surfaces a safety banner when LED count outruns the cell's continuous-discharge headroom
-- **Profile rename + private workbench notes + description**, keep build journals attached to a saber without exposing them in the generated config
-- **Gallery grid view** as default, with click-to-open detail modal and color/style/era filter rail
-- **Mobile shell**, vertical-stack layout with sidebar drawer, designed for 375px and up
-- **Marketing pages**, `/features`, `/showcase`, `/changelog`, `/faq` for visitors who want context before opening the editor
-- Full **Modulation Routing v1.1 Core + Wave 8 LITE**, 19 modulators (11 continuous + latched signals from v1.1 Core; 8 button/gesture events from Wave 8 LITE: aux-click, aux-hold, aux-double-click, gesture-twist, -stab, -swing, -clash, -shake), click-to-route + true HTML5 drag-to-route, per-binding expression editing via `fx` button popover, reciprocal hover highlighting, AST-level template injection in codegen so the generated `config.h` flashes LIVE ProffieOS templates instead of snapshot values
-- **4 new engine effects**, Sith Flicker (unstable-weapon flicker), Blade Charge (visible buildup), Tempo Lock (beat-locked rhythm), Unstable Kylo (crossguard pulse)
-- **27 new kinetic-style presets** for the Surprise Me / kinetic gallery filter
-- **Vertical Saber Card layout** + 4 layouts × 5 themes (20 combos) for share-card export
-- **Animated saber GIF export**, idle hum loop + ignition cycle from the My Crystal panel, headless workbench renderer port
-- **354+ character presets** across canon, Legends, kinetic-style cuts, and pop-culture sources (LOTR, Marvel, DC, Zelda, mythology, anime, gaming, kids' cartoons, Power Rangers, mascots), every preset is `continuity`-tagged so you can filter to just canon
-- **AST-based ProffieOS code generator**, emits balanced templates that compile against ProffieOS 7.x without modification
-- **`dfu-util` workflow as the recommended flash path** ([docs/FLASH_GUIDE.md](docs/FLASH_GUIDE.md)) with mandatory firmware backup; in-browser **WebUSB FlashPanel as experimental** behind a 3-checkbox disclaimer gate
-- **Kyber Glyph v2 sharing**, `?s=<glyph>` URL handler round-trips full configs including modulation bindings; v1 / v2 backward compatible
-
-See the [CHANGELOG](CHANGELOG.md) for the full Added / Changed / Fixed list and the prior version entries.
-
-### Phase 1 Bug Fixes (Complete)
-- Stutter ignition timing corrected
-- Crystal Shatter retraction animation fixed
-- Photon/pixel render sync resolved
-- Responsive breakpoints tuned for mobile and tablet viewports
-- Hex color input added to the color panel
-- Gallery preset tag contrast improved for readability
-- Canvas RGB graph improvements: Y-axis labels, consistent spacing
-
-### ProffieOS Codegen Validation (Complete)
-- Generated config.h compiles against ProffieOS 7.x without modification
-- 23-preset config compiled successfully (264 KB, 52% of available flash)
-- Validated via `arduino-cli` with Proffieboard V3 FQBN
-
-### Phase 4-5: UI Redesign & New Effects (Complete)
-- Desktop workbench layout with responsive multi-column panels replacing sidebar
-- Visualization stack with 13 analysis layers and per-pixel debug mode
-- 24 new engine effects (Phase 4): 8 styles, 7 effects, 5 ignitions, 4 retractions
-- Fullscreen preview with device motion support for mobile
-- Global pause system, undo/redo history, share via Kyber Code URLs
-- Settings modal with performance tiers, Aurebesh mode, UI sounds, layout presets
-- Hardware defaults corrected: LED count 132→144, volume 2000→1500, zoom constrained
-- 30 scene themes with material/corner/border CSS properties
-
-### Phase 6: Engine Expansion (Complete)
-- 13 new engine components: 7 styles (Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage), 6 effects (Invert, Ghost Echo, Splinter, Coronary, Glitch Matrix, Siphon), 3 ignitions (Hyperspace, Summon, Seismic), 3 retractions (Implode, Evaporate, Spaghettify)
-- Engine totals: 40 styles, 22 effects, 19 ignitions, 13 retractions (94 animation components)
-
-### v0.11.1: Landing Page + Design Review Polish (Complete)
-- Replaced `redirect('/editor')` with a real first-impression landing: live BladeEngine hero (4 iconic preset rotation: Luke ROTJ, Anakin, Kylo Ren, Ahsoka), value strip, CTAs, release strip, footer.
-- Full design-audit polish pass shipped: alert-color token discipline (raw hex replaced with `rgb(var(--*))` theme tokens), skeleton + error-state coverage across async panels, colour-glyph pairing via new `<StatusSignal>` primitive for colorblind redundancy.
-- `.reduced-motion` class and `@media (prefers-reduced-motion: reduce)` now both hide ambient decorations (opacity: 0) instead of just stopping animation, matching the behaviour of `.ambient-off`.
-- CI infrastructure fixes: lint scripts replaced with a clearly-labeled placeholder (eslint was referenced but never installed); `/editor` and `/m` pages now wrap `useSearchParams()` in Suspense to satisfy static prerender under `output: 'export'`.
-
-### v0.11.2: Color Naming Math (Complete)
-- Colour picker name display rewritten as a three-tier algorithm (`apps/web/lib/namingMath.ts`): ~147 landmark HSL points (every curated name preserved + 42 additions across yellow-green / indigo / Legends deep-cuts) → 10-modifier grammar (`Pale`, `Deep`, `Vivid`, `Muted`, `Dawn-`, `Dusk-`, `Shadowed`, `Bleached`, `Ember-`, `Frost-`) → coordinate-mood fallback (`{Mood} {Sector} {HEX}-{HEX}`).
-- Fine-adjustment variety fixed: small nudges in the colour picker now produce different names instead of repeating the same landmark.
-- `"Unknown Crystal"` fall-through removed, every RGB now returns a distinctive, in-universe name (verified across 2,000-RGB random scan).
-- 83 new tests pinning determinism, coverage, modifier precedence, landmark preservation, and mood-word length budget. `saberColorNames.ts` is now a thin re-export shim so existing callers (`ColorPanel`, `PixelDebugOverlay`) need no changes.
+**What has run on a real saber:** a KyberStation firmware config on one 89sabers V3.9
+(11 presets, 2026-12-23), and runtime presets from the SD card on an 89sabers V3.9-BT.
+Everything else is checked by compiling it or by automated tests, not on hardware. The
+[compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and reports from
+other sabers are very welcome.
 
 ## Quick Start
 
@@ -288,7 +206,7 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser. You'll
 land on the identity page, click **Open Editor** to start building, **Launch
-Wizard** for a guided 3-step onboarding, or **Browse Gallery** to jump straight
+Wizard** for a guided 4-step setup, or **Browse Gallery** to jump straight
 to curated presets.
 
 ## Development
@@ -299,7 +217,6 @@ pnpm build            # Build all packages + app
 pnpm test             # Run all tests (Vitest)
 pnpm test:engine      # Engine tests only
 pnpm test:codegen     # Codegen tests only
-pnpm lint             # ESLint check
 pnpm typecheck        # TypeScript strict check
 ```
 

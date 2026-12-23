@@ -52,8 +52,7 @@ const FAQ: FAQEntry[] = [
       <>
         <p>
           To <em>design</em>: no. KyberStation runs in any modern
-          desktop browser. You can install it as a PWA from your
-          browser&apos;s menu for offline editing.
+          desktop browser.
         </p>
         <p>
           To <em>flash</em> a real saber: yes — you&apos;ll need{' '}
@@ -267,14 +266,10 @@ const FAQ: FAQEntry[] = [
     answer: (
       <>
         <p>
-          Yes — KyberStation is a PWA. Install it via your browser&apos;s
-          menu (&ldquo;Install app&rdquo; / &ldquo;Add to dock&rdquo;)
-          and it works offline. The service worker caches the editor
-          shell + all engine code; presets and assets are pre-bundled.
-        </p>
-        <p>
-          The codegen + simulator run entirely client-side, so designing
-          on a flight with no network is fully supported.
+          Not from a cold start: opening KyberStation needs a connection.
+          Once the editor has loaded, designing, previewing and generating
+          code all happen on your device, so losing the connection
+          won&apos;t interrupt you as long as you keep the tab open.
         </p>
       </>
     ),
