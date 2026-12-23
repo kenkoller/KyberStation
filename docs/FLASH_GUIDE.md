@@ -6,7 +6,7 @@
 
 ---
 
-> **Corrected 2026-12.** Earlier versions of this guide told you to flash `ProffieOS.ino.iap`. That file has no boot block, so a board flashed that way will not start. If you followed the old steps and your saber went dark, it is very likely fine: re-enter DFU mode and flash the `.dfu` file as described in [§8](#8-flash), or restore your backup ([§12](#12-recovery--restoring-from-backup)). The corrected steps match what the Arduino uploader does, but we have not yet re-tested them on our own bench boards.
+> **Corrected 2026-12.** Earlier versions of this guide told you to flash `ProffieOS.ino.iap`. That file has no boot block, so a board flashed that way will not start. If you followed the old steps and your saber went dark, it is very likely fine: re-enter DFU mode and flash the `.dfu` file as described in [§8](#8-flash), or restore your backup ([§12](#12-recovery--restoring-from-backup)). The corrected steps match what the Arduino uploader does, and they worked on our two bench boards, an 89sabers V3.9 and an 89sabers V3.9-BT, on 2026-12-23.
 
 ---
 

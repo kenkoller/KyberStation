@@ -889,7 +889,7 @@ const SECTIONS: Section[] = [
       {
         subtitle: 'Ask a question or discuss',
         content: [
-          'For general questions, discussion, or just sharing what you have built: use GitHub Discussions rather than opening an issue. Discussions are better for open-ended conversation.',
+          'For general questions, or just to share what you have built, open an issue on GitHub too.',
         ],
       },
       {
