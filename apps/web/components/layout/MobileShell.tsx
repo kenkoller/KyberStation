@@ -270,7 +270,8 @@ export function MobileShell({
           </span>
         </button>
 
-        <h1 className="font-cinematic px-1 text-ui-xs sm:text-ui-sm font-bold tracking-normal sm:tracking-[0.15em] select-none min-w-0 overflow-hidden whitespace-nowrap">
+        {/* The buttons leave no room for the name on a narrow phone. */}
+        <h1 className="sr-only sm:not-sr-only font-cinematic sm:px-1 sm:text-ui-sm font-bold sm:tracking-[0.15em] select-none">
           <span className="text-white">KYBER</span>
           <span className="text-accent">STATION</span>
         </h1>
@@ -289,7 +290,10 @@ export function MobileShell({
             ].join(' ')}
             style={{ minHeight: 32, minWidth: 32 }}
           >
-            <span aria-hidden="true">{audio.muted ? 'OFF' : 'ON'}</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor" />
+              <path d={audio.muted ? 'M10.5 6l4 4M14.5 6l-4 4' : 'M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.5 6.5 0 0 1 0 9'} />
+            </svg>
           </button>
 
           {/* Accessibility */}

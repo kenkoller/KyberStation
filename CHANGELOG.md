@@ -20,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The editor opens in less than half the time** on a slow connection. A new visitor downloads 320 kB of code instead of 1.12 MB, and the home page is half its former size.
 - The 3D view, advanced sections, SD card and flash tools, wizard and settings are downloaded when you open them or while the browser is idle.
 
+### Small screens (2026-12-23)
+
+#### Fixed
+
+- On a phone, the advanced editor's top bar no longer cuts off the name, and sound has its own icon instead of a second "OFF" button.
+
 ### Presets that are easy to find and keep (2026-12-23)
 
 #### Added

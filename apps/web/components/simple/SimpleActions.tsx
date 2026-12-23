@@ -12,10 +12,10 @@ interface SimpleActionsProps {
 
 const REST = { swing: 0, angle: 50, twist: 50 };
 const MOTIONS = {
+  'Point down': { move: { angle: 0 }, ms: 3000 },
   Swing: { move: { swing: 100 }, ms: 700 },
   Tilt: { move: { angle: 100 }, ms: 1600 },
   Twist: { move: { twist: 100 }, ms: 1200 },
-  'Point down': { move: { angle: 0 }, ms: 3000 },
 };
 
 /** Blades that do something special when they point straight down. */
