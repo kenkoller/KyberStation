@@ -333,7 +333,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 
 ## Current State (2026-12-22 — deep-dive sprint)
 
-**Start with [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md)** (plan and decisions waiting on Ken), then [`docs/archive/SESSION_LEARNINGS_2026-12-22.md`](docs/archive/SESSION_LEARNINGS_2026-12-22.md). Treat this section as a snapshot and re-verify against the code before relying on it.
+**Release work: [`docs/RELEASE_PLAN.md`](docs/RELEASE_PLAN.md) (waiting for approval).** Then [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md) (plan and decisions waiting on Ken) and [`docs/archive/SESSION_LEARNINGS_2026-12-22.md`](docs/archive/SESSION_LEARNINGS_2026-12-22.md). Treat this section as a snapshot and re-verify against the code before relying on it.
 
 **Releases** (detail in CHANGELOG.md). Latest tag is **v0.23.1** (2026-05-17). `main` carries two untagged sprints, September and December 2026 — see CHANGELOG `[Unreleased]`.
 

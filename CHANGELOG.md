@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Release preparation (2026-12-23)
+
+An audit of the whole site, with the plan in `docs/RELEASE_PLAN.md`.
+
+#### Fixed
+
+- **The 3D view works again.** Opening it had crashed the editor since v0.23.0.
+- **Your design is still there after a reload.** It is kept in the browser even if you never save it.
+- **Saved presets show at the top of the gallery** in the default view, not only in List view.
+- **Links open what they promise.** Shared designs, presets and the wizard skip the splash screen and first-run setup, and "Launch Wizard" works on phones and tablets.
+- Addresses ending in a slash no longer lead to a 404.
+- Search engines and link previews get the right address and an image.
+
+#### Changed
+
+- The site says "confirmed" only where a real saber has been tested. The wizard no longer calls a stock Proffie V3 verified, and claims about working offline are gone.
+
 ### First firmware confirmed on a saber (2026-12-23)
 
 A KyberStation `config.h` was compiled, flashed and tried in the hilt of an 89sabers V3.9 (without Bluetooth). All 11 test presets worked, including the seven motion styles.
