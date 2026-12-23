@@ -346,6 +346,8 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **Preview vs. ProffieOS:** `scripts/preview-check/run.sh [filter]` renders styles with ProffieOS's own classes and lists the differences. Run it after touching template-eval or codegen; sparks and flames differ by chance.
 - **Motion styles** (`packages/codegen/src/motionStyles.ts` + `FrameStyle` in the engine) must react the same in both; `interactiveStyles.test.ts` plays the same motion to each. The 13 blades from Duality to Light Painter were approved on a saber first; keep their numbers. A clash carries a strength in g (`EffectParams.strength`, random when left out). `getColor` gets time in **ms**.
 - **Exports carry their design** in a `/* KyberStation design … */` comment (`designComment.ts`); `lib/import/savedDesign.ts` restores it unless the code was edited.
+- **Guides:** `/docs` holds three guides (`app/docs/{first-blade,on-your-saber,advanced}`, frame in `components/guides/`) and a reference (`components/docs/referenceData.ts`) that reads styles, effects and shortcuts from the code. `tests/docsPage.test.tsx` checks its claims about what reaches the saber; when a control starts or stops working, update both.
+- **Controls that do nothing yet** (2026-12-23): 21 Advanced sliders, the Layers page and the prop file picker reach neither the preview nor the export. The reference and the advanced guide say so.
 - **SD deck editing:** `apps/web/lib/runtimeDeck.ts` + `DeckEditor.tsx`.
 - **config.h for a chassis** is built only by `apps/web/lib/chassisConfig.ts` (code panel and Card Writer). Each preset needs exactly `NUM_BLADES` styles; `padPresetStyles()` handles it.
 - **Raw URLs** (`fetch`, workers, share links) go through `apps/web/lib/basePath.ts`, or they 404 under `/KyberStation`.
@@ -359,7 +361,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **V3.9 non-BT** ("blackboard"): works. Runs KyberStation firmware as of 2026-12-23 (11 presets, all seven motion styles, tried with a blade). Its audio dropouts came from its SD card (3 of 24 light-ups; 0 of 24 with the gray board's card, same firmware). `proffie-serial.sh RebootDFU` enters DFU without buttons.
 - **Stock Hubbe boards:** untested. The first `config.h` confirmed on a saber was the blackboard's.
 
-**Tests:** 10,118 on 2026-12-23, all green (web 4,049 · codegen 3,832 · engine 1,339 · template-eval 280 · boards 278 · presets 138 · hardware-profiles 127 · sound 75). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 472 presets, 57 blade styles, 22 effects, 30 themes.
+**Tests:** 10,307 on 2026-12-23, all green (web 4,179 · codegen 3,888 · engine 1,342 · template-eval 280 · boards 278 · presets 138 · hardware-profiles 127 · sound 75). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 472 presets, 57 blade styles, 22 effects, 30 themes.
 
 **Open, in priority order** (full list: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): compare each runtime verb with its preview; web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
 

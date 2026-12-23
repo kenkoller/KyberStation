@@ -23,7 +23,7 @@ export function Guide({ slug, intro, children, contents }: GuideProps) {
   return (
     <div className="min-h-screen bg-bg-primary font-sans text-text-primary">
       <MarketingHeader />
-      <main className="mx-auto max-w-3xl px-6 py-10">
+      <main id="main-content" className="mx-auto max-w-3xl px-6 py-10">
         <Link href="/docs" className="inline-flex min-h-6 items-center text-ui-sm text-accent hover:underline">
           All guides
         </Link>

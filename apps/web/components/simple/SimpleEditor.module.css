@@ -53,6 +53,8 @@
 
 .panel { display: flex; flex-wrap: wrap; gap: 24px 40px; justify-content: safe center; align-content: flex-start; align-items: flex-start; padding: 16px 24px 24px; overflow: auto; background: rgb(var(--bg-secondary)); }
 .looks { flex-wrap: nowrap; justify-content: flex-start; gap: 32px; }
+/* The saber choices need a second row, and the next step has to show below them. */
+@media (min-width: 761px) { .editor:has(.saber) { grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, min(350px, 45vh)); } }
 .saber { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-items: center; gap: 14px; }
 
 .cards { display: flex; gap: 10px; }

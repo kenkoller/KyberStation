@@ -17,7 +17,7 @@ export default function DocsPage() {
   return (
     <div className="min-h-screen bg-bg-primary font-sans text-text-primary">
       <MarketingHeader active="docs" />
-      <main className="mx-auto max-w-3xl px-6 py-10">
+      <main id="main-content" className="mx-auto max-w-3xl px-6 py-10">
         <h1 className="text-3xl font-semibold">Guides and reference</h1>
         <p className="mt-4 text-base leading-relaxed text-text-secondary">
           New here? Start with the first guide. To look something up, search the reference below.

@@ -35,7 +35,7 @@ export function MarketingHeader({ active }: MarketingHeaderProps) {
       className="relative border-b border-border-subtle"
       role="banner"
     >
-      <div className="max-w-6xl mx-auto px-6 md:px-8 py-4 md:py-5 flex flex-col md:flex-row gap-4 md:gap-6 md:items-center md:justify-between">
+      <div className="max-w-6xl mx-auto px-6 md:px-8 py-4 md:py-5 flex flex-col lg:flex-row gap-4 lg:gap-6 lg:items-center lg:justify-between">
         <Link
           href="/"
           aria-label="KyberStation home"
@@ -56,7 +56,7 @@ export function MarketingHeader({ active }: MarketingHeaderProps) {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? 'page' : undefined}
-                className="inline-flex min-h-6 items-center font-sans text-[13px] tracking-[0.12em] uppercase transition-colors"
+                className="inline-flex min-h-6 items-center font-sans text-[13px] tracking-[0.08em] uppercase transition-colors"
                 style={{
                   color: isActive
                     ? 'rgb(var(--accent))'
