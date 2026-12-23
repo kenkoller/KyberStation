@@ -523,7 +523,8 @@ const intArg: Factory = (args) => args[1] ?? constant(0);
 
 const isLessThan = pure([null, null], (a, b) => (a < b ? MAX : 0));
 const isGreaterThan = pure([null, null], (a, b) => (a > b ? MAX : 0));
-const scale = pure([null, 0, MAX], (x, a, b) => (x * (b - a)) / MAX + a);
+/** Whole numbers, as on the saber: it decides how fast a slow `Saw` turns. */
+const scale = pure([null, 0, MAX], (x, a, b) => Math.floor((Math.floor(x) * (b - a)) / MAX) + a);
 
 export const FUNCTIONS: Record<string, Factory> = {
   Int: intValue, IntArg: intArg,

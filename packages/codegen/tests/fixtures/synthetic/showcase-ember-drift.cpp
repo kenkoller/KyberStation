@@ -1,20 +1,8 @@
-// ─── Modulation Routing — v1.1 Core ──────────────────────
-//
-// This blade carries 4 live-modulation bindings in KyberStation's editor.
-// Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,
-// PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings
-// that don't fit a current template slot snapshot to a static value.
-//
-// Snapshotted to static values (source -> target * combinator * amount -> snapshot):
-//   swing -> shimmer * add * 60% -> 0.3000  [no AST slot - deferred]
-//   sound -> shimmer * add * 40% -> 0.3000  [no AST slot - deferred]
-//   clash -> shimmer * add * 80% -> 0.3000  [no AST slot - deferred]
-//
-// Skipped bindings:
-//   colorSaturationPulse - target path invalid or non-numeric
-//
-// See docs/MODULATION_ROUTING_ROADMAP.md for the v1.1+ ladder.
-// ───────────────────────────────────────────────────────────
+// Routing in this design:
+//   live: swing -> shimmer, add 60%
+//   live: sound -> shimmer, add 40%
+//   live: sin(time * 0.0007) * 0.3 + 0.5 -> colorSaturationPulse, replace 70%
+//   live: clash -> shimmer, add 80%
 
 StylePtr<
   Layers<
@@ -24,6 +12,76 @@ StylePtr<
       0,
       1,
       FireConfig<0,4000,4>
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        ClampF<
+          HoldPeakF<
+            Sum<
+              ClampF<
+                HoldPeakF<
+                  Sum<
+                    Scale<
+                      SwingSpeed<400>,
+                      Int<9830>,
+                      Int<29491>
+                    >,
+                    Scale<
+                      NoisySoundLevel,
+                      Int<0>,
+                      Int<13107>
+                    >
+                  >,
+                  Int<0>,
+                  Int<1000000000>
+                >,
+                9830,
+                32768
+              >,
+              Scale<
+                Mult<
+                  Trigger<
+                    EFFECT_CLASH,
+                    Int<0>,
+                    Int<100>,
+                    Int<500>
+                  >,
+                  Scale<
+                    ClashImpactF<>,
+                    Int<13107>,
+                    Int<32768>
+                  >
+                >,
+                Int<0>,
+                Int<26214>
+              >
+            >,
+            Int<0>,
+            Int<1000000000>
+          >,
+          9830,
+          32768
+        >
+      >
+    >,
+    AlphaL<
+      White,
+      Scale<
+        Sin<Int<15>>,
+        Int<0>,
+        Scale<
+          PulsingF<
+            Int<8976>
+          >,
+          Int<3212>,
+          Int<12845>
+        >
+      >
     >,
     BlastL<
       Rgb<255,220,130>

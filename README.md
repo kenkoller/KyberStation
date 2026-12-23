@@ -43,7 +43,7 @@ Design and visualize blade styles for many boards. Export ProffieOS `config.h` f
 - **Click-to-trigger** any of 22 effects from the action bar (Clash, Lockup, Blast, Stab) or keyboard (`C`, `L`, `B`, `S`)
 - **Sustained effects** (Lockup, Drag, Melt) hold while the trigger is held, the visualizer shows the live held state
 - **Spatial placement**, blast position + radius, lockup pivot point, drag tail length all configurable
-- **Modulation routing v1.1 + Wave 8 LITE**, wire any of 19 modulators (11 continuous + latched signals: swing, sound, angle, twist, time, clash, battery, lockup, preon, ignition, retraction; plus 8 button/gesture events: aux-click, aux-hold, aux-double-click, gesture-twist, -stab, -swing, -clash, -shake) to any blade parameter via click-to-route, drag-to-route, or `fx`-button math expressions
+- **Live routing**, let any of 18 sources (swing, tilt, twist, sound, battery, time, clash, lockup, ignition, retraction, blaster and lightning blocks, twist flick, stab and more) move 24 sliders and the base color on the saber itself: click, drag, or write a formula
 
 ### Code Generation
 - AST-based ProffieOS C++ code emitter, balanced angle brackets, valid template nesting

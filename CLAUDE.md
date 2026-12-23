@@ -57,7 +57,7 @@ kyberstation/
 │   ├── template-eval/        # ProffieOS C++ template parser + per-LED interpreter (Hardware Preview)
 │   ├── codegen/              # ASTBuilder → CodeEmitter → ConfigBuilder (config.h), Validator,
 │   │                         #   emitters/ (runtime presets.ini, Xenopixel, CFX, GH),
-│   │                         #   proffieOSEmitter/ (modulation + button bindings),
+│   │                         #   routes.ts (live routing), refinements.ts (sliders),
 │   │                         #   parser/ (import existing ProffieOS code)
 │   ├── presets/              # 472 gallery presets (characters/, recipes/, templates/)
 │   ├── sound/                # FontParser, FontPlayer, SmoothSwingEngine, filters/
@@ -350,6 +350,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **Advanced sliders** are ProffieOS layers added to any style in `packages/codegen/src/refinements.ts`; the preview follows because it runs that code. At rest they add no code. `scripts/tuning-cases.mjs` feeds both hardware checks.
 - **Layers and Reactions** (`config.layers`, `config.reactions`) are exported by `packages/codegen/src/composition.ts`, which also holds the lists of triggers and actions the UI shows. Pages in `components/editor/composition/`. Checks: `scripts/composition-cases.mjs`. ProffieOS's `Mult` takes exactly two arguments, and `EffectPosition<EFFECT_X>` is unsafe (reads unset memory).
 - **Prop file:** `config.propFileId` picks one of six 7.12 props (default: the chassis profile's) for config.h; defines per prop are in `packages/codegen/src/propDefines.ts`. Next steps for Advanced: [`docs/ADVANCED_PLAN.md`](docs/ADVANCED_PLAN.md).
+- **Routing** (`packages/codegen/src/routes.ts`) puts a live ProffieOS function where a slider's number would be. That file holds the only lists of sources and sliders, with the reason when one can't be live; the UI, docs and tests read them. Checks: `scripts/route-cases.mjs`.
 - **SD deck editing:** `apps/web/lib/runtimeDeck.ts` + `DeckEditor.tsx`.
 - **config.h for a chassis** is built only by `apps/web/lib/chassisConfig.ts` (code panel and Card Writer). Each preset needs exactly `NUM_BLADES` styles; `padPresetStyles()` handles it.
 - **Raw URLs** (`fetch`, workers, share links) go through `apps/web/lib/basePath.ts`, or they 404 under `/KyberStation`.

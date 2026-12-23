@@ -1,37 +1,78 @@
-// ─── Modulation Routing — v1.1 Core ──────────────────────
-//
-// This blade carries 4 live-modulation bindings in KyberStation's editor.
-// Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,
-// PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings
-// that don't fit a current template slot snapshot to a static value.
-//
-// Mapped to live templates (source -> target * combinator * amount):
-//   swing -> shimmer * add * 50%
-//
-// Snapshotted to static values (source -> target * combinator * amount -> snapshot):
-//   (expression) -> shimmer * replace * 100% -> 0
-//   swing -> shimmer * add * 50% -> 0
-//   clash -> shimmer * add * 80% -> 0  [no AST slot - deferred]
-//
-// See docs/MODULATION_ROUTING_ROADMAP.md for the v1.1+ ladder.
-// ───────────────────────────────────────────────────────────
+// Routing in this design:
+//   live: abs(sin(time * 0.0008)) * 0.4 + 0.3 -> shimmer, replace 100%
+//   live: swing -> shimmer, add 50%
+//   live: clash -> shimmer, add 80%
 
 StylePtr<
   Layers<
     StyleFire<
       Rgb<30,130,240>,
       Mix<
-        Scale<
-          SwingSpeed<400>,
-          Int<0>,
-          Int<16384>
-        >,
+        Int<10000>,
         Rgb<30,130,240>,
         White
       >,
       0,
       4,
       FireConfig<200,2500,6>
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        ClampF<
+          HoldPeakF<
+            Sum<
+              ClampF<
+                HoldPeakF<
+                  Sum<
+                    Scale<
+                      PulsingF<
+                        Int<3927>
+                      >,
+                      Int<9830>,
+                      Int<22938>
+                    >,
+                    Scale<
+                      SwingSpeed<400>,
+                      Int<0>,
+                      Int<16384>
+                    >
+                  >,
+                  Int<0>,
+                  Int<1000000000>
+                >,
+                9830,
+                32768
+              >,
+              Scale<
+                Mult<
+                  Trigger<
+                    EFFECT_CLASH,
+                    Int<0>,
+                    Int<100>,
+                    Int<500>
+                  >,
+                  Scale<
+                    ClashImpactF<>,
+                    Int<13107>,
+                    Int<32768>
+                  >
+                >,
+                Int<0>,
+                Int<26214>
+              >
+            >,
+            Int<0>,
+            Int<1000000000>
+          >,
+          9830,
+          32768
+        >
+      >
     >,
     BlastL<
       Rgb<220,240,255>

@@ -19,7 +19,7 @@
 //     callers always get a structured response. Future PRs flesh those
 //     out fully.
 
-import { hasFineTuning } from '@kyberstation/codegen';
+import { describeRoutes, hasFineTuning, type BladeConfig as ExportConfig } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import {
   mapBladeConfigToRuntimeStyle,
@@ -480,8 +480,8 @@ const PROFFIE_COMPILE_FLASH_TABLE: KnobTable = {
   layers: { capability: 'deliverable', reason: 'Your layers are built into the style.' },
   reactions: { capability: 'deliverable', reason: 'Your reactions are built into the style.' },
   modulation: {
-    capability: 'partial',
-    reason: 'Most routing works live on the saber. The rest keeps the value it has now and does not react.',
+    capability: 'deliverable',
+    reason: 'Your routes work live on the saber.',
   },
 };
 
@@ -527,6 +527,16 @@ export interface DeliverabilityContext {
   runtimeUseAdvancedVerb?: boolean;
 }
 
+/** Firmware runs the routes itself. Old designs can hold one it can't run. */
+function routing(config: BladeConfig): KnobTable['modulation'] {
+  const stopped = describeRoutes(config as unknown as ExportConfig).filter((route) => !route.live);
+  if (stopped.length === 0) return PROFFIE_COMPILE_FLASH_TABLE.modulation;
+  return {
+    capability: 'partial',
+    reason: 'Some of your routes can’t run on the saber and are left out. The Routing page says which, and why.',
+  };
+}
+
 function getKnobTable(
   target: BoardId,
   config: BladeConfig,
@@ -539,7 +549,7 @@ function getKnobTable(
         : PROFFIE_RUNTIME_PHASE_A_TABLE;
     case 'cfx':
     case 'golden_harvest': return DESIGN_REFERENCE_TABLE;
-    case 'proffie': return PROFFIE_COMPILE_FLASH_TABLE;
+    case 'proffie': return { ...PROFFIE_COMPILE_FLASH_TABLE, modulation: routing(config) };
     case 'xenopixel': return XENOPIXEL_TABLE;
   }
 }

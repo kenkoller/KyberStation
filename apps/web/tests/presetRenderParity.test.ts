@@ -38,6 +38,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { ALL_PRESETS, type Preset } from '@kyberstation/presets';
 import { generateStyleCode } from '@kyberstation/codegen';
 import { BladeEngine, type BladeConfig, type EngineRenderPath } from '@kyberstation/engine';
+import type { ModulationPayload } from '@kyberstation/engine';
 import {
   bladeStats,
   hueDistance,
@@ -410,8 +411,12 @@ describe(`preset render gate â€” ${ALL_PRESETS.length} presets through codegen â
   });
 
   it('a released lockup fades out completely', () => {
+    // A hue that turns with the sound keeps where it got to. The two blades
+    // heard different (random) sound during the lockup, so they stay apart.
+    const hueFollowsSound = (m: Measurement) =>
+      (m.config.modulation as ModulationPayload | undefined)?.bindings.some((b) => b.source === 'sound' && b.target === 'colorHueShiftSpeed') ?? false;
     const bad = offenders((m) =>
-      m.lockupResidue > (m.config.style === 'candle' ? (m.on?.count ?? 0) * CANDLE_DRIFT_PER_LED : 0) ? `lockup residue ${m.lockupResidue} after ${RELEASE_FRAMES * DT} ms` : null,
+      !hueFollowsSound(m) && m.lockupResidue > (m.config.style === 'candle' ? (m.on?.count ?? 0) * CANDLE_DRIFT_PER_LED : 0) ? `lockup residue ${m.lockupResidue} after ${RELEASE_FRAMES * DT} ms` : null,
     );
     expect(bad, bad.join('\n')).toEqual([]);
   });

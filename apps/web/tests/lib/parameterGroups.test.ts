@@ -6,6 +6,7 @@
 // `bladeStore.DEFAULT_CONFIG`.
 
 import { describe, it, expect } from 'vitest';
+import { ROUTE_SLIDERS } from '@kyberstation/codegen';
 
 import {
   PARAMETER_DESCRIPTORS,
@@ -127,7 +128,6 @@ describe('getModulatableParameters', () => {
 describe('isParameterModulatable', () => {
   it('returns true for a known modulatable path', () => {
     expect(isParameterModulatable('shimmer')).toBe(true);
-    expect(isParameterModulatable('ignitionMs')).toBe(true);
     expect(isParameterModulatable('baseColor.r')).toBe(true);
   });
 
@@ -150,6 +150,21 @@ describe('isParameterModulatable', () => {
   it('returns false for boolean fields not in registry', () => {
     expect(isParameterModulatable('preonEnabled')).toBe(false);
     expect(isParameterModulatable('dualModeIgnition')).toBe(false);
+  });
+});
+
+describe('same as the exported code', () => {
+  it('has every slider the export can move, on the same scale', () => {
+    for (const [path, slider] of Object.entries(ROUTE_SLIDERS)) {
+      const p = getParameter(path);
+      expect(p, path).toMatchObject({ isModulatable: true, range: { min: slider.min, max: slider.max } });
+    }
+  });
+
+  it('refuses what is fixed once it is on the saber', () => {
+    for (const path of ['ignitionMs', 'clashColor.r', 'lockupRadius', 'spatialWaveFrequency', 'scrollSpeed']) {
+      expect(isParameterModulatable(path), path).toBe(false);
+    }
   });
 });
 

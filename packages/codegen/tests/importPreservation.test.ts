@@ -22,7 +22,6 @@
 
 import { describe, it, expect } from 'vitest';
 import { generateStyleCode, type BladeConfig } from '../src/index.js';
-import type { ModulationPayloadLike } from '../src/proffieOSEmitter/applyModulationSnapshot.js';
 
 const BASELINE: BladeConfig = {
   name: 'Test Saber',
@@ -128,7 +127,7 @@ describe('generateStyleCode — provenance header content', () => {
 
 describe('generateStyleCode — importedRawCode + modulation warning', () => {
   it('emits the modulation warning when bindings are present', () => {
-    const payload: ModulationPayloadLike = {
+    const payload = {
       version: 1,
       bindings: [
         {
@@ -162,7 +161,7 @@ describe('generateStyleCode — importedRawCode + modulation warning', () => {
   });
 
   it('uses singular grammar when exactly one binding is present', () => {
-    const payload: ModulationPayloadLike = {
+    const payload = {
       version: 1,
       bindings: [
         {
@@ -186,7 +185,7 @@ describe('generateStyleCode — importedRawCode + modulation warning', () => {
   });
 
   it('does NOT emit the modulation warning when bindings are empty', () => {
-    const payload: ModulationPayloadLike = { version: 1, bindings: [] };
+    const payload = { version: 1, bindings: [] };
     const config: BladeConfig = {
       ...BASELINE,
       importedRawCode: 'StylePtr<Blue>()',
@@ -222,7 +221,7 @@ describe('generateStyleCode — importedRawCode + comments: false', () => {
   });
 
   it('suppresses the modulation warning under comments: false', () => {
-    const payload: ModulationPayloadLike = {
+    const payload = {
       version: 1,
       bindings: [
         {

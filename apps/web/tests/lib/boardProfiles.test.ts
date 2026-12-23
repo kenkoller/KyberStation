@@ -219,7 +219,7 @@ describe('canBoardModulate', () => {
 describe('isParameterModulatableOnBoard', () => {
   it('returns true for a modulatable parameter on a modulation-capable board', () => {
     expect(isParameterModulatableOnBoard('proffie-v3.9', 'shimmer')).toBe(true);
-    expect(isParameterModulatableOnBoard('proffie-v3.9', 'ignitionMs')).toBe(true);
+    expect(isParameterModulatableOnBoard('proffie-v3.9', 'emitterFlare')).toBe(true);
     expect(isParameterModulatableOnBoard('golden-harvest-v3', 'baseColor.r')).toBe(true);
   });
 

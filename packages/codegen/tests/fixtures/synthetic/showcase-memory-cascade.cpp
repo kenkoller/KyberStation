@@ -1,78 +1,182 @@
-// ─── Modulation Routing — v1.1 Core ──────────────────────
-//
-// This blade carries 4 live-modulation bindings in KyberStation's editor.
-// Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,
-// PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings
-// that don't fit a current template slot snapshot to a static value.
-//
-// Snapshotted to static values (source -> target * combinator * amount -> snapshot):
-//   sound -> shimmer * add * 60% -> 0.2000  [no AST slot - deferred]
-//   (expression) -> baseColor.b * add * 40% -> 240
-//   swing -> shimmer * add * 40% -> 0.2000  [no AST slot - deferred]
-//
-// Skipped bindings:
-//   colorSaturationPulse - target path invalid or non-numeric
-//
-// See docs/MODULATION_ROUTING_ROADMAP.md for the v1.1+ ladder.
-// ───────────────────────────────────────────────────────────
+// Routing in this design:
+//   live: sound -> shimmer, add 60%
+//   live: sin(time * 0.0002) * 0.5 + 0.5 -> baseColor.b, add 40%
+//   live: swing -> shimmer, add 40%
+//   live: clash -> colorSaturationPulse, add 80%
 
 StylePtr<
   Layers<
-    Layers<
-      Rgb<12,30,36>,
-      AlphaL<
-        Rgb<255,255,255>,
-        Bump<
-          Saw<
-            Int<19>,
-            Int<0>,
-            Int<32768>
-          >,
-          Int<1311>
+    Mix<
+      PulsingF<
+        Int<31416>
+      >,
+      Layers<
+        Rgb<12,30,36>,
+        AlphaL<
+          Rgb<255,255,255>,
+          Bump<
+            Saw<
+              Int<19>,
+              Int<0>,
+              Int<32768>
+            >,
+            Int<1311>
+          >
+        >,
+        AlphaL<
+          Rgb<255,255,255>,
+          Bump<
+            Saw<
+              Int<31>,
+              Int<0>,
+              Int<32768>
+            >,
+            Int<1311>
+          >
+        >,
+        AlphaL<
+          Rgb<255,255,255>,
+          Bump<
+            Saw<
+              Int<43>,
+              Int<0>,
+              Int<32768>
+            >,
+            Int<1311>
+          >
+        >,
+        AlphaL<
+          Rgb<255,255,255>,
+          Bump<
+            Saw<
+              Int<59>,
+              Int<0>,
+              Int<32768>
+            >,
+            Int<1311>
+          >
+        >,
+        AlphaL<
+          Rgb<255,255,255>,
+          Bump<
+            Saw<
+              Int<71>,
+              Int<0>,
+              Int<32768>
+            >,
+            Int<1311>
+          >
         >
       >,
-      AlphaL<
-        Rgb<255,255,255>,
-        Bump<
-          Saw<
-            Int<31>,
-            Int<0>,
-            Int<32768>
-          >,
-          Int<1311>
+      Layers<
+        Rgb<12,30,38>,
+        AlphaL<
+          Rgb<255,255,255>,
+          Bump<
+            Saw<
+              Int<19>,
+              Int<0>,
+              Int<32768>
+            >,
+            Int<1311>
+          >
+        >,
+        AlphaL<
+          Rgb<255,255,255>,
+          Bump<
+            Saw<
+              Int<31>,
+              Int<0>,
+              Int<32768>
+            >,
+            Int<1311>
+          >
+        >,
+        AlphaL<
+          Rgb<255,255,255>,
+          Bump<
+            Saw<
+              Int<43>,
+              Int<0>,
+              Int<32768>
+            >,
+            Int<1311>
+          >
+        >,
+        AlphaL<
+          Rgb<255,255,255>,
+          Bump<
+            Saw<
+              Int<59>,
+              Int<0>,
+              Int<32768>
+            >,
+            Int<1311>
+          >
+        >,
+        AlphaL<
+          Rgb<255,255,255>,
+          Bump<
+            Saw<
+              Int<71>,
+              Int<0>,
+              Int<32768>
+            >,
+            Int<1311>
+          >
         >
-      >,
-      AlphaL<
-        Rgb<255,255,255>,
-        Bump<
-          Saw<
-            Int<43>,
+      >
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        ClampF<
+          HoldPeakF<
+            Sum<
+              Scale<
+                NoisySoundLevel,
+                Int<6554>,
+                Int<26214>
+              >,
+              Scale<
+                SwingSpeed<400>,
+                Int<0>,
+                Int<13107>
+              >
+            >,
             Int<0>,
-            Int<32768>
+            Int<1000000000>
           >,
-          Int<1311>
+          6554,
+          32768
         >
-      >,
-      AlphaL<
-        Rgb<255,255,255>,
-        Bump<
-          Saw<
-            Int<59>,
-            Int<0>,
-            Int<32768>
+      >
+    >,
+    AlphaL<
+      White,
+      Scale<
+        Sin<Int<15>>,
+        Int<0>,
+        Scale<
+          Mult<
+            Trigger<
+              EFFECT_CLASH,
+              Int<0>,
+              Int<100>,
+              Int<500>
+            >,
+            Scale<
+              ClashImpactF<>,
+              Int<13107>,
+              Int<32768>
+            >
           >,
-          Int<1311>
-        >
-      >,
-      AlphaL<
-        Rgb<255,255,255>,
-        Bump<
-          Saw<
-            Int<71>,
-            Int<0>,
-            Int<32768>
-          >,
-          Int<1311>
+          Int<0>,
+          Int<18350>
         >
       >
     >,

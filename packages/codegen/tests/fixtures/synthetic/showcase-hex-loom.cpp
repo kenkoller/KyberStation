@@ -1,20 +1,8 @@
-// ─── Modulation Routing — v1.1 Core ──────────────────────
-//
-// This blade carries 4 live-modulation bindings in KyberStation's editor.
-// Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,
-// PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings
-// that don't fit a current template slot snapshot to a static value.
-//
-// Snapshotted to static values (source -> target * combinator * amount -> snapshot):
-//   (expression) -> shimmer * replace * 100% -> 0
-//   sound -> shimmer * add * 50% -> 0  [no AST slot - deferred]
-//   clash -> shimmer * add * 80% -> 0  [no AST slot - deferred]
-//
-// Skipped bindings:
-//   colorSaturationPulse - target path invalid or non-numeric
-//
-// See docs/MODULATION_ROUTING_ROADMAP.md for the v1.1+ ladder.
-// ───────────────────────────────────────────────────────────
+// Routing in this design:
+//   live: abs(sin(time * 0.0009)) * 0.3 + 0.2 -> shimmer, replace 100%
+//   live: sound -> shimmer, add 50%
+//   live: clash -> shimmer, add 80%
+//   live: swing -> colorSaturationPulse, add 40%
 
 StylePtr<
   Layers<
@@ -24,6 +12,68 @@ StylePtr<
       >,
       Rgb<220,60,240>,
       Rgb<18,5,19>
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        ClampF<
+          HoldPeakF<
+            Sum<
+              Sum<
+                Scale<
+                  PulsingF<
+                    Int<3491>
+                  >,
+                  Int<6554>,
+                  Int<16384>
+                >,
+                Scale<
+                  NoisySoundLevel,
+                  Int<0>,
+                  Int<16384>
+                >
+              >,
+              Scale<
+                Mult<
+                  Trigger<
+                    EFFECT_CLASH,
+                    Int<0>,
+                    Int<100>,
+                    Int<500>
+                  >,
+                  Scale<
+                    ClashImpactF<>,
+                    Int<13107>,
+                    Int<32768>
+                  >
+                >,
+                Int<0>,
+                Int<26214>
+              >
+            >,
+            Int<0>,
+            Int<1000000000>
+          >,
+          6554,
+          32768
+        >
+      >
+    >,
+    AlphaL<
+      White,
+      Scale<
+        Sin<Int<15>>,
+        Int<0>,
+        Scale<
+          SwingSpeed<400>,
+          Int<0>,
+          Int<9175>
+        >
+      >
     >,
     BlastL<
       Rgb<240,220,255>

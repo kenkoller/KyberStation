@@ -1,23 +1,11 @@
-// ─── Modulation Routing — v1.1 Core ──────────────────────
-//
-// This blade carries 7 live-modulation bindings in KyberStation's editor.
-// Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,
-// PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings
-// that don't fit a current template slot snapshot to a static value.
-//
-// Snapshotted to static values (source -> target * combinator * amount -> snapshot):
-//   ignition -> shimmer * replace * 100% -> 0
-//   retraction -> shimmer * add * 60% -> 0
-//   lockup -> shimmer * add * 70% -> 0
-//   clash -> shimmer * add * 80% -> 0  [no AST slot - deferred]
-//   (expression) -> shimmer * add * 30% -> 0
-//   (expression) -> shimmer * add * 25% -> 0
-//
-// Skipped bindings:
-//   colorSaturationPulse - target path invalid or non-numeric
-//
-// See docs/MODULATION_ROUTING_ROADMAP.md for the v1.1+ ladder.
-// ───────────────────────────────────────────────────────────
+// Routing in this design:
+//   live: ignition -> shimmer, replace 100%
+//   live: retraction -> shimmer, add 60%
+//   live: lockup -> shimmer, add 70%
+//   live: clash -> shimmer, add 80%
+//   live: clamp(1 - battery, 0, 0.4) -> shimmer, add 30%
+//   live: abs(sin(time * 0.001)) * 0.3 + 0.2 -> shimmer, add 25%
+//   live: sound -> colorSaturationPulse, replace 60%
 
 StylePtr<
   Layers<
@@ -27,6 +15,148 @@ StylePtr<
       0,
       3,
       FireConfig<100,2000,3>
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        ClampF<
+          HoldPeakF<
+            Sum<
+              ClampF<
+                HoldPeakF<
+                  Sum<
+                    ClampF<
+                      HoldPeakF<
+                        Sum<
+                          ClampF<
+                            HoldPeakF<
+                              Sum<
+                                ClampF<
+                                  HoldPeakF<
+                                    Sum<
+                                      Trigger<
+                                        EFFECT_IGNITION,
+                                        Int<620>,
+                                        Int<0>,
+                                        Int<500>
+                                      >,
+                                      Scale<
+                                        Trigger<
+                                          EFFECT_RETRACTION,
+                                          Int<800>,
+                                          Int<0>,
+                                          Int<0>
+                                        >,
+                                        Int<0>,
+                                        Int<19661>
+                                      >
+                                    >,
+                                    Int<0>,
+                                    Int<1000000000>
+                                  >,
+                                  0,
+                                  32768
+                                >,
+                                Scale<
+                                  HoldPeakF<
+                                    Sum<
+                                      LockupPulseF<SaberBase::LOCKUP_NORMAL>,
+                                      LockupPulseF<SaberBase::LOCKUP_DRAG>,
+                                      LockupPulseF<SaberBase::LOCKUP_LIGHTNING_BLOCK>,
+                                      LockupPulseF<SaberBase::LOCKUP_MELT>
+                                    >,
+                                    Int<0>,
+                                    Int<65536>
+                                  >,
+                                  Int<0>,
+                                  Int<22938>
+                                >
+                              >,
+                              Int<0>,
+                              Int<1000000000>
+                            >,
+                            0,
+                            32768
+                          >,
+                          Scale<
+                            Mult<
+                              Trigger<
+                                EFFECT_CLASH,
+                                Int<0>,
+                                Int<100>,
+                                Int<500>
+                              >,
+                              Scale<
+                                ClashImpactF<>,
+                                Int<13107>,
+                                Int<32768>
+                              >
+                            >,
+                            Int<0>,
+                            Int<26214>
+                          >
+                        >,
+                        Int<0>,
+                        Int<1000000000>
+                      >,
+                      0,
+                      32768
+                    >,
+                    Scale<
+                      ClampF<
+                        HoldPeakF<
+                          Scale<
+                            BatteryLevel,
+                            Int<32768>,
+                            Int<0>
+                          >,
+                          Int<0>,
+                          Int<1000000000>
+                        >,
+                        0,
+                        13107
+                      >,
+                      Int<0>,
+                      Int<9830>
+                    >
+                  >,
+                  Int<0>,
+                  Int<1000000000>
+                >,
+                0,
+                32768
+              >,
+              Scale<
+                PulsingF<
+                  Int<3142>
+                >,
+                Int<1638>,
+                Int<4096>
+              >
+            >,
+            Int<0>,
+            Int<1000000000>
+          >,
+          1638,
+          32768
+        >
+      >
+    >,
+    AlphaL<
+      White,
+      Scale<
+        Sin<Int<15>>,
+        Int<0>,
+        Scale<
+          NoisySoundLevel,
+          Int<0>,
+          Int<13763>
+        >
+      >
     >,
     AlphaL<
       BlastL<

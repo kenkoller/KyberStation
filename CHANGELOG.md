@@ -21,6 +21,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The old Layers page was connected to nothing, including its bypass, mute, solo and SmoothSwing settings. The new one replaces it.
 
+### Live routing (2026-12-23)
+
+#### Added
+
+- **Routing moves almost any slider, live on the saber.** 18 sources (swing, tilt, twist, sound, battery, time, clash, lockup, blocks, gestures and more) can drive 24 sliders and the base color. It is no longer a beta.
+- Formulas run on the saber too. The editor says right away when one can't.
+
+#### Changed
+
+- All 11 recipes work on the saber. Breathing Blade, Heartbeat Pulse and Battery Saver now dim the blade, and Angle-Reactive Tip is called Raise to Glow, because it lights the hilt end.
+- Settings that are fixed once they are on the saber refuse a route and say why.
+
+#### Fixed
+
+- Add, multiply, replace and the other ways to combine now count in the export.
+- Button and gesture routes react to signals the saber really sends, and fade instead of flashing for one frame.
+
 ### Nothing half-finished in Advanced (2026-12-23)
 
 #### Added

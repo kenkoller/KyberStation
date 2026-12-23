@@ -1,42 +1,131 @@
-// ─── Modulation Routing — v1.1 Core ──────────────────────
-//
-// This blade carries 7 live-modulation bindings in KyberStation's editor.
-// Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,
-// PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings
-// that don't fit a current template slot snapshot to a static value.
-//
-// Mapped to live templates (source -> target * combinator * amount):
-//   swing -> shimmer * add * 40%
-//
-// Snapshotted to static values (source -> target * combinator * amount -> snapshot):
-//   (expression) -> shimmer * replace * 100% -> 0
-//   sound -> colorHueShiftSpeed * add * 50% -> 0.7000  [no AST slot - deferred]
-//   swing -> shimmer * add * 40% -> 0
-//   clash -> shimmer * add * 80% -> 0  [no AST slot - deferred]
-//   (expression) -> shimmer * add * 30% -> 0
-//
-// Skipped bindings:
-//   colorSaturationPulse - target path invalid or non-numeric
-//
-// See docs/MODULATION_ROUTING_ROADMAP.md for the v1.1+ ladder.
-// ───────────────────────────────────────────────────────────
+// Routing in this design:
+//   live: abs(sin(time * 0.002)) * 0.5 + 0.4 -> shimmer, replace 100%
+//   live: sin(time * 0.0005) * 0.5 + 0.5 -> colorSaturationPulse, replace 70%
+//   live: sound -> colorHueShiftSpeed, add 50%
+//   live: swing -> shimmer, add 40%
+//   live: clash -> shimmer, add 80%
+//   live: clamp(1 - battery, 0, 0.5) -> shimmer, add 30%
 
 StylePtr<
   Layers<
-    StyleFire<
-      Rgb<200,60,240>,
-      Mix<
+    RotateColorsX<
+      Saw<
         Scale<
-          SwingSpeed<400>,
+          NoisySoundLevel,
           Int<0>,
-          Int<13107>
-        >,
-        Rgb<200,60,240>,
-        White
+          Int<15>
+        >
       >,
-      0,
-      4,
-      FireConfig<200,2500,6>
+      StyleFire<
+        Rgb<200,60,240>,
+        Mix<
+          Int<10000>,
+          Rgb<200,60,240>,
+          White
+        >,
+        0,
+        4,
+        FireConfig<200,2500,6>
+      >
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        ClampF<
+          HoldPeakF<
+            Sum<
+              ClampF<
+                HoldPeakF<
+                  Sum<
+                    ClampF<
+                      HoldPeakF<
+                        Sum<
+                          Scale<
+                            PulsingF<
+                              Int<1571>
+                            >,
+                            Int<13107>,
+                            Int<29491>
+                          >,
+                          Scale<
+                            SwingSpeed<400>,
+                            Int<0>,
+                            Int<13107>
+                          >
+                        >,
+                        Int<0>,
+                        Int<1000000000>
+                      >,
+                      13107,
+                      32768
+                    >,
+                    Scale<
+                      Mult<
+                        Trigger<
+                          EFFECT_CLASH,
+                          Int<0>,
+                          Int<100>,
+                          Int<500>
+                        >,
+                        Scale<
+                          ClashImpactF<>,
+                          Int<13107>,
+                          Int<32768>
+                        >
+                      >,
+                      Int<0>,
+                      Int<26214>
+                    >
+                  >,
+                  Int<0>,
+                  Int<1000000000>
+                >,
+                13107,
+                32768
+              >,
+              Scale<
+                ClampF<
+                  HoldPeakF<
+                    Scale<
+                      BatteryLevel,
+                      Int<32768>,
+                      Int<0>
+                    >,
+                    Int<0>,
+                    Int<1000000000>
+                  >,
+                  0,
+                  16384
+                >,
+                Int<0>,
+                Int<9830>
+              >
+            >,
+            Int<0>,
+            Int<1000000000>
+          >,
+          13107,
+          32768
+        >
+      >
+    >,
+    AlphaL<
+      White,
+      Scale<
+        Sin<Int<15>>,
+        Int<0>,
+        Scale<
+          PulsingF<
+            Int<12566>
+          >,
+          Int<1>,
+          Int<16056>
+        >
+      >
     >,
     BlastL<
       Rgb<240,220,255>

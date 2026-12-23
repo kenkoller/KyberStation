@@ -104,10 +104,10 @@ exports[`blade engine golden hashes — template-eval > prequel-obi-wan-ep3 :: t
 
 exports[`blade engine golden hashes — template-eval > showcase-living-force :: template-eval timeline 1`] = `
 {
-  "igniting-40": "be4f28ac",
-  "lockup-held": "50c34e15",
-  "on": "1a325c1c",
-  "retracting-50": "210a936f",
+  "igniting-40": "9e6c3737",
+  "lockup-held": "6c0ac55b",
+  "on": "9fd20c03",
+  "retracting-50": "8c46a2f1",
 }
 `;
 
