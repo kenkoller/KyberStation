@@ -1,8 +1,10 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { CardWriterModal } from '@/components/editor/CardWriterModal';
 import { DeckEditor } from '@/components/editor/DeckEditor';
+import { guideHref } from '@/components/guides/guides';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import {
   buildSettingsFile,
@@ -45,7 +47,7 @@ export function SaberPanel() {
       return;
     }
     downloadText(file, 'config.h');
-    toast.success('config.h is downloaded. The guide shows what to do with it.');
+    toast.success('config.h is downloaded. The Flash Guide shows what to do with it.');
   };
 
   return (
@@ -82,7 +84,7 @@ export function SaberPanel() {
             Download the file
           </button>
           <a className={styles.textLink} href={FLASH_GUIDE_URL} target="_blank" rel="noreferrer">
-            Read the guide
+            Flash Guide
           </a>
         </Next>
       )}
@@ -108,6 +110,10 @@ export function SaberPanel() {
         </Next>
       )}
       {info && way === 'find-out' && <Next title={info.title} about={info.about} />}
+
+      <Link className={styles.textLink} href={guideHref('on-your-saber')} target="_blank">
+        Guide: Put it on your saber
+      </Link>
 
       {open === 'card' && <CardDialog onClose={() => setOpen(null)} />}
       <CardWriterModal isOpen={open === 'xenopixel'} onClose={() => setOpen(null)} board="xenopixel" />

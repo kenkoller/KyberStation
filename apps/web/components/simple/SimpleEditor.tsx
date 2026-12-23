@@ -1,7 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { guideHref } from '@/components/guides/guides';
 import { PreviewErrorNotice } from '@/components/editor/PreviewErrorNotice';
 import { preloadAdvanced } from '@/components/layout/lazyShells';
 import { EditorLevelSwitch } from '@/components/shared/EditorLevelSwitch';
@@ -149,6 +151,9 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
           >
             {look === 'eye' ? 'To the eye' : 'On camera'}
           </button>
+          <Link href={guideHref('first-blade')} target="_blank">
+            Guide
+          </Link>
         </div>
       </main>
 

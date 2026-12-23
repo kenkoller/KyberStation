@@ -5,7 +5,7 @@
 // marketing route in NAV_LINKS must also appear in PRIMARY_LINKS so the
 // footer surfaces the full marketing index.
 //
-// External links + non-marketing routes (/editor, /gallery, /docs, repo,
+// External links + non-marketing routes (/editor, /gallery, repo,
 // issues, etc.) are footer-only — those are not part of the drift check.
 
 import { describe, it, expect } from 'vitest';

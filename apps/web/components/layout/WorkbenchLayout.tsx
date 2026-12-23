@@ -59,6 +59,7 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { MainContent } from '@/components/layout/MainContent';
 import { useCommandPalette, useRegisterCommands } from '@/hooks/useCommandPalette';
 import { useCommandStore, type Command } from '@/stores/commandStore';
+import { withBasePath } from '@/lib/basePath';
 import { CANVAS_THEMES } from '@/lib/canvasThemes';
 import { EXTENDED_LOCATION_THEMES, EXTENDED_FACTION_THEMES } from '@/lib/extendedThemes';
 import { useMetaKey } from '@/lib/platform';
@@ -873,6 +874,14 @@ export function WorkbenchLayout() {
         kbd: '?',
         icon: '·',
         run: openShortcutsHelp,
+      },
+      {
+        id: 'view:docs',
+        group: 'VIEW',
+        title: 'Guides and reference',
+        subtitle: 'Opens in a new tab',
+        icon: '·',
+        run: () => window.open(withBasePath('/docs'), '_blank', 'noopener'),
       },
       // ── WIZARD ────────────────────────────────────────────────────
       {

@@ -4,7 +4,9 @@
 // Everything else is under "Other ways". The advice itself is in
 // lib/saberPaths.ts, shared with the simple editor.
 
+import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
+import { guideHref } from '@/components/guides/guides';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import {
   ALL_SABERS,
@@ -92,7 +94,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
       rel="noreferrer"
       className="min-h-11 inline-flex items-center text-ui-base text-accent underline"
     >
-      Read the guide
+      Flash Guide
     </a>
   );
 
@@ -250,6 +252,14 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
           )}
         </ul>
       </details>
+
+      <Link
+        href={guideHref('on-your-saber')}
+        target="_blank"
+        className="min-h-11 inline-flex items-center text-ui-base text-text-secondary underline underline-offset-4 hover:text-text-primary"
+      >
+        Guide: Put it on your saber
+      </Link>
     </div>
   );
 }
