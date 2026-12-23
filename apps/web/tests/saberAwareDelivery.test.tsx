@@ -11,8 +11,8 @@
 //      "create a profile, then come back").
 //   2. ChassisPicker + OnboardingFlow — both can assign a chassis on a
 //      fresh install with zero profiles.
-//   3. FlashPanel — when the chassis is known to reject custom firmware
-//      (89sabers V3.9-BT, 11/11 failed on the bench), it warns on every
+//   3. FlashPanel — when the chassis is known to reject custom firmware,
+//      it warns on every
 //      visit, offers a jump to the Card Writer, and keeps Connect disabled
 //      until the user explicitly opts in.
 
@@ -22,6 +22,7 @@ import { createElement } from 'react';
 
 vi.mock('@/components/layout/ToastContainer', () => ({ toast: vi.fn() }));
 
+import { byId } from '@kyberstation/hardware-profiles';
 import { toast } from '@/components/layout/ToastContainer';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
@@ -101,11 +102,11 @@ describe('ChassisPicker', () => {
     );
   });
 
-  it('labels the V3.9-BT card with its delivery path and flash warning', () => {
+  it('labels the V3.9-BT card with its delivery path and firmware status', () => {
     useChassisPickerStore.getState().open('manual');
     render(createElement(ChassisPicker));
     expect(screen.getAllByText('SD CARD PRESETS').length).toBeGreaterThan(0);
-    expect(screen.getByText(/Custom firmware has never booted on this chassis/)).toBeTruthy();
+    expect(screen.getByText(/Custom firmware also works/)).toBeTruthy();
   });
 });
 
@@ -159,12 +160,28 @@ describe('FlashPanel chassis gate', () => {
     delete (navigator as { usb?: unknown }).usb;
   });
 
+  /** No shipped chassis fails custom firmware any more, so force one. */
+  function withFailingChassis(): void {
+    byId('89sabers-v3.9-bt')!.customFirmware = 'fails';
+    withActiveChassis('89sabers-v3.9-bt');
+  }
+  afterEach(() => {
+    byId('89sabers-v3.9-bt')!.customFirmware = 'works';
+  });
+
+  it('V3.9-BT: no chassis warning, Connect enabled', () => {
+    withActiveChassis('89sabers-v3.9-bt');
+    render(createElement(FlashPanel, {}));
+    expect(screen.queryByText(/Custom firmware hasn.t booted on your saber.s chassis yet/)).toBeNull();
+    expect(connectButton().disabled).toBe(false);
+  });
+
   function connectButton(): HTMLButtonElement {
     return screen.getByRole('button', { name: /Connect Proffieboard/ }) as HTMLButtonElement;
   }
 
-  it('V3.9-BT: warns, disables Connect until the user opts in', () => {
-    withActiveChassis('89sabers-v3.9-bt');
+  it('failing chassis: warns, disables Connect until the user opts in', () => {
+    withFailingChassis();
     render(createElement(FlashPanel, { onOpenCardWriter: () => {} }));
 
     expect(screen.getByRole('alert').textContent).toMatch(/Custom firmware hasn.t booted on your saber.s chassis yet/);
@@ -174,8 +191,8 @@ describe('FlashPanel chassis gate', () => {
     expect(connectButton().disabled).toBe(false);
   });
 
-  it('V3.9-BT: "Open Card Writer" hands off to the host', () => {
-    withActiveChassis('89sabers-v3.9-bt');
+  it('failing chassis: "Open Card Writer" hands off to the host', () => {
+    withFailingChassis();
     const openCardWriter = vi.fn();
     render(createElement(FlashPanel, { onOpenCardWriter: openCardWriter }));
 
@@ -184,7 +201,7 @@ describe('FlashPanel chassis gate', () => {
   });
 
   it('hides the Card Writer shortcut when no host callback is supplied', () => {
-    withActiveChassis('89sabers-v3.9-bt');
+    withFailingChassis();
     render(createElement(FlashPanel, {}));
     expect(screen.queryByRole('button', { name: 'Open Card Writer (SD card)' })).toBeNull();
   });

@@ -57,8 +57,8 @@ export type BoardId =
  * Hardware-compatibility tier for the wizard's board picker.
  *
  *   verified  — a KyberStation export has run on this exact kind of board.
- *               None yet: the one confirmed saber (89sabers V3.9, 2026-12-23)
- *               is a vendor build, not a stock Proffie V3.
+ *               None yet: the confirmed sabers (89sabers V3.9 and V3.9-BT, 2026-12-23)
+ *               are vendor builds, not a stock Proffie V3.
  *   untested  — KyberStation generates correct ProffieOS code for this board
  *               but real-hardware flash hasn't been confirmed yet. Community
  *               testing welcome.
@@ -85,7 +85,7 @@ export const BOARDS: BoardOption[] = [
     label: 'Proffie V3',
     storeValue: 'Proffie V3',
     compatibility: 'untested',
-    tagline: 'Recommended. Confirmed on one 89sabers V3.9, not yet on a stock board.',
+    tagline: 'Recommended. Confirmed on two 89sabers boards, not yet on a stock one.',
   },
   {
     id: 'proffie-v2',

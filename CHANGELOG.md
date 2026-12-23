@@ -28,7 +28,7 @@ An audit of the whole site, with the plan in `docs/RELEASE_PLAN.md`.
 
 ### First firmware confirmed on a saber (2026-12-23)
 
-A KyberStation `config.h` was compiled, flashed and tried in the hilt of an 89sabers V3.9 (without Bluetooth). All 11 test presets worked, including the seven motion styles.
+KyberStation `config.h` files were compiled, flashed and tried in the hilt of an 89sabers V3.9 and an 89sabers V3.9-BT. All 11 test presets worked on both, including the seven motion styles.
 
 #### Added
 
@@ -36,7 +36,7 @@ A KyberStation `config.h` was compiled, flashed and tried in the hilt of an 89sa
 
 #### Changed
 
-- The 89sabers V3.9 profile is marked as confirmed for custom firmware.
+- Both 89sabers profiles are marked as confirmed for custom firmware. SD-card presets stay the recommended path on the V3.9-BT, because they keep the factory firmware.
 
 #### Fixed
 
@@ -44,7 +44,7 @@ A KyberStation `config.h` was compiled, flashed and tried in the hilt of an 89sa
 
 #### Known issue
 
-- Some audio stuttering was heard during the test. The cause is not known yet.
+- Some audio stuttering was heard during the test. It happened on the V3.9, also with plain styles, and not on the V3.9-BT with its own SD card, so that card is the main suspect.
 
 ### Interactive styles and preview accuracy (2026-12-22)
 

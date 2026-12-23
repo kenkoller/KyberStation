@@ -22,9 +22,9 @@ describe('profile delivery fields', () => {
     }
   });
 
-  it('89sabers V3.9-BT: custom firmware fails, runtime presets recommended', () => {
-    // 11/11 custom builds failed to boot on the bench, 2026-05-14 → 05-19.
-    expect(SABERS89_V3_9_BT.customFirmware).toBe('fails');
+  it('89sabers V3.9-BT: custom firmware works, runtime presets still recommended', () => {
+    // Confirmed in the hilt 2026-12-23. The May 2026 failures used .iap files.
+    expect(SABERS89_V3_9_BT.customFirmware).toBe('works');
     expect(SABERS89_V3_9_BT.recommendedDelivery).toBe('runtime-presets');
   });
 
@@ -50,6 +50,7 @@ describe('profile delivery fields', () => {
 describe('validateProfile delivery rule', () => {
   it('rejects a chassis that fails custom firmware but recommends flashing', () => {
     const bad = clone(SABERS89_V3_9_BT);
+    bad.customFirmware = 'fails';
     bad.recommendedDelivery = 'compile-flash';
     expect(validateProfile(bad)).toContainEqual(
       expect.stringMatching(/recommendedDelivery must be 'runtime-presets'/),
@@ -64,9 +65,17 @@ describe('validateProfile delivery rule', () => {
 });
 
 describe('getDeliveryGuidance', () => {
-  it('V3.9-BT: SD-card badge, flash known to fail, summary says so', () => {
+  it('V3.9-BT: SD-card badge, and says custom firmware also works', () => {
     const g = getDeliveryGuidance(SABERS89_V3_9_BT);
     expect(g.badge).toBe('SD CARD PRESETS');
+    expect(g.flashKnownToFail).toBe(false);
+    expect(g.summary).toMatch(/also works.*back up first/);
+  });
+
+  it('a chassis that fails custom firmware says so', () => {
+    const failing = clone(SABERS89_V3_9_BT);
+    failing.customFirmware = 'fails';
+    const g = getDeliveryGuidance(failing);
     expect(g.flashKnownToFail).toBe(true);
     expect(g.summary).toMatch(/never booted/);
   });

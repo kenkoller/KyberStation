@@ -18,7 +18,7 @@
 
 > **40** styles · **22** effects · **19+13** ignition/retraction animations · **455** presets · **~10,000** automated tests
 
-Design and visualize blade styles for many boards. Export ProffieOS `config.h` firmware for **stock Proffieboard V3** (the compile-and-flash path, documented in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md); confirmed on one 89sabers V3.9, not yet on a stock board, see the [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md)) and **ProffieOS Runtime Presets** for SAVE_PRESET sabers like 89sabers, Sabertrio, KR Sabers — Phase A (reorder/rename/duplicate factory presets) + Phase C (custom colors and timing via the `advanced` verb), no firmware flash required and bench-validated on the 89sabers V3.9-BT (2026-05-16 through 05-19). Also: real SD-card files for **Xenopixel V3** (constrained effect subset). For **CFX**, **Golden Harvest**, and other boards, KyberStation generates design-reference notes only — not flashable firmware. **Note:** custom firmware flashing on the 89sabers V3.9-BT (and likely peer BT-equipped vendor chassis) is **not currently reliable** — see [`docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md`](docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md) for the audit; runtime presets is the sanctioned path for those chassis. KyberStation's in-app deliverability panel tells you exactly what transfers to your saber before you export. Runs in the browser on desktop, tablet and phone.
+Design and visualize blade styles for many boards. Export ProffieOS `config.h` firmware for **stock Proffieboard V3** (the compile-and-flash path, documented in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md); not yet bench-confirmed on a stock board, see the [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md)) and **ProffieOS Runtime Presets** for SAVE_PRESET sabers like 89sabers, Sabertrio, KR Sabers — Phase A (reorder/rename/duplicate factory presets) + Phase C (custom colors and timing via the `advanced` verb), no firmware flash required and bench-validated on the 89sabers V3.9-BT (2026-05-16 through 05-19). Also: real SD-card files for **Xenopixel V3** (constrained effect subset). For **CFX**, **Golden Harvest**, and other boards, KyberStation generates design-reference notes only — not flashable firmware. **Note:** custom firmware was confirmed on the 89sabers V3.9 and V3.9-BT on 2026-12-23, one board of each. Other vendor boards are untested, so back up first; runtime presets are the easier path where the saber supports them. KyberStation's in-app deliverability panel tells you exactly what transfers to your saber before you export. Runs in the browser on desktop, tablet and phone.
 
 > Think "DAW for lightsabers", if GarageBand let you design blade animations instead of music tracks.
 
@@ -183,8 +183,9 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 The latest tagged release is v0.23.1 (2026-05-17). Work since then is listed under
 "Unreleased" in the [CHANGELOG](CHANGELOG.md), along with the full history.
 
-**What has run on a real saber:** a KyberStation firmware config on one 89sabers V3.9
-(11 presets, 2026-12-23), and runtime presets from the SD card on an 89sabers V3.9-BT.
+**What has run on a real saber:** KyberStation firmware configs on an 89sabers V3.9 and
+an 89sabers V3.9-BT (one board of each, 11 presets, 2026-12-23), and runtime presets from
+the SD card on the V3.9-BT.
 Everything else is checked by compiling it or by automated tests, not on hardware. The
 [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and reports from
 other sabers are very welcome.

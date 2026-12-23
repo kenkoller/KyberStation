@@ -109,7 +109,7 @@ echo "  Bank 2: $BANK2_SHA ✓"
 
 echo
 echo "==> Confirming saber is in DFU mode..."
-if ! dfu-util -l 2>&1 | grep -q "0483:df11"; then
+if ! grep -q "0483:df11" <<< "$(dfu-util -l 2>&1)"; then
     echo "ERROR: No DFU device at 0483:df11."
     echo "  Enter DFU mode (POWER+AUX while plugging in USB, or BOOT+RESET"
     echo "  on the board itself), then re-run."

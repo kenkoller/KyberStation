@@ -94,8 +94,8 @@ export function LandingBetaNotice() {
                   <code className="font-mono text-[13px] text-text-primary px-1 bg-bg-card/60 rounded-sm">
                     dfu-util
                   </code>{' '}
-                  + arduino-cli. Confirmed on one saber so far, an 89sabers
-                  V3.9.
+                  + arduino-cli. Confirmed on two boards so far, the
+                  89sabers V3.9 and V3.9-BT.
                 </span>
               </li>
               <li className="flex gap-2">
@@ -170,7 +170,7 @@ export function LandingBetaNotice() {
                 ✓
               </span>
               <span>
-                <strong className="text-text-primary font-semibold">Proffieboard V3 compile + flash</strong> — most knobs transfer (every style exports, a few as close matches; modulation bindings partial). Confirmed on one 89sabers V3.9 (non-Bluetooth), not yet on a stock board; <strong>not currently reliable on the V3.9-BT</strong> — use Runtime Presets for those.
+                <strong className="text-text-primary font-semibold">Proffieboard V3 compile + flash</strong> — most knobs transfer (every style exports, a few as close matches; modulation bindings partial). Confirmed on the 89sabers V3.9 and V3.9-BT, one board of each; other boards are untested. Back up first.
               </span>
             </li>
             <li className="flex gap-2">

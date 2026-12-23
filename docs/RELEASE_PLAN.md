@@ -170,16 +170,15 @@ The current single long docs page becomes a searchable reference behind these. F
 
 | Feature | Status | Notes |
 |---|---|---|
-| Firmware config for the 89sabers V3.9 (non-Bluetooth) | **Confirmed** | 2026-12-23, one board, 11 presets; some audio stutter |
-| The seven interactive styles | **Confirmed** | Same board and day |
+| Firmware config for the 89sabers V3.9 and V3.9-BT | **Confirmed** | 2026-12-23, one board of each, 11 presets. Occasional audio dropouts, cause not proven. Bluetooth after a custom flash is untested |
+| The seven interactive styles | **Confirmed** | Same boards and day |
 | SD-card presets on the 89sabers V3.9-BT | **Confirmed** | 20-preset deck in use since 2026-09-30 |
 | The eight SD-card looks matching their preview | Unconfirmed | The firmware accepts all eight; nobody compared them one by one |
 | Firmware config for a stock Proffieboard V3 or V2 | Compiles only | Main audience, so the most valuable board to confirm |
 | The 455 gallery presets as firmware | Compiles only | Colors and motion also compared with ProffieOS's own code |
 | Color Boost and Tap force | Compiles only | Not judged one at a time on a blade |
-| Staff, crossguard and other multi-blade setups | Compiles only / unconfirmed | Varies by setup; only the two-blade 89sabers has run |
+| Staff, crossguard and other multi-blade setups | Compiles only / unconfirmed | Varies by setup; only the 89sabers setups have run |
 | Sabertrio profile | Compiles only | Covers one of its four blades |
-| Custom firmware on the 89sabers V3.9-BT | Unconfirmed | Failed before with the wrong file; not retried |
 | SD-card presets on Sabertrio, KR and others | Unconfirmed | Likely, never tried |
 | Xenopixel V3 export | Unconfirmed | Files are generated; no saber has read them |
 | Flashing from the browser | Unconfirmed | Known problem finishing on real boards |
@@ -200,7 +199,7 @@ Sizes: **S** small, **M** medium, **L** large. Each step ends with something you
 
 | # | Step | Size | Needs from you |
 |---|---|---|---|
-| 1 | **Ship the fixes** already on this branch. It also contains the tap force setting (`b7f40e4`) from the hardware session, which is not on `main` yet and would go live too | S | OK to open a pull request and merge |
+| 1 | **Ship the fixes** already on this branch. It also contains the hardware session's work (tap force setting, V3.9-BT marked as working), which is not on `main` yet and would go live too | S | OK to open a pull request and merge |
 | 2 | **One blade look** for every screen, bigger stage, 3D camera | L | Pick the default look from side-by-side pictures |
 | 3 | **Simple editor**, no splash, saber asked for at export; also phone and tablet basics (Save, Share, Undo) | L | Look at a mock-up first |
 | 4 | **Readability:** text sizes, contrast, bigger targets, calmer status bar | M | — |
