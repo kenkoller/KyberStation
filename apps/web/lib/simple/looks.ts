@@ -53,10 +53,12 @@ export const SHELVES: ReadonlyArray<{ title: string; looks: readonly Look[] }> =
   {
     title: 'Reacts to you',
     looks: [
-      own('Tidal', 'Tilt it: the light flows', 'tidal', rgb(0, 110, 255)),
-      own('Fury', 'Swing it: it heats up', 'fury', rgb(255, 30, 0)),
-      own('Vortex', 'Twist it: the bands spin', 'vortex', rgb(130, 40, 255)),
-      own('Torrent', 'Swing it: it rushes', 'torrent', rgb(0, 200, 190)),
+      gallery('interactive-duality', 'Duality', 'Tilt it: up is blue, down is red'),
+      gallery('interactive-hourglass', 'Hourglass', 'Point it down: the sand falls'),
+      gallery('interactive-kinetic-battery', 'Kinetic Battery', 'Swing to charge it, then clash'),
+      gallery('interactive-battle-scars', 'Battle Scars', 'Clash it: burns glow, then cool'),
+      gallery('interactive-meltdown', 'Meltdown', 'Hold a lockup: the blade melts'),
+      gallery('interactive-zen', 'Zen', 'Hold still: it breathes'),
     ],
   },
   {

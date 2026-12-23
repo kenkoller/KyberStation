@@ -48,8 +48,11 @@ interface UserPresetStore {
   /** Duplicate a preset with a new name. Returns the new id. */
   duplicatePreset: (id: string, newName: string) => string;
 
-  /** Import presets, appending "(imported)" on name conflicts. */
-  importPresets: (incoming: UserPreset[]) => void;
+  /**
+   * Add presets from a file. Nothing already saved is changed: a taken name
+   * gets "(imported)", and an exact copy is left out. Returns how many were added.
+   */
+  importPresets: (incoming: UserPreset[], options?: { onSaved?: () => void }) => number;
 
   /** Export presets (all if no ids specified). */
   exportPresets: (ids?: string[]) => UserPreset[];
@@ -69,6 +72,14 @@ function persist(write: () => Promise<void>, onSaved?: () => void): void {
     }
     onSaved?.();
   })();
+}
+
+/** The name itself, or "Name 2", "Name 3"… when it is taken. */
+export function uniqueName(name: string, taken: readonly string[]): string {
+  const used = new Set(taken.map((t) => t.toLowerCase()));
+  let result = name;
+  for (let n = 2; used.has(result.toLowerCase()); n++) result = `${name} ${n}`;
+  return result;
 }
 
 export const useUserPresetStore = create<UserPresetStore>((set, get) => ({
@@ -143,16 +154,24 @@ export const useUserPresetStore = create<UserPresetStore>((set, get) => ({
     return newId;
   },
 
-  importPresets: (incoming) => {
+  importPresets: (incoming, options) => {
     const existing = get().presets;
-    const existingNames = new Set(existing.map((p) => p.name));
-    const toImport = incoming.map((p) => {
-      const name = existingNames.has(p.name) ? `${p.name} (imported)` : p.name;
-      existingNames.add(name);
-      return { ...p, id: crypto.randomUUID(), name };
-    });
+    const sameAs = (p: UserPreset) =>
+      JSON.stringify([p.name, p.description ?? '', p.tags ?? [], p.config]);
+    const seen = new Set(existing.map(sameAs));
+    const names = existing.map((p) => p.name);
+    const toImport: UserPreset[] = [];
+    for (const p of incoming) {
+      if (seen.has(sameAs(p))) continue;
+      seen.add(sameAs(p));
+      const name = names.includes(p.name) ? uniqueName(`${p.name} (imported)`, names) : p.name;
+      names.push(name);
+      toImport.push({ ...p, id: crypto.randomUUID(), name });
+    }
+    if (toImport.length === 0) return 0;
     set((state) => ({ presets: [...toImport, ...state.presets] }));
-    persist(() => bulkPutUserPresets(toImport));
+    persist(() => bulkPutUserPresets(toImport), options?.onSaved);
+    return toImport.length;
   },
 
   exportPresets: (ids) => {

@@ -6,6 +6,7 @@ import type { BladeConfig } from '@kyberstation/engine';
 import { HiltRenderer } from '@/components/hilt/HiltRenderer';
 import { BladeLight } from '@/lib/blade/light';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
+import { playTrick, trickFor } from '@/lib/blade/trick';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 
@@ -77,6 +78,11 @@ export interface MiniSaberProps {
    * clamped to 1 fps.
    */
   fps?: number;
+  /**
+   * While `animated`, move the blade the way that shows it off: tilt it, swing
+   * it, hit it. Stopping puts the blade back as it was.
+   */
+  trick?: boolean;
   /** Extra container class. */
   className?: string;
   /** Optional aria-label; defaults to the hilt's assembly display name. */
@@ -108,6 +114,7 @@ export function MiniSaber({
   controlledIgnited,
   animated = true,
   fps,
+  trick = false,
   className,
   ariaLabel,
 }: MiniSaberProps) {
@@ -174,7 +181,7 @@ export function MiniSaber({
       } else if (hiltPosition === 'end') {
         ctx.setTransform(-1, 0, 0, -1, w, h);
       }
-      light.draw(ctx, engine.leds, {
+      light.draw(ctx, (engineRef.current ?? engine).leds, {
         look,
         startX: margin * dpr,
         length: bladeLength * dpr,
@@ -235,6 +242,8 @@ export function MiniSaber({
     // browser's native rate; engine.update + drawPixels only run on
     // passes that cross the threshold. Undefined fps = native rate.
     const targetFrameMs = fps && fps > 0 ? 1000 / Math.max(1, fps) : 0;
+    const move = trick ? trickFor(configRef.current) : null;
+    let moved = 0;
 
     const tick = (time: number) => {
       if (cancelled) return;
@@ -277,6 +286,10 @@ export function MiniSaber({
         }
       }
 
+      if (move) {
+        moved += dt;
+        playTrick(engine, move, moved, dt);
+      }
       engine.update(dt, configRef.current);
 
       drawPixelsRef.current();
@@ -287,9 +300,16 @@ export function MiniSaber({
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
+      // Nothing left to redraw when the whole saber is going away.
+      if (!move || engineRef.current === null) return;
+      const rested = new BladeEngine();
+      applyDesign(rested, configRef.current);
+      lightUp(rested, configRef.current);
+      engineRef.current = rested;
+      drawPixelsRef.current();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [animated, fps]);
+  }, [animated, fps, trick]);
 
   // Flex direction reflects hiltPosition. For vertical, `flex-col-reverse`
   // puts the first child (hilt) at the bottom (hiltPosition='start');

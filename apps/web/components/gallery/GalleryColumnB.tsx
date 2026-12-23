@@ -24,7 +24,7 @@ import { encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
 import { playUISound } from '@/lib/uiSounds';
 import { MiniSaber } from '@/components/shared/MiniSaber';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
-import { presetContinuity } from './galleryAB.types';
+import { ERA_NAMES, presetContinuity } from './galleryAB.types';
 
 export interface GalleryColumnBProps {
   preset: Preset | null;
@@ -145,7 +145,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
               aria-label="Preset metadata badges"
             >
               <EraBadge era={preset.era} legends={isLegends} size="md">
-                {isLegends ? 'Legends' : eraLabel(preset.era)}
+                {isLegends ? 'Legends' : ERA_NAMES[preset.era]}
               </EraBadge>
               <FactionBadge faction={preset.affiliation} size="md">
                 {factionLabel(preset.affiliation)}
@@ -327,21 +327,6 @@ function SpecRow({
       </span>
     </div>
   );
-}
-
-function eraLabel(era: Preset['era']): string {
-  switch (era) {
-    case 'prequel':
-      return 'Prequel';
-    case 'original-trilogy':
-      return 'OT';
-    case 'sequel':
-      return 'Sequel';
-    case 'animated':
-      return 'Animated';
-    case 'expanded-universe':
-      return 'EU';
-  }
 }
 
 function factionLabel(f: Preset['affiliation']): string {

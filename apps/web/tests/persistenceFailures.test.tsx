@@ -48,14 +48,18 @@ describe('full or blocked storage', () => {
   });
 
   it('the Save button says "Saved" only after IndexedDB accepted the preset', async () => {
-    vi.spyOn(window, 'prompt').mockReturnValue('Keeper');
     render(<SavePresetButton />);
-    fireEvent.click(screen.getByTestId('save-preset-button'));
+    const save = () => {
+      fireEvent.click(screen.getByTestId('save-preset-button'));
+      fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Keeper' } });
+      fireEvent.submit(screen.getByLabelText('Name').closest('form')!);
+    };
+    save();
     await waitFor(() => expect(error).toHaveBeenCalledWith(expect.stringContaining("Couldn't save your presets")));
     expect(success).not.toHaveBeenCalled();
 
     vi.spyOn(fontDB, 'saveUserPresetToDB').mockResolvedValue();
-    fireEvent.click(screen.getByTestId('save-preset-button'));
+    save();
     expect(success).not.toHaveBeenCalled();
     await waitFor(() => expect(success).toHaveBeenCalledWith('Saved "Keeper"'));
   });
