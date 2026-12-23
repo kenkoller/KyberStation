@@ -165,6 +165,14 @@ export const functionTemplates: Map<string, TemplateDefinition> = new Map([
     },
   ],
   [
+    'InvertF',
+    {
+      name: 'InvertF',
+      argTypes: ['FUNCTION'],
+      description: '32768 minus a function output',
+    },
+  ],
+  [
     'Ifon',
     {
       name: 'Ifon',

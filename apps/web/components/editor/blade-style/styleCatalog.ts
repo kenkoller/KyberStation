@@ -19,7 +19,7 @@ export interface BladeStyleCatalogEntry {
 }
 
 /** What to move to see a style react. */
-export type MotionInput = 'angle' | 'twist' | 'swing' | 'clash';
+export type MotionInput = 'angle' | 'twist' | 'swing' | 'clash' | 'lockup' | 'none';
 
 /** Styles that answer to motion, sound or clashes. Shared by every style picker. */
 export const INTERACTIVE_STYLES: ReadonlyArray<BladeStyleCatalogEntry & { input: MotionInput }> = [
@@ -30,6 +30,19 @@ export const INTERACTIVE_STYLES: ReadonlyArray<BladeStyleCatalogEntry & { input:
   { id: 'storm', label: 'Storm', desc: 'Dark cloud, lightning on hard swings', input: 'swing' },
   { id: 'resonance', label: 'Resonance', desc: 'Every clash moves it to the next color', input: 'clash' },
   { id: 'heartbeat', label: 'Heartbeat', desc: 'Double pulse that races when you move', input: 'swing' },
+  { id: 'duality', label: 'Duality', desc: 'Raise it for one color, lower it for the other', input: 'angle' },
+  { id: 'hourglass', label: 'Hourglass', desc: 'Turn it over and sand pours to the low end', input: 'angle' },
+  { id: 'highStriker', label: 'High Striker', desc: 'The harder the clash, the higher it climbs', input: 'clash' },
+  { id: 'kineticBattery', label: 'Kinetic Battery', desc: 'Swings charge it, a clash lets it go', input: 'swing' },
+  { id: 'battleScars', label: 'Battle Scars', desc: 'Every clash leaves a burn that slowly cools', input: 'clash' },
+  { id: 'meltdown', label: 'Meltdown', desc: 'Hold a lockup until it goes white hot', input: 'lockup' },
+  { id: 'zen', label: 'Zen', desc: 'Breathes at rest, breaks when you move', input: 'swing' },
+  { id: 'frequency', label: 'Frequency', desc: 'Twist slowly to tune the bands', input: 'twist' },
+  { id: 'comet', label: 'Comet', desc: 'A sharp swing throws a streak to the tip', input: 'swing' },
+  { id: 'livingDarksaber', label: 'Living Darksaber', desc: 'Black at rest, crackles when swung', input: 'swing' },
+  { id: 'dragonsBreath', label: "Dragon's Breath", desc: 'Embers that turn to fire while you swing', input: 'swing' },
+  { id: 'ghost', label: 'Ghost', desc: 'Almost invisible until you swing it', input: 'swing' },
+  { id: 'lightPainter', label: 'Light Painter', desc: 'Dots that draw rainbow rings in the air', input: 'none' },
 ];
 
 export const BLADE_STYLES: ReadonlyArray<BladeStyleCatalogEntry> = [

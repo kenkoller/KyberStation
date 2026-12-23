@@ -26,6 +26,12 @@ export interface StyleContext {
   batteryLevel: number; // 0-1
   /** Clashes since the engine was reset. */
   clashCount?: number;
+  /** Blasts since the engine was reset. */
+  blastCount?: number;
+  /** How hard the last clash was, in g. */
+  clashStrength?: number;
+  /** Whether a lockup is being held. */
+  lockupHeld?: boolean;
   /**
    * Pre-ignition flash progress, 0..1. `0` outside the PREON state.
    * Smoothly counts up while PREON is active. The modulation sampler
@@ -87,6 +93,8 @@ export interface EffectParams {
   position?: number; // 0-1, where on the blade the effect occurs
   color?: RGB;
   duration?: number; // ms
+  /** How hard a clash hits, in g. Left out, each clash is a little different. */
+  strength?: number;
   segmentId?: string; // target segment for independent effect scoping
   /**
    * Simulated time (ms, on the engine's `update()` clock) at which the

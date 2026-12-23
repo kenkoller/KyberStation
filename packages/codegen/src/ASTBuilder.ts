@@ -691,6 +691,45 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
     case 'heartbeat':
       return motion.heartbeat(config.baseColor);
 
+    case 'duality':
+      return motion.duality(config.baseColor, config.gradientEnd);
+
+    case 'hourglass':
+      return motion.hourglass(config.baseColor);
+
+    case 'highStriker':
+      return motion.highStriker(config.baseColor);
+
+    case 'kineticBattery':
+      return motion.kineticBattery(config.baseColor, config.gradientEnd);
+
+    case 'battleScars':
+      return motion.battleScars(config.baseColor);
+
+    case 'meltdown':
+      return motion.meltdown(config.baseColor, config.lockupColor, config.lockupPosition);
+
+    case 'zen':
+      return motion.zen(config.baseColor, config.gradientEnd);
+
+    case 'frequency':
+      return motion.frequency(config.baseColor, config.gradientEnd);
+
+    case 'comet':
+      return motion.comet(config.baseColor);
+
+    case 'livingDarksaber':
+      return motion.livingDarksaber(config.baseColor);
+
+    case 'dragonsBreath':
+      return motion.dragonsBreath(config.baseColor, config.gradientEnd);
+
+    case 'ghost':
+      return motion.ghost(config.baseColor);
+
+    case 'lightPainter':
+      return motion.lightPainter(config.baseColor);
+
     default:
       // Default to stable style
       return templateNode(
@@ -888,7 +927,9 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
   // (Edit Mode), so emit the real OS7 `ResponsiveLockupL<>` primitive with
   // TOP/BOTTOM/SIZE args. Otherwise emit the non-positional LockupTrL so
   // existing presets continue to produce identical byte-for-byte output.
-  if (typeof config.lockupPosition === 'number') {
+  if (config.style === 'meltdown') {
+    // The style draws its own lockup.
+  } else if (typeof config.lockupPosition === 'number') {
     const pos = positionToProffie(clamp01(config.lockupPosition));
     const size = positionToProffie(clamp01(config.lockupRadius ?? 0.12));
     const half = Math.round(size / 2);

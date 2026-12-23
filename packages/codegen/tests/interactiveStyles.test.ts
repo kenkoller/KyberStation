@@ -24,6 +24,10 @@ interface Input {
   /** 0-1 */
   sound?: number;
   clash?: boolean;
+  /** How hard the clash is, in g. */
+  strength?: number;
+  blast?: boolean;
+  lockup?: boolean;
 }
 
 /** Every LED of both blades, averaged over the last `average` ms of `script`. */
@@ -52,14 +56,20 @@ function play(style: string, ms: number, script: (t: number) => Input, average =
   const [preview, saber] = [blank(), blank()];
   /** Brightness of the middle LED, frame by frame. */
   const history: Array<{ preview: number; saber: number }> = [];
-  let clashCount = 0;
+  let [clashCount, blastCount, clashStrength] = [0, 0, 8];
   let frames = 0;
   for (let t = 0; t <= ms; t += FRAME_MS) {
-    const { swing = 0, angle = 0, twist = 0, sound = 0, clash = false } = script(t);
+    const { swing = 0, angle = 0, twist = 0, sound = 0, clash = false, strength = 8, blast = false, lockup = false } = script(t);
     if (clash) {
       clashCount++;
+      clashStrength = effects.clashStrength = strength;
       effects.triggerEffectAt('EFFECT_CLASH', t);
     }
+    if (blast) {
+      blastCount++;
+      effects.triggerEffectAt('EFFECT_BLAST', t);
+    }
+    effects.lockupType = lockup ? 'LOCKUP_NORMAL' : 'LOCKUP_NONE';
     exported.run(
       {
         isOn: true,
@@ -76,7 +86,7 @@ function play(style: string, ms: number, script: (t: number) => Input, average =
       effects,
     );
     const context = {
-      time: t, swingSpeed: swing, bladeAngle: angle, twistAngle: twist, soundLevel: sound, batteryLevel: 1, clashCount, config,
+      time: t, swingSpeed: swing, bladeAngle: angle, twistAngle: twist, soundLevel: sound, batteryLevel: 1, clashCount, blastCount, clashStrength, lockupHeld: lockup, config,
     } as unknown as StyleContext;
     const keep = t > ms - average;
     if (keep) frames++;
@@ -202,6 +212,144 @@ describe('heartbeat', () => {
     // Ten seconds at 55 and at 170 beats a minute.
     for (const count of calm) expect(Math.abs(count - 9.2)).toBeLessThanOrEqual(1);
     for (const count of busy) expect(Math.abs(count - 28.3)).toBeLessThanOrEqual(1);
+  });
+});
+
+// ─── Blades designed on a saber first ───
+
+describe('duality', () => {
+  it.each([[0.9, 'b'], [-0.9, 'r']] as const)('tilt %f shows the right color all along the blade', (angle, channel) => {
+    const { preview, saber } = play('duality', 2500, () => ({ angle }));
+    for (const blade of [preview, saber]) {
+      const { r, b } = meanOf(blade, 0.05, 0.95);
+      expect(channel === 'b' ? b - r : r - b).toBeGreaterThan(120);
+    }
+    expect(difference(preview, saber)).toBeLessThan(12);
+  });
+
+  it('puts the seam in the same place when held level', () => {
+    const { preview, saber } = play('duality', 2500, () => ({}));
+    expect(brightest(preview)).toBeCloseTo(brightest(saber), 1);
+  });
+});
+
+describe('hourglass', () => {
+  it('pours for six seconds, and back when turned over', () => {
+    const down = (seconds: number) => play('hourglass', seconds * 1000, (t) => ({ angle: t > 1000 ? -0.8 : 0.8 }));
+    const [start, half, done] = [down(1), down(4), down(8)];
+    for (const side of ['preview', 'saber'] as const) {
+      expect(total(meanOf(start[side], 0, 0.4))).toBeGreaterThan(total(meanOf(start[side], 0.7, 1)) + 200);
+      expect(total(meanOf(half[side], 0.9, 1))).toBeGreaterThan(200);
+      expect(total(meanOf(done[side], 0.7, 1))).toBeGreaterThan(total(meanOf(done[side], 0, 0.4)) + 200);
+    }
+    for (const { preview, saber } of [start, half, done]) expect(difference(preview, saber)).toBeLessThan(12);
+  });
+});
+
+describe('highStriker', () => {
+  it('climbs higher the harder the hit, equally far in both', () => {
+    const height = (strength: number) => {
+      const { preview, saber } = play('highStriker', 1900, (t) => ({ clash: t === 1000, strength }), 60);
+      return [preview, saber].map((blade) => blade.filter((c) => total(c) > 150).length / LEDS);
+    };
+    const [soft, medium, hard] = [height(4), height(8), height(12)];
+    for (const side of [0, 1]) {
+      expect(medium[side]!).toBeGreaterThan(soft[side]! + 0.3);
+      expect(hard[side]!).toBeGreaterThan(medium[side]! + 0.3);
+    }
+    for (const [p, s] of [soft, medium, hard]) expect(p).toBeCloseTo(s!, 1);
+  });
+});
+
+describe('kineticBattery', () => {
+  const swings = (n: number, clashAt = -1) => (t: number) => ({ swing: t > 300 && t < n * 600 + 300 && t % 600 < 200 ? 0.6 : 0, clash: t === clashAt });
+  it('fills a fifth per swing and a clash empties it', () => {
+    const lit = (blade: RGB[]) => blade.filter((c) => total(c) > 180).length / LEDS;
+    for (const n of [1, 3]) {
+      const { preview, saber } = play('kineticBattery', 4500, swings(n));
+      expect(lit(preview)).toBeCloseTo(n * 0.2, 1);
+      expect(lit(saber)).toBeCloseTo(lit(preview), 1);
+    }
+    const { preview, saber } = play('kineticBattery', 6500, swings(5, 5000));
+    for (const blade of [preview, saber]) expect(lit(blade)).toBeLessThan(0.02);
+  });
+});
+
+describe('battleScars', () => {
+  it('keeps every burn where it was while it cools', () => {
+    const { preview, saber } = play('battleScars', 2500, (t) => ({ clash: t === 500 || t === 1000, blast: t === 1500 }));
+    expect(difference(preview, saber)).toBeLessThan(12);
+    for (const blade of [preview, saber]) {
+      expect(blade.filter((c, i) => c.r > 90 && (blade[i - 1]?.r ?? 0) <= 90).length).toBe(2);
+      expect(Math.max(...blade.map((c) => c.g))).toBeGreaterThan(130);
+    }
+    const cooled = play('battleScars', 9500, (t) => ({ clash: t === 500 }));
+    for (const blade of [cooled.preview, cooled.saber]) expect(meanOf(blade).r).toBeLessThan(5);
+  });
+});
+
+describe('meltdown', () => {
+  it('goes from red hot to white hot while a lockup is held, then cools', () => {
+    const held = (ms: number) => play('meltdown', ms, (t) => ({ lockup: t >= 500 && t < 5500 }), 200, { lockupColor: { r: 255, g: 40, b: 0 } });
+    const [early, late, after] = [held(2400), held(5400), held(8500)];
+    for (const { preview, saber } of [early, late, after]) expect(difference(preview, saber)).toBeLessThan(14);
+    for (const side of ['preview', 'saber'] as const) {
+      expect(meanOf(early[side], 0.5, 0.6).r).toBeGreaterThan(200);
+      expect(meanOf(early[side], 0.5, 0.6).b).toBeLessThan(60);
+      expect(meanOf(late[side], 0.5, 0.6).b).toBeGreaterThan(150);
+      expect(meanOf(after[side]).r).toBeLessThan(5);
+    }
+  });
+});
+
+describe('zen', () => {
+  it('breathes in step at rest and breaks when moved', () => {
+    for (const ms of [2000, 5600]) {
+      const { preview, saber } = play('zen', ms, () => ({}));
+      expect(difference(preview, saber)).toBeLessThan(6);
+    }
+    const { preview, saber } = play('zen', 4000, () => ({ swing: 0.6 }), 1000);
+    expect(difference(preview, saber)).toBeLessThan(25);
+  });
+});
+
+describe('frequency', () => {
+  it.each([0, 0.2, 0.5])('twist %f: bands of the same size', (twist) => {
+    const { preview, saber } = play('frequency', 3000, () => ({ twist }), 20);
+    const edges = (blade: RGB[]) => blade.filter((c, i) => i > 0 && (total(c) > 200) !== (total(blade[i - 1]!) > 200)).length;
+    expect(Math.abs(edges(preview) - edges(saber))).toBeLessThanOrEqual(1);
+    expect(difference(preview, saber)).toBeLessThan(30);
+  });
+});
+
+describe('comet', () => {
+  it('streaks to the tip on a flick and not on a slow swing', () => {
+    const at = (ms: number, swing: number) => play('comet', 1000 + ms, (t) => ({ swing: t >= 1000 ? swing : 0 }), 20);
+    for (const side of ['preview', 'saber'] as const) {
+      expect(brightest(at(80, 0.6)[side])).toBeLessThan(0.4);
+      expect(brightest(at(300, 0.6)[side])).toBeGreaterThan(0.4);
+      expect(total(meanOf(at(150, 0.6)[side]))).toBeGreaterThan(2 * total(meanOf(at(150, 0.2)[side])));
+    }
+  });
+});
+
+describe('livingDarksaber, dragonsBreath and ghost', () => {
+  it.each(['livingDarksaber', 'dragonsBreath', 'ghost'])('%s: dark at rest, alive when swung, alike in both', (style) => {
+    const rest = play(style, 3000, () => ({}), 1500);
+    const swung = play(style, 5000, (t) => ({ swing: t > 1000 ? 0.8 : 0 }), 1500);
+    for (const side of ['preview', 'saber'] as const) {
+      expect(total(meanOf(rest[side], 0.15, 0.85))).toBeLessThan(110);
+      expect(total(meanOf(swung[side], 0.15, 0.85))).toBeGreaterThan(total(meanOf(rest[side], 0.15, 0.85)) * 2);
+    }
+    expect(difference(rest.preview, rest.saber)).toBeLessThan(12);
+    expect(difference(swung.preview, swung.saber)).toBeLessThan(20);
+  });
+});
+
+describe('lightPainter', () => {
+  it('shows the same dots in both', () => {
+    const { preview, saber } = play('lightPainter', 500, () => ({}));
+    expect(difference(preview, saber)).toBeLessThan(6);
   });
 });
 

@@ -492,6 +492,19 @@ const STYLE_LABELS: Record<string, string> = {
   storm: 'Storm',
   resonance: 'Resonance',
   heartbeat: 'Heartbeat',
+  duality: 'Duality',
+  hourglass: 'Hourglass',
+  highStriker: 'High Striker',
+  kineticBattery: 'Kinetic Battery',
+  battleScars: 'Battle Scars',
+  meltdown: 'Meltdown',
+  zen: 'Zen',
+  frequency: 'Frequency',
+  comet: 'Comet',
+  livingDarksaber: 'Living Darksaber',
+  dragonsBreath: "Dragon's Breath",
+  ghost: 'Ghost',
+  lightPainter: 'Light Painter',
 };
 
 function effectAndTiming(cfg: RuntimeStyleInput): Pick<

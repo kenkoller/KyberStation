@@ -3,7 +3,13 @@ import { ScrubField } from '@/components/shared/ScrubField';
 import { useBladeStore } from '@/stores/bladeStore';
 import { INTERACTIVE_STYLES, type MotionInput } from './styleCatalog';
 
-const SLIDERS: Record<Exclude<MotionInput, 'clash'>, { label: string; hint: string }> = {
+const NOTES = {
+  clash: 'Ignite the blade, then press C (or the C button above the preview) to clash.',
+  lockup: 'Ignite the blade, then press L (or the L button above the preview) to hold a lockup. Press it again to let go.',
+  none: 'Best on a real saber: swing it in the dark.',
+};
+
+const SLIDERS: Record<Exclude<MotionInput, keyof typeof NOTES>, { label: string; hint: string }> = {
   angle: { label: 'Tilt', hint: 'Tilt the blade down or up.' },
   twist: { label: 'Twist', hint: 'Twist the hilt either way.' },
   swing: { label: 'Swing', hint: 'Swing the blade. The preview has no real sound, so its sound level follows the swing.' },
@@ -18,10 +24,8 @@ export function TryMotion({ styleId }: { styleId: string }): JSX.Element | null 
 
   return (
     <div className="space-y-2 bg-bg-surface rounded-panel p-2 border border-border-subtle" data-testid="try-motion">
-      {input === 'clash' ? (
-        <p className="text-ui-xs text-text-secondary">
-          Ignite the blade, then press C (or the C button above the preview) to clash.
-        </p>
+      {input === 'clash' || input === 'lockup' || input === 'none' ? (
+        <p className="text-ui-xs text-text-secondary">{NOTES[input]}</p>
       ) : (
         <>
           <ScrubField

@@ -240,11 +240,14 @@ export function extractPresets(rawCode: string): ExtractedPreset[] {
   });
 }
 
+/** Longest preset to look for. Layered styles run past 10,000 characters. */
+const MAX_ENTRY_LENGTH = 200_000;
+
 /**
  * Walk backward from a position to find the most recent `{` and forward
  * to find its matching `}`. Returns the substring inside (not including
  * the braces). Returns null if no enclosing brace pair is found within
- * 10000 chars.
+ * `MAX_ENTRY_LENGTH`.
  */
 function findEnclosingBraceBlock(
   source: string,
@@ -252,7 +255,7 @@ function findEnclosingBraceBlock(
 ): string | null {
   let depth = 0;
   let openBrace = -1;
-  for (let i = position; i >= Math.max(0, position - 10000); i--) {
+  for (let i = position; i >= Math.max(0, position - MAX_ENTRY_LENGTH); i--) {
     const ch = source[i];
     if (ch === '}') depth++;
     else if (ch === '{') {
@@ -267,7 +270,7 @@ function findEnclosingBraceBlock(
 
   let fwdDepth = 1;
   let closeBrace = -1;
-  for (let i = openBrace + 1; i < Math.min(source.length, openBrace + 10000); i++) {
+  for (let i = openBrace + 1; i < Math.min(source.length, openBrace + MAX_ENTRY_LENGTH); i++) {
     const ch = source[i];
     if (ch === '{') fwdDepth++;
     else if (ch === '}') {

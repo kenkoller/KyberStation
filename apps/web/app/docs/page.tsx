@@ -138,7 +138,7 @@ const SECTIONS: Section[] = [
     id: 'blade-styles',
     title: 'Blade Styles',
     content: [
-      'KyberStation includes 40 blade styles, each with a unique visual character. Select a style from the Style panel and adjust its parameters to create your look.',
+      'KyberStation includes 53 blade styles, each with a unique visual character. Select a style from the Style panel and adjust its parameters to create your look.',
     ],
     list: [
       'Stable — Classic solid blade with subtle shimmer. The foundation for most saber builds. Shimmer intensity is adjustable.',

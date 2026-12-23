@@ -418,6 +418,10 @@ const trigger = effectFn(0, 'EFFECT_CLASH', (type, args) => {
   });
 });
 
+/** ClashImpactF<Min, Range>: how hard the last clash was, both in 1/100 g. */
+const clashImpact = frameFn([200, 1600], () => ({ effects }, min, range) =>
+  clamp(((effects.clashStrength * 100 - min) * MAX) / Math.max(1, range), 0, MAX));
+
 // ─── Counting ───
 
 /** IncrementWithReset<Pulse, Reset, Max, Step> */
@@ -561,9 +565,8 @@ export const FUNCTIONS: Record<string, Factory> = {
   EffectRandomF: effectRandom, EffectPosition: effectPosition,
   TimeSinceEffect: timeSinceEffect,
   Trigger: trigger, TriggerX: trigger,
-  // The engine has no clash strength or sound lengths; these are typical.
-  ClashImpactF: frameFn([200, 1600], () => (_f, min, max) => clamp(((800 - min) * MAX) / max, 0, MAX)),
-  ClashImpactFX: frameFn([200, 1600], () => (_f, min, max) => clamp(((800 - min) * MAX) / max, 0, MAX)),
+  ClashImpactF: clashImpact, ClashImpactFX: clashImpact,
+  // The engine has no sound lengths; this is typical.
   WavLen: fixed(500), WavNum: fixed(0),
   IgnitionTime: (a) => constant(int(a, 0, 300)), RetractionTime: (a) => constant(int(a, 0, 500)),
 

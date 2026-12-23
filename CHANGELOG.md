@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Thirteen blades designed on a real saber (2026-12-23)
+
+Hand-written, tried and approved in the hilt of an 89sabers V3.9-BT, then added here. The exported code has the same structure as the approved blades, with side shades now worked out from the main color. It was compared with ProffieOS's own code and compiles, but has not been flashed again. They need custom firmware; SD-card presets keep only the colors.
+
+#### Added
+
+- **Thirteen styles, each with a preset in the gallery.**
+  - *Tilt and twist:* Duality (one color raised, another lowered), Hourglass (sand pours to the low end), Frequency (twist to tune the bands).
+  - *Swings:* Kinetic Battery (five swings charge it, a clash lets it go), Comet, Zen (breathes until you move), Living Darksaber, Dragon's Breath and Ghost.
+  - *Hits:* High Striker (climbs with the force of the hit), Battle Scars (burns that cool slowly), Meltdown (a lockup that goes white hot).
+  - *In the dark:* Light Painter.
+- **Clashes in the preview have a strength.** Each one hits a little harder or softer, as on a saber, so High Striker climbs to a different height every time.
+
 ### Release preparation (2026-12-23)
 
 An audit of the whole site, with the plan in `docs/RELEASE_PLAN.md`.

@@ -34,7 +34,7 @@ import {
 
 // ─── Source-of-truth coverage tables ───────────────────────────────────
 //
-// These are the 40 styles registered in the engine's STYLE_REGISTRY
+// These are the 53 styles registered in the engine's STYLE_REGISTRY
 // (packages/engine/src/styles/index.ts). The expected ID is what the
 // shared helper SHOULD produce for the live SD-card export path.
 //
@@ -52,7 +52,7 @@ interface StyleExpectation {
 }
 
 /**
- * Full coverage table for all 40 KyberStation engine styles.
+ * Full coverage table for all 53 KyberStation engine styles.
  * Anchor for the live SD card export path's `mapBladeEffect` calls.
  */
 const STYLE_COVERAGE: readonly StyleExpectation[] = [
@@ -94,6 +94,19 @@ const STYLE_COVERAGE: readonly StyleExpectation[] = [
   { styleId: 'kyberDial', expectedXenoId: 1, note: 'degraded' },
   { styleId: 'soundMeter', expectedXenoId: 1, note: 'degraded' },
   { styleId: 'resonance', expectedXenoId: 1, note: 'degraded' },
+  { styleId: 'duality', expectedXenoId: 1, note: 'degraded' },
+  { styleId: 'hourglass', expectedXenoId: 1, note: 'degraded' },
+  { styleId: 'highStriker', expectedXenoId: 1, note: 'degraded' },
+  { styleId: 'kineticBattery', expectedXenoId: 1, note: 'degraded' },
+  { styleId: 'battleScars', expectedXenoId: 1, note: 'degraded' },
+  { styleId: 'meltdown', expectedXenoId: 1, note: 'degraded' },
+  { styleId: 'zen', expectedXenoId: 6, note: 'degraded' },
+  { styleId: 'frequency', expectedXenoId: 4, note: 'degraded' },
+  { styleId: 'comet', expectedXenoId: 1, note: 'degraded' },
+  { styleId: 'livingDarksaber', expectedXenoId: 2, note: 'degraded' },
+  { styleId: 'dragonsBreath', expectedXenoId: 0, note: 'degraded' },
+  { styleId: 'ghost', expectedXenoId: 1, note: 'degraded' },
+  { styleId: 'lightPainter', expectedXenoId: 4, note: 'degraded' },
 
   // Styles registered in the engine but not yet explicitly handled in
   // mapBladeEffect's switch — they hit the `default` arm and fall
@@ -162,11 +175,11 @@ const IGNITION_COVERAGE: readonly IgnitionExpectation[] = [
 describe('Xenopixel V3 live-path coverage (shared helpers)', () => {
   // ── Style coverage ──
 
-  describe('mapBladeEffect — covers all 40 engine styles', () => {
-    it('covers every style registered in the engine STYLE_REGISTRY (40 entries)', () => {
+  describe('mapBladeEffect — covers all 53 engine styles', () => {
+    it('covers every style registered in the engine STYLE_REGISTRY (53 entries)', () => {
       // Pin the count so adding a new engine style without updating
       // the coverage table fails the test.
-      expect(STYLE_COVERAGE).toHaveLength(40);
+      expect(STYLE_COVERAGE).toHaveLength(53);
     });
 
     it.each(STYLE_COVERAGE)(

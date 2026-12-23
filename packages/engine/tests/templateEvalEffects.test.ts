@@ -201,3 +201,22 @@ describe('ignition and retraction events', () => {
     expect(frame(false)).toEqual([false, true]);
   });
 });
+
+describe('clash strength', () => {
+  const lit = (strength?: number) => {
+    const bridge = new TemplateEvalBridge();
+    const leds = new LEDArray(100);
+    bridge.setTemplate('StylePtr<Layers<Black,AlphaL<White,SmoothStep<ClashImpactF<300,1000>,Int<-1>>>>>()');
+    bridge.triggerEffect('clash', 0.5, strength);
+    bridge.renderFrame(leds, 10, true, 1, 0, 0, 0, 0, 1, 0);
+    return Array.from({ length: 100 }, (_, i) => leds.buffer[i * 3]!).filter((v) => v > 128).length;
+  };
+
+  it('reaches ClashImpactF in g, with 8 g when none is given', () => {
+    expect(lit(5)).toBeGreaterThanOrEqual(19);
+    expect(lit(5)).toBeLessThanOrEqual(21);
+    expect(lit(13)).toBe(100);
+    expect(lit()).toBeGreaterThanOrEqual(49);
+    expect(lit()).toBeLessThanOrEqual(51);
+  });
+});

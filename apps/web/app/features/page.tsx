@@ -9,7 +9,7 @@ import { pageMetadata } from '@/lib/marketing/pageMetadata';
 export const metadata = pageMetadata({
   title: 'Features',
   description:
-    'Explore KyberStation feature pillars — 40 blade styles, 22 combat effects, modulation routing, ProffieOS codegen, and more.',
+    'Explore KyberStation feature pillars — 53 blade styles, 22 combat effects, modulation routing, ProffieOS codegen, and more.',
   path: '/features',
 });
 
@@ -84,13 +84,14 @@ const PILLARS: Pillar[] = [
   {
     anchor: 'blade-styles',
     glyph: '◇',
-    title: '40 Blade Styles',
+    title: '53 Blade Styles',
     intro:
       'Every base style ships as a typed engine class with codegen parity. Mix and match in the layer compositor; stack effects on top.',
     bullets: [
       'Stable, Unstable, Fire, Plasma, Photon, Pulse, Gradient, Rotoscope',
       'Crystal Shatter, Aurora, Cinder, Prism, Gravity, Data Stream, Ember',
-      'New: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance and Heartbeat react to how you move',
+      'React to how you move: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat',
+      'New: Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon\'s Breath, Ghost, Light Painter',
       'Automata, Helix, Candle, Shatter, Neutron, Darksaber',
       'Real ProffieOS templates emit per style — no visualizer-only fakes',
     ],

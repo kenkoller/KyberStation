@@ -220,9 +220,10 @@ export class TemplateEvalBridge {
    * ProffieOS would raise it. Effects with no ProffieOS equivalent are
    * ignored (see `ENGINE_EFFECT_TO_TEMPLATE`).
    */
-  triggerEffect(type: EngineEffectType, position?: number): void {
+  triggerEffect(type: EngineEffectType, position?: number, strength?: number): void {
     const binding = ENGINE_EFFECT_TO_TEMPLATE[type];
     if (!binding) return;
+    if (type === 'clash' && strength !== undefined) this.effects.clashStrength = strength;
     const location = position !== undefined
       ? Math.round(position * PROFFIE_MAX)
       : undefined;

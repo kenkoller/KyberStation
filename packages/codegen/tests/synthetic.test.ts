@@ -114,6 +114,14 @@ const BASE_COLOR_NOT_RECOVERABLE: Readonly<Record<string, string>> = {
   nebula: 'not emitted: only mixed into the gas colors',
   neutron: 'not first: base dimmed to 4% is read first',
   torrent: 'not first: the first Stripes colour is a darkened copy of base',
+  hourglass: 'not first: the empty glass is read first',
+  highStriker: 'not emitted: only darkened copies',
+  kineticBattery: 'not first: base dimmed to 9% is read first',
+  zen: 'not first: base dimmed to 12% is read first',
+  comet: 'not first: the night sky is read first',
+  livingDarksaber: 'not first: the black core is read first',
+  dragonsBreath: 'not first: the embers, 10% of base, are read first',
+  ghost: 'not first: base dimmed to 4.5% is read first',
 };
 
 // ─── IDs ───
@@ -162,6 +170,19 @@ const STYLE_RECONSTRUCTED_AS: Readonly<Record<string, Reconstruction>> = {
   gravity: { as: 'stable', why: 'Layers<Rgb<…>, spot> core' },
   moire: { as: 'photon', why: 'Stripes core with non-photon timing; the Stripes fallback is photon' },
   neutron: { as: 'stable', why: 'Layers<Rgb<…>, spots…> core' },
+  duality: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
+  battleScars: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
+  meltdown: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
+  hourglass: { as: 'stable', why: 'Layers<Rgb<…>, …> core' },
+  kineticBattery: { as: 'stable', why: 'Layers<Rgb<…>, …> core' },
+  comet: { as: 'stable', why: 'Layers<Rgb<…>, …> core' },
+  livingDarksaber: { as: 'stable', why: 'Layers<Rgb<…>, …> core' },
+  dragonsBreath: { as: 'stable', why: 'Layers<BrownNoiseFlicker<…>, …> core' },
+  highStriker: { as: 'photon', why: 'Layers<Stripes<…>, …> core; the Stripes fallback is photon' },
+  zen: { as: 'custom', why: 'Mix<ChangeSlowly<…>, …> core matches no heuristic' },
+  ghost: { as: 'custom', why: 'Layers<Mix<…>, …> core matches no heuristic' },
+  frequency: { as: 'custom', why: 'StripesX core matches no heuristic' },
+  lightPainter: { as: 'custom', why: 'StripesX core matches no heuristic' },
 };
 
 /** Ignition IDs that come back unchanged. */

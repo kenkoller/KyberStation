@@ -117,8 +117,8 @@ export interface EffectSystem {
   timeSinceEffect(type: EffectType, currentTimeMs: number): number;
   /** Current lockup type. */
   lockupType: LockupType;
-  /** Current clash impact force, 0-32768. */
-  clashImpact: number;
+  /** How hard the last clash was, in g. */
+  clashStrength: number;
 }
 
 // ─── Style Template Interface ───

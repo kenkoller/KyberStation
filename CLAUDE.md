@@ -51,7 +51,7 @@ kyberstation/
 │   │                         #   webusb/, sharePack/, crystal/, import/, …
 │   └── tests/                # Vitest + React Testing Library suites
 ├── packages/
-│   ├── engine/               # Headless simulation: BladeEngine, LEDArray, styles/ (40),
+│   ├── engine/               # Headless simulation: BladeEngine, LEDArray, styles/ (53),
 │   │                         #   effects/ (22), ignition/ (19 ignition + 13 retraction),
 │   │                         #   modulation/, motion/, templateEval/ (bridge), oled/, storage/
 │   ├── template-eval/        # ProffieOS C++ template parser + per-LED interpreter (Hardware Preview)
@@ -59,7 +59,7 @@ kyberstation/
 │   │                         #   emitters/ (runtime presets.ini, Xenopixel, CFX, GH),
 │   │                         #   proffieOSEmitter/ (modulation + button bindings),
 │   │                         #   parser/ (import existing ProffieOS code)
-│   ├── presets/              # 455 gallery presets (characters/, recipes/, templates/)
+│   ├── presets/              # 468 gallery presets (characters/, recipes/, templates/)
 │   ├── sound/                # FontParser, FontPlayer, SmoothSwingEngine, filters/
 │   ├── boards/               # 16 board profiles + compatibility scoring
 │   └── hardware-profiles/    # Vendor chassis profiles (89sabers, Sabertrio, …) + codegen adapter
@@ -341,7 +341,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **ProffieOS source is the reference, not our interpreter.** Codegen and template-eval once shared the same misreadings, so previews and tests agreed while the saber didn't. Check a template against ProffieOS, then run `scripts/compile-check/run.sh` (real ARM toolchain, ProffieOS 7.12; also a CI job). With a local clone: `PROFFIEOS_SRC=<repo> WORK_DIR=<dir> JOBS=2`.
 - **Render mode** is decided in `apps/web/lib/engineRenderMode.ts`. Hardware Preview (template-eval running the generated code) is on by default; ignition and retraction are drawn from the engine's masks. Desktop runs one `BladeEngine` (`WorkbenchLayout`); `CompactShell` owns it on tablet and mobile.
 - **Preview vs. ProffieOS:** `scripts/preview-check/run.sh [filter]` renders styles with ProffieOS's own classes and lists the differences. Run it after touching template-eval or codegen; sparks and flames differ by chance.
-- **Motion styles** (`packages/codegen/src/motionStyles.ts` + `FrameStyle` in the engine) must react the same in both; `interactiveStyles.test.ts` plays the same motion to each. `getColor` gets time in **ms**.
+- **Motion styles** (`packages/codegen/src/motionStyles.ts` + `FrameStyle` in the engine) must react the same in both; `interactiveStyles.test.ts` plays the same motion to each. The 13 blades from Duality to Light Painter were approved on a saber first; keep their numbers. A clash carries a strength in g (`EffectParams.strength`, random when left out). `getColor` gets time in **ms**.
 - **Exports carry their design** in a `/* KyberStation design … */` comment (`designComment.ts`); `lib/import/savedDesign.ts` restores it unless the code was edited.
 - **SD deck editing:** `apps/web/lib/runtimeDeck.ts` + `DeckEditor.tsx`.
 - **config.h for a chassis** is built only by `apps/web/lib/chassisConfig.ts` (code panel and Card Writer). Each preset needs exactly `NUM_BLADES` styles; `padPresetStyles()` handles it.
@@ -356,7 +356,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **V3.9 non-BT** ("blackboard"): works. Runs KyberStation firmware as of 2026-12-23 (11 presets, all seven motion styles, tried with a blade). Its audio dropouts came from its SD card (3 of 24 light-ups; 0 of 24 with the gray board's card, same firmware). `proffie-serial.sh RebootDFU` enters DFU without buttons.
 - **Stock Hubbe boards:** untested. The first `config.h` confirmed on a saber was the blackboard's.
 
-**Tests:** 9,973 on 2026-12-22, all green (web 4,018 · codegen 3,720 · engine 1,338 · template-eval 280 · boards 278 · presets 138 · hardware-profiles 126 · sound 75). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 455 presets, 40 blade styles, 22 effects, 30 themes.
+**Tests:** 10,118 on 2026-12-23, all green (web 4,049 · codegen 3,832 · engine 1,339 · template-eval 280 · boards 278 · presets 138 · hardware-profiles 127 · sound 75). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 468 presets, 53 blade styles, 22 effects, 30 themes.
 
 **Open, in priority order** (full list: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): compare each runtime verb with its preview; web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
 

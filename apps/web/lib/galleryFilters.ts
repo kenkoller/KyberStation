@@ -123,6 +123,19 @@ const KINETIC_STYLES = new Set([
   'storm',
   'resonance',
   'heartbeat',
+  'duality',
+  'hourglass',
+  'highStriker',
+  'kineticBattery',
+  'battleScars',
+  'meltdown',
+  'zen',
+  'frequency',
+  'comet',
+  'livingDarksaber',
+  'dragonsBreath',
+  'ghost',
+  'lightPainter',
 ]);
 
 export function classifyStyleFamily(styleId: string): StyleFamily {

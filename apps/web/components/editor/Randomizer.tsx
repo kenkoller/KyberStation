@@ -20,6 +20,8 @@ const ALL_STYLES = [
   'shatter', 'neutron', 'torrent', 'moire', 'cascade', 'vortex',
   'nebula', 'tidal', 'mirage',
   'rollingStar', 'fury', 'kyberDial', 'soundMeter', 'storm', 'resonance', 'heartbeat',
+  'duality', 'hourglass', 'highStriker', 'kineticBattery', 'battleScars', 'meltdown', 'zen',
+  'frequency', 'comet', 'livingDarksaber', 'dragonsBreath', 'ghost', 'lightPainter',
 ] as const;
 
 /**
@@ -98,14 +100,14 @@ const THEMES: Record<string, ThemeDef> = {
     hueRanges: [[0, 30], [340, 360]],
     satRange: [70, 100],
     lightRange: [40, 55],
-    styles: ['unstable', 'fire', 'plasma', 'cinder', 'ember', 'candle', 'shatter', 'fury', 'heartbeat'],
+    styles: ['unstable', 'fire', 'plasma', 'cinder', 'ember', 'candle', 'shatter', 'fury', 'heartbeat', 'dragonsBreath', 'meltdown'],
   },
   jedi: {
     label: 'Jedi',
     hueRanges: [[190, 250], [100, 150]],
     satRange: [60, 100],
     lightRange: [45, 60],
-    styles: ['stable', 'rotoscope', 'gradient', 'pulse', 'helix', 'cascade', 'rollingStar', 'resonance'],
+    styles: ['stable', 'rotoscope', 'gradient', 'pulse', 'helix', 'cascade', 'rollingStar', 'resonance', 'zen', 'kineticBattery'],
   },
   darkSide: {
     label: 'Dark Side',

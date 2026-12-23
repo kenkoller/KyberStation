@@ -30,7 +30,7 @@
 // allowlist states its premise and the suite verifies that premise still
 // holds, so entries cannot silently rot.
 //
-// Runtime: one sweep in beforeAll (~4–5 s locally for 455 presets); the
+// Runtime: one sweep in beforeAll (~4–5 s locally for 468 presets); the
 // individual invariant tests only read the recorded measurements and list
 // every offending preset in their failure message.
 
@@ -64,6 +64,7 @@ const SPARSE_PARTICLE_PRESETS: ReadonlySet<string> = new Set([
   'creative-neutron-drift',
   'showcase-neutron-star',
   'pop-myth-cu-chulainn-stream',
+  'interactive-ghost', // a few random glints on a nearly dark blade
 ]);
 
 /** Near-white base colour — a (near-)white blade is the intended look. */
@@ -80,6 +81,7 @@ const MIN_LIT_FRACTION = 0.5;
 const LIT_FRACTION: Readonly<Record<string, number>> = {
   ember: 0.2, // between its embers
   darksaber: 0.1, // only the ends are white
+  livingDarksaber: 0.1, // the same until it is swung
   vortex: 0.3, // between its two strands
   cascade: 0.35, // between its falling bands
 };
@@ -131,7 +133,7 @@ const DT = 20; // ms per frame
 const SETTLE_FRAMES = 10; // after reaching ON
 const LOCKUP_FRAMES = 20;
 const RELEASE_FRAMES = 40; // 800 ms: a 300 ms fade, then hotter lockup flames leave the blade
-const SLOW_FLAMES = ['ember', 'cinder']; // drift one or two LEDs per 20 ms frame
+const SLOW_RELEASE = ['ember', 'cinder', 'meltdown']; // flames that drift, and a blade that cools for 2.5 s
 const SLOW_RELEASE_FRAMES = 160;
 const MAX_FRAMES = 500; // guard against a state machine that never settles
 
@@ -257,7 +259,7 @@ function measure(preset: Preset, presetIndex: number, rng: SeededRandom): Measur
     m.lockupChangedLeds = Math.max(m.lockupChangedLeds, changedLeds(ref.getPixels(), lock.getPixels()));
   }
   lock.releaseEffect('lockup');
-  for (let i = SLOW_FLAMES.includes(config.style) ? SLOW_RELEASE_FRAMES : RELEASE_FRAMES; i > 0; i--) stepBoth();
+  for (let i = SLOW_RELEASE.includes(config.style) ? SLOW_RELEASE_FRAMES : RELEASE_FRAMES; i > 0; i--) stepBoth();
   m.lockupResidue = absDiff(ref.getPixels(), lock.getPixels());
 
   // ── Retraction (reference engine only) ──
@@ -364,7 +366,8 @@ describe(`preset render gate — ${ALL_PRESETS.length} presets through codegen �
   it('an ignited blade is not black', () => {
     const bad = offenders((m) => {
       if (!m.on) return 'never reached ON';
-      if (m.on.lit === 0) return 'no LED lit';
+      // Ghost's glow at rest is below the "lit" level, and it can be between glints.
+      if (m.config.style === 'ghost' ? m.on.brightness === 0 : m.on.lit === 0) return 'no LED lit';
       if (!SPARSE_PARTICLE_PRESETS.has(m.preset.id) && m.on.lit < m.on.count * (LIT_FRACTION[m.config.style] ?? MIN_LIT_FRACTION)) {
         return `only ${m.on.lit}/${m.on.count} LEDs lit`;
       }
@@ -462,7 +465,7 @@ describe(`preset render gate — ${ALL_PRESETS.length} presets through codegen �
     for (const id of SPARSE_PARTICLE_PRESETS) {
       const p = byId.get(id);
       if (!p) stale.push(`${id}: not in ALL_PRESETS`);
-      else if (p.config.style !== 'neutron') stale.push(`${id}: style is '${p.config.style}', not 'neutron'`);
+      else if (!['neutron', 'ghost'].includes(p.config.style)) stale.push(`${id}: style is '${p.config.style}', not 'neutron' or 'ghost'`);
     }
     for (const id of NEAR_WHITE_PRESETS) {
       const p = byId.get(id);

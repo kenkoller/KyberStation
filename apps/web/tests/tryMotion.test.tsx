@@ -10,7 +10,7 @@ afterEach(cleanup);
 describe('TryMotion', () => {
   it.each(INTERACTIVE_STYLES.map((s) => [s.id, s.input] as const))('%s offers its %s input', (id, input) => {
     render(<TryMotion styleId={id} />);
-    const label = { angle: 'Tilt', twist: 'Twist', swing: 'Swing', clash: /press C/ }[input];
+    const label = { angle: 'Tilt', twist: 'Twist', swing: 'Swing', clash: /press C/, lockup: /press L/, none: /in the dark/ }[input];
     expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     expect(screen.getByText(/needs firmware built from the exported config/)).toBeTruthy();
   });
