@@ -136,6 +136,10 @@ const KINETIC_STYLES = new Set([
   'dragonsBreath',
   'ghost',
   'lightPainter',
+  'twoSpells',
+  'fuelGauge',
+  'combo',
+  'echo',
 ]);
 
 export function classifyStyleFamily(styleId: string): StyleFamily {

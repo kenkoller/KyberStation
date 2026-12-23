@@ -1,6 +1,7 @@
 // ─── Config Builder ───
 // Generates a complete ProffieOS config.h file from structured options.
 
+import { withRequiredDefines } from './propDefines.js';
 import type { ConfigOptions, BladeHardwareConfig, PresetEntry } from './types.js';
 
 /** ASCII control characters. None may appear raw in a C++ string literal. */
@@ -174,16 +175,18 @@ function buildConfigTop(options: ConfigOptions): string {
   }
 
   // Fett263 defines
-  if (options.fett263Defines && options.fett263Defines.length > 0) {
+  const { defines, notes } = withRequiredDefines(options.fett263Defines ?? [], options.presets, options.propFile);
+  if (defines.length > 0) {
     lines.push('');
     lines.push('// Fett263 prop defines');
+    lines.push(...notes.map((note) => `// ${note}`));
     // Both on-saber menus require ENABLE_ALL_EDIT_OPTIONS. ProffieOS refuses
     // to build with both, and Edit Mode already contains the settings menu.
-    const editMode = options.fett263Defines.includes('FETT263_EDIT_MODE_MENU');
-    if (editMode || options.fett263Defines.includes('FETT263_EDIT_SETTINGS_MENU')) {
+    const editMode = defines.includes('FETT263_EDIT_MODE_MENU');
+    if (editMode || defines.includes('FETT263_EDIT_SETTINGS_MENU')) {
       lines.push('#define ENABLE_ALL_EDIT_OPTIONS');
     }
-    for (const def of options.fett263Defines) {
+    for (const def of defines) {
       if (editMode && def === 'FETT263_EDIT_SETTINGS_MENU') continue;
       lines.push(`#define ${def}`);
     }

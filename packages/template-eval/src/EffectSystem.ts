@@ -42,12 +42,13 @@ export class EffectManager implements IEffectSystem {
   /**
    * Trigger an effect with a specific timestamp.
    */
-  triggerEffectAt(type: EffectType, timeMs: number, location?: number): void {
+  triggerEffectAt(type: EffectType, timeMs: number, location?: number, soundMs?: number): void {
     const event: EffectEvent = {
       type,
       location: location ?? Math.floor(Math.random() * 32768),
       startTimeMs: timeMs,
       wavnum: this.nextWavnum++,
+      soundMs,
     };
 
     let list = this.effects.get(type);

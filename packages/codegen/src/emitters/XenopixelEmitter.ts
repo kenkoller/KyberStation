@@ -243,6 +243,10 @@ export function mapBladeEffect(style: string): [number, string | null] {
     case 'meltdown':
     case 'comet':
     case 'ghost':
+    case 'twoSpells':
+    case 'fuelGauge':
+    case 'combo':
+    case 'echo':
       return [1, `Style "${style}" degraded to Steady (1)`];
     default:
       return [1, `Style "${style}" not supported by Xenopixel; defaulted to Steady (1)`];

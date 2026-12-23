@@ -5,6 +5,9 @@ import type { Preset } from '../types.js';
  * approved on a real saber (89sabers V3.9-BT, 2026-12-23), then added here
  * with the same main colors and timing. Side shades are now worked out from the
  * main color, so a few differ slightly from the approved code.
+ *
+ * The last four (Two Spells, Fuel Gauge, Combo, Echo) are checked against
+ * ProffieOS's code but have not been on a saber yet.
  */
 const interactive = (
   id: string,
@@ -64,4 +67,12 @@ export const INTERACTIVE_PRESETS: Preset[] = [
     { r: 0, g: 210, b: 255 }, { ignition: 'standard', retraction: 'fadeout', ignitionMs: 700, retractionMs: 900 }),
   interactive('light-painter', 'lightPainter', 'Light Painter', 'Swing it in the dark. It draws rainbow rings in the air.',
     { r: 255, g: 0, b: 40 }, { ignition: 'standard', retraction: 'standard', ignitionMs: 400, retractionMs: 500 }),
+  interactive('two-spells', 'twoSpells', 'Two Spells', 'Hold Aux and twist. Right freezes the blade for three seconds, left sets it on fire.',
+    { r: 120, g: 0, b: 255 }, { ignition: 'standard', retraction: 'standard', ignitionMs: 300, retractionMs: 500 }),
+  interactive('fuel-gauge', 'fuelGauge', 'Fuel Gauge', 'Point it straight down and the blade shows how much battery is left, green to red.',
+    { r: 0, g: 130, b: 255 }, { ignition: 'standard', retraction: 'standard', ignitionMs: 300, retractionMs: 500 }),
+  interactive('combo', 'combo', 'Combo', 'Clashes in quick succession climb through the colors to white. Three seconds without one and it starts over.',
+    { r: 0, g: 80, b: 255 }, { ignition: 'standard', retraction: 'standard', ignitionMs: 250, retractionMs: 400 }),
+  interactive('echo', 'echo', 'Echo', 'Rings like a bell. A clash makes it shimmer for exactly as long as the sound lasts.',
+    { r: 0, g: 200, b: 160 }, { ignition: 'standard', retraction: 'fadeout', ignitionMs: 500, retractionMs: 800 }),
 ];

@@ -133,9 +133,9 @@ describe('engine-style ↔ codegen-handler parity (audit Finding 3 regression gu
     expect(new Set(ENGINE_ONLY_STYLE_IDS)).toEqual(new Set(computedEngineOnly));
   });
 
-  it('regression sentinel: all 53 engine styles have an export', () => {
-    expect(engineIds.length).toBe(53);
-    expect(codegenIds.length).toBe(53);
+  it('regression sentinel: all 57 engine styles have an export', () => {
+    expect(engineIds.length).toBe(57);
+    expect(codegenIds.length).toBe(57);
     expect(computedEngineOnly).toEqual([]);
   });
 });

@@ -31,9 +31,9 @@ async function runPreview(styles) {
       const bridge = new TemplateEvalBridge();
       if (!bridge.setTemplate(code)) return { id, error: bridge.error };
       const leds = new LEDArray(n);
-      const state = { on: false, swing: 0, angle: 0, twist: 0, lockup: 'none' };
+      const state = { on: false, swing: 0, angle: 0, twist: 0, battery: 1, lockup: 'none' };
       const frame = (dt) =>
-        bridge.renderFrame(leds, dt, state.on, state.on ? 1 : 0, state.swing, state.angle, state.twist, 0.5, 1, 0);
+        bridge.renderFrame(leds, dt, state.on, state.on ? 1 : 0, state.swing, state.angle, state.twist, 0.5, state.battery, 0);
       frame(stepMs);
       let next = 0;
       for (let t = 0; t < end; t += stepMs) {
@@ -43,7 +43,10 @@ async function runPreview(styles) {
           if ('swing' in e) state.swing = e.swing;
           if ('angle' in e) state.angle = e.angle;
           if ('twist' in e) state.twist = e.twist;
-          if (e.effect) bridge.triggerEffect(e.effect, 0.6);
+          if ('battery' in e) state.battery = e.battery;
+          const ability = /^user(\d)$/.exec(e.effect)?.[1];
+          if (ability) bridge.triggerUserEffect(Number(ability));
+          else if (e.effect) bridge.triggerEffect(e.effect, 0.6, undefined, e.soundMs);
           if (e.lockup) {
             const engineName = { normal: 'lockup' };
             if (e.lockup === 'none') bridge.releaseEffect(engineName[state.lockup] ?? state.lockup);
@@ -120,7 +123,7 @@ if (!isMainThread) {
   const LIMIT = Number(process.env.LIMIT ?? 12);
   for (const [w] of windows) {
     const mine = rows.filter((r) => r.window === w && r.diff < 900);
-    console.log(`${w.padEnd(12)} average ${(mine.reduce((s, r) => s + r.diff, 0) / mine.length).toFixed(1).padStart(5)}  over limit ${mine.filter((r) => r.diff > LIMIT).length}`);
+    console.log(`${w.padEnd(15)} average ${(mine.reduce((s, r) => s + r.diff, 0) / mine.length).toFixed(1).padStart(5)}  over limit ${mine.filter((r) => r.diff > LIMIT).length}`);
   }
   // One line per style: its worst window, then the others over the limit.
   const byStyle = Map.groupBy(rows.filter((r) => r.diff > LIMIT), (r) => r.name);

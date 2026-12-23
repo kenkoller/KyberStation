@@ -30,7 +30,7 @@
 // allowlist states its premise and the suite verifies that premise still
 // holds, so entries cannot silently rot.
 //
-// Runtime: one sweep in beforeAll (~4–5 s locally for 468 presets); the
+// Runtime: one sweep in beforeAll (~4–5 s locally for 472 presets); the
 // individual invariant tests only read the recorded measurements and list
 // every offending preset in their failure message.
 

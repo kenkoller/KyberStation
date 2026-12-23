@@ -14,10 +14,12 @@
 
 import type { PresetEntry } from './types.js';
 import { buildPresetsArray } from './ConfigBuilder.js';
+import { addRequiredDefines } from './propDefines.js';
 
 /**
  * Splice a freshly-generated `Preset presets[] = { ... };` block into a
- * user-provided factory `config.h`, preserving everything else verbatim.
+ * user-provided factory `config.h`, preserving everything else verbatim
+ * (plus a prop define when a preset can't work without it).
  *
  * Throws if:
  *   - The factory config doesn't contain a `Preset presets[] = {...}`
@@ -62,11 +64,8 @@ export function splicePresetsIntoConfig(
   }
 
   const newBlock = buildPresetsArray(presets);
-  return (
-    factoryConfig.slice(0, startIdx) +
-    newBlock +
-    factoryConfig.slice(semiIdx + 1)
-  );
+  const spliced = factoryConfig.slice(0, startIdx) + newBlock + factoryConfig.slice(semiIdx + 1);
+  return addRequiredDefines(spliced, presets);
 }
 
 /**

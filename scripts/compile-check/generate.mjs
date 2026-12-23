@@ -58,6 +58,7 @@ const entry = (name, config, options = {}) => ({
   presetName: name,
   styleCodes: [codegen.generateStyleCode(config, { comments: false, ...options })],
   design: codegen.designComment(config, ''),
+  propDefines: codegen.requiredPropDefines(config),
 });
 
 /** AST of `sin(time * k) * 0.5 + 0.5`, one cycle per `periodMs`. */
@@ -231,6 +232,11 @@ for (const profile of profilesPkg.ALL_PROFILES) {
   if (VENDOR_PROPS.has(options.propFile)) options.propFile = 'saber_fett263_buttons.h';
   files[`profile-${profile.id}`] = codegen.buildConfigFile(options);
 }
+
+// Two Spells swaps one of this chassis's own prop defines for the one it needs.
+files['two-spells'] = codegen.buildConfigFile(
+  profilesPkg.profileToConfigOptions(profilesPkg.byId('89sabers-v3.9-bt'), [entry('two spells', { ...BASE, style: 'twoSpells' })]),
+);
 
 for (const [name, contents] of Object.entries(files)) {
   writeFileSync(join(outDir, `${name}.h`), contents);

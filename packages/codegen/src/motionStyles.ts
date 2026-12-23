@@ -25,8 +25,10 @@ const TYPES: Readonly<Record<string, StyleNode['type']>> = {
   StripesX: 'color',
   StyleFire: 'color',
   Strobe: 'color',
+  ColorSelect: 'color',
   TrConcat: 'transition',
   TrDelay: 'transition',
+  TrDelayX: 'transition',
   TrExtend: 'transition',
   TrFade: 'transition',
   TrWaveX: 'transition',
@@ -301,6 +303,70 @@ export function ghost(base: RGB): StyleNode {
 export function lightPainter(base: RGB): StyleNode {
   const dots = [0, 0.111, 0.321, 0.562, 0.778].flatMap((turns): Arg[] => [turnHue(withHue(base), turns), 'Black']);
   return t('StripesX', int(2000), int(0), ...dots);
+}
+
+// ─── Blades that answer to spells, tilt, combos and sound length ───
+//
+// Checked against ProffieOS's own code, but not yet tried on a saber.
+//
+// They avoid `TimeSinceEffect<EFFECT_…>` and `WavLen<EFFECT_…>`: ProffieOS
+// 7.12 makes a new effect detector for those on every call and never sets its
+// memory, so they can miss every effect. `Trigger<>`, and `WavLen<>` inside a
+// TransitionEffectL, keep one detector and are safe.
+
+/** Fett263 prop with FETT263_SPECIAL_ABILITIES: hold Aux and twist right or left. */
+const SPELL_ICE = 'EFFECT_USER3';
+const SPELL_FIRE = 'EFFECT_USER4';
+
+/** Twist right to freeze the blade for three seconds, left to set it on fire. The last spell wins. */
+export function twoSpells(base: RGB): StyleNode {
+  /** Climbs from the hilt, holds, and retreats; three seconds from the cast until it lets go. */
+  const spell = (event: string, color: StyleNode, wins: StyleNode) => t('AlphaL', color, t('Mult',
+    t('SmoothStep', t('Scale', t('Trigger', event, int(300), int(2700), int(600)), int(-3000), int(36000)), int(-5000)),
+    wins));
+  const burning = () => t('IncrementWithReset',
+    t('EffectPulseF', SPELL_FIRE), t('EffectPulseF', SPELL_ICE), int(FULL), int(FULL));
+  const heat = t('FireConfig', 4, 2200, 4);
+  return t('Layers', hum(base),
+    spell(SPELL_ICE, t('Layers',
+      t('Stripes', 6000, 0, rgb(60, 150, 255), rgb(170, 230, 255), rgb(90, 190, 255), rgb(20, 90, 200)),
+      t('SparkleL', 'White', 60, 900)), t('InvertF', burning())),
+    spell(SPELL_FIRE, t('Layers', rgb(70, 8, 0),
+      t('AlphaL', t('StyleFire', rgb(255, 50, 0), rgb(255, 180, 0), 0, 5, heat, heat, heat, heat), int(28000))), burning()));
+}
+
+/** Within about 22 degrees of straight down, the blade shows the battery. */
+export function fuelGauge(base: RGB): StyleNode {
+  const shown = follow(t('IsLessThan', t('BladeAngle'), int(4000)), int(100000));
+  const tick = (position: number) => t('AlphaL', 'Black', t('Bump', part(position), int(900)));
+  const meter = t('Layers', rgb(10, 10, 14),
+    t('AlphaL', t('Mix', 'BatteryLevel', rgb(255, 0, 0), rgb(255, 170, 0), rgb(0, 255, 30)),
+      t('SmoothStep', t('Scale', 'BatteryLevel', int(500), int(33300)), int(-900))),
+    tick(0.25), tick(0.5), tick(0.75));
+  return t('Layers', hum(base), t('AlphaL', meter, shown));
+}
+
+/** Steps above the base color; the fifth crackles white. */
+const COMBO_STEPS = 5;
+
+/** Each clash moves the hue up a step. Three seconds without one and it starts over. */
+export function combo(base: RGB): StyleNode {
+  const color = withHue(base);
+  const steps = Array.from({ length: COMBO_STEPS }, (_, i) => turnHue(color, i / 6));
+  const quiet = t('IsLessThan', t('Trigger', 'EFFECT_CLASH', int(0), int(3000), int(0)), int(1));
+  return t('ColorSelect',
+    t('IncrementWithReset', t('EffectPulseF', 'EFFECT_CLASH'), quiet, int(COMBO_STEPS), int(1)),
+    t('TrFade', 200),
+    ...steps.map((c) => hum(c, 0.75)),
+    t('BrownNoiseFlicker', turnHue(color, COMBO_STEPS / 6), 'White', 200));
+}
+
+/** Shimmers for as long as the clash sound lasts. */
+export function echo(base: RGB, shimmer: RGB = lighten(base, 0.35)): StyleNode {
+  const loudness = t('Scale', t('HoldPeakF', 'NoisySoundLevel', int(60), int(90000)), int(22000), int(FULL));
+  const ring = t('AlphaL', t('BrownNoiseFlicker', shimmer, 'White', 200), loudness);
+  return t('Layers', hum(dim(base, 0.6)),
+    t('TransitionEffectL', t('TrConcat', 'TrInstant', ring, t('TrDelayX', t('WavLen')), ring, t('TrFade', 150)), 'EFFECT_CLASH'));
 }
 
 // ─── Exports for existing engine styles ───

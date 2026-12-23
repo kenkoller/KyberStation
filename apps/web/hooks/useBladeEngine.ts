@@ -149,9 +149,19 @@ export function useBladeEngine() {
     engine.motion.targetSwing = motionSim.swing / 100;
     engine.motion.targetAngle = (motionSim.angle - 50) / 50;
     engine.motion.targetTwist = (motionSim.twist - 50) / 50;
+    engine.batteryLevel = motionSim.battery / 100;
     engine.motion.autoSwing = motionSim.autoSwing;
     engine.motion.autoDuel = motionSim.autoDuel;
   }, [motionSim]);
+
+  // Special abilities used in the style panel
+  useEffect(
+    () =>
+      useBladeStore.subscribe((state, before) => {
+        if (state.ability && state.ability !== before.ability) engineRef.current?.triggerUserEffect(state.ability.id);
+      }),
+    [],
+  );
 
   // Auto-replay ignition when ignition or retraction style changes
   useEffect(() => {

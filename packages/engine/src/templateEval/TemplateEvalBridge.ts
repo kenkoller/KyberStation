@@ -18,7 +18,7 @@ import type {
 } from '@kyberstation/template-eval';
 import { ColorChangeTemplate, InOutTrLTemplate } from '@kyberstation/template-eval';
 import type { LEDArray } from '../LEDArray.js';
-import type { EffectType as EngineEffectType } from '../types.js';
+import type { EffectType as EngineEffectType, UserAbility } from '../types.js';
 
 // ─── Engine effect → ProffieOS event mapping ───
 //
@@ -99,7 +99,7 @@ export class TemplateEvalBridge {
   private elapsedMs = 0;
   private hasInOutTrL = false;
   /** Effects since the last frame. They start with the next one. */
-  private pending: { type: TemplateEffectType; location?: number }[] = [];
+  private pending: { type: TemplateEffectType; location?: number; soundMs?: number }[] = [];
   private wasOn = false;
   /** A template that didn't build or broke while running, and why. */
   private failed: { code: string; message: string } | null = null;
@@ -182,8 +182,8 @@ export class TemplateEvalBridge {
       this.effects.triggerEffectAt(isOn ? 'EFFECT_IGNITION' : 'EFFECT_RETRACTION', this.elapsedMs);
       this.wasOn = isOn;
     }
-    for (const { type, location } of this.pending) {
-      this.effects.triggerEffectAt(type, this.elapsedMs, location);
+    for (const { type, location, soundMs } of this.pending) {
+      this.effects.triggerEffectAt(type, this.elapsedMs, location, soundMs);
     }
     this.pending = [];
 
@@ -219,8 +219,10 @@ export class TemplateEvalBridge {
    * Forward an engine effect to the template-eval effect system, the way
    * ProffieOS would raise it. Effects with no ProffieOS equivalent are
    * ignored (see `ENGINE_EFFECT_TO_TEMPLATE`).
+   *
+   * `strength` is in g; `soundMs` is how long the effect's sound lasts.
    */
-  triggerEffect(type: EngineEffectType, position?: number, strength?: number): void {
+  triggerEffect(type: EngineEffectType, position?: number, strength?: number, soundMs?: number): void {
     const binding = ENGINE_EFFECT_TO_TEMPLATE[type];
     if (!binding) return;
     if (type === 'clash' && strength !== undefined) this.effects.clashStrength = strength;
@@ -229,7 +231,7 @@ export class TemplateEvalBridge {
       : undefined;
 
     if (binding.kind === 'event') {
-      this.pending.push({ type: binding.event, location });
+      this.pending.push({ type: binding.event, location, soundMs });
       return;
     }
 
@@ -240,6 +242,11 @@ export class TemplateEvalBridge {
     if (current !== 'LOCKUP_NONE') this.endLockup(current);
     this.effects.lockupType = binding.lockupType;
     this.pending.push({ type: binding.begin, location });
+  }
+
+  /** One of the Fett263 prop's special abilities (EFFECT_USER1 and up). */
+  triggerUserEffect(ability: UserAbility): void {
+    this.pending.push({ type: `EFFECT_USER${ability}`, location: 0 });
   }
 
   /**

@@ -116,6 +116,8 @@ export interface PresetEntry {
   presetName: string;
   /** The design behind the style, from `designComment`. */
   design?: string;
+  /** Prop defines the style can't work without, from `requiredPropDefines`. */
+  propDefines?: string[];
 }
 
 export interface BladeHardwareConfig {

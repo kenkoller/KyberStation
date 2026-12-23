@@ -1,5 +1,5 @@
 {
-  "comment": "What both sides do, in ms. Random styles differ from run to run, so each window averages several runs. Each window is averaged and compared. Swing is 0-1 of 'fullSwing' degrees per second; angle is -1 (down) to 1 (up); twist is -1 to 1 half turns.",
+  "comment": "What both sides do, in ms. Random styles differ from run to run, so each window averages several runs. Each window is averaged and compared. Swing is 0-1 of 'fullSwing' degrees per second; angle is -1 (down) to 1 (up); twist is -1 to 1 half turns; battery is 0-1; user3 and user4 are the Fett263 prop's special abilities. An effect's sound lasts 500 ms unless 'soundMs' says otherwise.",
   "leds": 128,
   "stepMs": 10,
   "runs": 2,
@@ -22,7 +22,18 @@
     { "at": 21500, "angle": 0.9 },
     { "at": 23500, "angle": -0.9 },
     { "at": 25500, "angle": 0, "twist": 0.4 },
-    { "at": 27500, "twist": 0 }
+    { "at": 27500, "twist": 0 },
+    { "at": 28000, "effect": "user3" },
+    { "at": 32500, "effect": "user4" },
+    { "at": 34500, "effect": "user3" },
+    { "at": 38500, "angle": -1, "battery": 0.15 },
+    { "at": 40500, "battery": 0.02 },
+    { "at": 41250, "battery": 0.6 },
+    { "at": 42000, "angle": 0, "battery": 1 },
+    { "at": 43000, "effect": "clash" },
+    { "at": 43600, "effect": "clash" },
+    { "at": 44200, "effect": "clash" },
+    { "at": 48000, "effect": "clash", "soundMs": 2000 }
   ],
   "windows": {
     "steady": [2000, 5000],
@@ -37,6 +48,17 @@
     "swing": [19500, 21000],
     "angle up": [22000, 23500],
     "angle down": [24000, 25500],
-    "twist": [26000, 27500]
+    "twist": [26000, 27500],
+    "ability 3": [28400, 30900],
+    "ability 3 over": [31800, 32400],
+    "ability 4": [33000, 34500],
+    "3 after 4": [34900, 37400],
+    "battery 15%": [39500, 40500],
+    "battery 2%": [40700, 41250],
+    "battery 60%": [41400, 42000],
+    "3 clashes": [45000, 47000],
+    "3 s later": [47600, 48000],
+    "2 s sound": [48300, 49900],
+    "sound over": [50300, 50800]
   }
 }

@@ -401,6 +401,20 @@ const timeSinceEffect: Factory = (args) => {
   });
 };
 
+/** Used when the sound's length isn't known. */
+const TYPICAL_SOUND_MS = 500;
+
+/** WavLen<Effect>: milliseconds, keeps the last sound's length. */
+const wavLen: Factory = (args) => {
+  const find = eventOf(args);
+  let length = 0;
+  return single([], ({ effects }) => {
+    const event = find(effects);
+    if (event) length = event.soundMs ?? TYPICAL_SOUND_MS;
+    return length;
+  });
+};
+
 /** Trigger<Effect, FadeInMs, SustainMs, FadeOutMs, DelayMs> */
 const trigger = effectFn(0, 'EFFECT_CLASH', (type, args) => {
   const [fadeIn, sustain, fadeOut, delay] = [1, 2, 3, 4].map((i) => arg(args, i, 0));
@@ -566,8 +580,7 @@ export const FUNCTIONS: Record<string, Factory> = {
   TimeSinceEffect: timeSinceEffect,
   Trigger: trigger, TriggerX: trigger,
   ClashImpactF: clashImpact, ClashImpactFX: clashImpact,
-  // The engine has no sound lengths; this is typical.
-  WavLen: fixed(500), WavNum: fixed(0),
+  WavLen: wavLen, WavNum: fixed(0),
   IgnitionTime: (a) => constant(int(a, 0, 300)), RetractionTime: (a) => constant(int(a, 0, 500)),
 
   IncrementWithReset: increment,

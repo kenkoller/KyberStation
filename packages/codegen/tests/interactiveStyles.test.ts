@@ -14,6 +14,11 @@ const LEDS = 144;
 const FRAME_MS = 10;
 const BLUE: RGB = { r: 0, g: 100, b: 255 };
 
+const ECHO = {
+  baseColor: BLUE, clashColor: BLUE, lockupColor: BLUE, blastColor: BLUE, style: 'echo', ignition: 'standard',
+  retraction: 'standard', ignitionMs: 300, retractionMs: 500, shimmer: 0,
+};
+
 interface Input {
   /** 0-1 */
   swing?: number;
@@ -28,6 +33,10 @@ interface Input {
   strength?: number;
   blast?: boolean;
   lockup?: boolean;
+  /** 0-1 */
+  battery?: number;
+  /** One of the Fett263 prop's special abilities. */
+  ability?: 3 | 4;
 }
 
 /** Every LED of both blades, averaged over the last `average` ms of `script`. */
@@ -56,10 +65,15 @@ function play(style: string, ms: number, script: (t: number) => Input, average =
   const [preview, saber] = [blank(), blank()];
   /** Brightness of the middle LED, frame by frame. */
   const history: Array<{ preview: number; saber: number }> = [];
+  let ability: StyleContext['ability'];
   let [clashCount, blastCount, clashStrength] = [0, 0, 8];
   let frames = 0;
   for (let t = 0; t <= ms; t += FRAME_MS) {
-    const { swing = 0, angle = 0, twist = 0, sound = 0, clash = false, strength = 8, blast = false, lockup = false } = script(t);
+    const { swing = 0, angle = 0, twist = 0, sound = 0, clash = false, strength = 8, blast = false, lockup = false, battery = 1, ability: cast } = script(t);
+    if (cast) {
+      ability = { id: cast, count: (ability?.count ?? 0) + 1 };
+      effects.triggerEffectAt(`EFFECT_USER${cast}`, t, 0);
+    }
     if (clash) {
       clashCount++;
       clashStrength = effects.clashStrength = strength;
@@ -80,13 +94,13 @@ function play(style: string, ms: number, script: (t: number) => Input, average =
         bladeAngle: ((angle + 1) / 2) * PROFFIE_MAX,
         twistAngle: ((twist + 1) / 2) * PROFFIE_MAX,
         soundLevel: sound * PROFFIE_MAX,
-        batteryLevel: PROFFIE_MAX,
+        batteryLevel: battery * PROFFIE_MAX,
         variation: 0,
       },
       effects,
     );
     const context = {
-      time: t, swingSpeed: swing, bladeAngle: angle, twistAngle: twist, soundLevel: sound, batteryLevel: 1, clashCount, blastCount, clashStrength, lockupHeld: lockup, config,
+      time: t, swingSpeed: swing, bladeAngle: angle, twistAngle: twist, soundLevel: sound, batteryLevel: battery, clashCount, blastCount, clashStrength, lockupHeld: lockup, ability, config,
     } as unknown as StyleContext;
     const keep = t > ms - average;
     if (keep) frames++;
@@ -353,6 +367,141 @@ describe('lightPainter', () => {
   it('shows the same dots in both', () => {
     const { preview, saber } = play('lightPainter', 500, () => ({}));
     expect(difference(preview, saber)).toBeLessThan(6);
+  });
+});
+
+describe('twoSpells', () => {
+  /** The blade at `ms`, after casting each spell at the time given. */
+  const at = (ms: number, casts: Record<number, 3 | 4>, average = 150) =>
+    play('twoSpells', ms, (t) => ({ ability: casts[t] }), average);
+
+  it('twist right freezes it, left sets it on fire, and three seconds later both are over', () => {
+    const plain = at(500, {});
+    const ice = at(3200, { 500: 3 });
+    const fire = at(3400, { 500: 4 }, 2400); // flames are random: average them for longer
+    for (const side of ['preview', 'saber'] as const) {
+      const [i, f] = [meanOf(ice[side]), meanOf(fire[side])];
+      expect(i.b).toBeGreaterThan(200);
+      expect(i.g).toBeGreaterThan(140);
+      expect(f.r).toBeGreaterThan(130);
+      expect(f.b).toBeLessThan(40);
+    }
+    for (const spell of [3, 4] as const) {
+      const over = at(4400, { 500: spell });
+      expect(difference(over.preview, plain.preview)).toBeLessThan(12);
+      expect(difference(over.saber, plain.saber)).toBeLessThan(12);
+    }
+    expect(difference(ice.preview, ice.saber)).toBeLessThan(12);
+    const [p, s] = [meanOf(fire.preview), meanOf(fire.saber)];
+    expect(Math.max(Math.abs(p.r - s.r), Math.abs(p.g - s.g), Math.abs(p.b - s.b))).toBeLessThan(40);
+  });
+
+  it('the last spell wins, whichever came first', () => {
+    const iceLast = at(2500, { 500: 4, 1500: 3 });
+    const fireLast = at(2500, { 500: 3, 1500: 4 });
+    for (const side of ['preview', 'saber'] as const) {
+      expect(meanOf(iceLast[side]).b).toBeGreaterThan(200);
+      expect(meanOf(fireLast[side]).b).toBeLessThan(40);
+    }
+  });
+});
+
+describe('fuelGauge', () => {
+  const down = (battery: number) => play('fuelGauge', 2500, (t) => ({ battery, angle: t > 500 ? -1 : 0 }), 300);
+
+  it('is an ordinary blade until it points straight down', () => {
+    const level = play('fuelGauge', 1000, () => ({ battery: 0.1 }), 300);
+    const tilted = play('fuelGauge', 1000, () => ({ battery: 0.1, angle: -0.6 }), 300);
+    for (const blade of [level.preview, level.saber, tilted.preview, tilted.saber]) {
+      expect(meanOf(blade).b).toBeGreaterThan(150);
+    }
+  });
+
+  it.each([0.02, 0.1, 0.35, 0.65, 0.9, 1])('lights the same length and color in both at a charge of %s', (battery) => {
+    const { preview, saber } = down(battery);
+    expect(difference(preview, saber)).toBeLessThan(4);
+    for (const blade of [preview, saber]) {
+      const lit = blade.filter((c) => total(c) > 120).length / LEDS;
+      // Three thin marks don't count as lit.
+      expect(lit).toBeGreaterThan(battery - 0.12);
+      expect(lit).toBeLessThan(battery + 0.03);
+      expect(blade[1]!.g > blade[1]!.r).toBe(battery > 0.625);
+    }
+  });
+
+  it('a nearly empty battery still shows red at the hilt', () => {
+    for (const blade of Object.values(down(0.02)).slice(0, 2) as RGB[][]) {
+      expect(blade[0]!.r).toBeGreaterThan(200);
+      expect(blade[0]!.g).toBeLessThan(20);
+    }
+  });
+});
+
+describe('combo', () => {
+  /** The blade `after` ms after the last of `hits` clashes, `gap` ms apart. */
+  const hit = (hits: number, after: number, gap = 500) =>
+    play('combo', 500 + (hits - 1) * gap + after, (t) => ({
+      clash: t >= 500 && (t - 500) % gap === 0 && (t - 500) / gap < hits,
+    }), 300);
+
+  it('every clash in quick succession is a new color, up to a white crackle', () => {
+    const steps = [0, 1, 2, 3, 4, 5].map((hits) => (hits ? hit(hits, 700) : hit(0, 900)));
+    for (const { preview, saber } of steps) expect(difference(preview, saber)).toBeLessThan(15);
+    for (let i = 1; i < steps.length; i++) {
+      expect(difference(steps[i]!.saber, steps[i - 1]!.saber)).toBeGreaterThan(40);
+    }
+    for (const side of ['preview', 'saber'] as const) {
+      expect(total(meanOf(hit(7, 700)[side]))).toBeGreaterThan(total(meanOf(steps[4]![side])) * 1.2);
+    }
+  });
+
+  it('three seconds without a clash starts it over', () => {
+    const fresh = hit(0, 900);
+    const almost = hit(3, 2900);
+    const over = hit(3, 3700);
+    const again = play('combo', 5600, (t) => ({ clash: [500, 1000, 5000].includes(t) }), 200);
+    const once = hit(1, 700);
+    for (const side of ['preview', 'saber'] as const) {
+      expect(difference(almost[side], fresh[side])).toBeGreaterThan(40);
+      expect(difference(over[side], fresh[side])).toBeLessThan(15);
+      expect(difference(again[side], once[side])).toBeLessThan(15);
+    }
+  });
+});
+
+describe('echo', () => {
+  it('shimmers brightly after a clash, then settles', () => {
+    const at = (ms: number) => play('echo', 500 + ms, (t) => ({ clash: t === 500 }), 200);
+    const [rest, ringing, over] = [at(-100), at(450), at(1000)];
+    for (const side of ['preview', 'saber'] as const) {
+      expect(total(meanOf(ringing[side]))).toBeGreaterThan(total(meanOf(rest[side])) * 1.8);
+      expect(difference(over[side], rest[side])).toBeLessThan(12);
+    }
+    const [p, s] = [meanOf(ringing.preview), meanOf(ringing.saber)];
+    expect(Math.max(Math.abs(p.r - s.r), Math.abs(p.g - s.g), Math.abs(p.b - s.b))).toBeLessThan(25);
+  });
+
+  it.each([200, 1500])('the export lasts as long as a %s ms sound', (soundMs) => {
+    const config = { ...ECHO, ledCount: LEDS } as BladeConfig;
+    const blade = evaluateTemplateString(emitCode(buildAST(config).args[0]!.args[0]!, { minified: true }));
+    const effects = new EffectManager();
+    const light = (from: number, to: number) => {
+      let sum = 0;
+      for (let t = from; t < to; t += FRAME_MS) {
+        blade.run({
+          isOn: true, numLeds: LEDS, timeMs: t, deltaMsF: FRAME_MS, swingSpeed: 0, bladeAngle: PROFFIE_MAX / 2,
+          twistAngle: PROFFIE_MAX / 2, soundLevel: PROFFIE_MAX / 2, batteryLevel: PROFFIE_MAX, variation: 0,
+        }, effects);
+        for (let led = 0; led < LEDS; led++) sum += total(blade.getColor(led));
+      }
+      return sum / (to - from);
+    };
+    const rest = light(0, 200);
+    effects.triggerEffectAt('EFFECT_CLASH', 200, undefined, soundMs);
+    light(200, 250);
+    expect(light(250, 200 + soundMs)).toBeGreaterThan(rest * 1.8);
+    light(200 + soundMs, 500 + soundMs);
+    expect(light(500 + soundMs, 700 + soundMs)).toBeLessThan(rest * 1.15);
   });
 });
 

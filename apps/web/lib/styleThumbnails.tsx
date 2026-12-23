@@ -814,6 +814,51 @@ export const STYLE_THUMBNAILS: Record<string, StyleThumbnailEntry> = {
     ),
   },
 
+  twoSpells: {
+    label: 'Two Spells',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <path d={`M14 ${BLADE_Y} H38 M20 ${BLADE_Y - 9} L32 ${BLADE_Y + 9} M32 ${BLADE_Y - 9} L20 ${BLADE_Y + 9}`} stroke={ACCENT} strokeWidth="2.5" />
+        <path d={`M60 ${BLADE_Y + 5} Q66 ${BLADE_Y - 14} 72 ${BLADE_Y - 2} Q80 ${BLADE_Y - 10} 86 ${BLADE_Y + 5} Z`} fill={ACCENT} />
+      </Svg>
+    ),
+  },
+
+  fuelGauge: {
+    label: 'Fuel Gauge',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <line x1="8" y1={BLADE_Y} x2="60" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
+        <path d={`M29 ${BLADE_Y - 9} V${BLADE_Y + 9} M50 ${BLADE_Y - 9} V${BLADE_Y + 9} M71 ${BLADE_Y - 9} V${BLADE_Y + 9}`} stroke={ACCENT} strokeWidth="1.5" />
+      </Svg>
+    ),
+  },
+
+  combo: {
+    label: 'Combo',
+    thumbnail: (
+      <Svg>
+        {[0.25, 0.4, 0.6, 0.8, 1].map((opacity, i) => (
+          <line key={opacity} x1={8 + i * 17} y1={BLADE_Y} x2={24 + i * 17} y2={BLADE_Y} stroke={ACCENT} strokeWidth={4 + i * 2} opacity={opacity} />
+        ))}
+      </Svg>
+    ),
+  },
+
+  echo: {
+    label: 'Echo',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        {[5, 10, 15].map((r) => (
+          <circle key={r} cx="50" cy={BLADE_Y} r={r} fill="none" stroke={ACCENT} strokeWidth="2" opacity={1.1 - r / 16} />
+        ))}
+      </Svg>
+    ),
+  },
+
   heartbeat: {
     label: 'Heartbeat',
     thumbnail: (
