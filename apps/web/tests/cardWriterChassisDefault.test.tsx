@@ -3,9 +3,8 @@
 // ─── CardWriter — chassis-aware export defaults ───
 //
 // A chassis tagged `recommendedDelivery: 'runtime-presets'` (89sabers
-// V3.9-BT) should open the Card
-// Writer on ProffieOS Runtime (SD card) with the user's colors + style on,
-// and say why. A chassis known not to boot custom firmware also warns on a
+// V3.9-BT) should open the Card Writer on ProffieOS Runtime (SD card) with
+// the user's colors + style on, and say why. A chassis known not to boot custom firmware also warns on a
 // config.h export.
 // Every other case keeps the old default (ProffieOS config.h, factory styles).
 
@@ -71,11 +70,14 @@ describe('CardWriter chassis-aware defaults', () => {
     const chassis = byId('89sabers-v3.9-bt')!;
     const was = chassis.customFirmware;
     chassis.customFirmware = 'fails';
-    setChassis('89sabers-v3.9-bt');
-    render(<CardWriter />);
-    chassis.customFirmware = was;
-    fireEvent.change(boardSelect(), { target: { value: 'proffie' } });
-    expect(screen.getByRole('alert').textContent).toMatch(/doesn.t boot custom firmware/);
+    try {
+      setChassis('89sabers-v3.9-bt');
+      render(<CardWriter />);
+      fireEvent.change(boardSelect(), { target: { value: 'proffie' } });
+      expect(screen.getByRole('alert').textContent).toMatch(/doesn.t boot custom firmware/);
+    } finally {
+      chassis.customFirmware = was;
+    }
   });
 
   it('stock Proffieboard: keeps the config.h default and shows no warning', () => {
