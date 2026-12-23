@@ -213,6 +213,8 @@ describe('styles repaired to match their preview', () => {
       const [p, s] = [meanOf(preview), meanOf(saber)];
       expect(Math.max(Math.abs(p.r - s.r), Math.abs(p.g - s.g), Math.abs(p.b - s.b))).toBeLessThan(55);
     },
+    // Ten simulated seconds per style: over 5 s of real time on a busy machine.
+    30_000,
   );
 
   it('painted puts every region where it was painted', () => {
