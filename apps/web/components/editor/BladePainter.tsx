@@ -189,7 +189,7 @@ export function BladePainter() {
     >
       <div className="flex items-center justify-between">
         <h4 className="text-ui-sm text-text-muted uppercase tracking-wider">Blade Painter</h4>
-        <span className="text-ui-xs text-text-muted/60">{positions.length} region{positions.length !== 1 ? 's' : ''}</span>
+        <span className="text-ui-xs text-text-muted">{positions.length} region{positions.length !== 1 ? 's' : ''}</span>
       </div>
 
       {/* Quick-start templates */}
@@ -338,7 +338,7 @@ export function BladePainter() {
           className="w-16"
         />
         <span className="font-mono">{Math.round(brushWidth * 100)}%</span>
-        <span className="text-text-muted/50 ml-auto">Click strip to paint</span>
+        <span className="text-text-muted ml-auto">Click strip to paint</span>
       </div>
     </div>
   );

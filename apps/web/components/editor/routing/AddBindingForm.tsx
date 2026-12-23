@@ -271,7 +271,7 @@ export function AddBindingForm() {
           ))}
         </select>
 
-        <label htmlFor="binding-combinator" className="text-ui-xs font-mono uppercase text-text-muted">
+        <label htmlFor="binding-combinator" className="text-ui-xs font-mono uppercase text-text-muted [overflow-wrap:anywhere]">
           Combinator
         </label>
         <select

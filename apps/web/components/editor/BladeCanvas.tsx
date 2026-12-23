@@ -312,10 +312,10 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
   // Compact strip mode: shorter design space with blade near top
   const layoutRef = useRef({
     designH: compact ? 240 : DESIGN_H,
-    bladeY: compact ? 60 : BLADE_Y,
-    stripY: compact ? 130 : STRIP_Y,
-    graphTopY: compact ? 148 : GRAPH_TOP_Y,
-    graphBotY: compact ? 230 : GRAPH_BOT_Y,
+    bladeY: compact ? 120 : BLADE_Y,
+    stripY: STRIP_Y,
+    graphTopY: GRAPH_TOP_Y,
+    graphBotY: GRAPH_BOT_Y,
   });
 
   const config = useBladeStore((s) => s.config);
@@ -2214,7 +2214,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       // Blade runs left→right in this branch (hilt at design-space
       // BLADE_START, tip at BLADE_START+BLADE_LEN*bladeLength scale).
       // Vertical centre is `layoutRef.current.bladeY`, which already
-      // accounts for compact mode (60 vs 300). getScale() returns the
+      // accounts for compact mode (120 vs 300). getScale() returns the
       // DPR-adjusted design→screen scale. We compute screen-space
       // coordinates and stash them so pointerToBladePosition (which is
       // mode-agnostic) can project clicks onto the hilt→tip line.
@@ -2248,7 +2248,8 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       }
 
 
-      if (viewMode === 'blade' && !panelMode && !mobileFullscreen && analyzeMode) {
+      // Phone and tablet show the strip and graphs under the canvas instead.
+      if (viewMode === 'blade' && !panelMode && !mobileFullscreen && !compact && analyzeMode) {
         drawInlineStrip(ctx, engine);
         drawRGBGraph(ctx, engine);
       }
@@ -2377,14 +2378,14 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
 
   // ─── Config bar content (reusable for both layouts) ───
   const configBar = (
-    <div className="flex flex-wrap items-center gap-2 desktop:gap-3 px-2 py-1.5 bg-bg-secondary/50 rounded-md border border-border-subtle text-ui-sm shrink-0">
+    <div className="grid grid-cols-4 items-center gap-2 px-2 py-1.5 bg-bg-secondary/50 rounded-md border border-border-subtle text-ui-sm shrink-0">
       {/* Topology */}
-      <label className="flex items-center gap-1">
+      <label className="flex min-w-0 items-center gap-1.5">
         <span className="text-text-muted">Type</span>
         <select
           value={topology.presetId}
           onChange={(e) => handleTopologyChange(e.target.value)}
-          className="touch-target bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
+          className="touch-target min-w-0 flex-1 bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
         >
           {TOPOLOGY_OPTIONS.map((t) => (
             <option key={t.id} value={t.id}>{t.label}</option>
@@ -2393,12 +2394,12 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       </label>
 
       {/* Hilt Style */}
-      <label className="flex items-center gap-1">
+      <label className="flex min-w-0 items-center gap-1.5">
         <span className="text-text-muted">Hilt</span>
         <select
           value={hiltStyle}
           onChange={(e) => setHiltStyle(e.target.value)}
-          className="touch-target bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
+          className="touch-target min-w-0 flex-1 bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
         >
           {HILT_STYLES.map((h) => (
             <option key={h.id} value={h.id}>{h.label}</option>
@@ -2407,12 +2408,12 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       </label>
 
       {/* Strip Type */}
-      <label className="flex items-center gap-1">
+      <label className="flex min-w-0 items-center gap-1.5">
         <span className="text-text-muted">Strip</span>
         <select
           value={stripType}
           onChange={(e) => setStripType(e.target.value)}
-          className="touch-target bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
+          className="touch-target min-w-0 flex-1 bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
         >
           {STRIP_TYPES.map((s) => (
             <option key={s.id} value={s.id}>{s.label}</option>
@@ -2421,12 +2422,12 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       </label>
 
       {/* Blade Length */}
-      <label className="flex items-center gap-1">
+      <label className="flex min-w-0 items-center gap-1.5">
         <span className="text-text-muted">Blade</span>
         <select
           value={bladeLength}
           onChange={(e) => handleBladeLengthChange(Number(e.target.value))}
-          className="touch-target bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
+          className="touch-target min-w-0 flex-1 bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
         >
           {BLADE_LENGTHS.map((b) => (
             <option key={b.inches} value={b.inches}>{b.label}</option>
@@ -2435,12 +2436,12 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       </label>
 
       {/* Blade Diameter */}
-      <label className="flex items-center gap-1">
+      <label className="flex min-w-0 items-center gap-1.5">
         <span className="text-text-muted">Dia</span>
         <select
           value={bladeDiameter}
           onChange={(e) => setBladeDiameter(Number(e.target.value))}
-          className="touch-target bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
+          className="touch-target min-w-0 flex-1 bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
         >
           {BLADE_DIAMETERS.map((d) => (
             <option key={d.inches} value={d.inches}>{d.label}</option>
@@ -2449,12 +2450,12 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       </label>
 
       {/* Diffusion Type */}
-      <label className="flex items-center gap-1">
+      <label className="flex min-w-0 items-center gap-1.5">
         <span className="text-text-muted">Tube</span>
         <select
           value={diffusionType}
           onChange={(e) => setDiffusionType(e.target.value)}
-          className="touch-target bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
+          className="touch-target min-w-0 flex-1 bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
         >
           {DIFFUSION_TYPES.map((d) => (
             <option key={d.id} value={d.id}>{d.label}</option>
@@ -2463,6 +2464,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       </label>
 
       {/* LED Count + Grid toggle */}
+      <div className="col-start-4 flex items-center justify-between gap-2">
       <span className="text-text-muted">{config.ledCount} LEDs</span>
       <button
         onClick={toggleShowGrid}
@@ -2477,6 +2479,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       >
         Grid
       </button>
+      </div>
     </div>
   );
 

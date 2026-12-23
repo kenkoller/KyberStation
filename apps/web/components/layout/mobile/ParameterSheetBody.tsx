@@ -71,7 +71,7 @@ export function ParameterSheetBody({
       >
         <label
           htmlFor={inputId}
-          className="text-[10px] font-mono uppercase tracking-[0.12em] text-text-secondary"
+          className="text-ui-xs font-mono uppercase tracking-[0.12em] text-text-secondary"
         >
           Value
         </label>
@@ -135,7 +135,7 @@ export function ParameterSheetBody({
       </div>
 
       {/* ── Range readouts ──────────────────────────────────── */}
-      <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.1em] text-text-muted">
+      <div className="flex items-center justify-between text-ui-xs font-mono uppercase tracking-[0.1em] text-text-muted">
         <span>
           Min ·{' '}
           <span className="text-text-secondary">
@@ -158,14 +158,14 @@ export function ParameterSheetBody({
         data-parameter-sheet-modulation
       >
         <div className="flex items-center justify-between mb-2">
-          <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-text-secondary">
+          <span className="text-ui-xs font-mono uppercase tracking-[0.12em] text-text-secondary">
             Modulation
           </span>
-          <span className="text-[9px] font-mono uppercase tracking-[0.1em] text-text-muted">
+          <span className="text-ui-xs font-mono uppercase tracking-[0.1em] text-text-muted">
             v1.1
           </span>
         </div>
-        <p className="text-[11px] text-text-muted leading-relaxed">
+        <p className="text-ui-xs text-text-muted leading-relaxed">
           Bind a modulator (Swing · Sound · Time · Battery · Clash) to drive
           this parameter automatically. Available in v1.1 once the routing
           surface migrates to the mobile shell.

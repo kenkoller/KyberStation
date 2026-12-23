@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { getThemeById } from '@/lib/canvasThemes';
 import { getThemeExtended } from '@/lib/themeDefinitions';
+import { readableOn } from '@/lib/readableOn';
 import { useUIStore } from '@/stores/uiStore';
 
 // CSS class groups that must be mutually exclusive — we remove the whole set
@@ -74,8 +75,8 @@ export function useThemeApplier() {
     s.setProperty('--accent', ui.accent);
     s.setProperty('--accent-warm', ui.accentWarm);
     s.setProperty('--text-primary', ui.textPrimary);
-    s.setProperty('--text-secondary', ui.textSecondary);
-    s.setProperty('--text-muted', ui.textMuted);
+    s.setProperty('--text-secondary', readableOn(ui.bgCard, ui.textSecondary, 7));
+    s.setProperty('--text-muted', readableOn(ui.bgCard, ui.textMuted, 5));
 
     // Full-value colors (rgba with baked-in alpha, used as-is)
     s.setProperty('--accent-dim', ui.accentDim);

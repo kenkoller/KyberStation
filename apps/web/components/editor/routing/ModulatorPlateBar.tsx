@@ -154,7 +154,7 @@ export function ModulatorPlateBar() {
   // Gate: board must support modulation.
   if (!canBoardModulate(boardId)) {
     return (
-      <div className="p-3 text-ui-xs text-text-muted/70 text-center">
+      <div className="p-3 text-ui-xs text-text-muted text-center">
         Modulation not supported on this board. Pick a Proffie V3.9 or
         Golden Harvest V3 to unlock routing.
       </div>
@@ -169,9 +169,9 @@ export function ModulatorPlateBar() {
 
   return (
     <div className="space-y-3" role="toolbar" aria-label="Modulator plates">
-      <p className="text-ui-xs text-text-muted/80 leading-snug">
+      <p className="text-ui-xs text-text-muted leading-snug">
         Drag a modulator onto any numeric parameter to wire it up — or
-        click to arm, then click the parameter. Press <kbd className="font-mono text-[10px] px-1 rounded bg-bg-deep border border-border-subtle">Esc</kbd> to cancel.
+        click to arm, then click the parameter. Press <kbd className="font-mono text-ui-xs px-1 rounded bg-bg-deep border border-border-subtle">Esc</kbd> to cancel.
       </p>
       {MODULATOR_CATEGORIES.map((category) => {
         const categoryPlates = category.modulatorIds
@@ -192,7 +192,7 @@ export function ModulatorPlateBar() {
           >
             <h5
               id={`modulator-category-${category.id}-label`}
-              className="font-mono uppercase text-[10px] tracking-[0.14em] text-text-muted/70 px-0.5"
+              className="font-mono uppercase text-ui-xs tracking-[0.14em] text-text-muted px-0.5"
               title={category.description}
             >
               {category.label}
@@ -343,7 +343,7 @@ function ModulatorPlate({ descriptor, armed, onClick }: ModulatorPlateProps) {
           {name}
         </span>
         <span
-          className="text-[9px] font-mono uppercase tracking-wider"
+          className="text-ui-xs font-mono uppercase tracking-wider"
           style={{ color, opacity: showReciprocal ? 1 : 0.7 }}
           aria-hidden="true"
         >

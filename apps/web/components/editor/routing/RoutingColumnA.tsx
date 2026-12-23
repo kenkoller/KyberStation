@@ -231,7 +231,7 @@ function BindingRowCondensed({
       </span>
 
       {/* Arrow */}
-      <span className="text-text-muted/60 text-ui-xs shrink-0" aria-hidden="true">
+      <span className="text-text-muted text-ui-xs shrink-0" aria-hidden="true">
         →
       </span>
 
@@ -261,7 +261,7 @@ function BindingRowCondensed({
           e.stopPropagation();
           onToggleBypass();
         }}
-        className="shrink-0 w-5 h-5 rounded border flex items-center justify-center text-[9px] font-mono transition-colors"
+        className="shrink-0 w-5 h-5 rounded border flex items-center justify-center text-ui-xs font-mono transition-colors"
         style={{
           color: isBypassed ? 'rgb(var(--status-warn))' : 'rgb(var(--text-muted))',
           background: isBypassed ? 'rgba(var(--status-warn), 0.15)' : 'transparent',
@@ -283,7 +283,7 @@ function BindingRowCondensed({
           e.stopPropagation();
           onRemove();
         }}
-        className="shrink-0 w-4 h-4 text-text-muted/50 hover:text-red-400 transition-colors text-ui-sm leading-none"
+        className="shrink-0 w-4 h-4 text-text-muted hover:text-red-400 transition-colors text-ui-sm leading-none"
         title="Remove binding"
         aria-label="Remove binding"
       >

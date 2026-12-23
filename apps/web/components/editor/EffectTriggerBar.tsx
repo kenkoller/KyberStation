@@ -45,7 +45,7 @@ export function EffectTriggerBar({ onTrigger, vertical, compact }: EffectTrigger
                 onClick={() => onTrigger(effect.type)}
                 disabled={!isOn}
                 aria-label={`Trigger ${effect.label} effect (${effect.key})`}
-                className={`px-1.5 py-0 rounded text-[11px] leading-tight font-medium transition-all border ${
+                className={`px-1.5 py-0 rounded text-ui-xs leading-tight font-medium transition-all border ${
                   isOn
                     ? 'bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-accent-border hover:bg-accent-dim active:scale-95'
                     : 'bg-bg-deep border-border-subtle text-text-muted cursor-not-allowed opacity-50'

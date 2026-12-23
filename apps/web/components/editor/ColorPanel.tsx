@@ -393,7 +393,7 @@ export function ColorPanel() {
               maxLength={7}
               spellCheck={false}
               aria-label={`Hex color for ${effectiveChannel}`}
-              className="w-20 px-1.5 py-0.5 rounded text-ui-xs font-mono bg-bg-deep border border-border-subtle text-text-secondary focus:border-accent focus:text-accent focus:outline-none transition-colors"
+              className="w-20 min-h-6 px-1.5 py-0.5 rounded text-ui-xs font-mono bg-bg-deep border border-border-subtle text-text-secondary focus:border-accent focus:text-accent focus:outline-none transition-colors"
             />
           </div>
           <div className="text-ui-sm text-accent italic leading-tight">

@@ -55,7 +55,7 @@ export function MarketingHeader({ active }: MarketingHeaderProps) {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? 'page' : undefined}
-                className="font-sans text-[13px] tracking-[0.12em] uppercase transition-colors"
+                className="inline-flex min-h-6 items-center font-sans text-[13px] tracking-[0.12em] uppercase transition-colors"
                 style={{
                   color: isActive
                     ? 'rgb(var(--accent))'

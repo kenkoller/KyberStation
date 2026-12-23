@@ -158,7 +158,7 @@ export function ColorColumnA(): JSX.Element {
                 >
                   {preset.label}
                 </div>
-                <div className="text-ui-xs text-text-muted truncate font-mono">
+                <div className="text-ui-xs text-text-muted line-clamp-2 font-mono">
                   Rgb&lt;{preset.color.r},{preset.color.g},{preset.color.b}&gt;
                 </div>
               </div>

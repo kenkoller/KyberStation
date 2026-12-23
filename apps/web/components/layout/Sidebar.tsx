@@ -197,7 +197,7 @@ export function Sidebar({ className, style }: SidebarProps) {
                           {section.label}
                           {section.beta && (
                             <span
-                              className="ml-1.5 text-[8px] tracking-wider"
+                              className="ml-1.5 text-ui-xs tracking-wider"
                               style={{ color: 'rgb(var(--status-magenta))' }}
                             >
                               BETA

@@ -105,7 +105,7 @@ export function EngineOnlyWarningModal() {
                 className="uppercase tracking-[0.08em] shrink-0"
                 style={{
                   color: 'rgb(var(--status-warn))',
-                  fontSize: '0.7rem',
+                  fontSize: '0.75rem',
                   border: '1px solid rgb(var(--status-warn) / 0.4)',
                   padding: '1px 6px',
                   borderRadius: '2px',

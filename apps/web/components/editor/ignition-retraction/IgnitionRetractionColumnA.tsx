@@ -176,7 +176,7 @@ export function IgnitionRetractionColumnA({
                 >
                   {style.label}
                 </div>
-                <div className="text-ui-xs text-text-muted truncate">
+                <div className="text-ui-xs text-text-muted line-clamp-2">
                   {style.desc}
                 </div>
               </div>

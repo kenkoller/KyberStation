@@ -911,7 +911,7 @@ export default function DocsPage() {
       <header className="sticky top-0 z-10 border-b border-border-subtle bg-bg-secondary/90 backdrop-blur-sm">
         <div className="max-w-5xl mx-auto px-6 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link href="/editor" className="text-accent hover:text-accent-warm transition-colors text-ui-sm">
+            <Link href="/editor" className="inline-flex min-h-6 items-center text-accent hover:text-accent-warm transition-colors text-ui-sm">
               &larr; Editor
             </Link>
             <h1 className="font-cinematic text-ui-sm font-bold tracking-[0.15em]">

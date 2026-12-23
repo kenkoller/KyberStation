@@ -197,7 +197,7 @@ export function CommandPalette() {
           <span
             className="font-mono"
             style={{
-              fontSize: 10,
+              fontSize: 12,
               color: 'rgb(var(--accent))',
               padding: '2px 7px',
               border: '1px solid rgb(var(--accent) / 0.35)',
@@ -239,7 +239,7 @@ export function CommandPalette() {
           <span
             className="font-mono"
             style={{
-              fontSize: 10,
+              fontSize: 12,
               color: 'rgb(var(--text-muted))',
               letterSpacing: '0.1em',
               whiteSpace: 'nowrap',
@@ -267,7 +267,7 @@ export function CommandPalette() {
                 padding: 24,
                 textAlign: 'center',
                 color: 'rgb(var(--text-muted))',
-                fontSize: 11,
+                fontSize: 12,
               }}
             >
               No commands match
@@ -293,7 +293,7 @@ export function CommandPalette() {
             padding: '0 14px',
             height: 28,
             borderTop: '1px solid rgb(var(--border-subtle) / 1)',
-            fontSize: 10,
+            fontSize: 12,
             color: 'rgb(var(--text-muted))',
             letterSpacing: '0.02em',
             background: 'rgb(var(--bg-primary))',
@@ -340,7 +340,7 @@ function CommandRows({
             className="font-mono"
             style={{
               padding: '8px 10px 4px',
-              fontSize: 9.5,
+              fontSize: 12.5,
               color: 'rgb(var(--text-muted))',
               letterSpacing: '0.14em',
               textTransform: 'uppercase',
@@ -387,7 +387,7 @@ function CommandRows({
                 <div
                   className="font-mono"
                   style={{
-                    fontSize: 11,
+                    fontSize: 12,
                     color: active
                       ? 'rgb(var(--accent))'
                       : 'rgb(var(--text-muted))',
@@ -412,7 +412,7 @@ function CommandRows({
                     <div
                       className="font-mono"
                       style={{
-                        fontSize: 10.5,
+                        fontSize: 12.5,
                         color: 'rgb(var(--text-muted))',
                         letterSpacing: '0.02em',
                         overflow: 'hidden',
@@ -429,7 +429,7 @@ function CommandRows({
                   <span
                     className="font-mono"
                     style={{
-                      fontSize: 10,
+                      fontSize: 12,
                       color: 'rgb(var(--text-muted))',
                       padding: '1px 6px',
                       border: '1px solid rgb(var(--border-subtle) / 1)',
@@ -462,7 +462,7 @@ function FooterChord({ glyph, label }: { glyph: string; label: string }) {
       <kbd
         className="font-mono"
         style={{
-          fontSize: 9.5,
+          fontSize: 12.5,
           color: 'rgb(var(--text-secondary))',
           padding: '1px 4px',
           border: '1px solid rgb(var(--border-subtle) / 1)',

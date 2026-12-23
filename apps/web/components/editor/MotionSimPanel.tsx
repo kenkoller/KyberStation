@@ -95,7 +95,7 @@ export function MotionSimPanel() {
               role="switch"
               aria-checked={motionSim.autoSwing}
               aria-label="Toggle auto-swing"
-              className={`relative w-10 h-5 rounded-full transition-colors ${
+              className={`relative after:absolute after:-inset-1 w-10 h-5 rounded-full transition-colors ${
                 motionSim.autoSwing ? 'bg-accent' : 'bg-bg-deep border border-border-subtle'
               }`}
             >
@@ -119,7 +119,7 @@ export function MotionSimPanel() {
               role="switch"
               aria-checked={motionSim.autoDuel}
               aria-label="Toggle auto-duel"
-              className={`relative w-10 h-5 rounded-full transition-colors ${
+              className={`relative after:absolute after:-inset-1 w-10 h-5 rounded-full transition-colors ${
                 motionSim.autoDuel ? 'bg-accent' : 'bg-bg-deep border border-border-subtle'
               }`}
             >

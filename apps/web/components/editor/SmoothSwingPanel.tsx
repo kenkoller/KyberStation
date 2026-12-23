@@ -246,7 +246,7 @@ function CrossfadeViz({ config }: CrossfadeVizProps) {
         {active ? (
           <span className="text-ui-xs font-mono text-accent-secondary">ACTIVE</span>
         ) : (
-          <span className="text-ui-xs font-mono text-text-muted/50">SILENT</span>
+          <span className="text-ui-xs font-mono text-text-muted">SILENT</span>
         )}
       </div>
 
@@ -276,7 +276,7 @@ function CrossfadeViz({ config }: CrossfadeVizProps) {
         {/* Silent fill */}
         {!active && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-ui-xs font-mono text-text-muted/50">below threshold</span>
+            <span className="text-ui-xs font-mono text-text-muted">below threshold</span>
           </div>
         )}
       </div>
@@ -345,7 +345,7 @@ function CrossfadeViz({ config }: CrossfadeVizProps) {
           />
         </div>
 
-        <div className="flex items-center gap-3 mt-1 text-ui-xs font-mono text-text-muted/60">
+        <div className="flex items-center gap-3 mt-1 text-ui-xs font-mono text-text-muted">
           <span className="flex items-center gap-1">
             <span
               className="inline-block w-1.5 h-1.5"

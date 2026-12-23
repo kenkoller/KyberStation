@@ -495,12 +495,12 @@ function ChassisFlashWarning({
           <button
             type="button"
             onClick={onOpenCardWriter}
-            className="px-3 py-1.5 rounded text-ui-xs font-medium bg-accent text-white hover:bg-accent/90"
+            className="px-3 py-1.5 rounded text-ui-xs font-medium bg-accent text-bg-deep hover:bg-accent/90"
           >
             Open Card Writer (SD card)
           </button>
         )}
-        <label className="flex items-start gap-2 text-ui-xs text-text-primary cursor-pointer">
+        <label className="flex min-h-6 items-start gap-2 text-ui-xs text-text-primary cursor-pointer">
           <input
             type="checkbox"
             checked={acked}
@@ -607,10 +607,9 @@ function DisclaimerCard({
         }}
       >
         <p
-          className="text-ui-xs font-semibold mb-2"
-          style={{ color: 'rgb(var(--status-error))' }}
+          className="text-ui-xs font-semibold mb-2 text-text-primary"
         >
-          89sabers V3.9-BT owners — please read
+          ⚠ 89sabers V3.9-BT owners — please read
         </p>
         <p className="text-ui-xs text-text-primary leading-relaxed mb-2">
           Custom firmware works on the 89sabers V3.9-BT. It was confirmed on 2026-12-23
@@ -636,7 +635,7 @@ function DisclaimerCard({
           <button
             type="button"
             onClick={onOpenCardWriter}
-            className="mt-2 px-3 py-1.5 rounded text-ui-xs font-medium bg-accent text-white hover:bg-accent/90"
+            className="mt-2 px-3 py-1.5 rounded text-ui-xs font-medium bg-accent text-bg-deep hover:bg-accent/90"
           >
             Open Card Writer (SD card)
           </button>
@@ -668,7 +667,7 @@ function DisclaimerCard({
       </div>
 
       <div className="space-y-2 mb-3">
-        <label className="flex items-start gap-2 text-ui-xs text-text-primary cursor-pointer">
+        <label className="flex min-h-6 items-start gap-2 text-ui-xs text-text-primary cursor-pointer">
           <input
             type="checkbox"
             checked={acks.responsibility}
@@ -681,7 +680,7 @@ function DisclaimerCard({
           </span>
         </label>
 
-        <label className="flex items-start gap-2 text-ui-xs text-text-primary cursor-pointer">
+        <label className="flex min-h-6 items-start gap-2 text-ui-xs text-text-primary cursor-pointer">
           <input
             type="checkbox"
             checked={acks.backup}
@@ -695,7 +694,7 @@ function DisclaimerCard({
           </span>
         </label>
 
-        <label className="flex items-start gap-2 text-ui-xs text-text-primary cursor-pointer">
+        <label className="flex min-h-6 items-start gap-2 text-ui-xs text-text-primary cursor-pointer">
           <input
             type="checkbox"
             checked={acks.recovery}
@@ -714,7 +713,7 @@ function DisclaimerCard({
         onClick={onAck}
         disabled={!allChecked}
         className="px-4 py-2 rounded text-ui-sm font-medium transition-colors
-          bg-accent text-white hover:bg-accent/90
+          bg-accent text-bg-deep hover:bg-accent/90
           disabled:bg-bg-surface disabled:text-text-muted disabled:cursor-not-allowed"
       >
         Proceed
@@ -845,7 +844,7 @@ function ConnectButton({ onClick, disabled = false }: { onClick: () => void; dis
       onClick={onClick}
       disabled={disabled}
       className="w-full px-4 py-3 rounded text-ui-sm font-medium transition-colors
-        bg-accent text-white hover:bg-accent/90
+        bg-accent text-bg-deep hover:bg-accent/90
         disabled:bg-bg-surface disabled:text-text-muted disabled:cursor-not-allowed"
     >
       Connect Proffieboard (DFU mode)
@@ -914,7 +913,7 @@ function ConnectedActions({
           type="button"
           onClick={onFlash}
           className="flex-1 px-4 py-2 rounded text-ui-sm font-medium transition-colors
-            bg-accent text-white hover:bg-accent/90"
+            bg-accent text-bg-deep hover:bg-accent/90"
         >
           {dryRun ? 'Run dry run' : 'Flash firmware'}
         </button>

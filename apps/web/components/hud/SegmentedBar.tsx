@@ -50,7 +50,7 @@ export function SegmentedBar({
           <span
             style={{
               fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace",
-              fontSize: 9,
+              fontSize: 12,
               color: 'rgb(var(--text-secondary))',
               textTransform: 'uppercase',
               letterSpacing: '0.05em',
@@ -61,7 +61,7 @@ export function SegmentedBar({
           <span
             style={{
               fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace",
-              fontSize: 9,
+              fontSize: 12,
               color: 'rgb(var(--text-muted))',
             }}
           >

@@ -130,7 +130,7 @@ export function GalleryColumnA({
           value={filters.search}
           onChange={(e) => update('search', e.target.value)}
           placeholder={`Search ${ALL_PRESETS.length} presets…`}
-          className="w-full bg-bg-surface border border-border-subtle rounded px-2 py-1 text-ui-xs font-mono placeholder:text-text-muted/60 focus:border-accent-border outline-none"
+          className="w-full bg-bg-surface border border-border-subtle rounded px-2 py-1 text-ui-xs font-mono placeholder:text-text-muted focus:border-accent-border outline-none"
           aria-label="Search presets"
         />
 
@@ -274,10 +274,10 @@ export function GalleryColumnA({
           data-testid="my-presets-section"
         >
           <div className="px-3 py-2 flex items-center justify-between bg-bg-deep/30">
-            <span className="font-mono uppercase text-[10px] text-text-muted tracking-[0.10em]">
+            <span className="font-mono uppercase text-ui-xs text-text-muted tracking-[0.10em]">
               My Presets
             </span>
-            <span className="text-[10px] font-mono text-text-muted tabular-nums">
+            <span className="text-ui-xs font-mono text-text-muted tabular-nums">
               {isLoadingPresets ? '...' : userPresets.length}
             </span>
           </div>
@@ -369,7 +369,7 @@ function FilterRow<T extends string>({
       {/* w-14 (56px) gives 5–6 char labels ("COLOR" / "STYLE" / "SOURCE") room
           to breathe — w-10 (40px) was too tight for the 0.10em letter-spacing
           and label text bled into the first toggle pill (Bug fix 2026-04-30). */}
-      <span className="font-mono uppercase text-[9px] text-text-muted tracking-[0.10em] w-14 shrink-0">
+      <span className="font-mono uppercase text-ui-xs text-text-muted tracking-[0.10em] w-14 shrink-0">
         {label}
       </span>
       {options.map((opt) => {
@@ -381,7 +381,7 @@ function FilterRow<T extends string>({
             onClick={() => onChange(opt.id)}
             aria-pressed={active}
             className={[
-              'px-1.5 py-0.5 rounded text-[10px] font-mono uppercase tracking-[0.06em]',
+              'px-1.5 py-0.5 rounded text-ui-xs font-mono uppercase tracking-[0.06em]',
               'border transition-colors',
               active
                 ? 'border-accent-border text-accent bg-accent-dim/30'
@@ -446,7 +446,7 @@ function PresetRow({
           {preset.name}
         </div>
         <div
-          className="text-[10px] text-text-muted truncate"
+          className="text-ui-xs text-text-muted truncate"
           title={preset.character}
         >
           {preset.character}
@@ -520,7 +520,7 @@ function UserPresetRow({
         aria-label={`Delete "${preset.name}"`}
         data-testid={`delete-user-preset-${preset.id}`}
       >
-        <span aria-hidden="true" className="text-[10px]">
+        <span aria-hidden="true" className="text-ui-xs">
           x
         </span>
       </button>

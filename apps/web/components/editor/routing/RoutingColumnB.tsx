@@ -198,7 +198,7 @@ function EditBindingView({ binding }: EditBindingViewProps): JSX.Element {
           >
             {sourceName}
           </span>
-          <span className="text-text-muted/60 text-ui-sm leading-none" aria-hidden="true">
+          <span className="text-text-muted text-ui-sm leading-none" aria-hidden="true">
             →
           </span>
           <span className="font-mono uppercase text-ui-sm leading-none tracking-wider text-text-primary">
@@ -277,7 +277,7 @@ function EditBindingView({ binding }: EditBindingViewProps): JSX.Element {
                 </span>
               </div>
               <code
-                className="block font-mono text-text-secondary text-[11px] break-all"
+                className="block font-mono text-text-secondary text-ui-xs break-all"
                 title={binding.expression?.source ?? ''}
               >
                 {binding.expression?.source ?? '(opaque AST)'}
@@ -285,7 +285,7 @@ function EditBindingView({ binding }: EditBindingViewProps): JSX.Element {
               <button
                 type="button"
                 onClick={() => setShowExpressionEditor((v) => !v)}
-                className="mt-2 px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider border transition-colors"
+                className="mt-2 px-2 py-0.5 rounded text-ui-xs font-mono uppercase tracking-wider border transition-colors"
                 style={
                   showExpressionEditor
                     ? {
@@ -392,7 +392,7 @@ function EditBindingView({ binding }: EditBindingViewProps): JSX.Element {
               </option>
             ))}
           </select>
-          <p className="text-[10px] text-text-muted mt-1 leading-relaxed">
+          <p className="text-ui-xs text-text-muted mt-1 leading-relaxed">
             <span className="font-mono">add</span> blends modulation onto the
             slider value. <span className="font-mono">replace</span> overrides
             it entirely. <span className="font-mono">multiply</span> /{' '}
@@ -436,7 +436,7 @@ function EditBindingView({ binding }: EditBindingViewProps): JSX.Element {
           <p className="text-ui-xs font-mono uppercase tracking-wider text-text-muted">
             Live signal viz
           </p>
-          <p className="text-[10px] text-text-muted/70 leading-relaxed mt-0.5">
+          <p className="text-ui-xs text-text-muted leading-relaxed mt-0.5">
             Source × combinator → target trace ships in v1.2. The engine
             already computes this per-frame; the visualization is wiring,
             not new math.

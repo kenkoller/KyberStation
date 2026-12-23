@@ -242,7 +242,7 @@ export function HardwarePanel(): JSX.Element {
                     <span>{t.label}</span>
                     {t.beta && (
                       <span
-                        className="text-[8px] tracking-wider font-mono"
+                        className="text-ui-xs tracking-wider font-mono"
                         style={{ color: 'rgb(var(--status-magenta))' }}
                         aria-label="Beta feature"
                       >
@@ -640,7 +640,7 @@ export function HardwarePanel(): JSX.Element {
           data-testid="hw-battery-spec"
         >
           <div>
-            <div className="text-text-muted/60 uppercase tracking-wider font-mono mb-0.5">
+            <div className="text-text-muted uppercase tracking-wider font-mono mb-0.5">
               Capacity
             </div>
             <div className="text-text-secondary font-mono tabular-nums">
@@ -648,7 +648,7 @@ export function HardwarePanel(): JSX.Element {
             </div>
           </div>
           <div>
-            <div className="text-text-muted/60 uppercase tracking-wider font-mono mb-0.5">
+            <div className="text-text-muted uppercase tracking-wider font-mono mb-0.5">
               Max A
             </div>
             <div className="text-text-secondary font-mono tabular-nums">
@@ -656,7 +656,7 @@ export function HardwarePanel(): JSX.Element {
             </div>
           </div>
           <div>
-            <div className="text-text-muted/60 uppercase tracking-wider font-mono mb-0.5">
+            <div className="text-text-muted uppercase tracking-wider font-mono mb-0.5">
               Voltage
             </div>
             <div className="text-text-secondary font-mono tabular-nums">
@@ -665,7 +665,7 @@ export function HardwarePanel(): JSX.Element {
           </div>
         </div>
         {battery.notes && (
-          <div className="text-ui-xs text-text-muted/80 mt-1 leading-snug">
+          <div className="text-ui-xs text-text-muted mt-1 leading-snug">
             {battery.notes}
           </div>
         )}

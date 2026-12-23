@@ -18,8 +18,6 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ShiftLightRail } from '@/components/layout/ShiftLightRail';
-import { AppPerfStrip } from '@/components/layout/AppPerfStrip';
 import { DataTicker } from '@/components/hud/DataTicker';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
 import { useTickerStore } from '@/stores/tickerStore';
@@ -43,10 +41,6 @@ export function GalleryPage() {
         <h1 className="sr-only">Preset gallery</h1>
         {galleryView === 'grid' ? <GalleryGridView /> : <GalleryAB />}
       </main>
-
-      {/* Footer chrome — same as /editor for visual continuity. */}
-      <ShiftLightRail engineRef={{ current: null }} />
-      <AppPerfStrip />
       {showTicker && (
         <div
           className="shrink-0 border-t border-border-subtle bg-bg-deep/60 overflow-hidden"
@@ -112,12 +106,12 @@ function GalleryHeader() {
   };
 
   return (
-    <header className="flex items-center justify-between px-6 py-3 bg-bg-secondary/60 border-b border-border-subtle shrink-0">
+    <header className="flex items-center justify-between px-3 tablet:px-6 desktop:px-6 py-3 bg-bg-secondary/60 border-b border-border-subtle shrink-0">
       <div className="flex items-center gap-8">
-        <Link href="/" className="font-orbitron uppercase text-text-primary tracking-[0.18em] text-ui-base">
+        <Link href="/" className="font-orbitron uppercase inline-flex min-h-6 items-center text-text-primary tracking-[0.18em] text-ui-base">
           KYBER<span className="text-accent">STATION</span>
         </Link>
-        <nav className="flex items-center gap-1" aria-label="Top-level navigation">
+        <nav className="phone:hidden flex items-center gap-1" aria-label="Top-level navigation">
           <button type="button" onClick={goEditor('design')} className={headerNavLinkClass(false)}>
             Design
           </button>
@@ -132,7 +126,7 @@ function GalleryHeader() {
       </div>
       <div className="flex items-center gap-4">
         <GalleryViewToggle current={galleryView} onChange={setGalleryView} />
-        <div className="font-mono uppercase text-ui-xs text-text-muted tracking-[0.12em]">
+        <div className="phone:hidden font-mono uppercase text-ui-xs text-text-muted tracking-[0.12em]">
           Preset Library
         </div>
       </div>

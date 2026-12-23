@@ -131,7 +131,7 @@ export function CombatEffectsColumnA({
                 >
                   {COMBAT_EFFECT_GENERAL.label}
                 </div>
-                <div className="text-ui-xs text-text-muted truncate">
+                <div className="text-ui-xs text-text-muted line-clamp-2">
                   {COMBAT_EFFECT_GENERAL.desc}
                 </div>
               </div>
@@ -208,7 +208,7 @@ export function CombatEffectsColumnA({
                     />
                   )}
                 </div>
-                <div className="text-ui-xs text-text-muted truncate">
+                <div className="text-ui-xs text-text-muted line-clamp-2">
                   {effect.desc}
                 </div>
               </div>

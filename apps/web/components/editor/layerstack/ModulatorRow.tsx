@@ -59,7 +59,7 @@ function ModAuditionButton({
   return (
     <button
       onClick={onClick}
-      className="touch-target shrink-0 w-5 h-5 text-ui-xs leading-none flex items-center justify-center rounded border transition-colors font-mono"
+      className="touch-target shrink-0 w-6 h-6 text-ui-xs leading-none flex items-center justify-center rounded border transition-colors font-mono"
       style={{
         color: active ? tokens.colorOn : tokens.colorOff,
         background: active ? tokens.bgOn : 'transparent',
@@ -242,7 +242,7 @@ export function ModulatorRow({
       <div className="flex items-center gap-1 shrink-0">
         {targetLabel && (
           <span
-            className="text-[9px] uppercase tracking-[0.04em] whitespace-nowrap"
+            className="text-ui-xs uppercase tracking-[0.04em] whitespace-nowrap"
             style={{ color, opacity: 0.9 }}
             title={`Drives ${targetLabel}`}
           >
@@ -284,7 +284,7 @@ export function ModulatorRow({
             e.stopPropagation();
             duplicateLayer(layerId);
           }}
-          className="touch-target text-ui-sm text-text-muted/50 hover:text-accent focus:opacity-100 transition-colors opacity-0 group-hover:opacity-100 shrink-0 w-5"
+          className="touch-target text-ui-sm text-text-muted hover:text-accent focus:opacity-100 transition-colors opacity-0 group-hover:opacity-100 shrink-0 w-5"
           title="Duplicate modulator"
           aria-label="Duplicate modulator"
         >
@@ -295,7 +295,7 @@ export function ModulatorRow({
             e.stopPropagation();
             removeLayer(layerId);
           }}
-          className="touch-target text-ui-sm text-text-muted/50 hover:text-red-400 focus:opacity-100 transition-colors opacity-0 group-hover:opacity-100 shrink-0 w-5"
+          className="touch-target text-ui-sm text-text-muted hover:text-red-400 focus:opacity-100 transition-colors opacity-0 group-hover:opacity-100 shrink-0 w-5"
           title="Remove modulator"
           aria-label="Remove modulator"
         >

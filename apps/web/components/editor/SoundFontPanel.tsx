@@ -418,7 +418,7 @@ function FontLibraryRow({
           onClick={(e) => { e.stopPropagation(); onLoad(); }}
           className={`text-ui-xs px-2 py-0.5 rounded border transition-colors shrink-0 ${
             isActive
-              ? 'border-accent/30 text-accent/50 cursor-default'
+              ? 'border-accent/30 text-accent cursor-default'
               : 'border-accent-border/40 text-accent bg-accent-dim/20 hover:bg-accent-dim/40'
           }`}
           disabled={isActive}

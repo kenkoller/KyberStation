@@ -376,7 +376,7 @@ export default function FAQPage() {
                 {entry.answer}
                 <a
                   href={`#${entry.slug}`}
-                  className="inline-flex items-center font-mono text-[11px] tracking-widest text-text-muted hover:text-accent transition-colors mt-2"
+                  className="inline-flex min-h-6 items-center font-mono text-ui-xs tracking-widest text-text-muted hover:text-accent transition-colors mt-2"
                 >
                   # PERMALINK
                 </a>

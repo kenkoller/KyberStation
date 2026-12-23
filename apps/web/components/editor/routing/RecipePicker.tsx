@@ -65,10 +65,10 @@ export function RecipePicker() {
             className="text-left px-2 py-1.5 rounded border border-border-subtle bg-bg-surface hover:border-accent hover:bg-accent/5 transition-colors"
             title={recipe.description}
           >
-            <div className="text-ui-xs font-medium text-text-primary truncate">
+            <div className="text-ui-xs font-medium text-text-primary">
               {recipe.name}
             </div>
-            <div className="text-[9px] font-mono uppercase tracking-wider text-text-muted truncate">
+            <div className="text-ui-xs font-mono uppercase tracking-wider text-text-muted truncate">
               {recipe.bindings.length} binding{recipe.bindings.length !== 1 ? 's' : ''}
             </div>
           </button>

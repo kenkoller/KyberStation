@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Easier to read (2026-12-23)
+
+#### Changed
+
+- **Bigger text.** Nothing in the app is smaller than 12 px now; most of the Advanced editor used to be 9 to 11 px. Labels use the plain Inter font, and the code font is kept for numbers and code.
+- **Clearer text.** Faint grays are brighter in all 30 themes, and small text is checked against each theme's panels in the tests.
+- **Bigger buttons.** Buttons, links and boxes to tick are at least 24 px in size, and sliders are easier to grab.
+- **Calmer status bars.** They name your design and your saber or board. Power, connection, SD card space, unsaved changes and a slow preview appear only when there is something to say. Clock, build number, theme, LED count and readouts that never changed are gone. Hover over the Graphics buttons to see the frame rate.
+- The gallery no longer shows the editor's status bar.
+- Preset names in the gallery are shown in full.
+
+#### Fixed
+
+- On tablets, the settings row pushed the blade underneath the toolbar.
+- On phones and tablets, a second tiny graph was drawn across the blade.
+- On phones, some gallery filters ran off the side of the screen.
+
 ### A simple editor (2026-12-23)
 
 #### Added

@@ -154,6 +154,8 @@ export function RadialGauge({
   pulseOnThresholdCrossing = true,
   className = '',
 }: RadialGaugeProps): JSX.Element {
+  // 12px on screen, whatever size the gauge is drawn at.
+  const smallest = 1200 / size;
   const reducedMotion = useAccessibilityStore((s) => s.reducedMotion);
 
   // Guard against NaN / zero-max / negative values — the gauge still
@@ -297,7 +299,7 @@ export function RadialGauge({
         >
           {readoutNumber}
           <tspan
-            style={{ fontSize: 8, fontWeight: 500 }}
+            style={{ fontSize: smallest, fontWeight: 500 }}
             dx={1}
             dy={-4}
             fill="rgb(var(--text-muted))"
@@ -309,14 +311,14 @@ export function RadialGauge({
         {label && (
           <text
             x={CENTER}
-            y={CENTER + 12}
+            y={CENTER + 13}
             textAnchor="middle"
             dominantBaseline="central"
             style={{
               fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace",
-              fontSize: 6,
+              fontSize: smallest,
               fontWeight: 500,
-              letterSpacing: '0.15em',
+              letterSpacing: '0.05em',
               fill: 'rgb(var(--text-muted))',
               textTransform: 'uppercase',
             }}
@@ -328,12 +330,12 @@ export function RadialGauge({
         {glyph && (
           <text
             x={CENTER}
-            y={CENTER + 21}
+            y={CENTER + 25}
             textAnchor="middle"
             dominantBaseline="central"
             style={{
               fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace",
-              fontSize: 7,
+              fontSize: smallest,
               fill: 'var(--rg-token)',
             }}
             aria-hidden="true"

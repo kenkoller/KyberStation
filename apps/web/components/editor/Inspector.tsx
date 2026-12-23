@@ -97,7 +97,7 @@ function ActionRow() {
         className={`px-3 py-2 rounded-lg text-ui-xs font-medium transition-colors border ${
           canUndo
             ? 'border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
-            : 'border-border-subtle/50 text-text-muted/50 cursor-not-allowed'
+            : 'border-border-subtle/50 text-text-muted cursor-not-allowed'
         }`}
         title={canUndo ? 'Undo last Surprise Me' : 'No history'}
       >

@@ -36,11 +36,11 @@ export function InlineCodePeek({
         className="flex items-center justify-between border-b px-3 py-1.5"
         style={{ borderColor: 'rgb(var(--border-subtle))' }}
       >
-        <span className="font-mono text-[11px] tracking-widest uppercase tabular-nums text-text-muted">
+        <span className="font-mono text-ui-xs tracking-widest uppercase tabular-nums text-text-muted">
           {caption ?? 'Generated · Read-only'}
         </span>
         <span
-          className="font-mono text-[10px] tracking-widest uppercase tabular-nums px-1.5 py-0.5"
+          className="font-mono text-ui-xs tracking-widest uppercase tabular-nums px-1.5 py-0.5"
           style={{
             color: 'rgb(var(--accent))',
             border: '1px solid rgb(var(--accent) / 0.4)',
@@ -50,7 +50,7 @@ export function InlineCodePeek({
           {language}
         </span>
       </header>
-      <pre className="font-mono text-[12px] md:text-[13px] leading-relaxed text-text-secondary px-3 py-3 overflow-x-auto whitespace-pre">
+      <pre className="font-mono text-ui-xs md:text-[13px] leading-relaxed text-text-secondary px-3 py-3 overflow-x-auto whitespace-pre">
         {code}
       </pre>
     </figure>

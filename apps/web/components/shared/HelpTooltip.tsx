@@ -166,7 +166,7 @@ export function HelpTooltip({ text, proffie, position = 'top' }: HelpTooltipProp
     >
       <p className="text-ui-sm text-text-secondary leading-relaxed">{text}</p>
       {proffie && (
-        <p className="mt-1.5 text-ui-xs text-accent/70 font-mono leading-snug border-t border-border-subtle pt-1.5">
+        <p className="mt-1.5 text-ui-xs text-accent font-mono leading-snug border-t border-border-subtle pt-1.5">
           ProffieOS: {proffie}
         </p>
       )}
@@ -182,7 +182,7 @@ export function HelpTooltip({ text, proffie, position = 'top' }: HelpTooltipProp
         onMouseLeave={hide}
         onFocus={show}
         onBlur={hide}
-        className="inline-flex items-center justify-center w-4 h-4 rounded-full border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border focus-visible:text-accent focus-visible:border-accent-border transition-colors text-[10px] font-bold leading-none"
+        className="relative inline-flex items-center justify-center w-[18px] h-[18px] min-w-0 min-h-0 after:absolute after:-inset-[3px] rounded-full border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border focus-visible:text-accent focus-visible:border-accent-border transition-colors text-ui-xs font-bold leading-none"
         aria-label="Help"
         aria-describedby={visible ? 'help-tooltip' : undefined}
       >

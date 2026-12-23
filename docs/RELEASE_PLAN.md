@@ -1,6 +1,6 @@
 # Release plan
 
-**Written:** 2026-12-23 · **Status:** approved 2026-12-23. Steps 1–3 are built; step 1 is live, 2 and 3 are on `feat/one-blade-look`.
+**Written:** 2026-12-23 · **Status:** approved 2026-12-23. Steps 1–4 are built; step 1 is live, 2 to 4 are on `feat/one-blade-look`.
 
 **How this was checked:** the live site and a local build were used as a first-time visitor, a casual user and an advanced user, on a desktop, a laptop, a tablet and a phone size, with automated checks for text size, contrast and speed. Blade ideas were compiled and run against ProffieOS 7.12's own code. No saber was touched.
 

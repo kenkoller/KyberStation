@@ -250,7 +250,7 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
                 title={`${ef.label} (${ef.shortKey})`}
                 aria-label={`Trigger ${ef.label} effect`}
                 className={[
-                  'relative w-10 h-8 rounded text-[10px] font-bold tracking-wider',
+                  'relative w-10 h-8 rounded text-ui-xs font-bold tracking-wider',
                   'border transition-all duration-100 active:scale-90',
                   i > 0 && i % 3 === 0 ? 'ml-1.5' : '',
                   isOn
@@ -283,7 +283,7 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
               aria-label={motionEnabled ? 'Disable motion sensors' : 'Enable motion sensors'}
               aria-pressed={motionEnabled}
               className={[
-                'h-8 px-2.5 flex items-center gap-1.5 rounded border transition-all duration-100 active:scale-90 text-[10px] font-bold tracking-wider',
+                'h-8 px-2.5 flex items-center gap-1.5 rounded border transition-all duration-100 active:scale-90 text-ui-xs font-bold tracking-wider',
                 permissionState === 'denied'
                   ? 'border-red-800/50 bg-red-950/40 text-red-600 cursor-not-allowed'
                   : motionEnabled && motionData.isActive
@@ -326,7 +326,7 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
                 }
                 aria-pressed={revealActive}
                 className={[
-                  'h-8 px-2.5 flex items-center gap-1.5 rounded border transition-all duration-100 active:scale-90 text-[10px] font-bold tracking-wider',
+                  'h-8 px-2.5 flex items-center gap-1.5 rounded border transition-all duration-100 active:scale-90 text-ui-xs font-bold tracking-wider',
                   revealBusy
                     ? 'border-cyan-900/30 bg-black/40 text-cyan-900 cursor-not-allowed'
                     : revealActive
@@ -386,7 +386,7 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
         </div>
 
         {/* Keyboard hint */}
-        <p className="text-cyan-900 text-[10px] font-mono tracking-widest mt-0.5 select-none">
+        <p className="text-cyan-900 text-ui-xs font-mono tracking-widest mt-0.5 select-none">
           ESC · EXIT &nbsp;|&nbsp; O · ROTATE &nbsp;|&nbsp; C B S L N D M F · EFFECTS
           {isSupported && <>&nbsp;|&nbsp; MOTION · TILT TO SWING</>}
         </p>

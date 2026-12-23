@@ -277,7 +277,7 @@ export function ButtonRoutingSubTab({ profile }: ButtonRoutingSubTabProps) {
       {totalRoutedEvents === 0 && (
         <div
           role="status"
-          className="text-ui-xs text-text-muted/80 italic px-2 py-1.5 border border-dashed border-border-subtle/60 rounded bg-bg-surface/30"
+          className="text-ui-xs text-text-muted italic px-2 py-1.5 border border-dashed border-border-subtle/60 rounded bg-bg-surface/30"
           data-testid="button-routing-empty-state"
         >
           No routing yet — drop a Button or Gesture plate onto an event row
@@ -353,7 +353,7 @@ function EventRow({
       <div className="min-w-0 space-y-0.5">
         <div className="flex items-center gap-1.5">
           <span
-            className="text-[9px] font-mono uppercase tracking-wider px-1 py-0 rounded bg-bg-deep border border-border-subtle text-text-muted shrink-0"
+            className="text-ui-xs font-mono uppercase tracking-wider px-1 py-0 rounded bg-bg-deep border border-border-subtle text-text-muted shrink-0"
             aria-hidden="true"
           >
             {event.category === 'button' ? 'BTN' : 'GES'}
@@ -362,7 +362,7 @@ function EventRow({
             {event.label}
           </span>
         </div>
-        <p className="text-[10px] text-text-muted leading-snug truncate">
+        <p className="text-ui-xs text-text-muted leading-snug truncate">
           {event.description}
         </p>
       </div>
@@ -378,7 +378,7 @@ function EventRow({
               title={`${b.source ?? 'fx'} → ${b.target} (${Math.round((b.amount ?? 0) * 100)}%)`}
             >
               <span className="text-text-secondary">{b.source ?? 'fx'}</span>
-              <span className="text-text-muted/60" aria-hidden="true">→</span>
+              <span className="text-text-muted" aria-hidden="true">→</span>
               <span className="text-accent">{b.target}</span>
               <button
                 type="button"
@@ -397,7 +397,7 @@ function EventRow({
               'flex-1 text-center text-ui-xs italic px-2 py-1 rounded border border-dashed transition-colors',
               isDragOver
                 ? 'border-accent text-accent'
-                : 'border-border-subtle/70 text-text-muted/60',
+                : 'border-border-subtle/70 text-text-muted',
             ].join(' ')}
             data-testid={`event-drop-zone-${event.id}`}
           >
@@ -408,7 +408,7 @@ function EventRow({
 
       {/* Routed-count chip on the right */}
       <span
-        className="text-[10px] font-mono uppercase tracking-wider text-text-muted/70 shrink-0 w-10 text-right tabular-nums"
+        className="text-ui-xs font-mono uppercase tracking-wider text-text-muted shrink-0 w-10 text-right tabular-nums"
         aria-hidden={!hasRouting}
       >
         {hasRouting ? `${routed.length}×` : ''}

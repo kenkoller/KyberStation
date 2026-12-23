@@ -110,7 +110,7 @@ export function ThemePickerPanel({
       <div className="flex items-center justify-between">
         <span
           className="dot-matrix"
-          style={{ fontSize: 'calc(9px * var(--font-scale))' }}
+          style={{ fontSize: 'calc(12px * var(--font-scale))' }}
         >
           SCENE THEME
         </span>
@@ -128,7 +128,7 @@ export function ThemePickerPanel({
             className="btn-hum corner-rounded no-aurebesh"
             style={{
               padding: '4px 8px',
-              fontSize: 'calc(8px * var(--font-scale))',
+              fontSize: 'calc(12px * var(--font-scale))',
               fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace",
               letterSpacing: '0.08em',
               cursor: 'pointer',
@@ -162,7 +162,7 @@ export function ThemePickerPanel({
         className="corner-rounded no-aurebesh"
         style={{
           padding: '6px 10px',
-          fontSize: 'calc(10px * var(--font-scale))',
+          fontSize: 'calc(12px * var(--font-scale))',
           fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace",
           background: 'rgb(var(--bg-deep))',
           border: '1px solid var(--border-subtle)',

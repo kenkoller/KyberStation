@@ -78,7 +78,7 @@ function TabletShell({
   audio,
 }: TabletShellProps) {
   return (
-    <div className="h-[100dvh] flex flex-col bg-bg-primary text-text-primary font-mono overflow-hidden">
+    <div className="h-[100dvh] flex flex-col bg-bg-primary text-text-primary font-sans overflow-hidden">
 
       {/* ── Tablet Header ───────────────────────────────────────────────── */}
       <header className="flex items-center justify-between px-3 py-2 border-b border-border-subtle bg-bg-secondary shrink-0">
@@ -133,7 +133,7 @@ function TabletShell({
 
         {/* ── Blade Canvas — horizontal, full width ───────────────────── */}
         <div
-          className="shrink-0 h-[160px] border-b border-border-subtle"
+          className="shrink-0 h-[260px] border-b border-border-subtle"
           role="region"
           aria-label="Blade preview"
         >

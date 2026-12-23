@@ -284,7 +284,7 @@ export default function FeaturesPage() {
             <div className="flex items-baseline justify-between gap-4 mb-6">
               <div>
                 <div
-                  className="font-mono text-[11px] tracking-widest mb-1 tabular-nums"
+                  className="font-mono text-ui-xs tracking-widest mb-1 tabular-nums"
                   style={{ color: 'rgb(var(--accent))' }}
                 >
                   ● LIVE NOW
@@ -339,7 +339,7 @@ export default function FeaturesPage() {
                 </h2>
                 <a
                   href={`#${pillar.anchor}`}
-                  className="ml-auto font-mono text-[11px] tracking-widest text-text-muted hover:text-accent transition-colors"
+                  className="ml-auto inline-flex h-6 w-6 shrink-0 items-center justify-center font-mono text-ui-xs tracking-widest text-text-muted hover:text-accent transition-colors"
                   aria-label={`Direct link to ${pillar.title}`}
                 >
                   #

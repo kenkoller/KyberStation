@@ -221,7 +221,7 @@ export function GestureControlPanel() {
               ? 'bg-accent-dim text-accent'
               : routingAvailable
                 ? 'text-text-muted hover:text-text-secondary'
-                : 'text-text-muted/40 cursor-not-allowed'
+                : 'text-text-muted cursor-not-allowed'
           }`}
           title={
             routingAvailable
@@ -282,7 +282,7 @@ export function GestureControlPanel() {
                       ))}
                     </tbody>
                   </table>
-                  <p className="text-[10px] text-text-muted/80 mt-2 px-2">
+                  <p className="text-ui-xs text-text-muted mt-2 px-2">
                     Reference values — your toggles below supplement these defaults. Actual
                     behaviour may vary with 1-button vs 2-button hilt configurations.
                   </p>

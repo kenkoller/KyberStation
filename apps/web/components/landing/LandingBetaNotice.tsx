@@ -136,7 +136,7 @@ export function LandingBetaNotice() {
               href={FLASH_GUIDE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 inline-flex items-center font-mono text-xs tracking-widest hover:text-text-primary transition-colors"
+              className="mt-5 inline-flex min-h-6 items-center font-mono text-xs tracking-widest hover:text-text-primary transition-colors"
               style={{ color: 'rgb(var(--badge-creative))' }}
             >
               READ THE FLASH GUIDE →

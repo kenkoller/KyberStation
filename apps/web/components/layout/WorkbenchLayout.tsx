@@ -27,7 +27,6 @@ import { ShareButton } from '@/components/layout/ShareButton';
 import { UndoRedoButtons } from '@/components/layout/UndoRedoButtons';
 import { HeaderButton } from '@/components/layout/HeaderButton';
 // W11: StatusBar retired — all its segments folded into AppPerfStrip.
-import { FPSCounter } from '@/components/layout/FPSCounter';
 import { SettingsModal } from '@/components/layout/SettingsModal';
 import { KeyboardShortcutsModal } from '@/components/layout/KeyboardShortcutsModal';
 import { SaberWizard } from '@/components/onboarding/SaberWizard';
@@ -969,7 +968,7 @@ export function WorkbenchLayout() {
 
   // ─── Render ───
   return (
-    <div className="h-screen flex flex-col bg-bg-deep text-text-primary font-mono overflow-hidden">
+    <div className="h-screen flex flex-col bg-bg-deep text-text-primary font-sans overflow-hidden">
       {/* ════════════════════════════════════════════════════
        * 1. HEADER BAR
        * ════════════════════════════════════════════════════ */}
@@ -1001,8 +1000,6 @@ export function WorkbenchLayout() {
             (its keybinding + toggle logic remain wired below). */}
         <div className="flex items-center gap-2">
           <ShareButton />
-
-          <FPSCounter />
 
           {/* PauseButton removed from header (W4 2026-04-22) — it now
               lives in the action bar alongside Ignite/Retract so the
@@ -1036,7 +1033,7 @@ export function WorkbenchLayout() {
             title={`Open command palette (${kbdFor('K')})`}
             aria-label="Open command palette"
           >
-            Command <kbd className="font-mono text-text-muted/80">{kbdFor('K')}</kbd>
+            Command <kbd className="font-mono text-text-muted">{kbdFor('K')}</kbd>
           </HeaderButton>
 
           <HeaderButton
@@ -1389,7 +1386,7 @@ export function WorkbenchLayout() {
        * slowing things down. GFX choice feeds useAnimationFrame so
        * every RAF in the app honors the cap immediately.
        * ════════════════════════════════════════════════════ */}
-      <AppPerfStrip engineRef={engineRef} />
+      <AppPerfStrip />
 
       {/* ════════════════════════════════════════════════════
        * 6. HUD DATA TICKER — ambient bottom chrome

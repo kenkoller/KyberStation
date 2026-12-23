@@ -7,7 +7,8 @@
  * Spec: `docs/UI_OVERHAUL_v2_PROPOSAL.md` §7.
  *
  * Segments (left → right):
- *   [🗡 PROFILE ▾]  [STOR X.X / Y.Y MB ●]  [EXPORT ▸]  [FLASH ▸]  [● CONN …]
+ *   [🗡 PROFILE ▾]  [EXPORT ▸]  [FLASH ▸]
+ *   plus the card's free space and the USB connection, when they matter
  *
  * Mounts between the PerformanceBar (section 5b) and the DataTicker
  * (section 6) in WorkbenchLayout. Always visible regardless of tab —
@@ -79,14 +80,11 @@ function SegmentWrapper({ children, ariaLabel, className = '' }: SegmentWrapperP
   );
 }
 
-function SegmentDivider() {
-  return <span aria-hidden="true" className="w-px h-5 bg-border-subtle shrink-0" />;
-}
-
 // ─── STORAGE segment ─────────────────────────────────────────────────────────
 
 function StorageSegment({ compact }: { compact: boolean }) {
   const { budget, tier, usageFraction } = useStorageBudget();
+  if (tier === 'ok') return null;
   const color = tierColor(tier);
   const usedLabel = formatBytes(budget.totalBytes);
   const capLabel = formatBytes(budget.cardSizeBytes);
@@ -109,7 +107,7 @@ function StorageSegment({ compact }: { compact: boolean }) {
       <span
         className="font-mono uppercase tracking-[0.08em] text-text-muted text-ui-xs shrink-0"
       >
-        STOR
+        SD card
       </span>
       <span
         className="font-mono tabular-nums text-ui-xs whitespace-nowrap"
@@ -193,7 +191,7 @@ function ActionSegment({
 // this surface is purely a read-only mirror.
 //
 // The ≤16-char `deviceName` budget in compact mode keeps the label from
-// shoving the spacer + the SegmentDivider at narrow viewports.
+// shoving the buttons at narrow viewports.
 
 interface ConnDisplay {
   text: string;
@@ -248,6 +246,7 @@ export function deliveryRailConnDisplay(
 function ConnSegment({ compact }: { compact: boolean }) {
   const status = useWebusbStore((s) => s.status);
   const deviceName = useWebusbStore((s) => s.deviceName);
+  if (status === 'idle') return null;
   const { text, color } = deliveryRailConnDisplay(status, deviceName, compact);
   return (
     <SegmentWrapper ariaLabel="WebUSB connection status">
@@ -260,7 +259,7 @@ function ConnSegment({ compact }: { compact: boolean }) {
         }}
       />
       <span className="font-mono uppercase tracking-[0.08em] text-text-muted text-ui-xs shrink-0">
-        CONN
+        Saber
       </span>
       <span
         className="font-mono tabular-nums text-ui-xs whitespace-nowrap"
@@ -309,12 +308,8 @@ export function DeliveryRail() {
           <SaberProfileSwitcher variant="compact" glyph="🗡" />
         </SegmentWrapper>
 
-        <SegmentDivider />
-
-        {/* STORAGE — passive readout, tier-colored dot. */}
+        {/* Shown when the card is filling up. */}
         <StorageSegment compact={compact} />
-
-        <SegmentDivider />
 
         {/* EXPORT — opens CardWriter modal. */}
         <div className="flex items-center h-full px-2">
@@ -345,9 +340,7 @@ export function DeliveryRail() {
         {/* Flex spacer — pushes CONN to the right. */}
         <div className="flex-1" />
 
-        <SegmentDivider />
-
-        {/* CONN — passive readout, right-most. */}
+        {/* Shown while a saber is connected. */}
         <ConnSegment compact={compact} />
       </section>
 
