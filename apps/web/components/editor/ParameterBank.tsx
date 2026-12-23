@@ -62,11 +62,11 @@ interface ParamGroup {
 
 const QUICK_ACCESS: SliderParam[] = [
   { key: 'shimmer', label: 'Shimmer', type: 'slider', min: 0, max: 100, step: 1, default: 10, unit: '%' },
-  { key: 'noiseIntensity', label: 'Noise', type: 'slider', min: 0, max: 100, step: 1, default: 50, unit: '%' },
-  { key: 'motionSwingSensitivity', label: 'Swing FX', type: 'slider', min: 0, max: 100, step: 1, default: 50, unit: '%' },
+  { key: 'noiseIntensity', label: 'Noise', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
+  { key: 'motionSwingBrighten', label: 'Swing FX', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
   { key: 'colorHueShiftSpeed', label: 'Hue Shift', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
-  { key: 'spatialWaveSpeed', label: 'Wave', type: 'slider', min: 0, max: 100, step: 1, default: 30, unit: '%' },
-  { key: 'emitterFlare', label: 'Emitter', type: 'slider', min: 0, max: 100, step: 1, default: 20, unit: '%' },
+  { key: 'colorBrightnessWave', label: 'Wave', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
+  { key: 'emitterFlare', label: 'Emitter', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
 ];
 
 // ─── Parameter Groups (accordion sections) ───
@@ -82,7 +82,7 @@ const PARAM_GROUPS: ParamGroup[] = [
       { key: 'noiseSpeed', label: 'Speed', type: 'slider', min: 0, max: 100, step: 1, default: 20, description: 'Animation speed' },
       { key: 'noiseOctaves', label: 'Octaves', type: 'slider', min: 1, max: 6, step: 1, default: 2, description: 'Fractal detail layers' },
       { key: 'noiseTurbulence', label: 'Turbulence', type: 'slider', min: 0, max: 100, step: 1, default: 0, description: 'Distortion amount' },
-      { key: 'noiseIntensity', label: 'Intensity', type: 'slider', min: 0, max: 100, step: 1, default: 50, description: 'How much noise affects the blade' },
+      { key: 'noiseIntensity', label: 'Intensity', type: 'slider', min: 0, max: 100, step: 1, default: 0, description: 'How much noise affects the blade' },
     ],
   },
   {
@@ -91,10 +91,10 @@ const PARAM_GROUPS: ParamGroup[] = [
     icon: '>>',
     description: 'How the blade responds to movement',
     params: [
-      { key: 'motionSwingSensitivity', label: 'Swing Sensitivity', type: 'slider', min: 0, max: 100, step: 1, default: 50 },
-      { key: 'motionAngleInfluence', label: 'Angle Influence', type: 'slider', min: 0, max: 100, step: 1, default: 30 },
-      { key: 'motionTwistResponse', label: 'Twist Response', type: 'slider', min: 0, max: 100, step: 1, default: 20 },
-      { key: 'motionSmoothing', label: 'Smoothing', type: 'slider', min: 0, max: 100, step: 1, default: 60 },
+      { key: 'motionSwingSensitivity', label: 'Swing Sensitivity', type: 'slider', min: 0, max: 100, step: 1, default: 50, description: 'How gentle a swing Swing Brighten and Swing Color react to' },
+      { key: 'motionAngleInfluence', label: 'Angle Influence', type: 'slider', min: 0, max: 100, step: 1, default: 0, description: 'Bright pointing up, dim pointing down' },
+      { key: 'motionTwistResponse', label: 'Twist Response', type: 'slider', min: 0, max: 100, step: 1, default: 0, description: 'Twisting the hilt turns the color' },
+      { key: 'motionSmoothing', label: 'Smoothing', type: 'slider', min: 0, max: 100, step: 1, default: 0, description: 'How slowly Swing Brighten and Swing Color fade after a swing' },
       { key: 'motionSwingBrighten', label: 'Swing Brighten', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
       { key: 'motionSwingColorShift', label: 'Swing Color', type: 'color' },
     ],
@@ -106,10 +106,10 @@ const PARAM_GROUPS: ParamGroup[] = [
     description: 'Animated color shifts and flicker',
     params: [
       { key: 'colorHueShiftSpeed', label: 'Hue Shift Speed', type: 'slider', min: 0, max: 100, step: 1, default: 0, description: 'Rainbow cycling speed (0 = off)' },
-      { key: 'colorSaturationPulse', label: 'Saturation Pulse', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
-      { key: 'colorBrightnessWave', label: 'Brightness Wave', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
+      { key: 'colorSaturationPulse', label: 'Saturation Pulse', type: 'slider', min: 0, max: 100, step: 1, default: 0, description: 'The color pales and comes back, like breathing' },
+      { key: 'colorBrightnessWave', label: 'Brightness Wave', type: 'slider', min: 0, max: 100, step: 1, default: 0, description: 'Bands of shade that travel along the blade. Spatial Pattern shapes them' },
       { key: 'colorFlickerRate', label: 'Flicker Rate', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
-      { key: 'colorFlickerDepth', label: 'Flicker Depth', type: 'slider', min: 0, max: 100, step: 1, default: 30 },
+      { key: 'colorFlickerDepth', label: 'Flicker Depth', type: 'slider', min: 0, max: 100, step: 1, default: 30, description: 'How dark Flicker Rate gets' },
     ],
   },
   {
@@ -126,8 +126,8 @@ const PARAM_GROUPS: ParamGroup[] = [
         { value: 'center-out', label: 'Center Out' },
         { value: 'edges-in', label: 'Edges In' },
       ]},
-      { key: 'spatialSpread', label: 'Spread', type: 'slider', min: 0, max: 100, step: 1, default: 50 },
-      { key: 'spatialPhase', label: 'Phase', type: 'slider', min: 0, max: 360, step: 5, default: 0, unit: '\u00B0' },
+      { key: 'spatialSpread', label: 'Spread', type: 'slider', min: 0, max: 100, step: 1, default: 50, description: 'How wide a Brightness Wave band is' },
+      { key: 'spatialPhase', label: 'Phase', type: 'slider', min: 0, max: 360, step: 5, default: 0, unit: '\u00B0', description: 'Adds a second Brightness Wave band, this far behind the first' },
     ],
   },
   {
@@ -193,7 +193,7 @@ const PARAM_GROUPS: ParamGroup[] = [
       { key: 'tipColor', label: 'Tip Color', type: 'color' },
       { key: 'tipLength', label: 'Tip Length', type: 'slider', min: 0, max: 50, step: 1, default: 10, unit: '%', description: '% of blade' },
       { key: 'tipFade', label: 'Tip Fade', type: 'slider', min: 0, max: 100, step: 1, default: 50, unit: '%' },
-      { key: 'emitterFlare', label: 'Emitter Flare', type: 'slider', min: 0, max: 100, step: 1, default: 20, unit: '%' },
+      { key: 'emitterFlare', label: 'Emitter Flare', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
       { key: 'emitterFlareWidth', label: 'Flare Width', type: 'slider', min: 0, max: 50, step: 1, default: 5, unit: '%' },
     ],
   },

@@ -36,7 +36,7 @@ const TYPES: Readonly<Record<string, StyleNode['type']>> = {
 };
 
 /** A template: numbers become plain integers, strings are written as they are. */
-function t(name: string, ...args: Arg[]): StyleNode {
+export function t(name: string, ...args: Arg[]): StyleNode {
   return { type: TYPES[name] ?? 'function', name, args: args.map(node) };
 }
 
@@ -47,10 +47,10 @@ function node(arg: Arg): StyleNode {
   return { type: 'color', name: 'Rgb', args: [arg.r, arg.g, arg.b].map(node) };
 }
 
-const FULL = 32768;
+export const FULL = 32768;
 /** `Int<…>` from a fraction of the blade, brightness or turn. */
-const part = (x: number) => t('Int', x * FULL);
-const int = (x: number) => t('Int', x);
+export const part = (x: number) => t('Int', x * FULL);
+export const int = (x: number) => t('Int', x);
 
 const dim = (c: RGB, k: number): RGB => ({ r: Math.round(c.r * k), g: Math.round(c.g * k), b: Math.round(c.b * k) });
 const mix = (a: RGB, b: RGB, k: number): RGB => ({

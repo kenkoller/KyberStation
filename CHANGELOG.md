@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Advanced sliders that work (2026-12-23)
+
+#### Added
+
+- **All 21 unfinished sliders in Advanced now change the blade,** in the preview and on the saber, with every style: drifting noise, traveling waves, a second style blended in, tip color, emitter glow, hue shift, saturation pulse, flicker, and reactions to tilt and twist.
+- Swing reactions can fade slowly and answer to gentler swings.
+
+#### Changed
+
+- These sliders start at zero, so a blade looks the same until you move one. If you moved one before, when it did nothing, that design now shows it.
+- Swing FX and Wave in Quick Controls now set how strong the effect is.
+- The app says so when an SD card preset would leave this fine tuning out.
+
 ### Guides (2026-12-23)
 
 #### Added

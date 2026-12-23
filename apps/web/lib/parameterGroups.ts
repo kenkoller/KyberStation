@@ -154,13 +154,13 @@ const PARAMETER_DESCRIPTORS_MUTABLE: ParameterDescriptor[] = [
   // Leave it as isModulatable: true; applyBindings rounds via clamp + UI scrub steps.
   { path: 'noiseOctaves', displayName: 'Noise Octaves', group: 'style', range: { min: 1, max: 6 }, default: 2, unit: '', isModulatable: true },
   { path: 'noiseTurbulence', displayName: 'Noise Turbulence', group: 'style', range: { min: 0, max: 100 }, default: 0, unit: '', isModulatable: true },
-  { path: 'noiseIntensity', displayName: 'Noise Intensity', group: 'style', range: { min: 0, max: 100 }, default: 50, unit: '', isModulatable: true },
+  { path: 'noiseIntensity', displayName: 'Noise Intensity', group: 'style', range: { min: 0, max: 100 }, default: 0, unit: '', isModulatable: true },
 
   // ── Motion reactivity ────────────────────────────────────────────────
   { path: 'motionSwingSensitivity', displayName: 'Swing Sensitivity', group: 'motion', range: { min: 0, max: 100 }, default: 50, unit: '', isModulatable: true },
-  { path: 'motionAngleInfluence', displayName: 'Angle Influence', group: 'motion', range: { min: 0, max: 100 }, default: 30, unit: '', isModulatable: true },
-  { path: 'motionTwistResponse', displayName: 'Twist Response', group: 'motion', range: { min: 0, max: 100 }, default: 20, unit: '', isModulatable: true },
-  { path: 'motionSmoothing', displayName: 'Motion Smoothing', group: 'motion', range: { min: 0, max: 100 }, default: 60, unit: '', isModulatable: true },
+  { path: 'motionAngleInfluence', displayName: 'Angle Influence', group: 'motion', range: { min: 0, max: 100 }, default: 0, unit: '', isModulatable: true },
+  { path: 'motionTwistResponse', displayName: 'Twist Response', group: 'motion', range: { min: 0, max: 100 }, default: 0, unit: '', isModulatable: true },
+  { path: 'motionSmoothing', displayName: 'Motion Smoothing', group: 'motion', range: { min: 0, max: 100 }, default: 0, unit: '', isModulatable: true },
   { path: 'motionSwingBrighten', displayName: 'Swing Brighten', group: 'motion', range: { min: 0, max: 100 }, default: 0, unit: '', isModulatable: true },
 
   // ── Color dynamics ───────────────────────────────────────────────────
@@ -182,7 +182,7 @@ const PARAMETER_DESCRIPTORS_MUTABLE: ParameterDescriptor[] = [
   // ── Tip / emitter ────────────────────────────────────────────────────
   { path: 'tipLength', displayName: 'Tip Length', group: 'other', range: { min: 0, max: 50 }, default: 10, unit: '', isModulatable: true },
   { path: 'tipFade', displayName: 'Tip Fade', group: 'other', range: { min: 0, max: 100 }, default: 50, unit: '', isModulatable: true },
-  { path: 'emitterFlare', displayName: 'Emitter Flare', group: 'other', range: { min: 0, max: 100 }, default: 20, unit: '', isModulatable: true },
+  { path: 'emitterFlare', displayName: 'Emitter Flare', group: 'other', range: { min: 0, max: 100 }, default: 0, unit: '', isModulatable: true },
   { path: 'emitterFlareWidth', displayName: 'Emitter Flare Width', group: 'other', range: { min: 0, max: 50 }, default: 5, unit: '', isModulatable: true },
 
   // ── Image scroll ─────────────────────────────────────────────────────

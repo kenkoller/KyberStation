@@ -2,6 +2,7 @@
 // Converts a BladeConfig into a ProffieOS style AST (StyleNode tree).
 
 import * as motion from './motionStyles.js';
+import { endLayers, refineBase, shadingLayers, swingAmount } from './refinements.js';
 import type { StyleNode } from './types.js';
 import { editColorArgName, type EditColorKey } from './EditArgManager.js';
 import { readStops, sampleStops } from './emitters/runtimeVerbs.js';
@@ -63,6 +64,8 @@ interface BladeConfig {
   // Swing reaction (mirrors engine types)
   motionSwingColorShift?: RGB;
   motionSwingBrighten?: number;
+  // Advanced sliders, 0-100 unless noted; see refinements.ts
+  tipColor?: RGB;
   // ── v0.15.x effects priority 5 — Unstable Kylo clash variant ──
   // When true, codegen emits a SimpleClashL<White, 60> overlay alongside
   // the standard clash. See engine `BladeConfig.unstableKylo`.
@@ -819,10 +822,10 @@ function buildShimmerLayer(config: BladeConfig): StyleNode | null {
 /**
  * What a swing adds to any style, right above it and below the effects:
  * a second color (`motionSwingColorShift`) and extra light
- * (`motionSwingBrighten`, 0-100). `SwingSpeed<400>` is full at 400°/s.
+ * (`motionSwingBrighten`, 0-100).
  */
 function buildSwingLayers(config: BladeConfig): StyleNode[] {
-  const swing = templateNode('function', 'SwingSpeed', intNode(400));
+  const swing = swingAmount(config);
   const layers: StyleNode[] = [];
   if (config.motionSwingColorShift) {
     layers.push(templateNode('template', 'AlphaL', rgbNode(config.motionSwingColorShift), swing));
@@ -1225,7 +1228,7 @@ export interface BuildOptions {
 }
 
 export function buildAST(config: BladeConfig, options?: BuildOptions): StyleNode {
-  const baseStyle = buildBaseStyle(config);
+  const baseStyle = refineBase(config, buildBaseStyle);
   const effectLayers = buildEffectLayers(config);
   const ignitionTr = buildIgnitionTransition(config);
   const retractionTr = buildRetractionTransition(config);
@@ -1241,13 +1244,15 @@ export function buildAST(config: BladeConfig, options?: BuildOptions): StyleNode
   const shimmerLayer = buildShimmerLayer(config);
   const preonLayer = buildPreonLayer(config);
 
-  // Layers<base, shimmer?, swing?, effects..., InOutTrL, preon?>
+  // Layers<base, shimmer?, shading?, swing?, ends?, effects..., InOutTrL, preon?>
   const layersNode = templateNode(
     'template',
     'Layers',
     baseStyle,
     ...(shimmerLayer ? [shimmerLayer] : []),
+    ...shadingLayers(config),
     ...buildSwingLayers(config),
+    ...endLayers(config),
     ...effectLayers,
     inOutLayer,
     ...(preonLayer ? [preonLayer] : []),

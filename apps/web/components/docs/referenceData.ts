@@ -290,15 +290,61 @@ export const REFERENCE: readonly ReferenceSection[] = [
     id: 'parameters',
     title: 'Parameters',
     parts: [
-      { text: ['These sliders are in Advanced, in Quick Controls next to the blade. Not all of them are finished.'] },
+      { text: ['These sliders are in Advanced, in Quick Controls next to the blade. They work with every style, in the preview and on the saber, unless it says otherwise. They need new software on the saber: SD card presets leave them out.'] },
       {
-        title: 'What works',
+        title: 'Noise & Texture',
+        text: ['Patches of shade that drift along the blade. Turn up Intensity (or Noise at the top) first.'],
+        items: [
+          { name: 'Scale', text: 'The size of the patches.' },
+          { name: 'Speed', text: 'How fast they drift.' },
+          { name: 'Octaves', text: 'More, finer patches. Each one makes the exported style a little bigger.' },
+          { name: 'Turbulence', text: 'Patches speed up and slow down at random.' },
+        ],
+      },
+      {
+        title: 'Motion Reactivity',
+        items: [
+          { name: 'Swing Brighten', text: 'Makes the blade brighter when you swing. Swing FX at the top is the same slider.' },
+          { name: 'Swing Color', text: 'The blade moves to this color when you swing.' },
+          { name: 'Swing Sensitivity', text: 'How gentle a swing those two react to.' },
+          { name: 'Smoothing', text: 'How slowly they fade after a swing. At 100 it takes two seconds.' },
+          { name: 'Angle Influence', text: 'Bright pointing up, dim pointing down.' },
+          { name: 'Twist Response', text: 'Twisting the hilt turns the color.' },
+        ],
+      },
+      {
+        title: 'Color Dynamics',
         items: [
           { name: 'Shimmer', text: 'Small changes in brightness. Used by Stable, Unstable, Rotoscope, Gradient, Prism and Painted.' },
-          { name: 'Swing Brighten', text: 'Makes the blade brighter when you swing.' },
-          { name: 'Swing Color', text: 'The blade moves to this color when you swing.' },
+          { name: 'Hue Shift Speed', text: 'Goes around the color wheel, up to 30 times a minute. White has no hue, so it stays white.' },
+          { name: 'Saturation Pulse', text: 'The color pales and comes back, 15 times a minute.' },
+          { name: 'Brightness Wave', text: 'Bands of shade that travel along the blade. Wave at the top is the same slider.' },
+          { name: 'Flicker Rate and Depth', text: 'The whole blade dims at random: how often, and how far.' },
+        ],
+      },
+      {
+        title: 'Spatial Pattern',
+        items: [
+          { name: 'Wave Speed', text: 'How fast Brightness Wave bands travel. Also the waves of Moiré.' },
+          { name: 'Direction', text: 'Where the bands travel: to the tip, to the hilt, or between the center and the ends.' },
+          { name: 'Spread', text: 'How wide a band is.' },
+          { name: 'Phase', text: 'Adds a second band behind the first. At 180° they are evenly spaced.' },
           { name: 'Wave Frequency', text: 'How many waves fit on the blade. Used by Moiré and Vortex.' },
-          { name: 'Wave Speed', text: 'How fast the waves move. Used by Moiré.' },
+        ],
+      },
+      {
+        title: 'Blend & Layer',
+        text: ['Mixes a second style into the first. The export holds both, so it takes about twice the space.'],
+        items: [
+          { name: 'Mix Amount', text: 'How much of the second style shows.' },
+          { name: 'Mask', text: 'Where it shows: everywhere, more toward the tip, in random specks, or in a patch that wanders along the blade.' },
+        ],
+      },
+      {
+        title: 'Tip & Emitter',
+        items: [
+          { name: 'Tip Color, Length and Fade', text: 'Another color at the tip. Nothing changes until you pick a color.' },
+          { name: 'Emitter Flare and Width', text: 'A white glow where the blade leaves the hilt.' },
         ],
       },
       {
@@ -306,18 +352,6 @@ export const REFERENCE: readonly ReferenceSection[] = [
         text: [
           'Some styles have extra sliders under Blade Style. Those of Aurora, Prism, Sith Flicker and Tempo Lock are exported.',
           'Those of Fire, Plasma Storm, Gradient, Pulse, Unstable and Blade Charge are not, so the saber and Hardware Preview use fixed values.',
-        ],
-      },
-      {
-        title: 'What doesn’t work yet',
-        text: ['You can move these, but they don’t change the preview or the exported files.'],
-        items: [
-          { name: 'Noise & Texture', text: 'Scale, Speed, Octaves, Turbulence and Intensity. Also Noise at the top.' },
-          { name: 'Motion Reactivity', text: 'Swing Sensitivity, Angle Influence, Twist Response and Smoothing. Also Swing FX at the top.' },
-          { name: 'Color Dynamics', text: 'Hue Shift Speed, Saturation Pulse, Brightness Wave, Flicker Rate and Flicker Depth. Also Hue Shift at the top.' },
-          { name: 'Spatial Pattern', text: 'Spread and Phase. Direction changes a few styles, only with Hardware Preview off.' },
-          { name: 'Blend & Layer', text: 'Secondary Style, Mix Amount and Mask. Use Layers to combine styles.' },
-          { name: 'Tip & Emitter', text: 'All of it. Also Emitter at the top. For another color at the tip, use Gradient or Painted.' },
         ],
       },
     ],

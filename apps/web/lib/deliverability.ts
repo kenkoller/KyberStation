@@ -19,6 +19,7 @@
 //     callers always get a structured response. Future PRs flesh those
 //     out fully.
 
+import { hasFineTuning } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import {
   mapBladeConfigToRuntimeStyle,
@@ -64,6 +65,7 @@ export type DesignKnob =
   | 'retractionMs'
   | 'shimmer'
   | 'swingReaction'
+  | 'fineTuning'
   | 'modulation';
 
 /** Per-knob delivery status with a user-facing rationale. */
@@ -164,6 +166,7 @@ export function customizedKnobs(config: BladeConfig): Set<DesignKnob> {
   if (config.motionSwingColorShift || (config.motionSwingBrighten ?? 0) > 0) {
     customized.add('swingReaction');
   }
+  if (hasFineTuning(config as Parameters<typeof hasFineTuning>[0])) customized.add('fineTuning');
   // Modulation: any non-empty bindings array counts as customized.
   const modulation = (config as BladeConfig & { modulation?: { bindings?: unknown[] } }).modulation;
   if (modulation?.bindings && modulation.bindings.length > 0) {
@@ -237,6 +240,10 @@ const PROFFIE_RUNTIME_PHASE_A_TABLE: KnobTable = {
   swingReaction: {
     capability: 'dropped-silently',
     reason: 'SD card presets have no setting for a swing reaction. It needs new software on the saber.',
+  },
+  fineTuning: {
+    capability: 'dropped-silently',
+    reason: 'SD card presets have no setting for noise, waves, blending, tip color and the other fine tuning. It needs new software on the saber.',
   },
   modulation: {
     capability: 'dropped-silently',
@@ -394,6 +401,10 @@ function buildProffieRuntimeCustomTable(config: BladeConfig): KnobTable {
       capability: 'dropped-silently',
       reason: 'SD card presets have no setting for a swing reaction. It needs new software on the saber.',
     },
+    fineTuning: {
+      capability: 'dropped-silently',
+      reason: 'SD card presets have no setting for noise, waves, blending, tip color and the other fine tuning. It needs new software on the saber.',
+    },
     modulation: {
       capability: 'dropped-silently',
       reason: "SD card presets can't carry routing. It needs new software on the saber.",
@@ -445,6 +456,7 @@ const PROFFIE_COMPILE_FLASH_TABLE: KnobTable = {
     reason: 'Exported as a noise layer for Stable, Unstable, Gradient, Painted, Prism and Rotoscope. The other styles have their own fixed flicker and ignore the shimmer value, in the editor and on the saber.',
   },
   swingReaction: { capability: 'deliverable', reason: 'The blade reacts to swings.' },
+  fineTuning: { capability: 'deliverable', reason: 'Noise, waves, blending, tip color and the other fine tuning are built into the style.' },
   modulation: {
     capability: 'partial',
     reason: 'Most routing works live on the saber. The rest keeps the value it has now and does not react.',
@@ -473,6 +485,7 @@ const XENOPIXEL_TABLE: KnobTable = {
   retractionMs: { capability: 'deliverable', reason: 'Your timing is used.' },
   shimmer: { capability: 'dropped-silently', reason: 'Xenopixel has no setting for shimmer.' },
   swingReaction: { capability: 'dropped-silently', reason: 'Xenopixel has no color or brightness reaction to swings.' },
+  fineTuning: { capability: 'dropped-silently', reason: 'Xenopixel has no settings for noise, waves, blending or tip color.' },
   modulation: { capability: 'dropped-silently', reason: 'Xenopixel has nothing like routing.' },
 };
 
@@ -526,6 +539,7 @@ const ALL_KNOBS: DesignKnob[] = [
   'retractionMs',
   'shimmer',
   'swingReaction',
+  'fineTuning',
   'modulation',
 ];
 
@@ -616,6 +630,7 @@ const KNOB_LABELS: Record<DesignKnob, string> = {
   retractionMs: 'retraction timing',
   shimmer: 'shimmer',
   swingReaction: 'swing reaction',
+  fineTuning: 'fine tuning',
   modulation: 'routing',
 };
 

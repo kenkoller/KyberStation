@@ -119,10 +119,10 @@ describe('what the reference says', () => {
       expect(changes(key, 1, 20), key).toBe(true);
     }
     expect(changes('motionSwingColorShift', undefined, red)).toBe(true);
-    const unfinished =
-      'noiseScale noiseSpeed noiseOctaves noiseTurbulence noiseIntensity motionSwingSensitivity motionAngleInfluence motionTwistResponse motionSmoothing colorHueShiftSpeed colorSaturationPulse colorBrightnessWave colorFlickerRate colorFlickerDepth spatialSpread spatialPhase blendSecondaryAmount tipLength tipFade emitterFlare emitterFlareWidth';
-    for (const key of unfinished.split(' ')) expect(changes(key, 1, 90), key).toBe(false);
-    expect(changes('tipColor', undefined, red)).toBe(false);
+    for (const key of ['noiseIntensity', 'colorBrightnessWave', 'colorHueShiftSpeed', 'emitterFlare', 'motionTwistResponse', 'motionAngleInfluence']) {
+      expect(changes(key, 0, 90), key).toBe(true);
+    }
+    expect(changes('tipColor', undefined, red)).toBe(true);
   });
 
   it('is right about which style sliders are exported', () => {

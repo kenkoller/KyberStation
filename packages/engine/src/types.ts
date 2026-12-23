@@ -506,13 +506,13 @@ export interface BladeConfig {
   noiseSpeed?: number;          // Animation speed (0-100, default 20)
   noiseOctaves?: number;        // Fractal detail layers (1-6, default 2)
   noiseTurbulence?: number;     // Distortion amount (0-100, default 0)
-  noiseIntensity?: number;      // How much noise affects the blade (0-100, default 50)
+  noiseIntensity?: number;      // How much noise affects the blade (0-100, default 0)
 
   // ── Motion Reactivity ──
   motionSwingSensitivity?: number;  // How much swing affects blade (0-100, default 50)
-  motionAngleInfluence?: number;    // How much tilt affects blade (0-100, default 30)
-  motionTwistResponse?: number;     // How much twist affects blade (0-100, default 20)
-  motionSmoothing?: number;         // Smoothing factor for motion input (0-100, default 60)
+  motionAngleInfluence?: number;    // How much tilt affects blade (0-100, default 0)
+  motionTwistResponse?: number;     // How much twist affects blade (0-100, default 0)
+  motionSmoothing?: number;         // Smoothing factor for motion input (0-100, default 0)
   motionSwingColorShift?: RGB;      // Color to shift toward on swing
   motionSwingBrighten?: number;     // Extra light on swing (0-100, default 0)
 
@@ -547,7 +547,7 @@ export interface BladeConfig {
   tipColor?: RGB;                   // Different color at blade tip
   tipLength?: number;               // How far tip color extends (0-50, % of blade, default 10)
   tipFade?: number;                 // Smoothness of tip transition (0-100, default 50)
-  emitterFlare?: number;            // Brightness boost at emitter end (0-100, default 20)
+  emitterFlare?: number;            // Brightness boost at emitter end (0-100, default 0)
   emitterFlareWidth?: number;       // Width of emitter flare (0-50, default 5)
 
   // ── Image Scroll (Light Painting) ──
