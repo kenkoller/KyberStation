@@ -14,9 +14,8 @@
 // pixels participate. Output is screen-blended over the base scene,
 // so the underlying detail stays sharp.
 //
-// Mounted as a child of <EffectComposer />, after <UnrealBloom />.
+// Runs after bloom — see BladePostProcessing.
 
-import React, { forwardRef, useMemo } from 'react';
 import { BlendFunction, Effect } from 'postprocessing';
 import * as THREE from 'three';
 
@@ -91,10 +90,7 @@ export interface PolycarbonateDiffusionEffectOptions {
 
 /**
  * Custom postprocessing Effect implementing a luminance-gated soft
- * Gaussian blur. Mountable directly inside an EffectComposer.
- *
- * Pure class; no React. The companion `<PolycarbonateDiffusion />`
- * React component wraps it for JSX use.
+ * Gaussian blur. BladePostProcessing owns the instance.
  */
 export class PolycarbonateDiffusionEffect extends Effect {
   constructor(options: PolycarbonateDiffusionEffectOptions = {}) {
@@ -127,39 +123,3 @@ export class PolycarbonateDiffusionEffect extends Effect {
     if (uniform) uniform.value = Math.max(0, radius);
   }
 }
-
-export interface PolycarbonateDiffusionProps {
-  /** Diffusion strength [0, 1]. Default 0.5. */
-  intensity?: number;
-  /** Blur radius in texels. Default 1.5. */
-  radius?: number;
-  /** Luminance threshold below which pixels stay sharp. Default 0.15. */
-  threshold?: number;
-}
-
-/**
- * React component wrapping `PolycarbonateDiffusionEffect`. Mount as a
- * child of `<EffectComposer />`, typically after `<UnrealBloom />`.
- *
- * The effect is implemented as a custom postprocessing.Effect so it
- * composes cleanly with other pmndrs/postprocessing passes in the
- * same composer (no extra render passes — Effects are merged into
- * a single EffectPass by the composer).
- */
-export const PolycarbonateDiffusion = forwardRef<
-  PolycarbonateDiffusionEffect,
-  PolycarbonateDiffusionProps
->(function PolycarbonateDiffusion(props, ref) {
-  const effect = useMemo(
-    () => new PolycarbonateDiffusionEffect(props),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [props.intensity, props.radius, props.threshold],
-  );
-
-  // Update ref so parent can call setIntensity/setRadius at runtime.
-  React.useImperativeHandle(ref, () => effect, [effect]);
-
-  // primitive is the R3F idiomatic way to mount an arbitrary Three /
-  // postprocessing object into the scene graph.
-  return <primitive object={effect} dispose={null} />;
-});

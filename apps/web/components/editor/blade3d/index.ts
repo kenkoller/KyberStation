@@ -42,18 +42,13 @@ export {
   createHiltMaterial,
 } from './HiltGeometry3D';
 
-export { BladeBloom } from './BladeBloom';
-export type { BladeBloomProps } from './BladeBloom';
-
 // Phase 2D — post-processing pipeline (bloom + diffusion + motion blur).
 export {
   BladePostProcessing,
   resolvePostProcessingConfig,
-  UnrealBloom,
+  createBladeBloom,
   resolveBloomIntensity,
-  PolycarbonateDiffusion,
   PolycarbonateDiffusionEffect,
-  BladeMotionBlur,
   BladeMotionBlurEffect,
   swingSpeedToBlurStrength,
   bladeAngleToBlurDirection,
@@ -65,9 +60,6 @@ export {
 export type {
   BladePostProcessingProps,
   PostProcessingConfig,
-  UnrealBloomProps,
-  PolycarbonateDiffusionProps,
   PolycarbonateDiffusionEffectOptions,
-  BladeMotionBlurProps,
   BladeMotionBlurEffectOptions,
 } from './postprocessing';

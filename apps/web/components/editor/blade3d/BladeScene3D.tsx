@@ -567,8 +567,7 @@ export function BladeScene3D({
           onDragRetract={onDragRetract}
         />
         {/* Phase 2D — bloom + diffusion + motion-blur composer.
-            Replaces the standalone <BladeBloom /> from Phase 2A. The
-            composer auto-skips itself when graphicsQuality === 'low'
+            The composer auto-skips itself when graphicsQuality === 'low'
             so low-tier devices render with the in-shader diffusion
             only (still looks decent, just no halo or motion streak). */}
         <BladePostProcessing

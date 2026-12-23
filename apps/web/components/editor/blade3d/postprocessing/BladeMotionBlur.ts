@@ -8,19 +8,13 @@
 //
 // Implementation: a custom postprocessing.Effect with a 7-tap
 // directional Gaussian blur. The direction vector + strength are
-// driven from the parent <BladePostProcessing> via the engineRef on
-// each frame.
+// driven by BladePostProcessing each frame.
 //
-// Honors `prefers-reduced-motion`: when `reducedMotion === true` the
-// strength is forced to 0 (the pass mounts but renders as a no-op).
-// We don't unmount the pass conditionally because EffectComposer
-// remounts on child-array changes, which causes a visible flicker.
+// BladePostProcessing leaves the strength at 0 for reduced motion, on
+// phones and at medium quality.
 
-import React, { forwardRef, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
 import { BlendFunction, Effect } from 'postprocessing';
 import * as THREE from 'three';
-import type { BladeEngine } from '@kyberstation/engine';
 
 const FRAGMENT_SHADER = /* glsl */ `
   uniform float uStrength;
@@ -67,9 +61,8 @@ export interface BladeMotionBlurEffectOptions {
 }
 
 /**
- * Velocity-driven directional blur. Pure class; the React wrapper
- * subscribes to engine.motion.swingSpeed each frame and pushes the
- * value through `setStrength`.
+ * Velocity-driven directional blur. BladePostProcessing reads the engine's
+ * motion each frame and pushes it through `setStrength`.
  */
 export class BladeMotionBlurEffect extends Effect {
   constructor(options: BladeMotionBlurEffectOptions = {}) {
@@ -139,53 +132,3 @@ export function bladeAngleToBlurDirection(bladeAngle: number): [number, number] 
   const theta = bladeAngle * (Math.PI / 2);
   return [Math.cos(theta), Math.sin(theta)];
 }
-
-export interface BladeMotionBlurProps {
-  /**
-   * Reference to the BladeEngine so the pass can read motion.swingSpeed
-   * + motion.bladeAngle each frame.
-   */
-  engineRef: React.RefObject<BladeEngine | null>;
-  /**
-   * When true (user has prefers-reduced-motion OR explicitly disabled
-   * motion blur), strength is forced to 0 regardless of swingSpeed.
-   * Default false.
-   */
-  reducedMotion?: boolean;
-}
-
-/**
- * React component wrapping `BladeMotionBlurEffect`. Mount as a child
- * of `<EffectComposer />`, after diffusion. Reads engine.motion every
- * frame and updates the effect's strength + direction uniforms.
- */
-export const BladeMotionBlur = forwardRef<
-  BladeMotionBlurEffect,
-  BladeMotionBlurProps
->(function BladeMotionBlur({ engineRef, reducedMotion = false }, ref) {
-  const effect = useMemo(() => new BladeMotionBlurEffect(), []);
-  const reducedRef = useRef(reducedMotion);
-  reducedRef.current = reducedMotion;
-
-  React.useImperativeHandle(ref, () => effect, [effect]);
-
-  useFrame(() => {
-    const engine = engineRef.current;
-    if (!engine) {
-      effect.setStrength(0);
-      return;
-    }
-    if (reducedRef.current) {
-      effect.setStrength(0);
-      return;
-    }
-    const strength = swingSpeedToBlurStrength(engine.motion.swingSpeed);
-    effect.setStrength(strength);
-    const [dx, dy] = bladeAngleToBlurDirection(engine.motion.bladeAngle);
-    effect.setDirection(dx, dy);
-  });
-
-  // primitive is the R3F idiomatic mount for an arbitrary
-  // postprocessing Effect.
-  return <primitive object={effect} dispose={null} />;
-});

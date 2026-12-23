@@ -14,20 +14,16 @@ export type {
   PostProcessingConfig,
 } from './BladePostProcessing';
 
-export { UnrealBloom, resolveBloomIntensity } from './UnrealBloom';
-export type { UnrealBloomProps } from './UnrealBloom';
+export { createBladeBloom, resolveBloomIntensity } from './UnrealBloom';
 
 export {
-  PolycarbonateDiffusion,
   PolycarbonateDiffusionEffect,
 } from './PolycarbonateDiffusion';
 export type {
-  PolycarbonateDiffusionProps,
   PolycarbonateDiffusionEffectOptions,
 } from './PolycarbonateDiffusion';
 
 export {
-  BladeMotionBlur,
   BladeMotionBlurEffect,
   swingSpeedToBlurStrength,
   bladeAngleToBlurDirection,
@@ -35,6 +31,5 @@ export {
   MOTION_BLUR_MAX_STRENGTH,
 } from './BladeMotionBlur';
 export type {
-  BladeMotionBlurProps,
   BladeMotionBlurEffectOptions,
 } from './BladeMotionBlur';
