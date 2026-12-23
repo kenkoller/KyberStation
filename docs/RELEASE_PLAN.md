@@ -157,7 +157,7 @@ Each blade is a style like today's seven, so a bench test image can be built fro
 Short, with pictures from the app, on the site rather than on GitHub, and linked from the place where you'd need each one.
 
 1. **First time** (5 minutes). What this is → pick a blade → ignite it, swing it, hit it → change the color → save it → share it. No hardware words.
-2. **Casual** (15 minutes). Make a blade your own → how blades react → which saber do I have? → SD card or firmware, and which is right for you → put a deck on the card, step by step → sounds → if something goes wrong.
+2. **Casual** (15 minutes). Make a blade your own → how blades react → which saber do I have? → SD card or firmware, and which is right for you → put a deck on the card, step by step → sounds → if something goes wrong (sound cutting out: try another SD card first).
 3. **Advanced**. Layers and routing → gestures and buttons → the seven (then more) interactive styles and how they're built → import an existing config → export, compile, back up and flash → what transfers to which board → reading and editing the generated code.
 
 The current single long docs page becomes a searchable reference behind these. Flashing steps stay in the Flash Guide, which belongs to the hardware work.
@@ -170,7 +170,7 @@ The current single long docs page becomes a searchable reference behind these. F
 
 | Feature | Status | Notes |
 |---|---|---|
-| Firmware config for the 89sabers V3.9 and V3.9-BT | **Confirmed** | 2026-12-23, one board of each, 11 presets. Occasional audio dropouts, cause not proven. Bluetooth after a custom flash is untested |
+| Firmware config for the 89sabers V3.9 and V3.9-BT | **Confirmed** | 2026-12-23, one board of each, 11 presets. Early audio dropouts were traced to one SD card (3 of 24 light-ups, against 0 of 24 with another card). Bluetooth after a custom flash is untested |
 | The seven interactive styles | **Confirmed** | Same boards and day |
 | SD-card presets on the 89sabers V3.9-BT | **Confirmed** | 20-preset deck in use since 2026-09-30 |
 | The eight SD-card looks matching their preview | Unconfirmed | The firmware accepts all eight; nobody compared them one by one |

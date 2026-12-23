@@ -44,7 +44,7 @@ KyberStation `config.h` files were compiled, flashed and tried in the hilt of an
 
 #### Known issue
 
-- Some audio stuttering was heard during the test. It happened on the V3.9, also with plain styles, and not on the V3.9-BT with its own SD card, so that card is the main suspect.
+- The audio stutter heard on the V3.9 came from its SD card. With the same board and firmware, sound dropped out in 3 of 24 light-ups on that card and in none of 24 on another card. The Flash Guide now says what to check.
 
 ### Interactive styles and preview accuracy (2026-12-22)
 
