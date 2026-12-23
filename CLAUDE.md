@@ -51,7 +51,7 @@ kyberstation/
 │   │                         #   webusb/, sharePack/, crystal/, import/, …
 │   └── tests/                # Vitest + React Testing Library suites
 ├── packages/
-│   ├── engine/               # Headless simulation: BladeEngine, LEDArray, styles/ (33),
+│   ├── engine/               # Headless simulation: BladeEngine, LEDArray, styles/ (40),
 │   │                         #   effects/ (22), ignition/ (19 ignition + 13 retraction),
 │   │                         #   modulation/, motion/, templateEval/ (bridge), oled/, storage/
 │   ├── template-eval/        # ProffieOS C++ template parser + per-LED interpreter (Hardware Preview)
@@ -340,6 +340,10 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 **How the pieces fit now:**
 - **ProffieOS source is the reference, not our interpreter.** Codegen and template-eval once shared the same misreadings, so previews and tests agreed while the saber didn't. Check a template against ProffieOS, then run `scripts/compile-check/run.sh` (real ARM toolchain, ProffieOS 7.12; also a CI job). With a local clone: `PROFFIEOS_SRC=<repo> WORK_DIR=<dir> JOBS=2`.
 - **Render mode** is decided in `apps/web/lib/engineRenderMode.ts`. Hardware Preview (template-eval running the generated code) is on by default; ignition and retraction are drawn from the engine's masks. Desktop runs one `BladeEngine` (`WorkbenchLayout`); `CompactShell` owns it on tablet and mobile.
+- **Preview vs. ProffieOS:** `scripts/preview-check/run.sh [filter]` renders styles with ProffieOS's own classes and lists the differences. Run it after touching template-eval or codegen; sparks and flames differ by chance.
+- **Motion styles** (`packages/codegen/src/motionStyles.ts` + `FrameStyle` in the engine) must react the same in both; `interactiveStyles.test.ts` plays the same motion to each. `getColor` gets time in **ms**.
+- **Exports carry their design** in a `/* KyberStation design … */` comment (`designComment.ts`); `lib/import/savedDesign.ts` restores it unless the code was edited.
+- **SD deck editing:** `apps/web/lib/runtimeDeck.ts` + `DeckEditor.tsx`.
 - **config.h for a chassis** is built only by `apps/web/lib/chassisConfig.ts` (code panel and Card Writer). Each preset needs exactly `NUM_BLADES` styles; `padPresetStyles()` handles it.
 - **Raw URLs** (`fetch`, workers, share links) go through `apps/web/lib/basePath.ts`, or they 404 under `/KyberStation`.
 - **Card writes** back up and verify first, and stop if the backup fails (`backupFilesBeforeWrite`). Runtime presets write `presets.ini` + an identical `presets.tmp`.
@@ -352,9 +356,9 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **V3.9 non-BT** ("blackboard", retired): the "damaged" diagnosis came from the same bad images. First board to retest.
 - **Stock Hubbe boards:** untested. No unmodified KyberStation `config.h` export has been confirmed on any board.
 
-**Tests:** 9,896 on 2026-12-22, all green (web 3,992 · codegen 3,679 · engine 1,333 · boards 278 · template-eval 275 · presets 138 · hardware-profiles 126 · sound 75). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 455 presets, 33 blade styles, 22 effects, 30 themes.
+**Tests:** 9,973 on 2026-12-22, all green (web 4,018 · codegen 3,720 · engine 1,338 · template-eval 280 · boards 278 · presets 138 · hardware-profiles 126 · sound 75). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 455 presets, 40 blade styles, 22 effects, 30 themes.
 
-**Open, in priority order** (full list: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): bench-test a correct image (kit and steps ready: [`docs/BENCH_TEST_BLACKBOARD.md`](docs/BENCH_TEST_BLACKBOARD.md)); compare each runtime verb with its preview; lossless re-import; edit the saber's existing deck; web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
+**Open, in priority order** (full list: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): bench-test a correct image (kit and steps ready: [`docs/BENCH_TEST_BLACKBOARD.md`](docs/BENCH_TEST_BLACKBOARD.md)); compare each runtime verb with its preview; try the interactive styles on a saber; web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
 
 ---
 

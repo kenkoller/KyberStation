@@ -112,11 +112,16 @@ describe('BladeCanvas white-out regression — codegen → template-eval → pix
     // The flicker mix usually nudges a few LEDs toward the lighter
     // sibling colour, but the dominant rest must read as the configured
     // base.
+    // The flicker follows the (random) sound level and tints the whole blade
+    // at once, so look at 40 frames rather than one.
     let bluishLeds = 0;
-    for (let i = 0; i < sampleCount; i++) {
-      const r = pixels[i * 3] ?? 0;
-      const g = pixels[i * 3 + 1] ?? 0;
-      const b = pixels[i * 3 + 2] ?? 0;
+    for (let i = 0; i < sampleCount * 40; i++) {
+      if (i % sampleCount === 0) engine.update(16, config);
+      const frame = engine.getPixels();
+      const led = (i % sampleCount) * 3;
+      const r = frame[led] ?? 0;
+      const g = frame[led + 1] ?? 0;
+      const b = frame[led + 2] ?? 0;
       if (
         Math.abs(r - 22) <= 30 &&
         Math.abs(g - 114) <= 30 &&

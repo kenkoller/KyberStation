@@ -163,7 +163,6 @@ The opt-in "Use my colors and blade style" mode emits each preset's closest 7.12
 ## Out of scope
 
 - **Color override** via additional `builtin N M R,G,B ...` args. Needs per-chassis `RgbArg<N>` schema knowledge.
-- **Importing existing `presets.ini`** back into KyberStation's editor for round-trip editing. Separate feature.
 - **Writing the checksummed `SafeFileHeader` format.** External writers stay plain text (with the identical `.tmp` copy); only the firmware writes headers.
 
 ## References
