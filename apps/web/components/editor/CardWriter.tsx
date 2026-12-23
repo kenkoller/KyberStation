@@ -124,7 +124,7 @@ function initialChassis(): HardwareProfile | undefined {
 
 /**
  * A chassis tagged `recommendedDelivery: 'runtime-presets'` (e.g. 89sabers
- * V3.9-BT, where custom firmware doesn't boot) opens the Card Writer on
+ * V3.9-BT) opens the Card Writer on
  * that board with the user's colors + style on: the tag is only applied
  * where the runtime path, `advanced` verb included, is bench-validated.
  */

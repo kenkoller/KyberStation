@@ -153,16 +153,9 @@ describe('SABERS89_V3_9_BT profile shape', () => {
     expect(SABERS89_V3_9_BT.motionTimeoutMs).toBe(144000);
   });
 
-  it("is community-validated, NOT boot-confirmed by KyberStation", () => {
-    // Honest provenance: emitted config.h matches the factory chassis
-    // shape per the 2026-05-14 bench recap, but the 2026-05-14/15 V3.9-BT
-    // bench attempts boot-looped. Cracking the residual delta requires
-    // either ST-Link/SWD boot logs or the source of 89sabers-config.h
-    // from 89sabers directly. Until then: provenance stays community-
-    // validated and the recommended path for V3.9-BT users is runtime
-    // presets (SD card, bench-validated 2026-05-16 — PR #325 + #331).
+  it('is community-validated and confirmed on a real saber', () => {
     expect(SABERS89_V3_9_BT.source).toBe('community-validated');
-    expect(SABERS89_V3_9_BT.validatedBy).toEqual([]);
+    expect(SABERS89_V3_9_BT.validatedBy).toHaveLength(1);
   });
 
   it('notes call out the runtime-presets path as the recommended workflow', () => {

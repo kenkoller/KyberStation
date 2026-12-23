@@ -20,22 +20,13 @@ import type { HardwareProfile } from '../types.js';
  *   2. CCSabers' published OS 7.12 config pack for V3.9 (non-BT) —
  *      same vendor pin map, prop file, and Fett263 gesture suite.
  *
- * **Bench status (2026-05-19): custom firmware does not boot.** Every
- * custom build tried on this chassis — 11 across four bench sessions
- * (2026-05-14 → 05-19), including this profile's emitted `config.h`,
- * CCSabers' `89V3_allfont.h`, and 89sabers' own factory
- * `89sabers-config.h` compiled with the standard toolchain — flashed
- * cleanly and then left the saber dark with no USB enumeration until the
- * full factory image was restored. Likely cause (2026-10-01, not yet
- * bench-confirmed): the flashed `.iap` images have no boot block and can't
- * start on any Proffieboard; see FLASH_GUIDE.md §11. Keep `'fails'` until a
- * corrected flash has booted this chassis. Session record:
- * [`docs/research/SESSION_2026-05-19_DEEP_DIVE_V39BT_FLASH.md`](../../../../docs/research/SESSION_2026-05-19_DEEP_DIVE_V39BT_FLASH.md).
- * Hence `customFirmware: 'fails'` and `recommendedDelivery:
- * 'runtime-presets'` (SD-card `presets.ini`, bench-validated through
- * 2026-05-19 — PR #325 + #331). The topology values below stay accurate
- * and are kept as a reference, not a flash target. See
- * [`docs/HARDWARE_COMPATIBILITY.md`](../../../../docs/HARDWARE_COMPATIBILITY.md).
+ * **Bench status (2026-12-23): custom firmware works.** A `config.h` from
+ * this profile was compiled, flashed and tried in the hilt with a blade: 11
+ * presets, including the motion styles. The 11 failed builds of May 2026
+ * used `.iap` files, which have no boot block; flash the `.dfu`. See
+ * FLASH_GUIDE.md §11. The factory Bluetooth setup is not part of this
+ * profile, so app control after a flash is untested. `recommendedDelivery`
+ * stays `'runtime-presets'`: it keeps the factory firmware.
  *
  * **Out of scope for this profile** (to track in the BT-specific work):
  *
@@ -113,16 +104,13 @@ export const SABERS89_V3_9_BT: HardwareProfile = {
   ],
 
   source: 'community-validated',
-  validatedBy: [],
+  validatedBy: ['kenkoller'],
   recommendedDelivery: 'runtime-presets',
-  customFirmware: 'fails',
+  customFirmware: 'works',
   notes:
     'Shares physical topology with 89sabers V3.9 (non-BT): 128 LED main + 30 LED crystal. ' +
     'Adds ENABLE_SERIAL for the on-board Feasycom FSC-BT909 BT module (UART3). ' +
-    'Custom firmware has not booted on this chassis: 11/11 builds failed on the bench ' +
-    "(2026-05-14 → 05-19), including 89sabers' own factory source, " +
-    'most likely because the flashed files lacked the boot block (retest pending). ' +
-    'Use runtime presets (SD card; PR #325, bench-validated through 2026-05-19). ' +
-    'If a flash is attempted anyway, FLASH_GUIDE.md covers boot diagnostics and the ' +
-    'factory restore.',
+    'Custom firmware confirmed on a real saber on 2026-12-23; Bluetooth after a flash is untested. ' +
+    'Runtime presets (SD card; PR #325) are the easier path and keep the factory firmware. ' +
+    'Before flashing, back up both flash banks: see FLASH_GUIDE.md.',
 };

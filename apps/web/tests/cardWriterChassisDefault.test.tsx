@@ -3,13 +3,15 @@
 // ─── CardWriter — chassis-aware export defaults ───
 //
 // A chassis tagged `recommendedDelivery: 'runtime-presets'` (89sabers
-// V3.9-BT: custom firmware failed 11/11 on the bench) should open the Card
+// V3.9-BT) should open the Card
 // Writer on ProffieOS Runtime (SD card) with the user's colors + style on,
-// say why, and warn if the user switches to a config.h export anyway.
+// and say why. A chassis known not to boot custom firmware also warns on a
+// config.h export.
 // Every other case keeps the old default (ProffieOS config.h, factory styles).
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent, screen } from '@testing-library/react';
+import { byId } from '@kyberstation/hardware-profiles';
 import { CardWriter } from '@/components/editor/CardWriter';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 
@@ -55,12 +57,23 @@ describe('CardWriter chassis-aware defaults', () => {
     render(<CardWriter />);
     expect(boardSelect().value).toBe('proffie_runtime');
     expect((screen.getByLabelText('Use my colors and blade style') as HTMLInputElement).checked).toBe(true);
-    expect(screen.getByText(/Picked for your 89sabers V3\.9-BT/).textContent).toMatch(/never booted/);
+    expect(screen.getByText(/Picked for your 89sabers V3\.9-BT/).textContent).toMatch(/no firmware flash needed/);
   });
 
-  it('V3.9-BT: switching to a config.h export warns that it will not run', () => {
+  it('V3.9-BT: a config.h export gets no warning, because custom firmware works', () => {
     setChassis('89sabers-v3.9-bt');
     render(<CardWriter />);
+    fireEvent.change(boardSelect(), { target: { value: 'proffie' } });
+    expect(screen.queryByText(/doesn.t boot custom firmware/)).toBeNull();
+  });
+
+  it('a chassis that fails custom firmware: a config.h export warns that it will not run', () => {
+    const chassis = byId('89sabers-v3.9-bt')!;
+    const was = chassis.customFirmware;
+    chassis.customFirmware = 'fails';
+    setChassis('89sabers-v3.9-bt');
+    render(<CardWriter />);
+    chassis.customFirmware = was;
     fireEvent.change(boardSelect(), { target: { value: 'proffie' } });
     expect(screen.getByRole('alert').textContent).toMatch(/doesn.t boot custom firmware/);
   });
