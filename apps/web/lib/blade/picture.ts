@@ -2,6 +2,7 @@ import { BladeEngine } from '@kyberstation/engine';
 import type { BladeConfig } from '@kyberstation/engine';
 import { BladeLight, type BladeLook } from '@/lib/blade/light';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
+import { strikePose } from '@/lib/blade/trick';
 
 export const PICTURE_WIDTH = 320;
 export const PICTURE_HEIGHT = 72;
@@ -16,6 +17,7 @@ export function drawBladePicture(config: BladeConfig, look: BladeLook): HTMLCanv
     const engine = new BladeEngine();
     applyDesign(engine, config);
     lightUp(engine, config);
+    strikePose(engine, config);
     new BladeLight().draw(ctx, engine.leds, {
       look,
       startX: 26,

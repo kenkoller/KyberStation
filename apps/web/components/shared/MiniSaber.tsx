@@ -6,7 +6,7 @@ import type { BladeConfig } from '@kyberstation/engine';
 import { HiltRenderer } from '@/components/hilt/HiltRenderer';
 import { BladeLight } from '@/lib/blade/light';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
-import { playTrick, trickFor } from '@/lib/blade/trick';
+import { playTrick, strikePose, trickFor } from '@/lib/blade/trick';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 
@@ -158,6 +158,7 @@ export function MiniSaber({
       : cycle === false || initialDelayMs <= 0;
     if (startIgnited) {
       lightUp(engine, configRef.current);
+      strikePose(engine, configRef.current);
     }
 
     drawPixelsRef.current = () => {
@@ -305,6 +306,7 @@ export function MiniSaber({
       const rested = new BladeEngine();
       applyDesign(rested, configRef.current);
       lightUp(rested, configRef.current);
+      strikePose(rested, configRef.current);
       engineRef.current = rested;
       drawPixelsRef.current();
     };

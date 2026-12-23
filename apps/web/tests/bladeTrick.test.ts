@@ -3,7 +3,7 @@ import { BladeEngine } from '@kyberstation/engine';
 import type { BladeConfig } from '@kyberstation/engine';
 import { ALL_PRESETS, INTERACTIVE_PRESETS } from '@kyberstation/presets';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
-import { playTrick, trickFor } from '@/lib/blade/trick';
+import { playTrick, strikePose, trickFor } from '@/lib/blade/trick';
 import { deliveryLabel } from '@/lib/deliveryLabel';
 
 /** How far apart the blade is, on average, with and without its trick. */
@@ -38,6 +38,22 @@ describe('card tricks', () => {
 
   it('leaves blades that react to nothing alone', () => {
     expect(trickFor(ALL_PRESETS.find((p) => p.id === 'ot-vader')!.config as BladeConfig)).toBeNull();
+  });
+});
+
+describe('still pictures', () => {
+  it.each(['interactive-kinetic-battery', 'interactive-battle-scars'])('%s shows more than a blade at rest', (id) => {
+    const config = ALL_PRESETS.find((p) => p.id === id)!.config as BladeConfig;
+    const brighter = (posed: boolean) => {
+      const engine = new BladeEngine();
+      applyDesign(engine, config);
+      lightUp(engine, config);
+      const before = [...engine.leds.buffer];
+      if (posed) strikePose(engine, config);
+      else engine.update(16, config);
+      return engine.leds.buffer.reduce((sum, v, i) => sum + Math.max(0, v - before[i]), 0);
+    };
+    expect(brighter(true)).toBeGreaterThan(brighter(false) + 1500);
   });
 });
 

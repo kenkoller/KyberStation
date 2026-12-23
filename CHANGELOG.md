@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Presets that are easy to find and keep (2026-12-23)
+
+#### Added
+
+- **The gallery opens on short shelves,** with your own blades first. Search or "See all" shows the whole library, and the filters use full words.
+- **Cards show what a blade does** when you point at them, and say whether it fits on an SD card or needs firmware.
+- **Mark any preset with a heart** to keep it under Yours.
+- **Export all your saved blades** as one file, and import them in another browser. Importing never changes a blade you already have.
+
+#### Changed
+
+- **One save panel everywhere,** with notes, tags and a picture. Save updates the blade you opened; Save as new makes a copy.
+- The simple editor's "Reacts to you" shelf features six of the new interactive blades.
+
 ### Export in plain language (2026-12-23)
 
 #### Changed

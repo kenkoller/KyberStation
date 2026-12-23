@@ -73,3 +73,19 @@ export function playTrick(engine: BladeEngine, trick: Trick, ms: number, dt: num
       break;
   }
 }
+
+/** Milliseconds of its trick that a still picture is taken after. Without it these look off, or plain. */
+const POSES: Readonly<Record<string, number>> = { kineticBattery: 2000, battleScars: 900 };
+
+/** Bring a lit blade into the state its picture should show. */
+export function strikePose(engine: BladeEngine, config: BladeConfig): void {
+  const trick = trickFor(config);
+  const until = POSES[config.style] ?? 0;
+  const step = 16;
+  if (!trick) return;
+  for (let ms = step; ms <= until; ms += step) {
+    playTrick(engine, trick, ms, step);
+    engine.update(step, config);
+  }
+  if (until > 0) engine.motion.targetSwing = 0;
+}
