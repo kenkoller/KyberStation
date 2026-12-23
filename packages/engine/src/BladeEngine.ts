@@ -133,6 +133,7 @@ export class BladeEngine {
   private _renderMode: RenderMode = 'template-eval';
   private _lastRenderPath: EngineRenderPath = 'off';
   private _elapsedTime: number = 0;
+  private _clashCount = 0;
   /** Preon elapsed ms — counts up while in PREON state, resets on leave. */
   private _preonElapsed: number = 0;
   /** Time-scale multiplier for slow-motion / fast-forward inspection.
@@ -398,6 +399,8 @@ export class BladeEngine {
     if (this._renderMode === 'template-eval' && this._templateEvalBridge) {
       this._templateEvalBridge.triggerEffect(type, params?.position);
     }
+
+    if (type === 'clash') this._clashCount++;
 
     const segmentId = params?.segmentId ?? '_global';
 
@@ -739,6 +742,7 @@ export class BladeEngine {
       twistAngle: this.motion.twistAngle,
       soundLevel: this.motion.soundLevel,
       batteryLevel: 1.0, // simulated — always full
+      clashCount: this._clashCount,
       ...progressFields,
       config: modulatedConfig,
     };
@@ -856,6 +860,7 @@ export class BladeEngine {
     this._state = BladeState.OFF;
     this._extendProgress = 0;
     this._elapsedTime = 0;
+    this._clashCount = 0;
     this._timeScale = 1.0;
     this.leds.clear();
     this._lastRenderPath = 'off';

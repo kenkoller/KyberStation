@@ -1,4 +1,5 @@
 import type { LayerType } from '@/stores/layerStore';
+import { INTERACTIVE_STYLES } from '../blade-style/styleCatalog';
 
 export const BLADE_STYLES = [
   { id: 'stable', label: 'Stable' },
@@ -28,6 +29,7 @@ export const BLADE_STYLES = [
   { id: 'nebula', label: 'Nebula' },
   { id: 'tidal', label: 'Tidal' },
   { id: 'mirage', label: 'Mirage' },
+  ...INTERACTIVE_STYLES,
 ];
 
 export const EFFECT_TYPES = [

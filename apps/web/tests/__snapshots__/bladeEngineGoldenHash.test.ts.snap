@@ -2,92 +2,92 @@
 
 exports[`blade engine golden hashes > FNV-1a hash function is stable for a known input 1`] = `"2dbca23d"`;
 
-exports[`blade engine golden hashes > kit-fisto-cyan-pulse :: igniting-50 1`] = `"2a022fba"`;
+exports[`blade engine golden hashes > kit-fisto-cyan-pulse :: igniting-50 1`] = `"6ad3365d"`;
 
 exports[`blade engine golden hashes > kit-fisto-cyan-pulse :: off 1`] = `"9e38d0b5"`;
 
-exports[`blade engine golden hashes > kit-fisto-cyan-pulse :: on 1`] = `"2a022fba"`;
+exports[`blade engine golden hashes > kit-fisto-cyan-pulse :: on 1`] = `"6ad3365d"`;
 
 exports[`blade engine golden hashes > kit-fisto-cyan-pulse :: retracting-50 1`] = `"9e38d0b5"`;
 
-exports[`blade engine golden hashes > kylo-red-unstable :: igniting-50 1`] = `"2f06dbe7"`;
+exports[`blade engine golden hashes > kylo-red-unstable :: igniting-50 1`] = `"31876521"`;
 
 exports[`blade engine golden hashes > kylo-red-unstable :: off 1`] = `"9e38d0b5"`;
 
-exports[`blade engine golden hashes > kylo-red-unstable :: on 1`] = `"2f06dbe7"`;
+exports[`blade engine golden hashes > kylo-red-unstable :: on 1`] = `"31876521"`;
 
 exports[`blade engine golden hashes > kylo-red-unstable :: retracting-50 1`] = `"9e38d0b5"`;
 
-exports[`blade engine golden hashes > mace-purple-stable :: igniting-50 1`] = `"f7295805"`;
+exports[`blade engine golden hashes > mace-purple-stable :: igniting-50 1`] = `"a5bf7bfc"`;
 
 exports[`blade engine golden hashes > mace-purple-stable :: off 1`] = `"9e38d0b5"`;
 
-exports[`blade engine golden hashes > mace-purple-stable :: on 1`] = `"f7295805"`;
+exports[`blade engine golden hashes > mace-purple-stable :: on 1`] = `"a5bf7bfc"`;
 
 exports[`blade engine golden hashes > mace-purple-stable :: retracting-50 1`] = `"9e38d0b5"`;
 
-exports[`blade engine golden hashes > maul-red-fire :: igniting-50 1`] = `"e29c9d4b"`;
+exports[`blade engine golden hashes > maul-red-fire :: igniting-50 1`] = `"36b8a1b5"`;
 
 exports[`blade engine golden hashes > maul-red-fire :: off 1`] = `"9e38d0b5"`;
 
-exports[`blade engine golden hashes > maul-red-fire :: on 1`] = `"e29c9d4b"`;
+exports[`blade engine golden hashes > maul-red-fire :: on 1`] = `"36b8a1b5"`;
 
 exports[`blade engine golden hashes > maul-red-fire :: retracting-50 1`] = `"9e38d0b5"`;
 
-exports[`blade engine golden hashes > obi-wan-blue-stable :: igniting-50 1`] = `"8c052805"`;
+exports[`blade engine golden hashes > obi-wan-blue-stable :: igniting-50 1`] = `"36a5081c"`;
 
 exports[`blade engine golden hashes > obi-wan-blue-stable :: off 1`] = `"9e38d0b5"`;
 
-exports[`blade engine golden hashes > obi-wan-blue-stable :: on 1`] = `"8c052805"`;
+exports[`blade engine golden hashes > obi-wan-blue-stable :: on 1`] = `"36a5081c"`;
 
 exports[`blade engine golden hashes > obi-wan-blue-stable :: retracting-50 1`] = `"9e38d0b5"`;
 
-exports[`blade engine golden hashes > rey-yellow-stable :: igniting-50 1`] = `"2b44ffa5"`;
+exports[`blade engine golden hashes > rey-yellow-stable :: igniting-50 1`] = `"024a04ed"`;
 
 exports[`blade engine golden hashes > rey-yellow-stable :: off 1`] = `"9e38d0b5"`;
 
-exports[`blade engine golden hashes > rey-yellow-stable :: on 1`] = `"2b44ffa5"`;
+exports[`blade engine golden hashes > rey-yellow-stable :: on 1`] = `"024a04ed"`;
 
 exports[`blade engine golden hashes > rey-yellow-stable :: retracting-50 1`] = `"9e38d0b5"`;
 
-exports[`blade engine golden hashes > vader-red-stable :: igniting-50 1`] = `"d1cca7b4"`;
+exports[`blade engine golden hashes > vader-red-stable :: igniting-50 1`] = `"f0d14030"`;
 
 exports[`blade engine golden hashes > vader-red-stable :: off 1`] = `"9e38d0b5"`;
 
-exports[`blade engine golden hashes > vader-red-stable :: on 1`] = `"d1cca7b4"`;
+exports[`blade engine golden hashes > vader-red-stable :: on 1`] = `"f0d14030"`;
 
 exports[`blade engine golden hashes > vader-red-stable :: retracting-50 1`] = `"9e38d0b5"`;
 
-exports[`blade engine golden hashes > yoda-green-stable :: igniting-50 1`] = `"bf3b1a19"`;
+exports[`blade engine golden hashes > yoda-green-stable :: igniting-50 1`] = `"200478b7"`;
 
 exports[`blade engine golden hashes > yoda-green-stable :: off 1`] = `"9e38d0b5"`;
 
-exports[`blade engine golden hashes > yoda-green-stable :: on 1`] = `"bf3b1a19"`;
+exports[`blade engine golden hashes > yoda-green-stable :: on 1`] = `"200478b7"`;
 
 exports[`blade engine golden hashes > yoda-green-stable :: retracting-50 1`] = `"9e38d0b5"`;
 
 exports[`blade engine golden hashes — template-eval > animated-din-djarin-darksaber :: template-eval timeline 1`] = `
 {
-  "igniting-40": "1db3d8f9",
-  "lockup-held": "e1c4bc1f",
-  "on": "909e1f35",
-  "retracting-50": "1db3d8f9",
+  "igniting-40": "39b1916b",
+  "lockup-held": "61ef3585",
+  "on": "9a98c267",
+  "retracting-50": "39b1916b",
 }
 `;
 
 exports[`blade engine golden hashes — template-eval > animated-grand-inquisitor-red :: template-eval timeline 1`] = `
 {
   "igniting-40": "25ea4d85",
-  "lockup-held": "f8daa5b5",
-  "on": "99f2eba3",
-  "retracting-50": "2092ac6c",
+  "lockup-held": "a81c8615",
+  "on": "7c675bc1",
+  "retracting-50": "74e49a99",
 }
 `;
 
 exports[`blade engine golden hashes — template-eval > animated-grogu :: template-eval timeline 1`] = `
 {
   "igniting-40": "74813958",
-  "lockup-held": "56a3a17d",
+  "lockup-held": "28daf069",
   "on": "fc794d51",
   "retracting-50": "ba1a3ece",
 }
@@ -95,27 +95,27 @@ exports[`blade engine golden hashes — template-eval > animated-grogu :: templa
 
 exports[`blade engine golden hashes — template-eval > prequel-obi-wan-ep3 :: template-eval timeline 1`] = `
 {
-  "igniting-40": "06c38725",
-  "lockup-held": "325a6ef2",
-  "on": "940f7d93",
-  "retracting-50": "eed4514c",
+  "igniting-40": "68b0d1c1",
+  "lockup-held": "76f2418e",
+  "on": "f316e783",
+  "retracting-50": "0c8270da",
 }
 `;
 
 exports[`blade engine golden hashes — template-eval > showcase-living-force :: template-eval timeline 1`] = `
 {
-  "igniting-40": "2c7d6451",
-  "lockup-held": "8c17c6d8",
-  "on": "f58df312",
-  "retracting-50": "d2c15d03",
+  "igniting-40": "be4f28ac",
+  "lockup-held": "50c34e15",
+  "on": "1a325c1c",
+  "retracting-50": "210a936f",
 }
 `;
 
 exports[`blade engine golden hashes — template-eval > st-kylo-ren :: template-eval timeline 1`] = `
 {
-  "igniting-40": "38d36cff",
-  "lockup-held": "a13a3278",
-  "on": "ebe4d6e5",
+  "igniting-40": "b1903a8c",
+  "lockup-held": "1b90cd8f",
+  "on": "ba427780",
   "retracting-50": "25ea4d85",
 }
 `;

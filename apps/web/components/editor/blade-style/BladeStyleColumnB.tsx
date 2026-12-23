@@ -36,6 +36,7 @@ import { CollapsibleSection } from '@/components/shared/CollapsibleSection';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { ScrubField } from '@/components/shared/ScrubField';
 import { BLADE_STYLES, STYLE_PARAMS, type StyleParamDef, getBladeStyle } from './styleCatalog';
+import { TryMotion } from './TryMotion';
 
 function StyleParamSlider({
   param,
@@ -103,6 +104,8 @@ export function BladeStyleColumnB(): JSX.Element {
       {/* Scrollable body — keeps the deep editor scrolling internally
           without dragging the sticky header along with it. */}
       <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
+        <TryMotion styleId={activeStyleId} />
+
         {/* Style-specific custom UI (painted / imageScroll / gradient).
             These blocks only render when the active style needs them. */}
         {showPainted && (

@@ -34,7 +34,7 @@ import {
 
 // ─── Source-of-truth coverage tables ───────────────────────────────────
 //
-// These are the 33 styles registered in the engine's STYLE_REGISTRY
+// These are the 40 styles registered in the engine's STYLE_REGISTRY
 // (packages/engine/src/styles/index.ts). The expected ID is what the
 // shared helper SHOULD produce for the live SD-card export path.
 //
@@ -52,7 +52,7 @@ interface StyleExpectation {
 }
 
 /**
- * Full coverage table for all 33 KyberStation engine styles.
+ * Full coverage table for all 40 KyberStation engine styles.
  * Anchor for the live SD card export path's `mapBladeEffect` calls.
  */
 const STYLE_COVERAGE: readonly StyleExpectation[] = [
@@ -87,6 +87,13 @@ const STYLE_COVERAGE: readonly StyleExpectation[] = [
   { styleId: 'shatter',    expectedXenoId: 5, note: 'degraded' },
   { styleId: 'neutron',    expectedXenoId: 6, note: 'degraded' },
   { styleId: 'gravity',    expectedXenoId: 1, note: 'degraded' },
+  { styleId: 'fury', expectedXenoId: 0, note: 'degraded' },
+  { styleId: 'storm', expectedXenoId: 2, note: 'degraded' },
+  { styleId: 'heartbeat', expectedXenoId: 6, note: 'degraded' },
+  { styleId: 'rollingStar', expectedXenoId: 1, note: 'degraded' },
+  { styleId: 'kyberDial', expectedXenoId: 1, note: 'degraded' },
+  { styleId: 'soundMeter', expectedXenoId: 1, note: 'degraded' },
+  { styleId: 'resonance', expectedXenoId: 1, note: 'degraded' },
 
   // Styles registered in the engine but not yet explicitly handled in
   // mapBladeEffect's switch — they hit the `default` arm and fall
@@ -155,11 +162,11 @@ const IGNITION_COVERAGE: readonly IgnitionExpectation[] = [
 describe('Xenopixel V3 live-path coverage (shared helpers)', () => {
   // ── Style coverage ──
 
-  describe('mapBladeEffect — covers all 33 engine styles', () => {
-    it('covers every style registered in the engine STYLE_REGISTRY (33 entries)', () => {
+  describe('mapBladeEffect — covers all 40 engine styles', () => {
+    it('covers every style registered in the engine STYLE_REGISTRY (40 entries)', () => {
       // Pin the count so adding a new engine style without updating
       // the coverage table fails the test.
-      expect(STYLE_COVERAGE).toHaveLength(33);
+      expect(STYLE_COVERAGE).toHaveLength(40);
     });
 
     it.each(STYLE_COVERAGE)(

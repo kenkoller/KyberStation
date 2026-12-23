@@ -269,8 +269,10 @@ const ramp: Factory = () => perLed([], ({ n }) => (led) => at(led, n));
 // ─── Following another value ───
 
 const changeSlowly = frameFn([null, null], () => {
-  let x = 0;
+  // ProffieOS leaves the first value unset. Start where it is heading.
+  let x: number | null = null;
   return ({ delta }, target, speed) => {
+    x ??= target;
     const step = (Math.min(delta, 1000) * speed) / 1000;
     x = Math.abs(target - x) < step ? target : x + Math.sign(target - x) * step;
     return x;

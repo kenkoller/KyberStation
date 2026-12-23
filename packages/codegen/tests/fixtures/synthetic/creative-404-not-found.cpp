@@ -1,12 +1,11 @@
 StylePtr<
   Layers<
-    AudioFlicker<
+    Mix<
+      RandomBlinkF<
+        Int<8000>
+      >,
       Rgb<0,200,0>,
-      Mix<
-        Int<16384>,
-        Rgb<0,200,0>,
-        White
-      >
+      Rgb<0,16,0>
     >,
     BlastL<
       Rgb<255,255,0>

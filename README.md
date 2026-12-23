@@ -16,7 +16,7 @@
 
 **Free · browser-based · MIT licensed · no accounts · no backend · hobby project · beta**
 
-> **33** styles · **22** effects · **19+13** ignition/retraction animations · **455+** presets · **7** board families · **~8,900** tests
+> **40** styles · **22** effects · **19+13** ignition/retraction animations · **455+** presets · **7** board families · **~8,900** tests
 
 Design and visualize blade styles for many boards. Export ProffieOS `config.h` firmware for **stock Proffieboard V3** (the compile-and-flash path, documented in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md); not yet bench-confirmed on a stock board, see the [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md)) and **ProffieOS Runtime Presets** for SAVE_PRESET sabers like 89sabers, Sabertrio, KR Sabers — Phase A (reorder/rename/duplicate factory presets) + Phase C (custom colors and timing via the `advanced` verb), no firmware flash required and bench-validated on the 89sabers V3.9-BT (2026-05-16 through 05-19). Also: real SD-card files for **Xenopixel V3** (constrained effect subset). For **CFX**, **Golden Harvest**, and other boards, KyberStation generates design-reference notes only — not flashable firmware. **Note:** custom firmware flashing on the 89sabers V3.9-BT (and likely peer BT-equipped vendor chassis) is **not currently reliable** — see [`docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md`](docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md) for the audit; runtime presets is the sanctioned path for those chassis. KyberStation's in-app deliverability panel tells you exactly what transfers to your saber before you export. Works on any device, phone, tablet, laptop, or desktop. Installable as a PWA.
 
@@ -30,7 +30,7 @@ Design and visualize blade styles for many boards. Export ProffieOS `config.h` f
 
 ### Blade Engine (150+ source files across packages, ~8,900 tests)
 
-- **33 blade styles**, Stable, Unstable, Fire, Pulse, Rotoscope, Gradient, Photon, Plasma, Crystal Shatter, Aurora, Cinder, Prism, Painted, Image Scroll, Gravity, Data Stream, Ember, Automata, Helix, Candle, Shatter, Neutron, Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage, Darksaber, Sith Flicker, Blade Charge, Tempo Lock
+- **40 blade styles**, Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance and Heartbeat (these seven react to tilt, twist, swings, sound and clashes), Stable, Unstable, Fire, Pulse, Rotoscope, Gradient, Photon, Plasma, Crystal Shatter, Aurora, Cinder, Prism, Painted, Image Scroll, Gravity, Data Stream, Ember, Automata, Helix, Candle, Shatter, Neutron, Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage, Darksaber, Sith Flicker, Blade Charge, Tempo Lock
 - **22 effect types**, Clash, Lockup, Blast, Drag, Melt, Lightning, Stab, Force, Shockwave, Scatter, Fragment, Ripple, Freeze, Overcharge, Bifurcate, Invert, Ghost Echo, Splinter, Coronary, Glitch Matrix, Siphon, Unstable Kylo
 - **19 ignition + 13 retraction animations** with 10 easing curves and custom easing support
 - Multi-directional layer compositing with per-segment effect scoping
@@ -257,7 +257,7 @@ See the [CHANGELOG](CHANGELOG.md) for the full Added / Changed / Fixed list and 
 
 ### Phase 6: Engine Expansion (Complete)
 - 13 new engine components: 7 styles (Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage), 6 effects (Invert, Ghost Echo, Splinter, Coronary, Glitch Matrix, Siphon), 3 ignitions (Hyperspace, Summon, Seismic), 3 retractions (Implode, Evaporate, Spaghettify)
-- Engine totals: 33 styles, 22 effects, 19 ignitions, 13 retractions (87 animation components)
+- Engine totals: 40 styles, 22 effects, 19 ignitions, 13 retractions (94 animation components)
 
 ### v0.11.1: Landing Page + Design Review Polish (Complete)
 - Replaced `redirect('/editor')` with a real first-impression landing: live BladeEngine hero (4 iconic preset rotation: Luke ROTJ, Anakin, Kylo Ren, Ahsoka), value strip, CTAs, release strip, footer.
@@ -316,7 +316,7 @@ kyberstation/
 │   ├── stores/                 # Zustand stores (blade, ui, layout, history, presets, audio, …)
 │   └── lib/                    # Config I/O, Kyber Code encoding, SD-card export, WebUSB flash
 ├── packages/engine/            # Headless blade simulation engine
-│   ├── styles/                 # 33 style implementations
+│   ├── styles/                 # 40 style implementations
 │   ├── effects/                # 22 effect types
 │   ├── ignition/               # 19 ignition + 13 retraction animations
 │   ├── modulation/             # Modulation routing (modulators, bindings, sampler)

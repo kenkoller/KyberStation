@@ -17,6 +17,7 @@ import { CollapsibleSection } from '@/components/shared/CollapsibleSection';
 import { ScrubField } from '@/components/shared/ScrubField';
 import { MiniGalleryPicker } from '@/components/shared/MiniGalleryPicker';
 import { getStyleThumbnail } from '@/lib/styleThumbnails';
+import { INTERACTIVE_STYLES } from './blade-style/styleCatalog';
 
 const BLADE_STYLES = [
   { id: 'stable', label: 'Stable', desc: 'Classic solid blade' },
@@ -34,7 +35,7 @@ const BLADE_STYLES = [
   { id: 'dataStream', label: 'Data Stream', desc: 'Traveling data packets' },
   { id: 'gravity', label: 'Gravity', desc: 'Accelerometer-driven pooling' },
   { id: 'ember', label: 'Ember', desc: 'Rising ember particles' },
-  { id: 'automata', label: 'Automata', desc: 'Cellular automaton pattern' },
+  { id: 'automata', label: 'Automata', desc: 'Cells switching on and off' },
   { id: 'helix', label: 'Helix', desc: 'Double helix sine waves' },
   { id: 'candle', label: 'Candle', desc: 'Fbm flicker with gust events' },
   { id: 'shatter', label: 'Shatter', desc: 'Independent shard pulses' },
@@ -48,6 +49,7 @@ const BLADE_STYLES = [
   { id: 'mirage', label: 'Mirage', desc: 'Heat shimmer mirage' },
   { id: 'painted', label: 'Painted', desc: 'Hand-painted blade colors' },
   { id: 'imageScroll', label: 'Image Scroll', desc: 'Scroll an image for light painting' },
+  ...INTERACTIVE_STYLES,
 ];
 
 // ─── Style-Specific Parameter Definitions ───

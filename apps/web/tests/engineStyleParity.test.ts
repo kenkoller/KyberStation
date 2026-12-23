@@ -133,15 +133,9 @@ describe('engine-style ↔ codegen-handler parity (audit Finding 3 regression gu
     expect(new Set(ENGINE_ONLY_STYLE_IDS)).toEqual(new Set(computedEngineOnly));
   });
 
-  it('regression sentinel: 33 engine styles / 32 codegen-supported / 1 engine-only', () => {
-    // Pinned counts as of the 2026-05-15 parity push that added codegen
-    // handlers for helix, candle, ember, dataStream, shatter, neutron,
-    // cascade, gravity, moire, torrent, vortex, tidal, mirage, nebula
-    // (lifting codegen coverage from 18 → 32 of 33). Only `automata`
-    // (Rule 30 cellular automaton) remains engine-only because it has
-    // no honest ProffieOS template approximation.
-    expect(engineIds.length).toBe(33);
-    expect(codegenIds.length).toBe(32);
-    expect(computedEngineOnly.length).toBe(1);
+  it('regression sentinel: all 40 engine styles have an export', () => {
+    expect(engineIds.length).toBe(40);
+    expect(codegenIds.length).toBe(40);
+    expect(computedEngineOnly).toEqual([]);
   });
 });

@@ -7,11 +7,11 @@ export class StableStyle extends BaseStyle {
   readonly name = 'Stable';
   readonly description = 'Classic solid blade with optional shimmer flicker.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
     const base = context.config.baseColor;
     const shimmer = context.config.shimmer;
     const pos = position;
-    const t = time;
+    const t = timeMs / 1000;
 
     const flicker =
       1 -

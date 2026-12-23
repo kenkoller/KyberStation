@@ -86,7 +86,8 @@ export class TidalStyle extends BaseStyle {
     }
   }
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
+    const time = timeMs / 1000;
     this.ensureWaves();
     this.updateWaves(time, context.swingSpeed);
 

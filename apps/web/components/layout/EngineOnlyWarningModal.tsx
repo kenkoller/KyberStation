@@ -125,18 +125,8 @@ export function EngineOnlyWarningModal() {
             lineHeight: 1.5,
           }}
         >
-          To match what you see on canvas, swap each preset to one of the codegen-supported
-          styles before exporting:{' '}
-          <span style={{ color: 'rgb(var(--text-secondary))' }}>
-            Stable, Unstable, Fire, Pulse, Rotoscope, Gradient, DarkSaber, SithFlicker,
-            BladeCharge, TempoLock, Photon, Plasma, CrystalShatter, Aurora, Cinder,
-            Prism, ImageScroll, Painted
-          </span>
-          . Tracked in{' '}
-          <code style={{ fontFamily: 'monospace', fontSize: '0.7rem' }}>
-            docs/research/CODEGEN_CORRECTNESS_AUDIT_2026-05-15.md
-          </code>{' '}
-          Finding 3.
+          To match what you see on canvas, give each of these presets another style before
+          exporting.
         </p>
 
         <div

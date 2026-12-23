@@ -14,6 +14,7 @@ import {
   ENGINE_EFFECT_TO_TEMPLATE,
   TemplateEvalBridge,
 } from '../src/templateEval/TemplateEvalBridge';
+import { LEDArray } from '../src/LEDArray';
 import type { BladeConfig, EffectType } from '../src/types';
 
 const ALL_ENGINE_EFFECTS = Object.keys(EFFECT_REGISTRY) as EffectType[];
@@ -179,5 +180,24 @@ describe('BladeEngine lockup under template-eval', () => {
       tick(engine, config, 40);
       expect(meanRed(engine), `${effect} released`).toBe(0);
     }
+  });
+});
+
+describe('ignition and retraction events', () => {
+  it('reach the template when the blade turns on and off', () => {
+    const bridge = new TemplateEvalBridge();
+    const leds = new LEDArray(10);
+    // Black, red for a moment after ignition, blue for a moment after retraction.
+    bridge.setTemplate(
+      'Layers<Black,AlphaL<Red,Trigger<EFFECT_IGNITION,Int<0>,Int<100>,Int<0>>>,AlphaL<Blue,Trigger<EFFECT_RETRACTION,Int<0>,Int<100>,Int<0>>>>',
+    );
+    const frame = (on: boolean, ms = 20) => {
+      bridge.renderFrame(leds, ms, on, on ? 1 : 0, 0, 0, 0, 0, 1, 0);
+      return [leds.buffer[0], leds.buffer[2]].map((x) => x! > 200);
+    };
+    expect(frame(false)).toEqual([false, false]);
+    expect(frame(true)).toEqual([true, false]);
+    expect(frame(true, 200)).toEqual([false, false]);
+    expect(frame(false)).toEqual([false, true]);
   });
 });

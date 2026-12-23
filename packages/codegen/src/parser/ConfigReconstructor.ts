@@ -377,6 +377,11 @@ function detectStyle(node: StyleNode): { style: string; confidence: number } {
       return { style: 'crystalShatter', confidence: 0.9 };
     }
     if (isPrismWheel(core)) return { style: 'prism', confidence: 0.8 };
+    if (isAuroraBands(core)) {
+      const peak = (c?: StyleNode) => Math.max(...(c?.args ?? []).map((a) => Number(a.name)));
+      // Vortex has the same four bands, with near-black gaps between its strands.
+      if (peak(core.args[3]) <= peak(core.args[2]) * 0.1) return { style: 'vortex', confidence: 0.8 };
+    }
     if (isAuroraBands(core)) return { style: 'aurora', confidence: 0.7 };
     // Unknown Stripes timing — prefer photon (more common community use).
     return { style: 'photon', confidence: 0.5 };
@@ -430,6 +435,7 @@ function detectStyle(node: StyleNode): { style: string; confidence: number } {
   // Exports before 2026-12 emitted this for both aurora and prism.
   if (name === 'Rainbow') return { style: 'aurora', confidence: 0.6 };
 
+  if (name === 'Rgb' && core.args.every((a) => a.name === '5')) return { style: 'darksaber', confidence: 0.8 };
   if (name === 'Rgb') return { style: 'stable', confidence: 0.6 };
   if (name === 'RgbArg') return { style: 'stable', confidence: 0.6 };
   if (NAMED_COLORS[name]) return { style: 'stable', confidence: 0.5 };

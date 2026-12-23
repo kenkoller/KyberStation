@@ -36,6 +36,14 @@ export const functionTemplates: Map<string, TemplateDefinition> = new Map([
     },
   ],
   [
+    'Saw',
+    {
+      name: 'Saw',
+      argTypes: ['FUNCTION', 'INTEGER', 'INTEGER'],
+      description: 'Ramp from LOW to HIGH, then start over; the first parameter is cycles per minute',
+    },
+  ],
+  [
     'PulsingF',
     {
       // Per functions/sin.h: PulsingF<PULSE_MILLIS>.

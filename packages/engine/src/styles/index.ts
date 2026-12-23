@@ -32,8 +32,15 @@ import { DarkSaberStyle } from './DarkSaberStyle.js';
 import { SithFlickerStyle } from './SithFlickerStyle.js';
 import { BladeChargeStyle } from './BladeChargeStyle.js';
 import { TempoLockStyle } from './TempoLockStyle.js';
+import { RollingStarStyle } from './RollingStarStyle.js';
+import { FuryStyle } from './FuryStyle.js';
+import { KyberDialStyle } from './KyberDialStyle.js';
+import { SoundMeterStyle } from './SoundMeterStyle.js';
+import { StormStyle } from './StormStyle.js';
+import { ResonanceStyle } from './ResonanceStyle.js';
+import { HeartbeatStyle } from './HeartbeatStyle.js';
 
-export { BaseStyle } from './BaseStyle.js';
+export { BaseStyle, FrameStyle } from './BaseStyle.js';
 export { StableStyle } from './StableStyle.js';
 export { UnstableStyle } from './UnstableStyle.js';
 export { FireStyle } from './FireStyle.js';
@@ -67,6 +74,13 @@ export { DarkSaberStyle } from './DarkSaberStyle.js';
 export { SithFlickerStyle } from './SithFlickerStyle.js';
 export { BladeChargeStyle } from './BladeChargeStyle.js';
 export { TempoLockStyle } from './TempoLockStyle.js';
+export { RollingStarStyle } from './RollingStarStyle.js';
+export { FuryStyle } from './FuryStyle.js';
+export { KyberDialStyle } from './KyberDialStyle.js';
+export { SoundMeterStyle } from './SoundMeterStyle.js';
+export { StormStyle } from './StormStyle.js';
+export { ResonanceStyle } from './ResonanceStyle.js';
+export { HeartbeatStyle } from './HeartbeatStyle.js';
 
 // ─── Xenopixel Styles ───
 export { XenoFireStyle } from './xenopixel/XenoFireStyle.js';
@@ -114,6 +128,13 @@ export const STYLE_REGISTRY: Record<string, () => BladeStyle> = {
   sithFlicker: () => new SithFlickerStyle(),
   bladeCharge: () => new BladeChargeStyle(),
   tempoLock: () => new TempoLockStyle(),
+  rollingStar: () => new RollingStarStyle(),
+  fury: () => new FuryStyle(),
+  kyberDial: () => new KyberDialStyle(),
+  soundMeter: () => new SoundMeterStyle(),
+  storm: () => new StormStyle(),
+  resonance: () => new ResonanceStyle(),
+  heartbeat: () => new HeartbeatStyle(),
 };
 
 /**

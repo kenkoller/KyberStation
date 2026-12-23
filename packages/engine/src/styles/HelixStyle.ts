@@ -13,7 +13,8 @@ export class HelixStyle extends BaseStyle {
   readonly name = 'Helix';
   readonly description = 'Double helix strands spiraling along the blade with two interleaved colors.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
+    const time = timeMs / 1000;
     const base = context.config.baseColor;
     // Accent color: use configured accentColor, or fall back to a dimmed
     // complementary derived from base

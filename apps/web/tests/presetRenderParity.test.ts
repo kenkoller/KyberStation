@@ -76,8 +76,19 @@ const NEAR_WHITE_PRESETS: ReadonlySet<string> = new Set([
 
 /** Ignited-blade share of LEDs that must be visibly lit. */
 const MIN_LIT_FRACTION = 0.5;
-/** Ember is dark between its embers. */
-const EMBER_LIT_FRACTION = 0.2;
+/** Styles that are dark in places by design, as in the engine preview. */
+const LIT_FRACTION: Readonly<Record<string, number>> = {
+  ember: 0.2, // between its embers
+  darksaber: 0.1, // only the ends are white
+  vortex: 0.3, // between its two strands
+  cascade: 0.35, // between its falling bands
+};
+/**
+ * Candle light wanders at random, so two blades that heard different events
+ * stay a little apart (RGB steps per LED), and it can brighten while retracting.
+ */
+const CANDLE_DRIFT_PER_LED = 6;
+const CANDLE_FLARE = 1.25;
 /** Share of pure-white LEDs that counts as a white-out. */
 const WHITE_OUT_FRACTION = 0.9;
 /** Brightness (vs. steady ON) above which a mid-transition frame looks "fully lit". */
@@ -354,7 +365,7 @@ describe(`preset render gate â€” ${ALL_PRESETS.length} presets through codegen â
     const bad = offenders((m) => {
       if (!m.on) return 'never reached ON';
       if (m.on.lit === 0) return 'no LED lit';
-      if (!SPARSE_PARTICLE_PRESETS.has(m.preset.id) && m.on.lit < m.on.count * (m.config.style === 'ember' ? EMBER_LIT_FRACTION : MIN_LIT_FRACTION)) {
+      if (!SPARSE_PARTICLE_PRESETS.has(m.preset.id) && m.on.lit < m.on.count * (LIT_FRACTION[m.config.style] ?? MIN_LIT_FRACTION)) {
         return `only ${m.on.lit}/${m.on.count} LEDs lit`;
       }
       return null;
@@ -397,7 +408,7 @@ describe(`preset render gate â€” ${ALL_PRESETS.length} presets through codegen â
 
   it('a released lockup fades out completely', () => {
     const bad = offenders((m) =>
-      m.lockupResidue !== 0 ? `lockup residue ${m.lockupResidue} after ${RELEASE_FRAMES * DT} ms` : null,
+      m.lockupResidue > (m.config.style === 'candle' ? (m.on?.count ?? 0) * CANDLE_DRIFT_PER_LED : 0) ? `lockup residue ${m.lockupResidue} after ${RELEASE_FRAMES * DT} ms` : null,
     );
     expect(bad, bad.join('\n')).toEqual([]);
   });
@@ -407,10 +418,11 @@ describe(`preset render gate â€” ${ALL_PRESETS.length} presets through codegen â
       if (!m.reachedOff) return 'never reached OFF';
       if (m.offBrightness !== 0) return `OFF blade not dark (brightness ${m.offBrightness})`;
       if (SPARSE_PARTICLE_PRESETS.has(m.preset.id)) return null;
-      if (m.midRetractionRatio === null || m.midRetractionRatio >= MID_TRANSITION_MAX_RATIO) {
+      const flare = m.config.style === 'candle' ? CANDLE_FLARE : 1;
+      if (m.midRetractionRatio === null || m.midRetractionRatio >= MID_TRANSITION_MAX_RATIO * flare) {
         return `mid-retraction brightness ${fmt(m.midRetractionRatio)}Ã— ON (retraction '${m.config.retraction}')`;
       }
-      if (m.lateRetractionRatio === null || m.lateRetractionRatio >= LATE_RETRACTION_MAX_RATIO) {
+      if (m.lateRetractionRatio === null || m.lateRetractionRatio >= LATE_RETRACTION_MAX_RATIO * flare) {
         return `late-retraction brightness ${fmt(m.lateRetractionRatio)}Ã— ON (retraction '${m.config.retraction}')`;
       }
       return null;

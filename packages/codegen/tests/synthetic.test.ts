@@ -106,15 +106,14 @@ const OPTIONAL_COLOUR_FIELDS = ['dragColor', 'lightningColor', 'meltColor'] as c
 const BASE_COLOR_NOT_RECOVERABLE: Readonly<Record<string, string>> = {
   aurora: 'not emitted: only blends of it with the aurora hues',
   prism: 'not emitted: fixed hue wheel',
-  candle: 'not emitted: fixed flame palette Gradient<Rgb<255,140,40>,Rgb<255,80,10>>',
-  gravity: 'not emitted: only lightened/darkened shades, inside Mix<BladeAngle, Gradient<…>, …>',
+  candle: 'not emitted: fixed flame palette',
+  gravity: 'not first: base dimmed to 8% is read first',
   ember: "not emitted: only a darkened (~1/6) copy, as StyleFire's first colour",
-  darksaber: 'not first: Gradient<White, base, base, White> — the White edge stop is read first',
-  dataStream: 'not first: base appears only inside Mix<Int<N>, Black, base> — Black is read first',
-  cascade: 'not first: base appears only inside Mix<Int<N>, Black, base> — Black is read first',
-  neutron: 'not first: base appears only inside Mix<Int<N>, Black, base> — Black is read first',
+  dataStream: 'not first: base dimmed to 15% is read first',
+  tidal: 'not emitted: only mixed into the deep-water color',
+  nebula: 'not emitted: only mixed into the gas colors',
+  neutron: 'not first: base dimmed to 4% is read first',
   torrent: 'not first: the first Stripes colour is a darkened copy of base',
-  moire: 'not first: the first Mix colour is base dimmed to ~1/16',
 };
 
 // ─── IDs ───
@@ -140,6 +139,8 @@ const STYLES_THAT_ROUND_TRIP: ReadonlySet<string> = new Set([
   'cinder',
   'aurora',
   'prism',
+  'darksaber',
+  'vortex',
 ]);
 
 /**
@@ -148,21 +149,19 @@ const STYLES_THAT_ROUND_TRIP: ReadonlySet<string> = new Set([
  * parser/ConfigReconstructor.ts).
  */
 const STYLE_RECONSTRUCTED_AS: Readonly<Record<string, Reconstruction>> = {
-  darksaber: { as: 'painted', why: '4-stop Gradient<White, base, base, White>; 3+ stop Gradients detect as painted' },
   shatter: { as: 'photon', why: 'Stripes core with non-photon timing; the Stripes fallback is photon' },
-  dataStream: { as: 'photon', why: 'Stripes core with non-photon timing; the Stripes fallback is photon' },
+  dataStream: { as: 'stable', why: 'Layers<Rgb<…>, spots…> core' },
   cascade: { as: 'photon', why: 'Stripes core with non-photon timing; the Stripes fallback is photon' },
   helix: { as: 'photon', why: 'Stripes core with non-photon timing; the Stripes fallback is photon' },
-  vortex: { as: 'photon', why: 'Stripes core with non-photon timing; the Stripes fallback is photon' },
-  automata: { as: 'stable', why: 'same AudioFlicker<base, Mix<…>> core as stable' },
-  nebula: { as: 'stable', why: 'AudioFlicker core detects as stable' },
-  candle: { as: 'stable', why: 'BrownNoiseFlicker core detects as stable' },
+  automata: { as: 'custom', why: 'Mix<RandomBlinkF<…>, …> core matches no heuristic' },
+  nebula: { as: 'photon', why: 'Stripes core with non-photon timing; the Stripes fallback is photon' },
+  candle: { as: 'custom', why: 'Mix<SlowNoise<…>, …> core matches no heuristic' },
   mirage: { as: 'stable', why: 'BrownNoiseFlicker core detects as stable' },
-  tidal: { as: 'rotoscope', why: 'Mix<SwingSpeed<500>, …> core; unknown SwingSpeed falls back to rotoscope' },
+  tidal: { as: 'stable', why: 'Layers<Rgb<…>, spots…> core' },
   torrent: { as: 'rotoscope', why: 'Mix<SwingSpeed<400>, …> core, same as rotoscope' },
-  gravity: { as: 'custom', why: 'Mix<BladeAngle, …> core matches no heuristic' },
-  moire: { as: 'custom', why: 'Mix<Sin<…>, …> core matches no heuristic' },
-  neutron: { as: 'custom', why: 'Mix<Sin<…>, …> core matches no heuristic' },
+  gravity: { as: 'stable', why: 'Layers<Rgb<…>, spot> core' },
+  moire: { as: 'photon', why: 'Stripes core with non-photon timing; the Stripes fallback is photon' },
+  neutron: { as: 'stable', why: 'Layers<Rgb<…>, spots…> core' },
 };
 
 /** Ignition IDs that come back unchanged. */

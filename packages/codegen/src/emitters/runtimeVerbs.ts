@@ -485,6 +485,13 @@ const STYLE_LABELS: Record<string, string> = {
   bladeCharge: 'Blade Charge',
   automata: 'Automata',
   imageScroll: 'Image scroll',
+  rollingStar: 'Rolling Star',
+  fury: 'Fury',
+  kyberDial: 'Kyber Dial',
+  soundMeter: 'Sound Meter',
+  storm: 'Storm',
+  resonance: 'Resonance',
+  heartbeat: 'Heartbeat',
 };
 
 function effectAndTiming(cfg: RuntimeStyleInput): Pick<

@@ -15,7 +15,8 @@ export class PaintedStyle extends BaseStyle {
   readonly name = 'Painted';
   readonly description = 'Hand-painted colors at specific blade positions with smooth blending.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
+    const time = timeMs / 1000;
     const positions = context.config.colorPositions;
     const shimmer = context.config.shimmer;
 
@@ -53,11 +54,10 @@ export class PaintedStyle extends BaseStyle {
       const dist = Math.abs(position - region.position);
       if (dist <= halfW) {
         // Fully inside this region
-        const weight = 1 - (dist / halfW);
-        r += region.color.r * weight;
-        g += region.color.g * weight;
-        b += region.color.b * weight;
-        totalWeight += weight;
+        r += region.color.r;
+        g += region.color.g;
+        b += region.color.b;
+        totalWeight += 1;
       } else {
         // Smooth falloff beyond the region edge
         const falloff = Math.max(0, 1 - (dist - halfW) * 4);

@@ -7,6 +7,7 @@ import { playUISound } from '@/lib/uiSounds';
 import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { MODULATION_RECIPES } from '@kyberstation/presets';
 import { MiniSaber } from '@/components/shared/MiniSaber';
+import { INTERACTIVE_STYLES } from './blade-style/styleCatalog';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -18,6 +19,7 @@ const ALL_STYLES = [
   'dataStream', 'gravity', 'ember', 'automata', 'helix', 'candle',
   'shatter', 'neutron', 'torrent', 'moire', 'cascade', 'vortex',
   'nebula', 'tidal', 'mirage',
+  'rollingStar', 'fury', 'kyberDial', 'soundMeter', 'storm', 'resonance', 'heartbeat',
 ] as const;
 
 /**
@@ -75,6 +77,7 @@ const STYLE_LABELS: Record<string, string> = {
   nebula: 'Nebula',
   tidal: 'Tidal',
   mirage: 'Mirage',
+  ...Object.fromEntries(INTERACTIVE_STYLES.map((s) => [s.id, s.label])),
 };
 
 // ---------------------------------------------------------------------------
@@ -95,42 +98,42 @@ const THEMES: Record<string, ThemeDef> = {
     hueRanges: [[0, 30], [340, 360]],
     satRange: [70, 100],
     lightRange: [40, 55],
-    styles: ['unstable', 'fire', 'plasma', 'cinder', 'ember', 'candle', 'shatter'],
+    styles: ['unstable', 'fire', 'plasma', 'cinder', 'ember', 'candle', 'shatter', 'fury', 'heartbeat'],
   },
   jedi: {
     label: 'Jedi',
     hueRanges: [[190, 250], [100, 150]],
     satRange: [60, 100],
     lightRange: [45, 60],
-    styles: ['stable', 'rotoscope', 'gradient', 'pulse', 'helix', 'cascade'],
+    styles: ['stable', 'rotoscope', 'gradient', 'pulse', 'helix', 'cascade', 'rollingStar', 'resonance'],
   },
   darkSide: {
     label: 'Dark Side',
     hueRanges: [[260, 310], [0, 20], [340, 360]],
     satRange: [50, 90],
     lightRange: [30, 50],
-    styles: ['unstable', 'fire', 'plasma', 'crystalShatter', 'cinder', 'shatter', 'vortex', 'torrent'],
+    styles: ['unstable', 'fire', 'plasma', 'crystalShatter', 'cinder', 'shatter', 'vortex', 'torrent', 'storm', 'fury'],
   },
   nature: {
     label: 'Nature',
     hueRanges: [[80, 180]],
     satRange: [50, 90],
     lightRange: [40, 60],
-    styles: ['aurora', 'cinder', 'gradient', 'stable', 'ember', 'candle', 'tidal'],
+    styles: ['aurora', 'cinder', 'gradient', 'stable', 'ember', 'candle', 'tidal', 'storm'],
   },
   cyberpunk: {
     label: 'Cyberpunk',
     hueRanges: [[170, 200], [280, 330], [50, 70]],
     satRange: [80, 100],
     lightRange: [50, 65],
-    styles: ['plasma', 'photon', 'prism', 'crystalShatter', 'dataStream', 'automata', 'moire'],
+    styles: ['plasma', 'photon', 'prism', 'crystalShatter', 'dataStream', 'automata', 'moire', 'soundMeter', 'kyberDial'],
   },
   cosmic: {
     label: 'Cosmic',
     hueRanges: [[240, 300], [0, 0]],
     satRange: [30, 80],
     lightRange: [50, 75],
-    styles: ['prism', 'aurora', 'gradient', 'photon', 'nebula', 'vortex', 'mirage'],
+    styles: ['prism', 'aurora', 'gradient', 'photon', 'nebula', 'vortex', 'mirage', 'rollingStar'],
   },
   random: {
     label: 'Random',

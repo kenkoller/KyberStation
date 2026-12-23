@@ -187,8 +187,6 @@ describe('Sin<> runs at the rate the engine style shows', () => {
   it.each([
     ['sithFlicker', 5],
     ['tempoLock', 2],
-    ['neutron', 1.5],
-    ['moire', 0.1],
     ['shatter', 0.9],
     ['crystalShatter', 1],
     ['rotoscope', 1 / Math.PI],

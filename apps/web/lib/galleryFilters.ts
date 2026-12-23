@@ -116,6 +116,13 @@ const KINETIC_STYLES = new Set([
   'vortex',
   'helix',
   'neutron',
+  'rollingStar',
+  'fury',
+  'kyberDial',
+  'soundMeter',
+  'storm',
+  'resonance',
+  'heartbeat',
 ]);
 
 export function classifyStyleFamily(styleId: string): StyleFamily {

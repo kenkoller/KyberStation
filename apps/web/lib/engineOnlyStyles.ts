@@ -35,14 +35,13 @@
 /**
  * Engine styles with no ProffieOS codegen handler. The codegen path
  * (`ASTBuilder.buildBaseStyle`) silently falls through to `stable`
- * for these. Until parity lands, the export-time warning in
- * `CodeOutput.tsx` lists affected presets to the user.
+ * for these. The export-time warning in `CodeOutput.tsx` lists affected
+ * presets to the user. Empty since every style has an export; `automata`
+ * exports random blinking cells, not the exact Rule 30 pattern.
  *
  * Keep alphabetical for diff hygiene.
  */
-export const ENGINE_ONLY_STYLE_IDS: readonly string[] = [
-  'automata',
-] as const;
+export const ENGINE_ONLY_STYLE_IDS: readonly string[] = [];
 
 /**
  * Style IDs that `ASTBuilder.buildBaseStyle()` knows how to emit as a
@@ -89,4 +88,12 @@ export const CODEGEN_SUPPORTED_STYLE_IDS: readonly string[] = [
   'tidal',
   'mirage',
   'nebula',
+  'automata',
+  'rollingStar',
+  'fury',
+  'kyberDial',
+  'soundMeter',
+  'storm',
+  'resonance',
+  'heartbeat',
 ] as const;

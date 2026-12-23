@@ -8,11 +8,11 @@ export class FireStyle extends BaseStyle {
   readonly name = 'Fire';
   readonly description = 'Flickering fire effect with yellow-hot core modulation.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
     const base = context.config.baseColor;
     const dir = context.config.spatialDirection ?? 'hilt-to-tip';
     const pos = directionalPosition(position, dir);
-    const t = time;
+    const t = timeMs / 1000;
     const fireSize = (context.config.fireSize as number | undefined) ?? 0.5;
     const sparkRate = (context.config.sparkRate as number | undefined) ?? 0.3;
     const heatSpread = (context.config.heatSpread as number | undefined) ?? 0.5;

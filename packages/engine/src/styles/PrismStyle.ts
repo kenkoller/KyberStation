@@ -8,10 +8,10 @@ export class PrismStyle extends BaseStyle {
   readonly name = 'Prism';
   readonly description = 'Full rainbow cycling along the blade with animated hue rotation.';
 
-  getColor(position: number, time: number, context: StyleContext): RGB {
+  getColor(position: number, timeMs: number, context: StyleContext): RGB {
     const shimmer = context.config.shimmer;
     const pos = position;
-    const t = time;
+    const t = timeMs / 1000;
     const facets = (context.config.facets as number | undefined) ?? 6;
     const rotationSpeed = (context.config.rotationSpeed as number | undefined) ?? 1;
 

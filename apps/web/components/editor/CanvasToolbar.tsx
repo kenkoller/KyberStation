@@ -3,6 +3,7 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { CANVAS_THEMES } from '@/lib/canvasThemes';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
+import { INTERACTIVE_STYLES } from './blade-style/styleCatalog';
 
 const IGNITION_STYLES = [
   { id: 'standard', label: 'Standard' },
@@ -70,6 +71,7 @@ const STYLE_OPTIONS = [
   { id: 'nebula', label: 'Nebula' },
   { id: 'tidal', label: 'Tidal' },
   { id: 'mirage', label: 'Mirage' },
+  ...INTERACTIVE_STYLES,
 ];
 
 function rgbToHex(r: number, g: number, b: number): string {

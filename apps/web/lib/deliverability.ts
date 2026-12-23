@@ -422,7 +422,7 @@ const PROFFIE_COMPILE_FLASH_TABLE: KnobTable = {
   blastColor: { capability: 'deliverable', reason: 'Emitted in the BlastL<>/Blast<> color slot.' },
   style: {
     capability: 'partial',
-    reason: '32 of 33 KyberStation styles have ProffieOS codegen parity. Only `automata` (Rule 30 cellular automaton) lacks an honest template approximation and silently falls back to a stable style. See engine-style-parity-check CI guard.',
+    reason: 'Every style exports as ProffieOS code. Some are close rather than exact: Automata, for example, blinks random cells instead of following Rule 30.',
   },
   ignition: { capability: 'deliverable', reason: 'Emitted as an InOutTrL<>/InOutFunc<> ignition template.' },
   ignitionMs: { capability: 'deliverable', reason: 'Emitted as Int<N> argument to the ignition template.' },

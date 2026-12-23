@@ -100,6 +100,7 @@ export class TemplateEvalBridge {
   private hasInOutTrL = false;
   /** Effects since the last frame. They start with the next one. */
   private pending: { type: TemplateEffectType; location?: number }[] = [];
+  private wasOn = false;
   /** A template that didn't build or broke while running, and why. */
   private failed: { code: string; message: string } | null = null;
 
@@ -177,6 +178,10 @@ export class TemplateEvalBridge {
     }
 
     this.elapsedMs += deltaMs;
+    if (isOn !== this.wasOn) {
+      this.effects.triggerEffectAt(isOn ? 'EFFECT_IGNITION' : 'EFFECT_RETRACTION', this.elapsedMs);
+      this.wasOn = isOn;
+    }
     for (const { type, location } of this.pending) {
       this.effects.triggerEffectAt(type, this.elapsedMs, location);
     }
@@ -269,6 +274,7 @@ export class TemplateEvalBridge {
     this.failed = null;
     this.effects.clear();
     this.pending = [];
+    this.wasOn = false;
     this.elapsedMs = 0;
   }
 

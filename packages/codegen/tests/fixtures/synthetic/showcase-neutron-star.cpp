@@ -1,16 +1,13 @@
 // ─── Modulation Routing — v1.1 Core ──────────────────────
 //
-// This blade carries 5 live-modulation bindings in KyberStation's editor.
+// This blade carries 4 live-modulation bindings in KyberStation's editor.
 // Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,
 // PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings
 // that don't fit a current template slot snapshot to a static value.
 //
-// Mapped to live templates (source -> target * combinator * amount):
-//   sound -> shimmer * add * 40%
-//
 // Snapshotted to static values (source -> target * combinator * amount -> snapshot):
 //   (expression) -> shimmer * replace * 100% -> 0
-//   sound -> shimmer * add * 40% -> 0
+//   sound -> shimmer * add * 40% -> 0  [no AST slot - deferred]
 //   clash -> shimmer * add * 90% -> 0  [no AST slot - deferred]
 //   (expression) -> shimmer * add * 30% -> 0
 //
@@ -19,18 +16,22 @@
 
 StylePtr<
   Layers<
-    Mix<
-      Sin<Int<90>>,
-      Mix<
-        Scale<
-          NoisySoundLevel,
-          Int<0>,
-          Int<13107>
-        >,
-        Black,
-        Rgb<60,140,240>
+    Layers<
+      Rgb<2,6,10>,
+      AlphaL<
+        Rgb<60,140,240>,
+        Bump<
+          Sin<Scale<SwingSpeed<500>,Int<45>,Int<158>>>,
+          Int<8192>
+        >
       >,
-      White
+      AlphaL<
+        Rgb<255,255,240>,
+        Bump<
+          Sin<Scale<SwingSpeed<500>,Int<45>,Int<158>>>,
+          Int<2294>
+        >
+      >
     >,
     BlastL<
       Rgb<240,250,255>
