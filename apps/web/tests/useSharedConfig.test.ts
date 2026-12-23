@@ -24,7 +24,7 @@
 // vitest docs).
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
 import {
   encodeGlyphFromConfig,
   CANONICAL_DEFAULT_CONFIG,
@@ -82,6 +82,13 @@ vi.mock('@/lib/toastManager', () => ({
 import { useSharedConfig } from '@/hooks/useSharedConfig';
 
 // ── Test helpers ────────────────────────────────────────────────────
+
+/** Runs the hook until it has dealt with the address. */
+async function openAddress() {
+  const hook = renderHook(() => useSharedConfig());
+  await waitFor(() => expect(hook.result.current.settled).toBe(true));
+  return hook;
+}
 
 function setUrl(search: string, hash = ''): void {
   // jsdom lets us mutate the location directly via history.replaceState,
@@ -179,7 +186,7 @@ afterEach(() => {
 // ── Tests ──────────────────────────────────────────────────────────
 
 describe('useSharedConfig — success toast labelling', () => {
-  it("uses payload.publicName when present (e.g. 'Loaded My Saber')", () => {
+  it("uses payload.publicName when present (e.g. 'Loaded My Saber')", async () => {
     // Hand-build a payload with publicName set so we can verify the
     // toast prefers it over the blade name.
     const blade: BladeConfig = { ...CANONICAL_DEFAULT_CONFIG, name: 'InternalName' };
@@ -200,23 +207,23 @@ describe('useSharedConfig — success toast labelling', () => {
     const glyph = encodeGlyph(payload);
     setUrl(`?s=${glyph}`);
 
-    renderHook(() => useSharedConfig());
+    await openAddress();
 
     expect(mocks.toastSuccessSpy).toHaveBeenCalledWith('Loaded My Saber');
   });
 
-  it("falls back to the first blade's name when publicName is null", () => {
+  it("falls back to the first blade's name when publicName is null", async () => {
     // The default makeV1Glyph helper leaves publicName null. The
     // CANONICAL_DEFAULT_CONFIG.name ('Obi-Wan ANH') should label the toast.
     const glyph = makeV1Glyph({ name: 'Test Saber' });
     setUrl(`?s=${glyph}`);
 
-    renderHook(() => useSharedConfig());
+    await openAddress();
 
     expect(mocks.toastSuccessSpy).toHaveBeenCalledWith('Loaded Test Saber');
   });
 
-  it("uses the literal 'crystal' when neither publicName nor blade.name exist", () => {
+  it("uses the literal 'crystal' when neither publicName nor blade.name exist", async () => {
     // Hand-build a payload with no publicName AND a blade missing name.
     const blade = { ...CANONICAL_DEFAULT_CONFIG } as BladeConfig & { name?: string };
     delete (blade as { name?: string }).name;
@@ -237,18 +244,18 @@ describe('useSharedConfig — success toast labelling', () => {
     const glyph = encodeGlyph(payload);
     setUrl(`?s=${glyph}`);
 
-    renderHook(() => useSharedConfig());
+    await openAddress();
 
     expect(mocks.toastSuccessSpy).toHaveBeenCalledWith('Loaded crystal');
   });
 });
 
 describe('useSharedConfig — `?s=<glyph>` decode path', () => {
-  it('decodes a v1 glyph and calls loadPreset with the first blade', () => {
+  it('decodes a v1 glyph and calls loadPreset with the first blade', async () => {
     const glyph = makeV1Glyph({ name: 'Test Saber', shimmer: 0.42 });
     setUrl(`?s=${glyph}`);
 
-    const { result } = renderHook(() => useSharedConfig());
+    const { result } = await openAddress();
 
     expect(mocks.loadPresetSpy).toHaveBeenCalledTimes(1);
     const calledWith = mocks.loadPresetSpy.mock.calls[0]?.[0] as BladeConfig;
@@ -258,27 +265,25 @@ describe('useSharedConfig — `?s=<glyph>` decode path', () => {
     expect(result.current.shareError).toBeNull();
   });
 
-  it('strips `?s=` from the URL after decode (no double-trigger on reload)', () => {
+  it('strips `?s=` from the URL after decode (no double-trigger on reload)', async () => {
     const glyph = makeV1Glyph();
     setUrl(`?s=${glyph}`);
 
-    renderHook(() => useSharedConfig());
+    await openAddress();
 
     // After the effect runs, the URL should no longer carry `?s=`.
-    // The hook calls `window.history.replaceState` synchronously inside
-    // the useEffect — `renderHook` flushes effects before returning.
     const search = window.location.search;
     expect(search).not.toContain('s=');
     // Path is preserved.
     expect(window.location.pathname).toBe('/editor');
   });
 
-  it('preserves other URL params + hash after stripping `?s=`', () => {
+  it('preserves other URL params + hash after stripping `?s=`', async () => {
     const glyph = makeV1Glyph();
     // Add an unrelated query param + a hash fragment.
     setUrl(`?s=${glyph}&tab=design&theme=mustafar`, '#anchor');
 
-    renderHook(() => useSharedConfig());
+    await openAddress();
 
     // The remaining params + hash survive.
     expect(window.location.search).toContain('tab=design');
@@ -289,10 +294,10 @@ describe('useSharedConfig — `?s=<glyph>` decode path', () => {
 });
 
 describe('useSharedConfig — error paths', () => {
-  it('surfaces shareError on a malformed glyph + does NOT call loadPreset', () => {
+  it('surfaces shareError on a malformed glyph + does NOT call loadPreset', async () => {
     setUrl(`?s=${makeMalformedGlyph()}`);
 
-    const { result } = renderHook(() => useSharedConfig());
+    const { result } = await openAddress();
 
     expect(mocks.loadPresetSpy).not.toHaveBeenCalled();
     expect(result.current.loaded).toBe(false);
@@ -305,11 +310,11 @@ describe('useSharedConfig — error paths', () => {
     );
   });
 
-  it('surfaces a typed error for a version-mismatched glyph', () => {
+  it('surfaces a typed error for a version-mismatched glyph', async () => {
     const glyph = makeVersionErrorGlyph();
     setUrl(`?s=${glyph}`);
 
-    const { result } = renderHook(() => useSharedConfig());
+    const { result } = await openAddress();
 
     expect(mocks.loadPresetSpy).not.toHaveBeenCalled();
     expect(result.current.loaded).toBe(false);
@@ -325,10 +330,10 @@ describe('useSharedConfig — error paths', () => {
 });
 
 describe('useSharedConfig — no-op path', () => {
-  it('does nothing when there is no `?s=` and no hash', () => {
+  it('does nothing when there is no `?s=` and no hash', async () => {
     setUrl('');
 
-    const { result } = renderHook(() => useSharedConfig());
+    const { result } = await openAddress();
 
     expect(mocks.loadPresetSpy).not.toHaveBeenCalled();
     expect(result.current.loaded).toBe(false);
@@ -338,11 +343,11 @@ describe('useSharedConfig — no-op path', () => {
     expect(mocks.toastSuccessSpy).not.toHaveBeenCalled();
   });
 
-  it('ignores a too-short hash fragment as a no-op', () => {
+  it('ignores a too-short hash fragment as a no-op', async () => {
     // The legacy `#<base64>` handler bails when the hash is < 10 chars.
     setUrl('', '#short');
 
-    const { result } = renderHook(() => useSharedConfig());
+    const { result } = await openAddress();
 
     expect(mocks.loadPresetSpy).not.toHaveBeenCalled();
     expect(result.current.loaded).toBe(false);
@@ -351,11 +356,11 @@ describe('useSharedConfig — no-op path', () => {
 });
 
 describe('useSharedConfig — v2 modulation round-trip', () => {
-  it('decodes a v2 glyph (with modulation) and applies it via loadPreset', () => {
+  it('decodes a v2 glyph (with modulation) and applies it via loadPreset', async () => {
     const glyph = makeV2GlyphWithModulation();
     setUrl(`?s=${glyph}`);
 
-    const { result } = renderHook(() => useSharedConfig());
+    const { result } = await openAddress();
 
     expect(mocks.loadPresetSpy).toHaveBeenCalledTimes(1);
     const calledWith = mocks.loadPresetSpy.mock.calls[0]?.[0] as BladeConfig & {
@@ -370,5 +375,40 @@ describe('useSharedConfig — v2 modulation round-trip', () => {
     expect(calledWith.modulation?.bindings[0].amount).toBeCloseTo(0.6, 5);
     expect(result.current.loaded).toBe(true);
     expect(result.current.shareError).toBeNull();
+  });
+});
+
+describe('useSharedConfig — downloading the decoder', () => {
+  it('is not settled until the link is dealt with, and is at once without a link', async () => {
+    setUrl(`?s=${makeV1Glyph()}`);
+    const { result } = renderHook(() => useSharedConfig());
+    expect(result.current.settled).toBe(false);
+    await waitFor(() => expect(result.current.settled).toBe(true));
+
+    setUrl('');
+    expect(renderHook(() => useSharedConfig()).result.current.settled).toBe(true);
+  });
+
+  it('keeps params that were stripped while the decoder downloaded stripped', async () => {
+    setUrl(`?s=${makeV1Glyph()}&tab=design`);
+    const { result } = renderHook(() => useSharedConfig());
+    setUrl(`?s=${makeV1Glyph()}`);
+    await waitFor(() => expect(result.current.settled).toBe(true));
+    expect(window.location.search).toBe('');
+  });
+
+  it('says so when the decoder cannot be downloaded, and keeps the link for a reload', async () => {
+    vi.resetModules();
+    vi.doMock('@/lib/sharePack/kyberGlyph', () => {
+      throw new Error('ChunkLoadError');
+    });
+    const { useSharedConfig: offline } = await import('@/hooks/useSharedConfig');
+    setUrl('?s=JED.abc');
+    const { result } = renderHook(() => offline());
+    await waitFor(() => expect(result.current.settled).toBe(true));
+    expect(result.current.shareError).toMatch(/check your connection/i);
+    expect(window.location.search).toBe('?s=JED.abc');
+    expect(mocks.loadPresetSpy).not.toHaveBeenCalled();
+    vi.doUnmock('@/lib/sharePack/kyberGlyph');
   });
 });

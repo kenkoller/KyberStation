@@ -2,24 +2,34 @@
 import { useEffect, useState } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { decodeConfig } from '@/lib/configUrl';
-import {
-  decodeGlyph,
-  KyberGlyphVersionError,
-} from '@/lib/sharePack/kyberGlyph';
 import { toast } from '@/lib/toastManager';
 
 export function useSharedConfig() {
   const loadPreset = useBladeStore((s) => s.loadPreset);
   const [shareError, setShareError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  // False while a `?s=` link is still being opened, so the editor can wait.
+  const [settled, setSettled] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
+
     // ── Kyber Glyph handler (`?s=<glyph>`) takes precedence ──
-    const params = new URLSearchParams(window.location.search);
-    const glyphParam = params.get('s');
-    if (glyphParam && glyphParam.length > 0) {
+    // True when it loaded a design.
+    const openGlyph = async (glyph: string): Promise<boolean> => {
+      let kyberGlyph: typeof import('@/lib/sharePack/kyberGlyph');
       try {
-        const payload = decodeGlyph(glyphParam);
+        kyberGlyph = await import('@/lib/sharePack/kyberGlyph');
+      } catch {
+        // `?s=` stays in the address, so a reload tries again.
+        if (!cancelled) {
+          setShareError("Couldn't open the shared blade. Check your connection and reload the page.");
+        }
+        return false;
+      }
+      if (cancelled) return false;
+      try {
+        const payload = kyberGlyph.decodeGlyph(glyph);
         const blade = payload.blades[0];
         if (blade) {
           loadPreset(blade);
@@ -29,16 +39,18 @@ export function useSharedConfig() {
           const label = payload.publicName ?? blade.name ?? 'crystal';
           toast.success(`Loaded ${label}`);
         }
-        // Strip `?s=` from URL so reload doesn't re-trigger
+        // Strip `?s=` from URL so reload doesn't re-trigger. Read again here:
+        // the page strips its own params while the decoder downloads.
+        const params = new URLSearchParams(window.location.search);
         params.delete('s');
         const remaining = params.toString();
         const url = remaining.length > 0
           ? `${window.location.pathname}?${remaining}${window.location.hash}`
           : `${window.location.pathname}${window.location.hash}`;
         window.history.replaceState(null, '', url);
-        return;
+        return true;
       } catch (err) {
-        if (err instanceof KyberGlyphVersionError) {
+        if (err instanceof kyberGlyph.KyberGlyphVersionError) {
           toast.error(
             `Couldn't decode this crystal — it may be from a newer version of KyberStation`,
           );
@@ -46,9 +58,9 @@ export function useSharedConfig() {
           toast.error(`Couldn't decode this crystal — the glyph is malformed`);
         }
         setShareError(err instanceof Error ? err.message : 'Invalid crystal glyph');
-        // Fall through — try legacy handlers below
+        return false;
       }
-    }
+    };
 
     // ── Legacy `#<base64>` handler ──
     //
@@ -58,20 +70,37 @@ export function useSharedConfig() {
     // shares, bookmarks, embedded links) still load. New share emission
     // uses Kyber Glyph (`?s=<glyph>`) — see the modern handler above and
     // `apps/web/lib/sharePack/kyberGlyph.ts`.
-    const hash = window.location.hash.slice(1);
-    if (!hash || hash.length < 10) return;
+    const openHash = () => {
+      const hash = window.location.hash.slice(1);
+      if (!hash || hash.length < 10) return;
 
-    decodeConfig(hash)
-      .then((config) => {
-        loadPreset(config);
-        setLoaded(true);
-        // Clear hash from URL without page reload
-        window.history.replaceState(null, '', window.location.pathname);
-      })
-      .catch((err) => {
-        setShareError(err instanceof Error ? err.message : 'Invalid share link');
-      });
+      decodeConfig(hash)
+        .then((config) => {
+          loadPreset(config);
+          setLoaded(true);
+          // Clear hash from URL without page reload
+          window.history.replaceState(null, '', window.location.pathname);
+        })
+        .catch((err) => {
+          setShareError(err instanceof Error ? err.message : 'Invalid share link');
+        });
+    };
+
+    const glyphParam = new URLSearchParams(window.location.search).get('s');
+    if (!glyphParam) {
+      openHash();
+      setSettled(true);
+      return;
+    }
+    void openGlyph(glyphParam).then((opened) => {
+      if (cancelled) return;
+      if (!opened) openHash();
+      setSettled(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [loadPreset]);
 
-  return { shareError, loaded };
+  return { shareError, loaded, settled };
 }

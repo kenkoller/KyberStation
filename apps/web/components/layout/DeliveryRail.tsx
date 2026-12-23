@@ -25,8 +25,8 @@
 import { useState } from 'react';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { SaberProfileSwitcher } from '@/components/editor/SaberProfileSwitcher';
-import { CardWriterModal } from '@/components/editor/CardWriterModal';
-import { FlashPanelModal } from '@/components/editor/FlashPanelModal';
+import { useOpened } from '@/components/shared/lazyPart';
+import { CardWriterModal, FlashPanelModal } from '@/components/shared/lazyParts';
 import {
   useStorageBudget,
   type StorageTier,
@@ -285,6 +285,8 @@ function ConnSegment({ compact }: { compact: boolean }) {
 export function DeliveryRail() {
   const [exportOpen, setExportOpen] = useState(false);
   const [flashOpen, setFlashOpen] = useState(false);
+  const exportOpened = useOpened(exportOpen);
+  const flashOpened = useOpened(flashOpen);
 
   // Observe viewport — below the desktop breakpoint (1024px) the rail
   // should compact labels to short forms (per §10 responsive table).
@@ -344,15 +346,17 @@ export function DeliveryRail() {
         <ConnSegment compact={compact} />
       </section>
 
-      <CardWriterModal isOpen={exportOpen} onClose={() => setExportOpen(false)} />
-      <FlashPanelModal
-        isOpen={flashOpen}
-        onClose={() => setFlashOpen(false)}
-        onOpenCardWriter={() => {
-          setFlashOpen(false);
-          setExportOpen(true);
-        }}
-      />
+      {exportOpened && <CardWriterModal isOpen={exportOpen} onClose={() => setExportOpen(false)} />}
+      {flashOpened && (
+        <FlashPanelModal
+          isOpen={flashOpen}
+          onClose={() => setFlashOpen(false)}
+          onOpenCardWriter={() => {
+            setFlashOpen(false);
+            setExportOpen(true);
+          }}
+        />
+      )}
     </>
   );
 }

@@ -8,13 +8,22 @@ const LEVELS: ReadonlyArray<{ id: EditorLevel; label: string; title: string }> =
 ];
 
 /** Moves between the two editors. The design stays as it is. */
-export function EditorLevelSwitch({ className = '' }: { className?: string }) {
+export function EditorLevelSwitch({
+  className = '',
+  onIntent,
+}: {
+  className?: string;
+  /** Runs when someone is about to use the switch, to fetch what it opens. */
+  onIntent?: () => void;
+}) {
   const level = useEditorLevelStore((s) => s.level);
   const setLevel = useEditorLevelStore((s) => s.setLevel);
   return (
     <div
       role="group"
       aria-label="Editor level"
+      onPointerEnter={onIntent}
+      onFocus={onIntent}
       className={`inline-flex shrink-0 rounded-lg p-0.5 bg-bg-surface border border-border-subtle font-sans ${className}`}
     >
       {LEVELS.map(({ id, label, title }) => (

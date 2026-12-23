@@ -14,6 +14,7 @@ import { useUserPresetStore } from '@/stores/userPresetStore';
 import { addToQueueWithToast } from '@/lib/addToQueue';
 import { useSurpriseMe } from '@/components/editor/Randomizer';
 import { toast } from '@/lib/toastManager';
+import { whenIdle } from '@/lib/whenIdle';
 import { playUISound, getUISoundEngine } from '@/lib/uiSounds';
 import { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useThemeApplier } from '@/hooks/useThemeApplier';
@@ -27,18 +28,17 @@ import { ShareButton } from '@/components/layout/ShareButton';
 import { UndoRedoButtons } from '@/components/layout/UndoRedoButtons';
 import { HeaderButton } from '@/components/layout/HeaderButton';
 // W11: StatusBar retired — all its segments folded into AppPerfStrip.
-import { SettingsModal } from '@/components/layout/SettingsModal';
+import { preloadSections } from '@/components/layout/lazySections';
 import { KeyboardShortcutsModal } from '@/components/layout/KeyboardShortcutsModal';
-import { SaberWizard } from '@/components/onboarding/SaberWizard';
+import { useOpened } from '@/components/shared/lazyPart';
+import { BladeScene3D, EffectComparisonPanel, SaberWizard, SettingsModal } from '@/components/shared/lazyParts';
 import { VisualizationStack } from '@/components/editor/VisualizationStack';
 import { PixelDebugOverlay } from '@/components/editor/PixelDebugOverlay';
 import { CanvasLayout } from '@/components/editor/CanvasLayout';
-import { BladeScene3D } from '@/components/editor/blade3d';
 // Left-rail overhaul (v0.14.0 PR 2): DesignPanel / AudioPanel / OutputPanel
 // no longer mounted here — Sidebar + MainContent route to them via
 // `components/layout/MainContent.tsx`. DesignPanel.tsx is still alive
 // for the mobile/tablet shells (AppShell) and gets removed in PR 5.
-import { EffectComparisonPanel } from '@/components/editor/EffectComparisonPanel';
 import { SaberProfileSwitcher } from '@/components/editor/SaberProfileSwitcher';
 // W10 (2026-04-22): desktop retired the 4-column TabColumnContent
 // layout. DesignPanel owns everything now via ReorderableSections.
@@ -311,6 +311,8 @@ export function WorkbenchLayout() {
           </button>
           <button
             onClick={() => !bladeView3D && toggleBladeView3D()}
+            onPointerEnter={BladeScene3D.preload}
+            onFocus={BladeScene3D.preload}
             className={`px-2 py-0.5 text-ui-xs font-medium font-mono uppercase tracking-[0.08em] transition-colors ${
               bladeView3D
                 ? 'bg-accent-dim text-accent'
@@ -445,6 +447,10 @@ export function WorkbenchLayout() {
   // The landing page's "Launch Wizard" CTA links to /editor?wizard=1
   // expecting this to fire.
   useWizardLink(() => setShowWizard(true));
+  const wizardOpened = useOpened(showWizard);
+  const settingsOpened = useOpened(showSettings);
+  // Later clicks in the sidebar then open their section at once.
+  useEffect(() => whenIdle(preloadSections), []);
   // ── AnalysisRail expand slot (post-OV11 density pass) ──
   // State lives in `uiStore.expandedAnalysisLayerId`. The rail's ↗
   // button routes through the setter; CanvasLayout's ExpandedAnalysisSlot
@@ -1420,12 +1426,12 @@ export function WorkbenchLayout() {
       {/* ════════════════════════════════════════════════════
        * SETTINGS MODAL
        * ════════════════════════════════════════════════════ */}
-      <SettingsModal isOpen={showSettings} onClose={() => setShowSettings(false)} />
+      {settingsOpened && <SettingsModal isOpen={showSettings} onClose={() => setShowSettings(false)} />}
       <KeyboardShortcutsModal
         isOpen={showShortcutsHelp}
         onClose={() => setShowShortcutsHelp(false)}
       />
-      <SaberWizard open={showWizard} onClose={() => setShowWizard(false)} />
+      {wizardOpened && <SaberWizard open={showWizard} onClose={() => setShowWizard(false)} />}
 
       {/* ════════════════════════════════════════════════════
        * ⌘K COMMAND PALETTE — portal-rendered, opens globally

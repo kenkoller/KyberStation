@@ -20,6 +20,13 @@ const nextConfig = {
     config.resolve.extensionAlias = {
       '.js': ['.ts', '.tsx', '.js'],
     };
+    // Importing one of our packages only defines things, so webpack may leave
+    // out what a page doesn't use. Without this every page that touches a
+    // package's index gets all of it.
+    config.module.rules.push({
+      test: /[\\/]packages[\\/][^\\/]+[\\/](src|dist)[\\/]/,
+      sideEffects: false,
+    });
     return config;
   },
 };

@@ -4,7 +4,8 @@ import { Suspense, useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { AppShell } from '@/components/layout/AppShell';
 import ToastContainer from '@/components/layout/ToastContainer';
-import { ChassisPicker } from '@/components/layout/ChassisPicker';
+import { useOpened } from '@/components/shared/lazyPart';
+import { ChassisPicker } from '@/components/shared/lazyParts';
 import { EngineOnlyWarningModal } from '@/components/layout/EngineOnlyWarningModal';
 import { SoundFontWarningModal } from '@/components/layout/SoundFontWarningModal';
 import { useSharedConfig } from '@/hooks/useSharedConfig';
@@ -15,6 +16,7 @@ import { useUIStore, type ActiveTab } from '@/stores/uiStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 import { useImportBatchHydration } from '@/hooks/useImportBatchHydration';
 import { useDesignAutosave } from '@/hooks/useDesignAutosave';
+import { useChassisPickerStore } from '@/stores/chassisPickerStore';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
 
 // Valid tab identifiers accepted by the `?tab=` URL param. Kept in sync with
@@ -56,7 +58,8 @@ function stripParam(name: string) {
 
 /** Loads what the address asks for, then opens the editor. */
 function EditorPageContent() {
-  const { shareError } = useSharedConfig();
+  const { shareError, settled } = useSharedConfig();
+  const chassisOpened = useOpened(useChassisPickerStore((s) => s.isOpen));
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -119,10 +122,11 @@ function EditorPageContent() {
   }, [searchParams, router]);
 
   // One render later, so the effects above have put the right design in the
-  // store before the editor starts its blade.
+  // store before the editor starts its blade. A share link takes longer: its
+  // decoder is downloaded only when there is one.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  if (!ready) return null;
+  if (!ready || !settled) return null;
 
   return (
     <>
@@ -141,7 +145,7 @@ function EditorPageContent() {
       <AppShell />
       <ToastContainer />
       {/* Opened by the status bar and by exports that need an answer first. */}
-      <ChassisPicker />
+      {chassisOpened && <ChassisPicker />}
       <EngineOnlyWarningModal />
       <SoundFontWarningModal />
     </>

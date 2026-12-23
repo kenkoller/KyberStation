@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
-import { copyShareLink } from '@/lib/shareLink';
+import { copyShareLink, preloadShareLink } from '@/lib/shareLink';
 import { playUISound } from '@/lib/uiSounds';
+import { whenIdle } from '@/lib/whenIdle';
 
 /**
  * ShareButton — generates a Kyber Code (shareable URL) for the current blade
@@ -15,6 +16,7 @@ export function ShareButton() {
   const config = useBladeStore((s) => s.config);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState(false);
+  useEffect(() => whenIdle(preloadShareLink), []);
 
   const handleShare = useCallback(async () => {
     try {

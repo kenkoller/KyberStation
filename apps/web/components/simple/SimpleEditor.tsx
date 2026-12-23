@@ -1,10 +1,12 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { PreviewErrorNotice } from '@/components/editor/PreviewErrorNotice';
-import { SaberWizard } from '@/components/onboarding/SaberWizard';
+import { preloadAdvanced } from '@/components/layout/lazyShells';
 import { EditorLevelSwitch } from '@/components/shared/EditorLevelSwitch';
+import { useOpened } from '@/components/shared/lazyPart';
+import { SaberPanel, SaberWizard } from '@/components/shared/lazyParts';
 import type { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useBladeControls } from '@/hooks/useBladeControls';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
@@ -12,14 +14,14 @@ import { useNoTabBarGutter } from '@/hooks/useNoTabBarGutter';
 import { useUndoRedo } from '@/hooks/useUndoRedo';
 import { useWizardLink } from '@/hooks/useWizardLink';
 import { showLight } from '@/lib/blade/light';
-import { copyShareLink } from '@/lib/shareLink';
+import { copyShareLink, preloadShareLink, ShareLinkLoadError } from '@/lib/shareLink';
 import { advancedParts } from '@/lib/simple/design';
 import { toast } from '@/lib/toastManager';
+import { whenIdle } from '@/lib/whenIdle';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
 import { ColorPanel, IgnitionPanel, LookPanel, ReactPanel } from './panels';
-import { SaberPanel } from './SaberPanel';
 import { SaveDialog } from './SaveDialog';
 import { SimpleActions, useDemoMotion } from './SimpleActions';
 import { SimpleStage } from './SimpleStage';
@@ -49,6 +51,8 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
   const [saving, setSaving] = useState(false);
   const [wizard, setWizard] = useState(false);
   useWizardLink(() => setWizard(true));
+  const wizardOpened = useOpened(wizard);
+  useEffect(() => whenIdle(preloadShareLink), []);
 
   const config = useBladeStore((s) => s.config);
   const topology = useBladeStore((s) => s.topology);
@@ -79,8 +83,12 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
     try {
       await copyShareLink(config);
       toast.success('Link copied. Anyone who opens it sees this blade');
-    } catch {
-      toast.error("Couldn't copy the link. Your browser blocked the clipboard.");
+    } catch (error) {
+      toast.error(
+        error instanceof ShareLinkLoadError
+          ? "Couldn't make the link. Check your connection, or reload the page."
+          : "Couldn't copy the link. Your browser blocked the clipboard.",
+      );
     }
   };
 
@@ -120,7 +128,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         <button type="button" className={styles.save} onClick={() => setSaving(true)}>
           Save
         </button>
-        <EditorLevelSwitch className={styles.level} />
+        <EditorLevelSwitch className={styles.level} onIntent={preloadAdvanced} />
       </header>
 
       <main id="main-content" className={styles.stage}>
@@ -157,6 +165,8 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
             aria-selected={tab === t.id}
             aria-label={t.name}
             tabIndex={tab === t.id ? 0 : -1}
+            onPointerEnter={t.id === 'saber' ? SaberPanel.preload : undefined}
+            onFocus={t.id === 'saber' ? SaberPanel.preload : undefined}
             onClick={() => setTab(t.id)}
           >
             <span className={styles.long}>{t.name}</span>
@@ -192,7 +202,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
       </section>
 
       {saving && <SaveDialog onClose={() => setSaving(false)} />}
-      <SaberWizard open={wizard} onClose={() => setWizard(false)} />
+      {wizardOpened && <SaberWizard open={wizard} onClose={() => setWizard(false)} />}
     </div>
   );
 }
