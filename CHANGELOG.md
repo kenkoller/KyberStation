@@ -9,9 +9,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Release preparation (2026-12-23)
+
+An audit of the whole site, with the plan in `docs/RELEASE_PLAN.md`.
+
+#### Fixed
+
+- **The 3D view works again.** Opening it had crashed the editor since v0.23.0.
+- **Your design is still there after a reload.** It is kept in the browser even if you never save it.
+- **Saved presets show at the top of the gallery** in the default view, not only in List view.
+- **Links open what they promise.** Shared designs, presets and the wizard skip the splash screen and first-run setup, and "Launch Wizard" works on phones and tablets.
+- Addresses ending in a slash no longer lead to a 404.
+- Search engines and link previews get the right address and an image.
+
+#### Changed
+
+- The site says "confirmed" only where a real saber has been tested. The wizard no longer calls a stock Proffie V3 verified, and claims about working offline are gone.
+
+### First firmware confirmed on a saber (2026-12-23)
+
+KyberStation `config.h` files were compiled, flashed and tried in the hilt of an 89sabers V3.9 and an 89sabers V3.9-BT. All 11 test presets worked on both, including the seven motion styles.
+
+#### Added
+
+- **Tap force setting** for firmware exports, in Generate Code and Export to SD Card. It sets how hard a tap must be to count as a clash, and is saved with the saber.
+
+#### Changed
+
+- Both 89sabers profiles are marked as confirmed for custom firmware. SD-card presets stay the recommended path on the V3.9-BT, because they keep the factory firmware.
+
+#### Fixed
+
+- **Turning on both on-saber menus no longer breaks the build.** Edit Mode already includes the settings menu, so only one is exported. The settings menu now also works by itself.
+
+#### Known issue
+
+- The audio stutter heard on the V3.9 came from its SD card. With the same board and firmware, sound dropped out in 3 of 24 light-ups on that card and in none of 24 on another card. The Flash Guide now says what to check.
+
 ### Interactive styles and preview accuracy (2026-12-22)
 
-Everything here was checked against ProffieOS 7.12's own code and compiled for the board. **None of it has been tried on a saber yet.**
+Everything here was checked against ProffieOS 7.12's own code and compiled for the board. The seven motion styles were tried on a saber on 2026-12-23; the other changes were not checked one by one.
 
 #### Added
 
@@ -30,7 +67,7 @@ Everything here was checked against ProffieOS 7.12's own code and compiled for t
 
 ### Deep-dive sprint (2026-12-22)
 
-A second whole-repo pass, planned in [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md). Two findings matter most: our flashing guide had people write a firmware file that can't boot, and some config.h exports had never compiled. Both are fixed in the code; **neither has been tried on a saber yet**.
+A second whole-repo pass, planned in [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md). Two findings matter most: our flashing guide had people write a firmware file that can't boot, and some config.h exports had never compiled. Both are fixed in the code; the first was confirmed on a saber on 2026-12-23.
 
 #### Added
 

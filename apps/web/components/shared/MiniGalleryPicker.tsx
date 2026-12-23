@@ -5,7 +5,7 @@
 // Replaces the ad-hoc button grids in StylePanel, EffectPanel's ignition /
 // retraction sections, and the inline IgnitionRetractionPanel function in
 // TabColumnContent. Author-time inventory isn't the bottleneck — 29 styles,
-// 21 effects, 19 ignitions all live in the engine. Discovery is. A visual
+// 22 effects, 19 ignitions all live in the engine. Discovery is. A visual
 // thumbnail gives each option a signature shape the eye can latch onto
 // before the label even registers.
 //

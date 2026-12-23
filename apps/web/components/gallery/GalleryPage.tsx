@@ -36,9 +36,10 @@ export function GalleryPage() {
       {/* Active gallery view body. Both views own their own filter chrome
           + inner scroll regions. The min-h-0 here is what lets nested
           overflow scroll regions actually scroll. */}
-      <div className="flex-1 min-h-0 flex">
+      <main id="main-content" className="flex-1 min-h-0 flex">
+        <h1 className="sr-only">Preset gallery</h1>
         {galleryView === 'grid' ? <GalleryGridView /> : <GalleryAB />}
-      </div>
+      </main>
 
       {/* Footer chrome — same as /editor for visual continuity. */}
       <ShiftLightRail engineRef={{ current: null }} />

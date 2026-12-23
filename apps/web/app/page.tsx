@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { siteConfig } from '@/lib/siteConfig';
 import { LandingHero } from '@/components/landing/LandingHero';
 import { LandingSaberArray } from '@/components/landing/LandingSaberArray';
 import { LandingValueStrip } from '@/components/landing/LandingValueStrip';
@@ -9,6 +10,8 @@ import { LandingCredits } from '@/components/landing/LandingCredits';
 import { LandingReleaseStrip } from '@/components/landing/LandingReleaseStrip';
 import { LandingFooter } from '@/components/landing/LandingFooter';
 
+const OG_IMAGE = `${siteConfig.url}${siteConfig.ogImage}`;
+
 export const metadata: Metadata = {
   title: 'KyberStation — Universal Saber Style Engine',
   description:
@@ -18,7 +21,18 @@ export const metadata: Metadata = {
     description:
       'Design, preview, and export lightsaber blade styles for Proffieboard. A visual editor with motion sim, audio sync, and ProffieOS code generation.',
     type: 'website',
+    url: siteConfig.url,
+    siteName: siteConfig.name,
+    images: [
+      {
+        url: OG_IMAGE,
+        width: siteConfig.ogImageWidth,
+        height: siteConfig.ogImageHeight,
+        alt: `${siteConfig.name} — ${siteConfig.tagline}`,
+      },
+    ],
   },
+  twitter: { card: 'summary_large_image', images: [OG_IMAGE] },
 };
 
 export default function LandingPage() {

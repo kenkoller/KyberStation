@@ -1,6 +1,6 @@
 # Ignition Styles
 
-Ignition style picks **how** the blade lights up — the visual choreography of the wipe from hilt to tip. KyberStation ships 18 ignition styles, from clean defaults to motion-shaped specials.
+Ignition style picks **how** the blade lights up — the visual choreography of the wipe from hilt to tip. KyberStation ships 19 ignition styles, from clean defaults to motion-shaped specials.
 
 The picker lives in **DESIGN → Ignition & Retraction**. Hover any tile to see a preview GIF.
 

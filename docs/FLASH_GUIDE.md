@@ -421,19 +421,22 @@ The FlashPanel will be revisited in v0.16+ once we've root-caused the manifest-p
 
 Some saber vendors customize the Proffieboard before shipping — different bootloader, different Option Bytes, different memory layout. **A stock ProffieOS firmware compiled with default settings may not boot on a vendor-customized board.**
 
-### 89sabers V3.9-BT — **custom flashing not proven yet**
+### 89sabers V3.9-BT — custom flashing works (2026-12-23)
 
-Every custom-firmware flash we tried on this board failed: 11 builds across four bench sessions (2026-05-14 → 05-19), including 89sabers' own factory config. Only a full restore of the factory image brought it back.
+A KyberStation `config.h` built from the vendor profile was compiled, flashed and tried in the hilt; all 11 test presets worked. One board was tested.
 
-**Likely cause (found 2026-10-01, not yet confirmed on the bench):** our own recipe. The flashes we could check wrote a `.iap` image, which has no boot block, to `0x08000000`. Such an image can't start on *any* Proffieboard. The factory image has the normal layout: a boot block at `0x08000000` and ProffieOS at `0x08000400`. Earlier versions of this guide blamed a vendor lock or a "boot from Bank 2" setting; ST's headers define no such option bit for this chip, and "Bank 1/2" are just two halves of one image.
+Eleven earlier builds failed (2026-05-14 → 05-19) because of our own recipe: we wrote a `.iap` image, which has no boot block, to `0x08000000`. Such an image can't start on *any* Proffieboard. Earlier versions of this guide blamed a vendor lock or a "boot from Bank 2" setting; both were wrong. The old investigation is kept in [`PROFFIE_V39BT_FLASH_FEASIBILITY.md`](research/PROFFIE_V39BT_FLASH_FEASIBILITY.md).
 
-**Recommendation until a corrected flash has been tested:** use ProffieOS Runtime Presets. KyberStation writes `presets.ini` and an identical `presets.tmp` to the SD card, with no firmware flash. This is bench-validated, most recently with a 22-preset deck on 2026-05-19. If you do experiment, take a full 512 KiB backup first and use `scripts/hardware-test/safe-flash.sh`; `scripts/hardware-test/restore-factory.sh` restores the factory image on our bench board. The older investigation is kept in [`PROFFIE_V39BT_FLASH_FEASIBILITY.md`](research/PROFFIE_V39BT_FLASH_FEASIBILITY.md).
+- **ProffieOS Runtime Presets are still the easier path**, and they keep the factory firmware. Flash only if you want what they can't carry, such as the motion styles.
+- **Take a full 512 KiB backup first**, both banks. `scripts/hardware-test/safe-flash.sh` refuses to run without one.
+- **Your factory presets won't show** while custom firmware is on the board, and app control over Bluetooth is untested.
+- **On a Mac**, a pop-up may ask to allow the accessory after the flash. The board has no serial port until you answer it.
 
 ### 89sabers V3.9 (non-BT)
 
 89sabers publishes a 4-config layout (`89V3_OBI.h`, `89V3_Purple.h`, `89V3_green.h`, `89V3_allfont.h`); the four are functionally identical, differing only in the first preset's blade color. The board needs a two-blade config (128-LED main blade + 30-LED crystal chamber), so pick the 89sabers V3.9 chassis in KyberStation before exporting.
 
-**Do not write to alt=1 (Option Bytes)** unless you have an ST-Link and STM32CubeProgrammer ready as a recovery path. Flashing ProffieOS never needs it. Our original V3.9 board stopped running firmware after an Option Byte experiment on 2026-04-29. The later "it's damaged" diagnosis relied on the same incomplete images described above, so that board is also waiting for a retest.
+**Do not write to alt=1 (Option Bytes)** unless you have an ST-Link and STM32CubeProgrammer ready as a recovery path. Flashing ProffieOS never needs it. Our original V3.9 board stopped running firmware after an Option Byte experiment on 2026-04-29. It was not damaged: the images written to it afterwards had no boot block, and it passed a full test on 2026-12-23.
 
 #### Known Option Byte fingerprints (89sabers V3.9 family)
 
@@ -506,6 +509,12 @@ Your config references something the current ProffieOS source doesn't have, or y
 - `~/ProffieOS` is on a recent stable tag (`git -C ~/ProffieOS describe --tags`).
 - Your fqbn matches your board (V3 vs V2).
 - The downloaded `config.h` from KyberStation is the **full** config, not a single-preset style snippet (see [§4](#4-generate-your-config-from-kyberstation) limitation note).
+
+### Sound cuts out or stutters
+
+Try another SD card first. ProffieOS streams several sounds from the card at once, and a slow card can't always keep up. On our 89sabers V3.9, one card dropped sound in 3 of 24 light-ups. A different card had no dropouts in 24, on the same board with the same firmware. A bigger audio buffer and a slower card mode did not fix the bad card.
+
+A 32 GB card marked A1 from a known brand is a sensible choice. The card that worked for us is 16 GB, FAT32, with 32 KB clusters. The slow one had 8 KB clusters; we haven't tested whether reformatting alone would help.
 
 ### Saber boots but no audio / no SD card
 

@@ -98,7 +98,7 @@ export interface FlashPanelProps {
 
 export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
   // Chassis gate: when custom firmware has not booted on the active
-  // profile's chassis (e.g. 89sabers V3.9-BT, 11/11 failed), warn on
+  // profile's chassis warn on
   // every visit — the generic disclaimer below is acknowledged once per
   // session — and require an explicit opt-in before connecting.
   const activeChassisId = useSaberProfileStore((s) => s.getActiveProfile()?.hardwareProfileId);
@@ -613,27 +613,24 @@ function DisclaimerCard({
           89sabers V3.9-BT owners — please read
         </p>
         <p className="text-ui-xs text-text-primary leading-relaxed mb-2">
-          Eleven custom firmware builds have failed on the 89sabers V3.9-BT across four
-          bench sessions (2026-05-14 to 05-19), including 89sabers&apos; own factory source.
-          The flash reported success, but the saber stayed dark until a full backup was
-          restored. The likely cause is our own flashing recipe, which used a file without
-          the boot block. That hasn&apos;t been retested on a board, so{' '}
-          <strong>we do not recommend flashing custom firmware on the V3.9-BT
-          yet.</strong>
+          Custom firmware works on the 89sabers V3.9-BT. It was confirmed on 2026-12-23
+          with a command-line flash; <strong>flashing it from this page hasn&apos;t been
+          retested</strong>. It replaces the factory firmware, and app control over
+          Bluetooth is untested afterwards, so take a full backup of both flash banks first.
         </p>
         <p className="text-ui-xs text-text-primary leading-relaxed">
-          Use the <strong>Card Writer</strong> instead — KyberStation writes your presets
-          to the SD card, no firmware flash needed. Bench-validated on the V3.9-BT
-          (2026-05-16 through 05-19). See the{' '}
+          The <strong>Card Writer</strong> is the easier way: KyberStation writes your
+          presets to the SD card and the factory firmware stays. Backup and recovery steps
+          are in the{' '}
           <a
-            href="https://github.com/kenkoller/KyberStation/blob/main/docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md"
+            href="https://github.com/kenkoller/KyberStation/blob/main/docs/FLASH_GUIDE.md#11-vendor-customized-boards"
             target="_blank"
             rel="noreferrer"
             className="text-accent underline hover:no-underline"
           >
-            V3.9-BT flash feasibility audit
-          </a>{' '}
-          for the full story.
+            flash guide
+          </a>
+          .
         </p>
         {onOpenCardWriter && (
           <button

@@ -5,9 +5,9 @@
 # Checks the image can boot, checks a factory backup exists, prints the
 # restore command, then writes the image to the start of flash.
 #
-# Every custom flash on the bench V3.9-BT through 2026-05-19 failed. The
-# likely cause (found 2026-10-01, NOT yet confirmed on the bench) is that we
-# flashed ProffieOS.ino.iap, which lacks the boot block. Flash the .dfu.
+# Confirmed on the 89sabers V3.9 and V3.9-BT on 2026-12-23. Earlier flashes
+# failed because they used ProffieOS.ino.iap, which lacks the boot block.
+# Flash the .dfu.
 #
 # Usage:
 #   scripts/hardware-test/safe-flash.sh \
@@ -22,7 +22,7 @@
 #   --backup-dir DIR  factory-state backup dir to verify against;
 #                     this script will NOT proceed without it
 #   --i-know-this-is-experimental
-#                     explicit ack that this path is not bench-proven yet
+#                     explicit ack that few boards have been tested
 #
 # Optional:
 #   --serial SERIAL   only flash the DFU device with this serial number.
@@ -76,9 +76,8 @@ if [ "$ACK" != "1" ]; then
     cat >&2 <<'EOF'
 ERROR: --i-know-this-is-experimental flag is required.
 
-No custom firmware has booted on the 89sabers V3.9-BT yet (11 attempts,
-May 2026). Those attempts wrote a .iap file with no boot block, which is
-the likely cause, but a corrected flash has not been tested on it.
+This replaces the firmware on the board. It has been confirmed on one
+89sabers V3.9 and one V3.9-BT (2026-12-23), and on no other board.
 
 Before passing this flag, read:
   docs/FLASH_GUIDE.md (section 11)
@@ -159,7 +158,7 @@ fi
 # --- verify dfu-util sees the chip ---
 echo
 echo "==> Checking dfu-util sees the chip..."
-if ! dfu-util -l 2>&1 | grep -q "0483:df11"; then
+if ! grep -q "0483:df11" <<< "$(dfu-util -l 2>&1)"; then
     echo "ERROR: No DFU device at 0483:df11." >&2
     echo "  Enter DFU mode and re-run." >&2
     exit 1

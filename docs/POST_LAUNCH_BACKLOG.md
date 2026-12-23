@@ -20,9 +20,7 @@ Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-12.m
 
 | Item | Size | Notes |
 |---|---|---|
-| **Bench-test a correct firmware image** | S (Ken, ~1 h) | Decides whether custom firmware works on the V3.9-BT and whether the older V3.9 was ever damaged. Plan Phase 1. |
 | **Compare each runtime verb with its preview** on the V3.9-BT | S (Ken) | All eight were accepted by the firmware in May; nobody compared them one by one. |
-| **Try the interactive styles on a saber** | S (Ken) | Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance and Heartbeat match ProffieOS's code but have only run in simulation. Speeds and sound levels may need tuning. Needs a board that takes custom firmware. |
 | **Preview vs. ProffieOS comparison** | M | Render generated code with ProffieOS's own classes. |
 | **Run the firmware-build workflow and bundle its output** | S | The Flash panel's bundled options return 404 until then. |
 | **Closer matches for a few styles** | S–M | Crackle lights 70–80% at once, Hyperspace is approximate, Gradient drift isn't exported, and button-triggered shimmer that uses `EffectPulseF` lasts one frame. |

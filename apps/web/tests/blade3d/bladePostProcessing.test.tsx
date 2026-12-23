@@ -6,8 +6,9 @@
 //
 // EffectComposer + Effect classes require WebGL/R3F context that's
 // not available in a node test environment, so we:
-//   1. Mock @react-three/postprocessing + @react-three/fiber for the
-//      module-level imports to resolve cleanly.
+//   1. Mock @react-three/fiber, whose hooks only work inside a <Canvas>.
+//      Never mock @react-three/postprocessing: that hid a crash that took
+//      down the whole editor (see the last test).
 //   2. Unit-test the pure config-resolution logic + the per-pass
 //      helper math (intensity scaling, swing→strength mapping, etc.).
 //   3. Verify the postprocessing.Effect subclasses construct + expose
@@ -17,31 +18,15 @@
 // visual checks (preview_screenshot on the 3D view toggle); the
 // same precedent as bladeBloom.test.ts.
 
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
 
 // ─── Module mocks ─────────────────────────────────────────────────
-// @react-three/postprocessing — replace with stubs so imports succeed.
-vi.mock('@react-three/postprocessing', () => ({
-  EffectComposer: vi.fn(({ children }: { children?: unknown }) => children ?? null),
-  Bloom: vi.fn(() => null),
-}));
-
-// @react-three/fiber — useFrame needs a stub for the motion-blur wrapper.
 vi.mock('@react-three/fiber', () => ({
   useFrame: vi.fn(),
+  useThree: vi.fn(),
 }));
-
-// postprocessing — pmndrs/postprocessing. KernelSize is the only enum
-// we import; BlendFunction + Effect are exercised by the custom
-// effects so we let those pass through to the real module.
-vi.mock('postprocessing', async () => {
-  const actual =
-    await vi.importActual<typeof import('postprocessing')>('postprocessing');
-  return {
-    ...actual,
-    KernelSize: actual.KernelSize ?? { LARGE: 2, MEDIUM: 1, SMALL: 0 },
-  };
-});
 
 // ─── resolvePostProcessingConfig (pure gating logic) ───────────────
 
@@ -365,44 +350,12 @@ describe('postprocessing module exports', () => {
     expect(typeof mod.BladePostProcessing).toBe('function');
   });
 
-  it('exports UnrealBloom as a function', async () => {
-    const mod = await import(
-      '@/components/editor/blade3d/postprocessing/UnrealBloom'
-    );
-    expect(mod.UnrealBloom).toBeDefined();
-    expect(typeof mod.UnrealBloom).toBe('function');
-  });
-
-  it('exports the three pass components from the barrel', async () => {
-    const mod = await import(
-      '@/components/editor/blade3d/postprocessing'
-    );
-    expect(mod.UnrealBloom).toBeDefined();
-    expect(mod.PolycarbonateDiffusion).toBeDefined();
-    expect(mod.BladeMotionBlur).toBeDefined();
-    expect(mod.BladePostProcessing).toBeDefined();
-  });
-
   it('re-exports from the parent blade3d barrel', async () => {
     const mod = await import('@/components/editor/blade3d');
     expect(mod.BladePostProcessing).toBeDefined();
     expect(mod.swingSpeedToBlurStrength).toBeDefined();
     expect(mod.bladeAngleToBlurDirection).toBeDefined();
     expect(mod.resolvePostProcessingConfig).toBeDefined();
-    // Original BladeBloom still exported (backward compat).
-    expect(mod.BladeBloom).toBeDefined();
-  });
-});
-
-// ─── Backward compat — legacy BladeBloom still loads ─────────────────
-
-describe('BladeBloom (legacy — Phase 2A)', () => {
-  it('still mounts cleanly (Phase 2A backward-compat during 2D transition)', async () => {
-    const mod = await import('@/components/editor/blade3d/BladeBloom');
-    expect(mod.BladeBloom).toBeDefined();
-    expect(typeof mod.BladeBloom).toBe('function');
-    // enabled=false still short-circuits to null.
-    expect(mod.BladeBloom({ enabled: false })).toBeNull();
   });
 });
 
@@ -436,5 +389,22 @@ describe('BladePostProcessing component', () => {
     const engineRef = { current: null };
     const result = BladePostProcessing({ engineRef });
     expect(result).not.toBeNull();
+  });
+});
+
+// ─── Library compatibility ───────────────────────────────────────────
+
+describe('3D view dependencies', () => {
+  it('stays off @react-three/postprocessing while the app runs React 18', () => {
+    const webRoot = path.resolve(__dirname, '../..');
+    const offenders = ['app', 'components', 'hooks', 'lib']
+      .flatMap((dir) =>
+        readdirSync(path.join(webRoot, dir), { recursive: true, encoding: 'utf8' }).map((f) =>
+          path.join(webRoot, dir, f),
+        ),
+      )
+      .filter((f) => /\.tsx?$/.test(f))
+      .filter((f) => /from '@react-three\/postprocessing'/.test(readFileSync(f, 'utf8')));
+    expect(offenders).toEqual([]);
   });
 });

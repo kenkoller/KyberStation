@@ -177,11 +177,14 @@ function buildConfigTop(options: ConfigOptions): string {
   if (options.fett263Defines && options.fett263Defines.length > 0) {
     lines.push('');
     lines.push('// Fett263 prop defines');
-    // EDIT_MODE_MENU requires ENABLE_ALL_EDIT_OPTIONS
-    if (options.fett263Defines.some(d => d.includes('EDIT_MODE_MENU'))) {
+    // Both on-saber menus require ENABLE_ALL_EDIT_OPTIONS. ProffieOS refuses
+    // to build with both, and Edit Mode already contains the settings menu.
+    const editMode = options.fett263Defines.includes('FETT263_EDIT_MODE_MENU');
+    if (editMode || options.fett263Defines.includes('FETT263_EDIT_SETTINGS_MENU')) {
       lines.push('#define ENABLE_ALL_EDIT_OPTIONS');
     }
     for (const def of options.fett263Defines) {
+      if (editMode && def === 'FETT263_EDIT_SETTINGS_MENU') continue;
       lines.push(`#define ${def}`);
     }
   }

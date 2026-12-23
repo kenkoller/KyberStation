@@ -1,11 +1,15 @@
 // ─── BladePostProcessing ─────────────────────────────────────────────
 //
 // Top-level post-processing composer for the 3D blade scene. Mounts
-// three passes inside a single <EffectComposer />:
+// a composer with these passes:
 //
 //   1. UnrealBloom              — HDR halo glow on emissive pixels
 //   2. PolycarbonateDiffusion   — screen-space soft blur on the blade
 //   3. BladeMotionBlur          — directional blur driven by swing speed
+//
+// This drives the `postprocessing` library directly. Its React wrapper,
+// @react-three/postprocessing v3, needs React 19 and react-three-fiber 9;
+// under React 18 it throws as soon as it mounts and takes the editor down.
 //
 // Phase 2D of the Visualizer Upgrade Plan (docs/VISUALIZER_UPGRADE_PLAN.md).
 //
@@ -18,19 +22,29 @@
 //   - reduceBloom user pref: bloom intensity scaled to ~40%.
 //   - Graphics quality 'low': entire post-processing chain skipped.
 //
-// The composer mounts even when individual passes are disabled — we
-// only unmount the whole composer when graphicsQuality === 'low' or
-// `enabled === false`. This avoids EffectComposer remount flicker
-// when toggling individual passes mid-session.
+// Passes stay in the composer when their strength is 0; only 'low'
+// quality or `enabled === false` removes it.
 
 'use client';
 
-import React from 'react';
-import { EffectComposer } from '@react-three/postprocessing';
+import React, { useEffect, useMemo } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import {
+  EffectComposer,
+  EffectPass,
+  RenderPass,
+  ToneMappingEffect,
+  ToneMappingMode,
+} from 'postprocessing';
+import * as THREE from 'three';
 import type { BladeEngine } from '@kyberstation/engine';
-import { UnrealBloom, resolveBloomIntensity } from './UnrealBloom';
-import { PolycarbonateDiffusion } from './PolycarbonateDiffusion';
-import { BladeMotionBlur } from './BladeMotionBlur';
+import { createBladeBloom, resolveBloomIntensity } from './UnrealBloom';
+import { PolycarbonateDiffusionEffect } from './PolycarbonateDiffusion';
+import {
+  BladeMotionBlurEffect,
+  bladeAngleToBlurDirection,
+  swingSpeedToBlurStrength,
+} from './BladeMotionBlur';
 
 export interface BladePostProcessingProps {
   /** Engine ref so motion blur can read swingSpeed each frame. */
@@ -138,23 +152,65 @@ export function BladePostProcessing(props: BladePostProcessingProps) {
   const config = resolvePostProcessingConfig(props);
   if (!config) return null;
 
-  return (
-    <EffectComposer>
-      <UnrealBloom intensity={config.bloom.intensity} />
-      <PolycarbonateDiffusion intensity={config.diffusion.intensity} />
-      {config.motionBlur.enabled ? (
-        <BladeMotionBlur
-          engineRef={props.engineRef}
-          reducedMotion={props.reducedMotion}
-        />
-      ) : (
-        // R3F EffectComposer is strict about children — pass a no-op
-        // BladeMotionBlur with reducedMotion=true so the effect mounts
-        // but renders as a pass-through (strength forced to 0). This
-        // avoids the remount-flicker that happens when the child array
-        // length changes.
-        <BladeMotionBlur engineRef={props.engineRef} reducedMotion={true} />
-      )}
-    </EffectComposer>
-  );
+  return <BladeComposer engineRef={props.engineRef} config={config} />;
+}
+
+function BladeComposer({
+  engineRef,
+  config,
+}: {
+  engineRef: React.RefObject<BladeEngine | null>;
+  config: PostProcessingConfig;
+}) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const dpr = useThree((s) => s.viewport.dpr);
+
+  const { composer, bloom, diffusion, motionBlur } = useMemo(() => {
+    const bloom = createBladeBloom(0);
+    const diffusion = new PolycarbonateDiffusionEffect();
+    const motionBlur = new BladeMotionBlurEffect();
+    // Half floats keep emissive values above 1.0, which bloom feeds on.
+    const composer = new EffectComposer(gl, {
+      frameBufferType: THREE.HalfFloatType,
+      multisampling: 4,
+    });
+    composer.addPass(new RenderPass(scene, camera));
+    // Diffusion and motion blur each sample their input, so each needs its
+    // own pass to see the result of the one before.
+    composer.addPass(new EffectPass(camera, bloom));
+    composer.addPass(new EffectPass(camera, diffusion));
+    // three only tone-maps when drawing straight to the screen.
+    composer.addPass(
+      new EffectPass(
+        camera,
+        motionBlur,
+        new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }),
+      ),
+    );
+    return { composer, bloom, diffusion, motionBlur };
+  }, [gl, scene, camera]);
+
+  useEffect(() => () => composer.dispose(), [composer]);
+
+  useEffect(() => {
+    composer.setSize(size.width, size.height);
+  }, [composer, size.width, size.height, dpr]);
+
+  useEffect(() => {
+    bloom.intensity = config.bloom.intensity;
+    diffusion.setIntensity(config.diffusion.intensity);
+  }, [bloom, diffusion, config.bloom.intensity, config.diffusion.intensity]);
+
+  // A priority above 0 hands rendering to us instead of fiber's own loop.
+  useFrame((_, delta) => {
+    const motion = config.motionBlur.enabled ? engineRef.current?.motion : undefined;
+    motionBlur.setStrength(motion ? swingSpeedToBlurStrength(motion.swingSpeed) : 0);
+    if (motion) motionBlur.setDirection(...bladeAngleToBlurDirection(motion.bladeAngle));
+    composer.render(delta);
+  }, 1);
+
+  return null;
 }

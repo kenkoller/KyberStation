@@ -333,7 +333,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 
 ## Current State (2026-12-22 — deep-dive sprint)
 
-**Start with [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md)** (plan and decisions waiting on Ken), then [`docs/archive/SESSION_LEARNINGS_2026-12-22.md`](docs/archive/SESSION_LEARNINGS_2026-12-22.md). Treat this section as a snapshot and re-verify against the code before relying on it.
+**Release work: [`docs/RELEASE_PLAN.md`](docs/RELEASE_PLAN.md) (waiting for approval).** Then [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md) (plan and decisions waiting on Ken) and [`docs/archive/SESSION_LEARNINGS_2026-12-22.md`](docs/archive/SESSION_LEARNINGS_2026-12-22.md). Treat this section as a snapshot and re-verify against the code before relying on it.
 
 **Releases** (detail in CHANGELOG.md). Latest tag is **v0.23.1** (2026-05-17). `main` carries two untagged sprints, September and December 2026 — see CHANGELOG `[Unreleased]`.
 
@@ -351,14 +351,14 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **Codegen gates:** golden `.cpp` fixtures are compared byte for byte; regenerate with `KYBERSTATION_WRITE_FIXTURES=1` when output changes on purpose. Templates whose arguments all have defaults need `Name<>` (`EMPTY_BRACKET_TEMPLATES`). `Sin<>` takes RPM. `TrConcat` needs a color between transitions.
 
 **Hardware delivery status:**
-- **Likely cause of every failed custom flash:** we wrote `ProffieOS.ino.iap`, which has no boot block, to `0x08000000`. Use the `.dfu` via `scripts/hardware-test/prepare-image.sh` / `safe-flash.sh`. **Not bench-confirmed**, so the V3.9-BT profile still says `customFirmware: 'fails'`. Older notes about a vendor lock, BFB2, or bank-by-bank flashing are wrong.
-- **V3.9-BT** ("gray board", 89sabers, bench saber): runs a 20-preset SD-card deck. The factory firmware accepts all eight runtime verbs (2026-05-17); nobody has compared each with its preview. Recovery: `scripts/hardware-test/restore-factory.sh`.
-- **V3.9 non-BT** ("blackboard", retired): the "damaged" diagnosis came from the same bad images. First board to retest.
-- **Stock Hubbe boards:** untested. No unmodified KyberStation `config.h` export has been confirmed on any board.
+- **Cause of every failed custom flash:** we wrote `ProffieOS.ino.iap`, which has no boot block, to `0x08000000`. Use the `.dfu` via `scripts/hardware-test/prepare-image.sh` / `safe-flash.sh`. **Confirmed on both bench boards 2026-12-23.** Older notes about a vendor lock, BFB2, or bank-by-bank flashing are wrong.
+- **V3.9-BT** ("gray board", 89sabers, bench saber): custom firmware works (2026-12-23, 11 presets in the hilt). Its card also holds a 20-preset runtime deck for the factory firmware. The factory firmware accepts all eight runtime verbs (2026-05-17); nobody has compared each with its preview. Recovery: `scripts/hardware-test/restore-factory.sh`.
+- **V3.9 non-BT** ("blackboard"): works. Runs KyberStation firmware as of 2026-12-23 (11 presets, all seven motion styles, tried with a blade). Its audio dropouts came from its SD card (3 of 24 light-ups; 0 of 24 with the gray board's card, same firmware). `proffie-serial.sh RebootDFU` enters DFU without buttons.
+- **Stock Hubbe boards:** untested. The first `config.h` confirmed on a saber was the blackboard's.
 
 **Tests:** 9,973 on 2026-12-22, all green (web 4,018 · codegen 3,720 · engine 1,338 · template-eval 280 · boards 278 · presets 138 · hardware-profiles 126 · sound 75). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 455 presets, 40 blade styles, 22 effects, 30 themes.
 
-**Open, in priority order** (full list: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): bench-test a correct image (kit and steps ready: [`docs/BENCH_TEST_BLACKBOARD.md`](docs/BENCH_TEST_BLACKBOARD.md)); compare each runtime verb with its preview; try the interactive styles on a saber; web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
+**Open, in priority order** (full list: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): compare each runtime verb with its preview; web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
 
 ---
 

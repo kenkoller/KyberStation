@@ -12,11 +12,10 @@ import type { HardwareProfile } from '../types.js';
  * the hilt, requires `ENABLE_SERIAL` for the Fett263 prop's serial menu.
  *
  * Provenance: `community-validated`. The CCSabers pack is reseller-
- * published (not 89sabers-direct) and is used successfully by community
- * members, but KyberStation has not boot-confirmed it on real hardware
- * as of 2026-05-15. The 2026-05-14 V3.9-BT bench attempt failed, but
- * that's a distinct chassis variant (BT module on Serial3) — not this
- * non-BT profile.
+ * published (not 89sabers-direct). Boot-confirmed on 2026-12-23: a
+ * config.h built from this profile was compiled, flashed and tried in the
+ * hilt with a blade, 11 presets including the motion styles. See
+ * docs/BENCH_TEST_BLACKBOARD.md.
  *
  * MOTION_TIMEOUT note: `89V3_allfont.h` defines `MOTION_TIMEOUT` twice
  * inside the same `CONFIG_TOP` block — line 30 sets `60 * 3 * 1000`
@@ -78,13 +77,12 @@ export const SABERS89_V3_9: HardwareProfile = {
   ],
 
   source: 'community-validated',
-  validatedBy: [],
+  validatedBy: ['kenkoller'],
   recommendedDelivery: 'compile-flash',
-  customFirmware: 'untested',
+  customFirmware: 'works',
   notes:
     "Sourced from CCSabers' published OS 7.12 config pack (89V3_allfont.h). " +
-    'Not boot-confirmed by KyberStation on real hardware as of 2026-05-15 ' +
-    '(2026-05-14 V3.9-BT bench attempt failed — distinct chassis variant). ' +
+    'Confirmed on a real saber on 2026-12-23 with KyberStation firmware. ' +
     "MOTION_TIMEOUT captured from line 44 redefinition (60 * 3 * 800 = 144000 ms); " +
     "line 30's 180000 ms value is overridden by line 44 in the source file.",
 };

@@ -20,3 +20,15 @@ export function editorShareUrl(glyph: string): string {
 export function isOnRoute(route: string): boolean {
   return window.location.pathname.replace(/(\.html|\/)$/, '') === withBasePath(route);
 }
+
+/**
+ * GitHub Pages serves `/editor` but not `/editor/`. Returns where a
+ * trailing-slash address was meant to go, or null if it's a real 404.
+ */
+export function withoutTrailingSlash(
+  location: Pick<Location, 'pathname' | 'search' | 'hash'>,
+): string | null {
+  const { pathname, search, hash } = location;
+  if (!pathname.endsWith('/') || pathname === '/' || pathname === withBasePath('/')) return null;
+  return `${pathname.replace(/\/+$/, '')}${search}${hash}`;
+}

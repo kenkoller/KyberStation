@@ -2,7 +2,7 @@
 
 // ─── CombatEffectsColumnA — Sidebar A/B v2 Phase 4 ─────────────────────
 //
-// Filterable list of 21 combat effects, with a leading "GENERAL" row
+// Filterable list of 22 combat effects, with a leading "GENERAL" row
 // for effect-related global settings (Preon + Dual-Mode Ignition).
 // Replaces the bag-of-collapsibles in legacy `EffectPanel.tsx` (the
 // off-flag fallback) with a focused per-effect selection surface.
@@ -10,7 +10,7 @@
 // Per `docs/SIDEBAR_AB_LAYOUT_v2_DESIGN.md` §4.4:
 //   - Each row: glyph thumbnail · label · 1-line description · hotkey
 //     pill (if any) + active-glow when sustained-and-held
-//   - Top of A: search input ("Filter 21 effects…")
+//   - Top of A: search input ("Filter 22 effects…")
 //
 // Selection state is owned by the parent `CombatEffectsAB` wrapper
 // and threaded as props (mirrors IgnitionRetractionAB's tab-state
@@ -57,7 +57,7 @@ export function CombatEffectsColumnA({
   const activeEffects = useActiveEffectsStore((s) => s.active);
 
   // Filter state intentionally left out of Column A's first cut —
-  // 21 effects + GENERAL fits in the visible rail at common heights
+  // 22 effects + GENERAL fits in the visible rail at common heights
   // and the test of Phase 2 was that filter wasn't load-bearing.
   // Add it back if user feedback says scanning is hard.
 
@@ -73,8 +73,8 @@ export function CombatEffectsColumnA({
 
   return (
     <div className="flex flex-col h-full" data-testid="combat-effects-column-a">
-      {/* Sticky header — counts both GENERAL + 21 effects so users see
-          "22 entries" rather than "21 effects + 1 hidden" */}
+      {/* Sticky header — counts both GENERAL + 22 effects so users see
+          "23 entries" rather than "22 effects + 1 hidden" */}
       <div className="px-3 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
         <h3 className="font-mono uppercase text-ui-xs tracking-[0.10em] text-text-muted">
           Effects · {COMBAT_EFFECTS.length}
@@ -89,7 +89,7 @@ export function CombatEffectsColumnA({
         className="flex-1 min-h-0 overflow-y-auto"
       >
         {/* GENERAL — pinned first row. Distinct visual treatment so it
-            doesn't look like one of the 21 effects. */}
+            doesn't look like one of the 22 effects. */}
         {(() => {
           const isActive = selectedId === COMBAT_EFFECT_GENERAL_ID;
           return (

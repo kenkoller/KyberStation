@@ -2,6 +2,8 @@
 import { useMemo, useCallback, useState, useRef } from 'react';
 import { editorShareUrl } from '@/lib/basePath';
 import { buildChassisConfigFile, configPreset } from '@/lib/chassisConfig';
+import { DEFAULT_TAP_THRESHOLD } from '@/lib/tapSensitivity';
+import { TapSensitivity } from './output/TapSensitivity';
 import { playUISound } from '@/lib/uiSounds';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -275,6 +277,7 @@ export function CodeOutput() {
 
   const hardwareProfileId = activeProfile?.hardwareProfileId;
   const customPasteConfig = activeProfile?.customPasteConfig;
+  const tapThresholdG = activeProfile?.tapThresholdG;
 
   const code = useMemo(() => {
     try {
@@ -285,7 +288,7 @@ export function CodeOutput() {
         );
 
         const chassisConfig = buildChassisConfigFile(
-          { hardwareProfileId, customPasteConfig, editMode, gestureDefines },
+          { hardwareProfileId, customPasteConfig, editMode, gestureDefines, tapThresholdG },
           presets,
         );
         if (chassisConfig !== null) return chassisConfig;
@@ -307,7 +310,7 @@ export function CodeOutput() {
           numBlades: 1,
           numButtons: 2,
           volume,
-          clashThresholdG: 3.0,
+          clashThresholdG: tapThresholdG ?? DEFAULT_TAP_THRESHOLD,
           maxClashStrength: 200,
           propFile: (config.propFile as string | undefined) ?? 'saber_fett263_buttons.h',
           fett263Defines: allDefines,
@@ -329,7 +332,7 @@ export function CodeOutput() {
     } catch {
       return '// Error generating code — check your configuration';
     }
-  }, [config, presetListEntries, editMode, gestureDefines, volume, proffieBoardType, hardwareProfileId, customPasteConfig]);
+  }, [config, presetListEntries, editMode, gestureDefines, volume, proffieBoardType, hardwareProfileId, customPasteConfig, tapThresholdG]);
 
   const lines = useMemo(() => code.split('\n'), [code]);
 
@@ -592,6 +595,9 @@ export function CodeOutput() {
           <p className="text-ui-xs text-text-muted mt-1">
             Outputs <code className="font-mono">#define VOLUME {volume}</code> in CONFIG_TOP. Range 500–3000.
           </p>
+          <div className="mt-4">
+            <TapSensitivity id="tap-force-code" />
+          </div>
         </div>
       )}
 

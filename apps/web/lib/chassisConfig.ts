@@ -6,6 +6,7 @@ import {
   padPresetStyles,
   profileToConfigOptions,
 } from '@kyberstation/hardware-profiles';
+import { setTapThresholdInConfig } from './tapSensitivity';
 
 const CUSTOM_PASTE_PROFILE_ID = 'custom-paste';
 
@@ -14,6 +15,8 @@ export interface ChassisConfigSource {
   customPasteConfig?: string;
   editMode?: boolean;
   gestureDefines?: string[];
+  /** The user's tap sensitivity; leave unset for the chassis's own value. */
+  tapThresholdG?: number;
 }
 
 /** A preset for config.h, with its design alongside so it can be pasted back in. */
@@ -37,7 +40,7 @@ export function buildChassisConfigFile(
   source: ChassisConfigSource,
   presets: PresetEntry[],
 ): string | null {
-  const { hardwareProfileId, customPasteConfig, editMode, gestureDefines = [] } = source;
+  const { hardwareProfileId, customPasteConfig, editMode, gestureDefines = [], tapThresholdG } = source;
 
   // Custom-paste passthrough: splice in KyberStation's presets[] only and
   // preserve everything else verbatim (CONFIG_TOP, BladeConfig, prop
@@ -45,7 +48,11 @@ export function buildChassisConfigFile(
   // chassis we don't yet profile.
   if (hardwareProfileId === CUSTOM_PASTE_PROFILE_ID && customPasteConfig?.trim()) {
     const numBlades = Number(/^[ \t]*#define[ \t]+NUM_BLADES[ \t]+(\d+)/m.exec(customPasteConfig)?.[1] ?? 1);
-    return splicePresetsIntoConfig(customPasteConfig, padPresetStyles(presets, numBlades));
+    const pasted =
+      tapThresholdG === undefined
+        ? customPasteConfig
+        : setTapThresholdInConfig(customPasteConfig, tapThresholdG);
+    return splicePresetsIntoConfig(pasted, padPresetStyles(presets, numBlades));
   }
 
   // Without the chassis-specific topology + defines, the defaults assume a
@@ -55,6 +62,7 @@ export function buildChassisConfigFile(
   if (!profile) return null;
 
   const options: ConfigOptions = profileToConfigOptions(profile, presets);
+  if (tapThresholdG !== undefined) options.clashThresholdG = tapThresholdG;
   const defines = [...(options.fett263Defines ?? [])];
   if (editMode && !defines.includes('FETT263_EDIT_MODE_MENU')) {
     defines.push('FETT263_EDIT_MODE_MENU');

@@ -36,6 +36,8 @@ import { VisualizationStack } from '@/components/editor/VisualizationStack';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { MainContent } from '@/components/layout/MainContent';
 import { MobileShell } from '@/components/layout/MobileShell';
+import { SaberWizard } from '@/components/onboarding/SaberWizard';
+import { useWizardLink } from '@/hooks/useWizardLink';
 
 // ─── Tablet Shell ────────────────────────────────────────────────────────────
 // Extracted into its own component so swipe-gesture refs live here rather than
@@ -254,36 +256,39 @@ function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel }: Comp
   useKeyboardShortcuts(handlers);
   useTimelinePlayback(toggleWithAudio, triggerEffectWithAudio);
 
-  // ─── Mobile Layout ───
-  if (isMobile) {
-    return (
-      <MobileShell
-        showA11yPanel={showA11yPanel}
-        setShowA11yPanel={setShowA11yPanel}
-        engineRef={engineRef}
-        isOn={isOn}
-        toggleWithAudio={toggleWithAudio}
-        triggerEffectWithAudio={triggerEffectWithAudio}
-        releaseEffect={releaseEffect}
-        audio={audio}
-      />
-    );
-  }
+  const [showWizard, setShowWizard] = useState(false);
+  useWizardLink(() => setShowWizard(true));
 
-  // ─── Tablet Layout (600-1023px) ───
   return (
-    <TabletShell
-      showA11yPanel={showA11yPanel}
-      setShowA11yPanel={setShowA11yPanel}
-      engineRef={engineRef}
-      isOn={isOn}
-      toggleWithAudio={toggleWithAudio}
-      triggerEffectWithAudio={triggerEffectWithAudio}
-      renderMode={renderMode}
-      pixelBufRef={pixelBufRef}
-      ledCount={ledCount}
-      audio={audio}
-    />
+    <>
+      {isMobile ? (
+        <MobileShell
+          showA11yPanel={showA11yPanel}
+          setShowA11yPanel={setShowA11yPanel}
+          engineRef={engineRef}
+          isOn={isOn}
+          toggleWithAudio={toggleWithAudio}
+          triggerEffectWithAudio={triggerEffectWithAudio}
+          releaseEffect={releaseEffect}
+          audio={audio}
+        />
+      ) : (
+        // 600-1023px
+        <TabletShell
+          showA11yPanel={showA11yPanel}
+          setShowA11yPanel={setShowA11yPanel}
+          engineRef={engineRef}
+          isOn={isOn}
+          toggleWithAudio={toggleWithAudio}
+          triggerEffectWithAudio={triggerEffectWithAudio}
+          renderMode={renderMode}
+          pixelBufRef={pixelBufRef}
+          ledCount={ledCount}
+          audio={audio}
+        />
+      )}
+      <SaberWizard open={showWizard} onClose={() => setShowWizard(false)} />
+    </>
   );
 }
 

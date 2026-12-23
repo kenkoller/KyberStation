@@ -53,7 +53,7 @@ const SECTIONS: Section[] = [
       {
         subtitle: '2. Try different blade styles',
         content: [
-          'Open the Style panel (bottom of the screen). Click through a few styles — Stable, Unstable, Fire, Plasma Storm. The blade updates instantly. Every style has its own character.',
+          'Open Blade Style in the section list. Click through a few styles — Stable, Unstable, Fire, Plasma Storm. The blade updates instantly. Every style has its own character.',
         ],
       },
       {
@@ -124,9 +124,9 @@ const SECTIONS: Section[] = [
     id: 'getting-started',
     title: 'The Editor Workspace',
     content: [
-      'The main editor workspace has three areas: a compact canvas strip at the top showing your blade preview, a toolbar for quick style/effect controls, and a tabbed panel area below for detailed configuration.',
+      'The blade preview sits at the top. On a desktop screen, Quick Controls to its left cover color, ignition and retraction, and the list of sections below opens every other setting.',
       'Click IGNITE (or press Space) to power on the virtual blade and see your style in action. Use the effect buttons (Clash, Blast, Lockup, etc.) to preview how your saber reacts to combat events. Every change updates the blade preview in real-time.',
-      'The tabbed panels at the bottom give you full control: Style for blade style selection, Colors for palette editing, Effects for combat effect tuning, Ignition for ignition/retraction animations, Params for advanced parameters, Audio for sound font management, Gallery for presets, and Output for code generation and SD card export.',
+      'The sections are grouped by job: Setup for your saber and hardware, Design for style, color, ignition, effects and layers, Reactivity for motion and routing, and Output for sound, code and SD cards. Ready-made designs live in the Gallery.',
       'KyberStation runs entirely in your browser with no server required — all project data is stored locally in your browser\'s IndexedDB. Clearing site data in your browser will erase your local presets and configurations, so make sure to export any designs you want to keep.',
     ],
   },
@@ -138,7 +138,7 @@ const SECTIONS: Section[] = [
     id: 'blade-styles',
     title: 'Blade Styles',
     content: [
-      'KyberStation includes 29 blade styles, each with a unique visual character. Select a style from the Style panel and adjust its parameters to create your look.',
+      'KyberStation includes 40 blade styles, each with a unique visual character. Select a style from the Style panel and adjust its parameters to create your look.',
     ],
     list: [
       'Stable — Classic solid blade with subtle shimmer. The foundation for most saber builds. Shimmer intensity is adjustable.',
@@ -169,6 +169,9 @@ const SECTIONS: Section[] = [
       'Vortex — Swirling spiral pattern that rotates around the blade axis. The vortex speed responds to swing motion for dynamic visual feedback.',
       'Nebula — Soft, cloud-like color formations that drift and morph along the blade. Inspired by interstellar gas clouds with gentle color gradients.',
       'Tidal — Ocean wave patterns that ebb and flow along the blade length. Simulates tidal motion with cresting waves and foam-like bright edges.',
+      'Darksaber — A dark blade body with a bright edge, after the Mandalorian heirloom.',
+      'Sith Flicker, Blade Charge and Tempo Lock — An unsteady flicker, a visible build-up of power, and a pulse locked to a set beat.',
+      'Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance and Heartbeat — Seven interactive styles. They react to tilting, twisting and swinging the saber, to its sound, and to clashes. Try them with the Motion Simulation panel open.',
       'Mirage — Heat-shimmer distortion effect with wavering color bands. The blade appears to ripple like a desert mirage with shifting transparency.',
     ],
   },
@@ -180,7 +183,7 @@ const SECTIONS: Section[] = [
     id: 'effects',
     title: 'Effects',
     content: [
-      'Effects simulate how your saber responds to combat and Force interactions. KyberStation includes 21 effect types. Each effect has its own configurable color and behavior. Transient effects fire once and fade, while sustained effects stay active until released.',
+      'Effects simulate how your saber responds to combat and Force interactions. KyberStation includes 22 effect types. Each effect has its own configurable color and behavior. Transient effects fire once and fade, while sustained effects stay active until released.',
     ],
     list: [
       'Clash (key: C) — Brief flash when blades collide. Creates a bright burst at the clash position. Configurable location and intensity.',
@@ -367,15 +370,6 @@ const SECTIONS: Section[] = [
           'Emitter Flare Width — How far the emitter flare extends up the blade (0-50%).',
         ],
       },
-      {
-        subtitle: 'Blend Modes',
-        list: [
-          'Blend Mode — How the blade style composites with other layers: Normal, Additive, Multiply, Screen, or Overlay.',
-          'Secondary Style — An optional second style to blend with the primary. Choose from any of the 29 blade styles.',
-          'Mix Amount — How much of the secondary style shows through (0-100%).',
-          'Mask — Pattern used to blend between primary and secondary: None, Gradient, Noise, or Wave.',
-        ],
-      },
     ],
   },
 
@@ -483,9 +477,9 @@ const SECTIONS: Section[] = [
     ],
     subsections: [
       {
-        subtitle: 'Proffieboard V3 via WebUSB (easiest)',
+        subtitle: 'Proffieboard V3 via WebUSB (experimental)',
         content: [
-          'Open the Flash to Saber panel in the Output tab. Connect your board in DFU mode (hold the BOOT button while plugging in USB), pick a firmware variant, acknowledge the risk disclaimer, and click Flash. The entire process happens in the browser — no Arduino IDE and no driver installation on macOS. Requires a Chromium-based browser.',
+          'Open the Flash to Saber panel in the Output tab. Connect your board in DFU mode (hold the BOOT button while plugging in USB), pick a firmware variant, acknowledge the risk disclaimer, and click Flash. This path has a known problem finishing on real boards and has not been confirmed on a saber, so use the command-line path in the Flash Guide if you can, and back up your firmware first. Requires a Chromium-based browser.',
         ],
       },
       {
@@ -532,19 +526,6 @@ const SECTIONS: Section[] = [
   },
 
   // ────────────────────────────────────────────────────────
-  // Effect Comparison (existing)
-  // ────────────────────────────────────────────────────────
-  {
-    id: 'effect-comparison',
-    title: 'Effect Comparison View',
-    content: [
-      'Click "FX Compare" in the toolbar to see all 8 effects rendered simultaneously as stacked blade strips. Each row shows how a different effect looks on your current blade style and colors.',
-      'This is invaluable for tuning effect colors — you can see at a glance how clash, blast, lockup, and other effects contrast with your base blade color.',
-      'Transient effects (Clash, Blast, Stab, Force) retrigger automatically so you can observe their animation cycle. Sustained effects (Lockup, Lightning, Drag, Melt) remain active continuously.',
-    ],
-  },
-
-  // ────────────────────────────────────────────────────────
   // Hardware (existing)
   // ────────────────────────────────────────────────────────
   {
@@ -571,7 +552,7 @@ const SECTIONS: Section[] = [
     title: 'User Presets (My Presets)',
     content: [
       'Save any blade configuration as a reusable preset in your personal collection. User presets persist in your browser\'s IndexedDB storage and survive page reloads.',
-      'Open the Gallery tab and click "Save Current" to snapshot your active style, colors, and settings. Give it a name, optional description, tags, and a font association.',
+      'In the desktop editor, click Save above the blade to keep your current style, colors and settings under a name. Saved presets appear at the top of the Gallery. The design you are working on is also kept between visits, even if you never save it.',
     ],
     list: [
       'Save As Preset — Captures the current blade config including style, all colors, ignition, effects, and parameters. Automatically generates a thumbnail from the blade canvas.',
@@ -845,7 +826,7 @@ const SECTIONS: Section[] = [
     id: 'installing',
     title: 'Installing KyberStation',
     content: [
-      'KyberStation is a Progressive Web App (PWA). You can install it to your desktop or mobile device so it launches from its own icon, runs in its own window, and works offline after the first visit. There is no app store download, no account creation, and no installer to run.',
+      'KyberStation is a Progressive Web App (PWA). You can install it to your desktop or mobile device so it launches from its own icon and runs in its own window. There is no app store download, no account creation, and no installer to run.',
     ],
     subsections: [
       {
@@ -870,7 +851,7 @@ const SECTIONS: Section[] = [
       {
         subtitle: 'Offline use',
         content: [
-          'After your first visit, the app shell is cached locally. If your internet drops, you can still open and use KyberStation. Your presets and projects are stored in your browser\'s local database, so they do not require a network connection.',
+          'KyberStation needs a connection to open. Once the editor has loaded, designing and exporting happen on your device, and your presets stay in this browser.',
         ],
       },
     ],

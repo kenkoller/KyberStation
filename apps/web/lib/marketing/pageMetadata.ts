@@ -23,7 +23,9 @@ interface PageMetadataInput {
 export function pageMetadata(input: PageMetadataInput): Metadata {
   const { title, description, path } = input;
   const fullTitle = `${siteConfig.name} — ${title}`;
-  const canonical = new URL(path, `${siteConfig.url}/`).toString();
+  // Joined as strings: `new URL('/faq', base)` would drop the /KyberStation path.
+  const canonical = `${siteConfig.url}${path}`;
+  const ogImage = `${siteConfig.url}${siteConfig.ogImage}`;
 
   return {
     title: fullTitle,
@@ -37,7 +39,7 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
       siteName: siteConfig.name,
       images: [
         {
-          url: siteConfig.ogImage,
+          url: ogImage,
           width: siteConfig.ogImageWidth,
           height: siteConfig.ogImageHeight,
           alt: `${siteConfig.name} — ${siteConfig.tagline}`,
@@ -48,7 +50,7 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
       card: 'summary_large_image',
       title: fullTitle,
       description,
-      images: [siteConfig.ogImage],
+      images: [ogImage],
     },
   };
 }

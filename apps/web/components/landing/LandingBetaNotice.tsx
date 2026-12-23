@@ -94,7 +94,8 @@ export function LandingBetaNotice() {
                   <code className="font-mono text-[13px] text-text-primary px-1 bg-bg-card/60 rounded-sm">
                     dfu-util
                   </code>{' '}
-                  + arduino-cli. Validated end-to-end.
+                  + arduino-cli. Confirmed on two boards so far, the
+                  89sabers V3.9 and V3.9-BT.
                 </span>
               </li>
               <li className="flex gap-2">
@@ -110,8 +111,8 @@ export function LandingBetaNotice() {
                   <strong className="text-text-primary font-semibold">
                     EXPERIMENTAL
                   </strong>{' '}
-                  — works on stock boards, less reliable on vendor-customized
-                  ones.
+                  — it has a known problem finishing on real boards and hasn&apos;t
+                  been confirmed on a saber.
                 </span>
               </li>
               <li className="flex gap-2">
@@ -169,7 +170,7 @@ export function LandingBetaNotice() {
                 ✓
               </span>
               <span>
-                <strong className="text-text-primary font-semibold">Proffieboard V3 compile + flash</strong> — most knobs transfer (every style exports, a few as close matches; modulation bindings partial). Validated on the (now-retired) non-BT 89sabers V3.9; <strong>not currently reliable on the V3.9-BT</strong> — use Runtime Presets for those.
+                <strong className="text-text-primary font-semibold">Proffieboard V3 compile + flash</strong> — most knobs transfer (every style exports, a few as close matches; modulation bindings partial). Confirmed on the 89sabers V3.9 and V3.9-BT, one board of each; other boards are untested. Back up first.
               </span>
             </li>
             <li className="flex gap-2">
@@ -177,7 +178,7 @@ export function LandingBetaNotice() {
                 ✓
               </span>
               <span>
-                <strong className="text-text-primary font-semibold">ProffieOS Runtime Presets</strong> — names, fonts, tracks, order always transfer. Custom colors + timing transfer in Phase C (experimental).
+                <strong className="text-text-primary font-semibold">ProffieOS Runtime Presets</strong> — names, fonts, tracks, order always transfer. Custom colors and timing work too, confirmed on the 89sabers V3.9-BT.
               </span>
             </li>
             <li className="flex gap-2">
@@ -198,7 +199,7 @@ export function LandingBetaNotice() {
             </li>
           </ul>
           <p className="font-sans text-[13px] leading-relaxed text-text-muted mt-4">
-            Vendor chassis (89sabers V3.9-BT, Sabertrio, KR Sabers, etc.) load runtime presets at boot — drop the file on the SD card, reboot, presets appear, no firmware flash required.
+            Sabers whose firmware saves presets to the SD card load them at startup: put the file on the card, restart, and the presets appear, with no firmware flash. Confirmed on the 89sabers V3.9-BT; other vendors&apos; sabers may work the same way but are untested.
           </p>
         </article>
       </div>

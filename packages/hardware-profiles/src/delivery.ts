@@ -35,7 +35,9 @@ export function getDeliveryGuidance(profile: HardwareProfile): DeliveryGuidance 
     summary =
       customFirmware === 'fails'
         ? 'Write presets to the SD card. Custom firmware has never booted on this chassis.'
-        : 'Write presets to the SD card — no firmware flash needed.';
+        : customFirmware === 'works'
+          ? 'Write presets to the SD card, no firmware flash needed. Custom firmware also works (bench-confirmed); back up first.'
+          : 'Write presets to the SD card — no firmware flash needed.';
   } else if (path === 'custom-paste') {
     summary = 'Paste your factory config.h for full fidelity; this profile is a starting reference.';
   } else {

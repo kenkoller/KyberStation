@@ -22,6 +22,7 @@ import { useAurebesh } from '@/hooks/useAurebesh';
 import { usePauseSystem } from '@/hooks/usePauseSystem';
 import { usePresetListSync } from '@/hooks/usePresetListSync';
 import { useHistoryTracking } from '@/hooks/useHistoryTracking';
+import { useWizardLink } from '@/hooks/useWizardLink';
 import { ShareButton } from '@/components/layout/ShareButton';
 import { UndoRedoButtons } from '@/components/layout/UndoRedoButtons';
 import { HeaderButton } from '@/components/layout/HeaderButton';
@@ -443,18 +444,8 @@ export function WorkbenchLayout() {
 
   // Auto-open the Saber Wizard when entering /editor with `?wizard=1`.
   // The landing page's "Launch Wizard" CTA links to /editor?wizard=1
-  // expecting this hook to fire — without it, users land in the editor
-  // with no wizard visible. Reads search params once on mount; subsequent
-  // navigations within the editor don't re-trigger.
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('wizard') === '1') {
-      setShowWizard(true);
-    }
-    // Intentionally empty deps — fire once on mount only.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // expecting this to fire.
+  useWizardLink(() => setShowWizard(true));
   // ── AnalysisRail expand slot (post-OV11 density pass) ──
   // State lives in `uiStore.expandedAnalysisLayerId`. The rail's ↗
   // button routes through the setter; CanvasLayout's ExpandedAnalysisSlot
