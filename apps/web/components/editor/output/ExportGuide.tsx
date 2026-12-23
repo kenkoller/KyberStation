@@ -193,7 +193,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
               {queued
                 ? `Holds the ${queued.length === 1 ? 'preset' : `${queued.length} presets`} on your list: ${queued.map((d) => d.presetName).join(', ')}.`
                 : `Holds one preset: ${designs[0].presetName}.`}
-              {way === 'software' && ' They replace the presets now on the saber.'}
+              {way === 'software' && ' This replaces the presets now on the saber.'}
             </p>
           )}
           {steps.length > 0 && (
