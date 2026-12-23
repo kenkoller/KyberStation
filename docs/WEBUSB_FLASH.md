@@ -1,9 +1,8 @@
 # WebUSB Flash — technical reference
 
-KyberStation v0.11.0 ships a one-click firmware flash affordance that
-drives the Proffieboard's STM32 DFU bootloader straight from the
-browser — no Arduino IDE, no `arduino-cli`, no Zadig driver dance on
-Windows. This document explains how the pipeline works end-to-end, what
+KyberStation can write firmware you compiled yourself to a Proffieboard's
+STM32 DFU bootloader straight from the browser. This is experimental and
+not confirmed on a real board; `docs/FLASH_GUIDE.md` is the tested way. This document explains how the pipeline works end-to-end, what
 can go wrong, and how to recover.
 
 If you are a user looking for the *how do I use it* story, start with
@@ -16,13 +15,11 @@ steps.
 ## High-level pipeline
 
 ```
-User clicks "Flash to Saber"
+User opens "Install from the browser"
             ▼
-DISCLAIMER (first time per session only)
+Three confirmations (kept until the tab closes)
             ▼
-Pick firmware variant
-  ├─ bundled:  apps/web/public/firmware/proffieos-7x-{variant}.bin
-  └─ custom:   user's own .bin (compiled in Arduino IDE themselves)
+Choose the ProffieOS.ino.dfu they compiled (a .iap is refused)
             ▼
 connectProffieboardDfu()
   ├─ navigator.usb.requestDevice({ filters: [STM32 VID/PID] })
@@ -200,8 +197,8 @@ The ROM bootloader always honours the BOOT-pin DFU path — it cannot
 be overwritten by bad firmware, because it lives in a separate,
 write-protected region of the STM32.
 
-If retry still fails, the board is fine; the binary is suspect. Try
-the user-supplied `.bin` path or compile ProffieOS yourself locally.
+If retry still fails, the board is fine; the image is suspect.
+Compile again and choose `ProffieOS.ino.dfu`, or restore your backup.
 
 ---
 

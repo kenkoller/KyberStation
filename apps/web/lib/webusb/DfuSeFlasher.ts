@@ -74,7 +74,7 @@ export class DfuSeFlasher {
       phase: 'erasing',
       fraction: 0,
       message: dryRun
-        ? `DRY RUN — would erase ${pages.length} page${pages.length === 1 ? '' : 's'}`
+        ? `Practice run: would erase ${pages.length} page${pages.length === 1 ? '' : 's'}`
         : `Erasing ${pages.length} page${pages.length === 1 ? '' : 's'}`,
     });
 
@@ -105,7 +105,7 @@ export class DfuSeFlasher {
       phase: 'writing',
       fraction: 0.1,
       message: dryRun
-        ? `DRY RUN — would write ${firmware.byteLength} bytes (${totalBlocks} blocks of up to ${transferSize} bytes each)`
+        ? `Practice run: would write ${firmware.byteLength} bytes (${totalBlocks} blocks of up to ${transferSize} bytes each)`
         : `Writing ${firmware.byteLength} bytes (${totalBlocks} blocks)`,
       bytesWritten: 0,
       bytesTotal: firmware.byteLength,
@@ -164,7 +164,7 @@ export class DfuSeFlasher {
         phase: 'done',
         fraction: 1,
         message:
-          'DRY RUN complete. No bytes were written. Review the protocol trace above, then disable dry-run to perform the real flash.',
+          'Practice run finished. Nothing was written.',
         bytesWritten: progress.bytesTotal,
         bytesTotal: progress.bytesTotal,
       });
@@ -174,7 +174,7 @@ export class DfuSeFlasher {
     emit(progress, {
       phase: 'manifesting',
       fraction: 0.95,
-      message: 'Finalising firmware — do not disconnect',
+      message: 'Finishing. Keep the cable in.',
     });
 
     // After UPLOAD verify the device is in dfuUPLOAD_IDLE. Manifest's

@@ -1,8 +1,8 @@
-blank_issues_enabled: false
+blank_issues_enabled: true
 contact_links:
-  - name: Question / Discussion
-    url: https://github.com/kenkoller/KyberStation/discussions
-    about: Ask questions, share your builds, or discuss ideas. Use this instead of filing an issue.
+  - name: Question
+    url: https://github.com/kenkoller/KyberStation/issues/new
+    about: Ask a question, share your build or suggest an idea in a blank issue.
   - name: ProffieOS Documentation
     url: https://pod.hubbe.net/
     about: Official ProffieOS documentation — check here first for firmware questions.

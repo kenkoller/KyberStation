@@ -53,23 +53,28 @@ describe('CardWriter — proffie_runtime', () => {
     expect(container.textContent).toContain(
       'Only preset names, order and sound fonts change — your colors and blade style stay on your computer.',
     );
-    expect(container.textContent).toContain("Plays factory slot 1's style");
+    expect(container.textContent).toContain("Plays factory style 1");
+  });
+
+  it('leaves internal terms out of what people read', () => {
+    const { container } = renderRuntimeCardWriter();
+    expect(container.textContent).not.toMatch(/audit|install_time|Commit Sequence|DISABLE_BASIC|verb\b/);
   });
 
   it('custom mode shows the per-preset fidelity label', () => {
     const { container } = renderRuntimeCardWriter();
     fireEvent.click(screen.getByLabelText('Use my colors and blade style'));
-    expect(container.textContent).toMatch(/(Faithful|Approximate) · \w+ verb|Colors only — this style needs a firmware flash/);
-    expect(container.textContent).toMatch(/\d+ faithful · \d+ approximate · \d+ colors only/);
+    expect(container.textContent).toMatch(/Close match|Similar|Colors only: this style needs new software/);
+    expect(container.textContent).toMatch(/\d+ close match · \d+ similar · \d+ colors only/);
   });
 
   it('export summary + hint list both preset files and no font folders', () => {
     const { container } = renderRuntimeCardWriter();
     const text = container.textContent ?? '';
-    expect(text).toContain('Files (SD card root):');
+    expect(text).toContain('Files (top level of the card):');
     expect(text).toContain('presets.tmp');
-    expect(text).not.toContain('Font folders:');
-    expect(text).not.toContain('font folder structure');
+    expect(text).not.toContain('Sound folders:');
+    expect(text).not.toContain('empty sound folders');
     expect(text).toContain('Downloads a ZIP with presets.ini and an identical presets.tmp.');
   });
 });
