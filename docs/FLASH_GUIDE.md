@@ -510,6 +510,12 @@ Your config references something the current ProffieOS source doesn't have, or y
 - Your fqbn matches your board (V3 vs V2).
 - The downloaded `config.h` from KyberStation is the **full** config, not a single-preset style snippet (see [§4](#4-generate-your-config-from-kyberstation) limitation note).
 
+### Sound cuts out or stutters
+
+Try another SD card first. ProffieOS streams several sounds from the card at once, and a slow card can't always keep up. On our 89sabers V3.9, one card dropped sound in 3 of 24 light-ups. A different card had no dropouts in 24, on the same board with the same firmware. A bigger audio buffer and a slower card mode did not fix the bad card.
+
+A 32 GB card marked A1 from a known brand is a sensible choice. The card that worked for us is 16 GB, FAT32, with 32 KB clusters. The slow one had 8 KB clusters; we haven't tested whether reformatting alone would help.
+
 ### Saber boots but no audio / no SD card
 
 That's a hardware/SD issue, not a flash issue. Confirm the SD card is seated and FAT32 formatted, your `~/SaberFonts/` directory layout matches the ProffieOS expected structure, and the font you reference in the config exists on the SD.
