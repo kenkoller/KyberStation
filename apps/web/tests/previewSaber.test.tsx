@@ -27,3 +27,21 @@ it('falls back to the usual ones when the saved choice is gone', async () => {
   const { usePreviewSaberStore } = await import('@/stores/previewSaberStore');
   expect(usePreviewSaberStore.getState()).toMatchObject({ hilt: 'minimal', tube: 'medium', width: 0.75 });
 });
+
+it('belongs to the saber in use, and comes back with it', async () => {
+  localStorage.clear();
+  vi.resetModules();
+  const { useSaberProfileStore } = await import('@/stores/saberProfileStore');
+  const { usePreviewSaberStore } = await import('@/stores/previewSaberStore');
+  const sabers = useSaberProfileStore.getState();
+  const first = sabers.createProfile('First');
+  const second = sabers.createProfile('Second');
+  usePreviewSaberStore.getState().change({ tip: 'pointed', showTube: true });
+  sabers.switchProfile(second.id);
+  usePreviewSaberStore.getState().change({ tip: 'round', showTube: false });
+  sabers.switchProfile(first.id);
+  expect(usePreviewSaberStore.getState()).toMatchObject({ tip: 'pointed', showTube: true });
+
+  const copy = sabers.importProfile(sabers.exportProfile(first.id)!);
+  expect(copy?.preview).toMatchObject({ tip: 'pointed', showTube: true });
+});

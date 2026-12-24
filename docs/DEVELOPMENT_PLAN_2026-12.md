@@ -19,6 +19,8 @@
 
 Everything for step 1 is prepared: follow [`BENCH_TEST_BLACKBOARD.md`](BENCH_TEST_BLACKBOARD.md), which also tries a KyberStation export on that board.
 
+> **Done 2026-12-23.** Custom firmware boots on both boards, KyberStation exports included. Step 2 was skipped: the V3.9-BT went straight to our own export and booted it. Step 4 ran on KyberStation firmware, not the factory one. What we learned is in [`SESSION_LEARNINGS_2026-12-24.md`](archive/SESSION_LEARNINGS_2026-12-24.md).
+
 This decides most of what follows. Order matters: start with the board that has nothing to lose.
 
 | Step | Board | Image | What it settles |

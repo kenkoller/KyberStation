@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { readPreviewSaber, type PreviewSaber } from '@/lib/blade/previewSaber';
 import type { PresetListEntry } from './presetListStore';
 import type { BladeConfig } from '@kyberstation/engine';
 import { validateBladeConfig } from '@/lib/bladeConfigIO';
@@ -74,6 +75,8 @@ export interface SaberProfile {
   hasScreen?: boolean;
   /** LEDs in the main blade, for config.h. Unset keeps the chassis's own number. */
   bladeLeds?: number;
+  /** The hilt and blade tube to draw. Unset shows the ones last used. */
+  preview?: PreviewSaber;
   /** @deprecated Use cardConfigs instead. Kept for migration. */
   presetEntries: PresetListEntry[];
   fontAssignments: Record<string, string>;
@@ -426,6 +429,7 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
         volume: parseVolume(data.volume),
         hasScreen: data.hasScreen === true || undefined,
         bladeLeds: parseBladeLeds(data.bladeLeds),
+        preview: data.preview ? readPreviewSaber(data.preview) : undefined,
         presetEntries: Array.isArray(data.presetEntries)
           ? data.presetEntries
               .filter((e: Record<string, unknown>) => typeof e === 'object' && e !== null && 'presetName' in e && validateBladeConfig(e.config))
