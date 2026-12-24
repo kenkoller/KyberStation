@@ -358,7 +358,7 @@ function ParameterSheetContent({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 flex items-center justify-center rounded-interactive border border-accent-border bg-accent-dim text-accent hover:bg-accent-dim/70 transition-colors text-ui-xs font-bold"
+                className="flex-1 flex items-center justify-center rounded-interactive border border-accent-border bg-accent-dim text-accent hover:border-accent transition-colors text-ui-xs font-bold"
               >
                 Done
               </button>

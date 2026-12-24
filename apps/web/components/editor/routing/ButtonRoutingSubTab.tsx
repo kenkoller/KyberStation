@@ -134,7 +134,7 @@ export function ButtonRoutingSubTab({ prop, defines }: ButtonRoutingSubTabProps)
       {routesBySignal.size === 0 && (
         <div
           role="status"
-          className="text-ui-xs text-text-muted italic px-2 py-1.5 border border-dashed border-border-subtle/60 rounded bg-bg-surface/30"
+          className="text-ui-xs text-text-muted italic px-2 py-1.5 border border-dashed border-border-subtle rounded bg-bg-surface/30"
           data-testid="button-routing-empty-state"
         >
           No routes yet.
@@ -218,7 +218,7 @@ function EventRow({
         'flex gap-2 items-center px-2 py-1.5 rounded border transition-colors',
         hasRouting ? 'bg-bg-surface' : 'bg-bg-surface/40',
         isDragOver
-          ? 'border-accent bg-accent-dim/40'
+          ? 'border-accent bg-accent-dim'
           : onAdd ? 'border-border-subtle' : 'border-[rgb(var(--status-warn))]',
       ].join(' ')}
     >

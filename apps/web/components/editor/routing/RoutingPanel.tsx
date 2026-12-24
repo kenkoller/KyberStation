@@ -36,7 +36,7 @@ export function RoutingPanel() {
       >
         <span
           aria-hidden="true"
-          className="flex-1 border-t border-border-subtle/60"
+          className="flex-1 border-t border-border-subtle"
         />
         <span className="text-ui-xs text-text-muted">
           Routes
@@ -49,7 +49,7 @@ export function RoutingPanel() {
         </span>
         <span
           aria-hidden="true"
-          className="flex-1 border-t border-border-subtle/60"
+          className="flex-1 border-t border-border-subtle"
         />
       </div>
 

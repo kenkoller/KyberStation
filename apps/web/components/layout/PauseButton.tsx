@@ -57,8 +57,8 @@ export function PauseButton({ speed = true }: PauseButtonProps) {
           'touch-target',
           isPaused
             ? pauseScope === 'partial'
-              ? 'border-accent-border/60 text-accent bg-accent-dim/25'
-              : 'border-accent-border/60 text-accent bg-accent-dim/40'
+              ? 'border-accent-border text-accent bg-accent-dim'
+              : 'border-accent-border text-accent bg-accent-dim'
             : 'border-border-light bg-bg-surface text-text-primary hover:border-accent-border',
         ].join(' ')}
       >
@@ -78,7 +78,7 @@ export function PauseButton({ speed = true }: PauseButtonProps) {
             'px-1.5 py-1 rounded-r text-ui-xs font-mono font-medium border border-l-0 transition-colors',
             'touch-target',
             isSlowed
-              ? 'border-accent-border/60 text-accent bg-accent-dim/30'
+              ? 'border-accent-border text-accent bg-accent-dim'
               : 'border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light',
           ].join(' ')}
         >

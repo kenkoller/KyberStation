@@ -125,7 +125,7 @@ export function MiniSlider({
       </div>
 
       <div
-        className="mini-slider__track relative h-1.5 rounded-full bg-bg-deep border border-border-subtle/60"
+        className="mini-slider__track relative h-1.5 rounded-full bg-bg-deep border border-border-subtle"
         aria-hidden="true"
       >
         <div

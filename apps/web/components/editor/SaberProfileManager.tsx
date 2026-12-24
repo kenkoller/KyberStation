@@ -163,7 +163,7 @@ function SectionHeader({ label, help }: { label: string; help?: string }) {
 
 function DataRow({ label, value, mono = true }: { label: string; value: React.ReactNode; mono?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1 border-b border-border-subtle/40 last:border-b-0">
+    <div className="flex items-baseline justify-between gap-3 py-1 border-b border-border-subtle last:border-b-0">
       <span className="text-ui-xs text-text-muted shrink-0">{label}</span>
       <span className={`text-ui-xs text-text-primary text-right truncate ${mono ? 'font-mono tabular-nums' : ''}`}>
         {value}
@@ -1040,7 +1040,7 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
       {/* ── Its notes, and its first preset in numbers ── */}
       {activeProfile && representativeConfig && (
         <div className="bg-bg-surface rounded-panel border border-border-subtle overflow-hidden">
-          <div className="px-4 pb-2 border-b border-border-subtle/60">
+          <div className="px-4 pb-2 border-b border-border-subtle">
             {/* Workbench-private notes + description (auto-save on blur) */}
             <ProfileMetaBlock profile={activeProfile} />
           </div>

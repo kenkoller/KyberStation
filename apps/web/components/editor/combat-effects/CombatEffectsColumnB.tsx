@@ -480,7 +480,7 @@ function EffectView({
                 ? 'bg-bg-surface border-border-subtle text-text-muted cursor-not-allowed'
                 : isHeld && effect.sustained
                 ? 'bg-bg-surface border-border-light text-text-primary hover:bg-bg-deep'
-                : 'bg-accent-dim border-accent-border text-accent hover:bg-accent-dim',
+                : 'bg-accent-dim border-accent-border text-accent hover:border-accent',
             ].join(' ')}
           >
             {triggerLabel} {effect.label}

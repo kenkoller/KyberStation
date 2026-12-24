@@ -107,7 +107,7 @@ function ColumnDropZone({
             ? 'ring-1 ring-accent/40 bg-accent/5'
             : 'ring-1 ring-accent/20 bg-accent/[0.02]'
           : isEmpty
-          ? 'ring-1 ring-dashed ring-border-subtle/60'
+          ? 'ring-1 ring-dashed ring-border-subtle'
           : '',
       ].join(' ')}
     >

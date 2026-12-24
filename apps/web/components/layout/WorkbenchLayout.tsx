@@ -711,7 +711,7 @@ export function WorkbenchLayout() {
           <HeaderButton
             onClick={sound.press}
             variant={sound.on ? 'accent' : 'default'}
-            className={sound.on ? 'bg-accent-dim/30' : undefined}
+            className={sound.on ? 'bg-accent-dim' : undefined}
             title={sound.title}
           >
             {sound.label}

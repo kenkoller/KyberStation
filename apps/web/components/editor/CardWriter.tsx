@@ -1510,11 +1510,11 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
 
       {/* Post-Export Instructions */}
       {showPostExport && phase === 'done' && (
-        <div className="mt-3 bg-bg-surface rounded-panel border border-accent-border/30 overflow-hidden">
+        <div className="mt-3 bg-bg-surface rounded-panel border border-accent-border overflow-hidden">
           <button
             onClick={() => setShowPostExport((prev) => !prev)}
             className="w-full flex items-center justify-between px-3 py-2 text-ui-xs font-medium text-accent
-              hover:bg-accent-dim/30 transition-colors"
+              hover:bg-accent-dim transition-colors"
           >
             <span>What&apos;s Next?</span>
             <span className="text-text-muted">{showPostExport ? '\u25B2' : '\u25BC'}</span>

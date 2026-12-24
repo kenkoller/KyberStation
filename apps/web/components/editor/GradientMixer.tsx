@@ -122,7 +122,7 @@ export function GradientMixer() {
             <button
               onClick={handleSave}
               disabled={!saveName.trim() || currentStops.length < 2}
-              className="px-2 py-1 rounded text-ui-sm border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border/40 disabled:opacity-30 transition-colors"
+              className="px-2 py-1 rounded text-ui-sm border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border disabled:opacity-30 transition-colors"
             >
               Save
             </button>

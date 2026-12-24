@@ -473,7 +473,7 @@ export function ColorColumnB(): JSX.Element {
                 {isBaseChannel && harmonyColors.length > 0 && (
                   <button
                     onClick={applyHarmonyToEffects}
-                    className="touch-target text-ui-xs px-2 py-1 rounded border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border/40 transition-colors"
+                    className="touch-target text-ui-xs px-2 py-1 rounded border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border transition-colors"
                     title="Gives these colors to clash, lockup, blast and so on, in this order. Undo brings yours back."
                   >
                     Use for the effects

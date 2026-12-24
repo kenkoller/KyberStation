@@ -14,7 +14,7 @@
 //
 // Active row: matches `activeProfileId`. Visual treatment mirrors the
 // blade-style / color / ignition-retraction A/B columns:
-//   `bg-accent-dim/30 border-l-2 border-accent text-accent`.
+//   `bg-accent-dim border-l-2 border-accent text-accent`.
 //
 // Per the Phase 4c prompt: the row preview is a static colored swatch,
 // NOT a live <MiniSaber>. Mounting one BladeEngine per row would add
@@ -149,7 +149,7 @@ export function MySaberColumnA(): JSX.Element {
                   'flex items-start gap-2.5 px-3 py-2 cursor-pointer outline-none border-l-2 transition-colors',
                   'focus-visible:bg-bg-surface/80',
                   isActive
-                    ? 'bg-accent-dim/30 border-accent text-accent'
+                    ? 'bg-accent-dim border-accent text-accent'
                     : 'border-transparent text-text-secondary hover:bg-bg-surface/50 hover:text-text-primary',
                 ].join(' ')}
               >

@@ -208,8 +208,8 @@ function AnalysisRailRow({
       title={layer.description}
       className={`flex flex-col rounded-chrome text-left w-full overflow-hidden transition-colors ${
         isExpanded
-          ? 'bg-accent-dim/25 border border-accent-border/60'
-          : 'bg-bg-deep/40 border border-border-subtle hover:border-accent-border/50 hover:bg-bg-deep/60'
+          ? 'bg-accent-dim border border-accent-border'
+          : 'bg-bg-deep/40 border border-border-subtle hover:border-accent-border hover:bg-bg-deep/60'
       }`}
       // flex: 1 1 0 lets rows share rail height evenly and grow past
       // the old preferred cap. min-height floors at ROW_MIN_HEIGHT so

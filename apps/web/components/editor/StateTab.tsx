@@ -374,7 +374,7 @@ function StateRow({
       className={[
         'w-full flex items-center gap-1.5 px-1.5 py-0.5 rounded border transition-colors group text-left relative',
         isActive
-          ? 'border-accent text-accent bg-accent-dim/25 shadow-[0_0_8px_rgb(var(--accent)/0.35)] state-row-active'
+          ? 'border-accent text-accent bg-accent-dim shadow-[0_0_8px_rgb(var(--accent)/0.35)] state-row-active'
           : 'border-border-subtle bg-bg-deep/40 hover:border-border-light hover:bg-bg-deep',
       ].join(' ')}
     >

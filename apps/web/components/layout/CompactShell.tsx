@@ -79,7 +79,7 @@ function TabletShell({
             onClick={sound.press}
             className={`touch-target px-2 py-1 rounded text-ui-sm font-medium border transition-colors ${
               sound.on
-                ? 'border-accent-border/40 text-accent bg-accent-dim/30'
+                ? 'border-accent-border text-accent bg-accent-dim'
                 : 'border-border-subtle text-text-muted hover:text-text-secondary'
             }`}
             title={sound.title}

@@ -95,7 +95,7 @@ export function ParameterSheetBody({
           Larger than the MiniSlider's track for fat-finger comfort. */}
       <div className="relative" style={{ paddingTop: 8, paddingBottom: 8 }}>
         <div
-          className="relative rounded-full bg-bg-deep border border-border-subtle/60"
+          className="relative rounded-full bg-bg-deep border border-border-subtle"
           style={{ height: 8 }}
           aria-hidden="true"
         >
@@ -154,7 +154,7 @@ export function ParameterSheetBody({
 
       {/* ── Modulation placeholder (visible mostly at full) ──── */}
       <section
-        className="rounded-interactive border border-border-subtle/60 bg-bg-surface/30 p-3"
+        className="rounded-interactive border border-border-subtle bg-bg-surface/30 p-3"
         data-parameter-sheet-modulation
       >
         <div className="flex items-center justify-between mb-2">

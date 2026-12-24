@@ -109,7 +109,7 @@ export function EffectPanel(effects: EffectHandlers) {
                 ? `${Math.round(config.blastPosition * 100)}%`
                 : 'none'
             }
-            className="gap-3 pt-1 border-t border-border-subtle/50"
+            className="gap-3 pt-1 border-t border-border-subtle"
             inlineAccessory={
               <button
                 onClick={() => updateConfig({ blastPosition: undefined, blastRadius: undefined })}

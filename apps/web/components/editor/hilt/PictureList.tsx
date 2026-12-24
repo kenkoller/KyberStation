@@ -31,7 +31,7 @@ export function PictureList<T extends { id: string; label: string }>({ name, ite
             onPick(item.id);
           }}
           className={`flex cursor-pointer flex-col justify-end gap-1.5 rounded border p-2 text-ui-xs outline-none transition-colors focus-visible:border-accent ${
-            item.id === chosen ? 'border-accent bg-accent-dim/20 text-text-primary' : 'border-border-subtle bg-bg-deep text-text-secondary hover:border-border-light'}`}>
+            item.id === chosen ? 'border-accent bg-accent-dim text-text-primary' : 'border-border-subtle bg-bg-deep text-text-secondary hover:border-border-light'}`}>
           <span className="flex min-h-[44px] flex-1 items-center justify-center">{picture(item)}</span>
           <span className="text-center leading-tight">{item.label}</span>
         </li>

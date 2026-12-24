@@ -512,7 +512,7 @@ export function TimelinePanel() {
               .map((tick) => (
                 <div
                   key={`grid-${tick.time}`}
-                  className="absolute top-0 bottom-0 w-px bg-border-subtle/30"
+                  className="absolute top-0 bottom-0 w-px bg-border-subtle"
                   style={{ left: `${timeToX(tick.time)}px` }}
                 />
               ))}
@@ -895,7 +895,7 @@ function TemplatePalette() {
                   </span>
                 </div>
                 <button
-                  className="touch-target text-ui-xs px-1.5 py-0.5 rounded border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border/40 transition-all"
+                  className="touch-target text-ui-xs px-1.5 py-0.5 rounded border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border transition-all"
                   aria-label={`Add ${t.name}`}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -1188,9 +1188,9 @@ function CueListView({
                 aria-selected={isSelected}
                 data-testid="cuelist-row"
                 data-cue-num={cueNum}
-                className={`border-b border-border-subtle/40 outline-none ${
+                className={`border-b border-border-subtle outline-none ${
                   isSelected
-                    ? 'bg-accent-dim/40'
+                    ? 'bg-accent-dim'
                     : 'hover:bg-bg-surface/40 focus:bg-bg-surface/60'
                 }`}
                 onClick={() => {
@@ -1353,7 +1353,7 @@ function CueListView({
         </tbody>
       </table>
 
-      <div className="px-2 py-1 text-ui-xs text-text-muted border-t border-border-subtle/40 bg-bg-deep/50">
+      <div className="px-2 py-1 text-ui-xs text-text-muted border-t border-border-subtle bg-bg-deep/50">
         {rows.length} effect{rows.length !== 1 ? 's' : ''}. The arrow keys go up and down, Enter edits the time, Esc cancels.
       </div>
     </div>

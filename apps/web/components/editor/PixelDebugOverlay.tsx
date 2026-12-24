@@ -85,7 +85,7 @@ function PixelTooltip({ pixel, x, y, containerH }: TooltipProps) {
       aria-live="polite"
       className={[
         'absolute z-50 pointer-events-none select-none',
-        'w-44 rounded-lg border border-accent-border/60',
+        'w-44 rounded-lg border border-accent-border',
         'bg-bg-deep/95 backdrop-blur-sm shadow-lg shadow-black/50',
         'p-2 transition-none',
       ].join(' ')}
@@ -169,7 +169,7 @@ function PinnedCard({ pixel, anchorPct, vertical, onUnpin }: PinnedCardProps) {
     <div
       className={[
         'absolute z-40 select-none',
-        'w-40 rounded-lg border border-accent-border/70',
+        'w-40 rounded-lg border border-accent-border',
         'bg-bg-deep/95 backdrop-blur-sm shadow-lg shadow-black/60',
         'p-2 text-ui-xs font-mono',
       ].join(' ')}
@@ -247,7 +247,7 @@ function RangeStats({ pixels }: RangeStatsProps) {
       className={[
         'absolute bottom-1 left-1/2 -translate-x-1/2 z-50 pointer-events-none',
         'flex items-center gap-2 px-3 py-1 rounded-full',
-        'border border-accent-border/50 bg-bg-deep/95 backdrop-blur-sm',
+        'border border-accent-border bg-bg-deep/95 backdrop-blur-sm',
         'text-ui-xs font-mono text-text-secondary shadow-lg',
       ].join(' ')}
     >

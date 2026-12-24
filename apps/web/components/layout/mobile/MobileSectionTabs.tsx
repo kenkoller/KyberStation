@@ -49,7 +49,7 @@ const tabClass = (active: boolean) =>
     'text-ui-xs font-medium ',
     'border-b-2 transition-colors',
     active
-      ? 'text-accent border-accent bg-accent-dim/40'
+      ? 'text-accent border-accent bg-accent-dim'
       : 'text-text-secondary border-transparent hover:text-text-primary',
   ].join(' ');
 

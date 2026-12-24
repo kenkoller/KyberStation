@@ -291,7 +291,7 @@ export function MobileShell({
             className={[
               'flex items-center justify-center rounded-interactive border transition-colors text-ui-xs',
               sound.on
-                ? 'border-accent-border/40 text-accent bg-accent-dim/30'
+                ? 'border-accent-border text-accent bg-accent-dim'
                 : 'border-border-subtle text-text-muted',
             ].join(' ')}
             style={{ minHeight: 32, minWidth: 32 }}

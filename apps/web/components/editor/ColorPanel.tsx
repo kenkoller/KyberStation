@@ -643,7 +643,7 @@ function ColorHarmonySection({
             {activeChannel === 'baseColor' && harmonyColors.length > 0 && (
               <button
                 onClick={applyToEffects}
-                className="touch-target text-ui-xs px-2 py-1 rounded border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border/40 transition-colors"
+                className="touch-target text-ui-xs px-2 py-1 rounded border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border transition-colors"
                 title="Auto-assign harmony colors to clash, lockup, blast, etc."
               >
                 Apply to effects

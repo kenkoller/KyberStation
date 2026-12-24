@@ -53,7 +53,7 @@ export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindings
           No routes yet. Fill in the form, or add a ready-made one.
         </p>
       ) : (
-        <OptionList aria-label="Routes" data-help="route-row" className="divide-y divide-border-subtle/40 shrink-0">
+        <OptionList aria-label="Routes" data-help="route-row" className="divide-y divide-border-subtle shrink-0">
           {bindings.map((binding) => (
             <RouteRow
               key={binding.id}
@@ -113,7 +113,7 @@ function RouteRow({ binding, report, isSelected, onSelect, onRemove, onToggle }:
       className={[
         'px-3 py-1.5 cursor-pointer outline-none border-l-2 transition-colors focus-visible:bg-bg-surface/80',
         isSelected
-          ? 'bg-accent-dim/30 border-l-accent text-accent'
+          ? 'bg-accent-dim border-l-accent text-accent'
           : 'border-l-transparent text-text-secondary hover:bg-bg-surface/50 hover:text-text-primary',
       ].join(' ')}
       style={isSelected ? undefined : { boxShadow: `inset 3px 0 0 ${color}` }}

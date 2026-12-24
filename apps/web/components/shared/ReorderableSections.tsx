@@ -203,7 +203,7 @@ function ReorderableSection({
       onDragOver={onDragOver}
       onDrop={onDrop}
       className={`transition-all rounded ${
-        isDragOver ? 'ring-1 ring-accent/40 bg-accent-dim/10' : ''
+        isDragOver ? 'ring-1 ring-accent/40 bg-accent-dim' : ''
       } ${isDragging ? 'opacity-40' : ''}`}
     >
       <div className="flex items-center gap-1 mb-1.5 group/header">
