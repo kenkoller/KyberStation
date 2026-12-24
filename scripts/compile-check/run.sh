@@ -5,6 +5,7 @@
 #
 # Needs arduino-cli with the proffieboard:stm32l4 core, and built packages.
 # With no arguments it compiles every config generate.mjs writes.
+# A path to a config.h of your own works too.
 #
 #   PROFFIEOS_REF   tag to build against            (default v7.12)
 #   PROFFIEOS_SRC   repo to clone it from, URL or local path
@@ -36,6 +37,14 @@ if [ $# -eq 0 ]; then
     set -- $(cd "$WORK/configs" && ls ./*.h | sed 's|^\./||; s|\.h$||')
 fi
 
+names=()
+for arg in "$@"; do
+    case "$arg" in
+        *.h) cp "$arg" "$WORK/configs/$(basename "$arg")"; names+=("$(basename "$arg" .h)") ;;
+        *) names+=("$arg") ;;
+    esac
+done
+
 build_one() {
     local name="$1" dir="$WORK/build/$1" board=ProffieboardV3-L452RE:dosfs=sdmmc1
     [ -f "$WORK/configs/$name.h" ] || { echo "FAIL $name (no such config)"; return 1; }
@@ -64,4 +73,4 @@ build_one() {
 export -f build_one
 export WORK
 
-printf '%s\n' "$@" | xargs -P "$JOBS" -I{} bash -c 'build_one "$1"' _ {}
+printf '%s\n' "${names[@]}" | xargs -P "$JOBS" -I{} bash -c 'build_one "$1"' _ {}
