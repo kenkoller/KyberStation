@@ -1,32 +1,20 @@
-// ─── BladeScene3D ───────────────────────────────────────────────────
+// ─── BladeScene3D ───
 //
-// R3F scene rendering a 3D lightsaber blade with per-LED emissive
-// coloring. Reads the LED buffer from BladeEngine every frame and
-// uploads it to a DataTexture uniform on the blade's custom shader.
+// The saber as a solid. The engine's LEDs go into the blade's shader every
+// frame; the halo comes from the bloom pass.
 //
-// Features:
-//   - Per-LED color accuracy (same data as the 2D canvas)
-//   - Polycarbonate diffusion simulation (Gaussian blur along blade)
-//   - Halo from the bloom pass
-//   - Orbit controls for rotation (click + drag)
-//   - Mouse interaction (Phase 2C):
-//     - Click on blade → clash at that LED position
-//     - Hold (400ms+) on blade → lockup at that position
-//     - Sustained tip→hilt drag → retract the blade
-//     - Pointer move velocity → swing simulation via useMouseSwing
-//
-// Phase 2A scaffold + Phase 2C interaction wiring of the Visualizer
-// Upgrade Plan.
+// Drag the saber to swing it, drag beside it to look around, click the blade
+// to hit it there, hold it for a lockup.
 
 'use client';
 
-import { useRef, useMemo, useCallback, useEffect } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Environment, Lightformer, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useBladeStore } from '../../../stores/bladeStore';
-import { useMouseSwing } from '../../../hooks/useMouseSwing';
+import { useHand } from '../../../hooks/useSwingByDrag';
 import { createBladeGeometry, INCH_3D } from './BladeGeometry';
 import {
   createBladeMaterial,
@@ -44,22 +32,8 @@ import type { HiltDesign } from '../../../lib/hilts';
 import { useSaberPicture } from '../../../hooks/useSaberPicture';
 import { usePreviewSaberStore } from '../../../stores/previewSaberStore';
 import { useAccessibilityStore } from '../../../stores/accessibilityStore';
-import { useBreakpoint } from '../../../hooks/useBreakpoint';
 
 // ─── Phase 2C Interaction Helpers (exported for tests) ─
-
-/**
- * Threshold (in normalized UV-Y units, range 0..1) of accumulated tip→hilt
- * drag motion that triggers blade retraction. 0.25 = drag covers a quarter
- * of the blade length over the active drag window.
- */
-export const DRAG_RETRACT_UV_THRESHOLD = 0.25;
-
-/**
- * Maximum gap (ms) between pointer-move samples before the drag accumulator
- * is reset. Prevents stale state from leaking across separate drag gestures.
- */
-export const DRAG_RETRACT_RESET_GAP_MS = 200;
 
 /**
  * Minimum hold duration (ms) before a pointer-down on the blade promotes
@@ -67,12 +41,10 @@ export const DRAG_RETRACT_RESET_GAP_MS = 200;
  */
 export const HOLD_LOCKUP_MS = 400;
 
-/**
- * OrbitControls rotation sensitivity. The drei default is 1.0; we lower it
- * slightly so a casual click+drag rotates the saber a tame amount, matching
- * the existing 2D canvas's "drag = swing" muscle memory rather than fighting
- * it. Pinch-zoom + two-finger rotate still work on touch devices.
- */
+/** A press that moves this far, in CSS pixels, is a swing and no hit. */
+const SWING_PX = 5;
+
+/** How fast the view turns; 1 is what drei does. */
 export const ORBIT_ROTATE_SPEED = 0.7;
 
 /**
@@ -83,80 +55,6 @@ export function uvYToLedIndex(uvY: number, ledCount: number): number {
   if (ledCount <= 0) return 0;
   const idx = Math.floor(uvY * ledCount);
   return Math.max(0, Math.min(ledCount - 1, idx));
-}
-
-/**
- * Internal accumulator for tip→hilt drag detection. Tracks the last
- * sample's UV-Y + timestamp and a running sum of negative ΔUV-Y deltas
- * (i.e. motion toward the hilt). A click+release without sustained
- * downward motion never triggers retraction.
- *
- * The accumulator is reset by:
- *   - `resetDragAccumulator()` on pointer-down/up
- *   - A sample whose Δt exceeds `DRAG_RETRACT_RESET_GAP_MS`
- *   - The retract trigger firing (so a second retract requires fresh motion)
- */
-export interface DragAccumulator {
-  lastUvY: number;
-  lastTime: number;
-  accumulated: number;
-}
-
-export function createDragAccumulator(): DragAccumulator {
-  return { lastUvY: -1, lastTime: 0, accumulated: 0 };
-}
-
-export function resetDragAccumulator(acc: DragAccumulator): void {
-  acc.lastUvY = -1;
-  acc.lastTime = 0;
-  acc.accumulated = 0;
-}
-
-/**
- * Feed a new pointer-move sample into the drag accumulator. Returns `true`
- * if the accumulated tip→hilt motion crossed `DRAG_RETRACT_UV_THRESHOLD`
- * on this sample (in which case the accumulator is reset and the caller
- * should fire the retract trigger). Otherwise returns `false`.
- */
-export function updateDragAccumulator(
-  acc: DragAccumulator,
-  uvY: number,
-  timeMs: number,
-  threshold: number = DRAG_RETRACT_UV_THRESHOLD,
-  resetGapMs: number = DRAG_RETRACT_RESET_GAP_MS,
-): boolean {
-  // First sample of a drag — just record state.
-  if (acc.lastUvY < 0) {
-    acc.lastUvY = uvY;
-    acc.lastTime = timeMs;
-    acc.accumulated = 0;
-    return false;
-  }
-  // Gap too large — treat as a new gesture.
-  if (timeMs - acc.lastTime > resetGapMs) {
-    acc.lastUvY = uvY;
-    acc.lastTime = timeMs;
-    acc.accumulated = 0;
-    return false;
-  }
-  const delta = uvY - acc.lastUvY;
-  acc.lastUvY = uvY;
-  acc.lastTime = timeMs;
-  // Negative delta = motion toward hilt (lower UV-Y). We accumulate the
-  // magnitude of tip→hilt motion only; tip-ward motion resets progress
-  // (e.g. zig-zag drags shouldn't accidentally retract).
-  if (delta < 0) {
-    acc.accumulated += -delta;
-  } else if (delta > 0.05) {
-    // Significant tip-ward motion — reset the toward-hilt counter so
-    // back-and-forth wiggling never triggers retraction.
-    acc.accumulated = 0;
-  }
-  if (acc.accumulated >= threshold) {
-    acc.accumulated = 0;
-    return true;
-  }
-  return false;
 }
 
 // ─── Emitter Glow ─
@@ -214,18 +112,36 @@ function Hilt({ design, engineRef }: { design: HiltDesign; engineRef: React.RefO
 // ─── Blade Mesh ─
 // The blade; the halo around it comes from the bloom pass
 
-interface BladeMeshProps {
+interface BladeMeshProps extends Pick<GrabProps, 'onMove' | 'onUp'> {
   engineRef: React.RefObject<BladeEngine | null>;
   ledCount: number;
   blade: PlacedBlade;
+  onDown: (e: ThreeEvent<PointerEvent>, blade: boolean) => void;
 }
+
+interface GrabProps {
+  length: number;
+  onDown: (e: ThreeEvent<PointerEvent>) => void;
+  onMove: (e: ThreeEvent<PointerEvent>) => void;
+  onUp: (e: ThreeEvent<PointerEvent>) => void;
+}
+
+/** A blade is thin on screen, so the place to grab it is wider than it looks. Goes up from here. */
+function Grab({ length, onDown, onMove, onUp }: GrabProps) {
+  return (
+    <mesh visible={false} position={[0, length / 2, 0]} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+      <cylinderGeometry args={[GRAB_RADIUS, GRAB_RADIUS, length, 12]} />
+    </mesh>
+  );
+}
+const GRAB_RADIUS = 1.6 * INCH_3D;
 
 const glow = (mesh: THREE.Mesh | null) => mesh?.layers.enable(GLOW_LAYER);
 
 /** A blade is built upright, like the hilt. The others are turned from there. */
 const TURN: Record<Heading, number> = { right: 0, left: Math.PI, up: Math.PI / 2, down: -Math.PI / 2 };
 
-function BladeMesh({ engineRef, ledCount, blade }: BladeMeshProps) {
+function BladeMesh({ engineRef, ledCount, blade, onDown, onMove, onUp }: BladeMeshProps) {
   const emitterColorRef = useRef(new THREE.Color(0, 0, 0));
   const bladeLength = blade.length * INCH_3D;
 
@@ -285,6 +201,7 @@ function BladeMesh({ engineRef, ledCount, blade }: BladeMeshProps) {
         </mesh>
       )}
       <mesh geometry={bladeGeo} material={bladeMat} ref={glow} />
+      <Grab length={bladeLength} onDown={(e) => onDown(e, true)} onMove={onMove} onUp={onUp} />
 
       {/* Emitter point light */}
       <EmitterGlow color={emitterColorRef.current} intensity={0.5} />
@@ -295,8 +212,11 @@ function BladeMesh({ engineRef, ledCount, blade }: BladeMeshProps) {
 // ─── Scene Driver ─
 // Manages the full 3D scene inside the R3F Canvas
 
-/** Metal only looks like metal with something to reflect: a bright window above, softer light around it. */
-function Reflections() {
+/**
+ * Metal only looks like metal with something to reflect: a bright window above,
+ * softer light around it. Made once: making it again flashes its own background.
+ */
+const Reflections = memo(function Reflections() {
   return (
     <Environment resolution={128} frames={1}>
       <color attach="background" args={['#15181d']} />
@@ -306,7 +226,7 @@ function Reflections() {
       <Lightformer intensity={2} position={[0, 1, -5]} scale={[12, 3, 1]} />
     </Environment>
   );
-}
+});
 
 /** Narrow, like a long lens, so the near end doesn't look fatter. */
 const CAMERA_FOV = 12;
@@ -326,6 +246,12 @@ function FrameSaber({ length }: { length: number }) {
   return null;
 }
 
+/** How much smaller a saber of this length gets when it points up or down, so its ends stay in the view. */
+export function fits(length: number, tilt: number, distance: number): number {
+  const high = 2 * Math.tan((CAMERA_FOV * Math.PI) / 360) * distance * 0.92;
+  return Math.min(1, high / Math.max(1e-6, length * Math.abs(Math.sin(tilt))));
+}
+
 /** How far away a saber this long, lying across the view, just fits with some room. */
 export function cameraDistance(length: number, aspect: number): number {
   return (length * 0.575) / (Math.tan((CAMERA_FOV * Math.PI) / 360) * aspect) + 0.1;
@@ -334,109 +260,77 @@ export function cameraDistance(length: number, aspect: number): number {
 interface SceneDriverProps {
   engineRef: React.RefObject<BladeEngine | null>;
   ledCount: number;
-  /** Optional auxiliary callback fired on click (engine.triggerEffect is
-   *  already called inline by SceneDriver — callbacks are for audio /
-   *  logging side-effects only). */
+  /** The engine already got the clash; this is for the sound and the log. */
   onBladeClick?: (ledIndex: number, position: number) => void;
-  /** Optional auxiliary callback fired on hold (engine.triggerEffect is
-   *  already called inline by SceneDriver — callbacks are for audio /
-   *  logging side-effects only). */
+  /** The same for a lockup. */
   onBladeHold?: (ledIndex: number, position: number) => void;
-  /** Optional auxiliary callback fired when a tip→hilt drag retracts the
-   *  blade. The engine retract() is already called inline. */
-  onDragRetract?: () => void;
+  onGrab?: () => void;
 }
 
-function SceneDriver({
-  engineRef,
-  ledCount,
-  onBladeClick,
-  onBladeHold,
-  onDragRetract,
-}: SceneDriverProps) {
-  const { hilt, blades, inches, behind } = useSaberPicture();
-  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pointerDownRef = useRef(false);
-  const holdFiredRef = useRef(false);
-  const dragAccRef = useRef<DragAccumulator>(createDragAccumulator());
+function SceneDriver({ engineRef, ledCount, onBladeClick, onBladeHold, onGrab }: SceneDriverProps) {
+  const { hilt, hiltInches, blades, inches, behind } = useSaberPicture();
+  const controls = useThree((s) => s.controls) as { enabled: boolean } | null;
+  const saber = useRef<THREE.Group>(null);
+  const { hand, take, update } = useHand();
+  const press = useRef<{ x: number; y: number; at: number | null; locked: boolean; timer?: ReturnType<typeof setTimeout> } | null>(null);
+  const length = (inches + behind) * INCH_3D;
 
-  // Click handler — converts 3D intersection to LED index.
-  // R3F pointer events carry `uv` from the mesh intersection.
-  const handlePointerDown = useCallback(
-    (e: { point: THREE.Vector3; uv?: THREE.Vector2; stopPropagation: () => void }) => {
-      if (!e.uv) return;
-      e.stopPropagation();
-      pointerDownRef.current = true;
-      holdFiredRef.current = false;
-      resetDragAccumulator(dragAccRef.current);
-
-      const uvY = e.uv.y;
-      const ledIndex = uvYToLedIndex(uvY, ledCount);
-      const position = ledIndex / Math.max(1, ledCount);
-
-      // Start hold timer for lockup — fires only if pointer is still down
-      // after HOLD_LOCKUP_MS without an intervening pointer-up.
-      holdTimerRef.current = setTimeout(() => {
-        if (pointerDownRef.current) {
-          holdFiredRef.current = true;
-          engineRef.current?.triggerEffect('lockup', { position });
-          onBladeHold?.(ledIndex, position);
-        }
+  const onDown = (e: ThreeEvent<PointerEvent>, blade: boolean) => {
+    if (e.nativeEvent.button !== 0) return;
+    e.stopPropagation();
+    (e.target as Element).setPointerCapture(e.pointerId);
+    if (controls) controls.enabled = false;
+    take(e.nativeEvent.clientX, e.nativeEvent.clientY);
+    onGrab?.();
+    const led = uvYToLedIndex(e.uv?.y ?? 0, ledCount);
+    const at = blade ? led / Math.max(1, ledCount) : null;
+    const now = { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY, at, locked: false, timer: undefined as ReturnType<typeof setTimeout> | undefined };
+    if (at !== null) {
+      now.timer = setTimeout(() => {
+        now.locked = true;
+        engineRef.current?.triggerEffect('lockup', { position: at });
+        onBladeHold?.(led, at);
       }, HOLD_LOCKUP_MS);
-    },
-    [ledCount, onBladeHold, engineRef],
-  );
+    }
+    press.current = now;
+  };
 
-  const handlePointerUp = useCallback(
-    (e: { uv?: THREE.Vector2; stopPropagation: () => void }) => {
-      e.stopPropagation();
-      const wasDown = pointerDownRef.current;
-      pointerDownRef.current = false;
-      if (holdTimerRef.current) {
-        clearTimeout(holdTimerRef.current);
-        holdTimerRef.current = null;
-      }
-      // If lockup already fired on this gesture, release it on pointer-up
-      // so the lockup doesn't get stuck on after the user lifts.
-      if (holdFiredRef.current) {
-        engineRef.current?.releaseEffect('lockup');
-        holdFiredRef.current = false;
-        return;
-      }
-      // Short click → clash. Only fire if pointer-down originated on the
-      // blade (wasDown guards against pointer-up bubbling from elsewhere).
-      if (wasDown && e.uv) {
-        const ledIndex = uvYToLedIndex(e.uv.y, ledCount);
-        const position = ledIndex / Math.max(1, ledCount);
-        engineRef.current?.triggerEffect('clash', { position });
-        onBladeClick?.(ledIndex, position);
-      }
-      resetDragAccumulator(dragAccRef.current);
-    },
-    [ledCount, onBladeClick, engineRef],
-  );
+  const onMove = (e: ThreeEvent<PointerEvent>) => {
+    const now = press.current;
+    if (!now) return;
+    e.stopPropagation();
+    const { clientX, clientY } = e.nativeEvent;
+    hand.move(clientX, clientY);
+    if (!now.locked && Math.hypot(clientX - now.x, clientY - now.y) > SWING_PX) {
+      clearTimeout(now.timer);
+      now.at = null;
+    }
+  };
 
-  // Pointer-move on the blade mesh — feeds the tip→hilt drag accumulator.
-  // Swing-from-velocity is handled by useMouseSwing on the outer container;
-  // this handler is only responsible for the retract-on-drag-down gesture.
-  const handlePointerMove = useCallback(
-    (e: { uv?: THREE.Vector2; stopPropagation: () => void; nativeEvent?: { timeStamp?: number } }) => {
-      if (!pointerDownRef.current || !e.uv) return;
-      const now = e.nativeEvent?.timeStamp ?? (typeof performance !== 'undefined' ? performance.now() : Date.now());
-      const triggered = updateDragAccumulator(dragAccRef.current, e.uv.y, now);
-      if (triggered) {
-        engineRef.current?.retract();
-        onDragRetract?.();
-      }
-    },
-    [engineRef, onDragRetract],
-  );
+  const onUp = (e: ThreeEvent<PointerEvent>) => {
+    const now = press.current;
+    if (!now) return;
+    e.stopPropagation();
+    press.current = null;
+    clearTimeout(now.timer);
+    hand.letGo();
+    if (controls) controls.enabled = true;
+    if (now.locked) engineRef.current?.releaseEffect('lockup');
+    else if (now.at !== null && e.type !== 'pointercancel') {
+      engineRef.current?.triggerEffect('clash', { position: now.at });
+      onBladeClick?.(Math.round(now.at * ledCount), now.at);
+    }
+  };
+  useEffect(() => () => clearTimeout(press.current?.timer), []);
 
-  useEffect(() => {
-    return () => {
-      if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
-    };
-  }, []);
+  useFrame(({ camera }, delta) => {
+    update(delta * 1000);
+    const group = saber.current;
+    if (!group) return;
+    const [tilt, yaw] = [THREE.MathUtils.degToRad(hand.tilt), THREE.MathUtils.degToRad(hand.yaw)];
+    group.rotation.set(0, yaw, tilt, 'YZX');
+    group.scale.setScalar(fits(length, tilt, camera.position.length()));
+  });
 
   return (
     <>
@@ -447,31 +341,27 @@ function SceneDriver({
 
       {/* The saber is built upright; lay it down, hilt on the left as in the
           2D view, with its middle at the center of the view. */}
-      <group rotation={[0, 0, -Math.PI / 2]} position={[((behind - inches) / 2) * INCH_3D, 0, 0]}>
-      {/* The blades, which can be clicked */}
-      <group
-        onPointerDown={handlePointerDown as unknown as (e: unknown) => void}
-        onPointerUp={handlePointerUp as unknown as (e: unknown) => void}
-        onPointerMove={handlePointerMove as unknown as (e: unknown) => void}
-      >
-        {blades.map((blade) => <BladeMesh key={blade.segment} engineRef={engineRef} ledCount={ledCount} blade={blade} />)}
+      <group ref={saber}>
+        <group rotation={[0, 0, -Math.PI / 2]} position={[((behind - inches) / 2) * INCH_3D, 0, 0]}>
+          {blades.map((blade) => (
+            <BladeMesh key={blade.segment} engineRef={engineRef} ledCount={ledCount} blade={blade} onDown={onDown} onMove={onMove} onUp={onUp} />
+          ))}
+          {hilt && (
+            <>
+              <Hilt design={hilt} engineRef={engineRef} />
+              <group position={[0, -hiltInches * INCH_3D, 0]}>
+                <Grab length={hiltInches * INCH_3D} onDown={(e) => onDown(e, false)} onMove={onMove} onUp={onUp} />
+              </group>
+            </>
+          )}
+        </group>
       </group>
 
-      {hilt && <Hilt design={hilt} engineRef={engineRef} />}
-      </group>
-
-      {/* Camera controls — Phase 2C: rotateSpeed tuned slightly below the
-          drei default of 1.0 so casual drags don't whip the camera around
-          past the swing-velocity reading window. Pan disabled (the saber
-          is the subject); pinch-zoom + two-finger rotate route through
-          OrbitControls's native pointer-event handling. */}
       <OrbitControls
+        makeDefault
         enablePan={false}
-        enableZoom={true}
         minDistance={0.5}
         maxDistance={12}
-        target={[0, 0, 0]}
-        autoRotate={false}
         rotateSpeed={ORBIT_ROTATE_SPEED}
       />
     </>
@@ -481,89 +371,37 @@ function SceneDriver({
 // ─── Public Component ─
 
 export interface BladeScene3DProps {
-  /** Ref to the BladeEngine instance (from useBladeEngine). */
   engineRef: React.RefObject<BladeEngine | null>;
-  /** Number of LEDs (segments). Default: from bladeStore config. */
+  /** Default: from the design. */
   ledCount?: number;
-  /** Additional CSS class for the container. */
   className?: string;
-  /** Auxiliary callback when user clicks the blade — clash effect is
-   *  already triggered on the engine; this is for audio / logging. */
-  onBladeClick?: (ledIndex: number, position: number) => void;
-  /** Auxiliary callback when user holds the blade — lockup effect is
-   *  already triggered on the engine; this is for audio / logging. */
-  onBladeHold?: (ledIndex: number, position: number) => void;
-  /** Auxiliary callback when a sustained tip→hilt drag retracts the
-   *  blade — engine.retract() is already called inline. */
-  onDragRetract?: () => void;
+  onBladeClick?: SceneDriverProps['onBladeClick'];
+  onBladeHold?: SceneDriverProps['onBladeHold'];
 }
 
-export function BladeScene3D({
-  engineRef,
-  ledCount: ledCountProp,
-  className,
-  onBladeClick,
-  onBladeHold,
-  onDragRetract,
-}: BladeScene3DProps) {
-  const storeConfig = useBladeStore((s) => s.config);
-  const ledCount = ledCountProp ?? storeConfig.ledCount;
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  // Phase 2D — pull a11y prefs + breakpoint so the post-processing
-  // pipeline can gate motion blur + halve diffusion on mobile.
+export function BladeScene3D({ engineRef, ledCount, className, onBladeClick, onBladeHold }: BladeScene3DProps) {
+  const designed = useBladeStore((s) => s.config.ledCount);
   const reducedMotion = useAccessibilityStore((s) => s.reducedMotion);
   const reduceBloom = useAccessibilityStore((s) => s.reduceBloom);
   const graphicsQuality = useAccessibilityStore((s) => s.graphicsQuality);
-  const { isMobile } = useBreakpoint();
-
-  // Wire mouse movement on the 3D container to swing simulation.
-  // OrbitControls captures drag for rotation; useMouseSwing reads
-  // velocity from pointer movement to drive swingSpeed + bladeAngle.
-  const { handlePointerMove, handlePointerEnter, handlePointerLeave } =
-    useMouseSwing(engineRef);
+  const [hint, setHint] = useState(true);
 
   return (
-    <div
-      ref={containerRef}
-      className={`w-full h-full ${className ?? ''}`}
-      onPointerMove={handlePointerMove as unknown as React.PointerEventHandler<HTMLDivElement>}
-      onPointerEnter={handlePointerEnter as unknown as React.PointerEventHandler<HTMLDivElement>}
-      onPointerLeave={handlePointerLeave}
-    >
+    <div className={`relative h-full w-full cursor-grab active:cursor-grabbing ${className ?? ''}`}>
       <Canvas
-        camera={{
-          fov: CAMERA_FOV,
-          near: 0.01,
-          far: 20,
-        }}
-        gl={{
-          antialias: true,
-          alpha: true,
-          // The blade shader already fits its colors to the screen.
-          toneMapping: THREE.NoToneMapping,
-        }}
+        camera={{ fov: CAMERA_FOV, near: 0.01, far: 20 }}
+        // The blade shader already fits its colors to the screen.
+        gl={{ antialias: true, alpha: true, toneMapping: THREE.NoToneMapping }}
         style={{ background: 'transparent' }}
       >
-        <SceneDriver
-          engineRef={engineRef}
-          ledCount={ledCount}
-          onBladeClick={onBladeClick}
-          onBladeHold={onBladeHold}
-          onDragRetract={onDragRetract}
-        />
-        {/* Phase 2D — bloom + diffusion + motion-blur composer.
-            The composer auto-skips itself when graphicsQuality === 'low'
-            so low-tier devices render with the in-shader diffusion
-            only (still looks decent, just no halo or motion streak). */}
-        <BladePostProcessing
-          engineRef={engineRef}
-          reducedMotion={reducedMotion}
-          reduceBloom={reduceBloom}
-          graphicsQuality={graphicsQuality}
-          isMobile={isMobile}
-        />
+        <SceneDriver engineRef={engineRef} ledCount={ledCount ?? designed} onBladeClick={onBladeClick} onBladeHold={onBladeHold} onGrab={() => setHint(false)} />
+        <BladePostProcessing reducedMotion={reducedMotion} reduceBloom={reduceBloom} graphicsQuality={graphicsQuality} />
       </Canvas>
+      {hint && (
+        <p className="pointer-events-none absolute left-2 top-2 text-ui-xs text-text-muted">
+          Drag the saber to swing it. Drag beside it to look around.
+        </p>
+      )}
     </div>
   );
 }

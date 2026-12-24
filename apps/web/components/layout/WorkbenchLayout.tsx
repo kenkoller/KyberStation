@@ -325,7 +325,7 @@ export function WorkbenchLayout() {
                 ? 'bg-accent-dim text-accent'
                 : 'bg-transparent text-text-muted hover:text-text-secondary'
             }`}
-            title="The whole saber in 3D. Drag to turn it, click the blade to hit it there."
+            title="The whole saber in 3D. Drag the saber to swing it, drag beside it to look around, click the blade to hit it there."
             aria-pressed={bladeView3D}
           >
             3D
@@ -991,13 +991,6 @@ export function WorkbenchLayout() {
                       window.addEventListener('pointerup', () => audio.releaseEffect('lockup'), { once: true });
                       useBladeStore.getState().addEffectLog(
                         `${new Date().toLocaleTimeString()}: LOCKUP`,
-                      );
-                    }}
-                    onDragRetract={() => {
-                      audio.playRetraction();
-                      useBladeStore.getState().setIsOn(false);
-                      useBladeStore.getState().addEffectLog(
-                        `${new Date().toLocaleTimeString()}: RETRACTION (drag)`,
                       );
                     }}
                   />

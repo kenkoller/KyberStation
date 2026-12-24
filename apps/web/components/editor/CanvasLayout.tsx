@@ -307,8 +307,9 @@ export function CanvasLayout({
         Drag to reposition; arrow keys step by 5 (shift+arrow 20);
         Home / double-click reset to REGION_LIMITS default.
       */}
-      {/* A staff fills the width, so there is nothing to move. */}
-      {bladeStartFrac <= REGION_LIMITS.bladeStartFrac.max && (
+      {/* A staff fills the width and 3D places the saber itself, so there is nothing to move.
+          The line shows while the mouse is on it. */}
+      {!bladeView && bladeStartFrac <= REGION_LIMITS.bladeStartFrac.max && (
         <div
           role="separator"
           aria-orientation="vertical"
@@ -321,11 +322,10 @@ export function CanvasLayout({
           onPointerDown={handleDividerPointerDown}
           onKeyDown={handleDividerKeyDown}
           onDoubleClick={handleDividerDoubleClick}
-          className="absolute top-0 bottom-0 w-2 z-20 cursor-col-resize bg-transparent hover:bg-accent/30 active:bg-accent/50 transition-colors"
+          className="absolute top-0 bottom-0 w-2 z-20 cursor-col-resize opacity-0 transition-opacity hover:opacity-100 focus-visible:opacity-100 active:opacity-100"
           style={{
             left: `calc(${bladeStartFrac / 10}% - 4px)`,
-            background:
-              'linear-gradient(to right, transparent 0, transparent 3px, var(--border-subtle) 3px, var(--border-subtle) 5px, transparent 5px)',
+            background: 'linear-gradient(to right, transparent 3px, rgb(var(--accent) / 0.7) 3px, rgb(var(--accent) / 0.7) 5px, transparent 5px)',
             touchAction: 'none',
           }}
         />

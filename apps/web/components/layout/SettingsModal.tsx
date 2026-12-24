@@ -123,7 +123,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     seeing: false,
     density: false,
     // Behavior
-    mouseSwing: false,
     playbackSpeed: false,
     effects: false,
     feedback: false,
@@ -178,8 +177,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   // ── Mouse-driven swing — when on, mouse movement over the blade
   //    canvas drives swing speed (horizontal velocity) + blade angle
   //    (vertical position). Default ON for desktop. ──
-  const mouseSwingEnabled = useAccessibilityStore((s) => s.mouseSwingEnabled);
-  const setMouseSwingEnabled = useAccessibilityStore((s) => s.setMouseSwingEnabled);
 
   const timeScale = useUIStore((s) => s.timeScale);
   const setTimeScale = useUIStore((s) => s.setTimeScale);
@@ -406,45 +403,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 </div>
               </label>
             ))}
-          </div>
-        </div>
-      )}
-    </section>
-  );
-
-  const renderMouseSwing = (): ReactNode => (
-    <section className="py-4">
-      <SectionToggle
-        label="Mouse swing"
-        open={sections.mouseSwing}
-        onToggle={() => toggleSection('mouseSwing')}
-      />
-      {sections.mouseSwing && (
-        <div className="mt-3 space-y-3">
-          <p className="text-ui-xs text-text-muted">
-            Move the mouse over the blade to swing it: sideways for speed, up
-            and down for the angle. Handy for styles that react to motion.
-          </p>
-
-          <div
-            className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded border transition-colors ${
-              mouseSwingEnabled
-                ? 'border-accent/50 bg-accent/5 text-text-primary'
-                : 'border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary'
-            }`}
-          >
-            <label
-              htmlFor="setting-mouse-swing"
-              className="text-ui-sm font-medium cursor-pointer"
-            >
-              Enable mouse swing
-            </label>
-            <ToggleSwitch
-              id="setting-mouse-swing"
-              checked={mouseSwingEnabled}
-              onChange={setMouseSwingEnabled}
-              label="Enable mouse swing"
-            />
           </div>
         </div>
       )}
@@ -810,7 +768,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             hidden={activeTab !== 'behavior'}
             className="divide-y divide-border-subtle"
           >
-            <div className="first:[&>section]:pt-0">{renderMouseSwing()}</div>
             <div>{renderPlaybackSpeed()}</div>
             <div>{renderEffectAutoRelease()}</div>
             <div>{renderFeedback()}</div>

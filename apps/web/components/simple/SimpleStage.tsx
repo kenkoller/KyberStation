@@ -1,10 +1,11 @@
 'use client';
 
-import { memo, useCallback, useEffect, useRef, type PointerEvent, type RefObject } from 'react';
+import { memo, useCallback, useEffect, useRef, type RefObject } from 'react';
 import type { BladeEngine } from '@kyberstation/engine';
 import { HiltRenderer } from '@/components/hilt/HiltRenderer';
 import { useAnimationFrame } from '@/hooks/useAnimationFrame';
 import { useSaberPicture } from '@/hooks/useSaberPicture';
+import { useSwingByDrag } from '@/hooks/useSwingByDrag';
 import { BladeLight } from '@/lib/blade/light';
 import { bladeWidth, milkyTube } from '@/lib/blade/previewSaber';
 import { turnedTo } from '@/lib/blade/saberLayout';
@@ -19,8 +20,6 @@ import styles from './SimpleEditor.module.css';
 const BACKGROUND = '#050508';
 /** Narrower than this, the blade gets most of the width. */
 const PHONE = 640;
-/** A drag this fast, in CSS px per ms, is a full swing. */
-const FULL_SWING = 1.6;
 
 /** The big blade. Dragging it swings it, for the picture and the sound alike. */
 export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef: RefObject<BladeEngine | null> }) {
@@ -29,8 +28,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
   const hiltRef = useRef<HTMLImageElement | null>(null);
   const view = useRef({ tilt: 0, sway: 0, time: 0 });
   const buffers = useRef<{ scene: HTMLCanvasElement; small: HTMLCanvasElement; lights: BladeLight[] } | null>(null);
-  const drag = useRef({ x: 0, y: 0, time: 0 });
-  const settle = useRef<ReturnType<typeof setTimeout>>();
+  const swing = useSwingByDrag();
 
   const name = useBladeStore((s) => s.config.name);
   const crystal = useBladeStore((s) => (s.isOn ? s.config.baseColor : null));
@@ -55,8 +53,6 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
       image.onload = null;
     };
   }, [design, crystal]);
-
-  useEffect(() => () => clearTimeout(settle.current), []);
 
   useAnimationFrame(
     useCallback(
@@ -151,21 +147,6 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
     ),
   );
 
-  const onPointerDown = (e: PointerEvent<HTMLCanvasElement>) => {
-    drag.current = { x: e.clientX, y: e.clientY, time: e.timeStamp };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-  const onPointerMove = (e: PointerEvent<HTMLCanvasElement>) => {
-    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-    const distance = Math.hypot(e.clientX - drag.current.x, e.clientY - drag.current.y);
-    const speed = distance / Math.max(1, e.timeStamp - drag.current.time);
-    drag.current = { x: e.clientX, y: e.clientY, time: e.timeStamp };
-    const { setMotionSim } = useBladeStore.getState();
-    setMotionSim({ swing: Math.round(Math.min(1, speed / FULL_SWING) * 100) });
-    clearTimeout(settle.current);
-    settle.current = setTimeout(() => setMotionSim({ swing: 0 }), 160);
-  };
-
   return (
     <>
       <canvas
@@ -174,8 +155,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         aria-label={`Your blade: ${name ?? 'My blade'}`}
         data-help="stage"
         className={styles.canvas}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
+        {...swing}
       />
       <div ref={hiltBoxRef} hidden>
         {design && <HiltRenderer assembly={design} orientation="horizontal" longAxisSize={600} crystalLight={crystal} ariaLabel="" />}

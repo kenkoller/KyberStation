@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import type { BladeEngine, LEDArray } from '@kyberstation/engine';
 import { HiltRenderer } from '@/components/hilt/HiltRenderer';
 import { useAnimationFrame } from '@/hooks/useAnimationFrame';
-import { useMouseSwing } from '@/hooks/useMouseSwing';
+import { useSwingByDrag } from '@/hooks/useSwingByDrag';
 import { useSaberPicture } from '@/hooks/useSaberPicture';
 import { paintAmbientTint } from '@/lib/blade/ambientLumaCoupling';
 import { saturateRGB } from '@/lib/blade/colorMath';
@@ -77,8 +77,7 @@ export function BladeCanvas({ engineRef, vertical = false }: BladeCanvasProps) {
   const reduceBloom = useAccessibilityStore((s) => s.reduceBloom);
   const look = useBladeLookStore((s) => s.look);
   const theme = useMemo(() => getThemeById(canvasTheme), [canvasTheme]);
-  // Moving the mouse over the blade swings it.
-  const mouseSwing = useMouseSwing(engineRef);
+  const swing = useSwingByDrag();
 
   useEffect(() => {
     const container = containerRef.current;
@@ -215,12 +214,10 @@ export function BladeCanvas({ engineRef, vertical = false }: BladeCanvasProps) {
         )}
         <canvas
           ref={canvasRef}
-          className="blade-canvas absolute inset-0 h-full w-full"
+          className={`blade-canvas absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing ${vertical ? 'touch-pan-x' : 'touch-pan-y'}`}
           role="img"
           aria-label="Preview of your blade"
-          onPointerMove={mouseSwing.handlePointerMove}
-          onPointerEnter={mouseSwing.handlePointerEnter}
-          onPointerLeave={mouseSwing.handlePointerLeave}
+          {...swing}
         />
       </div>
       {!vertical && <div className="absolute left-2 top-2 font-mono text-ui-sm text-text-muted">{inches}" blade</div>}
