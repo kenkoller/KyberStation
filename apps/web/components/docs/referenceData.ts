@@ -13,6 +13,8 @@ import { FLASH_GUIDE_URL, ISSUES_URL } from '@/components/guides/guides';
 import { CANVAS_THEMES } from '@/lib/canvasThemes';
 import { ALL_EXTENDED_THEMES } from '@/lib/extendedThemes';
 import { BLADE_CONTROL_SHORTCUTS, EDITOR_SHORTCUTS, EFFECT_SHORTCUTS } from '@/lib/keyboardShortcuts';
+import { PARAM_GROUPS, QUICK_ACCESS } from '@/lib/quickSliders';
+import { SLIDER_HELP } from '@/lib/sliderHelp';
 import { IGNITION_STYLES, RETRACTION_STYLES, type TransitionStyle } from '@/lib/transitionCatalogs';
 import type { ReferenceItem, ReferenceSection } from './searchReference';
 
@@ -23,38 +25,10 @@ const ROUTING_URL = 'https://github.com/kenkoller/KyberStation/blob/main/docs/us
 
 const STYLE_TEXT: Record<string, string> = {
   stable: 'One steady color, with a little shimmer if you want it. A good place to start.',
-  unstable: 'Crackling and uneven, with white-hot spikes, like Kylo Ren’s blade.',
-  fire: 'Flames that move along the blade.',
-  pulse: 'The whole blade gets brighter and dimmer in a steady rhythm.',
-  rotoscope: 'A bright core and a soft shimmer, like the first films.',
-  gradient: 'Fades from one color at the hilt to another at the tip.',
-  photon: 'Fast points of light with white-hot highlights.',
-  plasma: 'Restless arcs with bright edges.',
-  crystalShatter: 'Pieces of crystal with visible cracks between them.',
-  aurora: 'Slow bands of changing color, like northern lights.',
-  cinder: 'A dark blade with glowing hot spots.',
   prism: 'The whole rainbow, moving along the blade. It ignores the blade color.',
-  dataStream: 'Bright packets that race from hilt to tip over a dim blade.',
-  gravity: 'The color gathers at the end that points down.',
-  ember: 'Glowing embers that drift up the blade.',
-  automata: 'A pattern that grows from a simple rule, one step at a time.',
-  helix: 'Two strands in two colors that wind around each other.',
-  candle: 'A warm flame that flickers more near the tip.',
-  shatter: 'Pieces that pulse on their own, with bright lines between them.',
-  neutron: 'A bright point that bounces along the blade and leaves a trail.',
-  torrent: 'Fast streaks of light that run from hilt to tip.',
-  moire: 'Two fine patterns that overlap and make slow waves.',
-  cascade: 'Bands of light that fall from the tip to the hilt.',
-  vortex: 'Two spirals that turn around the blade.',
-  nebula: 'Drifting clouds with small flares.',
-  tidal: 'Waves with bright crests.',
-  mirage: 'A shimmer like the air above a hot road.',
-  painted: 'Colors that you place along the blade yourself.',
   imageScroll: 'Shows a picture one column at a time, for photos with a long exposure. The saber shows it as 24 columns of 16 colors at most, and it takes about 20 KB of the firmware.',
   sithFlicker: 'The whole blade drops to almost dark, several times a second.',
-  bladeCharge: 'The color gathers at the tip as you swing faster.',
   darksaber: 'Bright at the hilt and the tip, almost black in between. It ignores the blade color.',
-  tempoLock: 'Pulses at a tempo you set in beats per minute.',
 };
 
 const interactive = new Set(INTERACTIVE_STYLES.map((s) => s.id));
@@ -154,6 +128,13 @@ const paceable = [
 const ownPace = paceable.filter((s) => !s.any).map((s) => s.label);
 const cantBounce = paceable.filter((s) => s.any && !s.bounce).map((s) => s.label);
 
+/** Quick Controls, group by group, with the texts behind their "?". */
+const sliderParts = [{ label: 'Always there', description: undefined, params: QUICK_ACCESS }, ...PARAM_GROUPS].map((group) => ({
+  title: group.label,
+  text: group.description ? [group.description] : undefined,
+  items: group.params.map((p) => ({ name: p.label, text: SLIDER_HELP[p.key] })),
+}));
+
 const themeNames = (themes: ReadonlyArray<{ label: string }>) => themes.map((t) => t.label).join(', ');
 const lengths = Object.values(BLADE_LENGTH_PRESETS)
   .map((b) => `${b.inches} inches: ${b.ledCount}`)
@@ -181,13 +162,18 @@ export const REFERENCE: readonly ReferenceSection[] = [
           { name: 'Flashing', text: 'Putting new firmware on the saber over USB.' },
           { name: 'Golden Harvest', text: 'Another saber board, also called GHv3 or GHv4. KyberStation can only give you notes for it.' },
           { name: 'Kyber Code', text: 'The code in a share link. It holds the whole design.' },
+          { name: 'Layer', text: 'A color or a second style on top of your blade style.' },
           { name: 'Lockup', text: 'Two blades pressed against each other.' },
           { name: 'Melt', text: 'The tip pushed into something, like a door.' },
           { name: 'Neopixel', text: 'A blade with LEDs along its whole length. Each one can have its own color.' },
+          { name: 'Phase', text: 'One of several looks in the same preset. The saber switches between them while the blade is on.' },
           { name: 'Preset', text: 'One blade on your saber: a look and its sounds. You step through them with a button.' },
           { name: 'Proffieboard', text: 'An open-source saber board by Fredrik Hübinette. It runs ProffieOS.' },
           { name: 'ProffieOS', text: 'The open-source software on a Proffieboard. KyberStation writes for version 7.x.' },
-          { name: 'Prop file', text: 'The part of ProffieOS that decides what buttons and gestures do. The usual one here is by Fett263.' },
+          { name: 'Prop file', text: 'The part of ProffieOS that decides what buttons and gestures do. The usual one here is by Fett263. You choose it under Gesture Controls.' },
+          { name: 'Reaction', text: 'A rule you make: when this happens, the blade does that.' },
+          { name: 'Retraction', text: 'How the blade goes out. Ignition is how it lights up.' },
+          { name: 'Route', text: 'A connection that lets the saber move a slider, such as more shimmer when you swing.' },
           { name: 'Runtime presets', text: 'Presets in a file on the SD card. The saber reads them without new firmware.' },
           { name: 'SmoothSwing', text: 'A way to mix swing sounds so they follow how fast you swing.' },
           { name: 'Sound font', text: 'A folder with the sounds for one preset: hum, swings, clashes and more.' },
@@ -200,6 +186,11 @@ export const REFERENCE: readonly ReferenceSection[] = [
     id: 'getting-started',
     title: 'The two editors',
     parts: [
+      {
+        id: 'hints',
+        title: 'What does this button do?',
+        text: ['Rest the mouse on it, move to it with Tab, or press and hold it on a phone. Settings with a longer explanation have a ? next to them. In Advanced, Guide at the top of each page opens the part about that page.'],
+      },
       {
         text: ['Both editors change the same design. You can move between Simple and Advanced at any time with the switch at the top.'],
       },
@@ -218,7 +209,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         id: 'workbench-layout',
         title: 'Advanced',
         text: [
-          'On a computer, Quick Controls are to the left of the blade and the numbers to the right of it. The list below opens every other part. On a tablet or phone the same parts are in a smaller layout.',
+          'On a computer, Quick Controls are to the left of the blade and the numbers to the right of it. The list below opens every other part. On a tablet or phone, the button at the top left opens that list.',
         ],
         items: [
           { name: 'Setup', text: 'Your sabers, and the blade and battery in them.' },
@@ -352,65 +343,10 @@ export const REFERENCE: readonly ReferenceSection[] = [
   },
   {
     id: 'parameters',
-    title: 'Parameters',
+    title: 'Sliders in Quick Controls',
     parts: [
-      { text: ['These sliders are in Advanced, in Quick Controls next to the blade. They work with every style, in the preview and on the saber, unless it says otherwise. They need new software on the saber: SD card presets leave them out.'] },
-      {
-        title: 'Noise & Texture',
-        text: ['Patches of shade that drift along the blade. Turn up Intensity (or Noise at the top) first.'],
-        items: [
-          { name: 'Scale', text: 'The size of the patches.' },
-          { name: 'Speed', text: 'How fast they drift.' },
-          { name: 'Octaves', text: 'More, finer patches. Each one makes the exported style a little bigger.' },
-          { name: 'Turbulence', text: 'Patches speed up and slow down at random.' },
-        ],
-      },
-      {
-        title: 'Motion Reactivity',
-        items: [
-          { name: 'Swing Brighten', text: 'Makes the blade brighter when you swing. Swing FX at the top is the same slider.' },
-          { name: 'Swing Color', text: 'The blade moves to this color when you swing.' },
-          { name: 'Swing Sensitivity', text: 'How gentle a swing those two react to.' },
-          { name: 'Smoothing', text: 'How slowly they fade after a swing. At 100 it takes two seconds.' },
-          { name: 'Angle Influence', text: 'Bright pointing up, dim pointing down.' },
-          { name: 'Twist Response', text: 'Twisting the hilt turns the color.' },
-        ],
-      },
-      {
-        title: 'Color Dynamics',
-        items: [
-          { name: 'Shimmer', text: 'Small changes in brightness. Used by Stable, Unstable, Rotoscope, Gradient, Prism and Painted.' },
-          { name: 'Hue Shift Speed', text: 'Goes around the color wheel, up to 30 times a minute. White has no hue, so it stays white.' },
-          { name: 'Saturation Pulse', text: 'The color pales and comes back, 15 times a minute.' },
-          { name: 'Brightness Wave', text: 'Bands of shade that travel along the blade. Wave at the top is the same slider.' },
-          { name: 'Flicker Rate and Depth', text: 'The whole blade dims at random: how often, and how far.' },
-        ],
-      },
-      {
-        title: 'Spatial Pattern',
-        items: [
-          { name: 'Wave Speed', text: 'How fast Brightness Wave bands travel. Also the waves of Moiré.' },
-          { name: 'Direction', text: 'Where the bands travel: to the tip, to the hilt, or between the center and the ends.' },
-          { name: 'Spread', text: 'How wide a band is.' },
-          { name: 'Phase', text: 'Adds a second band behind the first. At 180° they are evenly spaced.' },
-          { name: 'Wave Frequency', text: 'How many waves fit on the blade. Used by Moiré and Vortex.' },
-        ],
-      },
-      {
-        title: 'Blend & Layer',
-        text: ['Mixes a second style into the first. The export holds both, so it takes about twice the space.'],
-        items: [
-          { name: 'Mix Amount', text: 'How much of the second style shows.' },
-          { name: 'Mask', text: 'Where it shows: everywhere, more toward the tip, in random specks, or in a patch that wanders along the blade.' },
-        ],
-      },
-      {
-        title: 'Tip & Emitter',
-        items: [
-          { name: 'Tip Color, Length and Fade', text: 'Another color at the tip. Nothing changes until you pick a color.' },
-          { name: 'Emitter Flare and Width', text: 'A white glow where the blade leaves the hilt.' },
-        ],
-      },
+      { text: ['They are in Advanced, next to the blade. On a phone, open Quick. More sliders shows them all. They work with every style, in the preview and on the saber, unless it says otherwise. SD card presets leave them out, because they need new software on the saber.', 'A slider with a gray name changes nothing right now. The ? next to it says what it needs. The fx button lets your saber move the slider with a formula.'] },
+      ...sliderParts,
       {
         title: 'A style’s own sliders',
         text: ['Some styles have extra sliders under Blade Style. All of them are exported.'],
@@ -468,10 +404,10 @@ export const REFERENCE: readonly ReferenceSection[] = [
     title: 'The preview',
     parts: [
       {
-        title: 'Hardware Preview',
+        title: 'As on saber',
         text: [
-          'Hardware Preview runs the same ProffieOS code you export and shows the LEDs it would light. It is on by default. You can turn it off with HW above the blade in Advanced. Then you see KyberStation’s own drawing, which is less exact.',
-          'It also runs the newer ignitions and retractions and the ones you build. The older ones are our own drawing.',
+          'The preview runs the same ProffieOS code you export and shows the LEDs it would light. This is on by default. You can turn it off with As on saber, above the blade in Advanced. Then you see KyberStation’s own drawing, which is less exact.',
+          'It also runs the newer ignitions and retractions and the ones you build. The older ones are our own drawing, and some look richer here than on the saber. The Ignition & Retraction page says which.',
         ],
       },
       {
@@ -493,16 +429,16 @@ export const REFERENCE: readonly ReferenceSection[] = [
       },
       {
         id: 'visualization-stack',
-        title: 'The numbers next to the blade',
+        title: 'The graphs next to the blade',
         text: ['Advanced can draw what each LED does along the blade.'],
         items: [
-          { name: 'LED pixels', text: 'The exact color of each LED.' },
-          { name: 'RGB + luma', text: 'Red, green, blue and brightness.' },
+          { name: 'LEDs', text: 'The exact color of each LED.' },
+          { name: 'Red, green, blue', text: 'How bright each of the three is, and all of them together.' },
           { name: 'Power draw', text: 'Estimated current per LED.' },
           { name: 'Hue and saturation', text: 'Which color, and how strong it is.' },
           { name: 'Effect overlay', text: 'Where an effect is active.' },
           { name: 'Swing response', text: 'How fast the blade swings.' },
-          { name: 'Transition', text: 'How far ignition or retraction has come.' },
+          { name: 'Ignition', text: 'How far the blade has lit up or gone out.' },
           { name: 'Audio waveform', text: 'The sound that is playing.' },
         ],
       },
@@ -543,9 +479,9 @@ export const REFERENCE: readonly ReferenceSection[] = [
       {
         title: 'Files',
         items: [
-          { name: '.kyberstation.json', text: 'One design. Export and import it under Output, config.h.' },
-          { name: '.kyberstation-card.json', text: 'The list of presets for one SD card, from Saber Profiles.' },
-          { name: 'config.h', text: 'Files made by KyberStation carry the design in a comment. Paste one back under Output, config.h, to go on with it.' },
+          { name: '.kyberstation.json', text: 'One design. Save as file and Open a file, under Output, config.h.' },
+          { name: '.kyberstation-card.json', text: 'The list of presets for one SD card. Save list and Load list, in Saber Profiles.' },
+          { name: 'config.h', text: 'Files made by KyberStation carry the design in a comment. Paste one back with Paste code, under Output, config.h, to go on with it.' },
         ],
       },
     ],
@@ -563,10 +499,10 @@ export const REFERENCE: readonly ReferenceSection[] = [
           { name: 'LED count', text: 'Type the real number if yours is different. If it is wrong, the tip stays dark or the colors stretch past the end. It is saved with your saber and goes into config.h.' },
           { name: 'Strips', text: 'How many LED strips are in the blade, from 1 to 5. For the preview and the power estimate.' },
           { name: 'Brightness', text: 'For the preview and the power estimate. Your saber runs at full brightness.' },
-          { name: 'Battery', text: 'For the running time and the warning.' },
+          { name: 'Battery', text: 'For the running time and the warning about power.' },
         ],
       },
-      { id: 'saber-profiles', title: 'Saber Profiles', text: ['A profile holds one saber: which chassis it has, and the list of presets for its SD card. Make one per saber. You can add presets from the gallery, from your own blades or from the open design, and change their order by dragging or with Alt and the arrow keys. This list is the queue: config.h, the ZIP and the SD card are made from it.'] },
+      { id: 'saber-profiles', title: 'Saber Profiles', text: ['A profile holds one saber: its board, its sound font and its list of presets. Make one per saber with New Saber. Add the open design puts what you see on the blade in the list, and Add a ready-made set adds several blades at once. Queue, above the blade, does the same as Add the open design. Change the order by dragging, or with Alt and the arrow keys.', 'config.h, the ZIP and the SD card are made from this list.'] },
       { title: 'What we have tested', text: ['Firmware made here works on the 89sabers V3.9 and V3.9-BT, one of each. A plain Proffieboard has not been tried yet. The code for it does compile.'], links: [{ label: 'Tested sabers', href: HARDWARE_URL }] },
     ],
   },
@@ -592,13 +528,13 @@ export const REFERENCE: readonly ReferenceSection[] = [
     id: 'sounds',
     title: 'Sounds',
     parts: [
-      { text: ['In Advanced, under Output, Audio. KyberStation never changes your sound files. What reaches your saber is Swing and hum: settings that ProffieOS reads from the font’s folder. The rest is to listen here.'] },
+      { text: ['In Advanced, under Output, Audio. KyberStation never changes your sound files. Only the Swing and hum tab reaches your saber: settings that ProffieOS reads from the font’s folder. The tabs with (preview) in their name are to listen here.'] },
       {
         id: 'font-library',
         title: 'Sound fonts',
         items: [
-          { name: 'One font', text: 'Drop its folder on the Events tab. This works in every browser.' },
-          { name: 'Your whole collection', text: 'Choose Set Font Library Folder on the Events tab. You then see every font, and which sounds are missing. This needs Chrome or Edge. In Brave, first turn on brave://flags/#file-system-access-api.' },
+          { name: 'One font', text: 'Drop its folder on the Sounds tab, or click there to choose it. This works in every browser on a computer.' },
+          { name: 'Your whole collection', text: 'Press Choose my font folder on the Sounds tab. You then see every font, and which sounds are missing. This needs Chrome or Edge. In Brave, first turn on brave://flags/#file-system-access-api.' },
           { name: 'Privacy', text: 'The sounds stay on your computer.' },
         ],
       },
@@ -619,7 +555,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       {
         id: 'audio-mixer',
         title: 'Equalizer and effects',
-        text: ['For the preview only. Bass, mid and treble, and effects like reverb and echo, with six ready-made sets. The Sequencer plays events one after another. A saber plays the sound files as they are.'],
+        text: ['For the preview only. Effects has bass, mid and treble, and effects like reverb and echo. Effect sets has six ready-made mixes. The Sequencer plays events one after another. A saber plays the sound files as they are.'],
       },
       {
         title: 'On your saber',
@@ -697,8 +633,8 @@ export const REFERENCE: readonly ReferenceSection[] = [
           'It works on a Proffieboard with firmware from KyberStation. SD card presets leave it out.',
         ],
         links: [
-          { label: 'Guide: Go further', href: '/docs/advanced' },
-          { label: 'Routing recipes', href: ROUTING_URL },
+          { label: 'Guide: Let the saber move a slider', href: '/docs/how-to#routing' },
+          { label: 'More about routing', href: ROUTING_URL },
         ],
       },
     ],
@@ -728,9 +664,9 @@ export const REFERENCE: readonly ReferenceSection[] = [
         id: 'accessibility',
         title: 'Easier to see and use',
         items: [
-          { name: 'Reduce Bloom', text: 'Makes the glow around the blade much weaker, for people who are sensitive to light.' },
-          { name: 'Less motion', text: 'KyberStation follows the setting of your computer or phone, until you change it behind the gear. The blade itself still moves.' },
-          { name: 'Contrast, text size and color blindness', text: 'Behind the gear in Advanced: on a computer under Appearance, Easier to see.' },
+          { name: 'Less glow', text: 'Makes the glow around the blade much weaker, for people who are sensitive to light.' },
+          { name: 'Less motion', text: 'KyberStation follows the setting of your computer or phone, until you change it in the same place. The blade itself still moves.' },
+          { name: 'Contrast, text size and color blindness', text: 'On a computer: the gear in Advanced, then Easier to see. On a phone: the button Easier to see and read at the top of Advanced.' },
           { name: 'Keyboard', text: 'Tab moves between controls and Esc closes a window.' },
         ],
       },
@@ -746,8 +682,9 @@ export const REFERENCE: readonly ReferenceSection[] = [
     parts: [
       { title: 'I hear nothing', text: ['Turn the sound on with the button at the top or next to the blade. Browsers also wait for your first click before they play sound.'] },
       { title: 'The blade doesn’t move', text: ['Check that Pause is off and that the blade is on. If it still stands still, reload the page.'] },
-      { title: 'An effect key does nothing', text: ['The blade must be on. Some effects exist only in the preview, and Hardware Preview leaves them out.'], links: [{ label: 'Which effects those are', href: '#effects' }] },
-      { title: 'A slider does nothing', text: ['Some sliders in Advanced aren’t finished.'], links: [{ label: 'Which ones work', href: '#parameters' }] },
+      { title: 'An effect key does nothing', text: ['The blade must be on, and Pause off. Keys also do nothing while you type in a text field.'], links: [{ label: 'All keys', href: '#shortcuts' }] },
+      { title: 'A slider does nothing', text: ['Look at its name. If it is gray, the slider needs something else first, and the ? next to it says what. If your own code drives the blade, press Use the controls in the bar at the top of the page.'], links: [{ label: 'What each slider does', href: '#parameters' }] },
+      { title: 'The ignition looks simpler on my saber', text: ['ProffieOS can’t draw all of the older ones. Pick one of the newer ones, or build your own.'], links: [{ label: 'Which ones are simpler', href: '#ignition' }] },
       { title: 'The colors look different on my saber', text: ['A screen and a blade never match exactly. The tube, the LEDs and the light in the room all change the color. If the colors look pale, try Color Boost on the SD card page.'] },
       { title: 'The blade is too short, or the tip is dark', text: ['The number of LEDs is not the same as in your blade. Change it under Setup, Hardware.'] },
       { title: 'My blades are gone', text: ['They are kept in one browser on one device. A private window, another browser or cleared site data starts empty. If you made a backup, bring it back with Import in the gallery.'] },

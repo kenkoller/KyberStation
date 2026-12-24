@@ -12,196 +12,15 @@ import { BUILT_IN_MODULATORS, type SerializedBinding } from '@kyberstation/engin
 import { ExpressionEditor } from './routing/ExpressionEditor';
 import { toast } from '@/lib/toastManager';
 import { sourceName, whyNoRoute } from '@/lib/routing';
-import { INTERACTIVE_STYLES } from './blade-style/styleCatalog';
+import { DIRECTION, PARAM_GROUPS, QUICK_ACCESS, type ColorParam, type Param, type ParamGroup, type SelectParam, type SliderParam } from '@/lib/quickSliders';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
-import { SLIDER_HELP, whatItNeeds, type SliderKey } from '@/lib/sliderHelp';
+import { SLIDER_HELP, whatItNeeds } from '@/lib/sliderHelp';
 import type { BladeConfig as ExportConfig } from '@kyberstation/codegen';
 
 // Stable empty-array reference for the modulation bindings selector.
 // Without this, `?? []` returns a new reference every render and
 // triggers Zustand's "store rerender detected" loop. See dcd4dd4 note.
 const EMPTY_BINDINGS: readonly SerializedBinding[] = [];
-
-// ─── Parameter Definition Types ───
-
-interface SliderParam {
-  key: SliderKey;
-  label: string;
-  type: 'slider';
-  min: number;
-  max: number;
-  step: number;
-  default: number;
-  unit?: string;
-}
-
-interface ColorParam {
-  key: SliderKey;
-  label: string;
-  type: 'color';
-}
-
-interface SelectParam {
-  key: SliderKey;
-  label: string;
-  type: 'select';
-  options: Array<{ value: string; label: string }>;
-  default: string;
-}
-
-type Param = SliderParam | ColorParam | SelectParam;
-
-interface ParamGroup {
-  id: string;
-  label: string;
-  icon: string;
-  description: string;
-  quickAccess?: string[]; // keys of params to show in quick-access bank
-  params: Param[];
-}
-
-// ─── Quick-Access Parameters (always visible at top) ───
-
-const QUICK_ACCESS: SliderParam[] = [
-  { key: 'shimmer', label: 'Shimmer', type: 'slider', min: 0, max: 100, step: 1, default: 10, unit: '%' },
-  { key: 'noiseIntensity', label: 'Noise Intensity', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
-  { key: 'motionSwingBrighten', label: 'Swing Brighten', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
-  { key: 'colorHueShiftSpeed', label: 'Hue Shift Speed', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
-  { key: 'colorBrightnessWave', label: 'Brightness Wave', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
-  { key: 'emitterFlare', label: 'Emitter Flare', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
-];
-
-// ─── Parameter Groups (accordion sections) ───
-
-const DIRECTION: SelectParam = { key: 'spatialDirection', label: 'Direction', type: 'select', default: 'hilt-to-tip', options: [
-  { value: 'hilt-to-tip', label: 'Hilt to Tip' },
-  { value: 'tip-to-hilt', label: 'Tip to Hilt' },
-  { value: 'center-out', label: 'Center Out' },
-  { value: 'edges-in', label: 'Edges In' },
-] };
-
-const PARAM_GROUPS: ParamGroup[] = [
-  {
-    id: 'noise',
-    label: 'Noise & Texture',
-    icon: '~',
-    description: 'Dark patches that drift along the blade.',
-    params: [
-      { key: 'noiseIntensity', label: 'Noise Intensity', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
-      { key: 'noiseScale', label: 'Scale', type: 'slider', min: 1, max: 100, step: 1, default: 30 },
-      { key: 'noiseSpeed', label: 'Speed', type: 'slider', min: 0, max: 100, step: 1, default: 20 },
-      { key: 'noiseOctaves', label: 'Detail', type: 'slider', min: 1, max: 6, step: 1, default: 2 },
-      { key: 'noiseTurbulence', label: 'Turbulence', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
-    ],
-  },
-  {
-    id: 'motion',
-    label: 'Motion Reactivity',
-    icon: '>>',
-    description: 'What the blade does when you move it.',
-    params: [
-      { key: 'motionSwingSensitivity', label: 'Swing Sensitivity', type: 'slider', min: 0, max: 100, step: 1, default: 50 },
-      { key: 'motionAngleInfluence', label: 'Angle Influence', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
-      { key: 'motionTwistResponse', label: 'Twist Response', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
-      { key: 'motionSmoothing', label: 'Smoothing', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
-      { key: 'motionSwingBrighten', label: 'Swing Brighten', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
-      { key: 'motionSwingColorShift', label: 'Swing Color', type: 'color' },
-    ],
-  },
-  {
-    id: 'color',
-    label: 'Color Dynamics',
-    icon: '*',
-    description: 'Color and brightness that change by themselves.',
-    params: [
-      { key: 'colorHueShiftSpeed', label: 'Hue Shift Speed', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
-      { key: 'colorSaturationPulse', label: 'Saturation Pulse', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
-      { key: 'colorBrightnessWave', label: 'Brightness Wave', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
-      { key: 'colorFlickerRate', label: 'Flicker Rate', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
-      { key: 'colorFlickerDepth', label: 'Flicker Depth', type: 'slider', min: 0, max: 100, step: 1, default: 30 },
-    ],
-  },
-  {
-    id: 'spatial',
-    label: 'Spatial Pattern',
-    icon: '|||',
-    description: 'The shape of Brightness Wave, which is under Color Dynamics.',
-    params: [
-      { key: 'spatialWaveFrequency', label: 'Wave Frequency', type: 'slider', min: 1, max: 20, step: 1, default: 3 },
-      { key: 'spatialWaveSpeed', label: 'Wave Speed', type: 'slider', min: 0, max: 100, step: 1, default: 30 },
-      DIRECTION,
-      { key: 'spatialSpread', label: 'Spread', type: 'slider', min: 0, max: 100, step: 1, default: 50 },
-      { key: 'spatialPhase', label: 'Phase', type: 'slider', min: 0, max: 360, step: 5, default: 0, unit: '\u00B0' },
-    ],
-  },
-  {
-    id: 'blend',
-    label: 'Blend & Layer',
-    icon: '///',
-    description: 'A second style mixed into yours.',
-    params: [
-      // 2026-04-29 (Hardware Fidelity tighten): the blendMode select
-      // previously offered 'normal' / 'add' / 'multiply' / 'screen' /
-      // 'overlay'. Only 'normal' round-trips to a ProffieOS template
-      // (Mix<> / AlphaL<>); the other 4 looked different in the
-      // visualizer than on real hardware. Surface dropped; the
-      // remaining 'normal' is the only valid value, so the explicit
-      // control is redundant and removed. See
-      // docs/HARDWARE_FIDELITY_PRINCIPLE.md.
-      { key: 'blendSecondaryStyle', label: 'Secondary Style', type: 'select', default: '', options: [
-        { value: '', label: 'None' },
-        { value: 'stable', label: 'Stable' },
-        { value: 'unstable', label: 'Unstable' },
-        { value: 'fire', label: 'Fire' },
-        { value: 'pulse', label: 'Pulse' },
-        { value: 'rotoscope', label: 'Rotoscope' },
-        { value: 'gradient', label: 'Gradient' },
-        { value: 'photon', label: 'Photon' },
-        { value: 'plasma', label: 'Plasma' },
-        { value: 'crystalShatter', label: 'Crystal Shatter' },
-        { value: 'aurora', label: 'Aurora' },
-        { value: 'cinder', label: 'Cinder' },
-        { value: 'prism', label: 'Prism' },
-        { value: 'dataStream', label: 'Data Stream' },
-        { value: 'gravity', label: 'Gravity' },
-        { value: 'ember', label: 'Ember' },
-        { value: 'automata', label: 'Automata' },
-        { value: 'helix', label: 'Helix' },
-        { value: 'candle', label: 'Candle' },
-        { value: 'shatter', label: 'Shatter' },
-        { value: 'neutron', label: 'Neutron' },
-        { value: 'torrent', label: 'Torrent' },
-        { value: 'moire', label: 'Moir\u00e9' },
-        { value: 'cascade', label: 'Cascade' },
-        { value: 'vortex', label: 'Vortex' },
-        { value: 'nebula', label: 'Nebula' },
-        { value: 'tidal', label: 'Tidal' },
-        { value: 'mirage', label: 'Mirage' },
-        ...INTERACTIVE_STYLES.map((s) => ({ value: s.id, label: s.label })),
-      ]},
-      { key: 'blendSecondaryAmount', label: 'Mix Amount', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
-      { key: 'blendMaskType', label: 'Mask', type: 'select', default: 'none', options: [
-        { value: 'none', label: 'None' },
-        { value: 'gradient', label: 'Gradient' },
-        { value: 'noise', label: 'Noise' },
-        { value: 'wave', label: 'Wave' },
-      ]},
-    ],
-  },
-  {
-    id: 'tip',
-    label: 'Tip & Emitter',
-    icon: '^',
-    description: 'A color of its own for the tip, and a glow at the hilt.',
-    params: [
-      { key: 'tipColor', label: 'Tip Color', type: 'color' },
-      { key: 'tipLength', label: 'Tip Length', type: 'slider', min: 0, max: 50, step: 1, default: 10, unit: '%' },
-      { key: 'tipFade', label: 'Tip Fade', type: 'slider', min: 0, max: 100, step: 1, default: 50, unit: '%' },
-      { key: 'emitterFlare', label: 'Emitter Flare', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
-      { key: 'emitterFlareWidth', label: 'Flare Width', type: 'slider', min: 0, max: 50, step: 1, default: 5, unit: '%' },
-    ],
-  },
-];
 
 // ─── Helpers ───
 
@@ -554,7 +373,10 @@ function ParamGroupAccordion({ group, isOpen, onToggle }: { group: ParamGroup; i
   return (
     <div className="border border-border-subtle rounded-lg overflow-hidden">
       <button
-        onClick={onToggle}
+        onClick={(e) => {
+          onToggle();
+          if (!isOpen) showIt(e.currentTarget);
+        }}
         className="w-full flex items-center gap-2 px-3 py-2.5 bg-bg-surface hover:bg-bg-card transition-colors text-left"
         aria-expanded={isOpen}
         aria-controls={`param-group-${group.id}`}
@@ -562,7 +384,7 @@ function ParamGroupAccordion({ group, isOpen, onToggle }: { group: ParamGroup; i
         <span className="text-ui-sm text-text-muted font-mono w-6" aria-hidden="true">{group.icon}</span>
         <span className="text-ui-xs font-medium text-text-primary flex-1">{group.label}</span>
         {activeCount > 0 && (
-          <span className="text-ui-xs bg-accent-dim text-accent px-1.5 py-0.5 rounded-full border border-accent-border" aria-label={`${activeCount} active parameter${activeCount !== 1 ? 's' : ''}`}>
+          <span className="text-ui-xs bg-accent-dim text-accent px-1.5 py-0.5 rounded-full border border-accent-border" aria-label={`${activeCount} changed`} title={`${activeCount} changed`}>
             {activeCount}
           </span>
         )}
@@ -630,6 +452,9 @@ function ParamGroupAccordion({ group, isOpen, onToggle }: { group: ParamGroup; i
     </div>
   );
 }
+
+/** The panel is small, so what just opened would be out of sight. */
+const showIt = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'start' });
 
 // ─── Main Component ───
 
@@ -706,7 +531,7 @@ export function ParameterBank() {
 
       {/* Advanced Parameter Groups (accordion) */}
       {showAdvanced && (
-        <div id="advanced-params-section">
+        <div id="advanced-params-section" className="scroll-mt-2" ref={showIt}>
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold">
               More sliders

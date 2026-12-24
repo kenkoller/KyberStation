@@ -81,7 +81,7 @@ export function estimateTotal(options: {
 
   // System overhead
   breakdown.push({
-    label: 'ProffieOS System',
+    label: 'ProffieOS files',
     bytes: SYSTEM_OVERHEAD,
     category: 'system',
   });
@@ -95,7 +95,7 @@ export function estimateTotal(options: {
 
   // Boot sound
   breakdown.push({
-    label: 'Boot Sound',
+    label: 'Start-up sound',
     bytes: BOOT_SOUND_SIZE,
     category: 'system',
   });
@@ -104,7 +104,7 @@ export function estimateTotal(options: {
   for (const fontName of options.fontNames) {
     const realSize = options.fontSizeOverrides?.[fontName];
     breakdown.push({
-      label: `Font: ${fontName || 'Unknown'}${realSize != null ? '' : ' (est.)'}`,
+      label: `Sound font: ${fontName || 'Unknown'}${realSize != null ? '' : ' (estimate)'}`,
       bytes: realSize ?? estimateFontSize(fontName),
       category: 'font',
     });
@@ -113,7 +113,7 @@ export function estimateTotal(options: {
   // OLED frames
   if (options.oledFrameCount && options.oledFrameCount > 0) {
     breakdown.push({
-      label: 'OLED Animations',
+      label: 'Pictures for a small screen',
       bytes: estimateOLEDSize(options.oledFrameCount, options.oledResolution),
       category: 'oled',
     });

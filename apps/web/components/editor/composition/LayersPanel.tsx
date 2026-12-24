@@ -81,6 +81,11 @@ export function LayersPanel() {
           {styleName(base)}, your blade style
         </li>
       </ul>
+      {layers.length === 0 && (
+        <p className="text-ui-sm text-text-secondary">
+          No layers yet. Add a color for a white tip or a bright band, or a style to put flames or sparks over your blade.
+        </p>
+      )}
     </div>
   );
 }

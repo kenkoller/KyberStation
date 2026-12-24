@@ -28,7 +28,7 @@ export const SECTION_HELP: Record<SectionId, SectionHelp> = {
   },
   'blade-style': {
     label: 'Blade Style',
-    about: 'What the blade looks like while it is on. Pick a style on the left, then shape it with its sliders.',
+    about: 'What the blade looks like while it is on. Pick a style from the list, then shape it with its sliders.',
     guide: '/docs#blade-styles',
   },
   'color': {

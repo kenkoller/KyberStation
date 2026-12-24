@@ -77,9 +77,12 @@ export function PhasesPanel(props: EffectHandlers) {
       )}
       <section aria-labelledby="phase-sets" className="space-y-2">
         <h3 id="phase-sets" className="text-ui-sm font-semibold text-text-primary">Start from one of these</h3>
-        <p className="text-ui-sm text-text-secondary">They replace the look of your blade. Undo brings them back.</p>
+        <p className="text-ui-sm text-text-secondary">They take the place of the look you have now. Undo brings it back.</p>
         <div className="flex flex-wrap gap-2">
-          {PHASE_SETS.map((s) => <Button key={s.name} onClick={() => set(withPhaseSet(config, s))}>{s.name}</Button>)}
+          {PHASE_SETS.map((s) => (
+            <Button key={s.name} onClick={() => set(withPhaseSet(config, s))}
+              title={`${s.looks.map((l) => l.name).join(', ')}. Next phase when: ${PHASE_TRIGGERS.find((t) => t.id === s.by)!.label}.`}>{s.name}</Button>
+          ))}
         </div>
       </section>
     </div>

@@ -213,7 +213,7 @@ export function AudioColumnA(): JSX.Element {
             {libraryFonts.length === 0
               ? !libraryHandle
                 ? 'No fonts yet. Under Sounds you can open one font, or pick the folder with all your fonts.'
-                : 'No fonts found in your library folder yet. Add some, then press Refresh on the right.'
+                : 'No fonts found in your library folder yet. Add some, then press Refresh.'
               : `No fonts match "${filter}"`}
           </li>
         )}

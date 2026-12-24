@@ -6,7 +6,7 @@
 //
 // Coverage:
 //   1. Renders role="tablist" with the editor-sections aria-label.
-//   2. All 6 handoff tabs (COLOR/STYLE/MOTION/FX/HW/ROUTE) render.
+//   2. All 6 handoff tabs (COLOR/STYLE/MOTION/EFFECTS/HARDWARE/ROUTING) render.
 //   3. Each tab carries the correct data-section-id mapping to a
 //      live SectionId string.
 //   4. Each tab has role="tab" + aria-selected attribute.
@@ -40,9 +40,9 @@ describe('MobileSectionTabs', () => {
       'Color',
       'Style',
       'Motion',
-      'FX',
-      'HW',
-      'Route',
+      'Effects',
+      'Hardware',
+      'Routing',
     ]);
   });
 

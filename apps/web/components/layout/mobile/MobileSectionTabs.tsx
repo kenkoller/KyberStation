@@ -5,7 +5,7 @@
 // Horizontal scrollable tabs that replace the drawer for shallow editing
 // navigation. Per "Claude Design Mobile handoff/HANDOFF.md" §"Section
 // tabs" verdict:
-//   - Quick (Quick Controls), then 6 tabs: COLOR · STYLE · MOTION · FX · HW · ROUTE
+//   - Quick (Quick Controls), then 6 tabs: COLOR · STYLE · MOTION · EFFECTS · HARDWARE · ROUTING
 //   - Active tab = accent border-bottom + tinted bg
 //   - Horizontally scrollable, replaces drawer for shallow nav
 //   - Drawer stays reserved for: profiles, presets, library
@@ -34,9 +34,9 @@ export const MOBILE_SECTION_TABS: ReadonlyArray<TabDef> = [
   { id: 'color', label: 'Color' },
   { id: 'blade-style', label: 'Style' },
   { id: 'motion-simulation', label: 'Motion' },
-  { id: 'combat-effects', label: 'FX' },
-  { id: 'hardware', label: 'HW' },
-  { id: 'routing', label: 'Route' },
+  { id: 'combat-effects', label: 'Effects' },
+  { id: 'hardware', label: 'Hardware' },
+  { id: 'routing', label: 'Routing' },
 ];
 
 export const MOBILE_SECTION_TAB_IDS = new Set<SectionId>(

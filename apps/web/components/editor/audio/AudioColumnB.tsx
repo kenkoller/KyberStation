@@ -305,7 +305,7 @@ export function AudioColumnB(): JSX.Element {
             {!libraryHandle && hasFileSystemAccess && (
               <div className="border-2 border-dashed border-border-subtle rounded-panel p-3 text-center">
                 <div className="text-ui-xs text-text-muted mb-2 flex items-center justify-center gap-1">
-                  Or choose the folder that holds all your fonts, and they are listed on the left.
+                  Or choose the folder that holds all your fonts, and they appear in the list.
                 </div>
                 <div className="inline-flex items-center gap-1.5">
                   <button

@@ -788,7 +788,7 @@ export function CodeOutput() {
             onClick={() => setShowCppImport(!showCppImport)}
             className="touch-target px-2 py-1 rounded text-ui-sm font-medium border border-border-subtle text-text-muted hover:text-text-primary transition-colors"
           >
-            {showCppImport ? 'Close' : 'Paste C++'}
+            {showCppImport ? 'Close' : 'Paste code'}
           </button>
         </div>
 
@@ -805,8 +805,8 @@ export function CodeOutput() {
                 setCppResult(null);
                 setCppDesign(null);
               }}
-              placeholder="Paste ProffieOS C++ style code here, e.g. StylePtr<Layers<AudioFlicker<Rgb<0,0,255>,...>>>() or your entire config.h file"
-              aria-label="ProffieOS C++ style code input"
+              placeholder="Paste a style here, such as StylePtr<Layers<AudioFlicker<Rgb<0,0,255>,...>>>(), or your whole config.h"
+              aria-label="ProffieOS code to read"
               className="w-full h-24 bg-black/40 rounded border border-border-subtle p-2 text-ui-base font-mono text-text-secondary placeholder:text-text-muted resize-y"
             />
             <div className="flex gap-2">
