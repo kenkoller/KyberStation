@@ -28,8 +28,7 @@ export const KIDS_CARTOONS_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'Sugar, spice, and everything nice — plus a dash of Chemical X. The commander and leader of the Powerpuff Girls cuts through evil with confidence and a hair bow. Hot pink stable blade with a gentle aurora halo representing the trio\'s shared signature trail.',
-    hiltNotes: 'Pink hair-bow-themed hilt with heart motifs and a red ribbon grip.',
+      'The Powerpuff Girls. Blossom is the leader of the three sisters, and her color is pink. A bright pink with other warm colors drifting through it.',
     config: {
       name: 'Blossom',
       baseColor: { r: 255, g: 100, b: 150 },
@@ -60,8 +59,7 @@ export const KIDS_CARTOONS_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The joy and the laughter — Bubbles\' sky-blue signature. Cheerful and bubbly in more than name: a bright, stable blue that reads as daylight-filled sky rather than ocean-deep, appropriate to the most trusting of the trio.',
-    hiltNotes: 'Light-blue hilt with an octopus-plush-inspired pommel and pigtail side-detailing.',
+      'The Powerpuff Girls. Bubbles is the sweet one of the three sisters, and her color is blue. A light, steady sky blue.',
     config: {
       name: 'Bubbles',
       baseColor: { r: 120, g: 200, b: 255 },
@@ -92,8 +90,7 @@ export const KIDS_CARTOONS_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The toughest fighter. Vibrant lime-green with an aggressive unstable flicker — elevated shimmer conveys the tomboy energy of the scrappiest sister. When she ignites, things get dented.',
-    hiltNotes: 'Dark-green hilt with ribbed grip and an aggressive angular pommel.',
+      'The Powerpuff Girls. Buttercup is the toughest of the three sisters, and her color is green. A strong green that flickers.',
     config: {
       name: 'Buttercup',
       baseColor: { r: 80, g: 255, b: 60 },
@@ -124,8 +121,7 @@ export const KIDS_CARTOONS_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'Soft-pink and sweet. Sanrio\'s most beloved mouthless ambassador rendered as a stable blade with a bright white core bleed through the clash highlights — the friendship bow and white face translated to pixel form.',
-    hiltNotes: 'White-and-pink hilt with a red bow at the emitter and a yellow-nose accent.',
+      'The little girl with the red bow, drawn by the Japanese company Sanrio. A soft, steady pink with white clashes.',
     config: {
       name: 'HelloKitty',
       baseColor: { r: 255, g: 180, b: 200 },
@@ -156,8 +152,7 @@ export const KIDS_CARTOONS_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'A fusion of Ruby and Sapphire — two gems made one. The blade uses a gradient from a red-violet base toward the crystalline deep purples of her gauntlets, a visual echo of the fusion she embodies. Gradient style approximates the gem-to-gem color blend across the blade length.',
-    hiltNotes: 'Red-and-blue fusion hilt with a central garnet-cut gem window and black grip.',
+      'Steven Universe. Garnet is two gems in one, Ruby and Sapphire. A dark purple at the hilt that turns red and then pink at the tip.',
     config: {
       name: 'Garnet',
       baseColor: { r: 200, g: 40, b: 80 },
@@ -193,9 +188,7 @@ export const KIDS_CARTOONS_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'A living, sentient sword grown from a cursed grass patch and bound to Finn\'s arm. Emerald green with a slow organic pulse — the grass-sword breathes, so the blade does too. The pulse rhythm suggests chloroplasts doing their work.',
-    hiltNotes:
-      'Organic knotted grass-wrap hilt, green twine grip, no guard — the sword grew into being without formal smithing.',
+      'Adventure Time. Finn buys this sword from a wizard and finds out that it is cursed and alive. A grass green that slowly pulses.',
     config: {
       name: 'GrassSword',
       baseColor: { r: 40, g: 200, b: 60 },
@@ -226,9 +219,7 @@ export const KIDS_CARTOONS_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The Omnitrix — alien-tech watch packing a galaxy of DNA. Bright radioactive green with an aggressive unstable crackle and elevated shimmer representing energy discharge between transformations. The blade always looks one tick away from becoming something else.',
-    hiltNotes:
-      'Green-and-black watchface hilt with a prominent hourglass indicator at the pommel, chrome accents.',
+      'Ben 10. The device on Ben\'s wrist turns him into many different aliens. A bright green that flickers.',
     config: {
       name: 'Omnitrix',
       baseColor: { r: 100, g: 255, b: 100 },
@@ -259,9 +250,7 @@ export const KIDS_CARTOONS_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The accidental ingredient. Professor Utonium\'s sugar-spice-everything-nice formula knocked a jar of mystery substance into the mix and the Powerpuff Girls happened. This preset is the Chemical X itself — aurora style with a white-rainbow iridescence representing raw origin energy, the unfiltered source of the trio.',
-    hiltNotes:
-      'Laboratory beaker hilt in glass-and-chrome, with a black-X biohazard-style label near the pommel.',
+      'The Powerpuff Girls. Professor Utonium adds it by accident, and it gives the girls their powers. Our own idea of its glow, white with pink and violet.',
     config: {
       name: 'ChemicalX',
       baseColor: { r: 240, g: 240, b: 255 },

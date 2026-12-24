@@ -20,9 +20,7 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Cloud's iconic slab sword with a green Materia slot pulsing along the edge. Steel-gray base with a Mako-green clash evoking the Lifestream energy of a slotted Materia orb.",
-    hiltNotes:
-      'Oversized two-handed steel slab with twin Materia slots near the ricasso; wrapped leather grip.',
+      'Final Fantasy VII. Cloud\'s huge sword has two slots for Materia, the crystals that give him magic. A steel gray with green clashes.',
     config: {
       name: 'BusterSword',
       baseColor: { r: 160, g: 170, b: 180 },
@@ -53,9 +51,7 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Sephiroth's impossibly-long ōdachi. Silver-white blade with a faint lavender aura — the unnatural stillness of a One-Winged Angel. Subtle instability reads as otherworldly presence.",
-    hiltNotes:
-      'Seven-foot ōdachi with a plain black grip and minimal tsuba. The blade IS the signature; the hilt is understatement.',
+      'Final Fantasy VII. Sephiroth\'s very long sword. A cold white with a hint of violet and a light flicker.',
     config: {
       name: 'Masamune',
       baseColor: { r: 230, g: 225, b: 245 },
@@ -86,9 +82,7 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Squall's Revolver gunblade. Clean blue-steel metallic with a cold, disciplined core. Crisp clash like a hammer falling on a primer — SeeD training, not swordsmanship.",
-    hiltNotes:
-      'Revolver-chambered grip with a trigger; the blade is a single straight edge tuned for pull-cut kinetics.',
+      'Final Fantasy VIII. Squall\'s weapon is a sword with the grip and trigger of a revolver. A cool, steady steel blue.',
     config: {
       name: 'Gunblade',
       baseColor: { r: 110, g: 160, b: 220 },
@@ -110,8 +104,8 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
 
   {
     id: 'pop-ff-brotherhood',
-    name: 'Brotherhood (Noctis)',
-    character: 'Noctis Lucis Caelum',
+    name: 'Brotherhood (Tidus)',
+    character: 'Tidus',
     era: 'expanded-universe',
     continuity: 'pop-culture',
     affiliation: 'jedi',
@@ -119,16 +113,14 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The Lucian prince's engraved sword, gift from his best friend. Royal Lucian blue with gold crystal shards catching along the length. Gradient layers the warm-cool duality of the Crystal.",
-    hiltNotes:
-      'Ornate gold crossguard engraved with the Lucian skull; blue leather grip with a tassel.',
+      'Final Fantasy X. Wakka gives Tidus this sword, which carries the power of water. A deep blue at the hilt that turns to light blue at the tip.',
     config: {
       name: 'Brotherhood',
       baseColor: { r: 40, g: 90, b: 220 },
-      clashColor: { r: 255, g: 220, b: 100 },
-      lockupColor: { r: 230, g: 190, b: 80 },
-      blastColor: { r: 255, g: 240, b: 180 },
-      dragColor: { r: 220, g: 160, b: 40 },
+      clashColor: { r: 220, g: 240, b: 255 },
+      lockupColor: { r: 130, g: 190, b: 255 },
+      blastColor: { r: 230, g: 245, b: 255 },
+      dragColor: { r: 70, g: 140, b: 235 },
       style: 'gradient',
       ignition: 'standard',
       retraction: 'standard',
@@ -139,7 +131,7 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
       swingFxIntensity: 0.35,
       noiseLevel: 0.04,
       gradientStart: { r: 30, g: 70, b: 200 },
-      gradientEnd: { r: 255, g: 200, b: 80 },
+      gradientEnd: { r: 150, g: 220, b: 255 },
     },
   },
 
@@ -154,8 +146,7 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The franchise's recurring ultimate weapon. Rainbow-iridescent blade spanning the spectrum — a visible oath that power scales with the wielder's spirit. Strongest when the HP bar is full.",
-    hiltNotes: 'Crystal-bladed with a gold crossguard; appearance varies by game but the prism is universal.',
+      'The strongest sword in many Final Fantasy games. In some of them it hits harder the healthier you are. It shows all the colors of the rainbow.',
     config: {
       name: 'UltimaWeapon',
       baseColor: { r: 200, g: 220, b: 255 },
@@ -186,8 +177,7 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The franchise's hardest optional fight made manifest. Deep cosmic purple with star-glimmer scattered across the blade like a night sky. Unstable shimmer is ontological dread.",
-    hiltNotes: 'Dark iron grip with cosmic accents; the blade looks like it was pulled out of the void.',
+      'One of the hardest enemies in several Final Fantasy games, and one you do not even have to fight. A dark purple with a strong flicker.',
     config: {
       name: 'OmegaWeapon',
       baseColor: { r: 60, g: 20, b: 120 },
@@ -218,9 +208,7 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Sora's starter Keyblade. Golden-yellow teeth with a silver core, ringed by a soft halo of heart-light. Aurora for the warm guardian glow that answers Sora\'s call.",
-    hiltNotes:
-      "Silver shaft with a golden key-tooth head and a Mickey-token keychain. The Keyblade chooses its wielder.",
+      'Kingdom Hearts. Sora\'s first Keyblade has a silver blade and a golden handle. A clean, steady white with golden clashes.',
     config: {
       name: 'KingdomKey',
       baseColor: { r: 220, g: 220, b: 230 },
@@ -228,7 +216,7 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
       lockupColor: { r: 255, g: 230, b: 120 },
       blastColor: { r: 255, g: 250, b: 200 },
       dragColor: { r: 220, g: 180, b: 60 },
-      style: 'aurora',
+      style: 'stable',
       ignition: 'summon',
       retraction: 'fadeout',
       ignitionMs: 400,
@@ -243,7 +231,7 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
   {
     id: 'pop-ff-oblivion',
     name: 'Oblivion Keyblade',
-    character: 'Riku / Roxas',
+    character: 'Sora / Roxas',
     era: 'expanded-universe',
     continuity: 'pop-culture',
     affiliation: 'sith',
@@ -251,9 +239,7 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The darkness-aligned counterpart to Oathkeeper. Jet-black shaft with a purple energy bleed. Darksaber shape gives the honest hardware approximation of black-with-emitter-accent; the purple clash carries the Nobody weight.",
-    hiltNotes:
-      'Black-and-purple crossguard styled as a bat wing; chain ending in a three-pointed crown charm.',
+      'Kingdom Hearts. The dark partner of the Keyblade Oathkeeper. Nearly black, with light at the hilt and the tip and purple clashes.',
     config: {
       name: 'Oblivion',
       baseColor: { r: 5, g: 5, b: 5 },
@@ -291,8 +277,7 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Riku's redeemed Keyblade, born from the resolution of his Heartless arc. A blade that walks the line between light and dark. Cool blue base with high shimmer captures the ambivalent twilight character — neither pure dawn nor pure dusk.",
-    hiltNotes: 'Bat-wing crossguard with an angel-wing on the opposite side; a single dark eye opens at the bell. The Keyblade of duality.',
+      'Kingdom Hearts II. Riku\'s Keyblade stands between light and dark, just like he does. A dark blue with a light flicker.',
     config: {
       name: 'WayToTheDawn',
       baseColor: { r: 30, g: 80, b: 180 },
@@ -324,8 +309,7 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Master Aqua's primary Keyblade. An ornate ocean-blue blade — water-storm energy in a precise, formal Mistress-of-the-Realm-of-Light shape. Stable style with a measured shimmer for the Keyblade Master who never lost her composure even after a decade in the Realm of Darkness.",
-    hiltNotes: 'Curling guard with stylized spray; eight-pointed-star teeth at the bell. The Keyblade most associated with mastery and formality.',
+      'Kingdom Hearts Birth by Sleep. One of the Keyblades of Aqua, who fights with water, ice and magic. A clear, steady blue.',
     config: {
       name: 'StormfallAqua',
       baseColor: { r: 60, g: 130, b: 240 },
@@ -357,8 +341,7 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Ventus's primary Keyblade. A sleek pale-green blade — air, freedom, the Wayward Wind itself. Stable with a quick ignition reflecting Ven's reverse-grip kinetic combat style.",
-    hiltNotes: 'Sleek wing-curved guard, geometric wind-spiral teeth at the bell. Always wielded reverse-grip.',
+      'Kingdom Hearts Birth by Sleep. The Keyblade of Ventus, who is fast and holds it backhand. A pale, steady green that starts quickly.',
     config: {
       name: 'WaywardWindVentus',
       baseColor: { r: 130, g: 230, b: 130 },
@@ -389,8 +372,7 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Terra's primary Keyblade — bulky, brown-gold, weighted for the heaviest physical strikes in the BBS trio. Stable with a slow ignition + warm flame-touched clash matching his temper-driven Vanitas-vulnerable arc.",
-    hiltNotes: 'Bulky earth-tone hilt with rough-hewn texture; jagged-stone teeth at the bell. The heaviest of the BBS Keyblades.',
+      'Kingdom Hearts Birth by Sleep. The heavy Keyblade of Terra, the strongest of the three friends. An earthy orange with a slow start.',
     config: {
       name: 'EarthshakerTerra',
       baseColor: { r: 180, g: 130, b: 60 },
@@ -422,8 +404,7 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Sora's KH2 starting Keyblade after the time-skip. Cool azure with golden star teeth at the bell — the Keyblade of the wanderer following stars across worlds. Stable with crisp ignition reflecting Sora's renewed combat readiness.",
-    hiltNotes: 'Pale-blue and gold; comet-curve crossguard with five-pointed star teeth. The most explicitly cosmic Keyblade in the franchise.',
+      'Kingdom Hearts II. A Keyblade with a star, which Sora gets early in his journey. A bright, steady blue with golden clashes.',
     config: {
       name: 'StarSeekerSora',
       baseColor: { r: 60, g: 150, b: 240 },
@@ -454,8 +435,7 @@ export const FINAL_FANTASY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Sora's first replacement Keyblade in KH1, awarded for clearing Agrabah. Gold-and-purple with a lamp-and-genie motif throughout. Stable with a magical ignite-shimmer reflecting the Genie's blue-flame energy.",
-    hiltNotes: 'Curled lamp-handle crossguard, blue-and-gold; teeth shaped like the lamp-spout at the bell. Genie\'s Magic carbon-baked into the metal.',
+      'Kingdom Hearts. Sora gets this Keyblade in Agrabah, the world of Aladdin. A warm gold with clashes in the blue of the Genie.',
     config: {
       name: 'ThreeWishesSora',
       baseColor: { r: 255, g: 200, b: 80 },

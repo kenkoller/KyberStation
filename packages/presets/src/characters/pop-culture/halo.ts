@@ -20,7 +20,7 @@ export const HALO_PRESETS: Preset[] = [
   // -- Energy Sword (Covenant) -----------------------------------------
   {
     id: 'pop-halo-energy-sword',
-    name: 'Energy Sword',
+    name: 'Energy Sword (Halo)',
     character: 'Covenant Elite',
     era: 'expanded-universe',
     continuity: 'pop-culture',
@@ -29,11 +29,9 @@ export const HALO_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The Type-1 Energy Sword — twin plasma blades projected from a Covenant hilt. Brilliant cyan-white with a hot core, the signature weapon of Sangheili warriors. Photon style captures the plasma containment shimmer. Flash-fill ignition mimics the instant activation snap.',
-    hiltNotes:
-      'Curved Covenant alloy grip with twin blade projectors. The blades form a tuning-fork shape when activated.',
+      'The sword of the Elites, with two curved blades of plasma. A light blue with fast bands of light that is there at once.',
     config: {
-      name: 'EnergySword',
+      name: 'HaloEnergySword',
       baseColor: { r: 100, g: 200, b: 255 },
       clashColor: { r: 255, g: 255, b: 255 },
       lockupColor: { r: 160, g: 230, b: 255 },
@@ -62,9 +60,7 @@ export const HALO_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The ceremonial energy blade of the Hierarchs — gold-orange plasma that radiates divine authority. Warmer and more ornate than the standard Energy Sword, befitting the Prophets\' theocratic opulence. Aurora style evokes the sacred flame of the Great Journey.',
-    hiltNotes:
-      'Ornate gold-plated Forerunner-styled hilt with ceremonial engravings. Carried by the highest ranks of the Covenant.',
+      'Our own idea of a blade for the Prophets, the leaders of the Covenant. A rich gold that slowly pulses.',
     config: {
       name: 'ProphetsBlade',
       baseColor: { r: 255, g: 180, b: 40 },
@@ -72,7 +68,7 @@ export const HALO_PRESETS: Preset[] = [
       lockupColor: { r: 255, g: 200, b: 80 },
       blastColor: { r: 255, g: 230, b: 140 },
       dragColor: { r: 200, g: 130, b: 20 },
-      style: 'aurora',
+      style: 'pulse',
       ignition: 'flash-fill',
       retraction: 'standard',
       ignitionMs: 350,
@@ -95,9 +91,7 @@ export const HALO_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The crimson energy glow of the Fist of Rukt and its successor gravity hammers. Deep red with violent flicker and high swing intensity — raw Jiralhanae brutality channeled through Forerunner technology. Fire style captures the barely-contained destructive force.',
-    hiltNotes:
-      'Massive two-handed haft with a heavy hammerhead housing the gravity drive. Covered in tribal Brute markings.',
+      'The heavy hammer of the Brutes throws its enemies away with a wave of gravity. A deep red that burns like fire.',
     config: {
       name: 'GravityHammer',
       baseColor: { r: 200, g: 30, b: 20 },
@@ -129,9 +123,7 @@ export const HALO_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The gold-green glow of the MJOLNIR Mark VI visor — the last thing a Covenant soldier sees. Warm gold with an olive undertone, stable and unwavering like the Spartan who wears it. Minimal shimmer and controlled swing FX reflect military precision.',
-    hiltNotes:
-      'MJOLNIR Powered Assault Armor, Mark VI. Green titanium-A plating, gold polarized visor.',
+      'The golden visor of the Master Chief, who never shows his face in the games. A clear, steady gold.',
     config: {
       name: 'MasterChiefVisor',
       baseColor: { r: 255, g: 215, b: 0 },
@@ -162,9 +154,7 @@ export const HALO_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'Blue-purple holographic shimmer — the visual signature of the UNSC\'s most advanced AI construct. Plasma style with high shimmer and a dissolve retraction captures the flickering, data-stream quality of Cortana\'s holographic form as it materializes and fades.',
-    hiltNotes:
-      'No physical weapon — Cortana is pure light and data. The blade represents her holographic projection.',
+      'The artificial mind who helps the Master Chief and appears as a hologram. A dark blue with lighter flashes at the edges.',
     config: {
       name: 'CortanaHologram',
       baseColor: { r: 100, g: 120, b: 240 },
@@ -195,9 +185,7 @@ export const HALO_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'Silver-teal — the ancient honor of the Arbiter\'s mantle, carrying both Covenant legacy and the resolve to forge a new path. Cooler and more restrained than the standard Energy Sword, the helix style evokes the dual nature of a warrior caught between two worlds.',
-    hiltNotes:
-      'Ancient Arbiter ceremonial armor with twin-blade Energy Sword. Scarred and battle-worn.',
+      'Thel \'Vadam, an Elite who turns against the Covenant and fights beside the Master Chief. Silver-green stripes wind along the blade.',
     config: {
       name: 'ArbiterBlade',
       baseColor: { r: 140, g: 200, b: 200 },
@@ -228,9 +216,7 @@ export const HALO_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'Sickly yellow-green — the bioluminescent glow of Flood biomass as it corrupts everything it touches. Cinder style with high shimmer and aggressive noise gives the blade an organic, decomposing quality. Crackle ignition spreads like spores taking root.',
-    hiltNotes:
-      'No weapon per se — the Flood IS the weapon. This blade represents the infection spreading through organic tissue.',
+      'A parasite that takes over every living thing it meets. A dark blade with sickly yellow-green embers.',
     config: {
       name: 'FloodInfection',
       baseColor: { r: 140, g: 180, b: 30 },
@@ -262,9 +248,7 @@ export const HALO_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'Hot red-orange — the M6 Spartan Laser\'s devastating directed-energy beam. Military-grade intensity with a pulse-wave ignition that mimics the weapon\'s signature charge-up sequence before firing. The blade glows like a sustained beam at maximum power.',
-    hiltNotes:
-      'M6 G/GNR Spartan Laser. Shoulder-mounted, single-operator anti-vehicle weapon. Five shots per battery.',
+      'A heavy weapon that needs a moment to charge before it fires a red beam. A red-orange that pulses and starts slowly.',
     config: {
       name: 'UNSCSpartanLaser',
       baseColor: { r: 255, g: 80, b: 20 },

@@ -12,11 +12,10 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Obi-Wan\'s first lightsaber as a Padawan, wielded during the Battle of Naboo against Darth Maul.',
-    hiltNotes: 'Slim cylindrical hilt with ridged grip section and thin neck.',
+      'The Phantom Menace. Obi-Wan\'s first lightsaber, with a blue blade. He loses it in the duel with Darth Maul and ends the fight with Qui-Gon\'s green one.',
     config: {
       name: 'ObiWanEp1',
-      baseColor: { r: 0, g: 215, b: 32 },
+      baseColor: { r: 0, g: 130, b: 255 },
       clashColor: { r: 255, g: 255, b: 255 },
       lockupColor: { r: 255, g: 200, b: 0 },
       blastColor: { r: 255, g: 255, b: 200 },
@@ -28,7 +27,7 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
       shimmer: 0.05,
       ledCount: 144,
       swingFxIntensity: 0.3,
-      swingColorShift: { r: 0, g: 255, b: 60 },
+      swingColorShift: { r: 60, g: 170, b: 255 },
     },
   },
 
@@ -43,9 +42,8 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Obi-Wan\'s third lightsaber, used throughout the Clone Wars and the duel on Mustafar.',
-    hiltNotes:
-      'Classic Obi-Wan hilt with tapered pommel and black grip ridges. Inspired the ANH hilt.',
+      'Obi-Wan\'s third lightsaber. He carries it through the Clone Wars, to the duel on Mustafar and into exile on Tatooine.',
+    hiltNotes: 'The same lightsaber he uses in A New Hope.',
     config: {
       name: 'ObiWanEp3',
       baseColor: { r: 0, g: 135, b: 255 },
@@ -75,8 +73,7 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The maverick Jedi Master\'s lightsaber, used in the fateful duel against Darth Maul on Naboo.',
-    hiltNotes: 'Simple, utilitarian hilt with ribbed grip and flat pommel.',
+      'The Phantom Menace. The green blade of the Jedi Master who finds Anakin. He falls to Darth Maul on Naboo.',
     config: {
       name: 'QuiGon',
       baseColor: { r: 0, g: 220, b: 28 },
@@ -107,9 +104,8 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Revenge of the Sith — Anakin\'s second lightsaber, built between Geonosis and the Outer Rim Sieges, lost on Mustafar\'s lava banks and kept for years in Obi-Wan\'s hut before passing to Luke. A confident, saturated blue with the steady core of a Knight at the height of his power.',
-    hiltNotes:
-      'Graflex-style hilt with black grips, red activation button, and D-ring pommel.',
+      'Revenge of the Sith. Anakin\'s second lightsaber, built after the Battle of Geonosis. Obi-Wan takes it from Mustafar and later gives it to Luke. A strong, steady blue.',
+    hiltNotes: 'The same lightsaber Luke gets in A New Hope, with black grips and a D-ring.',
     config: {
       name: 'AnakinEp3',
       baseColor: { r: 0, g: 120, b: 255 },
@@ -140,9 +136,8 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The only purple lightsaber of the Jedi Order, reflecting Windu\'s unique Vaapad fighting style.',
-    hiltNotes:
-      'Electrum-finished hilt signifying Windu\'s rank on the Jedi Council. Gold accents.',
+      'The only purple blade in the films. The actor Samuel L. Jackson asked for the color.',
+    hiltNotes: 'Silver hilt with gold-colored parts.',
     config: {
       name: 'MaceWindu',
       baseColor: { r: 170, g: 60, b: 240 },
@@ -173,8 +168,8 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Grand Master Yoda\'s short-bladed lightsaber, sized for his diminutive form but devastating in combat.',
-    hiltNotes: 'Compact shoto-length hilt with rounded pommel and simple design.',
+      'The green lightsaber of the Jedi Grand Master. It is small, like Yoda, and starts up fast.',
+    hiltNotes: 'A short hilt. His blade is shorter than a normal one, too.',
     config: {
       name: 'Yoda',
       baseColor: { r: 50, g: 230, b: 20 },
@@ -203,9 +198,8 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The elegant curved-hilt lightsaber of the Sith Lord and former Jedi, optimized for Form II Makashi.',
-    hiltNotes:
-      'Distinctive curved hilt designed for precise one-handed fencing. Silver and black finish.',
+      'The red blade of Count Dooku, who left the Jedi and became a Sith Lord. He fights like a fencer.',
+    hiltNotes: 'Curved hilt, made for precise one-handed fencing.',
     config: {
       name: 'Dooku',
       baseColor: { r: 255, g: 20, b: 10 },
@@ -235,9 +229,9 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Phantom Menace — Maul\'s saberstaff revealed in the Theed power plant, hurling Qui-Gon down the reactor shaft before Obi-Wan severed it in two. Twin blood-red blades with the prowling, weighted hum of a Sith apprentice unleashed for the first time in a thousand years.',
-    hiltNotes: 'Long staff hilt with emitters on both ends. Can be split into two single sabers.',
-    topologyNotes: 'Double-bladed staff saber. Each blade is 144 LEDs.',
+      'The Phantom Menace. Maul fights two Jedi at once with a double-bladed lightsaber. He kills Qui-Gon, then Obi-Wan cuts the weapon in half and defeats him.',
+    hiltNotes: 'Long hilt with a blade at each end.',
+    topologyNotes: 'Double-bladed. Use this design on both blades.',
     config: {
       name: 'DarthMaul',
       baseColor: { r: 255, g: 15, b: 5 },
@@ -267,8 +261,8 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Maul resurrected — Mother Talzin\'s spider-leg salvage gives way to the polished cybernetic legs of his Clone Wars / Solo era. The blade flickers with the unsteady fury of a discarded apprentice rebuilding his own Rule of Two.',
-    hiltNotes: 'Single-emitter hilt rebuilt during his crime-lord period; he abandons the saberstaff after losing half of it on Naboo.',
+      'Maul survived Naboo. In The Clone Wars he returns with metal legs and builds a crime empire. The unsteady flicker is our own touch.',
+    hiltNotes: 'The half of his old double-bladed lightsaber that was left.',
     config: {
       name: 'MaulCrimeLord',
       baseColor: { r: 240, g: 0, b: 0 },
@@ -299,8 +293,8 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Maul\'s last duel — a dying old master facing Obi-Wan a final time on Tatooine. The crimson has gone weary, the unstable flicker of his Crime Lord years now reduced to a slower, sadder pulse.',
-    hiltNotes: 'The same single-emitter hilt from his Crime Lord period, dented and worn after years of exile.',
+      'Star Wars Rebels. An old Maul finds Obi-Wan on Tatooine and loses their last duel within seconds. A darker red that starts slowly. The flicker is our own touch.',
+    hiltNotes: 'A double-bladed lightsaber that also serves as his walking cane.',
     config: {
       name: 'MaulOld',
       baseColor: { r: 200, g: 0, b: 30 },
@@ -331,8 +325,8 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Nautolan Jedi Master\'s lightsaber, designed to function underwater on his homeworld.',
-    hiltNotes: 'Hilt with dual activation switches and waterproof design.',
+      'The green blade of the Nautolan Jedi Master. He comes from a water world and fights as well under water as on land.',
+    hiltNotes: 'Built to work under water.',
     config: {
       name: 'KitFisto',
       baseColor: { r: 0, g: 230, b: 40 },
@@ -361,8 +355,7 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Clone Wars era — the Kel Dor Council master\'s blade, carried through countless starfighter sorties with the 104th Battalion until his Jedi interceptor was shot down at Order 66 over Cato Neimoidia. A cool, deep blue as steady as the calm voice that first named Ahsoka "Little Soka".',
-    hiltNotes: 'Gauntlet-style hilt adapted for his clawed Kel Dor hands.',
+      'The blue blade of the Kel Dor on the Jedi Council. He found the young Ahsoka and brought her to the Jedi. During Order 66 he is shot down over Cato Neimoidia.',
     config: {
       name: 'PloKoon',
       baseColor: { r: 0, g: 140, b: 255 },
@@ -392,8 +385,7 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Twi\'lek Jedi Knight Aayla Secura\'s lightsaber, carried through the Clone Wars until Order 66.',
-    hiltNotes: 'Slim cylindrical hilt with tapered emitter and blue accents.',
+      'The blue blade of the Twi\'lek Jedi Knight. Her own clone troopers kill her on Felucia during Order 66.',
     config: {
       name: 'AaylaSecura',
       baseColor: { r: 0, g: 100, b: 255 },
@@ -421,8 +413,7 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Attack of the Clones onward — the Mirialan master\'s blade, drawn beside her Padawan Barriss in the Geonosis arena and across countless Clone Wars campaigns before her capture and execution at Stygeon Prime. A bright, clean green moved with the meticulous precision of her Mirialan tradition.',
-    hiltNotes: 'Ornate hilt with stepped emitter and decorative grip patterns.',
+      'Attack of the Clones. The green blade of the Mirialan Jedi Master, who fights on Geonosis beside her Padawan Barriss Offee.',
     config: {
       name: 'Luminara',
       baseColor: { r: 0, g: 225, b: 30 },
@@ -450,8 +441,7 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Padawan Barriss Offee\'s lightsaber, wielded before her fall to the dark side and betrayal of the Jedi.',
-    hiltNotes: 'Slender hilt similar in design to her master Luminara\'s.',
+      'The blue blade of Luminara\'s Padawan, from the years before she turned against the Jedi Order.',
     config: {
       name: 'BarrissOffee',
       baseColor: { r: 0, g: 110, b: 245 },
@@ -479,8 +469,7 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Togruta Jedi Master Shaak Ti\'s lightsaber, carried during the defense of Kamino and beyond.',
-    hiltNotes: 'Curved-neck hilt with flared emitter, designed for her Ataru and Makashi techniques.',
+      'The blue blade of the Togruta Jedi Master, who oversees the training of the clone troopers on Kamino.',
     config: {
       name: 'ShaakTi',
       baseColor: { r: 0, g: 130, b: 255 },
@@ -508,8 +497,7 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Cerean Jedi Master Ki-Adi-Mundi\'s lightsaber, carried from Geonosis through the Outer Rim Sieges.',
-    hiltNotes: 'Long hilt with stepped emitter and ribbed grip section.',
+      'The blue blade of the Cerean Jedi Master. His own troops turn on him on Mygeeto during Order 66. He has also been shown with a green one.',
     config: {
       name: 'KiAdiMundi',
       baseColor: { r: 0, g: 120, b: 255 },
@@ -537,14 +525,13 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Jedi Master Depa Billaba\'s lightsaber, later passed to her Padawan Caleb Dume (Kanan Jarrus).',
-    hiltNotes: 'Elegant hilt with gold accents, reflecting her position on the Jedi Council.',
+      'The blue blade of the Jedi Master who trained Caleb Dume, later known as Kanan Jarrus. She dies during Order 66 so that he can escape.',
     config: {
       name: 'DepaBillaba',
-      baseColor: { r: 0, g: 210, b: 35 },
+      baseColor: { r: 0, g: 110, b: 255 },
       clashColor: { r: 255, g: 255, b: 255 },
       lockupColor: { r: 255, g: 200, b: 0 },
-      blastColor: { r: 200, g: 255, b: 200 },
+      blastColor: { r: 200, g: 220, b: 255 },
       style: 'stable',
       ignition: 'standard',
       retraction: 'standard',
@@ -566,16 +553,16 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Nightbrother warrior\'s double-bladed lightsaber with a distinctive yellow-green blade.',
-    hiltNotes: 'Heavy double-bladed hilt with a brutalist, primitive design.',
-    topologyNotes: 'Double-bladed staff saber.',
+      'The red double-bladed lightsaber of Maul\'s brother, from The Clone Wars. Count Dooku gave it to him.',
+    hiltNotes: 'Long hilt with a blade at each end.',
+    topologyNotes: 'Double-bladed. Use this design on both blades.',
     config: {
       name: 'SavageOpress',
-      baseColor: { r: 210, g: 235, b: 0 },
+      baseColor: { r: 255, g: 10, b: 5 },
       clashColor: { r: 255, g: 255, b: 255 },
       lockupColor: { r: 255, g: 200, b: 0 },
-      blastColor: { r: 220, g: 255, b: 150 },
-      dragColor: { r: 200, g: 180, b: 0 },
+      blastColor: { r: 255, g: 100, b: 100 },
+      dragColor: { r: 255, g: 80, b: 0 },
       style: 'stable',
       ignition: 'standard',
       retraction: 'standard',
@@ -598,11 +585,9 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: true,
     author: 'on-screen',
-    description:
-      'Ventress\'s paired curved-hilt lightsabers that can connect at the pommels to form a double-blade.',
-    hiltNotes:
-      'Dual curved hilts that clip together at the pommel. Designed for Jar\'Kai dual-wielding.',
-    topologyNotes: 'Dual wielded curved hilts, connectable into a staff configuration.',
+    description: 'The Clone Wars. Two red lightsabers that join into one double-bladed weapon.',
+    hiltNotes: 'Two curved hilts that lock together at the ends.',
+    topologyNotes: 'Two lightsabers. Use this design on both.',
     config: {
       name: 'Ventress',
       baseColor: { r: 255, g: 0, b: 10 },
@@ -632,10 +617,9 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Trophies stolen from defeated Jedi. Grievous wields up to four sabers simultaneously — blue and green blades collected from his victims.',
-    hiltNotes:
-      'Various stolen Jedi hilts. Most commonly depicted with Anakin-style and generic Jedi hilts.',
-    topologyNotes: 'Quad-wielded stolen Jedi lightsabers (2 blue, 2 green).',
+      'Revenge of the Sith. General Grievous collects the lightsabers of Jedi he has killed. He fights with four at once, two blue and two green. This is a green one.',
+    hiltNotes: 'Each one was taken from a different Jedi.',
+    topologyNotes: 'Four separate lightsabers, two blue and two green.',
     config: {
       name: 'Grievous',
       baseColor: { r: 0, g: 200, b: 40 },
@@ -663,9 +647,8 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Sith Lord\'s concealed lightsaber, an elegant Phrik-alloy weapon hidden within the Supreme Chancellor\'s robes.',
-    hiltNotes:
-      'Compact electrum-finished hilt with ornate aurodium inlays. Designed to be concealed in his sleeve.',
+      'Revenge of the Sith. The red blade that Chancellor Palpatine keeps up his sleeve until the Jedi come to arrest him.',
+    hiltNotes: 'A small hilt that is easy to hide.',
     config: {
       name: 'Sidious',
       baseColor: { r: 255, g: 25, b: 15 },
@@ -696,8 +679,7 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Attack of the Clones — Anakin\'s first lightsaber, built as Obi-Wan\'s Padawan and severed by a battle droid in the Geonosis foundry. A youthful, slightly brighter blue than the Episode III blade, with the faintly impatient hum of a Padawan still learning the weight of his weapon.',
-    hiltNotes: 'Wider, bulkier hilt with visible green and red wiring. Built as a Padawan.',
+      'Attack of the Clones. Anakin\'s first lightsaber, with a bright blue blade. A machine in the droid factory on Geonosis cuts it in two.',
     config: {
       name: 'AnakinEp2',
       baseColor: { r: 0, g: 140, b: 255 },
@@ -725,8 +707,7 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Zabrak Jedi Master Agen Kolar\'s blue lightsaber. Accompanied Mace Windu to arrest Palpatine.',
-    hiltNotes: 'Standard Jedi Council hilt with ribbed grip.',
+      'The Zabrak Jedi Master who goes with Mace Windu to arrest Palpatine and falls at once. His lightsaber has been shown in blue and in green. This one is blue.',
     config: {
       name: 'AgenKolar',
       baseColor: { r: 0, g: 110, b: 255 },
@@ -754,8 +735,7 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Iktotchi Jedi Master\'s green lightsaber. An ace pilot and swordsman on the Jedi Council.',
-    hiltNotes: 'Rugged hilt design built for aggressive combat.',
+      'The green blade of the Iktotchi Jedi Master, a gifted pilot. He falls to Palpatine in Revenge of the Sith.',
     config: {
       name: 'SaeseeTiin',
       baseColor: { r: 0, g: 200, b: 30 },
@@ -783,8 +763,7 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Clone Wars era — the Zabrak master\'s green blade, briefly captured by General Grievous aboard the Steadfast and recovered intact. A clean, steady green with a measured tempo that mirrors his famous endurance under torture.',
-    hiltNotes: 'Slim, ridged hilt with a flared emitter, designed for the strong overhand strikes of his Zabrak frame.',
+      'The green blade of the Zabrak Jedi Master. In The Clone Wars General Grievous captures him, and other Jedi set him free.',
     config: {
       name: 'EethKoth',
       baseColor: { r: 0, g: 210, b: 30 },
@@ -812,8 +791,7 @@ export const PREQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Revenge of the Sith — the Tholothian healer-knight\'s green blade, carried on speeder-bike patrol over Saleucami until her clone escort turned and fired at Order 66. A warm, evenly-paced green befitting a Council healer who saved more lives than she ever took.',
-    hiltNotes: 'Curved-grip hilt with a tapered emitter, similar in profile to her late cousin Adi Gallia\'s saber.',
+      'Revenge of the Sith. The green blade of the Tholothian Jedi Master, a cousin of Adi Gallia. Her own troops shoot her down on a speeder bike on Saleucami.',
     config: {
       name: 'StassAllie',
       baseColor: { r: 0, g: 220, b: 35 },

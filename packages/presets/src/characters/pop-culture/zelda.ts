@@ -20,9 +20,7 @@ export const ZELDA_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The Blade of Evil\'s Bane at full power. Bright holy blue with a warm golden halo evoking the Triforce\'s divine energy. Aurora adds the Goddess-touched shimmer around the core.',
-    hiltNotes:
-      'Golden-yellow crossguard with a blue leather-wrapped grip and a triangular pommel jewel. The hilt reads as Hylian ceremonial rather than Jedi utilitarian.',
+      'The sword that seals the darkness. In Breath of the Wild it glows blue when great evil is near. A bright blue that slowly swells, with golden clashes.',
     config: {
       name: 'MasterSwordAwakened',
       baseColor: { r: 80, g: 150, b: 255 },
@@ -30,7 +28,7 @@ export const ZELDA_PRESETS: Preset[] = [
       lockupColor: { r: 255, g: 210, b: 100 },
       blastColor: { r: 255, g: 245, b: 200 },
       dragColor: { r: 255, g: 200, b: 60 },
-      style: 'aurora',
+      style: 'rotoscope',
       ignition: 'standard',
       retraction: 'standard',
       ignitionMs: 350,
@@ -53,8 +51,7 @@ export const ZELDA_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The Master Sword in its weakened state, before Link restores his courage. Muted blue, lower saturation, a quieter halo. Same soul, less bite.',
-    hiltNotes: 'Same Hylian crossguard hilt as the Awakened form; the jewel reads dimmer.',
+      'The Master Sword while it gathers new strength. A darker blue than the awakened one, with a slow start.',
     config: {
       name: 'MasterSwordDormant',
       baseColor: { r: 60, g: 110, b: 200 },
@@ -62,7 +59,7 @@ export const ZELDA_PRESETS: Preset[] = [
       lockupColor: { r: 190, g: 180, b: 140 },
       blastColor: { r: 220, g: 220, b: 220 },
       dragColor: { r: 200, g: 170, b: 60 },
-      style: 'aurora',
+      style: 'rotoscope',
       ignition: 'standard',
       retraction: 'standard',
       ignitionMs: 500,
@@ -85,9 +82,7 @@ export const ZELDA_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The helix-carved blade of the mask\'s avatar from Majora\'s Mask. Silver-white core with a cyan energy spiral. Gradient carries the blade-to-tip chroma shift the double-helix shape implies on real hardware.',
-    hiltNotes:
-      'Silver twin-helix blade form (represented here as color-shift on a standard Neopixel tube). Hilt reads as ceremonial bone-white.',
+      'Majora\'s Mask. When Link puts on the last mask, he fights with a sword of two twisted blades. White at the hilt, light blue at the tip.',
     config: {
       name: 'FierceDeity',
       baseColor: { r: 220, g: 235, b: 255 },
@@ -120,9 +115,7 @@ export const ZELDA_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The pre-Master-Sword blade from Skyward Sword, gifted by the goddess Hylia. Lavender-pink with a silver divine shimmer. Aurora for the heavenly halo.',
-    hiltNotes:
-      'Silver crossguard with a pink gem in the pommel. Earlier and lighter build than the Master Sword.',
+      'Skyward Sword. The sword that Link takes to the sky islands and turns into the Master Sword on his way. A pale violet with drifting colors.',
     config: {
       name: 'GoddessSword',
       baseColor: { r: 220, g: 170, b: 240 },
@@ -153,9 +146,7 @@ export const ZELDA_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The Goron smith's greatsword imbued with Din's Sacred Flame. Orange-red fire trail — fast, volatile, roaring. Crackle ignition evokes the flame catching along the edge.",
-    hiltNotes:
-      'Massive two-handed grip wrapped in red leather; plain steel crossguard scaled for Goron hands.',
+      'Ocarina of Time. A huge sword made by the Goron smith Biggoron. We added the fire. A red-orange that burns.',
     config: {
       name: 'BiggoronFlame',
       baseColor: { r: 255, g: 90, b: 20 },
@@ -187,9 +178,7 @@ export const ZELDA_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Ganondorf's golden trident channeling storm energy. Yellow-gold base with a menacing pulse, warm electric crackle on clash. Represented as a single blade on Neopixel hardware.",
-    hiltNotes:
-      "Three-pronged trident head (represented as blade color only); black-iron haft with carved Gerudo motifs.",
+      'The trident that Ganon carries in several of the games. A golden yellow with a slow, heavy pulse.',
     config: {
       name: 'TridentOfPower',
       baseColor: { r: 255, g: 200, b: 30 },
@@ -221,9 +210,7 @@ export const ZELDA_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The enchanted conductor\'s baton as a conjured wind-energy blade. Bright white with faint cyan flickers — breath of the Goddess of Winds made visible. High shimmer reads as sparkling air.',
-    hiltNotes:
-      'White-and-gold baton grip, too small to be a traditional sword — the blade is entirely summoned light.',
+      'The Wind Waker. With this baton Link conducts the wind itself. A cool white that shimmers.',
     config: {
       name: 'WindWaker',
       baseColor: { r: 240, g: 250, b: 255 },
@@ -255,8 +242,7 @@ export const ZELDA_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The ceremonial spear of the Zora champions of Hyrule, attuned to the tides. Sapphire-blue energy crests in waves along the shaft, pearl-white at the leading edge — the river running uphill.",
-    hiltNotes: 'Silver Zora-craft spear with pearl inlays and a fluke-shaped guard.',
+      'Inspired by the spears of the Zora, the water people of Hyrule. Waves in deep blue run along the blade.',
     config: {
       name: 'ZoraTideSpear',
       baseColor: { r: 30, g: 130, b: 230 },
