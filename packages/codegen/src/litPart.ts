@@ -84,6 +84,21 @@ export function insideStylePtr(code: string, before: string, after: string): str
   return `${code.slice(0, at.from)}${before}${style}${style.includes('//') ? '\n' : ''}${after}${code.slice(at.to)}`;
 }
 
+const spaced = (code: string) => new RegExp(code.replace(/[<>,()]/g, (c) => `\\s*\\${c}\\s*`));
+const HEAD = spaced('^\\s*StylePtr<Layers<Black,AlphaL<Remap<Scale<RampF,Int<0>,Int<\\d+>>,');
+const TAIL = spaced('>,LinearSectionF<Int<-?\\d+>,Int<32768>>>>>()[,;\\s]*$');
+
+/** Undo `shortenCode`: the style as it was, and how much of the blade it used. Null for any other code. */
+export function splitShortened(code: string): { code: string; part: number } | null {
+  const head = HEAD.exec(code);
+  const tail = TAIL.exec(code);
+  if (!head || !tail || tail.index < head[0].length) return null;
+  const whole = `StylePtr<${code.slice(head[0].length, tail.index)}>()`;
+  const to = Number(/(\d+)\D*$/.exec(head[0])![1]);
+  const part = Math.round((FULL / to) * 1000) / 1000;
+  return part < 1 && styleArgument(whole) ? { code: whole, part } : null;
+}
+
 /** `shortenStyle` for a style that only exists as code; null when it can't be done. */
 export function shortenCode(code: string, part: number): string | null {
   if (part >= 1) return code;

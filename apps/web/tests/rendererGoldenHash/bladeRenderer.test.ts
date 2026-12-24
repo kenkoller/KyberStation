@@ -38,10 +38,8 @@
 // only if CI complains.
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import {
-  drawWorkbenchBlade,
-  ledBufferFrom,
-} from '@/lib/sharePack/bladeRenderHeadless';
+import { BladeLight } from '@/lib/blade/light';
+import { ledBufferFrom } from '@/lib/blade/ledBuffer';
 import {
   BladeEngine,
   BladeState,
@@ -168,7 +166,7 @@ const CASES: RendererCase[] = [
 //
 // Each case captures the LED buffer at the requested state via
 // `BladeEngine.captureStateFrame` (the engine layer's snapshot API),
-// then rasterizes it through `drawWorkbenchBlade` onto a real
+// then draws it with `BladeLight` onto a real
 // node-canvas surface. The canvas is hashed via FNV-1a over its full
 // RGBA buffer.
 
@@ -177,7 +175,7 @@ const CANVAS_H = 200;
 const BLADE_START_PX = 80;
 const BLADE_LEN_PX = 680;
 const BLADE_Y_PX = 100;
-const CORE_H = 60;
+const RADIUS = 24;
 
 // `settleMs` / `progress` mirror the engine golden-hash file.
 const SETTLE_MS = 200;
@@ -206,18 +204,16 @@ describe('renderer golden hash — drawWorkbenchBlade', () => {
         { progress: c.progress, settleMs: SETTLE_MS },
       );
 
-      drawWorkbenchBlade(
-        ctx as unknown as CanvasRenderingContext2D,
-        ledBufferFrom(buffer),
-        {
-          bladeStartPx: BLADE_START_PX,
-          bladeLenPx: BLADE_LEN_PX,
-          bladeYPx: BLADE_Y_PX,
-          coreH: CORE_H,
-          cw: CANVAS_W,
-          ch: CANVAS_H,
-        },
-      );
+      new BladeLight().draw(ctx as unknown as CanvasRenderingContext2D, ledBufferFrom(buffer), {
+        startX: BLADE_START_PX,
+        length: BLADE_LEN_PX,
+        centerY: BLADE_Y_PX,
+        radius: RADIUS,
+        width: CANVAS_W,
+        height: CANVAS_H,
+        haloScale: 1,
+        composite: 'lighter',
+      });
 
       // Sanity: the canvas should have non-zero pixel data (even OFF
       // gets the backdrop fill).

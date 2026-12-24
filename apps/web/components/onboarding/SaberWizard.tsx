@@ -13,14 +13,17 @@ import { onThisSaber } from '@/lib/onThisSaber';
 import { playUISound } from '@/lib/uiSounds';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { ignitionName } from '@/lib/designNames';
-import { inferBladeInches } from '@/lib/bladeRenderMetrics';
 import {
   BLADE_LENGTHS as CANONICAL_BLADE_LENGTHS,
-  bladeLedNote,
   type BladeLengthOption as CanonicalBladeLengthOption,
 } from '@/lib/bladeLengths';
-import { usualBladeLeds } from '@/lib/bladeLeds';
-import { ALL_SABERS, describeWay, knownSaber, recommendedWay, setUpSaber, type SaberId } from '@/lib/saberPaths';
+import { BladePicker } from '@/components/editor/hardware/BladePicker';
+import { BatteryPicker } from '@/components/editor/hardware/BatteryPicker';
+import { oldBattery, type SaberBattery } from '@/lib/batteryTypes';
+import { stripTypeOf, type BladeChoice } from '@/lib/bladeCatalogue';
+import { changeSaber } from '@/lib/changeSaber';
+import { usePreviewSaberStore } from '@/stores/previewSaberStore';
+import { ALL_SABERS, describeWay, knownBladeLeds, knownSaber, recommendedWay, setUpSaber, type SaberId } from '@/lib/saberPaths';
 import type { BladeConfig } from '@kyberstation/engine';
 
 interface SaberWizardProps {
@@ -197,24 +200,18 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
   const currentConfig = useBladeStore((s) => s.config);
   const profiles = useSaberProfileStore((s) => s.profiles);
   const activeProfileId = useSaberProfileStore((s) => s.activeProfileId);
-  const updateProfileFn = useSaberProfileStore((s) => s.updateProfile);
 
   const activeProfile = profiles.find((p) => p.id === activeProfileId) ?? null;
 
   // Pre-select hardware defaults from current config + active profile so
   // a user with existing setup sees their values reflected, and a fresh
   // user sees sensible canon defaults (144 LEDs / 36" / Proffie V3).
-  const initialBladeLength = (() => {
-    const ledCount = currentConfig.ledCount ?? 144;
-    const exact = BLADE_LENGTHS.find((b) => b.ledCount === ledCount);
-    if (exact) return exact;
-    const inches = inferBladeInches(ledCount);
-    return BLADE_LENGTHS.find((b) => b.inches === inches) ?? BLADE_LENGTHS[4];
-  })();
   const initialSaber = knownSaber(activeProfile);
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
-  const [bladeLength, setBladeLength] = useState<BladeLengthOption>(initialBladeLength);
+  // Null until the user says something else than what is already known.
+  const [blade, setBlade] = useState<BladeChoice | null>(null);
+  const [battery, setBattery] = useState<SaberBattery | null>(null);
   const [saber, setSaber] = useState<SaberId | null>(initialSaber);
   // Tracks whether the user explicitly Continued past the hardware step.
   // Skip leaves this false so apply() won't write ledCount or boardType.
@@ -225,13 +222,14 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
 
   const reset = useCallback(() => {
     setStep(1);
-    setBladeLength(initialBladeLength);
+    setBlade(null);
+    setBattery(null);
     setSaber(initialSaber);
     setApplyHardware(false);
     setArchetype(null);
     setColor(null);
     setVibe(null);
-  }, [initialBladeLength, initialSaber]);
+  }, [initialSaber]);
 
   const close = useCallback(() => {
     reset();
@@ -247,17 +245,14 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
       ? { r: 255, g: 255, b: 255 }
       : { r: 255, g: 200, b: 80 };
 
-    // The same length as before keeps its own number: a 128 LED blade is a 36" one too.
-    const ledCount = inferBladeInches(currentConfig.ledCount) === bladeLength.inches
-      ? currentConfig.ledCount
-      : bladeLength.ledCount;
-
     // A new blade: only what belongs to the saber itself stays. Layers, reactions,
     // phases or code of the blade that was open would change this one.
+    const leds = blade?.leds ?? knownBladeLeds(saber, activeProfile);
     const next: BladeConfig = {
       ...onThisSaber(DEFAULT_CONFIG, currentConfig),
       name: 'Wizard Saber',
-      ...(applyHardware ? { ledCount } : {}),
+      ...(applyHardware && leds && { ledCount: leds }),
+      ...(applyHardware && blade?.blade.strips && { stripType: stripTypeOf(blade.blade.strips) }),
       baseColor: color,
       clashColor,
       lockupColor: { r: 255, g: 200, b: 80 },
@@ -273,11 +268,10 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
 
     if (applyHardware) {
       if (saber) setUpSaber(saber);
-      const profile = useSaberProfileStore.getState().getActiveProfile();
-      // As on the Hardware page: with a chassis, its config.h follows the blade you own.
-      if (profile && ledCount !== currentConfig.ledCount && usualBladeLeds(profile) !== undefined) {
-        updateProfileFn(profile.id, { bladeLeds: ledCount });
-      }
+      // As on the Hardware page: config.h follows the blade you own.
+      if (blade) changeSaber({ blade: blade.blade, ...(blade.leds && { bladeLeds: blade.leds }) });
+      if (blade?.look) usePreviewSaberStore.getState().change(blade.look);
+      if (battery) changeSaber({ battery });
     }
 
     playUISound('success');
@@ -289,10 +283,11 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
     currentConfig,
     loadPreset,
     close,
+    activeProfile,
     applyHardware,
-    bladeLength,
+    blade,
+    battery,
     saber,
-    updateProfileFn,
   ]);
 
   // Modal a11y: ESC-to-close, focus trap, initial + restore focus.
@@ -358,12 +353,14 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
         </div>
 
         {/* Content */}
-        <div className="p-4 min-h-[280px]" data-help="wizard-step">
+        <div className="p-4 min-h-[280px] max-h-[65vh] overflow-y-auto" data-help="wizard-step">
           {step === 1 && (
             <Step1Hardware
-              bladeLength={bladeLength}
+              blade={blade}
+              battery={battery}
               saber={saber}
-              onBladeLength={setBladeLength}
+              onBlade={(next) => setBlade((now) => ({ blade: next.blade, leds: next.leds ?? now?.leds, look: { ...now?.look, ...next.look } }))}
+              onBattery={setBattery}
               onSaber={setSaber}
               profile={activeProfile}
               config={currentConfig}
@@ -472,16 +469,20 @@ const pickClass = (selected: boolean) =>
   }`;
 
 function Step1Hardware({
-  bladeLength,
+  blade,
+  battery,
   saber,
-  onBladeLength,
+  onBlade,
+  onBattery,
   onSaber,
   profile,
   config,
 }: {
-  bladeLength: BladeLengthOption;
+  blade: BladeChoice | null;
+  battery: SaberBattery | null;
   saber: SaberId | null;
-  onBladeLength: (b: BladeLengthOption) => void;
+  onBlade: (blade: BladeChoice) => void;
+  onBattery: (battery: SaberBattery) => void;
   onSaber: (id: SaberId) => void;
   profile: SaberProfile | null;
   config: BladeConfig;
@@ -526,29 +527,23 @@ function Step1Hardware({
         )}
       </div>
 
-      <div role="group" aria-labelledby="wizard-length">
-        <div className="flex items-baseline justify-between mb-2">
-          <h3 id="wizard-length" className="text-ui-sm font-semibold text-text-primary">
-            Blade length
-          </h3>
-          <span className="text-ui-xs text-text-muted font-mono">{bladeLength.ledCount} LEDs</span>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {BLADE_LENGTHS.map((b) => (
-            <button
-              key={b.inches}
-              type="button"
-              onClick={() => onBladeLength(b)}
-              aria-pressed={b.inches === bladeLength.inches}
-              aria-label={`${b.label} blade, ${b.ledCount} LEDs`}
-              className={pickClass(b.inches === bladeLength.inches)}
-            >
-              {b.label}
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 text-ui-xs text-text-muted">{bladeLedNote(bladeLength.inches)}</p>
+      <div role="group" aria-labelledby="wizard-blade">
+        <h3 id="wizard-blade" className="mb-2 text-ui-sm font-semibold text-text-primary">
+          Which blade is in it?
+        </h3>
+        <BladePicker blade={blade ? blade.blade : profile?.blade} leds={blade?.leds ?? knownBladeLeds(saber, profile) ?? config.ledCount} onPick={onBlade} />
       </div>
+
+      <details>
+        <summary className="min-h-[28px] cursor-pointer text-ui-sm font-semibold text-text-primary">Which battery? (for the running time)</summary>
+        <div className="mt-2">
+          <BatteryPicker battery={battery ?? (profile ? profile.battery : oldBattery())} onPick={onBattery} />
+        </div>
+      </details>
+
+      <p className="text-ui-xs text-text-muted">
+        A staff, a crossguard or a crystal chamber that lights up? Set those up afterward: in Advanced, under Your saber, open Hardware.
+      </p>
     </div>
   );
 }

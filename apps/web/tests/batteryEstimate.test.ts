@@ -12,7 +12,7 @@ describe('ledMilliamps', () => {
     const baseColor = { r: 255, g: 128, b: 0 };
     const pixels = Array.from({ length: 144 }, () => [255, 128, 0]).flat();
     for (const stripType of ['single', 'tri-neo', 'quad-cree']) {
-      const { colorMA } = computePowerDraw({ ledCount: 144, stripType, baseColor, brightnessPct: 50, batteryIdx: 0 });
+      const { colorMA } = computePowerDraw({ ledCount: 144, stripType, baseColor, brightnessPct: 50 });
       expect(Math.round(ledMilliamps(pixels, stripType, 50) + BOARD_IDLE_MA)).toBe(colorMA);
     }
   });

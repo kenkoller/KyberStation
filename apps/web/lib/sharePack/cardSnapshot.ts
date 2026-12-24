@@ -11,15 +11,15 @@
 //   card/cardTheme.ts      — DEFAULT_THEME (+ agent E: Light/Imperial/Jedi/Space)
 //   card/drawBackdrop.ts   — background + HUD chrome (agent C)
 //   card/drawHeader.ts     — top brand band
-//   card/drawBlade.ts      — horizontal blade with bloom + tip cone
-//   card/drawHilt.ts       — hilt (agent A: real SVG via HiltRenderer)
+//   card/cardSaber.ts      — where hilt and blades go, at their real sizes
+//   card/drawBlade.ts      — the lit blades
+//   card/drawHilt.ts       — the user's hilt
 //   card/drawMetadata.ts   — title + spec + glyph + chips (agent B)
 //   card/chips.ts          — chip drawing helpers (agent B)
 //   card/drawQr.ts         — QR corner panel
 //   card/drawFooter.ts     — bottom band with repo link + date
 //   card/canvasUtils.ts    — shared drawing helpers
 
-import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import { captureSequence } from '@kyberstation/engine';
 import { createQrSurface } from '@/lib/crystal/qrSurface';
 import { DEFAULT_LAYOUT } from './card/cardLayout';
@@ -32,10 +32,7 @@ import { drawMetadata } from './card/drawMetadata';
 import { drawQr } from './card/drawQr';
 import { drawFooter } from './card/drawFooter';
 import { encodeGifStreamed } from './gifEncoder';
-import {
-  drawWorkbenchBlade,
-  ledBufferFrom,
-} from './bladeRenderHeadless';
+import { ledBufferFrom } from '@/lib/blade/ledBuffer';
 import type {
   CardContext,
   CardLayout,
@@ -183,8 +180,7 @@ export async function renderCardSnapshot(options: CardSnapshotOptions): Promise<
 // ─── Animated GIF rendering ───────────────────────────────────────────
 //
 // `renderCardGif` is a sibling of `renderCardSnapshot`: same chrome +
-// layout + theme, but the blade is rendered using the v0.14 workbench
-// pipeline (`./bladeRenderHeadless.ts`) and animated across N frames.
+// layout + theme, but the blade is animated across N frames.
 //
 // Sprint 1 variants:
 //   • 'idle'      — 1s loop of the steady-state ON shimmer.
@@ -207,18 +203,16 @@ export async function renderCardSnapshot(options: CardSnapshotOptions): Promise<
 //
 //   The render loop reuses a single output canvas. Per frame:
 //     1. clear the canvas
-//     2. redraw chrome + the workbench blade
-//     3. composite the pre-rendered hilt buffer (cached once, see below)
+//     2. redraw chrome + the pre-rendered hilt buffer (cached once, see below)
+//     3. draw the blade, so its glow falls on the hilt
 //     4. push the canvas into the encoder via gif.js's `copy: true`
 //        (which snapshots pixel data immediately, freeing the canvas
 //        for the next frame)
 //
 //   Hilt is rendered ONCE before the frame loop into a buffer the same
 //   size as the output canvas, then `drawImage`-blitted per frame at
-//   1:1 transform. Pixel-identical to per-frame draw; eliminates the
-//   SVG decode (vertical layouts) and ~30 canvas state ops (horizontal
-//   layouts) that would otherwise repeat N times. See `prerenderHilt`
-//   below.
+//   1:1 transform, instead of decoding its SVG for each. See
+//   `prerenderHilt` below.
 
 export type GifVariant =
   | 'idle'
@@ -302,10 +296,8 @@ export interface CardFrameContext {
   /**
    * Pre-rendered hilt raster, sized to the output canvas (same physical
    * pixel dimensions). When present, the default frame renderer
-   * composites this image instead of re-running the full
-   * `drawHilt` pipeline (which decodes an SVG via `renderToStaticMarkup`
-   * → `svgStringToImage` for vertical layouts, or paints a multi-stop
-   * gradient hilt via canvas primitives for horizontal layouts).
+   * composites this image instead of running `drawHilt` again, which
+   * decodes an SVG.
    *
    * The hilt is invariant across the GIF's frame loop — config doesn't
    * change between frames — so this is safe to cache once and replay.
@@ -322,10 +314,9 @@ export type CardFrameRenderer = (
 ) => void | Promise<void>;
 
 const defaultCardFrameRenderer: CardFrameRenderer = async (frame) => {
-  const { card, ledBuffer, scale, hiltBuffer } = frame;
+  const { card, ledBuffer, hiltBuffer } = frame;
   drawBackdrop(card);
   drawHeader(card);
-  drawWorkbenchBladeOntoCard(card, ledBuffer, scale);
   if (hiltBuffer) {
     // Cache hit — composite the pre-rendered hilt at the same physical
     // pixel coordinates we drew it at. We momentarily reset the layout
@@ -339,56 +330,11 @@ const defaultCardFrameRenderer: CardFrameRenderer = async (frame) => {
   } else {
     await drawHiltIndirect(card);
   }
+  drawBlade(card, ledBufferFrom(ledBuffer));
   drawMetadata(card);
   drawQr(card);
   drawFooter(card);
 };
-
-/**
- * Bridge between the card layout (in logical layout coordinates) and
- * the workbench blade pipeline (in canvas pixels). Reads the layout's
- * blade box, maps it to physical pixels, then invokes the v0.14
- * workbench rasterizer + bloom. The card's logical-coordinate
- * transform on `card.ctx` has already been applied — we work entirely
- * in layout-space here.
- */
-function drawWorkbenchBladeOntoCard(
-  card: CardContext,
-  ledBuffer: Uint8Array,
-  scale: number,
-): void {
-  const { ctx, layout, theme } = card;
-  // Layout-space dims for the renderer. The capsule rasterizer reads
-  // canvas-px values, but `ctx` is already scaled to layout-units, so
-  // we keep everything in layout coords. The bloom mip canvases are
-  // sized to layout dims — that's the SAME logical resolution the
-  // capsule writes into, so the mip downsamples are consistent.
-  const bladeStartPx = layout.bladeStartX;
-  const bladeLenPx = layout.bladeEndX - layout.bladeStartX;
-  const bladeYPx = layout.heroY + layout.heroH / 2;
-  const coreH = layout.bladeThickness;
-
-  const { tip, shape } = usePreviewSaberStore.getState();
-  drawWorkbenchBlade(
-    ctx as CanvasRenderingContext2D,
-    ledBufferFrom(ledBuffer),
-    {
-      bladeStartPx,
-      bladeLenPx,
-      bladeYPx,
-      coreH,
-      tip, shape,
-      cw: layout.width,
-      ch: layout.height,
-      // Theme declares the composite — keeps GIF + PNG visually
-      // identical for any given theme.
-      bladeComposite: theme.bladeComposite,
-    },
-  );
-  // `scale` is forwarded so future passes (rim glow / motion blur)
-  // can adapt blur radii to the output resolution.
-  void scale;
-}
 
 let cardFrameRendererOverride: CardFrameRenderer | null = null;
 
@@ -477,9 +423,7 @@ export async function renderCardGif(options: RenderCardGifOptions): Promise<Blob
 
   // Pre-render the hilt ONCE before the frame loop. The hilt is invariant
   // across the GIF's frame loop (config doesn't change between frames),
-  // and `drawHilt` for vertical layouts decodes an SVG via
-  // `renderToStaticMarkup` → `svgStringToImage` per call — repeating
-  // that work N times for an N-frame GIF is pure waste.
+  // and `drawHilt` decodes an SVG each time.
   //
   // We run the pre-render unconditionally (even when a test override
   // is set) so the cache-once invariant is observable from any
@@ -545,16 +489,7 @@ export async function renderCardGif(options: RenderCardGifOptions): Promise<Blob
 // Renders the hilt ONCE into a buffer canvas the same physical-pixel
 // size as the output canvas, with the same scale + coordinate system
 // applied. The buffer can then be `drawImage`-blitted onto each frame
-// at 1:1 transform, producing pixel-identical output without re-running
-// the SVG decode (vertical layouts) or canvas-primitive painter
-// (horizontal layouts) per frame.
-//
-// Per-frame cost reduction:
-//   • Vertical: skips renderToStaticMarkup + svgStringToImage + the
-//     async Image decode (~5-15ms per frame on cold cache).
-//   • Horizontal: skips ~30 canvas state ops (gradients / paths / ribs).
-//
-// For a 60-frame swing-response GIF this is a 60× → 1× reduction.
+// at 1:1 transform, without decoding the SVG again.
 
 interface PrerenderHiltOptions {
   options: RenderCardGifOptions;

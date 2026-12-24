@@ -54,6 +54,8 @@ export function HiltRenderer({
 
   return (
     <svg
+      // Share cards use the markup as a picture of its own.
+      xmlns="http://www.w3.org/2000/svg"
       viewBox={lying ? `0 0 ${height} ${across}` : `0 0 ${across} ${height}`}
       width={lying ? size.long : size.short}
       height={lying ? size.short : size.long}

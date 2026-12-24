@@ -11,7 +11,8 @@
 // from inside this file.
 
 import { fillRoundRect, strokeRoundRect } from './canvasUtils';
-import type { CardContext, CardLayout, Ctx } from './cardTypes';
+import { cardSaber } from './cardSaber';
+import type { CardContext, Ctx } from './cardTypes';
 
 export function drawBackdrop(card: CardContext): void {
   const { ctx, options, layout, theme } = card;
@@ -49,7 +50,7 @@ export function drawBackdrop(card: CardContext): void {
   //    large watermark glyph with measurement grammar (dimension line
   //    spanning the blade length, edge tick rails, angle marker).
   //    All low-alpha so the saber hero still wins.
-  drawBlueprintDetails(ctx, layout, options.config.ledCount ?? 144, theme.hudBracketColor);
+  drawBlueprintDetails(card, theme.hudBracketColor);
 
   // 4. Scanline texture — subtle archive feel.
   ctx.save();
@@ -100,54 +101,14 @@ function drawGridDots(
 // grammar: a blade-length dimension line, tick rails along the long
 // edges, and a small angle marker in one corner. Low-alpha so the
 // saber hero reads first; the grammar only emerges on close read.
-function drawBlueprintDetails(
-  ctx: Ctx,
-  layout: CardLayout,
-  ledCount: number,
-  color: string,
-): void {
+function drawBlueprintDetails(card: CardContext, color: string): void {
+  const { ctx, layout } = card;
   ctx.save();
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
   ctx.lineWidth = 1;
 
-  // — Blade-length dimension line —
-  // Silent engineering grammar below the hero. No text label to fight
-  // the metadata title typography; shaft + end-ticks + triangle arrows
-  // read as a dimension annotation without needing a number printed.
-  // (inches computed but unused — intentional, keeps the signal clean;
-  // can add a corner legend later if we want the number surfaced.)
-  const dimY = layout.heroY + layout.heroH + 10;
-  const dimX1 = layout.bladeStartX;
-  const dimX2 = layout.bladeEndX;
-  ctx.globalAlpha = 0.22;
-  // Horizontal shaft
-  ctx.beginPath();
-  ctx.moveTo(dimX1, dimY);
-  ctx.lineTo(dimX2, dimY);
-  ctx.stroke();
-  // End ticks
-  ctx.beginPath();
-  ctx.moveTo(dimX1, dimY - 4);
-  ctx.lineTo(dimX1, dimY + 4);
-  ctx.moveTo(dimX2, dimY - 4);
-  ctx.lineTo(dimX2, dimY + 4);
-  ctx.stroke();
-  // Arrow triangles
-  ctx.globalAlpha = 0.28;
-  ctx.beginPath();
-  ctx.moveTo(dimX1 + 6, dimY - 3);
-  ctx.lineTo(dimX1, dimY);
-  ctx.lineTo(dimX1 + 6, dimY + 3);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(dimX2 - 6, dimY - 3);
-  ctx.lineTo(dimX2, dimY);
-  ctx.lineTo(dimX2 - 6, dimY + 3);
-  ctx.fill();
-  // Used-only local (keeps TS happy — inches is consumed by the note
-  // format string inside the if branch if we ever re-enable it).
-  void Math.round(ledCount / 3.66);
+  if (layout.saberOrientation !== 'vertical') drawBladeLength(card);
 
   // — Vertical tick rail along the left edge —
   // Engineering-ruler look; 10px step, every 5th tick longer.
@@ -350,4 +311,39 @@ function drawArchiveStamp(
   ctx.fillText('◢ CLASSIFIED: BLADE-A', x + w / 2, y + h / 2 + 1);
 
   ctx.restore();
+}
+
+/** A dimension line, like on a technical drawing. The caller sets the color. */
+function drawBladeLength(card: CardContext): void {
+  const { ctx, layout } = card;
+  // As long as the main blade, right under it.
+  const { startX, inches, inch } = cardSaber(card);
+  const dimY = layout.heroY + layout.heroH + 10;
+  const dimX1 = startX;
+  const dimX2 = startX + inches * inch;
+  ctx.globalAlpha = 0.22;
+  // Horizontal shaft
+  ctx.beginPath();
+  ctx.moveTo(dimX1, dimY);
+  ctx.lineTo(dimX2, dimY);
+  ctx.stroke();
+  // End ticks
+  ctx.beginPath();
+  ctx.moveTo(dimX1, dimY - 4);
+  ctx.lineTo(dimX1, dimY + 4);
+  ctx.moveTo(dimX2, dimY - 4);
+  ctx.lineTo(dimX2, dimY + 4);
+  ctx.stroke();
+  // Arrow triangles
+  ctx.globalAlpha = 0.28;
+  ctx.beginPath();
+  ctx.moveTo(dimX1 + 6, dimY - 3);
+  ctx.lineTo(dimX1, dimY);
+  ctx.lineTo(dimX1 + 6, dimY + 3);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(dimX2 - 6, dimY - 3);
+  ctx.lineTo(dimX2, dimY);
+  ctx.lineTo(dimX2 - 6, dimY + 3);
+  ctx.fill();
 }

@@ -106,4 +106,8 @@ export function mixedDesign(codegen, styles, base, seed) {
 }
 
 export const mixedCases = (codegen, styles, base, count = 40, from = 1) =>
-  Object.fromEntries(Array.from({ length: count }, (_, i) => [`mixed ${from + i}`, mixedDesign(codegen, styles, base, from + i)]));
+  Object.fromEntries(Array.from({ length: count }, (_, i) => [`mixed ${from + i}`, {
+    ...mixedDesign(codegen, styles, base, from + i),
+    // Every fourth one on part of the blade.
+    ...((from + i) % 4 === 0 && { litPart: 0.6 }),
+  }]));

@@ -46,7 +46,7 @@ export type { IgnitionStep, StepInfo, StepKind, StepPace, StepPlace } from './ig
 export { SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS } from './signatureTransitions.js';
 export { DEFAULT_CURVE, OLDER_PACES, PACES, paceAt } from './pace.js';
 export type { CurvePoints, Easing, Pace } from './pace.js';
-export { litPartOf, SHORTEST_LIT_PART, shortenCode } from './litPart.js';
+export { litPartOf, SHORTEST_LIT_PART, shortenCode, splitShortened } from './litPart.js';
 export { CRYSTAL_IDLE_MS, CRYSTAL_LOOKS, crystalLookOf } from './crystal.js';
 export type { CrystalLook } from './crystal.js';
 export { LONGEST_DELAY_MS, otherBladesDelay } from './bladeStyles.js';
@@ -74,6 +74,7 @@ export {
   nodesAt,
   parameterAt,
   placeAt,
+  unreliableForms,
 } from './liveCode/check.js';
 export type { CheckedCode, CodeKind, CodeNode, CodeParameter, CodeProblem, CodeTemplate } from './liveCode/check.js';
 export { formatCode } from './liveCode/format.js';

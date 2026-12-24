@@ -95,6 +95,18 @@ const pool = [...styles, ...swings, ...added, ...routes, ...seen, ...seen];
   for (let i = 0; i < 6; i++) add('fit', `mix ${row}-${i}`, several(pool, count).map(code));
 });
 
+// Part of the blade, a crystal of its own and side blades that wait. After the mixes, so those stay the same.
+const on = (use, [name, config], extra) => ({ name, code: codegen.bladeStyleCode({ ...config, ...extra }, use, 144, { comments: false }) });
+const some = [design('stable'), design('fire', { style: 'fire' }), ...[0, 40, 80, 120].map((i) => seen[i])];
+for (const [i, d] of some.entries()) {
+  add('fit', `saber part ${i}`, [on('main', d, { litPart: 0.5 })]);
+  add('fit', `saber waits ${i}`, [on('main', d), on('side', d, { otherBlades: { delayMs: 300 } })]);
+}
+add('fit', 'saber parts', some.map((d, i) => on('main', d, { litPart: 0.3 + i / 10 })));
+for (const { id } of codegen.CRYSTAL_LOOKS.filter((l) => l.id !== 'blade')) {
+  for (const always of [false, true]) add('fit', `saber crystal ${id}${always ? ' always' : ''}`, [code(some[0]), on('crystal', some[0], { crystal: { look: id, always } })]);
+}
+
 // Never used in the fit.
 [1, 1, 2, 3, 5, 8, 12].forEach((count, row) => {
   for (let i = 0; i < 4; i++) add('check', `unseen ${row}-${i}`, several(unseen, count).map(code));

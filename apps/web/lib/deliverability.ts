@@ -19,7 +19,7 @@
 //     callers always get a structured response. Future PRs flesh those
 //     out fully.
 
-import { chosenLook, describeRoutes, hasFineTuning, LOOK_EFFECTS, paceOf, type BladeConfig as ExportConfig } from '@kyberstation/codegen';
+import { chosenLook, describeRoutes, hasFineTuning, litPartOf, LOOK_EFFECTS, paceOf, type BladeConfig as ExportConfig } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import {
   mapBladeConfigToRuntimeStyle,
@@ -77,6 +77,9 @@ export type DesignKnob =
   | 'preon'
   | 'dualMode'
   | 'effectPlacement'
+  | 'litPart'
+  | 'otherBlades'
+  | 'crystal'
   | 'propFile'
   | 'previewOnly'
   | 'modulation';
@@ -216,6 +219,10 @@ export function customizedKnobs(config: BladeConfig): Set<DesignKnob> {
   if (PLACED_EFFECTS.some((key) => config[key] !== undefined)) customized.add('effectPlacement');
   const { propFileId, gestureDefines } = config as PropChoice;
   if (propFileId || gestureDefines?.length) customized.add('propFile');
+  if (litPartOf(config) < 1) customized.add('litPart');
+  const { color, delayMs, afterMain } = config.otherBlades ?? {};
+  if (color || delayMs || afterMain) customized.add('otherBlades');
+  if (config.crystal && config.crystal.look !== 'blade') customized.add('crystal');
   if (previewOnlySettings(config).length > 0) customized.add('previewOnly');
   // Modulation: any non-empty bindings array counts as customized.
   const modulation = (config as BladeConfig & { modulation?: { bindings?: unknown[] } }).modulation;
@@ -250,6 +257,18 @@ const RUNTIME_NEEDS_SOFTWARE: KnobTable = {
   effectPlacement: {
     capability: 'dropped-silently',
     reason: 'SD card presets have no setting for where on the blade an effect lands. It needs new software on the saber.',
+  },
+  litPart: {
+    capability: 'dropped-silently',
+    reason: 'SD card presets always light the whole blade. A shorter one needs new software on the saber.',
+  },
+  otherBlades: {
+    capability: 'dropped-silently',
+    reason: 'An SD card preset has no settings for a second blade or side blades. They need new software on the saber.',
+  },
+  crystal: {
+    capability: 'dropped-silently',
+    reason: 'An SD card preset has no setting for the crystal chamber. It needs new software on the saber.',
   },
   propFile: {
     capability: 'dropped-silently',
@@ -589,6 +608,9 @@ const PROFFIE_COMPILE_FLASH_TABLE: KnobTable = {
   preon: { capability: 'deliverable', reason: 'Your preon is built into the style.' },
   dualMode: { capability: 'deliverable', reason: 'The saber picks the animation by how you hold it.' },
   effectPlacement: { capability: 'deliverable', reason: 'The effects land where you put them.' },
+  litPart: { capability: 'deliverable', reason: 'The design stays inside the part of the blade you picked.' },
+  otherBlades: { capability: 'deliverable', reason: 'The other blades get a style of their own, on a saber that has them.' },
+  crystal: { capability: 'deliverable', reason: 'The crystal chamber gets a style of its own, on a saber that has one.' },
   propFile: { capability: 'deliverable', reason: 'Your prop file and its switches go into config.h.' },
   previewOnly: NOT_USED,
   modulation: {
@@ -629,6 +651,9 @@ const XENOPIXEL_TABLE: KnobTable = {
   preon: { capability: 'dropped-silently', reason: 'Xenopixel has no preon you can set.' },
   dualMode: { capability: 'dropped-silently', reason: 'Xenopixel has one ignition per preset.' },
   effectPlacement: { capability: 'dropped-silently', reason: 'Xenopixel decides where on the blade an effect lands.' },
+  litPart: { capability: 'dropped-silently', reason: 'Xenopixel always lights the whole blade.' },
+  otherBlades: { capability: 'dropped-silently', reason: 'Xenopixel presets describe one blade.' },
+  crystal: { capability: 'dropped-silently', reason: 'Xenopixel presets have no setting for a crystal chamber.' },
   propFile: { capability: 'dropped-silently', reason: 'Xenopixel has its own buttons. Its gestures are on the Buttons & Gestures page.' },
   previewOnly: NOT_USED,
   modulation: { capability: 'dropped-silently', reason: 'Xenopixel has nothing like routing.' },
@@ -711,6 +736,9 @@ const ALL_KNOBS: DesignKnob[] = [
   'preon',
   'dualMode',
   'effectPlacement',
+  'litPart',
+  'otherBlades',
+  'crystal',
   'propFile',
   'previewOnly',
   'modulation',
@@ -736,7 +764,7 @@ export function getDeliverability(
 /** Things a design can do without. Not worth a word when it has none. */
 const EXTRAS: ReadonlySet<DesignKnob> = new Set<DesignKnob>([
   'swingReaction', 'effectLooks', 'fineTuning', 'layers', 'reactions', 'phases', 'matchSound', 'pace', 'preon',
-  'dualMode', 'effectPlacement', 'propFile', 'modulation',
+  'dualMode', 'effectPlacement', 'litPart', 'otherBlades', 'crystal', 'propFile', 'modulation',
 ]);
 
 /** The part of a report that is about what these designs really use. */
@@ -840,6 +868,9 @@ const KNOB_LABELS: Record<DesignKnob, string> = {
   preon: 'preon',
   dualMode: 'second ignition',
   effectPlacement: 'effect positions',
+  litPart: 'shorter blade',
+  otherBlades: 'look of the other blades',
+  crystal: 'crystal chamber',
   propFile: 'buttons and gestures',
   previewOnly: 'preview-only settings',
   modulation: 'routing',

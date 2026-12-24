@@ -69,7 +69,7 @@ import { propChoice } from '@/lib/propFiles';
 import { styleName, styleOf } from '@/lib/designNames';
 
 // ─── Preset Registry ───
-// Same presets used in PresetBrowser, kept minimal here for the card writer.
+// A short list for the card writer.
 
 function rgbToHex(r: number, g: number, b: number): string {
   return (

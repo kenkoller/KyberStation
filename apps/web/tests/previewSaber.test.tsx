@@ -11,14 +11,16 @@ afterEach(cleanup);
 it('is remembered and leaves the design alone', async () => {
   const before = JSON.stringify(useBladeStore.getState().config);
   render(<HardwarePanel />);
-  fireEvent.change(screen.getByLabelText('Hilt in the preview'), { target: { value: 'negotiator-svg' } });
-  fireEvent.change(screen.getByLabelText('Tube in the preview'), { target: { value: 'trans-white' } });
-  fireEvent.change(screen.getByLabelText('Blade width in the preview'), { target: { value: '1' } });
+  fireEvent.change(screen.getByLabelText('Hilt'), { target: { value: 'negotiator-svg' } });
+  fireEvent.change(screen.getByLabelText('Tube'), { target: { value: 'trans-white' } });
+  fireEvent.change(screen.getByLabelText('Blade width'), { target: { value: '1' } });
+  fireEvent.change(screen.getByLabelText('Tip'), { target: { value: 'bullet' } });
+  fireEvent.click(screen.getByLabelText('Show the plastic tube while the blade is off'));
   expect(JSON.stringify(useBladeStore.getState().config)).toBe(before);
 
   vi.resetModules();
   const { usePreviewSaberStore } = await import('@/stores/previewSaberStore');
-  expect(usePreviewSaberStore.getState()).toMatchObject({ hilt: 'negotiator-svg', tube: 'trans-white', width: 1 });
+  expect(usePreviewSaberStore.getState()).toMatchObject({ hilt: 'negotiator-svg', tube: 'trans-white', width: 1, tip: 'bullet', showTube: true });
 });
 
 it('falls back to the usual ones when the saved choice is gone', async () => {

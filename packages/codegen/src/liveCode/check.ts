@@ -432,6 +432,25 @@ export function checkCode(code: string): CheckedCode {
 
 const inOrder = (problems: CodeProblem[]) => problems.sort((a, b) => a.start - b.start || a.end - b.end).slice(0, MAX_PROBLEMS);
 
+/**
+ * Forms that compile but can miss their effect on a saber: `EffectPosition<EFFECT_BLAST>`
+ * makes a new detector every frame, which compares with memory it never set
+ * (ProffieOS 7.12, blades/blade_base.h). `WavLen` for lighting up and turning
+ * off is left out: soundMatch.ts says why that one works.
+ */
+export function unreliableForms(root: CodeNode | null): string[] {
+  if (!root) return [];
+  const found = new Set<string>();
+  const look = (node: CodeNode) => {
+    const effect = node.args[0]?.name ?? '';
+    if (/^(TimeSinceEffect|EffectPosition|WavNum|WavLen)$/.test(node.name) && /^EFFECT_(?!NONE$)/.test(effect)
+      && !(node.name === 'WavLen' && /^EFFECT_(IGNITION|RETRACTION)$/.test(effect))) found.add(`${node.name}<${effect}>`);
+    node.args.forEach(look);
+  };
+  look(root);
+  return [...found];
+}
+
 /** The code as config.h needs it: wrapped in StylePtr<…>(), without a trailing comma. */
 export function finishedCode(code: string, root: CodeNode): string {
   const before = code.slice(0, root.start);

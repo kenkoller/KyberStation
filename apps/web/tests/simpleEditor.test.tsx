@@ -213,13 +213,13 @@ describe('SimpleEditor', () => {
   });
 
   it('finds other advanced settings', () => {
-    const { config, topology } = useBladeStore.getState();
-    expect(advancedParts(config, topology)).toBeNull();
-    expect(advancedParts({ ...config, dualModeIgnition: true }, topology)).toBe('settings');
+    const { config } = useBladeStore.getState();
+    expect(advancedParts(config)).toBeNull();
+    expect(advancedParts({ ...config, dualModeIgnition: true })).toBe('settings');
     for (const key of ['layers', 'reactions'] as const) {
       const preset = ALL_PRESETS.find((p) => !p.config.importedRawCode && (p.config[key] as unknown[] | undefined)?.length)!;
-      expect(advancedParts(preset.config as BladeConfig, topology), preset.name).toBe('settings');
-      expect(advancedParts({ ...config, [key]: [] }, topology)).toBeNull();
+      expect(advancedParts(preset.config as BladeConfig), preset.name).toBe('settings');
+      expect(advancedParts({ ...config, [key]: [] })).toBeNull();
     }
   });
 

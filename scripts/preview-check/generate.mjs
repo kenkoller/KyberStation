@@ -8,6 +8,7 @@ import { STYLE_SLIDER_CASES } from '../style-slider-cases.mjs';
 import { mixedCases } from '../mixed-cases.mjs';
 import { phaseCases } from '../phase-cases.mjs';
 import { routeCases } from '../route-cases.mjs';
+import { saberStyleCases } from '../saber-cases.mjs';
 import { TUNING_CASES } from '../tuning-cases.mjs';
 import { readTimelines } from './timelines.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -97,6 +98,9 @@ const all = filter?.startsWith('verb') ? verbStyles() : [
   ...Object.entries(STYLE_SLIDER_CASES).map(([name, extra]) => ({ name: `slider ${name}`, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
   ...Object.entries(routeCases(codegen, MODULATION_RECIPES)).map(([name, extra]) => ({ name: `route ${name}`, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
   ...Object.entries(phaseCases(codegen, { ...BASE, shimmer: 0 })).map(([name, extra]) => ({ name: `phase ${name}`, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
+  ...Object.entries(saberStyleCases(codegen, Object.keys(styles.STYLE_REGISTRY))).map(([name, { extra, use, leds, timeline }]) => ({
+    name: `saber ${name}`, ...(timeline && { timeline }), code: codegen.bladeStyleCode({ ...BASE, shimmer: 0, ...extra }, use, leds, { comments: false }),
+  })),
   ...Object.entries(mixedCases(codegen, Object.keys(styles.STYLE_REGISTRY), BASE, Number(process.env.MIXED ?? 24)))
     .map(([name, extra]) => ({ name, code: generate({ ...BASE, ...extra }) })),
   ...Object.entries(process.env.CASES ? JSON.parse(readFileSync(process.env.CASES, 'utf8')) : {})

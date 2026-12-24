@@ -183,7 +183,7 @@ The current single long docs page becomes a searchable reference behind these. F
 | Sabertrio profile | Compiles only | Covers one of its four blades |
 | SD-card presets on Sabertrio, KR and others | Unconfirmed | Likely, never tried |
 | Xenopixel V3 export | Unconfirmed | Files are generated; no saber has read them |
-| Flashing from the browser | Unconfirmed | Known problem finishing on real boards |
+| Flashing from the browser | Worked once | On one 89sabers V3.9, 2026-04-20. The dark saber of 2026-04-29 came from a `.iap` file, which fails with `dfu-util` too. The rebuilt version (2026-12-24) has not been tried on a saber |
 | Sounds matching the saber | Unconfirmed | Preview only |
 | CFX and Golden Harvest | Notes only | Not a file a saber can read |
 | Windows and Linux | Unconfirmed | Developed and tested on a Mac |

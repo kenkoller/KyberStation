@@ -1,10 +1,16 @@
-import { buildConfigFile, designComment, generateStyleCode, requiredPropDefines, splicePresetsIntoConfig } from '@kyberstation/codegen';
+import {
+  bladeStyleCode, buildConfigFile, CRYSTAL_IDLE_MS, crystalLookOf, designComment, generateStyleCode, requiredPropDefines, splicePresetsIntoConfig,
+} from '@kyberstation/codegen';
 import type { ConfigOptions, PresetEntry } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import {
   byId as hardwareProfileById,
   padPresetStyles,
   profileToConfigOptions,
+  saberBlades,
+  STOCK_PROFFIEBOARD_V3,
+  type HardwareProfile,
+  type SaberSetup,
 } from '@kyberstation/hardware-profiles';
 import type { SaberProfile } from '@/stores/saberProfileStore';
 import { boardClash } from './boardMatch';
@@ -27,6 +33,9 @@ export interface ChassisConfigSource extends PropChoice {
   screen?: boolean;
   /** LEDs in the main blade; leave unset for the chassis's own number. */
   bladeLeds?: number;
+  /** Blades and a crystal the owner added to the maker's wiring. */
+  layout?: SaberSetup['layout'];
+  crystal?: SaberSetup['crystal'];
   /** The board the saber is down as, to say so when the chassis has another one. */
   boardType?: string;
 }
@@ -40,8 +49,16 @@ export function saberChoices(saber: SaberProfile | null | undefined): ChassisCon
     volume: saber?.volume,
     screen: saber?.hasScreen,
     bladeLeds: saber?.bladeLeds,
+    layout: saber?.layout,
+    crystal: saber?.crystal,
     boardType: saber?.boardType,
   };
+}
+
+/** A preset for config.h that still knows its design, so every blade can get a style of its own. */
+export interface DesignPreset extends PresetEntry {
+  config?: BladeConfig;
+  editMode?: boolean;
 }
 
 /** A preset for config.h, with its design alongside so it can be pasted back in. */
@@ -49,9 +66,42 @@ export function configPreset(
   config: BladeConfig,
   names: Pick<PresetEntry, 'fontName' | 'presetName'>,
   editMode?: boolean,
-): PresetEntry {
+): DesignPreset {
   const styleCode = generateStyleCode(config, { comments: false, editMode });
-  return { ...names, styleCodes: [styleCode], design: designComment(config, styleCode), propDefines: requiredPropDefines(config) };
+  return { ...names, styleCodes: [styleCode], design: designComment(config, styleCode), propDefines: requiredPropDefines(config), config, editMode };
+}
+
+/** The options that depend on which blades the saber has: the blades, and a style for each in every preset. */
+export function bladeOptions(
+  profile: HardwareProfile,
+  presets: readonly DesignPreset[],
+  setup: SaberSetup,
+): ConfigOptions {
+  const blades = saberBlades(profile, setup);
+  const mainLeds = blades[0]!.leds;
+  const styled = presets.map(({ config, editMode, ...preset }): PresetEntry => {
+    if (!config) return preset;
+    const design = { ...config, ledCount: mainLeds };
+    const styleCodes = blades.map((b) => bladeStyleCode(design, b.use, b.leds, { comments: false, editMode }));
+    return { ...preset, styleCodes, design: designComment(config, styleCodes[0]!) };
+  });
+  const options: ConfigOptions = profileToConfigOptions(profile, styled, setup);
+  // A crystal that glows while the saber is off would empty the battery.
+  if (blades.some((b) => b.use === 'crystal') && presets.some((p) => p.config && crystalLookOf(p.config).always)) {
+    options.idleOffMs = CRYSTAL_IDLE_MS;
+  }
+  return options;
+}
+
+/** The blades part for a saber without a chassis, wired like a plain Proffieboard. */
+export function plainBladeOptions(
+  presets: readonly DesignPreset[],
+  mainLeds: number,
+  setup: Omit<SaberSetup, 'mainLeds'>,
+): Pick<ConfigOptions, 'numBlades' | 'presets' | 'bladeConfig' | 'sharedPowerPins' | 'idleOffMs' | 'maxLedsPerStrip'> {
+  const { numBlades, presets: styled, bladeConfig, sharedPowerPins, idleOffMs, maxLedsPerStrip } =
+    bladeOptions(STOCK_PROFFIEBOARD_V3, presets, { mainLeds, layout: setup.layout, crystal: setup.crystal });
+  return { numBlades, presets: styled, bladeConfig, sharedPowerPins, idleOffMs, maxLedsPerStrip };
 }
 
 /**
@@ -63,7 +113,7 @@ export function configPreset(
  */
 export function buildChassisConfigFile(
   source: ChassisConfigSource,
-  presets: PresetEntry[],
+  presets: DesignPreset[],
 ): string | null {
   const { hardwareProfileId, customPasteConfig, editMode, tapThresholdG } = source;
 
@@ -86,10 +136,7 @@ export function buildChassisConfigFile(
   const profile = hardwareProfileId ? hardwareProfileById(hardwareProfileId) : undefined;
   if (!profile) return null;
 
-  const [main, ...others] = profile.blades;
-  const hardware =
-    source.bladeLeds !== undefined && main ? { ...profile, blades: [{ ...main, ledCount: source.bladeLeds }, ...others] } : profile;
-  const options: ConfigOptions = profileToConfigOptions(hardware, presets);
+  const options = bladeOptions(profile, presets, { mainLeds: source.bladeLeds, layout: source.layout, crystal: source.crystal });
   if (tapThresholdG !== undefined) options.clashThresholdG = tapThresholdG;
   if (source.volume !== undefined) options.volume = source.volume;
   const file = buildConfigFile({ ...options, ...propOptions(source, profile, editMode) });

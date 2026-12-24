@@ -14,6 +14,7 @@ import {
   parameterAt,
   parseStyleCode,
   reconstructConfig,
+  shortenCode,
   type CodeKind,
   type CodeNode,
 } from '@kyberstation/codegen';
@@ -137,6 +138,8 @@ export function previewConfig(config: BladeConfig): BladeConfig {
   let answer = seen.get(config);
   if (!answer) {
     answer = { ...config, ...codeTiming(config.importedRawCode).change };
+    // Code that isn't one StylePtr can't be shortened, on the saber or here.
+    if (shortenCode(config.importedRawCode, 0.5) === null) answer.litPart = undefined;
     seen.set(config, answer);
   }
   return answer;

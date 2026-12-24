@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useCallback, useState } from 'react';
-import { buildChassisConfigFile, configPreset, propOptions, saberChoices } from '@/lib/chassisConfig';
+import { buildChassisConfigFile, configPreset, plainBladeOptions, propOptions, saberChoices } from '@/lib/chassisConfig';
 import { DEFAULT_VOLUME } from '@/lib/saberVolume';
 import { propChoice, resolveProp } from '@/lib/propFiles';
 import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
@@ -20,6 +20,7 @@ import {
   readDesigns,
   parseStyleCode,
   reconstructConfig,
+  splitShortened,
 } from '@kyberstation/codegen';
 import type { ReconstructedConfig } from '@kyberstation/codegen';
 import {
@@ -72,6 +73,7 @@ export function applyReconstructedConfig(
 ): BladeConfig {
   const trimmedRaw = rawCode?.trim() ?? '';
   const hasRawCode = trimmedRaw.length > 0;
+  const shortened = hasRawCode ? splitShortened(trimmedRaw) : null;
   return {
     baseColor: cppResult.baseColor ?? { r: 0, g: 0, b: 255 },
     clashColor: cppResult.clashColor ?? { r: 255, g: 255, b: 255 },
@@ -118,9 +120,11 @@ export function applyReconstructedConfig(
     ...(cppResult.detectedEffectIds && cppResult.detectedEffectIds.length > 0
       ? { detectedEffectIds: cppResult.detectedEffectIds }
       : {}),
+    ...(!hasRawCode && cppResult.litPart ? { litPart: cppResult.litPart } : {}),
+    ...(shortened ? { litPart: shortened.part } : {}),
     ...(hasRawCode
       ? {
-          importedRawCode: trimmedRaw,
+          importedRawCode: shortened?.code ?? trimmedRaw,
           importedAt: Date.now(),
           importedSource: source ?? 'Pasted ProffieOS C++',
         }
@@ -306,23 +310,13 @@ export function CodeOutput() {
 
         return buildConfigFile({
           boardType: proffieBoardType,
-          numBlades: 1,
           numButtons: 2,
           volume: activeProfile?.volume ?? DEFAULT_VOLUME,
           clashThresholdG: tapThresholdG ?? DEFAULT_TAP_THRESHOLD,
           maxClashStrength: 200,
           ...prop,
           fett263Defines: ['MOTION_TIMEOUT 60 * 15 * 1000', ...(prop.fett263Defines ?? [])],
-          presets,
-          bladeConfig: [
-            {
-              type: 'ws281x',
-              ledCount: config.ledCount || 144,
-              pin: 'bladePin',
-              colorOrder: 'Color8::GRB',
-              powerPins: ['bladePowerPin2', 'bladePowerPin3'],
-            },
-          ],
+          ...plainBladeOptions(presets, config.ledCount || 144, saberChoices(activeProfile)),
         });
       }
       const styleCode = generateStyleCode(config, { comments: true, editMode });

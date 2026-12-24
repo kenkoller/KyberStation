@@ -1,4 +1,4 @@
-import type { BladeConfig, BladeTopology, RGB } from '@kyberstation/engine';
+import type { BladeConfig, RGB } from '@kyberstation/engine';
 import { generateStyleCode } from '@kyberstation/codegen';
 import { onThisSaber } from '@/lib/onThisSaber';
 import { DEFAULT_CONFIG } from '@/stores/bladeStore';
@@ -30,12 +30,12 @@ export function changesBlade(config: BladeConfig, change: Partial<BladeConfig>):
 }
 
 /** Settings the simple editor can't show, if the design uses any. */
-export function advancedParts(config: BladeConfig, topology: BladeTopology): 'code' | 'settings' | null {
+export function advancedParts(config: BladeConfig): 'code' | 'settings' | null {
   if (config.importedRawCode) return 'code';
   const { modulation } = config as { modulation?: { bindings?: readonly unknown[] } };
   const some = (list: readonly unknown[] | undefined) => (list?.length ?? 0) > 0;
   const uses =
-    some(modulation?.bindings) || some(config.layers) || some(config.reactions) || topology.segments.length > 1 ||
+    some(modulation?.bindings) || some(config.layers) || some(config.reactions) ||
     config.dualModeIgnition || (config.phases?.length ?? 0) > 1;
   return uses ? 'settings' : null;
 }

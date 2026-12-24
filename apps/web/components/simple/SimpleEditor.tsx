@@ -67,7 +67,6 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
   useEffect(() => whenIdle(ShareDialog.preload), []);
 
   const config = useBladeStore((s) => s.config);
-  const topology = useBladeStore((s) => s.topology);
   const look = useBladeLookStore((s) => s.look);
   const setLook = useBladeLookStore((s) => s.setLook);
   const setLevel = useEditorLevelStore((s) => s.setLevel);
@@ -110,7 +109,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
   }, [config.baseColor]);
 
   const name = config.name || 'My blade';
-  const advanced = advancedParts(config, topology);
+  const advanced = advancedParts(config);
   const locked = advanced === 'code' && (tab === 'color' || tab === 'ignition' || tab === 'reacts');
 
   return (

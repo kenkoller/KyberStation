@@ -7,6 +7,74 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+**Your own saber on the screen.** Nearly all of this answers notes from trying 0.24.0. The new exports compile with the real toolchain and were compared with ProffieOS's own code; none of them has been on a saber yet.
+
+### Your saber
+
+#### Added
+
+- **Blade, battery and hilt belong to a saved saber.** Pick the blade you have from a list of real ones, or enter its length, LEDs and tip. Enter your battery's capacity, its highest current and the number of cells, and every estimate uses them.
+- **Staffs, crossguards and flat (sword) blades reach config.h.** Until now the shape was only a picture.
+- **Use part of the blade.** A short blade on a long tube, in the preview and on the saber.
+- **A look of its own for a crystal chamber**, lit in the hilt you see and exported to the saber.
+- **A line that says whether the open design fits your saber.**
+- **A Hilt page** with ready hilts and a builder: parts, finishes and colors, saved under a name.
+- **Show the empty tube** when the blade is off. Off at first.
+
+#### Changed
+
+- **Hilt and blade share one scale**, in inches, from makers' measurements. The blade used to be wider than the hilt.
+- Blades have the tip you pick, a rounded parabola at first instead of a half circle.
+- The glow fades out evenly to nothing, and follows the blade while it lights up and goes out. It is the same on the home page, in the gallery, in 3D and on share cards.
+- The 3D view, the Simple view, share cards and GIFs show your own hilt and all blades.
+
+### The editors
+
+#### Added
+
+- **26 more ways to light up and go out**, 13 each, such as Stone Drop, Red Hot, Last Embers and Burn Down. All of them take a pace.
+- **The gallery inside the Simple editor**, and a list of retractions beside the ignitions.
+- **Sliders for the ignition and retraction time** in Quick controls.
+- **Help mode:** point at a control to read what it does.
+- **Themes and a search box** in the header of both editors. The search box used to be called "Command ⌘K".
+- Live code says when a form can miss its effect on a saber.
+
+#### Changed
+
+- **"All states" always fits its panel**, and the panel can be made as tall as you like. "Going out" is called Retraction, which is what it was.
+- **Sounds are only those of your own fonts.** Each effect plays the file ProffieOS would play. Without a font the app is silent.
+- Share is the same in both editors, and saved blades are called My blades everywhere.
+
+#### Fixed
+
+- A blade opened from a link or a file keeps your saber's LEDs and buttons, and Undo brings back what it replaced.
+- With "Fett263 Edit Mode" on, a click on the blade no longer moves the lockup.
+- Image Scroll starts its picture with the ignition. It read the time from memory nobody had set.
+- Two older ignitions, Wipe and Drip Up, left the last LEDs dark in the preview.
+
+### Home page, gallery and guides
+
+#### Added
+
+- **A guide to update mode (DFU)**: when you need it, a drawing of the two buttons, what can go wrong and the way back.
+- **Installing from the browser** makes a backup first, can switch a working saber to update mode, and refuses files without a boot block. This version has not been tried on a saber.
+- **Buttons on every gallery card** to try ignition, retraction, clash and the other effects.
+
+#### Changed
+
+- Moving blades are in the first screen of the home page.
+- The gallery is one page, with the filters in sight and the whole library below them.
+- No page says how many presets there are.
+- The first-visit text no longer says that installing from the browser has a known problem. It worked on one saber in April, and the later failure came from a wrong file.
+
+#### Fixed
+
+- A gallery blade is no longer lost when the page loads again.
+
+---
+
 ## [0.24.0] — 2026-12-24
 
 **Blades that react.** The largest release so far, in short:

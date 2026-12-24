@@ -15,6 +15,7 @@ import {
   generateStyleCode,
   placeAt,
   placeSnippet,
+  unreliableForms,
 } from '../src/index.js';
 
 /** The problems of some code as [the marked text, the message]. */
@@ -113,6 +114,21 @@ describe('real styles', () => {
         expect(wrong(code), `${ignition}, ${retraction}, ${ignitionEasing.name}`).toEqual([]);
       }
     }
+  });
+});
+
+describe('unreliableForms', () => {
+  const forms = (code: string) => unreliableForms(checkCode(code).root);
+
+  it('names what can miss its effect, and nothing else', () => {
+    expect(forms('StylePtr<Layers<Blue,AlphaL<White,Bump<EffectPosition<EFFECT_BLAST>,Scale<TimeSinceEffect<EFFECT_BLAST>,Int<0>,Int<9>>>>>>()'))
+      .toEqual(['EffectPosition<EFFECT_BLAST>', 'TimeSinceEffect<EFFECT_BLAST>']);
+    expect(forms('StylePtr<Layers<Blue,TransitionEffectL<TrConcat<TrInstant,AlphaL<White,Bump<EffectPosition<>>>,TrFade<300>>,EFFECT_BLAST>>>()')).toEqual([]);
+    expect(forms('StylePtr<Layers<Blue,InOutTrL<TrWipeX<WavLen<EFFECT_IGNITION>>,TrWipeInX<WavLen<EFFECT_RETRACTION>>>>>()')).toEqual([]);
+  });
+
+  it('has nothing to say about our own snippets', () => {
+    for (const snippet of CODE_SNIPPETS) expect(forms(snippet.code), snippet.id).toEqual([]);
   });
 });
 

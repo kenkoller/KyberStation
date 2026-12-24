@@ -5,7 +5,7 @@ import { previewConfig } from '@/lib/liveCode';
 
 /** Make the engine run the ProffieOS code this design exports. */
 export function applyDesign(engine: BladeEngine, config: BladeConfig): void {
-  applyEngineRenderPlan(engine, planEngineRender(config, { boardId: 'proffie-v3', hardwarePreview: true }));
+  applyEngineRenderPlan(engine, planEngineRender(config, { boardId: 'proffie-v3', hardwarePreview: true, topology: engine.topology }));
 }
 
 /** Ignite and wait until the blade is fully lit. */

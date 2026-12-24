@@ -12,8 +12,11 @@
 // retraction with timings, LED count, and a static "Board: ProffieOS
 // 7.x" line. No store writes — pure presentation over `bladeStore`.
 
+import { litPartOf } from '@kyberstation/codegen';
 import { useBladeStore } from '@/stores/bladeStore';
 import { ignitionName, retractionName, styleName } from '@/lib/designNames';
+
+const SHAPE_NAMES: Readonly<Record<string, string>> = { staff: 'Staff', crossguard: 'Crossguard' };
 
 function rgbToHex(r: number, g: number, b: number): string {
   return (
@@ -27,6 +30,7 @@ function rgbToHex(r: number, g: number, b: number): string {
 export function ConfigSummary(): JSX.Element {
   const config = useBladeStore((s) => s.config);
   const topology = useBladeStore((s) => s.topology);
+  const part = litPartOf(config);
 
   const baseHex = rgbToHex(
     config.baseColor.r,
@@ -55,7 +59,7 @@ export function ConfigSummary(): JSX.Element {
         <div className="flex justify-between">
           <span className="text-text-muted">Shape</span>
           <span className="text-text-secondary font-medium">
-            {topology.presetId === 'single' ? 'One blade' : <span className="capitalize">{topology.presetId}</span>}
+            {SHAPE_NAMES[topology.presetId] ?? 'One blade'}{part < 1 && `, ${Math.round(part * 100)}% of it`}
           </span>
         </div>
         <div className="flex justify-between items-center">

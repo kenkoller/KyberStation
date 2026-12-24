@@ -276,7 +276,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
               />
               <OtherWay
                 name="Install software from the browser"
-                about="For a Proffieboard and a file you built yourself. It worked once on one of our sabers. The version we have now is untested."
+                about="For a Proffieboard and a file you built yourself. It worked on one of our sabers in April. The newest version, which makes a backup first, still has to be tried on one."
                 onOpen={() => onOpen('flash-board')}
               />
             </>

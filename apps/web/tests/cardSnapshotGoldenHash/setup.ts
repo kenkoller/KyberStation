@@ -15,7 +15,7 @@
 // shape so the mixed-call-site code in cardSnapshot.ts works.
 //
 // CRITICAL: must return ACTUAL node-canvas `Canvas` instances. When
-// drawHilt's `drawCanvasHilt` (or any drawer) calls `ctx.drawImage`
+// a drawer calls `ctx.drawImage`
 // against a wrapper class that holds a Canvas internally, node-canvas
 // rejects with "Image or Canvas expected." Same trap as the renderer
 // harness — use a function constructor that returns a Canvas directly.

@@ -24,7 +24,7 @@ afterEach(cleanup);
 describe('presets written in code', () => {
   it('sign their code the way the app expects', () => {
     expect(PRESET_CODE).toBe(FROM_PRESETS);
-    expect(advancedParts(config, useBladeStore.getState().topology)).toBe('code');
+    expect(advancedParts(config)).toBe('code');
   });
 
   it('name their style honestly', () => {

@@ -1,0 +1,31 @@
+import { useEffect, useRef } from 'react';
+import type { BladeConfig } from '@kyberstation/engine';
+import { stripTypeOf } from '@/lib/bladeCatalogue';
+import { topologyOf } from '@/lib/saberSetup';
+import { useBladeStore } from '@/stores/bladeStore';
+import { useSaberProfileStore } from '@/stores/saberProfileStore';
+
+/** The preview has the blades of the saber in use, and follows when that changes. */
+export function useSaberShape(): void {
+  const saber = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
+  const { id, layout } = saber ?? {};
+  const before = useRef(id);
+
+  useEffect(() => {
+    const { config, topology, setTopology } = useBladeStore.getState();
+    if (layout || topology.presetId !== 'single') setTopology(topologyOf(layout, config.ledCount));
+  }, [layout]);
+
+  // Taking up another saber: the open design goes on its blade.
+  useEffect(() => {
+    if (before.current === id) return;
+    before.current = id;
+    const own: Partial<BladeConfig> = {
+      ...(saber?.bladeLeds && { ledCount: saber.bladeLeds }),
+      ...(saber?.blade?.strips && { stripType: stripTypeOf(saber.blade.strips) }),
+    };
+    if (Object.keys(own).length > 0) useBladeStore.getState().updateConfig(own);
+    // Only when the saber changes, not with every change to it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+}
