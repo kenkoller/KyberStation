@@ -1,7 +1,11 @@
 import { create } from 'zustand';
+import { readCrystal, readLayout } from '@/lib/saberSetup';
 import { OWN_HILT, readPreviewSaber, type PreviewSaber } from '@/lib/blade/previewSaber';
 import type { PresetListEntry } from './presetListStore';
 import type { BladeConfig } from '@kyberstation/engine';
+import type { CrystalSetup, SaberLayout } from '@kyberstation/hardware-profiles';
+import { forgetOldBattery, oldBattery, readBattery, type SaberBattery } from '@/lib/batteryTypes';
+import { readSaberBlade, type SaberBlade } from '@/lib/bladeCatalogue';
 import { validateBladeConfig } from '@/lib/bladeConfigIO';
 import { reportSaveFailure } from '@/lib/persistFailure';
 import { useOwnHiltStore } from './ownHiltStore';
@@ -76,6 +80,14 @@ export interface SaberProfile {
   hasScreen?: boolean;
   /** LEDs in the main blade, for config.h. Unset keeps the chassis's own number. */
   bladeLeds?: number;
+  /** The blade in it: which one, how long, how many strips. Unset: not told. */
+  blade?: SaberBlade;
+  /** Its blades and their wires. Unset: one blade. */
+  layout?: SaberLayout;
+  /** A crystal chamber the chassis's own wiring doesn't have. */
+  crystal?: CrystalSetup;
+  /** Unset: the usual one. */
+  battery?: SaberBattery;
   /** The hilt and blade tube to draw. Unset shows the ones last used. */
   preview?: PreviewSaber;
   /** @deprecated Use cardConfigs instead. Kept for migration. */
@@ -243,7 +255,12 @@ function loadFromStorage(): { profiles: SaberProfile[]; activeProfileId: string 
     if (stored) {
       const data = JSON.parse(stored);
       if (Array.isArray(data.profiles)) {
-        const profiles = data.profiles.map(migrateProfile);
+        const old = oldBattery();
+        const profiles: SaberProfile[] = data.profiles.map(migrateProfile).map((p: SaberProfile) => (old && !p.battery ? { ...p, battery: old } : p));
+        if (old && profiles.length > 0) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, profiles }));
+          forgetOldBattery();
+        }
         return { profiles, activeProfileId: data.activeProfileId ?? null };
       }
     }
@@ -277,6 +294,8 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
 
   createProfile: (name, chassisType = '', boardType = 'Proffie V3', cardSize = '16GB') => {
     const configId = crypto.randomUUID();
+    const battery = oldBattery();
+    if (battery) forgetOldBattery();
     const profile: SaberProfile = {
       id: crypto.randomUUID(),
       name,
@@ -293,6 +312,7 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
         updatedAt: new Date().toISOString(),
       }],
       activeCardConfigId: configId,
+      ...(battery && { battery }),
       notes: '',
       description: '',
       createdAt: new Date().toISOString(),
@@ -440,6 +460,10 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
         volume: parseVolume(data.volume),
         hasScreen: data.hasScreen === true || undefined,
         bladeLeds: parseBladeLeds(data.bladeLeds),
+        blade: readSaberBlade(data.blade),
+        layout: readLayout(data.layout),
+        crystal: readCrystal(data.crystal),
+        battery: readBattery(data.battery),
         preview: data.preview ? importedPreview(data) : undefined,
         presetEntries: Array.isArray(data.presetEntries)
           ? data.presetEntries

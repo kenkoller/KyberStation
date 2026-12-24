@@ -12,6 +12,7 @@ import { STYLE_SLIDER_CASES } from '../style-slider-cases.mjs';
 import { mixedCases } from '../mixed-cases.mjs';
 import { phaseCases } from '../phase-cases.mjs';
 import { routeCases } from '../route-cases.mjs';
+import { saberConfigCases } from '../saber-cases.mjs';
 import { TUNING_CASES } from '../tuning-cases.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -292,11 +293,17 @@ for (const prop of PROP_FILES) {
 
 // What people set for their own saber: a screen in the hilt, the volume, the
 // number of LEDs and the tap. Once for a chassis we know, once for a pasted file.
-const { buildChassisConfigFile } = await import(new URL('../../apps/web/lib/chassisConfig.ts', import.meta.url));
+const { buildChassisConfigFile, configPreset } = await import(new URL('../../apps/web/lib/chassisConfig.ts', import.meta.url));
 const choices = { screen: true, volume: 1200, bladeLeds: 97, tapThresholdG: 2.5 };
 const saber = (source) => buildChassisConfigFile({ ...source, ...choices }, [entry('one', BASE)]);
 files['own-saber'] = saber({ hardwareProfileId: '89sabers-v3.9' });
 files['own-saber-pasted'] = saber({ hardwareProfileId: 'custom-paste', customPasteConfig: files['profile-stock-proffieboard-v3'] });
+
+// Staffs, crossguards, flat blades and crystals: a style for every blade.
+for (const [name, { saber: source, designs }] of Object.entries(saberConfigCases(codegen, styles))) {
+  files[`saber-${name}`] = buildChassisConfigFile(source, Object.entries(designs)
+    .map(([presetName, extra]) => configPreset({ ...BASE, ...extra }, { fontName: 'font1', presetName })));
+}
 
 for (const [name, contents] of Object.entries(files)) {
   writeFileSync(join(outDir, `${name}.h`), contents);

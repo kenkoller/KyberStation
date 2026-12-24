@@ -17,9 +17,10 @@
 import type {
   BladeConfig,
   BladeEngine,
+  BladeTopology,
   RenderMode as EngineRenderMode,
 } from '@kyberstation/engine';
-import { generateStyleCode } from '@kyberstation/codegen';
+import { bladeStyleCode, crystalLookOf, generateStyleCode, litPartOf, shortenCode } from '@kyberstation/codegen';
 import { previewCode } from '@/lib/liveCode';
 
 export interface RenderModeInputs {
@@ -29,6 +30,8 @@ export interface RenderModeInputs {
   hardwarePreview: boolean;
   /** Raw ProffieOS style code carried by an imported config, if any. */
   importedRawCode?: string | null;
+  /** The saber's blades. The ones after the first get a style of their own. */
+  topology?: BladeTopology;
 }
 
 /**
@@ -57,12 +60,33 @@ export interface EngineRenderPlan {
    * for that frame rather than rendering a stale template.
    */
   previewTemplate: string | null;
+  /** The code of the second blade or the side blades. Unset: they run the main blade's. */
+  othersTemplate?: string;
+  /** The code of the crystal chamber. Unset: it shows the blade's color. */
+  crystalTemplate?: string;
 }
 
 export type StyleCodeGenerator = (config: BladeConfig) => string;
 
 const generatePreviewCode: StyleCodeGenerator = (config) =>
   generateStyleCode(config, { comments: false, preview: true });
+
+/** What the blades besides the main one run, as config.h has it. */
+function otherTemplates(config: BladeConfig, topology: BladeTopology | undefined): Partial<EngineRenderPlan> {
+  const other = topology?.segments[1];
+  const options = { comments: false, preview: true };
+  const own = crystalLookOf(config).look !== 'blade';
+  // They only differ from the main blade in a few cases; leave the work out otherwise.
+  const differs = other && !other.copiesMain && (other.role !== 'secondary-blade' || config.otherBlades || other.endLED - other.startLED + 1 !== config.ledCount);
+  const code = (use: 'second' | 'side') => {
+    const own = bladeStyleCode(config, use, other!.endLED - other!.startLED + 1, options);
+    return config.importedRawCode ? previewCode(own).code : own;
+  };
+  return {
+    ...(differs && { othersTemplate: code(other.role === 'secondary-blade' ? 'second' : 'side') }),
+    ...(own && { crystalTemplate: bladeStyleCode(config, 'crystal', 1, options) }),
+  };
+}
 
 export function planEngineRender(
   config: BladeConfig,
@@ -74,11 +98,11 @@ export function planEngineRender(
   if (mode !== 'template-eval') return { mode, previewTemplate: null };
   if (importedRawCode) {
     // The engine reads the design's own code, unless parts of it have to be left out.
-    const { code } = previewCode(importedRawCode);
-    return { mode, previewTemplate: code === importedRawCode ? null : code };
+    const { code } = previewCode(shortenCode(importedRawCode, litPartOf(config)) ?? importedRawCode);
+    return { mode, previewTemplate: code === importedRawCode ? null : code, ...otherTemplates(config, inputs.topology) };
   }
   try {
-    return { mode, previewTemplate: generate(config) };
+    return { mode, previewTemplate: generate(config), ...otherTemplates(config, inputs.topology) };
   } catch {
     return { mode, previewTemplate: null };
   }
@@ -95,9 +119,11 @@ export function planEngineRender(
  * after that.
  */
 export function applyEngineRenderPlan(
-  engine: Pick<BladeEngine, 'setRenderMode' | 'setPreviewTemplate'>,
+  engine: Pick<BladeEngine, 'setRenderMode' | 'setPreviewTemplate' | 'setOtherBladesTemplate' | 'setCrystalTemplate'>,
   plan: EngineRenderPlan,
 ): void {
   engine.setRenderMode(plan.mode);
   engine.setPreviewTemplate(plan.previewTemplate);
+  engine.setOtherBladesTemplate(plan.othersTemplate ?? null);
+  engine.setCrystalTemplate(plan.crystalTemplate ?? null);
 }

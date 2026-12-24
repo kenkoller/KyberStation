@@ -22,7 +22,7 @@ import {
   XENO_RETRACTION_SPEED_MAX,
 } from '@kyberstation/codegen';
 import type { ConfigOptions } from '@kyberstation/codegen';
-import { buildChassisConfigFile, configPreset, propOptions, type ChassisConfigSource } from './chassisConfig';
+import { buildChassisConfigFile, configPreset, plainBladeOptions, propOptions, type ChassisConfigSource } from './chassisConfig';
 import { DEFAULT_VOLUME } from './saberVolume';
 import { DEFAULT_TAP_THRESHOLD } from './tapSensitivity';
 import { fontNameOrDefault, primaryFontFolder, resolveExportFont, type ExportFont } from './fontNames';
@@ -147,7 +147,6 @@ function generateProffieConfig(
 
   const options: ConfigOptions = {
     boardType: 'proffieboard_v3',
-    numBlades: 1,
     numButtons: 2,
     volume: chassis?.volume ?? DEFAULT_VOLUME,
     clashThresholdG: chassis?.tapThresholdG ?? DEFAULT_TAP_THRESHOLD,
@@ -156,16 +155,7 @@ function generateProffieConfig(
       propFile: 'saber_fett263_buttons.h',
       propDefines: ['FETT263_EDIT_MODE_MENU', 'FETT263_MULTI_PHASE'],
     }),
-    presets: presetEntries,
-    bladeConfig: [
-      {
-        type: 'ws281x',
-        ledCount: presets[0]?.config.ledCount ?? 144,
-        pin: 'bladePin',
-        colorOrder: 'Color8::GRB',
-        powerPins: ['bladePowerPin2', 'bladePowerPin3'],
-      },
-    ],
+    ...plainBladeOptions(presetEntries, presets[0]?.config.ledCount ?? 144, chassis ?? {}),
   };
 
   return buildConfigFile(options);

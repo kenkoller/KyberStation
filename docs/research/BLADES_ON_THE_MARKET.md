@@ -1,6 +1,6 @@
 # Neopixel blades people can buy: sourced facts for the blade picker
 
-All pages read 2026-12-24.
+All pages read 2026-12-24. The blade picker (`apps/web/lib/bladeCatalogue.ts`) and the battery list (`apps/web/lib/batteryTypes.ts`) are made from this file.
 
 **How far to trust a row ("Read" column)**
 - **P** = I opened the seller's or maker's own page (or datasheet) and the number is on it.
@@ -160,7 +160,7 @@ Current is the maker's figure for the bare cell or for the protected battery, as
 | 18650 | KeepPower P1826J ... P1835J (ordinary protected) | 2600 to 3500 mAh | 8 A | yes | maker's 2016 list | P | https://www.keeppower.com.cn/UploadFiles/20160227155232.pdf |
 | 21700 | KeepPower 5000 mAh 15 A (sold by TCSS) | 5000 mAh | 15 A (shop does not say continuous) | yes | shop | P | https://www.thecustomsabershop.com/Electronics/Batteries-and-Packs/Li-ion-37V/Keeppower-Li-Ion-21700-37V-15A-5000mAh-PCB-Protected-Rechargeable-Battery |
 | 21700 | Molicel P42A | 4200 / 4000 mAh | 45 A continuous | no | datasheet | P | https://www.rcscomponents.kiev.ua/datasheets/INR21700P42A-V4-80092.pdf |
-| 21700 | Molicel P45B | 4500 / 4350 mAh | 45 A, cell must stay under 80 C | no | maker's specification (copy is marked confidential; cite a shop instead) | P | https://www.kronium.cz/uploads/p45b-datasheet.pdf ; shop: https://www.18650batterystore.com/products/molicel-p45b |
+| 21700 | Molicel P45B | 4500 / 4350 mAh | 45 A, cell must stay under 80 C | no | shop | P | https://www.18650batterystore.com/products/molicel-p45b |
 | 21700 | Samsung 40T | 4000 / 3900 mAh (standard / rated) | 35 A, or 45 A with 80 C cut-off | no | test site quoting datasheet | P | https://lygte-info.dk/review/batteries2012/Samsung%20INR21700-40T%204000mAh%20(Cyan)%20UK.html |
 | 21700 | Samsung 50E | 4900 / 4753 mAh (standard / at 1C) | 9.8 A | no | test site quoting datasheet | P | https://lygte-info.dk/review/batteries2012/Samsung%20INR21700-50E%205000mAh%20(Cyan)%20UK.html |
 | 18500 | KeepPower P18500R | 1500 / 1400 mAh | 15 A | yes | maker | P | https://www.keeppower.com/product/max-15a-discharge-keeppower-18500-1500mah-protected-li-ion-rechargeable-battery-p18500r/ |

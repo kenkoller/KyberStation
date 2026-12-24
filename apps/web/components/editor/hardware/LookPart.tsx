@@ -1,0 +1,43 @@
+'use client';
+
+import { GoTo } from '@/components/shared/GoTo';
+import { BLADE_DIAMETERS, BLADE_SHAPES, BLADE_TIPS, DIFFUSION_TYPES } from '@/lib/blade/previewSaber';
+import { useHiltChoices, useHiltId } from '@/lib/hilts/choices';
+import { usePreviewSaberStore } from '@/stores/previewSaberStore';
+import { Part, PickOne, Tick } from './parts';
+
+const option = (o: { id: string; label: string }) => <option key={o.id} value={o.id}>{o.label}</option>;
+
+/** How the saber itself is drawn. Only for looking at: nothing here is exported. */
+export function LookPart() {
+  const { hilt, tube, width, tip, shape, showTube, change } = usePreviewSaberStore();
+  const hilts = useHiltChoices();
+  const hiltId = useHiltId(hilt);
+  // Nobody sells a 3/4" pixel blade that we know of; a saved saber can still have one.
+  const widths = BLADE_DIAMETERS.filter((d) => d.inches !== 0.75 || width === 0.75);
+  return (
+    <Part title="How it looks here" testId="preview-saber">
+      <p className="text-ui-xs text-text-muted">Only for the preview, and saved with your saber. None of it goes into your files. Build your own hilt on the <GoTo section="hilt">Hilt page</GoTo>.</p>
+      <div className="grid grid-cols-2 gap-3">
+        <PickOne label="Tip" help="The end of the blade tube. Most blades sold for sabers have a parabolic tip." value={tip} onPick={(v) => change({ tip: BLADE_TIPS.find((t) => t.id === v)?.id })}>
+          {BLADE_TIPS.map(option)}
+        </PickOne>
+        <PickOne label="Shape of the tube" value={shape} onPick={(v) => change({ shape: BLADE_SHAPES.find((s) => s.id === v)?.id })}>
+          {BLADE_SHAPES.map(option)}
+        </PickOne>
+        {shape === 'round' && (
+          <PickOne label="Blade width" help="The outside width of the blade tube." value={width} onPick={(v) => change({ width: Number(v) })}>
+            {widths.map((d) => <option key={d.inches} value={d.inches}>{d.label}</option>)}
+          </PickOne>
+        )}
+        <PickOne label="Tube" help="How much the blade tube spreads the light. In a clear tube you see each LED." value={tube} onPick={(v) => change({ tube: v })}>
+          {DIFFUSION_TYPES.map(option)}
+        </PickOne>
+        <PickOne label="Hilt" help="The hilt drawn next to the blade." value={hiltId} onPick={(v) => change({ hilt: v })}>
+          {hilts.map((group) => <optgroup key={group.label} label={group.label}>{group.hilts.map(option)}</optgroup>)}
+        </PickOne>
+      </div>
+      <Tick label="Show the plastic tube while the blade is off" checked={showTube} onChange={(on) => change({ showTube: on })} />
+    </Part>
+  );
+}

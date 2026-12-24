@@ -9,6 +9,7 @@ import type { BladeConfig } from '@kyberstation/engine';
 import { byId, type HardwareProfile } from '@kyberstation/hardware-profiles';
 import { writeStoredBoardId } from '@/hooks/useBoardProfile';
 import { activeCard } from '@/lib/activeCard';
+import { exportedBladeLeds } from '@/lib/bladeLeds';
 import { boardLabel, chassisBoard } from '@/lib/boardMatch';
 import { buildChassisConfigFile, configPreset, saberChoices } from '@/lib/chassisConfig';
 import { customizedKnobs, getDeliverability, humanizeKnob } from '@/lib/deliverability';
@@ -90,6 +91,10 @@ const BOARDS: Partial<Record<SaberId, { boardType: string; boardId: string }>> =
   xenopixel: { boardType: 'Xenopixel V3', boardId: 'xenopixel' },
   'other-board': { boardType: 'CFX', boardId: 'cfx' },
 };
+
+/** LEDs that config.h gives the main blade of this saber, when its owner or its maker has said. */
+export const knownBladeLeds = (saber: SaberId | null, profile: SaberProfile | null | undefined): number | undefined =>
+  saber ? exportedBladeLeds(knownSaber(profile) === saber ? profile : { hardwareProfileId: saber }) : undefined;
 
 /** The setup wizard's answer: board, chassis and the pages' board all follow the saber. */
 export function setUpSaber(saber: SaberId): void {

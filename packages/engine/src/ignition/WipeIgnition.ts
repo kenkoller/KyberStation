@@ -12,8 +12,9 @@ export class WipeIgnition extends BaseIgnition {
   readonly name = 'Wipe';
 
   getMask(position: number, progress: number, context?: IgnitionContext): number {
-    const edge = progress;
     const softness = ((context?.config?.wipeSoftness as number | undefined) ?? 3) / 100;
+    // The soft edge has to leave the blade too, or the tip would stay dark.
+    const edge = progress * (1 + softness);
     return Math.max(0, Math.min(1, (edge - position) / softness));
   }
 }
