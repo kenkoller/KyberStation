@@ -10,7 +10,7 @@ import {
   getLedTextureFromMaterial,
   showPixels,
 } from '../../components/editor/blade3d/BladeMaterial';
-import { BLADE_LOOKS } from '@/lib/blade/light';
+import { BLADE_LOOKS, DEFAULT_BLADE_LOOK } from '@/lib/blade/light';
 import * as THREE from 'three';
 
 describe('BladeMaterial', () => {
@@ -199,7 +199,7 @@ describe('BladeMaterial', () => {
       expect(mat).toBeInstanceOf(THREE.ShaderMaterial);
       expect(mat.uniforms.uLedCount.value).toBe(144);
       expect(mat.uniforms.uDiffusionRadius.value).toBe(1.5);
-      expect(mat.uniforms.uWhite.value.z).toBe(BLADE_LOOKS.eye.whiteMax);
+      expect(mat.uniforms.uWhite.value.z).toBe(BLADE_LOOKS[DEFAULT_BLADE_LOOK].whiteMax);
       mat.dispose();
     });
 

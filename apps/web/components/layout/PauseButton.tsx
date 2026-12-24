@@ -26,7 +26,7 @@ export function PauseButton({ speed = true }: PauseButtonProps) {
       const scope: 'full' | 'partial' = e.shiftKey ? 'partial' : 'full';
       togglePause(scope);
     },
-    [isPaused, togglePause],
+    [togglePause],
   );
 
   const handleSpeedClick = useCallback(
@@ -37,14 +37,10 @@ export function PauseButton({ speed = true }: PauseButtonProps) {
     [cycleTimeScale],
   );
 
-  const activeLabel = isPaused
-    ? pauseScope === 'partial'
-      ? 'Paused (blade live)'
-      : 'Paused'
-    : 'Pause';
+  const activeLabel = isPaused ? 'Go on' : 'Pause';
   const titleText = isPaused
     ? 'Go on'
-    : 'Freeze the picture. With Shift, everything stops except the blade.';
+    : 'Everything stands still until you press it again. Good when the flicker is too much. With Shift, only the blade goes on.';
 
   const speedLabel = TIME_SCALE_LABELS[timeScale] ?? `${timeScale}×`;
   const isSlowed = timeScale < 1;
@@ -53,8 +49,8 @@ export function PauseButton({ speed = true }: PauseButtonProps) {
     <span className="inline-flex items-center gap-0.5">
       <button
         onClick={handleToggle}
-        aria-label={isPaused ? 'Resume animations' : 'Pause all animations'}
-        aria-pressed={isPaused}
+        aria-label={activeLabel}
+        data-help="pause"
         title={titleText}
         className={[
           `px-2 py-1 ${speed ? 'rounded-l' : 'rounded'} text-ui-xs font-medium border transition-colors`,
@@ -63,7 +59,7 @@ export function PauseButton({ speed = true }: PauseButtonProps) {
             ? pauseScope === 'partial'
               ? 'border-accent-border/60 text-accent bg-accent-dim/25'
               : 'border-accent-border/60 text-accent bg-accent-dim/40'
-            : 'border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light',
+            : 'border-border-light bg-bg-surface text-text-primary hover:border-accent-border',
         ].join(' ')}
       >
         <span aria-hidden="true" className="sm:mr-1">

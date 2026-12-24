@@ -435,23 +435,33 @@ export const REFERENCE: readonly ReferenceSection[] = [
     title: 'The preview',
     parts: [
       {
-        title: 'As on saber',
+        title: 'What you see is what you export',
         text: [
-          'The preview runs the same ProffieOS code you export and shows the LEDs it would light. This is on by default. You can turn it off with As on saber, above the blade in Advanced. Then you see KyberStation’s own drawing, which is less exact.',
+          'The preview runs the same ProffieOS code you export and shows the LEDs it would light. You can turn this off in Settings, under Behavior. Then you see KyberStation’s own, simpler drawing, which leaves out some of the flicker and can differ from the saber.',
           'It also runs the newer ignitions and retractions and the ones you build. The older ones are our own drawing, and some look richer here than on the saber. The Ignition & Retraction page says which.',
         ],
       },
       {
-        title: 'To the eye, On camera',
-        text: ['Changes how the light glows on your screen: as you see it in a room, or as a camera sees it. The design stays the same.'],
+        title: 'On camera, To the eye',
+        text: ['Changes how the light glows on your screen: with the white core of photos and films, or with the richer color you see in a room. The design stays the same.'],
       },
       {
         id: 'global-pause',
         title: 'Pause and speed',
         text: [
-          'Pause stops everything that moves. Press it again to go on. Hold Shift when you press it to stop everything except the blade.',
+          'Pause holds the blade still, sound included. It is next to the Ignite button in both editors. You can go on changing the blade meanwhile. Press it again to go on; Ignite and the effects do that too. In Advanced, hold Shift when you press it to stop everything except the blade.',
           'The speed button next to it slows the blade down, which helps to study an effect.',
         ],
+      },
+      {
+        title: 'Play all',
+        text: [
+          'Plays everything your design does, one after another: it comes on, swings, tilts and turns, takes every hit and lockup it reacts to, and goes out. The words over the blade say what you are seeing. What the design doesn’t react to is left out.',
+        ],
+      },
+      {
+        title: 'Swing it by hand',
+        text: ['Drag the blade to swing it. The faster you drag, the harder the swing. In 3D the saber turns in your hand: drag the saber to swing it, drag beside it to look around, click the blade to hit it there, and hold it for a lockup.'],
       },
       {
         id: 'fullscreen-preview',

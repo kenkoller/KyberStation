@@ -43,6 +43,7 @@ import { MainContent } from '@/components/layout/MainContent';
 import { PixelStripPanel } from '@/components/editor/PixelStripPanel';
 import { AccessibilityPanel } from '@/components/editor/AccessibilityPanel';
 import { FullscreenPreview, FullscreenButton } from '@/components/editor/FullscreenPreview';
+import { StageNotice } from '@/components/shared/StageNotice';
 import { PauseButton } from '@/components/layout/PauseButton';
 import { ThemeButton } from '@/components/shared/ThemeButton';
 import { CompactDesignBar } from '@/components/layout/CompactDesignBar';
@@ -396,6 +397,7 @@ export function MobileShell({
         >
           <BladeCanvas engineRef={engineRef} />
         </div>
+        {!isInspecting && <StageNotice className="top-1" />}
         {/* Zoom HUD — only visible during Inspect mode. */}
         {isInspecting && <MobileInspectHUD />}
       </div>
@@ -416,6 +418,7 @@ export function MobileShell({
           5 icon+letter chips: I / C / B / L / S + … overflow.
           Replaces the prior compact 8-chip EffectTriggerBar. */}
       <MobileActionBar
+        engineRef={engineRef}
         onToggleIgnite={toggleWithAudio}
         onTriggerEffect={triggerEffectWithAudio}
         onReleaseEffect={releaseEffect}

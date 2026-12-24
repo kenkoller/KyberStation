@@ -11,6 +11,8 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { useVisualizationStore, type RgbLumaChannelKey } from '@/stores/visualizationStore';
 import { useAnimationFrame } from '@/hooks/useAnimationFrame';
 import { ResizeHandle } from '@/components/shared/ResizeHandle';
+import { PlayAllButton } from '@/components/shared/PlayAllButton';
+import { StageNotice } from '@/components/shared/StageNotice';
 import { PauseButton } from '@/components/layout/PauseButton';
 import { PinnedEffectChips, EffectsPinDropdown } from '@/components/editor/EffectsPinDropdown';
 import { SavePresetButton } from '@/components/editor/SavePresetButton';
@@ -180,6 +182,13 @@ export function CanvasLayout({
                 {isOn ? 'Retract' : 'Ignite'}
               </button>
               <PauseButton speed={false} />
+              <PlayAllButton
+                engineRef={engineRef}
+                toggle={onToggleBlade!}
+                trigger={onTriggerEffect!}
+                release={onReleaseEffect!}
+                className="touch-target rounded border border-border-light bg-bg-surface px-2 py-1 text-ui-xs font-medium text-text-primary transition-colors hover:border-accent-border data-[on=true]:border-accent-border data-[on=true]:text-accent"
+              />
               <VariantCycler engineRef={engineRef} />
               <TimeScaleControl engineRef={engineRef} />
               <span className="w-px h-5 bg-border-subtle mx-1" aria-hidden="true" />
@@ -233,9 +242,10 @@ export function CanvasLayout({
           <PreviewErrorNotice />
           {/* The blade keeps at least this height; in a small window the graphs below give way. */}
           <div className="flex grow flex-col [container-type:inline-size]">
-            <div data-help="blade" className={`h-0 grow overflow-hidden ${showStateGrid ? 'min-h-[72px]' : 'min-h-24'}`}
+            <div data-help="blade" className={`relative h-0 grow overflow-hidden ${showStateGrid ? 'min-h-[72px]' : 'min-h-24'}`}
               style={aside > 0 && !showStateGrid && !bladeView ? { minHeight: `calc(${(aside * 100).toFixed(2)}cqw + 28px)` } : undefined}>
               {bladeView ?? <BladeCanvas engineRef={engineRef} />}
+              <StageNotice />
             </div>
           </div>
         </div>

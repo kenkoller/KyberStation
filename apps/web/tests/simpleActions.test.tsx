@@ -7,7 +7,7 @@ import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 const show = (style: string) => {
   useBladeStore.setState({ isOn: false, ability: null, config: { ...DEFAULT_CONFIG, style } });
   const toggle = vi.fn();
-  render(<SimpleActions toggle={toggle} trigger={vi.fn()} release={vi.fn()} />);
+  render(<SimpleActions engineRef={{ current: null }} toggle={toggle} trigger={vi.fn()} release={vi.fn()} />);
   return toggle;
 };
 

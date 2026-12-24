@@ -67,6 +67,7 @@ import { withBasePath } from '@/lib/basePath';
 import { CANVAS_THEMES } from '@/lib/canvasThemes';
 import { EXTENDED_LOCATION_THEMES, EXTENDED_FACTION_THEMES } from '@/lib/extendedThemes';
 import { useMetaKey } from '@/lib/platform';
+import { lightUp } from '@/lib/blade/litEngine';
 import { toggleOrTriggerEffect } from '@/lib/effectToggle';
 // W4 (2026-04-22): EffectChip + its SUSTAINED_EFFECT_IDS / activeEffectsStore
 // dependencies were extracted to components/editor/EffectChip.tsx so the new
@@ -217,8 +218,6 @@ export function WorkbenchLayout() {
   const toggleStateGrid = useUIStore((s) => s.toggleStateGrid);
   const bladeView3D = useUIStore((s) => s.bladeView3D);
   const toggleBladeView3D = useUIStore((s) => s.toggleBladeView3D);
-  const hardwarePreview = useUIStore((s) => s.hardwarePreview);
-  const toggleHardwarePreview = useUIStore((s) => s.toggleHardwarePreview);
 
   // OV11: drag-to-resize slices. Each region has min/max/default in
   // REGION_LIMITS and a dedicated setter that persists to localStorage.
@@ -332,25 +331,10 @@ export function WorkbenchLayout() {
           </button>
         </div>
         <BladeLookSwitch />
-        {/* Hardware Preview toggle — generates ProffieOS code from current
-            config and feeds it through template-eval for pixel-accurate
-            rendering. Lets users verify visualizer matches real hardware. */}
-        <button
-          onClick={toggleHardwarePreview}
-          className={`px-2 py-0.5 rounded text-ui-xs font-medium font-mono uppercase tracking-[0.08em] border transition-colors ${
-            hardwarePreview
-              ? 'bg-accent-dim text-accent border-accent-border/40'
-              : 'bg-transparent text-text-muted hover:text-text-secondary border-border-subtle'
-          }`}
-          title="On: the preview runs the code your saber gets. Only some older ignitions look richer here than on the saber; their page says which. Off: a simpler drawing that can differ from the saber."
-          aria-pressed={hardwarePreview}
-        >
-          As on saber
-        </button>
         <FullscreenButton className="w-5 h-5" />
       </>
     ),
-    [showStateGrid, toggleStateGrid, bladeView3D, toggleBladeView3D, hardwarePreview, toggleHardwarePreview, kbdFor],
+    [showStateGrid, toggleStateGrid, bladeView3D, toggleBladeView3D, kbdFor],
   );
 
   const showTicker = useTickerStore((s) => s.on);
@@ -759,7 +743,12 @@ export function WorkbenchLayout() {
     const timer = setTimeout(() => {
       autoIgnitedRef.current = true;
       // Someone quicker than this has lit it already.
-      if (!useBladeStore.getState().isOn) toggleWithAudio();
+      const { isOn: lit, config: design, setIsOn } = useBladeStore.getState();
+      if (lit) return;
+      if (!useUIStore.getState().isPaused) return toggleWithAudio();
+      // Paused in the other editor: the blade is simply on, and still.
+      if (engineRef.current) lightUp(engineRef.current, design);
+      setIsOn(true);
     }, 500);
     return () => clearTimeout(timer);
   }, [engineReady, toggleWithAudio]);

@@ -19,13 +19,16 @@
 // auto-release timer — so taps on this bar behave identically to
 // pressing the matching keyboard shortcut.
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, type RefObject } from 'react';
+import type { BladeEngine } from '@kyberstation/engine';
+import { PlayAllButton } from '@/components/shared/PlayAllButton';
 import { effectHint } from '@/lib/keyboardShortcuts';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useActiveEffectsStore } from '@/stores/activeEffectsStore';
 import { toggleOrTriggerEffect, type EffectHandlers } from '@/lib/effectToggle';
 
 interface MobileActionBarProps {
+  engineRef: RefObject<BladeEngine | null>;
   /** Toggle blade on/off (Ignite chip). */
   onToggleIgnite: () => void;
   /** Trigger a momentary effect by type id (clash/blast/stab/etc). */
@@ -98,6 +101,7 @@ function Icon({ d, size = 18 }: { d: string; size?: number }) {
 }
 
 export function MobileActionBar({
+  engineRef,
   onToggleIgnite,
   onTriggerEffect,
   onReleaseEffect,
@@ -199,8 +203,16 @@ export function MobileActionBar({
       className="mobile-action-bar w-full flex items-center justify-between gap-1 px-2 border-b border-border-subtle bg-bg-secondary/80"
       style={{ height: 'var(--actionbar-h)' }}
     >
-      <div className="flex items-center gap-1 flex-1 min-w-0">
+      <div className="flex items-center gap-1 flex-1 min-w-0 overflow-x-auto">
         {PRIMARY_CHIPS.map(renderChip)}
+        <PlayAllButton
+          short
+          engineRef={engineRef}
+          toggle={onToggleIgnite}
+          trigger={onTriggerEffect}
+          release={onReleaseEffect}
+          className="flex h-[var(--touch-target)] w-[var(--touch-target)] shrink-0 items-center justify-center rounded-interactive border border-border-subtle bg-bg-surface text-text-secondary data-[on=true]:border-accent-border data-[on=true]:text-accent"
+        />
       </div>
 
       {/* Overflow: opens a small popover anchored above the … button. */}

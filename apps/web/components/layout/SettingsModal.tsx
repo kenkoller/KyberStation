@@ -123,6 +123,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     seeing: false,
     density: false,
     // Behavior
+    preview: false,
     playbackSpeed: false,
     effects: false,
     feedback: false,
@@ -174,10 +175,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const effectAutoRelease = useAccessibilityStore((s) => s.effectAutoRelease);
   const setEffectAutoRelease = useAccessibilityStore((s) => s.setEffectAutoRelease);
 
-  // ── Mouse-driven swing — when on, mouse movement over the blade
-  //    canvas drives swing speed (horizontal velocity) + blade angle
-  //    (vertical position). Default ON for desktop. ──
-
+  const hardwarePreview = useUIStore((s) => s.hardwarePreview);
+  const setHardwarePreview = useUIStore((s) => s.setHardwarePreview);
   const timeScale = useUIStore((s) => s.timeScale);
   const setTimeScale = useUIStore((s) => s.setTimeScale);
 
@@ -405,6 +404,28 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             ))}
           </div>
         </div>
+      )}
+    </section>
+  );
+
+  const renderPreview = (): ReactNode => (
+    <section className="py-4">
+      <SectionToggle label="Preview" open={sections.preview} onToggle={() => toggleSection('preview')} />
+      {sections.preview && (
+        <label className="mt-3 flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle cursor-pointer" data-help="exact-preview">
+          <input
+            type="checkbox"
+            checked={hardwarePreview}
+            onChange={(e) => setHardwarePreview(e.target.checked)}
+            className="mt-0.5 accent-[rgb(var(--accent))]"
+          />
+          <span className="min-w-0">
+            <span className="block text-ui-sm font-medium">Show the blade exactly as the saber will</span>
+            <span className="block text-ui-xs text-text-muted mt-0.5">
+              The preview runs the code your saber gets. Leave this on. Turned off, a simpler drawing takes its place. It leaves out some of the flicker and can differ from the saber, but it is lighter work for a slow computer.
+            </span>
+          </span>
+        </label>
       )}
     </section>
   );
@@ -769,6 +790,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             className="divide-y divide-border-subtle"
           >
             <div>{renderPlaybackSpeed()}</div>
+            <div>{renderPreview()}</div>
             <div>{renderEffectAutoRelease()}</div>
             <div>{renderFeedback()}</div>
           </div>

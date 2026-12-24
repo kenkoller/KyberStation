@@ -63,7 +63,7 @@ describe('MobileActionBar', () => {
   it('renders role="toolbar" with the effect-triggers aria-label', () => {
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
-        onToggleIgnite: noop,
+        engineRef: { current: null }, onToggleIgnite: noop,
         onTriggerEffect: noop,
         onReleaseEffect: noop,
       }),
@@ -75,7 +75,7 @@ describe('MobileActionBar', () => {
   it('renders 5 primary effect chips with the correct ids', () => {
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
-        onToggleIgnite: noop,
+        engineRef: { current: null }, onToggleIgnite: noop,
         onTriggerEffect: noop,
         onReleaseEffect: noop,
       }),
@@ -88,7 +88,7 @@ describe('MobileActionBar', () => {
   it('renders a "…" overflow trigger button', () => {
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
-        onToggleIgnite: noop,
+        engineRef: { current: null }, onToggleIgnite: noop,
         onTriggerEffect: noop,
         onReleaseEffect: noop,
       }),
@@ -100,7 +100,7 @@ describe('MobileActionBar', () => {
   it('does NOT render the overflow popover by default (closed)', () => {
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
-        onToggleIgnite: noop,
+        engineRef: { current: null }, onToggleIgnite: noop,
         onTriggerEffect: noop,
         onReleaseEffect: noop,
       }),
@@ -112,7 +112,7 @@ describe('MobileActionBar', () => {
   it('shows the handoff letter for each primary chip', () => {
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
-        onToggleIgnite: noop,
+        engineRef: { current: null }, onToggleIgnite: noop,
         onTriggerEffect: noop,
         onReleaseEffect: noop,
       }),
@@ -126,7 +126,7 @@ describe('MobileActionBar', () => {
   it('every primary chip has aria-pressed attribute (toggle semantics)', () => {
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
-        onToggleIgnite: noop,
+        engineRef: { current: null }, onToggleIgnite: noop,
         onTriggerEffect: noop,
         onReleaseEffect: noop,
       }),
@@ -142,7 +142,7 @@ describe('MobileActionBar', () => {
     // disable so the user can't trigger an effect on a retracted blade.
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
-        onToggleIgnite: noop,
+        engineRef: { current: null }, onToggleIgnite: noop,
         onTriggerEffect: noop,
         onReleaseEffect: noop,
       }),
@@ -159,7 +159,7 @@ describe('MobileActionBar', () => {
   it('honors --touch-target sizing on every chip via inline style', () => {
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
-        onToggleIgnite: noop,
+        engineRef: { current: null }, onToggleIgnite: noop,
         onTriggerEffect: noop,
         onReleaseEffect: noop,
       }),

@@ -190,7 +190,8 @@ export function BladeCanvas({ engineRef, vertical = false }: BladeCanvasProps) {
   }, [engineRef, blades, long, across, inch, start, tube, tubeWidth, tip, shape, showTube, stripType, brightness, look, reduceBloom, reducedMotion]);
 
   // Pausing everything stops the picture; pausing the rest keeps the blade alive.
-  useAnimationFrame(draw, { enabled: !isPaused || pauseScope === 'partial' });
+  // Paused, it still shows a new color or another look.
+  useAnimationFrame(draw, { maxFps: isPaused && pauseScope !== 'partial' ? 10 : undefined });
   // A change while paused, such as another size, has to show as well.
   useEffect(() => draw(), [draw]);
 

@@ -95,6 +95,7 @@ export function useBladeEngine() {
     let rafId = 0;
     let prevTime = performance.now();
     let lastTimeScale = 1;
+    let drawn: unknown;
     const tick = (time: number) => {
       const engine = engineRef.current;
       if (engine) {
@@ -110,7 +111,11 @@ export function useBladeEngine() {
           // Read the current config from the store (not from closure) so
           // live updates (e.g. colour changes) are picked up immediately.
           engine.update(delta, previewConfig(useBladeStore.getState().config));
+        } else if (drawn !== undefined && drawn !== useBladeStore.getState().config) {
+          // No time passes, but a new color or look still shows.
+          engine.update(0, previewConfig(useBladeStore.getState().config));
         }
+        drawn = useBladeStore.getState().config;
         if (engine.templateError !== ui.previewError) ui.setPreviewError(engine.templateError);
         // Mirror engine state into store. Zustand dedupes identical writes,
         // but we compare explicitly to skip work when state hasn't transitioned.
@@ -238,7 +243,13 @@ export function useBladeEngine() {
     useBladeStore.getState().addEffectLog(`${new Date().toLocaleTimeString()}: RETRACTION`);
   }, []);
 
+  /** Whoever presses a button wants to see it happen. */
+  const goOn = () => {
+    if (useUIStore.getState().isPaused) useUIStore.getState().setPaused(false);
+  };
+
   const toggle = useCallback(() => {
+    goOn();
     if (useBladeStore.getState().isOn) retract();
     else ignite();
   }, [ignite, retract]);
@@ -246,6 +257,7 @@ export function useBladeEngine() {
   const triggerEffect = useCallback((type: string, params?: { strength?: number }) => {
     const engine = engineRef.current;
     if (!engine) return;
+    goOn();
     engine.triggerEffect(type as EffectType, params);
     useBladeStore.getState().addEffectLog(`${new Date().toLocaleTimeString()}: ${type.toUpperCase()}`);
   }, []);

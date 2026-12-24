@@ -1,9 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef } from 'react';
+import { lightUp } from '@/lib/blade/litEngine';
 import { useBladeEngine } from '@/hooks/useBladeEngine';
 import type { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useBladeStore } from '@/stores/bladeStore';
+import { useUIStore } from '@/stores/uiStore';
 
 type Audio = ReturnType<typeof useAudioEngine>;
 
@@ -43,10 +45,15 @@ export function useBladeControls(audio: Audio) {
   useEffect(() => {
     useBladeStore.getState().setIsOn(false);
     const timer = setTimeout(() => {
-      if (!useBladeStore.getState().isOn) toggle();
+      const { isOn, config, setIsOn } = useBladeStore.getState();
+      if (isOn) return;
+      if (!useUIStore.getState().isPaused) return toggle();
+      // Paused in the other editor: the blade is simply on, and still.
+      if (engineRef.current) lightUp(engineRef.current, config);
+      setIsOn(true);
     }, 500);
     return () => clearTimeout(timer);
-  }, [toggle]);
+  }, [toggle, engineRef]);
 
   return { engineRef, toggle, trigger, release };
 }

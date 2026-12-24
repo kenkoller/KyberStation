@@ -116,9 +116,9 @@ export default function AdvancedGuidePage() {
         <p>
           Press <strong>Advanced</strong> at the top right. It is the same design as in Simple, with more controls. The
           list on the left goes from setup, to design, to how the blade reacts, to output. The blade stays at the top.
-          Keep the <strong>As on saber</strong> button above it on: the preview then runs the generated ProffieOS code, so
-          you see what you export. Only some of the older ignitions are drawn our own way. Their page says which ones look
-          simpler on the saber.
+          It runs the generated ProffieOS code, so you see what you export. Only some of the older ignitions are drawn our
+          own way. Their page says which ones look simpler on the saber. <strong>Play all</strong> shows everything the
+          design does, one after another.
         </p>
         <p>
           <strong>Guide</strong>, at the top right of each page, opens the explanation of that page. For steps instead of

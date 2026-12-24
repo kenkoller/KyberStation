@@ -1,5 +1,6 @@
 import { BladeEngine } from '@kyberstation/engine';
 import { BladeLight } from '@/lib/blade/light';
+import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
 import { bladeWidth } from '@/lib/blade/previewSaber';
 import { turnedTo } from '@/lib/blade/saberLayout';
@@ -33,6 +34,7 @@ export function drawBlade(card: CardContext, frame?: LedBufferLike): void {
     layDown(ctx, layout);
     ctx.transform(...turned.matrix);
     new BladeLight().draw(ctx, frame ?? engine.bladeLeds(blade.segment), {
+      look: useBladeLookStore.getState().look,
       startX,
       centerY,
       length: blade.length * saber.inch,

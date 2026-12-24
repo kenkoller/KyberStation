@@ -12,6 +12,8 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { PreviewErrorNotice } from '@/components/editor/PreviewErrorNotice';
 import { BladeCanvas } from '@/components/editor/BladeCanvas';
 import { EffectTriggerBar } from '@/components/editor/EffectTriggerBar';
+import { PlayAllButton } from '@/components/shared/PlayAllButton';
+import { StageNotice } from '@/components/shared/StageNotice';
 import { PauseButton } from '@/components/layout/PauseButton';
 import { AccessibilityPanel } from '@/components/editor/AccessibilityPanel';
 import { SaberProfileSwitcher } from '@/components/editor/SaberProfileSwitcher';
@@ -124,9 +126,10 @@ function TabletShell({
           aria-label="Blade preview"
           data-help="blade"
         >
-          <div className="h-full p-1 flex flex-col">
+          <div className="relative h-full p-1 flex flex-col">
             <PreviewErrorNotice />
             <BladeCanvas engineRef={engineRef} />
+            <StageNotice />
           </div>
         </div>
 
@@ -136,7 +139,14 @@ function TabletShell({
         </div>
 
         {/* ── Effect Trigger Bar ──────────────────────────────────────── */}
-        <div className="px-3 py-1 shrink-0 border-b border-border-subtle">
+        <div className="px-3 py-1 shrink-0 flex items-center gap-2 border-b border-border-subtle">
+          <PlayAllButton
+            engineRef={engineRef}
+            toggle={toggleWithAudio}
+            trigger={triggerEffectWithAudio}
+            release={releaseEffect}
+            className="touch-target shrink-0 rounded border border-border-light bg-bg-surface px-3 text-ui-sm font-medium text-text-primary data-[on=true]:border-accent-border data-[on=true]:text-accent"
+          />
           <EffectTriggerBar onTrigger={triggerEffectWithAudio} />
         </div>
 

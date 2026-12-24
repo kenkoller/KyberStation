@@ -1,10 +1,14 @@
 'use client';
 
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, type RefObject } from 'react';
+import type { BladeEngine } from '@kyberstation/engine';
+import { PlayAllButton } from '@/components/shared/PlayAllButton';
+import { useUIStore } from '@/stores/uiStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import styles from './SimpleEditor.module.css';
 
 interface SimpleActionsProps {
+  engineRef: RefObject<BladeEngine | null>;
   toggle: () => void;
   trigger: (effect: string) => void;
   release: (effect: string) => void;
@@ -39,6 +43,7 @@ export function useDemoMotion(toggle: () => void) {
   );
   return (name: keyof typeof MOTIONS) => {
     const { isOn, setMotionSim } = useBladeStore.getState();
+    useUIStore.getState().setPaused(false);
     if (!isOn) toggle();
     clearTimeout(timer.current);
     setMotionSim({ ...REST, ...MOTIONS[name].move });
@@ -46,10 +51,12 @@ export function useDemoMotion(toggle: () => void) {
   };
 }
 
-export const SimpleActions = memo(function SimpleActions({ toggle, trigger, release }: SimpleActionsProps) {
+export const SimpleActions = memo(function SimpleActions({ engineRef, toggle, trigger, release }: SimpleActionsProps) {
   const isOn = useBladeStore((s) => s.isOn);
   const style = useBladeStore((s) => s.config.style);
   const move = useDemoMotion(toggle);
+  const isPaused = useUIStore((s) => s.isPaused);
+  const setPaused = useUIStore((s) => s.setPaused);
   const holding = useRef(false);
 
   const light = () => {
@@ -73,6 +80,16 @@ export const SimpleActions = memo(function SimpleActions({ toggle, trigger, rele
       <button type="button" className={styles.power} data-help="ignite" onClick={toggle}>
         {isOn ? 'Turn off' : 'Ignite'}
       </button>
+      <button
+        type="button"
+        data-help="pause"
+        data-on={isPaused}
+        title={isPaused ? 'Let the blade move again' : 'The blade stands still until you press it again'}
+        onClick={() => setPaused(!isPaused)}
+      >
+        {isPaused ? 'Go on' : 'Pause'}
+      </button>
+      <PlayAllButton engineRef={engineRef} toggle={toggle} trigger={trigger} release={release} />
       {style === 'twoSpells' &&
         SPELLS.map(({ id, label }) => (
           <button key={id} type="button" data-help="spell" onClick={() => { light(); useBladeStore.getState().castAbility(id); }}>

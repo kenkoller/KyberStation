@@ -25,6 +25,7 @@ import { PhaseBar } from '@/components/editor/composition/PhaseBar';
 import { PRESET_CODE } from '@/lib/liveCode';
 import { advancedParts } from '@/lib/simple/design';
 import { whenIdle } from '@/lib/whenIdle';
+import { StageNotice } from '@/components/shared/StageNotice';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
@@ -135,6 +136,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
 
       <main id="main-content" className={styles.stage}>
         <SimpleStage engineRef={engineRef} />
+        <StageNotice className={styles.notice} />
         <div className={styles.hint}>
           <b>{name}</b>
           <span>Drag the blade to swing it</span>
@@ -159,7 +161,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         <HiltModeButton className={styles.hilt}>Use this phone as the hilt</HiltModeButton>
       </main>
 
-      <SimpleActions toggle={toggle} trigger={trigger} release={release} />
+      <SimpleActions engineRef={engineRef} toggle={toggle} trigger={trigger} release={release} />
 
       <div ref={tabsRef} className={styles.tabs} role="tablist" aria-label="Change your blade" onKeyDown={onTabKey}>
         {TABS.map((t) => (

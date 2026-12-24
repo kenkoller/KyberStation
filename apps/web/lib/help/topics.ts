@@ -28,7 +28,8 @@ const HELP_TOPICS = {
   'wizard-step': { text: 'Pick what fits best. Everything can be changed later, and Undo brings back the blade you had.' },
   theme: { name: 'Theme', text: 'Changes the colors of KyberStation itself: the background, the text and the buttons. Your blade stays the same.' },
   shortcuts: { name: 'Keyboard shortcuts', text: 'The list of keys, such as Space to light the blade and C for a clash. Good to know when you try things out a lot.' },
-  settings: { name: 'Settings', text: 'How KyberStation looks and behaves: larger text, less motion, less glow, moving the blade with the mouse and more. Nothing here changes your saber.' },
+  settings: { name: 'Settings', text: 'How KyberStation looks and behaves: larger text, less motion, less glow, slow motion and more. Nothing here changes your saber.' },
+  'exact-preview': { text: 'With this on, the blade on the screen runs the same code your saber gets, so you see what you export. Turned off, you see a simpler drawing with less flicker. Your export is the same either way.' },
   seeing: { name: 'Easier to see and read', text: 'Larger text, stronger contrast, less glow and less motion in the app. Your saber stays the same.' },
   guide: { name: 'Guide', text: 'Opens the guide in a new tab, with steps and pictures. Your blade stays open here.' },
   docs: { name: 'Docs', text: 'The guides, and what every setting does. They open in a new tab, so your blade stays open here.' },
@@ -36,9 +37,11 @@ const HELP_TOPICS = {
   gallery: { name: 'My blades and gallery', text: 'The blades you saved, and many ready-made ones to start from. Opening one takes the place of the blade you have here, and Undo brings yours back.' },
 
   // ─── The blade ───
-  blade: { name: 'Your blade', text: 'Your design as the saber will play it. Light it and try the effects to see it move. In 3D you can press the blade for a clash.' },
+  blade: { name: 'Your blade', text: 'Your design as the saber will play it. Light it and try the effects to see it move. Drag it to swing it. In 3D you can press the blade for a clash, and drag beside it to look around.' },
   stage: { name: 'Your blade', text: 'Drag the blade to swing it. The faster you drag, the harder the swing, so you can see how your blade reacts.' },
   ignite: { name: 'Ignite and turn off', text: 'Lights the blade, or puts it out. Use it to see how your ignition and retraction look. Key: Space.' },
+  'play-all': { name: 'Play all', text: 'Plays everything this blade does, one after another: how it comes on, swings and turns, every hit and lockup, and how it goes out. The words over the blade say what you see. Press again to stop.' },
+  pause: { name: 'Pause', text: 'Holds the blade still, sound included, until you press it again. Good when the flicker is too much, or to look closely. You can go on changing the blade. Ignite, or any effect, starts it again.' },
   swing: { name: 'Swing', text: 'Swings the blade once. Good to see blades that change when you move them. Not every blade does.' },
   tilt: { name: 'Tilt', text: 'Points the blade up for a moment. Some blades change with the angle, such as Duality.' },
   twist: { name: 'Twist', text: 'Turns the hilt in your hand for a moment. Some blades change when you do that.' },
