@@ -150,4 +150,16 @@ for (let seed = 1; seed <= 16; seed++) add('fit', `mixed ${seed}`, [mixed(seed)]
 for (let seed = 101; seed <= 112; seed++) add('check', `mixed unseen ${seed}`, [mixed(seed)]);
 for (let i = 0; i < 4; i++) add('check', `mixed unseen together ${i}`, [0, 1, 2, 3, 4].map((n) => mixed(120 + 5 * i + n)));
 
+// ─── Third round: ignitions and retractions made of parts, which take a pace ───
+const [comes, goes] = [codegen.SIGNATURE_IGNITIONS, codegen.SIGNATURE_RETRACTIONS].map((all) => all.filter((s) => s.paced).map((s) => s.id));
+const inParts = (i, extra) => code(design('', { ignition: comes[i % comes.length], retraction: goes[i % goes.length], ...extra }));
+const at = (name) => ({ ignitionEasing: { type: 'preset', name }, retractionEasing: { type: 'preset', name } });
+const sound = { matchSound: { ignition: true, retraction: true } };
+const PACED = ['ease-in-quad', 'ease-out-quart', 'ease-in-out-cubic'];
+for (let i = 0; i < comes.length; i++) add('fit', `parts ${comes[i]} ${goes[i]}`, [inParts(i)]);
+PACED.forEach((name, row) => add('fit', `parts at ${name}`, [0, 1, 2, 3].map((n) => inParts(4 * row + n, at(name)))));
+for (let i = 0; i < 4; i++) {
+  add('check', `parts unseen ${i}`, [code(design('', { ignition: comes[3 * i], retraction: goes[3 * i + 1], ignitionMs: 900, ...(i % 2 ? at(PACED[i - 1]) : sound) }))]);
+}
+
 export { builds };
