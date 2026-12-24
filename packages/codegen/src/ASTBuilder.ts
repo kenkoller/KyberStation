@@ -92,6 +92,11 @@ interface BladeConfig {
   // is 'built'; see ignitionBuilder.ts
   ignitionSteps?: IgnitionStep[];
   retractionSteps?: IgnitionStep[];
+  // How it gets going, and the curve of 'custom-curve'; see pace.ts
+  ignitionEasing?: Easing;
+  retractionEasing?: Easing;
+  ignitionCurve?: CurvePoints;
+  retractionCurve?: CurvePoints;
   // Lengths that follow the sound font; see soundMatch.ts
   matchSound?: SoundMatch;
   // ── v0.15.x effects priority 5 — Unstable Kylo clash variant ──
@@ -1182,7 +1187,8 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
 // paths stay collocated. Unknown IDs fall through to `TrWipe<ms>` for
 // ignition (hilt → tip) and `TrWipeIn<ms>` for retraction (tip → hilt).
 
-import { ignitionFromID, retractionFromID } from './transitionMap.js';
+import { CUSTOM_CURVE, ignitionFromID, retractionFromID, takesPace } from './transitionMap.js';
+import { readCurve, readPace, type CurvePoints, type Easing, type Pace } from './pace.js';
 import { positionToProffie, clamp01 } from './astBinding.js';
 
 /**
@@ -1222,6 +1228,14 @@ function buildUpDownSelector(config: BladeConfig): StyleNode {
   );
 }
 
+/** The pace one of the design's ignitions (or retractions) runs at, null for an even one. */
+export function paceOf(config: BladeConfig, direction: 'ignition' | 'retraction', id: string): Pace | null {
+  if (id === CUSTOM_CURVE) return readCurve(config[`${direction}Curve`]);
+  const pace = readPace(config[`${direction}Easing`]);
+  const takes = takesPace(id, direction);
+  return takes.any && (takes.bounce || pace?.kind !== 'bounce') ? pace : null;
+}
+
 interface OnOff {
   transition: StyleNode;
   /** Flashes and sparks of the user's own steps, above `InOutTrL`. */
@@ -1235,8 +1249,9 @@ function buildOnOff(config: BladeConfig, direction: 'ignition' | 'retraction'): 
     ? [config.ignition, config.ignitionUp, config.ignitionDown, config.ignitionMs, config.ignitionSteps]
     : [config.retraction, config.retractionUp, config.retractionDown, config.retractionMs, config.retractionSteps];
   const fromID = igniting ? ignitionFromID : retractionFromID;
+  const pace = (choice: string) => paceOf(config, direction, choice);
   const built = usesSteps(config, direction) ? buildSteps(steps, direction, ms) : null;
-  const make = (choice: string) => (choice === BUILT && built ? built.transition : fromID(choice, ms));
+  const make = (choice: string) => (choice === BUILT && built ? built.transition : fromID(choice, ms, pace(choice)));
 
   let transition: StyleNode;
   let layers = built?.layers ?? [];

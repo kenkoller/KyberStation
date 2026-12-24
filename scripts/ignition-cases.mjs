@@ -1,11 +1,19 @@
 // Ignitions and retractions that run as code, for compile-check and
-// preview-check: the signature ones, your own steps, and `matchSound`.
+// preview-check: the signature ones, your own steps, other paces, and `matchSound`.
 const red = { r: 255, g: 40, b: 0 };
 const green = { r: 0, g: 255, b: 90 };
 const step = (kind, start, length, extra = {}) => ({ id: `${kind}-${start}-${extra.from ?? ''}`, kind, start, length, ...extra });
 
 /** The same steps on the way in and out. */
 const own = (...steps) => ({ ignition: 'built', retraction: 'built', ignitionSteps: steps, retractionSteps: steps });
+
+const pace = (name) => ({ ignitionEasing: { type: 'preset', name }, retractionEasing: { type: 'preset', name } });
+/** The same curve on the way in and out. */
+const drawn = (...curve) => ({ ignition: 'custom-curve', retraction: 'custom-curve', ignitionCurve: curve, retractionCurve: curve });
+/** One pair for each way the light can go. */
+const WAYS = [['standard', 'standard'], ['center', 'center'], ['drip-up', 'fadeout'], ['spark', 'drain'], ['swing', 'spaghettify'], ['glitch', 'implode']];
+/** From even at both ends to one that needs steps. */
+const CURVES = [[0.25, 0.1, 0.25, 1], [0.1, 0.9, 0.2, 1], [0, 0.6, 1, 0.4], [1, 0, 0, 1]];
 
 export function ignitionCases({ SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS, IGNITION_STEPS }) {
   // A style that stands still, so any difference comes from the ignition.
@@ -28,5 +36,12 @@ export function ignitionCases({ SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS, IGNI
     ['up and down', { ...own(step('wipe', 0, 80), step('flash', 50, 50, { color: green })), dualModeIgnition: true, ignitionUp: 'built', ignitionDown: 'collision', retractionUp: 'tube-tv', retractionDown: 'built' }],
     ...['standard', 'center', 'spark', 'stutter', 'glitch', 'crackle', 'swing', 'hyperspace', 'flash-fill'].map((ignition, i) =>
       [`matched ${ignition}`, { ignition, retraction: ['standard', 'center', 'fadeout', 'flickerOut', 'drain'][i % 5], matchSound: matched }]),
+    ...['ease-in-quad', 'ease-out-quart', 'ease-in-out-cubic', 'bounce'].flatMap((name) =>
+      WAYS.map(([ignition, retraction]) => [`pace ${name} ${ignition} ${retraction}`, { ignition, retraction, ...pace(name) }])),
+    ...CURVES.map((curve) => [`curve ${curve.join(' ')}`, drawn(...curve)]),
+    ['matched pace', { ...pace('ease-in-out-cubic'), matchSound: matched }],
+    ['matched bounce', { ...pace('bounce'), ignition: 'center', matchSound: matched }],
+    ['matched curve', { ...drawn(...CURVES[3]), matchSound: matched }],
+    ['paces up and down', { ...pace('bounce'), dualModeIgnition: true, ignitionUp: 'standard', ignitionDown: 'spark', retractionUp: 'fadeout', retractionDown: 'center' }],
   ].map(([name, extra]) => [name, { ...still, ...extra }]));
 }

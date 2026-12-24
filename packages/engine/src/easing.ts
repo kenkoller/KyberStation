@@ -56,12 +56,14 @@ export const EASING_PRESETS: Record<string, EasingFunction> = {
   },
 };
 
-/** Create an easing function from config. */
+/** Create an easing function from config. Designs also come from links and files, so a broken one is linear. */
 export function createEasingFunction(config: EasingConfig): EasingFunction {
-  if (config.type === 'preset') {
-    return EASING_PRESETS[config.name] ?? EASING_PRESETS.linear;
+  if (config?.type === 'preset') {
+    return Object.hasOwn(EASING_PRESETS, config.name) ? EASING_PRESETS[config.name] : EASING_PRESETS.linear;
   }
-  const [x1, y1, x2, y2] = config.controlPoints;
+  const points = config?.controlPoints;
+  if (!Array.isArray(points) || points.length !== 4 || !points.every(Number.isFinite)) return EASING_PRESETS.linear;
+  const [x1, y1, x2, y2] = points;
   return cubicBezier(x1, y1, x2, y2);
 }
 
