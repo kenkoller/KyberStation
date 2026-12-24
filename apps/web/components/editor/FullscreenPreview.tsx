@@ -24,8 +24,8 @@ const EFFECTS = [
   { type: 'clash',     label: 'Clash',  key: 'C', shortKey: 'C' },
   { type: 'blast',     label: 'Blast',  key: 'B', shortKey: 'B' },
   { type: 'stab',      label: 'Stab',   key: 'S', shortKey: 'S' },
-  { type: 'lockup',    label: 'Lock',   key: 'L', shortKey: 'L' },
-  { type: 'lightning', label: 'Ltng',   key: 'N', shortKey: 'N' },
+  { type: 'lockup',    label: 'Lockup',   key: 'L', shortKey: 'L' },
+  { type: 'lightning', label: 'Lightning',   key: 'N', shortKey: 'N' },
   { type: 'drag',      label: 'Drag',   key: 'D', shortKey: 'D' },
   { type: 'melt',      label: 'Melt',   key: 'M', shortKey: 'M' },
   { type: 'force',     label: 'Force',  key: 'F', shortKey: 'F' },
@@ -186,7 +186,7 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
 
         <div className="flex items-center gap-3 flex-wrap justify-center">
           {/* Effect trigger buttons */}
-          <div className="flex items-center gap-1 bg-black/70 backdrop-blur-sm border border-cyan-900/50 rounded-lg px-2 py-1.5 shadow-lg shadow-black/60">
+          <div className="flex flex-wrap items-center justify-center gap-1 bg-black/70 backdrop-blur-sm border border-cyan-900/50 rounded-lg px-2 py-1.5 shadow-lg shadow-black/60">
             {EFFECTS.map((ef, i) => (
               <button
                 key={ef.type}
@@ -195,7 +195,7 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
                 title={`${ef.label} (${ef.shortKey})`}
                 aria-label={`Trigger ${ef.label} effect`}
                 className={[
-                  'relative w-10 h-8 rounded text-ui-xs font-bold tracking-wider',
+                  'relative min-w-10 h-8 px-1.5 rounded text-ui-xs font-bold tracking-wider',
                   'border transition-all duration-100 active:scale-90',
                   i > 0 && i % 3 === 0 ? 'ml-1.5' : '',
                   isOn
@@ -297,8 +297,8 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
         </div>
 
         {/* Keyboard hint */}
-        <p className="text-cyan-900 text-ui-xs font-mono tracking-widest mt-0.5 select-none">
-          ESC · EXIT &nbsp;|&nbsp; O · ROTATE &nbsp;|&nbsp; C B S L N D M F · EFFECTS
+        <p className="text-cyan-300 text-ui-xs mt-0.5 select-none [@media(pointer:coarse)]:hidden">
+          Keys: Esc leaves, O turns the blade, C B S L N D M F set off the effects
         </p>
       </div>
     </div>
