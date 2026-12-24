@@ -67,5 +67,9 @@ describe('Hardware page', () => {
     // The shape is for the preview only.
     fireEvent.click(screen.getByRole('radio', { name: /Staff/ }));
     expect(line()).toContain('128 LEDs');
+    // Another design comes with its own number, for the preview.
+    fireEvent.click(screen.getByRole('button', { name: 'Preview with 128' }));
+    expect(useBladeStore.getState().config.ledCount).toBe(128);
+    expect(line()).not.toContain('previewed with');
   });
 });

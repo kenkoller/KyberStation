@@ -679,6 +679,15 @@ export function getDeliverability(
   target: BoardId,
   ctx?: DeliverabilityContext,
 ): DeliverabilityReport {
+  const report = everyKnob(config, target, ctx);
+  return { ...report, knobs: withoutUnused(report.knobs) };
+}
+
+/** Preview-only settings are bad news or no news: never list them as carried over. */
+const withoutUnused = (knobs: KnobDeliverability[]) =>
+  knobs.filter((k) => k.knob !== 'previewOnly' || k.capability !== 'deliverable');
+
+function everyKnob(config: BladeConfig, target: BoardId, ctx?: DeliverabilityContext): DeliverabilityReport {
   const table: KnobTable = { ...getKnobTable(target, config, ctx) };
   if (target !== 'cfx' && target !== 'golden_harvest') table.previewOnly = leftInEditor(config);
   const knobs: KnobDeliverability[] = ALL_KNOBS.map((knob) => ({
@@ -809,7 +818,7 @@ export function getBundleDeliverability(
   if (configs.length <= 1) {
     return getDeliverability(configs[0] ?? BUNDLE_FALLBACK_CONFIG, target, ctx);
   }
-  const reports = configs.map((c) => getDeliverability(c, target, ctx));
+  const reports = configs.map((c) => everyKnob(c, target, ctx));
   const knobs: KnobDeliverability[] = ALL_KNOBS.map((knob, i) => {
     const entries = reports.map((r) => r.knobs[i]!);
     const worst = entries.reduce((a, b) =>
@@ -828,7 +837,7 @@ export function getBundleDeliverability(
     for (const k of customizedKnobs(c)) customized.add(k);
   }
   const overall = computeOverall(target, knobs);
-  return { target, overall, knobs, summary: formatSummary(target, overall, knobs, customized) };
+  return { target, overall, knobs: withoutUnused(knobs), summary: formatSummary(target, overall, knobs, customized) };
 }
 
 // ─── Runtime-preset fidelity badge (CardWriter, custom-styles mode) ───

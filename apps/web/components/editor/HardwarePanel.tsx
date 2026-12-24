@@ -361,6 +361,14 @@ export function HardwarePanel(): JSX.Element {
             ) : (
               'Pick a length or type a number to change it.'
             )}
+            {ledCount !== exportedLeds && (
+              <>
+                {' '}This design is previewed with <span className="font-mono">{ledCount}</span>.{' '}
+                <button type="button" onClick={() => updateConfig({ ledCount: exportedLeds })} className="min-h-[24px] underline text-accent">
+                  Preview with {exportedLeds}
+                </button>
+              </>
+            )}
           </>
         ) : saber?.hardwareProfileId ? (
           'Your pasted config.h sets the number of LEDs on the saber. Here it only changes the preview.'

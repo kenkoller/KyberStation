@@ -331,7 +331,18 @@ describe('getBundleDeliverability', () => {
 
   it('empty bundle falls back to a default config instead of throwing', () => {
     const report = getBundleDeliverability([], 'proffie_runtime');
-    expect(report.knobs).toHaveLength(25);
+    expect(report.knobs).toHaveLength(24);
+  });
+
+  it('names preview-only settings when a preset has them, and says nothing otherwise', () => {
+    const plain = defaultConfig();
+    const eased = { ...plain, ignitionEasing: { type: 'preset', name: 'bounce' } } as BladeConfig;
+    const line = (configs: BladeConfig[]) => getBundleDeliverability(configs, 'proffie').knobs.find((k) => k.knob === 'previewOnly');
+    expect(line([plain, plain])).toBeUndefined();
+    expect(line([plain, eased])).toMatchObject({
+      capability: 'dropped-silently',
+      reason: '1 of 2 presets: No saber gets these yet: ignition easing.',
+    });
   });
 
   it('says a swing reaction needs a compiled file', () => {
