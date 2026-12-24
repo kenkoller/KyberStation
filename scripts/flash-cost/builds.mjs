@@ -21,6 +21,10 @@ const { COMPOSITION_CASES } = await import('../composition-cases.mjs');
 const { TUNING_CASES } = await import('../tuning-cases.mjs');
 const { STYLE_SLIDER_CASES } = await import('../style-slider-cases.mjs');
 const { routeCases } = await import('../route-cases.mjs');
+const { ignitionCases } = await import('../ignition-cases.mjs');
+const { phaseCases } = await import('../phase-cases.mjs');
+const { effectLookCases } = await import('../effect-look-cases.mjs');
+const { mixedDesign } = await import('../mixed-cases.mjs');
 const { defineName, formatDefine } = await import(pathToFileURL(join(root, 'apps/web/lib/propDefineCatalog.ts')).href);
 const { PROP_FILES, resolveProp } = await import(pathToFileURL(join(root, 'apps/web/lib/propFiles.ts')).href);
 
@@ -131,5 +135,19 @@ for (const d of [design('style stable'), ...several([...styles, ...swings, ...ad
 [1, 1, 1, 4, 7].forEach((count, i) => add('check', `edit unseen ${i}`, several(unseen, count).map(edit)));
 // Far bigger than anything in the fit.
 [25, 45].forEach((count) => add('check', `unseen big ${count}`, several(unseen, count).map(code)));
+
+// ─── Second round: ignitions, paces, effect looks, phases ───
+// Several designs per build, so each new template is seen next to others.
+// A screen in the hilt. It adds the same on every chassis.
+add('base', 'define ENABLE_SSD1306', EMPTY, { prop: 'fett263', switches: ['ENABLE_SSD1306'] });
+const newer = [...group('turning', ignitionCases(codegen)), ...group('look', effectLookCases('default')), ...group('phase', phaseCases(codegen, BASE))];
+const STEP = 4;
+for (let i = 0; i < Math.ceil(newer.length / STEP); i++) {
+  add('fit', `newer ${i}`, newer.filter((_, at) => at % Math.ceil(newer.length / STEP) === i).map(code));
+}
+const mixed = (seed) => code([`mixed ${seed}`, mixedDesign(codegen, Object.keys(STYLE_REGISTRY), BASE, seed)]);
+for (let seed = 1; seed <= 16; seed++) add('fit', `mixed ${seed}`, [mixed(seed)]);
+for (let seed = 101; seed <= 112; seed++) add('check', `mixed unseen ${seed}`, [mixed(seed)]);
+for (let i = 0; i < 4; i++) add('check', `mixed unseen together ${i}`, [0, 1, 2, 3, 4].map((n) => mixed(120 + 5 * i + n)));
 
 export { builds };

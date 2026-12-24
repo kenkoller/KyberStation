@@ -10,6 +10,7 @@ import { sentence } from '@/lib/composition';
 import { costOfDesigns, costOfPart, firmwareSpace, kilobytes, routesOf, withoutLayer, withoutReaction, withoutRoute } from '@/lib/firmwareCost';
 import { BATTERY_DERATING, BOARD_IDLE_MA, BOARD_MAX_MA, MA_PER_CHANNEL } from '@/lib/powerDraw';
 import { getParameter } from '@/lib/parameterGroups';
+import { phaseTabs, removePhase } from '@/lib/phases';
 import { driverName } from '@/lib/routing';
 import { queuedDesigns } from '@/lib/saberPaths';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -66,22 +67,24 @@ function FirmwareSpace() {
   const { boardId } = useBoardProfile();
 
   const hardwareProfileId = profile?.hardwareProfileId;
+  const screen = profile?.hasScreen;
   const boardName = profile?.boardType ?? (boardId === 'proffie-v2.2' ? 'Proffie V2' : undefined);
   const queued = useMemo(() => queuedDesigns(profile, presetList), [profile, presetList]);
   const listed = queued !== null;
   const entries = queued ?? NONE;
   const space = useMemo(
-    () => firmwareSpace(listed ? entries.map((e) => e.config) : [config], config, { hardwareProfileId, boardName }, editMode),
-    [listed, entries, config, hardwareProfileId, boardName, editMode],
+    () => firmwareSpace(listed ? entries.map((e) => e.config) : [config], config, { hardwareProfileId, boardName, screen }, editMode),
+    [listed, entries, config, hardwareProfileId, boardName, screen, editMode],
   );
   const parts = useMemo(() => {
     if (config.importedRawCode) return [];
     const layers = config.layers ?? [];
     const reactions = config.reactions ?? [];
     const routes = routesOf(config);
-    const bare = { ...config, layers: undefined, reactions: undefined, modulation: undefined };
+    const bare = { ...config, layers: undefined, reactions: undefined, modulation: undefined, phases: undefined };
     return [
       { name: `${getBladeStyle(config.style)?.label ?? config.style}, with its clashes and ignition`, value: costOfDesigns([bare], editMode) },
+      ...phaseTabs(config).flatMap((phase, i) => (phase.current ? [] : [{ name: `Phase: ${phase.name}`, value: costOfPart(config, removePhase(config, i), editMode) }])),
       ...layers.map((l) => ({ name: `Layer: ${l.kind === 'style' ? getBladeStyle(l.style ?? 'stable')?.label ?? l.style : 'color'}`, value: costOfPart(config, withoutLayer(config, l.id), editMode) })),
       ...reactions.map((r) => ({ name: `Reaction: ${sentence(r)}`, value: costOfPart(config, withoutReaction(config, r.id), editMode) })),
       ...routes.map((b) => ({ name: `Route: ${driverName(b)} to ${getParameter(b.target)?.displayName ?? b.target}`, value: costOfPart(config, withoutRoute(config, b.id), editMode) })),

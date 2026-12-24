@@ -46,6 +46,8 @@ export interface Chassis {
   hardwareProfileId?: string;
   /** The board name of a saber profile, such as `Proffie V2`. */
   boardName?: string;
+  /** The hilt has a screen. */
+  screen?: boolean;
 }
 
 export interface FirmwareSpace {
@@ -66,7 +68,7 @@ export function firmwareSpace(designs: readonly BladeConfig[], current: BladeCon
   const profile = chassis.hardwareProfileId ? hardwareProfileById(chassis.hardwareProfileId) : undefined;
   const boardV2 = profile ? profile.boardId === 'proffieboard-v2' : /V2|Lite|Clone/.test(chassis.boardName ?? '');
   const { prop } = resolveProp(propChoice(current), profile);
-  const defines = propOptions(propChoice(current), profile, editMode).fett263Defines ?? [];
+  const defines = propOptions({ ...propChoice(current), screen: chassis.screen }, profile, editMode).fett263Defines ?? [];
   // Without a chassis the export takes the stock board's settings.
   const base = flashBase({ profileId: profile?.id, propId: prop?.id, defines, boardV2 });
   const limit = flashLimit(boardV2);

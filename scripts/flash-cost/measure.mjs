@@ -1,17 +1,19 @@
 // Builds every firmware in builds.mjs with the real toolchain and notes its size.
 //
-//   PROFFIEOS_SRC=$HOME/ProffieOS node scripts/flash-cost/measure.mjs <work-dir>
+//   PROFFIEOS_SRC=$HOME/ProffieOS node scripts/flash-cost/measure.mjs <work-dir> [ids]
 //
 // Needs built packages and arduino-cli with the proffieboard:stm32l4 core.
 // One build at a time, about 10 s each. Stops and resumes: finished builds are
 // kept in <work-dir>/sizes.jsonl. Then run fit.mjs on the same folder.
+// `ids` is a pattern: only builds it matches, to add some to sizes.json.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { builds } from './builds.mjs';
 
 const work = resolve(process.argv[2] ?? '');
-if (!process.argv[2]) throw new Error('usage: measure.mjs <work-dir>');
+if (!process.argv[2]) throw new Error('usage: measure.mjs <work-dir> [ids]');
+const wanted = new RegExp(process.argv[3] ?? '');
 mkdirSync(work, { recursive: true });
 const sketch = join(work, 'ProffieOS');
 if (!existsSync(sketch)) {
@@ -25,7 +27,7 @@ const log = join(work, 'sizes.jsonl');
 const done = new Set(existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l).id) : []);
 const start = Date.now();
 for (const [i, { use, id, designs, config }] of builds.entries()) {
-  if (done.has(id)) continue;
+  if (done.has(id) || !wanted.test(id)) continue;
   writeFileSync(join(sketch, 'config/kyberstation.h'), config);
   const v2 = config.includes('proffieboard_v2_config.h');
   const board = v2 ? 'ProffieboardV2-L433CC:dosfs=sdspi' : 'ProffieboardV3-L452RE:dosfs=sdmmc1';

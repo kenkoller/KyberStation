@@ -2,10 +2,11 @@
 // packages/codegen/src/flashCostModel.ts, and prints how far off the model is
 // on the builds it never used.
 //
-//   node scripts/flash-cost/fit.mjs [<work-dir>]
+//   node scripts/flash-cost/fit.mjs [<work-dir> ...]
 //
 // Without a folder it reads scripts/flash-cost/sizes.json, the measurements
-// the model in the repository was made from. With one it writes that file too.
+// the model in the repository was made from. With one it adds what is in there
+// to that file, in place of older measurements of the same builds.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,25 +18,26 @@ const { codeTemplate, flashParts } = await import(join(root, 'packages/codegen/d
 
 // ─── Measurements: the styles are kept as counts of their templates ───
 const store = join(here, 'sizes.json');
-let builds;
-if (process.argv[2]) {
-  builds = readFileSync(join(resolve(process.argv[2]), 'sizes.jsonl'), 'utf8').trim().split('\n').map((line) => {
+let builds = existsSync(store) ? JSON.parse(readFileSync(store, 'utf8')) : [];
+const folders = process.argv.slice(2);
+if (folders.length > 0) {
+  const found = folders.flatMap((folder) => readFileSync(join(resolve(folder), 'sizes.jsonl'), 'utf8').trim().split('\n')).map((line) => {
     const { use, id, bytes, codes } = JSON.parse(line);
     const { styles, uses } = flashParts(use === 'base' ? [] : codes);
     return { use, id, bytes, styles, uses: Object.fromEntries(uses) };
   });
+  const again = new Set(found.map((b) => b.id));
+  builds = [...builds.filter((b) => !again.has(b.id)), ...found];
   writeFileSync(store, `[\n${builds.map((b) => JSON.stringify(b)).join(',\n')}\n]\n`);
-} else {
-  if (!existsSync(store)) throw new Error('usage: fit.mjs <work-dir of measure.mjs>');
-  builds = JSON.parse(readFileSync(store, 'utf8'));
 }
+if (builds.length === 0) throw new Error('usage: fit.mjs <work-dir of measure.mjs>');
 const sizeOf = (id) => builds.find((b) => b.id === id)?.bytes ?? 0;
 // The prop file alone, and what each of its switches adds to that.
 const props = Object.fromEntries(builds.filter((b) => /^prop /.test(b.id)).map((b) => {
   const id = b.id.slice(5);
   return [id, sizeOf(`plain ${id}`) || b.bytes];
 }));
-const PROP_OF = { FETT263: 'fett263', SA22C: 'sa22c', GESTURE: 'sa22c', VOLUME: 'sa22c', CAIWYN: 'caiwyn' };
+const PROP_OF = { FETT263: 'fett263', ENABLE: 'fett263', SA22C: 'sa22c', GESTURE: 'sa22c', VOLUME: 'sa22c', CAIWYN: 'caiwyn' };
 const switches = {};
 for (const b of builds) {
   const [, define, needed] = /^define (\S+)(?: after (\S+))?$/.exec(b.id) ?? [];

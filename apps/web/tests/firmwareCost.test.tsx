@@ -8,6 +8,7 @@ import { CostPage } from '@/components/editor/output/CostPage';
 import { costOfDesigns, firmwareSpace, kilobytes, routesOf, withoutLayer, withoutReaction, withoutRoute } from '@/lib/firmwareCost';
 import { addConfigToQueue } from '@/lib/addToQueue';
 import { newReaction } from '@/lib/composition';
+import { PHASE_SETS, phaseTabs, withPhaseSet } from '@/lib/phases';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 
@@ -48,6 +49,14 @@ describe('firmware space', () => {
       .toBeGreaterThan(firmwareSpace([DEFAULT_CONFIG], DEFAULT_CONFIG, chassis).base + 5_000);
   });
 
+  it('counts a screen in the hilt', () => {
+    const base = (chassis: Parameters<typeof firmwareSpace>[2]) => firmwareSpace([DEFAULT_CONFIG], DEFAULT_CONFIG, chassis).base;
+    expect(base({ screen: true })).toBeGreaterThan(base({}) + 5_000);
+    // This one comes with a screen.
+    const own = { hardwareProfileId: 'sabertrio-standard' };
+    expect(base({ ...own, screen: true })).toBe(base(own));
+  });
+
   it('writes sizes short', () => {
     expect([kilobytes(20), kilobytes(640), kilobytes(12_400)]).toEqual(['0 KB', '0.6 KB', '12 KB']);
   });
@@ -75,6 +84,15 @@ describe('What it costs', () => {
     expect(screen.getByText(/^Your preset list of 2/)).toBeTruthy();
     expect(screen.getByLabelText('Presets by firmware space').children).toHaveLength(2);
     useSaberProfileStore.setState({ profiles: [], activeProfileId: null });
+  });
+
+  it('gives each other phase its own row', () => {
+    useBladeStore.setState({ config: withPhaseSet({ ...DEFAULT_CONFIG }, PHASE_SETS[0]!) });
+    render(<CostPage />);
+    const rows = [...screen.getByLabelText('Parts of this design by firmware space').children].map((row) => row.textContent!);
+    const others = phaseTabs(useBladeStore.getState().config).filter((t) => !t.current);
+    expect(rows.filter((r) => r.startsWith('Phase: '))).toHaveLength(others.length);
+    for (const row of rows) expect(row).toMatch(/[1-9]\d*(\.\d)? KB$|0\.[1-9] KB$/);
   });
 
   it('gives firmware, battery and card, with the margin and what is assumed', async () => {
