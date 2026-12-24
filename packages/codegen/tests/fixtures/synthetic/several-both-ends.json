@@ -1,0 +1,187 @@
+{
+  "baseColor": {
+    "b": 10,
+    "g": 34,
+    "r": 70
+  },
+  "blastColor": {
+    "b": 150,
+    "g": 220,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 70,
+    "g": 170,
+    "r": 255
+  },
+  "colorFlickerDepth": 35,
+  "colorFlickerRate": 35,
+  "gradientEnd": {
+    "b": 40,
+    "g": 110,
+    "r": 190
+  },
+  "ignition": "standard",
+  "ignitionMs": 1300,
+  "layers": [
+    {
+      "color": {
+        "b": 0,
+        "g": 90,
+        "r": 255
+      },
+      "from": 81,
+      "id": "flame",
+      "kind": "color",
+      "softness": 6,
+      "strength": 100,
+      "to": 100
+    },
+    {
+      "color": {
+        "b": 110,
+        "g": 215,
+        "r": 255
+      },
+      "from": 85,
+      "id": "core",
+      "kind": "color",
+      "softness": 6,
+      "strength": 100,
+      "to": 95
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 30,
+    "g": 150,
+    "r": 255
+  },
+  "name": "Candle at Both Ends",
+  "otherBlades": {
+    "own": [
+      {
+        "look": {
+          "baseColor": {
+            "b": 10,
+            "g": 34,
+            "r": 70
+          },
+          "blastColor": {
+            "b": 150,
+            "g": 220,
+            "r": 255
+          },
+          "clashColor": {
+            "b": 70,
+            "g": 170,
+            "r": 255
+          },
+          "colorFlickerDepth": 35,
+          "colorFlickerRate": 35,
+          "gradientEnd": {
+            "b": 40,
+            "g": 110,
+            "r": 190
+          },
+          "ignition": "standard",
+          "ignitionMs": 1300,
+          "layers": [
+            {
+              "color": {
+                "b": 0,
+                "g": 0,
+                "r": 0
+              },
+              "from": 50,
+              "id": "burned",
+              "kind": "color",
+              "softness": 1,
+              "strength": 100,
+              "to": 100
+            },
+            {
+              "color": {
+                "b": 0,
+                "g": 90,
+                "r": 255
+              },
+              "from": 31,
+              "id": "flame",
+              "kind": "color",
+              "softness": 6,
+              "strength": 100,
+              "to": 50
+            },
+            {
+              "color": {
+                "b": 110,
+                "g": 215,
+                "r": 255
+              },
+              "from": 35,
+              "id": "core",
+              "kind": "color",
+              "softness": 6,
+              "strength": 100,
+              "to": 45
+            }
+          ],
+          "lockupColor": {
+            "b": 30,
+            "g": 150,
+            "r": 255
+          },
+          "reactions": [
+            {
+              "amount": 240,
+              "at": 42,
+              "color": {
+                "b": 0,
+                "g": 10,
+                "r": 60
+              },
+              "do": "flicker",
+              "fadeMs": 300,
+              "gradual": true,
+              "holdMs": 0,
+              "id": "flutter",
+              "place": "spot",
+              "size": 40,
+              "strength": 85,
+              "when": "swing"
+            }
+          ],
+          "retraction": "smoulder",
+          "retractionMs": 1200,
+          "shimmer": 0,
+          "style": "gradient"
+        }
+      }
+    ]
+  },
+  "reactions": [
+    {
+      "amount": 240,
+      "at": 92,
+      "color": {
+        "b": 0,
+        "g": 10,
+        "r": 60
+      },
+      "do": "flicker",
+      "fadeMs": 300,
+      "gradual": true,
+      "holdMs": 0,
+      "id": "flutter",
+      "place": "spot",
+      "size": 40,
+      "strength": 85,
+      "when": "swing"
+    }
+  ],
+  "retraction": "smoulder",
+  "retractionMs": 1200,
+  "shimmer": 0,
+  "style": "gradient"
+}

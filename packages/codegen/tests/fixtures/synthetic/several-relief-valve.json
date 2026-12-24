@@ -1,0 +1,93 @@
+{
+  "baseColor": {
+    "b": 255,
+    "g": 170,
+    "r": 120
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 80,
+    "g": 180,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 255,
+    "g": 220,
+    "r": 200
+  },
+  "ignition": "overpressure",
+  "ignitionMs": 900,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 60,
+    "g": 160,
+    "r": 255
+  },
+  "name": "Relief Valve",
+  "otherBlades": {
+    "own": [
+      {
+        "look": {
+          "baseColor": {
+            "b": 0,
+            "g": 14,
+            "r": 70
+          },
+          "blastColor": {
+            "b": 60,
+            "g": 150,
+            "r": 255
+          },
+          "clashColor": {
+            "b": 100,
+            "g": 200,
+            "r": 255
+          },
+          "gradientEnd": {
+            "b": 0,
+            "g": 14,
+            "r": 70
+          },
+          "ignition": "standard",
+          "ignitionMs": 300,
+          "lockupColor": {
+            "b": 0,
+            "g": 120,
+            "r": 255
+          },
+          "reactions": [
+            {
+              "at": 50,
+              "color": {
+                "b": 0,
+                "g": 110,
+                "r": 255
+              },
+              "do": "style",
+              "fadeMs": 900,
+              "holdMs": 700,
+              "id": "steam",
+              "place": "all",
+              "size": 40,
+              "strength": 100,
+              "style": "fire",
+              "when": "clash"
+            }
+          ],
+          "retraction": "fadeout",
+          "retractionMs": 900,
+          "shimmer": 0,
+          "style": "gradient"
+        }
+      }
+    ]
+  },
+  "retraction": "standard",
+  "retractionMs": 700,
+  "shimmer": 0,
+  "style": "gradient"
+}
