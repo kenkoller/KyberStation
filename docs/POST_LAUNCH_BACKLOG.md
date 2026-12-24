@@ -34,7 +34,7 @@ Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-12.m
 | **No profile for a plain Proffieboard V2** | S | Owners paste their own `config.h`. |
 | **Smooth swing fonts with `lswing`/`hswing`** | S | Their settings live in `font_config.txt`, which we don't write. |
 | **Colors in phases, Force and swing looks** | S | They can't be changed in Edit Mode on the saber. |
-| **Remove what nothing uses** | S | `PresetGallery`, `GalleryMarquee`, `CommunityGallery`, `PresetBrowser`, `CanvasToolbar`, `EasingCurvePreview`, `ColumnGrid`, `useResponsiveColumns`. |
+| **Remove what nothing uses** | S | `PresetGallery`, `GalleryMarquee`, `CommunityGallery`, `CanvasToolbar`, `EasingCurvePreview`, `ColumnGrid`, `useResponsiveColumns`. |
 | **Decisions for Ken** | — | Is 5 A the right power limit (the maker names none)? Keep `OLEDPreview`, and the board profiles only Xenopixel uses? Jedi and Sith badges on pop culture presets? Is "Universal Saber Style Engine" too much? Four showcase names end in symbols. |
 | **Closer matches for older ignitions and retractions** | S–M | Some are simpler on the saber than in the preview. The reference in the app lists which. |
 | **Darksaber as a card preset** | S | White covers about half the blade, by comparison with ProffieOS's code; not seen on a saber. Its verb has three color stops, so the choice is this or a plain dark blade. Needs Ken's pick. |

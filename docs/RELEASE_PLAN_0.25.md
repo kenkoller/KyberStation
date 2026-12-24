@@ -30,7 +30,7 @@ Written 2026-12-24. Every note Ken sent, numbered, with what we found and what g
 | 19 | The Effect looks icon isn't blue | An emoji the browser colors itself | Same drawn icons for all | Site |
 | 20 | Glow above "Try it now" is cut off | A box around it clips the glow | Fixed there and wherever else a box clips a blade | Blade |
 | 21 | Help mode: explain nearly everything | "?" buttons on some controls | A Help switch: point at anything to see what it does | Simple + help |
-| 22 | Is "web flashing has a known problem" still true? Check all claims | Half: nobody has confirmed it on a saber, but the problem dates from when we wrote the wrong file | True, calmer wording; last step made the same as dfu-util's; then one bench test | Flash, Site |
+| 22 | Is "web flashing has a known problem" still true? Check all claims | No: it worked on a saber on 2026-04-20, and the "problem" was a wrong file | Wording corrected everywhere; backup first; last step made the same as dfu-util's; one bench test still to do | Flash, Site |
 | 23 | Features page: glow doesn't follow the blade, black box behind it | | Glow follows the light; no box | Blade |
 | 24 | Gallery: filters and more blades at once, no "See all" step | Shelves first, filters only after a click | One page with filters from the start | Site |
 | 25 | No fixed preset number | Several places | Removed | Site |
