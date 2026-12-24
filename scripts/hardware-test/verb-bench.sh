@@ -8,6 +8,11 @@
 # the preset the saber is on, and puts the old style back when it ends, however
 # it ends.
 #
+# Firmware that shows the SD card to the computer (KyberStation's does) can't
+# save a style while the card is mounted there: it answers "SD card is busy".
+# Eject the card first, or write the verbs to the card's presets.ini and
+# presets.tmp instead (bench-logs/verb-bench-2026-12-23.md did that).
+#
 #   scripts/hardware-test/verb-bench.sh            # all verbs
 #   scripts/hardware-test/verb-bench.sh fire       # only names containing "fire"
 #   DRY_RUN=1 scripts/hardware-test/verb-bench.sh  # print the commands, send nothing
@@ -30,7 +35,7 @@ LIST="$(node "$HERE/verb-bench-list.mjs")" || { echo "Could not build the verb l
 
 if [ -z "${DRY_RUN:-}" ]; then
   # First STYLE= line is blade 1. Without it there is nothing to put back, so stop.
-  OLD="$(RX_TIMEOUT=2 "$SERIAL" show_current_preset | tr -d '\r' | sed -n 's/^STYLE=//p' | head -1)"
+  OLD="$(RX_TIMEOUT=2 "$SERIAL" show_current_preset | tr -d '\r' | sed -En 's/^STYLE1?=//p' | head -1)"
   if [ -z "$OLD" ]; then
     echo "Could not read the current preset's style (is the saber plugged in and booted?). Nothing was changed." >&2
     exit 1

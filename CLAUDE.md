@@ -352,13 +352,13 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 
 **Hardware delivery status:**
 - **Cause of every failed custom flash:** we wrote `ProffieOS.ino.iap`, which has no boot block, to `0x08000000`. Use the `.dfu` via `scripts/hardware-test/prepare-image.sh` / `safe-flash.sh`. **Confirmed on both bench boards 2026-12-23.** Older notes about a vendor lock, BFB2, or bank-by-bank flashing are wrong.
-- **V3.9-BT** ("gray board", 89sabers, bench saber): custom firmware works (2026-12-23, 11 presets in the hilt). Its card also holds a 20-preset runtime deck for the factory firmware. The factory firmware accepts all eight runtime verbs (2026-05-17); nobody has compared each with its preview. Recovery: `scripts/hardware-test/restore-factory.sh`.
+- **V3.9-BT** ("gray board", 89sabers, bench saber): custom firmware works (2026-12-23, 11 presets in the hilt). Its card also holds a 20-preset runtime deck for the factory firmware. The factory firmware accepts all eight runtime verbs (2026-05-17); seven were compared with the app's description in the hilt on 2026-12-23 and matched (`scripts/hardware-test/bench-logs/verb-bench-2026-12-23.md`; `scripts/preview-check/run.sh verb` does it against ProffieOS). Recovery: `scripts/hardware-test/restore-factory.sh`.
 - **V3.9 non-BT** ("blackboard"): works. Runs KyberStation firmware as of 2026-12-23 (11 presets, all seven motion styles, tried with a blade). Its audio dropouts came from its SD card (3 of 24 light-ups; 0 of 24 with the gray board's card, same firmware). `proffie-serial.sh RebootDFU` enters DFU without buttons.
 - **Stock Hubbe boards:** untested. The first `config.h` confirmed on a saber was the blackboard's.
 
 **Tests:** 9,973 on 2026-12-22, all green (web 4,018 · codegen 3,720 · engine 1,338 · template-eval 280 · boards 278 · presets 138 · hardware-profiles 126 · sound 75). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 455 presets, 40 blade styles, 22 effects, 30 themes.
 
-**Open, in priority order** (full list: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): compare each runtime verb with its preview; web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
+**Open, in priority order** (full list: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
 
 ---
 
