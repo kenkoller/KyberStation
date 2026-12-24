@@ -180,7 +180,7 @@ export function CommunityGallery() {
 
       // Branch 3: hardcoded placeholder (final fallback)
       setGallery(PLACEHOLDER_STYLES);
-      setError(`Showing offline samples — ${fetchMessage}`);
+      setError(`Showing offline samples. ${fetchMessage}`);
       setLoading(false);
     }
   }, []);

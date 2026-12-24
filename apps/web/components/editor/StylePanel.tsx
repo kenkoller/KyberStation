@@ -112,7 +112,7 @@ export function StylePanel() {
           defaultOpen={true}
           persistKey="StylePanel.style-parameters"
           headerAccessory={
-            <HelpTooltip text="Fine-tune the selected style's behavior. These sliders are specific to the current style — switching styles may show different parameters." />
+            <HelpTooltip text="Sliders for the style you picked. Another style has other sliders." />
           }
         >
           <div className="space-y-2 bg-bg-surface rounded-panel p-2 border border-border-subtle">
@@ -136,7 +136,7 @@ export function StylePanel() {
         defaultOpen={false}
         persistKey="StylePanel.hardware"
         headerAccessory={
-          <HelpTooltip text="LED brightness and count. These should match your physical blade setup for accurate simulation. See also: Blade Hardware panel for topology and strip config, Power Draw for battery estimates." proffie="MaxLedsPerStrip" />
+          <HelpTooltip text="The number and brightness of the LEDs in the preview. Set them to match your blade. The Hardware page has the length, the shape and the battery." proffie="MaxLedsPerStrip" />
         }
       >
         <div className="space-y-2 bg-bg-surface rounded-panel p-2 border border-border-subtle">

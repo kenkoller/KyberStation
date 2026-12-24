@@ -134,7 +134,7 @@ function GeneralView(): JSX.Element {
             General
           </h3>
           <span className="text-ui-xs text-text-muted truncate">
-            Effect-wide settings — Preon flash, Dual-Mode Ignition, log
+            For all effects: flash before ignition, two ignitions, log
           </span>
         </div>
       </header>
@@ -147,7 +147,7 @@ function GeneralView(): JSX.Element {
           persistKey="CombatEffectsColumnB.preon"
           headerAccessory={
             <HelpTooltip
-              text="Preon plays a short colour flash BEFORE ignition — a charging-up moment that builds anticipation. Requires ProffieOS 7.x."
+              text="A short flash of color before the blade lights up, like something charging. Needs ProffieOS 7."
               proffie="TransitionEffectL<TrConcat<TrInstant, <color>, TrFade<ms>>, EFFECT_PREON>"
             />
           }
@@ -170,7 +170,7 @@ function GeneralView(): JSX.Element {
                     htmlFor="general-preon-color"
                     className="text-ui-xs text-text-secondary w-28 shrink-0"
                   >
-                    Flash colour
+                    Flash color
                   </label>
                   <input
                     id="general-preon-color"
@@ -180,7 +180,7 @@ function GeneralView(): JSX.Element {
                     className="w-8 h-6 rounded border border-border-subtle cursor-pointer bg-transparent p-0"
                   />
                   <span className="text-ui-xs text-text-muted">
-                    Falls back to base colour if unset
+                    Uses the base color until you pick one
                   </span>
                 </div>
 
@@ -503,7 +503,7 @@ function EffectView({
           </button>
           {!handlersConnected && (
             <p className="mt-1 text-ui-xs text-text-muted italic">
-              Engine handlers not connected — trigger via keyboard or action bar above.
+              Use the keyboard or the buttons above the blade.
             </p>
           )}
         </div>
@@ -574,7 +574,7 @@ function EffectView({
                     ? `${Math.round(
                         (config[spatial.positionKey] as number) * 100,
                       )}%`
-                    : '—'
+                    : 'none'
                 }
                 inlineAccessory={
                   <button

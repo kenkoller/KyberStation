@@ -16,7 +16,7 @@ import { lerpColor } from '../LEDArray.js';
 export class CandleStyle extends BaseStyle {
   readonly id = 'candle';
   readonly name = 'Candle';
-  readonly description = 'Realistic candle flame — warm gradient with per-pixel noise flicker that intensifies near the tip.';
+  readonly description = 'Realistic candle flame: warm gradient with per-pixel noise flicker that intensifies near the tip.';
 
   getColor(position: number, timeMs: number, _context: StyleContext): RGB {
     const time = timeMs / 1000;

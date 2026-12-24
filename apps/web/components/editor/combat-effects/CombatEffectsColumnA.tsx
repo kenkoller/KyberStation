@@ -198,7 +198,7 @@ export function CombatEffectsColumnA({
                   {effect.sustained && (
                     <span
                       className="shrink-0 text-ui-xs uppercase tracking-wider px-1 rounded text-text-muted border border-border-subtle"
-                      title="Sustained — toggles on/off rather than firing once"
+                      title="Stays on until you press it again"
                     >
                       hold
                     </span>

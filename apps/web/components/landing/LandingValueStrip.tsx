@@ -38,12 +38,12 @@ export function LandingValueStrip() {
         <ValueCell
           index="02 / SIMULATE"
           title="Motion, audio, and real diffusion"
-          detail="Swing, angle, and twist drive the sim. Audio sync pitches the sound font to gesture. Neopixel gamma and WS2812b bias in the preview — not a cartoon."
+          detail="Swing, tilt and twist the blade on screen, with the sounds of your own font. The preview runs the saber's own code and shows colors as real LEDs do."
         />
         <ValueCell
           index="03 / EXPORT"
           title="Honest about what transfers"
-          detail="Proffieboard V3 generated config.h compiles in Arduino IDE. Vendor chassis + runtime presets supported with explicit deliverability gating — KyberStation tells you what will transfer to your saber and what won't before you export."
+          detail="Pick your saber, and KyberStation tells you what will reach it and what won't, before you export. Presets on the SD card or your own firmware, whichever your saber takes."
         />
       </div>
     </section>

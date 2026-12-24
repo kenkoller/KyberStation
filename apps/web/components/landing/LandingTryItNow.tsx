@@ -68,8 +68,8 @@ export function LandingTryItNow() {
             Try it now
           </h2>
           <p className="font-sans text-[15px] md:text-base text-text-secondary leading-relaxed mb-8 md:mb-10">
-            No install. No accounts. No backend. Your browser is the
-            workbench — open the editor, pick a preset, start tweaking.
+            Nothing to install, no account. Open the editor, pick a preset
+            and change it.
           </p>
 
           <Link

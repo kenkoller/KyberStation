@@ -205,7 +205,7 @@ describe('addToQueue', () => {
       vi.advanceTimersByTime(600);
 
       expect(mockToast.warning).toHaveBeenCalledWith(
-        'Queue is getting large — consider removing unused presets',
+        "The queue is getting long. You may want to remove presets you don't need",
       );
 
       vi.useRealTimers();

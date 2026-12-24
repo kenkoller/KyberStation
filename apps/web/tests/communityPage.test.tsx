@@ -18,8 +18,8 @@ import { siteConfig } from '@/lib/siteConfig';
 
 describe('/community page', () => {
   describe('metadata', () => {
-    it('builds a "KyberStation — Community" title', () => {
-      expect(metadata.title).toBe(`${siteConfig.name} — Community`);
+    it('builds a "KyberStation: Community" title', () => {
+      expect(metadata.title).toBe(`${siteConfig.name}: Community`);
     });
 
     it('canonical URL ends in /community', () => {

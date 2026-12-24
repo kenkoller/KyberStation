@@ -304,7 +304,7 @@ export function WorkbenchLayout() {
                 ? 'bg-accent-dim text-accent border-r border-accent-border/40'
                 : 'bg-transparent text-text-muted hover:text-text-secondary border-r border-border-subtle'
             }`}
-            title="2D blade preview (canvas)"
+            title="Blade from the side"
             aria-pressed={!bladeView3D}
           >
             2D
@@ -318,7 +318,7 @@ export function WorkbenchLayout() {
                 ? 'bg-accent-dim text-accent'
                 : 'bg-transparent text-text-muted hover:text-text-secondary'
             }`}
-            title="3D blade preview (Three.js)"
+            title="Blade in 3D"
             aria-pressed={bladeView3D}
           >
             3D
@@ -632,7 +632,7 @@ export function WorkbenchLayout() {
         id: 'edit:save-preset',
         group: 'EDIT',
         title: 'Save current as preset',
-        subtitle: 'Snapshot current design into My Presets',
+        subtitle: 'Save this design to My Presets',
         icon: '⭐',
         run: handleSavePreset,
       },
@@ -659,7 +659,7 @@ export function WorkbenchLayout() {
         id: 'toggle:pause',
         group: 'TOGGLE',
         title: 'Toggle pause',
-        subtitle: 'Freeze blade engine + animations',
+        subtitle: 'Stop the blade where it is',
         kbd: 'Esc',
         icon: '⏸',
         run: () => togglePause('full'),
@@ -1027,7 +1027,7 @@ export function WorkbenchLayout() {
         className="shrink-0 bg-bg-primary flex overflow-hidden"
         style={{ height: section2Height }}
         role="region"
-        aria-label="Blade visualization"
+        aria-label="Your blade"
       >
         {/* W2 swap (2026-04-22): LEFT is now the Inspector, RIGHT is
             the AnalysisRail. The inspector is the heavier edit surface
@@ -1204,7 +1204,7 @@ export function WorkbenchLayout() {
       <div
         className="shrink-0 overflow-y-auto max-h-[200px] border-b border-border-subtle bg-bg-primary"
         role="region"
-        aria-label="Pixel-aligned visualization layers"
+        aria-label="Graphs below the blade"
       >
         <VisualizationStack
           pixelData={pixelBufRef.current}

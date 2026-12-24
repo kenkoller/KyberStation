@@ -1246,7 +1246,7 @@ function CueListView({
                       }}
                       title={isInstant ? 'Runs by itself' : 'Click to change how long it is held, in seconds'}
                     >
-                      {isInstant ? '—' : `${evt.eventDuration.toFixed(2)}s`}
+                      {isInstant ? 'instant' : `${evt.eventDuration.toFixed(2)}s`}
                     </button>
                   )}
                 </td>

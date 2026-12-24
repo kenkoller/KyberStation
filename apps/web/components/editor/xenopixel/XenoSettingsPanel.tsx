@@ -97,7 +97,7 @@ export function XenoSettingsPanel({ settings, onSettingsChange }: XenoSettingsPa
           <span className="text-xs text-[rgb(var(--text-muted))]">LEDs</span>
         </div>
         <p className="text-xs text-[rgb(var(--text-muted))] px-1">
-          Count the number of LEDs in your blade strip. Default is 133 for a standard 36&quot; blade.
+          The number of LEDs in your blade. Xenopixel starts at 133. A 36&quot; blade has 128 to 144, depending on the maker.
         </p>
       </section>
 

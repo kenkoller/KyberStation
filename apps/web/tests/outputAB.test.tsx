@@ -139,7 +139,7 @@ describe('OutputPage', () => {
 describe('ConfigSummary', () => {
   it('lists the open design', () => {
     const html = renderToStaticMarkup(createElement(ConfigSummary));
-    for (const text of ['Configuration Summary', 'Style', 'Topology', 'Base Color', 'Clash Color', 'Ignition', 'Retraction', 'LEDs', 'Board', 'ProffieOS 7.x']) {
+    for (const text of ['Your design in short', 'Style', 'Shape', 'Base Color', 'Clash Color', 'Ignition', 'Retraction', 'LEDs', 'Board', 'ProffieOS 7.x']) {
       expect(html).toContain(text);
     }
   });

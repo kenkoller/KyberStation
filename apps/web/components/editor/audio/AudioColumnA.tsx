@@ -212,8 +212,8 @@ export function AudioColumnA(): JSX.Element {
           <li className="px-3 py-4 text-ui-xs text-text-muted italic text-center">
             {libraryFonts.length === 0
               ? !libraryHandle
-                ? 'No fonts loaded. Open Column B to import a font folder or set a library directory.'
-                : 'No fonts in your library yet — refresh from Column B.'
+                ? 'No fonts yet. On the right you can open one font, or pick the folder with all your fonts.'
+                : 'No fonts found in your library folder yet. Add some, then press Refresh on the right.'
               : `No fonts match "${filter}"`}
           </li>
         )}

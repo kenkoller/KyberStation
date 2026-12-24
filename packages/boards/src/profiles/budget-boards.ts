@@ -25,7 +25,7 @@ const ASTERIA_EFFECTS: BoardProfile['supportedEffects'] = [
 ];
 
 const SOLID_ONLY_STYLES: BoardProfile['supportedStyles'] = [
-  { kyberstationStyle: 'stable', boardStyleName: 'solid', notes: 'Solid color — primary mode' },
+  { kyberstationStyle: 'stable', boardStyleName: 'solid', notes: 'Solid color, the main mode' },
   { kyberstationStyle: 'unstable', boardStyleName: 'solid', notes: 'No unstable mode; mapped to solid' },
   { kyberstationStyle: 'fire', boardStyleName: 'solid', notes: 'No fire effect; mapped to solid' },
   { kyberstationStyle: 'rotoscope', boardStyleName: 'solid', notes: 'No rotoscope; mapped to solid' },
@@ -113,7 +113,7 @@ export const LGT_BASELIT: BoardProfile = {
     hideFeatures: BUDGET_HIDE_ALL,
     disableFeatures: BUDGET_DISABLE_ALL,
     showWarnings: [
-      'LGT Baselit uses in-hilt LEDs, not Neopixel — only color changes are possible.',
+      'LGT Baselit uses in-hilt LEDs, not Neopixel, so only color changes are possible.',
       'This board has no neopixel support. Blade effects and animations are not available.',
     ],
   },
@@ -171,7 +171,7 @@ export const ASTERIA: BoardProfile = {
     hideFeatures: BUDGET_HIDE_ALL,
     disableFeatures: BUDGET_DISABLE_ALL,
     showWarnings: [
-      'Asteria supports basic color and effects only — blade styles are firmware-baked.',
+      'Asteria supports basic color and effects only. The blade styles are built in.',
       'Limited to 6 preset profiles. Color selection uses a fixed palette.',
     ],
   },
@@ -242,7 +242,7 @@ export const DARKWOLF: BoardProfile = {
     hideFeatures: BUDGET_HIDE_ALL,
     disableFeatures: BUDGET_DISABLE_ALL,
     showWarnings: [
-      'Darkwolf uses a Xenopixel-variant board — only color changes are possible.',
+      'Darkwolf uses a Xenopixel-variant board: only color changes are possible.',
       'Effects are firmware-baked and cannot be customized.',
     ],
   },
@@ -334,7 +334,7 @@ export const DAMIENSABER: BoardProfile = {
     hideFeatures: ['layer-compositor', 'oled-preview', 'edit-mode', 'sub-blade'],
     disableFeatures: ['custom-ignition-code', 'custom-transition-code', 'layer-compositing'],
     showWarnings: [
-      'DamienSaber uses a CFX-like configuration — custom code generation is not available.',
+      "DamienSaber uses a CFX-like configuration. KyberStation can't write files for it.",
       'Effect customization is limited to color parameters.',
     ],
   },
@@ -426,7 +426,7 @@ export const VERSO: BoardProfile = {
     hideFeatures: ['layer-compositor', 'oled-preview', 'edit-mode', 'sub-blade', 'code-output'],
     disableFeatures: ['custom-ignition-code', 'custom-transition-code', 'layer-compositing', 'audio-reactive'],
     showWarnings: [
-      'Verso has limited style customization — only predefined blade effects are available.',
+      'Verso has limited style customization: only predefined blade effects are available.',
       'Effect customization is limited to color adjustments.',
     ],
   },
@@ -601,7 +601,7 @@ export const PROFFIE_CLONE: BoardProfile = {
     hideFeatures: [],
     disableFeatures: [],
     showWarnings: [
-      'Proffie Clone boards may have hardware quality variations — verify pin assignments match your specific clone.',
+      'Proffie Clone boards may have hardware quality variations: check that pin assignments match your specific clone.',
     ],
   },
 };
@@ -688,7 +688,7 @@ export const SNPIXEL_V4: BoardProfile = {
     disableFeatures: BUDGET_DISABLE_ALL,
     showWarnings: [
       'SN-Pixel V4 supports Bluetooth app configuration (ForcePark/SN App).',
-      'Blade effects are firmware-built-in — custom code generation is not available.',
+      "Blade effects are built in. KyberStation can't write files for it.",
     ],
   },
 };
@@ -745,7 +745,7 @@ export const S_RGB: BoardProfile = {
     hideFeatures: BUDGET_HIDE_ALL,
     disableFeatures: BUDGET_DISABLE_ALL,
     showWarnings: [
-      'S-RGB is a basic baselit board with in-hilt LEDs — no neopixel support.',
+      "S-RGB is a basic baselit board with in-hilt LEDs and can't run a Neopixel blade.",
       'Only fixed color presets are available. No custom effects or animations.',
     ],
   },

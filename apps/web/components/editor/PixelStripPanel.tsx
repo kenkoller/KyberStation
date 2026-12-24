@@ -151,7 +151,7 @@ export function PixelStripPanel({ engineRef }: PixelStripPanelProps) {
         ref={canvasRef}
         className="w-full h-full"
         role="img"
-        aria-label="LED pixel strip visualization"
+        aria-label="The blade, LED by LED"
       />
     </div>
   );

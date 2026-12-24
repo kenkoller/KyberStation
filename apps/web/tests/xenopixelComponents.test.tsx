@@ -611,6 +611,6 @@ describe('XenoImportPanel', () => {
       createElement(XenoImportPanel, { onApplyFont: noop })
     );
 
-    expect(html).toContain('Paste your Xenopixel SD card config files');
+    expect(html).toContain('Paste the config files from your Xenopixel SD card');
   });
 });

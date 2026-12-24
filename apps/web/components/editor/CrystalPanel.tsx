@@ -191,7 +191,7 @@ export function CrystalPanel() {
       toast.success('Glyph copied to clipboard');
       setLastAction('Glyph copied');
     } catch {
-      toast.error("Couldn't copy glyph — clipboard permission denied");
+      toast.error("Couldn't copy: the browser didn't allow it");
     }
   }, [glyph]);
 
@@ -202,7 +202,7 @@ export function CrystalPanel() {
       toast.success('Share link copied');
       setLastAction('Link copied');
     } catch {
-      toast.error("Couldn't copy share link — clipboard permission denied");
+      toast.error("Couldn't copy the link: the browser didn't allow it");
     }
   }, [glyph]);
 
@@ -322,7 +322,7 @@ export function CrystalPanel() {
           className="py-1.5 text-ui-xs font-mono border border-accent/40 rounded bg-accent/10 hover:bg-accent/20 transition-colors text-accent disabled:opacity-60 disabled:cursor-wait"
           title={
             gifEncoding
-              ? 'Encoding GIF — please wait'
+              ? 'Making the GIF, please wait'
               : 'Save an animated GIF of the share card'
           }
         >

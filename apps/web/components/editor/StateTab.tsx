@@ -407,7 +407,7 @@ function StateRow({
           tabIndex={0}
           aria-label={loopEnabled ? `Disable ${row.label} loop` : `Enable ${row.label} loop`}
           aria-pressed={!!loopEnabled}
-          title={loopEnabled ? 'Looping — click to stop' : 'Loop this transition'}
+          title={loopEnabled ? 'Looping: click to stop' : 'Loop this transition'}
           onClick={(e) => {
             e.stopPropagation();
             onToggleLoop();

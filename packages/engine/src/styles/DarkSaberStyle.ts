@@ -23,7 +23,7 @@ export class DarkSaberStyle extends BaseStyle {
   readonly id = 'darksaber';
   readonly name = 'Darksaber';
   readonly description =
-    'Mandalorian Darksaber: bright emitter + tip, near-black body. 1D-hardware-accurate approximation of the 2D outlined blade.';
+    'The Mandalorian Darksaber: nearly black, with a bright hilt end and tip. As close as one row of LEDs gets to the outlined blade.';
 
   getColor(position: number, _time: number, _context: StyleContext): RGB {
     return darksaberColorAt(position);

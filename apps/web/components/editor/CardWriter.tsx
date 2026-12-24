@@ -570,7 +570,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
           setPhase('idle');
           addStatus({
             type: 'info',
-            text: 'Write cancelled — add missing font folders to the card and try again.',
+            text: 'Write cancelled. Add missing font folders to the card and try again.',
           });
           return;
         }
@@ -1028,7 +1028,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
                   Keep factory blade styles <span className="text-text-muted">(safe default)</span>
                 </span>
                 <span className="text-ui-xs text-text-muted">
-                  Only preset names, order and sound fonts change — your colors and blade style stay on
+                  Only preset names, order and sound fonts change: your colors and blade style stay on
                   your computer. Each preset gets the factory style at the same list position, so a name can land on a different factory blade.
                 </span>
               </div>
@@ -1126,7 +1126,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
               </div>
             </label>
             <p className="text-ui-xs text-text-muted mt-1 px-2">
-              {selectedPresets.size} preset(s) selected &mdash; add presets from the Gallery to export multiple
+              {selectedPresets.size === 1 ? '1 preset' : `${selectedPresets.size} presets`} selected. Add more from the Gallery to export several.
             </p>
           </div>
         )}
@@ -1299,7 +1299,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
               checked={autoBackup}
               onChange={(e) => setAutoBackup(e.target.checked)}
               disabled={isWorking}
-              aria-label="Auto-backup existing config before overwriting"
+              aria-label="Back up the files on the card first"
               className="accent-accent w-3.5 h-3.5"
             />
             <span className="text-ui-xs text-text-secondary">

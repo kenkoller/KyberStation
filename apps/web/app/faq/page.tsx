@@ -7,7 +7,7 @@ import { pageMetadata } from '@/lib/marketing/pageMetadata';
 export const metadata = pageMetadata({
   title: 'FAQ',
   description:
-    'Frequently asked questions about KyberStation — what it is, hardware compatibility, sharing designs, sound fonts, recovery, and offline use.',
+    'Questions and answers about KyberStation: what it is, which sabers it works with, sharing designs, sound fonts, getting a saber back, and working offline.',
   path: '/faq',
 });
 
@@ -37,10 +37,11 @@ const FAQ: FAQEntry[] = [
           drops into your Proffieboard config.
         </p>
         <p>
-          Think of it like a DAW for sabers — but for v1.0 we ship the
-          design half. The flash half (web-based programming) is
-          experimental; the canonical workflow is{' '}
-          <code>arduino-cli</code> + <code>dfu-util</code>.
+          Think of it as a music studio for sabers. Designing works fully
+          in the browser. Putting your own firmware on a saber from the
+          browser is experimental: the way that has worked is{' '}
+          <code>arduino-cli</code> and <code>dfu-util</code>. Some sabers
+          need neither, only a file on the SD card.
         </p>
       </>
     ),
@@ -55,7 +56,7 @@ const FAQ: FAQEntry[] = [
           desktop browser.
         </p>
         <p>
-          To <em>flash</em> a real saber: yes — you&apos;ll need{' '}
+          To <em>flash</em> a real saber: yes. You&apos;ll need{' '}
           <code>arduino-cli</code>, the Proffieboard board manager, and
           <code> dfu-util</code>. Full setup is documented in the{' '}
           <a
@@ -92,11 +93,10 @@ const FAQ: FAQEntry[] = [
           KyberStation generates.
         </p>
         <p>
-          You don&apos;t need one to use the editor — the visualizer
-          and codegen all work without hardware. But the generated
-          config only flashes onto Proffieboards (V2 or V3.9).
-          KyberStation is unaffiliated with the Proffieboard project;
-          we just emit valid templates for it.
+          You don&apos;t need one to use the editor: designing, the
+          preview and the exports all work without a saber. But the
+          config.h only runs on a Proffieboard (V2 or V3). KyberStation is
+          not part of the Proffieboard project; it writes code for it.
         </p>
       </>
     ),
@@ -134,9 +134,8 @@ const FAQ: FAQEntry[] = [
     answer: (
       <>
         <p>
-          Safari on macOS works for design and codegen. Some bloom
-          effects render slightly differently than on Chromium-based
-          browsers; that&apos;s tracked as a known issue.
+          Safari on a Mac works for designing and exporting. The glow of
+          the blade can look slightly different than in Chrome.
         </p>
         <p>
           On an iPhone or iPad you can design, save and share blades.
@@ -192,15 +191,14 @@ const FAQ: FAQEntry[] = [
     answer: (
       <>
         <p>
-          Yes — every design encodes as a <em>Kyber Code</em>: a short
-          base58 fragment that round-trips your full BladeConfig. Click
-          the share button in the editor header and the URL pattern{' '}
-          <code>?s=&lt;glyph&gt;</code> gets copied to your clipboard.
-          Recipients open it and load your exact design.
+          Yes. Every design fits in a <em>Kyber Code</em>, a short piece of
+          text at the end of a link. Press Share at the top of the editor
+          and the link is on your clipboard. Whoever opens it sees your
+          exact design.
         </p>
         <p>
-          Typical glyphs are ~18&ndash;130 characters. The same payload
-          can render as a 3D Kyber Crystal in the My Crystal panel.
+          Most codes are 18 to 130 characters long. Nothing is uploaded:
+          the design itself is in the link.
         </p>
       </>
     ),
@@ -286,9 +284,8 @@ const FAQ: FAQEntry[] = [
           dedicated templates.
         </p>
         <p>
-          For v1.0 we don&apos;t accept outside pull requests yet —
-          that policy gets revisited 30 days post-launch. Issues and
-          feedback are very welcome in the meantime.
+          Outside pull requests aren&apos;t accepted yet. Issues and
+          feedback are very welcome.
         </p>
       </>
     ),
@@ -333,9 +330,9 @@ export default function FAQPage() {
               FAQ
             </h1>
             <p className="font-sans text-[15px] md:text-base leading-relaxed text-text-secondary max-w-2xl mx-auto">
-              Common questions about scope, hardware compatibility,
-              sharing, and recovery. Click any question to expand it;
-              each entry has a stable URL anchor for deep-linking.
+              Common questions about what this is, which sabers it works
+              with, sharing, and getting a saber back. Click a question to
+              open it.
             </p>
           </ScrollReveal>
         </div>
@@ -387,7 +384,7 @@ export default function FAQPage() {
             >
               Open an issue on GitHub
             </a>{' '}
-            — or jump straight to the{' '}
+            or go straight to the{' '}
             <Link
               href="/editor"
               className="underline decoration-dotted underline-offset-2 hover:text-accent transition-colors"

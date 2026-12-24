@@ -30,7 +30,7 @@ export class TempoLockStyle extends BaseStyle {
   readonly id = 'tempoLock';
   readonly name = 'Tempo Lock';
   readonly description =
-    'Phases blade intensity at user-defined BPM for heartbeat / dance-track presets. Static-BPM (modulation-driven BPM is v1.2+).';
+    'The blade pulses at the beats per minute you set, for a heartbeat or a dance track.';
 
   getColor(_position: number, time: number, context: StyleContext): RGB {
     const base = context.config.baseColor;

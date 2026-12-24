@@ -34,11 +34,11 @@ export class DfuSeFlasher {
     } = options;
 
     if (firmware.byteLength === 0) {
-      throw new DfuError('Firmware binary is empty — refusing to flash.');
+      throw new DfuError('The firmware file is empty. Nothing was written.');
     }
     if (firmware.byteLength > FIRMWARE_MAX_BYTES) {
       throw new DfuError(
-        `Firmware is ${firmware.byteLength} bytes — exceeds ${FIRMWARE_MAX_BYTES}-byte limit.`,
+        `Firmware is ${firmware.byteLength} bytes, more than the ${FIRMWARE_MAX_BYTES} that fit.`,
       );
     }
 

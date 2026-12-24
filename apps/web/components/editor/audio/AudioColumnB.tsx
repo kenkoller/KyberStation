@@ -193,7 +193,7 @@ export function AudioColumnB(): JSX.Element {
                   .replace('rgb(', 'rgba(')
                   .replace(')', ' / 0.35)')}`,
               }}
-              title={`Pairing score ${Math.round(pairingScore * 100)}% — recommended for this blade`}
+              title={`Pairing score ${Math.round(pairingScore * 100)}%: a good match for this blade`}
             >
               {pairing.label}
             </span>
@@ -316,7 +316,7 @@ export function AudioColumnB(): JSX.Element {
                   >
                     Set Font Library Folder
                   </button>
-                  <HelpTooltip text="Picks the parent folder containing your sound font subfolders. KyberStation scans each subfolder, detects format (Proffie/CFX) and SmoothSwing v2 pairs, and shows completeness. Settings persist via browser storage — you only set this once." />
+                  <HelpTooltip text="The folder that holds your sound fonts, one folder each. KyberStation looks through them and says which are complete. Your browser remembers the folder." />
                 </div>
               </div>
             )}

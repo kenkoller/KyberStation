@@ -3,13 +3,13 @@ import { pageMetadata } from '@/lib/marketing/pageMetadata';
 import { siteConfig } from '@/lib/siteConfig';
 
 describe('pageMetadata', () => {
-  it('composes a "KyberStation — <title>" title', () => {
+  it('composes a "KyberStation: <title>" title', () => {
     const meta = pageMetadata({
       title: 'Features',
       description: 'desc',
       path: '/features',
     });
-    expect(meta.title).toBe(`${siteConfig.name} — Features`);
+    expect(meta.title).toBe(`${siteConfig.name}: Features`);
   });
 
   it('builds an absolute canonical URL from the site config base', () => {

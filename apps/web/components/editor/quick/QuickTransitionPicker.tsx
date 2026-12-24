@@ -159,7 +159,7 @@ export function QuickTransitionPicker({
           onClick={toggle}
           aria-expanded={open}
           aria-controls={expandedId}
-          aria-label={`Change ${label.toLowerCase()} — current: ${activeLabel}`}
+          aria-label={`Change ${label.toLowerCase()}, now ${activeLabel}`}
           title={active?.description ?? `Change ${label.toLowerCase()}`}
           className={`shrink-0 w-6 h-6 rounded overflow-hidden flex items-center justify-center bg-bg-deep transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent ${
             open

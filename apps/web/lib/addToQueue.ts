@@ -111,7 +111,7 @@ export function addToQueueWithToast(config: BladeConfig): AddToQueueResult {
     // Delayed warning so it appears after the success toast
     setTimeout(() => {
       toast.warning(
-        'Queue is getting large — consider removing unused presets',
+        "The queue is getting long. You may want to remove presets you don't need",
       );
     }, 500);
   }

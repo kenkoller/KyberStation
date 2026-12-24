@@ -158,14 +158,13 @@ describe('SABERS89_V3_9_BT profile shape', () => {
     expect(SABERS89_V3_9_BT.validatedBy).toHaveLength(1);
   });
 
-  it('notes call out the runtime-presets path as the recommended workflow', () => {
-    expect(SABERS89_V3_9_BT.notes).toMatch(/runtime[- ]presets/i);
-    expect(SABERS89_V3_9_BT.notes).toMatch(/PR #325/);
-    expect(SABERS89_V3_9_BT.notes).toMatch(/Feasycom/);
+  it('notes say that the SD card is the easier way', () => {
+    expect(SABERS89_V3_9_BT.notes).toMatch(/SD card are the easier way/);
+    expect(SABERS89_V3_9_BT.notes).toMatch(/Bluetooth/);
   });
 
-  it('notes reference the FLASH_GUIDE recovery procedure', () => {
-    expect(SABERS89_V3_9_BT.notes).toMatch(/FLASH_GUIDE\.md/);
+  it('notes say to back up first, and where it is explained', () => {
+    expect(SABERS89_V3_9_BT.notes).toMatch(/Back up .*Flash Guide/);
   });
 });
 

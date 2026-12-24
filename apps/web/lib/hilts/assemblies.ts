@@ -84,8 +84,8 @@ export const countAssembly: HiltAssembly = {
   era: 'prequel',
   faction: 'sith',
   description:
-    'Curved-grip single-hilt — bent silhouette throughout, bronze '
-    + 'accents, rounded pommel. Dueling-stance optimised.',
+    'Curved-grip single hilt: bent silhouette throughout, bronze '
+    + 'accents, rounded pommel. Made for dueling.',
   parts: [
     { partId: 'curved-emitter' },
     { partId: 'curved-switch' },
@@ -150,7 +150,7 @@ export const zabrakStaffAssembly: HiltAssembly = {
   era: 'prequel',
   faction: 'sith',
   description:
-    'Double-bladed saberstaff — symmetric emitters at each end '
+    'Double-bladed saberstaff: symmetric emitters at each end '
     + 'bracketing a long staff body.',
   parts: [
     { partId: 'dual-emitter-top' },
@@ -172,7 +172,7 @@ export const fulcrumPairAssembly: HiltAssembly = {
   era: 'sequel',
   faction: 'grey',
   description:
-    'Dual-shoto companion hilt — sleek narrow interfaces throughout, '
+    'Dual-shoto companion hilt: sleek narrow interfaces throughout, '
     + 'pointed pommel. Paired with a mirror of itself at presentation.',
   parts: [
     { partId: 'compact-emitter' },
@@ -195,7 +195,7 @@ export const winduAssembly: HiltAssembly = {
   faction: 'jedi',
   description:
     'Precision-machined Jedi hilt with silver bezels and a flat-top '
-    + 'aperture — ceremonial, minimalist, unmistakably Council-grade.',
+    + 'aperture: ceremonial, minimalist, unmistakably Council-grade.',
   parts: [
     { partId: 'flat-top' },
     { partId: 'windu-switch' },
@@ -305,7 +305,7 @@ export const calKestisAssembly: HiltAssembly = {
   era: 'original',
   faction: 'grey',
   description:
-    'Post-Purge survivor hilt — Graflex-lineage emitter and clamp, '
+    'Post-Purge survivor hilt: Graflex-lineage emitter and clamp, '
     + 'leather-wrap accent, covertec belt-clip grip. Quiet, '
     + 'roadworn, purposeful.',
   parts: [
@@ -423,7 +423,7 @@ export const dookuCanonAssembly: HiltAssembly = {
   era: 'prequel',
   faction: 'sith',
   description:
-    'Canonical Count Dooku dueling hilt — collared emitter, bronze-'
+    'Canonical Count Dooku dueling hilt: collared emitter, bronze-'
     + 'banded curved grip, and the unmistakable hooked cane-style '
     + 'pommel. Aristocratic menace, every line.',
   parts: [
@@ -448,7 +448,7 @@ export const ventressPairAssembly: HiltAssembly = {
   faction: 'sith',
   description:
     'One of Asajj Ventress\'s matched twin-curve hilts. Compact bend, '
-    + 'twin-button switch, bronze accents — paired with a mirror of '
+    + 'twin-button switch, bronze accents. Paired with a mirror of '
     + 'itself in performance.',
   parts: [
     { partId: 'ventress-emitter' },
@@ -470,7 +470,7 @@ export const reyTrosAssembly: HiltAssembly = {
   era: 'sequel',
   faction: 'jedi',
   description:
-    'Self-built ceremonial hilt — leather strap wraps the emitter, '
+    'Self-built ceremonial hilt: a leather strap wraps the emitter, '
     + 'switch, grip, and pommel into a continuous handmade silhouette. '
     + 'The Skywalker name lights yellow.',
   parts: [
@@ -493,7 +493,7 @@ export const ploKoonAssembly: HiltAssembly = {
   era: 'prequel',
   faction: 'jedi',
   description:
-    'Master of the Order-grade hilt — twin chrome-banded emitter, '
+    'Master of the Order-grade hilt: twin chrome-banded emitter, '
     + 'long polished grip with triple chrome trims, and a multi-step '
     + 'finial. Council-formal at every joint.',
   parts: [
@@ -520,7 +520,7 @@ export const leiaRebelsAssembly: HiltAssembly = {
   faction: 'jedi',
   description:
     'Training-grade saber from Princess Leia\'s Rebels-era Jedi '
-    + 'instruction with Luke. Minimal lathework, single button — '
+    + 'instruction with Luke. Minimal lathework, single button: '
     + 'the discipline of beginning.',
   parts: [
     { partId: 'leia-rebels-emitter' },

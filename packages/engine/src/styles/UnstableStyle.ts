@@ -6,7 +6,7 @@ import { lerpColor } from '../LEDArray.js';
 export class UnstableStyle extends BaseStyle {
   readonly id = 'unstable';
   readonly name = 'Unstable';
-  readonly description = 'Crackling, volatile blade with white-hot spikes — Kylo Ren style.';
+  readonly description = 'Crackling, volatile blade with white-hot spikes, like the saber of Kylo Ren.';
 
   getColor(position: number, timeMs: number, context: StyleContext): RGB {
     const base = context.config.baseColor;

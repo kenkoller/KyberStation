@@ -25,7 +25,7 @@ export class SithFlickerStyle extends BaseStyle {
   readonly id = 'sithFlicker';
   readonly name = 'Sith Flicker';
   readonly description =
-    'Vader / Inquisitor unstable-weapon flicker — base color drops to ~10% at 3-8 Hz. Reads as a power-instability event, not per-pixel noise.';
+    'Vader / Inquisitor unstable-weapon flicker: the whole blade drops to about 10% several times a second, like failing power.';
 
   getColor(position: number, time: number, context: StyleContext): RGB {
     const base = context.config.baseColor;

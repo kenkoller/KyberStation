@@ -944,7 +944,7 @@ function gatherStructuralWarnings(ast: StyleNode): string[] {
   const hasColorChange = findNodes(ast, (n) => COLOR_CHANGE_WRAPPERS.has(n.name)).length > 0;
   if (hasColorChange) {
     warnings.push(
-      'Color change menu detected — KyberStation imports preserve the menu structure but only the default color is editable in the visualizer.',
+      'This code has a color change menu. It is kept, but only the first color can be edited here.',
     );
   }
 
@@ -952,7 +952,7 @@ function gatherStructuralWarnings(ast: StyleNode): string[] {
   const hasEffectSequence = findNodes(ast, (n) => n.name === 'EffectSequence').length > 0;
   if (hasEffectSequence) {
     warnings.push(
-      'EffectSequence layer detected — preserved on round-trip but not surfaced as separately-editable steps in the visualizer.',
+      "This code plays effects in turn (EffectSequence). They are kept, but can't be edited one by one here.",
     );
   }
 
@@ -977,7 +977,7 @@ function gatherStructuralWarnings(ast: StyleNode): string[] {
   }
   if (foundXTransition) {
     warnings.push(
-      'Function-driven transitions (Tr*X) detected in ignition/retraction — KyberStation approximates these with a representative duration.',
+      'The ignition or retraction takes a time that changes while it runs (Tr*X). Here it is shown with one typical time.',
     );
   }
 
@@ -1292,11 +1292,11 @@ export function reconstructConfig(ast: StyleNode): ReconstructedConfig {
   ].filter(Boolean).length;
 
   if (definedColorCount === 0) {
-    warnings.push('No colors found in style — using defaults');
+    warnings.push('No colors found in this style, so the usual ones are used');
     confidence *= 0.5;
   } else if (definedColorCount < 3) {
     warnings.push(
-      `Only ${definedColorCount} color(s) resolved from containers — some effect colors will use defaults`,
+      `Only ${definedColorCount} of the colors could be read. The rest are the usual ones`,
     );
   }
 

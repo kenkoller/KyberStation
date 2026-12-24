@@ -283,16 +283,16 @@ describe('MySaberColumnA — profile list', () => {
     expect(html).toContain('Proffie V3');
   });
 
-  it('falls back to "—" for chassis when blank', () => {
+  it('says so when no chassis was picked', () => {
     mockState.profiles = [
       makeProfile({ id: 'p1', name: 'Unconfigured', chassisType: '' }),
     ];
     mockState.activeProfileId = 'p1';
 
     const html = renderToStaticMarkup(createElement(MySaberColumnA));
-    // The em-dash placeholder appears inside the chassis row.
+    // A dash would leave people guessing.
     expect(html).toContain('Unconfigured');
-    expect(html).toMatch(/Unconfigured[\s\S]*?—/);
+    expect(html).toMatch(/Unconfigured[\s\S]*?No chassis yet/);
   });
 
   it('falls back to "No presets yet" when the active config has no entries', () => {

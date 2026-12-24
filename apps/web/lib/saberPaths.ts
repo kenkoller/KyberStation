@@ -252,7 +252,7 @@ export function stepsFor(way: DeliveryWay, soundFolders: readonly string[]): rea
     case 'paste-config':
       return [
         'Find the config.h for your saber. The shop often has it on its support page, or will send it if you ask.',
-        'Open the saber list below and choose “Paste your config.h”.',
+        'Open the saber list below and choose “Another saber”.',
         'Paste the whole file and save. The next steps appear here.',
       ];
     case 'xenopixel':

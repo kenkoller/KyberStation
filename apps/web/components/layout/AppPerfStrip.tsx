@@ -30,11 +30,11 @@ export function describePerfHints(input: {
   quality: GraphicsQuality;
 }): string[] {
   const reasons: string[] = [];
-  if (input.fps < 30) reasons.push('FPS below 30 — reduce canvas count or drop GFX quality.');
-  if (input.canvasCount > 20) reasons.push(`${input.canvasCount} canvases mounted — close analysis tabs you aren't using.`);
-  if (input.hotCanvasArea > 2_000_000) reasons.push('A large canvas is rasterizing each frame — consider shrinking the blade preview or closing the expanded analysis slot.');
-  if (input.quality === 'high' && input.fps < 45) reasons.push('Running at High quality — click Medium or Low to cap the frame rate.');
-  if (reasons.length === 0) reasons.push('Running smooth — nothing to report.');
+  if (input.fps < 30) reasons.push('Below 30 pictures a second. Close some views or pick a lower graphics quality.');
+  if (input.canvasCount > 20) reasons.push(`${input.canvasCount} views are being drawn. Close the ones you aren't using.`);
+  if (input.hotCanvasArea > 2_000_000) reasons.push('The blade is drawn very large. Make the preview smaller or close the big graph.');
+  if (input.quality === 'high' && input.fps < 45) reasons.push('Graphics are on High. Medium or Low is easier on this computer.');
+  if (reasons.length === 0) reasons.push('Running smoothly.');
   return reasons.slice(0, 3);
 }
 
@@ -69,8 +69,8 @@ function ChassisSegment() {
     label = hasPaste ? 'Own config.h' : 'Own config.h, empty';
     valueColor = hasPaste ? undefined : 'rgb(var(--status-warn))';
     title = hasPaste
-      ? 'Chassis: custom-paste config — click to edit or replace'
-      : 'Custom paste is empty — click to paste your factory config.h';
+      ? 'Your own config.h: click to change or replace it'
+      : 'No config.h pasted yet: click to paste the one your saber came with';
   } else if (!hwProfile) {
     label = 'Not set';
     valueColor = 'rgb(var(--status-warn))';
@@ -78,7 +78,7 @@ function ChassisSegment() {
   } else {
     label = `${hwProfile.vendor} ${hwProfile.model}`;
     valueColor = undefined;
-    title = `Chassis: ${hwProfile.vendor} ${hwProfile.model} — click to change`;
+    title = `Chassis: ${hwProfile.vendor} ${hwProfile.model}: click to change`;
   }
 
   return (
@@ -181,7 +181,7 @@ export function AppPerfStrip() {
           <Row label="FPS" value={String(fps)} color={fpsColor} />
           <Row label="Frame time" value={`${metrics.frameMs.toFixed(1)} ms`} />
           <Row label="Canvases" value={String(metrics.canvasCount)} />
-          <Row label="Largest canvas" value={`${(metrics.hotCanvasArea / 1000).toFixed(0)}k px²`} />
+          <Row label="Largest picture" value={`${(metrics.hotCanvasArea / 1000).toFixed(0)}k px²`} />
           <Row label="GFX quality" value={graphicsQuality.toUpperCase()} color="rgb(var(--accent))" />
           <div className="mt-2 pt-2 border-t border-border-subtle text-text-muted uppercase tracking-[0.12em]">Hints</div>
           <ul className="mt-1 text-text-secondary space-y-1">

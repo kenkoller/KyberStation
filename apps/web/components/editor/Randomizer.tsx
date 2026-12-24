@@ -650,7 +650,7 @@ export function Randomizer() {
           onClick={handleMutate}
           className="w-full px-3 py-2 rounded text-ui-xs font-medium transition-colors border border-border-subtle bg-bg-surface text-text-secondary hover:text-text-primary hover:border-border-light"
         >
-          Nudge Current Config
+          Change this design a little
         </button>
         <p className="text-ui-sm text-text-muted mt-1.5">
           Randomly tweaks 2-4 parameters by small amounts. Great for iterating.

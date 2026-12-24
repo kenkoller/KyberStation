@@ -90,7 +90,7 @@ describe('MainContentABLayout — Phase 1 wrapper', () => {
         columnB: createElement('div', null, 'editor'),
       }),
     );
-    expect(html).toContain('Column A width');
+    expect(html).toContain('List width');
   });
 });
 

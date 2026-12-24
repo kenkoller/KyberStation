@@ -239,7 +239,7 @@ function DebugToggle({ isActive, onToggle }: DebugToggleProps) {
       >
         <p className="text-ui-xs font-semibold text-text-primary mb-0.5">Debug Mode</p>
         <p className="text-ui-xs text-text-secondary leading-relaxed">
-          Inspect individual pixel values — hover the blade to see per-pixel RGBL and mA data.
+          Point at the blade to see the color and the current of a single LED.
         </p>
       </PortalTooltip>
     </span>
@@ -327,7 +327,7 @@ export function VisualizationToolbar({
           : 'flex-col gap-0.5 px-1 py-1.5 h-full overflow-y-auto overflow-x-hidden',
         className,
       ].join(' ')}
-      aria-label="Visualization layer controls"
+      aria-label="Graph buttons"
     >
       {/* ── Core layers group ── */}
       <div

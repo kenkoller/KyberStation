@@ -268,7 +268,7 @@ function ProfileNameHeading({ profile }: { profile: SaberProfile }) {
     <button
       type="button"
       onClick={() => setEditing(true)}
-      title={`${profile.name} — click to rename`}
+      title={`${profile.name}: click to rename`}
       aria-label={`Rename ${profile.name}`}
       className="font-mono font-bold text-text-primary leading-tight tracking-tight break-words text-left w-full hover:text-accent transition-colors cursor-text bg-transparent border-0 p-0"
       style={{ fontSize: 'clamp(32px, 6.5vw, 64px)', letterSpacing: '-0.02em' }}
@@ -362,10 +362,10 @@ function ProfileMetaBlock({ profile }: { profile: SaberProfile }) {
     <div className="space-y-3 mt-3 pt-3 border-t border-border-subtle/50">
       <div className="flex items-baseline justify-between gap-2 flex-wrap">
         <h5 className="text-ui-xs text-text-muted uppercase tracking-wider section-header">
-          Workbench Notes
+          Your notes
         </h5>
         <span className="text-ui-xs text-text-muted italic">
-          Private — only visible in your workbench
+          Private: they stay in this browser
         </span>
       </div>
 
@@ -390,7 +390,7 @@ function ProfileMetaBlock({ profile }: { profile: SaberProfile }) {
           onBlur={commitNotes}
           rows={2}
           maxLength={2000}
-          placeholder="Quick notes — bass speaker, crystal chamber wired, vendor info..."
+          placeholder="Bass speaker, crystal chamber, where you bought it..."
           className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary placeholder:text-text-muted resize-y"
         />
       </div>
@@ -416,7 +416,7 @@ function ProfileMetaBlock({ profile }: { profile: SaberProfile }) {
           onBlur={commitDescription}
           rows={4}
           maxLength={2000}
-          placeholder="Long-form description — character backstory, build details, custom font credits..."
+          placeholder="The story of this saber, how it was built, who made its fonts..."
           className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary placeholder:text-text-muted resize-y"
         />
       </div>
@@ -476,7 +476,7 @@ function EquippedStyleBlock({ config }: { config: BladeConfig }) {
   };
   return (
     <section className="space-y-1">
-      <SectionHeader label="Equipped Style" help="The style and colour palette bound to this profile's active preset." />
+      <SectionHeader label="Equipped Style" help="The style and colors of the design open right now." />
       <div>
         <DataRow label="Style" value={config.style} mono={false} />
         {config.name && <DataRow label="Preset" value={config.name} mono={false} />}
@@ -680,7 +680,7 @@ function CardConfigSwitcher({
       <button
         onClick={() => addCardConfig(profile.id, `Config ${profile.cardConfigs.length + 1}`)}
         className="px-1.5 py-0.5 rounded text-ui-xs border border-border-subtle text-text-muted hover:text-accent hover:border-accent/40 transition-colors"
-        title="New card config"
+        title="New preset list"
       >
         +
       </button>
@@ -689,7 +689,7 @@ function CardConfigSwitcher({
           <button
             onClick={() => duplicateCardConfig(profile.id, profile.activeCardConfigId)}
             className="px-1.5 py-0.5 rounded text-ui-xs border border-border-subtle text-text-muted hover:text-text-secondary transition-colors"
-            title="Duplicate active config"
+            title="Copy this list"
           >
             Dup
           </button>
@@ -705,7 +705,7 @@ function CardConfigSwitcher({
               e.currentTarget.style.color = '';
               e.currentTarget.style.borderColor = '';
             }}
-            title="Delete active config"
+            title="Delete this list"
           >
             Del
           </button>
@@ -796,7 +796,7 @@ function CardEntryRow({
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); setEditingName(true); }}
-            title={`${entry.presetName} — click to rename`}
+            title={`${entry.presetName}: click to rename`}
             aria-label={`Rename ${entry.presetName}`}
             className="text-ui-xs text-text-primary truncate cursor-text bg-transparent border-0 p-0 text-left w-full hover:text-accent transition-colors"
           >
@@ -972,7 +972,7 @@ function CardPresetComposer({ profile }: { profile: SaberProfile }) {
       {/* Entry list */}
       {activeConfig.entries.length === 0 ? (
         <div className="text-ui-xs text-text-muted text-center py-4 border border-dashed border-border-subtle rounded">
-          No presets in this card config. Click &quot;+ Add Current&quot; to add from the editor.
+          No presets in this list yet. &quot;+ Add Current&quot; puts the open design in.
         </div>
       ) : (
         <div className="space-y-1" role="listbox" aria-label="Card preset entries" aria-roledescription="reorderable list">
@@ -1132,7 +1132,7 @@ export function SaberProfileManager() {
             <div>
               <label htmlFor="new-saber-board" className="text-ui-xs text-text-muted block mb-1">Board</label>
               <select id="new-saber-board" value={newBoard} onChange={(e) => setNewBoard(e.target.value)} className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary">
-                <optgroup label="Pro Tier — Full Customization">
+                <optgroup label="Everything can be changed">
                   <option>Proffie V3</option>
                   <option>Proffie V2</option>
                   <option>Proffie Lite</option>
@@ -1141,13 +1141,13 @@ export function SaberProfileManager() {
                   <option>GH V4</option>
                   <option>GH V3</option>
                 </optgroup>
-                <optgroup label="Mid Tier — Limited Customization">
+                <optgroup label="Some things can be changed">
                   <option>Xenopixel V3</option>
                   <option>Xenopixel V2</option>
                   <option>Verso</option>
                   <option>DamienSaber</option>
                 </optgroup>
-                <optgroup label="Budget — Preset Colors Only">
+                <optgroup label="Fixed colors only">
                   <option>SN-Pixel V4</option>
                   <option>SN-Pixel V4 Pro</option>
                   <option>Asteria</option>
@@ -1256,8 +1256,8 @@ export function SaberProfileManager() {
             No saber profiles yet.
           </p>
           <p className="text-ui-xs text-text-muted max-w-sm mx-auto leading-relaxed">
-            A saber profile stores one physical lightsaber&rsquo;s hardware — board type, SD card, preset list, and card configs.
-            Create your first one to start building cards.
+            A profile stands for one real saber: its board, its SD card and the presets on it.
+            Make one for each saber you own.
           </p>
           <button
             onClick={() => setShowCreate(true)}
@@ -1273,7 +1273,7 @@ export function SaberProfileManager() {
         <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle">
           <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1 section-header">
             Card Presets
-            <HelpTooltip text="Compose the preset list for your SD card. Each card config is an independent set of presets. The active config is used for code generation and SD card export." />
+            <HelpTooltip text="The presets for this saber's SD card. You can keep several lists; the one shown here is the one that is exported." />
           </h4>
           <CardPresetComposer profile={activeProfile} />
         </div>

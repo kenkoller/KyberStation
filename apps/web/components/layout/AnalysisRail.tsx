@@ -201,7 +201,7 @@ function AnalysisRailRow({
     <button
       type="button"
       onClick={() => onExpand(layer.id)}
-      aria-label={`${layer.label} — ${isExpanded ? 'currently expanded' : 'click to expand below pixel strip'}`}
+      aria-label={`${layer.label}: ${isExpanded ? 'shown large below the blade' : 'show it large below the blade'}`}
       aria-pressed={isExpanded}
       title={layer.description}
       className={`flex flex-col rounded-chrome text-left w-full overflow-hidden transition-colors ${

@@ -409,7 +409,7 @@ export function PresetBrowser() {
         const imported = await readConfigFromFile(file);
         loadPreset(imported);
       } catch (err) {
-        setImportError(err instanceof Error ? err.message : 'Failed to import config');
+        setImportError(err instanceof Error ? err.message : "Couldn't open that file");
       }
       if (fileInputRef.current) fileInputRef.current.value = '';
     },

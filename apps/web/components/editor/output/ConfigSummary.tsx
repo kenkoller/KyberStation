@@ -44,7 +44,7 @@ export function ConfigSummary(): JSX.Element {
       data-testid="output-config-summary"
     >
       <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2">
-        Configuration Summary
+        Your design in short
       </h4>
       <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-ui-sm">
         <div className="flex justify-between">
@@ -52,7 +52,7 @@ export function ConfigSummary(): JSX.Element {
           <span className="text-text-secondary font-medium">{config.style}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-text-muted">Topology</span>
+          <span className="text-text-muted">Shape</span>
           <span className="text-text-secondary font-medium">
             {topology.presetId}
           </span>

@@ -15,7 +15,7 @@ import { lerpColor } from '../../LEDArray.js';
 export class XenoFireStyle extends BaseStyle {
   readonly id = 'xeno-fire';
   readonly name = 'Xeno Fire';
-  readonly description = 'Warm flickering gradient — brighter at base, flickering toward tip.';
+  readonly description = 'Warm flickering gradient: brighter at base, flickering toward tip.';
 
   getColor(position: number, time: number, context: StyleContext): RGB {
     const base = context.config.baseColor;

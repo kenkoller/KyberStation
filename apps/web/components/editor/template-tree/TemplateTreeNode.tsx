@@ -89,7 +89,7 @@ function ColorSwatch({ r, g, b, editable, onClick }: ColorSwatchProps) {
         editable ? 'cursor-pointer hover:ring-1 hover:ring-accent' : '',
       ].join(' ')}
       style={{ backgroundColor: `rgb(${r},${g},${b})` }}
-      title={`rgb(${r}, ${g}, ${b})${editable ? ' — click to edit' : ''}`}
+      title={`rgb(${r}, ${g}, ${b})${editable ? ', click to edit' : ''}`}
       aria-label={`Color: rgb(${r}, ${g}, ${b})${editable ? '. Click to edit.' : ''}`}
       onClick={onClick}
       role={onClick ? 'button' : undefined}
@@ -444,7 +444,7 @@ export function TemplateTreeNode({
               <button
                 onClick={() => onAddChild?.(path ?? [], { name: 'AlphaL', args: [{ name: 'White', args: [] }, { name: 'Int', args: [{ name: '0', args: [] }] }] })}
                 className="flex items-center gap-1 text-ui-xs text-text-muted hover:text-accent py-0.5 px-1 rounded hover:bg-bg-card/40 transition-colors"
-                title="Add new layer — inserts AlphaL<White, Int<0>> (transparent overlay)"
+                title="Add a layer: puts in AlphaL<White, Int<0>>, which shows nothing yet"
                 aria-label="Add layer"
               >
                 <span className="text-xs">+</span>

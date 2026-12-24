@@ -169,7 +169,7 @@ export function parseFileList(files: FileList | File[]): FontManifest {
   }
 
   // Detect missing critical categories
-  if (categories.hum === 0) warnings.push('No hum file found — blade will have no idle sound');
+  if (categories.hum === 0) warnings.push('No hum file found, so the blade makes no sound while it is on');
   if (categories.swing === 0 && categories.swingl === 0) {
     warnings.push('No swing files found');
   }

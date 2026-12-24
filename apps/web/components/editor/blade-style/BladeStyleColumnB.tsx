@@ -149,7 +149,7 @@ export function BladeStyleColumnB(): JSX.Element {
             defaultOpen={true}
             persistKey="BladeStyleColumnB.style-parameters"
             headerAccessory={
-              <HelpTooltip text="Fine-tune the selected style's behavior. These sliders are specific to the current style — switching styles may show different parameters." />
+              <HelpTooltip text="Sliders for the style you picked. Another style has other sliders." />
             }
           >
             <div className="space-y-2 bg-bg-surface rounded-panel p-2 border border-border-subtle">
@@ -184,7 +184,7 @@ export function BladeStyleColumnB(): JSX.Element {
           aria-label="Related sections"
         >
           <p className="leading-relaxed">
-            Color and brightness moved to dedicated sections — open
+            Color and brightness have pages of their own: open
             <span className="text-text-secondary"> Color</span> in the sidebar
             for the deep color editor and
             <span className="text-text-secondary"> Hardware</span> for

@@ -309,7 +309,7 @@ describe('QuickColorChips — Custom chip jumps to Color section', () => {
 
   it('Custom chip title carries the secondary label hint', () => {
     const markup = html();
-    expect(markup).toContain('open the full Color editor');
+    expect(markup).toContain('opens the Color page');
   });
 
   it('Custom chip retains its data-testid for future click tests', () => {

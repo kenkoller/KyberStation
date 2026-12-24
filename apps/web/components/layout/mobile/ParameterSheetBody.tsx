@@ -159,16 +159,12 @@ export function ParameterSheetBody({
       >
         <div className="flex items-center justify-between mb-2">
           <span className="text-ui-xs font-mono uppercase tracking-[0.12em] text-text-secondary">
-            Modulation
-          </span>
-          <span className="text-ui-xs font-mono uppercase tracking-[0.1em] text-text-muted">
-            v1.1
+            Routing
           </span>
         </div>
         <p className="text-ui-xs text-text-muted leading-relaxed">
-          Bind a modulator (Swing · Sound · Time · Battery · Clash) to drive
-          this parameter automatically. Available in v1.1 once the routing
-          surface migrates to the mobile shell.
+          Many sliders can follow a swing, the sound or a clash by themselves.
+          You connect them on the Routing page.
         </p>
       </section>
 

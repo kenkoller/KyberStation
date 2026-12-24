@@ -48,7 +48,7 @@ export function splicePresetsIntoConfig(
   const closeBraceIdx = findMatchingClose(factoryConfig, openBraceIdx);
   if (closeBraceIdx === -1) {
     throw new Error(
-      'Unterminated `Preset presets[]` array — no matching `}` found',
+      'Unterminated `Preset presets[]` array: no matching `}` found',
     );
   }
 
@@ -92,12 +92,12 @@ export function validateFactoryConfig(factoryConfig: string): string[] {
   }
   if (!/Preset\s+presets\s*\[\s*\]\s*=\s*\{/.test(factoryConfig)) {
     errors.push(
-      'Missing `Preset presets[] = { ... }` array — KyberStation needs this to know where to splice.',
+      'Missing `Preset presets[] = { ... }` array. KyberStation needs it to know where your presets go.',
     );
   }
   if (!/BladeConfig\s+blades\s*\[\s*\]\s*=\s*\{/.test(factoryConfig)) {
     errors.push(
-      'Missing `BladeConfig blades[] = { ... }` array — this is your hardware topology.',
+      'Missing `BladeConfig blades[] = { ... }` array. It says how the blades of your saber are wired.',
     );
   }
   return errors;

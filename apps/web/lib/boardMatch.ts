@@ -46,6 +46,6 @@ export function boardClash(board: string | null | undefined, chassisId: string |
     text:
       `This saber is down as a ${board}, but the ${chassis} has a Proffieboard ${version}. ` +
       'Software for one does not run on the other. Look at the board in the hilt, or ask your shop.' +
-      (board === 'Proffie V2' ? ' For a V2, paste the config.h your shop gave you: choose Custom in the saber list.' : ''),
+      (board === 'Proffie V2' ? ' For a V2, paste the config.h your shop gave you: choose “Another saber” in the list.' : ''),
   };
 }

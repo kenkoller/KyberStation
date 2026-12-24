@@ -255,7 +255,7 @@ describe('CombatEffectsColumnB — per-effect view', () => {
     // React renders attributes BEFORE children, so the order in the
     // serialized button is `disabled=""` ... then `Trigger Clash`.
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>[\s\S]*?Trigger Clash/);
-    expect(html).toContain('Engine handlers not connected');
+    expect(html).toContain('Use the keyboard or the buttons above the blade.');
   });
 
   it('renders spatial Position + Radius for blast', () => {

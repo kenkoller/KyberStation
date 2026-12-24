@@ -84,7 +84,7 @@ export const CFX_PROFILE: BoardProfile = {
     hideFeatures: ['layer-compositor', 'oled-preview', 'edit-mode'],
     disableFeatures: ['custom-ignition-code', 'custom-transition-code', 'layer-compositing'],
     showWarnings: [
-      'CFX uses predefined blade effects — custom layer compositing is not available.',
+      "CFX uses predefined blade effects. Your own layers can't be used on it.",
       'Ignition and retraction types are limited to CFX built-in animations.',
     ],
   },

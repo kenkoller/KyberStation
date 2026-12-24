@@ -53,7 +53,7 @@ export function TapSensitivity({ id }: { id: string }) {
           className="flex-1 min-w-0 disabled:opacity-50"
         />
         <span className="text-ui-sm font-mono text-text-muted w-12 text-right tabular-nums">
-          {value === undefined ? '—' : `${value.toFixed(2)}G`}
+          {value === undefined ? '' : `${value.toFixed(2)}G`}
         </span>
       </div>
       <p className="text-ui-xs text-text-muted mt-1">

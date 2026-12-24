@@ -142,7 +142,7 @@ export function XenoImportPanel({ onApplyFont }: XenoImportPanelProps) {
         Import from SD Card
       </h3>
       <p className="text-xs text-[rgb(var(--text-muted))]">
-        Paste your Xenopixel SD card config files to import presets into KyberStation.
+        Paste the config files from your Xenopixel SD card to open its presets here.
       </p>
 
       <div className="space-y-1">
