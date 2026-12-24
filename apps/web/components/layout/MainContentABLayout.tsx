@@ -63,7 +63,7 @@ export function MainContentABLayout({
 }: MainContentABLayoutProps): JSX.Element {
   const columnAWidth = useUIStore((s) => s.columnAWidth);
   const setColumnAWidth = useUIStore((s) => s.setColumnAWidth);
-  const { isMobile } = useBreakpoint();
+  const { isMobile, isTight } = useBreakpoint();
 
   // Section opted out of A/B (single-panel pattern) — render Column B
   // at full width with no list, no handle. Same shape as legacy
@@ -76,13 +76,13 @@ export function MainContentABLayout({
     );
   }
 
-  // PR A2 (mobile, <600px): stack Column A above Column B vertically.
+  // PR A2 (phones and small tablets): stack Column A above Column B vertically.
   // Each column uses the full viewport width — no sidebar squeeze, no
   // ResizeHandle. Column A scrolls internally if its content exceeds
   // its capped height; Column B fills remaining body height. This
   // replaces the desktop side-by-side split (which crammed Column A
   // into 280px and gave Column B only 95px on a 380px viewport).
-  if (isMobile) {
+  if (isMobile || isTight) {
     return (
       <div data-mainab-layout="mobile-stacked" className="flex flex-col flex-1 min-h-0 min-w-0">
         <aside
@@ -110,7 +110,7 @@ export function MainContentABLayout({
       <aside
         data-mainab-column="a"
         aria-label="Section list"
-        className="flex-shrink-0 overflow-hidden border-r border-border-subtle bg-bg-deep/40"
+        className="flex-shrink-0 max-w-[42%] overflow-hidden border-r border-border-subtle bg-bg-deep/40"
         style={{ width: columnAWidth }}
       >
         {columnA}

@@ -127,6 +127,13 @@
 .deck button { min-height: 44px; padding: 0 16px; font-size: 15px; color: var(--text); }
 .steps { list-style: decimal; padding-left: 22px; margin-bottom: 16px; color: var(--soft); display: grid; gap: 4px; }
 
+/* An upright tablet: everything still in one line. */
+@media (min-width: 761px) and (max-width: 860px) {
+  .header { gap: 2px; padding-inline: 12px; }
+  .mark { margin-right: 6px; }
+  .header > button, .tools button { padding: 0 10px; }
+}
+
 @media (max-width: 760px) {
   .editor { grid-template-rows: auto minmax(140px, 1fr) auto minmax(0, 300px) auto; }
   .header { gap: 2px; padding: max(8px, env(safe-area-inset-top)) 10px 8px; }
@@ -170,4 +177,12 @@
   .next { flex-direction: column; align-items: stretch; gap: 14px; }
   .nextButtons { justify-items: stretch; text-align: center; }
   .textLink { justify-content: center; }
+}
+
+/* The narrowest phones. */
+@media (max-width: 380px) {
+  .header { gap: 0; padding-inline: 6px; }
+  .header > button { padding: 0 7px; font-size: 14px; }
+  .level { margin-left: 2px; }
+  .level button { padding: 0 6px; font-size: 13px; }
 }

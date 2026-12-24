@@ -23,17 +23,24 @@ export function readBreakpoint(): Breakpoint {
   return getBreakpoint(window.innerWidth);
 }
 
+/** Too narrow for the sidebar, a list and its details beside each other. */
+const isTight = () => typeof window !== 'undefined' && window.innerWidth < 760;
+
 export function useBreakpoint() {
   // Lazy initializer: read window.innerWidth synchronously on first CSR render
   // so the initial commit already reflects the real viewport, rather than
   // mounting with a default and only correcting inside a post-paint effect.
   const [breakpoint, setBreakpoint] = useState<Breakpoint>(readBreakpoint);
+  const [tight, setTight] = useState(isTight);
 
   useEffect(() => {
     // Re-sync once after mount in case the lazy init ran before the viewport
     // was fully measured (e.g. hydration mid-navigation) and subscribe to
     // resize events.
-    const check = () => setBreakpoint(getBreakpoint(window.innerWidth));
+    const check = () => {
+      setBreakpoint(getBreakpoint(window.innerWidth));
+      setTight(isTight());
+    };
     check();
     window.addEventListener('resize', check, { passive: true });
     return () => window.removeEventListener('resize', check);
@@ -44,6 +51,7 @@ export function useBreakpoint() {
     isMobile: breakpoint === 'phone',
     isTablet: breakpoint === 'tablet',
     isWide: breakpoint === 'wide',
+    isTight: tight,
   };
 }
 
