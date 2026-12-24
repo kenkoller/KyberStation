@@ -10,6 +10,7 @@
 
 import { useUIStore, type SectionId } from '@/stores/uiStore';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
+import { DesignSourceBar } from '@/components/editor/live-code/DesignSourceBar';
 import {
   AudioAB,
   AudioPanel,
@@ -24,6 +25,7 @@ import {
   IgnitionRetractionAB,
   IgnitionRetractionPanel,
   LayersPanel,
+  LiveCodePage,
   MotionSimPanel,
   MySaberAB,
   MySaberPanel,
@@ -33,7 +35,6 @@ import {
   ReactionsPanel,
   RoutingPanel,
   StylePanel,
-  TemplateTreePanel,
   XenoCombatSection,
   XenoEffectPicker,
   XenoIgnitionPicker,
@@ -69,7 +70,7 @@ const SECTION_LABELS: Record<SectionId, string> = {
   'combat-effects':      'Combat Effects',
   'layer-compositor':    'Layers',
   'reactions':           'Reactions',
-  'template-tree':       'Template',
+  'template-tree':       'Live code',
   'routing':             'Routing',
   'motion-simulation':   'Motion Simulation',
   'gesture-controls':    'Gesture Controls',
@@ -107,7 +108,7 @@ function renderLegacySection(
     case 'combat-effects':      return <EffectPanel />;
     case 'layer-compositor':    return <LayersPanel />;
     case 'reactions':           return <ReactionsPanel {...effects} />;
-    case 'template-tree':       return <TemplateTreePanel />;
+    case 'template-tree':       return <LiveCodePage />;
     case 'routing':             return <RoutingPanel />;
     case 'motion-simulation':   return <MotionSimPanel />;
     case 'gesture-controls':    return <GestureControlPanel />;
@@ -202,6 +203,7 @@ export function MainContent({
         aria-label={label}
         style={style}
       >
+        <DesignSourceBar section={activeSection} />
         {abContent}
       </main>
     );
@@ -222,6 +224,7 @@ export function MainContent({
           {label}
         </h2>
       </header>
+      <DesignSourceBar section={activeSection} />
       <div className="flex-1 min-h-0 overflow-y-auto p-3">
         {renderLegacySection(activeSection, isXenopixel, { triggerEffect, releaseEffect })}
       </div>

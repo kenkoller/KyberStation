@@ -22,6 +22,7 @@
 import { useRef } from 'react';
 import { ParameterBank } from './ParameterBank';
 import { useSurpriseMe } from './Randomizer';
+import { DesignSourceBar } from './live-code/DesignSourceBar';
 import { QuickColorChips } from './quick/QuickColorChips';
 import { QuickIgnitionPicker } from './quick/QuickIgnitionPicker';
 import { QuickRetractionPicker } from './quick/QuickRetractionPicker';
@@ -57,6 +58,8 @@ export function Inspector({ className, style }: InspectorProps) {
           Quick Controls
         </h2>
       </div>
+
+      <DesignSourceBar />
 
       {/* Body — scrolls independently if content exceeds canvas-row
           height. Density refactor (2026-04-29): tightened gap from

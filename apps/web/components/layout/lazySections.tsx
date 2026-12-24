@@ -62,8 +62,8 @@ export const ReactionsPanel = lazyPart(
   () => import('@/components/editor/composition/ReactionsPanel').then((m) => m.ReactionsPanel),
   { name },
 );
-export const TemplateTreePanel = lazyPart(
-  () => import('@/components/editor/template-tree/TemplateTreePanel').then((m) => m.TemplateTreePanel),
+export const LiveCodePage = lazyPart(
+  () => import('@/components/editor/live-code/LiveCodePage').then((m) => m.LiveCodePage),
   { name },
 );
 export const MotionSimPanel = lazyPart(
@@ -153,7 +153,7 @@ export function preloadSections(): void {
     HardwarePanel,
     LayersPanel,
     ReactionsPanel,
-    TemplateTreePanel,
+    LiveCodePage,
     RoutingAB,
     MotionSimPanel,
     GestureControlPanel,

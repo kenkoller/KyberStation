@@ -20,6 +20,9 @@ const DEBOUNCE_MS = 300;
 
 /** Derive a human-readable label by diffing two configs. */
 function deriveLabel(prev: BladeConfig, next: BladeConfig): string {
+  if (prev.importedRawCode !== next.importedRawCode && prev.name === next.name) {
+    return !next.importedRawCode ? 'Went back to the controls' : 'Changed the code';
+  }
   // Style change
   if (prev.style !== next.style) {
     const name = next.style.charAt(0).toUpperCase() + next.style.slice(1);

@@ -20,6 +20,7 @@ import type {
   RenderMode as EngineRenderMode,
 } from '@kyberstation/engine';
 import { generateStyleCode } from '@kyberstation/codegen';
+import { previewCode } from '@/lib/liveCode';
 
 export interface RenderModeInputs {
   /** Selected board profile id (see `lib/boardProfiles.ts`). */
@@ -51,7 +52,7 @@ export interface EngineRenderPlan {
   /**
    * Generated ProffieOS code for the engine's preview template, or `null`
    * when the engine should not use one (not in template-eval mode, or the
-   * config's own `importedRawCode` is rendered instead). A codegen failure
+   * config's own `importedRawCode` is rendered as it is). A codegen failure
    * also yields `null`; the engine then falls back to the parameter engine
    * for that frame rather than rendering a stale template.
    */
@@ -70,8 +71,11 @@ export function planEngineRender(
 ): EngineRenderPlan {
   const importedRawCode = config.importedRawCode ?? null;
   const mode = resolveEngineRenderMode({ ...inputs, importedRawCode });
-  if (mode !== 'template-eval' || importedRawCode) {
-    return { mode, previewTemplate: null };
+  if (mode !== 'template-eval') return { mode, previewTemplate: null };
+  if (importedRawCode) {
+    // The engine reads the design's own code, unless parts of it have to be left out.
+    const { code } = previewCode(importedRawCode);
+    return { mode, previewTemplate: code === importedRawCode ? null : code };
   }
   try {
     return { mode, previewTemplate: generate(config) };
