@@ -38,7 +38,53 @@ const generate = (config) => codegen.generateStyleCode(config, { comments: false
 const units = readFileSync(new URL('./units.txt', import.meta.url), 'utf8')
   .split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('//'));
 
-const all = [
+// `run.sh verb…`: what the saber draws from a runtime preset (the verb's own
+// template in ProffieOS's styles/style_parser.h, with this design's arguments)
+// next to what the editor shows for the same design.
+const VERB_STYLES = ['stable', 'gradient', 'rotoscope', 'darksaber', 'unstable', 'fire', 'plasma', 'cinder',
+  'ember', 'candle', 'pulse', 'aurora', 'nebula', 'prism', 'sithFlicker', 'tempoLock'];
+function fillArgs(template, args) {
+  let out = '';
+  for (let i = 0; i < template.length;) {
+    const m = /^(RgbArg|IntArg)<\s*(\d+)\s*,/.exec(template.slice(i));
+    if (!m || /\w/.test(template[i - 1] ?? '')) { out += template[i++]; continue; }
+    let depth = 1, j = i + m[1].length + 1;
+    for (; depth; j++) depth += template[j] === '<' ? 1 : template[j] === '>' ? -1 : 0;
+    const value = args[Number(m[2]) - 1];
+    if (value === undefined) throw new Error(`no argument ${m[2]} for ${template.slice(i, j)}`);
+    out += m[1] === 'RgbArg' ? `Rgb16<${value}>` : `Int<${value}>`;
+    i = j;
+  }
+  return out;
+}
+function verbStyles() {
+  const parser = readFileSync(join(process.env.PROFFIEOS_DIR, 'styles/style_parser.h'), 'utf8').replace(/\/\/.*$/gm, '');
+  const native = (styleString) => {
+    const [verb, ...args] = styleString.split(' ');
+    const m = new RegExp(`\\{\\s*"${verb}",\\s*([\\s\\S]*?>\\(\\))`).exec(parser);
+    if (!m) throw new Error(`no "${verb}" in style_parser.h`);
+    return fillArgs(m[1].replace(/\s+/g, ' '), args);
+  };
+  const entry = (style, config, mapping) => ({
+    name: `verb ${mapping.verb} (${style}, ${mapping.fidelity})`,
+    code: generate(config), native: native(mapping.styleString), runtime: mapping.styleString, note: mapping.note,
+  });
+  return [
+    ...VERB_STYLES.map((style) => {
+      const config = { ...BASE, style };
+      return entry(style, config, codegen.mapBladeConfigToRuntimeStyle(config));
+    }),
+    // No style maps to `standard`; it is the plain blade.
+    entry('stable', BASE, {
+      verb: 'standard', fidelity: 'unmapped', note: 'Not used by the mapper.',
+      styleString: codegen.buildStandardStyleString({
+        color: BASE.baseColor, clashColor: BASE.clashColor, extensionMs: BASE.ignitionMs, retractionMs: BASE.retractionMs,
+      }),
+    }),
+  ];
+}
+
+const all = filter?.startsWith('verb') ? verbStyles() : [
   ...units.map((code) => ({ name: `unit ${code}`, code: `StylePtr<${code}>()` })),
   ...Object.keys(styles.STYLE_REGISTRY).map((style) => ({ name: `style ${style}`, code: generate({ ...BASE, style }) })),
   ...Object.entries(ignitionCases(codegen)).map(([name, extra]) => ({
@@ -61,7 +107,7 @@ const all = [
 const wanted = (name) => (filter ?? '').split('|').some((f) => (f.startsWith('=') ? name === f.slice(1) : name.includes(f)));
 const seen = new Set();
 const list = all
-  .filter(({ name, code }) => wanted(name) && !seen.has(code) && seen.add(code))
+  .filter(({ name, code, native = '' }) => wanted(name) && !seen.has(code + native) && seen.add(code + native))
   .map((s, id) => ({ id, ...s }));
 writeFileSync(join(outDir, 'styles.json'), JSON.stringify(list));
 
@@ -93,6 +139,6 @@ const common = Object.entries(timelines).flatMap(([name, timeline]) => {
 common.push('int main() {');
 for (let i = 0; i < Number(shards); i++) {
   const mine = list.filter((s) => s.id % shards === i);
-  writeFileSync(join(outDir, `shard-${i}.inc`), [...common, ...mine.map((s) => `  RUN_${s.timeline ?? 'main'}(${s.id}, ${s.code.trim().replace(/[;,]$/, '')});`), '}', ''].join('\n'));
+  writeFileSync(join(outDir, `shard-${i}.inc`), [...common, ...mine.map((s) => `  RUN_${s.timeline ?? 'main'}(${s.id}, ${(s.native ?? s.code).trim().replace(/[;,]$/, '')});`), '}', ''].join('\n'));
 }
 console.log(`${list.length} styles in ${shards} parts`);

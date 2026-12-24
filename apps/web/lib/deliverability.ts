@@ -380,7 +380,7 @@ const RUNTIME_VERB_FIXED: Record<
   unstable: {
     clash: 'clashes flash white',
     blast: 'blasts flash white',
-    lockup: 'lockup is a fixed yellow/red flicker',
+    lockup: 'lockup flickers between yellow and your color',
     timing: '',
   },
   strobe: {

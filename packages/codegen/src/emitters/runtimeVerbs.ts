@@ -708,7 +708,7 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
         }),
         verb: 'unstable',
         fidelity: 'faithful',
-        note: "ProffieOS's unstable crackle in your colors with your ignition/retraction timing. Clash and blast flash white; lockup is a fixed yellow/red flicker.",
+        note: "ProffieOS's unstable crackle in your colors with your ignition/retraction timing. Clash and blast flash white; lockup flickers between yellow and your color.",
       };
 
     case 'fire':
@@ -739,14 +739,17 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
       };
 
     case 'ember':
+      // Same two colors as the compile+flash style (ASTBuilder 'ember'), which
+      // does not use the base color. A dimmed base as the warm color left the
+      // blade nearly dark (checked against ProffieOS: scripts/preview-check verb).
       return {
         styleString: buildFireStyleString({
-          warmColor: scale(base, 0.12),
+          warmColor: { r: 30, g: 5, b: 0 },
           hotColor: { r: 255, g: 80, b: 20 },
         }),
         verb: 'fire',
         fidelity: 'approximate',
-        note: 'A dim smolder in your color with orange ProffieOS flames; the drifting embers need a firmware flash.',
+        note: 'Orange ProffieOS flames over a dark red glow, as in the editor (Ember does not use your base color); the slow drifting embers need a firmware flash.',
       };
 
     case 'candle':

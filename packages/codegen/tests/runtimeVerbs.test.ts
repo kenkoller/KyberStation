@@ -274,6 +274,13 @@ describe('mapBladeConfigToRuntimeStyle — pinned derivations', () => {
     expect(m.styleString).toBe('fire 65535,25700,10280 65535,51400,12850');
   });
 
+  it('ember → fire verb in the flashed style\'s own colors, whatever the base color', () => {
+    // A dimmed base as the warm color left a blue ember nearly dark on ProffieOS.
+    const m = mapBladeConfigToRuntimeStyle(cfg({ style: 'ember', baseColor: { r: 0, g: 140, b: 255 } }));
+    expect(m).toMatchObject({ verb: 'fire', fidelity: 'approximate' });
+    expect(m.styleString).toBe('fire 7710,1285,0 65535,20560,5140');
+  });
+
   it('pulse → cycle (audio-reactive), approximate', () => {
     const m = mapBladeConfigToRuntimeStyle(cfg({ style: 'pulse', baseColor: { r: 0, g: 230, b: 30 } }));
     expect(m).toMatchObject({ verb: 'cycle', fidelity: 'approximate' });
