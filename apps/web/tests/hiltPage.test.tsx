@@ -4,7 +4,8 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { HardwarePanel } from '@/components/editor/HardwarePanel';
 import { HiltPage } from '@/components/editor/hilt/HiltPage';
-import { getAssembly } from '@/lib/hilts';
+import { USUAL_SABER } from '@/lib/blade/previewSaber';
+import { allAssemblies, getAssembly, getPartsByType } from '@/lib/hilts';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useOwnHiltStore } from '@/stores/ownHiltStore';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
@@ -40,6 +41,39 @@ it('puts a picked hilt on the saber, and leaves the design alone', () => {
   expect(JSON.stringify(useBladeStore.getState().config)).toBe(before);
   expect(own()).toEqual([]);
 });
+
+it('shows one kind of hilt, or all of them', () => {
+  render(<HiltPage />);
+  expect(screen.getAllByRole('option')).toHaveLength(allAssemblies().length);
+  press('Curved');
+  expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(allAssemblies().filter((a) => a.kind === 'curved').map((a) => a.displayName));
+  press('All');
+  expect(screen.getAllByRole('option')).toHaveLength(allAssemblies().length);
+});
+
+it('lists the parts for one place under headings, and each of them once', () => {
+  build();
+  press(/^Grip/);
+  const lists = screen.getAllByRole('listbox', { name: /^Grip: / });
+  expect(lists.length).toBeGreaterThan(3);
+  expect(lists.flatMap((l) => within(l).getAllByRole('option').map((o) => o.textContent)).sort()).toEqual(getPartsByType('grip').map((p) => p.displayName).sort());
+  fireEvent.click(screen.getByRole('option', { name: 'Stacked leather rings' }));
+  expect(own()[0]!.parts[2]).toEqual({ partId: 'stacked-grip' });
+});
+
+it('offers the hilt in 3D, and says so when the browser can’t show that', async () => {
+  // jsdom has no WebGL.
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  render(<HiltPage />);
+  const button = screen.getByRole('button', { name: '3D' });
+  expect(button.getAttribute('aria-pressed')).toBe('false');
+  press('3D');
+  expect(button.getAttribute('aria-pressed')).toBe('true');
+  expect((await screen.findByText(/can.t show 3D here/, undefined, { timeout: 15000 })).getAttribute('role')).toBe('alert');
+  press('3D');
+  expect(screen.getByRole('img', { name: 'Graflex hilt' })).toBeTruthy();
+}, 20000);
 
 it('works on a copy, so the built-in hilt stays as it is', () => {
   build();
@@ -100,10 +134,10 @@ it('gives one part its own finish, and takes it back for all', () => {
 
 it('shows a color only when something on the hilt has it', () => {
   build();
-  expect(screen.queryByRole('group', { name: 'Leather color' })).toBeNull();
+  expect(screen.queryByRole('group', { name: 'Leather and wood color' })).toBeNull();
   press('Add a ring, strap or guard');
   fireEvent.click(screen.getByRole('option', { name: 'Leather strap' }));
-  expect(screen.getByRole('group', { name: 'Leather color' })).toBeTruthy();
+  expect(screen.getByRole('group', { name: 'Leather and wood color' })).toBeTruthy();
 });
 
 it('says what goes to the saber once there is a crystal, and lights it in the blade’s color', () => {
@@ -124,7 +158,7 @@ it('asks before it deletes, and then shows the usual hilt', () => {
   confirm.mockReturnValue(true);
   press('Delete');
   expect(own()).toEqual([]);
-  expect(usePreviewSaberStore.getState().hilt).toBe('minimal');
+  expect(usePreviewSaberStore.getState().hilt).toBe(USUAL_SABER.hilt);
 });
 
 it('offers own hilts on the Hardware page too', () => {

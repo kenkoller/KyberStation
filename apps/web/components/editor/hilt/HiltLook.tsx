@@ -27,8 +27,8 @@ export function HiltLook({ hilt, onChange }: { hilt: HiltDesign; onChange: (chan
         </Block>
       )}
       {showsAny('wrap') && (
-        <Block title="Leather">
-          <ColorSwatches name="Leather color" colors={WRAPS} value={hilt.wrap ?? USUAL_WRAP} onPick={(wrap) => onChange({ wrap }, 'wrap')} />
+        <Block title="Leather and wood">
+          <ColorSwatches name="Leather and wood color" colors={WRAPS} value={hilt.wrap ?? USUAL_WRAP} onPick={(wrap) => onChange({ wrap }, 'wrap')} />
         </Block>
       )}
       <Block title="Size">
