@@ -97,10 +97,14 @@ export class TemplateEvalBridge {
   private effects = new EffectManager();
   private currentTemplateStr = '';
   private elapsedMs = 0;
-  private hasInOutTrL = false;
+  private inOut: InOutTrLTemplate | null = null;
+  /** See `liveTransitions`. */
+  private live = false;
   /** Effects since the last frame. They start with the next one. */
   private pending: { type: TemplateEffectType; location?: number; soundMs?: number }[] = [];
   private wasOn = false;
+  /** Length of the sound of the next ignition or retraction, when known. */
+  onOffSoundMs: number | undefined;
   /** A template that didn't build or broke while running, and why. */
   private failed: { code: string; message: string } | null = null;
 
@@ -116,7 +120,9 @@ export class TemplateEvalBridge {
     try {
       this.template = evaluateTemplateString(templateStr);
       this.currentTemplateStr = templateStr;
-      this.hasInOutTrL = findTemplate(this.template, (n) => n instanceof InOutTrLTemplate) !== null;
+      this.inOut = findTemplate(this.template, (n) => n instanceof InOutTrLTemplate) as InOutTrLTemplate | null;
+      // The blade may be on already: a changed design doesn't ignite again.
+      this.inOut?.settle(this.wasOn);
       this.failed = null;
       return true;
     } catch (error) {
@@ -134,7 +140,7 @@ export class TemplateEvalBridge {
     this.failed = { code, message: error instanceof Error ? error.message : String(error) };
     this.template = null;
     this.currentTemplateStr = '';
-    this.hasInOutTrL = false;
+    this.inOut = null;
   }
 
   /**
@@ -145,10 +151,35 @@ export class TemplateEvalBridge {
    * for it: it scales the evaluated buffer by the configured ignition /
    * retraction class's mask, the same mask the parameter engine draws.
    * Templates without InOutTrL (`InOutHelperL`, `StyleNormalPtr`, or no
-   * on/off wrapper at all) own their on/off behaviour and are not masked.
+   * on/off wrapper at all) own their on/off behaviour and are not masked,
+   * and neither is one whose InOutTrL runs its own code (`liveTransitions`).
    */
   get delegatesIgnitionMask(): boolean {
-    return this.template !== null && this.hasInOutTrL;
+    return this.inOut !== null && !this.live;
+  }
+
+  /**
+   * Run the ignition and retraction code itself instead of a mask. Set it
+   * before the frame in which the blade is switched on or off.
+   */
+  set liveTransitions(live: boolean) {
+    this.live = live;
+  }
+
+  /** With `liveTransitions`: an ignition or retraction is under way. */
+  get transitioning(): boolean {
+    return this.live && (this.inOut?.running ?? false);
+  }
+
+  /** Whether the template has an InOutTrL that could run live. */
+  get canRunTransitions(): boolean {
+    return this.inOut !== null;
+  }
+
+  /** Forget that the blade was on, so that it ignites once more. */
+  switchOff(): void {
+    this.wasOn = false;
+    this.inOut?.settle(false);
   }
 
   /**
@@ -178,8 +209,11 @@ export class TemplateEvalBridge {
     }
 
     this.elapsedMs += deltaMs;
+    if (this.inOut) this.inOut.live = this.live;
     if (isOn !== this.wasOn) {
-      this.effects.triggerEffectAt(isOn ? 'EFFECT_IGNITION' : 'EFFECT_RETRACTION', this.elapsedMs);
+      const effect = isOn ? 'EFFECT_IGNITION' : 'EFFECT_RETRACTION';
+      this.effects.triggerEffectAt(effect, this.elapsedMs, 0, this.onOffSoundMs);
+      this.inOut?.switchTo(isOn);
       this.wasOn = isOn;
     }
     for (const { type, location, soundMs } of this.pending) {
@@ -278,7 +312,7 @@ export class TemplateEvalBridge {
   reset(): void {
     this.template = null;
     this.currentTemplateStr = '';
-    this.hasInOutTrL = false;
+    this.inOut = null;
     this.failed = null;
     this.effects.clear();
     this.pending = [];

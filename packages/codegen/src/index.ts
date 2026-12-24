@@ -36,6 +36,11 @@ export { emitCode, EMPTY_BRACKET_TEMPLATES } from './CodeEmitter.js';
 export { hasFineTuning } from './refinements.js';
 export { MAX_LAYERS, MAX_REACTIONS, REACTION_ACTIONS, REACTION_TRIGGERS } from './composition.js';
 export type { LayerMovement, Reaction, ReactionAction, ReactionTrigger, StyleLayer, TriggerInfo } from './composition.js';
+export { BUILT, buildSteps, IGNITION_STEPS, MAX_STEPS, readSteps, SHORTEST_STEP } from './ignitionBuilder.js';
+export type { IgnitionStep, StepInfo, StepKind, StepPace, StepPlace } from './ignitionBuilder.js';
+export { SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS } from './signatureTransitions.js';
+export { readSoundMatch, stretchToSound, SHORTEST_SOUND_MS } from './soundMatch.js';
+export type { SoundMatch } from './soundMatch.js';
 export { buildConfigFile, buildPresetsArray } from './ConfigBuilder.js';
 export { requiredPropDefines } from './propDefines.js';
 export {

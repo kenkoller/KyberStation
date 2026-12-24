@@ -8,6 +8,7 @@
 //
 // Unknown ids fall through to the standard wipe.
 
+import { recognize, SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS, type SignatureTransition } from './signatureTransitions.js';
 import type { StyleNode } from './types.js';
 
 // ─── Local AST node helpers (mirror of those in ASTBuilder.ts) ───
@@ -228,7 +229,18 @@ export interface TransitionMapping {
 // (`transitions/concat.h`). Exports before 2026-12 lacked it; their shapes
 // still import (the `legacy` matchers below).
 
+/** Signature transitions match exactly what they export, so they go first. */
+const signature = (kind: TransitionKind) => (own: SignatureTransition): TransitionMapping => ({
+  id: own.id,
+  kind,
+  buildAST: own.build,
+  matches: (n) => recognize(own, n) !== null,
+  extractMs: (n) => recognize(own, n),
+});
+
 export const TRANSITION_MAPPINGS: TransitionMapping[] = [
+  ...SIGNATURE_IGNITIONS.map(signature('ignition')),
+  ...SIGNATURE_RETRACTIONS.map(signature('retraction')),
   {
     id: 'standard',
     kind: 'ignition',
