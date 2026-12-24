@@ -26,33 +26,31 @@ interface LandingSaberRowsProps {
 
 export function LandingSaberRows({ own, known, className }: LandingSaberRowsProps) {
   return (
-    <section className={`relative py-16 ${className ?? ''}`} aria-labelledby="landing-saber-array-heading">
-      <div className="max-w-6xl mx-auto px-6 mb-10 text-center">
-        <h2
-          id="landing-saber-array-heading"
-          className="font-cinematic text-2xl sm:text-3xl md:text-4xl font-bold tracking-[0.08em] text-text-primary mb-3"
-        >
-          ONE HILT. INFINITE BLADES.
-        </h2>
-        <p className="text-[15px] leading-relaxed text-text-secondary max-w-xl mx-auto text-balance">
-          Blades that react when you tilt, swing or hit the saber, and the ones you know from the films. Click one to open
-          it in the editor.
-        </p>
-      </div>
+    <section className={`relative pb-12 pt-6 md:pb-16 ${className ?? ''}`} aria-labelledby="landing-saber-array-heading">
+      <h2
+        id="landing-saber-array-heading"
+        className="mb-4 px-6 text-center font-cinematic text-[13px] font-bold tracking-[0.1em] text-text-primary sm:text-lg md:text-xl"
+      >
+        ONE HILT. INFINITE BLADES.
+      </h2>
 
       <Row blades={own} direction="left" durationS={OWN_ROW_S} trick />
       <div className="h-6" aria-hidden="true" />
       <Row blades={known} direction="right" durationS={KNOWN_ROW_S} />
 
-      <p className="mt-10 text-center">
+      <div className="mx-auto mt-8 max-w-xl px-6 text-center text-[15px] leading-relaxed text-text-secondary">
+        <p className="text-balance">
+          Blades that react when you tilt, swing or hit the saber, and the ones you know from the films. Click one to open
+          it in the editor.
+        </p>
         <Link
-          href="/editor?tab=gallery"
-          className="inline-flex min-h-6 items-center text-[15px] underline underline-offset-4 hover:text-text-primary transition-colors"
+          href="/gallery"
+          className="mt-3 inline-flex min-h-6 items-center underline underline-offset-4 hover:text-text-primary transition-colors"
           style={{ color: 'rgb(var(--accent))' }}
         >
           See the whole gallery
         </Link>
-      </p>
+      </div>
     </section>
   );
 }

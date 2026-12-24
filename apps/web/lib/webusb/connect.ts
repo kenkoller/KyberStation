@@ -55,7 +55,7 @@ export async function connectProffieboardDfu(): Promise<ConnectedProffieboard> {
   if (interfaceNumber === undefined) {
     await safeClose(device);
     throw new DfuError(
-      `Selected USB device (VID=${hex4(device.vendorId)} PID=${hex4(device.productId)}) does not expose a DFU interface. Make sure the Proffieboard is in DFU mode, hold the BOOT button while plugging in USB.`,
+      `Selected USB device (VID=${hex4(device.vendorId)} PID=${hex4(device.productId)}) is not in update mode (it has no DFU interface). Hold BOOT down, press RESET once and let it go, then let go of BOOT, and connect again.`,
     );
   }
 

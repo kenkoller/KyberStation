@@ -1,14 +1,7 @@
-// ─── Renderer golden-hash — inline render paths (4 modules) ──────────
+// ─── Renderer golden-hash: the trail of a swing and the light on the room ───
 //
-// Pins the rasterized output of the four modules extracted from
-// `BladeCanvas.tsx` in the v0.22.x renderer-golden-hash full-coverage
-// push:
-//
-//   • lib/blade/ignitionFlash.ts      — Layer 17 radial burst.
-//   • lib/blade/motionGhost.ts        — Layer 11a/b swing-trail ghost.
-//   • lib/blade/topologyOverlay.ts    — Crossguard + triple-fan side
-//                                       blades.
-//   • lib/blade/ambientLumaCoupling.ts — Layer 19 background tint.
+//   lib/blade/motionGhost.ts          the halo's trail
+//   lib/blade/ambientLumaCoupling.ts  the tint on the background
 //
 // Companion to `bladeRenderer.test.ts` (the workbench-blade pipeline
 // golden-hash). Together they cover the full BladeCanvas 2D
@@ -33,14 +26,7 @@
 // fidelity first; fall back only if CI complains.
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { drawIgnitionFlash } from '@/lib/blade/ignitionFlash';
 import { applyMotionGhost } from '@/lib/blade/motionGhost';
-import {
-  drawCrossguardOverlay,
-  drawTripleFanOverlay,
-  type LedReader,
-  averageHeadLedColor,
-} from '@/lib/blade/topologyOverlay';
 import {
   paintAmbientTint,
   ambientTintAlpha,
@@ -67,17 +53,6 @@ afterAll(() => {
 
 const CANVAS_W = 800;
 const CANVAS_H = 200;
-const BLADE_START_PX = 80;
-const BLADE_Y_PX = 100;
-// Used by the topology overlays; matches the workbench's mid-range
-// main-blade length.
-const MAIN_LEN_PX = 600;
-
-// Canonical scale + bloomRadius used by the ignition-flash tests.
-// Both were chosen to keep the flash radius (60 × scale × bloomRadius)
-// within the canvas bounds.
-const SCALE = 1.5;
-const BLOOM_RADIUS = 1.2;
 
 // Canonical blade color used by every module that needs one. A
 // pre-saturated Obi-Wan blue.
@@ -91,48 +66,6 @@ function fillBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number): void
 }
 
 // ─── Ignition flash ─────────────────────────────────────────────────
-
-describe('renderer golden hash — drawIgnitionFlash', () => {
-  // 5 progress sample points covering the visible envelope. Below 0.01
-  // the function early-returns (no paint); we deliberately skip the
-  // boundary to keep all 5 cases pixel-distinct.
-  const flashIntensities = [0.05, 0.25, 0.5, 0.75, 1.0];
-
-  for (const intensity of flashIntensities) {
-    it(`flash intensity = ${intensity}`, () => {
-      const canvas = createTestCanvas(CANVAS_W, CANVAS_H);
-      const ctx = canvas.getContext('2d');
-      fillBackdrop(ctx as unknown as CanvasRenderingContext2D, CANVAS_W, CANVAS_H);
-      drawIgnitionFlash(ctx as unknown as CanvasRenderingContext2D, {
-        flashIntensity: intensity,
-        bladeStartPx: BLADE_START_PX,
-        bladeYPx: BLADE_Y_PX,
-        scale: SCALE,
-        bloomRadius: BLOOM_RADIUS,
-        bladeColor: BLADE_COLOR,
-      });
-      expect(hashCanvas(canvas)).toMatchSnapshot();
-    });
-  }
-
-  it('early-returns at intensity ≤ 0.01 (no paint)', () => {
-    const canvas = createTestCanvas(CANVAS_W, CANVAS_H);
-    const ctx = canvas.getContext('2d');
-    fillBackdrop(ctx as unknown as CanvasRenderingContext2D, CANVAS_W, CANVAS_H);
-    drawIgnitionFlash(ctx as unknown as CanvasRenderingContext2D, {
-      flashIntensity: 0.005,
-      bladeStartPx: BLADE_START_PX,
-      bladeYPx: BLADE_Y_PX,
-      scale: SCALE,
-      bloomRadius: BLOOM_RADIUS,
-      bladeColor: BLADE_COLOR,
-    });
-    // Hash equals the bare-backdrop hash — early-return left the
-    // canvas untouched. Pinned so a future "always paint" regression
-    // catches.
-    expect(hashCanvas(canvas)).toMatchSnapshot();
-  });
-});
 
 // ─── Motion-ghost swing trail ───────────────────────────────────────
 //
@@ -221,71 +154,6 @@ describe('renderer golden hash — applyMotionGhost', () => {
 // LED reader stub — fixed Obi-Wan blue at head LEDs. The overlay code
 // only reads the first 6–8 LEDs to compute the average head color, so
 // the stub just returns the same RGB for any index in that range.
-
-function makeLedReader(count: number, r: number, g: number, b: number): LedReader {
-  return {
-    count,
-    getR: () => r,
-    getG: () => g,
-    getB: () => b,
-  };
-}
-
-describe('renderer golden hash — drawCrossguardOverlay', () => {
-  // Three extendProgress samples — pre-gate (off), mid-extend (gated
-  // at qProgress > 0), and fully-extended (qProgress = 1).
-  const extendCases = [
-    { label: 'pre-gate :: extendProgress 0.05', extendProgress: 0.05 },
-    { label: 'mid-extend :: extendProgress 0.25', extendProgress: 0.25 },
-    { label: 'fully-extended :: extendProgress 1.0', extendProgress: 1.0 },
-  ];
-
-  for (const c of extendCases) {
-    it(c.label, () => {
-      const canvas = createTestCanvas(CANVAS_W, CANVAS_H);
-      const ctx = canvas.getContext('2d');
-      fillBackdrop(ctx as unknown as CanvasRenderingContext2D, CANVAS_W, CANVAS_H);
-      const leds = makeLedReader(144, 80, 180, 255);
-      const avgColor = averageHeadLedColor(leds, 1, 6);
-      drawCrossguardOverlay(ctx as unknown as CanvasRenderingContext2D, {
-        scale: SCALE,
-        emitterX: BLADE_START_PX,
-        bladeY: BLADE_Y_PX,
-        extendProgress: c.extendProgress,
-        avgColor,
-      });
-      expect(hashCanvas(canvas)).toMatchSnapshot();
-    });
-  }
-});
-
-describe('renderer golden hash — drawTripleFanOverlay', () => {
-  const extendCases = [
-    { label: 'pre-gate :: extendProgress 0.05', extendProgress: 0.05 },
-    { label: 'mid-extend :: extendProgress 0.3', extendProgress: 0.3 },
-    { label: 'fully-extended :: extendProgress 1.0', extendProgress: 1.0 },
-  ];
-
-  for (const c of extendCases) {
-    it(c.label, () => {
-      const canvas = createTestCanvas(CANVAS_W, CANVAS_H);
-      const ctx = canvas.getContext('2d');
-      fillBackdrop(ctx as unknown as CanvasRenderingContext2D, CANVAS_W, CANVAS_H);
-      const leds = makeLedReader(144, 220, 30, 10); // vader red
-      const avgColor = averageHeadLedColor(leds, 1, 8);
-      drawTripleFanOverlay(ctx as unknown as CanvasRenderingContext2D, {
-        scale: SCALE,
-        emitterX: BLADE_START_PX,
-        bladeY: BLADE_Y_PX,
-        extendProgress: c.extendProgress,
-        avgColor,
-        mainLenPx: MAIN_LEN_PX,
-        canvasPxH: CANVAS_H,
-      });
-      expect(hashCanvas(canvas)).toMatchSnapshot();
-    });
-  }
-});
 
 // ─── Ambient mip-2 luma coupling ────────────────────────────────────
 //

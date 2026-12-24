@@ -84,8 +84,13 @@ const blink: Factory = (a) => {
 const colorCycle: Factory = (a) => {
   const [startRpm, endRpm] = [int(a, 1, 0), int(a, 2, 6000)];
   let pos = 0;
-  return new TimedTransition(need(a, 0, 'TrColorCycle'), [], (p, { n, delta }) => {
-    pos = fract(pos + (delta / 60000) * (startRpm * (1 - p) + endRpm * p));
+  let last = -Infinity;
+  return new TimedTransition(need(a, 0, 'TrColorCycle'), [], (p, { n, now }) => {
+    // Measured from the last frame it ran, also when that was the ignition
+    // before this one. ProffieOS takes a break of over a second for none.
+    const passed = now - last;
+    last = now;
+    if (passed >= 0 && passed <= 1000) pos = fract(pos + (passed / 60000) * (startRpm * (1 - p) + endRpm * p));
     const [start, end] = [pos * n, fract(pos + p) * n];
     return (from, to, led) => {
       if (p >= 1) return to;

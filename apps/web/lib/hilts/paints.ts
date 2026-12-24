@@ -13,6 +13,8 @@ const OVERLAYS = {
   round: { kind: 'along', stops: [[0, '#000', 0.4], [0.16, '#fff', 0.1], [0.34, '#fff', 0.4], [0.52, '#fff', 0], [0.72, '#000', 0.24], [1, '#000', 0.66]] },
   /** On something that curves inward. */
   hollow: { kind: 'along', stops: [[0, '#000', 0.5], [0.35, '#000', 0.26], [0.62, '#fff', 0], [0.86, '#fff', 0.28], [1, '#fff', 0.08]] },
+  /** On an end that is rounded off. */
+  end: { kind: 'along', stops: [[0, '#fff', 0], [0.3, '#fff', 0.14], [0.55, '#fff', 0], [0.8, '#000', 0.3], [1, '#000', 0.66]] },
   /** The shadow a wider part throws on the next. */
   under: { kind: 'along', stops: [[0, '#000', 0.72], [0.4, '#000', 0.34], [1, '#000', 0]] },
   /** An edge that catches the light. */

@@ -68,6 +68,9 @@ export function useBladeEngine() {
         ]),
       );
       engineRef.current.setParameterClampRanges(clampRanges);
+      // The store starts with the blade on, so light it.
+      const { isOn, config: first } = useBladeStore.getState();
+      if (isOn) engineRef.current.ignite(previewConfig(first));
     }
   }, []);
 

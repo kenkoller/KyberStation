@@ -36,6 +36,10 @@ export const resolveHilt = (id: string): HiltAssembly | OwnHilt => pick(id, useO
 /** `resolveHilt` for a component: follows the hilt while the user changes it. */
 export const useHilt = (id: string): HiltAssembly | OwnHilt => useOwnHiltStore((s) => pick(id, s.hilts));
 
+/** The id itself, or the usual one when that hilt is gone. For marking the choice in a picker. */
+export const useHiltId = (id: string): string =>
+  useOwnHiltStore((s) => (s.hilts.some((h) => h.id === id) || builtIn(id) ? id : USUAL_SABER.hilt));
+
 /** Every hilt there is, in groups for a picker. The user's own come first. */
 export function useHiltChoices(): HiltGroup[] {
   const own = useOwnHiltStore((s) => s.hilts);

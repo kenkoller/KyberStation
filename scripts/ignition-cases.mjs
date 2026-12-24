@@ -19,12 +19,20 @@ export function ignitionCases({ SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS, IGNI
   // A style that stands still, so any difference comes from the ignition.
   const still = { style: 'gradient' };
   const matched = { ignition: true, retraction: true, blast: true, clash: true };
-  const pairs = SIGNATURE_IGNITIONS.map(({ id }, i) =>
-    [id, SIGNATURE_RETRACTIONS[i % SIGNATURE_RETRACTIONS.length].id]);
+  const count = Math.max(SIGNATURE_IGNITIONS.length, SIGNATURE_RETRACTIONS.length);
+  const pairs = Array.from({ length: count }, (_, i) =>
+    [SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS].map((all) => all[i % all.length].id));
+  /** The ones that take a pace, each at a named one, in turn. */
+  const [comes, goes] = [SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS].map((all) => all.filter((s) => s.paced).map((s) => s.id));
+  const paces = ['ease-in-quad', 'ease-out-quart', 'ease-in-out-cubic'];
+  const pacedPairs = Array.from({ length: Math.max(comes.length, goes.length) }, (_, i) =>
+    [comes[i % comes.length], goes[i % goes.length], paces[i % paces.length]]);
   const colored = Object.fromEntries(IGNITION_STEPS.map(({ id }) => [id, { color: green }]));
   return Object.fromEntries([
     ...pairs.map(([ignition, retraction]) => [`${ignition} ${retraction}`, { ignition, retraction }]),
     ...pairs.map(([ignition, retraction]) => [`matched ${ignition} ${retraction}`, { ignition, retraction, matchSound: matched }]),
+    ...pacedPairs.map(([ignition, retraction, name]) => [`pace ${name} ${ignition} ${retraction}`, { ignition, retraction, ...pace(name) }]),
+    ['matched pace in parts', { ignition: 'seeds', retraction: 'supernova', ...pace('ease-in-out-cubic'), matchSound: matched }],
     ...IGNITION_STEPS.map(({ id }) => [`step ${id}`, own(step(id, 20, 60, colored[id]))]),
     ...['tip', 'center', 'ends'].flatMap((from) =>
       ['wipe', 'fill', 'wave', 'glow'].map((kind) => [`step ${kind} from ${from}`, own(step(kind, 10, 70, { from, color: green }))])),

@@ -3,6 +3,7 @@
 import { useRef, useEffect, useCallback } from 'react';
 import { useVisualizationStore } from '@/stores/visualizationStore';
 import { useUIStore } from '@/stores/uiStore';
+import { useSaberPicture } from '@/hooks/useSaberPicture';
 import { liveSwing } from '@/lib/liveSwing';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
@@ -709,7 +710,7 @@ export function LayerCanvas({ layerId, pixels, pixelCount, height, isPaused, red
   const containerRef = useRef<HTMLDivElement>(null);
   const sizeRef = useRef({ w: 0, h: 0, dpr: 1 });
   const brightness = useUIStore((s) => s.brightness);
-  const bladeStartFrac = useUIStore((s) => s.bladeStartFrac);
+  const { startFrac: bladeStartFrac } = useSaberPicture();
   const bladeState = useBladeStore((s) => s.bladeState);
   const ledCount = useBladeStore((s) => s.config.ledCount);
   const rgbLumaChannels = useVisualizationStore((s) => s.rgbLumaChannels);

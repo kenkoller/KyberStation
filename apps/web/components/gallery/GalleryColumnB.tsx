@@ -18,15 +18,14 @@ import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Preset } from '@kyberstation/presets';
 import type { BladeConfig } from '@kyberstation/engine';
-import { onThisSaber } from '@/lib/onThisSaber';
-import { useBladeStore } from '@/stores/bladeStore';
+import { openGalleryBlade } from '@/lib/openInEditor';
 import { editorShareUrl } from '@/lib/basePath';
 import { encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
 import { playUISound } from '@/lib/uiSounds';
-import { MiniSaber } from '@/components/shared/MiniSaber';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
 import { ERA_NAMES, presetContinuity } from './galleryAB.types';
 import { SourceBadge } from './SourceBadge';
+import { TryOutButtons, TryOutSaber, useBladeTryOut } from './BladeTryOut';
 import { ignitionName, retractionName, styleOf } from '@/lib/designNames';
 
 export interface GalleryColumnBProps {
@@ -37,7 +36,7 @@ export function GalleryColumnB({ preset }: GalleryColumnBProps): JSX.Element {
   if (preset === null) {
     return <GalleryColumnBEmpty />;
   }
-  return <GalleryColumnBDetail preset={preset} />;
+  return <GalleryColumnBDetail key={preset.id} preset={preset} />;
 }
 
 // ─── Empty state ──────────────────────────────────────────────────────
@@ -65,16 +64,16 @@ function GalleryColumnBEmpty(): JSX.Element {
 
 function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
   const router = useRouter();
-  const loadPreset = useBladeStore((s) => s.loadPreset);
+  const tryOut = useBladeTryOut(preset.config as BladeConfig, 500);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>(
     'idle',
   );
 
   const handleLoad = useCallback(() => {
-    loadPreset(onThisSaber(preset.config as BladeConfig));
+    openGalleryBlade(preset);
     playUISound('preset-loaded');
     router.push('/editor');
-  }, [loadPreset, preset.config, router]);
+  }, [preset, router]);
 
   const handleShare = useCallback(async () => {
     try {
@@ -116,18 +115,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
             filter: 'blur(28px)',
           }}
         />
-        <MiniSaber
-          config={preset.config as BladeConfig}
-          hiltId="graflex"
-          orientation="vertical"
-          bladeLength={500}
-          bladeThickness={6}
-          hiltLength={96}
-          controlledIgnited={true}
-          animated={true}
-          fps={30}
-          ariaLabel={`${preset.name} blade preview`}
-        />
+        <TryOutSaber tryOut={tryOut} hiltLength={96} label={`${preset.name} blade preview`} />
       </div>
 
       {/* Metadata + actions column */}
@@ -201,6 +189,8 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
             </button>
           </div>
         </header>
+
+        <TryOutButtons tryOut={tryOut} />
 
         {/* Description */}
         {preset.description && (

@@ -6,8 +6,8 @@ import type { BladeConfig } from '@kyberstation/engine';
 import { MiniSaber } from '@/components/shared/MiniSaber';
 import { useSeen } from '@/hooks/useSeen';
 import { exportAllBlades, importBlades } from '@/lib/backup';
+import { openOwnBlade } from '@/lib/openInEditor';
 import { toast } from '@/lib/toastManager';
-import { openSavedPreset } from '@/stores/openPresetStore';
 import { useUserPresetStore, type UserPreset } from '@/stores/userPresetStore';
 import { DeliveryBadge } from './DeliveryBadge';
 
@@ -30,17 +30,23 @@ export function YoursShelf({ activeKey, still, onActivate, onDeactivate, favorit
   const presets = useUserPresetStore((s) => s.presets);
   const hydrate = useUserPresetStore((s) => s.hydrate);
   const fileRef = useRef<HTMLInputElement>(null);
+  const empty = presets.length === 0 && favorites.length === 0;
 
   useEffect(() => {
     void hydrate();
   }, [hydrate]);
 
   return (
-    <section aria-labelledby="shelf-yours" className="py-4" data-testid="gallery-yours">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-3">
+    <section aria-labelledby="shelf-yours" className="pt-4" data-testid="gallery-yours">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-2">
         <h2 id="shelf-yours" className="text-ui-xl font-semibold text-text-primary">
           My blades
         </h2>
+        {empty && (
+          <p className="text-ui-sm text-text-secondary phone:order-last phone:w-full">
+            Blades you save, and the ones you mark with a heart, appear here.
+          </p>
+        )}
         <div className="ml-auto flex gap-2">
           {presets.length > 0 && (
             <button type="button" className={FILE_BUTTON} onClick={exportAllBlades} title="Save all your blades as one file">
@@ -70,11 +76,7 @@ export function YoursShelf({ activeKey, still, onActivate, onDeactivate, favorit
           />
         </div>
       </div>
-      {presets.length === 0 && favorites.length === 0 ? (
-        <p className="px-4 text-ui-md text-text-secondary">
-          Blades you save, and the ones you mark with a heart, appear here.
-        </p>
-      ) : (
+      {!empty && (
         <ul className="flex gap-3 overflow-x-auto px-4 pb-2">
           {presets.map((preset) => (
             <SavedCard
@@ -108,7 +110,7 @@ const SavedCard = memo(function SavedCard({ preset, active, still, onActivate, o
   const key = `saved:${preset.id}`;
 
   const open = () => {
-    openSavedPreset(preset);
+    openOwnBlade(preset);
     router.push('/editor');
   };
 

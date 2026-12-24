@@ -2,6 +2,8 @@
 import { useCallback, useRef, useState } from 'react';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useUIStore, REGION_LIMITS } from '@/stores/uiStore';
+import { useSaberPicture } from '@/hooks/useSaberPicture';
+import { ledMilliamps } from '@/lib/powerDraw';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { liveSwing } from '@/lib/liveSwing';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -75,7 +77,7 @@ export function CanvasLayout({
   const showPixelPanel = useUIStore((s) => s.showPixelPanel);
   const showHilt = useUIStore((s) => s.showHilt);
   const showGrid = useUIStore((s) => s.showGrid);
-  const bladeStartFrac = useUIStore((s) => s.bladeStartFrac);
+  const { startFrac: bladeStartFrac } = useSaberPicture();
   const setBladeStartFrac = useUIStore((s) => s.setBladeStartFrac);
   const toggleBladePanel = useUIStore((s) => s.toggleBladePanel);
   const togglePixelPanel = useUIStore((s) => s.togglePixelPanel);
@@ -226,10 +228,8 @@ export function CanvasLayout({
           <PreviewErrorNotice />
           {/* The blade keeps at least this height; in a small window the graphs below give way. */}
           <div className={`h-0 grow overflow-hidden ${showStateGrid ? 'min-h-[72px]' : 'min-h-24'}`}>
-            {/* `compact` selects the 240-tall design-space layout (bladeY=60)
-                which is sized for small panel renders. */}
             {bladeView ?? (
-              <BladeCanvas engineRef={engineRef} vertical={false} renderMode="photorealistic" panelMode compact />
+              <BladeCanvas engineRef={engineRef} />
             )}
           </div>
         </div>
@@ -270,7 +270,7 @@ export function CanvasLayout({
               className="flex flex-col min-h-0 overflow-hidden relative shrink-0"
               style={{ height: pixelStripHeight }}
             >
-              <PixelStripHeader pixels={pixels} pixelCount={pixelCount} isPaused={isPausedForStats} togglePixelPanel={togglePixelPanel} />
+              <PixelStripHeader pixels={pixels} isPaused={isPausedForStats} togglePixelPanel={togglePixelPanel} />
               <div className="flex-1 min-h-0 overflow-hidden">
                 <PixelStripPanel engineRef={engineRef} />
               </div>
@@ -301,26 +301,29 @@ export function CanvasLayout({
         Drag to reposition; arrow keys step by 5 (shift+arrow 20);
         Home / double-click reset to REGION_LIMITS default.
       */}
-      <div
-        role="separator"
-        aria-orientation="vertical"
-        aria-label="Where the blade starts"
-        title="Drag to move the start of the blade. Double-click to put it back."
-        aria-valuemin={REGION_LIMITS.bladeStartFrac.min}
-        aria-valuemax={REGION_LIMITS.bladeStartFrac.max}
-        aria-valuenow={bladeStartFrac}
-        tabIndex={0}
-        onPointerDown={handleDividerPointerDown}
-        onKeyDown={handleDividerKeyDown}
-        onDoubleClick={handleDividerDoubleClick}
-        className="absolute top-0 bottom-0 w-2 z-20 cursor-col-resize bg-transparent hover:bg-accent/30 active:bg-accent/50 transition-colors"
-        style={{
-          left: `calc(${bladeStartFrac / 10}% - 4px)`,
-          background:
-            'linear-gradient(to right, transparent 0, transparent 3px, var(--border-subtle) 3px, var(--border-subtle) 5px, transparent 5px)',
-          touchAction: 'none',
-        }}
-      />
+      {/* A staff fills the width, so there is nothing to move. */}
+      {bladeStartFrac <= REGION_LIMITS.bladeStartFrac.max && (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Where the blade starts"
+          title="Drag to move the start of the blade. Double-click to put it back."
+          aria-valuemin={REGION_LIMITS.bladeStartFrac.min}
+          aria-valuemax={REGION_LIMITS.bladeStartFrac.max}
+          aria-valuenow={bladeStartFrac}
+          tabIndex={0}
+          onPointerDown={handleDividerPointerDown}
+          onKeyDown={handleDividerKeyDown}
+          onDoubleClick={handleDividerDoubleClick}
+          className="absolute top-0 bottom-0 w-2 z-20 cursor-col-resize bg-transparent hover:bg-accent/30 active:bg-accent/50 transition-colors"
+          style={{
+            left: `calc(${bladeStartFrac / 10}% - 4px)`,
+            background:
+              'linear-gradient(to right, transparent 0, transparent 3px, var(--border-subtle) 3px, var(--border-subtle) 5px, transparent 5px)',
+            touchAction: 'none',
+          }}
+        />
+      )}
 
       {/* Show hidden panels indicator when panels are hidden */}
       {visiblePanels < 2 && (
@@ -343,52 +346,30 @@ export function CanvasLayout({
 
 // ─── Sub-components ───
 
-/**
- * PixelStripHeader — Phase 1.5j. Small header above PixelStripPanel
- * with a uppercase `PIXEL STRIP` title + live stats readout (total
- * amperage + avg blade luminance). Mirrors the BLADE PREVIEW panel's
- * PanelHeader shape so the two stacked panels read as a pair. Title
- * + readout on the left; ✕ close button on the right.
- *
- * Stats are computed by sampling the shared engine pixel buffer
- * each animation frame (10fps cap — cheap + reads fine). The same
- * buffer the ExpandedAnalysisSlot header already uses, so there's
- * one source of truth for blade readouts across the workbench.
- */
+/** The header of the LED strip, with what all blades draw right now and how bright they are. */
 function PixelStripHeader({
   pixels,
-  pixelCount,
   isPaused,
   togglePixelPanel,
 }: {
   pixels: Uint8Array | null;
-  pixelCount: number;
   isPaused: boolean;
   togglePixelPanel: () => void;
 }) {
   const brightness = useUIStore((s) => s.brightness);
+  const stripType = useBladeStore((s) => s.config.stripType);
   const [readout, setReadout] = useState<string>('');
 
   useAnimationFrame(
     () => {
-      if (!pixels || pixelCount <= 0) {
+      if (!pixels?.length) {
         setReadout('');
         return;
       }
-      const briScale = brightness / 100;
-      let totalMa = 0;
-      let lumaSum = 0;
-      const count = Math.min(pixelCount, Math.floor(pixels.length / 3));
-      for (let i = 0; i < count; i++) {
-        const r = (pixels[i * 3] ?? 0) * briScale;
-        const g = (pixels[i * 3 + 1] ?? 0) * briScale;
-        const b = (pixels[i * 3 + 2] ?? 0) * briScale;
-        totalMa += ((r + g + b) / 255) * 20;
-        lumaSum += 0.299 * r + 0.587 * g + 0.114 * b;
-      }
-      const totalA = (totalMa / 1000).toFixed(2);
-      const avgBri = count > 0 ? Math.round((lumaSum / count / 255) * 100) : 0;
-      const next = `${totalA} A · ${avgBri}%`;
+      let light = 0;
+      for (let i = 0; i < pixels.length; i += 3) light += 0.299 * pixels[i]! + 0.587 * pixels[i + 1]! + 0.114 * pixels[i + 2]!;
+      const amps = ledMilliamps(pixels, stripType, brightness) / 1000;
+      const next = `${amps.toFixed(2)} A · ${Math.round((light / (pixels.length / 3) / 255) * brightness)}%`;
       setReadout((prev) => (prev === next ? prev : next));
     },
     { enabled: !isPaused, maxFps: 10 },
@@ -401,7 +382,7 @@ function PixelStripHeader({
           LEDs
         </span>
         {readout && (
-          <span className="text-ui-xs font-mono tabular-nums text-[rgba(255,170,0,0.75)] truncate" title="Power the blade draws right now, and how bright it is on average. Both are estimates.">
+          <span className="text-ui-xs font-mono tabular-nums text-[rgba(255,170,0,0.75)] truncate" title="Power the LEDs draw right now, and how bright they are on average. Both are estimates.">
             {readout}
           </span>
         )}

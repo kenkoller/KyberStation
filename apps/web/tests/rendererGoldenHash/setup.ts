@@ -9,7 +9,7 @@
 //
 // We polyfill three browser globals that the renderers reach for:
 //
-//   • `OffscreenCanvas` — `bladeRenderHeadless.ts::createOffscreenCanvas`
+//   • `OffscreenCanvas` — `lib/blade/light.ts`
 //     prefers `document.createElement('canvas')` when `document` is
 //     defined and falls back to `OffscreenCanvas`. We provide a
 //     polyfill so callers can construct fresh canvases without a DOM.

@@ -17,7 +17,8 @@ software. The format is described in
 [`docs/research/PROFFIEOS_RUNTIME_PRESET_FORMAT.md`](research/PROFFIEOS_RUNTIME_PRESET_FORMAT.md).
 
 > KyberStation can also flash from the browser (Advanced, then **Flash**). That
-> is an experiment and hasn't been confirmed on a real saber. See
+> worked on one of our sabers in April 2026; the version from 2026-12-24, with a
+> backup first, has not been tried on a saber yet. See
 > [`WEBUSB_FLASH.md`](./WEBUSB_FLASH.md).
 
 ---

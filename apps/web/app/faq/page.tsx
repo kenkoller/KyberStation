@@ -38,10 +38,10 @@ const FAQ: FAQEntry[] = [
         </p>
         <p>
           Think of it as a music studio for sabers. Designing works fully
-          in the browser. Putting your own firmware on a saber from the
-          browser is experimental: the way that has worked is{' '}
-          <code>arduino-cli</code> and <code>dfu-util</code>. Some sabers
-          need neither, only a file on the SD card.
+          in the browser. To put a design on your saber, some sabers only
+          need a file on the SD card. Others need new firmware, which you
+          build and install with <code>arduino-cli</code> and{' '}
+          <code>dfu-util</code>.
         </p>
       </>
     ),
@@ -102,20 +102,18 @@ const FAQ: FAQEntry[] = [
     ),
   },
   {
-    slug: 'why-is-flashing-experimental',
-    question: 'Why is web-based flashing experimental?',
+    slug: 'install-from-the-browser',
+    question: 'Can I install from the browser?',
     answer: (
       <>
         <p>
-          Because nobody has confirmed it on a real saber yet. Our tests
-          use a simulated board, and it has a known problem finishing on
-          real ones.
+          Yes, in Chrome or Edge on a computer. It worked on one of our
+          sabers, an 89sabers V3.9, in April 2026. We have improved it since,
+          and haven&apos;t tried the new version on a saber yet.
         </p>
         <p>
-          It asks you to confirm three things before it starts, a
-          backup among them. We recommend <code>dfu-util</code>{' '}
-          instead: that way has worked on two real sabers, an 89sabers
-          V3.9 and a V3.9-BT. The{' '}
+          The way we use ourselves is <code>dfu-util</code>. It has worked on
+          both of our sabers, that V3.9 and a V3.9-BT. The{' '}
           <a
             href={FLASH_GUIDE_URL}
             target="_blank"
@@ -124,7 +122,33 @@ const FAQ: FAQEntry[] = [
           >
             Flash Guide
           </a>{' '}
-          shows every step.
+          shows every step. Whichever you choose, make a backup first: it is
+          the sure way back to what your saber came with.
+        </p>
+      </>
+    ),
+  },
+  {
+    slug: 'dfu-mode',
+    question: 'Do I need to put my saber in DFU mode?',
+    answer: (
+      <>
+        <p>
+          Not for blades you copy to the SD card. You only need it to install
+          new firmware. DFU mode is the state in which the board waits for
+          new software.
+        </p>
+        <p>
+          A saber that works can usually be switched over from the computer:
+          KyberStation, Arduino or a typed command can do it. The two small
+          buttons on the board are for when it doesn&apos;t answer.{' '}
+          <Link
+            href="/docs/update-mode"
+            className="underline decoration-dotted underline-offset-2 hover:text-accent transition-colors"
+          >
+            Update mode, step by step
+          </Link>{' '}
+          shows which ones to press.
         </p>
       </>
     ),
@@ -135,10 +159,11 @@ const FAQ: FAQEntry[] = [
     answer: (
       <>
         <p>
-          Probably, but we haven&apos;t checked. We test in Chrome and Brave.
-          Designing and exporting don&apos;t need anything special, so
-          Safari and Firefox should work too. If something looks wrong
-          there, please tell us.
+          Probably. When we tried Safari on a Mac in April 2026 everything
+          worked, and the blade looked a little different. Much has changed
+          since, and we mostly test in Chrome and Brave. We haven&apos;t
+          checked an iPhone or iPad. If something looks wrong there, please
+          tell us.
         </p>
         <p>
           Phones and tablets get a smaller editor to design, save and
@@ -212,8 +237,8 @@ const FAQ: FAQEntry[] = [
       <>
         <p>
           KyberStation auto-detects the standard Proffie and CFX font
-          folder layouts. Use the file picker in the AUDIO section to
-          point the app at your local font library. It recognizes hums,
+          folder layouts. In the Advanced editor, open Audio and choose
+          the folder with your fonts. It recognizes hums,
           swings, clashes, blasts, lockups and the other usual sounds by
           their file names.
         </p>

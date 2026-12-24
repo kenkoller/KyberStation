@@ -32,14 +32,7 @@ export {
 } from './BladeMaterial';
 export type { BladeMaterialOptions } from './BladeMaterial';
 
-export {
-  extractProfileFromPath,
-  buildHiltProfile,
-  buildDefaultHiltProfile,
-  createHiltLathGeometry,
-  createHiltGeometry3D,
-  createHiltMaterial,
-} from './HiltGeometry3D';
+export { buildHilt3D, type HiltSolid } from './HiltGeometry3D';
 
 // Phase 2D — post-processing pipeline (bloom + diffusion + motion blur).
 export {

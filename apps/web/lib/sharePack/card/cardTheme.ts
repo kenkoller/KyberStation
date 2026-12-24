@@ -26,7 +26,6 @@ export const DEFAULT_THEME: CardTheme = {
   archiveStampText: 'rgba(168, 198, 255, 0.55)',
   vignetteColor: 'rgba(0, 0, 0, 0.15)',
 
-  hiltAccent: 'rgb(178, 182, 192)',
 
   bladeComposite: 'lighter',
 
@@ -74,7 +73,6 @@ export const LIGHT_THEME: CardTheme = {
   archiveStampText: 'rgba(42, 53, 72, 0.7)',
   vignetteColor: 'rgba(60, 70, 90, 0.18)',
 
-  hiltAccent: 'rgb(120, 128, 144)',
 
   // Paper-white backdrop — additive `'lighter'` over-brightens to
   // pure white and washes out blade color identity. `'source-over'`
@@ -126,7 +124,6 @@ export const IMPERIAL_THEME: CardTheme = {
   archiveStampText: 'rgba(255, 160, 160, 0.7)',
   vignetteColor: 'rgba(40, 0, 0, 0.22)',
 
-  hiltAccent: 'rgb(168, 132, 132)',
 
   bladeComposite: 'lighter',
 
@@ -174,7 +171,6 @@ export const JEDI_THEME: CardTheme = {
   archiveStampText: 'rgba(246, 229, 184, 0.7)',
   vignetteColor: 'rgba(40, 24, 4, 0.25)',
 
-  hiltAccent: 'rgb(196, 168, 124)',
 
   bladeComposite: 'lighter',
 
@@ -222,7 +218,6 @@ export const SPACE_THEME: CardTheme = {
   archiveStampText: 'rgba(255, 255, 255, 0.55)',
   vignetteColor: 'rgba(0, 0, 0, 0.22)',
 
-  hiltAccent: 'rgb(168, 172, 184)',
 
   bladeComposite: 'lighter',
 

@@ -2,6 +2,7 @@
 
 import { BladeLookSwitch } from '@/components/shared/BladeLookSwitch';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAnimationFrame } from '@/hooks/useAnimationFrame';
 import { useBladeEngine } from '@/hooks/useBladeEngine';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useTimelinePlayback } from '@/hooks/useTimelinePlayback';
@@ -368,13 +369,10 @@ export function WorkbenchLayout() {
   }, [activeSection, canvasTheme, ledCount]);
 
   // ── Pixel buffer for VisualizationStack ──
-  // Capture the engine's live Uint8Array once after mount. getPixels() returns
-  // the same buffer reference every call (mutated in place each frame), so
-  // LayerCanvas draw calls will always read the latest pixel values.
-  const pixelBufRef = useRef<Uint8Array | null>(null);
-  useEffect(() => {
-    pixelBufRef.current = engineRef.current?.getPixels() ?? null;
-  }, [engineRef]);
+  // The engine writes every frame into the same buffer, and takes a new one when
+  // the number of LEDs changes. Setting the same buffer again renders nothing.
+  const [pixels, setPixels] = useState<Uint8Array | null>(null);
+  useAnimationFrame(() => setPixels(engineRef.current?.getPixels() ?? null), { maxFps: 4 });
 
   // ── Audio-wrapped toggle + effects ──
   const toggleWithAudio = useCallback(() => {
@@ -974,7 +972,7 @@ export function WorkbenchLayout() {
             ) : (
               <CanvasLayout
                 engineRef={engineRef}
-                pixels={pixelBufRef.current}
+                pixels={pixels}
                 pixelCount={ledCount}
                 onToggleBlade={toggleWithAudio}
                 onTriggerEffect={triggerEffectWithAudio}
@@ -1054,7 +1052,7 @@ export function WorkbenchLayout() {
             existing rail with RGB + Luma / Power / Hue / etc.). Width
             still clamped via `analysisRailWidth` / REGION_LIMITS. */}
         <RightRail
-          pixels={pixelBufRef.current}
+          pixels={pixels}
           pixelCount={ledCount}
           onExpand={setExpandedLayerId}
           expandedLayerId={expandedLayerId}
@@ -1101,7 +1099,7 @@ export function WorkbenchLayout() {
         aria-label="Graphs below the blade"
       >
         <VisualizationStack
-          pixelData={pixelBufRef.current}
+          pixelData={pixels}
           pixelCount={ledCount}
         />
       </div>

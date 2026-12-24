@@ -24,7 +24,6 @@ Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-12.m
 |---|---|---|
 | **"Fett263 Edit Mode" also moves the lockup** | S | Bug. With that box on the code page ticked, a click on the blade moves the lockup position: both use `uiStore.editMode` (`CodeOutput.tsx`, `BladeCanvas.tsx`). The control that chose lockup or blast (`CanvasToolbar.tsx`) isn't shown anywhere. |
 | **A gallery pick can get lost** | S | "Open" keeps the look in memory only, so it is gone if the browser loads the editor as a new page (`GalleryDetailModal.tsx`, `GalleryColumnB.tsx`). |
-| **Image Scroll may start at the wrong moment** | S | It uses `TimeSinceEffect<EFFECT_IGNITION>`, which can miss the effect in ProffieOS 7.12 (`imageScroll.ts`). Other files avoid it. |
 | **Try the new features on a saber** | M | Layers, reactions, phases, routing, built ignitions, newer ignitions and effect looks, Live code, the newest original presets, volume and swing tuning files, screen pictures, a changed LED count, Image Scroll, buttons other than Fett263. None has run on one. |
 | **A stock Proffieboard** (V3.9 or V2.2) | — | Never tried. Files compile, routing on a V2 included. Needs a board or a report. |
 | **Xenopixel V3 on a real saber** | — | A published manual (2023 and 2024 editions) numbers the effects and ignitions differently from our tables, so files may pick another look. Needs a board or the maker's own config file. |
@@ -35,7 +34,7 @@ Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-12.m
 | **No profile for a plain Proffieboard V2** | S | Owners paste their own `config.h`. |
 | **Smooth swing fonts with `lswing`/`hswing`** | S | Their settings live in `font_config.txt`, which we don't write. |
 | **Colors in phases, Force and swing looks** | S | They can't be changed in Edit Mode on the saber. |
-| **Remove what nothing uses** | S | `PresetGallery`, `GalleryMarquee`, `CommunityGallery`, `PresetBrowser`, `CanvasToolbar`, `EasingCurvePreview`, `ColumnGrid`, `useResponsiveColumns`. |
+| **Remove what nothing uses** | S | `PresetGallery`, `GalleryMarquee`, `CommunityGallery`, `CanvasToolbar`, `EasingCurvePreview`, `ColumnGrid`, `useResponsiveColumns`. |
 | **Decisions for Ken** | — | Is 5 A the right power limit (the maker names none)? Keep `OLEDPreview`, and the board profiles only Xenopixel uses? Jedi and Sith badges on pop culture presets? Is "Universal Saber Style Engine" too much? Four showcase names end in symbols. |
 | **Closer matches for older ignitions and retractions** | S–M | Some are simpler on the saber than in the preview. The reference in the app lists which. |
 | **Darksaber as a card preset** | S | White covers about half the blade, by comparison with ProffieOS's code; not seen on a saber. Its verb has three color stops, so the choice is this or a plain dark blade. Needs Ken's pick. |
