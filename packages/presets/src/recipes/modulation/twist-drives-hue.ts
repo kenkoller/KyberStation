@@ -6,7 +6,7 @@ export const TWIST_DRIVES_HUE_RECIPE: ModulationRecipe = {
   id: 'recipe-twist-drives-hue',
   name: 'Twist-Drives-Hue',
   description:
-    'Turn the hilt to run through the colors. The further you turn it, the faster they change.',
+    'Turn the hilt to run through the colors. The closer to a quarter turn, the faster they change.',
   targetBoard: 'proffie-v3.9',
   version: 1,
   bindings: [

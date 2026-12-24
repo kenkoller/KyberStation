@@ -6,7 +6,7 @@ export const CLASH_FLASH_WHITE_RECIPE: ModulationRecipe = {
   id: 'recipe-clash-flash-white',
   name: 'Clash-Flash White',
   description:
-    'Each clash turns the whole blade white for half a second. Harder hits are whiter.',
+    'Each clash makes the whole blade paler for half a second. The harder the hit, the closer to white.',
   targetBoard: 'proffie-v3.9',
   version: 1,
   bindings: [
