@@ -25,8 +25,7 @@ export const MARVEL_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Thor's hammer Mjolnir, forged in the heart of a dying star and inscribed with the worthiness enchantment of Odin. Crackling lightning-blue blade haloed by arcing Asgardian thunder, unstable shimmer at high noise — the hammer never quite contains the storm it carries. Lift it if you can.",
-    hiltNotes: 'Short, heavy grip terminating in the iconic square-faced hammer head.',
+      'Thor\'s hammer, forged in the heart of a dying star. Only those who are worthy can lift it. A light blue that flickers like lightning.',
     config: {
       name: 'Mjolnir',
       baseColor: { r: 160, g: 210, b: 255 },
@@ -56,8 +55,7 @@ export const MARVEL_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Forged on Nidavellir to summon the Bifrost. Richer and fuller than Mjolnir — a prismatic storm-blue halo over a searing white core.",
-    hiltNotes: 'Groot-handled Uru axe; the half-hammer, half-axe silhouette of a thrown star.',
+      'The axe Thor has made in Avengers: Infinity War. Groot gives his own arm for the handle. Blue light with other cool colors drifting through it.',
     config: {
       name: 'Stormbreaker',
       baseColor: { r: 140, g: 200, b: 255 },
@@ -86,8 +84,7 @@ export const MARVEL_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Thor's first axe, wielded before Mjolnir and enchanted to pierce even Celestial armor. Cold Asgardian steel with warm forge-gold highlights.",
-    hiltNotes: 'Bearded Norse battle-axe on a leather-wrapped shaft.',
+      'The axe Thor carried in the comics when he was young, before he could lift his hammer. A steady silver-white with golden clashes.',
     config: {
       name: 'Jarnbjorn',
       baseColor: { r: 200, g: 210, b: 220 },
@@ -116,8 +113,7 @@ export const MARVEL_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Odin's spear Gungnir, the regal sigil of Asgard's throne and the weapon that finally fell against the Goddess of Death. Deep royal purple body carved by golden Allfather runes that brighten on each clash, stable in the hand of any king who has truly earned it. The blade of sovereignty rather than war.",
-    hiltNotes: 'Long ceremonial shaft, ornate golden spearhead with rune etchings.',
+      'The spear of Odin, king of Asgard. The spear itself is golden. We made the blade purple, like the robe of a king, and the clashes gold.',
     config: {
       name: 'Gungnir',
       baseColor: { r: 120, g: 60, b: 200 },
@@ -148,8 +144,7 @@ export const MARVEL_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The Tesseract — a cube of cobalt energy that has bounced through Asgardian vaults, Red Skull's bunker, and the underbelly of S.H.I.E.L.D. Electric sapphire blue with a hidden teleportation pulse beneath the steady current, the rhythm of a doorway that opens to anywhere in the universe.",
-    hiltNotes: 'Cubic blue housing, containment chamber exposed.',
+      'The Infinity Stone inside the Tesseract. It opens a door to any place you want. A strong blue that slowly pulses.',
     config: {
       name: 'SpaceStone',
       baseColor: { r: 30, g: 130, b: 255 },
@@ -177,8 +172,7 @@ export const MARVEL_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The gem at the heart of Loki's scepter, later set into the synthezoid Vision's brow. A warm steady amber-gold glow with the slow pulse of pure cognition — thought rendered as light. Calmer than the Power Stone, sharper than the Soul Stone, the Stone whose touch unlocks any mind.",
-    hiltNotes: 'Prismatic yellow gem set in a sleek golden frame.',
+      'The Infinity Stone from Loki\'s scepter, which later sits in the forehead of Vision. A warm, steady yellow.',
     config: {
       name: 'MindStone',
       baseColor: { r: 255, g: 191, b: 0 },
@@ -206,8 +200,7 @@ export const MARVEL_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The Aether — the Stone that took liquid form when the Dark Elves first tried to claim it, the only Stone that flows. Blood-red unstable flicker, the color of arterial wine in motion; each frame bends slightly, as if reality is taking a half-step sideways. The blade isn't quite where you expect it to be.",
-    hiltNotes: 'Free-flowing crimson liquid in a containment vessel.',
+      'The Infinity Stone that takes the shape of a red liquid called the Aether. It can turn anything into something else. A dark, restless red.',
     config: {
       name: 'RealityStone',
       baseColor: { r: 200, g: 20, b: 30 },
@@ -236,8 +229,7 @@ export const MARVEL_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Sealed inside the Orb of Morag for centuries, the Stone that pulverized planets in a single touch. Vibrant violet body laced with chaotic lavender arcs — raw destructive potential held barely in check. Unstable shimmer at maximum settings represents a containment field one bad day from giving way.",
-    hiltNotes: 'Spherical containment orb, purple energy visible within.',
+      'The Infinity Stone hidden inside the Orb. It can destroy a whole planet. A bright purple that flickers hard.',
     config: {
       name: 'PowerStone',
       baseColor: { r: 170, g: 50, b: 220 },
@@ -267,8 +259,7 @@ export const MARVEL_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Set into the Eye of Agamotto, kept by the Masters of the Mystic Arts in the Sanctum Sanctorum. Emerald green with a slow even pulse — the rhythm of a clockwork universe spinning its gears, the Stone that lets a sorcerer rewind every wound. Calm at its surface, infinite underneath.",
-    hiltNotes: 'Hinged amulet around the Sanctum Sanctorum aesthetic.',
+      'The Infinity Stone inside the Eye of Agamotto, which Doctor Strange wears around his neck. A green that pulses slowly and evenly.',
     config: {
       name: 'TimeStone',
       baseColor: { r: 40, g: 200, b: 90 },
@@ -296,8 +287,7 @@ export const MARVEL_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Claimed only at the price of a loved one, hidden on Vormir at the edge of all reality. Deep calm orange with the slowest pulse of any Stone — the quietest of the six, holding the weight of every soul ever forfeit to reach it. Stable, ceremonial, mournful. The Stone whose color is the color of grief.",
-    hiltNotes: 'Simple amber housing. No ornament. The cost is enough.',
+      'The Infinity Stone on the planet Vormir. To get it, you must lose someone you love. A deep, calm orange that starts slowly.',
     config: {
       name: 'SoulStone',
       baseColor: { r: 255, g: 120, b: 20 },
@@ -328,8 +318,7 @@ export const MARVEL_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Forged by Merlin from a meteorite. A near-black blade burning with crimson blood-curse runes from emitter to tip — cuts anything, corrupts its wielder.",
-    hiltNotes: 'Gothic cruciform hilt, blackened steel, ruby pommel.',
+      'The cursed sword of the Black Knight, which Merlin forged from a meteorite. Nearly black at the hilt and blood red at the tip.',
     config: {
       name: 'EbonyBlade',
       baseColor: { r: 20, g: 5, b: 5 },
@@ -362,8 +351,7 @@ export const MARVEL_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Twin-barrel executioner's axe, Asgardian steel paired with M-16s from Tennessee. Cold steel-silver edge, bright white sparks on every impact.",
-    hiltNotes: 'Double-headed battle-axe with integrated M-16 rifles along the haft.',
+      'Thor: Ragnarok. Hela makes Skurge her executioner and gives him a huge axe. In the end he turns against her. A cold, steady silver-white.',
     config: {
       name: 'SkurgeAxe',
       baseColor: { r: 210, g: 215, b: 225 },
@@ -393,8 +381,7 @@ export const MARVEL_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The X-Men's weather-witch made manifest as a blade. Twin spirals of lightning-blue energy braid up the channel like the funnel of a tornado, brightening with motion. Storm doesn't carry a sword — but if she did.",
-    hiltNotes: 'Dark steel hilt with a stylized lightning-bolt clip and white-streak grip wrap.',
+      'Storm of the X-Men commands the weather. She does not carry a sword, so this is our idea of one. Light blue stripes wind along the blade.',
     config: {
       name: 'StormTempest',
       baseColor: { r: 180, g: 220, b: 255 },
@@ -425,8 +412,7 @@ export const MARVEL_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The Sorcerer Supreme's portal-conjure made into a blade. A spinning vortex of orange-gold mandala light rotating around the core, with sparks at the edge that read like the runes of a circling sling-ring portal.",
-    hiltNotes: 'Antique brass hilt with concentric spell-circle inlays around the emitter.',
+      'Inspired by the glowing orange circles Doctor Strange draws in the air to open a portal. Orange light turns around the blade.',
     config: {
       name: 'DrStrangeVortex',
       baseColor: { r: 255, g: 140, b: 30 },

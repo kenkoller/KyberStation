@@ -29,9 +29,7 @@ export const ADULT_ANIMATION_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The signature portal-gun green. Radioactive, unstable, and inherently quantum-hazardous — high shimmer conveys a blade that might rip a wormhole to a universe where you\'re already dead. The portal gun was never stable; neither is this preset.',
-    hiltNotes:
-      'Grey-and-chrome lab-fabricated hilt, green concentrator cell mid-grip, liquid-crystal readout near the emitter.',
+      'Rick and Morty. The gun that opens a door to another universe. A yellow-green with a very strong shimmer and flicker.',
     config: {
       name: 'PortalGun',
       baseColor: { r: 150, g: 255, b: 50 },
@@ -62,16 +60,14 @@ export const ADULT_ANIMATION_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The blade forged by the gods — Odin, Ra, and Rama — the only weapon capable of harming Aku. Pure holy white with a gold halo via aurora style; the blade hums with the divine purpose of its forging. Cleaves evil, refuses to harm the innocent.',
-    hiltNotes:
-      'Black-wrapped tsuka over white ray-skin, circular tsuba (hand guard), polished steel saya-fittings at the pommel.',
+      'Samurai Jack. The gods Ra, Rama and Odin forged this sword, the only weapon that can hurt the demon Aku. A clear white that slowly swells.',
     config: {
       name: 'KatanaRighteousness',
-      baseColor: { r: 255, g: 255, b: 255 },
+      baseColor: { r: 232, g: 230, b: 222 },
       clashColor: { r: 255, g: 240, b: 180 },
       lockupColor: { r: 255, g: 250, b: 220 },
       blastColor: { r: 255, g: 255, b: 240 },
-      style: 'aurora',
+      style: 'rotoscope',
       ignition: 'standard',
       retraction: 'standard',
       ignitionMs: 420,
@@ -95,9 +91,7 @@ export const ADULT_ANIMATION_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'A frothy, cheerfully dumb milkshake rendered as a blade. Pale pink-white stable output — the chill of the cup, the foam of the whip, the self-importance of the strawman. Confidently useless in every scenario.',
-    hiltNotes:
-      'White plastic cup-shape hilt with pink-swirl accent, bendy-straw crossguard leaning perpendicular to the emitter.',
+      'Aqua Teen Hunger Force. A talking milkshake with a big mouth and little to show for it. A pale, steady pink.',
     config: {
       name: 'MasterShake',
       baseColor: { r: 255, g: 220, b: 230 },
@@ -128,9 +122,7 @@ export const ADULT_ANIMATION_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'Deep red-brown ground-beef signature. Simple, good-hearted, and genuinely the moral center of the Hunger Force. Stable blade in a saturated meat-red that\'s warm rather than sith-crimson — a color that reads as "friend" despite the substrate.',
-    hiltNotes:
-      'Rounded red-brown rolled-meat grip with no formal guard, two dots of iceberg lettuce near the emitter.',
+      'Aqua Teen Hunger Force. A kind ball of meat who can change his shape. A dark, steady red-brown.',
     config: {
       name: 'Meatwad',
       baseColor: { r: 150, g: 30, b: 10 },
@@ -161,9 +153,7 @@ export const ADULT_ANIMATION_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'OSI bodyguard, mullet, knife. Blood-red unstable blade with elevated shimmer — the preset embodies Brock\'s Led-Zeppelin-scored kill-streak energy rather than a disciplined warrior. Violence as art form.',
-    hiltNotes:
-      'Black leather-wrapped grip, brass accents, combat-knife-style false-edge crossguard, no frills.',
+      'The Venture Bros. The bodyguard of the Venture family, who likes his knife better than any gun. A blood red that flickers hard.',
     config: {
       name: 'BrockSamson',
       baseColor: { r: 200, g: 20, b: 20 },

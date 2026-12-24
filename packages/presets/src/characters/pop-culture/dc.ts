@@ -23,8 +23,7 @@ export const DC_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The emerald-green core of the emotional spectrum — Willpower, the will to act despite fear. Issued from Oa's Central Power Battery to every Green Lantern sworn to the Corps' oath, in the brightest day and the blackest night. A confident saturated emerald, stable as a held breath at the moment before commitment.",
-    hiltNotes: 'Power ring emblem embedded in the pommel; lantern battery grip.',
+      'The green light of willpower. Every member of the Green Lantern Corps wears a ring that turns will into light. A strong, steady green.',
     config: {
       name: 'Willpower',
       baseColor: { r: 0, g: 255, b: 100 },
@@ -53,8 +52,7 @@ export const DC_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Fear given form — the yellow light of Parallax, weaponized by Sinestro after his exile from the Green Lantern Corps. Sickly yellow-gold with an unstable flicker that brightens around stronger willpower, the way nightmare gathers around someone with the most to lose. The chevron-edged Sinestro Corps oath made luminous.",
-    hiltNotes: 'Sinestro Corps insignia; black-and-yellow chevron grip.',
+      'The yellow light of fear. Sinestro was once a Green Lantern and then started his own Corps with it. A golden yellow with an uneasy flicker.',
     config: {
       name: 'Fear',
       baseColor: { r: 255, g: 200, b: 20 },
@@ -84,8 +82,7 @@ export const DC_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Rage given form — the Red Light born of Atrocitus' grief on Ryut, the spectrum's first true weapon. Molten blood-red with coronal fire-flares licking off the edge; the Red Lantern ring replaces its bearer's heart with burning rage-plasma, and the blade carries that bargain through every swing. Vengeance as luminous element.",
-    hiltNotes: 'Skull-and-crossbones Red Lantern emblem; vein-etched crimson grip.',
+      'The red light of rage. Atrocitus made the first ring after his whole world was destroyed. A blade that burns like a red fire.',
     config: {
       name: 'Rage',
       baseColor: { r: 220, g: 20, b: 20 },
@@ -115,8 +112,7 @@ export const DC_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Avarice given form — the Orange Light hoarded by Larfleeze on the planet Okaara, a Corps of one because the bearer refuses to share. Harsh saturated orange, stable on the surface but tense underneath; every captured soul of every previous owner glimmers at the edges as a half-conjured Identity Construct. The Light that means only mine.",
-    hiltNotes: 'Over-ornate hoarded-treasure grip; orange Lantern emblem.',
+      'The orange light of greed. Larfleeze keeps it all to himself, so his Corps has only one living member. A loud, steady orange.',
     config: {
       name: 'Avarice',
       baseColor: { r: 255, g: 130, b: 0 },
@@ -145,15 +141,14 @@ export const DC_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Hope given form — the Blue Light worn by Saint Walker and the pilgrim Corps of Odym, the spectrum's most fragile and most stubborn band. A clear optimistic sky-blue with a soft aurora halo of dawn-rose at the edges; the Blue ring's power only ignites alongside a Green Lantern's. Hope alone won't save you, but it makes Willpower stronger.",
-    hiltNotes: 'Sunrise-blue Lantern emblem; simple pilgrim grip.',
+      'The blue light of hope. It is strongest when a Green Lantern is near. A light blue that slowly pulses.',
     config: {
       name: 'Hope',
       baseColor: { r: 50, g: 180, b: 255 },
       clashColor: { r: 220, g: 240, b: 255 },
       lockupColor: { r: 180, g: 220, b: 255 },
       blastColor: { r: 240, g: 250, b: 255 },
-      style: 'aurora',
+      style: 'pulse',
       ignition: 'standard',
       retraction: 'standard',
       ignitionMs: 340,
@@ -175,8 +170,7 @@ export const DC_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Compassion given form — the Indigo Light wielded by the Indigo Tribe of Nok, a Corps drafted from the spectrum's worst offenders, their crimes overwritten by empathy. Deep steady indigo-violet with a slow stable pulse, the rhythm of penitent breath. The Light that walks in another's footprints before it strikes.",
-    hiltNotes: 'Staff-like tribal grip, sigil of the Indigo Tribe.',
+      'The indigo light of compassion. Many members of the Indigo Tribe were once criminals who had none. A deep, steady indigo.',
     config: {
       name: 'Compassion',
       baseColor: { r: 80, g: 30, b: 200 },
@@ -205,8 +199,7 @@ export const DC_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Love given form — the Violet Light wielded by the Star Sapphires of Zamaron, who recruit by encasing the truly-bonded heart in living crystal. Warm pulsing pink-magenta on the slow rhythm of a held lover's heartbeat; gentle at rest, devastating in defense of the one the bearer cannot bear to lose. The heart's own spectrum.",
-    hiltNotes: 'Heart-cut Zamaron crystal in the emitter; rose-tinted grip.',
+      'The violet light of love, carried by the Star Sapphires of the planet Zamaron. A warm pink that pulses like a slow heartbeat.',
     config: {
       name: 'Love',
       baseColor: { r: 255, g: 50, b: 180 },
@@ -237,8 +230,7 @@ export const DC_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The God Killer — forged by Hephaestus at the request of Zeus, kept on Themyscira against the prophesied return of Ares. Silver-steel base flashing into divine Olympian gold on clash; stable in the hand of the rare wielder strong enough to lift it. A blade meant to end immortals rather than humble them.",
-    hiltNotes: 'Long-handled Amazonian longsword, gold-wrapped grip, winged crossguard.',
+      'The sword from the film Wonder Woman, which Diana believes can kill the god of war. A steady silver-white with golden clashes.',
     config: {
       name: 'Godkiller',
       baseColor: { r: 220, g: 225, b: 235 },
@@ -267,15 +259,14 @@ export const DC_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The Helm of Nabu given an edge — the bearer's body lent out to the Lord of Order who has worn the Helm since the First Dynasty. Ancient Egyptian gold with an aurora halo that pulses on the slow rhythm of arcane mathematics rather than mortal pulse. The hieroglyphs on the shaft are not decoration — they are the spell, currently being cast.",
-    hiltNotes: 'Ankh-shaped pommel, hieroglyph-etched shaft, golden emitter.',
+      'Doctor Fate gets his magic from the helmet of Nabu, an ancient Lord of Order. An Egyptian gold that slowly pulses.',
     config: {
       name: 'AnkhOfFate',
       baseColor: { r: 255, g: 195, b: 30 },
       clashColor: { r: 255, g: 245, b: 200 },
       lockupColor: { r: 255, g: 220, b: 120 },
       blastColor: { r: 255, g: 235, b: 170 },
-      style: 'aurora',
+      style: 'pulse',
       ignition: 'standard',
       retraction: 'standard',
       ignitionMs: 360,
@@ -297,8 +288,7 @@ export const DC_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The Green itself — every chlorophyll cell on Earth, networked through the Parliament of Trees and given a human-shaped avatar. A mossy deep-green blade breathing on a slow circadian pulse, the rhythm of photosynthesis instead of pulse. Cool at rest, deeply alive in motion — the Swamp Thing's stewardship of the Green made visible.",
-    hiltNotes: 'Bark-textured grip, root-wrapped emitter, living moss accents.',
+      'Swamp Thing protects the Green, the force that joins all plants on Earth. A dark moss green that breathes very slowly.',
     config: {
       name: 'SwampThing',
       baseColor: { r: 40, g: 120, b: 40 },
@@ -327,9 +317,7 @@ export const DC_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      "The King of Atlantis's blade is a wave that won't break. Cyan ocean energy rolls along the channel in lockstep with motion, foam-white at the leading edges, deep abyssal blue in the troughs.",
-    hiltNotes: 'Triple-pronged trident hilt with carved Atlantean glyphs and sea-glass inlays.',
+    description: 'The king of Atlantis and his trident. Waves in ocean blue run along the blade.',
     config: {
       name: 'AquamanTidal',
       baseColor: { r: 0, g: 160, b: 230 },
@@ -350,7 +338,7 @@ export const DC_PRESETS: Preset[] = [
   // ── Flash — Speedforce Streams ──────────────────────────────────
   {
     id: 'pop-dc-flash',
-    name: 'The Flash (Speedforce Stream)',
+    name: 'The Flash (Speed Force)',
     character: 'Barry Allen / The Flash',
     era: 'expanded-universe',
     continuity: 'pop-culture',
@@ -359,8 +347,7 @@ export const DC_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The Speedforce given form as a blade. Streams of yellow-gold lightning-energy rush from hilt to tip at impossible velocity, and they accelerate the harder you swing. The blade is always running.",
-    hiltNotes: 'Aerodynamic teardrop hilt with red lightning-bolt grip wrap.',
+      'The Speed Force gives the Flash his speed. Streams of golden light race from the hilt to the tip.',
     config: {
       name: 'FlashStream',
       baseColor: { r: 255, g: 200, b: 0 },
