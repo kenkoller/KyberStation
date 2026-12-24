@@ -64,13 +64,11 @@ export type BoardId =
  *   verified  — a KyberStation export has run on this exact kind of board.
  *               None yet: the confirmed sabers (89sabers V3.9 and V3.9-BT, 2026-12-23)
  *               are vendor builds, not a stock Proffie V3.
- *   untested  — KyberStation generates correct ProffieOS code for this board
- *               but real-hardware flash hasn't been confirmed yet. Community
- *               testing welcome.
- *   reference — board lives in a different firmware ecosystem entirely
- *               (CFX / GH / Xeno etc.); the editor + visualizer work but
- *               flash output won't run. Picked for documentation parity,
- *               not for export.
+ *   untested  — KyberStation makes files for this board (ProffieOS code, or
+ *               SD card files for Xenopixel V3), but nobody has confirmed
+ *               them on one yet.
+ *   reference — KyberStation can't make files this board reads (CFX, GH).
+ *               The editor and preview work, the design is for looking only.
  */
 export type BoardCompatibility = 'verified' | 'untested' | 'reference';
 
@@ -131,8 +129,8 @@ export const BOARDS: BoardOption[] = [
     label: 'Xenopixel V3',
     storeValue: 'Xenopixel V3',
     profileId: 'xenopixel',
-    compatibility: 'reference',
-    tagline: 'Design here as a reference. Xenopixel plays its own preloaded effects.',
+    compatibility: 'untested',
+    tagline: 'You get files for its SD card: color, speed and the closest of its preloaded looks. Not tried on a real one yet.',
   },
   {
     id: 'xenopixel-v2',
@@ -157,7 +155,7 @@ const COMPAT_META: Record<
   untested: {
     variant: 'warning',
     label: 'UNTESTED',
-    description: 'The code is ready, nobody has tried it on this board',
+    description: 'You get files for it, but nobody has tried them on this board yet',
   },
   reference: {
     variant: 'error',
@@ -182,35 +180,35 @@ const ARCHETYPES: ArchetypeOption[] = [
   {
     id: 'jedi',
     label: 'Jedi',
-    tagline: 'Classic defender. Blue or green, steady and bright.',
+    tagline: 'Blue or green, steady and bright.',
     defaultColor: { r: 0, g: 140, b: 255 },
     defaultStyle: 'stable',
   },
   {
     id: 'sith',
     label: 'Sith',
-    tagline: 'Synthetic crystal. Deep red, aggressive energy.',
+    tagline: 'Deep red, steady and bright.',
     defaultColor: { r: 255, g: 0, b: 0 },
     defaultStyle: 'stable',
   },
   {
     id: 'grey',
     label: 'Grey Jedi',
-    tagline: 'Purple, yellow, or white. Between orthodox paths.',
+    tagline: 'Purple, yellow or white, steady and bright.',
     defaultColor: { r: 180, g: 0, b: 255 },
     defaultStyle: 'stable',
   },
   {
     id: 'unstable',
     label: 'Unstable',
-    tagline: 'Cracked crystal. Flickering, unpredictable flame.',
+    tagline: 'Red that flickers and sputters, like Kylo Ren’s.',
     defaultColor: { r: 255, g: 20, b: 0 },
     defaultStyle: 'unstable',
   },
   {
     id: 'exotic',
     label: 'Exotic',
-    tagline: 'Darksaber white, rainbow, or something else entirely.',
+    tagline: 'White, cyan, orange, magenta or rainbow, with a film look.',
     defaultColor: { r: 255, g: 255, b: 255 },
     defaultStyle: 'rotoscope',
   },
@@ -269,7 +267,7 @@ export const VIBES: VibeOption[] = [
   {
     id: 'classic',
     label: 'Classic',
-    desc: 'Movie-accurate standard ignition. Timeless.',
+    desc: 'Grows from the hilt, as in the films.',
     shimmer: 0.1,
     ignitionMs: 300,
     retractionMs: 800,
@@ -279,7 +277,7 @@ export const VIBES: VibeOption[] = [
   {
     id: 'aggressive',
     label: 'Aggressive',
-    desc: 'Fast hot-tempered ignition with spark tip.',
+    desc: 'Very fast, with a bright spark in front.',
     shimmer: 0.25,
     ignitionMs: 180,
     retractionMs: 450,
@@ -289,7 +287,7 @@ export const VIBES: VibeOption[] = [
   {
     id: 'mystical',
     label: 'Mystical',
-    desc: 'Slow, from the middle out. Dramatic, deliberate.',
+    desc: 'Slow, from the middle to both ends.',
     shimmer: 0.15,
     ignitionMs: 600,
     retractionMs: 1200,
@@ -299,7 +297,7 @@ export const VIBES: VibeOption[] = [
   {
     id: 'glitchy',
     label: 'Glitchy',
-    desc: 'Damaged-crystal stutter. Breaks the rules.',
+    desc: 'Comes on in jerks, like a damaged saber.',
     shimmer: 0.35,
     ignitionMs: 500,
     retractionMs: 600,
@@ -645,14 +643,7 @@ function Step1Hardware({
 
       {/* Board */}
       <div>
-        <div className="flex items-baseline justify-between mb-2">
-          <h3 className="text-ui-sm font-semibold text-text-primary">Board</h3>
-          <div className="flex items-center gap-3 text-ui-xs">
-            <StatusSignal variant="success" label="Verified: seen working on this board" compact />
-            <StatusSignal variant="warning" label="Untested: nobody has tried it on this board" compact />
-            <StatusSignal variant="error" label="Reference: for looking only" compact />
-          </div>
-        </div>
+        <h3 className="mb-2 text-ui-sm font-semibold text-text-primary">Board</h3>
         <div className="grid grid-cols-1 tablet:grid-cols-2 gap-2">
           {BOARDS.map((b) => {
             const isSelected = b.id === boardId;
@@ -744,8 +735,8 @@ function Step3Color({
   return (
     <div className="space-y-2">
       <p className="text-ui-sm text-text-muted mb-3">
-        Pick a crystal color. These are the shades from the films and shows.
-        You can adjust them later under Color.
+        Pick a color to start from.
+        You can change it later under Color.
       </p>
       <div className="grid grid-cols-2 tablet:grid-cols-3 gap-2">
         {swatches.map((s) => {
@@ -799,7 +790,8 @@ function Step4Vibe({
     <div className="space-y-2">
       <p className="text-ui-sm text-text-muted mb-3">
         Pick a mood. It sets how the blade lights up, how fast, and how much
-        it shimmers.
+        it shimmers. The new blade takes the place of the one that is open.
+        Undo brings that one back.
       </p>
       <div className="grid grid-cols-1 tablet:grid-cols-2 gap-2">
         {VIBES.map((v) => (

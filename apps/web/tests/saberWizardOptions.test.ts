@@ -89,16 +89,9 @@ describe('SaberWizard BOARDS', () => {
     expect(v2?.compatibility).toBe('untested');
   });
 
-  it('non-Proffie boards are reference-only', () => {
-    // CFX / GH / Xenopixel live in different firmware ecosystems entirely;
-    // the generated ProffieOS config.h won't run on them.
-    for (const id of [
-      'cfx',
-      'gh-v4',
-      'gh-v3',
-      'xenopixel-v3',
-      'xenopixel-v2',
-    ] as const) {
+  it('Xenopixel V3 gets SD card files, untested; the other non-Proffie boards are for looking only', () => {
+    expect(BOARDS.find((b) => b.id === 'xenopixel-v3')?.compatibility).toBe('untested');
+    for (const id of ['cfx', 'gh-v4', 'gh-v3', 'xenopixel-v2'] as const) {
       const b = BOARDS.find((board) => board.id === id);
       expect(b?.compatibility).toBe('reference');
     }
