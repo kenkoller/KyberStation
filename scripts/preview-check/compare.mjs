@@ -31,9 +31,9 @@ async function runPreview(styles) {
       const bridge = new TemplateEvalBridge();
       if (!bridge.setTemplate(code)) return { id, error: bridge.error };
       const leds = new LEDArray(n);
-      const state = { on: false, swing: 0, angle: 0, twist: 0, battery: 1, lockup: 'none' };
+      const state = { on: false, swing: 0, angle: 0, twist: 0, battery: 1, variation: 0, lockup: 'none' };
       const frame = (dt) =>
-        bridge.renderFrame(leds, dt, state.on, state.on ? 1 : 0, state.swing, state.angle, state.twist, 0.5, state.battery, 0);
+        bridge.renderFrame(leds, dt, state.on, state.on ? 1 : 0, state.swing, state.angle, state.twist, 0.5, state.battery, state.variation);
       frame(stepMs);
       let next = 0;
       for (let t = 0; t < end; t += stepMs) {
@@ -44,6 +44,7 @@ async function runPreview(styles) {
           if ('angle' in e) state.angle = e.angle;
           if ('twist' in e) state.twist = e.twist;
           if ('battery' in e) state.battery = e.battery;
+          if ('variation' in e) state.variation = e.variation;
           const ability = /^user(\d)$/.exec(e.effect)?.[1];
           if (ability) bridge.triggerUserEffect(Number(ability));
           else if (e.effect) bridge.triggerEffect(e.effect, 0.6, undefined, e.soundMs);

@@ -1,7 +1,7 @@
 // The reference on /docs. Only the server page imports this file, so the
 // packages it reads its lists from never reach the browser.
 
-import { MAX_LAYERS, MAX_REACTIONS, REACTION_ACTIONS, REACTION_TRIGGERS } from '@kyberstation/codegen';
+import { MAX_LAYERS, MAX_PHASES, MAX_REACTIONS, PHASE_TRIGGERS, REACTION_ACTIONS, REACTION_TRIGGERS } from '@kyberstation/codegen';
 import { generateStyleCode } from '@kyberstation/codegen';
 import { BLADE_LENGTH_PRESETS, ENGINE_EFFECT_TO_TEMPLATE, type BladeConfig, type EffectType } from '@kyberstation/engine';
 import { ALL_PRESETS } from '@kyberstation/presets';
@@ -232,7 +232,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         ],
         items: [
           { name: 'Setup', text: 'Your sabers, and the blade and battery in them.' },
-          { name: 'Design', text: 'Style, color, ignition, effects and layers. Templates are a beta.' },
+          { name: 'Design', text: 'Style, color, ignition, effects, layers and phases. Templates are a beta.' },
           { name: 'Reactivity', text: 'Your own reactions, routing, a motion simulation, and gestures.' },
           { name: 'Output', text: 'Sound, and everything to put the blade on your saber.' },
         ],
@@ -286,9 +286,9 @@ export const REFERENCE: readonly ReferenceSection[] = [
   },
   {
     id: 'layers-and-reactions',
-    title: 'Layers and reactions',
+    title: 'Layers, reactions and phases',
     parts: [
-      { text: ['Both are in Advanced and work on top of any style, in the preview and on the saber. They need new software on the saber: SD card presets leave them out.'] },
+      { text: ['All three are in Advanced and work on top of any style, in the preview and on the saber. They need new software on the saber: SD card presets leave them out.'] },
       {
         title: 'Layers',
         text: [`Up to ${MAX_LAYERS} colors or styles stacked on your blade style. Each has a place, soft edges and a strength.`],
@@ -311,6 +311,18 @@ export const REFERENCE: readonly ReferenceSection[] = [
         items: REACTION_ACTIONS.map((a) => ({
           name: capital(a.label),
           text: a.place ? 'All along the blade, in one place, or in a new spot each time.' : 'From the hilt up.',
+        })),
+      },
+      {
+        title: 'Phases',
+        text: [
+          `Up to ${MAX_PHASES} complete looks in one preset, each with its own style, colors, effects, layers, reactions and routing. They share the ignition and the retraction. The saber goes to the next one, with a blend you set, when:`,
+        ],
+        items: PHASE_TRIGGERS.map((t) => ({
+          name: capital(t.label),
+          text: t.id === 'menu' ? 'The usual choice. The Phases page says which buttons do it with your prop file.'
+            : t.id === 'ability' ? 'Turn right for the next phase and left for the one before. Only with the Fett263 prop file.'
+            : t.amount ? `You set: ${t.amount.label.toLowerCase()}.` : 'It switches by itself, without a menu.',
         })),
       },
     ],

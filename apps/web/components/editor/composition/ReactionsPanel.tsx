@@ -1,60 +1,11 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { MAX_REACTIONS, REACTION_ACTIONS, REACTION_TRIGGERS } from '@kyberstation/codegen';
 import type { Reaction } from '@kyberstation/engine';
-import { CONDITIONS, STARTERS, infoOf, newId, newReaction, sentence, tryout, type Motion } from '@/lib/composition';
+import { CONDITIONS, STARTERS, infoOf, newId, newReaction, sentence } from '@/lib/composition';
 import { useBladeStore } from '@/stores/bladeStore';
 import { Button, ItemRow, Pick, PickColor, PickStyle, Slide, changeItem, moveItem } from './parts';
-
-interface Props {
-  triggerEffect?: (type: string) => void;
-  releaseEffect?: (type: string) => void;
-}
-
-/** Sets a trigger off in the preview, then puts the motion back. */
-function useTryout({ triggerEffect, releaseEffect }: Props) {
-  const undo = useRef<(() => void) | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
-  const [note, setNote] = useState<string | null>(null);
-  const finish = () => {
-    clearTimeout(timer.current);
-    undo.current?.();
-    undo.current = null;
-  };
-  useEffect(() => finish, []);
-
-  const setMotion = (motion: Partial<Motion>) => {
-    const { motionSim, setMotionSim } = useBladeStore.getState();
-    const before = Object.fromEntries(Object.keys(motion).map((k) => [k, motionSim[k as keyof Motion]]));
-    setMotionSim(motion);
-    return () => setMotionSim(before);
-  };
-
-  const play = (r: Reaction) => {
-    finish();
-    if (!useBladeStore.getState().isOn) return setNote('Turn the blade on first.');
-    const how = tryout(r.when, r.amount);
-    setNote('note' in how ? how.note : r.when === 'clashes' ? `One hit. It takes ${Math.round(r.amount ?? 3)}.` : null);
-    const setup = r.while ? tryout(r.while, r.whileAmount) : null;
-    const back: Array<() => void> = [];
-    if (setup && 'motion' in setup) back.push(setMotion(setup.motion));
-    let ms = setup ? 1500 : 0;
-    if ('motion' in how) { back.push(setMotion(how.motion)); ms = Math.max(ms, how.ms); }
-    if ('effect' in how) {
-      const { effect, holdMs } = how;
-      const start = () => {
-        triggerEffect?.(effect);
-        if (holdMs) back.push(() => releaseEffect?.(effect));
-      };
-      // The preview's motion glides, so give a condition time to come true.
-      if (setup) { const later = setTimeout(start, 700); back.push(() => clearTimeout(later)); } else start();
-      ms = Math.max(ms, (holdMs ?? 0) + (setup ? 700 : 0));
-    }
-    undo.current = () => back.reverse().forEach((f) => f());
-    timer.current = setTimeout(finish, ms);
-  };
-  return { play, note };
-}
+import { useTryout, type EffectHandlers } from './useTryout';
 
 const PLACES: ReadonlyArray<{ id: Reaction['place']; label: string }> = [
   { id: 'all', label: 'All along the blade' },
@@ -95,7 +46,7 @@ function Settings({ r, change }: { r: Reaction; change: (c: Partial<Reaction>) =
   );
 }
 
-export function ReactionsPanel(props: Props) {
+export function ReactionsPanel(props: EffectHandlers) {
   const reactions = useBladeStore((s) => s.config.reactions) ?? [];
   const updateConfig = useBladeStore((s) => s.updateConfig);
   const [open, setOpen] = useState<string | null>(null);

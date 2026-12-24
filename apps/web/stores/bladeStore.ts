@@ -54,6 +54,8 @@ export interface BladeStore {
 
   /** The last special ability used (Fett263 prop), and how many there have been. */
   ability: { id: UserAbility; count: number } | null;
+  /** How often the hilt's color change was used in the app. */
+  colorChanges: number;
 
   // Effect log
   effectLog: string[];
@@ -70,6 +72,7 @@ export interface BladeStore {
   setFps: (fps: number) => void;
   setMotionSim: (partial: Partial<BladeStore['motionSim']>) => void;
   castAbility: (id: UserAbility) => void;
+  changeColor: () => void;
   addEffectLog: (entry: string) => void;
   setTopology: (topology: BladeTopology) => void;
   setActiveSegment: (segmentId: string) => void;
@@ -126,6 +129,7 @@ export const useBladeStore = create<BladeStore>((set) => ({
     autoDuel: false,
   },
   ability: null,
+  colorChanges: 0,
   effectLog: [],
 
   updateConfig: (partial) =>
@@ -156,6 +160,8 @@ export const useBladeStore = create<BladeStore>((set) => ({
 
   castAbility: (id) =>
     set((state) => ({ ability: { id, count: (state.ability?.count ?? 0) + 1 } })),
+
+  changeColor: () => set((state) => ({ colorChanges: state.colorChanges + 1 })),
 
   addEffectLog: (entry) =>
     set((state) => ({

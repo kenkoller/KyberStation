@@ -9,6 +9,7 @@
 // Selection happens in the Sidebar; this component just renders.
 
 import { useUIStore, type SectionId } from '@/stores/uiStore';
+import { PhaseBar } from '@/components/editor/composition/PhaseBar';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import {
   AudioAB,
@@ -27,6 +28,7 @@ import {
   MotionSimPanel,
   MySaberAB,
   MySaberPanel,
+  PhasesPanel,
   OutputAB,
   OutputPanel,
   RoutingAB,
@@ -68,6 +70,7 @@ const SECTION_LABELS: Record<SectionId, string> = {
   'ignition-retraction': 'Ignition & Retraction',
   'combat-effects':      'Combat Effects',
   'layer-compositor':    'Layers',
+  'phases':              'Phases',
   'reactions':           'Reactions',
   'template-tree':       'Template',
   'routing':             'Routing',
@@ -106,6 +109,7 @@ function renderLegacySection(
     case 'ignition-retraction': return <IgnitionRetractionPanel />;
     case 'combat-effects':      return <EffectPanel />;
     case 'layer-compositor':    return <LayersPanel />;
+    case 'phases':              return <PhasesPanel {...effects} />;
     case 'reactions':           return <ReactionsPanel {...effects} />;
     case 'template-tree':       return <TemplateTreePanel />;
     case 'routing':             return <RoutingPanel />;
@@ -191,6 +195,8 @@ export function MainContent({
     }
   }
 
+  const phaseBar = isXenopixel ? null : <PhaseBar />;
+
   if (abContent) {
     return (
       <main
@@ -202,6 +208,7 @@ export function MainContent({
         aria-label={label}
         style={style}
       >
+        {phaseBar}
         {abContent}
       </main>
     );
@@ -222,6 +229,7 @@ export function MainContent({
           {label}
         </h2>
       </header>
+      {phaseBar}
       <div className="flex-1 min-h-0 overflow-y-auto p-3">
         {renderLegacySection(activeSection, isXenopixel, { triggerEffect, releaseEffect })}
       </div>

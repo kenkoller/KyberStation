@@ -1,5 +1,5 @@
 {
-  "comment": "What both sides do, in ms. Random styles differ from run to run, so each window averages several runs. Each window is averaged and compared. Swing is 0-1 of 'fullSwing' degrees per second; angle is -1 (down) to 1 (up); twist is -1 to 1 half turns; battery is 0-1; user3 and user4 are the Fett263 prop's special abilities. Keep swing and twist off round values: where one lands exactly on a limit in the code, a last-digit difference looks like a big one. An effect's sound lasts 500 ms unless 'soundMs' says otherwise.",
+  "comment": "What both sides do, in ms. Random styles differ from run to run, so each window averages several runs. Each window is averaged and compared. Swing is 0-1 of 'fullSwing' degrees per second; angle is -1 (down) to 1 (up); twist is -1 to 1 half turns; battery is 0-1; variation is the steps of the hilt's color change; user1 to user4 are the Fett263 prop's special abilities. Keep swing and twist off round values: where one lands exactly on a limit in the code, a last-digit difference looks like a big one. An effect's sound lasts 500 ms unless 'soundMs' says otherwise.",
   "leds": 128,
   "stepMs": 10,
   "runs": 2,
@@ -33,7 +33,12 @@
     { "at": 43000, "effect": "clash" },
     { "at": 43600, "effect": "clash" },
     { "at": 44200, "effect": "clash" },
-    { "at": 48000, "effect": "clash", "soundMs": 2000 }
+    { "at": 48000, "effect": "clash", "soundMs": 2000 },
+    { "at": 51000, "variation": 1 },
+    { "at": 53000, "variation": 2 },
+    { "at": 55000, "variation": 0 },
+    { "at": 57000, "effect": "user1" },
+    { "at": 58500, "effect": "user2" }
   ],
   "windows": {
     "steady": [2000, 5000],
@@ -59,6 +64,12 @@
     "3 clashes": [45000, 47000],
     "3 s later": [47600, 48000],
     "2 s sound": [48300, 49900],
-    "sound over": [50300, 50800]
+    "sound over": [50300, 50800],
+    "color change blends": [51100, 51300],
+    "color change": [51600, 53000],
+    "color change 2": [53600, 55000],
+    "color change back": [55600, 57000],
+    "ability 1": [57600, 58500],
+    "ability 2": [59100, 60000]
   }
 }

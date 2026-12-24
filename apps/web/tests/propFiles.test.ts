@@ -81,7 +81,7 @@ describe('prop warnings', () => {
   });
 
   it('says that Two Spells won’t work, and that a pasted file stays as it is', () => {
-    expect(propWarnings({ propFileId: 'bc' }, BT, [DEFAULT_CONFIG, two])[0]).toMatch(/Two Spells needs the Fett263 prop/);
+    expect(propWarnings({ propFileId: 'bc' }, BT, [DEFAULT_CONFIG, two])[0]).toMatch(/Two Spells, .* need the Fett263 prop/);
     expect(propWarnings({ propFileId: 'bc' }, 'custom-paste', [two])).toHaveLength(1);
     expect(propWarnings({}, 'custom-paste', [two])).toEqual([]);
   });

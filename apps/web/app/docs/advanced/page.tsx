@@ -143,6 +143,11 @@ export default function AdvancedGuidePage() {
           in a new spot each time.
         </p>
         <p>
+          <strong>Phases</strong> puts several complete looks in one preset and switches between them while the blade
+          is lit: from the hilt with color change, or by itself on a hard hit, a blaster block or a new ignition. The bar
+          at the top of each page shows which phase you are editing.
+        </p>
+        <p>
           <strong>Routing</strong> lets the saber move a slider for you, while the blade is lit. Pick a source, such
           as swing speed, tilt, twist, sound, battery, a clash or a blaster block, and a slider. The saber works it out
           itself, so what you see in the preview is what it does.

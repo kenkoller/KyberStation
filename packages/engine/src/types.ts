@@ -431,6 +431,19 @@ export interface Reaction {
   fadeMs: number;
 }
 
+/** One look of several in a preset. Same as in codegen's phases.ts. */
+export interface Phase {
+  id: string;
+  name?: string;
+  look: Record<string, unknown>;
+}
+
+export interface PhaseSwitch {
+  by: 'menu' | 'ability' | Reaction['when'];
+  amount?: number;
+  fadeMs?: number;
+}
+
 export interface BladeConfig {
   name?: string;
   baseColor: RGB;
@@ -587,6 +600,12 @@ export interface BladeConfig {
   // Exported by packages/codegen/src/composition.ts, which defines the fields.
   layers?: StyleLayer[];
   reactions?: Reaction[];
+
+  // ── Phases: several looks in one preset; see packages/codegen/src/phases.ts ──
+  phases?: Phase[];
+  /** The one this design holds. */
+  phase?: number;
+  phaseSwitch?: PhaseSwitch;
 
   // ── Tip & Emitter ──
   tipColor?: RGB;                   // Different color at blade tip

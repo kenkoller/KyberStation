@@ -17,6 +17,7 @@ import { useUndoRedo } from '@/hooks/useUndoRedo';
 import { useWizardLink } from '@/hooks/useWizardLink';
 import { showLight } from '@/lib/blade/light';
 import { copyShareLink, preloadShareLink, ShareLinkLoadError } from '@/lib/shareLink';
+import { PhaseBar } from '@/components/editor/composition/PhaseBar';
 import { advancedParts } from '@/lib/simple/design';
 import { toast } from '@/lib/toastManager';
 import { whenIdle } from '@/lib/whenIdle';
@@ -199,6 +200,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
             </button>
           </div>
         )}
+        {!locked && (tab === 'color' || tab === 'reacts') && <PhaseBar />}
         {tab === 'look' && <LookPanel replay={replay} />}
         {tab === 'color' && !locked && <ColorPanel />}
         {tab === 'ignition' && !locked && <IgnitionPanel replay={replay} />}

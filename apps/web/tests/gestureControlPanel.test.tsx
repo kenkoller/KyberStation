@@ -68,7 +68,7 @@ describe('Gesture Controls', () => {
     saber('sabertrio-standard');
     useBladeStore.setState({ config: { ...DEFAULT_CONFIG, style: 'twoSpells' } });
     render(<GestureControlPanel />);
-    expect(screen.getAllByRole('note').map((n) => n.textContent).join()).toMatch(/needs its own prop file.*Two Spells needs the Fett263 prop/);
+    expect(screen.getAllByRole('note').map((n) => n.textContent).join()).toMatch(/needs its own prop file.*Two Spells, .* need the Fett263 prop/);
     expect(screen.getByRole('button', { pressed: true, name: /own prop/ })).toBeTruthy();
     cleanup();
     saber('custom-paste');

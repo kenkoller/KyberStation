@@ -56,6 +56,16 @@ export function validateBladeConfig(obj: unknown): obj is BladeConfig {
   // Optional name
   if (c.name !== undefined && typeof c.name !== 'string') return false;
 
+  // Every phase has to be a whole design too
+  if (c.phases !== undefined) {
+    if (!Array.isArray(c.phases)) return false;
+    for (const phase of c.phases as unknown[]) {
+      const look = (phase as { look?: unknown } | null)?.look;
+      if (typeof look !== 'object' || look === null) return false;
+      if (!validateBladeConfig({ ...c, ...look, phases: undefined })) return false;
+    }
+  }
+
   return true;
 }
 

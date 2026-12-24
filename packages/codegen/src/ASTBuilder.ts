@@ -3,6 +3,7 @@
 
 import * as motion from './motionStyles.js';
 import { customLayers, reactionLayers, type Reaction, type StyleLayer } from './composition.js';
+import { phaseLayers, type Phase, type PhaseSwitch } from './phases.js';
 import { endLayers, refineBase, shadingLayers, swingAmount } from './refinements.js';
 import { dial, isOn, live, withColorRoutes } from './routes.js';
 import type { StyleNode } from './types.js';
@@ -71,6 +72,10 @@ interface BladeConfig {
   // Your own layers and reactions; see composition.ts
   layers?: StyleLayer[];
   reactions?: Reaction[];
+  // Several looks in one preset; see phases.ts
+  phases?: Phase[];
+  phase?: number;
+  phaseSwitch?: PhaseSwitch;
   // ── v0.15.x effects priority 5 — Unstable Kylo clash variant ──
   // When true, codegen emits a SimpleClashL<White, 60> overlay alongside
   // the standard clash. See engine `BladeConfig.unstableKylo`.
@@ -1268,11 +1273,27 @@ function buildRetractionTransition(config: BladeConfig): StyleNode {
 export interface BuildOptions {
   /** Wrap the editable colors in RgbArg for Fett263 Edit Mode. */
   editMode?: boolean;
+  /** For the app's own blade: start with the phase being edited. */
+  preview?: boolean;
+}
+
+/** A blade that is on: base, own layers?, shimmer?, shading?, swing?, ends?, reactions?, effects... */
+function bladeLayers(config: BladeConfig): StyleNode[] {
+  const shimmer = buildShimmerLayer(config);
+  return [
+    refineBase(config, withColorRoutes(buildBaseStyle)),
+    ...customLayers(config, buildBaseStyle),
+    ...(shimmer ? [shimmer] : []),
+    ...shadingLayers(config),
+    ...buildSwingLayers(config),
+    ...endLayers(config),
+    ...reactionLayers(config, buildBaseStyle),
+    ...buildEffectLayers(config),
+  ];
 }
 
 export function buildAST(config: BladeConfig, options?: BuildOptions): StyleNode {
-  const baseStyle = refineBase(config, withColorRoutes(buildBaseStyle));
-  const effectLayers = buildEffectLayers(config);
+  const phases = phaseLayers(config, bladeLayers, options?.preview ?? false);
   const ignitionTr = buildIgnitionTransition(config);
   const retractionTr = buildRetractionTransition(config);
 
@@ -1284,21 +1305,12 @@ export function buildAST(config: BladeConfig, options?: BuildOptions): StyleNode
     retractionTr,
   );
 
-  const shimmerLayer = buildShimmerLayer(config);
   const preonLayer = buildPreonLayer(config);
 
-  // Layers<base, own layers?, shimmer?, shading?, swing?, ends?, reactions?, effects..., InOutTrL, preon?>
   const layersNode = templateNode(
     'template',
     'Layers',
-    baseStyle,
-    ...customLayers(config, buildBaseStyle),
-    ...(shimmerLayer ? [shimmerLayer] : []),
-    ...shadingLayers(config),
-    ...buildSwingLayers(config),
-    ...endLayers(config),
-    ...reactionLayers(config, buildBaseStyle),
-    ...effectLayers,
+    ...(phases ?? bladeLayers(config)),
     inOutLayer,
     ...(preonLayer ? [preonLayer] : []),
   );
@@ -1307,7 +1319,8 @@ export function buildAST(config: BladeConfig, options?: BuildOptions): StyleNode
   return {
     type: 'wrapper',
     name: 'StylePtr',
-    args: [options?.editMode ? wrapEditModeArgs(layersNode, config) : layersNode],
+    // Edit Mode has one set of colors, so with phases they stay as designed.
+    args: [options?.editMode && !phases ? wrapEditModeArgs(layersNode, config) : layersNode],
   };
 }
 

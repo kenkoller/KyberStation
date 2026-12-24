@@ -2,6 +2,7 @@
 // native harness).   node generate.mjs <out-dir> <shards> [filter]
 import { COMPOSITION_CASES } from '../composition-cases.mjs';
 import { STYLE_SLIDER_CASES } from '../style-slider-cases.mjs';
+import { phaseCases } from '../phase-cases.mjs';
 import { routeCases } from '../route-cases.mjs';
 import { TUNING_CASES } from '../tuning-cases.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -40,6 +41,7 @@ const all = [
   ...Object.entries(COMPOSITION_CASES).map(([name, extra]) => ({ name: `own ${name}`, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
   ...Object.entries(STYLE_SLIDER_CASES).map(([name, extra]) => ({ name: `slider ${name}`, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
   ...Object.entries(routeCases(codegen, MODULATION_RECIPES)).map(([name, extra]) => ({ name: `route ${name}`, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
+  ...Object.entries(phaseCases(codegen, { ...BASE, shimmer: 0 })).map(([name, extra]) => ({ name: `phase ${name}`, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
   ...ALL_PRESETS.map((p) => ({ name: `preset ${p.id}`, code: generate({ ...BASE, ...p.config }) })),
 ];
 const seen = new Set();
@@ -61,6 +63,7 @@ const events = timeline.events.flatMap((e) => {
     'angle' in e && row('ANGLE', e.angle),
     'twist' in e && row('TWIST', e.twist),
     'battery' in e && row('BATTERY', e.battery),
+    'variation' in e && row('VARIATION', e.variation),
   ].filter(Boolean);
 });
 const windows = Object.entries(timeline.windows);

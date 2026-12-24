@@ -138,6 +138,8 @@ export class BladeEngine {
   private _blastCount = 0;
   private _clashStrength = 8;
   private _ability: StyleContext['ability'];
+  /** Steps of the hilt's color change since the design last changed. */
+  private _variation = 0;
   /** Battery charge, 0-1. The preview is full unless the UI says otherwise. */
   batteryLevel = 1;
   /** Preon elapsed ms — counts up while in PREON state, resets on leave. */
@@ -294,6 +296,7 @@ export class BladeEngine {
    * Call with `null` to clear and revert to normal rendering.
    */
   setPreviewTemplate(code: string | null): void {
+    if (code !== this._previewTemplateCode) this._variation = 0;
     this._previewTemplateCode = code;
     if (code && !this._templateEvalBridge) {
       this._templateEvalBridge = new TemplateEvalBridge();
@@ -433,6 +436,11 @@ export class BladeEngine {
     // Report it to the modulation sampler (see `_activeEffectTypes`).
     this._activeEffectTypes.add(type);
     if (!effect.isHeld()) this._oneShotPulses.add(type);
+  }
+
+  /** Use color change on the hilt: a blade with phases shows the next one. */
+  changeColor(): void {
+    if (this._state === BladeState.ON || this._state === BladeState.IGNITING) this._variation++;
   }
 
   /** Use one of the Fett263 prop's special abilities. Only styles made for one react. */
@@ -714,7 +722,7 @@ export class BladeEngine {
           this.motion.twistAngle,
           this.motion.soundLevel,
           this.batteryLevel,
-          0,   // variation — default 0
+          this._variation,
         );
       if (ok) {
         // The template's InOutTrL is a per-frame no-op in the interpreter;

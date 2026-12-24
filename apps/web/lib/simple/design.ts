@@ -32,7 +32,7 @@ export function changesBlade(config: BladeConfig, change: Partial<BladeConfig>):
 export function advancedParts(config: BladeConfig, topology: BladeTopology): 'code' | 'settings' | null {
   if (config.importedRawCode) return 'code';
   const { modulation } = config as { modulation?: { bindings?: readonly unknown[] } };
-  return modulation?.bindings?.length || topology.segments.length > 1 || config.dualModeIgnition ? 'settings' : null;
+  return modulation?.bindings?.length || topology.segments.length > 1 || config.dualModeIgnition || (config.phases?.length ?? 0) > 1 ? 'settings' : null;
 }
 
 export type SwingReaction = 'none' | 'brighter' | 'color';
@@ -53,7 +53,7 @@ export function withSwingReaction(config: BladeConfig, reaction: SwingReaction, 
 }
 
 /** The palette color furthest from this one. White is left out. */
-function contrastingColor(from: RGB): RGB {
+export function contrastingColor(from: RGB): RGB {
   const distance = (c: RGB) => (c.r - from.r) ** 2 + (c.g - from.g) ** 2 + (c.b - from.b) ** 2;
   return COLORS.filter((c) => c.name !== 'White').reduce((best, c) =>
     distance(c.color) > distance(best.color) ? c : best,

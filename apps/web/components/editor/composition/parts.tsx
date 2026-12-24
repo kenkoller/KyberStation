@@ -98,7 +98,7 @@ interface RowProps {
   children: ReactNode;
 }
 
-const ICON = 'w-7 h-7 shrink-0 rounded text-ui-sm text-text-secondary hover:text-accent disabled:opacity-30 disabled:hover:text-text-secondary';
+export const ICON = 'w-7 h-7 shrink-0 rounded text-ui-sm text-text-secondary hover:text-accent disabled:opacity-30 disabled:hover:text-text-secondary';
 
 /** One layer or reaction: a row that opens into its settings. */
 export function ItemRow({ name, color, shown, open, onOpen, onShown, onUp, onDown, onCopy, onRemove, action, children }: RowProps) {

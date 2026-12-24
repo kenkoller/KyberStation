@@ -7,6 +7,7 @@
 // by path because workspace packages aren't linked for plain Node.
 import { COMPOSITION_CASES } from '../composition-cases.mjs';
 import { STYLE_SLIDER_CASES } from '../style-slider-cases.mjs';
+import { phaseCases } from '../phase-cases.mjs';
 import { routeCases } from '../route-cases.mjs';
 import { TUNING_CASES } from '../tuning-cases.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -144,6 +145,8 @@ const live = styles.map((style) =>
 const routes = Object.entries(routeCases(codegen, presetsPkg.MODULATION_RECIPES))
   .map(([name, extra]) => entry(`route ${name}`, { ...BASE, ...extra }));
 
+const phased = Object.entries(phaseCases(codegen, BASE)).map(([name, extra]) => entry(`phase ${name}`, { ...BASE, ...extra }));
+
 // The template tree's Argify and Expand buttons. Argify runs on what the app
 // exports for each style.
 const [{ argifyTemplate, expandTemplate }, { styleToString }, { parseTemplateString }] = await Promise.all(
@@ -181,6 +184,7 @@ for (const shorthand of [
 const files = {
   matrix: stockConfig(matrix),
   routes: stockConfig(routes),
+  phases: stockConfig(phased),
   'edit-mode': stockConfig(live),
   'edit-mode-routes': stockConfig(routes.map(argify)),
 };
@@ -211,6 +215,16 @@ for (const profile of profilesPkg.ALL_PROFILES) {
 files['two-spells'] = codegen.buildConfigFile(
   profilesPkg.profileToConfigOptions(profilesPkg.byId('89sabers-v3.9-bt'), [entry('two spells', { ...BASE, style: 'twoSpells' })]),
 );
+
+// Phases switched by color change, which every prop has.
+const byMenu = phaseCases(codegen, BASE)['by menu'];
+for (const id of ['fett263', 'bc']) {
+  files[`phases-${id}`] = codegen.buildConfigFile({
+    ...profilesPkg.profileToConfigOptions(profilesPkg.byId('stock-proffieboard-v3'), [entry('phases', { ...BASE, ...byMenu })]),
+    propFile: `saber_${id === 'bc' ? 'BC' : id}_buttons.h`,
+    fett263Defines: undefined,
+  });
+}
 
 // The same clash when someone turns the switch on by hand.
 const byHand = profilesPkg.profileToConfigOptions(profilesPkg.byId('stock-proffieboard-v3'), [entry('one', BASE)]);

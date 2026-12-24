@@ -43,6 +43,8 @@ export type {
   IgnitionAnimation,
   IgnitionContext,
   LayerDirection,
+  Phase,
+  PhaseSwitch,
   Reaction,
   StyleLayer,
   BlendMode,

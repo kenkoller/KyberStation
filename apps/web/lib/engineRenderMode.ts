@@ -61,7 +61,7 @@ export interface EngineRenderPlan {
 export type StyleCodeGenerator = (config: BladeConfig) => string;
 
 const generatePreviewCode: StyleCodeGenerator = (config) =>
-  generateStyleCode(config, { comments: false });
+  generateStyleCode(config, { comments: false, preview: true });
 
 export function planEngineRender(
   config: BladeConfig,

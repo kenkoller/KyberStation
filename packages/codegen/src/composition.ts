@@ -204,7 +204,7 @@ const LOCKUPS: Partial<Record<ReactionTrigger, string>> = {
 };
 
 /** Full for one frame when it happens. */
-function eventPulse(when: ReactionTrigger, amount: number): StyleNode {
+export function eventPulse(when: ReactionTrigger, amount: number): StyleNode {
   const pulse = t('EffectPulseF', EVENTS[when] ?? 'EFFECT_CLASH');
   switch (when) {
     case 'hardClash':
@@ -249,7 +249,7 @@ function gradualState(when: ReactionTrigger, amount: number): StyleNode {
   }
 }
 
-const amountOf = (info: TriggerInfo, value: unknown): number =>
+export const amountOf = (info: Pick<TriggerInfo, 'amount'>, value: unknown): number =>
   info.amount ? Math.round(num(value, info.amount.default, info.amount.min, info.amount.max)) : 0;
 
 function reactionLayer(config: BladeConfig, r: Partial<Reaction>, buildStyle: BuildStyle): StyleNode | null {

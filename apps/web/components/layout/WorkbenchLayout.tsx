@@ -551,6 +551,13 @@ export function WorkbenchLayout() {
         run: goToSection('layer-compositor'),
       },
       {
+        id: 'nav:phases',
+        group: 'NAVIGATE',
+        title: 'Go to Phases',
+        icon: '⚒',
+        run: goToSection('phases'),
+      },
+      {
         id: 'nav:reactions',
         group: 'NAVIGATE',
         title: 'Go to Reactions',

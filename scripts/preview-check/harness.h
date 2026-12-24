@@ -11,7 +11,7 @@ float SaberBase::clash_strength_ = 8.0;
 
 struct Event {
   uint32_t at_ms;
-  enum Kind { ON, SOUND, EFFECT, LOCKUP, SWING, ANGLE, TWIST, BATTERY } kind;
+  enum Kind { ON, SOUND, EFFECT, LOCKUP, SWING, ANGLE, TWIST, BATTERY, VARIATION } kind;
   float value;
 };
 struct Window { const char* name; uint32_t from_ms, to_ms; };
@@ -111,6 +111,7 @@ void RunTimeline(int id, StyleAllocator allocator, const Event* events, int num_
           case Event::ANGLE: fusor.angle1_ = e.value * M_PI / 2; break;
           case Event::TWIST: fusor.angle2_ = e.value * M_PI; break;
           case Event::BATTERY: battery_monitor.percent_ = e.value * 100; break;
+          case Event::VARIATION: SaberBase::SetVariation((int)e.value); break;
         }
       }
       dynamic_mixer.Hum(SaberBase::Lockup() ? 6000 : 4000);  // a lockup sound is louder

@@ -155,6 +155,8 @@ export class TemplateEvalBridge {
    * Run one frame of the template evaluator and write results into the LED buffer.
    * Returns false when the template broke; see `error`.
    *
+   * `variation` is ProffieOS's own number: the steps of the color change.
+   *
    * `_extendProgress` is intentionally unused: the ignition / retraction
    * mask is applied by the engine after evaluation (see
    * `delegatesIgnitionMask`). The positional parameter is kept for the
@@ -197,7 +199,7 @@ export class TemplateEvalBridge {
       twistAngle: Math.round(((twistAngle + 1) / 2) * PROFFIE_MAX),
       soundLevel: Math.round(soundLevel * PROFFIE_MAX),
       batteryLevel: Math.round(batteryLevel * PROFFIE_MAX),
-      variation: Math.round(variation * PROFFIE_MAX),
+      variation,
     };
 
     // Imported code can use shapes the interpreter doesn't know. That must

@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Phases (2026-12-23)
+
+#### Added
+
+- **Phases:** up to six complete looks in one preset, each with its own style, colors, effects, layers, reactions and routing. Switch with color change on the hilt (any prop file), by twisting it (Fett263), or let a hit, a block, a new ignition or chance do it. The saber blends from one look to the next.
+- The Phases page says which buttons to press with your prop file, has Try it, and has four sets to start from. A bar on every page shows which phase you are editing.
+
 ### Layers and Reactions (2026-12-23)
 
 #### Added

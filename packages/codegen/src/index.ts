@@ -37,6 +37,8 @@ export { hasFineTuning } from './refinements.js';
 export { MAX_LAYERS, MAX_REACTIONS, REACTION_ACTIONS, REACTION_TRIGGERS } from './composition.js';
 export type { LayerMovement, Reaction, ReactionAction, ReactionTrigger, StyleLayer, TriggerInfo } from './composition.js';
 export { buildConfigFile, buildPresetsArray } from './ConfigBuilder.js';
+export { MAX_PHASES, PHASE_FADE_MS, PHASE_TRIGGERS, goToPhase, lookOf, phaseDesigns, phaseTrigger, phasesOf } from './phases.js';
+export type { Phase, PhaseSwitch, PhaseTrigger, PhaseTriggerInfo } from './phases.js';
 export { requiredPropDefines } from './propDefines.js';
 export {
   splicePresetsIntoConfig,
@@ -207,7 +209,7 @@ export function generateStyleCode(
     return buildImportedRawCodeOutput(config, options);
   }
 
-  const code = emitCode(buildAST(config, { editMode: options?.editMode }), options);
+  const code = emitCode(buildAST(config, { editMode: options?.editMode, preview: options?.preview }), options);
   return options?.comments === false ? code : routeComment(config) + code;
 }
 

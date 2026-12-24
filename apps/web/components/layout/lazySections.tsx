@@ -58,6 +58,10 @@ export const LayersPanel = lazyPart(
   () => import('@/components/editor/composition/LayersPanel').then((m) => m.LayersPanel),
   { name },
 );
+export const PhasesPanel = lazyPart(
+  () => import('@/components/editor/composition/PhasesPanel').then((m) => m.PhasesPanel),
+  { name },
+);
 export const ReactionsPanel = lazyPart(
   () => import('@/components/editor/composition/ReactionsPanel').then((m) => m.ReactionsPanel),
   { name },
@@ -152,6 +156,7 @@ export function preloadSections(): void {
     CombatEffectsAB,
     HardwarePanel,
     LayersPanel,
+    PhasesPanel,
     ReactionsPanel,
     TemplateTreePanel,
     RoutingAB,

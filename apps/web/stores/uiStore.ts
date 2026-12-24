@@ -36,6 +36,7 @@ export type SectionId =
   | 'ignition-retraction'
   | 'combat-effects'
   | 'layer-compositor'
+  | 'phases'
   // REACTIVITY — how does it respond?
   | 'reactions'
   | 'routing'
@@ -470,7 +471,7 @@ const VALID_SECTION_IDS: ReadonlyArray<SectionId> = [
   // SETUP
   'my-saber', 'hardware',
   // DESIGN
-  'blade-style', 'color', 'ignition-retraction', 'combat-effects', 'layer-compositor',
+  'blade-style', 'color', 'ignition-retraction', 'combat-effects', 'layer-compositor', 'phases',
   // REACTIVITY
   'reactions', 'routing', 'motion-simulation', 'gesture-controls',
   // TEMPLATE

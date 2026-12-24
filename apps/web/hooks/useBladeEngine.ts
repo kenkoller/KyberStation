@@ -153,11 +153,12 @@ export function useBladeEngine() {
     engine.motion.autoDuel = motionSim.autoDuel;
   }, [motionSim]);
 
-  // Special abilities used in the style panel
+  // Special abilities and color change used in the panels
   useEffect(
     () =>
       useBladeStore.subscribe((state, before) => {
         if (state.ability && state.ability !== before.ability) engineRef.current?.triggerUserEffect(state.ability.id);
+        if (state.colorChanges !== before.colorChanges) engineRef.current?.changeColor();
       }),
     [],
   );

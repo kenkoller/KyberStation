@@ -6,6 +6,7 @@
 // code differ, the code won.
 
 import type { BladeConfig } from '@kyberstation/engine';
+import { requiredPropDefines } from '@kyberstation/codegen';
 import { byId as hardwareProfileById, type HardwareProfile } from '@kyberstation/hardware-profiles';
 import {
   BC_DEFINES,
@@ -347,8 +348,8 @@ export function propWarnings(
         : `This saber needs its own prop file, ${header}. It is not part of ProffieOS: get it from the maker and put it in the props folder, or the file won't compile.`,
     );
   }
-  if (prop?.id !== 'fett263' && designs.some((d) => d.style === 'twoSpells' && !d.importedRawCode)) {
-    warnings.push('Two Spells needs the Fett263 prop. With this one it lights up, but its spells never start.');
+  if (prop?.id !== 'fett263' && designs.some((d) => requiredPropDefines(d)?.includes('FETT263_SPECIAL_ABILITIES'))) {
+    warnings.push('Two Spells, and phases you switch by twisting the hilt, need the Fett263 prop. With this one the blade lights up, but they never start.');
   }
   return warnings;
 }
