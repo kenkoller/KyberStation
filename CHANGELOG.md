@@ -62,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Image Scroll starts its picture with the ignition. It read the time from memory nobody had set.
 - Two older ignitions, Wipe and Drip Up, left the last LEDs dark in the preview.
 - On small tablets the Retract button was cut off, and lists and their details had no room beside each other.
+- If the connection drops while the app loads, a page says so and offers to reload. It used to say only "Application error".
 
 ### Home page, gallery and guides
 
