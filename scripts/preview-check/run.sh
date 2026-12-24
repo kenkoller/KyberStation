@@ -9,6 +9,11 @@
 #   PROFFIEOS_REF / PROFFIEOS_SRC / WORK_DIR   as in ../compile-check/run.sh
 #   JOBS     compilers to run at once   (default 4)
 #   SHARDS   parts to split styles into (default 8)
+#   RUNS     times to play each timeline; more tells chance from a real difference
+#   MIXED    how many random mixtures of everything to include (default 24)
+#   CASES    a JSON file with your own designs, `{ "name": { …design… } }`, shown as `case name`
+#
+# filter: part of a name, `=name` for exactly one, `a|b` for either.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"

@@ -268,12 +268,15 @@ const ramp: Factory = () => perLed([], ({ n }) => (led) => at(led, n));
 
 // ─── Following another value ───
 
+/** How far a value gets in one frame. ProffieOS counts in whole numbers and drops the rest. */
+const stepOf = (delta: number, speed: number) => Math.trunc((Math.min(delta, 1000) * speed) / 1000);
+
 const changeSlowly = frameFn([null, null], () => {
   // ProffieOS leaves the first value unset. Start where it is heading.
   let x: number | null = null;
   return ({ delta }, target, speed) => {
     x ??= target;
-    const step = (Math.min(delta, 1000) * speed) / 1000;
+    const step = stepOf(delta, speed);
     x = Math.abs(target - x) < step ? target : x + Math.sign(target - x) * step;
     return x;
   };
@@ -283,7 +286,7 @@ const holdPeak = frameFn([null, null, null], () => {
   let x = 0;
   let peakAt = 0;
   return ({ now, delta }, value, hold, speed) => {
-    if (now - peakAt > hold) x -= (Math.min(delta, 1000) * speed) / 1000;
+    if (now - peakAt > hold) x -= stepOf(delta, speed);
     if (value > x) [x, peakAt] = [value, now];
     return x;
   };

@@ -10,6 +10,6 @@ export function readTimelines() {
   }
   return Object.fromEntries(Object.entries({ main, turning: { ...main, ...rest, windows, live: true } }).map(([name, t]) => {
     const list = Object.entries(t.windows);
-    return [name, { ...t, windows: list, end: Math.max(...list.map(([, [, to]]) => to)) }];
+    return [name, { ...t, runs: Number(process.env.RUNS ?? t.runs), windows: list, end: Math.max(...list.map(([, [, to]]) => to)) }];
   }));
 }
