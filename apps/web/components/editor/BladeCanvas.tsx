@@ -1,7 +1,6 @@
 'use client';
 import { useRef, useCallback, useEffect, useState, useMemo } from 'react';
-import type { BladeEngine, BladeConfig } from '@kyberstation/engine';
-import { TOPOLOGY_PRESETS } from '@kyberstation/engine';
+import type { BladeEngine } from '@kyberstation/engine';
 import { useAnimationFrame } from '@/hooks/useAnimationFrame';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -9,7 +8,9 @@ import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { getThemeById } from '@/lib/canvasThemes';
 import { playUISound } from '@/lib/uiSounds';
 import { AUTO_FIT_FILL } from '@/lib/bladeRenderMetrics';
-import { BLADE_LENGTHS, inferBladeInches } from '@/lib/bladeLengths';
+import { inferBladeInches } from '@/lib/bladeLengths';
+import { BLADE_DIAMETERS, DIFFUSION_TYPES, HILT_STYLES, SVG_HILT_STYLE_TO_ASSEMBLY } from '@/lib/blade/previewSaber';
+import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import { getStripCoreScale } from '@/lib/blade/stripConfiguration';
 // The blade itself is drawn by `lib/blade/light.ts`, shared with thumbnails,
 // share cards and GIFs. What lives below needs per-frame state.
@@ -117,102 +118,6 @@ const STRIP_TYPES: StripType[] = [
 // ─── Blade length options ───
 // Names and numbers come from `lib/bladeLengths.ts`, as everywhere else.
 
-// ─── Topology options (for the selector) ───
-
-// Topology BETA flag (2026-04-29): only single-blade is launch-shipped at
-// full fidelity. The other 7 options surface in this legacy `<select>`
-// — we suffix the visible label with " (BETA)" since `<option>` content
-// is plain-text only. See HardwarePanel.tsx for the rich-badge version.
-const TOPOLOGY_OPTIONS = [
-  { id: 'single', label: 'Single Blade' },
-  { id: 'staff', label: 'Double / Staff (BETA)' },
-  { id: 'crossguard', label: 'Crossguard (BETA)' },
-  { id: 'triple', label: 'Triple (BETA)' },
-  { id: 'quad-star', label: 'Quad Star (BETA)' },
-  { id: 'inquisitor', label: 'Inquisitor (BETA)' },
-  { id: 'split-blade', label: 'Split Blade (BETA)' },
-  { id: 'accent', label: 'Accent LEDs (BETA)' },
-];
-
-// ─── Hilt variations ───
-
-interface HiltStyle {
-  id: string;
-  label: string;
-  pommelW: number;
-  gripW: number;
-  shroudW: number;
-  emitterW: number;
-  hiltH: number;
-  shroudInset: number;
-  emitterFlare: number; // extra height on emitter
-  ribSpacing: number;
-  hasButton: boolean;
-  hasWindowPort: boolean;
-  metalTint: string; // slight color tint overlay
-}
-
-const HILT_STYLES: HiltStyle[] = [
-  { id: 'minimal', label: 'Minimal', pommelW: 10, gripW: 80, shroudW: 10, emitterW: 16, hiltH: 20, shroudInset: 1, emitterFlare: 1, ribSpacing: 10, hasButton: false, hasWindowPort: false, metalTint: '' },
-  { id: 'classic', label: 'Classic (ANH)', pommelW: 22, gripW: 110, shroudW: 24, emitterW: 38, hiltH: 28, shroudInset: 4, emitterFlare: 4, ribSpacing: 6, hasButton: true, hasWindowPort: false, metalTint: '' },
-  { id: 'graflex', label: 'Graflex (ESB)', pommelW: 18, gripW: 120, shroudW: 16, emitterW: 30, hiltH: 26, shroudInset: 2, emitterFlare: 2, ribSpacing: 4, hasButton: true, hasWindowPort: true, metalTint: '#c8b060' },
-  { id: 'thin-neck', label: 'Thin Neck (ROTJ)', pommelW: 20, gripW: 100, shroudW: 30, emitterW: 34, hiltH: 26, shroudInset: 7, emitterFlare: 6, ribSpacing: 5, hasButton: true, hasWindowPort: false, metalTint: '' },
-  { id: 'maul', label: 'Maul (Staff)', pommelW: 12, gripW: 140, shroudW: 10, emitterW: 22, hiltH: 22, shroudInset: 2, emitterFlare: 1, ribSpacing: 8, hasButton: false, hasWindowPort: false, metalTint: '#a03030' },
-  { id: 'dooku', label: 'Dooku (Curved)', pommelW: 28, gripW: 105, shroudW: 20, emitterW: 30, hiltH: 30, shroudInset: 3, emitterFlare: 3, ribSpacing: 7, hasButton: true, hasWindowPort: false, metalTint: '#806040' },
-  { id: 'kylo', label: 'Kylo (Crossguard)', pommelW: 16, gripW: 100, shroudW: 20, emitterW: 48, hiltH: 24, shroudInset: 3, emitterFlare: 8, ribSpacing: 5, hasButton: false, hasWindowPort: false, metalTint: '#404040' },
-  { id: 'ahsoka', label: 'Ahsoka (Fulcrum)', pommelW: 24, gripW: 90, shroudW: 28, emitterW: 42, hiltH: 24, shroudInset: 5, emitterFlare: 5, ribSpacing: 4, hasButton: true, hasWindowPort: false, metalTint: '#e0e0f0' },
-  { id: 'cal', label: 'Cal Kestis', pommelW: 20, gripW: 115, shroudW: 18, emitterW: 32, hiltH: 26, shroudInset: 3, emitterFlare: 3, ribSpacing: 6, hasButton: true, hasWindowPort: true, metalTint: '#c0a070' },
-  // Modular SVG assemblies — routed through HiltRenderer overlay instead of canvas primitives.
-  // Primitive values kept for the canvas-path fallback so the hilt toolbar geometry remains coherent
-  // if the SVG overlay ever misses (defensive — shouldn't happen in practice).
-  { id: 'graflex-svg', label: 'Graflex ✦', pommelW: 18, gripW: 120, shroudW: 16, emitterW: 30, hiltH: 26, shroudInset: 2, emitterFlare: 2, ribSpacing: 4, hasButton: true, hasWindowPort: true, metalTint: '' },
-  { id: 'mpp-svg', label: 'MPP ✦', pommelW: 16, gripW: 120, shroudW: 12, emitterW: 32, hiltH: 24, shroudInset: 2, emitterFlare: 2, ribSpacing: 4, hasButton: true, hasWindowPort: false, metalTint: '' },
-  { id: 'negotiator-svg', label: 'Negotiator ✦', pommelW: 20, gripW: 110, shroudW: 20, emitterW: 32, hiltH: 26, shroudInset: 3, emitterFlare: 3, ribSpacing: 5, hasButton: true, hasWindowPort: false, metalTint: '' },
-  { id: 'count-svg', label: 'Count ✦', pommelW: 24, gripW: 110, shroudW: 18, emitterW: 30, hiltH: 28, shroudInset: 3, emitterFlare: 3, ribSpacing: 6, hasButton: true, hasWindowPort: false, metalTint: '' },
-  { id: 'shoto-sage-svg', label: 'Shoto (Sage) ✦', pommelW: 12, gripW: 70, shroudW: 10, emitterW: 22, hiltH: 20, shroudInset: 2, emitterFlare: 1, ribSpacing: 5, hasButton: false, hasWindowPort: false, metalTint: '' },
-  { id: 'ren-vent-svg', label: 'Vented Crossguard ✦', pommelW: 14, gripW: 100, shroudW: 20, emitterW: 40, hiltH: 26, shroudInset: 3, emitterFlare: 6, ribSpacing: 5, hasButton: false, hasWindowPort: false, metalTint: '' },
-  { id: 'zabrak-staff-svg', label: 'Staff ✦', pommelW: 0, gripW: 180, shroudW: 0, emitterW: 24, hiltH: 22, shroudInset: 0, emitterFlare: 1, ribSpacing: 8, hasButton: false, hasWindowPort: false, metalTint: '' },
-  { id: 'fulcrum-pair-svg', label: 'Fulcrum ✦', pommelW: 18, gripW: 90, shroudW: 14, emitterW: 22, hiltH: 22, shroudInset: 3, emitterFlare: 2, ribSpacing: 5, hasButton: true, hasWindowPort: false, metalTint: '' },
-];
-
-/** Hilt style ids whose rendering is delegated to the modular SVG HiltRenderer overlay */
-const SVG_HILT_STYLE_TO_ASSEMBLY: Record<string, string> = {
-  'graflex-svg': 'graflex',
-  'mpp-svg': 'mpp',
-  'negotiator-svg': 'negotiator',
-  'count-svg': 'count',
-  'shoto-sage-svg': 'shoto-sage',
-  'ren-vent-svg': 'ren-vent',
-  'zabrak-staff-svg': 'zabrak-staff',
-  'fulcrum-pair-svg': 'fulcrum-pair',
-};
-
-// ─── Diffusion tube types ───
-
-interface DiffusionType {
-  id: string;
-  label: string;
-  description: string;
-  blurKernel: number;       // pixel blur applied to LED array (0 = none)
-  brightnessMultiplier: number; // 1.0 = full brightness
-  hotspotVisibility: number;    // 0 = invisible, 1 = fully visible LED dots
-}
-
-const DIFFUSION_TYPES: DiffusionType[] = [
-  { id: 'trans-white', label: 'Trans-White (No Diffusion)', description: 'Bright, LED hotspots visible', blurKernel: 0, brightnessMultiplier: 1.0, hotspotVisibility: 0.8 },
-  { id: 'light', label: 'Light Diffusion', description: 'Slight smoothing, LEDs faintly visible', blurKernel: 1.5, brightnessMultiplier: 0.95, hotspotVisibility: 0.3 },
-  { id: 'medium', label: 'Medium Diffusion', description: 'Smooth blending, no visible LEDs', blurKernel: 3.5, brightnessMultiplier: 0.85, hotspotVisibility: 0 },
-  { id: 'heavy', label: 'Heavy Diffusion', description: 'Very smooth, dimmest, most cinematic', blurKernel: 6.0, brightnessMultiplier: 0.75, hotspotVisibility: 0 },
-];
-
-// ─── Blade diameter options ───
-
-const BLADE_DIAMETERS = [
-  { label: '3/4" (Thin)', inches: 0.75, coreScale: 0.75 },
-  { label: '7/8" (Standard)', inches: 0.875, coreScale: 1.0 },
-  { label: '1" (Heavy/Dueling)', inches: 1.0, coreScale: 1.15 },
-];
-
 // ─── In-hilt LED types (no per-pixel control) ───
 
 const IN_HILT_TYPES = ['tri-cree', 'quad-cree', 'penta-cree'];
@@ -303,7 +208,6 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
   const config = useBladeStore((s) => s.config);
   const topology = useBladeStore((s) => s.topology);
   const updateConfig = useBladeStore((s) => s.updateConfig);
-  const setTopology = useBladeStore((s) => s.setTopology);
   const viewMode = useUIStore((s) => s.viewMode);
   const brightness = useUIStore((s) => s.brightness);
   const canvasTheme = useUIStore((s) => s.canvasTheme);
@@ -327,7 +231,6 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
 
   // Strip type from store (persisted via BladeConfig)
   const stripType = config.stripType ?? 'single';
-  const setStripType = useCallback((v: string) => updateConfig({ stripType: v as BladeConfig['stripType'] }), [updateConfig]);
   // Blade length in inches — derived from `inferBladeInches` so it
   // shares the exact same piecewise ladder as `computeBladeRenderMetrics`
   // (which PixelStripPanel + VisualizationStack use). This prevents
@@ -337,10 +240,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
   // v0.14.0 Phase 1.5: showGrid lifted to uiStore so the BLADE PREVIEW
   // toolbar in CanvasLayout can toggle it alongside Pause/Hilt.
   const showGrid = useUIStore((s) => s.showGrid);
-  const toggleShowGrid = useUIStore((s) => s.toggleShowGrid);
-  const [hiltStyle, setHiltStyle] = useState<string>('minimal');
-  const [diffusionType, setDiffusionType] = useState<string>('medium');
-  const [bladeDiameter, setBladeDiameter] = useState<number>(0.875);
+  const { hilt: hiltStyle, tube: diffusionType, width: bladeDiameter } = usePreviewSaberStore();
 
   // ─── Render-layer debug capture (?debug=layers) ───
   // Lazy initializer reads the URL once on first client render — avoids
@@ -2339,138 +2239,8 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
     hoverPosRef.current = null;
   }, []);
 
-  // ─── Blade length change handler ───
-  const handleBladeLengthChange = useCallback((inches: number) => {
-    setBladeLength(inches);
-    const preset = BLADE_LENGTHS.find(b => b.inches === inches);
-    if (preset) {
-      updateConfig({ ledCount: preset.ledCount });
-    }
-  }, [updateConfig]);
-
-  // ─── Topology change handler ───
-  const handleTopologyChange = useCallback((topoId: string) => {
-    const topo = TOPOLOGY_PRESETS[topoId];
-    if (topo) {
-      setTopology(topo);
-      // Update LED count to match topology
-      updateConfig({ ledCount: topo.totalLEDs });
-    }
-  }, [setTopology, updateConfig]);
-
-  // ─── Config bar content (reusable for both layouts) ───
-  const configBar = (
-    <div className="grid grid-cols-4 items-center gap-2 px-2 py-1.5 bg-bg-secondary/50 rounded-md border border-border-subtle text-ui-sm shrink-0">
-      {/* Topology */}
-      <label className="flex min-w-0 items-center gap-1.5">
-        <span className="text-text-muted">Type</span>
-        <select
-          value={topology.presetId}
-          onChange={(e) => handleTopologyChange(e.target.value)}
-          className="touch-target min-w-0 flex-1 bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
-        >
-          {TOPOLOGY_OPTIONS.map((t) => (
-            <option key={t.id} value={t.id}>{t.label}</option>
-          ))}
-        </select>
-      </label>
-
-      {/* Hilt Style */}
-      <label className="flex min-w-0 items-center gap-1.5">
-        <span className="text-text-muted">Hilt</span>
-        <select
-          value={hiltStyle}
-          onChange={(e) => setHiltStyle(e.target.value)}
-          className="touch-target min-w-0 flex-1 bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
-        >
-          {HILT_STYLES.map((h) => (
-            <option key={h.id} value={h.id}>{h.label}</option>
-          ))}
-        </select>
-      </label>
-
-      {/* Strip Type */}
-      <label className="flex min-w-0 items-center gap-1.5">
-        <span className="text-text-muted">Strip</span>
-        <select
-          value={stripType}
-          onChange={(e) => setStripType(e.target.value)}
-          className="touch-target min-w-0 flex-1 bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
-        >
-          {STRIP_TYPES.map((s) => (
-            <option key={s.id} value={s.id}>{s.label}</option>
-          ))}
-        </select>
-      </label>
-
-      {/* Blade Length */}
-      <label className="flex min-w-0 items-center gap-1.5">
-        <span className="text-text-muted">Blade</span>
-        <select
-          value={bladeLength}
-          onChange={(e) => handleBladeLengthChange(Number(e.target.value))}
-          className="touch-target min-w-0 flex-1 bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
-        >
-          {BLADE_LENGTHS.map((b) => (
-            <option key={b.inches} value={b.inches}>{b.label}</option>
-          ))}
-        </select>
-      </label>
-
-      {/* Blade Diameter */}
-      <label className="flex min-w-0 items-center gap-1.5">
-        <span className="text-text-muted">Dia</span>
-        <select
-          value={bladeDiameter}
-          onChange={(e) => setBladeDiameter(Number(e.target.value))}
-          className="touch-target min-w-0 flex-1 bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
-        >
-          {BLADE_DIAMETERS.map((d) => (
-            <option key={d.inches} value={d.inches}>{d.label}</option>
-          ))}
-        </select>
-      </label>
-
-      {/* Diffusion Type */}
-      <label className="flex min-w-0 items-center gap-1.5">
-        <span className="text-text-muted">Tube</span>
-        <select
-          value={diffusionType}
-          onChange={(e) => setDiffusionType(e.target.value)}
-          className="touch-target min-w-0 flex-1 bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
-        >
-          {DIFFUSION_TYPES.map((d) => (
-            <option key={d.id} value={d.id}>{d.label}</option>
-          ))}
-        </select>
-      </label>
-
-      {/* LED Count + Grid toggle */}
-      <div className="col-start-4 flex items-center justify-between gap-2">
-      <span className="text-text-muted">{config.ledCount} LEDs</span>
-      <button
-        onClick={toggleShowGrid}
-        className={`touch-target px-1.5 py-0.5 rounded border text-ui-sm transition-colors ${
-          showGrid
-            ? 'border-accent/40 text-accent bg-accent-dim/30'
-            : 'border-border-subtle text-text-muted hover:text-text-secondary'
-        }`}
-        role="switch"
-        aria-checked={showGrid}
-        aria-label="Toggle grid overlay"
-      >
-        Grid
-      </button>
-      </div>
-    </div>
-  );
-
   return (
     <div className="flex flex-col h-full w-full gap-1.5">
-      {/* ── Blade Config Bar (tablet only — desktop uses CanvasToolbar + BladeHardwarePanel;
-             phone uses the Design tab's BladeHardwarePanel to reduce crunch) ── */}
-      {!mobileFullscreen && <div className="hidden tablet:block desktop:hidden">{configBar}</div>}
-
       {/* ── Canvas Container ── */}
       {/*
         Phase 1.5c: drop the 200px minHeight when in panelMode (inside
@@ -2514,12 +2284,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
             cursor: editMode ? 'crosshair' : undefined,
           }}
         />
-        {/*
-          Modular SVG hilt overlay (v0.11.2 Stage 1).
-          Right edge approximates BLADE_START / DESIGN_W = 274 / 1200 ≈ 22.8%.
-          Pan/zoom-aware alignment is a Stage 3 refinement — this Phase-1
-          placement validates the SVG pipeline end-to-end.
-        */}
+        {/* The hilts drawn in detail. They end where the blade starts, and shrink to fit. */}
         {SVG_HILT_STYLE_TO_ASSEMBLY[hiltStyle] && showHilt && (
           <div
             className="absolute pointer-events-none flex items-center"
@@ -2527,9 +2292,8 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
               left: 0,
               top: 0,
               bottom: 0,
-              width: '22.8%',
+              width: `${bladeStartFrac / 10}%`,
               justifyContent: 'flex-end',
-              paddingRight: '2px',
             }}
             aria-hidden="true"
           >
@@ -2537,6 +2301,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
               assemblyId={SVG_HILT_STYLE_TO_ASSEMBLY[hiltStyle]}
               orientation="horizontal"
               longAxisSize={180}
+              className="max-w-full h-auto"
             />
           </div>
         )}

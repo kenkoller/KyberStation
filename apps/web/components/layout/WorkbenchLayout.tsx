@@ -892,7 +892,7 @@ export function WorkbenchLayout() {
        * pre-existing vertical arrangement (section 2 blade + section
        * 2b analysis stack below) to a horizontal flex row:
        *
-       *   [AnalysisRail]  [VisualizationToolbar]  [Blade canvas]
+       *   [AnalysisRail]  [Blade canvas]
        *     ^ line-graph                           ^ pixel-shaped
        *       layers                                 layers + pixel strip +
        *                                              RGB graphs stay with

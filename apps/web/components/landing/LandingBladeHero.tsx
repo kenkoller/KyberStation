@@ -63,7 +63,7 @@ export function OwnSaber({ blades }: { blades: readonly LandingBlade[] }) {
       </div>
       <Link
         href={`/editor?preset=${blade.id}`}
-        className="relative z-10 px-6 text-center text-[15px] text-text-secondary hover:text-text-primary transition-colors"
+        className="relative z-10 box-border max-w-[100vw] px-6 text-center text-[15px] text-text-secondary hover:text-text-primary transition-colors"
       >
         <b className="font-semibold text-text-primary">{blade.name}.</b> {blade.about}.{' '}
         <span className="underline underline-offset-4" style={{ color: 'rgb(var(--accent))' }}>

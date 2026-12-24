@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useBladeControls } from '@/hooks/useBladeControls';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useTimelinePlayback } from '@/hooks/useTimelinePlayback';
@@ -19,8 +19,7 @@ import { SaberProfileSwitcher } from '@/components/editor/SaberProfileSwitcher';
 import { HiltMode } from '@/components/hilt/HiltMode';
 import { FullscreenPreview, FullscreenButton } from '@/components/editor/FullscreenPreview';
 import { StatusBar } from '@/components/layout/StatusBar';
-import { VisualizationToolbar } from '@/components/editor/VisualizationToolbar';
-import { VisualizationStack } from '@/components/editor/VisualizationStack';
+import { PixelStripPanel } from '@/components/editor/PixelStripPanel';
 // Left-rail overhaul (v0.14.0 PR 5c): tablet migrated off TabColumnContent
 // to Sidebar + MainContent. Mobile shell migrated to the same shell
 // (PR feat/mobile-overhaul-v1, 2026-04-30) — see MobileShell.tsx.
@@ -46,8 +45,6 @@ interface TabletShellProps {
   triggerEffectWithAudio: (type: string) => void;
   releaseEffect: (type: string) => void;
   renderMode: RenderMode;
-  pixelBufRef: React.RefObject<Uint8Array | null>;
-  ledCount: number;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   audio: any;
 }
@@ -64,8 +61,6 @@ function TabletShell({
   triggerEffectWithAudio,
   releaseEffect,
   renderMode,
-  pixelBufRef,
-  ledCount,
   audio,
 }: TabletShellProps) {
   return (
@@ -131,25 +126,13 @@ function TabletShell({
         >
           <div className="h-full p-1 flex flex-col">
             <PreviewErrorNotice />
-            <BladeCanvas engineRef={engineRef} compact vertical={false} renderMode={renderMode} />
+            <BladeCanvas engineRef={engineRef} compact panelMode vertical={false} renderMode={renderMode} />
           </div>
         </div>
 
-        {/* ── Visualization Toolbar — compact strip below blade ──────── */}
-        <div className="shrink-0 px-2 py-1 border-b border-border-subtle bg-bg-secondary/60 flex items-center overflow-x-auto">
-          <VisualizationToolbar orientation="horizontal" />
-        </div>
-
-        {/* ── Visualization Stack — analysis layers, capped height ───── */}
-        <div
-          className="shrink-0 overflow-y-auto max-h-[160px] border-b border-border-subtle bg-bg-primary"
-          role="region"
-          aria-label="Graphs of the blade"
-        >
-          <VisualizationStack
-            pixelData={pixelBufRef.current}
-            pixelCount={ledCount}
-          />
+        {/* ── The LEDs, one by one ───────────────────────────────────── */}
+        <div className="shrink-0 h-8 border-b border-border-subtle bg-bg-primary">
+          <PixelStripPanel engineRef={engineRef} />
         </div>
 
         {/* ── Effect Trigger Bar ──────────────────────────────────────── */}
@@ -207,16 +190,6 @@ export function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel 
   } = useBladeControls(audio);
   const renderMode = useUIStore((s) => s.renderMode);
   const isOn = useBladeStore((s) => s.isOn);
-  const ledCount = useBladeStore((s) => s.config.ledCount);
-
-  // ── Pixel buffer for VisualizationStack (tablet layout) ──
-  // Same pattern as WorkbenchLayout: capture the engine's live Uint8Array once after
-  // mount. getPixels() returns the same buffer reference every call (mutated in place
-  // each frame), so LayerCanvas draw calls always read the latest pixel values.
-  const pixelBufRef = useRef<Uint8Array | null>(null);
-  useEffect(() => {
-    pixelBufRef.current = engineRef.current?.getPixels() ?? null;
-  }, [engineRef]);
 
   const handlers = useMemo(
     () => ({
@@ -262,8 +235,6 @@ export function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel 
           triggerEffectWithAudio={triggerEffectWithAudio}
           releaseEffect={releaseEffect}
           renderMode={renderMode}
-          pixelBufRef={pixelBufRef}
-          ledCount={ledCount}
           audio={audio}
         />
       )}
