@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import Link from 'next/link';
 import type { BladeConfig } from '@kyberstation/engine';
 import { chosenLook, EFFECT_LOOKS, type LookEffect } from '@kyberstation/codegen';
 import { ALL_PRESETS } from '@kyberstation/presets';
@@ -80,7 +81,9 @@ export function LookPanel({ replay, gallery, onGallery }: LookPanelProps) {
     <>
       {mine.length > 0 && (
         <section className={styles.shelf} aria-label="My blades">
-          <h3>My blades</h3>
+          <h3>
+            My blades <Link href="/gallery" title="Back up your blades, or delete some, in the gallery">Manage</Link>
+          </h3>
           <div className={styles.cards}>
             {mine.map((p) => (
               <Card key={p.id} name={p.name} config={p.config} selected={isOpen(p)} onPick={(design) => {

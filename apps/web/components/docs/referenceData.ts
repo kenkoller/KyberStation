@@ -468,7 +468,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       },
       {
         title: 'Share',
-        text: ['Share copies a link. The whole design is in the link, so nothing is uploaded and no account is needed.'],
+        text: ['Share gives you a link, a QR code or a file. Each holds the whole design, so nothing is uploaded and no account is needed. A blade someone sends you takes your saber\'s number of LEDs and buttons, and Undo brings back the one you had open.'],
       },
       {
         id: 'undo-redo',
@@ -478,7 +478,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       {
         title: 'Files',
         items: [
-          { name: '.kyberstation.json', text: 'One design. Save as file and Open a file, under Export, config.h.' },
+          { name: '.kyberstation.json', text: 'One design. Share, then Save as file or Open a file.' },
           { name: '.kyberstation-card.json', text: 'The list of presets for one SD card. Save list and Load list, in Saber Profiles.' },
           { name: 'config.h', text: 'Files made by KyberStation carry the design in a comment. Paste one back with Paste code, under Export, config.h, to go on with it.' },
         ],

@@ -38,6 +38,11 @@ export const SoundFontDialog = lazyPart(
   { name: 'the sound fonts', as: 'dialog', onClose: (p) => p.onClose() },
 );
 
+export const ShareDialog = lazyPart(
+  () => import('./ShareDialog').then((m) => m.ShareDialog),
+  { name: 'the share options', as: 'dialog', onClose: (p) => p.onClose() },
+);
+
 export const CardWriterModal = lazyPart(
   () => import('@/components/editor/CardWriterModal').then((m) => openAfterMount(m.CardWriterModal)),
   { name: 'the export steps', as: 'dialog', onClose: (p) => p.onClose() },

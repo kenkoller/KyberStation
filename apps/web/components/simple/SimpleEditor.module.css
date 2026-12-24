@@ -59,6 +59,8 @@
 @media (min-width: 761px) { .editor:has(.saber) { grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, min(350px, 45vh)); } }
 .saber { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-items: center; gap: 14px; }
 
+.shelf h3 a { display: inline-block; padding: 2px 4px; margin-left: 8px; color: var(--soft); font-size: 14px; font-weight: 400; text-decoration: underline; text-underline-offset: 4px; }
+.shelf h3 a:hover { color: var(--text); }
 .cards { display: flex; gap: 10px; }
 .card, .choice { border: 1px solid var(--line); border-radius: 10px; background: rgb(var(--bg-deep)); text-align: left; display: grid; }
 .card { flex: none; width: 158px; padding: 4px 10px 10px; align-content: start; }

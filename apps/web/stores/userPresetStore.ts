@@ -67,7 +67,7 @@ function persist(write: () => Promise<void>, onSaved?: () => void): void {
     try {
       await write();
     } catch {
-      reportSaveFailure('your presets');
+      reportSaveFailure('your blades');
       return;
     }
     onSaved?.();
@@ -92,7 +92,7 @@ export const useUserPresetStore = create<UserPresetStore>((set, get) => ({
     try {
       presets = await getAllUserPresets();
     } catch {
-      toast.error("Couldn't load your saved presets. Browser storage is blocked or unavailable.");
+      toast.error("Couldn't load My blades. Browser storage is blocked or unavailable.");
       set({ isLoading: false });
       return;
     }

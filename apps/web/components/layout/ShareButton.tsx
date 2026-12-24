@@ -1,80 +1,35 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { useBladeStore } from '@/stores/bladeStore';
-import { copyShareLink, preloadShareLink } from '@/lib/shareLink';
-import { playUISound } from '@/lib/uiSounds';
+import { useEffect, useState } from 'react';
+import { ShareDialog } from '@/components/shared/lazyParts';
 import { whenIdle } from '@/lib/whenIdle';
 
-/**
- * ShareButton — generates a Kyber Code (shareable URL) for the current blade
- * configuration, copies it to the clipboard, and briefly shows a confirmation.
- *
- * Lives in the header bar. Reads config from bladeStore directly — no props needed.
- */
+/** Opens the ways to send this blade, or to open one someone sent. */
 export function ShareButton() {
-  const config = useBladeStore((s) => s.config);
-  const [copied, setCopied] = useState(false);
-  const [error, setError] = useState(false);
-  useEffect(() => whenIdle(preloadShareLink), []);
-
-  const handleShare = useCallback(async () => {
-    try {
-      if ((await copyShareLink(config)) === 'shown') return;
-      playUISound('copy');
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setError(true);
-      setTimeout(() => setError(false), 2000);
-    }
-  }, [config]);
+  const [open, setOpen] = useState(false);
+  useEffect(() => whenIdle(ShareDialog.preload), []);
 
   return (
-    <button
-      onClick={handleShare}
-      title="Share: copy a link to this blade"
-      aria-label="Share: copy a link to this blade"
-      className={[
-        'inline-flex items-center gap-1 h-7 px-2 rounded-interactive text-ui-xs font-medium border transition-colors select-none',
-        'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-secondary',
-        copied
-          ? 'border-accent-border/60 text-accent bg-accent-dim/40'
-          : error
-            ? 'border-red-700/50 text-red-400 bg-red-900/20'
-            : 'border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light',
-      ].join(' ')}
-    >
-      {copied ? (
-        <>
-          <span aria-hidden="true">✓</span>
-          <span>Copied!</span>
-        </>
-      ) : error ? (
-        <>
-          <span aria-hidden="true">✕</span>
-          <span>Failed</span>
-        </>
-      ) : (
-        <>
-          {/* Link / share icon (SVG, no external dependency) */}
-          <svg
-            aria-hidden="true"
-            width="12"
-            height="12"
-            viewBox="0 0 16 16"
-            fill="none"
-            className="shrink-0"
-          >
-            <circle cx="13" cy="3" r="2" stroke="currentColor" strokeWidth="1.5" />
-            <circle cx="3" cy="8" r="2" stroke="currentColor" strokeWidth="1.5" />
-            <circle cx="13" cy="13" r="2" stroke="currentColor" strokeWidth="1.5" />
-            <line x1="4.9" y1="7.1" x2="11.1" y2="4.0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            <line x1="4.9" y1="8.9" x2="11.1" y2="12.0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-          <span className="phone-sm:hidden">Share</span>
-        </>
-      )}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        title="Send this blade as a link or a file, or open one someone sent"
+        aria-label="Share"
+        aria-haspopup="dialog"
+        data-help="share"
+        className="inline-flex h-7 select-none items-center gap-1 rounded-interactive border border-border-subtle px-2 text-ui-xs font-medium text-text-muted transition-colors hover:border-border-light hover:text-text-secondary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-secondary"
+      >
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" className="shrink-0">
+          <circle cx="13" cy="3" r="2" stroke="currentColor" strokeWidth="1.5" />
+          <circle cx="3" cy="8" r="2" stroke="currentColor" strokeWidth="1.5" />
+          <circle cx="13" cy="13" r="2" stroke="currentColor" strokeWidth="1.5" />
+          <line x1="4.9" y1="7.1" x2="11.1" y2="4.0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <line x1="4.9" y1="8.9" x2="11.1" y2="12.0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+        <span className="phone-sm:hidden">Share</span>
+      </button>
+      {open && <ShareDialog onClose={() => setOpen(false)} />}
+    </>
   );
 }

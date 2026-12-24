@@ -33,7 +33,7 @@ import { SaveDialog } from '@/components/simple/SaveDialog';
 import { preloadSections } from '@/components/layout/lazySections';
 import { KeyboardShortcutsModal } from '@/components/layout/KeyboardShortcutsModal';
 import { useOpened } from '@/components/shared/lazyPart';
-import { BladeScene3D, EffectComparisonPanel, SaberWizard, SettingsModal } from '@/components/shared/lazyParts';
+import { BladeScene3D, EffectComparisonPanel, SaberWizard, SettingsModal, ShareDialog } from '@/components/shared/lazyParts';
 import { VisualizationStack } from '@/components/editor/VisualizationStack';
 import { PixelDebugOverlay } from '@/components/editor/PixelDebugOverlay';
 import { CanvasLayout } from '@/components/editor/CanvasLayout';
@@ -469,6 +469,7 @@ export function WorkbenchLayout() {
   // EDIT-group palette helpers. Each wraps a side-effecting action with
   // a UI sound + the same toast / save panel the action-bar buttons use.
   const [savingPreset, setSavingPreset] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const handleSavePreset = useCallback(() => setSavingPreset(true), []);
 
   const handleAddToQueue = useCallback(() => {
@@ -496,8 +497,8 @@ export function WorkbenchLayout() {
       {
         id: 'nav:gallery',
         group: 'Pages',
-        title: 'Go to Gallery',
-        subtitle: 'Ready-made blades to start from',
+        title: 'My blades and gallery',
+        subtitle: 'The blades you saved, and ready-made ones to start from',
         kbd: kbdFor('1'),
         icon: '⚒',
         run: () => router.push('/gallery'),
@@ -513,6 +514,14 @@ export function WorkbenchLayout() {
         subtitle: 'Keep it in this browser, under My blades',
         icon: '⭐',
         run: handleSavePreset,
+      },
+      {
+        id: 'edit:share',
+        group: 'Your design',
+        title: 'Share this blade',
+        subtitle: 'Send it as a link or a file, or open one someone sent',
+        icon: '🔗',
+        run: () => setSharing(true),
       },
       {
         id: 'edit:add-to-queue',
@@ -1203,6 +1212,7 @@ export function WorkbenchLayout() {
         isOpen={showShortcutsHelp}
         onClose={() => setShowShortcutsHelp(false)}
       />
+      {sharing && <ShareDialog onClose={() => setSharing(false)} />}
       {savingPreset && <SaveDialog onClose={() => setSavingPreset(false)} />}
       {wizardOpened && <SaberWizard open={showWizard} onClose={() => setShowWizard(false)} />}
 

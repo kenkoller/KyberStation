@@ -130,11 +130,17 @@ export default function FirstBladePage() {
 
       <GuideSection id="share" title="6. Share it">
         <p>
-          In the editor, press <strong>Share</strong>. This copies a link, so paste it into a message to a friend. The
-          link opens your blade in their browser, where they can try it and change it. Your own blade stays the same.
+          In the editor, press <strong>Share</strong>, then <strong>Copy link</strong>, and paste it into a message to a
+          friend. The link opens your blade in their browser, where they can try it and change it. Your own blade stays
+          the same. <strong>Save as file</strong> and <strong>QR code</strong> are there too.
         </p>
         <p>
-          If you change your blade later, press <strong>Share</strong> again. The old link still shows the old blade.
+          Did someone send you a blade? A link opens by itself. For a file, press <strong>Share</strong>, then{' '}
+          <strong>Open a file</strong>. Press <strong>Save</strong> to keep it in My blades, or <strong>Undo</strong> to
+          go back to your own.
+        </p>
+        <p>
+          If you change your blade later, copy a new link. The old link still shows the old blade.
         </p>
         <p>
           That’s your first blade. If something here was unclear, please{' '}

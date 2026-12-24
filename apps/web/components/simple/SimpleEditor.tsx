@@ -9,7 +9,7 @@ import type { GalleryFilters } from '@/components/gallery/galleryAB.types';
 import { preloadAdvanced } from '@/components/layout/lazyShells';
 import { EditorLevelSwitch } from '@/components/shared/EditorLevelSwitch';
 import { useOpened } from '@/components/shared/lazyPart';
-import { SaberPanel, SaberWizard } from '@/components/shared/lazyParts';
+import { SaberPanel, SaberWizard, ShareDialog } from '@/components/shared/lazyParts';
 import { ThemeButton } from '@/components/shared/ThemeButton';
 import type { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useBladeControls } from '@/hooks/useBladeControls';
@@ -19,12 +19,10 @@ import { useNoTabBarGutter } from '@/hooks/useNoTabBarGutter';
 import { useUndoRedo } from '@/hooks/useUndoRedo';
 import { useWizardLink } from '@/hooks/useWizardLink';
 import { showLight } from '@/lib/blade/light';
-import { copyShareLink, preloadShareLink, ShareLinkLoadError } from '@/lib/shareLink';
 import { HiltMode, HiltModeButton } from '@/components/hilt/HiltMode';
 import { PhaseBar } from '@/components/editor/composition/PhaseBar';
 import { PRESET_CODE } from '@/lib/liveCode';
 import { advancedParts } from '@/lib/simple/design';
-import { toast } from '@/lib/toastManager';
 import { whenIdle } from '@/lib/whenIdle';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -60,10 +58,11 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
   // Kept here, so changing a color and coming back finds the same blades.
   const [gallery, setGallery] = useState<GalleryFilters | null>(null);
   const [saving, setSaving] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [wizard, setWizard] = useState(false);
   useWizardLink(() => setWizard(true));
   const wizardOpened = useOpened(wizard);
-  useEffect(() => whenIdle(preloadShareLink), []);
+  useEffect(() => whenIdle(ShareDialog.preload), []);
 
   const config = useBladeStore((s) => s.config);
   const topology = useBladeStore((s) => s.topology);
@@ -88,18 +87,6 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
   const clash = () => {
     if (!useBladeStore.getState().isOn) toggle();
     trigger('clash');
-  };
-
-  const share = async () => {
-    try {
-      if ((await copyShareLink(config)) === 'copied') toast.success('Link copied. Anyone who opens it sees this blade');
-    } catch (error) {
-      toast.error(
-        error instanceof ShareLinkLoadError
-          ? "Couldn't make the link. Check your connection, or reload the page."
-          : "Couldn't make the link.",
-      );
-    }
   };
 
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -135,7 +122,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         <button type="button" className={styles.undo} disabled={!canUndo} onClick={undo}>
           Undo
         </button>
-        <button type="button" onClick={share}>
+        <button type="button" title="Send this blade as a link or a file, or open one someone sent" onClick={() => setSharing(true)}>
           Share
         </button>
         <button type="button" className={styles.save} onClick={() => setSaving(true)}>
@@ -223,6 +210,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
 
       <HiltMode engineRef={engineRef} toggle={toggle} trigger={trigger} release={release} audio={{ muted: !sound.on, toggleMute: sound.press }} />
       {sound.dialog}
+      {sharing && <ShareDialog onClose={() => setSharing(false)} />}
       {saving && <SaveDialog onClose={() => setSaving(false)} />}
       {wizardOpened && <SaberWizard open={wizard} onClose={() => setWizard(false)} />}
     </div>

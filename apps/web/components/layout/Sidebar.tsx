@@ -135,7 +135,7 @@ export function Sidebar({ className, style }: SidebarProps) {
         href="/gallery"
         className="px-3 py-2 font-mono uppercase text-ui-xs tracking-[0.12em] text-text-muted hover:text-text-secondary hover:bg-bg-deep/30 border-b border-border-subtle transition-colors"
       >
-        Gallery →
+        My blades and gallery →
       </Link>
 
       {/* Groups */}

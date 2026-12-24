@@ -302,8 +302,8 @@ export default function HowToPage() {
       <GuideSection id="phone" title="Swing my phone like a saber">
         <ol>
           <li>
-            Open your design on the phone. On your computer, <strong>Share</strong> copies a link you can send to it. In
-            Advanced, <strong>Export</strong>, <strong>config.h</strong> also has a <strong>QR code</strong> to scan.
+            Open your design on the phone. On your computer, press <strong>Share</strong>. It has a link you can send to
+            it, and a <strong>QR code</strong> to scan.
           </li>
           <li>
             On the phone, in <strong>Simple</strong>, press <strong>Use this phone as the hilt</strong>. In Advanced, open
