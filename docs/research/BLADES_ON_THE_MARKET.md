@@ -99,6 +99,37 @@ https://www.thecustomsabershop.com/Blades/Blade-Supplies/1-OD-Thin-Walled-/1-Thi
 - Up one strip, down the other on one data line: `SubBlade(0, 99, ...)` + `SubBladeReverse(100, 199, NULL)` for 2 x 100 LEDs; `maxLedsPerStrip` must cover the total. P: https://github.com/profezzorn/ProffieOS/wiki/SubBladeReverse
 - Which of the two a sold flat blade uses is **not published**.
 
+### Covers on flat blades
+
+Many flat blades have something opaque on their flat sides, so the light shows only along an edge, or through openings. The covers in the app (`apps/web/lib/blade/flatBlade.ts`) come from this list.
+
+- **P** and **S** as above. **Photo** = our own reading of the pictures on that page, not something the page says.
+- **No maker says how much of the width is covered.** The percentages the app starts with are read from photos.
+
+| Kind | Who | What is covered, and with what | Where the LEDs are | Read | URL |
+|---|---|---|---|---|---|
+| Middle, wide edge | SaberMach DS Pixel Flat Blade (sold) | matte black vinyl film on a machined polycarbonate blade. Photo: over the middle up to the tip; a thin line stays open along the back, a clearly wider one along the cutting edge and the slanted end. A nylon collar with a slanted point covers the bottom | strips on both sides, inside | P + photo | https://www.sabermach.com/product/ds-pixel-flat-blade-custom-made-to-order/ |
+| Middle, wide edge with lightning | Artsabers Darksaber blade (sold) | a "black-core". Photo: thin line along the back, wide cutting edge with lightning-like branches into the dark part | one strip inside | P + photo | https://artsabers.com/?p=85006 ; on a whole saber: https://artsabers.com/?p=78785 |
+| Middle, plain or with lightning | SaberBay Darksaber blade (sold in runs) | replaceable black graphic with a matte laminate, lightning or solid black, on machined polycarbonate | one 12 mm strip up one side | S | https://www.therpf.com/forums/threads/saberbay-machined-alu-darksaber-live-action-run-now-taking-reserves.336532/post-5231095 |
+| Middle | CCSabers / TXQ Darksaber V2 (sold) | black paint, thicker than on V1 so no light comes through it | not published | S | https://ccsabers.com/products/darksaber |
+| Middle, even line all around | Adafruit DIY Darksaber (build) | four printed pieces, two per side, on double-sided tape, with dark tape over the seam against leaks. Photo: a thin line of the same width all around | two strips back to back in a slot in the middle, facing the two flat sides | P + photo | https://learn.adafruit.com/ble-darksaber-propmaker/blade-assembly ; https://learn.adafruit.com/ble-darksaber-propmaker/3d-printing |
+| Middle | I Like To Make Stuff Darksaber (build) | black acrylic on both sides of a clear center | in a channel in the center; light leaves at the edges | S | https://iliketomakestuff.com/?p=28246 |
+| Middle with a cut design | Instructables DIY Darksaber (build) | black vinyl with a design cut into it, both sides | in two hollow layers of four 2 mm acrylic layers | S | https://www.instructables.com/DIY-Darksaber |
+| Back, one lit edge | The Saber Factory Carbon Light Katana (sold) | a carbon fiber spine with a soft plastic edge. That only the edge lights is our reading | not published | S | https://www.thesaberfactory.com/products/the-carbon-light-katana |
+| Openings | Kamui Cosplay Shadowmourne (build; a hollow axe, not a flat blade) | runes cut out of opaque Worbla over a diffuser | behind the diffuser | P | https://www.kamuicosplay.com/2015/07/24/shadowmourne-no-time-for-farming/ |
+| Metal look | Instructables Glowing Reaper Scythe (build) | acrylic painted metallic, with the paint sanded off the edge so that it glows | not noted | S | https://instructables.com/Glowing-Reaper-Skythe |
+| Metal look | Instructables Radiance sword (build) | light leaves at an edge cut at 45 degrees | not noted | S | https://www.instructables.com/DOTA2-glowing-Radiance-sword |
+| None, engraved | Artsabers Dark Katana (sold) | nothing. Photo: the whole blade is lit and an engraved pattern is brighter | not published | P + photo | https://artsabers.com/?p=91618 |
+| None mentioned | CCSabers Nichirin, SuperNeox flat blade, The Saber Factory Ronin (sold) | no cover in the text we could read | Nichirin: along the blade; SuperNeox: around it | S | https://www.ccsabers.com/products/nichirin-sword-neopixel-saber ; https://superneox.com/products/saber-replaceable-flat-blade ; https://www.thesaberfactory.com/products/the-ronin-saber |
+
+**Not found for sale:** a Neopixel flat blade with a metal or metal-look core, one with a pattern of openings, or one covered only near the hilt (SaberMach's collar comes closest). The app offers these because people build them or ask for them, and names no shop with them.
+
+**Outlines**
+- **Slanted end:** straight back, the cutting edge runs toward it over roughly the last 15 to 20%, then a short steep cut (photo, SaberMach). The usual one in the app.
+- **Curved:** Artsabers Dark Katana (photo: a gentle curve) and CCSabers Nichirin (S). No curve is published in inches; the one drawn is our choice.
+- **Straight with a sword tip:** The Saber Factory Ronin, as a straight chokuto (S).
+- **Two edges and a point:** builds only. Adafruit's Guardian sword has a strip that goes up and loops back, LEDs facing outward (P, https://learn.adafruit.com/breath-of-the-wild-guardian-sword-led-3d-printed.md?view=all); its Master Sword has a point in the middle and glows all over (P + photo, https://learn.adafruit.com/zelda-master-sword/overview).
+
 ---
 
 ## 4. Crossguard and staff sabers
