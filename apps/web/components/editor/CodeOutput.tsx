@@ -336,7 +336,7 @@ export function CodeOutput() {
       const design = designComment(config, styleCode);
       return design ? `${styleCode}\n\n${design}\n` : styleCode;
     } catch {
-      return '// Error generating code — check your configuration';
+      return '// This design could not be turned into code. Undo your last change.';
     }
   }, [config, presetListEntries, editMode, proffieBoardType, activeProfile, tapThresholdG]);
 
@@ -810,7 +810,7 @@ export function CodeOutput() {
                 setCppResult(null);
                 setCppDesign(null);
               }}
-              placeholder="Paste ProffieOS C++ style code here, e.g. StylePtr<Layers<AudioFlicker<Rgb<0,0,255>,...>>>() — or paste your entire config.h file"
+              placeholder="Paste ProffieOS C++ style code here, e.g. StylePtr<Layers<AudioFlicker<Rgb<0,0,255>,...>>>() or your entire config.h file"
               aria-label="ProffieOS C++ style code input"
               className="w-full h-24 bg-black/40 rounded border border-border-subtle p-2 text-ui-base font-mono text-text-secondary placeholder:text-text-muted resize-y"
             />
@@ -877,7 +877,7 @@ export function CodeOutput() {
                         const presetName =
                           preset.displayLabel ?? preset.fontName ?? `Imported preset ${idx + 1}`;
                         const sourceLabel = preset.fontName
-                          ? `Pasted ProffieOS C++ — ${preset.fontName}`
+                          ? `Pasted ProffieOS C++: ${preset.fontName}`
                           : 'Pasted ProffieOS C++';
                         const presetConfig = savedDesignFor(designs, preset.styleBlock) ?? applyReconstructedConfig(
                           reconstructed,
@@ -915,7 +915,7 @@ export function CodeOutput() {
                             cppResult,
                             config.ledCount || 144,
                             designs.code,
-                            'Pasted ProffieOS C++ — full config',
+                            'Pasted ProffieOS C++: full config',
                           ),
                         );
                       }

@@ -298,7 +298,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
               borderColor: 'rgb(var(--badge-creative) / 0.5)',
               color: 'rgb(var(--badge-creative))',
             }}
-            aria-label="Convert imported code to native KyberStation config — discards original code, enables full editing"
+            aria-label="Convert to Native: drop the imported code and edit everything with the controls"
           >
             Convert to Native
           </button>

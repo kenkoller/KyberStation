@@ -45,6 +45,18 @@ Design and visualize blade styles for many boards. Export ProffieOS `config.h` f
 - **Spatial placement**, blast position + radius, lockup pivot point, drag tail length all configurable
 - **Live routing**, let any of 18 sources (swing, tilt, twist, sound, battery, time, clash, lockup, ignition, retraction, blaster and lightning blocks, twist flick, stab and more) move 24 sliders and the base color on the saber itself: click, drag, or write a formula
 
+### Build your own (Advanced)
+
+New in the next release. Everything here is compiled for a real board and compared with ProffieOS's own rendering, but none of it has been tried on a saber yet.
+
+- **Layers**, stack colors and other styles on the blade, still or moving with tilt, sound or swings
+- **Reactions**, plain sentences such as "when it points down, turn red" or "when I hold still, fill up"
+- **Phases**, several complete looks in one preset, switched on the saber by hits, blocks, the Force or color change
+- **Ignition builder**, chain and overlap wipes, waves, sparks and flashes on a timeline
+- **Live code**, write ProffieOS style code beside the blade, with mistakes marked and names completed as you type
+- **What it costs**, firmware space and battery time before you build, down to each layer
+- **Phone as hilt**, open your blade on a phone and swing the phone
+
 ### Code Generation
 - AST-based ProffieOS C++ code emitter, balanced angle brackets, valid template nesting
 - Full config.h generation with Layers<>, BlastL<>, InOutTrL<>, transitions, functions

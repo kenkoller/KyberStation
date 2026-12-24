@@ -205,7 +205,7 @@ const files = {
   'live-code': stockConfig(liveCode),
   routes: stockConfig(routes),
   phases: stockConfig(phased),
-  mixed: stockConfig(Object.entries(mixedCases(codegen, styles, BASE, 24)).map(([name, extra], i) => entry(name, { ...BASE, ...extra }, { editMode: i % 4 === 0 }))),
+  mixed: stockConfig(Object.entries(mixedCases(codegen, styles, BASE, 20)).map(([name, extra], i) => entry(name, { ...BASE, ...extra }, { editMode: i % 4 === 0 }))),
   ignitions: stockConfig(turning),
   // Two configs: together they no longer fit on a board.
   'edit-mode': stockConfig(live),
