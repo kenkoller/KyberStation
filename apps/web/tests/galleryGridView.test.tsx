@@ -103,6 +103,7 @@ class MockIntersectionObserver {
 
 import { GalleryGridView } from '@/components/gallery/GalleryGridView';
 import { GalleryDetailModal } from '@/components/gallery/GalleryDetailModal';
+import { styleName } from '@/lib/designNames';
 
 beforeEach(() => {
   mockState.galleryView = 'grid';
@@ -234,7 +235,7 @@ describe('GalleryDetailModal — render contract', () => {
       }),
     );
     // Style + ledCount land in the spec grid.
-    expect(markup).toContain(preset.config.style);
+    expect(markup).toContain(styleName(preset.config.style));
     expect(markup).toContain(`${preset.config.ledCount}`);
   });
 

@@ -64,24 +64,10 @@ import { playUISound } from '@/lib/uiSounds';
 import { useCommitCeremony, phaseToStage } from '@/hooks/useCommitCeremony';
 import { DeckEditor } from './DeckEditor';
 import { propChoice } from '@/lib/propFiles';
+import { styleName } from '@/lib/designNames';
 
 // ─── Preset Registry ───
 // Same presets used in PresetBrowser, kept minimal here for the card writer.
-
-const STYLE_LABELS: Record<string, string> = {
-  stable: 'Stable',
-  unstable: 'Unstable',
-  fire: 'Fire',
-  pulse: 'Pulse',
-  rotoscope: 'Rotoscope',
-  gradient: 'Gradient',
-  photon: 'Photon',
-  plasma: 'Plasma',
-  crystalShatter: 'Crystal Shatter',
-  aurora: 'Aurora',
-  cinder: 'Cinder',
-  prism: 'Prism',
-};
 
 function rgbToHex(r: number, g: number, b: number): string {
   return (
@@ -1084,7 +1070,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
                     )}
                   </div>
                   <span className="text-ui-xs text-text-muted shrink-0">
-                    {STYLE_LABELS[entry.style] ?? entry.style}
+                    {styleName(entry.style)}
                   </span>
                 </div>
               );
@@ -1118,7 +1104,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
                   {config.name ?? 'Current Style'}
                 </span>
                 <span className="text-ui-xs text-text-muted">
-                  {STYLE_LABELS[config.style] ?? config.style}
+                  {styleName(config.style)}
                 </span>
                 {boardId === 'proffie_runtime' && selectedPresets.has('current') && (
                   <RuntimeStyleChip badge={runtimeBadges?.[0] ?? null} position={0} />

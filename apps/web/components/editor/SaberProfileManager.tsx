@@ -23,6 +23,7 @@ import { downloadCardTemplate, readCardTemplateFile } from '@/lib/bladeConfigIO'
 import { playUISound } from '@/lib/uiSounds';
 import { toast } from '@/lib/toastManager';
 import { useModalDialog } from '@/hooks/useModalDialog';
+import { ignitionName, retractionName, styleName } from '@/lib/designNames';
 
 // ─── Helpers ───
 
@@ -434,8 +435,8 @@ function BladeSpecsBlock({ profile, config }: { profile: SaberProfile; config: B
       <div>
         <DataRow label="LED Count" value={config.ledCount} />
         <DataRow label="Strip" value={stripType} mono={false} />
-        <DataRow label="Ignition" value={`${config.ignition} · ${config.ignitionMs}ms`} />
-        <DataRow label="Retraction" value={`${config.retraction} · ${config.retractionMs}ms`} />
+        <DataRow label="Ignition" value={`${ignitionName(config.ignition)}, ${config.ignitionMs} ms`} />
+        <DataRow label="Retraction" value={`${retractionName(config.retraction)}, ${config.retractionMs} ms`} />
         <DataRow label="Shimmer" value={(config.shimmer * 100).toFixed(0) + '%'} />
         <DataRow label="Board" value={profile.boardType} mono={false} />
       </div>
@@ -478,7 +479,7 @@ function EquippedStyleBlock({ config }: { config: BladeConfig }) {
     <section className="space-y-1">
       <SectionHeader label="Equipped Style" help="The style and colors of the design open right now." />
       <div>
-        <DataRow label="Style" value={config.style} mono={false} />
+        <DataRow label="Style" value={styleName(config.style)} mono={false} />
         {config.name && <DataRow label="Preset" value={config.name} mono={false} />}
         <div className="mt-2 space-y-0">
           {swatch('Base', config.baseColor)}
@@ -568,19 +569,7 @@ function CharacterSheetActions({
       </button>
       <button
         onClick={onDelete}
-        className="px-2 py-1 rounded text-ui-xs border transition-colors"
-        style={{
-          borderColor: 'rgb(var(--border-subtle))',
-          color: 'rgb(var(--status-error) / 0.7)',
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.color = 'rgb(var(--status-error))';
-          e.currentTarget.style.borderColor = 'rgb(var(--status-error) / 0.4)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.color = 'rgb(var(--status-error) / 0.7)';
-          e.currentTarget.style.borderColor = 'rgb(var(--border-subtle))';
-        }}
+        className="px-2 py-1 rounded text-ui-xs border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light transition-colors"
         aria-label={`Delete ${profile.name}`}
       >
         Delete
@@ -848,7 +837,7 @@ function CardEntryRow({
       </span>
 
       {/* Style */}
-      <span className="text-ui-xs text-text-muted shrink-0">{entry.config.style}</span>
+      <span className="text-ui-xs text-text-muted shrink-0">{styleName(entry.config.style)}</span>
 
       {/* Remove */}
       <button
