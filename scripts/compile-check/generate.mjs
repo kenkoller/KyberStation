@@ -70,9 +70,9 @@ const entry = (name, config, options = {}) => ({
   propDefines: codegen.requiredPropDefines(config),
 });
 
-const stockConfig = (presets) =>
+const stockConfig = (presets, boardType = 'proffieboard_v3') =>
   codegen.buildConfigFile({
-    boardType: 'proffieboard_v3',
+    boardType,
     propFile: 'saber_fett263_buttons.h',
     numBlades: 1,
     numButtons: 2,
@@ -214,6 +214,12 @@ const files = {
   'edit-mode-ignitions': stockConfig(Object.entries(ignitionCases(codegen))
     .map(([name, extra]) => entry(`edit ${name}`, { ...BASE, ...extra }, { editMode: true }))),
 };
+
+// The same routes on a V2, in parts small enough for the half as much flash it has.
+const V2_ROUTE_PARTS = 3;
+for (let part = 0; part < V2_ROUTE_PARTS; part++) {
+  files[`routes-v2-${part + 1}`] = stockConfig(routes.filter((_, i) => i % V2_ROUTE_PARTS === part), 'proffieboard_v2');
+}
 
 // Gallery presets, deduplicated by generated code, split so each fits one build.
 const unique = new Map();

@@ -26,11 +26,9 @@ import { playUISound } from '@/lib/uiSounds';
 // flows that haven't committed the choice yet (the wizard, for
 // example, may want a user's click to stay local until they finish).
 //
-// Status badges + "preview-only" note come directly from the profile
-// registry (`BoardProfile.status`). The only board we call out as
-// "hardware-validated" is Proffieboard V3.9 — per the comment block in
-// `boardProfiles.ts`, that's the one board whose firmware + flash has
-// been validated end-to-end against real hardware.
+// Status badges and the note under each board come from the registry
+// (`BoardProfile.status` and `.note`). "Tried on a saber" is for boards our
+// firmware has run on: two 89sabers builds of the Proffieboard V3.9.
 //
 // ── Styling ────────────────────────────────────────────────────────────
 //
@@ -68,9 +66,8 @@ export const STATUS_TOKENS: Record<BoardStatus, string> = {
 };
 
 /**
- * True when a board has been end-to-end hardware-validated (flash →
- * boot → ignite on real hardware). Currently only Proffieboard V3.9
- * qualifies — see `CLAUDE.md` 2026-04-20 session notes.
+ * True when our firmware has run on this kind of board in a real saber: the
+ * V3.9, in two 89sabers builds, on 2026-12-23. No plain board has been tried.
  */
 export function isHardwareValidated(profile: BoardProfile): boolean {
   return profile.id === 'proffie-v3.9';
@@ -79,12 +76,6 @@ export function isHardwareValidated(profile: BoardProfile): boolean {
 /** Format flash size in KiB for card summary. */
 export function formatFlashKiB(bytes: number): string {
   return `${Math.round(bytes / 1024)} KiB`;
-}
-
-/** Short plain-language summary shown on every card. */
-export function summarizeBoard(profile: BoardProfile): string {
-  const buttons = `${profile.buttonCount}-button`;
-  return `${profile.maxLedCount} LED · ${formatFlashKiB(profile.flashSize)} · ${buttons}`;
 }
 
 // ─── Props ───────────────────────────────────────────────────────────
@@ -330,7 +321,6 @@ function BoardCard({ board, selected, onSelect }: BoardCardProps) {
   const statusLabel = STATUS_LABELS[board.status];
   const statusToken = STATUS_TOKENS[board.status];
   const validated = isHardwareValidated(board);
-  const isPreview = board.status === 'preview-only';
 
   return (
     <button
@@ -386,10 +376,10 @@ function BoardCard({ board, selected, onSelect }: BoardCardProps) {
               color: 'rgb(var(--status-ok))',
               letterSpacing: '0.06em',
             }}
-            title="End-to-end hardware validated 2026-04-20"
+            title="Tried on two 89sabers sabers. A plain board has not been tried yet."
             data-testid={`board-validated-${board.id}`}
           >
-            {'\u2713'} hardware-validated
+            {'\u2713'} tried on a saber
           </span>
         )}
       </div>
@@ -410,33 +400,14 @@ function BoardCard({ board, selected, onSelect }: BoardCardProps) {
           text-text-secondary tabular-nums"
         data-testid={`board-stats-${board.id}`}
       >
-        <Stat
-          label="LEDS"
-          value={String(board.maxLedCount)}
-          testId={`board-leds-${board.id}`}
-        />
-        <Stat
-          label="FLASH"
-          value={formatFlashKiB(board.flashSize)}
-          testId={`board-flash-${board.id}`}
-        />
-        <Stat
-          label="BTN"
-          value={String(board.buttonCount)}
-          testId={`board-btn-${board.id}`}
-        />
+        {board.flashSize && <Stat label="FLASH" value={formatFlashKiB(board.flashSize)} testId={`board-flash-${board.id}`} />}
+        {board.buttonCount && <Stat label="BTN" value={String(board.buttonCount)} testId={`board-btn-${board.id}`} />}
       </div>
 
-      {/* Footer note (preview-only callout) */}
-      {isPreview && (
-        <p
-          className="text-ui-xs leading-relaxed"
-          style={{ color: 'rgb(var(--status-info))' }}
-          data-testid={`board-preview-note-${board.id}`}
-        >
-          KyberStation can't put anything on this board yet. The preview works.
-        </p>
-      )}
+      {/* What works on it, and what has been tried */}
+      <p className="text-ui-xs leading-relaxed text-text-secondary" data-testid={`board-note-${board.id}`}>
+        {board.note}
+      </p>
     </button>
   );
 }

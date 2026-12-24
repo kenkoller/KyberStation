@@ -91,8 +91,7 @@ export function ModulatorPlateBar() {
   if (!canBoardModulate(boardId)) {
     return (
       <div className="p-3 text-ui-xs text-text-muted text-center">
-        This board can’t run routes. Pick a Proffieboard V3.9 or Golden
-        Harvest V3.
+        This board can’t run routes. Pick a Proffieboard.
       </div>
     );
   }
