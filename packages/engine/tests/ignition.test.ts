@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createIgnition, createRetraction } from '../src/ignition/index';
+import { createIgnition, createRetraction, IGNITION_REGISTRY } from '../src/ignition/index';
 
 const IGNITION_IDS = ['standard', 'scroll', 'spark', 'center', 'wipe', 'stutter', 'glitch'] as const;
 const RETRACTION_IDS = ['standard', 'scroll', 'center', 'fadeout', 'shatter'] as const;
@@ -86,19 +86,6 @@ describe.each(IGNITION_IDS)('Ignition: %s', (ignitionId) => {
     }
   });
 
-  it('getMask(0.99, 1) returns 1 at tip when fully extended', () => {
-    const ignition = createIgnition(ignitionId);
-    const mask = ignition.getMask(0.99, 1);
-    // At progress=1, the tip should be fully visible
-    if (ignitionId === 'center') {
-      // Center: dist = |0.99 - 0.5| = 0.49, progress*0.5 = 0.5, 0.49 <= 0.5 => 1
-      expect(mask).toBe(1);
-    } else {
-      expect(mask).toBeGreaterThanOrEqual(0);
-      expect(mask).toBeLessThanOrEqual(1);
-    }
-  });
-
   it('getMask always returns values between 0 and 1', () => {
     const ignition = createIgnition(ignitionId);
     const positions = [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0];
@@ -111,6 +98,18 @@ describe.each(IGNITION_IDS)('Ignition: %s', (ignitionId) => {
         expect(mask).toBeLessThanOrEqual(1);
       }
     }
+  });
+});
+
+describe('every ignition lights the whole blade at the end', () => {
+  it.each(Object.keys(IGNITION_REGISTRY))('%s', (id) => {
+    const ignition = createIgnition(id);
+    for (let i = 0; i <= 200; i++) expect(ignition.getMask(i / 200, 1)).toBeGreaterThanOrEqual(0.999);
+  });
+
+  it('a wipe with the softest edge, too', () => {
+    expect(createIgnition('wipe').getMask(1, 1, { config: { wipeSoftness: 20 } } as never)).toBeCloseTo(1);
+    expect(createIgnition('wipe').getMask(0, 0, { config: { wipeSoftness: 20 } } as never)).toBe(0);
   });
 });
 

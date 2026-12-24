@@ -30,8 +30,9 @@ export class DripUpIgnition extends BaseIgnition {
 
     // Leading edge perturbation — uneven, organic
     // Low-frequency ripple so neighboring LEDs have similar but not identical values
-    const ripple = Math.sin(position * 18 + progress * 6) * 0.025
-                 + Math.sin(position * 7  + progress * 9) * 0.015;
+    // that settles toward the end, so the tip fills up as well
+    const ripple = (1 - progress) * (Math.sin(position * 18 + progress * 6) * 0.025
+                 + Math.sin(position * 7  + progress * 9) * 0.015);
 
     const fillFront = easedProgress + ripple;
 
