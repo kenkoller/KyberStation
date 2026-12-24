@@ -466,6 +466,16 @@ export interface CrystalLook {
   always?: boolean;
 }
 
+/** How a staff's second blade or a crossguard's side blades differ from the main one. */
+export interface OtherBlades {
+  /** Unset takes the main blade's color. */
+  color?: RGB;
+  /** Light up this many ms after the main blade starts. */
+  delayMs?: number;
+  /** Light up when the main blade is out. Goes before `delayMs`. */
+  afterMain?: boolean;
+}
+
 export interface BladeConfig {
   name?: string;
   baseColor: RGB;
@@ -490,6 +500,9 @@ export interface BladeConfig {
 
   /** What the crystal chamber shows, on sabers that have one. Unset copies the blade. */
   crystal?: CrystalLook;
+
+  /** On a saber with more than one blade. Unset copies the main blade. */
+  otherBlades?: OtherBlades;
 
   /**
    * Optional hilt assembly id (graflex / mpp / dooku / etc.). Read by the
