@@ -722,6 +722,13 @@ export class BladeEngine {
    * @param config  — current blade configuration
    */
   update(deltaMs: number, config: BladeConfig): void {
+    this.advance(deltaMs, config);
+    this._topology.segments.forEach((segment, index) => {
+      if (segment.copiesMain) this.copyBlade(0, index);
+    });
+  }
+
+  private advance(deltaMs: number, config: BladeConfig): void {
     // Apply time-scale at the very top so ALL downstream consumers
     // (elapsed time, motion, preon, extend progress, template-eval)
     // see the scaled value. Independent of the pause system — pause
@@ -760,7 +767,7 @@ export class BladeEngine {
         for (const segment of this._topology.segments) {
           const lit = litPartOfSegment(config, segment) * (segment.endLED - segment.startLED + 1);
           for (let i = 0; i < lit; i++) {
-            this.leds.setPixel(segment.direction === 'reverse' ? segment.endLED - i : segment.startLED + i, r, g, b);
+            this.leds.setPixel(this.ledAt(segment, i), r, g, b);
           }
         }
         // Skip the normal render pipeline — blade is "off" electrically
@@ -878,6 +885,38 @@ export class BladeEngine {
     this.cleanupEffects();
   }
 
+  /** Buffer position of a blade's LED, counted from the hilt. */
+  private ledAt(segment: BladeSegment, i: number): number {
+    return segment.direction === 'reverse' ? segment.endLED - i : segment.startLED + i;
+  }
+
+  private copyBlade(from: number, to: number): void {
+    const source = this._topology.segments[from]!;
+    const target = this._topology.segments[to]!;
+    const last = source.endLED - source.startLED;
+    for (let i = 0; i <= target.endLED - target.startLED; i++) {
+      const led = this.ledAt(source, i);
+      const lit = i <= last;
+      this.leds.setPixel(this.ledAt(target, i), lit ? this.leds.getR(led) : 0, lit ? this.leds.getG(led) : 0, lit ? this.leds.getB(led) : 0);
+    }
+  }
+
+  /**
+   * One blade's LEDs from the hilt to its tip, by its place in the topology:
+   * 0 is the main blade. `leds` holds all blades after each other.
+   */
+  bladeLeds(index: number): LEDArray {
+    const segment = this._topology.segments[index];
+    if (!segment || this._topology.segments.length === 1) return this.leds;
+    const count = segment.endLED - segment.startLED + 1;
+    const blade = new LEDArray(count);
+    for (let i = 0; i < count; i++) {
+      const led = this.ledAt(segment, i);
+      blade.setPixel(i, this.leds.getR(led), this.leds.getG(led), this.leds.getB(led));
+    }
+    return blade;
+  }
+
   /** One frame of a style, drawn on all of `leds`. */
   private runTemplate(bridge: TemplateEvalBridge, leds: LEDArray, deltaMs: number): boolean {
     return bridge.renderFrame(
@@ -899,7 +938,7 @@ export class BladeEngine {
     let ok = true;
     this._topology.segments.forEach((segment, index) => {
       const count = segment.endLED - segment.startLED + 1;
-      if (count <= 0) return;
+      if (count <= 0 || segment.copiesMain) return;
       let blade = this._otherBlades.get(segment.id);
       if (!blade || (index === 0 && blade.bridge !== mainBridge)) {
         blade = { bridge: index === 0 ? mainBridge : new TemplateEvalBridge(), leds: new LEDArray(count), live: false };
@@ -919,8 +958,7 @@ export class BladeEngine {
       ok = ok && this.runTemplate(bridge, leds, deltaMs);
       if (!ok) return;
       for (let i = 0; i < count; i++) {
-        const led = segment.direction === 'reverse' ? segment.endLED - i : segment.startLED + i;
-        this.leds.setPixel(led, leds.getR(i), leds.getG(i), leds.getB(i));
+        this.leds.setPixel(this.ledAt(segment, i), leds.getR(i), leds.getG(i), leds.getB(i));
       }
       if (bridge.delegatesIgnitionMask) this.applyIgnitionMask(config, segment);
     });

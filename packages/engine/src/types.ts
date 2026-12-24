@@ -284,6 +284,8 @@ export interface BladeSegment {
   role: SegmentRole;
   effectScoping: EffectScoping;
   dataPinIndex?: number; // which physical data pin (for codegen)
+  /** Soldered to the main blade's data wire, so it shows what the main blade's first LEDs show. */
+  copiesMain?: boolean;
   animationConfig?: SegmentAnimationConfig;
 }
 

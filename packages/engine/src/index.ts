@@ -9,6 +9,7 @@ export type {
   CaptureSequenceMode,
   CaptureSequenceOptions,
 } from './captureSequence.js';
+export { saberTopology, withMainLeds, type SaberTopologyOptions, type TopologyShape } from './topology.js';
 export { litPartOf, litPartOfSegment, otherBladesDelay } from './litPart.js';
 export { LEDArray, lerpColor, scaleColor, hslToRgb, blendAdd, blendScreen, blendMultiply, clampColor } from './LEDArray.js';
 export { MotionSimulator } from './motion/MotionSimulator.js';

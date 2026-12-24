@@ -2,7 +2,7 @@
 // on that blade's own LEDs.
 
 import { describe, expect, it } from 'vitest';
-import { BladeEngine, CROSSGUARD_TOPOLOGY, STAFF_TOPOLOGY, type BladeConfig } from '../src/index';
+import { BladeEngine, CROSSGUARD_TOPOLOGY, saberTopology, STAFF_TOPOLOGY, withMainLeds, type BladeConfig } from '../src/index';
 
 const design = (overrides: Partial<BladeConfig> = {}): BladeConfig => ({
   baseColor: { r: 0, g: 0, b: 255 },
@@ -134,5 +134,34 @@ describe('the crystal chamber', () => {
       run(engine, design(), 900);
       expect(engine.crystalColor.g > 200).toBe(always);
     }
+  });
+
+  it('side blades soldered to the main one show what its first LEDs show', () => {
+    const engine = new BladeEngine(saberTopology('crossguard', { mainLeds: 118, otherLeds: 20, copies: true }));
+    engine.setPreviewTemplate(STYLE);
+    engine.setOtherBladesTemplate(STYLE.replace('0,0,255', '255,0,0'));
+    engine.ignite();
+    run(engine, design({ ledCount: 118 }), 60);
+    const main = engine.bladeLeds(0);
+    const side = engine.bladeLeds(1);
+    expect([main.count, side.count]).toEqual([118, 20]);
+    for (let i = 0; i < 20; i++) expect([side.getR(i), side.getB(i)]).toEqual([main.getR(i), main.getB(i)]);
+    // 60 of 300 ms is a fifth of the main blade, which is more than a whole side blade.
+    expect(side.getB(19)).toBeGreaterThan(200);
+  });
+});
+
+describe('the shape of a saber', () => {
+  it('puts the blades after each other', () => {
+    const cross = saberTopology('crossguard', { mainLeds: 118, otherLeds: 26 });
+    expect(cross.segments.map((s) => [s.startLED, s.endLED])).toEqual([[0, 117], [118, 143], [144, 169]]);
+    expect(cross.totalLEDs).toBe(170);
+  });
+
+  it('follows the main blade’s number of LEDs', () => {
+    expect(withMainLeds(saberTopology('single', { mainLeds: 144 }), 100).totalLEDs).toBe(100);
+    expect(withMainLeds(saberTopology('staff', { mainLeds: 144 }), 100).totalLEDs).toBe(200);
+    expect(withMainLeds(saberTopology('staff', { mainLeds: 144, otherLeds: 60 }), 100).segments.map((s) => s.endLED)).toEqual([99, 159]);
+    expect(withMainLeds(saberTopology('crossguard', { mainLeds: 144, otherLeds: 20 }), 100).totalLEDs).toBe(140);
   });
 });
