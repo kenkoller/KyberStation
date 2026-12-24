@@ -14,7 +14,7 @@ export function CompactDesignBar() {
       <UndoRedoButtons />
       <ShareButton />
       <SavePresetButton />
-      <HelpSwitch className={headerButtonClasses()} />
+      <HelpSwitch className={`${headerButtonClasses()} aria-pressed:border-accent aria-pressed:text-accent`} />
       <EditorLevelSwitch className="ml-auto" />
     </div>
   );
