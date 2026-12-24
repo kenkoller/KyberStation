@@ -279,7 +279,7 @@ function Colors({ code, colors, onPick, onShow }: {
   return (
     <section aria-label="Colors in the code" className="flex flex-col gap-1">
       <h3 className="text-ui-sm text-text-secondary">Colors in the code</h3>
-      <ul className="flex flex-wrap gap-2">
+      <ul className="flex flex-wrap gap-2" data-help="code-color">
         {colors.slice(0, MOST).map((color, i) => {
           const [r, g, b] = color.rgb;
           const text = code.slice(color.start, color.end).replace(/\s+/g, '');

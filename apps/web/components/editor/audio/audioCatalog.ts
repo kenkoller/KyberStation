@@ -1,53 +1,130 @@
-// ─── Audio catalog — Sidebar A/B v2 Phase 4d ───────────────────────────
-//
-// Shared between AudioColumnA (the font library list) and AudioColumnB
-// (the deep editor for the selected/loaded font). The audio surface is
-// a little different from blade-style or ignition-retraction because the
-// "list of things" comes from `audioFontStore.libraryFonts` at runtime
-// — there is no static catalog of fonts. What lives here is:
-//
-//   1. SOUND_EVENTS — the 11-row event table (hum / swing / clash / etc.)
-//      the deep editor renders. This MUST mirror the inline copy in
-//      legacy `SoundFontPanel.tsx` so both surfaces play the same set.
-//   2. MIXER_CONTROLS — the 12-row EQ + effects + master slider table.
-//   3. EFFECT_PRESETS — the 6 one-click effect chains.
-//   4. FORMAT_LABELS / COMPLETENESS_COLORS — display helpers shared by
-//      Column A row rendering AND Column B's font-detail header.
-//   5. AUDIO_SUBTABS — Column B's internal sub-tab list, declared once
-//      so the wrapper test can assert against it.
-//
-// Kept colocated with the column components rather than promoted to /lib
-// because every entry is consumed by ONE feature (the audio A/B section).
+// What the sound page lists: the sounds of a font by what plays them, and the
+// sliders for listening here.
 
+import type { SoundPart } from '@kyberstation/sound';
+import type { HelpTopicId } from '@/lib/help/topics';
 import type { MixerValues } from '@/stores/audioMixerStore';
 
-// ─── Sound events ──────────────────────────────────────────────────────
+// ─── Sounds ────────────────────────────────────────────────────────────
 
-export interface AudioSoundEvent {
+export interface SoundEvent {
   id: string;
   label: string;
-  description: string;
-  loop: boolean;
+  /** When the saber plays it. */
+  when: string;
+  /** The files that belong here, by the name ProffieOS reads them under. */
+  names: readonly string[];
+  /** The one that decides whether you hear anything. */
+  main: SoundPart;
+  /** Every part, when there is more than `main`. */
+  parts?: readonly SoundPart[];
+  /** What it means when the font has none and nothing else plays. */
+  without: string;
+  /** The effect it goes with: it can be played as the saber does. */
+  effect?: string;
+  /** It goes on until the effect ends. */
+  lasts?: true;
 }
 
-/**
- * The 11 sound events the audio engine knows how to trigger. Mirror of
- * the inline `SOUND_EVENTS` table in legacy SoundFontPanel; if a new
- * event ships, both lists need to grow together (the legacy panel is
- * still the off-flag fallback).
- */
-export const SOUND_EVENTS: ReadonlyArray<AudioSoundEvent> = [
-  { id: 'hum',    label: 'Hum',        description: 'Idle hum loop',         loop: true  },
-  { id: 'swing',  label: 'Swing',      description: 'Swing whoosh',          loop: false },
-  { id: 'clash',  label: 'Clash',      description: 'Blade clash impact',    loop: false },
-  { id: 'blast',  label: 'Blast',      description: 'Blaster deflection',    loop: false },
-  { id: 'lockup', label: 'Lockup',     description: 'Blade lock sustained',  loop: false },
-  { id: 'drag',   label: 'Drag',       description: 'Blade tip drag',        loop: false },
-  { id: 'melt',   label: 'Melt',       description: 'Blade melt effect',     loop: false },
-  { id: 'out',    label: 'Ignition',   description: 'Ignition sound (out.wav)',  loop: false },
-  { id: 'in',     label: 'Retraction', description: 'Retraction sound (in.wav)', loop: false },
-  { id: 'force',  label: 'Force',      description: 'Force effect',          loop: false },
-  { id: 'stab',   label: 'Stab',       description: 'Stab thrust',           loop: false },
+export const SOUND_EVENTS: readonly SoundEvent[] = [
+  {
+    id: 'preon', label: 'Before turning on', names: ['preon'], main: 'preon',
+    when: 'The saber plays this first and lights the blade when it ends. The blade on this page lights at once, so listen to it here.',
+    without: 'This font has none, so the blade lights at once.',
+  },
+  {
+    id: 'out', label: 'Turning on', names: ['out', 'poweron'], main: 'out',
+    when: 'While the blade lights up.',
+    without: 'This font has none, so the blade lights without a sound.',
+  },
+  {
+    id: 'hum', label: 'Hum', names: ['hum', 'humm'], main: 'hum',
+    when: 'All the time while the blade is on.',
+    without: 'This font has none, so the blade is silent until something happens.',
+  },
+  {
+    id: 'in', label: 'Turning off', names: ['in', 'poweroff', 'pwroff'], main: 'in',
+    when: 'While the blade goes out.',
+    without: 'This font has none, so the hum fades out.',
+  },
+  {
+    id: 'pstoff', label: 'After turning off', names: ['pstoff'], main: 'pstoff',
+    when: 'Right after the sound for turning off.',
+    without: 'This font has none.',
+  },
+  {
+    id: 'smooth', label: 'Smooth swings', names: ['swingl', 'swingh', 'lswing', 'hswing'], main: 'swingl', parts: ['swingl', 'swingh'],
+    when: 'A low and a high sound that the saber blends as the blade turns. Faster swings are louder.',
+    without: 'This font has none, so only the single swing sounds play.',
+  },
+  {
+    id: 'swing', label: 'Single swings', names: ['swng', 'swing'], main: 'swing',
+    when: 'Once in a fast swing. In a font with smooth swings, only from the speed you set under Swing and hum.',
+    without: 'This font has none.',
+  },
+  {
+    id: 'slsh', label: 'Slashes', names: ['slsh'], main: 'slsh',
+    when: 'In place of a single swing sound when a swing starts very suddenly.',
+    without: 'This font has none.',
+  },
+  {
+    id: 'clash', label: 'Clash', names: ['clsh', 'clash'], main: 'clash',
+    when: 'When the blade hits something.',
+    without: 'This font has none, so a clash is silent.',
+    effect: 'clash',
+  },
+  {
+    id: 'blast', label: 'Blast', names: ['blst', 'blaster'], main: 'blast',
+    when: 'When you block a shot.',
+    without: 'This font has none, so a blast is silent.',
+    effect: 'blast',
+  },
+  {
+    id: 'stab', label: 'Stab', names: ['stab'], main: 'stab',
+    when: 'When you thrust the blade forward.',
+    without: 'This font has none, so a stab is silent.',
+    effect: 'stab',
+  },
+  {
+    id: 'force', label: 'Force', names: ['force'], main: 'force',
+    when: 'When you use the Force effect.',
+    without: 'This font has none, so Force is silent.',
+    effect: 'force',
+  },
+  {
+    id: 'lockup', label: 'Lockup', names: ['bgnlock', 'lockup', 'lock', 'endlock'], main: 'lockup', parts: ['bgnlock', 'lockup', 'endlock'],
+    when: 'As long as two blades are locked. It can begin and end with a sound of its own.',
+    without: 'This font has none, so a lockup is silent.',
+    effect: 'lockup', lasts: true,
+  },
+  {
+    id: 'drag', label: 'Drag', names: ['bgndrag', 'drag', 'enddrag'], main: 'drag', parts: ['bgndrag', 'drag', 'enddrag'],
+    when: 'As long as the tip drags over the floor.',
+    without: 'This font has none, so a drag is silent.',
+    effect: 'drag', lasts: true,
+  },
+  {
+    id: 'melt', label: 'Melt', names: ['bgnmelt', 'melt', 'endmelt'], main: 'melt', parts: ['bgnmelt', 'melt', 'endmelt'],
+    when: 'As long as the tip melts through something.',
+    without: 'This font has none, so a melt is silent.',
+    effect: 'melt', lasts: true,
+  },
+  {
+    id: 'lightning', label: 'Lightning', names: ['bgnlb', 'lb', 'endlb'], main: 'lb', parts: ['bgnlb', 'lb', 'endlb'],
+    when: 'As long as you hold off lightning.',
+    without: 'This font has none, so lightning is silent.',
+    effect: 'lightning', lasts: true,
+  },
+];
+
+/** Sounds that belong to the saber, not to the blade. */
+export const SABER_SOUNDS: ReadonlyArray<{ label: string; names: readonly string[] }> = [
+  { label: 'Switching the saber on', names: ['boot'] },
+  { label: 'Changing to this preset', names: ['font'] },
+  { label: 'Changing the color', names: ['color', 'ccbegin', 'ccchange', 'ccend'] },
+  { label: 'Low battery', names: ['lowbatt'] },
+  { label: 'Quotes', names: ['quote'] },
+  { label: 'Music', names: ['track'] },
 ];
 
 // ─── Mixer controls ────────────────────────────────────────────────────
@@ -63,10 +140,6 @@ export interface AudioMixerControl {
   unit: string;
 }
 
-/**
- * EQ + effects + master slider definitions. Mirror of the inline
- * `MIXER_CONTROLS` table in legacy SoundFontPanel.
- */
 export const MIXER_CONTROLS: ReadonlyArray<AudioMixerControl> = [
   // EQ
   { id: 'bass',       label: 'Bass',       category: 'eq',      min: -12, max: 12,  step: 0.5, default: 0,  unit: 'dB' },
@@ -136,25 +209,19 @@ export type AudioSubTab = 'events' | 'swing' | 'mixer' | 'presets' | 'sequencer'
 export interface AudioSubTabDef {
   id: AudioSubTab;
   label: string;
+  help: HelpTopicId;
 }
 
 /**
- * Column B is itself tabbed. "Swing and hum" is the one that reaches the
- * saber; the effects and the sequencer only change what plays here.
- * Declared as a static catalog so the wrapper test can assert against
- * the count without reaching into the rendered DOM.
- *
- * "Sequencer" here means the legacy `TimelinePanel` — it used to live
- * as a peer of SoundFontPanel under the AudioPanel `ReorderableSections`
- * shell; in the A/B layout it folds into Column B as one more sub-tab
- * so users don't lose access to the effect cue list.
+ * "Swing and hum" is the one that reaches the saber; the effects and the
+ * sequencer only change what plays here.
  */
 export const AUDIO_SUBTABS: ReadonlyArray<AudioSubTabDef> = [
-  { id: 'events',    label: 'Sounds'               },
-  { id: 'swing',     label: 'Swing and hum'        },
-  { id: 'mixer',     label: 'Effects (preview)'    },
-  { id: 'presets',   label: 'Effect sets (preview)' },
-  { id: 'sequencer', label: 'Sequencer (preview)'  },
+  { id: 'events',    label: 'Sounds',                help: 'audio-sounds' },
+  { id: 'swing',     label: 'Swing and hum',         help: 'audio-swing' },
+  { id: 'mixer',     label: 'Effects (preview)',     help: 'audio-effects' },
+  { id: 'presets',   label: 'Effect sets (preview)', help: 'audio-sets' },
+  { id: 'sequencer', label: 'Sequencer (preview)',   help: 'audio-sequencer' },
 ];
 
 export const DEFAULT_AUDIO_SUBTAB: AudioSubTab = 'events';

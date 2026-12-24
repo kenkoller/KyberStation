@@ -28,6 +28,21 @@ export const SettingsModal = lazyPart(
   { name: 'the settings', as: 'dialog', onClose: (p) => p.onClose() },
 );
 
+export const ThemeDialog = lazyPart(
+  () => import('./ThemeDialog').then((m) => m.ThemeDialog),
+  { name: 'the themes', as: 'dialog', onClose: (p) => p.onClose() },
+);
+
+export const SoundFontDialog = lazyPart(
+  () => import('./SoundFontDialog').then((m) => m.SoundFontDialog),
+  { name: 'the sound fonts', as: 'dialog', onClose: (p) => p.onClose() },
+);
+
+export const ShareDialog = lazyPart(
+  () => import('./ShareDialog').then((m) => m.ShareDialog),
+  { name: 'the share options', as: 'dialog', onClose: (p) => p.onClose() },
+);
+
 export const CardWriterModal = lazyPart(
   () => import('@/components/editor/CardWriterModal').then((m) => openAfterMount(m.CardWriterModal)),
   { name: 'the export steps', as: 'dialog', onClose: (p) => p.onClose() },

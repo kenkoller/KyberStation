@@ -55,19 +55,19 @@ describe('full or blocked storage', () => {
       fireEvent.submit(screen.getByLabelText('Name').closest('form')!);
     };
     save();
-    await waitFor(() => expect(error).toHaveBeenCalledWith(expect.stringContaining("Couldn't save your presets")));
+    await waitFor(() => expect(error).toHaveBeenCalledWith(expect.stringContaining("Couldn't save your blades")));
     expect(success).not.toHaveBeenCalled();
 
     vi.spyOn(fontDB, 'saveUserPresetToDB').mockResolvedValue();
     save();
     expect(success).not.toHaveBeenCalled();
-    await waitFor(() => expect(success).toHaveBeenCalledWith('Saved "Keeper"'));
+    await waitFor(() => expect(success).toHaveBeenCalledWith('Saved "Keeper" to My blades'));
   });
 
   it('a failed preset load ends the loading state and tells the user', async () => {
     await useUserPresetStore.getState().hydrate();
     expect(useUserPresetStore.getState().isLoading).toBe(false);
-    expect(error).toHaveBeenCalledWith(expect.stringContaining("Couldn't load your saved presets"));
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("Couldn't load My blades"));
   });
 });
 

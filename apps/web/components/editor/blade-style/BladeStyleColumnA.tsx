@@ -61,6 +61,7 @@ export function BladeStyleColumnA(): JSX.Element {
         </label>
         <input
           id="blade-style-filter"
+          data-help="filter"
           type="text"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}

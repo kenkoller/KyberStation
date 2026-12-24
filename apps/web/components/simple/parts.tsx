@@ -1,12 +1,34 @@
-import type { ReactNode } from 'react';
-import type { RGB } from '@kyberstation/engine';
+import { memo, type ReactNode } from 'react';
+import type { BladeConfig, RGB } from '@kyberstation/engine';
+import type { HelpTopicId } from '@/lib/help/topics';
 import { fromHex, sameColor, toHex } from '@/lib/simple/design';
 import { COLORS } from '@/lib/simple/looks';
+import { LookThumb } from './LookThumb';
 import styles from './SimpleEditor.module.css';
 
-export function Group({ title, children }: { title: string; children: ReactNode }) {
+interface CardProps {
+  name: string;
+  about?: string;
+  config: BladeConfig;
+  selected: boolean;
+  onPick: (config: BladeConfig) => void;
+}
+
+/** One look, with its picture. */
+export const Card = memo(function Card({ name, about, config, selected, onPick }: CardProps) {
   return (
-    <div className={styles.group} role="group" aria-label={title}>
+    <button type="button" className={styles.card} aria-pressed={selected} onClick={() => onPick(config)}>
+      <LookThumb config={config} />
+      <b>{name}</b>
+      {about && <span>{about}</span>}
+    </button>
+  );
+});
+
+/** `help` is a topic of lib/help/topics.ts, for the choices that don't explain themselves. */
+export function Group({ title, help, children }: { title: string; help: HelpTopicId; children: ReactNode }) {
+  return (
+    <div className={styles.group} role="group" aria-label={title} data-help={help}>
       <h3>{title}</h3>
       <div className={styles.row}>{children}</div>
     </div>

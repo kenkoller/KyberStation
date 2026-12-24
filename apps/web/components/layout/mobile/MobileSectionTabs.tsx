@@ -95,6 +95,7 @@ export function MobileSectionTabs({ onPick }: MobileSectionTabsProps) {
         aria-selected={quick}
         aria-controls="mobile-section-content"
         data-section-id="quick"
+        data-help="quick"
         data-active={quick || undefined}
         onClick={() => {
           if (!quick) playUISound('tab-switch');
@@ -115,6 +116,7 @@ export function MobileSectionTabs({ onPick }: MobileSectionTabsProps) {
             aria-selected={active}
             aria-controls="mobile-section-content"
             data-section-id={tab.id}
+            data-help={`page:${tab.id}`}
             data-active={active || undefined}
             onClick={() => handlePick(tab.id)}
             className={tabClass(active)}

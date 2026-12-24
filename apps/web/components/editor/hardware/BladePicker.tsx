@@ -66,7 +66,7 @@ export function BladePicker({ blade, leds, onPick }: {
         <optgroup label="You type the number of LEDs">{names(BLADES_WITHOUT_LEDS)}</optgroup>
       </PickOne>
       {model && <About model={model} known={published !== undefined} />}
-      <Choices label="Blade length" options={lengths} value={inches} onPick={pickLength} />
+      <Choices label="Blade length" help="blade-length" options={lengths} value={inches} onPick={pickLength} />
       <div className="grid grid-cols-2 gap-3">
         {!model && (
           <NumberField label="Length in inches" value={inches} min={SHORTEST_BLADE} max={LONGEST_BLADE} step={0.125}

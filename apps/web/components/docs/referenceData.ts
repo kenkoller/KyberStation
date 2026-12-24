@@ -414,6 +414,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         items: [
           { keys: '⌘Z', name: 'Undo', text: 'Takes back the last change.' },
           { keys: '⌘⇧Z', name: 'Redo', text: 'Brings it back. ⌘Y does the same.' },
+          { keys: 'H', name: 'Help', text: 'Shows what everything is for: point at it, or press it once. Press it twice to use it. Escape leaves Help.' },
         ],
       },
       {
@@ -421,7 +422,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         items: [
           ...EDITOR_SHORTCUTS.filter((s) => /^⌘[1-4]$/.test(s.key)).map((s) => ({ keys: s.key, name: s.label, text: 'Opens this part.' })),
           { keys: '⌘5', name: 'All States', text: 'Shows the blade in all its states at once: off, turning on, a clash and so on.' },
-          { keys: '⌘K', name: 'Command palette', text: 'Finds any command by name.' },
+          { keys: '⌘K', name: 'Find anything', text: 'Finds any page, effect or theme by name.' },
           { keys: '?', name: 'Shortcut list', text: 'F1 opens it too.' },
           { keys: 'O', name: 'Turn the blade', text: 'Upright or flat, in fullscreen.' },
           { keys: 'Esc', name: 'Close', text: 'Leaves fullscreen or closes a window.' },
@@ -499,7 +500,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       },
       {
         title: 'Share',
-        text: ['Share copies a link. The whole design is in the link, so nothing is uploaded and no account is needed.'],
+        text: ['Share gives you a link, a QR code or a file. Each holds the whole design, so nothing is uploaded and no account is needed. A blade someone sends you takes your saber\'s number of LEDs and buttons, and Undo brings back the one you had open.'],
       },
       {
         id: 'undo-redo',
@@ -509,7 +510,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       {
         title: 'Files',
         items: [
-          { name: '.kyberstation.json', text: 'One design. Save as file and Open a file, under Export, config.h.' },
+          { name: '.kyberstation.json', text: 'One design. Share, then Save as file or Open a file.' },
           { name: '.kyberstation-card.json', text: 'The list of presets for one SD card. Save list and Load list, in Saber Profiles.' },
           { name: 'config.h', text: 'Files made by KyberStation carry the design in a comment. Paste one back with Paste code, under Export, config.h, to go on with it.' },
         ],
@@ -719,7 +720,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
     id: 'troubleshooting',
     title: 'Troubleshooting',
     parts: [
-      { title: 'I hear nothing', text: ['Turn the sound on with the button at the top or next to the blade. Browsers also wait for your first click before they play sound.'] },
+      { title: 'I hear nothing', text: ['KyberStation comes without sounds. Press Sound off at the top or next to the blade, and choose the folder of a sound font from your computer. Browsers also wait for your first click before they play sound.', 'If only one effect is silent, the font has no file for it. Audio shows every sound of the font and what plays it.'] },
       { title: 'The blade doesn’t move', text: ['Check that Pause is off and that the blade is on. If it still stands still, reload the page.'] },
       { title: 'An effect key does nothing', text: ['The blade must be on, and Pause off. Keys also do nothing while you type in a text field.'], links: [{ label: 'All keys', href: '#shortcuts' }] },
       { title: 'A slider does nothing', text: ['Look at its name. If it is gray, the slider needs something else first, and the ? next to it says what. If your own code drives the blade, press Use the controls in the bar at the top of the page.'], links: [{ label: 'What each slider does', href: '#parameters' }] },

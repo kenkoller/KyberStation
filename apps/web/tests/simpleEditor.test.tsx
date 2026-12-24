@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type { BladeConfig } from '@kyberstation/engine';
 import { generateStyleCode } from '@kyberstation/codegen';
+import { ALL_PRESETS } from '@kyberstation/presets';
+import { DEFAULT_FILTERS, filterPresets } from '@/components/gallery/galleryAB.types';
 import { decodeGlyphToConfig, encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
 
 const mocks = vi.hoisted(() => ({
@@ -18,7 +21,8 @@ import { SimpleEditor } from '@/components/simple/SimpleEditor';
 import { useHistoryTracking } from '@/hooks/useHistoryTracking';
 import { advancedParts, changesBlade, nameAfterEdit, swingReaction, withSwingReaction } from '@/lib/simple/design';
 import { withLook } from '@/lib/effectLooks';
-import { CLASH_CHOICES, IGNITIONS, SHELVES, SPEEDS, SWING_CHOICES } from '@/lib/simple/looks';
+import { CLASH_CHOICES, IGNITIONS, RETRACTIONS, RETRACTION_SPEEDS, SHELVES, SPEEDS, SWING_CHOICES } from '@/lib/simple/looks';
+import { RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { savedEditorLevel, useEditorLevelStore } from '@/stores/editorLevelStore';
 import { useHistoryStore } from '@/stores/historyStore';
@@ -72,6 +76,16 @@ describe('what Simple offers really exports', () => {
     expect(new Set(all).size).toBe(IGNITIONS.length);
     expect(new Set(SPEEDS.map((s) => code({ ...vader, ignitionMs: s.ms }))).size).toBe(SPEEDS.length);
   });
+  it('every retraction and speed changes the code, and looks here as it does on the saber', () => {
+    const all = RETRACTIONS.map((r) => code({ ...vader, retraction: r.id }));
+    expect(new Set(all).size).toBe(RETRACTIONS.length);
+    expect(new Set(RETRACTION_SPEEDS.map((s) => code({ ...vader, retractionMs: s.ms }))).size).toBe(RETRACTION_SPEEDS.length);
+    for (const { id } of RETRACTIONS) {
+      const style = RETRACTION_STYLES.find((s) => s.id === id);
+      expect(style, id).toBeDefined();
+      expect(style!.onSaber, id).toBeUndefined();
+    }
+  });
   it('swing reactions change the code, survive a share link and can be taken off', () => {
     for (const reaction of ['brighter', 'color'] as const) {
       const next = withSwingReaction(vader, reaction);
@@ -113,6 +127,28 @@ describe('SimpleEditor', () => {
     expect(design()).toMatchObject({ name: 'Vader', ledCount: 128 });
     expect(screen.getByRole('button', { name: /^Vader/ }).getAttribute('aria-pressed')).toBe('true');
     expect(mocks.replayIgnition).toHaveBeenCalled();
+  });
+
+  it('a retraction plays when picked, with its own speed', () => {
+    render(<Editor />);
+    openTab('On and off');
+    const ignitionMs = design().ignitionMs;
+    const group = (name: string) => within(screen.getByRole('group', { name }));
+    fireEvent.click(group('How it turns off').getByRole('button', { name: /^Fade/ }));
+    expect(design()).toMatchObject({ retraction: 'fadeout', ignitionMs });
+    expect(useBladeStore.getState().replay?.what).toBe('retraction');
+    fireEvent.click(group('Speed when it turns off').getByRole('button', { name: 'Fast' }));
+    expect(design()).toMatchObject({ retractionMs: 300, ignitionMs });
+    // Embers need time to show.
+    fireEvent.click(group('How it turns off').getByRole('button', { name: /^Embers/ }));
+    expect(design()).toMatchObject({ retraction: 'smoulder', retractionMs: 1800 });
+  });
+
+  it('marks an ignition and a retraction picked in Advanced', () => {
+    useBladeStore.getState().updateConfig({ ignition: 'fuse', retraction: 'sever' });
+    render(<Editor />);
+    openTab('On and off');
+    for (const name of [/^Fuse/, /^Sever/]) expect(screen.getByRole('button', { name }).getAttribute('aria-pressed')).toBe('true');
   });
 
   it('changes a color, and Undo brings the design back', async () => {
@@ -180,6 +216,86 @@ describe('SimpleEditor', () => {
     const { config } = useBladeStore.getState();
     expect(advancedParts(config)).toBeNull();
     expect(advancedParts({ ...config, dualModeIgnition: true })).toBe('settings');
+    for (const key of ['layers', 'reactions'] as const) {
+      const preset = ALL_PRESETS.find((p) => !p.config.importedRawCode && (p.config[key] as unknown[] | undefined)?.length)!;
+      expect(advancedParts(preset.config as BladeConfig), preset.name).toBe('settings');
+      expect(advancedParts({ ...config, [key]: [] })).toBeNull();
+    }
+  });
+
+  describe('the gallery inside Pick a look', () => {
+    beforeEach(() => {
+      vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} });
+      Element.prototype.scrollIntoView = vi.fn();
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    const browse = () => press('Browse all blades');
+    const cards = () => within(screen.getByRole('list', { name: 'Blades' })).getAllByRole('button');
+    const search = (value: string) => fireEvent.change(screen.getByLabelText('Search the gallery'), { target: { value } });
+
+    it('finds a blade, opens it on this saber, and stays open for the next', async () => {
+      useBladeStore.getState().updateConfig({ ledCount: 128, stripType: 'dual-neo' });
+      render(<Editor />);
+      browse();
+      expect(document.activeElement?.textContent).toBe('Back');
+      search('padawan');
+      fireEvent.click(screen.getByRole('button', { name: /^Obi-Wan Kenobi \(Padawan\)/ }));
+      expect(design()).toMatchObject({ name: 'Obi-Wan Kenobi (Padawan)', ledCount: 128, stripType: 'dual-neo' });
+      expect(mocks.replayIgnition).toHaveBeenCalled();
+      const first = design();
+      const open = () => cards().filter((c) => c.getAttribute('aria-pressed') === 'true');
+      expect(open()).toHaveLength(1);
+      await waitFor(() => expect(useHistoryStore.getState().canUndo).toBe(true));
+
+      search('');
+      fireEvent.click(cards()[5]);
+      expect(design()).not.toEqual(first);
+      press('Undo');
+      expect(design()).toEqual(first);
+    });
+
+    it('filters, says how many match, and clears', () => {
+      render(<Editor />);
+      browse();
+      const all = cards().length;
+      fireEvent.change(screen.getByRole('combobox', { name: 'Side' }), { target: { value: 'sith' } });
+      fireEvent.change(screen.getByRole('combobox', { name: 'Color' }), { target: { value: 'green' } });
+      const matches = filterPresets(ALL_PRESETS, { ...DEFAULT_FILTERS, faction: 'sith', colorFamily: 'green' }).length;
+      expect(matches).toBeGreaterThan(0);
+      expect(screen.getByText(`${matches} ${matches === 1 ? 'blade' : 'blades'}`)).toBeTruthy();
+      search('no such blade');
+      expect(screen.getByText(/^No blades match/)).toBeTruthy();
+      press('Clear');
+      expect(cards()).toHaveLength(all);
+      press('Show more');
+      expect(cards().length).toBeGreaterThan(all);
+    });
+
+    it('is still there, with the same search, after changing the color', () => {
+      render(<Editor />);
+      browse();
+      search('padawan');
+      fireEvent.click(cards()[0]);
+      openTab('Color');
+      fireEvent.click(screen.getAllByRole('button', { name: 'Green' })[0]);
+      expect(design().name).toBe('My blade');
+      openTab('Pick a look');
+      expect(screen.getByLabelText<HTMLInputElement>('Search the gallery').value).toBe('padawan');
+      press('Back');
+      expect(document.activeElement?.textContent).toBe('Browse all blades');
+    });
+
+    it('says which blades are written in code, before and after opening one', () => {
+      const { name } = ALL_PRESETS.find((p) => p.config.importedRawCode)!;
+      render(<Editor />);
+      browse();
+      search(name);
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}\\s*Written in code`) }));
+      openTab('Color');
+      expect(screen.getByText(/^This blade is written in code/)).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Green' })).toBeNull();
+    });
   });
 
   it('asks for the saber once, at the last step', async () => {

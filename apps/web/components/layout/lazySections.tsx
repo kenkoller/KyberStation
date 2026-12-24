@@ -102,7 +102,6 @@ export const EffectPanel = lazyPart(() => import('@/components/editor/EffectPane
   name,
 });
 export const RoutingPanel = lazyPart(() => import('@/components/editor/routing').then((m) => m.RoutingPanel), { name });
-export const AudioPanel = lazyPart(() => import('@/components/editor/AudioPanel').then((m) => m.AudioPanel), { name });
 export const OutputPanel = lazyPart(() => import('@/components/editor/OutputPanel').then((m) => m.OutputPanel), {
   name,
 });

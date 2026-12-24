@@ -33,7 +33,11 @@ export function changesBlade(config: BladeConfig, change: Partial<BladeConfig>):
 export function advancedParts(config: BladeConfig): 'code' | 'settings' | null {
   if (config.importedRawCode) return 'code';
   const { modulation } = config as { modulation?: { bindings?: readonly unknown[] } };
-  return modulation?.bindings?.length || config.dualModeIgnition || (config.phases?.length ?? 0) > 1 ? 'settings' : null;
+  const some = (list: readonly unknown[] | undefined) => (list?.length ?? 0) > 0;
+  const uses =
+    some(modulation?.bindings) || some(config.layers) || some(config.reactions) ||
+    config.dualModeIgnition || (config.phases?.length ?? 0) > 1;
+  return uses ? 'settings' : null;
 }
 
 export type SwingReaction = 'none' | 'brighter' | 'color';

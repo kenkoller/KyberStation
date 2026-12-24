@@ -12,7 +12,7 @@ export function sectionCommands(goTo: (section: SectionId) => void, keyFor: (key
     const number = NUMBER_KEYS[section];
     return {
       id: `nav:${section}`,
-      group: 'NAVIGATE',
+      group: 'Pages',
       title: `Go to ${label}`,
       subtitle: about,
       icon: '⚒',

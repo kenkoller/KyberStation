@@ -37,7 +37,7 @@ export function LookPart() {
           {hilts.map((group) => <optgroup key={group.label} label={group.label}>{group.hilts.map(option)}</optgroup>)}
         </PickOne>
       </div>
-      <Tick label="Show the plastic tube while the blade is off" checked={showTube} onChange={(on) => change({ showTube: on })} />
+      <Tick help="show-tube" label="Show the plastic tube while the blade is off" checked={showTube} onChange={(on) => change({ showTube: on })} />
     </Part>
   );
 }

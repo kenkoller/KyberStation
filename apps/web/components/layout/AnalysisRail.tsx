@@ -125,6 +125,7 @@ export function AnalysisRail({
     <aside
       role="complementary"
       aria-label="Graphs of the blade"
+      data-help="graphs"
       className={`shrink-0 bg-bg-secondary/40 overflow-x-hidden overflow-y-auto ${className}`}
       style={{ ...style, width: resolvedWidth }}
     >

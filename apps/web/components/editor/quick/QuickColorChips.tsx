@@ -124,7 +124,7 @@ export function QuickColorChips() {
       </div>
 
       {/* Chip row — 8 canonical + 1 Custom */}
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5" data-help="quick-color">
         {QUICK_COLORS.map((chip) => {
           const active = colorsMatch(channelColor, chip.rgb);
           return (

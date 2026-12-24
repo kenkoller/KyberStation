@@ -10,7 +10,7 @@ export function SectionHeader({ section, isXenopixel }: { section: SectionId; is
   const own = isXenopixel ? XENOPIXEL_ABOUT[section] : undefined;
   return (
     <header className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-3 border-b border-border-subtle bg-bg-deep/50 px-4 py-1.5">
-      <h2 className="shrink-0 text-ui-sm font-semibold text-text-primary">{label}</h2>
+      <h2 data-help={`page:${section}`} className="shrink-0 text-ui-sm font-semibold text-text-primary">{label}</h2>
       <p className="order-last w-full min-w-0 text-ui-xs text-text-secondary md:order-none md:w-auto md:flex-1">
         {own ?? about}
         {untried && ' New, and not tried on a real saber yet.'}
@@ -19,6 +19,7 @@ export function SectionHeader({ section, isXenopixel }: { section: SectionId; is
         href={withBasePath(guide)}
         target="_blank"
         rel="noopener"
+        data-help="guide"
         className="inline-flex min-h-6 shrink-0 items-center text-ui-xs text-accent underline underline-offset-2 hover:no-underline"
       >
         Guide<span className="sr-only">: {label}, opens in a new tab</span>

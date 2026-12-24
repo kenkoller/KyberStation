@@ -85,10 +85,14 @@ export function useHistoryTracking() {
   const prevConfigRef = useRef<BladeConfig | null>(null);
 
   useEffect(() => {
-    // Seed the very first entry so undo has a "clean slate" to return to.
+    // Undo needs the design the editor opens with, unless it is what it
+    // left with, on the way back from another page.
     if (!seededRef.current) {
       const initial = useBladeStore.getState().config;
-      pushState('Initial state', initial);
+      const last = useHistoryStore.getState().past.at(-1);
+      if (JSON.stringify(last?.snapshot) !== JSON.stringify(initial)) {
+        pushState(last ? 'Opened another blade' : 'Initial state', initial);
+      }
       prevConfigRef.current = initial;
       seededRef.current = true;
     }

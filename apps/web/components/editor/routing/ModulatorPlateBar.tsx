@@ -101,7 +101,7 @@ export function ModulatorPlateBar() {
   );
 
   return (
-    <div className="space-y-3" role="toolbar" aria-label="Sources">
+    <div className="space-y-3" role="toolbar" aria-label="Sources" data-help="route-source">
       <p className="text-ui-xs text-text-muted leading-snug">
         Drag a source onto a slider, or click it and then click the slider’s
         name. Press <kbd className="font-mono text-ui-xs px-1 rounded bg-bg-deep border border-border-subtle">Esc</kbd> to cancel.

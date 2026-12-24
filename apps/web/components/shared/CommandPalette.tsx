@@ -58,7 +58,7 @@ export function cycleActiveIndex(
  *   - Background `rgb(var(--bg-deep))` w/ hairline border.
  *   - Border-radius `var(--r-interactive, 4px)` (falls back if the W1
  *     token sweep hasn't landed).
- *   - Header: crumb chip (`Command · ⌘K`) + search input.
+ *   - Header: crumb chip (`Find · ⌘K`) + search input.
  *   - Body: scrollable group list, each row icon · title · subtitle · kbd.
  *   - Footer: nav/run/close keycaps.
  *
@@ -79,7 +79,7 @@ export function CommandPalette() {
   const close = useCommandStore((s) => s.close);
   const runCommand = useCommandStore((s) => s.runCommand);
 
-  // Platform-aware modifier display for the `Command · ⌘K` / `Ctrl+K` crumb.
+  // Platform-aware modifier display for the `Find · ⌘K` / `Ctrl+K` crumb.
   const meta = useMetaKey();
   const metaKbd = `${meta.symbol}${meta.sep}K`;
 
@@ -166,7 +166,7 @@ export function CommandPalette() {
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Command palette"
+        aria-label="Find anything"
         onKeyDown={handleKeyDown}
         onMouseDown={(e) => e.stopPropagation()}
         style={{
@@ -190,6 +190,7 @@ export function CommandPalette() {
             alignItems: 'center',
             padding: '0 14px',
             height: 44,
+            flexShrink: 0,
             borderBottom: '1px solid var(--border-subtle)',
             gap: 10,
           }}
@@ -207,7 +208,7 @@ export function CommandPalette() {
               whiteSpace: 'nowrap',
             }}
           >
-            Command · {metaKbd}
+            Find · {metaKbd}
           </span>
           <input
             autoFocus
@@ -217,7 +218,7 @@ export function CommandPalette() {
               setQuery(e.target.value);
               setActiveIdx(0);
             }}
-            placeholder="Search commands…"
+            placeholder="A page, an effect, a theme…"
             aria-autocomplete="list"
             aria-controls={listboxId}
             aria-activedescendant={
@@ -245,7 +246,7 @@ export function CommandPalette() {
               whiteSpace: 'nowrap',
             }}
           >
-            {flat.length} {flat.length === 1 ? 'RESULT' : 'RESULTS'}
+            {flat.length} found
           </span>
         </div>
 
@@ -253,7 +254,7 @@ export function CommandPalette() {
         <div
           role="listbox"
           id={listboxId}
-          aria-label="Commands"
+          aria-label="What was found"
           style={{
             flex: 1,
             overflowY: 'auto',
@@ -270,7 +271,7 @@ export function CommandPalette() {
                 fontSize: 12,
               }}
             >
-              No commands match
+              Nothing found. Try fewer letters
             </div>
           ) : (
             <CommandRows
@@ -292,6 +293,7 @@ export function CommandPalette() {
             gap: 14,
             padding: '0 14px',
             height: 28,
+            flexShrink: 0,
             borderTop: '1px solid var(--border-subtle)',
             fontSize: 12,
             color: 'rgb(var(--text-muted))',
@@ -300,7 +302,7 @@ export function CommandPalette() {
           }}
         >
           <FooterChord glyph="↑↓" label="move" />
-          <FooterChord glyph="↵" label="run" />
+          <FooterChord glyph="↵" label="open" />
           <FooterChord glyph="ESC" label="close" />
           <div style={{ flex: 1 }} />
           <span>KyberStation · {metaKbd}</span>

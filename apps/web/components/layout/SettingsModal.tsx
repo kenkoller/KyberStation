@@ -46,6 +46,7 @@ function SectionToggle({
       onClick={onToggle}
       className="w-full flex items-center justify-between px-0 py-1.5 text-ui-sm font-semibold text-text-primary uppercase tracking-wider hover:text-accent transition-colors group"
       aria-expanded={open}
+      data-help="settings-fold"
     >
       <span>{label}</span>
       <span
@@ -166,7 +167,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   // affordance was deferred to a follow-up that adds a small button on
   // AppPerfStrip itself.
 
-  // ── Theme — all 30 themes; the command palette lists only the base nine. ──
+  // ── Theme — the same picker as the Theme button in the header. ──
   const canvasTheme = useUIStore((s) => s.canvasTheme);
   const setCanvasTheme = useUIStore((s) => s.setCanvasTheme);
 
@@ -243,7 +244,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         onToggle={() => toggleSection('aurebesh')}
       />
       {sections.aurebesh && (
-        <div className="mt-3 space-y-3">
+        <div className="mt-3 space-y-3" data-help="aurebesh">
           <p className="text-ui-xs text-text-muted">
             Show the app’s words in Aurebesh, the alphabet of Star Wars.
           </p>
@@ -374,7 +375,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         onToggle={() => toggleSection('density')}
       />
       {sections.density && (
-        <div className="mt-3 space-y-3">
+        <div className="mt-3 space-y-3" data-help="density">
           <p className="text-ui-xs text-text-muted">
             The height of the rows on the Layers and Reactions pages.
           </p>
@@ -768,6 +769,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           <div
             role="tablist"
             aria-label="Settings categories"
+            data-help="settings-tabs"
             data-testid="settings-tablist"
             className="flex items-center gap-1 flex-wrap"
           >

@@ -81,7 +81,7 @@ export function CombatEffectsColumnA({
       <div className="flex min-h-[40px] items-center justify-between gap-2 px-3 py-1.5 border-b border-border-subtle bg-bg-deep/50 shrink-0">
         <h3 className="text-ui-sm font-semibold text-text-primary">Effects and swings</h3>
         {/* The strips are part of the desktop layout. */}
-        {!isMobile && !isTablet && <Button pressed={comparing} onClick={toggleComparison}>Side by side</Button>}
+        {!isMobile && !isTablet && <Button help="effects-compare" pressed={comparing} onClick={toggleComparison}>Side by side</Button>}
       </div>
 
       {/* Scrollable list body. */}

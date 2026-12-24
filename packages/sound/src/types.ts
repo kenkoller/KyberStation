@@ -18,9 +18,6 @@ export type SoundCategory =
   | 'ccend'
   | 'swingl'
   | 'swingh'
-  // Modern Proffie / Kyberphonic transition + alert categories. Detected by
-  // the parser so files surface in the manifest instead of the warnings list;
-  // playback wiring into BladeEngine state changes is deferred to v0.16+.
   | 'bgndrag'
   | 'enddrag'
   | 'bgnlock'
@@ -32,7 +29,11 @@ export type SoundCategory =
   | 'lb'
   | 'lowbatt'
   | 'color'
-  | 'ccchange';
+  | 'ccchange'
+  | 'preon'
+  | 'pstoff'
+  /** ProffieOS has no use for it, or KyberStation doesn't sort it. */
+  | 'other';
 
 export type FontFormat = 'proffie' | 'cfx' | 'plecter' | 'generic';
 

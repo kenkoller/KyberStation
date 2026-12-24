@@ -44,21 +44,12 @@ import bs58 from 'bs58';
 
 // ── Hoisted shared spy state ────────────────────────────────────────
 //
-// `useBladeStore` is imported by the hook as a module-level singleton.
-// We mock the module so its selector returns a stable spy `loadPreset`
-// each test can inspect. Tests that need a fresh spy reset the global
-// in `beforeEach`.
+// The real store, with `loadPreset` replaced by a spy each test can inspect.
 
 const mocks = vi.hoisted(() => ({
   loadPresetSpy: vi.fn(),
   toastErrorSpy: vi.fn(),
   toastSuccessSpy: vi.fn(),
-}));
-
-vi.mock('@/stores/bladeStore', () => ({
-  useBladeStore: (selector: (state: unknown) => unknown) => {
-    return selector({ loadPreset: mocks.loadPresetSpy });
-  },
 }));
 
 vi.mock('@/lib/toastManager', () => ({
@@ -80,6 +71,8 @@ vi.mock('@/lib/toastManager', () => ({
 // Import the hook AFTER mocks are declared (vi.mock hoists, but the
 // import order keeps intent clear).
 import { useSharedConfig } from '@/hooks/useSharedConfig';
+import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
+import { useHistoryStore } from '@/stores/historyStore';
 
 // ── Test helpers ────────────────────────────────────────────────────
 
@@ -170,6 +163,9 @@ function makeV2GlyphWithModulation(): string {
 // ── Lifecycle ──────────────────────────────────────────────────────
 
 beforeEach(() => {
+  localStorage.clear();
+  useBladeStore.setState({ ...useBladeStore.getInitialState(), loadPreset: mocks.loadPresetSpy }, true);
+  useHistoryStore.getState().clearHistory();
   mocks.loadPresetSpy.mockReset();
   mocks.toastErrorSpy.mockReset();
   mocks.toastSuccessSpy.mockReset();
@@ -186,7 +182,7 @@ afterEach(() => {
 // ── Tests ──────────────────────────────────────────────────────────
 
 describe('useSharedConfig — success toast labelling', () => {
-  it("uses payload.publicName when present (e.g. 'Loaded My Saber')", async () => {
+  it('uses payload.publicName when present', async () => {
     // Hand-build a payload with publicName set so we can verify the
     // toast prefers it over the blade name.
     const blade: BladeConfig = { ...CANONICAL_DEFAULT_CONFIG, name: 'InternalName' };
@@ -209,7 +205,7 @@ describe('useSharedConfig — success toast labelling', () => {
 
     await openAddress();
 
-    expect(mocks.toastSuccessSpy).toHaveBeenCalledWith('Loaded My Saber');
+    expect(mocks.toastSuccessSpy).toHaveBeenCalledWith('Opened "My Saber". Press Save to keep it in My blades.', 8000);
   });
 
   it("falls back to the first blade's name when publicName is null", async () => {
@@ -220,10 +216,10 @@ describe('useSharedConfig — success toast labelling', () => {
 
     await openAddress();
 
-    expect(mocks.toastSuccessSpy).toHaveBeenCalledWith('Loaded Test Saber');
+    expect(mocks.toastSuccessSpy).toHaveBeenCalledWith('Opened "Test Saber". Press Save to keep it in My blades.', 8000);
   });
 
-  it("uses the literal 'crystal' when neither publicName nor blade.name exist", async () => {
+  it("says 'a blade' when neither publicName nor blade.name exist", async () => {
     // Hand-build a payload with no publicName AND a blade missing name.
     const blade = { ...CANONICAL_DEFAULT_CONFIG } as BladeConfig & { name?: string };
     delete (blade as { name?: string }).name;
@@ -246,7 +242,7 @@ describe('useSharedConfig — success toast labelling', () => {
 
     await openAddress();
 
-    expect(mocks.toastSuccessSpy).toHaveBeenCalledWith('Loaded crystal');
+    expect(mocks.toastSuccessSpy).toHaveBeenCalledWith('Opened "a blade". Press Save to keep it in My blades.', 8000);
   });
 });
 
@@ -301,13 +297,8 @@ describe('useSharedConfig — error paths', () => {
 
     expect(mocks.loadPresetSpy).not.toHaveBeenCalled();
     expect(result.current.loaded).toBe(false);
-    expect(result.current.shareError).toBeTruthy();
-    // The hook reports the underlying parse error message.
-    expect(typeof result.current.shareError).toBe('string');
-    // The message says what is wrong with the link.
-    expect(mocks.toastErrorSpy).toHaveBeenCalledWith(
-      expect.stringMatching(/damaged or cut short/),
-    );
+    // The message says what is wrong with the link, and what to do.
+    expect(result.current.shareError).toMatch(/damaged or cut short. Ask for it again/);
   });
 
   it('surfaces a typed error for a version-mismatched glyph', async () => {
@@ -318,14 +309,29 @@ describe('useSharedConfig — error paths', () => {
 
     expect(mocks.loadPresetSpy).not.toHaveBeenCalled();
     expect(result.current.loaded).toBe(false);
-    // The error message comes from KyberGlyphVersionError, which mentions
-    // the version number explicitly.
-    expect(result.current.shareError).toBeTruthy();
-    expect(result.current.shareError).toMatch(/version/i);
-    // User-facing toast points at "newer version".
-    expect(mocks.toastErrorSpy).toHaveBeenCalledWith(
-      expect.stringMatching(/newer version/i),
+    expect(result.current.shareError).toMatch(/newer version of KyberStation/);
+  });
+});
+
+describe('useSharedConfig — for someone with a design and a saber of their own', () => {
+  const own: BladeConfig = { ...DEFAULT_CONFIG, name: 'My own', style: 'fire', ledCount: 128, stripType: 'dual-neo' };
+
+  it('fits the blade to their saber, and Undo still has their design', async () => {
+    useBladeStore.setState({ config: own });
+    setUrl(`?s=${makeV1Glyph({ name: 'From a friend', ledCount: 100 })}`);
+    await openAddress();
+    expect(mocks.loadPresetSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'From a friend', ledCount: 128, stripType: 'dual-neo' }),
     );
+    expect(mocks.toastSuccessSpy).toHaveBeenCalledWith(expect.stringMatching(/Undo brings back the one you had open/), 8000);
+    expect(useHistoryStore.getState().past.map((p) => p.snapshot)).toEqual([own]);
+  });
+
+  it('leaves the LED count alone for a new visitor', async () => {
+    setUrl(`?s=${makeV1Glyph({ ledCount: 100 })}`);
+    await openAddress();
+    expect(mocks.loadPresetSpy).toHaveBeenCalledWith(expect.objectContaining({ ledCount: 100 }));
+    expect(useHistoryStore.getState().past).toEqual([]);
   });
 });
 

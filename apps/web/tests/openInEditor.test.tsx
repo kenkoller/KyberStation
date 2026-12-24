@@ -5,6 +5,7 @@ import { ALL_PRESETS } from '@kyberstation/presets';
 import { useDesignAutosave } from '@/hooks/useDesignAutosave';
 import { openGalleryBlade, openOwnBlade } from '@/lib/openInEditor';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
+import { useHistoryStore } from '@/stores/historyStore';
 import { unlinkOpenPreset, useOpenPresetStore } from '@/stores/openPresetStore';
 
 const store = useBladeStore;
@@ -23,12 +24,13 @@ beforeEach(() => {
   localStorage.clear();
   unlinkOpenPreset();
   store.setState(store.getInitialState(), true);
+  useHistoryStore.getState().clearHistory();
 });
 
 it('a gallery blade is still open after the editor loads as a new page', () => {
   openGalleryBlade(VADER);
   arriveInEditor();
-  expect(store.getState().config).toMatchObject({ name: VADER.config.name, baseColor: VADER.config.baseColor });
+  expect(store.getState().config).toMatchObject({ name: 'Darth Vader', baseColor: VADER.config.baseColor });
 });
 
 it('it goes on the saber they have, also when that is only known from the last visit', () => {
@@ -40,7 +42,7 @@ it('it goes on the saber they have, also when that is only known from the last v
 
   openGalleryBlade(VADER);
   arriveInEditor();
-  expect(store.getState().config).toMatchObject({ name: VADER.config.name, ledCount: 97, stripType: 'dual-neo' });
+  expect(store.getState().config).toMatchObject({ name: 'Darth Vader', ledCount: 97, stripType: 'dual-neo' });
 });
 
 it('a saved blade comes back with its link, so Save updates it', () => {
@@ -52,4 +54,13 @@ it('a saved blade comes back with its link, so Save updates it', () => {
   openGalleryBlade(VADER);
   arriveInEditor();
   expect(useOpenPresetStore.getState().id).toBeNull();
+});
+
+it('Undo has the design of the last visit, which the gallery blade replaced', () => {
+  store.getState().loadPreset({ ...DEFAULT_CONFIG, name: 'My own' });
+  renderHook(() => useDesignAutosave()).unmount();
+  store.setState(store.getInitialState(), true);
+
+  openGalleryBlade(VADER);
+  expect(useHistoryStore.getState().past.map((step) => step.snapshot.name)).toEqual(['My own']);
 });

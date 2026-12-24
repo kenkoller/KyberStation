@@ -115,6 +115,7 @@ export function IgnitionRetractionColumnA({
               <button
                 key={tab.id}
                 role="tab"
+                data-help={`${tab.id}-list`}
                 aria-selected={isActive}
                 onClick={() => handleTabChange(tab.id)}
                 className={[

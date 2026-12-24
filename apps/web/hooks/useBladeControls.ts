@@ -7,17 +7,6 @@ import { useBladeStore } from '@/stores/bladeStore';
 
 type Audio = ReturnType<typeof useAudioEngine>;
 
-const EFFECT_SOUNDS: Record<string, (audio: Audio) => void> = {
-  clash: (a) => a.playClash(),
-  blast: (a) => a.playBlast(),
-  stab: (a) => a.playStab(),
-  lockup: (a) => a.playLockup(),
-  lightning: (a) => a.playClash(),
-  drag: (a) => a.playLockup(),
-  melt: (a) => a.playLockup(),
-  force: (a) => a.playSwing(),
-};
-
 /**
  * A blade engine with its sounds, lit shortly after it mounts. The returned
  * functions never change, so they can go to memoized components.
@@ -37,9 +26,17 @@ export function useBladeControls(audio: Audio) {
   const trigger = useCallback(
     (type: string, params?: { strength?: number }) => {
       triggerEffect(type, params);
-      EFFECT_SOUNDS[type]?.(audioRef.current);
+      audioRef.current.playEffect(type);
     },
     [triggerEffect],
+  );
+
+  const release = useCallback(
+    (type: string) => {
+      releaseEffect(type);
+      audioRef.current.releaseEffect(type);
+    },
+    [releaseEffect],
   );
 
   // The engine is new, so its blade is off whatever the store says.
@@ -51,5 +48,5 @@ export function useBladeControls(audio: Audio) {
     return () => clearTimeout(timer);
   }, [toggle]);
 
-  return { engineRef, toggle, trigger, release: releaseEffect };
+  return { engineRef, toggle, trigger, release };
 }

@@ -1,6 +1,6 @@
 # Ignitions and retractions
 
-The ignition is how the blade turns on, the retraction how it goes out. Choose both in **Advanced**, under **Design → Ignition & Retraction**. In **Simple** there is a shorter list under **Ignition**.
+The ignition is how the blade turns on, the retraction how it goes out. Choose both in **Advanced**, under **Design → Ignition & Retraction**. In **Simple** there is a shorter list of each under **On and off**.
 
 The [reference](https://kenkoller.github.io/KyberStation/docs#ignition) lists all of them with a line about each.
 

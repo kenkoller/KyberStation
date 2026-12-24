@@ -467,7 +467,7 @@ export default function AdvancedGuidePage() {
         <p>
           Two habits help. Make changes in KyberStation for as long as it can do what you want, and edit by hand last.
           And save a copy of the design before you edit, with <strong>Save</strong> above the blade, or with{' '}
-          <strong>Save as file</strong> on the <strong>config.h</strong> page.
+          <strong>Share</strong>, <strong>Save as file</strong>.
         </p>
         <p>
           If the exported code does not compile, or the saber shows something else than the preview, please{' '}

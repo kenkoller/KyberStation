@@ -81,6 +81,7 @@ export function ColorColumnA(): JSX.Element {
               <button
                 key={ch.key}
                 role="tab"
+                data-help="color-channel"
                 aria-selected={isActive}
                 onClick={() => setActiveChannel(ch.key)}
                 className={[
@@ -112,6 +113,7 @@ export function ColorColumnA(): JSX.Element {
       {/* Preset list — scrolls below the sticky tabs. */}
       <OptionList
         aria-label="Canon color presets"
+        data-help="color-preset"
         className="flex-1 min-h-0 overflow-y-auto"
       >
         {COLOR_PRESETS.map((preset) => {

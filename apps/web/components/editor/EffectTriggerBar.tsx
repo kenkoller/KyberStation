@@ -1,4 +1,5 @@
 'use client';
+import { effectHint } from '@/lib/keyboardShortcuts';
 import { useBladeStore } from '@/stores/bladeStore';
 
 const EFFECT_GROUPS = [
@@ -50,7 +51,7 @@ export function EffectTriggerBar({ onTrigger, vertical, compact }: EffectTrigger
                     ? 'bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-accent-border hover:bg-accent-dim active:scale-95'
                     : 'bg-bg-deep border-border-subtle text-text-muted cursor-not-allowed opacity-50'
                 }`}
-                title={`${effect.label} (${effect.key})`}
+                title={effectHint(effect.type)}
               >
                 {effect.label}
               </button>
@@ -80,7 +81,7 @@ export function EffectTriggerBar({ onTrigger, vertical, compact }: EffectTrigger
                     ? 'bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-accent-border hover:bg-accent-dim active:scale-95'
                     : 'bg-bg-deep border-border-subtle text-text-muted cursor-not-allowed opacity-50'
                 }`}
-                title={`${effect.label} (${effect.key})`}
+                title={effectHint(effect.type)}
               >
                 {effect.key}
               </button>
@@ -110,7 +111,7 @@ export function EffectTriggerBar({ onTrigger, vertical, compact }: EffectTrigger
                   : 'bg-bg-deep border-border-subtle text-text-muted cursor-not-allowed opacity-50'
               }`}
               style={{ transition: 'transform 0.1s ease, color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease' }}
-              title={`${effect.label} (${effect.key})`}
+              title={effectHint(effect.type)}
             >
               <span className="block leading-tight">{effect.label}</span>
               <span className="block text-ui-xs text-text-muted mt-0.5">{effect.key}</span>

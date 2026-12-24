@@ -55,7 +55,7 @@ function OtherBladesLook({ staff }: { staff: boolean }) {
   const change = (part: OtherBlades) => updateConfig({ otherBlades: { ...otherBlades, ...part } });
   const start = afterMain ? 'after' : delayMs ? 'later' : 'together';
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" data-help="other-blades">
       <p className="text-ui-xs text-text-muted">In this design, {staff ? 'the second blade' : 'the side blades'}:</p>
       <div className="grid grid-cols-2 gap-3">
         <ColorOrSame label={staff ? 'Color of the second blade' : 'Color of the side blades'} same="Same as the main blade" color={color} start={baseColor} onPick={(next) => change({ color: next })} />
@@ -121,7 +121,7 @@ export function LayoutPart() {
             )}
           </div>
           {wires.length > 0 && (
-            <details className="text-ui-sm">
+            <details className="text-ui-sm" data-help="wires">
               <summary className="min-h-[28px] cursor-pointer text-text-secondary">Wires on the board</summary>
               <div className="mt-2 space-y-2">
                 <p className="text-ui-xs text-text-muted">

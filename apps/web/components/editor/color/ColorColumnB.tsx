@@ -380,6 +380,7 @@ export function ColorColumnB(): JSX.Element {
                   setColor(effectiveChannel, rgb);
                 }}
                 aria-label={`Color picker: ${channelLabel}`}
+                data-help="color-picker"
                 className="touch-target w-6 h-6 rounded cursor-pointer border border-border-subtle bg-transparent"
               />
               <input
@@ -579,6 +580,7 @@ export function ColorColumnB(): JSX.Element {
                       key={i}
                       onClick={() => setColor(effectiveChannel, hc)}
                       className="touch-target group relative"
+                      data-help="color-match"
                       aria-label={`Use ${getSaberColorName(hc.r, hc.g, hc.b)} for ${channelLabel}`}
                       title={getSaberColorName(hc.r, hc.g, hc.b)}
                     >
@@ -610,7 +612,7 @@ export function ColorColumnB(): JSX.Element {
               Colors that stand out
               <HelpTooltip about="Colors that stand out" text="A flash in nearly the same color as the blade is hard to see. These two are picked to show up against yours." />
             </h3>
-            <div className="flex gap-2">
+            <div className="flex gap-2" data-help="color-stand-out">
               <button
                 onClick={() => {
                   const clash = suggestClashColor(activeColor);
@@ -662,7 +664,7 @@ export function ColorColumnB(): JSX.Element {
             {config.style === 'gradient' ? (
               <GradientEditorPanel persistKey="ColorColumnB.gradient" />
             ) : (
-              <div className="flex flex-wrap items-center gap-2 text-ui-sm text-text-secondary">
+              <div data-help="use-gradient" className="flex flex-wrap items-center gap-2 text-ui-sm text-text-secondary">
                 <span>Your blade style shows one color. The style Gradient fades between several.</span>
                 <Button onClick={() => updateConfig({ style: 'gradient' })}>Use Gradient</Button>
               </div>

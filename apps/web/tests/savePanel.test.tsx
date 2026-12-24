@@ -51,7 +51,7 @@ describe('the save panel', () => {
     expect(presets()).toMatchObject([
       { name: 'Mine', description: 'For dueling', tags: ['red', 'dueling'], config: { name: 'Mine' } },
     ]);
-    await waitFor(() => expect(success).toHaveBeenCalledWith('Saved "Mine"'));
+    await waitFor(() => expect(success).toHaveBeenCalledWith('Saved "Mine" to My blades'));
   });
 
   it('Save updates the preset that was opened', () => {

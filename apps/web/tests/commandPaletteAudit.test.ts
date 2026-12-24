@@ -73,32 +73,32 @@ function buildAuditedCommands(env: MockEnv): Command[] {
   };
   const out: Command[] = [
     // NAVIGATE
-    { id: 'nav:gallery',             group: 'NAVIGATE', title: 'Go to Gallery',              icon: '⚒', run: () => env.router.push('/gallery') },
+    { id: 'nav:gallery',             group: 'Pages', title: 'Go to Gallery',              icon: '⚒', run: () => env.router.push('/gallery') },
     ...sectionCommands(goToSection, (key) => key),
 
     // EFFECTS (subset for the audit smoke test)
-    { id: 'audition:ignite', group: 'EFFECTS', title: 'Turn the blade on or off', icon: '▶', run: env.toggleWithAudio },
-    { id: 'audition:clash',  group: 'EFFECTS', title: 'Clash',           icon: '▶', run: () => env.handleEffectCommand('clash') },
-    { id: 'audition:lockup', group: 'EFFECTS', title: 'Lockup',             icon: '▶', run: () => env.handleEffectCommand('lockup') },
+    { id: 'audition:ignite', group: 'Effects', title: 'Turn the blade on or off', icon: '▶', run: env.toggleWithAudio },
+    { id: 'audition:clash',  group: 'Effects', title: 'Clash',           icon: '▶', run: () => env.handleEffectCommand('clash') },
+    { id: 'audition:lockup', group: 'Effects', title: 'Lockup',             icon: '▶', run: () => env.handleEffectCommand('lockup') },
 
     // EDIT
-    { id: 'edit:save-preset',  group: 'EDIT', title: 'Save this design', icon: '⭐', run: env.handleSavePreset },
-    { id: 'edit:add-to-queue', group: 'EDIT', title: 'Add to queue',           icon: '📌', run: env.handleAddToQueue },
-    { id: 'edit:surprise-me',  group: 'EDIT', title: 'Surprise me',            icon: '✨', run: env.handleSurpriseMe },
+    { id: 'edit:save-preset',  group: 'Your design', title: 'Save this design', icon: '⭐', run: env.handleSavePreset },
+    { id: 'edit:add-to-queue', group: 'Your design', title: 'Add to queue',           icon: '📌', run: env.handleAddToQueue },
+    { id: 'edit:surprise-me',  group: 'Your design', title: 'Surprise me',            icon: '✨', run: env.handleSurpriseMe },
 
     // TOGGLE
-    { id: 'toggle:pause',          group: 'TOGGLE', title: 'Pause or go on',                                                          icon: '⏸', run: () => env.togglePause('full') },
-    { id: 'toggle:reduce-bloom',   group: 'TOGGLE', title: env.reduceBloom ? 'Full glow' : 'Less glow',         icon: '·', run: () => env.setReduceBloom(!env.reduceBloom) },
-    { id: 'toggle:reduce-motion',  group: 'TOGGLE', title: env.reducedMotion ? 'All motion on screen' : 'Less motion on screen',  icon: '·', run: () => env.setReducedMotion(!env.reducedMotion) },
+    { id: 'toggle:pause',          group: 'Screen', title: 'Pause or go on',                                                          icon: '⏸', run: () => env.togglePause('full') },
+    { id: 'toggle:reduce-bloom',   group: 'Screen', title: env.reduceBloom ? 'Full glow' : 'Less glow',         icon: '·', run: () => env.setReduceBloom(!env.reduceBloom) },
+    { id: 'toggle:reduce-motion',  group: 'Screen', title: env.reducedMotion ? 'All motion on screen' : 'Less motion on screen',  icon: '·', run: () => env.setReducedMotion(!env.reducedMotion) },
 
     // VIEW
-    { id: 'view:toggle-fx-compare', group: 'VIEW', title: 'Effects side by side', icon: '·', run: env.toggleEffectComparison },
-    { id: 'view:mute-audio',        group: 'VIEW', title: 'Sound on or off',           icon: '·', run: env.toggleSoundMute },
-    { id: 'view:settings',          group: 'VIEW', title: 'Open Settings',               icon: '·', run: () => env.setShowSettings(true) },
-    { id: 'view:help',              group: 'VIEW', title: 'Keyboard shortcuts',     icon: '·', run: env.openShortcutsHelp },
+    { id: 'view:toggle-fx-compare', group: 'View and help', title: 'Effects side by side', icon: '·', run: env.toggleEffectComparison },
+    { id: 'view:mute-audio',        group: 'View and help', title: 'Sound on or off',           icon: '·', run: env.toggleSoundMute },
+    { id: 'view:settings',          group: 'View and help', title: 'Open Settings',               icon: '·', run: () => env.setShowSettings(true) },
+    { id: 'view:help',              group: 'View and help', title: 'Keyboard shortcuts',     icon: '·', run: env.openShortcutsHelp },
 
     // WIZARD
-    { id: 'wizard:open', group: 'WIZARD', title: 'Open Saber Wizard', icon: '✦', run: () => env.setShowWizard(true) },
+    { id: 'wizard:open', group: 'A new blade', title: 'Open Saber Wizard', icon: '✦', run: () => env.setShowWizard(true) },
   ];
   return out;
 }
@@ -154,7 +154,7 @@ describe('command palette — audit completeness', () => {
   it('registers every NAVIGATE command for every editor section', () => {
     const env = makeMockEnv();
     const cmds = buildAuditedCommands(env);
-    const navIds = cmds.filter((c) => c.group === 'NAVIGATE').map((c) => c.id);
+    const navIds = cmds.filter((c) => c.group === 'Pages').map((c) => c.id);
     for (const id of EXPECTED_NAV_IDS) {
       expect(navIds).toContain(id);
     }
@@ -163,14 +163,14 @@ describe('command palette — audit completeness', () => {
   it('registers EDIT commands (save preset, add to queue, surprise me)', () => {
     const env = makeMockEnv();
     const cmds = buildAuditedCommands(env);
-    const editIds = cmds.filter((c) => c.group === 'EDIT').map((c) => c.id);
+    const editIds = cmds.filter((c) => c.group === 'Your design').map((c) => c.id);
     expect(editIds.sort()).toEqual([...EXPECTED_EDIT_IDS].sort());
   });
 
   it('registers TOGGLE commands (pause + reduceBloom + reducedMotion)', () => {
     const env = makeMockEnv();
     const cmds = buildAuditedCommands(env);
-    const toggleIds = cmds.filter((c) => c.group === 'TOGGLE').map((c) => c.id);
+    const toggleIds = cmds.filter((c) => c.group === 'Screen').map((c) => c.id);
     expect(toggleIds.sort()).toEqual([...EXPECTED_TOGGLE_IDS].sort());
   });
 
@@ -290,7 +290,7 @@ describe('command palette — store registration round-trip', () => {
     });
     const groupNames = groups.map((g) => g.group).sort();
     // 5 distinct groups in the audited surface.
-    expect(groupNames).toEqual(['EFFECTS', 'EDIT', 'NAVIGATE', 'TOGGLE', 'VIEW', 'WIZARD'].sort());
+    expect(groupNames).toEqual(['Effects', 'Your design', 'Pages', 'Screen', 'View and help', 'A new blade'].sort());
   });
 
   it('typing "save" surfaces the EDIT.save-preset command', () => {

@@ -9,6 +9,7 @@ import { useUIStore } from '@/stores/uiStore';
 import { getModulatableParameters } from '@/lib/parameterGroups';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { useAudioFontStore } from '@/stores/audioFontStore';
+import { showTransition } from '@/lib/showTransition';
 import { soundLengths } from '@/lib/soundLengths';
 import { applyEngineRenderPlan, planEngineRender } from '@/lib/engineRenderMode';
 import { previewConfig } from '@/lib/liveCode';
@@ -49,7 +50,7 @@ export function useBladeEngine() {
   const motionSim = useBladeStore((s) => s.motionSim);
   const hardwarePreview = useUIStore((s) => s.hardwarePreview);
   const { boardId } = useBoardProfile();
-  const fontSounds = useAudioFontStore((s) => s.buffers);
+  const fontSounds = useAudioFontStore((s) => s.sounds);
 
   // Track previous ignition/retraction/style to detect changes
   const prevIgnitionRef = useRef(shown.ignition);
@@ -214,11 +215,10 @@ export function useBladeEngine() {
     prevRetractionRef.current = shown.retraction;
     prevStyleRef.current = config.style;
 
-    // If ignition or retraction style changed while blade is on, replay ignition
-    // so the user immediately sees the new animation
-    if ((ignitionChanged || retractionChanged) && useBladeStore.getState().isOn) {
-      engine.replayIgnition(previewConfig(useBladeStore.getState().config));
-    }
+    // Show the new one at once while the blade is on.
+    if (!useBladeStore.getState().isOn) return;
+    if (ignitionChanged) engine.replayIgnition(previewConfig(useBladeStore.getState().config));
+    else if (retractionChanged) showTransition('retraction');
 
     // Style changes are picked up automatically by renderSegment reading config.style,
     // no replay needed — the next frame will use the new style.

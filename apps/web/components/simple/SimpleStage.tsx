@@ -172,6 +172,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         ref={canvasRef}
         role="img"
         aria-label={`Your blade: ${name ?? 'My blade'}`}
+        data-help="stage"
         className={styles.canvas}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

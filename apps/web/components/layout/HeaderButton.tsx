@@ -48,6 +48,11 @@ const VARIANT_CLASSES: Record<HeaderButtonVariant, string> = {
   ].join(' '),
 };
 
+/** The same look for a link, or a button that isn't a HeaderButton. */
+export function headerButtonClasses(variant: HeaderButtonVariant = 'default'): string {
+  return `${BASE_CLASSES} ${VARIANT_CLASSES[variant]} px-2`;
+}
+
 export const HeaderButton = forwardRef<HTMLButtonElement, HeaderButtonProps>(
   function HeaderButton({ variant = 'default', iconOnly, className, ...props }, ref) {
     const padding = iconOnly ? 'px-1.5' : 'px-2';

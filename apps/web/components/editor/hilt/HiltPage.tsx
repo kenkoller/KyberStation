@@ -63,8 +63,8 @@ export function HiltPage() {
         ? <Builder key={own.id} hilt={own} onUse={use} />
         : (
           <div className="flex flex-wrap items-center gap-2">
-            <Button onClick={() => use(add(hilt, `My ${hilt.displayName}`))}>Change this hilt</Button>
-            <Button onClick={() => use(add(surpriseHilt(), 'My hilt'))}>Surprise me</Button>
+            <Button help="hilt-change" onClick={() => use(add(hilt, `My ${hilt.displayName}`))}>Change this hilt</Button>
+            <Button help="hilt-surprise" onClick={() => use(add(surpriseHilt(), 'My hilt'))}>Surprise me</Button>
             <span className="text-ui-sm text-text-secondary">Both make a hilt of your own, and this one stays as it is.</span>
           </div>
         )}
@@ -103,7 +103,7 @@ function Builder({ hilt, onUse }: { hilt: OwnHilt; onUse: (id: string) => void }
         <NameField name={hilt.displayName} onName={(name) => rename(id, name)} />
         <Button onClick={() => undo(id)} disabled={!canUndo}>Undo</Button>
         <Button onClick={() => redo(id)} disabled={!canRedo}>Redo</Button>
-        <Button onClick={() => change(id, { width: undefined, ...surpriseHilt() })}>Surprise me</Button>
+        <Button help="hilt-surprise" onClick={() => change(id, { width: undefined, ...surpriseHilt() })}>Surprise me</Button>
         <Button onClick={() => onUse(add(hilt, hilt.displayName))}>Duplicate</Button>
         <Button onClick={discard}>Delete</Button>
       </div>

@@ -12,10 +12,10 @@ interface SimpleActionsProps {
 
 const REST = { swing: 0, angle: 50, twist: 50 };
 const MOTIONS = {
-  'Point down': { move: { angle: 0 }, ms: 3000 },
-  Swing: { move: { swing: 100 }, ms: 700 },
-  Tilt: { move: { angle: 100 }, ms: 1600 },
-  Twist: { move: { twist: 100 }, ms: 1200 },
+  'Point down': { move: { angle: 0 }, ms: 3000, help: 'point-down' },
+  Swing: { move: { swing: 100 }, ms: 700, help: 'swing' },
+  Tilt: { move: { angle: 100 }, ms: 1600, help: 'tilt' },
+  Twist: { move: { twist: 100 }, ms: 1200, help: 'twist' },
 };
 
 /** Blades that do something special when they point straight down. */
@@ -70,26 +70,26 @@ export const SimpleActions = memo(function SimpleActions({ toggle, trigger, rele
 
   return (
     <div className={styles.actions} role="group" aria-label="Try your blade">
-      <button type="button" className={styles.power} onClick={toggle}>
+      <button type="button" className={styles.power} data-help="ignite" onClick={toggle}>
         {isOn ? 'Turn off' : 'Ignite'}
       </button>
       {style === 'twoSpells' &&
         SPELLS.map(({ id, label }) => (
-          <button key={id} type="button" onClick={() => { light(); useBladeStore.getState().castAbility(id); }}>
+          <button key={id} type="button" data-help="spell" onClick={() => { light(); useBladeStore.getState().castAbility(id); }}>
             {label}
           </button>
         ))}
       {(Object.keys(MOTIONS) as Array<keyof typeof MOTIONS>)
         .filter((name) => name !== 'Point down' || POINTS_DOWN.includes(style))
         .map((name) => (
-          <button key={name} type="button" onClick={() => move(name)}>
+          <button key={name} type="button" data-help={MOTIONS[name].help} onClick={() => move(name)}>
             {name}
           </button>
         ))}
-      <button type="button" onClick={() => { light(); trigger('clash'); }}>
+      <button type="button" data-help="clash" onClick={() => { light(); trigger('clash'); }}>
         Clash
       </button>
-      <button type="button" onClick={() => { light(); trigger('blast'); }}>
+      <button type="button" data-help="blast" onClick={() => { light(); trigger('blast'); }}>
         Blast
       </button>
       <button

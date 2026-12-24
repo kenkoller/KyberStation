@@ -8,7 +8,7 @@ import { useAudioFontStore } from '@/stores/audioFontStore';
 import { useFontExtrasStore } from '@/stores/fontExtrasStore';
 
 const open = (...names: string[]) =>
-  useAudioFontStore.getState().setFont('Graflex', parseFileList(names.map((name) => new File([], name))), new Map(), []);
+  useAudioFontStore.getState().setFont('Graflex', parseFileList(names.map((name) => new File([], name))), [], []);
 const tuned = () => useFontExtrasStore.getState().fonts.graflex?.tuned ?? {};
 const saved = async () =>
   (await fontFolderFiles(Object.values(useFontExtrasStore.getState().fonts))).map((f) => new TextDecoder().decode(f.content)).join('');

@@ -88,6 +88,7 @@ export const BLADE_CONTROL_SHORTCUTS: readonly BladeControlShortcut[] = [
  * the event handlers live in their own feature hooks.
  */
 export const EDITOR_SHORTCUTS: readonly BladeControlShortcut[] = [
+  { key: 'H',     label: 'Help',                 description: 'Point at anything to see what it is for. Press again to stop' },
   { key: '?',     label: 'Keyboard shortcuts',   description: 'Show this list' },
   { key: 'F1',    label: 'Keyboard shortcuts',   description: 'The same list' },
   { key: 'Esc',   label: 'Exit fullscreen / close modal' },
@@ -99,7 +100,7 @@ export const EDITOR_SHORTCUTS: readonly BladeControlShortcut[] = [
   { key: '\u23183',        label: 'Audio',            description: 'Open the Audio page' },
   { key: '\u23184',        label: 'Export',           description: 'Open the Export page' },
   { key: '\u23185',        label: 'All states',       description: 'Show the blade in all its states at once: off, lighting up, hit and so on' },
-  { key: '\u2318K',        label: 'Command palette',  description: 'Type a few letters to find any page, effect or theme' },
+  { key: '\u2318K',        label: 'Find anything',    description: 'Type a few letters to find any page, effect or theme' },
   { key: '\u2318Z',        label: 'Undo' },
   { key: '\u2318\u21E7Z',  label: 'Redo' },
 ] as const;

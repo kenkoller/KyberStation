@@ -18,7 +18,7 @@ function ButtonMap({ prop }: { prop: PropFile }) {
       <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
         <h3 className="text-ui-sm text-text-primary font-semibold">What the buttons do</h3>
         {prop.actions[1] ? (
-          <div className="flex gap-1" role="group" aria-label="Buttons on the saber">
+          <div className="flex gap-1" role="group" aria-label="Buttons on the saber" data-help="number-of-buttons">
             {([2, 1] as const).map((n) => (
               <button
                 key={n}

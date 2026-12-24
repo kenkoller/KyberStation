@@ -178,7 +178,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div role="group" aria-label="What do you have?">
+      <div role="group" aria-label="What do you have?" data-help="which-saber">
         <h3 className="text-ui-lg font-semibold text-text-primary mb-2">What do you have?</h3>
         <div className="flex flex-wrap gap-2">
           {[...(known === 'mine' ? [{ id: known, name: profile?.name ?? 'My saber' }] : []), ...ALL_SABERS].map((s) => (
@@ -241,7 +241,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
       )}
 
       <details className="group">
-        <summary className="min-h-11 inline-flex items-center cursor-pointer text-ui-base text-text-primary underline underline-offset-4">
+        <summary data-help="export-other" className="min-h-11 inline-flex items-center cursor-pointer text-ui-base text-text-primary underline underline-offset-4">
           Other ways
         </summary>
         <ul className="mt-1 divide-y divide-border-subtle border-y border-border-subtle">

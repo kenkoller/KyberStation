@@ -1,45 +1,16 @@
 'use client';
 
-// ─── AudioColumnB — Sidebar A/B v2 Phase 4d ────────────────────────────
-//
-// Deep editor for whichever font is loaded in Column A. Keeps EVERY
-// surface the legacy `AudioPanel` (= `SoundFontPanel` + `TimelinePanel`
-// inside `ReorderableSections`) renders today, just reshaped into the
-// A/B form factor:
-//
-//   - Sticky header — font name + manifest summary + clear button.
-//   - Sub-tab bar — Events / EQ-Effects / Effect Presets / Sequencer.
-//     The first three mirror the legacy SoundFontPanel sub-tabs (the
-//     "Library" sub-tab was rolled into Column A; the user-facing
-//     library directory chooser is surfaced in the Events sub-tab so
-//     users without a library configured can still set one from here).
-//   - Events — drag-drop import + import progress + manifest table +
-//     11 sound-event triggers + library-folder picker for first-run.
-//   - EQ / Effects — 3-band EQ + 8 effect knobs + master volume.
-//   - Effect Presets — 6 one-click chains + active-effects summary.
-//   - Sequencer — the legacy TimelinePanel, mounted whole.
-//
-// What's NOT here vs. legacy:
-//   - The "Library" sub-tab body — Column A is the canonical font list
-//     surface in the A/B layout. The folder-picker control + "scan
-//     status" lift to the Events sub-tab when the user hasn't set a
-//     library yet (so first-run flow still works from Column B alone).
-//
-// Per `docs/SIDEBAR_AB_LAYOUT_v2_DESIGN.md` §4.8 — Column B = "Selected
-// font's preview + EQ/effects mixer".
+// The open sound font: its sounds, how it swings, and effects for listening here.
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import { useBladeStore } from '@/stores/bladeStore';
-import { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useAudioMixerStore } from '@/stores/audioMixerStore';
 import type { MixerValues } from '@/stores/audioMixerStore';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { TimelinePanel } from '@/components/editor/TimelinePanel';
 import { scoreFontForConfig, pairingLabel } from '@/lib/fontPairing';
-import { useMemo } from 'react';
 import {
-  SOUND_EVENTS,
   MIXER_CONTROLS,
   EFFECT_PRESETS,
   AUDIO_SUBTABS,
@@ -47,23 +18,18 @@ import {
   PREVIEW_ONLY_EFFECTS,
   type AudioSubTab,
 } from './audioCatalog';
+import { FontSounds } from './FontSounds';
 import { SwingTuning } from './SwingTuning';
+import { FontChooser } from '@/components/shared/FontChooser';
 
 // ─── Component ─────────────────────────────────────────────────────────
 
 export function AudioColumnB(): JSX.Element {
   const [activeSubTab, setActiveSubTab] = useState<AudioSubTab>(DEFAULT_AUDIO_SUBTAB);
-  const [playingEvent, setPlayingEvent] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Audio engine + font store wiring (mirrors legacy SoundFontPanel).
-  const audio = useAudioEngine();
   const fontName = useAudioFontStore((s) => s.fontName);
   const manifest = useAudioFontStore((s) => s.manifest);
-  const isLoading = useAudioFontStore((s) => s.isLoading);
-  const loadProgress = useAudioFontStore((s) => s.loadProgress);
   const warnings = useAudioFontStore((s) => s.warnings);
-  const buffers = useAudioFontStore((s) => s.buffers);
   const clearFont = useAudioFontStore((s) => s.clearFont);
   const libraryHandle = useAudioFontStore((s) => s.libraryHandle);
   const setLibraryHandle = useAudioFontStore((s) => s.setLibraryHandle);
@@ -93,30 +59,8 @@ export function AudioColumnB(): JSX.Element {
   ]);
   const pairing = pairingLabel(pairingScore);
 
-  // ─── Import handlers (drag-drop folder + folder picker) ─────────────
-
   const hasFileSystemAccess =
     typeof window !== 'undefined' && 'showDirectoryPicker' in window;
-
-  const handleFontImport = useCallback(
-    async (files: FileList | null) => {
-      if (!files || files.length === 0) return;
-      await audio.loadFont(files);
-    },
-    [audio],
-  );
-
-  const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      handleFontImport(e.dataTransfer.files);
-    },
-    [handleFontImport],
-  );
-
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-  }, []);
 
   const handlePickLibrary = useCallback(async () => {
     if (!hasFileSystemAccess) return;
@@ -135,32 +79,36 @@ export function AudioColumnB(): JSX.Element {
     }
   }, [hasFileSystemAccess, setLibraryHandle]);
 
-  // ─── Event playback handler ────────────────────────────────────────
-
-  const handlePlayEvent = useCallback(
-    (eventId: string) => {
-      if (playingEvent === eventId) {
-        if (eventId === 'hum') audio.stopHum();
-        setPlayingEvent(null);
-        return;
-      }
-      const played = audio.playEvent(eventId);
-      if (played) {
-        setPlayingEvent(eventId);
-        const event = SOUND_EVENTS.find((e) => e.id === eventId);
-        if (event && !event.loop) {
-          setTimeout(() => setPlayingEvent(null), 2000);
-        }
-      }
-    },
-    [playingEvent, audio],
-  );
-
   const handleMixerChange = useCallback(
     (id: keyof MixerValues, value: number) => {
       setMixerValue(id, value);
     },
     [setMixerValue],
+  );
+
+  const chooser = (
+    <div className="space-y-3">
+      <FontChooser key={fontName} />
+      {!libraryHandle && hasFileSystemAccess && (
+        <div className="flex flex-wrap items-center gap-2 text-ui-sm text-text-secondary">
+          <span>Do you have many fonts?</span>
+          <button
+            type="button"
+            onClick={handlePickLibrary}
+            className="min-h-[28px] rounded-interactive border border-border-subtle px-2.5 text-text-secondary transition-colors hover:text-text-primary"
+          >
+            Keep them all in the list
+          </button>
+          <HelpTooltip about="your font folder" text="Choose the folder that holds your sound fonts, one folder each. KyberStation looks through them, says which are complete, and lists them on this page. Your browser remembers the folder. The files stay on your computer." />
+        </div>
+      )}
+      {!libraryHandle && !hasFileSystemAccess && (
+        <p className="text-ui-xs text-text-secondary">
+          Chrome and Edge on a computer can also keep a whole folder of fonts in the list. In Brave, turn on{' '}
+          <code className="font-mono">brave://flags/#file-system-access-api</code> first.
+        </p>
+      )}
+    </div>
   );
 
   // ─── Render ────────────────────────────────────────────────────────
@@ -223,6 +171,7 @@ export function AudioColumnB(): JSX.Element {
               <button
                 key={tab.id}
                 role="tab"
+                data-help={tab.help}
                 aria-selected={isActive}
                 onClick={() => setActiveSubTab(tab.id)}
                 className={[
@@ -248,96 +197,6 @@ export function AudioColumnB(): JSX.Element {
         {/* ── Events ──────────────────────────────────────────────── */}
         {activeSubTab === 'events' && (
           <div className="space-y-4">
-            {/* Drag-drop import dropzone. */}
-            <div
-              onDrop={handleDrop}
-              onDragOver={handleDragOver}
-              onClick={() => !isLoading && fileInputRef.current?.click()}
-              className={[
-                'border-2 border-dashed rounded-panel p-4 text-center transition-colors cursor-pointer',
-                isLoading
-                  ? 'border-accent/50 bg-accent-dim/10'
-                  : 'border-border-subtle hover:border-accent/50',
-              ].join(' ')}
-            >
-              <input
-                ref={fileInputRef}
-                type="file"
-                // @ts-expect-error - webkitdirectory is a non-standard attribute
-                webkitdirectory=""
-                multiple
-                className="hidden"
-                aria-label="Import sound font folder"
-                onChange={(e) => handleFontImport(e.target.files)}
-              />
-              <div className="text-text-muted text-ui-xs">
-                {isLoading ? (
-                  <div className="space-y-2">
-                    <span className="text-accent">Decoding audio files...</span>
-                    <div
-                      className="w-full bg-bg-deep rounded-full h-1.5 overflow-hidden"
-                      role="progressbar"
-                      aria-valuenow={Math.round(loadProgress * 100)}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-label="Audio decoding progress"
-                    >
-                      <div
-                        className="bg-accent h-full transition-all duration-200 rounded-full"
-                        style={{ width: `${Math.round(loadProgress * 100)}%` }}
-                      />
-                    </div>
-                    <span className="text-text-muted text-ui-sm">
-                      {Math.round(loadProgress * 100)}%
-                    </span>
-                  </div>
-                ) : (
-                  'Drop font folder here or click to browse'
-                )}
-              </div>
-            </div>
-
-            {/* Library directory picker — surfaced from Column A's
-                first-run flow. Hidden when a library is already set;
-                Column A's "Library:" indicator covers the post-set
-                state, and the Events tab is the right place for the
-                "I haven't set this up yet" call to action. */}
-            {!libraryHandle && hasFileSystemAccess && (
-              <div className="border-2 border-dashed border-border-subtle rounded-panel p-3 text-center">
-                <div className="text-ui-xs text-text-muted mb-2 flex items-center justify-center gap-1">
-                  Or choose the folder that holds all your fonts, and they appear in the list.
-                </div>
-                <div className="inline-flex items-center gap-1.5">
-                  <button
-                    onClick={handlePickLibrary}
-                    className="px-3 py-1.5 rounded border border-accent bg-accent-dim/20 text-accent text-ui-xs font-medium hover:bg-accent-dim/40 transition-colors"
-                  >
-                    Choose my font folder
-                  </button>
-                  <HelpTooltip about="your font folder" text="The folder that holds your sound fonts, one folder each. KyberStation looks through them and says which are complete. Your browser remembers the folder. The files stay on your computer." />
-                </div>
-              </div>
-            )}
-            {!hasFileSystemAccess && !libraryHandle && (
-              <div
-                className="rounded-panel p-3 text-ui-sm border space-y-1.5"
-                style={{
-                  background: 'rgb(var(--status-warn) / 0.1)',
-                  borderColor: 'rgb(var(--status-warn) / 0.3)',
-                  color: 'rgb(var(--status-warn) / 0.85)',
-                }}
-              >
-                <p>
-                  This browser can&rsquo;t open your whole font folder at once. Chrome and Edge on a computer can. In
-                  Brave, turn on{' '}
-                  <code className="font-mono px-1 py-0.5 rounded bg-bg-deep/60 text-ui-xs">
-                    brave://flags/#file-system-access-api
-                  </code>{' '}
-                  first. You can still open one font at a time above.
-                </p>
-              </div>
-            )}
-
             {/* Decode warnings. */}
             {warnings.length > 0 && (
               <div
@@ -375,90 +234,15 @@ export function AudioColumnB(): JSX.Element {
               </div>
             )}
 
-            {/* Font manifest. */}
-            {manifest && (
-              <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle">
-                <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2">
-                  Font Contents
-                </h4>
-                <div className="grid grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-3 gap-1.5 text-ui-sm font-mono">
-                  {Object.entries(manifest.categories)
-                    .filter(([, count]) => count > 0)
-                    .sort(([, a], [, b]) => b - a)
-                    .map(([category, count]) => {
-                      const hasBuffers = (buffers.get(category)?.length ?? 0) > 0;
-                      return (
-                        <div
-                          key={category}
-                          className={[
-                            'flex items-center justify-between rounded px-2 py-1',
-                            hasBuffers ? 'bg-bg-deep' : 'bg-bg-deep opacity-50',
-                          ].join(' ')}
-                        >
-                          <span className="text-text-secondary">{category}</span>
-                          <span
-                            className={hasBuffers ? '' : 'text-text-muted'}
-                            style={
-                              hasBuffers ? { color: 'rgb(var(--status-ok))' } : undefined
-                            }
-                          >
-                            {count}
-                          </span>
-                        </div>
-                      );
-                    })}
-                </div>
-              </div>
+            {fontName && <FontSounds onSwings={() => setActiveSubTab('swing')} />}
+            {fontName ? (
+              <details className="rounded-panel border border-border-subtle bg-bg-surface p-3">
+                <summary className="min-h-[24px] cursor-pointer text-ui-sm font-semibold text-text-primary">Open another font</summary>
+                <div className="mt-2">{chooser}</div>
+              </details>
+            ) : (
+              chooser
             )}
-
-            {/* Sound events. */}
-            <div>
-              <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
-                Sound Events
-                <HelpTooltip about="Sound Events" text="What the saber plays, and when. Press one to hear it from the open font. The gray ones have no sound file in this font." />
-              </h4>
-              <div className="grid grid-cols-2 gap-1.5">
-                {SOUND_EVENTS.map((event) => {
-                  const isPlaying = playingEvent === event.id;
-                  const hasSound = (buffers.get(event.id)?.length ?? 0) > 0;
-                  return (
-                    <button
-                      key={event.id}
-                      onClick={() => handlePlayEvent(event.id)}
-                      disabled={!hasSound}
-                      aria-label={
-                        isPlaying ? `Stop ${event.label}` : `Play ${event.label}`
-                      }
-                      className={[
-                        'flex items-center gap-2 px-2 py-1.5 rounded text-ui-sm border transition-colors',
-                        isPlaying
-                          ? ''
-                          : hasSound
-                            ? 'border-border-subtle bg-bg-surface text-text-secondary hover:border-accent'
-                            : 'border-border-subtle bg-bg-deep text-text-muted opacity-40 cursor-not-allowed',
-                      ].join(' ')}
-                      style={
-                        isPlaying
-                          ? {
-                              color: 'rgb(var(--status-ok))',
-                              background: 'rgb(var(--status-ok) / 0.18)',
-                              borderColor: 'rgb(var(--status-ok) / 0.5)',
-                            }
-                          : undefined
-                      }
-                    >
-                      <span className="text-ui-md" aria-hidden="true">
-                        {isPlaying ? '■' : '▶'}
-                      </span>
-                      <span>{event.label}</span>
-                      {event.loop && (
-                        <span className="text-text-muted text-ui-xs">LOOP</span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
           </div>
         )}
 

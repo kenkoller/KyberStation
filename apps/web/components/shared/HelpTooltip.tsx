@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useHelpStore } from '@/stores/helpStore';
 import { HelpBubble, hasKeyboardFocus, type HelpSide } from './HelpBubble';
 
 interface HelpTooltipProps {
@@ -31,6 +32,8 @@ export function HelpTooltip({ about, text, proffie, position = 'top' }: HelpTool
 
   const after = useCallback((ms: number, next: 'no' | 'peek') => {
     clearTimeout(timer.current);
+    // Help mode shows these words itself.
+    if (next === 'peek' && useHelpStore.getState().on) return;
     timer.current = setTimeout(() => setOpen((now) => (now === 'kept' ? now : next)), ms);
   }, []);
   const close = useCallback(() => {

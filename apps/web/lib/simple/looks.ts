@@ -108,6 +108,18 @@ export const IGNITIONS: ReadonlyArray<{ id: string; name: string; about: string 
   { id: 'hyperspace', name: 'Hyperspace', about: 'Streaks, then full' },
 ];
 
+/** The retractions that show what they do in the exported code. Ones that need a swing or a twist are in Advanced. */
+export const RETRACTIONS: ReadonlyArray<{ id: string; name: string; about: string }> = [
+  { id: 'standard', name: 'Classic', about: 'Sinks into the hilt' },
+  { id: 'fadeout', name: 'Fade', about: 'The whole blade dims' },
+  { id: 'center', name: 'To the middle', about: 'Shrinks from both ends' },
+  { id: 'flickerOut', name: 'Flicker', about: 'Like an old lamp' },
+  { id: 'last-gasp', name: 'Last gasp', about: 'Sinks, fights back, goes' },
+  { id: 'smoulder', name: 'Embers', about: 'Burns down to coals' },
+  { id: 'tape-measure', name: 'Snap', about: 'Creeps, then snaps shut' },
+  { id: 'tube-tv', name: 'Old TV', about: 'A flash, a line, a dot' },
+];
+
 /** A few of the looks in packages/codegen/src/effectLooks.ts; Advanced has them all. null is the plain effect. */
 export interface ReactionChoice { id: string | null; name: string; about: string }
 
@@ -129,6 +141,12 @@ export const SPEEDS: ReadonlyArray<{ name: string; ms: number }> = [
   { name: 'Slow', ms: 900 },
   { name: 'Normal', ms: 300 },
   { name: 'Fast', ms: 150 },
+];
+
+export const RETRACTION_SPEEDS: ReadonlyArray<{ name: string; ms: number }> = [
+  { name: 'Slow', ms: 1500 },
+  { name: 'Normal', ms: 800 },
+  { name: 'Fast', ms: 300 },
 ];
 
 export const SHIMMERS: ReadonlyArray<{ name: string; amount: number }> = [

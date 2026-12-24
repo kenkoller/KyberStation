@@ -57,7 +57,7 @@ export function SaberPanel() {
 
   return (
     <>
-      <Group title="Which saber do you have?">
+      <Group title="Which saber do you have?" help="which-saber">
         {known === 'mine' && (
           <Choice name={profile?.name ?? 'My saber'} selected={saber === 'mine'} onPick={() => setPicked('mine')} />
         )}

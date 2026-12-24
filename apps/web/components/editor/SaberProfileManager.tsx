@@ -970,7 +970,7 @@ function CardPresetComposer({ profile }: { profile: SaberProfile }) {
         >
           Load list
         </button>
-        <input ref={templateImportRef} type="file" accept=".json" onChange={handleImportTemplate} className="hidden" />
+        <input ref={templateImportRef} type="file" accept=".json" onChange={handleImportTemplate} className="hidden" aria-label="List file" data-help="list-file" />
         <span className="text-ui-xs text-text-muted w-full">
           {activeConfig.entries.length} preset{activeConfig.entries.length !== 1 ? 's' : ''}
         </span>
@@ -1103,7 +1103,7 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
 
   return (
     <div className="space-y-4">
-      <input ref={importRef} type="file" accept=".json" onChange={handleImport} className="hidden" aria-hidden="true" />
+      <input ref={importRef} type="file" accept=".json" onChange={handleImport} className="hidden" aria-label="Saber file" data-help="saber-file" />
       {profiles.length > 0 && (
         <div className="flex justify-end gap-1.5">
           <button
@@ -1281,6 +1281,7 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
           <div className="flex justify-center gap-2">
             <button
               onClick={() => setShowCreate(true)}
+              data-help="saber-add"
               className="px-3 py-1.5 rounded text-ui-sm font-medium bg-accent-dim border border-accent-border text-accent hover:bg-accent/20 transition-colors"
             >
               Add your saber

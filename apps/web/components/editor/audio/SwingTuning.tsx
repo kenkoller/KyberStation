@@ -237,7 +237,7 @@ export function SwingTuning({ onOpenFont }: { onOpenFont?: () => void }) {
                   slashes special.
                 </p>
               )}
-              <p className="text-ui-xs text-text-secondary">Here you hear any of the font&rsquo;s swing files. The saber picks slsh files for sudden swings.</p>
+              <p className="text-ui-xs text-text-secondary">Here you hear the font&rsquo;s swng or swing files. On the saber, a sudden swing plays a slsh file instead, if the font has one.</p>
             </>
           )}
         </section>

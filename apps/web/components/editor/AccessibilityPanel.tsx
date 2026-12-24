@@ -34,6 +34,7 @@ export function AccessibilityControls() {
           </label>
           <button
             id="a11y-high-contrast"
+            data-help="contrast"
             role="switch"
             aria-checked={highContrast}
             data-autofocus
@@ -60,6 +61,7 @@ export function AccessibilityControls() {
         </label>
         <select
           id="a11y-colorblind"
+          data-help="colorblind"
           value={colorblindMode}
           onChange={(e) => setColorblindMode(e.target.value as ColorblindMode)}
           className="w-full bg-bg-deep border border-border-subtle rounded px-3 py-2 text-ui-sm text-text-secondary"
@@ -100,6 +102,7 @@ export function AccessibilityControls() {
           </label>
           <button
             id="a11y-reduced-motion"
+            data-help="motion"
             role="switch"
             aria-checked={reducedMotion}
             onClick={() => setReducedMotion(!reducedMotion)}
@@ -126,6 +129,7 @@ export function AccessibilityControls() {
           </label>
           <button
             id="a11y-reduce-bloom"
+            data-help="glow"
             role="switch"
             aria-checked={reduceBloom}
             onClick={() => setReduceBloom(!reduceBloom)}
@@ -154,6 +158,7 @@ export function AccessibilityControls() {
         </div>
         <input
           id="a11y-font-scale"
+          data-help="font-size"
           type="range"
           min={0.8}
           max={1.5}
@@ -214,6 +219,7 @@ export function AccessibilityPanel({ onClose }: { onClose: () => void }) {
           <div className="pt-2 border-t border-border-subtle">
             <button
               onClick={reset}
+              data-help="reset-seeing"
               className="px-4 py-2 rounded text-ui-sm font-medium border border-border-subtle text-text-muted hover:text-text-primary hover:border-border-light transition-colors"
             >
               Back to normal

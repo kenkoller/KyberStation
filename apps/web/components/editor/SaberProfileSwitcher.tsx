@@ -117,7 +117,7 @@ export function SaberProfileSwitcher({
               : 'absolute top-full left-0 mt-1 w-56 bg-bg-secondary border border-border-light rounded-lg shadow-xl z-50 overflow-hidden'
           }
         >
-          <div className="max-h-48 overflow-y-auto">
+          <div className="max-h-48 overflow-y-auto" data-help="saber-switch">
             {profiles.length === 0 && (
               <div className="px-3 py-2 text-ui-xs text-text-muted italic">
                 You haven’t added a saber yet.
@@ -146,7 +146,7 @@ export function SaberProfileSwitcher({
             ))}
           </div>
 
-          <div className="border-t border-border-subtle">
+          <div className="border-t border-border-subtle" data-help="saber-add">
             {!showCreate ? (
               <button
                 onClick={() => setShowCreate(true)}

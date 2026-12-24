@@ -172,7 +172,6 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 ### Settings & Customization
 - Three performance levels for slower computers
 - Aurebesh mode: Off, Labels, Full (toggle all UI text to Star Wars script)
-- UI sounds: Star Wars-style beep/chirp feedback with Web Audio synthesis (default off)
 - Scene themes with material, corner, border, and ambient properties
 - Global pause toggle freezes all animations app-wide
 - Undo/redo with 50-entry history and human-readable labels

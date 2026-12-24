@@ -44,6 +44,7 @@ import { PixelStripPanel } from '@/components/editor/PixelStripPanel';
 import { AccessibilityPanel } from '@/components/editor/AccessibilityPanel';
 import { FullscreenPreview, FullscreenButton } from '@/components/editor/FullscreenPreview';
 import { PauseButton } from '@/components/layout/PauseButton';
+import { ThemeButton } from '@/components/shared/ThemeButton';
 import { CompactDesignBar } from '@/components/layout/CompactDesignBar';
 import { useNoTabBarGutter } from '@/hooks/useNoTabBarGutter';
 import { MobileSidebarDrawer } from '@/components/layout/MobileSidebarDrawer';
@@ -56,6 +57,7 @@ import { useInspectModeStore } from '@/stores/inspectModeStore';
 import { ColorRail } from '@/components/layout/mobile/ColorRail';
 import { ColorQuickControls } from '@/components/layout/mobile/QuickControls';
 import { playUISound } from '@/lib/uiSounds';
+import type { SoundSwitch } from '@/hooks/useSoundSwitch';
 
 interface MobileShellProps {
   showA11yPanel: boolean;
@@ -65,8 +67,7 @@ interface MobileShellProps {
   toggleWithAudio: () => void;
   triggerEffectWithAudio: (type: string) => void;
   releaseEffect: (type: string) => void;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  audio: any;
+  sound: SoundSwitch;
 }
 
 export function MobileShell({
@@ -77,7 +78,7 @@ export function MobileShell({
   toggleWithAudio,
   triggerEffectWithAudio,
   releaseEffect,
-  audio,
+  sound,
 }: MobileShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const activeSection = useUIStore((s) => s.activeSection);
@@ -253,6 +254,7 @@ export function MobileShell({
           }}
           aria-label="All pages of the editor"
           title="All pages of the editor"
+          data-help="all-pages"
           aria-expanded={drawerOpen}
           aria-haspopup="dialog"
           className="flex items-center gap-1.5 px-2 border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light transition-colors rounded-interactive"
@@ -268,6 +270,11 @@ export function MobileShell({
           </span>
         </button>
 
+        <ThemeButton
+          iconOnly
+          className="ml-1 mr-auto flex h-8 w-8 items-center justify-center rounded-interactive border border-border-subtle text-text-muted hover:text-text-primary"
+        />
+
         {/* The buttons leave no room for the name on a narrow phone. */}
         <h1 className="sr-only sm:not-sr-only font-cinematic sm:px-1 sm:text-ui-sm font-bold sm:tracking-[0.15em] select-none">
           <span className="text-white">KYBER</span>
@@ -278,20 +285,20 @@ export function MobileShell({
           {/* Sound mute */}
           <button
             type="button"
-            onClick={audio.toggleMute}
-            aria-label={audio.muted ? 'Turn the sound on' : 'Turn the sound off'}
-            title={audio.muted ? 'Turn the sound on' : 'Turn the sound off'}
+            onClick={sound.press}
+            aria-label={sound.label}
+            title={sound.title}
             className={[
               'flex items-center justify-center rounded-interactive border transition-colors text-ui-xs',
-              audio.muted
-                ? 'border-border-subtle text-text-muted'
-                : 'border-accent-border/40 text-accent bg-accent-dim/30',
+              sound.on
+                ? 'border-accent-border/40 text-accent bg-accent-dim/30'
+                : 'border-border-subtle text-text-muted',
             ].join(' ')}
             style={{ minHeight: 32, minWidth: 32 }}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
               <path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor" />
-              <path d={audio.muted ? 'M10.5 6l4 4M14.5 6l-4 4' : 'M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.5 6.5 0 0 1 0 9'} />
+              <path d={sound.on ? 'M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.5 6.5 0 0 1 0 9' : 'M10.5 6l4 4M14.5 6l-4 4'} />
             </svg>
           </button>
 
@@ -300,7 +307,8 @@ export function MobileShell({
             type="button"
             onClick={() => setShowA11yPanel(true)}
             aria-label="Easier to see and read"
-              title="Easier to see and read"
+            title="Easier to see and read"
+            data-help="seeing"
             className="flex items-center justify-center rounded-interactive border border-border-subtle text-text-muted hover:text-text-primary transition-colors text-ui-xs"
             style={{ minHeight: 32, minWidth: 32 }}
           >
@@ -321,6 +329,7 @@ export function MobileShell({
             onClick={toggleWithAudio}
             aria-label={isOn ? 'Turn the blade off' : 'Turn the blade on'}
             title={isOn ? 'Turn the blade off' : 'Turn the blade on'}
+            data-help="ignite"
             className={[
               'px-3 rounded-interactive text-ui-xs font-bold uppercase tracking-wider transition-all border',
               isOn
@@ -356,6 +365,7 @@ export function MobileShell({
         style={{ height: 'var(--blade-rod-h)', touchAction: 'none' }}
         role="region"
         aria-label="Blade preview"
+        data-help="blade"
         data-inspecting={isInspecting || undefined}
         onPointerDown={(e) => {
           if (isInspecting) {

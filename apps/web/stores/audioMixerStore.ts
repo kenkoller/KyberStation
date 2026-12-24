@@ -3,7 +3,7 @@ import type { AudioFilterChainConfig } from '@kyberstation/sound';
 import { FILTER_CHAIN_PRESETS } from '@kyberstation/sound';
 
 // ---------------------------------------------------------------------------
-// Mixer slider value map — matches the SoundFontPanel MIXER_CONTROLS ids.
+// Mixer slider value map — matches the MIXER_CONTROLS ids.
 // These are the "friendly" UI values (dB, %, semitones) that are converted
 // to an AudioFilterChainConfig before being sent to the engine.
 // ---------------------------------------------------------------------------

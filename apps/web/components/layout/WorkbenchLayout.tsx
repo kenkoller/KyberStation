@@ -14,7 +14,8 @@ import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { addToQueueWithToast } from '@/lib/addToQueue';
 import { useSurpriseMe } from '@/components/editor/Randomizer';
 import { whenIdle } from '@/lib/whenIdle';
-import { playUISound, getUISoundEngine } from '@/lib/uiSounds';
+import { playUISound } from '@/lib/uiSounds';
+import { useSoundSwitch } from '@/hooks/useSoundSwitch';
 import { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useThemeApplier } from '@/hooks/useThemeApplier';
 import { useAccessibilityApplier } from '@/hooks/useAccessibilityApplier';
@@ -25,13 +26,16 @@ import { usePresetListSync } from '@/hooks/usePresetListSync';
 import { useWizardLink } from '@/hooks/useWizardLink';
 import { ShareButton } from '@/components/layout/ShareButton';
 import { UndoRedoButtons } from '@/components/layout/UndoRedoButtons';
-import { HeaderButton } from '@/components/layout/HeaderButton';
+import { HeaderButton, headerButtonClasses } from '@/components/layout/HeaderButton';
+import { FindBox } from '@/components/shared/FindBox';
+import { HelpSwitch } from '@/components/shared/HelpSwitch';
+import { ThemeButton } from '@/components/shared/ThemeButton';
 // W11: StatusBar retired — all its segments folded into AppPerfStrip.
 import { SaveDialog } from '@/components/simple/SaveDialog';
 import { preloadSections } from '@/components/layout/lazySections';
 import { KeyboardShortcutsModal } from '@/components/layout/KeyboardShortcutsModal';
 import { useOpened } from '@/components/shared/lazyPart';
-import { BladeScene3D, EffectComparisonPanel, SaberWizard, SettingsModal } from '@/components/shared/lazyParts';
+import { BladeScene3D, EffectComparisonPanel, SaberWizard, SettingsModal, ShareDialog } from '@/components/shared/lazyParts';
 import { VisualizationStack } from '@/components/editor/VisualizationStack';
 import { PixelDebugOverlay } from '@/components/editor/PixelDebugOverlay';
 import { CanvasLayout } from '@/components/editor/CanvasLayout';
@@ -59,7 +63,7 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { MainContent } from '@/components/layout/MainContent';
 import { useCommandPalette, useRegisterCommands } from '@/hooks/useCommandPalette';
 import { sectionCommands } from '@/lib/sectionCommands';
-import { useCommandStore, type Command } from '@/stores/commandStore';
+import type { Command } from '@/stores/commandStore';
 import { withBasePath } from '@/lib/basePath';
 import { CANVAS_THEMES } from '@/lib/canvasThemes';
 import { EXTENDED_LOCATION_THEMES, EXTENDED_FACTION_THEMES } from '@/lib/extendedThemes';
@@ -177,6 +181,7 @@ const HUD_TICKER_MESSAGES = [
 export function WorkbenchLayout() {
   const { engineRef, toggle, triggerEffect, releaseEffect } = useBladeEngine();
   const audio = useAudioEngine();
+  const sound = useSoundSwitch();
   useThemeApplier();
   useAccessibilityApplier();
   usePerformanceTier();
@@ -280,7 +285,7 @@ export function WorkbenchLayout() {
                 ? 'bg-accent-dim text-accent border-r border-accent-border/40'
                 : 'bg-transparent text-text-muted hover:text-text-secondary border-r border-border-subtle'
             }`}
-            title="One blade"
+            title="One blade, as large as fits"
             aria-pressed={!showStateGrid}
           >
             Single
@@ -388,19 +393,16 @@ export function WorkbenchLayout() {
   const triggerEffectWithAudio = useCallback(
     (type: string, params?: { strength?: number }) => {
       triggerEffect(type, params);
-      const audioMap: Record<string, () => void> = {
-        clash: audio.playClash,
-        blast: audio.playBlast,
-        stab: audio.playStab,
-        lockup: audio.playLockup,
-        lightning: audio.playClash,
-        drag: audio.playLockup,
-        melt: audio.playLockup,
-        force: audio.playSwing,
-      };
-      audioMap[type]?.();
+      audio.playEffect(type);
     },
     [triggerEffect, audio],
+  );
+  const releaseEffectWithAudio = useCallback(
+    (type: string) => {
+      releaseEffect(type);
+      audio.releaseEffect(type);
+    },
+    [releaseEffect, audio],
   );
 
   // Shared effect-command dispatcher used by every palette effect row
@@ -414,26 +416,11 @@ export function WorkbenchLayout() {
     (effectType: string) => {
       toggleOrTriggerEffect(effectType, {
         triggerEffect: triggerEffectWithAudio,
-        releaseEffect,
+        releaseEffect: releaseEffectWithAudio,
       });
     },
-    [triggerEffectWithAudio, releaseEffect],
+    [triggerEffectWithAudio, releaseEffectWithAudio],
   );
-
-  // ── Combined sound mute toggle — controls font audio + UI sounds ──
-  const toggleSoundMute = useCallback(() => {
-    audio.toggleMute();
-    // Sync UI sound engine: if we're about to unmute, set UI sounds to 'subtle';
-    // if muting, set to 'silent'.  audio.muted is the *current* value (pre-toggle).
-    const uiEngine = getUISoundEngine();
-    if (audio.muted) {
-      // Was muted, now unmuting — enable UI sounds
-      uiEngine.setPreset('subtle');
-    } else {
-      // Was unmuted, now muting — silence UI sounds
-      uiEngine.setPreset('silent');
-    }
-  }, [audio]);
 
   // ── Modal visibility state ──
   // Declared before `handlers` so that `openShortcutsHelp` is in scope
@@ -463,15 +450,15 @@ export function WorkbenchLayout() {
     () => ({
       toggle: toggleWithAudio,
       triggerEffect: triggerEffectWithAudio,
-      releaseEffect,
+      releaseEffect: releaseEffectWithAudio,
       openHelp: openShortcutsHelp,
       engineRef,
       navigate: (route: string) => router.push(route),
     }),
-    [toggleWithAudio, triggerEffectWithAudio, releaseEffect, openShortcutsHelp, engineRef, router],
+    [toggleWithAudio, triggerEffectWithAudio, releaseEffectWithAudio, openShortcutsHelp, engineRef, router],
   );
   useKeyboardShortcuts(handlers);
-  useTimelinePlayback(toggleWithAudio, triggerEffectWithAudio, releaseEffect);
+  useTimelinePlayback(toggleWithAudio, triggerEffectWithAudio, releaseEffectWithAudio);
 
   // ── ⌘K command palette ──
   // Arm the global ⌘K listener. Registration below supplies the initial
@@ -481,6 +468,7 @@ export function WorkbenchLayout() {
   // EDIT-group palette helpers. Each wraps a side-effecting action with
   // a UI sound + the same toast / save panel the action-bar buttons use.
   const [savingPreset, setSavingPreset] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const handleSavePreset = useCallback(() => setSavingPreset(true), []);
 
   const handleAddToQueue = useCallback(() => {
@@ -507,9 +495,9 @@ export function WorkbenchLayout() {
       // mirror these.
       {
         id: 'nav:gallery',
-        group: 'NAVIGATE',
-        title: 'Go to Gallery',
-        subtitle: 'Ready-made blades to start from',
+        group: 'Pages',
+        title: 'My blades and gallery',
+        subtitle: 'The blades you saved, and ready-made ones to start from',
         kbd: kbdFor('1'),
         icon: '⚒',
         run: () => router.push('/gallery'),
@@ -520,15 +508,23 @@ export function WorkbenchLayout() {
       // palette doesn't need to re-render on every parameter tweak.
       {
         id: 'edit:save-preset',
-        group: 'EDIT',
+        group: 'Your design',
         title: 'Save this design',
-        subtitle: 'Keep it in this browser, under My Presets',
+        subtitle: 'Keep it in this browser, under My blades',
         icon: '⭐',
         run: handleSavePreset,
       },
       {
+        id: 'edit:share',
+        group: 'Your design',
+        title: 'Share this blade',
+        subtitle: 'Send it as a link or a file, or open one someone sent',
+        icon: '🔗',
+        run: () => setSharing(true),
+      },
+      {
         id: 'edit:add-to-queue',
-        group: 'EDIT',
+        group: 'Your design',
         title: 'Add this design to my saber',
         subtitle: 'Add it to the list of presets for your saber',
         icon: '📌',
@@ -536,7 +532,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'edit:surprise-me',
-        group: 'EDIT',
+        group: 'Your design',
         title: 'Surprise me',
         subtitle: 'A new blade by chance. Undo brings yours back',
         icon: '✨',
@@ -547,7 +543,7 @@ export function WorkbenchLayout() {
       // animation") so the palette stays predictable as state flips.
       {
         id: 'toggle:pause',
-        group: 'TOGGLE',
+        group: 'Screen',
         title: 'Pause or go on',
         subtitle: 'Freeze the picture of the blade',
         kbd: 'Esc',
@@ -556,7 +552,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'toggle:reduce-bloom',
-        group: 'TOGGLE',
+        group: 'Screen',
         title: reduceBloom ? 'Full glow' : 'Less glow',
         subtitle: 'How strongly the blade shines on screen',
         icon: '·',
@@ -564,7 +560,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'toggle:reduce-motion',
-        group: 'TOGGLE',
+        group: 'Screen',
         title: reducedMotion ? 'All motion on screen' : 'Less motion on screen',
         subtitle: 'Fewer moving things in the app',
         icon: '·',
@@ -573,7 +569,7 @@ export function WorkbenchLayout() {
       // ── EFFECTS ──────────────────────────────────────────────────
       {
         id: 'audition:ignite',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Turn the blade on or off',
         kbd: 'Space',
         icon: '▶',
@@ -581,7 +577,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:clash',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Clash',
         kbd: 'C',
         icon: '▶',
@@ -589,7 +585,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:blast',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Blast',
         kbd: 'B',
         icon: '▶',
@@ -597,7 +593,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:lockup',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Lockup',
         kbd: 'L',
         icon: '▶',
@@ -605,7 +601,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:stab',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Stab',
         kbd: 'S',
         icon: '▶',
@@ -615,7 +611,7 @@ export function WorkbenchLayout() {
       // EFFECT_SHORTCUTS_BY_CODE in `lib/keyboardShortcuts.ts`.
       {
         id: 'audition:lightning',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Lightning',
         kbd: 'N',
         icon: '▶',
@@ -623,7 +619,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:drag',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Drag',
         kbd: 'D',
         icon: '▶',
@@ -631,7 +627,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:melt',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Melt',
         kbd: 'M',
         icon: '▶',
@@ -639,7 +635,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:force',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Force',
         kbd: 'F',
         icon: '▶',
@@ -648,7 +644,7 @@ export function WorkbenchLayout() {
       // ── VIEW ──────────────────────────────────────────────────────
       {
         id: 'view:toggle-fx-compare',
-        group: 'VIEW',
+        group: 'View and help',
         title: 'Effects side by side',
         subtitle: 'Show or hide a strip for every effect of this design',
         icon: '·',
@@ -656,22 +652,22 @@ export function WorkbenchLayout() {
       },
       {
         id: 'view:mute-audio',
-        group: 'VIEW',
+        group: 'View and help',
         title: 'Sound on or off',
-        subtitle: 'The saber and the buttons',
+        subtitle: sound.title,
         icon: '·',
-        run: toggleSoundMute,
+        run: sound.press,
       },
       {
         id: 'view:settings',
-        group: 'VIEW',
+        group: 'View and help',
         title: 'Open Settings',
         icon: '·',
         run: () => setShowSettings(true),
       },
       {
         id: 'view:help',
-        group: 'VIEW',
+        group: 'View and help',
         title: 'Keyboard shortcuts',
         kbd: '?',
         icon: '·',
@@ -679,7 +675,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'view:docs',
-        group: 'VIEW',
+        group: 'View and help',
         title: 'Guides and reference',
         subtitle: 'Opens in a new tab',
         icon: '·',
@@ -688,7 +684,7 @@ export function WorkbenchLayout() {
       // ── WIZARD ────────────────────────────────────────────────────
       {
         id: 'wizard:open',
-        group: 'WIZARD',
+        group: 'A new blade',
         title: 'Open Saber Wizard',
         subtitle: 'Four steps: saber, character, color, feel',
         icon: '✦',
@@ -710,7 +706,7 @@ export function WorkbenchLayout() {
     for (const t of themeEntries) {
       out.push({
         id: `theme:${t.id}`,
-        group: 'THEME',
+        group: 'Themes',
         title: `Theme: ${t.label}`,
         icon: '◆',
         run: () => setCanvasTheme(t.id),
@@ -723,7 +719,7 @@ export function WorkbenchLayout() {
     toggleWithAudio,
     handleEffectCommand,
     toggleEffectComparison,
-    toggleSoundMute,
+    sound,
     openShortcutsHelp,
     setCanvasTheme,
     router,
@@ -802,26 +798,27 @@ export function WorkbenchLayout() {
         {/* Right cluster: FPS, controls, ignite.
             Wave 4 trim: the "FX Compare" toggle moved to the ⌘K palette
             (its keybinding + toggle logic remain wired below). */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 wide:gap-2">
           <ShareButton />
 
           {/* PauseButton removed from header (W4 2026-04-22) — it now
               lives in the action bar alongside Ignite/Retract so the
               blade transport controls are co-located. */}
 
-          {/* Audio mute — controls both font audio engine and UI sounds */}
           <HeaderButton
-            onClick={toggleSoundMute}
-            variant={audio.muted ? 'default' : 'accent'}
-            className={audio.muted ? undefined : 'bg-accent-dim/30'}
-            title={audio.muted ? 'Turn on the sounds of the saber and the buttons' : 'Turn off all sounds'}
+            onClick={sound.press}
+            variant={sound.on ? 'accent' : 'default'}
+            className={sound.on ? 'bg-accent-dim/30' : undefined}
+            title={sound.title}
           >
-            {audio.muted ? 'Sound OFF' : 'Sound ON'}
+            {sound.label}
           </HeaderButton>
+          {sound.dialog}
 
           {/* Docs */}
           <Link
             href="/docs"
+            data-help="docs"
             target="_blank"
             title="Guides, and what every setting does. Opens in a new tab."
             className="inline-flex items-center justify-center h-7 px-2 rounded-interactive text-ui-xs font-medium border border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light transition-colors select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-secondary hidden desktop:inline-flex"
@@ -829,23 +826,14 @@ export function WorkbenchLayout() {
             Docs
           </Link>
 
-          {/* ⌘K Command palette chip — reference `title-strip .cmd-hint`.
-              Hidden on tablet; the palette hotkey still works at every
-              width via useCommandPalette. */}
-          <HeaderButton
-            onClick={() => useCommandStore.getState().open()}
-            className="hidden desktop:inline-flex gap-1.5 font-mono bg-bg-deep/40 tracking-wider"
-            title={`Type a few letters to find any page, effect or theme. Key: ${kbdFor('K')}`}
-            aria-label="Open command palette"
-          >
-            Command <kbd className="font-mono text-text-muted">{kbdFor('K')}</kbd>
-          </HeaderButton>
+          <FindBox className="hidden desktop:inline-flex w-36 wide:w-52" />
 
           <HeaderButton
             onClick={() => setShowWizard(true)}
             variant="accent"
             title="A new blade in four steps: your saber, kind, color and mood"
             aria-label="Open Saber Wizard"
+            data-help="wizard"
             style={{
               // Subtle crystal-colour glow on hover — the var is set by
               // useCrystalAccent to match the current blade base colour.
@@ -856,14 +844,22 @@ export function WorkbenchLayout() {
             <span className="hidden tablet:inline desktop:inline">Wizard</span>
           </HeaderButton>
 
+          <ThemeButton className={headerButtonClasses()} />
+
+          <HelpSwitch className={`${headerButtonClasses()} aria-pressed:border-accent aria-pressed:text-accent`} />
+
           <HeaderButton
             onClick={openShortcutsHelp}
             iconOnly
             className="hidden desktop:inline-flex"
             title="Keyboard shortcuts (?)"
             aria-label="Keyboard shortcuts"
+            data-help="shortcuts"
           >
-            ?
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true">
+              <rect x="1" y="4" width="14" height="8.5" rx="1.5" />
+              <path d="M4 7h.01M6.7 7h.01M9.3 7h.01M12 7h.01M5 9.8h6" />
+            </svg>
           </HeaderButton>
 
           <HeaderButton
@@ -872,6 +868,7 @@ export function WorkbenchLayout() {
             className="hidden desktop:inline-flex"
             title="Settings"
             aria-label="Open settings"
+            data-help="settings"
           >
             ⚙
           </HeaderButton>
@@ -976,7 +973,7 @@ export function WorkbenchLayout() {
                 pixelCount={ledCount}
                 onToggleBlade={toggleWithAudio}
                 onTriggerEffect={triggerEffectWithAudio}
-                onReleaseEffect={releaseEffect}
+                onReleaseEffect={releaseEffectWithAudio}
                 viewControls={viewControlsNode}
                 bladeView={bladeView3D ? (
                   <BladeScene3D
@@ -988,13 +985,14 @@ export function WorkbenchLayout() {
                     // call the bare audio helper instead of triggerEffectWithAudio
                     // (which would double-trigger the engine effect).
                     onBladeClick={(_ledIndex, _position) => {
-                      audio.playClash();
+                      audio.playEffect('clash');
                       useBladeStore.getState().addEffectLog(
                         `${new Date().toLocaleTimeString()}: CLASH`,
                       );
                     }}
                     onBladeHold={(_ledIndex, _position) => {
-                      audio.playLockup();
+                      audio.playEffect('lockup');
+                      window.addEventListener('pointerup', () => audio.releaseEffect('lockup'), { once: true });
                       useBladeStore.getState().addEffectLog(
                         `${new Date().toLocaleTimeString()}: LOCKUP`,
                       );
@@ -1059,7 +1057,7 @@ export function WorkbenchLayout() {
           engineRef={engineRef}
           toggleBlade={toggleWithAudio}
           triggerEffect={triggerEffectWithAudio}
-          releaseEffect={releaseEffect}
+          releaseEffect={releaseEffectWithAudio}
           className="h-full"
           style={{ width: analysisRailWidth }}
         />
@@ -1134,7 +1132,7 @@ export function WorkbenchLayout() {
         <Sidebar style={{ width: 280 }} />
         <MainContent
           triggerEffect={triggerEffectWithAudio}
-          releaseEffect={releaseEffect}
+          releaseEffect={releaseEffectWithAudio}
         />
       </div>
 
@@ -1212,7 +1210,7 @@ export function WorkbenchLayout() {
        * FULLSCREEN PREVIEW — portal-style fixed overlay
        * ════════════════════════════════════════════════════ */}
       <FullscreenPreview engineRef={engineRef} onTriggerEffect={triggerEffectWithAudio} />
-      <HiltMode engineRef={engineRef} toggle={toggleWithAudio} trigger={triggerEffectWithAudio} release={releaseEffect} audio={audio} />
+      <HiltMode engineRef={engineRef} toggle={toggleWithAudio} trigger={triggerEffectWithAudio} release={releaseEffectWithAudio} audio={{ muted: !sound.on, toggleMute: sound.press }} />
 
       {/* ════════════════════════════════════════════════════
        * SETTINGS MODAL
@@ -1222,6 +1220,7 @@ export function WorkbenchLayout() {
         isOpen={showShortcutsHelp}
         onClose={() => setShowShortcutsHelp(false)}
       />
+      {sharing && <ShareDialog onClose={() => setSharing(false)} />}
       {savingPreset && <SaveDialog onClose={() => setSavingPreset(false)} />}
       {wizardOpened && <SaberWizard open={showWizard} onClose={() => setShowWizard(false)} />}
 

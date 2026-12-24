@@ -1,13 +1,11 @@
 /**
  * Zustand store for loaded sound font data.
  *
- * Holds decoded AudioBuffers grouped by category so that useAudioEngine
- * can use real font sounds instead of synthetic ones. Also manages the
- * font library directory and cached font metadata.
+ * Holds the open font's sounds, ready to play. Also manages the font library
+ * directory and cached font metadata.
  */
 import { create } from 'zustand';
-import type { FontManifest } from '@kyberstation/sound';
-import type { LibraryFontEntry } from '@kyberstation/sound';
+import type { FontManifest, FontSound, LibraryFontEntry } from '@kyberstation/sound';
 import {
   saveLibraryHandle,
   loadLibraryHandle,
@@ -23,8 +21,8 @@ interface AudioFontState {
   /** The parsed manifest with file metadata */
   manifest: FontManifest | null;
 
-  /** Decoded AudioBuffers keyed by sound category */
-  buffers: Map<string, AudioBuffer[]>;
+  /** Its sounds, by name */
+  sounds: readonly FontSound[];
 
   /** Loading state: 0 = idle, 0..1 = loading progress, 1 = done */
   loadProgress: number;
@@ -56,7 +54,7 @@ interface AudioFontState {
   setFont: (
     fontName: string,
     manifest: FontManifest,
-    buffers: Map<string, AudioBuffer[]>,
+    sounds: readonly FontSound[],
     warnings: string[],
   ) => void;
 
@@ -68,9 +66,6 @@ interface AudioFontState {
 
   /** Clear the loaded font */
   clearFont: () => void;
-
-  /** Get a random buffer for a category, or null if none loaded */
-  getBuffer: (category: string) => AudioBuffer | null;
 
   // ─── Font Library actions ───
 
@@ -96,7 +91,7 @@ interface AudioFontState {
 export const useAudioFontStore = create<AudioFontState>((set, get) => ({
   fontName: null,
   manifest: null,
-  buffers: new Map(),
+  sounds: [],
   loadProgress: 0,
   isLoading: false,
   warnings: [],
@@ -108,8 +103,8 @@ export const useAudioFontStore = create<AudioFontState>((set, get) => ({
   isScanning: false,
   scanProgress: { scanned: 0, currentName: '' },
 
-  setFont: (fontName, manifest, buffers, warnings) =>
-    set({ fontName, manifest, buffers, warnings, loadProgress: 1, isLoading: false }),
+  setFont: (fontName, manifest, sounds, warnings) =>
+    set({ fontName, manifest, sounds, warnings, loadProgress: 1, isLoading: false }),
 
   setLoadProgress: (progress) => set({ loadProgress: progress }),
 
@@ -119,17 +114,11 @@ export const useAudioFontStore = create<AudioFontState>((set, get) => ({
     set({
       fontName: null,
       manifest: null,
-      buffers: new Map(),
+      sounds: [],
       loadProgress: 0,
       isLoading: false,
       warnings: [],
     }),
-
-  getBuffer: (category) => {
-    const bufs = get().buffers.get(category);
-    if (!bufs || bufs.length === 0) return null;
-    return bufs[Math.floor(Math.random() * bufs.length)];
-  },
 
   // ─── Font Library actions ───
 

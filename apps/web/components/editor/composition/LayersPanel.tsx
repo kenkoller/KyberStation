@@ -42,8 +42,8 @@ export function LayersPanel() {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => add(newLayer('color'))} disabled={full}>Add a color</Button>
-        <Button onClick={() => add(newLayer('style'))} disabled={full}>Add a style</Button>
+        <Button help="layer-add-color" onClick={() => add(newLayer('color'))} disabled={full}>Add a color</Button>
+        <Button help="layer-add-style" onClick={() => add(newLayer('style'))} disabled={full}>Add a style</Button>
         {full && <span className="self-center text-ui-sm text-text-secondary">{MAX_LAYERS} layers is the most a design can hold.</span>}
       </div>
       <ul className="space-y-1.5" aria-label="Layers, top first">

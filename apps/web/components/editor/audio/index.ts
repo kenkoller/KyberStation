@@ -19,7 +19,7 @@ export {
   formatBytes,
 } from './audioCatalog';
 export type {
-  AudioSoundEvent,
+  SoundEvent,
   AudioMixerControl,
   AudioEffectPreset,
   AudioSubTab,

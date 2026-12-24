@@ -137,6 +137,7 @@ function BoardPickerInline({
           rounded-chrome"
         style={{ minWidth: 160, maxWidth: 260 }}
         data-testid="board-picker-inline"
+        data-help="board"
       >
         <span
           aria-hidden="true"
