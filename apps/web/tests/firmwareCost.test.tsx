@@ -50,6 +50,13 @@ describe('firmware space', () => {
     expect(styles({ crystal: { leds: 5 } })).toBe(one);
     expect(styles({ crystal: { leds: 5 } }, { ...DEFAULT_CONFIG, crystal: { look: 'breathe' } })).toBeGreaterThan(one);
     expect(styles({ layout: { shape: 'staff' } }, { ...DEFAULT_CONFIG, otherBlades: { color: { r: 255, g: 0, b: 0 } } })).toBeGreaterThan(one);
+    const fire = { look: { ...DEFAULT_CONFIG, style: 'fire' } };
+    const guard = { layout: { shape: 'crossguard' as const, otherLeds: 20 } };
+    const both = styles(guard, { ...DEFAULT_CONFIG, otherBlades: { own: [fire] } });
+    expect(both).toBeGreaterThan(one);
+    expect(styles(guard, { ...DEFAULT_CONFIG, otherBlades: { own: [fire, { look: { ...DEFAULT_CONFIG, style: 'aurora' } }] } })).toBeGreaterThan(both);
+    // A saber with one blade doesn't get them.
+    expect(styles(undefined, { ...DEFAULT_CONFIG, otherBlades: { own: [fire] } })).toBe(one);
   });
 
   it('counts the blades somebody added, not those the maker’s firmware has', () => {

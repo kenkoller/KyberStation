@@ -1,13 +1,16 @@
 import {
   bladeStyleCode, buildConfigFile, CRYSTAL_IDLE_MS, crystalLookOf, designComment, generateStyleCode, requiredPropDefines, splicePresetsIntoConfig,
+  wholeDesign,
 } from '@kyberstation/codegen';
 import type { ConfigOptions, PresetEntry } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import {
   byId as hardwareProfileById,
+  otherBladeNumbers,
   padPresetStyles,
   profileToConfigOptions,
   saberBlades,
+  separateBlades,
   STOCK_PROFFIEBOARD_V3,
   type HardwareProfile,
   type SaberSetup,
@@ -63,10 +66,11 @@ export interface DesignPreset extends PresetEntry {
 
 /** A preset for config.h, with its design alongside so it can be pasted back in. */
 export function configPreset(
-  config: BladeConfig,
+  design: BladeConfig,
   names: Pick<PresetEntry, 'fontName' | 'presetName'>,
   editMode?: boolean,
 ): DesignPreset {
+  const config = wholeDesign(design);
   const styleCode = generateStyleCode(config, { comments: false, editMode });
   return { ...names, styleCodes: [styleCode], design: designComment(config, styleCode), propDefines: requiredPropDefines(config), config, editMode };
 }
@@ -79,11 +83,15 @@ export function bladeOptions(
 ): ConfigOptions {
   const blades = saberBlades(profile, setup);
   const mainLeds = blades[0]!.leds;
+  const numbers = otherBladeNumbers(blades);
   const styled = presets.map(({ config, editMode, ...preset }): PresetEntry => {
     if (!config) return preset;
     const design = { ...config, ledCount: mainLeds };
-    const styleCodes = blades.map((b) => bladeStyleCode(design, b.use, b.leds, { comments: false, editMode }));
-    return { ...preset, styleCodes, design: designComment(config, styleCodes[0]!) };
+    const styleCodes = blades.map((b, i) => bladeStyleCode(design, b.use, b.leds, { comments: false, editMode }, numbers[i]));
+    return {
+      ...preset, styleCodes, design: designComment(config, styleCodes[0]!),
+      propDefines: requiredPropDefines(config, separateBlades(setup.layout)),
+    };
   });
   const options: ConfigOptions = profileToConfigOptions(profile, styled, setup);
   // A crystal that glows while the saber is off would empty the battery.

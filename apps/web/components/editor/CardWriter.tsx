@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -140,7 +140,7 @@ interface CardWriterProps {
 const countOf = (n: number) => (n === 1 ? '1 preset' : `${n} presets`);
 
 export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {}) {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
 
   // Board selection — chassis-aware default (see chassisPrefersRuntime)
   const [boardId, setBoardId] = useState<BoardId>(() =>

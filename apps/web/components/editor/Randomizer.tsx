@@ -4,6 +4,7 @@ import { useState, useCallback, useRef } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import type { BladeConfig } from '@kyberstation/engine';
 import { BUILT } from '@kyberstation/codegen';
+import { onBladesThereAre, onThisBlade } from '@/lib/blades';
 import { onThisSaber } from '@/lib/onThisSaber';
 import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { MODULATION_RECIPES } from '@kyberstation/presets';
@@ -457,7 +458,7 @@ export function Randomizer() {
     pushHistory(config);
     const theme = THEMES[activeTheme] ?? THEMES.random;
     const newConfig = applyLocks(generateConfig(theme), config, locks);
-    setConfig(newConfig);
+    setConfig(onThisBlade(newConfig, config));
 
     // Apply random modulation bindings unless locked
     if (!locks.has('modulation')) {
@@ -473,12 +474,12 @@ export function Randomizer() {
     if (history.length === 0) return;
     const [prev, ...rest] = history;
     setHistory(rest);
-    setConfig(prev);
+    setConfig(onBladesThereAre(prev));
   }, [history, setConfig]);
 
   const handleMutate = useCallback(() => {
     pushHistory(config);
-    setConfig(applyLocks(mutateConfig(config), config, locks));
+    setConfig(onThisBlade(applyLocks(mutateConfig(config), config, locks), config));
   }, [config, locks, pushHistory, setConfig]);
 
   const handleGenerateBatch = useCallback(() => {
@@ -494,7 +495,7 @@ export function Randomizer() {
   const handleApplyBatch = useCallback(() => {
     if (selectedBatchIdx === null || !batchConfigs[selectedBatchIdx]) return;
     pushHistory(config);
-    setConfig(batchConfigs[selectedBatchIdx]);
+    setConfig(onThisBlade(batchConfigs[selectedBatchIdx], config));
 
     // Apply random modulation bindings for batch selection unless locked
     if (!locks.has('modulation')) {
@@ -699,7 +700,7 @@ export function useSurpriseMe() {
   const surprise = useCallback(() => {
     historyRef.current = [config, ...historyRef.current].slice(0, 30);
     const theme = THEMES.random;
-    setConfig(onThisSaber(generateConfig(theme), config));
+    setConfig(onThisBlade(onThisSaber(generateConfig(theme), config), config));
 
     // Apply random modulation bindings
     clearAllBindings();
@@ -713,7 +714,7 @@ export function useSurpriseMe() {
     if (historyRef.current.length === 0) return;
     const [prev, ...rest] = historyRef.current;
     historyRef.current = rest;
-    setConfig(prev);
+    setConfig(onBladesThereAre(prev));
   }, [setConfig]);
 
   return { surprise, undo, canUndo: historyRef.current.length > 0 };

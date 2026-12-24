@@ -50,7 +50,11 @@ export { litPartOf, SHORTEST_LIT_PART, shortenCode, splitShortened } from './lit
 export { CRYSTAL_IDLE_MS, CRYSTAL_LOOKS, crystalLookOf } from './crystal.js';
 export type { CrystalLook } from './crystal.js';
 export { LONGEST_DELAY_MS, otherBladesDelay } from './bladeStyles.js';
-export type { BladeUse, OtherBlades } from './bladeStyles.js';
+export type { BladeUse } from './bladeStyles.js';
+export {
+  bladeStart, designOfBlade, editBlade, editedBlade, looksOf, ownLook, sameLook, shareLook, swapLooks, wholeDesign, withBladeStart, withLook, withOthersColor,
+} from './bladeLooks.js';
+export type { BladeLook, BladeStart, OtherBlades } from './bladeLooks.js';
 export { readSoundMatch, stretchToSound, SHORTEST_SOUND_MS } from './soundMatch.js';
 export type { SoundMatch } from './soundMatch.js';
 export { buildConfigFile, buildPresetsArray } from './ConfigBuilder.js';
@@ -256,9 +260,9 @@ export function generateStyleCode(
   return options?.comments === false ? code : routeComment(config) + code;
 }
 
-/** The code for one of the saber's blades, which has `leds` LEDs. */
-export const bladeStyleCode = (config: BladeConfig, use: BladeUse, leds: number, options?: EmitOptions & BuildOptions): string =>
-  bladeStyle(generateStyleCode, config, use, leds, options);
+/** The code for one of the saber's blades, which has `leds` LEDs. `blade` counts the second and side blades from 1. */
+export const bladeStyleCode = (config: BladeConfig, use: BladeUse, leds: number, options?: EmitOptions & BuildOptions, blade?: number): string =>
+  bladeStyle(generateStyleCode, config, use, leds, options, blade);
 
 // ─── Import-preservation helpers (Phase 2A) ──────────────────────────
 

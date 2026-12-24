@@ -54,6 +54,7 @@ import { CommandPalette } from '@/components/shared/CommandPalette';
 import { DeliveryRail } from '@/components/layout/DeliveryRail';
 import { EditorStatus } from '@/components/layout/EditorStatus';
 import { DesignTitle } from '@/components/layout/StatusBar';
+import { BladeBar } from '@/components/editor/composition/BladeBar';
 import { RightRail } from '@/components/layout/RightRail';
 import { DesignStrip } from '@/components/editor/quick/DesignStrip';
 import { ViewMenu } from '@/components/layout/ViewMenu';
@@ -895,10 +896,11 @@ export function WorkbenchLayout() {
         />
       </div>
 
+      <BladeBar />
       <DesignStrip />
 
       <div className="flex min-h-0 flex-1 overflow-hidden bg-bg-deep">
-        <MainContent sourceBar={false} triggerEffect={triggerEffectWithAudio} releaseEffect={releaseEffectWithAudio} />
+        <MainContent editBars={false} triggerEffect={triggerEffectWithAudio} releaseEffect={releaseEffectWithAudio} />
       </div>
       </div>
       </div>

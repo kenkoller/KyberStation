@@ -24,7 +24,7 @@ import {
 } from '@/lib/saberPaths';
 import { toast } from '@/lib/toastManager';
 import { mayDropDeck } from '@/lib/unsavedDeck';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { Choice, Group } from './parts';
@@ -32,7 +32,7 @@ import styles from './SimpleEditor.module.css';
 import { propChoice } from '@/lib/propFiles';
 
 export function SaberPanel() {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const profile = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
   const [picked, setPicked] = useState<SaberId | null>(null);
   const [open, setOpen] = useState<'card' | 'xenopixel' | null>(null);
@@ -151,7 +151,7 @@ function CardDialog({ onClose: close }: { onClose: () => void }) {
     if (mayDropDeck()) close();
   };
   const { dialogRef } = useModalDialog<HTMLDivElement>({ isOpen: true, onClose });
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const setLevel = useEditorLevelStore((s) => s.setLevel);
   const canOpenCards = 'showDirectoryPicker' in window;
   return (

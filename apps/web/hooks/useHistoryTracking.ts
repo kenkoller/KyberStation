@@ -15,12 +15,14 @@ import { useHistoryStore } from '@/stores/historyStore';
 import { isRestoringFromHistory } from '@/stores/historyRestoreFlag';
 import { setPendingHistoryFlush } from '@/stores/pendingHistory';
 import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
+import { editedBlade } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 
 const DEBOUNCE_MS = 300;
 
 /** Derive a human-readable label by diffing two configs. */
 function deriveLabel(prev: BladeConfig, next: BladeConfig): string {
+  if (editedBlade(prev) !== editedBlade(next)) return editedBlade(next) === 0 ? 'Went to the main blade' : 'Went to another blade';
   if (prev.importedRawCode !== next.importedRawCode && prev.name === next.name) {
     return !next.importedRawCode ? 'Went back to the controls' : 'Changed the code';
   }

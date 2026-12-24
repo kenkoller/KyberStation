@@ -10,16 +10,21 @@ export interface SaberTopologyOptions {
   otherLeds?: number;
   /** The other blades hang on the main blade's data wire and repeat it. */
   copies?: boolean;
+  /** The other blades share a data wire of their own, so they show the same. */
+  shared?: boolean;
 }
 
 /** A saber of this shape, blade after blade in one buffer: main blade first. */
-export function saberTopology(shape: TopologyShape, { mainLeds, otherLeds = mainLeds, copies }: SaberTopologyOptions): BladeTopology {
+export function saberTopology(shape: TopologyShape, { mainLeds, otherLeds = mainLeds, copies, shared }: SaberTopologyOptions): BladeTopology {
   const preset = SHAPES[shape];
   let next = 0;
   const segments = preset.segments.map((segment, i) => {
     const startLED = next;
     next += i === 0 ? mainLeds : otherLeds;
-    return { ...segment, startLED, endLED: next - 1, ignitionDelay: 0, effectScoping: 'mirror-main' as const, ...(copies && i > 0 && { copiesMain: true }) };
+    return {
+      ...segment, startLED, endLED: next - 1, ignitionDelay: 0, effectScoping: 'mirror-main' as const,
+      ...(copies && i > 0 && { copiesMain: true }), ...(shared && i > 1 && { look: 1 }),
+    };
   });
   return { ...preset, totalLEDs: next, segments };
 }

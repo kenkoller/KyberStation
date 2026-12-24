@@ -1,0 +1,135 @@
+{
+  "baseColor": {
+    "b": 220,
+    "g": 200,
+    "r": 200
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 220,
+    "g": 200,
+    "r": 200
+  },
+  "ignition": "center",
+  "ignitionMs": 700,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Two Voices",
+  "otherBlades": {
+    "own": [
+      {
+        "look": {
+          "baseColor": {
+            "b": 40,
+            "g": 170,
+            "r": 255
+          },
+          "blastColor": {
+            "b": 255,
+            "g": 255,
+            "r": 255
+          },
+          "clashColor": {
+            "b": 255,
+            "g": 255,
+            "r": 255
+          },
+          "ignition": "standard",
+          "ignitionMs": 900,
+          "lockupColor": {
+            "b": 170,
+            "g": 230,
+            "r": 255
+          },
+          "retraction": "fadeout",
+          "retractionMs": 900,
+          "shimmer": 0,
+          "style": "pulse"
+        }
+      },
+      {
+        "look": {
+          "baseColor": {
+            "b": 10,
+            "g": 0,
+            "r": 255
+          },
+          "blastColor": {
+            "b": 255,
+            "g": 255,
+            "r": 255
+          },
+          "clashColor": {
+            "b": 255,
+            "g": 255,
+            "r": 255
+          },
+          "ignition": "standard",
+          "ignitionMs": 180,
+          "lockupColor": {
+            "b": 40,
+            "g": 120,
+            "r": 255
+          },
+          "retraction": "standard",
+          "retractionMs": 250,
+          "shimmer": 0,
+          "style": "sithFlicker"
+        }
+      }
+    ]
+  },
+  "reactions": [
+    {
+      "at": 50,
+      "color": {
+        "b": 40,
+        "g": 170,
+        "r": 255
+      },
+      "do": "color",
+      "fadeMs": 500,
+      "gradual": true,
+      "holdMs": 0,
+      "id": "gentle",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "up"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 10,
+        "g": 0,
+        "r": 255
+      },
+      "do": "color",
+      "fadeMs": 500,
+      "gradual": true,
+      "holdMs": 0,
+      "id": "restless",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "down"
+    }
+  ],
+  "retraction": "center",
+  "retractionMs": 700,
+  "shimmer": 0,
+  "style": "gradient"
+}

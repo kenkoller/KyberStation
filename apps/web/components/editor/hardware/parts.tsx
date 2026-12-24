@@ -8,9 +8,9 @@ export const control =
 export const link = 'min-h-[24px] underline text-accent';
 
 /** One part of the Hardware page, on a card of its own. */
-export function Part({ title, help, children, testId }: { title: string; help?: string; children: ReactNode; testId?: string }) {
+export function Part({ title, help, topic, children, testId }: { title: string; help?: string; topic?: HelpTopicId; children: ReactNode; testId?: string }) {
   return (
-    <section aria-label={title} data-testid={testId} className="min-w-0 space-y-3 rounded-panel border border-border-subtle bg-bg-surface/60 p-3">
+    <section aria-label={title} data-testid={testId} data-help={topic} className="min-w-0 space-y-3 rounded-panel border border-border-subtle bg-bg-surface/60 p-3">
       <h4 className="flex items-center gap-1 text-ui-sm font-semibold text-text-primary">
         {title}
         {help && <HelpTooltip about={title} text={help} />}

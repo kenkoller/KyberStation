@@ -4,14 +4,11 @@ import {
   DATA_PINS, dataPinName, MOST_OTHER_LEDS, POWER_PINS, powerPinName, saberWires, setupProblems, wiringOf, WIRINGS,
   type BladeWire, type OtherWiring, type SaberLayout, type SaberShape,
 } from '@kyberstation/hardware-profiles';
-import { LONGEST_DELAY_MS } from '@kyberstation/codegen';
-import type { OtherBlades } from '@kyberstation/engine';
 import { changeSaber } from '@/lib/changeSaber';
 import { setupOf, wiringProfile } from '@/lib/saberSetup';
 import { useBladeStore } from '@/stores/bladeStore';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
-import { ColorOrSame } from './ColorOrSame';
 import { Choices, NumberField, Part, PickOne, Problem, Tick } from './parts';
 
 const SHAPES: ReadonlyArray<{ id: SaberShape; label: string; about: string }> = [
@@ -44,31 +41,6 @@ export function Wire({ name, wire, onChange }: { name: string; wire: BladeWire; 
         ))}
       </div>
     </fieldset>
-  );
-}
-
-/** What the other blades show. This is part of the design. */
-function OtherBladesLook({ staff }: { staff: boolean }) {
-  const { otherBlades, baseColor } = useBladeStore((s) => s.config);
-  const updateConfig = useBladeStore((s) => s.updateConfig);
-  const { color, delayMs, afterMain } = otherBlades ?? {};
-  const change = (part: OtherBlades) => updateConfig({ otherBlades: { ...otherBlades, ...part } });
-  const start = afterMain ? 'after' : delayMs ? 'later' : 'together';
-  return (
-    <div className="space-y-3" data-help="other-blades">
-      <p className="text-ui-xs text-text-muted">In this design, {staff ? 'the second blade' : 'the side blades'}:</p>
-      <div className="grid grid-cols-2 gap-3">
-        <ColorOrSame label={staff ? 'Color of the second blade' : 'Color of the side blades'} same="Same as the main blade" color={color} start={baseColor} onPick={(next) => change({ color: next })} />
-        <PickOne label="Lights up" value={start} onPick={(how) => change({ afterMain: how === 'after' || undefined, delayMs: how === 'later' ? delayMs || 300 : undefined })}>
-          <option value="together">With the main blade</option>
-          <option value="later">A moment later</option>
-          <option value="after">When the main blade is out</option>
-        </PickOne>
-        {start === 'later' && (
-          <NumberField label="How much later, in ms" value={delayMs} min={1} max={LONGEST_DELAY_MS} onChange={(ms) => change({ delayMs: ms })} />
-        )}
-      </div>
-    </div>
   );
 }
 
@@ -134,7 +106,6 @@ export function LayoutPart() {
             </details>
           )}
           {problems.length > 0 && <Problem testId="hw-layout-problems">{problems.join(' ')}</Problem>}
-          {profile && wiring !== 'copies' && <OtherBladesLook staff={staff} />}
         </>
       )}
     </Part>

@@ -73,6 +73,24 @@ interface OtherBlade {
   live: boolean;
 }
 
+/** What a second blade or a side blade runs. Whatever is unset is as on the main blade. */
+export interface OtherBladeStyle {
+  /** Its ProffieOS code. */
+  code?: string;
+  /** Its own look, for what the engine draws itself: the older ignitions, the preon and the approximate preview. */
+  design?: BladeConfig;
+  /** How long after the main blade it lights up; unset asks the main design. */
+  delayMs?: number;
+}
+
+/** How far out a blade with a look of its own is. */
+interface OwnTurn {
+  progress: number;
+  /** This ignition or retraction runs as code, and whether that has begun. */
+  live: boolean;
+  running: boolean;
+}
+
 const DARK: IgnitionAnimation = { id: 'dark', name: 'Dark', getMask: () => 0 };
 
 /** Enough for a style to vary; the preview shows their average. */
@@ -198,8 +216,10 @@ export class BladeEngine {
    * own on its own LEDs, as ProffieOS does. By segment id.
    */
   private _otherBlades: Map<string, OtherBlade> = new Map();
-  /** The code of the other blades; unset runs the main blade's. */
-  private _otherTemplateCode: string | null = null;
+  /** What they run, in the order of the topology. */
+  private _otherStyles: ReadonlyArray<OtherBladeStyle | null> = [];
+  /** The turning on and off of blades with a look of their own, by segment id. */
+  private _ownTurns: Map<string, OwnTurn> = new Map();
   private _crystal: { bridge: TemplateEvalBridge; leds: LEDArray; code: string } | null = null;
   /** Simulated ms since the blade was last switched on; endless when it was simply put on. */
   private _sinceIgnition = Infinity;
@@ -335,9 +355,32 @@ export class BladeEngine {
     }
   }
 
-  /** The style of a staff's second blade or a crossguard's side blades, when it isn't the main one's. */
-  setOtherBladesTemplate(code: string | null): void {
-    this._otherTemplateCode = code;
+  /** The styles of a staff's second blade or a crossguard's side blades. One that is null or missing runs the main blade's. */
+  setOtherBlades(styles: ReadonlyArray<OtherBladeStyle | null>): void {
+    this._otherStyles = styles;
+    // A blade that follows the main one again keeps no time of its own.
+    for (const segment of this._topology.segments) if (!this.styleOf(segment)?.design) this._ownTurns.delete(segment.id);
+  }
+
+  /** What a blade runs besides the main one's style; undefined for the main blade itself. */
+  private styleOf(segment: BladeSegment): OtherBladeStyle | null | undefined {
+    const index = this._topology.segments.indexOf(segment);
+    return index > 0 && !segment.copiesMain ? this._otherStyles[(segment.look ?? index) - 1] : undefined;
+  }
+
+  /** The blades with a look of their own. ProffieOS lets each take its own time to turn on and off. */
+  private ownBlades(): Array<{ segment: BladeSegment; design: BladeConfig; turn: OwnTurn }> {
+    return this._topology.segments.flatMap((segment) => {
+      const design = this.styleOf(segment)?.design;
+      if (!design) return [];
+      let turn = this._ownTurns.get(segment.id);
+      if (!turn) this._ownTurns.set(segment.id, (turn = { progress: this._extendProgress, live: false, running: false }));
+      return [{ segment, design, turn }];
+    });
+  }
+
+  private setOwnProgress(progress: number): void {
+    for (const { turn } of this.ownBlades()) Object.assign(turn, { progress, live: false, running: false });
   }
 
   /** The crystal chamber's own style, or null when it copies the blade. */
@@ -380,7 +423,9 @@ export class BladeEngine {
    * the blade shows the parameter-engine approximation instead.
    */
   get templateError(): string | null {
-    return this._renderMode === 'template-eval' ? this._templateEvalBridge?.error ?? null : null;
+    if (this._renderMode !== 'template-eval') return null;
+    for (const { error } of this.bridges()) if (error) return error;
+    return null;
   }
 
   /** Whether a hardware-preview template is currently active. */
@@ -403,7 +448,7 @@ export class BladeEngine {
     // timed pre-state that tints the blade toward preonColor before
     // starting the real ignition animation. The transition to IGNITING
     // happens in update() once _preonElapsed >= preonMs.
-    if (config?.preonEnabled) {
+    if (config && this.preonMsOf(config) !== null) {
       this._state = BladeState.PREON;
       this._preonElapsed = 0;
     } else {
@@ -451,10 +496,11 @@ export class BladeEngine {
     this._liveStage = 'new';
     this._sinceIgnition = 0;
     for (const bridge of this.bridges()) bridge.switchOff();
+    this.setOwnProgress(0);
     this.segmentDelayProgress.clear();
     this.leds.clear();
     // Start igniting from scratch (possibly via PREON if enabled)
-    if (config?.preonEnabled) {
+    if (config && this.preonMsOf(config) !== null) {
       this._state = BladeState.PREON;
     } else {
       this._state = BladeState.IGNITING;
@@ -468,7 +514,14 @@ export class BladeEngine {
     this._preonElapsed = 0;
     this._sinceIgnition = Infinity;
     for (const bridge of this.bridges()) bridge.switchOn();
+    this.setOwnProgress(1);
     this.retract();
+  }
+
+  /** How long the preon lasts, or null when no blade shows one. */
+  private preonMsOf(config: BladeConfig): number | null {
+    const shown = [config, ...this.ownBlades().map((b) => b.design)].filter((design) => design.preonEnabled);
+    return shown.length > 0 ? shown[0]!.preonMs ?? 300 : null;
   }
 
   // ─── Effect controls ───
@@ -494,7 +547,9 @@ export class BladeEngine {
     if (type === 'blast') this._blastCount++;
 
     if (this._renderMode === 'template-eval') {
-      for (const bridge of this.bridges()) bridge.triggerEffect(type, params?.position, this._clashStrength, this.effectSoundMs(type));
+      // `SaberBase::DoEffect` picks one place and tells every blade the same.
+      const position = params?.position ?? (type === 'stab' ? 1 : 0.2 + Math.random() * 0.7);
+      for (const bridge of this.bridges()) bridge.triggerEffect(type, position, this._clashStrength, this.effectSoundMs(type));
     }
 
     const segmentId = params?.segmentId ?? '_global';
@@ -615,23 +670,20 @@ export class BladeEngine {
   }
 
   /**
-   * Sample modulators and apply bindings for the current frame. Returns
-   * either the modulated BladeConfig or the original config unchanged if
-   * no bindings exist. Pure in the sense that `config` is not mutated;
-   * the sampler state IS updated per frame (by design).
+   * Sample modulators and apply bindings for the current frame: to the main
+   * blade's config, then to those of blades with a look of their own. Each
+   * comes back modulated, or unchanged if it has no bindings. Pure in the
+   * sense that no config is mutated; the sampler state IS updated once per
+   * frame (by design).
    *
    * Handles SerializedBinding → ModulationBinding shape conversion inline
    * since v1.0 Preview bindings are all bare-source (expression: null)
    * and therefore structurally identical after the rename.
    */
-  private applyModulation(config: BladeConfig): BladeConfig {
-    const configWithMod = config as BladeConfig & {
-      modulation?: ModulationPayload;
-    };
-    const payload = configWithMod.modulation;
-    if (!payload || payload.bindings.length === 0) {
-      return config;
-    }
+  private applyModulation(config: BladeConfig, own: readonly BladeConfig[]): BladeConfig[] {
+    const all = [config, ...own];
+    const bindingsOf = (c: BladeConfig) => (c as { modulation?: ModulationPayload }).modulation?.bindings ?? [];
+    if (all.every((c) => bindingsOf(c).length === 0)) return all;
 
     // Build an eval context once. Sampler first; it returns a frozen
     // values map that applyBindings consumes.
@@ -669,7 +721,7 @@ export class BladeEngine {
     // it during `applyBindings`'s validation pass (rejection of
     // triggerEvent + non-aux-or-gesture source). Carried through
     // verbatim here so the validation has the data it needs.
-    const bindings = payload.bindings.map<ModulationBinding>((sb) => ({
+    const toRuntime = (sb: ModulationPayload['bindings'][number]): ModulationBinding => ({
       id: sb.id,
       source: sb.source,
       expression: sb.expression ? sb.expression.ast : null,
@@ -680,18 +732,12 @@ export class BladeEngine {
       colorVar: sb.colorVar,
       bypassed: sb.bypassed,
       triggerEvent: sb.triggerEvent,
-    }));
+    });
 
-    return applyBindings(
-      config,
-      bindings,
-      {
-        modulators: this._samplerState.values,
-        styleContext,
-        frame: Math.floor(this._elapsedTime),
-      },
-      this._parameterClampRanges,
-    );
+    const frame = { modulators: this._samplerState.values, styleContext, frame: Math.floor(this._elapsedTime) };
+    return all.map((c) => (bindingsOf(c).length === 0
+      ? c
+      : applyBindings(c, bindingsOf(c).map(toRuntime), frame, this._parameterClampRanges)));
   }
 
   // ─── Topology ───
@@ -707,6 +753,7 @@ export class BladeEngine {
     // engine the constructor-readonly guarantee is sufficient.
     (this as { leds: LEDArray }).leds = new LEDArray(topology.totalLEDs);
     this._otherBlades.clear();
+    this._ownTurns.clear();
     this.segmentDelayProgress.clear();
     this.ignitionCache.clear();
     this.retractionCache.clear();
@@ -746,7 +793,8 @@ export class BladeEngine {
     //       preon duration, then transition to IGNITING so the normal
     //       extend-progress pipeline takes over.
     if (this._state === BladeState.PREON) {
-      const preonMs = config.preonMs ?? 300;
+      const enabledMs = this.preonMsOf(config);
+      const preonMs = enabledMs ?? config.preonMs ?? 300;
       this._preonElapsed += scaledDelta;
       if (this._preonElapsed >= preonMs) {
         // Preon complete — hand off to ignition.
@@ -759,15 +807,14 @@ export class BladeEngine {
         // emission the codegen side produces.
         const t = this._preonElapsed / preonMs;
         const pulse = t < 0.5 ? t * 2 : 1 - (t - 0.5) * 2;
-        const pc = config.preonColor ?? config.baseColor;
-        const r = Math.round(pc.r * pulse);
-        const g = Math.round(pc.g * pulse);
-        const b = Math.round(pc.b * pulse);
         this.leds.clear();
         for (const segment of this._topology.segments) {
-          const lit = litPartOfSegment(config, segment) * (segment.endLED - segment.startLED + 1);
+          const design = this.styleOf(segment)?.design ?? config;
+          if (enabledMs !== null && !design.preonEnabled) continue;
+          const pc = design.preonColor ?? design.baseColor;
+          const lit = litPartOfSegment(design, segment) * (segment.endLED - segment.startLED + 1);
           for (let i = 0; i < lit; i++) {
-            this.leds.setPixel(this.ledAt(segment, i), r, g, b);
+            this.leds.setPixel(this.ledAt(segment, i), Math.round(pc.r * pulse), Math.round(pc.g * pulse), Math.round(pc.b * pulse));
           }
         }
         // Skip the normal render pipeline — blade is "off" electrically
@@ -782,6 +829,7 @@ export class BladeEngine {
     this._matchSound = config.matchSound;
     this.chooseLive(config);
     this.updateExtendProgress(scaledDelta, config);
+    this.updateOwnBlades(scaledDelta, config);
 
     // (d) Update state machine transitions
     this.updateStateMachine();
@@ -808,10 +856,8 @@ export class BladeEngine {
       if (!this._templateEvalBridge) {
         this._templateEvalBridge = new TemplateEvalBridge();
       }
-      const turning = this._state === BladeState.RETRACTING ? 'retraction' : 'ignition';
       this._templateEvalBridge.liveTransitions = this._live;
-      this._templateEvalBridge.onOffSoundMs =
-        this.soundLengths[turning] ?? (config.matchSound?.[turning] ? this.turningMs(config, turning) : undefined);
+      this._templateEvalBridge.onOffSoundMs = this.onOffSoundMs(config);
       // Unless it runs live, InOutTrL shows nothing in the interpreter;
       // draw its ignition / retraction with the same mask the parameter
       // engine uses, so the configured ignition style is what you see.
@@ -844,16 +890,17 @@ export class BladeEngine {
     // No-op if the config has no bindings (the common case).
     // Xenopixel mode skips modulation routing entirely — the firmware
     // has no concept of per-frame parameter modulation.
-    const modulatedConfig = this._renderMode === 'xenopixel'
-      ? config
-      : this.applyModulation(config);
+    const own = this.ownBlades();
+    const [modulatedConfig, ...ownConfigs] = this._renderMode === 'xenopixel'
+      ? [config]
+      : this.applyModulation(config, own.map((blade) => blade.design));
 
     // (e) Build the StyleContext shared by all style/effect evaluations
     // T1.3 (2026-04-29): same state-progress fields as the sampler-side
     // styleContext above. Derived from `modulatedConfig` so binding
     // `preonMs` to a modulator (rare but legal) produces a coherent
     // progress denominator.
-    const progressFields = this.computeStateProgress(modulatedConfig);
+    const progressFields = this.computeStateProgress(modulatedConfig!);
     const styleContext: StyleContext = {
       time: this._elapsedTime,
       swingSpeed: this.motion.swingSpeed,
@@ -867,7 +914,7 @@ export class BladeEngine {
       lockupHeld: this.isEffectHeldAnywhere('lockup'),
       ability: this._ability,
       ...progressFields,
-      config: modulatedConfig,
+      config: modulatedConfig!,
     };
 
     // (f) Render each segment (guarded so a single style crash
@@ -875,7 +922,9 @@ export class BladeEngine {
     //     config so in-segment spatial positions / colors modulate too.
     for (const segment of this._topology.segments) {
       try {
-        this.renderSegment(segment, styleContext, modulatedConfig);
+        const ownConfig = ownConfigs[own.findIndex((blade) => blade.segment === segment)];
+        if (ownConfig) this.renderSegment(segment, { ...styleContext, config: ownConfig }, ownConfig);
+        else this.renderSegment(segment, styleContext, modulatedConfig!);
       } catch (err) {
         console.warn(`Render failed for segment ${segment.startLED}-${segment.endLED}:`, err);
       }
@@ -947,20 +996,24 @@ export class BladeEngine {
         this._otherBlades.set(segment.id, blade);
       }
       const { bridge, leds } = blade;
+      const style = this.styleOf(segment);
+      const turn = style?.design && this._ownTurns.get(segment.id);
       if (index > 0) {
         // It may light up later than the main blade and still be at it when that is out.
-        if (this._liveStage === 'waiting') blade.live = this._live;
+        if (turn) blade.live = turn.live;
+        else if (this._liveStage === 'waiting') blade.live = this._live;
         else if (!this._live && !bridge.transitioning) blade.live = false;
         bridge.liveTransitions = blade.live;
-        bridge.onOffSoundMs = mainBridge.onOffSoundMs;
-        ok = bridge.setTemplate(this._otherTemplateCode ?? mainCode) && ok;
+        bridge.onOffSoundMs = this.onOffSoundMs(style?.design ?? config);
+        ok = bridge.setTemplate(style?.code ?? mainCode) && ok;
       }
       ok = ok && this.runTemplate(bridge, leds, deltaMs);
       if (!ok) return;
+      if (turn) turn.running = turn.live;
       for (let i = 0; i < count; i++) {
         this.leds.setPixel(this.ledAt(segment, i), leds.getR(i), leds.getG(i), leds.getB(i));
       }
-      if (bridge.delegatesIgnitionMask) this.applyIgnitionMask(config, segment);
+      if (bridge.delegatesIgnitionMask) this.applyIgnitionMask(style?.design ?? config, segment);
     });
     return ok;
   }
@@ -1080,6 +1133,7 @@ export class BladeEngine {
     this._liveStage = 'new';
     this._sinceIgnition = Infinity;
     for (const bridge of this.bridges()) bridge.switchOff();
+    this.setOwnProgress(0);
     this.motion.reset();
     this.segmentDelayProgress.clear();
     // Reset all active effects
@@ -1098,6 +1152,12 @@ export class BladeEngine {
     const sound = this.soundLengths[turning];
     // 100 ms: codegen's SHORTEST_SOUND_MS.
     return Math.max(1, config.matchSound?.[turning] && sound !== undefined && sound >= 100 ? sound : set);
+  }
+
+  /** What `WavLen` reads while this look turns on or off; undefined is "unknown". */
+  private onOffSoundMs(config: BladeConfig): number | undefined {
+    const turning = this._state === BladeState.RETRACTING ? 'retraction' : 'ignition';
+    return this.soundLengths[turning] ?? (config.matchSound?.[turning] ? this.turningMs(config, turning) : undefined);
   }
 
   /** What `WavLen` reads for an effect; 0 is "no sound", undefined "unknown". */
@@ -1119,12 +1179,36 @@ export class BladeEngine {
     }
     if (this._liveStage !== 'new') return;
     this._liveStage = 'waiting';
+    const runs = this._renderMode === 'template-eval' && Boolean(this._previewTemplateCode || config.importedRawCode);
+    this._live = runs && this.turnsAsCode(config);
+    for (const { design, turn } of this.ownBlades()) {
+      turn.live = runs && this.turnsAsCode(design);
+      turn.running = false;
+    }
+  }
+
+  /** Whether the exported code of this look has to run to show how it turns on or off. */
+  private turnsAsCode(config: BladeConfig): boolean {
     const { ignitionId, retractionId } = this.chosenTransitions(config, this.motion.bladeAngle);
-    this._live = this._renderMode === 'template-eval'
-      && Boolean(this._previewTemplateCode || config.importedRawCode)
-      && (this._state === BladeState.RETRACTING
-        ? runsAsCode(retractionId, true) || paceFor(retractionId, config.retractionEasing) !== null
-        : runsAsCode(ignitionId, false) || paceFor(ignitionId, config.ignitionEasing) !== null);
+    return this._state === BladeState.RETRACTING
+      ? runsAsCode(retractionId, true) || paceFor(retractionId, config.retractionEasing) !== null
+      : runsAsCode(ignitionId, false) || paceFor(ignitionId, config.ignitionEasing) !== null;
+  }
+
+  /** Blades with a look of their own go out and in at their own speed. */
+  private updateOwnBlades(deltaMs: number, config: BladeConfig): void {
+    const inwards = this._state === BladeState.RETRACTING;
+    for (const { segment, design, turn } of this.ownBlades()) {
+      if (inwards) turn.progress = Math.max(0, turn.progress - deltaMs / this.turningMs(design, 'retraction'));
+      else if (this._sinceIgnition >= this.delayOf(segment, config)) {
+        turn.progress = Math.min(1, turn.progress + deltaMs / this.turningMs(design, 'ignition'));
+      }
+      if (!turn.live) continue;
+      const over = turn.running && !this._otherBlades.get(segment.id)?.bridge.transitioning;
+      if (over) turn.live = false;
+      if (inwards) turn.progress = over ? 0 : Math.max(turn.progress, 0.001);
+      else turn.progress = over ? 1 : Math.min(turn.progress, 0.999);
+    }
   }
 
   private updateExtendProgress(deltaMs: number, config: BladeConfig): void {
@@ -1152,7 +1236,7 @@ export class BladeEngine {
       this._extendProgress = 1;
       this._state = BladeState.ON;
       this._live = false;
-    } else if (this._state === BladeState.RETRACTING && this._extendProgress <= 0) {
+    } else if (this._state === BladeState.RETRACTING && this._extendProgress <= 0 && this.ownBlades().every(({ turn }) => turn.progress <= 0)) {
       this._extendProgress = 0;
       this._state = BladeState.OFF;
       this._live = false;
@@ -1193,8 +1277,9 @@ export class BladeEngine {
   ): { animation: IgnitionAnimation; progress: number } {
     // Per-segment ignition progress, accounting for delay
     const segmentProgress = this.getSegmentExtendProgress(segment, config);
-    // Its turn hasn't come. Some animations show the first LED at 0 already.
-    if (segmentProgress <= 0 && segment !== this._topology.segments[0]) return { animation: DARK, progress: 0 };
+    // Its turn hasn't come, or it is in before the others. Some animations show the first LED at 0 already.
+    const waits = segment !== this._topology.segments[0] || this._state === BladeState.RETRACTING;
+    if (segmentProgress <= 0 && waits) return { animation: DARK, progress: 0 };
 
     const { ignitionId, retractionId } = this.chosenTransitions(config, bladeAngle, segment);
 
@@ -1269,7 +1354,8 @@ export class BladeEngine {
       : 0;
 
     const part = this._renderMode === 'xenopixel' ? 1 : litPartOfSegment(config, segment);
-    const othersColor = segment === this._topology.segments[0] ? undefined : config.otherBlades?.color;
+    const onlyMain = segment === this._topology.segments[0] || this._renderMode === 'xenopixel' || this.styleOf(segment)?.design;
+    const othersColor = onlyMain ? undefined : config.otherBlades?.color;
     if (othersColor) {
       config = { ...config, baseColor: othersColor };
       styleContext = { ...styleContext, config };
@@ -1344,10 +1430,17 @@ export class BladeEngine {
    * go back in together.
    */
   private getSegmentExtendProgress(segment: BladeSegment, config: BladeConfig): number {
-    const delay = segment === this._topology.segments[0] ? 0 : otherBladesDelay(config) || segment.ignitionDelay;
+    if (this.styleOf(segment)?.design) return this._ownTurns.get(segment.id)?.progress ?? this._extendProgress;
+    const delay = this.delayOf(segment, config);
     if (delay <= 0) return this._extendProgress;
     const own = Math.max(0, Math.min(1, (this._sinceIgnition - delay) / this.turningMs(config, 'ignition')));
     return this._state === BladeState.RETRACTING ? Math.min(own, this._extendProgress) : own;
+  }
+
+  /** How long after the main blade this one lights up, in ms. `config` is the main blade's. */
+  private delayOf(segment: BladeSegment, config: BladeConfig): number {
+    if (segment === this._topology.segments[0]) return 0;
+    return this.styleOf(segment)?.delayMs ?? (otherBladesDelay(config) || segment.ignitionDelay);
   }
 
   /** Progress at the pace of this ignition or retraction. */

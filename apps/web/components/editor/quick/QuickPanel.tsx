@@ -1,5 +1,6 @@
 'use client';
 
+import { BladeBar } from '@/components/editor/composition/BladeBar';
 import { DesignSourceBar } from '@/components/editor/live-code/DesignSourceBar';
 import { useSurpriseMe } from '@/components/editor/Randomizer';
 import { QuickSliders } from '@/components/editor/tuning/QuickSliders';
@@ -15,6 +16,7 @@ export function QuickPanel({ className = '' }: { className?: string }) {
   return (
     <section aria-label="Quick" className={`flex flex-col ${className}`}>
       <DesignSourceBar />
+      <BladeBar />
       <div className="flex flex-col gap-4 p-3">
         <div className="flex gap-2">
           <button type="button" onClick={surprise} title="Make a new random blade. Undo brings the last one back."

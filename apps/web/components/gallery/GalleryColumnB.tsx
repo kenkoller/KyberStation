@@ -63,7 +63,7 @@ function GalleryColumnBEmpty(): JSX.Element {
 
 function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
   const router = useRouter();
-  const tryOut = useBladeTryOut(preset.config as BladeConfig, 500);
+  const tryOut = useBladeTryOut(preset.config as BladeConfig, 500, preset.shape);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>(
     'idle',
   );

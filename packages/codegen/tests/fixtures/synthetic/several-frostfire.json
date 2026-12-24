@@ -1,0 +1,100 @@
+{
+  "baseColor": {
+    "b": 0,
+    "g": 80,
+    "r": 255
+  },
+  "blastColor": {
+    "b": 160,
+    "g": 230,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 140,
+    "g": 220,
+    "r": 255
+  },
+  "ignition": "red-hot",
+  "ignitionMs": 900,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 40,
+    "g": 170,
+    "r": 255
+  },
+  "name": "Frostfire",
+  "otherBlades": {
+    "own": [
+      {
+        "look": {
+          "baseColor": {
+            "b": 255,
+            "g": 150,
+            "r": 40
+          },
+          "blastColor": {
+            "b": 255,
+            "g": 250,
+            "r": 220
+          },
+          "clashColor": {
+            "b": 255,
+            "g": 240,
+            "r": 200
+          },
+          "ignition": "seeds",
+          "ignitionMs": 1100,
+          "lockupColor": {
+            "b": 255,
+            "g": 230,
+            "r": 150
+          },
+          "reactions": [
+            {
+              "at": 50,
+              "color": {
+                "b": 255,
+                "g": 245,
+                "r": 220
+              },
+              "do": "freeze",
+              "fadeMs": 2200,
+              "holdMs": 500,
+              "id": "frost",
+              "place": "new",
+              "size": 100,
+              "strength": 100,
+              "when": "clash"
+            }
+          ],
+          "retraction": "dust",
+          "retractionMs": 1100,
+          "shimmer": 0,
+          "style": "crystalShatter"
+        }
+      }
+    ]
+  },
+  "reactions": [
+    {
+      "at": 50,
+      "color": {
+        "b": 90,
+        "g": 210,
+        "r": 255
+      },
+      "do": "sparks",
+      "fadeMs": 1100,
+      "holdMs": 200,
+      "id": "sparks",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "clash"
+    }
+  ],
+  "retraction": "smoulder",
+  "retractionMs": 1100,
+  "shimmer": 0,
+  "style": "fire"
+}

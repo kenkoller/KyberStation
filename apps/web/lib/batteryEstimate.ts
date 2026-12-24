@@ -6,7 +6,7 @@
 
 import { BladeEngine, type BladeConfig, type BladeTopology, type EffectType } from '@kyberstation/engine';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
-import { previewConfig } from '@/lib/liveCode';
+import { playedConfig } from '@/lib/engineRenderMode';
 import { BATTERY_DERATING, BOARD_IDLE_MA, BOARD_MAX_MA, getStripCount, isInHilt, ledMilliamps } from '@/lib/powerDraw';
 import type { LightCount } from '@/lib/saberSetup';
 
@@ -65,7 +65,7 @@ export function* playMinute(
   engine.setTopology(topology);
   applyDesign(engine, design);
   lightUp(engine, design);
-  const config = previewConfig(design);
+  const config = playedConfig(design);
   const { stripType } = design;
 
   const moments: BatteryEstimate['moments'] = [];

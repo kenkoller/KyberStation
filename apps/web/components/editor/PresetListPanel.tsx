@@ -1,6 +1,6 @@
 'use client';
 import { useState, useRef, useCallback } from 'react';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 import { sanitizeFontName } from '@/lib/fontNames';
 import { usePresetListStore, type PresetListEntry } from '@/stores/presetListStore';
 import { activatePresetEntry } from '@/hooks/usePresetListSync';
@@ -186,7 +186,7 @@ export function PresetListPanel() {
   const removeEntry = usePresetListStore((s) => s.removeEntry);
   const reorderEntries = usePresetListStore((s) => s.reorderEntries);
   const clearList = usePresetListStore((s) => s.clearList);
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
 
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);

@@ -1,8 +1,9 @@
 'use client';
-import { MAX_PHASES, PHASE_FADE_MS, PHASE_TRIGGERS, goToPhase, type PhaseTrigger } from '@kyberstation/codegen';
+import { MAX_PHASES, PHASE_FADE_MS, PHASE_TRIGGERS, editedBlade, goToPhase, ownLook, type PhaseTrigger } from '@kyberstation/codegen';
 import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
 import type { BladeConfig, Reaction } from '@kyberstation/engine';
 import { PHASE_SETS, addPhase, howToSwitch, movePhase, phaseTabs, removePhase, renamePhase, withPhaseSet } from '@/lib/phases';
+import { goToBlade } from '@/lib/blades';
 import { AMOUNT_HELP } from '@/lib/composition';
 import { propChoice, propWarnings, resolveProp } from '@/lib/propFiles';
 import { toHex } from '@/lib/simple/design';
@@ -12,6 +13,26 @@ import { Button, ICON, Pick, Slide } from './parts';
 import { useTryout, type EffectHandlers } from './useTryout';
 
 export function PhasesPanel(props: EffectHandlers) {
+  const blade = useBladeStore((s) => editedBlade(s.config));
+  return blade > 0 ? <OnlyTheMainBlade blade={blade} /> : <Phases {...props} />;
+}
+
+function OnlyTheMainBlade({ blade }: { blade: number }) {
+  const own = useBladeStore((s) => Boolean(ownLook(s.config, blade)?.look));
+  return (
+    <div className="space-y-3">
+      <p className="text-ui-sm text-text-primary">Phases belong to the main blade.</p>
+      <p className="text-ui-sm text-text-secondary">
+        {own
+          ? 'The blade you are editing has a look of its own, and keeps it in every phase.'
+          : 'The blade you are editing follows the main blade, so it changes phase together with it.'}
+      </p>
+      <Button help="blade-to-edit" onClick={() => goToBlade(0)}>Go to the main blade</Button>
+    </div>
+  );
+}
+
+function Phases(props: EffectHandlers) {
   const config = useBladeStore((s) => s.config);
   const setConfig = useBladeStore((s) => s.setConfig);
   const updateConfig = useBladeStore((s) => s.updateConfig);

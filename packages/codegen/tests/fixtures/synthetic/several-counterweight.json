@@ -1,0 +1,93 @@
+{
+  "baseColor": {
+    "b": 255,
+    "g": 60,
+    "r": 0
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 200,
+    "r": 160
+  },
+  "clashColor": {
+    "b": 0,
+    "g": 195,
+    "r": 255
+  },
+  "effectLookSettings": {
+    "clash": {
+      "length": 700,
+      "reach": 90
+    }
+  },
+  "effectLooks": {
+    "clash": "shockwave"
+  },
+  "gradientEnd": {
+    "b": 255,
+    "g": 60,
+    "r": 0
+  },
+  "ignition": "standard",
+  "ignitionMs": 700,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 0,
+    "g": 195,
+    "r": 255
+  },
+  "name": "Counterweight",
+  "otherBlades": {
+    "afterMain": true,
+    "own": [
+      {
+        "look": {
+          "baseColor": {
+            "b": 0,
+            "g": 195,
+            "r": 255
+          },
+          "blastColor": {
+            "b": 150,
+            "g": 230,
+            "r": 255
+          },
+          "clashColor": {
+            "b": 255,
+            "g": 60,
+            "r": 0
+          },
+          "effectLookSettings": {
+            "clash": {
+              "length": 700,
+              "reach": 90
+            }
+          },
+          "effectLooks": {
+            "clash": "shockwave"
+          },
+          "gradientEnd": {
+            "b": 0,
+            "g": 195,
+            "r": 255
+          },
+          "ignition": "standard",
+          "ignitionMs": 700,
+          "lockupColor": {
+            "b": 255,
+            "g": 60,
+            "r": 0
+          },
+          "retraction": "standard",
+          "retractionMs": 700,
+          "shimmer": 0,
+          "style": "gradient"
+        }
+      }
+    ]
+  },
+  "retraction": "standard",
+  "retractionMs": 700,
+  "shimmer": 0,
+  "style": "gradient"
+}

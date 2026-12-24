@@ -21,12 +21,14 @@ import { useUndoRedo } from '@/hooks/useUndoRedo';
 import { useWizardLink } from '@/hooks/useWizardLink';
 import { showLight } from '@/lib/blade/light';
 import { HiltMode, HiltModeButton } from '@/components/hilt/HiltMode';
+import { BladeBar } from '@/components/editor/composition/BladeBar';
 import { PhaseBar } from '@/components/editor/composition/PhaseBar';
 import { PRESET_CODE } from '@/lib/liveCode';
 import { advancedParts } from '@/lib/simple/design';
 import { whenIdle } from '@/lib/whenIdle';
 import { StageNotice } from '@/components/shared/StageNotice';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
+import { theWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
 import { HelpHint } from './HelpHint';
@@ -83,7 +85,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
   /** Shows the ignition again, lighting the blade if it was off. */
   const replay = useCallback(() => {
     if (!useBladeStore.getState().isOn) toggle();
-    else engineRef.current?.replayIgnition(useBladeStore.getState().config);
+    else engineRef.current?.replayIgnition(theWholeDesign());
   }, [toggle, engineRef]);
 
   const clash = () => {
@@ -192,6 +194,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         aria-labelledby={`simple-tab-${tab}`}
         className={`${styles.panel} ${tab === 'look' && !gallery ? styles.looks : tab === 'saber' ? styles.saber : ''}`}
       >
+        {tab !== 'saber' && <div className={styles.blades}><BladeBar /></div>}
         {advanced && tab !== 'look' && tab !== 'saber' && (
           <div className={styles.advanced}>
             <p>

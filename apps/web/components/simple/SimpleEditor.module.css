@@ -66,6 +66,14 @@
 @media (min-width: 761px) { .editor:has(.saber) { grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, min(350px, 45vh)); } }
 .saber { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-items: center; gap: 14px; }
 
+/* Which blade of a staff or crossguard: a line of its own, or a column next to the shelves, which scroll sideways. */
+.blades { flex: 1 0 100%; min-width: 0; }
+.blades:empty { display: none; }
+@media (min-width: 761px) {
+  .looks > .blades { flex: 0 0 auto; max-width: 380px; }
+  .looks > .blades > * { padding: 0; border: 0; }
+}
+
 .shelf h3 a { display: inline-block; padding: 2px 4px; margin-left: 8px; color: var(--soft); font-size: 14px; font-weight: 400; text-decoration: underline; text-underline-offset: 4px; }
 .shelf h3 a:hover { color: var(--text); }
 .cards { display: flex; gap: 10px; }
@@ -161,6 +169,7 @@
   .short { display: inline; }
   .panel { grid-row: 4; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; gap: 22px; padding: 14px; border-top: 1px solid var(--line); }
   .looks { gap: 20px; }
+  .blades { flex: none; margin: -14px -14px 0; }
   .editor:has(.library) { grid-template-rows: auto minmax(140px, 1fr) auto minmax(0, 50dvh) auto; }
   .editor:has(.library) .hint span { display: none; }
   .find { top: -14px; flex-wrap: wrap; margin: -14px -14px 12px; padding: 10px 14px; gap: 8px; }

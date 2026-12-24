@@ -40,7 +40,7 @@ export { SABERTRIO_STANDARD } from './profiles/sabertrio-standard.js';
 export type { BladeUse, BladeWire, CrystalSetup, OtherWiring, SaberBlade, SaberLayout, SaberSetup, SaberShape } from './layout.js';
 export {
   DATA_PINS, dataPinName, hasCrystal, MOST_OTHER_LEDS, POWER_PINS, powerPinName, saberBlades, saberWires,
-  setupProblems, sharesPower, USE_NAMES, WIRINGS, wiresNeeded, wiringOf,
+  otherBladeNumbers, separateBlades, setupProblems, sharesPower, USE_NAMES, WIRINGS, wiresNeeded, wiringOf,
 } from './layout.js';
 
 // ─── Codegen Adapter ───

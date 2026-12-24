@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect } from 'react';
 import { useHistoryStore, type HistoryEntry } from '@/stores/historyStore';
+import { onBladesThereAre } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { beginHistoryRestore, endHistoryRestore } from '@/stores/historyRestoreFlag';
 import { flushPendingHistory } from '@/stores/pendingHistory';
@@ -12,7 +13,7 @@ function restore(entry: HistoryEntry | null): void {
   // Keeps useHistoryTracking from recording the restored design as an edit.
   beginHistoryRestore();
   try {
-    useBladeStore.getState().setConfig(entry.snapshot);
+    useBladeStore.getState().setConfig(onBladesThereAre(entry.snapshot));
   } finally {
     endHistoryRestore();
   }

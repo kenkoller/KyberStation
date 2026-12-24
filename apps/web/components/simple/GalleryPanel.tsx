@@ -7,7 +7,7 @@ import { ALL_PRESETS, type Preset } from '@kyberstation/presets';
 import {
   COLOR_OPTIONS, countFilters, DEFAULT_FILTERS, ERA_OPTIONS, FACTION_OPTIONS, filterPresets, STYLE_OPTIONS, type GalleryFilters,
 } from '@/components/gallery/galleryAB.types';
-import { openLook } from '@/lib/simple/design';
+import { showsLook } from '@/lib/simple/design';
 import { useBladeStore } from '@/stores/bladeStore';
 import { Card } from './parts';
 import styles from './SimpleEditor.module.css';
@@ -42,9 +42,8 @@ interface Props {
 /** The whole gallery beside the blade: one tap opens a look, and the list stays for the next. */
 export function GalleryPanel({ filters, onFilters, onPick, onClose, takeFocus }: Props) {
   const config = useBladeStore((s) => s.config);
-  const current = useMemo(() => JSON.stringify(config), [config]);
-  const isOpen = (p: Preset) =>
-    p.name === config.name && JSON.stringify(openLook({ config: p.config as BladeConfig }, config)) === current;
+  const shows = useMemo(() => showsLook(config), [config]);
+  const isOpen = (p: Preset) => shows({ config: p.config as BladeConfig });
 
   const found = useMemo(() => filterPresets(LIBRARY, filters), [filters]);
   const narrowed = countFilters(filters) > 0 || filters.search.trim() !== '';

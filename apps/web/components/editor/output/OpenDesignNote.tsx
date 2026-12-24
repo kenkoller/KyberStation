@@ -1,14 +1,14 @@
 'use client';
 import type { BladeConfig } from '@kyberstation/engine';
 import { addToQueueWithToast, sameDesign } from '@/lib/addToQueue';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 
 /**
  * Exports hold the presets on the list. Says so when the blade on screen isn't
  * one of them, or was changed after it was put there.
  */
 export function OpenDesignNote({ list }: { list: ReadonlyArray<{ presetName: string; config: BladeConfig }> }) {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   if (list.some((d) => sameDesign(d.config, config))) return null;
   const name = config.name ?? 'This blade';
   const older = list.some((d) => d.presetName === config.name);

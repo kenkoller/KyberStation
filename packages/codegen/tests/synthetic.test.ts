@@ -124,6 +124,7 @@ const BASE_COLOR_NOT_RECOVERABLE: Readonly<Record<string, string>> = {
   dragonsBreath: 'not first: the embers, 10% of base, are read first',
   ghost: 'not first: base dimmed to 4.5% is read first',
   echo: 'not first: base dimmed to 60% is read first',
+  storm: 'not emitted: only darkened copies, as clouds',
 };
 
 // ─── IDs ───
@@ -189,6 +190,7 @@ const STYLE_RECONSTRUCTED_AS: Readonly<Record<string, Reconstruction>> = {
   fuelGauge: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
   echo: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
   combo: { as: 'stable', why: 'AudioFlicker colors detect as stable' },
+  storm: { as: 'photon', why: 'Layers<Stripes<…>, …> core; the Stripes fallback is photon' },
 };
 
 /** Ignition IDs that come back unchanged. */
@@ -214,6 +216,8 @@ const IGNITIONS_THAT_ROUND_TRIP: ReadonlySet<string> = new Set([
   'overpressure',
   'slingshot',
   'light-printer',
+  'red-hot',
+  'thunderclap',
 ]);
 
 /**

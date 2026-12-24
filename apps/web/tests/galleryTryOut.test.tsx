@@ -71,3 +71,17 @@ it('opening it in the editor keeps it for a page load on the way', () => {
   expect(push).toHaveBeenCalledWith('/editor');
   expect(readWorkingDesign()?.name).toBe(preset.config.name);
 });
+
+it('shows every blade of a design for a staff or a crossguard, and what each reacts to', () => {
+  const blades = (name: string) => {
+    cleanup();
+    render(<GalleryDetailModal preset={ALL_PRESETS.find((p) => p.name === name)!} onClose={() => {}} />);
+    return screen.getByRole('img', { name: `${name} blade preview` }).querySelectorAll('canvas').length;
+  };
+  expect(blades('Star Collapse')).toBe(1);
+  expect(blades('Port and Starboard')).toBe(3);
+  expect(screen.getByTestId('gallery-detail-modal').textContent).toContain('For a crossguard.');
+  expect(blades('Storm Front')).toBe(2);
+  // Only the thunder listens to a swing.
+  expect(button('Swing')).toBeTruthy();
+});

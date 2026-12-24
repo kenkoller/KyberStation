@@ -85,6 +85,19 @@ export function wiringOf(layout: SaberLayout): OtherWiring | undefined {
   return layout.wiring && known.includes(layout.wiring) ? layout.wiring : known[0];
 }
 
+/** How many other blades can look different from the main one, and from each other. */
+export function separateBlades(layout: SaberLayout | undefined): number {
+  const wiring = layout && wiringOf(layout);
+  if (!wiring || wiring === 'copies') return 0;
+  return layout!.shape === 'crossguard' && wiring !== 'shared' ? 2 : 1;
+}
+
+/** For each blade its number among the second and side blades, from 1. 0 for the main one and other lights. */
+export function otherBladeNumbers(blades: readonly Pick<SaberBlade, 'use'>[]): number[] {
+  let number = 0;
+  return blades.map(({ use }) => (use === 'second' || use === 'side' ? ++number : 0));
+}
+
 /** How many data wires of their own the extra blades have. */
 export function wiresNeeded(layout: SaberLayout | undefined): number {
   if (!layout) return 0;

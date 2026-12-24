@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAudioFontStore } from '@/stores/audioFontStore';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 import { useAudioEngine } from '@/hooks/useAudioEngine';
 import { scoreFontForConfig, pairingLabel } from '@/lib/fontPairing';
 import { toast } from '@/lib/toastManager';
@@ -50,7 +50,7 @@ export function AudioColumnA(): JSX.Element {
   // Pairing scores so the "Recommended" badge mirrors the legacy
   // FontLibraryRow display. Pulled from bladeStore so they refresh when
   // the user changes preset.
-  const bladeConfig = useBladeStore((s) => s.config);
+  const bladeConfig = useWholeDesign();
   const pairingCtx = useMemo(
     () => ({
       style: bladeConfig.style,

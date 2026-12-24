@@ -13,6 +13,7 @@
 // 7.x" line. No store writes — pure presentation over `bladeStore`.
 
 import { litPartOf } from '@kyberstation/codegen';
+import { useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { ignitionName, retractionName, styleName } from '@/lib/designNames';
 
@@ -28,7 +29,7 @@ function rgbToHex(r: number, g: number, b: number): string {
 }
 
 export function ConfigSummary(): JSX.Element {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const topology = useBladeStore((s) => s.topology);
   const part = litPartOf(config);
 

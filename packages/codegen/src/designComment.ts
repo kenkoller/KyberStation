@@ -6,6 +6,7 @@
 // once someone edits the code, the design no longer matches and the code wins.
 
 import type { BladeConfig } from './ASTBuilder.js';
+import { wholeDesign } from './bladeLooks.js';
 
 const COMMENT = /\/\* KyberStation design ([0-9a-z]+), for pasting back in: (\{.*?\}) \*\/\n?/g;
 
@@ -22,9 +23,10 @@ function keyOf(code: string): string {
 
 /** A comment that holds `config`, to go next to the `code` made from it. */
 export function designComment(config: BladeConfig, code: string): string | undefined {
-  // Imported code is its own design.
-  if (config.importedRawCode) return undefined;
-  const json = JSON.stringify(config).replace(/\*\//g, '*\\/');
+  const design = wholeDesign(config);
+  // Imported code is its own design, but it only says what one blade does.
+  if (design.importedRawCode && !design.otherBlades?.own) return undefined;
+  const json = JSON.stringify(design).replace(/\*\//g, '*\\/');
   if (json.length > MAX_LENGTH) return undefined;
   return `/* KyberStation design ${keyOf(code)}, for pasting back in: ${json} */`;
 }

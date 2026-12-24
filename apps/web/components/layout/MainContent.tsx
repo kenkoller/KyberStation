@@ -11,6 +11,7 @@
 import { useUIStore, type SectionId } from '@/stores/uiStore';
 import { SectionHeader } from './SectionHeader';
 import { SECTION_HELP } from '@/lib/sectionHelp';
+import { BladeBar } from '@/components/editor/composition/BladeBar';
 import { PhaseBar } from '@/components/editor/composition/PhaseBar';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { DesignSourceBar } from '@/components/editor/live-code/DesignSourceBar';
@@ -48,6 +49,11 @@ import {
   XenoSettingsPanel,
 } from '@/components/layout/lazySections';
 
+/** Pages whose controls belong to one blade. */
+const BLADE_SECTIONS: readonly SectionId[] = [
+  'blade-style', 'color', 'ignition-retraction', 'combat-effects', 'fine-tuning', 'layer-compositor', 'phases', 'reactions', 'routing', 'template-tree',
+];
+
 interface MainContentProps {
   className?: string;
   style?: React.CSSProperties;
@@ -64,8 +70,8 @@ interface MainContentProps {
    */
   triggerEffect?: (type: string) => void;
   releaseEffect?: (type: string) => void;
-  /** False when the strip above the page already says that code drives the blade. */
-  sourceBar?: boolean;
+  /** False when the strip above the page already has the blade to edit, and says when code drives it. */
+  editBars?: boolean;
 }
 
 function renderLegacySection(
@@ -115,7 +121,7 @@ export function MainContent({
   style,
   triggerEffect,
   releaseEffect,
-  sourceBar = true,
+  editBars = true,
 }: MainContentProps) {
   const activeSection = useUIStore((s) => s.activeSection);
   const useABLayout = useUIStore((s) => s.useABLayout);
@@ -179,7 +185,7 @@ export function MainContent({
     }
   }
 
-  const phaseBar = isXenopixel ? null : <PhaseBar />;
+  const phaseBar = isXenopixel ? null : <>{editBars && BLADE_SECTIONS.includes(activeSection) && <BladeBar />}<PhaseBar /></>;
 
   if (abContent) {
     return (
@@ -193,7 +199,7 @@ export function MainContent({
         style={style}
       >
         <SectionHeader section={activeSection} isXenopixel={isXenopixel} />
-        {sourceBar && <DesignSourceBar section={activeSection} />}
+        {editBars && <DesignSourceBar section={activeSection} />}
         {phaseBar}
         {abContent}
       </main>
@@ -211,7 +217,7 @@ export function MainContent({
       style={style}
     >
       <SectionHeader section={activeSection} isXenopixel={isXenopixel} />
-      {sourceBar && <DesignSourceBar section={activeSection} />}
+      {editBars && <DesignSourceBar section={activeSection} />}
       {phaseBar}
       <div className="flex-1 min-h-0 overflow-y-auto p-3">
         {renderLegacySection(activeSection, isXenopixel, { triggerEffect, releaseEffect })}

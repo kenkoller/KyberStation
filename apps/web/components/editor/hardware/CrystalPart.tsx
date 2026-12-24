@@ -8,6 +8,7 @@ import { hoursFrom } from '@/lib/batteryEstimate';
 import { changeSaber } from '@/lib/changeSaber';
 import { BOARD_IDLE_MA, MA_PER_CHANNEL } from '@/lib/powerDraw';
 import { saberHasCrystal, setupOf, wiringProfile } from '@/lib/saberSetup';
+import { useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { ColorOrSame } from './ColorOrSame';
@@ -18,7 +19,7 @@ const IDLE_MINUTES = CRYSTAL_IDLE_MS / 60000;
 
 /** What the crystal shows. Part of the design. */
 function Look() {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const updateConfig = useBladeStore((s) => s.updateConfig);
   const { battery, lights } = useSaberPower();
   const { look, color, always } = crystalLookOf(config);

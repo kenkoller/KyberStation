@@ -9,6 +9,7 @@ import { SaberVolume } from './output/SaberVolume';
 import { TapSensitivity } from './output/TapSensitivity';
 import { useQueuedDesigns } from '@/hooks/useQueuedDesigns';
 import { resolveExportFont } from '@/lib/fontNames';
+import { useBlades, useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
@@ -253,7 +254,8 @@ const ENGINE_ONLY_STYLE_IDS = new Set<string>(ENGINE_ONLY_STYLE_IDS_LIST);
 const NO_PRESETS: ReturnType<typeof useQueuedDesigns> = [];
 
 export function CodeOutput() {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
+  const blades = useBlades().count;
   const loadPreset = useBladeStore((s) => s.loadPreset);
   const savePreset = useUserPresetStore((s) => s.savePreset);
   const queue = useQueuedDesigns();
@@ -320,11 +322,12 @@ export function CodeOutput() {
       }
       const styleCode = generateStyleCode(config, { comments: true, editMode });
       const design = designComment(config, styleCode);
-      return design ? `${styleCode}\n\n${design}\n` : styleCode;
+      const others = config.otherBlades && blades > 0 ? '\n\n// This is the style of the main blade. Your other blades have their own, and config.h holds all of them.' : '';
+      return `${styleCode}${others}${design ? `\n\n${design}\n` : ''}`;
     } catch {
       return '// This design could not be turned into code. Undo your last change.';
     }
-  }, [config, presetListEntries, editMode, proffieBoardType, activeProfile, tapThresholdG]);
+  }, [config, blades, presetListEntries, editMode, proffieBoardType, activeProfile, tapThresholdG]);
 
   const exportedProp = useMemo(
     () => resolveProp(propChoice(config), hardwareProfileId ? hardwareProfileById(hardwareProfileId) : undefined),

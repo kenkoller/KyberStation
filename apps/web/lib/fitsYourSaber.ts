@@ -5,10 +5,11 @@
 // room for firmware (firmwareCost) and the saber's own blades (saberSetup).
 
 import type { BladeConfig } from '@kyberstation/engine';
-import { litPartOf } from '@kyberstation/codegen';
-import { setupProblems } from '@kyberstation/hardware-profiles';
+import { litPartOf, looksOf, wholeDesign } from '@kyberstation/codegen';
+import { separateBlades, setupProblems } from '@kyberstation/hardware-profiles';
 import type { SaberProfile } from '@/stores/saberProfileStore';
 import { exportedBladeLeds } from './bladeLeds';
+import { bladesOf } from './blades';
 import { boardClash } from './boardMatch';
 import { customizedKnobs, getDeliverability, humanizeKnob, previewOnlySettings } from './deliverability';
 import { firmwareSpace, kilobytes } from './firmwareCost';
@@ -63,26 +64,32 @@ function softwareTroubles({ config, saber, boardId, others = [], editMode }: Fit
     else partly.push(`${size} That is too close to call.`);
   }
 
-  partly.push(...propWarnings(propChoice(config), saber?.hardwareProfileId, [config]));
-  const used = customizedKnobs(config);
-  for (const k of getDeliverability(config, 'proffie').knobs) {
-    if (k.knob === 'modulation' && k.capability === 'partial' && used.has(k.knob)) partly.push(k.reason);
-  }
-  const left = previewOnlySettings(config);
+  const blades = profile ? separateBlades(saber?.layout) : 0;
+  partly.push(...propWarnings(propChoice(config), saber?.hardwareProfileId, [config], blades));
+  const looks = looksOf(config, blades);
+  const routes = looks.flatMap((look) => (customizedKnobs(look).has('modulation')
+    ? getDeliverability(look, 'proffie').knobs.filter((k) => k.knob === 'modulation' && k.capability === 'partial').map((k) => k.reason) : []));
+  partly.push(...new Set(routes));
+  const left = [...new Set(looks.flatMap(previewOnlySettings))];
   if (left.length > 0) partly.push(`No saber gets these yet: ${left.join(', ')}.`);
   return { no, partly };
 }
 
-function goodToKnow({ config, saber }: FitQuestion): string[] {
+function goodToKnow({ config, saber, boardId }: FitQuestion): string[] {
   const notes: string[] = [];
   const leds = exportedBladeLeds(saber);
   if (leds !== undefined && leds !== config.ledCount) notes.push(`Your saber has ${leds} LEDs and this preview ${config.ledCount}. The design is stretched to fit.`);
   if (saber && config.crystal && !saberHasCrystal(saber)) notes.push('It has a look for a crystal chamber. Your saber has none, so that part is left out.');
-  if (saber && config.otherBlades && wiringProfile(saber) && !saber.layout) notes.push('It has settings for a second blade or side blades. Your saber has one blade, so they are left out.');
+  if (saber && config.otherBlades && wiringProfile(saber)) {
+    const { names, why } = bladesOf(saber, boardId);
+    if (names.length === 0 && !why) notes.push('It has settings for a second blade or side blades. Your saber has one blade, so they are left out there. The design keeps them.');
+    else if (why && config.otherBlades.own) notes.push(`It has a look of its own for another blade. ${why}`);
+  }
   return notes;
 }
 
-export function fitsYourSaber(question: FitQuestion): Fit {
+export function fitsYourSaber(asked: FitQuestion): Fit {
+  const question = { ...asked, config: wholeDesign(asked.config) };
   const { config, saber, boardId } = question;
   const clash = saber ? boardClash(saber.boardType, saber.hardwareProfileId) : null;
   if (clash) return { verdict: 'no', headline: 'Check your board first', points: [clash.text], notes: [] };

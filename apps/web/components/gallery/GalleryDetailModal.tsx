@@ -50,7 +50,7 @@ export function GalleryDetailModal({
 
   // Shorter on a phone, so the blade and its buttons fit on the screen together.
   const { isMobile } = useBreakpoint();
-  const tryOut = useBladeTryOut(preset.config as BladeConfig, isMobile ? 220 : 420);
+  const tryOut = useBladeTryOut(preset.config as BladeConfig, isMobile ? 220 : 420, preset.shape);
   const { dialogRef } = useModalDialog<HTMLDivElement>({
     isOpen: true,
     onClose,

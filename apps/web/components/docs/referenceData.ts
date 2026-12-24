@@ -536,7 +536,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         items: [
           { name: 'Board', text: 'The board in your hilt. It decides what the preview shows and which files you can export.' },
           { name: 'Shape', text: 'One blade, a staff, a crossguard, or a flat blade with one strip up one edge and down the other. Each extra blade gets its own part in config.h and its own style in every preset. Set which data wire and power pads it is on, or ask the maker of your saber. We have compiled the code for all of these, but not tried any of them on a saber.' },
-          { name: 'The other blades', text: 'The second blade or the side blades copy the main blade. They can also have a color of their own and light up later, or after the main blade.' },
+          { name: 'The other blades', text: 'The second blade or the side blades follow the main blade. Each can also have a look of its own: style, colors, ignition, retraction and effects. The bar on top of the design pages picks the blade you edit. A blade can light up later, or after the main blade. Blades on one data wire show the same, and phases belong to the main blade. SD card presets and Xenopixel files describe one blade, so only code for our software carries this.' },
           { name: 'Which blade', text: 'Pick the blade you bought. The length, LEDs, width and tip follow. If the shop doesn’t say how many LEDs it has, you type the number.' },
           { name: 'Length', text: `Sets the number of LEDs. For a blade that is not in the list we start from ${lengths}.` },
           { name: 'LED count', text: 'Type the real number if yours is different. If it is wrong, the tip stays dark or the colors stretch past the end. It is saved with your saber and goes into config.h.' },

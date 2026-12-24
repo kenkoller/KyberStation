@@ -8,6 +8,7 @@ import { BladePicker } from '@/components/editor/hardware/BladePicker';
 import { BatteryPicker } from '@/components/editor/hardware/BatteryPicker';
 import { CrystalPart } from '@/components/editor/hardware/CrystalPart';
 import { LayoutPart } from '@/components/editor/hardware/LayoutPart';
+import { OtherBladesPart } from '@/components/editor/hardware/OtherBladesPart';
 import { LitPart } from '@/components/editor/hardware/LitPart';
 import { LookPart } from '@/components/editor/hardware/LookPart';
 import { link, Part, PickOne } from '@/components/editor/hardware/parts';
@@ -117,6 +118,7 @@ export function HardwarePanel(): JSX.Element {
             <ExportedLeds />
             <LitPart />
           </Part>
+          <OtherBladesPart />
         </div>
 
         {/* On a middling screen these two go side by side below the others. */}

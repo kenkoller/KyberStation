@@ -11,7 +11,17 @@ const crystals = (codegen) => codegen.CRYSTAL_LOOKS.flatMap(({ id }) => [
   [`crystal ${id} always`, { crystal: { look: id, color: red, always: true } }],
 ]);
 
-/** `{ name: { extra, use, leds, timeline? } }`: a design, and the blade it is shown on. */
+const FAST = { ignitionMs: 600, retractionMs: 600 };
+const own = (style, more) => ({ look: { baseColor: red, clashColor: red, lockupColor: red, blastColor: red, style, shimmer: 0, ignition: 'standard', retraction: 'standard', ...FAST, ...more } });
+/** Two looks that have nothing in common with the main blade or each other. */
+const TWO = [own('gradient', { gradientEnd: { r: 0, g: 0, b: 255 }, ignition: 'center', retraction: 'center' }), { ...own('pulse'), start: { delayMs: 300 } }];
+/** The main blade has phases; a blade with its own look keeps it in all of them. */
+const phases = (codegen) => {
+  const look = { baseColor: { r: 0, g: 140, b: 255 }, clashColor: red, lockupColor: red, blastColor: red, style: 'stable', shimmer: 0 };
+  return { ...look, phase: 0, phaseSwitch: { by: 'clash' }, phases: [{ id: 'a', look }, { id: 'b', look: { ...look, baseColor: { r: 0, g: 255, b: 0 } } }].slice(0, codegen.MAX_PHASES) };
+};
+
+/** `{ name: { extra, use, leds, blade?, timeline? } }`: a design, and the blade it is shown on. */
 export function saberStyleCases(codegen, styles) {
   const main = (extra) => ({ extra, use: 'main', leds: 128 });
   return Object.fromEntries([
@@ -24,6 +34,14 @@ export function saberStyleCases(codegen, styles) {
     ['second blade', { extra: { otherBlades: { color: red, delayMs: 400 }, litPart: 0.5 }, use: 'second', leds: 128 }],
     ['side blade after the main one', { extra: { otherBlades: { afterMain: true }, ignitionMs: 600, retractionMs: 600 }, use: 'side', leds: 12, timeline: 'turning' }],
     ['side blade with a color', { extra: { otherBlades: { color: red } }, use: 'side', leds: 12 }],
+    ['own look second blade', { extra: { otherBlades: { own: [TWO[0]], delayMs: 400 } }, use: 'second', leds: 128, timeline: 'turning' }],
+    ['own look main blade', { extra: { otherBlades: { own: TWO } }, use: 'main', leds: 128, timeline: 'turning' }],
+    ['own look side blade 1', { extra: { otherBlades: { own: TWO } }, use: 'side', leds: 12, blade: 1, timeline: 'turning' }],
+    ['own look side blade 2', { extra: { otherBlades: { own: TWO } }, use: 'side', leds: 12, blade: 2, timeline: 'turning' }],
+    ['own look after the main one', { extra: { otherBlades: { afterMain: true, own: [own('fire')] }, ...FAST }, use: 'side', leds: 12, timeline: 'turning' }],
+    ['own look with phases', { extra: { ...phases(codegen), otherBlades: { own: [TWO[0]] } }, use: 'second', leds: 128 }],
+    ['own look same as phases', { extra: { ...phases(codegen), otherBlades: { delayMs: 100 } }, use: 'second', leds: 128 }],
+    ['own look in code', { extra: { otherBlades: { own: [own('stable', { importedRawCode: 'StylePtr<Layers<Gradient<Red,Blue>,InOutTrL<TrWipe<300>,TrWipeIn<600>>>>()' })] } }, use: 'second', leds: 128 }],
   ]);
 }
 
@@ -31,9 +49,10 @@ export function saberStyleCases(codegen, styles) {
 export function saberConfigCases(codegen, styles) {
   const stock = 'stock-proffieboard-v3';
   const both = { plain: {}, 'own look': { otherBlades: { color: red, delayMs: 300 }, crystal: { look: 'heartbeat', color: red } } };
-  const guard = (wiring) => ({ saber: { hardwareProfileId: stock, layout: { shape: 'crossguard', otherLeds: 12, wiring } }, designs: { ...both, after: { otherBlades: { afterMain: true } } } });
+  const looks = { 'own looks': { otherBlades: { own: TWO } }, 'one look': { otherBlades: { own: [own('fire')], afterMain: true } }, 'own looks and phases': { ...phases(codegen), otherBlades: { own: TWO } } };
+  const guard = (wiring) => ({ saber: { hardwareProfileId: stock, layout: { shape: 'crossguard', otherLeds: 12, wiring } }, designs: { ...both, ...looks, after: { otherBlades: { afterMain: true } } } });
   return {
-    staff: { saber: { hardwareProfileId: stock, bladeLeds: 132, layout: { shape: 'staff', otherLeds: 115 } }, designs: { ...both, half: { litPart: 0.5 } } },
+    staff: { saber: { hardwareProfileId: stock, bladeLeds: 132, layout: { shape: 'staff', otherLeds: 115 } }, designs: { ...both, ...looks, half: { litPart: 0.5 } } },
     'staff-one-wire': { saber: { hardwareProfileId: stock, layout: { shape: 'staff', wiring: 'copies' } }, designs: both },
     'guard-own': guard('own'),
     'guard-shared': guard('shared'),

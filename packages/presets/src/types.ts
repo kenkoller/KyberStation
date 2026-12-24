@@ -61,6 +61,8 @@ export interface PresetMetadata {
   description?: string;
   hiltNotes?: string;
   topologyNotes?: string;
+  /** The saber it was made for, when that has several blades. The gallery tries it out on one. */
+  shape?: 'staff' | 'crossguard';
 
   // ─── Lineage / authorship (VCV Rack library + Outer Wilds lineage) ───
   //

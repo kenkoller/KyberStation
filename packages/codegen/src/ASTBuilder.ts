@@ -11,7 +11,7 @@ import {
 } from './effectLooks.js';
 import { BUILT, buildSteps, onlyWhen, usesSteps, type IgnitionStep } from './ignitionBuilder.js';
 import type { CrystalLook } from './crystal.js';
-import type { OtherBlades } from './bladeStyles.js';
+import type { OtherBlades } from './bladeLooks.js';
 import { litPartOf, shortenStyle } from './litPart.js';
 import { endLayers, refineBase, shadingLayers, swingAmount } from './refinements.js';
 import { dial, isOn, live, withColorRoutes } from './routes.js';
@@ -116,7 +116,7 @@ interface BladeConfig {
   litPart?: number;
   // The crystal chamber's own light; see crystal.ts
   crystal?: CrystalLook;
-  // A second blade or crossguard blades that differ from the main one; see bladeStyles.ts
+  // A second blade or crossguard blades that differ from the main one; see bladeLooks.ts
   otherBlades?: OtherBlades;
   [key: string]: unknown;
 }

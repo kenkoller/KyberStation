@@ -9,6 +9,7 @@ import type {
   UserAbility,
 } from '@kyberstation/engine';
 import { DEFAULT_TOPOLOGY, withMainLeds } from '@kyberstation/engine';
+import { wholeDesign } from '@kyberstation/codegen';
 
 // BladeConfig with modulation — optional field, additive per v1.1 spec.
 // Stored as the engine's `BladeConfigWithModulation` shape. Friday v1.0
@@ -34,6 +35,7 @@ export const DEFAULT_CONFIG: BladeConfigPlusModulation = {
 
 export interface BladeStore {
   // Configuration
+  /** The open design as the blade being edited has it. `theWholeDesign()` of lib/blades.ts is all of it. */
   config: BladeConfigPlusModulation;
   topology: BladeTopology;
   activeSegmentId: string;
@@ -187,7 +189,7 @@ export const useBladeStore = create<BladeStore>((set) => ({
 
   loadPreset: (config) => {
     presetLoadCount++;
-    set((state) => ({ config, topology: followDesign(state.topology, config) }));
+    set((state) => ({ config: wholeDesign(config), topology: followDesign(state.topology, config) }));
   },
 
   convertImportToNative: () =>

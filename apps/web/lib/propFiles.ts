@@ -344,6 +344,8 @@ export function propWarnings(
   choice: PropChoice,
   profileId: string | undefined,
   designs: readonly BladeConfig[],
+  /** How many other blades of the saber have looks of their own. */
+  others = 0,
 ): string[] {
   if (profileId === 'custom-paste') {
     const ignored = choice.propFileId !== undefined || (choice.gestureDefines?.length ?? 0) > 0;
@@ -361,7 +363,7 @@ export function propWarnings(
         : `This saber needs its own prop file, ${header}. It is not part of ProffieOS: get it from the maker and put it in the props folder, or the file won't compile.`,
     );
   }
-  if (prop?.id !== 'fett263' && designs.some((d) => requiredPropDefines(d)?.includes('FETT263_SPECIAL_ABILITIES'))) {
+  if (prop?.id !== 'fett263' && designs.some((d) => requiredPropDefines(d, others)?.includes('FETT263_SPECIAL_ABILITIES'))) {
     warnings.push('Two Spells, and phases you switch by twisting the hilt, need the Fett263 prop. With this one the blade lights up, but they never start.');
   }
   return warnings;
