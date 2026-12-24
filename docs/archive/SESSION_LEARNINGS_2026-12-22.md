@@ -1,10 +1,10 @@
 # What the 2026 work sessions taught us
 
-Collected 2026-12-22 while closing out the open KyberStation sessions. Some of this lived only in chat transcripts, a local-only commit (`788b9fc` on `claude/distracted-elion-f1e01b`) and an uncommitted worktree. Current plan: [`DEVELOPMENT_PLAN_2026-12.md`](../DEVELOPMENT_PLAN_2026-12.md).
+Collected 2026-12-22 while closing out the open KyberStation sessions. Some of this lived only in chat transcripts, a local-only commit (`788b9fc` on `claude/distracted-elion-f1e01b`) and an uncommitted worktree. Current plan: [`DEVELOPMENT_PLAN_2026-12.md`](../DEVELOPMENT_PLAN_2026-12.md). Newer lessons: [`SESSION_LEARNINGS_2026-12-24.md`](SESSION_LEARNINGS_2026-12-24.md).
 
 ## Flashing custom firmware
 
-- **Cause of the failed flashes, very likely:** we wrote `ProffieOS.ino.iap`, which has no boot block, to `0x08000000`. Checked three ways: the core's build recipe removes the boot section for the `.iap`; in four local builds the `.dfu` from byte `0x400` on is identical to the `.iap`; and the factory dump has a boot vector table at `0` with ProffieOS's own at `0x400`. A 2026-05-18 bench log shows the stripped `.iap` going to `0x08000000`. **Not yet confirmed by a successful flash.**
+- **Cause of the failed flashes:** we wrote `ProffieOS.ino.iap`, which has no boot block, to `0x08000000`. Checked three ways: the core's build recipe removes the boot section for the `.iap`; in four local builds the `.dfu` from byte `0x400` on is identical to the `.iap`; and the factory dump has a boot vector table at `0` with ProffieOS's own at `0x400`. A 2026-05-18 bench log shows the stripped `.iap` going to `0x08000000`. **Confirmed on both bench boards on 2026-12-23.**
 - **Why it took so long:** every test varied the config, USB option, bank or linker, and all of them used the same incomplete file. The vector table in the `.iap` looks valid, so the image passed inspection; it just belongs 1 KiB higher.
 - **"Bank 1" and "Bank 2" are two halves of one image.** Flashing one half and keeping the factory's other half could never work either.
 - **ST's headers define no BFB2 or dual-bank option bit for the STM32L452.** Older notes that decode one were reading bits that mean something else on this chip.
@@ -13,7 +13,7 @@ Collected 2026-12-22 while closing out the open KyberStation sessions. Some of t
 
 ## Presets on the SD card
 
-- **All eight runtime verbs are accepted by the V3.9-BT factory firmware.** On 2026-05-17 the seven beyond `builtin` were sent over serial, and a 55-preset deck using them all worked visually. Later docs said only `advanced` and `builtin` were validated; that was too pessimistic. What's still missing is a verb-by-verb comparison against the preview.
+- **All eight runtime verbs are accepted by the V3.9-BT factory firmware.** On 2026-05-17 the seven beyond `builtin` were sent over serial, and a 55-preset deck using them all worked visually. Later docs said only `advanced` and `builtin` were validated; that was too pessimistic. Seven were compared with the app's description on 2026-12-23, on KyberStation firmware, and matched.
 - **Write `presets.ini` and `presets.tmp` together.** The firmware prefers whichever its own counter says is newer, so a leftover `.tmp` silently undoes an update.
 - **Audio stutter in May was the SD card itself,** fixed by swapping the card, not by reducing presets or converting files.
 - **Deck of 2026-09-30:** 10 film and 10 original presets, one complete font each. Feedback: good overall, but some colors should be more saturated. That led to the export color boost.

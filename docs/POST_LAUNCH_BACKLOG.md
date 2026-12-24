@@ -28,6 +28,7 @@ Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-12.m
 | **Browser flash with a correct image** | S | Not tried since April 2026. |
 | **Safari, Firefox, a screen reader, the phone hilt on a phone** | S | Nobody has checked them. |
 | **Closer matches for older ignitions and retractions** | S–M | Some are simpler on the saber than in the preview. The reference in the app lists which. |
+| **Darksaber as a card preset** | S | White covers about half the blade, by comparison with ProffieOS's code; not seen on a saber. Its verb has three color stops, so the choice is this or a plain dark blade. Needs Ken's pick. |
 | ✅ ~~Preview vs. ProffieOS comparison~~ | | `scripts/preview-check/run.sh` |
 | ✅ ~~Bundled firmware files~~ | | Removed from the Flash panel; they never existed. |
 | ✅ ~~`app/error.tsx`~~ | | Done. |
