@@ -10,6 +10,7 @@ import { exportAllBlades, importBlades } from '@/lib/backup';
 import { openOwnBlade } from '@/lib/openInEditor';
 import { toast } from '@/lib/toastManager';
 import { useUserPresetStore, type UserPreset } from '@/stores/userPresetStore';
+import { OnSaberButton } from '@/components/shared/OnSaberButton';
 import { DeliveryBadge } from './DeliveryBadge';
 
 const FILE_BUTTON =
@@ -156,6 +157,7 @@ const SavedCard = memo(function SavedCard({ preset, active, still, onActivate, o
           <span className="w-full text-ui-xs text-text-secondary line-clamp-2">{preset.description}</span>
         )}
       </button>
+      <OnSaberButton name={preset.name} config={preset.config as BladeConfig} source={{ type: 'custom', userPresetId: preset.id }} className="absolute left-1.5 top-1.5 z-20" />
       <div className="flex items-center justify-between gap-2 p-3">
         <DeliveryBadge config={preset.config} />
         <button

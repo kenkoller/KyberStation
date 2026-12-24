@@ -17,8 +17,7 @@
 
 import { useMemo } from 'react';
 import { estimateTotal, type StorageBudget } from '@kyberstation/engine';
-import { usePresetListStore } from '@/stores/presetListStore';
-import { useSaberProfileStore } from '@/stores/saberProfileStore';
+import { useSaberList } from '@/lib/saberList';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 
 export type StorageTier = 'ok' | 'warn' | 'error';
@@ -39,9 +38,7 @@ export interface StorageBudgetState {
 }
 
 /**
- * Read the current storage budget from the active profile + preset list.
- * Falls back to the flat preset list when no saber profile is active
- * (same fallback order as StorageBudgetPanel).
+ * Read the current storage budget from the list of the saber in use.
  *
  * Argument shape kept minimal because both consumers use the same
  * defaults. If the Delivery rail ever needs a per-rail override (larger
@@ -54,9 +51,6 @@ export function useStorageBudget(options?: {
   const cardSize = options?.cardSize ?? '16GB';
   const musicTracks = options?.musicTracks ?? 0;
 
-  const presetListEntries = usePresetListStore((s) => s.entries);
-  const activeProfileId = useSaberProfileStore((s) => s.activeProfileId);
-  const profiles = useSaberProfileStore((s) => s.profiles);
   const libraryFonts = useAudioFontStore((s) => s.libraryFonts);
 
   // Font size overrides map — populated by library scans when the user
@@ -71,21 +65,7 @@ export function useStorageBudget(options?: {
     return overrides;
   }, [libraryFonts]);
 
-  // Active profile's card config, else the flat preset list.
-  const entries = useMemo(() => {
-    if (activeProfileId) {
-      const profile = profiles.find((p) => p.id === activeProfileId);
-      if (profile) {
-        const cc =
-          profile.cardConfigs.find((c) => c.id === profile.activeCardConfigId) ??
-          profile.cardConfigs[0];
-        if (cc && cc.entries.length > 0) {
-          return cc.entries.map((e) => ({ fontName: e.fontName }));
-        }
-      }
-    }
-    return presetListEntries.map((e) => ({ fontName: e.fontName }));
-  }, [activeProfileId, profiles, presetListEntries]);
+  const { entries } = useSaberList();
 
   const budget = useMemo(() => {
     const fontNames = entries.map((e) => e.fontName);

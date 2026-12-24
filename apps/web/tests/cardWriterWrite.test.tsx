@@ -192,8 +192,6 @@ describe('Color Boost', () => {
     useSaberProfileStore.getState().createProfile('Bench');
     const design = { ...useBladeStore.getState().config, baseColor: { r: 100, g: 150, b: 255 } };
     useBladeStore.setState({ config: design });
-    const { usePresetListStore } = await import('@/stores/presetListStore');
-    usePresetListStore.setState({ entries: [] });
 
     const off = await exportWith(null, board);
     expect(off).toMatch(plain);

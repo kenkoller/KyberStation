@@ -7,7 +7,7 @@ import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 
 const design = (extra: object) => ({ ...DEFAULT_CONFIG, ...extra });
-const entry = (extra: object) => ({ presetName: design(extra).name ?? '', config: design(extra) });
+const entry = (extra: object) => ({ presetName: design(extra).name ?? '', fontName: '', config: design(extra) });
 
 describe('the note about a design that is not on the list', () => {
   beforeEach(() => {
@@ -24,7 +24,7 @@ describe('the note about a design that is not on the list', () => {
   it('says so when it is missing, and adds it with one press', () => {
     render(<OpenDesignNote list={[entry({ name: 'Other' })]} />);
     expect(screen.getByRole('note').textContent).toContain('Mine, is not on the list');
-    fireEvent.click(screen.getByRole('button', { name: 'Add it to the list' }));
+    fireEvent.click(screen.getByRole('button', { name: /Add to saber/ }));
     const [profile] = useSaberProfileStore.getState().profiles;
     expect(profile.cardConfigs[0].entries.map((e) => e.presetName)).toEqual(['Mine']);
   });

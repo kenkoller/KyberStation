@@ -6,12 +6,13 @@ import { FONT_SETTINGS } from '@kyberstation/sound';
 import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
 import { activeCard } from '@/lib/activeCard';
 import { effectiveSettings } from '@/lib/fontFolderFiles';
-import { primaryFontFolder, sanitizeFontName } from '@/lib/fontNames';
+import { primaryFontFolder } from '@/lib/fontNames';
 import { resolveProp } from '@/lib/propFiles';
 import { ALL_SABERS, setUpSaber, type SaberId } from '@/lib/saberPaths';
 import { useFontExtrasStore } from '@/stores/fontExtrasStore';
 import { useUIStore } from '@/stores/uiStore';
 import type { SaberProfile, CardPresetEntry } from '@/stores/saberProfileStore';
+import { SaberList } from '@/components/shared/SaberList';
 import { useWholeDesign } from '@/lib/blades';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import { estimateTotal, formatBytes, CARD_SIZES, BladeEngine } from '@kyberstation/engine';
@@ -700,190 +701,14 @@ function CardConfigSwitcher({
   );
 }
 
-// ─── Card Preset Entry Row ───
-
-function CardEntryRow({
-  entry,
-  index,
-  profileId,
-  configId,
-  totalCount,
-}: {
-  entry: CardPresetEntry;
-  index: number;
-  profileId: string;
-  configId: string;
-  totalCount: number;
-}) {
-  const removeCardEntry = useSaberProfileStore((s) => s.removeCardEntry);
-  const updateCardEntry = useSaberProfileStore((s) => s.updateCardEntry);
-  const reorderCardEntries = useSaberProfileStore((s) => s.reorderCardEntries);
-  const [editingName, setEditingName] = useState(false);
-  const [editingFont, setEditingFont] = useState(false);
-
-  const hex = toHex(entry.config.baseColor);
-
-  const sourceBadge = entry.source.type === 'builtin' ? 'Built-in' :
-    entry.source.type === 'custom' ? 'Custom' : 'Inline';
-
-  return (
-    <div
-      tabIndex={0}
-      role="option"
-      aria-roledescription="draggable item"
-      aria-label={`Preset ${index + 1}: ${entry.presetName}`}
-      onKeyDown={(e) => {
-        if (e.altKey && e.key === 'ArrowUp' && index > 0) {
-          e.preventDefault();
-          reorderCardEntries(profileId, configId, index, index - 1);
-        } else if (e.altKey && e.key === 'ArrowDown' && index < totalCount - 1) {
-          e.preventDefault();
-          reorderCardEntries(profileId, configId, index, index + 1);
-        }
-      }}
-      className="group flex items-center gap-2 px-2 py-1.5 rounded border border-border-subtle hover:border-border-light transition-colors"
-    >
-      {/* Position */}
-      <span className="text-ui-xs text-text-muted tabular-nums w-4 text-right shrink-0">{index + 1}.</span>
-
-      {/* Color swatch */}
-      <span className="w-3 h-3 rounded-sm shrink-0 border border-white/10" style={{ backgroundColor: hex }} />
-
-      {/* Name + Font — click name to rename (matches profile-rename pattern) */}
-      <div className="flex-1 min-w-0">
-        {editingName ? (
-          <input
-            autoFocus
-            defaultValue={entry.presetName}
-            maxLength={100}
-            aria-label="Rename card preset"
-            className="w-full bg-bg-deep text-ui-xs text-text-primary px-1 py-0.5 rounded border border-accent-border"
-            onFocus={(e) => e.currentTarget.select()}
-            onBlur={(e) => {
-              const trimmed = e.target.value.trim().slice(0, 100);
-              if (trimmed && trimmed !== entry.presetName) {
-                updateCardEntry(profileId, configId, entry.id, { presetName: trimmed });
-              }
-              setEditingName(false);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                (e.target as HTMLInputElement).blur();
-              } else if (e.key === 'Escape') {
-                e.preventDefault();
-                setEditingName(false);
-              }
-            }}
-            onClick={(e) => e.stopPropagation()}
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); setEditingName(true); }}
-            title="Click to rename"
-            aria-label={`Rename ${entry.presetName}`}
-            className="text-ui-xs text-text-primary truncate cursor-text bg-transparent border-0 p-0 text-left w-full hover:text-accent transition-colors"
-          >
-            {entry.presetName}
-          </button>
-        )}
-        {editingFont ? (
-          <input
-            autoFocus
-            defaultValue={entry.fontName}
-            className="w-full bg-bg-deep text-ui-xs text-text-muted px-1 py-0.5 rounded border border-border-subtle"
-            onFocus={(e) => e.currentTarget.select()}
-            onBlur={(e) => { updateCardEntry(profileId, configId, entry.id, { fontName: sanitizeFontName(e.target.value || entry.fontName) }); setEditingFont(false); }}
-            onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setEditingFont(false); }}
-            onClick={(e) => e.stopPropagation()}
-          />
-        ) : (
-          <button
-            type="button"
-            className="block w-full text-left text-ui-xs text-text-muted truncate cursor-text hover:text-accent transition-colors"
-            onClick={(e) => { e.stopPropagation(); setEditingFont(true); }}
-            title="The folder on the SD card with the sounds for this preset. Click to change it."
-          >
-            {entry.fontName}/
-          </button>
-        )}
-      </div>
-
-      {/* Source badge — tokenised identity colours */}
-      <span
-        className="text-ui-xs shrink-0 px-1 py-px rounded border"
-        style={
-          entry.source.type === 'builtin'
-            ? {
-                color: 'rgb(var(--status-info) / 0.65)',
-                borderColor: 'rgb(var(--status-info) / 0.3)',
-              }
-            : entry.source.type === 'custom'
-              ? {
-                  color: 'rgb(var(--accent) / 0.65)',
-                  borderColor: 'rgb(var(--accent) / 0.3)',
-                }
-              : {
-                  color: 'rgb(var(--text-muted))',
-                  borderColor: 'var(--border-subtle)',
-                }
-        }
-      >
-        {sourceBadge}
-      </span>
-
-      {/* Style */}
-      <span className="text-ui-xs text-text-muted shrink-0">{styleOf(entry.config)}</span>
-
-      {totalCount > 1 && ([-1, 1] as const).map((step) => (
-        <button
-          key={step}
-          type="button"
-          disabled={index + step < 0 || index + step >= totalCount}
-          onClick={() => reorderCardEntries(profileId, configId, index, index + step)}
-          aria-label={`Move ${entry.presetName} ${step < 0 ? 'up' : 'down'}`}
-          title={`Move ${step < 0 ? 'up' : 'down'}. Key: Alt and an arrow`}
-          className="min-w-6 min-h-6 shrink-0 text-ui-sm text-text-muted hover:text-accent disabled:opacity-30"
-        >
-          <span aria-hidden="true">{step < 0 ? '↑' : '↓'}</span>
-        </button>
-      ))}
-
-      {/* Remove */}
-      <button
-        onClick={() => removeCardEntry(profileId, configId, entry.id)}
-        className="min-w-6 min-h-6 text-text-muted text-ui-sm shrink-0"
-        style={{ ['--hover-color' as string]: 'rgb(var(--status-error))' }}
-        onMouseEnter={(e) => { e.currentTarget.style.color = 'rgb(var(--status-error))'; }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = ''; }}
-        aria-label={`Remove ${entry.presetName}`}
-        title="Take it off this list"
-      >
-        &times;
-      </button>
-    </div>
-  );
-}
-
 // ─── Card Preset Composer ───
 
 function CardPresetComposer({ profile }: { profile: SaberProfile }) {
   const addCardEntry = useSaberProfileStore((s) => s.addCardEntry);
-  const config = useWholeDesign();
   const templateImportRef = useRef<HTMLInputElement>(null);
 
   const activeConfig = profile.cardConfigs.find((c) => c.id === profile.activeCardConfigId) ?? profile.cardConfigs[0];
   if (!activeConfig) return null;
-
-  const handleAddCurrent = () => {
-    addCardEntry(profile.id, activeConfig.id, {
-      presetName: config.name ?? 'Custom Style',
-      fontName: sanitizeFontName(config.name ?? 'custom'),
-      source: { type: 'inline' },
-      config: { ...config },
-    });
-  };
 
   const handleLoadBuiltinTemplate = (template: CardTemplate) => {
     for (const entry of template.entries) {
@@ -930,12 +755,6 @@ function CardPresetComposer({ profile }: { profile: SaberProfile }) {
 
       {/* Add actions */}
       <div className="flex items-center gap-1.5 flex-wrap">
-        <button
-          onClick={handleAddCurrent}
-          className="text-ui-xs px-2 py-0.5 rounded border border-accent-border/40 text-accent bg-accent-dim/20 hover:bg-accent-dim/40 transition-colors"
-        >
-          + Add the open design
-        </button>
         <select
           value=""
           onChange={(e) => {
@@ -967,36 +786,9 @@ function CardPresetComposer({ profile }: { profile: SaberProfile }) {
           Load list
         </button>
         <input ref={templateImportRef} type="file" accept=".json" onChange={handleImportTemplate} className="hidden" aria-label="List file" data-help="list-file" />
-        <span className="text-ui-xs text-text-muted w-full">
-          {activeConfig.entries.length} preset{activeConfig.entries.length !== 1 ? 's' : ''}
-        </span>
       </div>
 
-      {/* Entry list */}
-      {activeConfig.entries.length === 0 ? (
-        <div className="text-ui-xs text-text-muted text-center py-4 border border-dashed border-border-subtle rounded">
-          No presets in this list yet. Add the design you have open, or press Add to saber at the bottom at any time.
-        </div>
-      ) : (
-        <div className="space-y-1" role="listbox" aria-label="Card preset entries" aria-roledescription="reorderable list">
-          {activeConfig.entries.map((entry, i) => (
-            <CardEntryRow
-              key={entry.id}
-              entry={entry}
-              index={i}
-              profileId={profile.id}
-              configId={activeConfig.id}
-              totalCount={activeConfig.entries.length}
-            />
-          ))}
-        </div>
-      )}
-
-      {activeConfig.entries.length > 0 && (
-        <div className="text-ui-xs text-text-muted text-center">
-          The saber plays them in this order. Click a name or a folder to change it.
-        </div>
-      )}
+      <SaberList />
     </div>
   );
 }

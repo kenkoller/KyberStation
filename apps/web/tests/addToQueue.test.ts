@@ -28,6 +28,7 @@ import type { BladeConfig } from '@kyberstation/engine';
 // vi.mock factory is hoisted — cannot reference outer `const` declarations.
 // Use vi.hoisted() to create the mock object before the factory runs.
 const mockToast = vi.hoisted(() => ({
+  remove: vi.fn(),
   info: vi.fn(),
   success: vi.fn(),
   warning: vi.fn(),
@@ -192,7 +193,7 @@ describe('addToQueue', () => {
       addToQueueWithToast(makeConfig());
 
       expect(mockToast.success).toHaveBeenCalledWith(
-        "On your saber's list, which now has 1 preset",
+        expect.stringMatching(/^Added ".+"\. Your saber's list has 1 preset$/),
       );
     });
 
@@ -210,14 +211,14 @@ describe('addToQueue', () => {
       addToQueueWithToast(makeConfig());
 
       expect(mockToast.success).toHaveBeenCalledWith(
-        "On your saber's list, which now has 21 presets",
+        expect.stringMatching(/^Added ".+"\. Your saber's list has 21 presets$/),
       );
 
       // Advance timers to fire the delayed warning
       vi.advanceTimersByTime(600);
 
       expect(mockToast.warning).toHaveBeenCalledWith(
-        "The list is getting long. Remove presets you don't need under Saber Profiles",
+        "The list is getting long. Open it next to Add to saber to take some off",
       );
 
       vi.useRealTimers();

@@ -14,6 +14,7 @@ import { smallSaber } from '@/lib/blade/smallSaber';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
 import { useSeen } from '@/hooks/useSeen';
 import { DeliveryBadge } from './DeliveryBadge';
+import { OnSaberButton } from '@/components/shared/OnSaberButton';
 import { FavoriteButton } from './FavoriteButton';
 import { presetContinuity } from './galleryAB.types';
 import { useDrawTurn } from './useDrawTurn';
@@ -89,6 +90,7 @@ export const GalleryCard = memo(function GalleryCard({
         aria-label={`Open ${preset.name} details`}
       />
       <FavoriteButton preset={preset} className="absolute right-1.5 top-1.5 z-20" />
+      <OnSaberButton name={preset.name} config={preset.config as BladeConfig} source={{ type: 'builtin', presetId: preset.id }} className="absolute left-1.5 top-1.5 z-20" />
 
       {/* Decorative accent halo — purely cosmetic */}
       <div

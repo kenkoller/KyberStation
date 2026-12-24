@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { readCrystal, readLayout } from '@/lib/saberSetup';
 import { OWN_HILT, savedPreviewSaber, type SavedPreviewSaber } from '@/lib/blade/previewSaber';
-import type { PresetListEntry } from './presetListStore';
 import { wholeDesign } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import type { CrystalSetup, SaberLayout } from '@kyberstation/hardware-profiles';
@@ -93,7 +92,7 @@ export interface SaberProfile {
   /** The hilt and blade tube to draw. Unset shows the ones last used. */
   preview?: SavedPreviewSaber;
   /** @deprecated Use cardConfigs instead. Kept for migration. */
-  presetEntries: PresetListEntry[];
+  presetEntries: Array<{ id: string; presetName: string; fontName: string; config: BladeConfig; sourcePresetId?: string }>;
   fontAssignments: Record<string, string>;
   cardConfigs: CardConfig[];
   activeCardConfigId: string;
@@ -163,6 +162,8 @@ interface SaberProfileStore {
   // Card preset entry actions
   addCardEntry: (profileId: string, configId: string, entry: Omit<CardPresetEntry, 'id' | 'order'>) => string;
   removeCardEntry: (profileId: string, configId: string, entryId: string) => void;
+  /** Puts a whole list in the place of the one there, in this order. */
+  setCardEntries: (profileId: string, configId: string, entries: readonly CardPresetEntry[]) => void;
   updateCardEntry: (profileId: string, configId: string, entryId: string, updates: Partial<Omit<CardPresetEntry, 'id'>>) => void;
   reorderCardEntries: (profileId: string, configId: string, fromIndex: number, toIndex: number) => void;
 }
@@ -702,6 +703,19 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
           updatedAt: new Date().toISOString(),
         };
       });
+      saveToStorage(profiles, state.activeProfileId);
+      return { profiles };
+    }),
+
+  setCardEntries: (profileId, configId, next) =>
+    set((state) => {
+      const updatedAt = new Date().toISOString();
+      const entries = next.map((e, order) => ({ ...e, order, config: wholeDesign(e.config) }));
+      const profiles = state.profiles.map((p) =>
+        p.id === profileId
+          ? { ...p, cardConfigs: p.cardConfigs.map((c) => (c.id === configId ? { ...c, entries, updatedAt } : c)), updatedAt }
+          : p,
+      );
       saveToStorage(profiles, state.activeProfileId);
       return { profiles };
     }),

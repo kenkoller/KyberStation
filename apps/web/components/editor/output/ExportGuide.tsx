@@ -31,7 +31,6 @@ import {
 import { toast } from '@/lib/toastManager';
 import { useWholeDesign } from '@/lib/blades';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
-import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
 import type { OpenTool } from './OutputPage';
@@ -58,7 +57,6 @@ function saberFromBoard(boardId: string): SaberId | null {
 export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProps) {
   const config = useWholeDesign();
   const profile = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
-  const presetList = usePresetListStore((s) => s.entries);
   const editMode = useUIStore((s) => s.editMode);
   const openSaberList = useChassisPickerStore((s) => s.open);
   const { boardId } = useBoardProfile();
@@ -77,7 +75,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
   const chassisId = chassisOf(saber, profile);
   const { clash } = useBoardClash(chassisId);
 
-  const queued = queuedDesigns(profile, presetList);
+  const queued = queuedDesigns(profile);
   const designs = queued ?? [openDesign(config)];
   const steps = way ? stepsFor(way, soundFolders(designs)) : [];
 

@@ -7,7 +7,6 @@ import { GestureControlPanel } from '@/components/editor/GestureControlPanel';
 import { propEvents } from '@/lib/propFileProfiles';
 import { PROP_FILES } from '@/lib/propFiles';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
-import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 
 const config = () => useBladeStore.getState().config;
@@ -18,7 +17,6 @@ const output = () => screen.getByRole('status').textContent;
 beforeEach(() => {
   localStorage.clear();
   useSaberProfileStore.setState({ profiles: [], activeProfileId: null });
-  usePresetListStore.getState().clearList();
   useBladeStore.setState({ config: { ...DEFAULT_CONFIG } });
 });
 afterEach(cleanup);

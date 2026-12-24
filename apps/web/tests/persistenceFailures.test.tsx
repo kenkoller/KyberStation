@@ -13,7 +13,6 @@ import * as fontDB from '@/lib/fontDB';
 import { __resetSaveFailuresForTesting } from '@/lib/persistFailure';
 import { toast } from '@/lib/toastManager';
 import { useBladeStore } from '@/stores/bladeStore';
-import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 
@@ -25,7 +24,6 @@ beforeEach(() => {
   localStorage.clear();
   __resetSaveFailuresForTesting();
   useSaberProfileStore.setState({ profiles: [], activeProfileId: null });
-  usePresetListStore.setState({ entries: [], activeEntryId: null });
   success = vi.spyOn(toast, 'success');
   error = vi.spyOn(toast, 'error');
 });
@@ -42,9 +40,6 @@ describe('full or blocked storage', () => {
     expect(addToQueueWithToast(config()).persisted).toBe(false);
     expect(success).not.toHaveBeenCalled();
     expect(error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("Couldn't save your saber profiles"));
-
-    usePresetListStore.getState().addEntry({ presetName: 'P', fontName: 'p', config: config() });
-    expect(error).toHaveBeenLastCalledWith(expect.stringContaining("Couldn't save your preset list"));
   });
 
   it('the Save button says "Saved" only after IndexedDB accepted the preset', async () => {

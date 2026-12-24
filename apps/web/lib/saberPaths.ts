@@ -14,7 +14,6 @@ import { boardLabel, chassisBoard } from '@/lib/boardMatch';
 import { buildChassisConfigFile, configPreset, saberChoices } from '@/lib/chassisConfig';
 import { customizedKnobs, getDeliverability, humanizeKnob } from '@/lib/deliverability';
 import { resolveExportFont } from '@/lib/fontNames';
-import type { PresetListEntry } from '@/stores/presetListStore';
 import { useSaberProfileStore, type SaberProfile } from '@/stores/saberProfileStore';
 import type { PropChoice } from './propFiles';
 
@@ -324,16 +323,9 @@ export function openDesign(config: BladeConfig): NamedDesign {
   return { presetName: config.name ?? 'My blade', fontName: fontFolder(config.name), config };
 }
 
-/**
- * The presets an export carries: the saber's own card list, else the preset
- * list. Null when both are empty and only the open design is left.
- */
-export function queuedDesigns(
-  profile: SaberProfile | null | undefined,
-  presetList: readonly PresetListEntry[],
-): Array<NamedDesign & { id: string }> | null {
-  const card = profile ? activeCard(profile) : undefined;
-  const entries = card && card.entries.length > 0 ? card.entries : presetList;
+/** The presets an export carries: the saber's list. Null when it is empty and only the open design is left. */
+export function queuedDesigns(profile: SaberProfile | null | undefined): Array<NamedDesign & { id: string }> | null {
+  const entries = (profile && activeCard(profile)?.entries) ?? [];
   if (entries.length === 0) return null;
   return entries.map(({ id, presetName, fontName, config }) => ({ id, presetName, fontName, config }));
 }

@@ -79,6 +79,7 @@ describe('the shelves', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'My blades',
       'Featured',
+      'Surprise Me',
       'The whole library',
     ]);
     expect(library().length).toBeGreaterThan(20);

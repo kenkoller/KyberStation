@@ -10,11 +10,14 @@
 // which would replace unsaved work. Loading happens only from the modal.
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ALL_PRESETS, type Preset } from '@kyberstation/presets';
 import { guideHref } from '@/components/guides/guides';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { GALLERY_SHELVES, presetsById } from '@/lib/galleryShelves';
+import { SaberListButton } from '@/components/shared/SaberListButton';
+import { openGalleryBlade } from '@/lib/openInEditor';
 import { useFavoritesStore } from '@/stores/favoritesStore';
 import {
   COLOR_OPTIONS,
@@ -236,6 +239,7 @@ const FILTER_ROWS = [
 
 /** Always in sight. `results` is how many match, or null while nothing is narrowed down. */
 function GalleryToolbar({ filters, onFiltersChange, results }: FilterProps & { results: number | null }): JSX.Element {
+  const router = useRouter();
   const starWarsOnly = (
     <label
       className="flex min-h-6 shrink-0 cursor-pointer select-none items-center gap-2 text-ui-sm text-text-secondary hover:text-text-primary"
@@ -274,9 +278,18 @@ function GalleryToolbar({ filters, onFiltersChange, results }: FilterProps & { r
             Clear
           </button>
         )}
+        <SaberListButton
+          inEditor={false}
+          onOpen={({ presetName, config }) => {
+            openGalleryBlade({ name: presetName, config });
+            router.push('/editor');
+          }}
+          wrapperClassName="ml-auto"
+          className="inline-flex min-h-9 items-center whitespace-nowrap rounded border border-border-light bg-bg-surface px-3 text-ui-sm text-text-primary hover:border-accent-border"
+        />
         <Link
           href={guideHref('first-blade')}
-          className="ml-auto inline-flex min-h-6 items-center text-ui-sm text-text-secondary underline underline-offset-4 hover:text-text-primary phone:hidden"
+          className="inline-flex min-h-6 items-center text-ui-sm text-text-secondary underline underline-offset-4 hover:text-text-primary phone:hidden"
         >
           Guide
         </Link>

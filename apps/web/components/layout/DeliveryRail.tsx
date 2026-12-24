@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { AddToQueueButton } from '@/components/editor/AddToQueueButton';
+import { SaberListButton } from '@/components/shared/SaberListButton';
 import { SaberProfileSwitcher } from '@/components/editor/SaberProfileSwitcher';
 import { useOpened } from '@/components/shared/lazyPart';
 import { CardWriterModal, FlashPanelModal } from '@/components/shared/lazyParts';
@@ -284,6 +285,7 @@ export function DeliveryRail() {
         <SegmentWrapper ariaLabel="Active saber profile">
           <SaberProfileSwitcher variant="compact" glyph="🗡" />
           <AddToQueueButton />
+          <SaberListButton className="inline-flex min-h-7 items-center whitespace-nowrap rounded-interactive border border-border-subtle px-2.5 text-ui-xs text-text-secondary hover:border-border-light hover:text-text-primary" />
         </SegmentWrapper>
 
         {/* Shown when the card is filling up. */}

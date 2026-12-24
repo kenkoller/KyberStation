@@ -2,7 +2,6 @@
 
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { useWholeDesign } from '@/lib/blades';
-import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
 import { saberChoices, type ChassisConfigSource } from '@/lib/chassisConfig';
@@ -174,7 +173,6 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
     setStatusMessages([]);
   }, []);
 
-  const presetListEntries = usePresetListStore((s) => s.entries);
   const fontsWithExtras = useFontExtrasStore((s) => s.fonts);
   /** Fonts whose settings or screen pictures were changed here. */
   const fontExtras = useMemo(
@@ -229,12 +227,12 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
   const chassisGuidance = chassis ? getDeliveryGuidance(chassis) : null;
   const runtimeNumBlades: 1 | 2 | 3 | 4 = chassis?.numBlades ?? 1;
 
-  // The saber's card list, else the preset list, else the open design (null).
+  // The saber's list, else the open design (null).
   const resolvedEntries = useMemo(() => {
     if (onlyOpenDesignFor) return null;
     const profile = profiles.find((p) => p.id === activeProfileId);
-    return queuedDesigns(profile, presetListEntries)?.map((e) => ({ ...e, style: styleOf(e.config) })) ?? null;
-  }, [onlyOpenDesignFor, activeProfileId, profiles, presetListEntries]);
+    return queuedDesigns(profile)?.map((e) => ({ ...e, style: styleOf(e.config) })) ?? null;
+  }, [onlyOpenDesignFor, activeProfileId, profiles]);
 
   /** The chosen presets as designed. Exports go through `buildExportPresets`. */
   const listPresets = useCallback((): ExportPreset[] => {

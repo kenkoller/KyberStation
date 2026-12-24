@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { BladeConfig } from '@kyberstation/engine';
 import { ThemeChips } from '@/components/editor/Randomizer';
 import { MiniSaber } from '@/components/shared/MiniSaber';
+import { OnSaberButton } from '@/components/shared/OnSaberButton';
 import { useSeen } from '@/hooks/useSeen';
 import { smallSaber } from '@/lib/blade/smallSaber';
 import { ignitionName, styleName } from '@/lib/designNames';
@@ -96,6 +97,7 @@ function RandomCard({ design, name, activeKey, still, onActivate, onDeactivate }
         <span className="mt-2 w-full text-ui-md font-semibold text-text-primary line-clamp-2">{title}</span>
         <span className="w-full text-ui-xs text-text-secondary line-clamp-2">{styleName(design.style)}, {ignitionName(design.ignition)}</span>
       </button>
+      <OnSaberButton name={title} config={design} className="absolute left-1.5 top-1.5 z-20" />
       <div className="flex items-center justify-between gap-2 p-3">
         <DeliveryBadge config={design} />
         <button type="button" onClick={save} disabled={saved} aria-label={`Save ${title}`} className="min-h-6 rounded px-1 text-ui-xs text-accent disabled:text-text-muted">

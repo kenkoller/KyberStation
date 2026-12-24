@@ -1,7 +1,7 @@
 'use client';
 import { useMemo } from 'react';
 import { OLEDPreview } from './OLEDPreview';
-import { PresetListPanel } from './PresetListPanel';
+import { SaberList } from '@/components/shared/SaberList';
 import { CostPage } from './output/CostPage';
 import { ConfigSummary } from './output/ConfigSummary';
 import { ExportFlow } from './output/ExportFlow';
@@ -13,8 +13,8 @@ export function OutputPanel() {
   const sections: SectionDef[] = useMemo(() => [
     {
       id: 'preset-list',
-      title: 'Preset List',
-      children: <PresetListPanel />,
+      title: 'Presets for your saber',
+      children: <SaberList />,
     },
     {
       id: 'cost',

@@ -30,6 +30,7 @@ import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
 import { TryOutButtons, TryOutSaber, useBladeTryOut } from './BladeTryOut';
 import { DeliveryBadge } from './DeliveryBadge';
 import { SourceBadge } from './SourceBadge';
+import { OnSaberButton } from '@/components/shared/OnSaberButton';
 import { FavoriteButton } from './FavoriteButton';
 import { ERA_NAMES, presetContinuity } from './galleryAB.types';
 import { ignitionName, retractionName, styleOf } from '@/lib/designNames';
@@ -162,6 +163,7 @@ export function GalleryDetailModal({
               </div>
               <div className="flex flex-wrap items-center gap-2 pt-1 text-ui-xs text-text-secondary">
                 <FavoriteButton preset={preset} />
+                <OnSaberButton name={preset.name} config={preset.config as BladeConfig} source={{ type: 'builtin', presetId: preset.id }} />
                 <DeliveryBadge config={preset.config as BladeConfig} />
                 <span>{deliveryLabel(preset.config as BladeConfig).detail}</span>
               </div>

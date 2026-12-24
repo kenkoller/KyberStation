@@ -124,4 +124,5 @@ export const toast = {
     toastManager.addToast('warning', message, duration),
   error: (message: string, duration?: number) =>
     toastManager.addToast('error', message, duration),
+  remove: (id: string) => toastManager.removeToast(id),
 };

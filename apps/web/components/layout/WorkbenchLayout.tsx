@@ -19,7 +19,6 @@ import { useAccessibilityApplier } from '@/hooks/useAccessibilityApplier';
 import { usePerformanceTier } from '@/hooks/usePerformanceTier';
 import { useAurebesh } from '@/hooks/useAurebesh';
 import { usePauseSystem } from '@/hooks/usePauseSystem';
-import { usePresetListSync } from '@/hooks/usePresetListSync';
 import { useWizardLink } from '@/hooks/useWizardLink';
 import { ShareButton } from '@/components/layout/ShareButton';
 import { UndoRedoButtons } from '@/components/layout/UndoRedoButtons';
@@ -58,6 +57,7 @@ import { DesignTitle } from '@/components/layout/StatusBar';
 import { BladeBar } from '@/components/editor/composition/BladeBar';
 import { RightRail } from '@/components/layout/RightRail';
 import { DesignStrip } from '@/components/editor/quick/DesignStrip';
+import { SettingsIcon } from '@/components/shared/SettingsIcon';
 import { ViewMenu } from '@/components/layout/ViewMenu';
 import { ResizeHandle } from '@/components/shared/ResizeHandle';
 import { REGION_LIMITS } from '@/stores/uiStore';
@@ -135,7 +135,6 @@ export function WorkbenchLayout() {
   usePerformanceTier();
   useAurebesh();
   usePauseSystem();
-  usePresetListSync();
   // Hardware Preview (the "HW" toggle) is resolved inside useBladeEngine
   // together with the board-driven render mode — see lib/engineRenderMode.
 
@@ -774,7 +773,7 @@ export function WorkbenchLayout() {
             aria-label="Open settings"
             data-help="settings"
           >
-            ⚙
+            <SettingsIcon />
           </HeaderButton>
 
           <EditorLevelSwitch />

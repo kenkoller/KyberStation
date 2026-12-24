@@ -12,9 +12,9 @@ import { useCrystalAccent } from '@/hooks/useCrystalAccent';
 import { usePerformanceTier } from '@/hooks/usePerformanceTier';
 import { useAurebesh } from '@/hooks/useAurebesh';
 import { usePauseSystem } from '@/hooks/usePauseSystem';
-import { usePresetListSync } from '@/hooks/usePresetListSync';
 import { CompactShell, WorkbenchLayout } from '@/components/layout/lazyShells';
 import { SimpleEditor } from '@/components/simple/SimpleEditor';
+import { adoptOldList } from '@/lib/saberList';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
 import { HelpMode } from '@/components/shared/HelpMode';
 import { TitleHints } from '@/components/shared/TitleHints';
@@ -31,7 +31,7 @@ export function AppShell() {
   usePerformanceTier();
   useAurebesh();
   usePauseSystem();
-  usePresetListSync();
+  useEffect(adoptOldList, []);
   // Here rather than in one editor, so changing level keeps the undo steps.
   useHistoryTracking();
   const level = useEditorLevelStore((s) => s.level);

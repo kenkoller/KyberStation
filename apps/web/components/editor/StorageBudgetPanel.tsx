@@ -1,8 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { usePresetListStore } from '@/stores/presetListStore';
-import { useSaberProfileStore } from '@/stores/saberProfileStore';
+import { useSaberList } from '@/lib/saberList';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import { estimateTotal, formatBytes, CARD_SIZES } from '@kyberstation/engine';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
@@ -26,9 +25,6 @@ const WARN_THRESHOLD = 75;
 const CRITICAL_THRESHOLD = 90;
 
 export function StorageBudgetPanel() {
-  const presetListEntries = usePresetListStore((s) => s.entries);
-  const activeProfileId = useSaberProfileStore((s) => s.activeProfileId);
-  const profiles = useSaberProfileStore((s) => s.profiles);
   const libraryFonts = useAudioFontStore((s) => s.libraryFonts);
   const [cardSize, setCardSize] = useState('16GB');
   const [musicTracks, setMusicTracks] = useState(0);
@@ -44,19 +40,7 @@ export function StorageBudgetPanel() {
     return overrides;
   }, [libraryFonts]);
 
-  // Use active profile's active card config if available, otherwise fall back to preset list
-  const entries = useMemo(() => {
-    if (activeProfileId) {
-      const profile = profiles.find((p) => p.id === activeProfileId);
-      if (profile) {
-        const cc = profile.cardConfigs.find((c) => c.id === profile.activeCardConfigId) ?? profile.cardConfigs[0];
-        if (cc && cc.entries.length > 0) {
-          return cc.entries.map((e) => ({ fontName: e.fontName }));
-        }
-      }
-    }
-    return presetListEntries.map((e) => ({ fontName: e.fontName }));
-  }, [activeProfileId, profiles, presetListEntries]);
+  const { entries } = useSaberList();
 
   const budget = useMemo(() => {
     const fontNames = entries.map((e) => e.fontName);

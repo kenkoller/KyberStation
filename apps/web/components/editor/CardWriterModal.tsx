@@ -30,9 +30,11 @@ export interface CardWriterModalProps {
   onClose: () => void;
   /** Export only the open design, for this board. */
   board?: BoardId;
+  /** With `board`: the presets on the saber's list instead of the open design. */
+  wholeList?: boolean;
 }
 
-export function CardWriterModal({ isOpen, onClose: close, board }: CardWriterModalProps) {
+export function CardWriterModal({ isOpen, onClose: close, board, wholeList }: CardWriterModalProps) {
   const onClose = () => {
     if (mayDropDeck()) close();
   };
@@ -102,7 +104,7 @@ export function CardWriterModal({ isOpen, onClose: close, board }: CardWriterMod
 
         {/* ── Body ── */}
         <div className="flex-1 overflow-y-auto p-4">
-          {board ? <CardWriter onlyOpenDesignFor={board} /> : <ExportFlow onLeave={onClose} />}
+          {board ? (wholeList ? <CardWriter startOn={board} /> : <CardWriter onlyOpenDesignFor={board} />) : <ExportFlow onLeave={onClose} />}
         </div>
       </div>
     </div>

@@ -18,7 +18,6 @@ import { queuedDesigns } from '@/lib/saberPaths';
 import { setupOf } from '@/lib/saberSetup';
 import { useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
-import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
 import { getBladeStyle } from '../blade-style/styleCatalog';
@@ -66,7 +65,6 @@ function Rows({ label, rows }: { label: string; rows: Array<{ name: string; valu
 
 function FirmwareSpace() {
   const config = useWholeDesign();
-  const presetList = usePresetListStore((s) => s.entries);
   const editMode = useUIStore((s) => s.editMode);
   const profile = useSaberProfileStore((s) => s.getActiveProfile());
   const { boardId } = useBoardProfile();
@@ -74,7 +72,7 @@ function FirmwareSpace() {
   const hardwareProfileId = profile?.hardwareProfileId;
   const screen = profile?.hasScreen;
   const boardName = profile?.boardType ?? (boardId === 'proffie-v2.2' ? 'Proffie V2' : undefined);
-  const queued = useMemo(() => queuedDesigns(profile, presetList), [profile, presetList]);
+  const queued = useMemo(() => queuedDesigns(profile), [profile]);
   const listed = queued !== null;
   const entries = queued ?? NONE;
   const { layout, crystal } = profile ?? {};
