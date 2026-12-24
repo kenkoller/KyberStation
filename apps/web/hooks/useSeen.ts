@@ -6,7 +6,7 @@ import { useEffect, useState, type RefObject } from 'react';
  * Whether an element is on screen or close to it, and whether it ever was.
  * Blade pictures are costly, so cards draw theirs only once `seen`.
  */
-export function useSeen(ref: RefObject<Element>): { inView: boolean; seen: boolean } {
+export function useSeen(ref: RefObject<Element>, margin = '200px'): { inView: boolean; seen: boolean } {
   const [inView, setInView] = useState(false);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
@@ -18,10 +18,10 @@ export function useSeen(ref: RefObject<Element>): { inView: boolean; seen: boole
         setInView(near);
         if (near) setSeen(true);
       },
-      { rootMargin: '200px' },
+      { rootMargin: margin },
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [ref]);
+  }, [ref, margin]);
   return { inView, seen };
 }

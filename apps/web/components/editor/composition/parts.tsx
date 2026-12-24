@@ -58,10 +58,14 @@ export function Slide({ label, value, min = 0, max = 100, step = 1, unit = '%', 
   );
 }
 
-export function Button({ children, onClick, disabled, title }: { children: ReactNode; onClick: () => void; disabled?: boolean; title?: string }) {
+export function Button({ children, onClick, disabled, title, pressed }: {
+  children: ReactNode; onClick: () => void; disabled?: boolean; title?: string;
+  /** For a button that switches something on and off. */
+  pressed?: boolean;
+}) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} title={title}
-      className="min-h-[28px] px-3 rounded text-ui-sm border border-border-light text-text-primary hover:border-accent hover:text-accent transition-colors disabled:opacity-50">
+    <button type="button" onClick={onClick} disabled={disabled} title={title} aria-pressed={pressed}
+      className={`min-h-[28px] shrink-0 px-3 rounded text-ui-sm border hover:border-accent hover:text-accent transition-colors disabled:opacity-50 ${pressed ? 'border-accent text-accent' : 'border-border-light text-text-primary'}`}>
       {children}
     </button>
   );

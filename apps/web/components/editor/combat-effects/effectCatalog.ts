@@ -114,7 +114,3 @@ export function isEffectRowId(id: CombatEffectRowId | string): id is EffectType 
 export function getCombatEffect(id: string): CombatEffectEntry | undefined {
   return COMBAT_EFFECTS.find((e) => e.id === id);
 }
-
-// Default selection — opens the panel on Clash since it's the most
-// common effect users tune first (per existing EffectPanel ordering).
-export const DEFAULT_COMBAT_EFFECT_ID: EffectType = 'clash';

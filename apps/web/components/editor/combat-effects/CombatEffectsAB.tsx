@@ -2,15 +2,14 @@
 
 // ─── CombatEffectsAB — Phase 4 mounting wrapper ────────────────────────
 //
-// Owns the local "selected effect / GENERAL row" state and threads it
-// into both Column A (which renders the list) and Column B (which
-// reads it to drive the deep-editor view). Mounted by MainContent
+// Threads the selected row into both Column A (which renders the list) and
+// Column B (which reads it to drive the deep-editor view). Mounted by MainContent
 // inside MainContentABLayout when the active sidebar section is
 // `combat-effects` AND useABLayout is true.
 //
-// Selection state is intentionally NOT persisted: it's a transient
-// "where am I looking right now" filter, not a config value. Mirrors
-// `IgnitionRetractionAB`'s tab-state shape for consistency.
+// The selection lives in uiStore, so the effect comparison can open an effect
+// here. It is NOT persisted: it's a transient "where am I looking right now"
+// filter, not a config value.
 //
 // The `triggerEffect` / `releaseEffect` props are forwarded from
 // WorkbenchLayout's `useBladeEngine()` instance via MainContent —
@@ -18,14 +17,11 @@
 // `useBladeEngine()` here directly would spawn a second engine
 // (its `useRef` initializes a new BladeEngine per call) and double-tick.
 
-import { useState } from 'react';
+import { useUIStore } from '@/stores/uiStore';
 import { MainContentABLayout } from '@/components/layout/MainContentABLayout';
 import { CombatEffectsColumnA } from './CombatEffectsColumnA';
 import { CombatEffectsColumnB } from './CombatEffectsColumnB';
-import {
-  DEFAULT_COMBAT_EFFECT_ID,
-  type CombatEffectRowId,
-} from './effectCatalog';
+import type { CombatEffectRowId } from './effectCatalog';
 
 export interface CombatEffectsABProps {
   triggerEffect?: (type: string) => void;
@@ -36,9 +32,8 @@ export function CombatEffectsAB({
   triggerEffect,
   releaseEffect,
 }: CombatEffectsABProps): JSX.Element {
-  const [selectedId, setSelectedId] = useState<CombatEffectRowId>(
-    DEFAULT_COMBAT_EFFECT_ID,
-  );
+  const selectedId = useUIStore((s) => s.combatEffect) as CombatEffectRowId;
+  const setSelectedId = useUIStore((s) => s.setCombatEffect);
 
   return (
     <MainContentABLayout

@@ -760,8 +760,8 @@ export function WorkbenchLayout() {
       {
         id: 'view:toggle-fx-compare',
         group: 'VIEW',
-        title: 'Toggle FX Comparison strips',
-        subtitle: 'Show or hide the reference comparison row',
+        title: 'Effects side by side',
+        subtitle: 'Show or hide a strip for every effect of this design',
         icon: '·',
         run: toggleEffectComparison,
       },

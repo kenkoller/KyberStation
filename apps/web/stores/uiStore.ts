@@ -66,6 +66,8 @@ export interface UIStore {
   showHUD: boolean;
   canvasTheme: string;
   showEffectComparison: boolean;
+  /** The row picked on the Combat Effects page: an effect, 'swing' or '__general__'. */
+  combatEffect: string;
   /** Which color channel is actively being edited in ColorPanel */
   activeColorChannel: string;
   /** Analyze mode shows pixel strip + RGB graph; clean mode hides them for cinematic view */
@@ -302,6 +304,7 @@ export interface UIStore {
   toggleHUD: () => void;
   setCanvasTheme: (theme: string) => void;
   toggleEffectComparison: () => void;
+  setCombatEffect: (combatEffect: string) => void;
   setActiveColorChannel: (channel: string) => void;
   toggleAnalyzeMode: () => void;
   setVerticalPanelWidths: (widths: { blade: number; strip: number; graph: number }) => void;
@@ -675,6 +678,7 @@ export const useUIStore = create<UIStore>((set) => ({
   showHUD: true,
   canvasTheme: 'deep-space',
   showEffectComparison: false,
+  combatEffect: 'clash',
   activeColorChannel: 'baseColor',
   analyzeMode: true,
   verticalPanelWidths: { blade: 0.50, strip: 0.12, graph: 0.38 },
@@ -762,6 +766,7 @@ export const useUIStore = create<UIStore>((set) => ({
   toggleHUD: () => set((state) => ({ showHUD: !state.showHUD })),
   setCanvasTheme: (canvasTheme) => set({ canvasTheme }),
   toggleEffectComparison: () => set((state) => ({ showEffectComparison: !state.showEffectComparison })),
+  setCombatEffect: (combatEffect) => set({ combatEffect }),
   setActiveColorChannel: (activeColorChannel) => set({ activeColorChannel }),
   toggleAnalyzeMode: () => set((state) => ({ analyzeMode: !state.analyzeMode })),
   setVerticalPanelWidths: (verticalPanelWidths) => set({ verticalPanelWidths }),

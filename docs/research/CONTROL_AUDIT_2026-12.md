@@ -32,6 +32,7 @@ sliders. Also not covered: the "phone as a hilt" mode, which is newer than this 
 | Volume | Loudness of the saber | n/a | no | `output/SaberVolume.tsx:37`, `lib/chassisConfig.ts:74` | Saved with the saber, written as `VOLUME`. |
 | Swing settings of a saber profile | Sensitivity and so on | no | no | `audio/SwingTuning.tsx`, `lib/fontFolderFiles.ts` | Replaced by "Swing and hum" on the Audio page, which writes `smoothsw.ini` and `config.ini`. |
 | Screen pictures (OLED editor) | Pictures for a screen in the hilt | drawing only | no: inverted, wrong names, lost when leaving, not exported | `OLEDEditor.tsx:399`, `lib/screenImages.ts:9`, ProffieOS `display/ssd1306.h:728-752` | Rewritten and real, for 128 by 32 screens. `ENABLE_SSD1306` goes into `config.h`. |
+| Effect comparison ("Side by side" on Combat Effects) | Every effect of the design next to each other | a sketch with the engine's own effects, without the chosen looks | view | `lib/blade/effectStrip.ts`, `EffectComparisonPanel.tsx` | Drawn by the exported code, with looks, reactions and the phase being edited. Only strips on screen are drawn, and only the one in use plays, unless you press Play all. A click opens the effect. |
 | Phone: Tempo and Depth sliders | Looked like sliders | no | no: placeholders | `layout/mobile/QuickControls.tsx` | Now the first two settings of the blade style. |
 
 ## Works on the saber
@@ -61,7 +62,6 @@ sliders. Also not covered: the "phone as a hilt" mode, which is newer than this 
 |---|---|---|
 | Audio: equalizer, effects, effect sets, sequencer | A saber plays the sound files as they are. The tabs say "(preview)". | `audio/audioCatalog.ts:155` |
 | Motion simulation, auto swing, auto duel | It stands in for your hands. | `MotionSimPanel.tsx:145` |
-| Effect comparison | Drawn with the engine's own effects, not the saber's code. | `EffectComparisonPanel.tsx:356` |
 | Shape (staff, crossguard and so on) | The blades in `config.h` come from the chassis profile. | `HardwarePanel.tsx:211` |
 | Strips, brightness, battery | Glow and power estimate. Brightness had a wrong ProffieOS name next to it; removed. | `HardwarePanel.tsx:432`, `:566` |
 | The moving screen above the picture editor (`OLEDPreview`) | An invented screen with meters and a moving blade. ProffieOS shows a name and pictures. | `OLEDPreview.tsx:525` |
@@ -91,14 +91,13 @@ Nothing was removed.
 
 1. **`OLEDPreview`** (Output, Small screen). It shows a screen no ProffieOS saber has. The picture editor below it does
    the real job.
-2. **Effect comparison**, or draw it with the saber's code. As a sketch it can differ from the big blade next to it.
-3. **Files nothing opens any more:** `PresetGallery` (with `GalleryMarquee`), `PresetBrowser`, `CanvasToolbar`,
+2. **Files nothing opens any more:** `PresetGallery` (with `GalleryMarquee`), `PresetBrowser`, `CanvasToolbar`,
    `StorageBudgetPanel`, `EasingCurvePreview`.
-4. **The old single-column pages** behind `useABLayout`, which no control can switch off any more: `StylePanel`,
+3. **The old single-column pages** behind `useABLayout`, which no control can switch off any more: `StylePanel`,
    `EffectPanel`, `IgnitionRetractionPanel`, `ColorPanel`, `OutputPanel`, `AudioPanel`, and `PresetListPanel` with
    `presetListStore`. Every fix has to be made twice as long as they exist. A browser that
    stored the old setting would still get them.
-5. **`BladeConfig` fields without a control or code:** `stutter*`, `glitch*`, `spark*`, `shatter*`, `wipeSoftness`,
+4. **`BladeConfig` fields without a control or code:** `stutter*`, `glitch*`, `spark*`, `shatter*`, `wipeSoftness`,
    `hiltId`, `customLedCount`, `clashDecay`.
 
 ## Open
