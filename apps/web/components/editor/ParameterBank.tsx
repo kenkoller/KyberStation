@@ -360,7 +360,7 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
   if (isDropTarget) {
     composedStyle.outline = '2px dashed rgb(var(--status-magenta))';
     composedStyle.outlineOffset = 2;
-    composedStyle.background = 'rgba(var(--status-magenta), 0.08)';
+    composedStyle.background = 'rgb(var(--status-magenta) / 0.08)';
     composedStyle.borderRadius = 4;
   }
 
@@ -430,7 +430,7 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
             showFx
               ? {
                   color: 'rgb(var(--status-magenta))',
-                  background: 'rgba(var(--status-magenta), 0.15)',
+                  background: 'rgb(var(--status-magenta) / 0.15)',
                   borderColor: 'rgb(var(--status-magenta))',
                 }
               : {

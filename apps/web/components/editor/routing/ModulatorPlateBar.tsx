@@ -152,8 +152,8 @@ export function ModulatorPlateBar() {
         <div
           className="text-ui-xs px-2 py-1 rounded flex items-center gap-2"
           style={{
-            background: 'rgba(var(--status-magenta), 0.08)',
-            border: '1px solid rgba(var(--status-magenta), 0.4)',
+            background: 'rgb(var(--status-magenta) / 0.08)',
+            border: '1px solid rgb(var(--status-magenta) / 0.4)',
             color: 'rgb(var(--status-magenta))',
           }}
           role="status"

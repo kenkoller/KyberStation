@@ -37,7 +37,7 @@ export function EngineOnlyWarningModal() {
       aria-labelledby="engine-only-warning-title"
       aria-describedby="engine-only-warning-desc"
       className="fixed inset-0 z-[55] flex items-center justify-center"
-      style={{ background: 'rgba(var(--bg-deep), 0.92)' }}
+      style={{ background: 'rgb(var(--bg-deep) / 0.92)' }}
       onClick={(e) => {
         if (e.target === e.currentTarget) cancel();
       }}

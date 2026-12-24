@@ -39,7 +39,7 @@ export function CornerBrackets({
   thickness = 1,
   children,
 }: CornerBracketsProps) {
-  const borderValue = `${thickness}px solid rgba(var(--accent), 0.25)`;
+  const borderValue = `${thickness}px solid rgb(var(--accent) / 0.25)`;
 
   return (
     <div className={`relative ${className}`}>

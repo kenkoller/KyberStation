@@ -522,8 +522,8 @@ html.perf-lite [style*="skeleton-shimmer"] {
   /* Amber pulse — the retract button isn't an error, it's an action warning.
      Using --badge-creative (amber 251 146 60) reserves --status-error for
      actual failures. */
-  0%, 100% { box-shadow: 0 0 8px rgba(var(--badge-creative), 0.3); }
-  50% { box-shadow: 0 0 12px rgba(var(--badge-creative), 0.4); }
+  0%, 100% { box-shadow: 0 0 8px rgb(var(--badge-creative) / 0.3); }
+  50% { box-shadow: 0 0 12px rgb(var(--badge-creative) / 0.4); }
 }
 .ignite-btn-off { animation: ignite-pulse 2s ease-in-out infinite; }
 .ignite-btn-on { animation: retract-breathe 1.5s ease-in-out infinite; }

@@ -71,3 +71,13 @@ describe('words on screen', () => {
     expect(found(/\bv[01]\.\d+(\.\d+)?\b/)).toEqual([]);
   });
 });
+
+describe('theme colors', () => {
+  it('are written so a browser takes them', () => {
+    // They hold "74 158 255", so rgba(var(--accent), 0.5) is no color and the
+    // whole rule is dropped. It is rgb(var(--accent) / 0.5).
+    const sources = ['app', 'components', 'lib'].flatMap((f) => files(join(ROOT, 'apps/web', f)));
+    const wrong = [...sources, join(ROOT, 'apps/web/app/globals.css')].filter((f) => /rgba\(var\(--[\w-]+\),/.test(readFileSync(f, 'utf8')));
+    expect(wrong).toEqual([]);
+  });
+});

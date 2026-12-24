@@ -64,7 +64,7 @@ export function DataTicker({
           fontFamily: "var(--aurebesh-family, var(--font-aurebesh-canon)), 'FT Aurebesh', monospace",
           fontSize: 10,
           letterSpacing: '0.08em',
-          color: 'rgba(var(--accent), 0.18)',
+          color: 'rgb(var(--accent) / 0.18)',
           opacity: 'var(--ambient-intensity, 1)',
           animation: `hud-ticker-scroll ${speed}s linear infinite`,
         }}

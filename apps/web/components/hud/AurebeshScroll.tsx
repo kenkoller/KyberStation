@@ -42,7 +42,7 @@ export function AurebeshScroll({
           fontSize: 6,
           lineHeight: 1.6,
           letterSpacing: '0.15em',
-          color: 'rgba(var(--accent), 0.06)',
+          color: 'rgb(var(--accent) / 0.06)',
           opacity: 'calc(1 * var(--ambient-intensity, 1))',
           animation: `hud-aurebesh-scroll ${speed}s linear infinite`,
         }}

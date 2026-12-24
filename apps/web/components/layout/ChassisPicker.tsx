@@ -84,7 +84,7 @@ function ProfileCard({
   return (
     <button
       onClick={onClick}
-      className="text-left corner-rounded btn-hum no-aurebesh w-full"
+      className="shrink-0 text-left corner-rounded btn-hum no-aurebesh w-full"
       style={{
         padding: '12px 14px',
         background: isSelected
@@ -98,7 +98,7 @@ function ProfileCard({
       }}
       aria-pressed={isSelected}
     >
-      <div className="flex items-center justify-between gap-2 mb-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
         <div
           className="text-ui-sm font-mono"
           style={{
@@ -166,7 +166,7 @@ function CustomPasteCard({
   return (
     <button
       onClick={onClick}
-      className="text-left corner-rounded btn-hum no-aurebesh w-full"
+      className="shrink-0 text-left corner-rounded btn-hum no-aurebesh w-full"
       style={{
         padding: '12px 14px',
         background: isSelected
@@ -179,7 +179,7 @@ function CustomPasteCard({
       aria-pressed={isSelected}
       data-custom-paste-card
     >
-      <div className="flex items-center justify-between gap-2 mb-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
         <div
           className="text-ui-sm font-mono"
           style={{
@@ -453,17 +453,16 @@ export function ChassisPicker() {
       aria-labelledby="chassis-picker-title"
       aria-describedby="chassis-picker-subtitle"
       className="fixed inset-0 z-[50] flex items-center justify-center"
-      style={{ background: 'rgba(var(--bg-deep), 0.92)' }}
+      style={{ background: 'rgb(var(--bg-deep) / 0.92)' }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className="relative w-full max-w-xl mx-4 corner-rounded"
+        className="relative w-full max-w-xl mx-4 p-7 phone:p-4 corner-rounded"
         style={{
           background: 'rgb(var(--bg-secondary))',
           border: '1px solid var(--border-light)',
-          padding: '28px',
           maxHeight: '90vh',
           display: 'flex',
           flexDirection: 'column',

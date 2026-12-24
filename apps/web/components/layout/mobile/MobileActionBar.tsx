@@ -9,7 +9,7 @@
 // Per "Claude Design Mobile handoff/HANDOFF.md" Q2 verdict:
 //   - 44 × 44px touch targets (Apple HIG floor)
 //   - 18px icons, JetBrains Mono 600 / 9px / 0.08em letter
-//   - Active fill: `rgba(var(--accent-warm) / 0.16)` for currently-firing
+//   - Active fill: `rgb(var(--accent-warm) / 0.16)` for currently-firing
 //   - Active letter: `rgb(var(--accent-warm))`
 //
 // Effect dispatch goes through `toggleOrTriggerEffect`, the canonical
