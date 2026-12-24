@@ -242,7 +242,7 @@ const SHOWCASE: ShowcaseEntry[] = [
 
 const ENCODED = SHOWCASE.map((entry) => ({
   ...entry,
-  glyph: encodeGlyphFromConfig(entry.config),
+  glyph: encodeGlyphFromConfig({ ...entry.config, name: entry.label }),
 }));
 
 const ERA_TINT: Record<string, string> = {

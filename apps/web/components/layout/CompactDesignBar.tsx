@@ -10,7 +10,7 @@ import { EditorLevelSwitch } from '@/components/shared/EditorLevelSwitch';
 /** Undo, Share, Save, Help and the level switch, for the phone and tablet editors. */
 export function CompactDesignBar() {
   return (
-    <div className="flex items-center gap-1.5 px-2 py-1 border-b border-border-subtle bg-bg-secondary shrink-0">
+    <div className="flex items-center gap-1 min-[360px]:gap-1.5 px-2 py-1 border-b border-border-subtle bg-bg-secondary shrink-0">
       <UndoRedoButtons compact />
       <ShareButton />
       <SavePresetButton />
