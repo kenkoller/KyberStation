@@ -338,7 +338,7 @@ describe('GalleryColumnB — render contract', () => {
     expect(markup).toContain(obiWan.name);
     expect(markup).toContain(obiWan.character);
     expect(markup).toContain('data-testid="gallery-detail-load"');
-    expect(markup).toContain('Load preset');
+    expect(markup).toContain('Open in the editor');
     // Spec rows must surface canonical metadata.
     expect(markup).toContain(styleName(obiWan.config.style));
     expect(markup).toContain(`${obiWan.config.ledCount}`);

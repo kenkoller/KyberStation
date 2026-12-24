@@ -30,6 +30,7 @@ import { MiniSaber } from '@/components/shared/MiniSaber';
 import { readableOn } from '@/lib/readableOn';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
 import { DeliveryBadge } from './DeliveryBadge';
+import { SourceBadge } from './SourceBadge';
 import { FavoriteButton } from './FavoriteButton';
 import { ERA_NAMES, presetContinuity } from './galleryAB.types';
 import { ignitionName, retractionName, styleName } from '@/lib/designNames';
@@ -77,7 +78,6 @@ export function GalleryDetailModal({
 
   const continuity = presetContinuity(preset);
   const isLegends = continuity === 'legends';
-  const screenAccurate = preset.screenAccurate ?? true;
   const { r, g, b } = preset.config.baseColor;
   const accentCss = `rgb(${r}, ${g}, ${b})`;
   const titleId = `gallery-detail-title-${preset.id}`;
@@ -167,20 +167,7 @@ export function GalleryDetailModal({
                 <FactionBadge faction={preset.affiliation} size="md">
                   {factionLabel(preset.affiliation)}
                 </FactionBadge>
-                <span
-                  className={[
-                    'inline-flex items-center gap-1 font-mono uppercase tracking-[0.08em] text-ui-xs',
-                    screenAccurate ? 'text-accent' : 'text-text-muted',
-                  ].join(' ')}
-                  title={
-                    screenAccurate
-                      ? 'As seen on screen, matched to the films and shows'
-                      : 'A free interpretation, not as seen on screen'
-                  }
-                >
-                  <span aria-hidden="true">{screenAccurate ? '✓' : '✦'}</span>
-                  {screenAccurate ? 'Canon-accurate' : 'Creative'}
-                </span>
+                <SourceBadge preset={preset} />
               </div>
               <div className="flex flex-wrap items-center gap-2 pt-1 text-ui-xs text-text-secondary">
                 <FavoriteButton preset={preset} />
@@ -205,17 +192,17 @@ export function GalleryDetailModal({
               aria-label="The design in short"
             >
               <SpecRow label="Style" value={styleName(preset.config.style)} />
-              <SpecRow label="Tier" value={preset.tier} />
+              <SpecRow label="Detail" value={preset.tier === 'base' ? 'Simple' : 'Fully tuned'} />
               <SpecRow label="Source" value={continuityLabel(continuity)} />
               <SpecRow label="LEDs" value={String(preset.config.ledCount)} />
               <SpecRow label="Ignition" value={ignitionName(preset.config.ignition)} />
               <SpecRow label="Retraction" value={retractionName(preset.config.retraction)} />
               <SpecRow
-                label="Ignite"
+                label="Turns on in"
                 value={`${preset.config.ignitionMs} ms`}
               />
               <SpecRow
-                label="Retract"
+                label="Turns off in"
                 value={`${preset.config.retractionMs} ms`}
               />
               <SpecRow
@@ -223,7 +210,7 @@ export function GalleryDetailModal({
                 value={`${Math.round(preset.config.shimmer * 100)}%`}
               />
               <SpecRow
-                label="Base"
+                label="Color"
                 value={`rgb(${r}, ${g}, ${b})`}
                 valueColor={`rgb(${readableOn('5 5 8', `${r} ${g} ${b}`, 4.5).split(' ').join(', ')})`}
               />
@@ -265,7 +252,7 @@ export function GalleryDetailModal({
                 {preset.version && (
                   <span>
                     <span className="font-mono uppercase tracking-[0.08em] mr-1.5">
-                      Ver
+                      Version
                     </span>
                     {preset.version}
                   </span>
