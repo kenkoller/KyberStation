@@ -238,7 +238,7 @@ export class TemplateEvalBridge {
       bladeAngle: Math.round(((bladeAngle + 1) / 2) * PROFFIE_MAX),
       twistAngle: Math.round(((twistAngle + 1) / 2) * PROFFIE_MAX),
       soundLevel: Math.round(soundLevel * PROFFIE_MAX),
-      batteryLevel: Math.round(batteryLevel * PROFFIE_MAX),
+      batteryLevel: Math.floor(batteryLevel * PROFFIE_MAX),
       variation,
     };
 
