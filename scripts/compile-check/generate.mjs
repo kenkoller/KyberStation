@@ -178,8 +178,19 @@ for (const shorthand of [
   );
 }
 
+// What Live code inserts, put in the way the page does it and exported as someone's own code.
+const HOST = 'Layers<Mix<Int<9000>,Blue,Red>,SimpleClashL<White>,InOutTrL<TrWipe<300>,TrWipeIn<600>>>';
+const CURSOR = { layer: 'Layers', color: 'Blue', function: 'Int<', transition: 'TrWipe<', style: 'Layers' };
+const liveCode = codegen.CODE_SNIPPETS.map((snippet) => {
+  const { start, end, text } = codegen.placeSnippet(HOST, HOST.indexOf(CURSOR[snippet.kind]) + 1, snippet);
+  const typed = codegen.formatCode(HOST.slice(0, start) + text + HOST.slice(end));
+  const importedRawCode = codegen.finishedCode(typed, codegen.checkCode(typed).root);
+  return entry(`live ${snippet.id}`, { ...BASE, importedRawCode, importedSource: 'Live code' }, { comments: true });
+});
+
 const files = {
   matrix: stockConfig(matrix),
+  'live-code': stockConfig(liveCode),
   routes: stockConfig(routes),
   'edit-mode': stockConfig(live),
   'edit-mode-routes': stockConfig(routes.map(argify)),
