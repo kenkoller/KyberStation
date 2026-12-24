@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### What we say is what we know (2026-12-23)
+
+We compared what the app and the guides say about boards, tests and numbers with the code, ProffieOS and the makers' manuals, and corrected what wasn't true.
+
+#### Changed
+
+- The website, the README and the guides say which features have been tried on a saber (two 89sabers) and which haven't.
+- The board picker shows only facts we could check, and says for each board whether we tried it.
+- The numbers on the website are counted from the app itself.
+- The notes for CFX and Golden Harvest no longer name tools we can't confirm.
+
+#### Fixed
+
+- **Routing works on a Proffieboard V2.** The app switched it off, but all of it builds for a V2.
+- The Xenopixel files say that nobody has tried them yet, and that some manuals number the looks differently.
+- Golden Harvest V3 is made by SaberTec and Verso by KR Sabers.
+
 ### Every page looked at again (2026-12-23)
 
 #### Added

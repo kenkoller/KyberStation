@@ -32,8 +32,8 @@ reference for what you're doing.
 
 ## User guide
 
-- [user-guide/](./user-guide/README.md) — Walkthroughs for modulation
-  routing and ignition styles.
+- [user-guide/](./user-guide/README.md) — Routing and ignitions. The other
+  guides are on the website.
 
 ## Reference guides
 
@@ -67,8 +67,7 @@ reference for what you're doing.
 - [LAUNCH_ASSETS.md](./LAUNCH_ASSETS.md) — Copy-paste-ready Reddit post
   drafts, outreach templates, screenshot shot list, response templates.
 - [HARDWARE_VALIDATION_TODO.md](./HARDWARE_VALIDATION_TODO.md) — WebUSB flash
-  hardware-validation checklist (the 2026-04-20 pass is historical — that board
-  is retired).
+  hardware-validation checklist (last tried on 2026-04-20).
 - [BRANCH_PROTECTION.md](./BRANCH_PROTECTION.md) — Branch-protection
   setup notes.
 

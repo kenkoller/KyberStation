@@ -10,6 +10,6 @@ You can also click a source and then a slider, or drag the source onto the slide
 
 Click a route to change its amount and how it combines with the slider.
 
-The saber does the same once you install firmware with this design. SD card presets leave routing out.
+The saber should do the same once you install firmware with this design; nobody has tried it yet. SD card presets leave routing out.
 
 Next: [Recipes](./recipes.md) · [Sources](./modulators.md) · [Combine](./combinators.md) · [Formulas](./expressions.md) · [When a route does nothing](./troubleshooting.md)

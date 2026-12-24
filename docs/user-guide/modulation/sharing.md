@@ -4,4 +4,4 @@ A share link carries your routes and formulas along with the rest of the design.
 
 Whoever opens it needs a Proffieboard with firmware from KyberStation to see the routes on a saber. In the editor they work for everyone.
 
-To add a blade to the gallery, see [`COMMUNITY_GALLERY.md`](../../COMMUNITY_GALLERY.md).
+Would you like to see your blade in the gallery? [Send it in as a style request](https://github.com/kenkoller/KyberStation/issues/new?template=style_request.md) with its share link.
