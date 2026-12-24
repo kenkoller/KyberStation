@@ -120,7 +120,7 @@ if (!isMainThread) {
   if (styles.some((s) => s.runtime)) {
     for (const s of styles) {
       console.log(`\n${s.name}\n  ${s.runtime}\n  ${s.note}`);
-      for (const r of rows.filter((r) => r.name === s.name && r.diff < 900).sort((x, y) => windows.findIndex(([w]) => w === x.window) - windows.findIndex(([w]) => w === y.window))) {
+      for (const r of rows.filter((r) => r.name === s.name && r.diff < 900).sort((x, y) => timelines.main.windows.findIndex(([w]) => w === x.window) - timelines.main.windows.findIndex(([w]) => w === y.window))) {
         console.log(`  ${r.window.padEnd(11)} ${r.diff.toFixed(0).padStart(4)}  saber ${r.saber.padEnd(38)} preview ${r.preview.padEnd(38)} flicker ${r.flickers}`);
       }
     }
