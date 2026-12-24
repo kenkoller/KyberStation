@@ -103,7 +103,7 @@ StylePtr<
 >()
 `),
   coded('lava-blobs', 'Lava Blobs', 'Three glowing blobs drift up and down and merge when they meet. Just watch.',
-    { r: 255, g: 40, b: 0 }, { ignition: 'fadeout', retraction: 'fadeout', ignitionMs: 1200, retractionMs: 1200 }, `
+    { r: 255, g: 40, b: 0 }, { ignition: 'standard', retraction: 'fadeout', ignitionMs: 1200, retractionMs: 1200 }, `
 StylePtr<
   Layers<
     Layers<
@@ -630,7 +630,7 @@ StylePtr<
 >()
 `),
   coded('fireworks', 'Fireworks', 'A night sky. Hit something to launch a rocket. Each one bursts in a new color.',
-    { r: 30, g: 30, b: 120 }, { ignition: 'fadeout', retraction: 'fadeout', ignitionMs: 600, retractionMs: 800 }, `
+    { r: 30, g: 30, b: 120 }, { ignition: 'standard', retraction: 'fadeout', ignitionMs: 600, retractionMs: 800 }, `
 StylePtr<
   Layers<
     Layers<
@@ -748,7 +748,7 @@ StylePtr<
 >()
 `),
   coded('northern-lights', 'Northern Lights', 'Green and violet curtains drift through each other. Just watch.',
-    { r: 0, g: 255, b: 90 }, { ignition: 'fadeout', retraction: 'fadeout', ignitionMs: 1500, retractionMs: 1500 }, `
+    { r: 0, g: 255, b: 90 }, { ignition: 'standard', retraction: 'fadeout', ignitionMs: 1500, retractionMs: 1500 }, `
 StylePtr<
   Layers<
     Mix<
@@ -929,7 +929,7 @@ StylePtr<
 >()
 `),
   coded('oil-slick', 'Oil Slick', 'Colors drift slowly, like oil on water. A swing smears them.',
-    { r: 255, g: 0, b: 120 }, { ignition: 'fadeout', retraction: 'fadeout', ignitionMs: 700, retractionMs: 900 }, `
+    { r: 255, g: 0, b: 120 }, { ignition: 'standard', retraction: 'fadeout', ignitionMs: 700, retractionMs: 900 }, `
 StylePtr<
   Layers<
     RotateColorsX<
@@ -1257,7 +1257,7 @@ StylePtr<
 >()
 `),
   coded('frostbite', 'Frostbite', 'Hold still and frost creeps down from the tip. Swing to shatter it.',
-    { r: 0, g: 90, b: 255 }, { ignition: 'fadeout', retraction: 'fadeout', ignitionMs: 800, retractionMs: 900 }, `
+    { r: 0, g: 90, b: 255 }, { ignition: 'standard', retraction: 'fadeout', ignitionMs: 800, retractionMs: 900 }, `
 StylePtr<
   Layers<
     Layers<
@@ -1384,7 +1384,7 @@ StylePtr<
 >()
 `),
   coded('silver-screen', 'Silver Screen', 'An old black and white film, with grain, dust and a scratch that wanders.',
-    { r: 235, g: 235, b: 235 }, { ignition: 'flickerOut', retraction: 'flickerOut', ignitionMs: 500, retractionMs: 500 }, `
+    { r: 235, g: 235, b: 235 }, { ignition: 'standard', retraction: 'flickerOut', ignitionMs: 500, retractionMs: 500 }, `
 StylePtr<
   Layers<
     Layers<

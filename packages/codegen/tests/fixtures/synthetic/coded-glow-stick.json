@@ -1,0 +1,32 @@
+{
+  "baseColor": {
+    "b": 0,
+    "g": 255,
+    "r": 90
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "ignition": "standard",
+  "ignitionMs": 300,
+  "importedRawCode": "StylePtr<\n  Layers<\n    Layers<\n      Rgb<0, 3, 1>,\n      TransitionEffectL<\n        TrConcat<\n          TrCenterWipeX<Int<700>, Int<19660>>,\n          BrownNoiseFlicker<Rgb<90, 255, 0>, Rgb<160, 255, 60>, 30>,\n          TrFade<40000>\n        >,\n        EFFECT_CLASH\n      >\n    >,\n    BlastL<Rgb<255, 255, 255>>,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 200, 80>>,\n      TrInstant,\n      TrFade<300>,\n      SaberBase::LOCKUP_NORMAL\n    >,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 150, 0>>,\n      TrInstant,\n      TrFade<400>,\n      SaberBase::LOCKUP_DRAG\n    >,\n    LockupTrL<\n      Stripes<3000, -3500, Rgb<100, 100, 255>, White, Rgb<50, 50, 200>>,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_LIGHTNING_BLOCK\n    >,\n    LockupTrL<\n      AlphaL<\n        Mix<NoisySoundLevel, Rgb<255, 200, 0>, White>,\n        SmoothStep<Int<26000>, Int<4000>>\n      >,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_MELT\n    >,\n    InOutTrL<TrWipe<300>, TrFade<600>>\n  >\n>()",
+  "importedSource": "KyberStation",
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Glow Stick",
+  "retraction": "fadeout",
+  "retractionMs": 600,
+  "shimmer": 0,
+  "style": "stable"
+}

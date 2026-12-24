@@ -1,0 +1,32 @@
+{
+  "baseColor": {
+    "b": 70,
+    "g": 255,
+    "r": 0
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "ignition": "glitch",
+  "ignitionMs": 500,
+  "importedRawCode": "StylePtr<\n  Layers<\n    Layers<\n      Rgb<0, 8, 2>,\n      SparkleL<Rgb<120, 255, 150>, 30, 400>,\n      AlphaL<\n        Rgb<0, 255, 70>,\n        Bump<Saw<Int<47>, Int<36000>, Int<-4000>>, Int<3000>>\n      >,\n      AlphaL<\n        Rgb<200, 255, 200>,\n        Bump<Saw<Int<47>, Int<36000>, Int<-4000>>, Int<900>>\n      >,\n      AlphaL<\n        Rgb<0, 255, 70>,\n        Bump<Saw<Int<71>, Int<36000>, Int<-4000>>, Int<3000>>\n      >,\n      AlphaL<\n        Rgb<200, 255, 200>,\n        Bump<Saw<Int<71>, Int<36000>, Int<-4000>>, Int<900>>\n      >,\n      AlphaL<\n        Rgb<0, 255, 70>,\n        Bump<Saw<Int<113>, Int<36000>, Int<-4000>>, Int<3000>>\n      >,\n      AlphaL<\n        Rgb<200, 255, 200>,\n        Bump<Saw<Int<113>, Int<36000>, Int<-4000>>, Int<900>>\n      >,\n      AlphaL<\n        Rgb<0, 255, 70>,\n        Bump<Saw<Int<29>, Int<36000>, Int<-4000>>, Int<3000>>\n      >,\n      AlphaL<\n        Rgb<200, 255, 200>,\n        Bump<Saw<Int<29>, Int<36000>, Int<-4000>>, Int<900>>\n      >\n    >,\n    BlastL<Rgb<255, 255, 255>>,\n    SimpleClashL<Rgb<255, 255, 255>, 40>,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 200, 80>>,\n      TrInstant,\n      TrFade<300>,\n      SaberBase::LOCKUP_NORMAL\n    >,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 150, 0>>,\n      TrInstant,\n      TrFade<400>,\n      SaberBase::LOCKUP_DRAG\n    >,\n    LockupTrL<\n      Stripes<3000, -3500, Rgb<100, 100, 255>, White, Rgb<50, 50, 200>>,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_LIGHTNING_BLOCK\n    >,\n    LockupTrL<\n      AlphaL<\n        Mix<NoisySoundLevel, Rgb<255, 200, 0>, White>,\n        SmoothStep<Int<26000>, Int<4000>>\n      >,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_MELT\n    >,\n    InOutTrL<\n      TrConcat<\n        TrWipe<500>,\n        AlphaL<Black, IsLessThan<RandomPerLEDF, Int<983>>>,\n        TrInstant\n      >,\n      TrWipeIn<500>\n    >\n  >\n>()",
+  "importedSource": "KyberStation",
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Code Rain",
+  "retraction": "standard",
+  "retractionMs": 500,
+  "shimmer": 0,
+  "style": "stable"
+}

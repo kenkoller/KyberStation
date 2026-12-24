@@ -1,0 +1,32 @@
+{
+  "baseColor": {
+    "b": 180,
+    "g": 255,
+    "r": 0
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "ignition": "center",
+  "ignitionMs": 500,
+  "importedRawCode": "StylePtr<\n  Layers<\n    Layers<\n      Rgb<0, 14, 20>,\n      TransitionLoopL<\n        TrConcat<\n          TrWaveX<Rgb<0, 90, 70>, Int<500>, Int<250>, Int<800>, Int<0>>,\n          AlphaL<Black, Int<0>>,\n          TrDelay<3000>\n        >\n      >,\n      TransitionEffectL<\n        TrWaveX<Rgb<0, 255, 180>, Int<500>, Int<250>, Int<700>, Int<0>>,\n        EFFECT_CLASH\n      >,\n      TransitionEffectL<\n        TrConcat<\n          TrDelay<750>,\n          AlphaL<Black, Int<0>>,\n          TrWaveX<Rgb<0, 150, 110>, Int<500>, Int<250>, Int<900>, Int<32768>>\n        >,\n        EFFECT_CLASH\n      >,\n      TransitionEffectL<\n        TrConcat<\n          TrDelay<1700>,\n          AlphaL<Black, Int<0>>,\n          TrWaveX<Rgb<0, 70, 55>, Int<500>, Int<250>, Int<1100>, Int<0>>\n        >,\n        EFFECT_CLASH\n      >\n    >,\n    BlastL<Rgb<255, 255, 255>>,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 200, 80>>,\n      TrInstant,\n      TrFade<300>,\n      SaberBase::LOCKUP_NORMAL\n    >,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 150, 0>>,\n      TrInstant,\n      TrFade<400>,\n      SaberBase::LOCKUP_DRAG\n    >,\n    LockupTrL<\n      Stripes<3000, -3500, Rgb<100, 100, 255>, White, Rgb<50, 50, 200>>,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_LIGHTNING_BLOCK\n    >,\n    LockupTrL<\n      AlphaL<\n        Mix<NoisySoundLevel, Rgb<255, 200, 0>, White>,\n        SmoothStep<Int<26000>, Int<4000>>\n      >,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_MELT\n    >,\n    InOutTrL<TrCenterWipe<500>, TrCenterWipeIn<600>>\n  >\n>()",
+  "importedSource": "KyberStation",
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Sonar",
+  "retraction": "center",
+  "retractionMs": 600,
+  "shimmer": 0,
+  "style": "stable"
+}

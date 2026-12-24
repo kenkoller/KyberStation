@@ -1,7 +1,7 @@
 {
   "baseColor": {
-    "b": 100,
-    "g": 255,
+    "b": 255,
+    "g": 110,
     "r": 0
   },
   "blastColor": {
@@ -10,8 +10,8 @@
     "r": 255
   },
   "clashColor": {
-    "b": 220,
-    "g": 255,
+    "b": 255,
+    "g": 225,
     "r": 200
   },
   "crossguard": true,
@@ -19,9 +19,9 @@
   "ignitionMs": 600,
   "ledCount": 144,
   "lockupColor": {
-    "b": 185,
-    "g": 240,
-    "r": 150
+    "b": 255,
+    "g": 190,
+    "r": 140
   },
   "name": "Burryaga",
   "retraction": "scroll",

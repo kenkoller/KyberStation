@@ -2,7 +2,7 @@ StylePtr<
   Layers<
     Gradient<
       Rgb<40,90,220>,
-      Rgb<255,200,80>
+      Rgb<150,220,255>
     >,
     AlphaL<
       Black,
@@ -15,15 +15,15 @@ StylePtr<
       >
     >,
     BlastL<
-      Rgb<255,240,180>
+      Rgb<230,245,255>
     >,
     SimpleClashL<
-      Rgb<255,220,100>,
+      Rgb<220,240,255>,
       40
     >,
     LockupTrL<
       AudioFlickerL<
-        Rgb<230,190,80>
+        Rgb<130,190,255>
       >,
       TrInstant,
       TrFade<300>,
@@ -31,7 +31,7 @@ StylePtr<
     >,
     LockupTrL<
       AudioFlickerL<
-        Rgb<220,160,40>
+        Rgb<70,140,235>
       >,
       TrInstant,
       TrFade<400>,

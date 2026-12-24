@@ -26,5 +26,5 @@
   "retraction": "standard",
   "retractionMs": 400,
   "shimmer": 0.05,
-  "style": "photon"
+  "style": "stable"
 }

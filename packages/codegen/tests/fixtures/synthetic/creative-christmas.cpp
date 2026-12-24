@@ -1,8 +1,12 @@
 StylePtr<
   Layers<
-    Gradient<
+    Stripes<
+      7038,
+      52,
       Rgb<200,0,0>,
-      Rgb<222,102,102>
+      Rgb<0,140,20>,
+      Rgb<200,0,0>,
+      Rgb<0,140,20>
     >,
     AlphaL<
       Black,

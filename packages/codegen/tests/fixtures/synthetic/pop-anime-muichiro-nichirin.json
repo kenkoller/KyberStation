@@ -1,8 +1,8 @@
 {
   "baseColor": {
     "b": 255,
-    "g": 230,
-    "r": 200
+    "g": 235,
+    "r": 225
   },
   "blastColor": {
     "b": 255,
@@ -32,6 +32,6 @@
   "retraction": "fadeout",
   "retractionMs": 480,
   "shimmer": 0.14,
-  "style": "aurora",
+  "style": "rotoscope",
   "swingFxIntensity": 0.4
 }

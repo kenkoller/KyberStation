@@ -1,18 +1,20 @@
 StylePtr<
   Layers<
     Stripes<
-      5000,
-      -1500,
-      Rgb<0,255,0>,
-      Mix<
-        Int<14000>,
-        Black,
-        Rgb<0,255,0>
-      >,
-      Pulsing<
-        Rgb<0,255,0>,
-        White,
-        1200
+      7038,
+      174,
+      Rgb<244,37,37>,
+      Rgb<37,244,37>,
+      Rgb<37,37,244>
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        Int<26214>
       >
     >,
     BlastL<

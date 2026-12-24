@@ -1,8 +1,8 @@
 {
   "baseColor": {
-    "b": 180,
-    "g": 170,
-    "r": 160
+    "b": 160,
+    "g": 130,
+    "r": 110
   },
   "blastColor": {
     "b": 0,
@@ -26,5 +26,5 @@
   "retraction": "scroll",
   "retractionMs": 400,
   "shimmer": 0.35,
-  "style": "prism"
+  "style": "crystalShatter"
 }

@@ -1,0 +1,32 @@
+{
+  "baseColor": {
+    "b": 40,
+    "g": 255,
+    "r": 0
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "ignition": "scroll",
+  "ignitionMs": 600,
+  "importedRawCode": "StylePtr<\n  Layers<\n    Layers<\n      Rgb<0, 10, 2>,\n      AlphaL<\n        Stripes<1500, 0, Rgb<0, 255, 40>, Rgb<0, 120, 10>>,\n        Bump<\n          Saw<Int<14>, Int<-4000>, Int<36768>>,\n          Scale<\n            IncrementModuloF<EffectPulseF<EFFECT_CLASH>, Int<32768>, Int<3640>>,\n            Int<3000>,\n            Int<30000>\n          >\n        >\n      >\n    >,\n    BlastL<Rgb<255, 255, 255>>,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 200, 80>>,\n      TrInstant,\n      TrFade<300>,\n      SaberBase::LOCKUP_NORMAL\n    >,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 150, 0>>,\n      TrInstant,\n      TrFade<400>,\n      SaberBase::LOCKUP_DRAG\n    >,\n    LockupTrL<\n      Stripes<3000, -3500, Rgb<100, 100, 255>, White, Rgb<50, 50, 200>>,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_LIGHTNING_BLOCK\n    >,\n    LockupTrL<\n      AlphaL<\n        Mix<NoisySoundLevel, Rgb<255, 200, 0>, White>,\n        SmoothStep<Int<26000>, Int<4000>>\n      >,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_MELT\n    >,\n    InOutTrL<TrWipe<600>, TrWipeIn<500>>\n  >\n>()",
+  "importedSource": "KyberStation",
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Snake",
+  "retraction": "standard",
+  "retractionMs": 500,
+  "shimmer": 0,
+  "style": "stable"
+}

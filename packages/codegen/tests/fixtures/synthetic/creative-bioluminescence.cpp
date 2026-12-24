@@ -13,6 +13,38 @@ StylePtr<
         SparkleF<28,1600>
       >
     >,
+    AlphaL<
+      Rgb<0,255,220>,
+      Mult<
+        HoldPeakF<
+          ThresholdPulseF<
+            Saw<
+              Int<10>
+            >,
+            Int<16384>
+          >,
+          Int<0>,
+          Int<36409>
+        >,
+        Bump<
+          Scale<
+            IncrementModuloF<
+              ThresholdPulseF<
+                Saw<
+                  Int<10>
+                >,
+                Int<16384>
+              >,
+              Int<32768>,
+              Int<20251>
+            >,
+            Int<3277>,
+            Int<29491>
+          >,
+          Int<7209>
+        >
+      >
+    >,
     BlastL<
       Rgb<0,200,255>
     >,

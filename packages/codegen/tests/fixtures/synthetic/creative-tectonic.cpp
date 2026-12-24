@@ -1,15 +1,11 @@
 StylePtr<
   Layers<
-    Stripes<
-      2000,
-      -1500,
+    StyleFire<
       Rgb<200,20,0>,
-      Mix<
-        Sin<Int<54>>,
-        Rgb<200,20,0>,
-        Rgb<239,185,179>
-      >,
-      Rgb<200,20,0>
+      Rgb<255,90,0>,
+      0,
+      5,
+      FireConfig<4,2500,8>
     >,
     BlastL<
       Rgb<255,100,0>

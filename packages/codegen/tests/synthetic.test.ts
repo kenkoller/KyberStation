@@ -293,6 +293,12 @@ function hasGradientStops(config: BladeConfig): boolean {
   return config.style === 'gradient' && Array.isArray(config.gradientStops);
 }
 
+/** Four stops that go there and back (a, b, c, b) look like the aurora's bands. */
+function scrollsLikeAurora(config: BladeConfig): boolean {
+  const stops = (config.gradientStops ?? []) as Array<{ color: unknown }>;
+  return stops.length === 4 && JSON.stringify(stops[1]!.color) === JSON.stringify(stops[3]!.color);
+}
+
 /** …so baseColor only comes back where the first stop happens to equal it. */
 function firstStopIsBase(config: BladeConfig): boolean {
   const [first] = config.gradientStops as Array<{ color: unknown }>;
@@ -398,6 +404,8 @@ describe('synthetic fixtures — full preset round-trip', () => {
           const expected =
             field === 'style' && (hasRoutedColor(config) || config.blendSecondaryStyle !== undefined)
               ? { as: 'custom', why: 'a routed color or a second style wraps the whole style; the design comment restores it' }
+              : field === 'style' && config.style === 'gradient' && config.gradientSpeed
+                ? { as: scrollsLikeAurora(config) ? 'aurora' : 'photon', why: 'a gradient that moves is Stripes; the design comment restores it' }
               : field === 'style' && hasGradientStops(config)
                 ? { as: 'painted', why: '3+ stop Gradients detect as painted' }
                 : expectedReconstruction(field, id);

@@ -1,0 +1,32 @@
+{
+  "baseColor": {
+    "b": 90,
+    "g": 255,
+    "r": 60
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "ignition": "scroll",
+  "ignitionMs": 600,
+  "importedRawCode": "StylePtr<\n  Layers<\n    Layers<\n      Rgb<0, 16, 4>,\n      AlphaL<\n        Rgb<0, 90, 20>,\n        Bump<Sin<Int<12>, Int<0>, Int<32768>>, Int<9000>>\n      >,\n      AlphaL<\n        Rgb<60, 255, 90>,\n        Bump<Sin<Int<12>, Int<0>, Int<32768>>, Int<2500>>\n      >,\n      TransitionEffectL<\n        TrConcat<\n          TrInstant,\n          AlphaL<Rgb<255, 40, 0>, Bump<EffectRandomF<EFFECT_BLAST>, Int<2500>>>,\n          TrDelay<1500>,\n          AlphaL<Rgb<255, 40, 0>, Bump<EffectRandomF<EFFECT_BLAST>, Int<2500>>>,\n          TrFade<3500>\n        >,\n        EFFECT_BLAST\n      >\n    >,\n    SimpleClashL<Rgb<255, 255, 255>, 40>,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 200, 80>>,\n      TrInstant,\n      TrFade<300>,\n      SaberBase::LOCKUP_NORMAL\n    >,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 150, 0>>,\n      TrInstant,\n      TrFade<400>,\n      SaberBase::LOCKUP_DRAG\n    >,\n    LockupTrL<\n      Stripes<3000, -3500, Rgb<100, 100, 255>, White, Rgb<50, 50, 200>>,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_LIGHTNING_BLOCK\n    >,\n    LockupTrL<\n      AlphaL<\n        Mix<NoisySoundLevel, Rgb<255, 200, 0>, White>,\n        SmoothStep<Int<26000>, Int<4000>>\n      >,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_MELT\n    >,\n    InOutTrL<TrWipe<600>, TrWipeIn<500>>\n  >\n>()",
+  "importedSource": "KyberStation",
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Radar",
+  "retraction": "standard",
+  "retractionMs": 500,
+  "shimmer": 0,
+  "style": "stable"
+}

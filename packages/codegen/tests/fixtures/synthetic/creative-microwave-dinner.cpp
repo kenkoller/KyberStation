@@ -1,11 +1,19 @@
 StylePtr<
   Layers<
-    StyleFire<
-      Rgb<30,5,0>,
-      Rgb<255,80,20>,
-      0,
-      1,
-      FireConfig<0,4000,4>
+    Gradient<
+      Rgb<255,50,0>,
+      Rgb<20,80,255>,
+      Rgb<255,50,0>
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        Int<11469>
+      >
     >,
     BlastL<
       Rgb<255,200,0>

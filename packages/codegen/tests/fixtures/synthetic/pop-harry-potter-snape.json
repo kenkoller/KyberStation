@@ -1,8 +1,8 @@
 {
   "baseColor": {
-    "b": 150,
-    "g": 140,
-    "r": 60
+    "b": 240,
+    "g": 215,
+    "r": 190
   },
   "blastColor": {
     "b": 230,
@@ -15,9 +15,9 @@
     "r": 200
   },
   "dragColor": {
-    "b": 110,
-    "g": 100,
-    "r": 40
+    "b": 205,
+    "g": 170,
+    "r": 140
   },
   "ignition": "standard",
   "ignitionMs": 400,
@@ -31,6 +31,6 @@
   "retraction": "dissolve",
   "retractionMs": 500,
   "shimmer": 0.3,
-  "style": "aurora",
+  "style": "rotoscope",
   "swingFxIntensity": 0.3
 }

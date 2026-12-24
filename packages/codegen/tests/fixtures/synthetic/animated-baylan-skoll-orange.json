@@ -32,6 +32,6 @@
   "retraction": "fadeout",
   "retractionMs": 440,
   "shimmer": 0.14,
-  "style": "cinder",
+  "style": "stable",
   "swingFxIntensity": 0.3
 }

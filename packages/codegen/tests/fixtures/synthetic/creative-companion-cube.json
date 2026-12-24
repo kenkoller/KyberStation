@@ -16,6 +16,21 @@
   },
   "ignition": "center",
   "ignitionMs": 500,
+  "layers": [
+    {
+      "color": {
+        "b": 140,
+        "g": 70,
+        "r": 255
+      },
+      "from": 44,
+      "id": "heart",
+      "kind": "color",
+      "softness": 3,
+      "strength": 100,
+      "to": 56
+    }
+  ],
   "ledCount": 144,
   "lockupColor": {
     "b": 130,

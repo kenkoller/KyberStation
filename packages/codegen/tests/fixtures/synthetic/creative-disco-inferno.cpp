@@ -15,6 +15,14 @@ StylePtr<
         1200
       >
     >,
+    AlphaL<
+      Rgb<70,0,255>,
+      HoldPeakF<
+        NoisySoundLevelCompat,
+        Int<0>,
+        Int<163840>
+      >
+    >,
     BlastL<
       Rgb<255,128,0>
     >,

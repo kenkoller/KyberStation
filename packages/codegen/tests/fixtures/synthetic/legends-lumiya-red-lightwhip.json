@@ -1,28 +1,28 @@
 {
   "baseColor": {
-    "b": 15,
-    "g": 5,
-    "r": 230
+    "b": 20,
+    "g": 205,
+    "r": 255
   },
   "blastColor": {
-    "b": 70,
-    "g": 100,
+    "b": 160,
+    "g": 240,
     "r": 255
   },
   "clashColor": {
-    "b": 170,
-    "g": 200,
+    "b": 205,
+    "g": 250,
     "r": 255
   },
   "ignition": "spark",
   "ignitionMs": 280,
   "ledCount": 144,
   "lockupColor": {
-    "b": 50,
-    "g": 80,
+    "b": 110,
+    "g": 230,
     "r": 255
   },
-  "name": "Lumiya",
+  "name": "LumiyaYellow",
   "noiseLevel": 0.1,
   "retraction": "fadeout",
   "retractionMs": 360,

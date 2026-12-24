@@ -5,24 +5,24 @@
     "r": 40
   },
   "blastColor": {
-    "b": 180,
-    "g": 240,
-    "r": 255
+    "b": 255,
+    "g": 245,
+    "r": 230
   },
   "clashColor": {
-    "b": 100,
-    "g": 220,
-    "r": 255
-  },
-  "dragColor": {
-    "b": 40,
-    "g": 160,
+    "b": 255,
+    "g": 240,
     "r": 220
   },
+  "dragColor": {
+    "b": 235,
+    "g": 140,
+    "r": 70
+  },
   "gradientEnd": {
-    "b": 80,
-    "g": 200,
-    "r": 255
+    "b": 255,
+    "g": 220,
+    "r": 150
   },
   "gradientStart": {
     "b": 200,
@@ -33,9 +33,9 @@
   "ignitionMs": 350,
   "ledCount": 144,
   "lockupColor": {
-    "b": 80,
+    "b": 255,
     "g": 190,
-    "r": 230
+    "r": 130
   },
   "name": "Brotherhood",
   "noiseLevel": 0.04,

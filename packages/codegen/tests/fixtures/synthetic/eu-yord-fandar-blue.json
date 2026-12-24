@@ -1,8 +1,8 @@
 {
   "baseColor": {
-    "b": 255,
-    "g": 140,
-    "r": 60
+    "b": 0,
+    "g": 215,
+    "r": 255
   },
   "blastColor": {
     "b": 255,
@@ -10,17 +10,17 @@
     "r": 255
   },
   "clashColor": {
-    "b": 255,
-    "g": 240,
-    "r": 230
+    "b": 205,
+    "g": 250,
+    "r": 255
   },
   "ignition": "standard",
   "ignitionMs": 260,
   "ledCount": 144,
   "lockupColor": {
-    "b": 255,
-    "g": 210,
-    "r": 160
+    "b": 110,
+    "g": 230,
+    "r": 255
   },
   "name": "YordFandar",
   "retraction": "standard",

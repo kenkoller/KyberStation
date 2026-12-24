@@ -1,10 +1,10 @@
 StylePtr<
   Layers<
     AudioFlicker<
-      Rgb<40,130,240>,
+      Rgb<0,215,60>,
       Mix<
         Int<16384>,
-        Rgb<40,130,240>,
+        Rgb<0,215,60>,
         White
       >
     >,
@@ -19,15 +19,15 @@ StylePtr<
       >
     >,
     BlastL<
-      Rgb<240,250,255>
+      Rgb<240,255,240>
     >,
     SimpleClashL<
-      Rgb<220,235,255>,
+      Rgb<210,255,205>,
       40
     >,
     LockupTrL<
       AudioFlickerL<
-        Rgb<150,200,255>
+        Rgb<140,245,150>
       >,
       TrInstant,
       TrFade<300>,

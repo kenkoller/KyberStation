@@ -1,0 +1,32 @@
+{
+  "baseColor": {
+    "b": 255,
+    "g": 90,
+    "r": 150
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "ignition": "crackle",
+  "ignitionMs": 500,
+  "importedRawCode": "StylePtr<\n  Layers<\n    Layers<\n      Rgb<4, 0, 14>,\n      AlphaL<\n        BrownNoiseFlicker<White, Rgb<150, 90, 255>, 400>,\n        Bump<\n          Saw<Int<40>, Int<0>, Int<34000>>,\n          Scale<Saw<Int<40>, Int<0>, Int<34000>>, Int<1500>, Int<9000>>\n        >\n      >\n    >,\n    BlastL<Rgb<255, 255, 255>>,\n    SimpleClashL<Rgb<255, 255, 255>, 40>,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 200, 80>>,\n      TrInstant,\n      TrFade<300>,\n      SaberBase::LOCKUP_NORMAL\n    >,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 150, 0>>,\n      TrInstant,\n      TrFade<400>,\n      SaberBase::LOCKUP_DRAG\n    >,\n    LockupTrL<\n      Stripes<3000, -3500, Rgb<100, 100, 255>, White, Rgb<50, 50, 200>>,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_LIGHTNING_BLOCK\n    >,\n    LockupTrL<\n      AlphaL<\n        Mix<NoisySoundLevel, Rgb<255, 200, 0>, White>,\n        SmoothStep<Int<26000>, Int<4000>>\n      >,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_MELT\n    >,\n    InOutTrL<\n      TrConcat<\n        TrFade<400>,\n        AlphaL<Black, IsLessThan<RandomPerLEDF, Int<8192>>>,\n        TrFade<100>\n      >,\n      TrConcat<\n        TrFade<75>,\n        AlphaL<Black, IsLessThan<RandomPerLEDF, Int<8192>>>,\n        TrWipeIn<425>\n      >\n    >\n  >\n>()",
+  "importedSource": "KyberStation",
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Jacob's Ladder",
+  "retraction": "flickerOut",
+  "retractionMs": 500,
+  "shimmer": 0,
+  "style": "stable"
+}

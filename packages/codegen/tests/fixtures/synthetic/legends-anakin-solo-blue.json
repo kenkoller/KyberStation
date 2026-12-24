@@ -1,8 +1,8 @@
 {
   "baseColor": {
-    "b": 245,
-    "g": 130,
-    "r": 30
+    "b": 255,
+    "g": 45,
+    "r": 150
   },
   "blastColor": {
     "b": 255,
@@ -11,7 +11,7 @@
   },
   "clashColor": {
     "b": 255,
-    "g": 240,
+    "g": 215,
     "r": 230
   },
   "ignition": "standard",
@@ -19,8 +19,8 @@
   "ledCount": 144,
   "lockupColor": {
     "b": 255,
-    "g": 200,
-    "r": 150
+    "g": 110,
+    "r": 185
   },
   "name": "AnakinSolo",
   "retraction": "standard",

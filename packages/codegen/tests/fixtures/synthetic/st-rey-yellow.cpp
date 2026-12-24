@@ -1,12 +1,22 @@
 StylePtr<
   Layers<
-    Stripes<
-      5528,
-      111,
-      Rgb<198,124,116>,
-      Rgb<244,124,109>,
-      Rgb<244,124,55>,
-      Rgb<244,124,109>
+    AudioFlicker<
+      Rgb<255,200,0>,
+      Mix<
+        Int<16384>,
+        Rgb<255,200,0>,
+        White
+      >
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        Int<1638>
+      >
     >,
     BlastL<
       Rgb<255,255,220>

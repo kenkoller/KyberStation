@@ -1,15 +1,38 @@
 StylePtr<
   Layers<
-    Stripes<
-      3000,
-      -2000,
-      Rgb<220,220,255>,
+    AudioFlicker<
+      Rgb<110,70,255>,
       Mix<
-        Sin<Int<60>>,
-        Rgb<220,220,255>,
+        Int<16384>,
+        Rgb<110,70,255>,
         White
-      >,
-      Rgb<220,220,255>
+      >
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        Int<29491>
+      >
+    >,
+    AlphaL<
+      Rgb<255,255,255>,
+      Mult<
+        HoldPeakF<
+          ThresholdPulseF<
+            Saw<
+              Int<30>
+            >,
+            Int<16384>
+          >,
+          Int<0>,
+          Int<32768>
+        >,
+        SparkleF<700,1500>
+      >
     >,
     BlastL<
       Rgb<255,200,255>

@@ -1,12 +1,23 @@
 StylePtr<
   Layers<
-    Stripes<
-      5528,
-      111,
-      Rgb<123,186,99>,
-      Rgb<70,186,99>,
-      Rgb<54,186,138>,
-      Rgb<70,186,99>
+    Mix<
+      SwingSpeed<400>,
+      Rgb<190,215,240>,
+      Mix<
+        Sin<Int<19>>,
+        Rgb<190,215,240>,
+        Rgb<229,239,249>
+      >
+    >,
+    AlphaL<
+      Rgb<255,255,255>,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        Int<9830>
+      >
     >,
     BlastL<
       Rgb<180,220,230>
@@ -25,7 +36,7 @@ StylePtr<
     >,
     LockupTrL<
       AudioFlickerL<
-        Rgb<40,100,110>
+        Rgb<140,170,205>
       >,
       TrInstant,
       TrFade<400>,

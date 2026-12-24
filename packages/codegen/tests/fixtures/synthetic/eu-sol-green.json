@@ -1,25 +1,25 @@
 {
   "baseColor": {
-    "b": 60,
-    "g": 200,
-    "r": 30
+    "b": 255,
+    "g": 80,
+    "r": 20
   },
   "blastColor": {
-    "b": 200,
-    "g": 255,
-    "r": 200
+    "b": 255,
+    "g": 215,
+    "r": 190
   },
   "clashColor": {
-    "b": 220,
-    "g": 255,
-    "r": 220
+    "b": 255,
+    "g": 225,
+    "r": 210
   },
   "ignition": "standard",
   "ignitionMs": 320,
   "ledCount": 144,
   "lockupColor": {
-    "b": 130,
-    "g": 240,
+    "b": 255,
+    "g": 180,
     "r": 140
   },
   "name": "Sol",

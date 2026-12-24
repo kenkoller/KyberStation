@@ -11,7 +11,7 @@ StylePtr<
         Rgb<180,10,20>,
         White
       >,
-      5000
+      1000
     >,
     BlastL<
       Rgb<255,200,200>

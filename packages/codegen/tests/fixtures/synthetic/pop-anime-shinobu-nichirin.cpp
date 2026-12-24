@@ -1,10 +1,10 @@
 StylePtr<
   Layers<
     AudioFlicker<
-      Rgb<200,140,235>,
+      Rgb<160,140,240>,
       Mix<
         Int<16384>,
-        Rgb<200,140,235>,
+        Rgb<160,140,240>,
         White
       >
     >,

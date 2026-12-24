@@ -1,0 +1,32 @@
+{
+  "baseColor": {
+    "b": 255,
+    "g": 30,
+    "r": 0
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "ignition": "standard",
+  "ignitionMs": 250,
+  "importedRawCode": "StylePtr<\n  Layers<\n    Layers<\n      Black,\n      AlphaL<\n        Blinking<Rgb<255, 0, 0>, Black, 400, 500>,\n        SmoothStep<Int<16000>, Int<-200>>\n      >,\n      AlphaL<\n        Blinking<Black, Rgb<0, 30, 255>, 400, 500>,\n        SmoothStep<Int<16768>, Int<200>>\n      >,\n      TransitionEffectL<\n        TrConcat<TrInstant, Strobe<Black, White, 20, 25>, TrDelay<1200>>,\n        EFFECT_CLASH\n      >\n    >,\n    BlastL<Rgb<255, 255, 255>>,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 200, 80>>,\n      TrInstant,\n      TrFade<300>,\n      SaberBase::LOCKUP_NORMAL\n    >,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 150, 0>>,\n      TrInstant,\n      TrFade<400>,\n      SaberBase::LOCKUP_DRAG\n    >,\n    LockupTrL<\n      Stripes<3000, -3500, Rgb<100, 100, 255>, White, Rgb<50, 50, 200>>,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_LIGHTNING_BLOCK\n    >,\n    LockupTrL<\n      AlphaL<\n        Mix<NoisySoundLevel, Rgb<255, 200, 0>, White>,\n        SmoothStep<Int<26000>, Int<4000>>\n      >,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_MELT\n    >,\n    InOutTrL<TrWipe<250>, TrWipeIn<300>>\n  >\n>()",
+  "importedSource": "KyberStation",
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Pursuit",
+  "retraction": "standard",
+  "retractionMs": 300,
+  "shimmer": 0,
+  "style": "stable"
+}

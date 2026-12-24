@@ -1,31 +1,31 @@
 {
   "baseColor": {
-    "b": 100,
-    "g": 230,
-    "r": 230
+    "b": 235,
+    "g": 160,
+    "r": 205
   },
   "blastColor": {
-    "b": 200,
-    "g": 250,
-    "r": 255
+    "b": 255,
+    "g": 235,
+    "r": 245
   },
   "clashColor": {
-    "b": 200,
-    "g": 255,
-    "r": 255
+    "b": 255,
+    "g": 225,
+    "r": 240
   },
   "dragColor": {
-    "b": 60,
-    "g": 200,
-    "r": 200
+    "b": 205,
+    "g": 125,
+    "r": 170
   },
   "ignition": "standard",
   "ignitionMs": 260,
   "ledCount": 144,
   "lockupColor": {
-    "b": 140,
-    "g": 240,
-    "r": 240
+    "b": 250,
+    "g": 190,
+    "r": 220
   },
   "name": "ObanaiNichirin",
   "noiseLevel": 0.05,

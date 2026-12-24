@@ -1,0 +1,32 @@
+{
+  "baseColor": {
+    "b": 120,
+    "g": 30,
+    "r": 30
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "ignition": "standard",
+  "ignitionMs": 600,
+  "importedRawCode": "StylePtr<\n  Layers<\n    Layers<\n      Rgb<0, 0, 22>,\n      SparkleL<Rgb<120, 120, 160>, 20, 300>,\n      TransitionEffectL<\n        TrWaveX<Rgb<255, 190, 90>, Int<300>, Int<120>, Int<450>, Int<0>>,\n        EFFECT_CLASH\n      >,\n      TransitionEffectL<\n        TrConcat<\n          TrDelay<420>,\n          AlphaL<White, Bump<Int<30000>, Int<14000>>>,\n          TrFade<200>,\n          AlphaL<\n            ColorSelect<\n              IncrementModuloF<EffectPulseF<EFFECT_CLASH>, Int<5>, Int<1>>,\n              TrInstant,\n              Rgb<255, 0, 40>,\n              Rgb<0, 255, 60>,\n              Rgb<60, 80, 255>,\n              Rgb<255, 0, 255>,\n              Rgb<255, 200, 0>\n            >,\n            SparkleF<600, 3000>\n          >,\n          TrFade<2200>\n        >,\n        EFFECT_CLASH\n      >\n    >,\n    BlastL<Rgb<255, 255, 255>>,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 200, 80>>,\n      TrInstant,\n      TrFade<300>,\n      SaberBase::LOCKUP_NORMAL\n    >,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 150, 0>>,\n      TrInstant,\n      TrFade<400>,\n      SaberBase::LOCKUP_DRAG\n    >,\n    LockupTrL<\n      Stripes<3000, -3500, Rgb<100, 100, 255>, White, Rgb<50, 50, 200>>,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_LIGHTNING_BLOCK\n    >,\n    LockupTrL<\n      AlphaL<\n        Mix<NoisySoundLevel, Rgb<255, 200, 0>, White>,\n        SmoothStep<Int<26000>, Int<4000>>\n      >,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_MELT\n    >,\n    InOutTrL<TrWipe<600>, TrFade<800>>\n  >\n>()",
+  "importedSource": "KyberStation",
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Fireworks",
+  "retraction": "fadeout",
+  "retractionMs": 800,
+  "shimmer": 0,
+  "style": "stable"
+}

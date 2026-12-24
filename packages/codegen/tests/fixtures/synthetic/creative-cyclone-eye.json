@@ -16,6 +16,21 @@
   },
   "ignition": "wipe",
   "ignitionMs": 380,
+  "layers": [
+    {
+      "color": {
+        "b": 250,
+        "g": 255,
+        "r": 230
+      },
+      "from": 42,
+      "id": "eye",
+      "kind": "color",
+      "softness": 6,
+      "strength": 100,
+      "to": 58
+    }
+  ],
   "ledCount": 144,
   "lockupColor": {
     "b": 240,

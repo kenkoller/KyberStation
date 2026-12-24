@@ -1,17 +1,17 @@
 {
   "baseColor": {
-    "b": 255,
-    "g": 80,
-    "r": 20
+    "b": 45,
+    "g": 215,
+    "r": 0
   },
   "blastColor": {
-    "b": 255,
-    "g": 160,
-    "r": 100
+    "b": 220,
+    "g": 255,
+    "r": 220
   },
   "clashColor": {
-    "b": 255,
-    "g": 220,
+    "b": 200,
+    "g": 255,
     "r": 200
   },
   "dragColor": {
@@ -23,11 +23,11 @@
   "ignitionMs": 350,
   "ledCount": 144,
   "lockupColor": {
-    "b": 255,
-    "g": 180,
-    "r": 150
+    "b": 150,
+    "g": 250,
+    "r": 140
   },
-  "name": "SabineBlue",
+  "name": "SabineWrenGreen",
   "retraction": "standard",
   "retractionMs": 380,
   "shimmer": 0.08,

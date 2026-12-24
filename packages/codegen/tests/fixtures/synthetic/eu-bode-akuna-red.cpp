@@ -1,11 +1,22 @@
 StylePtr<
   Layers<
-    StyleFire<
+    AudioFlicker<
       Rgb<255,20,20>,
-      Rgb<255,138,138>,
-      0,
-      4,
-      FireConfig<4,2500,6>
+      Mix<
+        Int<16384>,
+        Rgb<255,20,20>,
+        White
+      >
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        Int<4588>
+      >
     >,
     BlastL<
       Rgb<255,80,45>

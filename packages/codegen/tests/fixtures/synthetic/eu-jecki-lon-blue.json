@@ -1,26 +1,26 @@
 {
   "baseColor": {
-    "b": 240,
-    "g": 130,
-    "r": 40
+    "b": 60,
+    "g": 215,
+    "r": 0
   },
   "blastColor": {
-    "b": 255,
-    "g": 250,
+    "b": 240,
+    "g": 255,
     "r": 240
   },
   "clashColor": {
-    "b": 255,
-    "g": 235,
-    "r": 220
+    "b": 205,
+    "g": 255,
+    "r": 210
   },
   "ignition": "standard",
   "ignitionMs": 280,
   "ledCount": 144,
   "lockupColor": {
-    "b": 255,
-    "g": 200,
-    "r": 150
+    "b": 150,
+    "g": 245,
+    "r": 140
   },
   "name": "JeckiLon",
   "retraction": "standard",

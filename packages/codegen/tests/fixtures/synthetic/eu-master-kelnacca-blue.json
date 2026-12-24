@@ -1,7 +1,7 @@
 {
   "baseColor": {
-    "b": 240,
-    "g": 100,
+    "b": 45,
+    "g": 195,
     "r": 0
   },
   "blastColor": {
@@ -10,17 +10,17 @@
     "r": 255
   },
   "clashColor": {
-    "b": 255,
-    "g": 230,
-    "r": 220
+    "b": 205,
+    "g": 255,
+    "r": 210
   },
   "ignition": "scroll",
   "ignitionMs": 480,
   "ledCount": 144,
   "lockupColor": {
-    "b": 255,
-    "g": 190,
-    "r": 130
+    "b": 150,
+    "g": 245,
+    "r": 140
   },
   "name": "Kelnacca",
   "retraction": "scroll",

@@ -23,6 +23,25 @@
     "r": 20
   },
   "name": "Bioluminescence",
+  "reactions": [
+    {
+      "amount": 10,
+      "at": 50,
+      "color": {
+        "b": 220,
+        "g": 255,
+        "r": 0
+      },
+      "do": "color",
+      "fadeMs": 900,
+      "holdMs": 0,
+      "id": "flash",
+      "place": "new",
+      "size": 22,
+      "strength": 100,
+      "when": "often"
+    }
+  ],
   "retraction": "flickerOut",
   "retractionMs": 1400,
   "shimmer": 0.35,

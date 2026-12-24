@@ -1,7 +1,7 @@
 {
   "baseColor": {
-    "b": 180,
-    "g": 230,
+    "b": 225,
+    "g": 245,
     "r": 255
   },
   "blastColor": {
@@ -12,6 +12,11 @@
   "clashColor": {
     "b": 255,
     "g": 255,
+    "r": 255
+  },
+  "edgeColor": {
+    "b": 20,
+    "g": 170,
     "r": 255
   },
   "ignition": "hyperspace",
@@ -26,5 +31,5 @@
   "retraction": "drain",
   "retractionMs": 900,
   "shimmer": 0.3,
-  "style": "helix"
+  "style": "vortex"
 }

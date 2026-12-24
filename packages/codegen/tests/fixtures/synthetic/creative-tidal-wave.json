@@ -14,7 +14,33 @@
     "g": 200,
     "r": 150
   },
-  "driftSpeed": 0.8,
+  "gradientSpeed": 1,
+  "gradientStops": [
+    {
+      "color": {
+        "b": 170,
+        "g": 30,
+        "r": 0
+      },
+      "position": 0
+    },
+    {
+      "color": {
+        "b": 160,
+        "g": 140,
+        "r": 0
+      },
+      "position": 0.5
+    },
+    {
+      "color": {
+        "b": 220,
+        "g": 60,
+        "r": 0
+      },
+      "position": 1
+    }
+  ],
   "ignition": "scroll",
   "ignitionMs": 500,
   "ledCount": 144,
@@ -27,6 +53,5 @@
   "retraction": "fadeout",
   "retractionMs": 700,
   "shimmer": 0.1,
-  "style": "aurora",
-  "waveCount": 7
+  "style": "gradient"
 }
