@@ -203,10 +203,10 @@ export function useBladeEngine() {
     else ignite();
   }, [ignite, retract]);
 
-  const triggerEffect = useCallback((type: string) => {
+  const triggerEffect = useCallback((type: string, params?: { strength?: number }) => {
     const engine = engineRef.current;
     if (!engine) return;
-    engine.triggerEffect(type as EffectType);
+    engine.triggerEffect(type as EffectType, params);
     useBladeStore.getState().addEffectLog(`${new Date().toLocaleTimeString()}: ${type.toUpperCase()}`);
   }, []);
 

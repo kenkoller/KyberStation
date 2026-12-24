@@ -227,7 +227,7 @@ export function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel 
   );
 
   useKeyboardShortcuts(handlers);
-  useTimelinePlayback(toggleWithAudio, triggerEffectWithAudio);
+  useTimelinePlayback(toggleWithAudio, triggerEffectWithAudio, releaseEffect);
 
   const [showWizard, setShowWizard] = useState(false);
   useWizardLink(() => setShowWizard(true));
