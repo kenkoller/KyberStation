@@ -65,6 +65,13 @@ export interface MarqueeCardProps {
   fps?: number;
   /** Per-card stable identifier for data-card-key. Default preset.label. */
   cardKey?: string;
+  /** Keep the blade still, for reduced motion. */
+  still?: boolean;
+  /** Play what the blade does; see MiniSaber. */
+  trick?: boolean;
+  trickDelayMs?: number;
+  /** A repeat that only fills the row: it can be clicked, but Tab and screen readers skip it. */
+  duplicate?: boolean;
 }
 
 /**
@@ -83,6 +90,10 @@ export const MarqueeCard = forwardRef<HTMLAnchorElement | HTMLButtonElement, Mar
       hiltId = 'graflex',
       fps = 30,
       cardKey,
+      still = false,
+      trick = false,
+      trickDelayMs = 0,
+      duplicate = false,
     },
     forwardedRef,
   ) {
@@ -170,7 +181,9 @@ export const MarqueeCard = forwardRef<HTMLAnchorElement | HTMLButtonElement, Mar
               bladeThickness={5}
               hiltLength={72}
               controlledIgnited={true}
-              animated={inView}
+              animated={inView && !still}
+              trick={trick}
+              trickDelayMs={trickDelayMs}
               fps={fps}
             />
           ) : (
@@ -182,7 +195,7 @@ export const MarqueeCard = forwardRef<HTMLAnchorElement | HTMLButtonElement, Mar
           <div className="font-cinematic text-ui-base font-bold tracking-[0.06em] text-text-primary">
             {preset.label.toUpperCase()}
           </div>
-          <div className="text-ui-xs text-text-muted font-mono mt-0.5 truncate">
+          <div className="text-ui-sm text-text-muted mt-1 line-clamp-3 text-balance">
             {preset.subtitle}
           </div>
         </div>
@@ -194,6 +207,7 @@ export const MarqueeCard = forwardRef<HTMLAnchorElement | HTMLButtonElement, Mar
       onMouseLeave: () => setIsHovered(false),
       onFocus: () => setIsHovered(true),
       onBlur: () => setIsHovered(false),
+      ...(duplicate ? { tabIndex: -1, 'aria-hidden': true } : {}),
     };
 
     if (variant.kind === 'link') {
@@ -265,8 +279,8 @@ function MarqueeCardPlaceholder({ accentCss }: { accentCss: string }) {
 // One horizontal drift row. Duplicates its content once so
 // translateX(-50%) loops seamlessly. Does not pause on hover (per Ken's
 // 2026-04-20 feedback on the landing page — continuous drift reads as
-// "premium showcase"). Clicking still works; the Link / button absorbs
-// the mouse-down normally even while the row scrolls underneath.
+// "premium showcase"). It does pause while a card has the keyboard focus. Clicking
+// still works while the row moves.
 
 export interface MarqueeRowProps {
   /** The cards to render in this row. Passed straight through — caller
@@ -293,7 +307,7 @@ export function MarqueeRow({
   return (
     <div className={`relative w-full overflow-hidden ${className ?? ''}`}>
       <div
-        className="flex gap-4 will-change-transform"
+        className="flex gap-4 will-change-transform focus-within:![animation-play-state:paused]"
         style={{
           animation: `${animationName} ${durationS}s linear infinite`,
           width: 'max-content',

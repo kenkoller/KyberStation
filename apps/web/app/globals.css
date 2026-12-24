@@ -465,6 +465,11 @@ input[type='range']::-moz-range-thumb {
   to   { transform: translateX(0); }
 }
 
+/* A new saber on the home page coming up in place of the last one */
+@keyframes kb-appear {
+  from { opacity: 0; }
+}
+
 /* The line that runs over the ignition steps while the blade plays them */
 @keyframes kb-playhead {
   from { transform: translateX(0); }

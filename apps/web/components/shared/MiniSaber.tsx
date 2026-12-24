@@ -83,6 +83,8 @@ export interface MiniSaberProps {
    * it, hit it. Stopping puts the blade back as it was.
    */
   trick?: boolean;
+  /** Wait this long before the first move, so a row of sabers doesn't move as one. */
+  trickDelayMs?: number;
   /** Extra container class. */
   className?: string;
   /** Optional aria-label; defaults to the hilt's assembly display name. */
@@ -115,6 +117,7 @@ export function MiniSaber({
   animated = true,
   fps,
   trick = false,
+  trickDelayMs = 0,
   className,
   ariaLabel,
 }: MiniSaberProps) {
@@ -244,7 +247,7 @@ export function MiniSaber({
     // passes that cross the threshold. Undefined fps = native rate.
     const targetFrameMs = fps && fps > 0 ? 1000 / Math.max(1, fps) : 0;
     const move = trick ? trickFor(configRef.current) : null;
-    let moved = 0;
+    let moved = -trickDelayMs;
 
     const tick = (time: number) => {
       if (cancelled) return;
@@ -289,7 +292,7 @@ export function MiniSaber({
 
       if (move) {
         moved += dt;
-        playTrick(engine, move, moved, dt);
+        if (moved > 0) playTrick(engine, move, moved, dt);
       }
       engine.update(dt, configRef.current);
 
@@ -311,7 +314,7 @@ export function MiniSaber({
       drawPixelsRef.current();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [animated, fps, trick]);
+  }, [animated, fps, trick, trickDelayMs]);
 
   // Flex direction reflects hiltPosition. For vertical, `flex-col-reverse`
   // puts the first child (hilt) at the bottom (hiltPosition='start');

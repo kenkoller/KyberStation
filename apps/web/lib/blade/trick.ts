@@ -72,18 +72,19 @@ const CODE_TRICKS: ReadonlyArray<readonly [RegExp, Trick]> = [
   [/\bSwing(Speed|Acceleration)\w*</, 'swing'],
 ];
 
-/** Presets in code that need more than that, by name. */
+/** Presets that show best with another move than their first cause, by name. */
 const NAMED_TRICKS: Readonly<Record<string, Trick>> = {
   'Bleeding Crystal': 'combo', Snake: 'combo', Stacker: 'combo', Detonator: 'arm', Frostbite: 'still', 'Lightning Rod': 'raise',
+  'Thin Ice': 'still', Pinball: 'blast',
 };
 
-function codeTrick(code: string, name: string | undefined): Trick | null {
-  return NAMED_TRICKS[name ?? ''] ?? CODE_TRICKS.find(([cause]) => cause.test(code))?.[1] ?? null;
-}
+const codeTrick = (code: string): Trick | null => CODE_TRICKS.find(([cause]) => cause.test(code))?.[1] ?? null;
 
 /** Null for blades that react to nothing. Light Painter is one: its dots only draw rings when the saber itself moves. */
 export function trickFor(config: BladeConfig): Trick | null {
-  if (config.importedRawCode) return codeTrick(config.importedRawCode, config.name);
+  const named = NAMED_TRICKS[config.name ?? ''];
+  if (named) return named;
+  if (config.importedRawCode) return codeTrick(config.importedRawCode);
   const shown = (config.reactions ?? []).filter((r) => !r.off);
   const causes = [
     (config.phases?.length ?? 0) > 1 ? config.phaseSwitch?.by : null,

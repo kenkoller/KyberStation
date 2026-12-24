@@ -1,9 +1,7 @@
-import { encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
-import { LANDING_SABERS } from './landingSabers';
+import { KNOWN_ROW, OWN_ROW } from './landingBlades';
 import { LandingSaberRows } from './LandingSaberRows';
 
-/** Runs at build time, so the glyph encoder and preset library stay out of the home page. */
+/** Runs at build time, so the preset library stays out of what the home page downloads. */
 export function LandingSaberArray({ className }: { className?: string }) {
-  const hrefs = LANDING_SABERS.map((saber) => `/editor?s=${encodeGlyphFromConfig(saber.config)}`);
-  return <LandingSaberRows hrefs={hrefs} className={className} />;
+  return <LandingSaberRows own={OWN_ROW} known={KNOWN_ROW} className={className} />;
 }
