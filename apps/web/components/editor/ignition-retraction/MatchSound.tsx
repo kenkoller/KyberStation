@@ -32,14 +32,14 @@ export function MatchSound() {
   return (
     <section aria-labelledby="match-sound" className="space-y-2 rounded-panel border border-border-subtle bg-bg-surface p-3">
       <h4 id="match-sound" className="text-ui-sm font-semibold text-text-primary">As long as the sound</h4>
-      <p className="text-ui-sm text-text-secondary">
+      <p id="match-sound-says" className="text-ui-sm text-text-secondary">
         The saber measures the sound it plays and stretches the light to fit. Without a sound it takes the time you set.
       </p>
       <ul className="grid gap-x-4 sm:grid-cols-2">
         {CHOICES.map(({ id, label, sound }) => (
           <li key={id}>
             <label className="flex min-h-[28px] items-center gap-2 text-ui-sm text-text-primary">
-              <input type="checkbox" checked={on[id] ?? false}
+              <input type="checkbox" aria-describedby="match-sound-says" checked={on[id] ?? false}
                 onChange={(e) => updateConfig({ matchSound: { ...on, [id]: e.target.checked } })} />
               {label}
               <span className="text-text-secondary">{lengthText(lengths, sound)}</span>

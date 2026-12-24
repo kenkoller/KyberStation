@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import type { BindingCombinator, SerializedBinding } from '@kyberstation/engine';
 import { describeRoutes, whatRouteNeeds, type BladeConfig as ExportConfig } from '@kyberstation/codegen';
 import { useBladeStore } from '@/stores/bladeStore';
+import { SLIDER_HELP, type SliderKey } from '@/lib/sliderHelp';
 import { getModulatableParameters } from '@/lib/parameterGroups';
 import {
   COMBINE_MODES,
@@ -32,7 +33,7 @@ function Field({ id, label, hint, children }: { id: string; label: ReactNode; hi
         {label}
       </label>
       {children}
-      {hint && <p className="text-ui-xs text-text-muted mt-1 leading-relaxed">{hint}</p>}
+      {hint && <p id={`${id}-hint`} className="text-ui-xs text-text-muted mt-1 leading-relaxed">{hint}</p>}
     </div>
   );
 }
@@ -43,6 +44,7 @@ export function SourceField({ id, value, onChange }: { id: string; value: string
     <Field id={id} label="Source" hint={sourceSays(value)}>
       <select
         id={id}
+        aria-describedby={`${id}-hint`}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={SELECT}
@@ -74,8 +76,8 @@ export function TargetField({ id, value, onChange }: { id: string; value: string
   const config = useBladeStore((s) => s.config);
   const needs = whyNoRoute(value) ?? whatRouteNeeds(config as unknown as ExportConfig, value);
   return (
-    <Field id={id} label="Slider" hint={needs}>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={SELECT}>
+    <Field id={id} label="Slider" hint={needs ?? SLIDER_HELP[value as SliderKey] ?? 'What the source moves.'}>
+      <select id={id} aria-describedby={`${id}-hint`} value={value} onChange={(e) => onChange(e.target.value)} className={SELECT}>
         {!parameters.some((p) => p.path === value) && <option value={value}>{value}</option>}
         {parameters.map((p) => (
           <option key={p.path} value={p.path}>
@@ -98,7 +100,7 @@ export function CombineField({
 }) {
   return (
     <Field id={id} label="Combine" hint={COMBINE_MODES.find((mode) => mode.id === value)?.says}>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value as BindingCombinator)} className={SELECT}>
+      <select id={id} aria-describedby={`${id}-hint`} value={value} onChange={(e) => onChange(e.target.value as BindingCombinator)} className={SELECT}>
         {COMBINE_MODES.map((mode) => (
           <option key={mode.id} value={mode.id}>
             {mode.label}
@@ -124,6 +126,7 @@ export function AmountField({ id, value, onChange }: { id: string; value: number
     >
       <input
         id={id}
+        aria-describedby={`${id}-hint`}
         type="range"
         min={0}
         max={1}
