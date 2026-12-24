@@ -160,7 +160,7 @@ const PICTURES = {
       await p.slide('try-motion-swing', 15);
       await sleep(2500);
     },
-    keep: (p) => p.part('canvas', { width: 687, height: 229, scale: 672 / 687 }),
+    keep: (p) => p.part('canvas', { width: 687, height: 194, scale: 672 / 687 }),
   },
   'advanced/imported': {
     ...simple(1260, 1000),
@@ -181,7 +181,7 @@ const PICTURES = {
   'advanced/output': {
     ...simple(1269, 1000),
     run: async (p) => { await inAdvanced(p, 'Duality', 'Export'); await look(p, '89sabers V3.9'); },
-    keep: (p) => p.part(WORK_AREA, { width: 990, height: 535 }),
+    keep: (p) => p.part(WORK_AREA, { width: 990, height: 510 }),
   },
 };
 

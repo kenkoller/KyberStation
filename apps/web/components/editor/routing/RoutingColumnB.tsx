@@ -64,7 +64,7 @@ function NewRoute({
         )}
         <AddBindingForm onAdded={onAdded} />
         <p className="text-ui-xs text-text-muted leading-relaxed">
-          The slider follows its source for as long as the blade is on. It does so on the saber too.
+          The slider follows its source for as long as the blade is on. The exported code does the same.
         </p>
       </div>
     </div>
