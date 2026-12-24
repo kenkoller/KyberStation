@@ -6,15 +6,18 @@
 // `InOutTrLTemplate` in template-eval), so what you see is what is exported.
 
 import {
-  backwards, BLADE, DARK, darkWhere, dimmed, glow, HILT, litTo, MIDDLE, movingEnd, pick, ring, slowsDown, speedsUp,
-  time, TIP,
+  backwards, BLADE, DARK, darkWhere, dimmed, glow, HILT, litTo, litWhere, MIDDLE, movingEnd, pick, progress, ring,
+  slowsDown, speedsUp, time, TIP, travel,
 } from './lightTransitions.js';
-import { int, part, t } from './motionStyles.js';
+import type { Arg } from './lightTransitions.js';
+import { FULL, int, part, t } from './motionStyles.js';
 import type { StyleNode } from './types.js';
 
 export interface SignatureTransition {
   id: string;
   build: (ms: number) => StyleNode;
+  /** It takes the design's pace (`bendParts`). The first 21 don't: their designs would change. */
+  paced?: true;
 }
 
 const wipe = (ms: StyleNode) => t('TrWipeX', ms);
@@ -24,6 +27,8 @@ const fade = (ms: number) => t('TrFadeX', time(ms));
 const then = (...parts: Parameters<typeof t>[1][]) => t('TrConcat', ...parts);
 const together = (...parts: StyleNode[]) => t('TrJoin', ...parts);
 const NOW = 'TrInstant';
+/** Shows one color for a while. All that moves by `progress` in it starts at once. */
+const show = (color: Arg, ms: number) => then(NOW, color, wait(ms));
 
 /** A bright point running along with a wipe of the same length. */
 const head = (ms: StyleNode, from: StyleNode, size = 260) => t('TrSparkX', 'White', int(size), ms, from);
@@ -40,6 +45,56 @@ const embers = t('BrownNoiseFlicker', 'Black', { r: 255, g: 72, b: 0 }, 60);
 const teeth = darkWhere(t('Sum', ...[0.1875, 0.4375, 0.6875, 0.9375].map((x) => t('LinearSectionF', part(x), part(0.125)))));
 /** The whole blade trembling between two levels of light. */
 const failing = (low: number, high: number) => darkWhere(t('Scale', t('RandomF'), part(1 - high), part(1 - low)));
+
+const orange = { r: 255, g: 80, b: 0 };
+/** Five stretches of different length, as the places where they meet. */
+const CELLS = [0, 0.17, 0.44, 0.58, 0.83, 1].map((x) => Math.round(x * 512) / 512);
+/** A stretch of the blade around `middle`. */
+const stretch = (middle: Arg, length: Arg) => t('LinearSectionF', middle, length);
+/** The blade with two pieces missing. */
+const torn = (...pieces: [middle: number, length: number][]) => darkWhere(t('Sum', ...pieces.map(([m, l]) => stretch(part(m), part(l)))));
+const TORN = [torn([0.2, 0.2], [0.75, 0.3]), torn([0.45, 0.25], [0.94, 0.12])] as const;
+/** Noise, new for every LED in every frame, with at least `least` of the light gone. */
+const snow = (least: number) => darkWhere(t('Scale', 'RandomPerLEDF', part(least), part(1)));
+/** A soft light in the middle, at `level` of its brightness. */
+const heart = (width: number, level: number) => litWhere(t('Scale', t('Bump', MIDDLE, part(width)), int(0), part(level)));
+/** Orange at both ends of a dark blade. */
+const hotEnds = t('Layers', DARK, ...[HILT, TIP].map((end) => t('AlphaL', orange, t('Bump', end, part(0.3)))));
+/** Bright white patches, other ones in every frame. */
+const bolt = t('Layers', DARK, t('AlphaL', 'White', t('BrownNoiseF', int(6000))));
+/**
+ * A number for each LED, 0 to 32767, that stays the same and looks picked by
+ * chance: the middle of a square. These four numbers came out best of many at
+ * blades of 60 to 160 LEDs, as even and as free of patterns as real chance.
+ */
+const remainder = (f: Arg, every: number, times: number) => t('Mult', t('ModF', f, int(every)), int(times * FULL));
+const squared = remainder('RampF', 825, 33);
+const grain = t('ModF', remainder(t('Mult', squared, squared), 1519, 39), int(FULL));
+
+/** Blocks of the blade between the hilt and their place, one after another. `share(k)` is the time of the kth. */
+function blocks(effect: 'EFFECT_IGNITION' | 'EFFECT_RETRACTION', ms: number, share: (k: number) => number, place: (k: number) => number): StyleNode {
+  const count = 5;
+  const total = (count * (count + 1)) / 2;
+  const below = -0.5 / count;
+  let at = 0;
+  return show(litWhere(t('Sum', ...Array.from({ length: count }, (_, k) => {
+    const takes = share(k) / total;
+    const way = progress(effect, takes * ms, at * ms);
+    at += takes;
+    const own = (place(k) + 0.5) / count;
+    const [from, to] = effect === 'EFFECT_IGNITION' ? [below, own] : [own, below];
+    return stretch(t('Scale', way, part(from), part(to)), part(1 / count));
+  }))), ms);
+}
+
+/**
+ * A stretch that runs around the blade and grows. It ends a little early: just
+ * under the full length ProffieOS can round its two ends to one spot, and then
+ * shows nothing at all (transitions/color_cycle.h). A pace that ends slowly
+ * stays there for several frames.
+ */
+const spin = (ms: number, startRpm: number, endRpm: number) =>
+  together(t('TrColorCycleX', time(ms), startRpm, endRpm), wait(ms * 0.97));
 
 export const SIGNATURE_IGNITIONS: readonly SignatureTransition[] = [
   // Light with weight: it drops out of a blade that points down, faster and
@@ -156,6 +211,113 @@ export const SIGNATURE_IGNITIONS: readonly SignatureTransition[] = [
     id: 'zipper',
     build: (ms) => then(wipe(time(ms * 0.5)), teeth, wipeIn(time(ms * 0.5))),
   },
+  // Three sparks race to the tip and wait there. The blade comes after them.
+  {
+    id: 'sparks-first',
+    paced: true,
+    build: (ms) => {
+      const spark = () => head(time(ms * 0.34), HILT, 420);
+      return together(spark(), then(wait(ms * 0.13), spark()), then(wait(ms * 0.26), spark()),
+        then(wait(ms * 0.36), wipe(speedsUp(time(ms * 0.64), 1.5))));
+    },
+  },
+  // Five points light up, one here, one there, and grow until they meet.
+  {
+    id: 'seeds',
+    paced: true,
+    build: (ms) => show(litWhere(t('Sum', ...[0.32, 0, 0.5, 0.18, 0.42].map((at, i) => {
+      const [from, to] = [CELLS[i]!, CELLS[i + 1]!];
+      return stretch(part((from + to) / 2), t('Scale', progress('EFFECT_IGNITION', (0.98 - at) * ms, at * ms), int(0), part(to - from)));
+    }))), ms),
+  },
+  // A streak leaves at the tip, comes back in at the hilt, and gets longer.
+  { id: 'spin-up', paced: true, build: (ms) => spin(ms, 0, 480) },
+  // Eight slats that open together.
+  {
+    id: 'blinds',
+    paced: true,
+    build: (ms) => show(darkWhere(t('IsLessThan',
+      t('Scale', progress('EFFECT_IGNITION', ms), int(0), int(FULL / 8)), t('ModF', 'RampF', int(FULL / 8)))), ms),
+  },
+  // Blocks fly up from the hilt and pile up from the tip down.
+  { id: 'stack-up', paced: true, build: (ms) => blocks('EFFECT_IGNITION', ms, (k) => 5 - k, (k) => 4 - k) },
+  // A spark bounces between the ends, faster each time, until it all flashes.
+  {
+    id: 'ping-pong',
+    paced: true,
+    build: (ms) => then(
+      ...[0.28, 0.2, 0.15, 0.11, 0.08].flatMap((takes, i) => [head(time(ms * takes), i % 2 ? TIP : HILT, 130), DARK]),
+      wipeIn(time(ms * 0.06)), 'White', fade(ms * 0.12),
+    ),
+  },
+  // Three rings spread from the middle, then the blade itself.
+  {
+    id: 'stone-drop',
+    paced: true,
+    build: (ms) => {
+      const wave = () => ring(BLADE, speedsUp(time(ms * 0.5), 3), 230, time(ms * 0.9), MIDDLE);
+      return together(wave(), then(wait(ms * 0.17), wave()), then(wait(ms * 0.34), wave()),
+        then(wait(ms * 0.5), t('TrCenterWipeX', time(ms * 0.5), MIDDLE)));
+    },
+  },
+  // The ends warm up, it blinks twice, and stays on.
+  {
+    id: 'neon-tube',
+    paced: true,
+    build: (ms) => {
+      const warm = (end: StyleNode) => glow(orange, backwards(time(ms * 0.3)), end, 215);
+      // A wait ends by showing what comes next.
+      return then(together(warm(HILT), warm(TIP)), dimmed(0.35), wait(ms * 0.06), hotEnds, wait(ms * 0.15),
+        dimmed(0.6), wait(ms * 0.06), hotEnds, wait(ms * 0.11), dimmed(0.7), fade(ms * 0.32));
+    },
+  },
+  // Lightning twice in the dark. Then the thunder rolls in.
+  {
+    id: 'thunderclap',
+    paced: true,
+    build: (ms) => then(
+      wait(ms * 0.04), bolt, fade(ms * 0.14), DARK, wait(ms * 0.1), bolt, fade(ms * 0.08), DARK, wait(ms * 0.18),
+      'White', fade(ms * 0.12), dimmed(0.25), t('TrFadeX', speedsUp(time(ms * 0.34), 2)),
+    ),
+  },
+  // Heats up like steel until it is white, then cools to its color.
+  {
+    id: 'red-hot',
+    paced: true,
+    build: (ms) => then(
+      fade(ms * 0.35), { r: 130, g: 0, b: 0 }, fade(ms * 0.2), { r: 255, g: 60, b: 0 },
+      fade(ms * 0.15), { r: 255, g: 190, b: 70 }, fade(ms * 0.1), 'White', fade(ms * 0.2),
+    ),
+  },
+  // Static, with a torn picture coming through twice. Then it holds.
+  {
+    id: 'tune-in',
+    paced: true,
+    build: (ms) => then(
+      NOW, snow(0.35), wait(ms * 0.3), TORN[0], wait(ms * 0.1), snow(0.25), wait(ms * 0.15), TORN[1], wait(ms * 0.1),
+      snow(0.15), wait(ms * 0.1), BLADE, wait(ms * 0.08), snow(0), fade(ms * 0.17),
+    ),
+  },
+  // A soft double beat from the middle, a pause, a strong one, and it lives.
+  {
+    id: 'first-beats',
+    paced: true,
+    build: (ms) => then(
+      fade(ms * 0.07), heart(0.5, 0.6), fade(ms * 0.07), heart(0.2, 0.15), fade(ms * 0.07), heart(0.8, 0.8),
+      t('TrFadeX', slowsDown(time(ms * 0.32), 3)), DARK, fade(ms * 0.07), heart(1, 0.8), t('TrFadeX', speedsUp(time(ms * 0.18), 2)), 'White', fade(ms * 0.22),
+    ),
+  },
+  // Fills in jumps, and waits a little too long just before the end.
+  {
+    id: 'loading',
+    paced: true,
+    build: (ms) => then(
+      NOW, darkWhere(t('Scale', t('SmoothStep', travel('EFFECT_IGNITION', 0, [
+        { at: 0.05 * ms, takes: 0.12 * ms, to: 0.34 }, { at: 0.3 * ms, takes: 0.04 * ms, to: 0.42 }, { at: 0.42 * ms, takes: 0.14 * ms, to: 0.94 },
+      ]), int(0)), int(0), part(0.9))),
+      wait(ms * 0.86), 'White', fade(ms * 0.14),
+    ),
+  },
 ];
 
 export const SIGNATURE_RETRACTIONS: readonly SignatureTransition[] = [
@@ -234,6 +396,101 @@ export const SIGNATURE_RETRACTIONS: readonly SignatureTransition[] = [
       t('TrCenterWipeX', speedsUp(time(ms * 0.38), 1.5), twistSpot),
     ),
   },
+  // Dies down to six embers. They go out one by one.
+  {
+    id: 'last-embers',
+    paced: true,
+    build: (ms) => {
+      const spots = [0.36, 0.9, 0.08, 0.62, 0.22, 0.76];
+      const left = (gone: number) => t('Layers', DARK, t('AlphaL', { r: 255, g: 70, b: 0 }, t('Sum', ...spots.slice(gone).map((p) => t('Bump', part(p), part(0.12))))));
+      return then(fade(ms * 0.2), ...spots.flatMap((_, i) => [left(i), fade(ms * (i === 5 ? 0.25 : 0.11))]));
+    },
+  },
+  // Flickers like a candle, goes out, and leaves a red wick and its smoke.
+  {
+    id: 'blown-out',
+    paced: true,
+    build: (ms) => then(
+      NOW, darkWhere(t('Scale', 'RandomF', int(0), part(0.48))), wait(ms * 0.2), litTo(part(0.3)), fade(ms * 0.08), DARK,
+      together(ring({ r: 70, g: 70, b: 80 }, time(ms * 0.72), 26, time(ms * 0.8), HILT), glow({ r: 255, g: 60, b: 0 }, time(ms * 0.72), HILT, 260)),
+    ),
+  },
+  // The picture tears twice and turns to static.
+  {
+    id: 'signal-lost',
+    paced: true,
+    build: (ms) => then(
+      wait(ms * 0.12), snow(0), wait(ms * 0.06), BLADE, wait(ms * 0.12), TORN[0], wait(ms * 0.08), BLADE, wait(ms * 0.08),
+      TORN[1], wait(ms * 0.08), snow(0.2), t('TrFadeX', speedsUp(time(ms * 0.46), 2.5)),
+    ),
+  },
+  // Off at once, except for a dim glow that takes its time.
+  { id: 'afterglow', paced: true, build: (ms) => then(NOW, 'White', fade(ms * 0.1), dimmed(0.3), fade(ms * 0.9)) },
+  // Comes apart in blocks that drop into the hilt.
+  { id: 'unstack', paced: true, build: (ms) => blocks('EFFECT_RETRACTION', ms, (k) => k + 1, (k) => k) },
+  // A gap runs around the blade, grows, and slows down.
+  { id: 'spin-down', paced: true, build: (ms) => spin(ms, 480, 0) },
+  // Eight sections are switched off, one here, one there.
+  {
+    id: 'lights-out',
+    paced: true,
+    build: (ms) => show(darkWhere(t('Sum', ...[5, 1, 7, 3, 0, 6, 2, 4].map((section, i) =>
+      stretch(part((section + 0.5) / 8), t('Scale', progress('EFFECT_RETRACTION', ms * 0.02, ms * (0.02 + i * 0.125)), int(0), part(1 / 8)))))), ms),
+  },
+  // Two beats, the second one weaker. Then a dot runs out along a dark blade.
+  {
+    id: 'flatline',
+    paced: true,
+    build: (ms) => then(
+      fade(ms * 0.12), dimmed(0.12), fade(ms * 0.06), dimmed(0.7), fade(ms * 0.14), dimmed(0.05), wait(ms * 0.08), dimmed(0.05),
+      fade(ms * 0.06), dimmed(0.4), fade(ms * 0.12), DARK, head(time(ms * 0.42), HILT),
+    ),
+  },
+  // What is left runs from end to end, a shorter piece each time.
+  {
+    id: 'slosh',
+    paced: true,
+    build: (ms) => show(litWhere(stretch(
+      travel('EFFECT_RETRACTION', 0.5, [
+        { at: 0, takes: 0.3 * ms, to: 0.1 }, { at: 0.3 * ms, takes: 0.34 * ms, to: 0.92 }, { at: 0.64 * ms, takes: 0.36 * ms, to: 0 },
+      ]),
+      t('Scale', progress('EFFECT_RETRACTION', ms), part(1), int(0)))), ms),
+  },
+  // A flame eats it from the tip and leaves it glowing red.
+  {
+    id: 'burn-down',
+    paced: true,
+    build: (ms) => together(
+      then(wipeIn(time(ms * 0.7)), { r: 255, g: 130, b: 20 }, wait(ms * 0.3)),
+      then(wait(ms * 0.08), wipeIn(time(ms * 0.7)), { r: 110, g: 14, b: 0 }, wait(ms * 0.22)),
+      then(wait(ms * 0.3), wipeIn(time(ms * 0.7))),
+    ),
+  },
+  // Falls apart light by light.
+  {
+    id: 'dust',
+    paced: true,
+    build: (ms) => show(darkWhere(t('IsLessThan', grain, progress('EFFECT_RETRACTION', ms))), ms),
+  },
+  // Flares up white and is gone. What is left flies out from the middle.
+  {
+    id: 'supernova',
+    paced: true,
+    build: (ms) => then(
+      t('TrFadeX', speedsUp(time(ms * 0.3), 1.6)), 'White', fade(ms * 0.06), DARK,
+      together(ring('White', time(ms * 0.45), 200, time(ms * 0.7), MIDDLE), ring(orange, time(ms * 0.64), 110, time(ms * 1.3), MIDDLE),
+        glow({ r: 120, g: 10, b: 0 }, time(ms * 0.64), MIDDLE, 110)),
+    ),
+  },
+  // Pressed into a white-hot stub at the hilt until it pops off the tip.
+  {
+    id: 'squeeze',
+    paced: true,
+    build: (ms) => together(
+      then(fade(ms * 0.45), 'White', wait(ms * 0.55)),
+      then(wipeIn(time(ms * 0.45)), t('Layers', 'White', litTo(part(0.16))), wait(ms * 0.2), DARK, head(slowsDown(time(ms * 0.35), 1.5), HILT, 130)),
+    ),
+  },
 ];
 
 // ─── Reading exported code back in ───
@@ -266,4 +523,29 @@ function lengthOf({ build }: SignatureTransition, code: string): number | null {
 /** Milliseconds if `node` is what this transition exports, else null. */
 export function recognize(transition: SignatureTransition, node: StyleNode): number | null {
   return lengthOf(transition, shape(node));
+}
+
+/** The outline without what a pace adds: bent times, and ramps in several pieces. */
+function parts(node: StyleNode): string {
+  let [code, before] = [outline(shape(node)), ''];
+  while (code !== before) {
+    before = code;
+    code = code
+      .replace(/BendTimePow(?:Inv)?X<((?:ReverseTimeX<)?Int<#>>?),Int<#>>/g, '$1')
+      .replace(/Trigger<EFFECT_\w+(?:,Int<#>)+>/g, 'ramp')
+      .replace(/Sum<(?:Int<#>,)?Scale<ramp,Int<#>,Int<#>>(?:,Scale<ramp,Int<#>,Int<#>>)+>/g, 'ramp');
+  }
+  return code;
+}
+
+const known = new Map<SignatureTransition, string>();
+
+/** The one of `all` that takes a pace and has the same parts as `node`. */
+export function findByParts(all: readonly SignatureTransition[], node: StyleNode): SignatureTransition | undefined {
+  const wanted = parts(node);
+  return all.find((own) => {
+    if (!own.paced) return false;
+    if (!known.has(own)) known.set(own, parts(own.build(1000)));
+    return known.get(own) === wanted;
+  });
 }

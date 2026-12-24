@@ -47,7 +47,7 @@ function shareOfSound(ms: number, whole: number, effect: SoundEffect, withoutSou
 
 // ─── Which arguments are times ───
 
-interface Timed {
+export interface Timed {
   /** Positions of the times. */
   times: readonly number[];
   /** Other plain numbers, which the X version wants as functions. */
@@ -60,36 +60,33 @@ const TIMED: Readonly<Record<string, Timed>> = {
   TrFade: { times: [0] }, TrSmoothFade: { times: [0] }, TrDelay: { times: [0] },
   TrWipe: { times: [0] }, TrWipeIn: { times: [0] },
   TrCenterWipe: { times: [0], numbers: [1] }, TrCenterWipeIn: { times: [0], numbers: [1] },
-  TrBoing: { times: [0] }, TrBlink: { times: [0], numbers: [2] }, TrExtend: { times: [0] },
+  TrColorCycle: { times: [0] }, TrBoing: { times: [0] }, TrBlink: { times: [0], numbers: [2] }, TrExtend: { times: [0] },
   TrWipeSparkTip: { times: [1], numbers: [2] }, TrWipeInSparkTip: { times: [1], numbers: [2] },
   TrWave: { times: [1, 3], numbers: [2, 4] }, TrSpark: { times: [2], numbers: [1, 3] },
   Trigger: { times: [1, 2, 3, 4] },
 };
 /** Functions that give back a time when given one. */
-const TIME_SHAPERS: Readonly<Record<string, readonly number[]>> = {
+export const TIME_SHAPERS: Readonly<Record<string, readonly number[]>> = {
   BendTimePowX: [0], BendTimePowInvX: [0], ReverseTimeX: [0], Scale: [1, 2],
 };
 
-const plain = (n: StyleNode): number | null => {
+/** The number in `5` or `Int<5>`. */
+export const plain = (n: StyleNode): number | null => {
   const inner = n.name === 'Int' ? n.args[0] : n;
   const value = inner && inner.args.length === 0 ? Number(inner.name) : NaN;
   return Number.isFinite(value) ? value : null;
 };
 
-const timedOf = (name: string) => (name === 'Trigger' ? TIMED.Trigger : name.startsWith('Tr') ? TIMED[name.replace(/X$/, '')] : undefined);
+/** Which arguments of a transition or `Trigger` are times. */
+export const timedOf = (name: string): Timed | undefined => (name === 'Trigger' ? TIMED.Trigger : name.startsWith('Tr') ? TIMED[name.replace(/X$/, '')] : undefined);
 
-/**
- * The same transition (or layer, or color with a ramp in it), stretched so
- * that `whole` ms become the length of the effect's sound.
- */
-export function stretchToSound(node: StyleNode, effect: SoundEffect, whole: number): StyleNode {
-  const stretch = (n: StyleNode): StyleNode => {
+/** The same transition (or layer, or color with a ramp in it) with every time in it changed. */
+export function changeTimes(node: StyleNode, change: (ms: number) => StyleNode): StyleNode {
+  const changed = (n: StyleNode): StyleNode => {
     const ms = plain(n);
-    if (ms !== null) {
-      return ms <= 0 || ms === HOLD_MS || ms === FOREVER_MS ? int(ms) : shareOfSound(ms, whole, effect);
-    }
+    if (ms !== null) return ms <= 0 || ms === HOLD_MS || ms === FOREVER_MS ? int(ms) : change(ms);
     const at = TIME_SHAPERS[n.name];
-    return at ? { ...n, args: n.args.map((a, i) => (at.includes(i) ? stretch(a) : a)) } : n;
+    return at ? { ...n, args: n.args.map((a, i) => (at.includes(i) ? changed(a) : a)) } : n;
   };
   const visit = (n: StyleNode): StyleNode => {
     const timed = timedOf(n.name);
@@ -99,7 +96,7 @@ export function stretchToSound(node: StyleNode, effect: SoundEffect, whole: numb
       ...n,
       name,
       args: n.args.map((a, i) => {
-        if (timed.times.includes(i)) return stretch(a);
+        if (timed.times.includes(i)) return changed(a);
         const value = timed.numbers?.includes(i) ? plain(a) : null;
         return value === null ? visit(a) : int(value);
       }),
@@ -108,16 +105,22 @@ export function stretchToSound(node: StyleNode, effect: SoundEffect, whole: numb
   return visit(node);
 }
 
+/** Stretched so that `whole` ms become the length of the effect's sound. */
+export const stretchToSound = (node: StyleNode, effect: SoundEffect, whole: number): StyleNode =>
+  changeTimes(node, (ms) => shareOfSound(ms, whole, effect));
+
 // ─── Blasts, clashes and stabs ───
+
+/** The milliseconds in a time, however it is bent. */
+export function timeOf(n: StyleNode | undefined): number {
+  if (!n) return 0;
+  const ms = plain(n);
+  if (ms !== null) return ms;
+  return Math.max(0, ...(TIME_SHAPERS[n.name] ?? []).map((i) => timeOf(n.args[i])));
+}
 
 /** How long a transition takes, for one after another and all at once. */
 export function lengthOf(node: StyleNode): number {
-  const timeOf = (n: StyleNode | undefined): number => {
-    if (!n) return 0;
-    const ms = plain(n);
-    if (ms !== null) return ms;
-    return Math.max(0, ...(TIME_SHAPERS[n.name] ?? []).map((i) => timeOf(n.args[i])));
-  };
   const inner = node.args.filter((a) => /^Tr[A-Z]/.test(a.name)).map(lengthOf);
   if (node.name === 'TrConcat') return inner.reduce((a, b) => a + b, 0);
   const own = timedOf(node.name)?.times[0];

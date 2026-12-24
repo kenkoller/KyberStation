@@ -17,7 +17,11 @@ it('the engine has the code of every signature transition', () => {
 // What each signature ignition and retraction exports for 1000 ms.
 
 ${table('IGNITION_CODE', SIGNATURE_IGNITIONS)}
-${table('RETRACTION_CODE', SIGNATURE_RETRACTIONS)}`;
+${table('RETRACTION_CODE', SIGNATURE_RETRACTIONS)}
+/** The ones that take the design's pace. */
+export const PACED_CODE: ReadonlySet<string> = new Set([
+${[...SIGNATURE_IGNITIONS, ...SIGNATURE_RETRACTIONS].filter((s) => s.paced).map(({ id }) => `  '${id}',\n`).join('')}]);
+`;
   if (process.env.KYBERSTATION_WRITE_FIXTURES) writeFileSync(FILE, wanted);
   expect(readFileSync(FILE, 'utf8')).toBe(wanted);
 });

@@ -14,9 +14,10 @@
 // Designs also come from share links and files, so nothing here trusts the
 // shape of what it reads.
 
-import { darkWhere, HILT, HOLD_MS, MIDDLE, slowsDown, speedsUp, time, travel } from './lightTransitions.js';
+import { darkWhere, FOREVER_MS, HILT, HOLD_MS, MIDDLE, progress as ramp, slowsDown, speedsUp, time, travel } from './lightTransitions.js';
 import type { OnOffEffect } from './lightTransitions.js';
 import { FULL, int, part, t } from './motionStyles.js';
+import { changeTimes, plain, TIME_SHAPERS, timedOf, timeOf } from './soundMatch.js';
 import type { StyleNode } from './types.js';
 
 /** [x1, y1, x2, y2] of a cubic Bézier from (0,0) to (1,1), as in CSS. */
@@ -48,7 +49,7 @@ export const OLDER_PACES: Readonly<Record<string, string>> = {
 };
 
 /** Powers for the start and the end. The last seven are the closest fit. */
-const POWERS: Readonly<Record<string, readonly [number, number]>> = {
+export const POWERS: Readonly<Record<string, readonly [number, number]>> = {
   'ease-in-quad': [2, 1], 'ease-out-quad': [1, 2],
   'ease-in-cubic': [3, 1], 'ease-out-cubic': [1, 3],
   'ease-in-quart': [4, 1], 'ease-out-quart': [1, 4],
@@ -56,7 +57,7 @@ const POWERS: Readonly<Record<string, readonly [number, number]>> = {
   'ease-in-expo': [5.41, 0.84], 'ease-out-expo': [0.89, 4.96], snap: [3.49, 1.09], elastic: [33.12, 2.96],
 };
 
-interface Powers { start: number; end: number }
+export interface Powers { start: number; end: number }
 export type Pace =
   | ({ kind: 'powers' } & Powers)
   | { kind: 'bounce' }
@@ -133,12 +134,13 @@ function closestPowers(curve: Curve): Powers {
   return { start, end };
 }
 
-/** Puts each new point where the straight pieces are furthest off. */
-function straightPieces(curve: Curve, closest: Powers): Pace {
+/** Puts each new point where the straight pieces are furthest off, until they are `near` enough. */
+function straightPieces(curve: Curve, closest: Powers, near = 0): Extract<Pace, { kind: 'steps' }> {
   let points: [number, number][] = [[0, 0], [1, 1]];
   while (points.length <= STEPS) {
     const gap = (x: number) => Math.abs(curve(x) - paceAt({ kind: 'steps', points, closest }, x));
     const x = SAMPLES.reduce((worst, at) => (gap(at) > gap(worst) ? at : worst));
+    if (gap(x) < near) break;
     points = [...points, [x, Math.round(curve(x) * 1000) / 1000] as [number, number]].sort((a, b) => a[0] - b[0]);
   }
   return { kind: 'steps', points, closest };
@@ -237,6 +239,104 @@ export function atPace(even: StyleNode, pace: Pace, shape: PaceShape | null, eff
   if (pace.kind === 'powers') return bendTime(even, pace);
   if (shape) return moved(shape, pace, effect, ms);
   return pace.kind === 'steps' ? bendTime(even, pace.closest) : even;
+}
+
+// ─── Transitions made of parts ───
+//
+// Each part starts and ends when the pace gets there, and runs at its own
+// stretch of the pace in between.
+
+/** So long that rounding doesn't matter, and the code has the same form at every length. */
+const LONG_MS = 50_000;
+/** Every piece of a ramp is more code on the saber, and some have six ramps. */
+const RAMP_CLOSE_ENOUGH = 0.06;
+
+/** Share of the time at which `done` (0-1) of the way is done. */
+const whenDone = ({ start, end }: Powers, done: number) => (1 - (1 - done) ** (1 / end)) ** (1 / start);
+
+interface Stretch {
+  closest: Powers;
+  /** For a ramp, which only straight pieces can bend. */
+  points: Extract<Pace, { kind: 'steps' }>['points'];
+}
+const stretches = new Map<string, Stretch | null>();
+
+/** The pace between two moments of the even one, or null where it is as good as even. */
+function stretchOf(by: Powers, from: number, to: number): Stretch | null {
+  const [a, b] = [from, to].map((x) => Math.round(x * 500) / 500) as [number, number];
+  const key = [by.start, by.end, a, b].join();
+  if (!stretches.has(key)) {
+    const [first, last] = [whenDone(by, a), whenDone(by, b)];
+    const curve = (x: number) => (powers(by)(first + x * (last - first)) - a) / (b - a);
+    const even = b <= a || furthest(curve, (x) => x) < 0.02;
+    const closest = even || (a === 0 && b === 1) ? by : closestPowers(curve);
+    if (stretches.size > 5000) stretches.clear();
+    stretches.set(key, even ? null : { closest, points: straightPieces(curve, closest, RAMP_CLOSE_ENOUGH).points });
+  }
+  return stretches.get(key)!;
+}
+
+/** A transition made of parts, at another pace. */
+export const bendParts = (build: (ms: number) => StyleNode, by: Powers, ms: number): StyleNode =>
+  changeTimes(bendLong(build(LONG_MS), by, LONG_MS), (at) => time((at * ms) / LONG_MS));
+
+function bendLong(even: StyleNode, by: Powers, whole: number): StyleNode {
+  const share = (ms: number) => Math.max(0, Math.min(1, ms / whole));
+  const when = (ms: number) => whenDone(by, share(ms)) * whole;
+
+  const longerBy = (n: StyleNode, times: number): StyleNode => {
+    const ms = plain(n);
+    if (ms !== null) return ms <= 0 || ms === FOREVER_MS ? n : time(ms * times);
+    const at = TIME_SHAPERS[n.name] ?? [];
+    return { ...n, args: n.args.map((a, i) => (at.includes(i) ? longerBy(a, times) : a)) };
+  };
+  /** Bends the time itself, inside whatever the part does with it. */
+  const inner = (n: StyleNode, change: (n: StyleNode) => StyleNode): StyleNode =>
+    (/^(BendTime|ReverseTime)/.test(n.name) ? { ...n, args: [inner(n.args[0]!, change), ...n.args.slice(1)] } : change(n));
+
+  /** The part that starts `from` ms in, and when it ends. */
+  const visit = (n: StyleNode, from: number): { node: StyleNode; to: number } => {
+    if (n.name === 'Trigger') {
+      const [effect, takes, hold, , delay] = n.args;
+      const [start, length] = [timeOf(delay), timeOf(takes)];
+      if (plain(hold!) !== HOLD_MS) return { node: n, to: from };
+      const [begins, ends] = [when(start), when(start + length)];
+      const own = effect!.name as OnOffEffect;
+      const stretch = stretchOf(by, share(start), share(start + length));
+      const points = stretch?.points ?? [];
+      if (points.length < 3) return { node: ramp(own, ends - begins, begins), to: from };
+      return {
+        node: travel(own, 0, points.slice(1).map(([x, y], i) => {
+          const at = points[i]![0];
+          return { at: begins + at * (ends - begins), takes: (x - at) * (ends - begins), to: y };
+        })),
+        to: from,
+      };
+    }
+    const timed = timedOf(n.name);
+    if (timed) {
+      const main = timed.times[0]!;
+      const length = timeOf(n.args[main]);
+      const to = from + length;
+      const longer = (when(to) - when(from)) / length;
+      const stretch = n.name.startsWith('TrDelay') ? null : stretchOf(by, share(from), share(to));
+      const args = n.args.map((a, i) => {
+        if (!timed.times.includes(i)) return visit(a, from).node;
+        const own = longerBy(a, longer);
+        return i === main && stretch ? inner(own, (ms) => bent(ms, stretch.closest)) : own;
+      });
+      return { node: { ...n, args }, to };
+    }
+    let [at, last] = [from, from];
+    const args = n.args.map((a) => {
+      const part = visit(a, n.name === 'TrConcat' ? at : from);
+      at = part.to;
+      last = Math.max(last, part.to);
+      return part.node;
+    });
+    return { node: { ...n, args }, to: last };
+  };
+  return visit(even, 0).node;
 }
 
 // ─── Reading exported code back in ───

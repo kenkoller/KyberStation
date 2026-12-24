@@ -29,6 +29,8 @@ export const DARK = 'Black';
 export const BLADE = t('AlphaL', 'Black', int(0));
 
 export const darkWhere = (f: StyleNode): StyleNode => t('AlphaL', 'Black', f);
+/** The opposite: only what F covers is lit. F must stay within 0 to 32768. */
+export const litWhere = (f: StyleNode): StyleNode => darkWhere(t('Scale', f, part(1), int(0)));
 /** The whole blade at `level` (0-1) of its brightness. */
 export const dimmed = (level: number): StyleNode => darkWhere(part(1 - level));
 /** Lit from the hilt up to `position`. */
@@ -61,6 +63,10 @@ export interface Move {
 
 export type OnOffEffect = 'EFFECT_IGNITION' | 'EFFECT_RETRACTION';
 
+/** Rises from 0 to 32768 in `ms`, `at` ms after the effect, and stays there. */
+export const progress = (effect: OnOffEffect, ms: number, at = 0): StyleNode =>
+  t('Trigger', effect, time(ms), int(HOLD_MS), int(0), int(Math.max(0, Math.round(at))));
+
 /** A place that starts at `from` and makes these moves, as 0 to 32768. */
 export function travel(effect: OnOffEffect, from: number, moves: readonly Move[]): StyleNode {
   let last = from;
@@ -69,8 +75,7 @@ export function travel(effect: OnOffEffect, from: number, moves: readonly Move[]
     last = to;
     if (change === 0) return [];
     // A delay of 0 is fine here, a ramp of 0 is not.
-    const ramp = t('Trigger', effect, time(takes), int(HOLD_MS), int(0), int(Math.max(0, Math.round(at))));
-    return [t('Scale', ramp, int(0), int(change))];
+    return [t('Scale', progress(effect, takes, at), int(0), int(change))];
   });
   const start = int(from * FULL);
   return ramps.length === 0 ? start : t('Sum', start, ...ramps);
