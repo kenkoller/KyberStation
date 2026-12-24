@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { activeCard } from '@/lib/activeCard';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -137,7 +138,7 @@ export function SaberProfileSwitcher({
                     <span className="text-text-muted ml-1">({p.chassisType})</span>
                   )}
                 </span>
-                <span className="text-text-muted tabular-nums">{p.presetEntries.length}p</span>
+                <span className="text-text-muted">{activeCard(p)?.entries.length ?? 0} presets</span>
               </button>
             ))}
           </div>

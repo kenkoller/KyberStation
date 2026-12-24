@@ -3,6 +3,8 @@ import type { PresetListEntry } from './presetListStore';
 import type { BladeConfig } from '@kyberstation/engine';
 import { validateBladeConfig } from '@/lib/bladeConfigIO';
 import { reportSaveFailure } from '@/lib/persistFailure';
+import { activeCard } from '@/lib/activeCard';
+import { parseBladeLeds } from '@/lib/bladeLeds';
 import { parseVolume } from '@/lib/saberVolume';
 import { parseTapThreshold } from '@/lib/tapSensitivity';
 import { toast } from '@/lib/toastManager';
@@ -69,6 +71,8 @@ export interface SaberProfile {
   volume?: number;
   /** The hilt has a 128 by 32 screen, so config.h has to turn it on. */
   hasScreen?: boolean;
+  /** LEDs in the main blade, for config.h. Unset keeps the chassis's own number. */
+  bladeLeds?: number;
   /** @deprecated Use cardConfigs instead. Kept for migration. */
   presetEntries: PresetListEntry[];
   fontAssignments: Record<string, string>;
@@ -419,6 +423,7 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
         tapThresholdG: parseTapThreshold(data.tapThresholdG),
         volume: parseVolume(data.volume),
         hasScreen: data.hasScreen === true || undefined,
+        bladeLeds: parseBladeLeds(data.bladeLeds),
         presetEntries: Array.isArray(data.presetEntries)
           ? data.presetEntries
               .filter((e: Record<string, unknown>) => typeof e === 'object' && e !== null && 'presetName' in e && validateBladeConfig(e.config))
@@ -483,14 +488,17 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
     set((state) => {
       const source = state.profiles.find((p) => p.id === fromId);
       if (!source) return state;
-      const presetsToCopy = source.presetEntries
-        .filter((e) => presetIds.includes(e.id))
-        .map((e) => ({ ...e, id: crypto.randomUUID() }));
-      const profiles = state.profiles.map((p) =>
-        p.id === toId
-          ? { ...p, presetEntries: [...p.presetEntries, ...presetsToCopy], updatedAt: new Date().toISOString() }
-          : p,
-      );
+      const copies = activeCard(source)?.entries.filter((e) => presetIds.includes(e.id)) ?? [];
+      const now = new Date().toISOString();
+      const profiles = state.profiles.map((p) => {
+        const card = activeCard(p);
+        if (p.id !== toId || !card) return p;
+        const entries = [
+          ...card.entries,
+          ...copies.map((e, i) => ({ ...e, id: crypto.randomUUID(), order: card.entries.length + i })),
+        ];
+        return { ...p, cardConfigs: p.cardConfigs.map((c) => (c === card ? { ...c, entries, updatedAt: now } : c)), updatedAt: now };
+      });
       saveToStorage(profiles, state.activeProfileId);
       return { profiles };
     }),

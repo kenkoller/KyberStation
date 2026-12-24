@@ -8,10 +8,11 @@ import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
 import { DEFAULT_TAP_THRESHOLD } from '@/lib/tapSensitivity';
 import { SaberVolume } from './output/SaberVolume';
 import { TapSensitivity } from './output/TapSensitivity';
+import { useQueuedDesigns } from '@/hooks/useQueuedDesigns';
+import { resolveExportFont } from '@/lib/fontNames';
 import { playUISound } from '@/lib/uiSounds';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
-import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import {
   generateStyleCode,
@@ -245,11 +246,16 @@ const BOARDS_WITH_CODEGEN = new Set([
  */
 const ENGINE_ONLY_STYLE_IDS = new Set<string>(ENGINE_ONLY_STYLE_IDS_LIST);
 
+const NO_PRESETS: ReturnType<typeof useQueuedDesigns> = [];
+
 export function CodeOutput() {
   const config = useBladeStore((s) => s.config);
   const loadPreset = useBladeStore((s) => s.loadPreset);
   const savePreset = useUserPresetStore((s) => s.savePreset);
-  const presetListEntries = usePresetListStore((s) => s.entries);
+  const queue = useQueuedDesigns();
+  /** Show only the open design, although there are presets for a whole file. */
+  const [onlyOpen, setOnlyOpen] = useState(false);
+  const presetListEntries = onlyOpen ? NO_PRESETS : queue;
   const activeProfile = useSaberProfileStore((s) => s.getActiveProfile());
   const profileBoard = activeProfile?.boardType ?? 'Proffie V3';
   const proffieBoardType = PROFFIE_BOARD_MAP[profileBoard] ?? 'proffieboard_v3';
@@ -285,8 +291,8 @@ export function CodeOutput() {
     try {
       if (presetListEntries.length > 0) {
         // Generate full config.h with all presets from the list
-        const presets = presetListEntries.map(({ config: design, fontName, presetName }) =>
-          configPreset(design, { fontName, presetName }, editMode),
+        const presets = presetListEntries.map(({ config: design, fontName, presetName }, i) =>
+          configPreset(design, { fontName: resolveExportFont(fontName, i).configName, presetName }, editMode),
         );
 
         const chassisConfig = buildChassisConfigFile(
@@ -528,7 +534,7 @@ export function CodeOutput() {
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
           {isMultiPreset ? `Full file (${presetListEntries.length} presets)` : `Generated ${isProffie ? 'ProffieOS' : profileBoard} Code`}
-          <HelpTooltip text="ProffieOS code made from your design. With presets on your list, this is a complete config.h. Without, it is one style to paste into the presets[] part of your own config.h." proffie="StylePtr<Layers<...>>" />
+          <HelpTooltip text="ProffieOS code made from your design. With presets on your saber's list, this is a complete config.h. Without, it is one style to paste into the presets[] part of your own config.h." proffie="StylePtr<Layers<...>>" />
         </h3>
         <div className="flex gap-2">
           <button
@@ -561,6 +567,29 @@ export function CodeOutput() {
           </button>
         </div>
       </div>
+
+      {queue.length > 0 && (
+        <div className="flex gap-1 mb-2" role="group" aria-label="What to show">
+          {[
+            { label: 'Whole config.h', only: false },
+            { label: 'Only the open design', only: true },
+          ].map(({ label, only }) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={onlyOpen === only}
+              onClick={() => setOnlyOpen(only)}
+              className={`min-h-[24px] px-2 py-1 rounded text-ui-xs border ${
+                onlyOpen === only
+                  ? 'bg-accent-dim border-accent-border text-accent'
+                  : 'bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="bg-black/40 rounded-panel border border-border-subtle overflow-hidden">
         <pre className="p-4 text-ui-base font-mono leading-[1.7] overflow-x-auto whitespace-pre max-h-[400px] overflow-y-auto">

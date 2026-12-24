@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
+import { useQueuedDesigns } from '@/hooks/useQueuedDesigns';
 import { primaryFontFolder } from '@/lib/fontNames';
 import {
   decodeScreenImage,
@@ -18,7 +19,6 @@ import {
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
 import { useFontExtrasStore } from '@/stores/fontExtrasStore';
-import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 
 type Tool = 'pencil' | 'eraser' | 'line' | 'rect' | 'fill';
@@ -86,7 +86,7 @@ export function OLEDEditor() {
   const profile = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
   const updateProfile = useSaberProfileStore((s) => s.updateProfile);
   const openChassisPicker = useChassisPickerStore((s) => s.open);
-  const presets = usePresetListStore((s) => s.entries);
+  const presets = useQueuedDesigns();
   const openFont = useAudioFontStore((s) => s.fontName);
   const libraryFonts = useAudioFontStore((s) => s.libraryFonts);
   const fonts = useFontExtrasStore((s) => s.fonts);

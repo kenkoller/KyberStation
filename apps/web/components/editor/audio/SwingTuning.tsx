@@ -9,13 +9,13 @@ import {
   type FontSettings,
 } from '@kyberstation/sound';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
+import { useQueuedDesigns } from '@/hooks/useQueuedDesigns';
 import { effectiveSettings, ownSettings } from '@/lib/fontFolderFiles';
 import { primaryFontFolder } from '@/lib/fontNames';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import { useAudioMuteStore } from '@/stores/audioMuteStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useFontExtrasStore } from '@/stores/fontExtrasStore';
-import { usePresetListStore } from '@/stores/presetListStore';
 
 const SWING: FontSettingId[] = ['sensitivity', 'threshold', 'sharpness', 'volume', 'ducking', 'transition1', 'transition2'];
 const EXTRA: FontSettingId[] = ['accentSpeed', 'slash', 'accentVolume', 'accentSharpness', 'accentDucking', 'accentOverlap', 'accentRelease'];
@@ -98,7 +98,7 @@ export function SwingTuning() {
   const extras = useFontExtrasStore((s) => (fontName ? s.fonts[fontName.toLowerCase()] : undefined));
   const tune = useFontExtrasStore((s) => s.tune);
   const resetTuning = useFontExtrasStore((s) => s.resetTuning);
-  const presets = usePresetListStore((s) => s.entries);
+  const presets = useQueuedDesigns();
   const isOn = useBladeStore((s) => s.isOn);
   const muted = useAudioMuteStore((s) => s.muted);
   const swing = useBladeStore((s) => s.motionSim.swing);

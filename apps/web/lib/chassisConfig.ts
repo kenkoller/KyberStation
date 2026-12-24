@@ -24,6 +24,8 @@ export interface ChassisConfigSource extends PropChoice {
   volume?: number;
   /** The hilt has a 128 by 32 screen. */
   screen?: boolean;
+  /** LEDs in the main blade; leave unset for the chassis's own number. */
+  bladeLeds?: number;
 }
 
 /** The saved choices of a saber that end up in config.h. */
@@ -34,6 +36,7 @@ export function saberChoices(saber: SaberProfile | null | undefined): ChassisCon
     tapThresholdG: saber?.tapThresholdG,
     volume: saber?.volume,
     screen: saber?.hasScreen,
+    bladeLeds: saber?.bladeLeds,
   };
 }
 
@@ -79,7 +82,10 @@ export function buildChassisConfigFile(
   const profile = hardwareProfileId ? hardwareProfileById(hardwareProfileId) : undefined;
   if (!profile) return null;
 
-  const options: ConfigOptions = profileToConfigOptions(profile, presets);
+  const [main, ...others] = profile.blades;
+  const hardware =
+    source.bladeLeds !== undefined && main ? { ...profile, blades: [{ ...main, ledCount: source.bladeLeds }, ...others] } : profile;
+  const options: ConfigOptions = profileToConfigOptions(hardware, presets);
   if (tapThresholdG !== undefined) options.clashThresholdG = tapThresholdG;
   if (source.volume !== undefined) options.volume = source.volume;
   return buildConfigFile({ ...options, ...propOptions(source, profile, editMode) });

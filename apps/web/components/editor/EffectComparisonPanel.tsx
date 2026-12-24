@@ -353,6 +353,7 @@ export function EffectComparisonPanel() {
             {isPaused
               ? 'Paused — resume to animate on hover'
               : 'Hover a strip to preview · Click to edit color'}
+            {' · A quick sketch of the colors and shapes. The big blade shows your saber’s own code.'}
           </p>
 
           {EFFECT_ROWS.map((row, i) => (

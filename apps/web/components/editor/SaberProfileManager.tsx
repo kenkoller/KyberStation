@@ -3,9 +3,13 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { FONT_SETTINGS } from '@kyberstation/sound';
+import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
+import { activeCard } from '@/lib/activeCard';
 import { effectiveSettings } from '@/lib/fontFolderFiles';
 import { primaryFontFolder, sanitizeFontName } from '@/lib/fontNames';
+import { resolveProp } from '@/lib/propFiles';
 import { useFontExtrasStore } from '@/stores/fontExtrasStore';
+import { useUIStore } from '@/stores/uiStore';
 import type { SaberProfile, CardPresetEntry } from '@/stores/saberProfileStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAudioFontStore } from '@/stores/audioFontStore';
@@ -37,8 +41,7 @@ function getRepresentativeConfig(profile: SaberProfile, fallback: BladeConfig): 
 
 /** The font folder of the first preset on the profile's card. */
 function firstFontFolder(profile: SaberProfile): string | undefined {
-  const card = profile.cardConfigs.find((c) => c.id === profile.activeCardConfigId) ?? profile.cardConfigs[0];
-  const font = card?.entries[0]?.fontName;
+  const font = activeCard(profile)?.entries[0]?.fontName;
   return font ? primaryFontFolder(font, 0) : undefined;
 }
 
@@ -426,7 +429,7 @@ function BladeSpecsBlock({ profile, config }: { profile: SaberProfile; config: B
   const stripType = (config as BladeConfig & { stripType?: string }).stripType ?? 'single';
   return (
     <section className="space-y-1">
-      <SectionHeader label="Blade Specs" help="Hardware topology and timing for the blade itself: LED count, strip type, ignition and retraction durations, and base shimmer amount." />
+      <SectionHeader label="Blade Specs" help="The first preset on this saber's card, in numbers." />
       <div>
         <DataRow label="LED Count" value={config.ledCount} />
         <DataRow label="Strip" value={stripType} mono={false} />
@@ -440,14 +443,15 @@ function BladeSpecsBlock({ profile, config }: { profile: SaberProfile; config: B
 }
 
 function ButtonMapBlock({ profile }: { profile: SaberProfile }) {
-  // Button map isn't in the profile model today — show a hint instead of faking data
+  const setActiveSection = useUIStore((s) => s.setActiveSection);
+  const { prop, header } = resolveProp({}, profile.hardwareProfileId ? hardwareProfileById(profile.hardwareProfileId) : undefined);
   return (
     <section className="space-y-1">
-      <SectionHeader label="Button Map" help="Prop-file button action mapping. Configure via the Proffie prop file reference." />
-      <div className="text-ui-xs text-text-muted italic py-2">
-        Button mapping lives in the prop-file reference panel.
-        {profile.boardType.includes('Proffie') ? ' Default: saber_fett263_buttons.h.' : ''}
-      </div>
+      <SectionHeader label="Button Map" help="What buttons and gestures do. On a Proffieboard the prop file decides that: this is the usual one for this saber, and the Gesture Controls page can pick another." />
+      {profile.boardType.includes('Proffie') && <DataRow label="Usual prop" value={prop?.label ?? header} mono={false} />}
+      <button type="button" onClick={() => setActiveSection('gesture-controls')} className="min-h-[24px] text-ui-xs underline text-accent">
+        See what the buttons do
+      </button>
     </section>
   );
 }
@@ -489,16 +493,14 @@ function EquippedFontBlock({ profile }: { profile: SaberProfile }) {
   const fontName = useAudioFontStore((s) => s.fontName);
   const activeConfig = profile.cardConfigs.find((c) => c.id === profile.activeCardConfigId) ?? profile.cardConfigs[0];
   const firstPresetFont = activeConfig?.entries[0]?.fontName;
+  const fonts = new Set(activeConfig?.entries.map((e, i) => primaryFontFolder(e.fontName, i).toLowerCase())).size;
   return (
     <section className="space-y-1">
       <SectionHeader label="Equipped Sound Font" help="The sound font directory loaded for preview. Individual presets can override this via the Card Preset composer." />
       <div>
         <DataRow label="Loaded" value={fontName ?? <span className="text-text-muted italic">none</span>} />
         <DataRow label="First Preset" value={firstPresetFont ?? <span className="text-text-muted italic">n/a</span>} />
-        <DataRow
-          label="Mapped"
-          value={`${Object.keys(profile.fontAssignments).length} font${Object.keys(profile.fontAssignments).length !== 1 ? 's' : ''}`}
-        />
+        <DataRow label="On the card" value={`${fonts} font${fonts === 1 ? '' : 's'}`} />
       </div>
     </section>
   );
@@ -1324,7 +1326,8 @@ function CopyPresetsModal({
   });
 
   const source = profiles.find((p) => p.id === sourceProfileId);
-  const hasPresets = Boolean(source && source.presetEntries.length > 0);
+  const entries = (source && activeCard(source)?.entries) ?? [];
+  const hasPresets = entries.length > 0;
 
   return (
     <div
@@ -1342,7 +1345,7 @@ function CopyPresetsModal({
         ) : (
           <>
             <div className="max-h-40 overflow-y-auto space-y-1">
-              {source.presetEntries.map((entry) => (
+              {entries.map((entry) => (
                 <label key={entry.id} className="flex items-center gap-2 text-ui-xs text-text-secondary cursor-pointer hover:bg-bg-surface rounded px-2 py-1">
                   <input type="checkbox" checked={selectedPresets.has(entry.id)} onChange={() => onTogglePreset(entry.id)} />
                   {entry.presetName}

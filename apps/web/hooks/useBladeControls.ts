@@ -35,8 +35,8 @@ export function useBladeControls(audio: Audio) {
   }, [toggleBlade]);
 
   const trigger = useCallback(
-    (type: string) => {
-      triggerEffect(type);
+    (type: string, params?: { strength?: number }) => {
+      triggerEffect(type, params);
       EFFECT_SOUNDS[type]?.(audioRef.current);
     },
     [triggerEffect],

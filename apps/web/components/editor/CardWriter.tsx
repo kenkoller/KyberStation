@@ -12,6 +12,7 @@ import { SaberVolume } from './output/SaberVolume';
 import { TapSensitivity } from './output/TapSensitivity';
 import { boostConfigColors, COLOR_BOOST_LEVELS, type ColorBoostLevel } from '@/lib/ledColorBoost';
 import { primaryFontFolder, resolveExportFont } from '@/lib/fontNames';
+import { exportedBladeLeds } from '@/lib/bladeLeds';
 import { FLASH_GUIDE_URL, queuedDesigns } from '@/lib/saberPaths';
 import {
   exportMultiPresetZip,
@@ -322,12 +323,12 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
 
     // LED count mismatch (Proffie default maxLedsPerStrip is 144)
     if (boardId === 'proffie') {
-      const maxLeds = chassis ? Math.max(...chassis.blades.map((b) => b.ledCount)) : 144;
+      const maxLeds = exportedBladeLeds(profiles.find((p) => p.id === activeProfileId)) ?? 144;
       for (const preset of presets) {
         if (preset.config.ledCount !== maxLeds) {
           notices.push({
             type: 'warning',
-            text: `Your blade has ${preset.config.ledCount} LEDs but your saber is set up for ${maxLeds}. This works, but matching them saves memory.`,
+            text: `Your blade has ${preset.config.ledCount} LEDs but your saber is set up for ${maxLeds}. You can change that on the Hardware page.`,
           });
           break; // Only warn once
         }

@@ -27,6 +27,7 @@ import {
   type RuntimeStyleMapping,
   type RuntimeVerb,
 } from '@kyberstation/codegen';
+import type { PropChoice } from './propFiles';
 import type { BoardId } from './zipExporter';
 
 // ─── Public types ───
@@ -68,6 +69,11 @@ export type DesignKnob =
   | 'fineTuning'
   | 'layers'
   | 'reactions'
+  | 'preon'
+  | 'dualMode'
+  | 'effectPlacement'
+  | 'propFile'
+  | 'previewOnly'
   | 'modulation';
 
 /** Per-knob delivery status with a user-facing rationale. */
@@ -141,6 +147,34 @@ function colorEquals(
 }
 
 /**
+ * Settings that no export writes, with the value that counts as "not set".
+ * They are only seen in the editor, if at all.
+ *
+ * `tests/deadControls.test.ts` keeps this list true in both directions: a
+ * control that changes no code has to be here, and one that does must not be.
+ */
+export const PREVIEW_ONLY_SETTINGS: Readonly<Record<string, { label: string; unset?: unknown }>> = {
+  ignitionEasing: { label: 'ignition easing', unset: { type: 'preset', name: 'linear' } },
+  retractionEasing: { label: 'retraction easing', unset: { type: 'preset', name: 'linear' } },
+  ignitionCurve: { label: 'ignition curve' },
+  retractionCurve: { label: 'retraction curve' },
+  clashLocation: { label: 'clash location' },
+  clashIntensity: { label: 'clash intensity' },
+  blastCount: { label: 'blast count', unset: 1 },
+  blastSpread: { label: 'blast spread' },
+  stabDepth: { label: 'stab depth' },
+};
+
+/** Names of the settings in this design that stay behind on every saber. */
+export function previewOnlySettings(config: BladeConfig): string[] {
+  return Object.entries(PREVIEW_ONLY_SETTINGS)
+    .filter(([key, { unset }]) => config[key] !== undefined && JSON.stringify(config[key]) !== JSON.stringify(unset))
+    .map(([, { label }]) => label);
+}
+
+const PLACED_EFFECTS = ['lockupPosition', 'blastPosition', 'dragPosition', 'meltPosition', 'stabPosition'] as const;
+
+/**
  * Returns the set of customized knobs for a given BladeConfig — knobs
  * the user has changed from the default baseline. Exposed so callers
  * (and tests) can ask "is this preset substantively customized at all?"
@@ -171,6 +205,12 @@ export function customizedKnobs(config: BladeConfig): Set<DesignKnob> {
   if (hasFineTuning(config as Parameters<typeof hasFineTuning>[0])) customized.add('fineTuning');
   if (config.layers?.some((l) => !l.hidden)) customized.add('layers');
   if (config.reactions?.some((r) => !r.off)) customized.add('reactions');
+  if (config.preonEnabled) customized.add('preon');
+  if (config.dualModeIgnition) customized.add('dualMode');
+  if (PLACED_EFFECTS.some((key) => config[key] !== undefined)) customized.add('effectPlacement');
+  const { propFileId, gestureDefines } = config as PropChoice;
+  if (propFileId || gestureDefines?.length) customized.add('propFile');
+  if (previewOnlySettings(config).length > 0) customized.add('previewOnly');
   // Modulation: any non-empty bindings array counts as customized.
   const modulation = (config as BladeConfig & { modulation?: { bindings?: unknown[] } }).modulation;
   if (modulation?.bindings && modulation.bindings.length > 0) {
@@ -188,6 +228,29 @@ export function customizedKnobs(config: BladeConfig): Set<DesignKnob> {
 interface KnobTable {
   [knob: string]: { capability: DeliverabilityCapability; reason: string };
 }
+
+const NOT_USED = { capability: 'deliverable', reason: 'This design uses none.' } as const;
+
+/** What an SD card preset can't hold, in either mode. */
+const RUNTIME_NEEDS_SOFTWARE: KnobTable = {
+  preon: {
+    capability: 'dropped-silently',
+    reason: 'SD card presets have no setting for a preon. It needs new software on the saber.',
+  },
+  dualMode: {
+    capability: 'dropped-silently',
+    reason: 'SD card presets have one ignition. A second one for a tilted saber needs new software on it.',
+  },
+  effectPlacement: {
+    capability: 'dropped-silently',
+    reason: 'SD card presets have no setting for where on the blade an effect lands. It needs new software on the saber.',
+  },
+  propFile: {
+    capability: 'dropped-silently',
+    reason: 'Buttons and gestures are part of the software on the saber, so they stay as they are.',
+  },
+  previewOnly: NOT_USED,
+};
 
 /**
  * ProffieOS Runtime Presets, factory-style mode (historically "Phase A") —
@@ -257,6 +320,7 @@ const PROFFIE_RUNTIME_PHASE_A_TABLE: KnobTable = {
     capability: 'dropped-silently',
     reason: 'SD card presets have no setting for your own reactions. They need new software on the saber.',
   },
+  ...RUNTIME_NEEDS_SOFTWARE,
   modulation: {
     capability: 'dropped-silently',
     reason: "SD card presets can't carry routing. It needs new software on the saber.",
@@ -425,6 +489,7 @@ function buildProffieRuntimeCustomTable(config: BladeConfig): KnobTable {
       capability: 'dropped-silently',
       reason: 'SD card presets have no setting for your own reactions. They need new software on the saber.',
     },
+    ...RUNTIME_NEEDS_SOFTWARE,
     modulation: {
       capability: 'dropped-silently',
       reason: "SD card presets can't carry routing. It needs new software on the saber.",
@@ -479,6 +544,11 @@ const PROFFIE_COMPILE_FLASH_TABLE: KnobTable = {
   fineTuning: { capability: 'deliverable', reason: 'Noise, waves, blending, tip color and the other fine tuning are built into the style.' },
   layers: { capability: 'deliverable', reason: 'Your layers are built into the style.' },
   reactions: { capability: 'deliverable', reason: 'Your reactions are built into the style.' },
+  preon: { capability: 'deliverable', reason: 'Your preon is built into the style.' },
+  dualMode: { capability: 'deliverable', reason: 'The saber picks the animation by how you hold it.' },
+  effectPlacement: { capability: 'deliverable', reason: 'The effects land where you put them.' },
+  propFile: { capability: 'deliverable', reason: 'Your prop file and its switches go into config.h.' },
+  previewOnly: NOT_USED,
   modulation: {
     capability: 'deliverable',
     reason: 'Your routes work live on the saber.',
@@ -510,6 +580,11 @@ const XENOPIXEL_TABLE: KnobTable = {
   fineTuning: { capability: 'dropped-silently', reason: 'Xenopixel has no settings for noise, waves, blending or tip color.' },
   layers: { capability: 'dropped-silently', reason: 'Xenopixel shows one built-in effect at a time.' },
   reactions: { capability: 'dropped-silently', reason: 'Xenopixel has its own fixed reactions.' },
+  preon: { capability: 'dropped-silently', reason: 'Xenopixel has no preon you can set.' },
+  dualMode: { capability: 'dropped-silently', reason: 'Xenopixel has one ignition per preset.' },
+  effectPlacement: { capability: 'dropped-silently', reason: 'Xenopixel decides where on the blade an effect lands.' },
+  propFile: { capability: 'dropped-silently', reason: 'Xenopixel has its own buttons. Its gestures are on the Gesture Controls page.' },
+  previewOnly: NOT_USED,
   modulation: { capability: 'dropped-silently', reason: 'Xenopixel has nothing like routing.' },
 };
 
@@ -535,6 +610,13 @@ function routing(config: BladeConfig): KnobTable['modulation'] {
     capability: 'partial',
     reason: 'Some of your routes can’t run on the saber and are left out. The Routing page says which, and why.',
   };
+}
+
+/** These stay behind whichever way the design travels. */
+function leftInEditor(config: BladeConfig): KnobTable['previewOnly'] {
+  const names = previewOnlySettings(config);
+  if (names.length === 0) return NOT_USED;
+  return { capability: 'dropped-silently', reason: `No saber gets these yet: ${names.join(', ')}.` };
 }
 
 function getKnobTable(
@@ -576,6 +658,11 @@ const ALL_KNOBS: DesignKnob[] = [
   'fineTuning',
   'layers',
   'reactions',
+  'preon',
+  'dualMode',
+  'effectPlacement',
+  'propFile',
+  'previewOnly',
   'modulation',
 ];
 
@@ -592,7 +679,8 @@ export function getDeliverability(
   target: BoardId,
   ctx?: DeliverabilityContext,
 ): DeliverabilityReport {
-  const table = getKnobTable(target, config, ctx);
+  const table: KnobTable = { ...getKnobTable(target, config, ctx) };
+  if (target !== 'cfx' && target !== 'golden_harvest') table.previewOnly = leftInEditor(config);
   const knobs: KnobDeliverability[] = ALL_KNOBS.map((knob) => ({
     knob,
     capability: table[knob].capability,
@@ -669,6 +757,11 @@ const KNOB_LABELS: Record<DesignKnob, string> = {
   fineTuning: 'fine tuning',
   layers: 'layers',
   reactions: 'reactions',
+  preon: 'preon',
+  dualMode: 'second ignition',
+  effectPlacement: 'effect positions',
+  propFile: 'buttons and gestures',
+  previewOnly: 'preview-only settings',
   modulation: 'routing',
 };
 
