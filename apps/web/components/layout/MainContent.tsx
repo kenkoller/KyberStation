@@ -11,6 +11,7 @@
 import { useUIStore, type SectionId } from '@/stores/uiStore';
 import { PhaseBar } from '@/components/editor/composition/PhaseBar';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
+import { DesignSourceBar } from '@/components/editor/live-code/DesignSourceBar';
 import {
   AudioAB,
   AudioPanel,
@@ -25,6 +26,7 @@ import {
   IgnitionRetractionAB,
   IgnitionRetractionPanel,
   LayersPanel,
+  LiveCodePage,
   MotionSimPanel,
   MySaberAB,
   MySaberPanel,
@@ -35,7 +37,6 @@ import {
   ReactionsPanel,
   RoutingPanel,
   StylePanel,
-  TemplateTreePanel,
   XenoCombatSection,
   XenoEffectPicker,
   XenoIgnitionPicker,
@@ -72,7 +73,7 @@ const SECTION_LABELS: Record<SectionId, string> = {
   'layer-compositor':    'Layers',
   'phases':              'Phases',
   'reactions':           'Reactions',
-  'template-tree':       'Template',
+  'template-tree':       'Live code',
   'routing':             'Routing',
   'motion-simulation':   'Motion Simulation',
   'gesture-controls':    'Gesture Controls',
@@ -111,7 +112,7 @@ function renderLegacySection(
     case 'layer-compositor':    return <LayersPanel />;
     case 'phases':              return <PhasesPanel {...effects} />;
     case 'reactions':           return <ReactionsPanel {...effects} />;
-    case 'template-tree':       return <TemplateTreePanel />;
+    case 'template-tree':       return <LiveCodePage />;
     case 'routing':             return <RoutingPanel />;
     case 'motion-simulation':   return <MotionSimPanel />;
     case 'gesture-controls':    return <GestureControlPanel />;
@@ -208,6 +209,7 @@ export function MainContent({
         aria-label={label}
         style={style}
       >
+        <DesignSourceBar section={activeSection} />
         {phaseBar}
         {abContent}
       </main>
@@ -229,6 +231,7 @@ export function MainContent({
           {label}
         </h2>
       </header>
+      <DesignSourceBar section={activeSection} />
       {phaseBar}
       <div className="flex-1 min-h-0 overflow-y-auto p-3">
         {renderLegacySection(activeSection, isXenopixel, { triggerEffect, releaseEffect })}

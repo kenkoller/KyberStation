@@ -15,6 +15,7 @@ const CONTENTS = [
   { id: 'layers-and-routing', title: 'Layers and routing' },
   { id: 'gestures', title: 'Gestures and buttons' },
   { id: 'interactive', title: 'Interactive blades' },
+  { id: 'live-code', title: 'Write the code yourself' },
   { id: 'import', title: 'Import a config you have' },
   { id: 'export', title: 'Export and compile' },
   { id: 'flash', title: 'Back up and flash' },
@@ -268,6 +269,26 @@ export default function AdvancedGuidePage() {
         </GuideNote>
       </GuideSection>
 
+      <GuideSection id="live-code" title="Write the code yourself">
+        <p>
+          Open <strong>Live code</strong>, under Design. It starts with the code of your current design. Change it, and
+          the blade changes as you type.
+        </p>
+        <ul>
+          <li>Mistakes are marked where they are, in plain words. Until they are fixed, the blade keeps the last code that worked.</li>
+          <li>Names complete as you type, with a short explanation. The colors are listed under the code, and each opens a picker.</li>
+          <li>Save, share and every export use your code exactly as you wrote it.</li>
+          <li>
+            From then on your code drives the blade, not the controls. A bar on the design pages says so.{' '}
+            <strong>Use the controls</strong> brings back the design you had.
+          </li>
+        </ul>
+        <GuideNote>
+          It checks names, values and brackets, but it is not a compiler. The build has the last word. Code that uses
+          your own templates or defines also needs them in your <code>config.h</code>.
+        </GuideNote>
+      </GuideSection>
+
       <GuideSection id="import" title="Import a config you have">
         <p>There are two kinds of import.</p>
         <h3>Your styles</h3>
@@ -287,7 +308,7 @@ export default function AdvancedGuidePage() {
         </ol>
         <p>
           Your code is kept as it is, and exported as it is. Changing colors in the normal pages does not change it. The{' '}
-          <strong>Template</strong> page does: it shows the code as a tree where you can edit numbers and colors.{' '}
+          <strong>Live code</strong> page does: edit the code there, or open <strong>Parts</strong> to see it as a tree.{' '}
           <strong>Convert to Native</strong> gives you the normal controls back, but keeps only what KyberStation
           recognized. If parts of your code would be lost, it tells you which and asks first. Save the original before you
           go on.
@@ -322,6 +343,10 @@ export default function AdvancedGuidePage() {
           <li>
             On <strong>Hardware</strong>, check the number of LEDs. It starts at the maker&apos;s number for your saber,
             and is saved with that saber.
+          </li>
+          <li>
+            To see if it all fits on the board, open <strong>Output</strong>, then <strong>What it costs</strong>. It
+            estimates firmware space for the whole list, and battery time for the open design.
           </li>
           <li>
             Open <strong>Output</strong>, then <strong>Put it on my saber</strong>, and choose your saber.
@@ -398,7 +423,7 @@ export default function AdvancedGuidePage() {
           </li>
           <li>
             <strong>SD card presets</strong> (confirmed on the V3.9-BT): colors and a simple look carry over. Routing,
-            the interactive blades and your own templates need firmware.
+            the interactive blades and your own code need firmware.
           </li>
           <li>
             <strong>Xenopixel, CFX and Golden Harvest:</strong> they don&apos;t run ProffieOS code. Xenopixel gets its

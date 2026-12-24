@@ -72,6 +72,16 @@ export function isInHilt(stripType: string | undefined): boolean {
   return stripType?.includes('cree') ?? false;
 }
 
+/** What the LEDs of one frame draw, in mA. `pixels` is R, G, B for each LED of one strip. */
+export function ledMilliamps(pixels: ArrayLike<number>, stripType: string | undefined, brightnessPct = 100): number {
+  let sum = 0;
+  for (let i = 0; i < pixels.length; i++) sum += pixels[i]!;
+  const strips = getStripCount(stripType);
+  // In-hilt LEDs are a handful that show the blade's color, not a strip.
+  const perStrip = isInHilt(stripType) ? (sum * CHANNELS_PER_LED) / Math.max(1, pixels.length) : sum;
+  return (perStrip / 255) * MA_PER_CHANNEL * strips * (Math.max(0, Math.min(brightnessPct, 100)) / 100);
+}
+
 // ─── Stat shape ──────────────────────────────────────────────────────
 
 export interface PowerDrawStats {

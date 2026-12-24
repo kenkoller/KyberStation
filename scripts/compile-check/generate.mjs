@@ -189,9 +189,20 @@ const looks = ['min', 'max', 'default'].flatMap((at) =>
   Object.entries(effectLookCases(at)).map(([name, extra]) =>
     entry(`${name} ${at}`, { ...BASE, ...extra }, { editMode: at === 'default' })));
 
+// What Live code inserts, put in the way the page does it and exported as someone's own code.
+const HOST = 'Layers<Mix<Int<9000>,Blue,Red>,SimpleClashL<White>,InOutTrL<TrWipe<300>,TrWipeIn<600>>>';
+const CURSOR = { layer: 'Layers', color: 'Blue', function: 'Int<', transition: 'TrWipe<', style: 'Layers' };
+const liveCode = codegen.CODE_SNIPPETS.map((snippet) => {
+  const { start, end, text } = codegen.placeSnippet(HOST, HOST.indexOf(CURSOR[snippet.kind]) + 1, snippet);
+  const typed = codegen.formatCode(HOST.slice(0, start) + text + HOST.slice(end));
+  const importedRawCode = codegen.finishedCode(typed, codegen.checkCode(typed).root);
+  return entry(`live ${snippet.id}`, { ...BASE, importedRawCode, importedSource: 'Live code' }, { comments: true });
+});
+
 const files = {
   'effect-looks': stockConfig(looks),
   matrix: stockConfig(matrix),
+  'live-code': stockConfig(liveCode),
   routes: stockConfig(routes),
   phases: stockConfig(phased),
   mixed: stockConfig(Object.entries(mixedCases(codegen, styles, BASE, 24)).map(([name, extra], i) => entry(name, { ...BASE, ...extra }, { editMode: i % 4 === 0 }))),

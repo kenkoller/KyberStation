@@ -6,6 +6,7 @@ import { CodeOutput } from '../CodeOutput';
 import { FlashPanel } from '../FlashPanel';
 import { OLEDEditor } from '../OLEDEditor';
 import { OLEDPreview } from '../OLEDPreview';
+import { CostPage } from './CostPage';
 import { ConfigSummary } from './ConfigSummary';
 import type { OutputStepId } from './outputCatalog';
 
@@ -19,6 +20,8 @@ export function OutputPage({ tool, board, onOpen }: { tool: OutputTool; board?: 
   switch (tool) {
     case 'generate-code':
       return <CodeOutput />;
+    case 'cost':
+      return <CostPage />;
     case 'config-summary':
       return <ConfigSummary />;
     case 'preview-oled':

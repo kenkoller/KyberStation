@@ -105,6 +105,7 @@ describe('Output page list', () => {
       'export-card',
       'generate-code',
       'flash-board',
+      'cost',
       'config-summary',
       'preview-oled',
     ]);
