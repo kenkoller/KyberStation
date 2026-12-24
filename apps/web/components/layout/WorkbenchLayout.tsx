@@ -11,7 +11,6 @@ import type { SectionId } from '@/stores/uiStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { addToQueueWithToast } from '@/lib/addToQueue';
-import { useSurpriseMe } from '@/components/editor/Randomizer';
 import { whenIdle } from '@/lib/whenIdle';
 import { useSoundSwitch } from '@/hooks/useSoundSwitch';
 import { useAudioEngine } from '@/hooks/useAudioEngine';
@@ -24,6 +23,8 @@ import { usePresetListSync } from '@/hooks/usePresetListSync';
 import { useWizardLink } from '@/hooks/useWizardLink';
 import { ShareButton } from '@/components/layout/ShareButton';
 import { UndoRedoButtons } from '@/components/layout/UndoRedoButtons';
+import { surpriseMe } from '@/lib/surprise';
+import { resetToOpened, startAgain } from '@/hooks/useUndoRedo';
 import { SavePresetButton } from '@/components/editor/SavePresetButton';
 import { HeaderButton, headerButtonClasses } from '@/components/layout/HeaderButton';
 import { FindBox } from '@/components/shared/FindBox';
@@ -200,9 +201,7 @@ export function WorkbenchLayout() {
 
   // EDIT-group commands — Save Preset (window.prompt for v1, matches
   // SavePresetButton), Add to Queue (uses the same toast pipeline as
-  // AddToQueueButton), Surprise Me (delegates to the standalone
-  // useSurpriseMe hook, which the strip under the blade uses too).
-  const { surprise: surpriseMe } = useSurpriseMe();
+  // AddToQueueButton).
 
   // Build the HUD ticker content by interleaving the static lore pool
   // with live engine / UI readouts. The ticker is ambient decorative
@@ -366,9 +365,7 @@ export function WorkbenchLayout() {
     addToQueueWithToast(current);
   }, []);
 
-  const handleSurpriseMe = useCallback(() => {
-    surpriseMe();
-  }, [surpriseMe]);
+  const handleSurpriseMe = useCallback(() => surpriseMe(), []);
 
   const commands = useMemo<Command[]>(() => {
     const goToSection = (section: SectionId) => {
@@ -424,6 +421,22 @@ export function WorkbenchLayout() {
         subtitle: 'A new blade by chance. Undo brings yours back',
         icon: '✨',
         run: handleSurpriseMe,
+      },
+      {
+        id: 'edit:reset',
+        group: 'Your design',
+        title: 'Reset this blade',
+        subtitle: 'Back to how it was when you opened it. Undo brings your changes back',
+        icon: '↺',
+        run: resetToOpened,
+      },
+      {
+        id: 'edit:start-again',
+        group: 'Your design',
+        title: 'Start again with a plain blade',
+        subtitle: 'Undo brings your design back',
+        icon: '○',
+        run: startAgain,
       },
       // ── TOGGLE — flip a binary state (pause / a11y) ─────────────────
       // Single label rather than per-state ("Pause animation" / "Resume

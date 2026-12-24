@@ -179,7 +179,7 @@ export function BladeStyleColumnB(): JSX.Element {
           and a tip color, are under <GoTo section="fine-tuning" />.
         </p>
 
-        {/* Closed at first: Surprise Me itself is always under the blade. */}
+        {/* Closed at first: on a computer Surprise Me and its options are always under the blade. */}
         <CollapsibleSection
           title="Random designs"
           defaultOpen={false}

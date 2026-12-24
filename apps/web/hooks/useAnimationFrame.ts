@@ -2,7 +2,7 @@
 import { useRef, useEffect, useCallback } from 'react';
 import {
   useAccessibilityStore,
-  GRAPHICS_FPS_CAP,
+  GRAPHICS,
 } from '@/stores/accessibilityStore';
 
 interface AnimationFrameOptions {
@@ -34,13 +34,9 @@ export function useAnimationFrame(
   // ship a 60fps canvas animation to someone who asked for less motion.
   // See the 2026-04-19 a11y audit P2.
   const reducedMotion = useAccessibilityStore((s) => s.reducedMotion);
-  // W3 (2026-04-22): graphics-quality cap. When the user drops to
-  // Medium / Low via the AppPerfStrip, every RAF in the app tightens
-  // to the corresponding fps ceiling. An explicit `maxFps` from the
-  // caller still wins (e.g. PixelDebugOverlay can keep 60 for
-  // precision) but everyone else follows the global preference.
+  // The graphics setting under View. An explicit `maxFps` still wins.
   const graphicsQuality = useAccessibilityStore((s) => s.graphicsQuality);
-  const graphicsCap = GRAPHICS_FPS_CAP[graphicsQuality];
+  const graphicsCap = GRAPHICS[graphicsQuality].fps;
 
   const enabled = options?.enabled ?? true;
   const explicitMaxFps = options?.maxFps;
@@ -50,7 +46,9 @@ export function useAnimationFrame(
       : reducedMotion
         ? REDUCED_MOTION_FPS
         : graphicsCap;
-  const minInterval = effectiveMaxFps ? 1000 / effectiveMaxFps : 0;
+  // The screen is never on time to the millisecond: without the 2 ms, 30 a
+  // second would come out as 20 now and then.
+  const minInterval = effectiveMaxFps ? 1000 / effectiveMaxFps - 2 : 0;
 
   const animate = useCallback(
     (time: number) => {

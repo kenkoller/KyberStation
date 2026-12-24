@@ -8,7 +8,7 @@ import type { HiltDesign } from '@/lib/hilts';
 import { BladeLight } from '@/lib/blade/light';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
 import { playTrick, strikePose, trickFor } from '@/lib/blade/trick';
-import { useAccessibilityStore } from '@/stores/accessibilityStore';
+import { sharpness, useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { smallBladeWidth } from '@/lib/blade/smallSaber';
 
@@ -171,7 +171,7 @@ export function MiniSaber({
 
     drawPixelsRef.current = () => {
       const { look, reduceBloom } = drawOptionsRef.current;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = sharpness();
       const along = Math.round((bladeLength + margin * 2) * dpr);
       const across = Math.round((bladeThickness + margin * 2) * dpr);
       const w = isVertical ? across : along;

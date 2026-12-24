@@ -11,7 +11,7 @@ import { bladeBody, milkyTube, tubeReach } from '@/lib/blade/previewSaber';
 import { inchesAside, turnedTo } from '@/lib/blade/saberLayout';
 import { drawShell } from '@/lib/blade/shell';
 import { HILT_INCHES, MAX_BLADE_INCHES } from '@/lib/bladeRenderMetrics';
-import { useAccessibilityStore } from '@/stores/accessibilityStore';
+import { glowSpots, sharpness, useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
@@ -71,7 +71,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         if (!scene || !small) return;
 
         const phone = canvas.clientWidth < PHONE;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = sharpness();
         const w = Math.round(canvas.clientWidth * dpr);
         const h = Math.round(canvas.clientHeight * dpr);
         if (canvas.width !== w || canvas.height !== h) {
@@ -115,7 +115,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
           scene.transform(...turned.matrix);
           if (showTube) drawShell(scene, { ...body, milky: milkyTube(tube) });
           (b.lights[i] ??= new BladeLight()).draw(scene, engine.bladeLeds(blade.segment), {
-            ...body, look, reach: tubeReach(tube), back: flat && engine.backEdge, showCover: showTube, width: turned.width, height: turned.height, haloScale: reduceBloom ? 0.4 : 1,
+            ...body, look, reach: tubeReach(tube), back: flat && engine.backEdge, showCover: showTube, width: turned.width, height: turned.height, haloScale: reduceBloom ? 0.4 : 1, haloSpots: glowSpots(),
           });
           scene.restore();
         });

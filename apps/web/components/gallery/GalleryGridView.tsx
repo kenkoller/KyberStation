@@ -29,6 +29,7 @@ import {
 } from './galleryAB.types';
 import { GalleryCard } from './GalleryCard';
 import { GalleryDetailModal } from './GalleryDetailModal';
+import { SurpriseShelf } from './SurpriseShelf';
 import { YoursShelf } from './YoursShelf';
 
 /** Cards added each time the end of the list comes near. */
@@ -117,6 +118,7 @@ export function GalleryGridView(): JSX.Element {
               favorites={presetsById(favoriteIds).map((p) => card(p, 'yours'))}
             />
             <FeaturedShelf card={card} />
+            <SurpriseShelf activeKey={activeKey} still={still} onActivate={setActiveKey} onDeactivate={onDeactivate} />
           </div>
         )}
         <section aria-labelledby="gallery-library">

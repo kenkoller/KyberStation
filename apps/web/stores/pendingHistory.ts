@@ -14,3 +14,16 @@ export function setPendingHistoryFlush(fn: (() => void) | null): void {
 export function flushPendingHistory(): void {
   flush?.();
 }
+
+let next: { label: string; opened: boolean } | null = null;
+
+/** Say what the change that comes now is called in the list of steps. `opened`: Reset goes back to it. */
+export function nameNextStep(label: string, opened = false): void {
+  next = { label, opened };
+}
+
+export function takeStepName(): { label: string; opened: boolean } | null {
+  const name = next;
+  next = null;
+  return name;
+}

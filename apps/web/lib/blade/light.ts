@@ -154,6 +154,8 @@ export interface BladeLightOptions {
   reach?: number;
   /** Multiplies the halo (0.4 for the "reduce bloom" setting). */
   haloScale?: number;
+  /** Spots the halo is worked out for. Fewer are faster. */
+  haloSpots?: number;
   /** Fade the halo out before the canvas edge, for small canvases. */
   fadeAtEdges?: boolean;
   /** How the halo mixes with the background. `lighter` suits dark ones. */
@@ -372,7 +374,7 @@ export class BladeLight {
     const { startX, length, centerY, radius, flat } = o;
     const scale = o.haloScale ?? 1;
     // Fine enough for the smallest Gaussian, coarse enough to stay cheap.
-    const step = Math.max(1, radius / 2.5, Math.sqrt((width * height) / 40000));
+    const step = Math.max(1, radius / 2.5, Math.sqrt((width * height) / (o.haloSpots ?? 40000)));
     const nx = Math.max(1, Math.ceil(width / step));
     const ny = Math.max(1, Math.ceil(height / step));
     const cellW = width / nx;

@@ -12,7 +12,8 @@ import { bladeBody, DIFFUSION_TYPES, inchesUp, milkyTube } from '@/lib/blade/pre
 import { inchPx, turnedTo } from '@/lib/blade/saberLayout';
 import { drawShell } from '@/lib/blade/shell';
 import { getThemeById, type CanvasTheme } from '@/lib/canvasThemes';
-import { useAccessibilityStore } from '@/stores/accessibilityStore';
+import { glowSpots, sharpness, useAccessibilityStore } from '@/stores/accessibilityStore';
+import { drawnPictures } from '@/lib/drawnPictures';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
@@ -114,8 +115,9 @@ export function BladeCanvas({ engineRef, vertical = false }: BladeCanvasProps) {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!engine || !canvas || !ctx || long < 1 || across < 1) return;
+    drawnPictures.count += 1;
 
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = sharpness();
     const cw = Math.round(long * dpr);
     const ch = Math.round(across * dpr);
     if (canvas.width !== cw || canvas.height !== ch) {
@@ -153,6 +155,7 @@ export function BladeCanvas({ engineRef, vertical = false }: BladeCanvasProps) {
         brightness: (brightness / 100) * gain,
         reach: plastic.reach,
         haloScale,
+        haloSpots: glowSpots(),
       });
 
       // Swinging leaves a short trail of the halo behind.

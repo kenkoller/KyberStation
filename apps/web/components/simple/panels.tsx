@@ -7,6 +7,7 @@ import { chosenLook, editedBlade, EFFECT_LOOKS, type LookEffect } from '@kyberst
 import { ALL_PRESETS } from '@kyberstation/presets';
 import { DEFAULT_FILTERS, type GalleryFilters } from '@/components/gallery/galleryAB.types';
 import { onThisBlade } from '@/lib/blades';
+import { surpriseMe } from '@/lib/surprise';
 import { colorOf, withLook } from '@/lib/effectLooks';
 import { secondColor } from '@/lib/secondColor';
 import { showTransition } from '@/lib/showTransition';
@@ -120,6 +121,18 @@ export function LookPanel({ replay, gallery, onGallery }: LookPanelProps) {
           }}
         >
           Browse all blades
+        </button>
+        <button
+          type="button"
+          data-help="surprise"
+          className={`${styles.all} ${styles.surprise}`}
+          title="Makes a blade by chance. Undo brings back the one you had"
+          onClick={() => {
+            surpriseMe();
+            replay();
+          }}
+        >
+          Surprise me
         </button>
       </section>
     </>

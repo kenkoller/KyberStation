@@ -9,7 +9,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { BladeLight } from '@/lib/blade/light';
 import { placeBlades, turnedTo, type Heading } from '@/lib/blade/saberLayout';
 import { topologyOf } from '@/lib/saberSetup';
-import { useAccessibilityStore } from '@/stores/accessibilityStore';
+import { sharpness, useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { BladeDemo, demoActions, type DemoAction } from './bladeDemo';
 
@@ -50,7 +50,7 @@ export function useBladeTryOut(design: BladeConfig, room: number, shape: Preset[
       const { heading, length } = blades[i]!;
       const ctx = canvas?.getContext('2d');
       if (!canvas || !ctx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = sharpness();
       const along = Math.round((length + MARGIN * 2) * dpr);
       const across = Math.round((thickness + MARGIN * 2) * dpr);
       const [w, h] = heading === 'up' || heading === 'down' ? [across, along] : [along, across];

@@ -3,6 +3,7 @@ import { BladeLight, lightAt, showLight, tipEdges, tipLength, tubeLight, type Bl
 import { COVER_COLORS, coverShape, FLAT_COVERS, FLAT_OUTLINES, flatEdges, pickCover, USUAL_FLAT, type CoverId, type FlatBlade } from '@/lib/blade/flatBlade';
 import { BLADE_TIPS, tubeReach } from '@/lib/blade/previewSaber';
 import { drawShell } from '@/lib/blade/shell';
+import { GRAPHICS } from '@/stores/accessibilityStore';
 import { ledBufferFrom } from '@/lib/blade/ledBuffer';
 import { createTestCanvas, installCanvasGlobals } from './rendererGoldenHash/setup';
 
@@ -108,6 +109,13 @@ describe('blade light', () => {
     expect(around(1)).toBeGreaterThan(around(0.4));
     expect(around(0.4)).toBeGreaterThan(0);
     expect(around(0)).toBe(0);
+  });
+
+  it('needs fewer spots for its glow on the lower graphics settings, and stays about as bright', () => {
+    const blue = strip(60, () => [20, 60, 255]);
+    const [high, low] = [draw(blue, 'camera'), draw(blue, 'camera', { haloSpots: GRAPHICS.low.glowSpots / 4 })];
+    expect(low.result!.halo.width).toBeLessThan(high.result!.halo.width);
+    expect(Math.abs(low.at(200, 35)[2]! - high.at(200, 35)[2]!)).toBeLessThan(12);
   });
 
   it('fades out before the edge of a small canvas', () => {

@@ -33,7 +33,9 @@ import type { Heading, PlacedBlade } from '../../../lib/blade/saberLayout';
 import type { HiltDesign } from '../../../lib/hilts';
 import { useSaberPicture } from '../../../hooks/useSaberPicture';
 import { usePreviewSaberStore } from '../../../stores/previewSaberStore';
-import { useAccessibilityStore } from '../../../stores/accessibilityStore';
+import { GRAPHICS, sharpness, useAccessibilityStore } from '../../../stores/accessibilityStore';
+import { useAnimationFrame } from '../../../hooks/useAnimationFrame';
+import { drawnPictures } from '../../../lib/drawnPictures';
 
 // ─── Phase 2C Interaction Helpers (exported for tests) ─
 
@@ -311,6 +313,7 @@ function SceneDriver({ engineRef, ledCount, onBladeClick, onBladeHold, onGrab }:
   useEffect(() => () => clearTimeout(press.current?.timer), []);
 
   useFrame(({ camera }, delta) => {
+    drawnPictures.count += 1;
     update(delta * 1000);
     const group = saber.current;
     if (!group) return;
@@ -355,6 +358,13 @@ function SceneDriver({ engineRef, ledCount, onBladeClick, onBladeHold, onGrab }:
   );
 }
 
+/** Draws `fps` pictures a second, for the lower graphics settings. */
+function SlowerPace({ fps }: { fps: number }) {
+  const invalidate = useThree((s) => s.invalidate);
+  useAnimationFrame(() => invalidate(), { maxFps: fps });
+  return null;
+}
+
 // ─── Public Component ─
 
 export interface BladeScene3DProps {
@@ -371,16 +381,20 @@ export function BladeScene3D({ engineRef, ledCount, className, onBladeClick, onB
   const reducedMotion = useAccessibilityStore((s) => s.reducedMotion);
   const reduceBloom = useAccessibilityStore((s) => s.reduceBloom);
   const graphicsQuality = useAccessibilityStore((s) => s.graphicsQuality);
+  const { fps } = GRAPHICS[graphicsQuality];
   const [hint, setHint] = useState(true);
 
   return (
     <div className={`relative h-full w-full cursor-grab active:cursor-grabbing ${className ?? ''}`}>
       <Canvas
         camera={{ fov: CAMERA_FOV, near: 0.01, far: 20 }}
+        dpr={sharpness()}
+        frameloop={fps ? 'demand' : 'always'}
         // The blade shader already fits its colors to the screen.
         gl={{ antialias: true, alpha: true, toneMapping: THREE.NoToneMapping }}
         style={{ background: 'transparent' }}
       >
+        {fps && <SlowerPace fps={fps} />}
         <SceneDriver engineRef={engineRef} ledCount={ledCount ?? designed} onBladeClick={onBladeClick} onBladeHold={onBladeHold} onGrab={() => setHint(false)} />
         <BladePostProcessing reducedMotion={reducedMotion} reduceBloom={reduceBloom} graphicsQuality={graphicsQuality} />
       </Canvas>

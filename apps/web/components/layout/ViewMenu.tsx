@@ -4,7 +4,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { BladeLookSwitch } from '@/components/shared/BladeLookSwitch';
 import { Popover } from '@/components/shared/Popover';
 import { Tick } from '@/components/editor/hardware/parts';
-import { useAccessibilityStore } from '@/stores/accessibilityStore';
+import { useAccessibilityStore, type GraphicsQuality } from '@/stores/accessibilityStore';
+import { drawnPictures } from '@/lib/drawnPictures';
 import { useUIStore } from '@/stores/uiStore';
 
 const heading = 'text-ui-xs font-semibold text-text-muted';
@@ -16,25 +17,28 @@ const Part = ({ title, children }: { title: string; children: ReactNode }) => (
   </section>
 );
 
-/** How many pictures a second the screen gets, counted while the menu is open. */
+/** How many pictures of the blade are drawn a second, counted while the menu is open. */
 function usePace(): number {
   const [pace, setPace] = useState(0);
   useEffect(() => {
-    let frame = 0;
+    let before = drawnPictures.count;
     let since = performance.now();
-    let id = requestAnimationFrame(function count(now) {
-      frame += 1;
-      if (now - since >= 500) {
-        setPace(Math.round((frame * 1000) / (now - since)));
-        frame = 0;
-        since = now;
-      }
-      id = requestAnimationFrame(count);
-    });
-    return () => cancelAnimationFrame(id);
+    const timer = setInterval(() => {
+      const now = performance.now();
+      setPace(Math.round(((drawnPictures.count - before) * 1000) / (now - since)));
+      before = drawnPictures.count;
+      since = now;
+    }, 1000);
+    return () => clearInterval(timer);
   }, []);
   return pace;
 }
+
+const LEVELS: Record<GraphicsQuality, string> = {
+  high: 'As sharp and as smooth as your screen.',
+  medium: 'A little softer, 30 pictures a second. About half the work.',
+  low: 'Softer, 20 pictures a second, and no glow in 3D. For old computers.',
+};
 
 function Graphics() {
   const quality = useAccessibilityStore((s) => s.graphicsQuality);
@@ -57,8 +61,8 @@ function Graphics() {
         ))}
       </div>
       <p className="text-ui-xs text-text-muted">
-        Lower is easier on your computer. It only changes this screen, not your saber.{' '}
-        {pace > 0 && <>Now <span className="font-mono tabular-nums">{pace}</span> pictures a second.</>}
+        {LEVELS[quality]}{' '}
+        {pace > 0 && <>Now <span className="font-mono tabular-nums">{pace}</span> a second.</>}
       </p>
     </Part>
   );

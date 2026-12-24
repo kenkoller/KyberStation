@@ -332,7 +332,7 @@ describe('the design', () => {
     act(() => { vi.advanceTimersByTime(400); });
     act(() => useBladeStore.getState().updateConfig({ ignitionSteps: [] }));
     act(() => { vi.advanceTimersByTime(400); });
-    expect(useHistoryStore.getState().undoLabel).toBe('Changed ignition steps');
+    expect(useHistoryStore.getState().undoLabel).toBe('Changed the ignition steps');
     const before = JSON.stringify(useHistoryStore.getState().undo());
     expect(before).toContain(JSON.stringify(design.ignitionSteps));
   });

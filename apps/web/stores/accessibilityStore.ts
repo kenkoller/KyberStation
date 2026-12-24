@@ -19,26 +19,28 @@ export type ColorblindMode = 'none' | 'deuteranopia' | 'protanopia' | 'tritanopi
  */
 export type DensityMode = 'ssl' | 'ableton' | 'mutable';
 
-/**
- * Graphics quality preset (W3 2026-04-22). Drives the global FPS cap
- * threaded through useAnimationFrame and future quality flags
- * (bloom on/off, Crystal renderer on/off, diffusion sample count).
- *
- *   high   — no cap (subject to reducedMotion a11y throttle); all
- *            effects on. Default on desktop.
- *   medium — 45fps cap; effects on. Honors the AppPerfStrip "Drop
- *            to Medium" hover action.
- *   low    — 30fps cap; heavy canvases (Three.js Crystal, bloom
- *            layers) suppressed downstream. Honors "Drop to Low GFX".
- */
+/** How much work the picture of the blade may be. It never changes a design or an export. */
 export type GraphicsQuality = 'high' | 'medium' | 'low';
 
-/** Per-tier animation-frame cap. `undefined` = uncapped. */
-export const GRAPHICS_FPS_CAP: Record<GraphicsQuality, number | undefined> = {
-  high: undefined,
-  medium: 45,
-  low: 30,
+export const GRAPHICS: Record<GraphicsQuality, {
+  /** Pictures a second at most. Left out: as many as the screen shows. */
+  fps?: number;
+  /** Dots drawn for each point of the page, at most what the screen has. */
+  sharpness: number;
+  /** Spots the glow is worked out for. It is soft, so few are enough. */
+  glowSpots: number;
+}> = {
+  high: { sharpness: 2, glowSpots: 40000 },
+  medium: { fps: 30, sharpness: 1.5, glowSpots: 20000 },
+  low: { fps: 20, sharpness: 1, glowSpots: 10000 },
 };
+
+/** Dots to draw for each point of the page, with the user's graphics setting. */
+export const sharpness = (): number =>
+  Math.min(window.devicePixelRatio || 1, GRAPHICS[useAccessibilityStore.getState().graphicsQuality].sharpness);
+
+export const glowSpots = (): number => GRAPHICS[useAccessibilityStore.getState().graphicsQuality].glowSpots;
+
 
 /**
  * Auto-release config for sustained effects (Lockup, Drag, Melt,

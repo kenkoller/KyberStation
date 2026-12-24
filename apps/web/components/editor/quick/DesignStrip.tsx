@@ -8,7 +8,8 @@
 import type { ReactNode } from 'react';
 import type { RGB } from '@kyberstation/engine';
 import { DesignSourceBar } from '@/components/editor/live-code/DesignSourceBar';
-import { useSurpriseMe } from '@/components/editor/Randomizer';
+import { Randomizer } from '@/components/editor/Randomizer';
+import { surpriseMe } from '@/lib/surprise';
 import { QuickSliders } from '@/components/editor/tuning/QuickSliders';
 import { lazyPart } from '@/components/shared/lazyPart';
 import { MiniGalleryPicker } from '@/components/shared/MiniGalleryPicker';
@@ -181,7 +182,6 @@ function TuningPart() {
 export function DesignStrip() {
   const driven = useBladeStore((s) => Boolean(s.config.importedRawCode));
   const proffie = useBoardProfile().boardId.startsWith('proffie');
-  const { surprise } = useSurpriseMe();
   // Code drives the blade, so these would do nothing.
   if (driven) return <DesignSourceBar />;
   return (
@@ -198,13 +198,24 @@ export function DesignStrip() {
       )}
       <button
         type="button"
-        onClick={surprise}
+        onClick={() => surpriseMe()}
         title="Make a new random blade. Undo brings the last one back."
         data-help="surprise"
-        className="ml-1 min-h-[32px] shrink-0 rounded-interactive border border-accent-border bg-accent-dim px-3 text-ui-sm font-medium text-accent transition-colors hover:border-accent"
+        className="ml-1 min-h-[32px] shrink-0 rounded-l-interactive border border-accent-border bg-accent-dim px-3 text-ui-sm font-medium text-accent transition-colors hover:border-accent"
       >
         Surprise Me
       </button>
+      <Popover
+        label="Surprise Me"
+        help="randomizer"
+        title="Pick a theme, keep parts of this blade, or see six at once"
+        width={420}
+        wrapperClassName="!flex-none"
+        className="min-h-[32px] rounded-r-interactive border border-l-0 border-accent-border bg-accent-dim px-2 text-ui-sm text-accent transition-colors hover:border-accent"
+        button={<><span className="sr-only">Surprise Me options</span><span aria-hidden="true">▾</span></>}
+      >
+        <Randomizer />
+      </Popover>
     </div>
   );
 }

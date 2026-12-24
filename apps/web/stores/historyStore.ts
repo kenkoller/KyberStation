@@ -7,6 +7,8 @@ export interface HistoryEntry {
   label: string;
   /** Deep-cloned blade config snapshot */
   snapshot: BladeConfig;
+  /** Another blade was opened here, so Reset goes back to it. */
+  opened?: boolean;
 }
 
 export interface HistoryStore {
@@ -25,7 +27,7 @@ export interface HistoryStore {
    * Clears the future (redo) stack — standard linear undo behavior.
    * Drops the oldest entry when maxHistory is exceeded.
    */
-  pushState(label: string, snapshot: BladeConfig): void;
+  pushState(label: string, snapshot: BladeConfig, opened?: boolean): void;
 
   /**
    * Undo: moves current top-of-past to future and returns the entry
@@ -40,14 +42,33 @@ export interface HistoryStore {
    */
   redo(): HistoryEntry | null;
 
+  /** Go to any step: 0 is the oldest, and the undone ones follow the current one. */
+  goTo(at: number): HistoryEntry | null;
+
   /** Wipe both stacks (e.g. on full project reset) */
   clearHistory(): void;
 }
 
+/** The step where the blade that is open now was opened. */
+export function openedStep(past: readonly HistoryEntry[]): HistoryEntry | undefined {
+  for (let i = past.length - 1; i > 0; i--) if (past[i]!.opened) return past[i];
+  return past[0];
+}
+
+const stacks = (past: HistoryEntry[], future: HistoryEntry[]) => ({
+  past,
+  future,
+  canUndo: past.length > 1,
+  canRedo: future.length > 0,
+  // The step that Undo takes back is the last one.
+  undoLabel: past.length > 1 ? past[past.length - 1]!.label : null,
+  redoLabel: future[0]?.label ?? null,
+});
+
 export const useHistoryStore = create<HistoryStore>((set, get) => ({
   past: [],
   future: [],
-  maxHistory: 50,
+  maxHistory: 100,
 
   // ── Derived state ─────────────────────────────────────────────────────────
   // These are kept as store fields so Zustand subscribers can react to them.
@@ -59,80 +80,31 @@ export const useHistoryStore = create<HistoryStore>((set, get) => ({
 
   // ── Actions ───────────────────────────────────────────────────────────────
 
-  pushState(label, snapshot) {
+  pushState(label, snapshot, opened) {
     set((state) => {
       const entry: HistoryEntry = {
         timestamp: Date.now(),
         label,
         snapshot: structuredClone(snapshot) as BladeConfig,
+        ...(opened && { opened }),
       };
-
-      // Drop oldest entries when limit is exceeded (keep maxHistory - 1 to
-      // make room for the new entry).
-      const trimmed = state.past.slice(-(state.maxHistory - 1));
-      const past = [...trimmed, entry];
-
-      return {
-        past,
-        // Clear redo stack — new action invalidates forward history
-        future: [],
-        canUndo: past.length > 1,
-        canRedo: false,
-        // The entry that would be undone is the one we just pushed (top of past)
-        undoLabel: past.length > 1 ? past[past.length - 1].label : null,
-        redoLabel: null,
-      };
+      const past = [...state.past, entry];
+      // The oldest goes, but not the blade that was opened: Reset needs it.
+      while (past.length > state.maxHistory) past.splice(past.indexOf(openedStep(past)!) === 0 ? 1 : 0, 1);
+      // A new action takes the place of what was undone.
+      return stacks(past, []);
     });
   },
 
-  undo() {
-    const state = get();
-    if (state.past.length <= 1) return null;
-
-    // The last entry in past is the current state — pop it off.
-    const current = state.past[state.past.length - 1];
-    const newPast = state.past.slice(0, -1);
-    const target = newPast[newPast.length - 1]; // entry to restore
-
-    set({
-      past: newPast,
-      future: [current, ...state.future],
-      canUndo: newPast.length > 1,
-      canRedo: true,
-      undoLabel: newPast.length > 1 ? newPast[newPast.length - 1].label : null,
-      redoLabel: current.label,
-    });
-
-    return target;
+  goTo(at) {
+    const { past, future } = get();
+    const all = [...past, ...future];
+    if (at < 0 || at >= all.length || at === past.length - 1) return null;
+    set(stacks(all.slice(0, at + 1), all.slice(at + 1)));
+    return all[at]!;
   },
 
-  redo() {
-    const state = get();
-    if (state.future.length === 0) return null;
-
-    const [next, ...remaining] = state.future;
-    const newPast = [...state.past, next];
-
-    set({
-      past: newPast,
-      future: remaining,
-      canUndo: newPast.length > 1,
-      canRedo: remaining.length > 0,
-      undoLabel: next.label,
-      redoLabel: remaining.length > 0 ? remaining[0].label : null,
-    });
-
-    return next;
-  },
-
-  clearHistory() {
-    set({
-      past: [],
-      future: [],
-      canUndo: false,
-      canRedo: false,
-      undoLabel: null,
-      redoLabel: null,
-    });
-  },
+  undo: () => get().goTo(get().past.length - 2),
+  redo: () => get().goTo(get().past.length),
+  clearHistory: () => set(stacks([], [])),
 }));

@@ -11,6 +11,7 @@ import { EditorLevelSwitch } from '@/components/shared/EditorLevelSwitch';
 import { useOpened } from '@/components/shared/lazyPart';
 import { SaberPanel, SaberWizard, ShareDialog } from '@/components/shared/lazyParts';
 import { HelpSwitch } from '@/components/shared/HelpSwitch';
+import { HistoryMenu } from '@/components/shared/HistoryMenu';
 import { ThemeButton } from '@/components/shared/ThemeButton';
 import type { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useBladeControls } from '@/hooks/useBladeControls';
@@ -124,9 +125,15 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
           <ThemeButton />
           <HelpSwitch />
         </div>
-        <button type="button" className={styles.undo} disabled={!canUndo} onClick={undo}>
-          Undo
-        </button>
+        <div className={styles.undo}>
+          <button type="button" disabled={!canUndo} onClick={undo}>
+            Undo
+          </button>
+          <HistoryMenu className={styles.steps}>
+            <span className="sr-only">Reset, and all steps</span>
+            <span aria-hidden="true">▾</span>
+          </HistoryMenu>
+        </div>
         <button type="button" title="Send this blade as a link or a file, or open one someone sent" data-help="share" onClick={() => setSharing(true)}>
           Share
         </button>

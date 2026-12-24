@@ -19,6 +19,9 @@ export interface HelpTopic {
 const HELP_TOPICS = {
   // ─── The top bar ───
   help: { name: 'Help', text: 'Shows what everything is for. Point at something, or tap it, and read. Press Help again or Escape to go back to designing.' },
+  history: { name: 'History', text: 'Every step you took, the newest first. Press one to go straight to it, back or forward. Reset is here too.' },
+  reset: { name: 'Reset', text: 'Goes back to the blade as you opened it, or to a plain one to start again. Your saber’s settings stay, and Undo brings your design back.' },
+  'history-steps': { name: 'Steps', text: 'What you changed, the newest first. Press a step to see the blade as it was then. The later steps stay in the list until you change something.' },
   undo: { name: 'Undo', text: 'Takes back your last change. Press it again to go back further. It also brings back your blade after you opened another one. Key: ⌘Z on a Mac, Ctrl+Z elsewhere.' },
   redo: { name: 'Redo', text: 'Puts back what Undo took away. It works until you change something else. Key: ⇧⌘Z on a Mac, Ctrl+Shift+Z elsewhere.' },
   save: { name: 'Save', text: 'Keeps this blade in My blades, with a name you choose. Save before you try something very different. My blades are kept in this browser only, so back them up in the gallery now and then.' },
@@ -132,7 +135,7 @@ const HELP_TOPICS = {
   filter: { text: 'Type a few letters to make the list shorter.' },
   randomizer: { text: 'Makes random designs from the colors and styles of a theme you pick. You can keep the parts you like as they are.' },
   'random-theme': { text: 'Random designs take their colors and styles from this theme.' },
-  'random-keep': { text: 'Closed means a random design leaves this part as it is. Handy when you found the color but not yet the rest.' },
+  'random-keep': { text: 'A random design leaves these parts as they are. Handy when you found the color but not yet the rest.' },
   'random-small': { text: 'Changes two to four things a little, such as a color or a time. Press it again and again until you like it.' },
   'random-six': { text: 'Makes six random designs to pick from. Your own stays until you take one.' },
   'color-channel': { text: 'Which color you are changing: the blade’s own, or the one of an effect such as a clash.' },
