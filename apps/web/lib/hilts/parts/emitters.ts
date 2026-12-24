@@ -14,10 +14,10 @@ export const EMITTERS = [
     tube(3, 15), bead(5, 17.8), tube(3, 15), bead(4, 16.8, { on: 'accent' }), cove(9, 15, 14), bead(3, 15.6), tube(11, 14.4),
     groove(13), bead(4, 16.4), tube(8, 15),
   ]),
-  part('emitter', 'curved-emitter', 'Leaning vents', 'standard', [
+  part('emitter', 'curved-emitter', 'Short slim vents', 'standard', [
     tube(3, 16.6), taper(3, 16.4, 15), cut(16, 15, { kind: 'slots', count: 9, width: 3.4 }), groove(13.6), tube(9, 15), bead(3.6, 16.2, { on: 'accent' }), tube(13, 15),
   ]),
-  part('emitter', 'vented-emitter', 'Rough vents, wide base', ['standard', 'wide'], [
+  part('emitter', 'vented-emitter', 'Two rows of vents, wide base', ['standard', 'wide'], [
     tube(4, 15.6), groove(13.8), tube(3, 15), cut(20, 15, { kind: 'slots', count: 9, rows: 2, width: 3.6 }), tube(3, 15), taper(7, 15, 18), tube(4, 18), groove(16), tube(8, 18),
   ]),
   part('emitter', 'flat-top', 'Flat top with a steel rim', 'standard', [

@@ -77,13 +77,16 @@ class Drafter {
   private bottom = 0;
   /** Worth drawing what is about a unit in size. */
   private fine: boolean;
+  /** So small that every line would only add noise. */
+  private tiny: boolean;
   /** The thinnest line that still shows. */
   private hair: number;
   private wide: number;
 
   constructor(private design: HiltDesign, private hilt: ComposedHilt, private px: number, private accent?: string) {
     this.fine = px >= 0.6;
-    this.hair = Math.max(0.6, 0.75 / px);
+    this.tiny = px < 0.34;
+    this.hair = Math.min(2.2, Math.max(0.6, 0.75 / px));
     this.wide = hilt.widthFactor;
   }
 
@@ -153,7 +156,9 @@ class Drafter {
         this.section({ h: h * 0.72, r: s.r, on: s.on }, p);
         this.section({ h: h * 0.28, r: s.r - ribs.depth, on: s.on === 'dark' ? 'accent' : 'dark' }, p);
       } else {
-        this.section({ h, r: s.r, on: s.on }, p);
+        // A little longer than it is, so no gap opens on the outside of the curve.
+        this.section({ h: h + 1.4, r: s.r, on: s.on }, p);
+        this.now.at -= 1.4;
       }
     }
   }
@@ -170,13 +175,16 @@ class Drafter {
 
     if (s.cut?.kind === 'ribs') this.ribs(s.cut.every, s.cut.depth, s, y, r, fill);
     else out.body(fill, Math.max(r, r2), shape);
-    if (s.form) out.over.push({ d: shape, fill: this.overlay(s.form === 'bead' ? 'round' : 'hollow') });
+    if (s.form) out.over.push({ d: shape, fill: this.overlay(FORM[s.form]) });
     else if (Math.abs(r2 - r) > 0.2) out.tone(r2 < r ? 'facingDown' : 'facingUp', shape);
     if (s.cut) this.texture(s, y, r, p);
     if (fine && s.h > 3 && this.marked.get(fill) === 'worn') this.wear(s.h, y, Math.min(r, r2), p.y + y);
 
     const step = last ? last.r - r : 0;
-    if (last && step > 0.3) {
+    if (this.tiny) {
+      // The outline and the metals tell a hilt this small apart.
+      if (last && last.part !== p) out.tone('seam', band(Math.min(r, last.r), y, hair));
+    } else if (last && step > 0.3) {
       out.over.push({ d: band(r, y, Math.min(s.h, 1.4 + step * 1.3, 8)), fill: this.overlay('under') });
       if (y > 0) out.tone('seam', band(last.r, y - hair * 0.7, hair * 0.7));
     } else if (last && step < -0.3) {
@@ -348,6 +356,7 @@ class Drafter {
   // ─── Fittings ───
 
   private fitting(f: Fitting, p: PartPlacement, y: number) {
+    if (this.tiny && (f.kind === 'loop' || f.kind === 'knob')) return;
     const out = this.now;
     const r = this.radiusAt(p, f.at);
     switch (f.kind) {
@@ -444,6 +453,8 @@ class Drafter {
   }
 }
 
+const FORM = { bead: 'round', cove: 'hollow', dome: 'end' } as const;
+
 function outline(s: Section, y: number, r: number, r2: number): string {
   const end = n(y + s.h);
   if (s.form === 'bead') {
@@ -454,6 +465,10 @@ function outline(s: Section, y: number, r: number, r2: number): string {
   if (s.form === 'cove') {
     const waist = Math.min(r, r2) - Math.min(s.h * 0.35, 5);
     return `M${n(-r)} ${n(y)}H${n(r)}Q${n(waist)} ${n(y + s.h / 2)} ${n(r2)} ${end}H${n(-r2)}Q${n(-waist)} ${n(y + s.h / 2)} ${n(-r)} ${n(y)}z`;
+  }
+  if (s.form === 'dome') {
+    const [side, near] = [n(y + s.h * 0.55), r2 + (r - r2) * 0.6];
+    return `M${n(-r)} ${n(y)}H${n(r)}C${n(r)} ${side} ${n(near)} ${end} ${n(r2)} ${end}H${n(-r2)}C${n(-near)} ${end} ${n(-r)} ${side} ${n(-r)} ${n(y)}z`;
   }
   return polygon([[-r, y], [r, y], [r2, y + s.h], [-r2, y + s.h]]);
 }

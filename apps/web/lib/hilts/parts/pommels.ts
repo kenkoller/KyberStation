@@ -1,4 +1,4 @@
-import { bead, cove, cut, groove, part, taper, tube } from '../shape';
+import { bead, cove, cut, dome, groove, part, taper, tube } from '../shape';
 
 /** The other end. */
 export const POMMELS = [
@@ -12,10 +12,10 @@ export const POMMELS = [
     tube(4, 15), bead(6, 16.6), cove(10, 15, 11), bead(4, 13.4, { on: 'accent' }), tube(3, 11), bead(9, 14.6), tube(3, 9),
   ]),
   part('pommel', 'curved-pommel', 'Rounded end', 'standard', [
-    tube(4, 15), bead(4, 16, { on: 'accent' }), tube(14, 14.8), taper(6, 14.8, 13), taper(5, 13, 9.4), taper(3, 9.4, 5),
+    tube(4, 15), bead(4, 16, { on: 'accent' }), tube(14, 14.8), dome(14, 14.8, 4),
   ]),
   part('pommel', 'sage-pommel', 'Slim, rounded', 'narrow', [
-    tube(4, 12), bead(3.4, 13, { on: 'accent' }), tube(10, 12), taper(6, 12, 9.6), taper(4, 9.6, 5.4),
+    tube(4, 12), bead(3.4, 13, { on: 'accent' }), tube(9, 12), dome(11, 12, 4),
   ]),
   part('pommel', 'pointed-pommel', 'Slim, pointed', 'narrow', [
     tube(5, 12), groove(10.8), bead(4, 13), taper(16, 12, 6.4), bead(4, 7.4, { on: 'accent' }), taper(8, 5, 2),
@@ -24,7 +24,7 @@ export const POMMELS = [
     tube(5, 15), groove(13.2), tube(7, 16.6), groove(14), tube(7, 16.6), groove(14), tube(7, 16.6), taper(3, 16.4, 14.6),
   ], [{ kind: 'screw', at: 10, angle: -30 }, { kind: 'screw', at: 10, angle: 30 }]),
   part('pommel', 'windu-pommel', 'Steel bullet', 'standard', [
-    tube(5, 15), tube(5, 16, { on: 'bright' }), tube(8, 14.8), bead(4, 15.8, { on: 'bright' }), taper(8, 14.6, 12, { on: 'bright' }), taper(5, 12, 7.4, { on: 'bright' }),
+    tube(5, 15), tube(5, 16, { on: 'bright' }), tube(8, 14.8), bead(4, 15.8, { on: 'bright' }), dome(13, 14.6, 5, { on: 'bright' }),
   ]),
   part('pommel', 'inquisitor-mount', 'Wide disk', 'standard', [
     tube(5, 15), groove(13), bead(8, 20), tube(4, 13.4, { on: 'dark' }), bead(6, 17.4),
@@ -36,7 +36,7 @@ export const POMMELS = [
     tube(6, 15), tube(6, 16.2), tube(8, 14.4), tube(4, 15.6, { on: 'accent' }), tube(6, 13), taper(4, 13, 9),
   ]),
   part('pommel', 'dooku-canon-pommel', 'Heavy hook end', 'standard', [
-    tube(5, 14.6), bead(4, 16.4, { on: 'accent' }), { h: 24, r: 14.4, on: 'body', bend: -9 }, bead(5, 15.6, { on: 'accent' }), taper(6, 14, 10.4), taper(3, 10.4, 6),
+    tube(5, 14.6), bead(4, 16.4, { on: 'accent' }), { h: 24, r: 14.4, on: 'body', bend: -9 }, bead(5, 15.6, { on: 'accent' }), dome(9, 14, 5),
   ]),
   part('pommel', 'ventress-pommel', 'Claw end', 'standard', [
     tube(4, 15), bead(4, 16, { on: 'accent' }), cut(16, 14.4, { kind: 'flutes', count: 12 }), taper(8, 14.4, 8), taper(4, 8, 4),

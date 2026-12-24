@@ -500,6 +500,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
           { name: 'Battery', text: 'For the running time and the warning about power.' },
         ],
       },
+      { id: 'hilts', title: 'Hilt', text: ['In Advanced, under Your saber, Hilt. Pick a hilt for the preview or build your own: swap its parts, add rings and a crystal chamber, and choose the metal, the colors and the size. Your own hilts are saved in this browser. A saber keeps the hilt you gave it, also when you save the saber as a file.', 'The hilt is only a picture, so it isn’t in config.h or on the SD card.'] },
       { id: 'saber-profiles', title: 'Saber Profiles', text: ['A profile holds one saber: its board, its sound font and its list of presets. Make one per saber with New Saber. Add the open design puts what you see on the blade in the list, and Add a ready-made set adds several blades at once. Add to saber, at the bottom of the editor, does the same as Add the open design. Change the order by dragging, or with Alt and the arrow keys.', 'config.h, the ZIP and the SD card are made from this list.'] },
       { title: 'What we have tested', text: ['Firmware made here works on the 89sabers V3.9 and V3.9-BT, one of each. A plain Proffieboard has not been tried yet. The code for it does compile.'], links: [{ label: 'Tested sabers', href: HARDWARE_URL }] },
     ],

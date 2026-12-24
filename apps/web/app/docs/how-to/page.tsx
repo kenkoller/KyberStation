@@ -22,6 +22,7 @@ const CONTENTS = [
   { id: 'buttons', title: 'Choose what the buttons do' },
   { id: 'phone', title: 'Swing my phone like a saber' },
   { id: 'sabers', title: 'Keep my sabers apart' },
+  { id: 'hilt', title: 'Build a hilt that looks like mine' },
   { id: 'fits', title: 'Check that it fits on my saber' },
 ];
 
@@ -337,6 +338,31 @@ export default function HowToPage() {
         </ol>
         <p>
           The button with the name of your saber, at the bottom left of the editor, switches between them.
+        </p>
+      </GuideSection>
+
+      <GuideSection id="hilt" title="Build a hilt that looks like mine">
+        <p>
+          The hilt is a picture for the preview. Your saber gets none of it, so try anything you like.
+        </p>
+        <ol>
+          <li>
+            Open <strong>Hilt</strong>, under Your saber. Pick the hilt that comes closest to yours, and press{' '}
+            <strong>Change this hilt</strong>. You get a copy to work on.
+          </li>
+          <li>
+            Open a part in the list to swap it for another one, or give it a finish of its own. The arrows move a part closer
+            to the blade or further away.
+          </li>
+          <li>
+            Choose the metal, the colors and the size on the right. <strong>Add a crystal chamber</strong> puts in a
+            window with a crystal that glows.
+          </li>
+          <li>Give it a name. It is saved as you go.</li>
+        </ol>
+        <p>
+          The hilt belongs to the saber you are working on, and each saber can have its own. When you save a saber as a file,
+          its hilt goes along.
         </p>
       </GuideSection>
 
