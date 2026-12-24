@@ -52,11 +52,11 @@ const FAQ: FAQEntry[] = [
     answer: (
       <>
         <p>
-          To <em>design</em>: no. KyberStation runs in any modern
-          desktop browser.
+          To <em>design</em>: no. KyberStation runs in the browser. We
+          test it in Chrome and Brave.
         </p>
         <p>
-          To <em>flash</em> a real saber: yes. You&apos;ll need{' '}
+          To put your own firmware on a saber: yes. You&apos;ll need{' '}
           <code>arduino-cli</code>, the Proffieboard board manager, and
           <code> dfu-util</code>. Full setup is documented in the{' '}
           <a
@@ -107,8 +107,9 @@ const FAQ: FAQEntry[] = [
     answer: (
       <>
         <p>
-          Because nobody has confirmed it on a real saber yet. It is
-          tested only against a simulated board.
+          Because nobody has confirmed it on a real saber yet. Our tests
+          use a simulated board, and it has a known problem finishing on
+          real ones.
         </p>
         <p>
           It asks you to confirm three things before it starts, a
@@ -134,12 +135,15 @@ const FAQ: FAQEntry[] = [
     answer: (
       <>
         <p>
-          Safari on a Mac works for designing and exporting. The glow of
-          the blade can look slightly different than in Chrome.
+          Probably, but we haven&apos;t checked. We test in Chrome and Brave.
+          Designing and exporting don&apos;t need anything special, so
+          Safari and Firefox should work too. If something looks wrong
+          there, please tell us.
         </p>
         <p>
-          On an iPhone or iPad you can design, save and share blades.
-          Copying to an SD card or flashing a saber needs a computer.
+          Phones and tablets get a smaller editor to design, save and
+          share blades. Copying to an SD card or installing from the
+          browser needs Chrome or Edge on a computer.
         </p>
       </>
     ),
@@ -156,10 +160,9 @@ const FAQ: FAQEntry[] = [
           project, the Proffieboard project, or any saber vendor.
         </p>
         <p>
-          ProffieOS template reference material is GPL-3.0 and ships as
-          an aggregate work under those terms. KyberStation source is
-          MIT-licensed. &ldquo;Lightsaber&rdquo; is a registered
-          trademark of Lucasfilm Ltd.
+          KyberStation source is MIT-licensed. ProffieOS is a separate
+          project under the GPL-3.0, and so is firmware you build with it.
+          &ldquo;Lightsaber&rdquo; is a registered trademark of Lucasfilm Ltd.
         </p>
       </>
     ),
@@ -171,10 +174,9 @@ const FAQ: FAQEntry[] = [
       <>
         <p>
           In your browser. KyberStation has no backend, no login, and
-          no analytics. Saved presets, profiles, and card queues
-          persist in IndexedDB. Layout and theme preferences live in{' '}
-          <code>localStorage</code>. Sound fonts you import stay on
-          your machine.
+          no analytics. Your blades, sabers and settings are kept by
+          the browser on this device, so clearing the site data deletes
+          them. Sound fonts you import stay on your machine.
         </p>
         <p>
           The only network calls the app makes are static asset loads
@@ -191,14 +193,14 @@ const FAQ: FAQEntry[] = [
     answer: (
       <>
         <p>
-          Yes. Every design fits in a <em>Kyber Code</em>, a short piece of
-          text at the end of a link. Press Share at the top of the editor
+          Yes. Every design fits in a <em>Kyber Code</em>, a piece of text
+          at the end of a link. Press Share at the top of the editor
           and the link is on your clipboard. Whoever opens it sees your
           exact design.
         </p>
         <p>
-          Most codes are 18 to 130 characters long. Nothing is uploaded:
-          the design itself is in the link.
+          Most codes are a few hundred characters long. Nothing is
+          uploaded: the design itself is in the link.
         </p>
       </>
     ),
@@ -211,8 +213,9 @@ const FAQ: FAQEntry[] = [
         <p>
           KyberStation auto-detects the standard Proffie and CFX font
           folder layouts. Use the file picker in the AUDIO section to
-          point the app at your local font library; events get
-          recognized across 12 modern Proffie sound categories.
+          point the app at your local font library. It recognizes hums,
+          swings, clashes, blasts, lockups and the other usual sounds by
+          their file names.
         </p>
         <p>
           The SmoothSwing engine simulates V1 + V2 hum/swing crossfades
@@ -297,9 +300,8 @@ const FAQ: FAQEntry[] = [
       <>
         <p>
           Yes. MIT-licensed source, no ads, no paywalls, no telemetry,
-          no &ldquo;pro tier.&rdquo; Use it, fork it, mod it; the only
-          ask is that you respect the GPL-3.0 boundary on the bundled
-          ProffieOS reference material.
+          no &ldquo;pro tier.&rdquo; Use it, fork it, mod it. Firmware
+          you build with ProffieOS falls under its license, the GPL-3.0.
         </p>
       </>
     ),

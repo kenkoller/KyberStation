@@ -1,3 +1,5 @@
+import { COUNTS } from '@/lib/marketing/counts';
+
 interface ValueCellProps {
   index: string;
   title: string;
@@ -32,13 +34,13 @@ export function LandingValueStrip() {
       <div className="max-w-6xl mx-auto px-6 md:px-8 grid lg:grid-cols-3 gap-10 lg:gap-16">
         <ValueCell
           index="01 / DESIGN"
-          title="WYSIWYG, not config editing"
-          detail="57 blade styles, 19 ignitions, and over 50 looks for clashes, blasts, lockups and swings. Click the blade to place spatial effects. Every style exports as ProffieOS code."
+          title="See it, don't type it"
+          detail={`${COUNTS.styles} blade styles, ${COUNTS.ignitions} ignitions, and ${COUNTS.effectLooks} looks for clashes, blasts, lockups and swings. Click the blade to place an effect. Every style exports as ProffieOS code.`}
         />
         <ValueCell
           index="02 / SIMULATE"
-          title="Motion, audio, and real diffusion"
-          detail="Swing, tilt and twist the blade on screen, with the sounds of your own font. The preview runs the saber's own code and shows colors as real LEDs do."
+          title="Motion, sound and glow"
+          detail="Swing, tilt and twist the blade on screen, with the sounds of your own font. The preview runs the code you export. It is close, but a screen never looks quite like a real blade."
         />
         <ValueCell
           index="03 / EXPORT"

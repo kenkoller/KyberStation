@@ -366,7 +366,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
     id: 'layers-and-reactions',
     title: 'Layers, reactions and phases',
     parts: [
-      { text: ['All three are in Advanced and work on top of any style, in the preview and on the saber. They need new software on the saber: SD card presets leave them out.'] },
+      { text: ['All three are in Advanced and work on top of any style. They are made to run on the saber too, but have not been tried on one yet. They need new software on it: SD card presets leave them out.'] },
       {
         title: 'Layers',
         text: [`Up to ${MAX_LAYERS} colors or styles stacked on your blade style. Each has a place, soft edges and a strength.`],
@@ -411,7 +411,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
     id: 'parameters',
     title: 'Parameters',
     parts: [
-      { text: ['These sliders are in Advanced, in Quick Controls next to the blade. They work with every style, in the preview and on the saber, unless it says otherwise. They need new software on the saber: SD card presets leave them out.'] },
+      { text: ['These sliders are in Advanced, in Quick Controls next to the blade. They work with every style, unless it says otherwise. They are exported with your design, but most have not been tried on a saber yet. They need new software on it: SD card presets leave them out.'] },
       {
         title: 'Noise & Texture',
         text: ['Patches of shade that drift along the blade. Turn up Intensity (or Noise at the top) first.'],
@@ -635,7 +635,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         items: [
           { name: 'One LED', text: 'Up to 20 mA for each of red, green and blue, so 60 mA for full white.' },
           { name: 'A whole blade', text: '144 LEDs at full white ask for about 8.6 A. One pure color asks for a third of that.' },
-          { name: 'The board', text: 'A Proffieboard can give the blade about 5 A. Above that it can restart or get damaged.' },
+          { name: 'The board', text: 'The app warns you above 5 A. That is our own careful limit: the maker of the Proffieboard doesn’t name one.' },
           { name: 'The battery', text: 'Each battery also has its own limit. A basic 18650 gives about 10 A, a good one 15 A or more.' },
           { name: 'In the editor', text: 'Hardware shows the estimate for your blade. The bar at the bottom warns you when it is too much.' },
           { name: 'Battery time', text: 'Output, What it costs, plays a typical minute on your blade and works out the hours from it. It lists what it assumes.' },
@@ -751,7 +751,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       {
         text: [
           'Routing lets a signal, like swing speed, twist, sound or a clash, move a slider while the blade is lit. It is in Advanced, under Reactivity.',
-          'It works on a Proffieboard with firmware from KyberStation. SD card presets leave it out.',
+          'It is made for a Proffieboard with firmware from KyberStation, and has not been tried on a saber yet. SD card presets leave it out.',
         ],
         links: [
           { label: 'Guide: Go further', href: '/docs/advanced' },
@@ -804,7 +804,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       { title: 'I hear nothing', text: ['Turn the sound on with the button at the top or next to the blade. Browsers also wait for your first click before they play sound.'] },
       { title: 'The blade doesn’t move', text: ['Check that Pause is off and that the blade is on. If it still stands still, reload the page.'] },
       { title: 'An effect key does nothing', text: ['The blade must be on. Some effects exist only in the preview, and Hardware Preview leaves them out.'], links: [{ label: 'Which effects those are', href: '#effects' }] },
-      { title: 'A slider does nothing', text: ['Some sliders in Advanced aren’t finished.'], links: [{ label: 'Which ones work', href: '#parameters' }] },
+      { title: 'A slider does nothing', text: ['Some only do something together with another one: the noise sliders need Intensity, for example. And while your own or imported code drives the blade, the sliders don’t count. The page says so.'], links: [{ label: 'What each slider does', href: '#parameters' }] },
       { title: 'The colors look different on my saber', text: ['A screen and a blade never match exactly. The tube, the LEDs and the light in the room all change the color. If the colors look pale, try Color Boost on the SD card page.'] },
       { title: 'The blade is too short, or the tip is dark', text: ['The number of LEDs is not the same as in your blade. Change it under Setup, Hardware.'] },
       { title: 'My blades are gone', text: ['They are kept in one browser on one device. A private window, another browser or cleared site data starts empty. If you made a backup, bring it back with Import in the gallery.'] },

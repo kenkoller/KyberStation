@@ -3,6 +3,7 @@ import { MarketingHeader } from '@/components/marketing/MarketingHeader';
 import { MarketingFooter } from '@/components/marketing/MarketingFooter';
 import { ScrollReveal } from '@/components/marketing/ScrollReveal';
 import { ShowcaseGrid } from '@/components/marketing/ShowcaseGrid';
+import { COUNTS } from '@/lib/marketing/counts';
 import { pageMetadata } from '@/lib/marketing/pageMetadata';
 
 export const metadata = pageMetadata({
@@ -42,8 +43,7 @@ export default function ShowcasePage() {
               in the editor and make it your own.
             </p>
             <p className="font-sans text-[13px] mt-4 text-text-muted">
-              For the full preset library (~300 entries with filters and
-              search), open the{' '}
+              For all {COUNTS.presets} presets, with filters and search, open the{' '}
               <Link
                 href="/gallery"
                 className="underline decoration-dotted underline-offset-2 hover:text-accent transition-colors"

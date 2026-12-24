@@ -4,12 +4,13 @@ import { MarketingFooter } from '@/components/marketing/MarketingFooter';
 import { ScrollReveal } from '@/components/marketing/ScrollReveal';
 import { InlineCodePeek } from '@/components/marketing/InlineCodePeek';
 import { LiveBladePreview } from '@/components/marketing/LiveBladePreview';
+import { COUNTS } from '@/lib/marketing/counts';
 import { pageMetadata } from '@/lib/marketing/pageMetadata';
 
 export const metadata = pageMetadata({
   title: 'Features',
   description:
-    'What KyberStation does: 57 blade styles, over 50 looks for clashes, blasts, lockups and swings, sliders that follow your swing, code for ProffieOS, and more.',
+    `What KyberStation does: ${COUNTS.styles} blade styles, ${COUNTS.effectLooks} looks for clashes, blasts, lockups and swings, sliders that follow your swing, code for ProffieOS, and more.`,
   path: '/features',
 });
 
@@ -84,41 +85,41 @@ const PILLARS: Pillar[] = [
   {
     anchor: 'blade-styles',
     glyph: '◇',
-    title: '57 Blade Styles',
+    title: `${COUNTS.styles} Blade Styles`,
     intro:
-      'Every style exports as real ProffieOS code. Put layers over it and effects on top.',
+      'Every style exports as real ProffieOS code, a few as close matches. Put layers over it and effects on top.',
     bullets: [
       'Stable, Unstable, Fire, Plasma, Photon, Pulse, Gradient, Rotoscope',
       'Crystal Shatter, Aurora, Cinder, Prism, Gravity, Data Stream, Ember',
       'React to how you move: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat',
-      'New: Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon\'s Breath, Ghost, Light Painter',
+      'Also Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon\'s Breath, Ghost, Light Painter. All of these were tried on a real saber',
+      'New, and not tried on a saber yet: Two Spells, Fuel Gauge, Combo and Echo',
       'Automata, Helix, Candle, Shatter, Neutron, Darksaber',
-      'Exported as ProffieOS code, so your saber can play them',
     ],
     code: {
       caption: 'Part of the code of a steady blade',
       language: 'C++',
-      body: `StylePtr<InOutTrL<
-  TrWipe<300>,
-  TrWipeIn<500>,
-  Layers<
-    AudioFlicker<Rgb<15,105,245>, Rgb<255,255,255>>,
-    BlastL<White, 200, 100, EFFECT_BLAST>,
-    LockupTrL<...>
-  >
+      body: `StylePtr<Layers<
+  AudioFlicker<Rgb<0,0,255>, Mix<Int<16384>, Rgb<0,0,255>, White>>,
+  BlastL<Rgb<255,255,255>>,
+  SimpleClashL<Rgb<255,255,255>, 40>,
+  LockupTrL<AudioFlickerL<Rgb<255,200,80>>, TrInstant, TrFade<300>, SaberBase::LOCKUP_NORMAL>,
+  ...
+  InOutTrL<TrWipe<300>, TrWipeIn<500>>
 >>()`,
     },
   },
   {
     anchor: 'presets',
     glyph: '★',
-    title: '450+ Presets',
+    title: `${COUNTS.presets} Presets`,
     intro:
-      'Every Jedi, Sith, and Inquisitor across the canon era files plus 130+ cross-franchise sabers spanning LOTR, Marvel, DC, Zelda, Halo, Harry Potter, anime, and more. Click any card to drop into the editor and make it yours.',
+      'Well-known Star Wars sabers, sabers from other worlds, and our own ideas. Click any card to open it in the editor and make it yours.',
     bullets: [
-      '190+ Star Wars presets (prequel, OT, sequel, animated, legends, EU)',
-      '130+ pop-culture entries (LOTR, mythology, MCU, DC, Zelda, FF/KH, Halo, Harry Potter, anime)',
-      'Made for what a strip of LEDs can really show. Before you export, the editor tells you what your saber will get',
+      `${COUNTS.starWarsPresets} from Star Wars: the films, the series, and Legends`,
+      `${COUNTS.otherWorldPresets} from other worlds: LOTR, Marvel, DC, Zelda, Final Fantasy, Halo, Harry Potter, anime, myths`,
+      `${COUNTS.ownPresets} of our own. Most presets have only been seen on a screen`,
+      'Before you export, the editor tells you what your saber will get',
       'Filter by era, faction, color family, or continuity',
     ],
   },
@@ -130,7 +131,7 @@ const PILLARS: Pillar[] = [
       'Try every effect while the blade is lit, and choose where on the blade it lands.',
     bullets: [
       'Clash, Lockup, Blast, Drag, Melt, Stab, Lightning, Force',
-      'Over 50 looks to choose from, for swings too: Fracture, Shockwave, Frost, Ricochet, Build heat, Afterimage, Sonic boom, and more',
+      `${COUNTS.effectLooks} looks to choose from, for swings too: Fracture, Shockwave, Frost, Ricochet, Build heat, Afterimage, Sonic boom, and more. The new ones have not been tried on a saber yet`,
       'Two ignitions in one: another one when the saber points up',
       'Lockup, drag and melt stay on until you let go',
     ],
@@ -138,13 +139,14 @@ const PILLARS: Pillar[] = [
   {
     anchor: 'transitions',
     glyph: '↯',
-    title: '19 × 13 Transitions',
+    title: 'Ignitions and Retractions',
     intro:
-      'Nineteen ignition animations and thirteen retractions, freely mixed. See each one move before you pick it.',
+      `${COUNTS.ignitions} ways to turn the blade on and ${COUNTS.retractions} to turn it off, freely mixed. See each one move before you pick it.`,
     bullets: [
       'Ignitions: Standard, Scroll, Spark, Center, Wipe, Stutter, Glitch, Crackle, Fracture, Flash Fill, Pulse Wave, Drip Up, and more',
       'Retractions: Dissolve, Flicker Out, Unravel, Drain, Implode, Fade, and more',
-      'Set how long each one takes',
+      'Set how long each one takes, or build your own from steps',
+      'The newer ones, and the ones you build, have not been tried on a saber yet',
     ],
   },
   {
@@ -152,12 +154,13 @@ const PILLARS: Pillar[] = [
     glyph: '◈',
     title: 'Routing',
     intro:
-      'Let swing, sound, tilt, twist, battery, a clash or a blaster block move a slider while the blade is lit. The saber works it out itself, so the preview and the blade agree.',
+      'Let swing, sound, tilt, twist, battery, a clash or a blaster block move a slider while the blade is lit. The saber works it out itself. We build it with the real tools and compare it with ProffieOS on a computer, but have not tried it on a saber yet.',
     bullets: [
-      '18 sources and 24 sliders, plus the base color',
+      `${COUNTS.routeSources} sources and ${COUNTS.routeSliders} sliders, plus the base color`,
+      'For a Proffieboard, with firmware you build yourself',
       'Add, multiply, replace, or take the higher or lower one',
       'Write a formula with several sources. It says right away whether the saber can run it',
-      '11 recipes to start from, such as heartbeat, breathing and battery saver',
+      `${COUNTS.routeRecipes} recipes to start from, such as heartbeat, breathing and battery saver`,
     ],
     code: {
       caption: 'Swing moves the shimmer',
@@ -178,10 +181,11 @@ AlphaL<
     glyph: '∷',
     title: 'ProffieOS Code',
     intro:
-      'A whole config.h for ProffieOS 7, checked by compiling it with the same tools you would use.',
+      'A whole config.h for ProffieOS 7. We check our code by building it with ProffieOS 7.12 and the same tools you would use.',
     bullets: [
       'Readable code you can edit yourself',
-      'Compiles as it is in the Arduino IDE with the Proffieboard board manager',
+      'Works with the Arduino tools and the Proffieboard board manager',
+      'Firmware made with it has run on two 89sabers sabers. Other sabers are untested',
       'All your presets in one file',
       'Paste ProffieOS code you already have and see it move',
     ],
@@ -194,7 +198,7 @@ AlphaL<
       'Finds your Proffie and CFX sound fonts, plays them with the blade, and gives each preset its own.',
     bullets: [
       'Reads a folder on your computer in Chrome and Edge (Brave needs a setting turned on)',
-      'Swing sounds as the saber plays them (SmoothSwing V1 and V2)',
+      'Swing sounds worked out with the formulas ProffieOS uses (SmoothSwing V1 and V2)',
       'See the sound as a wave while the blade hums',
       'Change the font and hear it right away',
     ],
@@ -202,14 +206,14 @@ AlphaL<
   {
     anchor: 'cards',
     glyph: '◐',
-    title: 'Saber Card Snapshots',
+    title: 'Pictures to Share',
     intro:
-      'One-click 1200×675 share cards for posting your design. Five themes, four layouts, plus animated GIF export from the My Crystal panel.',
+      'A card with your blade on it, or an animated GIF. This part is still rough and normally off: turn it on under Experimental in the settings of the Advanced editor.',
     bullets: [
       'Themes: Deep Space, Imperial, Jedi, Light, Pure Black',
       'Layouts: Default, OG (Twitter), Instagram square, Story portrait',
-      'GIF variants: 1 s idle hum loop, 2.5 s ignition cycle (≤2 MB / ≤5 MB)',
-      'A QR code in the corner opens the design on any phone',
+      'GIFs of the blade at rest, turning on and off, or taking a hit',
+      'A QR code in the corner opens the design',
     ],
   },
   {
@@ -217,9 +221,9 @@ AlphaL<
     glyph: '✦',
     title: 'Kyber Code Sharing',
     intro:
-      'A whole design in a short link. Whoever opens it sees exactly what you made.',
+      'A whole design in one link. Whoever opens it gets the same design.',
     bullets: [
-      'Usually 18 to 130 characters',
+      'Usually a few hundred characters. Big designs make longer links',
       'Links you made earlier keep working',
       'Holds everything, routing included',
       'Nothing is uploaded: the design is in the link',

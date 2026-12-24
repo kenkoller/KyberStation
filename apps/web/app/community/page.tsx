@@ -88,14 +88,14 @@ const RECOGNITIONS: ReadonlyArray<Recognition> = [
   {
     name: 'ProffieOS',
     contribution:
-      'The firmware (GPL-3.0) that runs every design made here on a Proffieboard. KyberStation writes code for it and follows its source. Reference material from the project comes with the app as an aggregate work.',
+      'The firmware that runs these designs on a Proffieboard. KyberStation writes code for it and follows its source. ProffieOS is GPL-3.0, and so is firmware you build with it.',
     href: 'https://github.com/profezzorn/ProffieOS',
   },
   {
     name: 'Proffieboard',
     contribution:
       'The hardware platform this whole ecosystem is built around. The community that documents, sells, solders, and troubleshoots these boards did the hard work of making Neopixel sabers a thing ordinary hobbyists can actually build.',
-    href: 'https://fredrik.hubbe.net/lightsaber/proffieboard.html',
+    href: 'https://fredrik.hubbe.net/lightsaber/v6/',
   },
   {
     name: 'Fett263 prop file',

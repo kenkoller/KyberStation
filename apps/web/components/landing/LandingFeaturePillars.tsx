@@ -1,3 +1,5 @@
+import { COUNTS } from '@/lib/marketing/counts';
+
 interface PillarProps {
   glyph: string;
   title: string;
@@ -36,33 +38,33 @@ function Pillar({ glyph, title, description }: PillarProps) {
 const PILLARS: PillarProps[] = [
   {
     glyph: '◇',
-    title: '57 Blade Styles',
+    title: `${COUNTS.styles} Blade Styles`,
     description:
-      'Stable, Unstable, Fire, Plasma, Crystal Shatter, Aurora, Helix, Candle, and 49 more. Mix layers, stack effects, make something of your own.',
+      `Stable, Unstable, Fire, Plasma, Crystal Shatter, Aurora, Helix, Candle, and ${COUNTS.styles - 8} more. Mix layers, stack effects, make something of your own.`,
   },
   {
     glyph: '★',
-    title: '450+ Presets',
+    title: `${COUNTS.presets} Presets`,
     description:
-      'Every Jedi, Sith, Inquisitor, plus 130+ cross-franchise sabers (LOTR, Marvel, Zelda, Final Fantasy, anime). Drop in, then make it yours.',
+      `${COUNTS.starWarsPresets} from Star Wars, ${COUNTS.otherWorldPresets} from other worlds (LOTR, Marvel, Zelda, Final Fantasy, anime, myths) and ${COUNTS.ownPresets} of our own. Pick one, then make it yours.`,
   },
   {
     glyph: '⚡',
-    title: '50+ Effect Looks',
+    title: `${COUNTS.effectLooks} Effect Looks`,
     description:
-      'Clash, Lockup, Blast, Drag, Melt, Lightning, Stab, Force and swings. A clash that cracks the blade, a lockup that builds heat, a swing that leaves an afterimage.',
+      'Clash, Lockup, Blast, Drag, Melt, Lightning, Stab, Force and swings. A clash that cracks the blade, a lockup that builds heat, a swing that leaves an afterimage. The new ones have not been tried on a saber yet.',
   },
   {
     glyph: '↯',
-    title: '19 × 13 Transitions',
+    title: 'Ignitions',
     description:
-      'Nineteen ignition animations and thirteen retractions. Mix and match. Or wire dual-mode ignitions that change behavior per saber orientation.',
+      `${COUNTS.ignitions} ways to turn the blade on and ${COUNTS.retractions} to turn it off, or build your own. It can use another one when the saber points up. The newer ones have not been tried on a saber yet.`,
   },
   {
     glyph: '◈',
     title: 'Routing',
     description:
-      'Let a swing, the sound, a tilt, a twist or a clash move a slider while the blade is lit. The saber works it out itself, so the preview and the blade agree.',
+      'Let a swing, the sound, a tilt, a twist or a clash move a slider while the blade is lit. The saber works it out itself, with new software on a Proffieboard. Not tried on a saber yet.',
   },
   {
     glyph: '∷',
@@ -74,13 +76,13 @@ const PILLARS: PillarProps[] = [
     glyph: '♪',
     title: 'Sound Font Manager',
     description:
-      'Auto-detect Proffie and CFX font folders. Preview SmoothSwing pairs. Map fonts to presets. Reads folders in Chrome and Edge; Brave needs a setting turned on.',
+      'Recognizes Proffie and CFX font folders. Plays the swing sounds. Gives each preset its font. Reads folders in Chrome and Edge; Brave needs a setting turned on.',
   },
   {
     glyph: '◐',
-    title: 'Saber Card Snapshots',
+    title: 'Links and Pictures',
     description:
-      'One-click 1200×675 share cards. Five themes (Deep Space, Imperial, Jedi, Light, Pure Black). Four layouts (default, OG, Instagram, Story). Plus animated GIF export.',
+      'Share a blade as a link that holds the whole design. Or as a picture or an animated GIF: that part is still rough, and you turn it on in the settings.',
   },
 ];
 
