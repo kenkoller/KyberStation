@@ -9,7 +9,7 @@ import { paintAmbientTint } from '@/lib/blade/ambientLumaCoupling';
 import { saturateRGB } from '@/lib/blade/colorMath';
 import { BladeLight } from '@/lib/blade/light';
 import { applyMotionGhost, clearGhost, MOTION_GHOST_SWING_THRESHOLD } from '@/lib/blade/motionGhost';
-import { bladeWidth, DIFFUSION_TYPES, milkyTube } from '@/lib/blade/previewSaber';
+import { bladeBody, DIFFUSION_TYPES, inchesUp, milkyTube } from '@/lib/blade/previewSaber';
 import { inchPx, turnedTo } from '@/lib/blade/saberLayout';
 import { drawShell } from '@/lib/blade/shell';
 import { getThemeById, type CanvasTheme } from '@/lib/canvasThemes';
@@ -66,7 +66,8 @@ export function BladeCanvas({ engineRef, vertical = false }: BladeCanvasProps) {
   const [box, setBox] = useState({ w: 0, h: 0 });
 
   const { hilt, hiltInches, blades, inches, startFrac } = useSaberPicture();
-  const { tube, width: tubeWidth, tip, shape, showTube } = usePreviewSaberStore();
+  const saber = usePreviewSaberStore();
+  const { tube, showTube } = saber;
   const stripType = useBladeStore((s) => s.config.stripType ?? 'single');
   const brightness = useUIStore((s) => s.brightness);
   const canvasTheme = useUIStore((s) => s.canvasTheme);
@@ -108,6 +109,8 @@ export function BladeCanvas({ engineRef, vertical = false }: BladeCanvasProps) {
   const [long, across] = vertical ? [box.h, box.w] : [box.w, box.h];
   const inch = inchPx(long, startFrac);
   const start = (long * startFrac) / 1000;
+  // In a low picture the saber moves down a little, so a curved blade isn't cut off.
+  const middle = across / 2 + Math.max(0, Math.min(across / 4, inchesUp(bladeBody(saber)) * inch + 6 - across / 2));
 
   const draw = useCallback(() => {
     const engine = engineRef.current;
@@ -126,7 +129,6 @@ export function BladeCanvas({ engineRef, vertical = false }: BladeCanvasProps) {
     ctx.clearRect(0, 0, cw, ch);
 
     const px = inch * dpr;
-    const radius = (bladeWidth({ width: tubeWidth, shape }) / 2) * px;
     const plastic = DIFFUSION_TYPES.find((d) => d.id === tube) ?? DIFFUSION_TYPES[2]!;
     // Strips and plastic change how much light there is, so they scale it in linear light.
     const gain = ((STRIP_LIGHT[stripType] ?? 0.7) * plastic.brightnessMultiplier) / REFERENCE_LIGHT;
@@ -137,17 +139,9 @@ export function BladeCanvas({ engineRef, vertical = false }: BladeCanvasProps) {
       if (blade.segment >= engine.topology.segments.length) return;
       const leds = engine.bladeLeds(blade.segment);
       const view = turnedTo(blade.heading, cw, ch);
-      const [startX, centerY] = view.at(start * dpr + blade.x * px, ch / 2 + blade.y * px);
-      // A flat blade has round side blades, if any.
-      const flat = shape === 'sword' && (blade.heading === 'right' || blade.heading === 'left');
-      const body = {
-        startX,
-        centerY,
-        length: blade.length * px,
-        radius: flat || shape === 'round' ? radius : (tubeWidth / 2) * px,
-        tip,
-        shape: flat ? shape : ('round' as const),
-      };
+      const [startX, centerY] = view.at(start * dpr + blade.x * px, middle * dpr + blade.y * px);
+      const { halfWidth, tip, flat } = bladeBody(saber, blade.heading);
+      const body = { startX, centerY, length: blade.length * px, radius: halfWidth * px, tip, flat };
       ctx.setTransform(...view.matrix);
       if (showTube) drawShell(ctx, { ...body, milky: milkyTube(tube) });
 
@@ -155,6 +149,8 @@ export function BladeCanvas({ engineRef, vertical = false }: BladeCanvasProps) {
       const drawn = painter.light.draw(ctx, leds, {
         ...body,
         look,
+        back: flat && engine.backEdge,
+        showCover: showTube,
         width: view.width,
         height: view.height,
         brightness: (brightness / 100) * gain ** (1 / 2.2),
@@ -188,7 +184,7 @@ export function BladeCanvas({ engineRef, vertical = false }: BladeCanvasProps) {
     const full = (c: number) => Math.round(c / (level || 1));
     hiltRef.current?.style.setProperty('--hilt-crystal', `rgb(${full(crystal.r)},${full(crystal.g)},${full(crystal.b)})`);
     hiltRef.current?.style.setProperty('--hilt-crystal-level', level.toFixed(3));
-  }, [engineRef, blades, long, across, inch, start, tube, tubeWidth, tip, shape, showTube, stripType, brightness, look, reduceBloom, reducedMotion]);
+  }, [engineRef, blades, long, across, middle, inch, start, saber, tube, showTube, stripType, brightness, look, reduceBloom, reducedMotion]);
 
   // Pausing everything stops the picture; pausing the rest keeps the blade alive.
   useAnimationFrame(draw, { enabled: !isPaused || pauseScope === 'partial' });
@@ -206,8 +202,8 @@ export function BladeCanvas({ engineRef, vertical = false }: BladeCanvasProps) {
         {hilt && inch > 0 && (
           <div
             ref={hiltRef}
-            className="pointer-events-none absolute top-1/2 -translate-y-1/2"
-            style={{ left: start - hiltInches * inch }}
+            className="pointer-events-none absolute -translate-y-1/2"
+            style={{ top: middle, left: start - hiltInches * inch }}
             aria-hidden="true"
           >
             <HiltRenderer assembly={hilt} orientation="horizontal" longAxisSize={hiltInches * inch} ariaLabel="" />

@@ -1,7 +1,7 @@
 import { BladeEngine } from '@kyberstation/engine';
 import { BladeLight } from '@/lib/blade/light';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
-import { bladeWidth } from '@/lib/blade/previewSaber';
+import { bladeBody } from '@/lib/blade/previewSaber';
 import { turnedTo } from '@/lib/blade/saberLayout';
 import type { LedBufferLike } from '@/lib/blade/types';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -24,21 +24,21 @@ export function drawBlade(card: CardContext, frame?: LedBufferLike): void {
     lightUp(engine, options.config);
   }
 
-  const { width, tip, shape } = usePreviewSaberStore.getState();
+  const preview = usePreviewSaberStore.getState();
   for (const blade of saber.blades) {
     const turned = turnedTo(blade.heading, saber.width, saber.height);
     const [startX, centerY] = turned.at(saber.startX + blade.x * saber.inch, saber.centerY + blade.y * saber.inch);
-    // A flat blade has round side blades, if any.
-    const kind = blade.heading === 'right' || blade.heading === 'left' ? shape : 'round';
+    const { halfWidth, tip, flat } = bladeBody(preview, blade.heading);
     layDown(ctx, layout);
     ctx.transform(...turned.matrix);
     new BladeLight().draw(ctx, frame ?? engine.bladeLeds(blade.segment), {
       startX,
       centerY,
       length: blade.length * saber.inch,
-      radius: (bladeWidth({ width, shape: kind }) / 2) * saber.inch,
+      radius: halfWidth * saber.inch,
       tip,
-      shape: kind,
+      flat,
+      back: flat && !frame ? engine.backEdge : undefined,
       width: turned.width,
       height: turned.height,
       composite: theme.bladeComposite,

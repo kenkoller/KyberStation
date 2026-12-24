@@ -7,6 +7,7 @@ import {
   createLedTexture,
   updateLedTexture,
   createBladeMaterial,
+  disposeBladeMaterial,
   getLedTextureFromMaterial,
   showPixels,
 } from '../../components/editor/blade3d/BladeMaterial';
@@ -190,6 +191,19 @@ describe('BladeMaterial', () => {
       expect(getLedTextureFromMaterial(mat)).toBe(before);
       before.dispose();
       mat.dispose();
+    });
+
+    it('gives the back of a flat blade its own LEDs when it has them, and the same ones otherwise', () => {
+      const mat = createBladeMaterial({ ledCount: 4 });
+      const back = () => mat.uniforms.uBackTexture.value as THREE.DataTexture;
+      showPixels(mat, new Uint8Array(6 * 3).fill(9));
+      expect(back()).toBe(getLedTextureFromMaterial(mat));
+      showPixels(mat, new Uint8Array(6 * 3).fill(9), new Uint8Array(6 * 3).fill(80));
+      expect([back().image.width, (back().image.data as Uint8Array)[0]]).toEqual([6, 80]);
+      expect((getLedTextureFromMaterial(mat).image.data as Uint8Array)[0]).toBe(9);
+      showPixels(mat, new Uint8Array(6 * 3).fill(9));
+      expect(back()).toBe(getLedTextureFromMaterial(mat));
+      disposeBladeMaterial(mat);
     });
   });
 

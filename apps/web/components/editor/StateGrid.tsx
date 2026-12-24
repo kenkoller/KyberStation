@@ -15,7 +15,7 @@ import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import { useUIStore } from '@/stores/uiStore';
 import { BladeLight } from '@/lib/blade/light';
-import { bladeWidth } from '@/lib/blade/previewSaber';
+import { bladeBody, inchesUp } from '@/lib/blade/previewSaber';
 import { computeBladeRenderMetrics } from '@/lib/bladeRenderMetrics';
 
 interface StateGridRow {
@@ -117,7 +117,7 @@ function StateGridRowView({ label, frame, ledCount, bladeStartFrac, onClick }: S
   const containerRef = useRef<HTMLButtonElement>(null);
   const lightRef = useRef<BladeLight | null>(null);
   const look = useBladeLookStore((s) => s.look);
-  const { width, tip, shape } = usePreviewSaberStore();
+  const saber = usePreviewSaberStore();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -135,6 +135,12 @@ function StateGridRowView({ label, frame, ledCount, bladeStartFrac, onClick }: S
       if (!ctx || !frame || ledCount <= 0) return;
       const metrics = computeBladeRenderMetrics({ containerWidthPx: w, ledCount, bladeStartFrac });
       const inch = metrics.bladeWidthPx / metrics.bladeInches;
+      const body = bladeBody(saber);
+      const { halfWidth, tip, flat } = body;
+      // How far a curved blade goes up, in half widths.
+      const rise = Math.max(0, inchesUp(body) / halfWidth - 1);
+      // Real width, but thin enough that the row still has room for the glow and for a curve.
+      const radius = Math.min(halfWidth * inch, (h * 0.52) / (2 + rise));
       (lightRef.current ??= new BladeLight()).draw(
         ctx,
         {
@@ -147,11 +153,10 @@ function StateGridRowView({ label, frame, ledCount, bladeStartFrac, onClick }: S
           look,
           startX: metrics.bladeLeftPx,
           length: metrics.bladeWidthPx,
-          centerY: h / 2,
-          // Real width, but thin enough that the row still has room for the glow.
-          radius: Math.min((bladeWidth({ width, shape }) / 2) * inch, h * 0.26),
+          centerY: (h + rise * radius) / 2,
+          radius,
           tip,
-          shape,
+          flat,
           width: w,
           height: h,
           fadeAtEdges: true,
@@ -163,7 +168,7 @@ function StateGridRowView({ label, frame, ledCount, bladeStartFrac, onClick }: S
     const observer = new ResizeObserver(draw);
     observer.observe(container);
     return () => observer.disconnect();
-  }, [frame, ledCount, bladeStartFrac, look, width, tip, shape]);
+  }, [frame, ledCount, bladeStartFrac, look, saber]);
 
   return (
     <button

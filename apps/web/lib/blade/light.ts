@@ -18,9 +18,13 @@
 //         visible end. A line of light blurred by a Gaussian splits into a
 //         sideways and a lengthwise part, so short 1D blurs give the exact 2D
 //         result. No canvas filters, which Safari doesn't support.
+//   cover on a flat blade: it keeps the light in. The halo comes from the open
+//         parts alone, and the cover gives back a little of what falls on it.
 
 import { SRGB_TO_LINEAR_LUT } from './colorSpace';
-import { bladeTip, type BladeShape, type TipId } from './previewSaber';
+import { bendAt, coverColor, flatEdges, type FlatBlade } from './flatBlade';
+import { coverLight, flatBox, flatRaster, makeCanvas, type FlatRaster } from './flatRaster';
+import { bladeTip, type TipId } from './previewSaber';
 import type { LedBufferLike } from './types';
 
 /** `eye`: as seen in a room, rich color. `camera`: the white core of film. */
@@ -39,6 +43,8 @@ interface LookSettings {
   whiteFull: number;
   /** How white it can get, 0-1. */
   whiteMax: number;
+  /** How much glare lies over the cover of a flat blade. */
+  glare: number;
   /** Halo parts: size in tube radii, and strength. */
   halo: ReadonlyArray<readonly [sigma: number, strength: number]>;
 }
@@ -46,12 +52,12 @@ interface LookSettings {
 export const BLADE_LOOKS: Readonly<Record<BladeLook, LookSettings>> = {
   eye: {
     edge: 0.8, core: 1.7, coreWidth: 0.38,
-    whiteFrom: 0.9, whiteFull: 2.9, whiteMax: 0.24,
+    whiteFrom: 0.9, whiteFull: 2.9, whiteMax: 0.24, glare: 0.004,
     halo: [[1.3, 0.3], [2.7, 0.085], [5.6, 0.024], [11.5, 0.0066], [23, 0.0017]],
   },
   camera: {
     edge: 0.75, core: 4.6, coreWidth: 0.42,
-    whiteFrom: 0.8, whiteFull: 3.4, whiteMax: 1,
+    whiteFrom: 0.8, whiteFull: 3.4, whiteMax: 1, glare: 0.014,
     halo: [[1.4, 0.5], [2.9, 0.15], [6, 0.044], [12.5, 0.0125], [25, 0.0034]],
   },
 };
@@ -73,6 +79,13 @@ export function tubeLight(look: BladeLook, nr: number): number {
   return s.edge + s.core * Math.exp(-0.5 * d * d);
 }
 
+/**
+ * Which part of a tube's profile the blade shows: from its brightest line to
+ * its edge, as [start, range]. A tube shows all of it, a flat blade is more even
+ * from side to side. A cover hides the strip, and with it the brightest part.
+ */
+export const faceSpread = (flat?: FlatBlade): [number, number] => (!flat ? [0, 1] : [flat.cover === 'none' ? 0 : 0.32, 0.45]);
+
 /** Linear light (may be over 1) → the sRGB bytes to show. Keeps the hue. */
 export function showLight(look: BladeLook, r: number, g: number, b: number): [number, number, number] {
   const m = Math.max(r, g, b);
@@ -87,32 +100,27 @@ export function showLight(look: BladeLook, r: number, g: number, b: number): [nu
 }
 
 /**
- * The blade's outline `beyond` px past where its tip starts: the upper and the
- * lower edge, in tube radii from the middle. Null past the end.
+ * The outline of a round blade `beyond` px past where its tip starts: the upper
+ * and the lower edge, in tube radii from the middle. Null past the end.
  */
-export function tipEdges(beyond: number, radius: number, tip: TipId | undefined, shape: BladeShape | undefined): [number, number] | null {
+export function tipEdges(beyond: number, radius: number, tip: TipId | undefined): [number, number] | null {
   if (beyond <= 0) return [-1, 1];
   const { length, profile } = bladeTip(tip);
-  const t = beyond / tipLength(radius, tip, shape);
+  const t = beyond / tipLength(radius, tip);
   if (t >= 1) return null;
-  // A sword is cut off at a slant: one edge runs on to the point.
-  if (shape === 'sword') return [2 * t - 1, 1];
   return length > 0 ? [-profile(t), profile(t)] : null;
 }
 
-/** From where the blade starts to narrow to its end, in px. */
-export function tipLength(radius: number, tip: TipId | undefined, shape: BladeShape | undefined): number {
-  return shape === 'sword' ? radius * 3.2 : bladeTip(tip).length * radius * 2;
+/** From where a round blade starts to narrow to its end, in px. */
+export const tipLength = (radius: number, tip: TipId | undefined): number => bladeTip(tip).length * radius * 2;
+
+/** The outline of any blade `at` px from the hilt, as `tipEdges`. */
+export function bladeEdges(at: number, { length, radius, tip, flat }: Pick<BladeLightOptions, 'length' | 'radius' | 'tip' | 'flat'>): readonly [number, number] | null {
+  return flat ? flatEdges(at / radius, length / radius, flat.outline) : tipEdges(at - length + tipLength(radius, tip), radius, tip);
 }
 
 type AnyCanvas = HTMLCanvasElement | OffscreenCanvas;
 type AnyCtx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
-
-function makeCanvas(): AnyCanvas {
-  if (typeof document !== 'undefined') return document.createElement('canvas');
-  if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(1, 1);
-  throw new Error('blade/light: no canvas available');
-}
 
 export interface BladeLightOptions {
   look?: BladeLook;
@@ -123,7 +131,12 @@ export interface BladeLightOptions {
   /** Radius of the tube. */
   radius: number;
   tip?: TipId;
-  shape?: BladeShape;
+  /** The outline and cover of a flat blade. Unset for a round one. */
+  flat?: FlatBlade;
+  /** The LEDs along the back of a flat blade, when they aren't those along its edge. */
+  back?: LedBufferLike;
+  /** Draw the cover where the blade is dark too, over the glow of the lit part. */
+  showCover?: boolean;
   /** The area that may be drawn on, from 0,0. */
   width: number;
   height: number;
@@ -145,6 +158,12 @@ export interface BladeLightResult {
   tube: AnyCanvas;
   /** Average brightness of the halo over the canvas, 0-1. */
   ambient: number;
+}
+
+/** The light of the LEDs, three numbers each. `back` only when the back of a flat blade has its own. */
+interface Colors {
+  edge: Float32Array;
+  back?: Float32Array;
 }
 
 /** Spread values along the blade with a Gaussian of `sigma` samples. */
@@ -186,10 +205,15 @@ export class BladeLight {
     const width = Math.round(options.width);
     const height = Math.round(options.height);
     if (length < 1 || radius < 0.5 || leds.count < 1 || width < 1 || height < 1) return null;
-    const colors = this.readLeds(leds, options.brightness ?? 1, options.diffusion ?? 0.6);
-    if (!colors) return null;
+    const read = (from: LedBufferLike) => this.readLeds(from, options.brightness ?? 1, options.diffusion ?? 0.6);
+    const [edge, back] = [read(leds), options.back && options.back.count === leds.count ? read(options.back) : null];
+    if (!edge && !back) return null;
+    const dark = new Float32Array(leds.count * 3);
+    const colors: Colors = { edge: edge ?? dark, back: options.back ? back ?? dark : undefined };
+    const { flat } = options;
+    const raster = flat ? flatRaster({ startX, length, centerY, radius, flat }) : null;
 
-    const ambient = this.paintHalo(colors, options, width, height);
+    const ambient = this.paintHalo(colors, options, raster, width, height);
     ctx.save();
     ctx.globalCompositeOperation = options.composite ?? 'lighter';
     ctx.imageSmoothingEnabled = true;
@@ -198,11 +222,11 @@ export class BladeLight {
     ctx.restore();
 
     const x = Math.max(0, Math.floor(startX));
-    const y = Math.max(0, Math.floor(centerY - radius - 1));
+    const y = Math.max(0, flat ? flatBox({ startX, length, centerY, radius, flat }).y : Math.floor(centerY - radius - 1));
     const w = Math.min(width, Math.ceil(startX + length) + 1) - x;
     const h = Math.min(height, Math.ceil(centerY + radius + 1)) - y;
     if (w > 0 && h > 0) {
-      this.paintTube(colors, options, x, y, w, h);
+      this.paintTube(colors, options, raster, x, y, w, h);
       ctx.drawImage(this.tube as CanvasImageSource, x, y);
     }
     return { halo: this.halo, tube: this.tube, ambient };
@@ -225,9 +249,9 @@ export class BladeLight {
     return lit ? blur(colors, diffusion) : null;
   }
 
-  private paintTube(colors: Float32Array, o: BladeLightOptions, x0: number, y0: number, w: number, h: number): void {
+  private paintTube({ edge, back }: Colors, o: BladeLightOptions, raster: FlatRaster | null, x0: number, y0: number, w: number, h: number): void {
     const look = o.look ?? DEFAULT_BLADE_LOOK;
-    const { startX, length, centerY, radius } = o;
+    const { startX, length, centerY, radius, flat } = o;
     const canvas = this.tube;
     canvas.width = w;
     canvas.height = h;
@@ -235,12 +259,15 @@ export class BladeLight {
     if (!ctx) return;
     const image = ctx.createImageData(w, h);
     const data = image.data;
-    const last = colors.length / 3 - 1;
-    const tipStart = startX + length - tipLength(radius, o.tip, o.shape);
-    // A flat blade is lit evenly from side to side, a tube brightest in the middle.
-    const spread = o.shape === 'sword' ? 0.45 : 1;
-    const profile = Float32Array.from({ length: 257 }, (_, i) => tubeLight(look, (i / 256) * spread));
-    const edgesAt = (px: number) => tipEdges(px - tipStart, radius, o.tip, o.shape);
+    const last = edge.length / 3 - 1;
+    const tipStart = flat ? Infinity : startX + length - tipLength(radius, o.tip);
+    const [middlest, spread] = faceSpread(flat);
+    const profile = Float32Array.from({ length: 257 }, (_, i) => tubeLight(look, middlest + (spread * i) / 256));
+    const edgesAt = (px: number) => bladeEdges(px - startX, o);
+    const room = flat && raster ? coverLight(flat, raster) : () => 0;
+    // What the cover gives back of the light next to it, which is as bright as the blade's.
+    const reflects = flat ? coverColor(flat.coverColor).reflects * profile[0]! : 0;
+    const { glare } = BLADE_LOOKS[look];
 
     for (let x = 0; x < w; x++) {
       const px = x0 + x + 0.5;
@@ -250,11 +277,12 @@ export class BladeLight {
       const i = Math.min(last, f | 0) * 3;
       const j = Math.min(last * 3, i + 3);
       const t = f - (f | 0);
-      const r = colors[i]! + (colors[j]! - colors[i]!) * t;
-      const g = colors[i + 1]! + (colors[j + 1]! - colors[i + 1]!) * t;
-      const b = colors[i + 2]! + (colors[j + 2]! - colors[i + 2]!) * t;
-      const lit = Math.min(1, Math.max(r, g, b) * 60);
-      if (lit < 0.004) continue;
+      const between = (colors: Float32Array, c: number) => colors[i + c]! + (colors[j + c]! - colors[i + c]!) * t;
+      const [er, eg, eb] = [between(edge, 0), between(edge, 1), between(edge, 2)];
+      const [br, bg, bb] = back ? [between(back, 0), between(back, 1), between(back, 2)] : [er, eg, eb];
+      const lit = Math.min(1, Math.max(er, eg, eb, br, bg, bb) * 60);
+      const dark = lit < 0.004;
+      if (dark && !(raster && o.showCover)) continue;
       const top = edges[0] * radius;
       const bottom = edges[1] * radius;
       const middle = (top + bottom) / 2;
@@ -268,26 +296,45 @@ export class BladeLight {
       const steepBottom = 1 / Math.hypot(1, (edges[1] - before[1]) * radius);
       // The tip is a solid piece at the end of the strip: a little dimmer.
       const dim = px <= tipStart ? 1 : 0.72 + 0.28 * (half / radius);
+      const column = raster ? Math.min(raster.w - 1, Math.max(0, x0 + x - raster.x)) : 0;
+      const veil = raster ? glare * (raster.openHalves[0][column]! + raster.openHalves[1][column]!) : 0;
       for (let y = 0; y < h; y++) {
         const dy = y0 + y + 0.5 - centerY;
         const cover = Math.min((dy - top) * steepTop, (bottom - dy) * steepBottom) + 0.5;
         if (cover <= 0) continue;
-        const nr = Math.min(1, Math.abs(dy - middle) / glow);
+        // Light from the two edges meets in the middle.
+        const side = back ? Math.min(1, Math.max(0, 0.5 + (dy - middle) / half)) : 1;
+        const r = br + (er - br) * side;
+        const g = bg + (eg - bg) * side;
+        const b = bb + (eb - bb) * side;
+        const at = raster ? (y0 + y - raster.y) * raster.w + column : 0;
+        const covered = raster ? raster.covered[at]! : 0;
+        if (dark && covered === 0) continue;
+        const open = raster ? raster.open[at]! : 0;
+        // Next to a cover a strip of open blade is brightest in its own middle.
+        const nr = raster ? Math.max(0, 1 - open * 1.6) : Math.min(1, Math.abs(dy - middle) / glow);
         const p = profile[(nr * 256) | 0]! * dim;
-        const [sr, sg, sb] = showLight(look, r * p, g * p, b * p);
+        let [sr, sg, sb] = covered < 1 ? showLight(look, r * p, g * p, b * p) : [0, 0, 0];
+        if (covered > 0) {
+          const given = open * reflects + veil;
+          const [cr, cg, cb] = showLight(look, room(at, 0) + r * given, room(at, 1) + g * given, room(at, 2) + b * given);
+          sr += (cr - sr) * covered;
+          sg += (cg - sg) * covered;
+          sb += (cb - sb) * covered;
+        }
         const k = (y * w + x) * 4;
         data[k] = sr;
         data[k + 1] = sg;
         data[k + 2] = sb;
-        data[k + 3] = (cover < 1 ? cover : 1) * lit * 255;
+        data[k + 3] = (cover < 1 ? cover : 1) * (o.showCover ? lit + (1 - lit) * covered : lit) * 255;
       }
     }
     ctx.putImageData(image, 0, 0);
   }
 
-  private paintHalo(colors: Float32Array, o: BladeLightOptions, width: number, height: number): number {
+  private paintHalo(colors: Colors, o: BladeLightOptions, raster: FlatRaster | null, width: number, height: number): number {
     const look = o.look ?? DEFAULT_BLADE_LOOK;
-    const { startX, length, centerY, radius } = o;
+    const { startX, length, centerY, radius, flat } = o;
     const scale = o.haloScale ?? 1;
     // Fine enough for the smallest Gaussian, coarse enough to stay cheap.
     const step = Math.max(1, radius / 2.5, Math.sqrt((width * height) / 40000));
@@ -303,24 +350,50 @@ export class BladeLight {
 
     // The light each cell's stretch of blade gives off. LEDs are averaged, so
     // a single bright one counts however coarse the cells are.
-    const count = colors.length / 3;
-    const line = new Float32Array(nx * 3);
+    const count = colors.edge.length / 3;
     const samples = Math.max(count, Math.ceil(length / cellW) * 2);
     const share = length / samples / cellW;
-    for (let s = 0; s < samples; s++) {
-      const at = (s + 0.5) / samples;
-      const cell = Math.floor((startX + at * length) / cellW);
-      if (cell < 0 || cell >= nx) continue;
-      const i = Math.min(count - 1, (at * count) | 0) * 3;
-      line[cell * 3] += colors[i]! * share;
-      line[cell * 3 + 1] += colors[i + 1]! * share;
-      line[cell * 3 + 2] += colors[i + 2]! * share;
+    const giveOff = (from: Float32Array, open?: Float32Array): Float32Array => {
+      const line = new Float32Array(nx * 3);
+      for (let s = 0; s < samples; s++) {
+        const at = (s + 0.5) / samples;
+        const cell = Math.floor((startX + at * length) / cellW);
+        if (cell < 0 || cell >= nx) continue;
+        const i = Math.min(count - 1, (at * count) | 0) * 3;
+        // A narrow strip of light glares more than its width alone would say.
+        const amount = open ? share * 0.5 * open[Math.min(open.length - 1, Math.floor(startX + at * length - raster!.x))]! ** 0.7 : share;
+        line[cell * 3] += from[i]! * amount;
+        line[cell * 3 + 1] += from[i + 1]! * amount;
+        line[cell * 3 + 2] += from[i + 2]! * amount;
+      }
+      return line;
+    };
+    /** Where a line of light is above or below the hilt's line, for each cell. */
+    const placed = (at: (px: number) => number) => Float32Array.from({ length: nx }, (_, x) => at(Math.min(length - 1, Math.max(0, (x + 0.5) * cellW - startX))));
+    const bend = (px: number) => (flat ? bendAt(px, length, flat.outline) * radius : 0);
+    const lines: Array<{ light: Float32Array; at?: Float32Array }> = [];
+    if (raster) {
+      [colors.back ?? colors.edge, colors.edge].forEach((from, side) => {
+        const middles = raster.middles[side]!;
+        lines.push({
+          light: giveOff(from, raster.openHalves[side]),
+          at: placed((px) => middles[Math.min(raster.w - 1, Math.max(0, Math.floor(startX + px - raster.x)))]!),
+        });
+      });
+    } else if (colors.back) {
+      const half = (from: Float32Array) => giveOff(from).map((v) => v / 2);
+      lines.push({ light: half(colors.back), at: placed((px) => bend(px) - radius / 2) }, { light: half(colors.edge), at: placed((px) => bend(px) + radius / 2) });
+    } else {
+      lines.push({ light: giveOff(colors.edge), ...(bend(length) !== 0 && { at: placed(bend) }) });
     }
-    const parts = BLADE_LOOKS[look].halo.map(([sigma, strength]) => ({
-      along: blur(line, (sigma * radius) / cellW),
+    const parts = lines.flatMap(({ light, at }) => BLADE_LOOKS[look].halo.map(([sigma, strength]) => ({
+      along: blur(light, (sigma * radius) / cellW),
       falloff: -0.5 / (sigma * radius) ** 2,
       strength: strength * scale,
-    }));
+      at,
+      // For a line that isn't straight: the falloff at every quarter of a cell.
+      table: at && Float32Array.from({ length: ny * 8 + 2 }, (_, i) => strength * scale * Math.exp(-0.5 * ((i * cellH) / 4 / (sigma * radius)) ** 2)),
+    })));
 
     const fade = (distance: number, reach: number): number => {
       if (!o.fadeAtEdges) return 1;
@@ -340,8 +413,13 @@ export class BladeLight {
       for (let x = 0; x < nx; x++) {
         let r = 0, g = 0, b = 0;
         for (let k = 0; k < parts.length; k++) {
-          const along = parts[k]!.along;
-          const weight = weights[k]!;
+          const { along, at, table } = parts[k]!;
+          let weight = weights[k]!;
+          if (at && table) {
+            const steps = Math.min(table.length - 2, (Math.abs(dy - at[x]!) * 4) / cellH);
+            const below = steps | 0;
+            weight = table[below]! + (table[below + 1]! - table[below]!) * (steps - below);
+          }
           r += along[x * 3]! * weight;
           g += along[x * 3 + 1]! * weight;
           b += along[x * 3 + 2]! * weight;

@@ -27,10 +27,11 @@ import * as THREE from 'three';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useBladeStore } from '../../../stores/bladeStore';
 import { useMouseSwing } from '../../../hooks/useMouseSwing';
+import { BladeCover } from './BladeCover';
 import { createBladeGeometry, INCH_3D } from './BladeGeometry';
 import {
   createBladeMaterial,
-  getLedTextureFromMaterial,
+  disposeBladeMaterial,
   setBladeMaterialLook,
   showPixels,
 } from './BladeMaterial';
@@ -38,7 +39,7 @@ import { buildHilt3D } from './HiltGeometry3D';
 import { BladePostProcessing } from './postprocessing';
 import { GLOW_LAYER } from './postprocessing/UnrealBloom';
 import { useBladeLookStore } from '../../../stores/bladeLookStore';
-import { bladeWidth, milkyTube } from '../../../lib/blade/previewSaber';
+import { bladeBody, milkyTube } from '../../../lib/blade/previewSaber';
 import type { Heading, PlacedBlade } from '../../../lib/blade/saberLayout';
 import type { HiltDesign } from '../../../lib/hilts';
 import { useSaberPicture } from '../../../hooks/useSaberPicture';
@@ -229,19 +230,20 @@ function BladeMesh({ engineRef, ledCount, blade }: BladeMeshProps) {
   const emitterColorRef = useRef(new THREE.Color(0, 0, 0));
   const bladeLength = blade.length * INCH_3D;
 
-  const { width, tip, shape: saberShape, showTube, tube } = usePreviewSaberStore();
-  // A flat blade has round side blades, if any.
-  const shape = blade.heading === 'right' || blade.heading === 'left' ? saberShape : 'round';
+  const saber = usePreviewSaberStore();
+  const { showTube, tube } = saber;
+  const { halfWidth, tip, flat } = useMemo(() => bladeBody(saber, blade.heading), [saber, blade.heading]);
+  const radius = halfWidth * INCH_3D;
   // One mesh for tube and tip, so there is no seam between them
   const bladeGeo = useMemo(
-    () => createBladeGeometry({ ledCount, length: bladeLength, radius: (bladeWidth({ width, shape }) / 2) * INCH_3D, tip, shape, radialSegments: 32 }),
-    [ledCount, bladeLength, width, tip, shape],
+    () => createBladeGeometry({ ledCount, length: bladeLength, radius, tip, flat, radialSegments: 32 }),
+    [ledCount, bladeLength, radius, tip, flat],
   );
 
   // Create materials
   const bladeMat = useMemo(
-    () => createBladeMaterial({ ledCount, diffusionRadius: 1.5 }),
-    [ledCount],
+    () => createBladeMaterial({ ledCount, diffusionRadius: 1.5, flat }),
+    [ledCount, flat],
   );
   const look = useBladeLookStore((s) => s.look);
   useEffect(() => setBladeMaterialLook(bladeMat, look), [bladeMat, look]);
@@ -252,7 +254,7 @@ function BladeMesh({ engineRef, ledCount, blade }: BladeMeshProps) {
     if (!engine || blade.segment >= engine.topology.segments.length) return;
 
     const pixels = engine.bladeLeds(blade.segment).buffer;
-    showPixels(bladeMat, pixels);
+    showPixels(bladeMat, pixels, flat && engine.backEdge?.buffer);
 
     // Update emitter color from the first few LEDs
     if (pixels.length >= 3) {
@@ -270,12 +272,7 @@ function BladeMesh({ engineRef, ledCount, blade }: BladeMeshProps) {
       bladeGeo.dispose();
     };
   }, [bladeGeo]);
-  useEffect(() => {
-    return () => {
-      getLedTextureFromMaterial(bladeMat).dispose();
-      bladeMat.dispose();
-    };
-  }, [bladeMat]);
+  useEffect(() => () => disposeBladeMaterial(bladeMat), [bladeMat]);
 
   return (
     <group position={[blade.y * INCH_3D, blade.x * INCH_3D, 0]} rotation={[0, 0, TURN[blade.heading]]}>
@@ -285,6 +282,7 @@ function BladeMesh({ engineRef, ledCount, blade }: BladeMeshProps) {
         </mesh>
       )}
       <mesh geometry={bladeGeo} material={bladeMat} ref={glow} />
+      {flat && <BladeCover flat={flat} radius={radius} length={bladeLength} blade={bladeMat} always={showTube} />}
 
       {/* Emitter point light */}
       <EmitterGlow color={emitterColorRef.current} intensity={0.5} />

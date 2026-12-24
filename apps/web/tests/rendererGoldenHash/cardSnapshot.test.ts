@@ -54,7 +54,9 @@ import type {
 } from '@/lib/sharePack/card/cardTypes';
 import { saberTopology, type BladeConfig } from '@kyberstation/engine';
 import { cardSaber } from '@/lib/sharePack/card/cardSaber';
+import { ledBufferFrom } from '@/lib/blade/ledBuffer';
 import { useBladeStore } from '@/stores/bladeStore';
+import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import { createTestCanvas, installCanvasGlobals } from './setup';
 import { hashCanvas, hashCanvasCoarse } from './hash';
 
@@ -420,6 +422,26 @@ describe('card catalog sanity', () => {
         expect(theme[key]).toBeDefined();
       }
       expect(theme.id).toBe(id);
+    }
+  });
+});
+
+describe('drawBlade with a covered flat blade', () => {
+  const usual = usePreviewSaberStore.getState();
+  afterEach(() => usePreviewSaberStore.setState(usual));
+
+  it('keeps the light in on cards and in GIF frames', () => {
+    usePreviewSaberStore.setState({ shape: 'sword', outline: 'slant', cover: 'middle', coverAmount: 0.6, coverColor: 'black' });
+    for (const frame of [undefined, ledBufferFrom(new Uint8Array(144 * 3).fill(255))]) {
+      const canvas = createTestCanvas(DEFAULT_LAYOUT.width, DEFAULT_LAYOUT.height);
+      const card = buildCardContext(canvas, OBI_WAN_BLUE, DEFAULT_LAYOUT, DEFAULT_THEME);
+      drawBlade(card, frame);
+      const { startX, centerY, inch, blades } = cardSaber(card);
+      const bright = (v: number) => Math.max(...canvas.getContext('2d')
+        .getImageData(Math.round(startX + (blades[0]!.length * inch) / 2), Math.round(centerY + v * 0.75 * inch), 1, 1).data.slice(0, 3));
+      expect(bright(0)).toBeLessThan(90);
+      expect(bright(-0.8)).toBeGreaterThan(200);
+      expect(bright(0.8)).toBeGreaterThan(200);
     }
   });
 });
