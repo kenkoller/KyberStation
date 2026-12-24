@@ -20,7 +20,7 @@ Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-12.m
 
 | Item | Size | Notes |
 |---|---|---|
-| **Compare each runtime verb with its preview** on the V3.9-BT | S (Ken) | All eight were accepted by the firmware in May; nobody compared them one by one. |
+| **Compare each runtime verb with its preview** on the V3.9-BT | S (Ken) | Compared against ProffieOS's own code 2026-12-23 (`scripts/preview-check/run.sh verb`; ember fixed). Still to do in the hilt: `scripts/hardware-test/verb-bench.sh`. Open: aurora looks like a solid blade at hum volume, and darksaber's white ends cover half the blade. |
 | **Preview vs. ProffieOS comparison** | M | Render generated code with ProffieOS's own classes. |
 | **Run the firmware-build workflow and bundle its output** | S | The Flash panel's bundled options return 404 until then. |
 | **Closer matches for a few styles** | S–M | Crackle lights 70–80% at once, Hyperspace is approximate, Gradient drift isn't exported, and button-triggered shimmer that uses `EffectPulseF` lasts one frame. |

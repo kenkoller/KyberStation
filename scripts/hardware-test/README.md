@@ -28,6 +28,15 @@ scripts/hardware-test/deploy-sd-bench-setup.sh /Volumes/<SD_NAME>
 For preset-only loading via serial (no SD pull), step 1 + `load-runtime-presets.sh`
 is enough — see that script's header for the serial-command pattern.
 
+## `verb-bench.sh`
+
+Walks the saber through one design per runtime verb (`standard`, `advanced`,
+`unstable`, `fire`, `cycle`, `rainbow`, `strobe`) over USB serial, asks what
+you see at each step, and writes the answers to `bench-logs/`. It changes only
+the style of the preset the saber is on and puts the old one back at the end.
+`DRY_RUN=1` prints the commands without sending them. The same comparison
+against ProffieOS's own code, with no saber: `scripts/preview-check/run.sh verb`.
+
 ## `generate-tts-prompts.sh`
 
 macOS-only. Uses `say` + `afconvert` to produce one `font.wav` per

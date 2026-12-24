@@ -6,6 +6,11 @@
 # plays the same timeline (clash, lockup, swing, …) through both, and lists
 # where the colors differ. Needs built packages (pnpm build) and clang++.
 #
+# run.sh verb [name]   compares something else: what the saber draws from a
+# runtime preset (each verb's own template in styles/style_parser.h, filled
+# with the design's arguments) with what the editor shows for that design.
+# The two are different styles on purpose, so every window is listed.
+#
 #   PROFFIEOS_REF / PROFFIEOS_SRC / WORK_DIR   as in ../compile-check/run.sh
 #   JOBS     compilers to run at once   (default 4)
 #   SHARDS   parts to split styles into (default 8)
@@ -24,7 +29,7 @@ if [ ! -d "$WORK/ProffieOS" ]; then
 fi
 
 rm -f "$OUT"/shard-* "$OUT"/native-*
-node "$HERE/generate.mjs" "$OUT" "$SHARDS" "${1:-}"
+PROFFIEOS_DIR="$WORK/ProffieOS" node "$HERE/generate.mjs" "$OUT" "$SHARDS" "${1:-}"
 
 # ProffieOS's test file starts with stand-ins for the hardware. Use that part,
 # with audio that varies like a hum instead of a constant.

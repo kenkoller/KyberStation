@@ -108,8 +108,9 @@ if (!isMainThread) {
         if (d > Math.max(...a.mean[at].map((v, k) => Math.abs(v - b.mean[at][k])))) at = i;
       });
       const show = (c) => c.map(Math.round).join(',');
+      const at3 = (m) => [1, 8, 14].map((i) => show(m[i])).join(' | ');
       rows.push({
-        name, window: w, diff,
+        name, window: w, diff, saber: at3(a.mean), preview: at3(b.mean), flickers: `${a.flicker.toFixed(0)}/${b.flicker.toFixed(0)}`,
         flicker: b.flicker - a.flicker, rough: b.rough - a.rough,
         note: `at ${Math.round(((at + 0.5) / SEGMENTS) * 100)}%: saber ${show(a.mean[at])} preview ${show(b.mean[at])}; flicker ${a.flicker.toFixed(0)}/${b.flicker.toFixed(0)} rough ${a.rough.toFixed(0)}/${b.rough.toFixed(0)}`,
       });
@@ -117,6 +118,17 @@ if (!isMainThread) {
   }
   rows.sort((x, y) => y.diff - x.diff);
   writeFileSync(join(dir, 'report.json'), JSON.stringify(rows, null, 1));
+  // Runtime verbs: the two sides are different styles on purpose, so show
+  // every window (hilt | middle | tip) instead of only the misses.
+  if (styles.some((s) => s.runtime)) {
+    for (const s of styles) {
+      console.log(`\n${s.name}\n  ${s.runtime}\n  ${s.note}`);
+      for (const r of rows.filter((r) => r.name === s.name && r.diff < 900).sort((x, y) => windows.findIndex(([w]) => w === x.window) - windows.findIndex(([w]) => w === y.window))) {
+        console.log(`  ${r.window.padEnd(11)} ${r.diff.toFixed(0).padStart(4)}  saber ${r.saber.padEnd(38)} preview ${r.preview.padEnd(38)} flicker ${r.flickers}`);
+      }
+    }
+    process.exit(0);
+  }
   const LIMIT = Number(process.env.LIMIT ?? 12);
   for (const [w] of windows) {
     const mine = rows.filter((r) => r.window === w && r.diff < 900);
