@@ -954,7 +954,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       shimmer: 0.9,
       ledCount: 144,
       reactions: [
-        { id: 'glitter', when: 'often', do: 'sparks', color: { r: 255, g: 255, b: 255 }, place: 'all', at: 50, size: 30, strength: 100, holdMs: 0, fadeMs: 1800, amount: 30 },
+        { id: 'glitter', when: 'often', do: 'sparks', color: { r: 255, g: 255, b: 255 }, place: 'all', at: 50, size: 30, strength: 100, holdMs: 0, fadeMs: 1000, amount: 30 },
       ],
     },
   },
