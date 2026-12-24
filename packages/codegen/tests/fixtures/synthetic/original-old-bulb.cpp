@@ -1,54 +1,197 @@
 StylePtr<
   Layers<
-    Gradient<
-      Rgb<255,165,60>,
-      Rgb<255,200,105>
-    >,
-    AlphaL<
-      Rgb<90,5,0>,
-      HoldPeakF<
-        EffectPulseF<EFFECT_IGNITION>,
-        Int<900>,
-        Int<3641>
-      >
-    >,
-    AlphaL<
-      Rgb<90,5,0>,
-      HoldPeakF<
+    ColorSelect<
+      IncrementModuloF<
         EffectPulseF<EFFECT_CLASH>,
-        Int<700>,
-        Int<7282>
-      >
-    >,
-    AlphaL<
-      Rgb<255,210,130>,
-      Mult<
-        HoldPeakF<
-          EffectPulseF<EFFECT_CLASH>,
-          Int<450>,
-          Int<131072>
+        Int<2>,
+        Int<1>
+      >,
+      TrFade<60>,
+      Layers<
+        Gradient<
+          Rgb<255,80,0>,
+          Rgb<255,80,0>
         >,
-        RandomF
-      >
-    >,
-    AlphaL<
-      Black,
-      HoldPeakF<
-        EffectPulseF<EFFECT_CLASH>,
-        Int<160>,
-        Int<546133>
+        AlphaL<
+          Rgb<255,160,30>,
+          Mult<
+            SmoothStep<
+              Int<9175>,
+              Int<13107>
+            >,
+            SmoothStep<
+              Int<23593>,
+              Int<-13107>
+            >
+          >
+        >,
+        AlphaL<
+          Rgb<255,235,170>,
+          Mult<
+            SmoothStep<
+              Int<14746>,
+              Int<4588>
+            >,
+            SmoothStep<
+              Int<18022>,
+              Int<-4588>
+            >
+          >
+        >,
+        AlphaL<
+          Rgb<120,12,0>,
+          Mult<
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  EffectPulseF<EFFECT_CLASH>,
+                  0,
+                  0,
+                  34816
+                >,
+                Int<0>,
+                Int<20480>
+              >,
+              0,
+              32768
+            >,
+            Int<29491>
+          >
+        >,
+        AlphaL<
+          Rgb<120,12,0>,
+          Mult<
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  EffectPulseF<EFFECT_IGNITION>,
+                  0,
+                  0,
+                  52429
+                >,
+                Int<0>,
+                Int<13107>
+              >,
+              0,
+              32768
+            >,
+            Int<29491>
+          >
+        >
+      >,
+      Layers<
+        Gradient<
+          Rgb<110,14,0>,
+          Rgb<110,14,0>
+        >,
+        AlphaL<
+          Rgb<150,26,0>,
+          Mult<
+            SmoothStep<
+              Int<9175>,
+              Int<13107>
+            >,
+            SmoothStep<
+              Int<23593>,
+              Int<-13107>
+            >
+          >
+        >,
+        AlphaL<
+          Rgb<255,70,0>,
+          Mult<
+            SmoothStep<
+              Int<14746>,
+              Int<4588>
+            >,
+            SmoothStep<
+              Int<18022>,
+              Int<-4588>
+            >
+          >
+        >,
+        AlphaL<
+          Rgb<255,150,40>,
+          Mult<
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  ThresholdPulseF<
+                    SlowNoise<
+                      Int<1860>
+                    >,
+                    Int<26214>
+                  >,
+                  0,
+                  0,
+                  47104
+                >,
+                Int<0>,
+                Int<204800>
+              >,
+              0,
+              32768
+            >,
+            Int<27853>
+          >
+        >,
+        AlphaL<
+          Black,
+          Mult<
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  ThresholdPulseF<
+                    SlowNoise<
+                      Int<1460>
+                    >,
+                    Int<26214>
+                  >,
+                  0,
+                  0,
+                  92843
+                >,
+                Int<0>,
+                Int<546133>
+              >,
+              0,
+              32768
+            >,
+            Int<28836>
+          >
+        >,
+        AlphaL<
+          Black,
+          Mult<
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  EffectPulseF<EFFECT_CLASH>,
+                  0,
+                  0,
+                  128341
+                >,
+                Int<0>,
+                Int<273067>
+              >,
+              0,
+              32768
+            >,
+            Int<31130>
+          >
+        >
       >
     >,
     BlastL<
       Rgb<255,255,255>
     >,
     SimpleClashL<
-      Rgb<255,230,170>,
+      Rgb<255,255,255>,
       40
     >,
     LockupTrL<
       AudioFlickerL<
-        Rgb<255,240,200>
+        Rgb<255,200,80>
       >,
       TrInstant,
       TrFade<300>,
@@ -92,25 +235,45 @@ StylePtr<
     >,
     InOutTrL<
       TrConcat<
-        TrWipe<167>,
+        TrWipeX<Int<180>>,
         AlphaL<
           Black,
           SmoothStep<
-            Int<10923>,
+            Int<5898>,
             Int<0>
           >
         >,
-        TrWipe<167>,
+        TrInstant,
+        Black,
+        TrDelayX<Int<195>>,
+        Black,
+        TrWipeX<Int<150>>,
         AlphaL<
           Black,
           SmoothStep<
-            Int<21845>,
+            Int<13763>,
             Int<0>
           >
         >,
-        TrWipe<167>
+        TrBlinkX<
+          Int<255>,
+          3,
+          Int<18022>
+        >,
+        Black,
+        TrDelayX<Int<345>>,
+        Black,
+        TrWipeX<BendTimePowX<Int<375>,Int<19661>>>
       >,
-      TrFade<1300>
+      TrConcat<
+        TrFadeX<Int<364>>,
+        BrownNoiseFlicker<
+          Black,
+          Rgb<255,72,0>,
+          60
+        >,
+        TrWipeInX<BendTimePowX<Int<936>,Int<55706>>>
+      >
     >
   >
 >()

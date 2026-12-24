@@ -1,70 +1,112 @@
 StylePtr<
   Layers<
     Gradient<
-      Rgb<60,80,10>,
-      Rgb<130,45,10>
+      Rgb<0,130,80>,
+      Rgb<0,70,150>
     >,
     AlphaL<
-      Rgb<255,110,0>,
+      Rgb<255,90,0>,
       Mult<
-        HoldPeakF<
-          EffectPulseF<EFFECT_CLASH>,
-          Int<3400>,
-          Int<65536>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              EffectPulseF<EFFECT_CLASH>,
+              0,
+              0,
+              196608
+            >,
+            Int<0>,
+            Int<46811>
+          >,
+          0,
+          32768
         >,
         Mult<
           BrownNoiseF<
             Int<6000>
           >,
-          Int<18022>
+          Int<24576>
         >
       >
     >,
     AlphaL<
       Gradient<
-        Rgb<60,80,10>,
-        Rgb<130,45,10>
+        Rgb<0,130,80>,
+        Rgb<0,70,150>
       >,
-      HoldPeakF<
-        EffectPulseF<EFFECT_CLASH>,
-        Int<2900>,
-        Int<3276800>
-      >
-    >,
-    AlphaL<
-      Rgb<255,150,20>,
-      Mult<
+      ClampF<
         HoldPeakF<
-          EffectPulseF<EFFECT_CLASH>,
-          Int<1650>,
-          Int<72818>
-        >,
-        Mult<
-          BrownNoiseF<
-            Int<6000>
+          IntSelect<
+            EffectPulseF<EFFECT_CLASH>,
+            0,
+            0,
+            9535488
           >,
-          Int<26214>
+          Int<0>,
+          Int<3276800>
+        >,
+        0,
+        32768
+      >
+    >,
+    AlphaL<
+      Rgb<255,130,0>,
+      Mult<
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              EffectPulseF<EFFECT_CLASH>,
+              0,
+              0,
+              128341
+            >,
+            Int<0>,
+            Int<54613>
+          >,
+          0,
+          32768
+        >,
+        BrownNoiseF<
+          Int<6000>
         >
       >
     >,
     AlphaL<
       Gradient<
-        Rgb<60,80,10>,
-        Rgb<130,45,10>
+        Rgb<0,130,80>,
+        Rgb<0,70,150>
       >,
-      HoldPeakF<
-        EffectPulseF<EFFECT_CLASH>,
-        Int<1200>,
-        Int<3276800>
+      ClampF<
+        HoldPeakF<
+          IntSelect<
+            EffectPulseF<EFFECT_CLASH>,
+            0,
+            0,
+            3964928
+          >,
+          Int<0>,
+          Int<3276800>
+        >,
+        0,
+        32768
       >
     >,
     AlphaL<
-      Rgb<255,225,140>,
+      Rgb<255,190,40>,
       Mult<
-        HoldPeakF<
-          EffectPulseF<EFFECT_CLASH>,
-          Int<200>,
-          Int<72818>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              EffectPulseF<EFFECT_CLASH>,
+              0,
+              0,
+              49152
+            >,
+            Int<0>,
+            Int<65536>
+          >,
+          0,
+          32768
         >,
         BrownNoiseF<
           Int<6000>
@@ -74,9 +116,202 @@ StylePtr<
     BlastL<
       Rgb<255,190,90>
     >,
-    SimpleClashL<
-      Rgb<255,255,255>,
-      40
+    AlphaL<
+      Black,
+      Mult<
+        LayerFunctions<
+          Bump<
+            Sum<
+              Scale<
+                IncrementModuloF<
+                  EffectPulseF<EFFECT_CLASH>,
+                  Int<32768>,
+                  Int<20251>
+                >,
+                Int<4915>,
+                Int<27853>
+              >,
+              Mult<
+                Scale<
+                  HoldPeakF<
+                    EffectPulseF<EFFECT_CLASH>,
+                    Int<0>,
+                    Int<46811>
+                  >,
+                  Int<32768>,
+                  Int<0>
+                >,
+                Mult<
+                  Scale<
+                    ClashImpactF<200,1200>,
+                    Int<11469>,
+                    Int<32768>
+                  >,
+                  Int<24904>
+                >
+              >
+            >,
+            Int<9830>
+          >,
+          Bump<
+            Subtract<
+              Scale<
+                IncrementModuloF<
+                  EffectPulseF<EFFECT_CLASH>,
+                  Int<32768>,
+                  Int<20251>
+                >,
+                Int<4915>,
+                Int<27853>
+              >,
+              Mult<
+                Scale<
+                  HoldPeakF<
+                    EffectPulseF<EFFECT_CLASH>,
+                    Int<0>,
+                    Int<46811>
+                  >,
+                  Int<32768>,
+                  Int<0>
+                >,
+                Mult<
+                  Scale<
+                    ClashImpactF<200,1200>,
+                    Int<11469>,
+                    Int<32768>
+                  >,
+                  Int<24904>
+                >
+              >
+            >,
+            Int<9830>
+          >
+        >,
+        Mult<
+          Scale<
+            Mult<
+              Scale<
+                HoldPeakF<
+                  EffectPulseF<EFFECT_CLASH>,
+                  Int<0>,
+                  Int<46811>
+                >,
+                Int<32768>,
+                Int<0>
+              >,
+              Scale<
+                HoldPeakF<
+                  EffectPulseF<EFFECT_CLASH>,
+                  Int<0>,
+                  Int<46811>
+                >,
+                Int<32768>,
+                Int<0>
+              >
+            >,
+            Int<32768>,
+            Int<0>
+          >,
+          Int<27853>
+        >
+      >
+    >,
+    AlphaL<
+      Rgb<255,200,60>,
+      Mult<
+        LayerFunctions<
+          Bump<
+            Sum<
+              Scale<
+                IncrementModuloF<
+                  EffectPulseF<EFFECT_CLASH>,
+                  Int<32768>,
+                  Int<20251>
+                >,
+                Int<4915>,
+                Int<27853>
+              >,
+              Mult<
+                Scale<
+                  HoldPeakF<
+                    EffectPulseF<EFFECT_CLASH>,
+                    Int<0>,
+                    Int<46811>
+                  >,
+                  Int<32768>,
+                  Int<0>
+                >,
+                Mult<
+                  Scale<
+                    ClashImpactF<200,1200>,
+                    Int<11469>,
+                    Int<32768>
+                  >,
+                  Int<34243>
+                >
+              >
+            >,
+            Int<5243>
+          >,
+          Bump<
+            Subtract<
+              Scale<
+                IncrementModuloF<
+                  EffectPulseF<EFFECT_CLASH>,
+                  Int<32768>,
+                  Int<20251>
+                >,
+                Int<4915>,
+                Int<27853>
+              >,
+              Mult<
+                Scale<
+                  HoldPeakF<
+                    EffectPulseF<EFFECT_CLASH>,
+                    Int<0>,
+                    Int<46811>
+                  >,
+                  Int<32768>,
+                  Int<0>
+                >,
+                Mult<
+                  Scale<
+                    ClashImpactF<200,1200>,
+                    Int<11469>,
+                    Int<32768>
+                  >,
+                  Int<34243>
+                >
+              >
+            >,
+            Int<5243>
+          >
+        >,
+        Scale<
+          Mult<
+            Scale<
+              HoldPeakF<
+                EffectPulseF<EFFECT_CLASH>,
+                Int<0>,
+                Int<46811>
+              >,
+              Int<32768>,
+              Int<0>
+            >,
+            Scale<
+              HoldPeakF<
+                EffectPulseF<EFFECT_CLASH>,
+                Int<0>,
+                Int<46811>
+              >,
+              Int<32768>,
+              Int<0>
+            >
+          >,
+          Int<32768>,
+          Int<0>
+        >
+      >
     >,
     LockupTrL<
       AudioFlickerL<
@@ -134,7 +369,41 @@ StylePtr<
         >,
         TrFade<90>
       >,
-      TrWipeIn<500>
+      TrConcat<
+        TrInstant,
+        AlphaL<
+          Black,
+          Scale<
+            RandomF,
+            Int<9830>,
+            Int<14746>
+          >
+        >,
+        TrDelayX<Int<234>>,
+        AlphaL<
+          Black,
+          Scale<
+            RandomF,
+            Int<19005>,
+            Int<23593>
+          >
+        >,
+        TrDelayX<Int<216>>,
+        AlphaL<
+          Black,
+          Scale<
+            RandomF,
+            Int<27525>,
+            Int<30802>
+          >
+        >,
+        TrDelayX<Int<216>>,
+        AlphaL<
+          Black,
+          Int<0>
+        >,
+        TrFadeX<Int<234>>
+      >
     >
   >
 >()

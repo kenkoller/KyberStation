@@ -5,6 +5,7 @@
 #
 # Needs arduino-cli with the proffieboard:stm32l4 core, and built packages.
 # With no arguments it compiles every config generate.mjs writes.
+# A path to a config.h of your own works too.
 #
 #   PROFFIEOS_REF   tag to build against            (default v7.12)
 #   PROFFIEOS_SRC   repo to clone it from, URL or local path
@@ -36,6 +37,14 @@ if [ $# -eq 0 ]; then
     set -- $(cd "$WORK/configs" && ls ./*.h | sed 's|^\./||; s|\.h$||')
 fi
 
+names=()
+for arg in "$@"; do
+    case "$arg" in
+        *.h) cp "$arg" "$WORK/configs/$(basename "$arg")"; names+=("$(basename "$arg" .h)") ;;
+        *) names+=("$arg") ;;
+    esac
+done
+
 build_one() {
     local name="$1" dir="$WORK/build/$1" board=ProffieboardV3-L452RE:dosfs=sdmmc1
     [ -f "$WORK/configs/$name.h" ] || { echo "FAIL $name (no such config)"; return 1; }
@@ -51,9 +60,10 @@ build_one() {
         --fqbn "proffieboard:stm32l4:$board,usb=$USB" \
         --build-path "$dir/out" "$dir/ProffieOS" > "$dir/log" 2>&1; then
         echo "PASS $name — $(grep -m1 'Sketch uses' "$dir/log" || true)"
-    elif grep -q 'will not fit in region' "$dir/log" && ! grep 'error:' "$dir/log" | grep -qv 'collect2: error: ld returned'; then
+    elif grep -qE 'will not fit in region|text section exceeds available space' "$dir/log" && ! grep 'error:' "$dir/log" | grep -qv 'collect2: error: ld returned'; then
         # A quarter of the gallery is more than any saber holds. Everything
-        # compiled; only the final link ran out of flash.
+        # compiled; only the final link, or the size check after it, ran out
+        # of flash.
         echo "PASS $name — compiles (too large to link, expected for bulk configs)"
     else
         echo "FAIL $name"
@@ -64,4 +74,4 @@ build_one() {
 export -f build_one
 export WORK
 
-printf '%s\n' "$@" | xargs -P "$JOBS" -I{} bash -c 'build_one "$1"' _ {}
+printf '%s\n' "${names[@]}" | xargs -P "$JOBS" -I{} bash -c 'build_one "$1"' _ {}

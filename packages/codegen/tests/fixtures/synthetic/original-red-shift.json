@@ -1,0 +1,49 @@
+{
+  "baseColor": {
+    "b": 130,
+    "g": 0,
+    "r": 110
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 220,
+    "g": 190,
+    "r": 255
+  },
+  "effectLookSettings": {
+    "swing": {
+      "speed": 420,
+      "strength": 100
+    }
+  },
+  "effectLooks": {
+    "swing": "doppler"
+  },
+  "gradientEnd": {
+    "b": 110,
+    "g": 0,
+    "r": 150
+  },
+  "ignition": "standard",
+  "ignitionMs": 300,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 60,
+    "g": 120,
+    "r": 255
+  },
+  "name": "Red Shift",
+  "retraction": "standard",
+  "retractionMs": 450,
+  "shimmer": 0,
+  "style": "gradient",
+  "swingLookColor": {
+    "b": 255,
+    "g": 150,
+    "r": 0
+  }
+}

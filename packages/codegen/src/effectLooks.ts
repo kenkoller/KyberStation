@@ -16,6 +16,7 @@
 import type { BladeConfig, RGB } from './ASTBuilder.js';
 import type { EditColorKey } from './EditArgManager.js';
 import { FULL, follow, int, part, t } from './motionStyles.js';
+import { holdThenFade, quietFor } from './timers.js';
 import type { StyleNode } from './types.js';
 
 export type LookEffect = 'clash' | 'blast' | 'stab' | 'force' | 'lockup' | 'drag' | 'melt' | 'lightning' | 'swing';
@@ -235,7 +236,7 @@ const CLASH: readonly Look[] = [
     sliders: [percent('reach', 'Reach', 65), ms('hold', 'How long it stays', 200, 6000, 1500)],
     build: ({ on, color, at, power, s }) => {
       const ice = () => piece(at, times(flip(since(on, 450)), power, part((s.reach! / 100) * 1.5)));
-      const left = since(on, 900, 450 + s.hold!);
+      const left = holdThenFade(on, 450 + s.hold!, 900);
       return [paint(color, ice(), grains(left)), paint('White', ice(), grains(left), lines(led(), 0.071, 0.012))];
     },
   },
@@ -822,7 +823,7 @@ const SWING: readonly Look[] = [
     sliders: [slider('speed', 'Swing speed it needs', 150, 700, 300, '°/s'), ms('length', 'Length', 150, 1200, 450)],
     build: ({ color, s }) => {
       // Fast a moment ago and nearly still now.
-      const wasFast = more(t('HoldPeakF', more(swing(s.speed!), part(0.98)), int(200), int(FULL * 20)), int(1000));
+      const wasFast = flip(quietFor(more(swing(s.speed!), part(0.98)), 250));
       const level = since(t('ThresholdPulseF', times(wasFast, less(swing(s.speed!), part(0.3)))), s.length!);
       return [
         paint(color, t('Bump', square(flip(stretch(level, 0.3, 1, 0, 1))), line(level, 0.08, 0.6)), more(level, part(0.25))),

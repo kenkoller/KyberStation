@@ -48,12 +48,12 @@ describe('Convert to Native', () => {
   it('asks first when the style would be lost, and does nothing on Keep', () => {
     importStyle('duality');
     render(<ImportStatusBanner />);
-    press(/^Convert imported code/);
+    press(/^Convert to Native/);
     expect(screen.getByRole('alert').textContent).toMatch(/loses parts of this style.*AlphaL/);
     press('Keep the original code');
     expect(screen.queryByRole('alert')).toBeNull();
     expect(config().importedRawCode).toBeTruthy();
-    press(/^Convert imported code/);
+    press(/^Convert to Native/);
     press('Convert anyway');
     expect(config().importedRawCode).toBeUndefined();
   });
@@ -61,7 +61,7 @@ describe('Convert to Native', () => {
   it('converts at once when nothing changes', () => {
     importStyle(DEFAULT_CONFIG.style);
     render(<ImportStatusBanner />);
-    press(/^Convert imported code/);
+    press(/^Convert to Native/);
     expect(config().importedRawCode).toBeUndefined();
   });
 });

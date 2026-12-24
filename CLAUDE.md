@@ -52,14 +52,15 @@ kyberstation/
 │   └── tests/                # Vitest + React Testing Library suites
 ├── packages/
 │   ├── engine/               # Headless simulation: BladeEngine, LEDArray, styles/ (57),
-│   │                         #   effects/ (22), ignition/ (19 ignition + 13 retraction),
+│   │                         #   effects/ (22), ignition/ (32 ignition + 23 retraction),
 │   │                         #   modulation/, motion/, templateEval/ (bridge), oled/, storage/
 │   ├── template-eval/        # ProffieOS C++ template parser + per-LED interpreter (Hardware Preview)
 │   ├── codegen/              # ASTBuilder → CodeEmitter → ConfigBuilder (config.h), Validator,
 │   │                         #   emitters/ (runtime presets.ini, Xenopixel, CFX, GH),
-│   │                         #   routes.ts (live routing), refinements.ts (sliders),
+│   │                         #   routes.ts (live routing), refinements.ts (sliders), phases.ts,
+│   │                         #   pace.ts, effectLooks.ts, liveCode/ (checker), flashCost.ts,
 │   │                         #   parser/ (import existing ProffieOS code)
-│   ├── presets/              # 496 gallery presets (characters/, recipes/, templates/)
+│   ├── presets/              # 510 gallery presets (characters/ incl. originals.ts, recipes/, templates/)
 │   ├── sound/                # FontParser, FontPlayer, SmoothSwingEngine, filters/
 │   ├── boards/               # 16 board profiles + compatibility scoring
 │   └── hardware-profiles/    # Vendor chassis profiles (89sabers, Sabertrio, …) + codegen adapter
@@ -341,7 +342,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **ProffieOS source is the reference, not our interpreter.** Codegen and template-eval once shared the same misreadings, so previews and tests agreed while the saber didn't. Check a template against ProffieOS, then run `scripts/compile-check/run.sh` (real ARM toolchain, ProffieOS 7.12; also a CI job). With a local clone: `PROFFIEOS_SRC=<repo> WORK_DIR=<dir> JOBS=2`.
 - **Two editors, one design:** `editorLevelStore` picks Simple (`components/simple/`, the default for new visitors) or Advanced (`WorkbenchLayout` / `CompactShell`). `AppShell` mounts one of them, so one engine runs. Simple may only offer what reaches the exported code; `tests/simpleEditor.test.tsx` checks its looks, ignitions, speeds and swing reactions.
 - **Readability floor:** no text under 12 px (`text-ui-xs` is the smallest size), 4.5:1 contrast (`lib/readableOn.ts` lifts every theme's grays), clickable things at least 24 px. Labels use Inter; `font-mono` is for numbers and code. Status bars report only what needs attention.
-- **Render mode** is decided in `apps/web/lib/engineRenderMode.ts`. Hardware Preview (template-eval running the generated code) is on by default; ignition and retraction are drawn from the engine's masks. Desktop runs one `BladeEngine` (`WorkbenchLayout`); `CompactShell` owns it on tablet and mobile.
+- **Render mode** is decided in `apps/web/lib/engineRenderMode.ts`. Hardware Preview (template-eval running the generated code) is on by default. The older ignitions and retractions are drawn from the engine's masks at an even pace; the newer, built and paced ones run as code (`runsAsCode`). Desktop runs one `BladeEngine` (`WorkbenchLayout`); `CompactShell` owns it on tablet and mobile.
 - **Blade drawing:** `apps/web/lib/blade/light.ts` is the only light model (looks `eye` and `camera`), used by BladeCanvas, MiniSaber, share cards and GIFs; `blade3d/BladeMaterial.ts` repeats its steps in a shader. It may change how light glows, never which LEDs are lit or their color.
 - **Preview vs. ProffieOS:** `scripts/preview-check/run.sh [filter]` renders styles with ProffieOS's own classes and lists the differences. Run it after touching template-eval or codegen; sparks and flames differ by chance.
 - **Motion styles** (`packages/codegen/src/motionStyles.ts` + `FrameStyle` in the engine) must react the same in both; `interactiveStyles.test.ts` plays the same motion to each. The 13 blades from Duality to Light Painter were approved on a saber first; keep their numbers. A clash carries a strength in g (`EffectParams.strength`, random when left out). `getColor` gets time in **ms**.
@@ -351,6 +352,12 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **Layers and Reactions** (`config.layers`, `config.reactions`) are exported by `packages/codegen/src/composition.ts`, which also holds the lists of triggers and actions the UI shows. Pages in `components/editor/composition/`. Checks: `scripts/composition-cases.mjs`. ProffieOS's `Mult` takes exactly two arguments, and `EffectPosition<EFFECT_X>` is unsafe (reads unset memory).
 - **Prop file:** `config.propFileId` picks one of six 7.12 props (default: the chassis profile's) for config.h; defines per prop are in `packages/codegen/src/propDefines.ts`. Next steps for Advanced: [`docs/ADVANCED_PLAN.md`](docs/ADVANCED_PLAN.md).
 - **Routing** (`packages/codegen/src/routes.ts`) puts a live ProffieOS function where a slider's number would be. That file holds the only lists of sources and sliders, with the reason when one can't be live; the UI, docs and tests read them. Checks: `scripts/route-cases.mjs`.
+- **Phases** (`phases.ts`): `config.phases` holds several looks, and the design's own fields are always those of the phase being edited. Go through `goToPhase`, never write `phases[i].look` directly.
+- **Ignitions:** `signatureTransitions.ts` (named ones), `ignitionBuilder.ts` (the user's own steps), `pace.ts` (how it gets going), `soundMatch.ts` (as long as the font's sound, through `WavLen`). **Effect looks** are in `effectLooks.ts`.
+- **Holding times:** ProffieOS's `HoldPeakF` starts its hold only at a new highest value. For "0 until, then full" causes use `timers.ts` (`quietFor`, `holdThenFade`).
+- **Live code** (`packages/codegen/src/liveCode/`, page in `components/editor/live-code/`) stores its text in `config.importedRawCode`, which then drives the blade and every export. `signatures.ts` is generated from ProffieOS by `scripts/live-code/signatures.mjs`. The checker must have nothing to say about code we generate.
+- **What it costs** (`flashCost.ts`) estimates firmware space from measured ARM builds. After adding templates, add builds to `scripts/flash-cost/builds.mjs`, measure those, and run `fit.mjs`.
+- **Random mixes of all features:** `scripts/mixed-cases.mjs` feeds both hardware checks (`mixed`). It finds what single-feature cases miss; add new features to it.
 - **SD deck editing:** `apps/web/lib/runtimeDeck.ts` + `DeckEditor.tsx`.
 - **config.h for a chassis** is built only by `apps/web/lib/chassisConfig.ts` (code panel and Card Writer). Each preset needs exactly `NUM_BLADES` styles; `padPresetStyles()` handles it.
 - **Raw URLs** (`fetch`, workers, share links) go through `apps/web/lib/basePath.ts`, or they 404 under `/KyberStation`.

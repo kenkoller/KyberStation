@@ -63,20 +63,29 @@ StylePtr<
         >,
         AlphaL<
           Rgb<255,150,40>,
-          HoldPeakF<
-            Mult<
-              EffectPulseF<EFFECT_CLASH>,
-              IsLessThan<
-                EffectIncrementF<
-                  EFFECT_CLASH,
-                  Int<3>,
-                  Int<1>
+          ClampF<
+            HoldPeakF<
+              IntSelect<
+                Mult<
+                  EffectPulseF<EFFECT_CLASH>,
+                  IsLessThan<
+                    EffectIncrementF<
+                      EFFECT_CLASH,
+                      Int<3>,
+                      Int<1>
+                    >,
+                    Int<1>
+                  >
                 >,
-                Int<1>
-              >
+                0,
+                0,
+                41194
+              >,
+              Int<0>,
+              Int<9362>
             >,
-            Int<900>,
-            Int<9362>
+            0,
+            32768
           >
         >,
         TransitionPulseL<
@@ -101,20 +110,29 @@ StylePtr<
         >,
         AlphaL<
           Rgb<255,255,255>,
-          HoldPeakF<
-            Mult<
-              EffectPulseF<EFFECT_CLASH>,
-              IsLessThan<
-                EffectIncrementF<
-                  EFFECT_CLASH,
-                  Int<3>,
-                  Int<1>
+          ClampF<
+            HoldPeakF<
+              IntSelect<
+                Mult<
+                  EffectPulseF<EFFECT_CLASH>,
+                  IsLessThan<
+                    EffectIncrementF<
+                      EFFECT_CLASH,
+                      Int<3>,
+                      Int<1>
+                    >,
+                    Int<1>
+                  >
                 >,
-                Int<1>
-              >
+                0,
+                0,
+                50972
+              >,
+              Int<0>,
+              Int<36409>
             >,
-            Int<500>,
-            Int<36409>
+            0,
+            32768
           >
         >
       >,
@@ -189,33 +207,42 @@ StylePtr<
     >,
     InOutTrL<
       TrConcat<
-        TrWipe<150>,
-        AlphaL<
-          Black,
-          SmoothStep<
-            Int<8192>,
-            Int<0>
-          >
+        TrWaveX<
+          White,
+          ReverseTimeX<
+            BendTimePowX<
+              Int<660>,
+              Int<52429>
+            >
+          >,
+          Int<90>,
+          Int<1000000>,
+          Int<0>
         >,
-        TrWipe<150>,
-        AlphaL<
-          Black,
-          SmoothStep<
-            Int<16384>,
-            Int<0>
-          >
-        >,
-        TrWipe<150>,
-        AlphaL<
-          Black,
-          SmoothStep<
-            Int<24576>,
-            Int<0>
-          >
-        >,
-        TrWipe<150>
+        Black,
+        TrWipeX<Int<77>>,
+        White,
+        TrFadeX<Int<363>>
       >,
-      TrFade<900>
+      TrConcat<
+        TrFadeX<Int<112>>,
+        White,
+        TrCenterWipeInX<
+          BendTimePowInvX<
+            Int<420>,
+            Int<52429>
+          >,
+          Int<16384>
+        >,
+        Black,
+        TrWaveX<
+          White,
+          Int<868>,
+          Int<420>,
+          Int<1000000>,
+          Int<16384>
+        >
+      >
     >
   >
 >()

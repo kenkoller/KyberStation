@@ -64,6 +64,10 @@ const CASES: Record<string, { value: unknown; on?: Record<string, unknown> }> = 
   forceColor: { value: GREEN, on: { effectLooks: { force: 'pull' } } },
   swingLookColor: { value: GREEN, on: { effectLooks: { swing: 'afterimage' } } },
   matchSound: { value: { ignition: true } },
+  ignitionEasing: { value: { type: 'preset', name: 'bounce' } },
+  retractionEasing: { value: { type: 'preset', name: 'bounce' } },
+  ignitionCurve: { value: [0.1, 0.9, 0.2, 1], on: { ignition: 'custom-curve' } },
+  retractionCurve: { value: [0.1, 0.9, 0.2, 1], on: { retraction: 'custom-curve' } },
   ignitionSteps: { value: [{ id: 'a', kind: 'fade', start: 0, length: 100 }], on: { ignition: 'built' } },
   retractionSteps: { value: [{ id: 'a', kind: 'fade', start: 0, length: 100 }], on: { retraction: 'built' } },
 };
@@ -133,12 +137,8 @@ describe('no dead controls', () => {
     expect(dead).toEqual([]);
   });
 
-  const OTHER: Record<string, unknown> = {
-    ignitionEasing: { type: 'preset', name: 'bounce' },
-    retractionEasing: { type: 'preset', name: 'bounce' },
-    ignitionCurve: [0.1, 0.9, 0.2, 1],
-    retractionCurve: [0.1, 0.9, 0.2, 1],
-  };
+  // None at the moment. A new one needs a value here that shows.
+  const OTHER: Record<string, unknown> = {};
   it.each(Object.keys(PREVIEW_ONLY_SETTINGS))('%s still changes nothing, and the export says so', (key) => {
     const change = { [key]: OTHER[key] ?? 20 };
     // If this fails, the setting works now: take it off the list, and its label off the page.

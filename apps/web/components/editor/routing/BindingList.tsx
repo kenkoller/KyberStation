@@ -11,6 +11,8 @@ import { canBoardModulate } from '@/lib/boardProfiles';
 import { AddBindingForm } from './AddBindingForm';
 import { RecipePicker } from './RecipePicker';
 import { ExpressionEditor } from './ExpressionEditor';
+import { withoutRoute } from '@/lib/firmwareCost';
+import { CostBadge } from '../output/CostBadge';
 import { RouteNote, useRouteNotes } from './RouteFields';
 import { COMBINE_MODES, driverName, isFormula, sourceColor, sourceKeyOf, sourceSays } from '@/lib/routing';
 
@@ -60,7 +62,10 @@ export function BindingList() {
             {bindings.map((binding) => (
               <li key={binding.id}>
                 <BindingRow binding={binding} />
-                <RouteNote report={notes.get(binding.id)} />
+                <div className="flex items-start justify-between gap-2 px-2">
+                  <div className="min-w-0 flex-1"><RouteNote report={notes.get(binding.id)} /></div>
+                  <CostBadge id={binding.id} without={withoutRoute} />
+                </div>
               </li>
             ))}
           </ul>

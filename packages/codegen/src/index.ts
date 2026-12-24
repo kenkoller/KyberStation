@@ -25,7 +25,7 @@ export type {
   TemplateDefinition,
 } from './types.js';
 
-export { buildAST, DEFAULT_DRAG_COLOR, DEFAULT_LIGHTNING_COLOR, DEFAULT_MELT_COLOR } from './ASTBuilder.js';
+export { buildAST, DEFAULT_DRAG_COLOR, DEFAULT_LIGHTNING_COLOR, DEFAULT_MELT_COLOR, paceOf } from './ASTBuilder.js';
 // BladeConfig / RGB are mirrored here from @kyberstation/engine (canonical source).
 // A compile-time structural-identity test (tests/typeIdentity.test.ts) guarantees
 // they stay assignment-compatible with the engine's definitions; if you add a
@@ -44,6 +44,8 @@ export type { LayerMovement, Reaction, ReactionAction, ReactionTrigger, StyleLay
 export { BUILT, buildSteps, IGNITION_STEPS, MAX_STEPS, readSteps, SHORTEST_STEP } from './ignitionBuilder.js';
 export type { IgnitionStep, StepInfo, StepKind, StepPace, StepPlace } from './ignitionBuilder.js';
 export { SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS } from './signatureTransitions.js';
+export { DEFAULT_CURVE, OLDER_PACES, PACES, paceAt } from './pace.js';
+export type { CurvePoints, Easing, Pace } from './pace.js';
 export { readSoundMatch, stretchToSound, SHORTEST_SOUND_MS } from './soundMatch.js';
 export type { SoundMatch } from './soundMatch.js';
 export { buildConfigFile, buildPresetsArray } from './ConfigBuilder.js';
@@ -55,6 +57,27 @@ export {
   validateFactoryConfig,
 } from './customConfigSplicer.js';
 export { validateAST, validateStyleCode } from './Validator.js';
+export {
+  checkCode,
+  closestName,
+  codeTemplate,
+  codeTemplates,
+  codeWords,
+  finishedCode,
+  kindOfName,
+  MAX_CODE_LENGTH,
+  nodesAt,
+  parameterAt,
+  placeAt,
+} from './liveCode/check.js';
+export type { CheckedCode, CodeKind, CodeNode, CodeParameter, CodeProblem, CodeTemplate } from './liveCode/check.js';
+export { formatCode } from './liveCode/format.js';
+export { flashBase, flashCostOfStyles, flashLimit, flashMargin, flashParts } from './flashCost.js';
+export type { FlashBase, FlashParts } from './flashCost.js';
+export { codeHelp } from './liveCode/help.js';
+export { CODE_SNIPPETS, placeSnippet } from './liveCode/snippets.js';
+export type { CodeSnippet, SnippetEdit } from './liveCode/snippets.js';
+export { PROFFIE_COLORS } from './liveCode/signatures.js';
 export {
   lookupTemplate,
   isKnownTemplate,
@@ -156,13 +179,15 @@ export type {
 // ─── Transition Map (Phase 2) ───
 
 export {
+  CUSTOM_CURVE,
   TRANSITION_MAPPINGS,
+  takesPace,
   ignitionFromID,
   retractionFromID,
   ignitionFromAST,
   retractionFromAST,
 } from './transitionMap.js';
-export type { TransitionMapping, TransitionKind } from './transitionMap.js';
+export type { FoundTransition, TransitionMapping, TransitionKind } from './transitionMap.js';
 
 // ─── Convenience ───
 
@@ -245,10 +270,15 @@ function buildImportedRawCodeOutput(
   // One line: anything after a line break would be compiled.
   const source = (config.importedSource ?? 'external source').replace(/\s+/g, ' ');
   const importedAtIso = formatImportedAt(config.importedAt);
+  // `Live code` is what the editor's own code page signs with.
+  const written = source === 'Live code';
+  const edited = written || source.endsWith('edited in Live code');
   const lines: string[] = [
-    `// Imported from ${source}`,
-    `// Imported at: ${importedAtIso}`,
-    '// Original ProffieOS code preserved verbatim — regenerated structure suppressed.',
+    written ? '// Written in Live code' : `// Imported from ${source}`,
+    `// ${written ? 'Started' : 'Imported'} at: ${importedAtIso}`,
+    edited
+      ? '// Exported exactly as written there; the controls are not part of it.'
+      : '// Original ProffieOS code preserved verbatim — regenerated structure suppressed.',
   ];
 
   // Modulation-bindings warning (suppressed under comments: false to keep

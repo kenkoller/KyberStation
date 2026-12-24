@@ -14,6 +14,10 @@
     "g": 190,
     "r": 90
   },
+  "effectLookSettings": {},
+  "effectLooks": {
+    "blast": "ripples"
+  },
   "gradientEnd": {
     "b": 220,
     "g": 190,
@@ -24,9 +28,9 @@
   "layers": [
     {
       "color": {
-        "b": 20,
-        "g": 5,
-        "r": 3
+        "b": 84,
+        "g": 8,
+        "r": 18
       },
       "from": 50,
       "id": "cave",
@@ -91,15 +95,15 @@
       "at": 50,
       "color": {
         "b": 255,
-        "g": 235,
-        "r": 150
+        "g": 240,
+        "r": 170
       },
-      "do": "wave",
-      "fadeMs": 1500,
-      "holdMs": 2600,
+      "do": "rings",
+      "fadeMs": 3200,
+      "holdMs": 0,
       "id": "ring",
       "place": "spot",
-      "size": 30,
+      "size": 90,
       "strength": 100,
       "when": "often"
     },
@@ -124,15 +128,15 @@
       "at": 50,
       "color": {
         "b": 255,
-        "g": 235,
-        "r": 150
+        "g": 240,
+        "r": 170
       },
-      "do": "wave",
-      "fadeMs": 900,
-      "holdMs": 1300,
+      "do": "rings",
+      "fadeMs": 1800,
+      "holdMs": 0,
       "id": "hit",
       "place": "new",
-      "size": 30,
+      "size": 70,
       "strength": 100,
       "when": "clash"
     }

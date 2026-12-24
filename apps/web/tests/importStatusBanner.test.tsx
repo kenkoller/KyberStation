@@ -191,7 +191,7 @@ describe('ImportStatusBanner', () => {
   it('Convert to Native button has accessibility label', () => {
     stubState.config = { importedRawCode: 'StylePtr<Blue>()' };
     const html = renderToStaticMarkup(createElement(ImportStatusBanner));
-    expect(html).toContain('aria-label="Convert imported code to native');
+    expect(html).toContain('aria-label="Convert to Native');
   });
 
   it('uses the warn-toned badge color tokens (not status-error or success)', () => {

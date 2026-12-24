@@ -48,15 +48,46 @@ StylePtr<
     >,
     AlphaL<
       Rgb<40,0,52>,
-      HoldPeakF<
-        ThresholdPulseF<
-          SlowNoise<
-            Int<620>
+      ClampF<
+        HoldPeakF<
+          IntSelect<
+            ThresholdPulseF<
+              Saw<
+                Int<9>
+              >,
+              Int<16384>
+            >,
+            0,
+            0,
+            50972
           >,
-          Int<26214>
+          Int<0>,
+          Int<364089>
         >,
-        Int<90>,
-        Int<297891>
+        0,
+        32768
+      >
+    >,
+    AlphaL<
+      Rgb<40,0,52>,
+      ClampF<
+        HoldPeakF<
+          IntSelect<
+            ThresholdPulseF<
+              Saw<
+                Int<5>
+              >,
+              Int<16384>
+            >,
+            0,
+            0,
+            50972
+          >,
+          Int<0>,
+          Int<364089>
+        >,
+        0,
+        32768
       >
     >,
     AlphaL<
@@ -65,11 +96,19 @@ StylePtr<
         Mult<
           IsLessThan<
             HoldPeakF<
-              SwingSpeed<100>,
-              Int<3000>,
-              Int<32768>
+              IntSelect<
+                IsGreaterThan<
+                  SwingSpeed<100>,
+                  Int<9830>
+                >,
+                0,
+                0,
+                3000000
+              >,
+              Int<0>,
+              Int<1000000>
             >,
-            Int<9830>
+            Int<1>
           >,
           IsLessThan<
             BladeAngle<>,
@@ -82,10 +121,19 @@ StylePtr<
     >,
     AlphaL<
       Rgb<40,0,52>,
-      HoldPeakF<
-        EffectPulseF<EFFECT_CLASH>,
-        Int<900>,
-        Int<109227>
+      ClampF<
+        HoldPeakF<
+          IntSelect<
+            EffectPulseF<EFFECT_CLASH>,
+            0,
+            0,
+            131072
+          >,
+          Int<0>,
+          Int<109227>
+        >,
+        0,
+        32768
       >
     >,
     BlastL<

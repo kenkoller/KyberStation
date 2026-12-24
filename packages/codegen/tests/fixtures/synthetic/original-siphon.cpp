@@ -6,10 +6,19 @@ StylePtr<
     >,
     AlphaL<
       Rgb<255,0,20>,
-      HoldPeakF<
-        LockupPulseF<SaberBase::LOCKUP_NORMAL>,
-        Int<500>,
-        Int<4096>
+      ClampF<
+        HoldPeakF<
+          IntSelect<
+            LockupPulseF<SaberBase::LOCKUP_NORMAL>,
+            0,
+            0,
+            34816
+          >,
+          Int<0>,
+          Int<4096>
+        >,
+        0,
+        32768
       >
     >,
     AlphaL<

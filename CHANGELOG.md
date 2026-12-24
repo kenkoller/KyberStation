@@ -9,6 +9,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Live code, and what a design costs (2026-12-23)
+
+- **Live code:** write or paste ProffieOS style code and watch the blade follow. Mistakes are marked in place, names complete as you type, and Save, share and every export use your code. It replaces the beta Template page, which is now its Parts view.
+- **What it costs:** see how much firmware space your design or preset list takes, and how long the battery lasts, before you build. Layers, reactions and routes show their own share. Space is estimated from more than 450 measured builds. Battery time is a calculation that has not been compared with a saber.
+- The design pages now say when imported or your own code drives the blade, and how to go back to the controls.
+- **Fixed:** a strobe in the preview flashes at the same moments as on the saber.
+
+### Ignitions at your pace (2026-12-23)
+
+- **Pace reaches the saber.** Seven choices for ignitions and retractions, from "Starts very slow" to "Bounces first", with a plot of what is exported. Compared with ProffieOS, not tried on a saber yet.
+- **Custom Curve** is exported as a wipe at the pace you draw. It was a plain wipe before.
+- Ignitions made of several parts say that they have their own pace. Older designs keep the easing they were saved with.
+- Fixed: the pictures of Scroll, Wipe and Fade Out were empty.
+
+### Timing you can trust, and 14 more originals (2026-12-23)
+
+- **Fourteen new original blades** built around an ignition or an effect look, among them Lift-Off, Pinball, Tug of War and Struck Match. The gallery now has 510 presets.
+- **Sixteen of the first 24 originals are stronger:** Bad Reception has no black gaps, Statues always moves, Old Bulb has a loose contact, and Thin Ice cracks when hit.
+- Gallery cards also show drag, melt, lightning and lockup looks.
+- **Fixed: "hold still" and reactions keep their time.** ProffieOS runs a hold from its first moment, so a reaction could end early after a long swing, and "hold still for 3 seconds" could come sooner. Every swing or hit now starts the time again.
+- **Fixed: Whip crack and the shake gesture** worked only sometimes, for the same reason.
+- **Fixed: simulated motion** ran twice as fast on a 120 Hz screen, and a swing stopped slower than a hand stops it.
+- Slow countdowns in the preview take as long as on the saber.
+- Designs with the new ignitions no longer get a false "Unknown template" warning.
+
 ### Every control does something, or says it doesn't (2026-12-23)
 
 Every control of both editors was followed to the files you take away. What we found is in `docs/research/CONTROL_AUDIT_2026-12.md`, and a test now fails when a new control leads nowhere.

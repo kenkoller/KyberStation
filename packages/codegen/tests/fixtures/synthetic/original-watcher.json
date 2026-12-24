@@ -118,7 +118,7 @@
   "name": "Watcher",
   "reactions": [
     {
-      "amount": 3,
+      "amount": 9,
       "at": 50,
       "color": {
         "b": 52,
@@ -126,13 +126,30 @@
         "r": 40
       },
       "do": "color",
-      "fadeMs": 110,
-      "holdMs": 90,
+      "fadeMs": 90,
+      "holdMs": 50,
       "id": "blink",
       "place": "all",
       "size": 40,
       "strength": 100,
-      "when": "random"
+      "when": "often"
+    },
+    {
+      "amount": 5,
+      "at": 50,
+      "color": {
+        "b": 52,
+        "g": 0,
+        "r": 40
+      },
+      "do": "color",
+      "fadeMs": 90,
+      "holdMs": 50,
+      "id": "blink-again",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "often"
     },
     {
       "amount": 3,

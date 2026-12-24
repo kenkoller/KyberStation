@@ -19,8 +19,8 @@
     "g": 0,
     "r": 40
   },
-  "ignition": "standard",
-  "ignitionMs": 300,
+  "ignition": "slingshot",
+  "ignitionMs": 900,
   "layers": [
     {
       "color": {
@@ -75,8 +75,8 @@
     "r": 255
   },
   "name": "Sling",
-  "retraction": "standard",
-  "retractionMs": 400,
+  "retraction": "flick-off",
+  "retractionMs": 600,
   "shimmer": 0,
   "style": "gradient"
 }

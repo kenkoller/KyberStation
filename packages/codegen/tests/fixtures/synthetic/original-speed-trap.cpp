@@ -1,8 +1,8 @@
 StylePtr<
   Layers<
     Gradient<
-      Rgb<5,8,20>,
-      Rgb<5,8,20>
+      Rgb<6,6,56>,
+      Rgb<6,6,56>
     >,
     AlphaL<
       Rgb<0,220,40>,
@@ -17,7 +17,7 @@ StylePtr<
             Int<-655>
           >
         >,
-        Int<5243>
+        Int<9830>
       >
     >,
     AlphaL<
@@ -33,7 +33,7 @@ StylePtr<
             Int<-655>
           >
         >,
-        Int<5243>
+        Int<9830>
       >
     >,
     AlphaL<
@@ -49,7 +49,7 @@ StylePtr<
             Int<-655>
           >
         >,
-        Int<5243>
+        Int<9830>
       >
     >,
     AlphaL<
@@ -65,7 +65,7 @@ StylePtr<
             Int<-655>
           >
         >,
-        Int<5243>
+        Int<9830>
       >
     >,
     AlphaL<
@@ -81,19 +81,28 @@ StylePtr<
             Int<-655>
           >
         >,
-        Int<5243>
+        Int<9830>
       >
     >,
     AlphaL<
       Rgb<0,220,40>,
       Mult<
-        HoldPeakF<
-          IsGreaterThan<
-            SwingSpeed<120>,
-            Int<32440>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              IsGreaterThan<
+                SwingSpeed<120>,
+                Int<32440>
+              >,
+              0,
+              0,
+              111411
+            >,
+            Int<0>,
+            Int<65536>
           >,
-          Int<1200>,
-          Int<65536>
+          0,
+          32768
         >,
         Bump<
           Int<3277>,
@@ -104,13 +113,22 @@ StylePtr<
     AlphaL<
       Rgb<120,230,0>,
       Mult<
-        HoldPeakF<
-          IsGreaterThan<
-            SwingSpeed<230>,
-            Int<32440>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              IsGreaterThan<
+                SwingSpeed<230>,
+                Int<32440>
+              >,
+              0,
+              0,
+              111411
+            >,
+            Int<0>,
+            Int<65536>
           >,
-          Int<1200>,
-          Int<65536>
+          0,
+          32768
         >,
         Bump<
           Int<9830>,
@@ -121,13 +139,22 @@ StylePtr<
     AlphaL<
       Rgb<255,190,0>,
       Mult<
-        HoldPeakF<
-          IsGreaterThan<
-            SwingSpeed<340>,
-            Int<32440>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              IsGreaterThan<
+                SwingSpeed<340>,
+                Int<32440>
+              >,
+              0,
+              0,
+              111411
+            >,
+            Int<0>,
+            Int<65536>
           >,
-          Int<1200>,
-          Int<65536>
+          0,
+          32768
         >,
         Bump<
           Int<16384>,
@@ -138,13 +165,22 @@ StylePtr<
     AlphaL<
       Rgb<255,80,0>,
       Mult<
-        HoldPeakF<
-          IsGreaterThan<
-            SwingSpeed<460>,
-            Int<32440>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              IsGreaterThan<
+                SwingSpeed<460>,
+                Int<32440>
+              >,
+              0,
+              0,
+              111411
+            >,
+            Int<0>,
+            Int<65536>
           >,
-          Int<1200>,
-          Int<65536>
+          0,
+          32768
         >,
         Bump<
           Int<22938>,
@@ -155,13 +191,22 @@ StylePtr<
     AlphaL<
       Rgb<255,0,0>,
       Mult<
-        HoldPeakF<
-          IsGreaterThan<
-            SwingSpeed<720>,
-            Int<32440>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              IsGreaterThan<
+                SwingSpeed<720>,
+                Int<32440>
+              >,
+              0,
+              0,
+              111411
+            >,
+            Int<0>,
+            Int<65536>
           >,
-          Int<1200>,
-          Int<65536>
+          0,
+          32768
         >,
         Bump<
           Int<29491>,

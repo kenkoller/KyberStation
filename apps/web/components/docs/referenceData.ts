@@ -2,8 +2,8 @@
 // packages it reads its lists from never reach the browser.
 
 import {
-  BUILT, EFFECT_LOOKS, IGNITION_STEPS, LOOK_EFFECTS, MAX_LAYERS, MAX_PHASES, MAX_REACTIONS, MAX_STEPS, PHASE_TRIGGERS, PLAIN_LOOKS,
-  REACTION_ACTIONS, REACTION_TRIGGERS, SHORTEST_SOUND_MS, type LookEffect, type StepKind,
+  BUILT, CUSTOM_CURVE, EFFECT_LOOKS, IGNITION_STEPS, LOOK_EFFECTS, MAX_LAYERS, MAX_PHASES, MAX_REACTIONS, MAX_STEPS, PACES,
+  PHASE_TRIGGERS, PLAIN_LOOKS, REACTION_ACTIONS, REACTION_TRIGGERS, SHORTEST_SOUND_MS, takesPace, type LookEffect, type StepKind,
 } from '@kyberstation/codegen';
 import { generateStyleCode } from '@kyberstation/codegen';
 import { BLADE_LENGTH_PRESETS, type BladeConfig } from '@kyberstation/engine';
@@ -108,7 +108,7 @@ const IGNITION_TEXT: Record<string, string> = {
   hyperspace: 'A bright point at the hilt, streaks, then a solid blade.',
   summon: 'Scattered points grow until they meet.',
   seismic: 'A thick wave that leaves the blade shaking.',
-  'custom-curve': 'You draw how fast it fills.',
+  'custom-curve': 'Grows from the hilt. You draw how fast.',
   gravity: 'Light with weight. It falls out of a blade that points down, and has to climb one that points up.',
   fulcrum: 'A hot point appears where your twist puts it, then opens both ways.',
   'whip-crack': 'Hold still and it unrolls gently. Swing, and it is there at once, with a white shock running back from the tip.',
@@ -137,7 +137,7 @@ const RETRACTION_TEXT: Record<string, string> = {
   implode: 'Falls in from both ends to one point.',
   evaporate: 'Small groups flash white and disappear.',
   spaghettify: 'Stretches toward the hilt, as if a black hole pulls it in.',
-  'custom-curve': 'You draw how fast it goes out.',
+  'custom-curve': 'Shrinks to the hilt. You draw how fast.',
   'last-gasp': 'Sinks, gasps back up, then goes.',
   smoulder: 'Burns down to glowing coals that go out from the tip.',
   hourglass: 'Runs out of whichever end is lower. Held level, it runs out of both.',
@@ -178,6 +178,16 @@ const STEP_TEXT: Record<StepKind, string> = {
   pause: 'Nothing happens. It holds the end back when it comes last.',
 };
 
+const PACE_TEXT: Record<(typeof PACES)[number]['id'], string> = {
+  linear: 'The same speed all the way. Every design starts with this.',
+  'ease-in-quad': 'Slow at first, then faster and faster.',
+  'ease-in-quart': 'Hardly moves at first, then rushes.',
+  'ease-out-quad': 'Fast at first, then slower.',
+  'ease-out-quart': 'Most of it at once, then the last bit slowly.',
+  'ease-in-out-cubic': 'Slow to start and slow to arrive, fast in between.',
+  bounce: 'Two small hops, then all the way.',
+};
+
 /** Several animations share one ProffieOS transition; say which, from the exported code. */
 function transitions(kind: 'ignition' | 'retraction', list: readonly TransitionStyle[], text: Record<string, string>) {
   const first = new Map<string, string>();
@@ -193,6 +203,13 @@ function transitions(kind: 'ignition' | 'retraction', list: readonly TransitionS
     };
   });
 }
+
+const paceable = [
+  ...IGNITION_STYLES.map((s) => ({ ...s, ...takesPace(s.id, 'ignition') })),
+  ...RETRACTION_STYLES.map((s) => ({ ...s, ...takesPace(s.id, 'retraction') })),
+].filter((s) => !s.ownCode && s.id !== CUSTOM_CURVE);
+const ownPace = paceable.filter((s) => !s.any).map((s) => s.label);
+const cantBounce = paceable.filter((s) => s.any && !s.bounce).map((s) => s.label);
 
 const themeNames = (themes: ReadonlyArray<{ label: string }>) => themes.map((t) => t.label).join(', ');
 const lengths = Object.values(BLADE_LENGTH_PRESETS)
@@ -262,7 +279,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         ],
         items: [
           { name: 'Setup', text: 'Your sabers, and the blade and battery in them.' },
-          { name: 'Design', text: 'Style, color, ignition, effects, layers and phases. Templates are a beta.' },
+          { name: 'Design', text: 'Style, color, ignition, effects, layers, phases, and Live code to write a blade yourself.' },
           { name: 'Reactivity', text: 'Your own reactions, routing, a motion simulation, and gestures.' },
           { name: 'Output', text: 'Sound, and everything to put the blade on your saber.' },
         ],
@@ -324,6 +341,16 @@ export const REFERENCE: readonly ReferenceSection[] = [
           'Start from a ready-made one if you like, or turn your ignition around for the retraction. Your steps stay in the design when you try another ignition.',
         ],
         items: IGNITION_STEPS.map((s) => ({ name: s.label, text: STEP_TEXT[s.id] })),
+      },
+      {
+        id: 'pace',
+        title: 'Pace',
+        text: [
+          'How an ignition or retraction gets going. The time stays the one you set. At any pace but Even, the preview runs the code your saber gets.',
+          `Some have a pace of their own, and the page says so: ${ownPace.join(', ')}, and the newer ones from Gravity and Last Gasp on. ${cantBounce.join(', ')} can’t bounce.`,
+          'Custom Curve is a wipe whose pace you draw, with two handles. Your saber follows the line within a few percent.',
+        ],
+        items: PACES.map(({ id, label }) => ({ name: label, text: PACE_TEXT[id] })),
       },
       {
         id: 'match-sound',
@@ -611,6 +638,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
           { name: 'The board', text: 'A Proffieboard can give the blade about 5 A. Above that it can restart or get damaged.' },
           { name: 'The battery', text: 'Each battery also has its own limit. A basic 18650 gives about 10 A, a good one 15 A or more.' },
           { name: 'In the editor', text: 'Hardware shows the estimate for your blade. The bar at the bottom warns you when it is too much.' },
+          { name: 'Battery time', text: 'Output, What it costs, plays a typical minute on your blade and works out the hours from it. It lists what it assumes.' },
           { name: 'maxLedsPerStrip', text: 'This line in config.h reserves memory. It doesn’t limit the power.' },
         ],
       },
@@ -678,6 +706,14 @@ export const REFERENCE: readonly ReferenceSection[] = [
         ],
       },
       {
+        id: 'firmware-space',
+        title: 'Firmware space',
+        text: [
+          'Firmware you build yourself has to fit on the board: 508 KB on a Proffieboard V3, 262 KB on a V2. Output, What it costs, estimates how much your design or your whole preset list takes, and how far off that can be. Layers, reactions and routes show their own share.',
+          'The numbers come from real builds of ProffieOS 7.12. Presets on the SD card take no firmware space.',
+        ],
+      },
+      {
         id: 'flashing',
         title: 'Flashing',
         text: [
@@ -686,6 +722,25 @@ export const REFERENCE: readonly ReferenceSection[] = [
           'Install from the browser is an experiment. Nobody has confirmed it on a real saber, so use the steps in the Flash Guide.',
         ],
         links: [{ label: 'Flash Guide', href: FLASH_GUIDE_URL }],
+      },
+    ],
+  },
+  {
+    id: 'live-code',
+    title: 'Live code',
+    parts: [
+      { text: ['Write or paste ProffieOS style code next to the blade, and the blade follows as you type. It is in Advanced, under Design. It needs new software on the saber: SD card presets can’t run your own code.'] },
+      {
+        items: [
+          { name: 'Problems', text: 'Marked at the spot, with what is wrong and often a fix. The blade keeps the last code that worked.' },
+          { name: 'Suggestions', text: 'Names appear as you type. Enter or Tab puts one in, with its values. Ctrl and Space opens the list.' },
+          { name: 'Colors', text: 'Every color in the code is listed under it. Click one to change it in place.' },
+          { name: 'Numbers', text: 'Put the cursor in one, then hold Alt and press the up or down arrow. Add Shift for bigger steps.' },
+          { name: 'Your own names', text: 'A name we don’t know can be a template or define of yours. Tell Live code that it is, and it stops marking it.' },
+          { name: 'Not in our preview', text: 'A few ProffieOS templates can’t run in the preview. Live code says which. They are still exported as you wrote them.' },
+          { name: 'Code or controls', text: 'While your code drives the blade, the normal pages say so and don’t change it. Use the controls brings your earlier design back. Your code is kept until you close the page.' },
+          { name: 'Parts', text: 'The same code as a tree, to change one number or color at a time.' },
+        ],
       },
     ],
   },

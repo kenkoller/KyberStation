@@ -14,6 +14,19 @@
     "g": 170,
     "r": 120
   },
+  "effectLookSettings": {
+    "force": {
+      "length": 2600
+    }
+  },
+  "effectLooks": {
+    "force": "gather"
+  },
+  "forceColor": {
+    "b": 30,
+    "g": 255,
+    "r": 190
+  },
   "gradientEnd": {
     "b": 66,
     "g": 22,

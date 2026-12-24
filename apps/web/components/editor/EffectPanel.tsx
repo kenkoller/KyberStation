@@ -3,8 +3,7 @@
 // IgnitionRetractionPanel (sidebar → Design → Ignition & Retraction).
 // Per docs/SIDEBAR_IA_AUDIT_2026-04-27.md §6 dedup, EffectPanel was the
 // duplicate mount point and dropped them. The unique-to-this-panel
-// concerns (Preon, Easing Curves, Dual-Mode Ignition, Custom Curve
-// scrubs) STAY here for now — they'll move to IgnitionRetractionPanel
+// concerns (Preon, Dual-Mode Ignition) STAY here for now — they'll move to IgnitionRetractionPanel
 // in a follow-up PR once the deeper concerns there are reorganized.
 import { useState } from 'react';
 import type { LookEffect } from '@kyberstation/codegen';
@@ -16,31 +15,14 @@ import { ScrubField } from '@/components/shared/ScrubField';
 import { COMBAT_EFFECTS, SWING_ROW } from './combat-effects/effectCatalog';
 import { LookPicker } from './combat-effects/LookPicker';
 import { Pick } from './composition/parts';
+import { Pace } from './ignition-retraction/Pace';
 // IGNITION_STYLES + RETRACTION_STYLES still needed for the Dual-Mode
-// Ignition / Custom Curve dropdowns below — those are unique to this
+// Ignition dropdowns below — those are unique to this
 // panel and not duplicated in IgnitionRetractionPanel.
 import {
   IGNITION_STYLES,
   RETRACTION_STYLES,
 } from '@/lib/transitionCatalogs';
-
-const EASING_PRESETS = [
-  { id: 'linear', label: 'Linear' },
-  { id: 'ease-in-quad', label: 'Ease In (Quad)' },
-  { id: 'ease-out-quad', label: 'Ease Out (Quad)' },
-  { id: 'ease-in-out-quad', label: 'Ease In-Out (Quad)' },
-  { id: 'ease-in-cubic', label: 'Ease In (Cubic)' },
-  { id: 'ease-out-cubic', label: 'Ease Out (Cubic)' },
-  { id: 'ease-in-out-cubic', label: 'Ease In-Out (Cubic)' },
-  { id: 'ease-in-quart', label: 'Ease In (Quart)' },
-  { id: 'ease-out-quart', label: 'Ease Out (Quart)' },
-  { id: 'ease-in-out-quart', label: 'Ease In-Out (Quart)' },
-  { id: 'ease-in-expo', label: 'Ease In (Expo)' },
-  { id: 'ease-out-expo', label: 'Ease Out (Expo)' },
-  { id: 'bounce', label: 'Bounce' },
-  { id: 'elastic', label: 'Elastic' },
-  { id: 'snap', label: 'Snap' },
-];
 
 const LOOK_NAMES: ReadonlyArray<{ id: LookEffect; label: string }> = [
   ...COMBAT_EFFECTS.map((e) => ({ id: e.id as LookEffect, label: e.label })),
@@ -222,42 +204,10 @@ export function EffectPanel(effects: EffectHandlers) {
         </div>
       </CollapsibleSection>
 
-      {/* Easing */}
-      <CollapsibleSection
-        title="Easing Curves"
-        defaultOpen={false}
-        persistKey="EffectPanel.easing"
-        headerAccessory={
-          <HelpTooltip text="Controls the acceleration profile of ignition/retraction animations. Linear = constant speed. Ease In = starts slow. Ease Out = ends slow. Bounce/Elastic add physical spring effects." proffie="TrEaseX<TrWipe<300>, 5>" />
-        }
-      >
-        <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">
-          <div className="flex items-center gap-3">
-            <label htmlFor="easing-ignition" className="text-ui-xs text-text-secondary w-28 shrink-0">Ignition</label>
-            <select
-              id="easing-ignition"
-              value={config.ignitionEasing?.type === 'preset' ? config.ignitionEasing.name : 'linear'}
-              onChange={(e) => updateConfig({ ignitionEasing: { type: 'preset', name: e.target.value } })}
-              className="touch-target flex-1 bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-primary"
-            >
-              {EASING_PRESETS.map((p) => (
-                <option key={p.id} value={p.id}>{p.label}</option>
-              ))}
-            </select>
-          </div>
-          <div className="flex items-center gap-3">
-            <label htmlFor="easing-retraction" className="text-ui-xs text-text-secondary w-28 shrink-0">Retraction</label>
-            <select
-              id="easing-retraction"
-              value={config.retractionEasing?.type === 'preset' ? config.retractionEasing.name : 'linear'}
-              onChange={(e) => updateConfig({ retractionEasing: { type: 'preset', name: e.target.value } })}
-              className="touch-target flex-1 bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-primary"
-            >
-              {EASING_PRESETS.map((p) => (
-                <option key={p.id} value={p.id}>{p.label}</option>
-              ))}
-            </select>
-          </div>
+      <CollapsibleSection title="Pace" defaultOpen={false} persistKey="EffectPanel.easing">
+        <div className="space-y-2">
+          <Pace direction="ignition" />
+          <Pace direction="retraction" />
         </div>
       </CollapsibleSection>
 
@@ -350,71 +300,6 @@ export function EffectPanel(effects: EffectHandlers) {
           )}
         </div>
       </CollapsibleSection>
-
-      {/* Custom Curve Controls */}
-      {(config.ignition === 'custom-curve' || config.retraction === 'custom-curve') && (
-        <CollapsibleSection
-          title="Curve Controls"
-          defaultOpen={true}
-          persistKey="EffectPanel.curve-controls"
-          headerAccessory={
-            <HelpTooltip text="Adjust the cubic Bezier control points to shape the ignition/retraction profile. X controls timing, Y controls intensity." />
-          }
-        >
-          <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">
-            {config.ignition === 'custom-curve' && (
-              <div>
-                <label className="text-ui-xs text-text-muted uppercase mb-1.5 block">Ignition Curve</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {(['x1', 'y1', 'x2', 'y2'] as const).map((label, i) => (
-                    <ScrubField
-                      key={label}
-                      label={label}
-                      ariaLabel={`Ignition curve control point ${label}`}
-                      min={0} max={100}
-                      value={(config.ignitionCurve?.[i] ?? [0.25, 0.1, 0.25, 1.0][i]) * 100}
-                      onChange={(v) => {
-                        const curve = [...(config.ignitionCurve ?? [0.25, 0.1, 0.25, 1.0])] as [number, number, number, number];
-                        curve[i] = v / 100;
-                        updateConfig({ ignitionCurve: curve });
-                      }}
-                      format={(v) => v.toFixed(0)}
-                      className="gap-2"
-                      labelClassName="w-6"
-                      readoutClassName="w-8"
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-            {config.retraction === 'custom-curve' && (
-              <div>
-                <label className="text-ui-xs text-text-muted uppercase mb-1.5 block">Retraction Curve</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {(['x1', 'y1', 'x2', 'y2'] as const).map((label, i) => (
-                    <ScrubField
-                      key={label}
-                      label={label}
-                      ariaLabel={`Retraction curve control point ${label}`}
-                      min={0} max={100}
-                      value={(config.retractionCurve?.[i] ?? [0.25, 0.1, 0.25, 1.0][i]) * 100}
-                      onChange={(v) => {
-                        const curve = [...(config.retractionCurve ?? [0.25, 0.1, 0.25, 1.0])] as [number, number, number, number];
-                        curve[i] = v / 100;
-                        updateConfig({ retractionCurve: curve });
-                      }}
-                      format={(v) => v.toFixed(0)}
-                      className="gap-2"
-                      labelClassName="w-6"
-                      readoutClassName="w-8"
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </CollapsibleSection>
-      )}
 
       {/* Effect log */}
       <CollapsibleSection

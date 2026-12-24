@@ -3,7 +3,7 @@ import type { BladeConfig, BladeEngine, ModulationPayload } from '@kyberstation/
 /** What a hand would do to show off a blade. */
 export type Trick =
   | 'tilt' | 'raise' | 'lower' | 'swing' | 'twist' | 'still' | 'clash' | 'charge' | 'lockup' | 'combo' | 'spells' | 'gauge'
-  | 'blast' | 'stab' | 'force';
+  | 'blast' | 'stab' | 'force' | 'drag' | 'melt' | 'lightning' | 'struggle' | 'stopShort';
 
 /** The input each style reads; see the styles in packages/engine/src/styles. */
 const TRICKS: Readonly<Record<string, Trick>> = {
@@ -36,7 +36,7 @@ const TRICKS: Readonly<Record<string, Trick>> = {
   torrent: 'swing',
 };
 
-/** What sets off a phase, a reaction, a moving layer or a route. */
+/** What sets off a phase, a reaction, a moving layer, a route or an effect look. */
 const SET_OFF_BY: Readonly<Record<string, Trick>> = {
   up: 'raise',
   down: 'lower',
@@ -53,20 +53,29 @@ const SET_OFF_BY: Readonly<Record<string, Trick>> = {
   stab: 'stab',
   force: 'force',
   lockup: 'lockup',
+  drag: 'drag',
+  melt: 'melt',
+  lightning: 'lightning',
 };
+
+/** Looks that take more than setting off their effect. */
+const LOOK_TRICKS: Readonly<Record<string, Trick>> = { struggle: 'struggle', whip: 'stopShort' };
 
 /** Null for blades that react to nothing. Light Painter is one: its dots only draw rings when the saber itself moves. */
 export function trickFor(config: BladeConfig): Trick | null {
   const shown = (config.reactions ?? []).filter((r) => !r.off);
   const causes = [
     (config.phases?.length ?? 0) > 1 ? config.phaseSwitch?.by : null,
-    ...(config.layers ?? []).map((l) => (l.hidden ? null : l.moves)),
+    // A layer that moves up or down by itself needs no hand.
+    ...(config.layers ?? []).map((l) => (l.hidden || l.moves === 'up' || l.moves === 'down' ? null : l.moves)),
     ...shown.map((r) => r.while),
     ...shown.map((r) => r.when),
     ...((config.modulation as ModulationPayload | undefined)?.bindings ?? []).map((b) => (b.bypassed ? null : b.source)),
     config.motionSwingBrighten || config.motionSwingColorShift ? 'swing' : null,
-  ];
-  return TRICKS[config.style] ?? causes.map((c) => SET_OFF_BY[c ?? '']).find(Boolean) ?? null;
+  ].map((c) => SET_OFF_BY[c ?? '']);
+  // Last, because a look is often only a detail of a blade that does more.
+  const looks = Object.entries(config.effectLooks ?? {}).map(([effect, look]) => look && (LOOK_TRICKS[look] ?? SET_OFF_BY[effect]));
+  return TRICKS[config.style] ?? [...causes, ...looks].find((t) => !!t) ?? null;
 }
 
 const wave = (ms: number, period: number) => Math.sin((ms / period) * Math.PI * 2);
@@ -127,19 +136,38 @@ export function playTrick(engine: BladeEngine, trick: Trick, ms: number, dt: num
       motion.targetAngle = ms % 6000 > 500 && ms % 6000 < 4000 ? -1 : 0;
       break;
     case 'lockup':
+    case 'drag':
+    case 'melt':
+    case 'lightning':
+      if (due(200, 7500)) engine.triggerEffect(trick);
+      if (due(5400, 7500)) engine.releaseEffect(trick);
+      break;
+    case 'struggle':
+      // Blades locked: win ground, then lose it.
       if (due(200, 7500)) engine.triggerEffect('lockup');
-      if (due(5400, 7500)) engine.releaseEffect('lockup');
+      if (due(6400, 7500)) engine.releaseEffect('lockup');
+      motion.targetAngle = ms % 7500 < 6400 ? wave(ms % 7500, 6400) : 0;
+      break;
+    case 'stopShort':
+      motion.targetSwing = ms % 2400 < 700 ? 1 : 0;
       break;
   }
 }
 
 /** Milliseconds of its trick that a still picture is taken after. Without it these look off, or plain. */
-const POSES: Readonly<Record<string, number>> = { kineticBattery: 2000, battleScars: 900, comet: 420, ghost: 420 };
+const POSES: Readonly<Record<string, number>> = {
+  kineticBattery: 2000, battleScars: 900, comet: 420, ghost: 420,
+  // Presets, by name: at rest these are one plain color. Every second here is
+  // 60 frames to work out before a card can be drawn, so keep them short.
+  Aftershock: 1560, 'Bell Tower': 330, Bullwhip: 980, Fireflies: 2600, 'Hit Points': 2700, Mended: 2900,
+  'Return to Sender': 500, 'Short Fuse': 2700, Sinkhole: 640, 'Six Shots': 2700, 'Split Light': 800,
+  Stinger: 2200, 'Tug of War': 2600,
+};
 
 /** Bring a lit blade into the state its picture should show. */
 export function strikePose(engine: BladeEngine, config: BladeConfig): void {
   const trick = trickFor(config);
-  const until = POSES[config.style] ?? 0;
+  const until = POSES[config.style] ?? POSES[config.name ?? ''] ?? 0;
   const step = 16;
   if (!trick) return;
   for (let ms = step; ms <= until; ms += step) {

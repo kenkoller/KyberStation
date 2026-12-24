@@ -6,19 +6,37 @@ StylePtr<
     >,
     AlphaL<
       Rgb<255,80,0>,
-      HoldPeakF<
-        EffectPulseF<EFFECT_FORCE>,
-        Int<5500>,
-        Int<12603>
+      ClampF<
+        HoldPeakF<
+          IntSelect<
+            EffectPulseF<EFFECT_FORCE>,
+            0,
+            0,
+            102085
+          >,
+          Int<0>,
+          Int<12603>
+        >,
+        0,
+        32768
       >
     >,
     AlphaL<
       Rgb<255,190,40>,
       Mult<
-        HoldPeakF<
-          EffectPulseF<EFFECT_FORCE>,
-          Int<5600>,
-          Int<18204>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              EffectPulseF<EFFECT_FORCE>,
+              0,
+              0,
+              134713
+            >,
+            Int<0>,
+            Int<18204>
+          >,
+          0,
+          32768
         >,
         BrownNoiseF<
           Int<6000>
@@ -27,28 +45,55 @@ StylePtr<
     >,
     AlphaL<
       Rgb<255,255,255>,
-      HoldPeakF<
-        EffectPulseF<EFFECT_FORCE>,
-        Int<5120>,
-        Int<93623>
+      ClampF<
+        HoldPeakF<
+          IntSelect<
+            EffectPulseF<EFFECT_FORCE>,
+            0,
+            0,
+            512117
+          >,
+          Int<0>,
+          Int<93623>
+        >,
+        0,
+        32768
       >
     >,
     AlphaL<
       Rgb<16,12,12>,
-      HoldPeakF<
-        EffectPulseF<EFFECT_FORCE>,
-        Int<5000>,
-        Int<3276800>
+      ClampF<
+        HoldPeakF<
+          IntSelect<
+            EffectPulseF<EFFECT_FORCE>,
+            0,
+            0,
+            16416768
+          >,
+          Int<0>,
+          Int<3276800>
+        >,
+        0,
+        32768
       >
     >,
     AlphaL<
       Rgb<255,220,110>,
       SmoothStep<
         Scale<
-          HoldPeakF<
-            EffectPulseF<EFFECT_FORCE>,
-            Int<330>,
-            Int<6554>
+          ClampF<
+            HoldPeakF<
+              IntSelect<
+                EffectPulseF<EFFECT_FORCE>,
+                0,
+                0,
+                34931
+              >,
+              Int<0>,
+              Int<6554>
+            >,
+            0,
+            32768
           >,
           Int<-2621>,
           Int<35389>
@@ -123,8 +168,33 @@ StylePtr<
       SaberBase::LOCKUP_MELT
     >,
     InOutTrL<
-      TrWipeSparkTip<White,500>,
-      TrWipeIn<500>
+      TrConcat<
+        TrJoin<
+          TrWipeX<Int<585>>,
+          TrSparkX<
+            White,
+            Int<420>,
+            Int<585>,
+            Int<0>
+          >
+        >,
+        BrownNoiseFlicker<
+          Black,
+          Rgb<255,72,0>,
+          60
+        >,
+        TrDelayX<Int<195>>,
+        TrWipeX<BendTimePowX<Int<520>,Int<58982>>>
+      >,
+      TrConcat<
+        TrFadeX<Int<280>>,
+        BrownNoiseFlicker<
+          Black,
+          Rgb<255,72,0>,
+          60
+        >,
+        TrWipeInX<BendTimePowX<Int<720>,Int<55706>>>
+      >
     >
   >
 >()

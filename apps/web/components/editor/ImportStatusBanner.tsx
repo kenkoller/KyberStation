@@ -5,6 +5,7 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 import { useUIStore } from '@/stores/uiStore';
 import { SaveDialog } from '@/components/simple/SaveDialog';
+import { LIVE_CODE } from '@/lib/liveCode';
 import { importCoverage } from '@/lib/import/importCoverage';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 
@@ -150,8 +151,8 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
           <div className="flex items-center gap-1.5 text-ui-sm font-semibold uppercase tracking-widest"
                style={{ color: 'rgb(var(--badge-creative))' }}>
             <span aria-hidden="true">↓</span>
-            <span>Imported</span>
-            <HelpTooltip text="When raw imported code is preserved on this preset, KyberStation re-emits it byte-for-byte on export. Visualizer-side edits (colors, ignition timing, etc.) update the preview but won't change what's flashed to the saber until you click 'Convert to Native'." />
+            <span>{importedSource === LIVE_CODE ? 'Your code' : 'Imported'}</span>
+            <HelpTooltip text="This blade runs its own ProffieOS code, exactly as written. The controls (colors, ignition and so on) don't change it until you click 'Convert to Native'. To change the code itself, open Live code." />
           </div>
           <div className="mt-1 text-ui-sm text-text-primary">
             From <span className="font-mono">{sourceLabel}</span>
@@ -163,9 +164,8 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
             )}
           </div>
           <div className="mt-1.5 text-ui-xs text-text-secondary leading-relaxed">
-            Original ProffieOS code is preserved on export. Visualizer edits
-            update the preview only — they won&apos;t change the exported
-            code until you convert.
+            {importedSource === LIVE_CODE ? 'Your code is exported as you wrote it.' : 'Original ProffieOS code is preserved on export.'}{' '}
+            The controls don&apos;t change it until you convert. Edit it in Live code.
           </div>
           {/* Sprint 5C surface (2026-05-03): show what the parser
               detected in the imported style — alternate color phases
@@ -298,7 +298,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
               borderColor: 'rgb(var(--badge-creative) / 0.5)',
               color: 'rgb(var(--badge-creative))',
             }}
-            aria-label="Convert imported code to native KyberStation config — discards original code, enables full editing"
+            aria-label="Convert to Native: drop the imported code and edit everything with the controls"
           >
             Convert to Native
           </button>

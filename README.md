@@ -16,7 +16,7 @@
 
 **Free · browser-based · MIT licensed · no accounts · no backend · hobby project · beta**
 
-> **57** styles · **22** effects · **19+13** ignition/retraction animations · **496** presets · **~10,000** automated tests
+> **57** styles · **22** effects · **19+13** ignition/retraction animations · **510** presets · **~10,000** automated tests
 
 Design and visualize blade styles for many boards. Export ProffieOS `config.h` firmware for **stock Proffieboard V3** (the compile-and-flash path, documented in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md); not yet bench-confirmed on a stock board, see the [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md)) and **ProffieOS Runtime Presets** for SAVE_PRESET sabers like 89sabers, Sabertrio, KR Sabers — Phase A (reorder/rename/duplicate factory presets) + Phase C (custom colors and timing via the `advanced` verb), no firmware flash required and bench-validated on the 89sabers V3.9-BT (2026-05-16 through 05-19). Also: real SD-card files for **Xenopixel V3** (constrained effect subset). For **CFX**, **Golden Harvest**, and other boards, KyberStation generates design-reference notes only — not flashable firmware. **Note:** custom firmware was confirmed on the 89sabers V3.9 and V3.9-BT on 2026-12-23, one board of each. Other vendor boards are untested, so back up first; runtime presets are the easier path where the saber supports them. KyberStation's in-app deliverability panel tells you exactly what transfers to your saber before you export. Runs in the browser on desktop, tablet and phone.
 
@@ -32,7 +32,7 @@ Design and visualize blade styles for many boards. Export ProffieOS `config.h` f
 
 - **57 blade styles**. Twenty-four react to how you hold, swing and hit: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat, Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon's Breath, Ghost, Light Painter, Two Spells, Fuel Gauge, Combo and Echo (the last four haven't been tried on a saber yet). The rest: Stable, Unstable, Fire, Pulse, Rotoscope, Gradient, Photon, Plasma, Crystal Shatter, Aurora, Cinder, Prism, Painted, Image Scroll, Gravity, Data Stream, Ember, Automata, Helix, Candle, Shatter, Neutron, Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage, Darksaber, Sith Flicker, Blade Charge, Tempo Lock
 - **Over 50 looks for effects and swings**. Clash, Blast, Stab, Force, Lockup, Drag, Melt, Lightning and swings each have a plain version and a choice of others: a clash that cracks the blade and heals, a blast that bounces between hilt and tip, a lockup that builds heat and vents it, a swing that leaves an afterimage (none tried on a saber yet)
-- **19 ignition + 13 retraction animations** with 10 easing curves and custom easing support
+- **32 ignitions + 23 retractions** at seven paces or one you draw, as long as your font's sound if you like, or built from your own steps on a timeline (the newer ones haven't been tried on a saber yet)
 - Multi-directional layer compositing with per-segment effect scoping
 - Headless engine, zero DOM dependencies, runs in browser, tests, or Electron
 
@@ -44,6 +44,18 @@ Design and visualize blade styles for many boards. Export ProffieOS `config.h` f
 - **Sustained effects** (Lockup, Drag, Melt) hold while the trigger is held, the visualizer shows the live held state
 - **Spatial placement**, blast position + radius, lockup pivot point, drag tail length all configurable
 - **Live routing**, let any of 18 sources (swing, tilt, twist, sound, battery, time, clash, lockup, ignition, retraction, blaster and lightning blocks, twist flick, stab and more) move 24 sliders and the base color on the saber itself: click, drag, or write a formula
+
+### Build your own (Advanced)
+
+New in the next release. Everything here is compiled for a real board and compared with ProffieOS's own rendering, but none of it has been tried on a saber yet.
+
+- **Layers**, stack colors and other styles on the blade, still or moving with tilt, sound or swings
+- **Reactions**, plain sentences such as "when it points down, turn red" or "when I hold still, fill up"
+- **Phases**, several complete looks in one preset, switched on the saber by hits, blocks, the Force or color change
+- **Ignition builder**, chain and overlap wipes, waves, sparks and flashes on a timeline
+- **Live code**, write ProffieOS style code beside the blade, with mistakes marked and names completed as you type
+- **What it costs**, firmware space and battery time before you build, down to each layer
+- **Phone as hilt**, open your blade on a phone and swing the phone
 
 ### Code Generation
 - AST-based ProffieOS C++ code emitter, balanced angle brackets, valid template nesting
@@ -123,7 +135,7 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 
 <img src="apps/web/public/marketing/color-cycle.gif" alt="A blade cycling through eight canonical saber colors" width="600" />
 
-- **496 presets** across canon, Legends, kinetic-style cuts, and pop-culture sources (LOTR, Marvel, DC, Zelda, mythology, anime, gaming, kids' cartoons, Power Rangers, mascots)
+- **510 presets** across canon, Legends, kinetic-style cuts, and pop-culture sources (LOTR, Marvel, DC, Zelda, mythology, anime, gaming, kids' cartoons, Power Rangers, mascots)
 - **Grid view as default** with view toggle, color/style/era filter rail, click-to-open detail modal showing full config + load/share actions
 - Every preset is `continuity`-tagged so you can filter to just canon
 - Surprise Me randomizer pulls from the full ignition + retraction + modulation catalogs
@@ -242,7 +254,7 @@ kyberstation/
 │   └── motion/                 # Motion simulation
 ├── packages/template-eval/     # ProffieOS C++ template parser + per-LED interpreter
 ├── packages/codegen/           # AST-based ProffieOS C++ generator, runtime presets.ini + Xenopixel emitters
-├── packages/presets/           # Character preset library (496 presets, all eras)
+├── packages/presets/           # Character preset library (510 presets, all eras)
 ├── packages/sound/             # Sound font parser, player, filter chain
 ├── packages/boards/            # 16 board profiles + compatibility scoring
 ├── packages/hardware-profiles/ # Vendor chassis profiles (pin maps, blade topology, prop defines)

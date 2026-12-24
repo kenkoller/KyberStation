@@ -4,7 +4,7 @@
 //
 // Owns the local Ignition / Retraction tab state and threads it into
 // both Column A (which renders the tab buttons) and Column B (which
-// reads it to drive the speed / easing / custom-curve UI). Mounted by
+// reads it to drive the speed / pace / custom-curve UI). Mounted by
 // MainContent inside MainContentABLayout when the active sidebar
 // section is `ignition-retraction` AND useABLayout is true.
 

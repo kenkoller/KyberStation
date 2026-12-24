@@ -64,13 +64,22 @@ StylePtr<
     AlphaL<
       Black,
       Mult<
-        HoldPeakF<
-          IsGreaterThan<
-            SwingSpeed<240>,
-            Int<32440>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              IsGreaterThan<
+                SwingSpeed<240>,
+                Int<32440>
+              >,
+              0,
+              0,
+              76459
+            >,
+            Int<0>,
+            Int<36409>
           >,
-          Int<1200>,
-          Int<36409>
+          0,
+          32768
         >,
         Int<30474>
       >
@@ -78,13 +87,22 @@ StylePtr<
     AlphaL<
       Rgb<70,75,90>,
       Mult<
-        HoldPeakF<
-          IsGreaterThan<
-            SwingSpeed<240>,
-            Int<32440>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              IsGreaterThan<
+                SwingSpeed<240>,
+                Int<32440>
+              >,
+              0,
+              0,
+              45371
+            >,
+            Int<0>,
+            Int<25206>
           >,
-          Int<500>,
-          Int<25206>
+          0,
+          32768
         >,
         Mult<
           Bump<
@@ -98,13 +116,22 @@ StylePtr<
     AlphaL<
       Rgb<255,30,0>,
       Mult<
-        HoldPeakF<
-          IsGreaterThan<
-            SwingSpeed<240>,
-            Int<32440>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              IsGreaterThan<
+                SwingSpeed<240>,
+                Int<32440>
+              >,
+              0,
+              0,
+              102985
+            >,
+            Int<0>,
+            Int<46811>
           >,
-          Int<1500>,
-          Int<46811>
+          0,
+          32768
         >,
         Bump<
           Int<26214>,
@@ -164,8 +191,23 @@ StylePtr<
       SaberBase::LOCKUP_MELT
     >,
     InOutTrL<
-      TrWipe<800>,
-      TrFade<700>
+      TrConcat<
+        TrDelayX<Int<420>>,
+        TrWipeInX<BendTimePowInvX<Int<1080>,Int<72090>>>
+      >,
+      TrConcat<
+        TrFadeX<Int<336>>,
+        BrownNoiseFlicker<
+          Black,
+          Rgb<255,72,0>,
+          60
+        >,
+        TrWipeInX<BendTimePowX<Int<864>,Int<55706>>>
+      >
+    >,
+    TransitionEffectL<
+      TrConcat<TrWaveX<Rgb<255,190,90>,ReverseTimeX<Int<450>>,Int<110>,Int<1000000>,Int<32768>>>,
+      EFFECT_IGNITION
     >
   >
 >()

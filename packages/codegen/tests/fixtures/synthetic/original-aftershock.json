@@ -1,8 +1,8 @@
 {
   "baseColor": {
-    "b": 10,
-    "g": 80,
-    "r": 60
+    "b": 80,
+    "g": 130,
+    "r": 0
   },
   "blastColor": {
     "b": 90,
@@ -10,14 +10,23 @@
     "r": 255
   },
   "clashColor": {
-    "b": 255,
-    "g": 255,
+    "b": 60,
+    "g": 200,
     "r": 255
   },
+  "effectLookSettings": {
+    "clash": {
+      "length": 700,
+      "reach": 95
+    }
+  },
+  "effectLooks": {
+    "clash": "shockwave"
+  },
   "gradientEnd": {
-    "b": 10,
-    "g": 45,
-    "r": 130
+    "b": 150,
+    "g": 70,
+    "r": 0
   },
   "ignition": "crackle",
   "ignitionMs": 450,
@@ -33,24 +42,24 @@
       "at": 50,
       "color": {
         "b": 0,
-        "g": 110,
+        "g": 90,
         "r": 255
       },
       "do": "crackle",
-      "fadeMs": 500,
-      "holdMs": 3400,
+      "fadeMs": 700,
+      "holdMs": 3500,
       "id": "third",
       "place": "all",
       "size": 40,
-      "strength": 55,
+      "strength": 75,
       "when": "clash"
     },
     {
       "at": 50,
       "color": {
-        "b": 10,
-        "g": 80,
-        "r": 60
+        "b": 80,
+        "g": 130,
+        "r": 0
       },
       "do": "style",
       "fadeMs": 10,
@@ -65,25 +74,25 @@
     {
       "at": 50,
       "color": {
-        "b": 20,
-        "g": 150,
+        "b": 0,
+        "g": 130,
         "r": 255
       },
       "do": "crackle",
-      "fadeMs": 450,
-      "holdMs": 1650,
+      "fadeMs": 600,
+      "holdMs": 1750,
       "id": "second",
       "place": "all",
       "size": 40,
-      "strength": 80,
+      "strength": 100,
       "when": "clash"
     },
     {
       "at": 50,
       "color": {
-        "b": 10,
-        "g": 80,
-        "r": 60
+        "b": 80,
+        "g": 130,
+        "r": 0
       },
       "do": "style",
       "fadeMs": 10,
@@ -98,13 +107,13 @@
     {
       "at": 50,
       "color": {
-        "b": 140,
-        "g": 225,
+        "b": 40,
+        "g": 190,
         "r": 255
       },
       "do": "crackle",
-      "fadeMs": 450,
-      "holdMs": 200,
+      "fadeMs": 500,
+      "holdMs": 250,
       "id": "first",
       "place": "all",
       "size": 40,
@@ -112,8 +121,8 @@
       "when": "clash"
     }
   ],
-  "retraction": "standard",
-  "retractionMs": 500,
+  "retraction": "brownout",
+  "retractionMs": 900,
   "shimmer": 0,
   "style": "gradient"
 }

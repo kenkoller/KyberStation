@@ -92,8 +92,74 @@ StylePtr<
       SaberBase::LOCKUP_MELT
     >,
     InOutTrL<
-      TrWipe<300>,
-      TrWipeIn<400>
+      TrConcat<
+        TrSparkX<
+          AlphaL<
+            Black,
+            Int<0>
+          >,
+          Int<150>,
+          BendTimePowInvX<
+            Int<558>,
+            Int<72090>
+          >,
+          Int<32768>
+        >,
+        Black,
+        TrJoin<
+          TrWipeX<Int<72>>,
+          TrSparkX<
+            White,
+            Int<260>,
+            Int<72>,
+            Int<0>
+          >
+        >,
+        AlphaL<
+          Black,
+          Int<0>
+        >,
+        TrWaveX<
+          White,
+          Int<270>,
+          Int<140>,
+          Int<270>,
+          Int<32768>
+        >
+      >,
+      TrSelect<
+        Scale<
+          IsLessThan<
+            Int<9000>,
+            SwingSpeed<400>
+          >,
+          Int<0>,
+          Int<1>
+        >,
+        TrWipeInX<BendTimePowInvX<Int<600>,Int<81920>>>,
+        TrConcat<
+          TrJoin<
+            TrWipeX<BendTimePowX<Int<270>,Int<52429>>>,
+            TrSparkX<
+              White,
+              Int<160>,
+              BendTimePowX<
+                Int<270>,
+                Int<52429>
+              >,
+              Int<0>
+            >
+          >,
+          Black,
+          TrWaveX<
+            White,
+            Int<330>,
+            Int<200>,
+            Int<1000000>,
+            Int<32768>
+          >
+        >
+      >
     >
   >
 >()

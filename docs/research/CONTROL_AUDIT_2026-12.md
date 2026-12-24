@@ -34,6 +34,8 @@ sliders. Also not covered: the "phone as a hilt" mode, which is newer than this 
 | Screen pictures (OLED editor) | Pictures for a screen in the hilt | drawing only | no: inverted, wrong names, lost when leaving, not exported | `OLEDEditor.tsx:399`, `lib/screenImages.ts:9`, ProffieOS `display/ssd1306.h:728-752` | Rewritten and real, for 128 by 32 screens. `ENABLE_SSD1306` goes into `config.h`. |
 | Effect comparison ("Side by side" on Combat Effects) | Every effect of the design next to each other | a sketch with the engine's own effects, without the chosen looks | view | `lib/blade/effectStrip.ts`, `EffectComparisonPanel.tsx` | Drawn by the exported code, with looks, reactions and the phase being edited. Only strips on screen are drawn, and only the one in use plays, unless you press Play all. A click opens the effect. |
 | Phone: Tempo and Depth sliders | Looked like sliders | no | no: placeholders | `layout/mobile/QuickControls.tsx` | Now the first two settings of the blade style. |
+| Ignition and retraction easing | How the blade gets going | yes | no, now yes | `packages/codegen/src/pace.ts`, ProffieOS `transitions/base.h` | Now called Pace, with seven plain names. "Starts slow" and "Starts fast" are exact, "Slow at both ends" is within 3 %, a bounce moves the edge of the light. Ignitions of several parts say that they have their own pace. Designs with the old names keep their shape. |
+| Custom Curve, both directions | A curve you draw | a mask that bent the place, not the time | a plain wipe, now yes | same file | A wipe at the pace of the curve, within 5 %. Steep curves use eight short steps. |
 
 ## Works on the saber
 
@@ -81,9 +83,7 @@ notes and description of a saber, the command palette (every entry was followed 
 
 ## Still preview only
 
-| Control | Evidence |
-|---|---|
-| Ignition and retraction easing, and the custom curves | `IgnitionRetractionColumnB.tsx`. The export names them for a design that uses them, and the guard test asks for the entry to be removed once one works. |
+Nothing at the moment, apart from the table "Preview only, and labeled so". `PREVIEW_ONLY_SETTINGS` is empty.
 
 ## Suggested for removal (the owner decides)
 

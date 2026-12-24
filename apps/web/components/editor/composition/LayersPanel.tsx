@@ -4,6 +4,8 @@ import { MAX_LAYERS } from '@kyberstation/codegen';
 import type { StyleLayer } from '@kyberstation/engine';
 import { newId, newLayer } from '@/lib/composition';
 import { useBladeStore } from '@/stores/bladeStore';
+import { withoutLayer } from '@/lib/firmwareCost';
+import { CostBadge } from '../output/CostBadge';
 import { getBladeStyle } from '../blade-style/styleCatalog';
 import { Button, ItemRow, Pick, PickColor, PickStyle, Slide, changeItem, moveItem } from './parts';
 
@@ -59,7 +61,8 @@ export function LayersPanel() {
               onUp={at < layers.length - 1 ? () => set(moveItem(layers, layer.id, 1)) : undefined}
               onDown={at > 0 ? () => set(moveItem(layers, layer.id, -1)) : undefined}
               onCopy={full ? undefined : () => add({ ...layer, id: newId() })}
-              onRemove={() => set(changeItem(layers, layer.id, null))}>
+              onRemove={() => set(changeItem(layers, layer.id, null))}
+              action={<CostBadge id={layer.id} without={withoutLayer} />}>
               {layer.kind === 'style' && <PickStyle value={layer.style ?? 'stable'} onPick={(style) => change({ style })} />}
               <PickColor value={layer.color} onPick={(color) => change({ color })} />
               <Slide label="Strength" value={layer.strength} onChange={(strength) => change({ strength })} />

@@ -5,6 +5,7 @@ import { COMPOSITION_CASES } from '../composition-cases.mjs';
 import { effectLookCases } from '../effect-look-cases.mjs';
 import { ignitionCases } from '../ignition-cases.mjs';
 import { STYLE_SLIDER_CASES } from '../style-slider-cases.mjs';
+import { mixedCases } from '../mixed-cases.mjs';
 import { phaseCases } from '../phase-cases.mjs';
 import { routeCases } from '../route-cases.mjs';
 import { TUNING_CASES } from '../tuning-cases.mjs';
@@ -50,11 +51,17 @@ const all = [
   ...Object.entries(STYLE_SLIDER_CASES).map(([name, extra]) => ({ name: `slider ${name}`, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
   ...Object.entries(routeCases(codegen, MODULATION_RECIPES)).map(([name, extra]) => ({ name: `route ${name}`, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
   ...Object.entries(phaseCases(codegen, { ...BASE, shimmer: 0 })).map(([name, extra]) => ({ name: `phase ${name}`, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
+  ...Object.entries(mixedCases(codegen, Object.keys(styles.STYLE_REGISTRY), BASE, Number(process.env.MIXED ?? 24)))
+    .map(([name, extra]) => ({ name, code: generate({ ...BASE, ...extra }) })),
+  ...Object.entries(process.env.CASES ? JSON.parse(readFileSync(process.env.CASES, 'utf8')) : {})
+    .map(([name, extra]) => ({ name: `case ${name}`, code: generate({ ...BASE, ...extra }) })),
   ...ALL_PRESETS.map((p) => ({ name: `preset ${p.id}`, code: generate({ ...BASE, ...p.config }) })),
 ];
+/** `a|b` is either, `=a` is exactly that name. */
+const wanted = (name) => (filter ?? '').split('|').some((f) => (f.startsWith('=') ? name === f.slice(1) : name.includes(f)));
 const seen = new Set();
 const list = all
-  .filter(({ name, code }) => (!filter || name.includes(filter)) && !seen.has(code) && seen.add(code))
+  .filter(({ name, code }) => wanted(name) && !seen.has(code) && seen.add(code))
   .map((s, id) => ({ id, ...s }));
 writeFileSync(join(outDir, 'styles.json'), JSON.stringify(list));
 

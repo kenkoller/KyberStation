@@ -1,0 +1,99 @@
+{
+  "baseColor": {
+    "b": 120,
+    "g": 0,
+    "r": 16
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "effectLookSettings": {
+    "swing": {
+      "size": 14,
+      "speed": 350
+    }
+  },
+  "effectLooks": {
+    "swing": "slipstream"
+  },
+  "gradientEnd": {
+    "b": 170,
+    "g": 40,
+    "r": 0
+  },
+  "ignition": "count-in",
+  "ignitionMs": 2400,
+  "layers": [
+    {
+      "color": {
+        "b": 0,
+        "g": 80,
+        "r": 255
+      },
+      "from": 0,
+      "id": "engine",
+      "kind": "style",
+      "softness": 16,
+      "strength": 100,
+      "style": "fire",
+      "to": 22
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 40,
+    "g": 150,
+    "r": 255
+  },
+  "name": "Lift-Off",
+  "reactions": [
+    {
+      "at": 50,
+      "color": {
+        "b": 0,
+        "g": 70,
+        "r": 255
+      },
+      "do": "fill",
+      "fadeMs": 3200,
+      "holdMs": 2900,
+      "id": "exhaust",
+      "place": "all",
+      "size": 40,
+      "strength": 92,
+      "when": "ignite"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 90,
+        "g": 220,
+        "r": 255
+      },
+      "do": "crackle",
+      "fadeMs": 2400,
+      "holdMs": 2600,
+      "id": "roar",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "ignite"
+    }
+  ],
+  "retraction": "last-gasp",
+  "retractionMs": 1100,
+  "shimmer": 0,
+  "style": "gradient",
+  "swingLookColor": {
+    "b": 255,
+    "g": 225,
+    "r": 190
+  }
+}

@@ -1,8 +1,8 @@
 {
   "baseColor": {
-    "b": 40,
-    "g": 22,
-    "r": 16
+    "b": 70,
+    "g": 24,
+    "r": 10
   },
   "blastColor": {
     "b": 255,
@@ -14,10 +14,19 @@
     "g": 255,
     "r": 255
   },
+  "effectLookSettings": {
+    "blast": {
+      "length": 500,
+      "size": 20
+    }
+  },
+  "effectLooks": {
+    "blast": "grounded"
+  },
   "gradientEnd": {
-    "b": 52,
-    "g": 30,
-    "r": 24
+    "b": 90,
+    "g": 36,
+    "r": 20
   },
   "ignition": "standard",
   "ignitionMs": 250,
@@ -38,9 +47,9 @@
       "id": "empty",
       "look": {
         "baseColor": {
-          "b": 40,
-          "g": 22,
-          "r": 16
+          "b": 70,
+          "g": 24,
+          "r": 10
         },
         "blastColor": {
           "b": 255,
@@ -52,10 +61,19 @@
           "g": 255,
           "r": 255
         },
+        "effectLookSettings": {
+          "blast": {
+            "length": 500,
+            "size": 20
+          }
+        },
+        "effectLooks": {
+          "blast": "grounded"
+        },
         "gradientEnd": {
-          "b": 52,
-          "g": 30,
-          "r": 24
+          "b": 90,
+          "g": 36,
+          "r": 20
         },
         "lockupColor": {
           "b": 80,
@@ -121,9 +139,9 @@
       "id": "1-loaded",
       "look": {
         "baseColor": {
-          "b": 40,
-          "g": 22,
-          "r": 16
+          "b": 70,
+          "g": 24,
+          "r": 10
         },
         "blastColor": {
           "b": 255,
@@ -135,10 +153,19 @@
           "g": 255,
           "r": 255
         },
+        "effectLookSettings": {
+          "blast": {
+            "length": 500,
+            "size": 20
+          }
+        },
+        "effectLooks": {
+          "blast": "grounded"
+        },
         "gradientEnd": {
-          "b": 52,
-          "g": 30,
-          "r": 24
+          "b": 90,
+          "g": 36,
+          "r": 20
         },
         "layers": [
           {
@@ -187,9 +214,9 @@
       "id": "2-loaded",
       "look": {
         "baseColor": {
-          "b": 40,
-          "g": 22,
-          "r": 16
+          "b": 70,
+          "g": 24,
+          "r": 10
         },
         "blastColor": {
           "b": 255,
@@ -201,10 +228,19 @@
           "g": 255,
           "r": 255
         },
+        "effectLookSettings": {
+          "blast": {
+            "length": 500,
+            "size": 20
+          }
+        },
+        "effectLooks": {
+          "blast": "grounded"
+        },
         "gradientEnd": {
-          "b": 52,
-          "g": 30,
-          "r": 24
+          "b": 90,
+          "g": 36,
+          "r": 20
         },
         "layers": [
           {
@@ -266,9 +302,9 @@
       "id": "3-loaded",
       "look": {
         "baseColor": {
-          "b": 40,
-          "g": 22,
-          "r": 16
+          "b": 70,
+          "g": 24,
+          "r": 10
         },
         "blastColor": {
           "b": 255,
@@ -280,10 +316,19 @@
           "g": 255,
           "r": 255
         },
+        "effectLookSettings": {
+          "blast": {
+            "length": 500,
+            "size": 20
+          }
+        },
+        "effectLooks": {
+          "blast": "grounded"
+        },
         "gradientEnd": {
-          "b": 52,
-          "g": 30,
-          "r": 24
+          "b": 90,
+          "g": 36,
+          "r": 20
         },
         "layers": [
           {
@@ -358,9 +403,9 @@
       "id": "4-loaded",
       "look": {
         "baseColor": {
-          "b": 40,
-          "g": 22,
-          "r": 16
+          "b": 70,
+          "g": 24,
+          "r": 10
         },
         "blastColor": {
           "b": 255,
@@ -372,10 +417,19 @@
           "g": 255,
           "r": 255
         },
+        "effectLookSettings": {
+          "blast": {
+            "length": 500,
+            "size": 20
+          }
+        },
+        "effectLooks": {
+          "blast": "grounded"
+        },
         "gradientEnd": {
-          "b": 52,
-          "g": 30,
-          "r": 24
+          "b": 90,
+          "g": 36,
+          "r": 20
         },
         "layers": [
           {
@@ -463,9 +517,9 @@
       "id": "5-loaded",
       "look": {
         "baseColor": {
-          "b": 40,
-          "g": 22,
-          "r": 16
+          "b": 70,
+          "g": 24,
+          "r": 10
         },
         "blastColor": {
           "b": 255,
@@ -477,10 +531,19 @@
           "g": 255,
           "r": 255
         },
+        "effectLookSettings": {
+          "blast": {
+            "length": 500,
+            "size": 20
+          }
+        },
+        "effectLooks": {
+          "blast": "grounded"
+        },
         "gradientEnd": {
-          "b": 52,
-          "g": 30,
-          "r": 24
+          "b": 90,
+          "g": 36,
+          "r": 20
         },
         "layers": [
           {

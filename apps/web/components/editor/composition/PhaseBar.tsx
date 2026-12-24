@@ -9,7 +9,8 @@ export function PhaseBar() {
   const config = useBladeStore((s) => s.config);
   const setConfig = useBladeStore((s) => s.setConfig);
   const tabs = phaseTabs(config);
-  if (tabs.length === 0) return null;
+  // Code of one's own drives the blade in every phase.
+  if (tabs.length === 0 || config.importedRawCode) return null;
   return (
     <div role="group" aria-label="Phase to edit" className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border-subtle px-4 py-1.5">
       <span className="text-ui-xs text-text-secondary">You are editing</span>

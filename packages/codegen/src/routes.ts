@@ -9,6 +9,7 @@
 import type { BladeConfig, RGB } from './ASTBuilder.js';
 import { emitCode } from './CodeEmitter.js';
 import { FULL, int, t } from './motionStyles.js';
+import { quietFor } from './timers.js';
 import type { StyleNode } from './types.js';
 
 // ─── The saved form (mirrors @kyberstation/engine's modulation types) ───
@@ -168,7 +169,7 @@ function blastsInARow(n: number): StyleNode {
 /** Four sharp changes of direction, each soon after the last. A swing has two. */
 function shaking(): StyleNode {
   const jolt = t('ThresholdPulseF', t('SwingAcceleration', 100));
-  const over = t('IsLessThan', t('HoldPeakF', jolt, int(400), int(1e9)), int(1));
+  const over = quietFor(jolt, 400);
   return fading(t('IsGreaterThan', t('IncrementWithReset', jolt, over, int(4), int(1)), int(3)));
 }
 

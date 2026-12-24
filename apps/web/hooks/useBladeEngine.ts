@@ -10,6 +10,7 @@ import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import { soundLengths } from '@/lib/soundLengths';
 import { applyEngineRenderPlan, planEngineRender } from '@/lib/engineRenderMode';
+import { previewConfig } from '@/lib/liveCode';
 
 /**
  * Reconcile the editor's two animation-speed controls into ONE multiplier.
@@ -40,6 +41,7 @@ export function reconcileTimeScale(
 export function useBladeEngine() {
   const engineRef = useRef<BladeEngine | null>(null);
   const config = useBladeStore((s) => s.config);
+  const shown = previewConfig(config);
   const topology = useBladeStore((s) => s.topology);
   const motionSim = useBladeStore((s) => s.motionSim);
   const hardwarePreview = useUIStore((s) => s.hardwarePreview);
@@ -47,8 +49,8 @@ export function useBladeEngine() {
   const fontSounds = useAudioFontStore((s) => s.buffers);
 
   // Track previous ignition/retraction/style to detect changes
-  const prevIgnitionRef = useRef(config.ignition);
-  const prevRetractionRef = useRef(config.retraction);
+  const prevIgnitionRef = useRef(shown.ignition);
+  const prevRetractionRef = useRef(shown.retraction);
   const prevStyleRef = useRef(config.style);
 
   // Lazy init engine + push parameter clamp ranges for modulation routing.
@@ -100,7 +102,7 @@ export function useBladeEngine() {
         if (!ui.animationPaused) {
           // Read the current config from the store (not from closure) so
           // live updates (e.g. colour changes) are picked up immediately.
-          engine.update(delta, useBladeStore.getState().config);
+          engine.update(delta, previewConfig(useBladeStore.getState().config));
         }
         if (engine.templateError !== ui.previewError) ui.setPreviewError(engine.templateError);
         // Mirror engine state into store. Zustand dedupes identical writes,
@@ -195,27 +197,27 @@ export function useBladeEngine() {
     const engine = engineRef.current;
     if (!engine) return;
 
-    const ignitionChanged = config.ignition !== prevIgnitionRef.current;
-    const retractionChanged = config.retraction !== prevRetractionRef.current;
+    const ignitionChanged = shown.ignition !== prevIgnitionRef.current;
+    const retractionChanged = shown.retraction !== prevRetractionRef.current;
 
-    prevIgnitionRef.current = config.ignition;
-    prevRetractionRef.current = config.retraction;
+    prevIgnitionRef.current = shown.ignition;
+    prevRetractionRef.current = shown.retraction;
     prevStyleRef.current = config.style;
 
     // If ignition or retraction style changed while blade is on, replay ignition
     // so the user immediately sees the new animation
     if ((ignitionChanged || retractionChanged) && useBladeStore.getState().isOn) {
-      engine.replayIgnition(useBladeStore.getState().config);
+      engine.replayIgnition(previewConfig(useBladeStore.getState().config));
     }
 
     // Style changes are picked up automatically by renderSegment reading config.style,
     // no replay needed — the next frame will use the new style.
-  }, [config.ignition, config.retraction, config.style]);
+  }, [shown.ignition, shown.retraction, config.style]);
 
   const ignite = useCallback(() => {
     // Pass the current config so the engine can trigger the PREON
     // pre-state when config.preonEnabled is on.
-    engineRef.current?.ignite(useBladeStore.getState().config);
+    engineRef.current?.ignite(previewConfig(useBladeStore.getState().config));
     useBladeStore.getState().setIsOn(true);
     useBladeStore.getState().addEffectLog(`${new Date().toLocaleTimeString()}: IGNITION`);
   }, []);

@@ -1,0 +1,52 @@
+{
+  "baseColor": {
+    "b": 0,
+    "g": 40,
+    "r": 255
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 60,
+    "g": 190,
+    "r": 255
+  },
+  "effectLookSettings": {
+    "clash": {
+      "length": 1500
+    },
+    "force": {
+      "length": 2000
+    }
+  },
+  "effectLooks": {
+    "clash": "implosion",
+    "force": "pull"
+  },
+  "forceColor": {
+    "b": 120,
+    "g": 220,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 20,
+    "g": 0,
+    "r": 200
+  },
+  "ignition": "center",
+  "ignitionMs": 400,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 90,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Sinkhole",
+  "retraction": "tube-tv",
+  "retractionMs": 1200,
+  "shimmer": 0,
+  "style": "gradient"
+}

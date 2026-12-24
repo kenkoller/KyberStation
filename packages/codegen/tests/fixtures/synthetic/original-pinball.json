@@ -1,0 +1,116 @@
+{
+  "baseColor": {
+    "b": 160,
+    "g": 0,
+    "r": 50
+  },
+  "blastColor": {
+    "b": 170,
+    "g": 235,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 0,
+    "g": 210,
+    "r": 255
+  },
+  "effectLookSettings": {
+    "blast": {
+      "length": 3000,
+      "trips": 8
+    }
+  },
+  "effectLooks": {
+    "blast": "ricochet"
+  },
+  "gradientEnd": {
+    "b": 150,
+    "g": 0,
+    "r": 130
+  },
+  "ignition": "slingshot",
+  "ignitionMs": 1200,
+  "layers": [
+    {
+      "color": {
+        "b": 0,
+        "g": 210,
+        "r": 255
+      },
+      "from": 0,
+      "id": "bumper-1",
+      "kind": "color",
+      "softness": 1,
+      "strength": 100,
+      "to": 5
+    },
+    {
+      "color": {
+        "b": 255,
+        "g": 220,
+        "r": 0
+      },
+      "from": 29,
+      "id": "bumper-2",
+      "kind": "color",
+      "softness": 1,
+      "strength": 100,
+      "to": 34
+    },
+    {
+      "color": {
+        "b": 90,
+        "g": 0,
+        "r": 255
+      },
+      "from": 62,
+      "id": "bumper-3",
+      "kind": "color",
+      "softness": 1,
+      "strength": 100,
+      "to": 67
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 210,
+        "r": 255
+      },
+      "from": 95,
+      "id": "bumper-4",
+      "kind": "color",
+      "softness": 1,
+      "strength": 100,
+      "to": 100
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 0,
+    "g": 210,
+    "r": 255
+  },
+  "name": "Pinball",
+  "reactions": [
+    {
+      "at": 0,
+      "color": {
+        "b": 170,
+        "g": 235,
+        "r": 255
+      },
+      "do": "bounce",
+      "fadeMs": 1700,
+      "holdMs": 800,
+      "id": "launch",
+      "place": "spot",
+      "size": 40,
+      "strength": 100,
+      "when": "clash"
+    }
+  ],
+  "retraction": "standard",
+  "retractionMs": 400,
+  "shimmer": 0,
+  "style": "gradient"
+}

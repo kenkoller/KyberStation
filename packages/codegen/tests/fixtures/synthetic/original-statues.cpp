@@ -4,7 +4,7 @@ StylePtr<
       IncrementModuloF<
         ThresholdPulseF<
           SlowNoise<
-            Int<580>
+            Int<820>
           >,
           Int<26214>
         >,
@@ -14,8 +14,19 @@ StylePtr<
       TrFade<120>,
       Layers<
         Gradient<
-          Rgb<0,190,40>,
-          Rgb<30,255,0>
+          Rgb<0,170,30>,
+          Rgb<20,230,0>
+        >,
+        AlphaL<
+          Rgb<190,255,60>,
+          Bump<
+            Saw<
+              Int<45>,
+              Int<-4915>,
+              Int<37683>
+            >,
+            Int<9830>
+          >
         >,
         AlphaL<
           White,
@@ -28,30 +39,55 @@ StylePtr<
       >,
       Layers<
         Gradient<
-          Rgb<200,0,0>,
-          Rgb<200,0,0>
+          Rgb<190,0,0>,
+          Rgb<190,0,0>
+        >,
+        AlphaL<
+          Rgb<255,120,60>,
+          Bump<
+            Sin<Int<30>>,
+            Int<11141>
+          >
         >,
         AlphaL<
           Rgb<255,150,0>,
-          HoldPeakF<
-            IsGreaterThan<
-              SwingSpeed<130>,
-              Int<32440>
+          ClampF<
+            HoldPeakF<
+              IntSelect<
+                IsGreaterThan<
+                  SwingSpeed<130>,
+                  Int<32440>
+                >,
+                0,
+                0,
+                131072
+              >,
+              Int<0>,
+              Int<109227>
             >,
-            Int<900>,
-            Int<109227>
+            0,
+            32768
           >
         >,
         AlphaL<
           Rgb<255,255,255>,
           Mult<
-            HoldPeakF<
-              IsGreaterThan<
-                SwingSpeed<130>,
-                Int<32440>
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  IsGreaterThan<
+                    SwingSpeed<130>,
+                    Int<32440>
+                  >,
+                  0,
+                  0,
+                  131072
+                >,
+                Int<0>,
+                Int<109227>
               >,
-              Int<900>,
-              Int<109227>
+              0,
+              32768
             >,
             RandomF
           >

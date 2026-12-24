@@ -17,7 +17,7 @@
 import { describe, it, expect } from 'vitest';
 import { BladeEngine } from '../src/BladeEngine';
 import { IGNITION_REGISTRY, RETRACTION_REGISTRY, runsAsCode } from '../src/ignition/index';
-import type { BladeConfig } from '../src/types';
+import type { BladeConfig, BladeSegment, BladeTopology } from '../src/types';
 
 // A solid blue blade wrapped in InOutTrL — the codegen shape minus the
 // effect layers. (The transitions inside InOutTrL do not matter: the
@@ -42,10 +42,10 @@ function makeConfig(overrides: Partial<BladeConfig> = {}): BladeConfig {
   };
 }
 
-function pair(): { param: BladeEngine; tmpl: BladeEngine } {
-  const param = new BladeEngine();
+function pair(topology?: BladeTopology): { param: BladeEngine; tmpl: BladeEngine } {
+  const param = new BladeEngine(topology);
   param.setRenderMode('proffie');
-  const tmpl = new BladeEngine();
+  const tmpl = new BladeEngine(topology);
   tmpl.setPreviewTemplate(SOLID_BLUE_TEMPLATE);
   return { param, tmpl };
 }
@@ -98,8 +98,19 @@ describe('template-eval draws the configured retraction', () => {
   }
 });
 
+const part = (id: string, startLED: number, endLED: number): BladeSegment => ({
+  id, name: id, startLED, endLED, direction: 'normal', role: 'main-blade', effectScoping: 'independent',
+  layers: [{ style: 'stable', direction: 'hilt-to-tip', opacity: 1, blendMode: 'normal' }],
+  ignition: 'standard', retraction: 'standard', ignitionDelay: 0,
+});
+const TWO_PARTS: BladeTopology = {
+  presetId: 'custom', totalLEDs: 132, physicalLayout: { hiltOrigin: { x: 0, y: 0 }, segments: [] },
+  segments: [part('main', 0, 99), part('end', 100, 131)],
+};
+
 describe('shared ignition resolution', () => {
-  it('honours easing, dual-mode ignition and custom curves in template-eval too', () => {
+  it('honours easing, dual-mode ignition and custom curves in masks too', () => {
+    // A blade in two parts gets masks; one in one part runs the code (pace.test.ts).
     const cases: Array<Partial<BladeConfig>> = [
       { ignition: 'standard', ignitionEasing: { type: 'preset', name: 'ease-in-cubic' } },
       { dualModeIgnition: true, ignitionUp: 'center', ignitionDown: 'spark' },
@@ -107,7 +118,7 @@ describe('shared ignition resolution', () => {
     ];
     for (const overrides of cases) {
       const config = makeConfig(overrides);
-      const { param, tmpl } = pair();
+      const { param, tmpl } = pair(TWO_PARTS);
       param.ignite(config);
       tmpl.ignite(config);
       expectLockstep(param, tmpl, config, 24, JSON.stringify(overrides));

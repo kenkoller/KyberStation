@@ -7,25 +7,42 @@ StylePtr<
     AlphaL<
       Rgb<190,255,30>,
       Mult<
-        HoldPeakF<
-          Mult<
-            ThresholdPulseF<
-              Saw<
-                Int<13>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              Mult<
+                ThresholdPulseF<
+                  Saw<
+                    Int<13>
+                  >,
+                  Int<16384>
+                >,
+                IsLessThan<
+                  HoldPeakF<
+                    IntSelect<
+                      IsGreaterThan<
+                        SwingSpeed<100>,
+                        Int<9830>
+                      >,
+                      0,
+                      0,
+                      1000000
+                    >,
+                    Int<0>,
+                    Int<1000000>
+                  >,
+                  Int<1>
+                >
               >,
-              Int<16384>
+              0,
+              0,
+              38229
             >,
-            IsLessThan<
-              HoldPeakF<
-                SwingSpeed<100>,
-                Int<1000>,
-                Int<32768>
-              >,
-              Int<9830>
-            >
+            Int<0>,
+            Int<21845>
           >,
-          Int<250>,
-          Int<21845>
+          0,
+          32768
         >,
         Bump<
           Scale<
@@ -39,11 +56,19 @@ StylePtr<
                 >,
                 IsLessThan<
                   HoldPeakF<
-                    SwingSpeed<100>,
-                    Int<1000>,
-                    Int<32768>
+                    IntSelect<
+                      IsGreaterThan<
+                        SwingSpeed<100>,
+                        Int<9830>
+                      >,
+                      0,
+                      0,
+                      1000000
+                    >,
+                    Int<0>,
+                    Int<1000000>
                   >,
-                  Int<9830>
+                  Int<1>
                 >
               >,
               Int<32768>,
@@ -59,25 +84,42 @@ StylePtr<
     AlphaL<
       Rgb<190,255,30>,
       Mult<
-        HoldPeakF<
-          Mult<
-            ThresholdPulseF<
-              Saw<
-                Int<17>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              Mult<
+                ThresholdPulseF<
+                  Saw<
+                    Int<17>
+                  >,
+                  Int<16384>
+                >,
+                IsLessThan<
+                  HoldPeakF<
+                    IntSelect<
+                      IsGreaterThan<
+                        SwingSpeed<100>,
+                        Int<9830>
+                      >,
+                      0,
+                      0,
+                      1000000
+                    >,
+                    Int<0>,
+                    Int<1000000>
+                  >,
+                  Int<1>
+                >
               >,
-              Int<16384>
+              0,
+              0,
+              38229
             >,
-            IsLessThan<
-              HoldPeakF<
-                SwingSpeed<100>,
-                Int<1000>,
-                Int<32768>
-              >,
-              Int<9830>
-            >
+            Int<0>,
+            Int<21845>
           >,
-          Int<250>,
-          Int<21845>
+          0,
+          32768
         >,
         Bump<
           Int<8847>,
@@ -88,25 +130,42 @@ StylePtr<
     AlphaL<
       Rgb<190,255,30>,
       Mult<
-        HoldPeakF<
-          Mult<
-            ThresholdPulseF<
-              Saw<
-                Int<11>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              Mult<
+                ThresholdPulseF<
+                  Saw<
+                    Int<11>
+                  >,
+                  Int<16384>
+                >,
+                IsLessThan<
+                  HoldPeakF<
+                    IntSelect<
+                      IsGreaterThan<
+                        SwingSpeed<100>,
+                        Int<9830>
+                      >,
+                      0,
+                      0,
+                      1000000
+                    >,
+                    Int<0>,
+                    Int<1000000>
+                  >,
+                  Int<1>
+                >
               >,
-              Int<16384>
+              0,
+              0,
+              38229
             >,
-            IsLessThan<
-              HoldPeakF<
-                SwingSpeed<100>,
-                Int<1000>,
-                Int<32768>
-              >,
-              Int<9830>
-            >
+            Int<0>,
+            Int<21845>
           >,
-          Int<250>,
-          Int<21845>
+          0,
+          32768
         >,
         Bump<
           Int<26542>,
@@ -117,25 +176,42 @@ StylePtr<
     AlphaL<
       Rgb<190,255,30>,
       Mult<
-        HoldPeakF<
-          Mult<
-            ThresholdPulseF<
-              Saw<
-                Int<19>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              Mult<
+                ThresholdPulseF<
+                  Saw<
+                    Int<19>
+                  >,
+                  Int<16384>
+                >,
+                IsLessThan<
+                  HoldPeakF<
+                    IntSelect<
+                      IsGreaterThan<
+                        SwingSpeed<100>,
+                        Int<9830>
+                      >,
+                      0,
+                      0,
+                      8000000
+                    >,
+                    Int<0>,
+                    Int<1000000>
+                  >,
+                  Int<1>
+                >
               >,
-              Int<16384>
+              0,
+              0,
+              38229
             >,
-            IsLessThan<
-              HoldPeakF<
-                SwingSpeed<100>,
-                Int<8000>,
-                Int<32768>
-              >,
-              Int<9830>
-            >
+            Int<0>,
+            Int<21845>
           >,
-          Int<250>,
-          Int<21845>
+          0,
+          32768
         >,
         Bump<
           Scale<
@@ -149,11 +225,19 @@ StylePtr<
                 >,
                 IsLessThan<
                   HoldPeakF<
-                    SwingSpeed<100>,
-                    Int<8000>,
-                    Int<32768>
+                    IntSelect<
+                      IsGreaterThan<
+                        SwingSpeed<100>,
+                        Int<9830>
+                      >,
+                      0,
+                      0,
+                      8000000
+                    >,
+                    Int<0>,
+                    Int<1000000>
                   >,
-                  Int<9830>
+                  Int<1>
                 >
               >,
               Int<32768>,
@@ -169,25 +253,42 @@ StylePtr<
     AlphaL<
       Rgb<190,255,30>,
       Mult<
-        HoldPeakF<
-          Mult<
-            ThresholdPulseF<
-              Saw<
-                Int<14>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              Mult<
+                ThresholdPulseF<
+                  Saw<
+                    Int<14>
+                  >,
+                  Int<16384>
+                >,
+                IsLessThan<
+                  HoldPeakF<
+                    IntSelect<
+                      IsGreaterThan<
+                        SwingSpeed<100>,
+                        Int<9830>
+                      >,
+                      0,
+                      0,
+                      8000000
+                    >,
+                    Int<0>,
+                    Int<1000000>
+                  >,
+                  Int<1>
+                >
               >,
-              Int<16384>
+              0,
+              0,
+              38229
             >,
-            IsLessThan<
-              HoldPeakF<
-                SwingSpeed<100>,
-                Int<8000>,
-                Int<32768>
-              >,
-              Int<9830>
-            >
+            Int<0>,
+            Int<21845>
           >,
-          Int<250>,
-          Int<21845>
+          0,
+          32768
         >,
         Bump<
           Int<15073>,
@@ -198,25 +299,42 @@ StylePtr<
     AlphaL<
       Rgb<190,255,30>,
       Mult<
-        HoldPeakF<
-          Mult<
-            ThresholdPulseF<
-              Saw<
-                Int<16>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              Mult<
+                ThresholdPulseF<
+                  Saw<
+                    Int<16>
+                  >,
+                  Int<16384>
+                >,
+                IsLessThan<
+                  HoldPeakF<
+                    IntSelect<
+                      IsGreaterThan<
+                        SwingSpeed<100>,
+                        Int<9830>
+                      >,
+                      0,
+                      0,
+                      8000000
+                    >,
+                    Int<0>,
+                    Int<1000000>
+                  >,
+                  Int<1>
+                >
               >,
-              Int<16384>
+              0,
+              0,
+              38229
             >,
-            IsLessThan<
-              HoldPeakF<
-                SwingSpeed<100>,
-                Int<8000>,
-                Int<32768>
-              >,
-              Int<9830>
-            >
+            Int<0>,
+            Int<21845>
           >,
-          Int<250>,
-          Int<21845>
+          0,
+          32768
         >,
         Bump<
           Int<21627>,
@@ -227,29 +345,377 @@ StylePtr<
     AlphaL<
       Rgb<190,255,30>,
       Mult<
-        HoldPeakF<
-          Mult<
-            ThresholdPulseF<
-              Saw<
-                Int<12>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              Mult<
+                ThresholdPulseF<
+                  Saw<
+                    Int<12>
+                  >,
+                  Int<16384>
+                >,
+                IsLessThan<
+                  HoldPeakF<
+                    IntSelect<
+                      IsGreaterThan<
+                        SwingSpeed<100>,
+                        Int<9830>
+                      >,
+                      0,
+                      0,
+                      8000000
+                    >,
+                    Int<0>,
+                    Int<1000000>
+                  >,
+                  Int<1>
+                >
               >,
-              Int<16384>
+              0,
+              0,
+              38229
             >,
-            IsLessThan<
-              HoldPeakF<
-                SwingSpeed<100>,
-                Int<8000>,
-                Int<32768>
-              >,
-              Int<9830>
-            >
+            Int<0>,
+            Int<21845>
           >,
-          Int<250>,
-          Int<21845>
+          0,
+          32768
         >,
         Bump<
           Int<3932>,
           Int<2949>
+        >
+      >
+    >,
+    AlphaL<
+      Black,
+      Mult<
+        Scale<
+          Subtract<
+            ClampF<
+              HoldPeakF<
+                EffectPulseF<EFFECT_FORCE>,
+                Int<0>,
+                Int<12603>
+              >,
+              0,
+              8192
+            >,
+            Int<0>
+          >,
+          Int<0>,
+          Int<131072>
+        >,
+        Mult<
+          Int<24576>,
+          Scale<
+            Subtract<
+              ClampF<
+                HoldPeakF<
+                  EffectPulseF<EFFECT_FORCE>,
+                  Int<0>,
+                  Int<12603>
+                >,
+                28672,
+                32768
+              >,
+              Int<28672>
+            >,
+            Int<32768>,
+            Int<-229376>
+          >
+        >
+      >
+    >,
+    AlphaL<
+      Rgb<190,255,30>,
+      Mult<
+        LayerFunctions<
+          Bump<
+            Sum<
+              Int<16384>,
+              Mult<
+                Mult<
+                  ClampF<
+                    Scale<
+                      HoldPeakF<
+                        EffectPulseF<EFFECT_FORCE>,
+                        Int<0>,
+                        Int<12603>
+                      >,
+                      Int<-10813>,
+                      Int<32768>
+                    >,
+                    0,
+                    32768
+                  >,
+                  ClampF<
+                    Scale<
+                      HoldPeakF<
+                        EffectPulseF<EFFECT_FORCE>,
+                        Int<0>,
+                        Int<12603>
+                      >,
+                      Int<-10813>,
+                      Int<32768>
+                    >,
+                    0,
+                    32768
+                  >
+                >,
+                Int<15729>
+              >
+            >,
+            Int<2621>
+          >,
+          Bump<
+            Sum<
+              Int<16384>,
+              Mult<
+                Mult<
+                  ClampF<
+                    Scale<
+                      HoldPeakF<
+                        EffectPulseF<EFFECT_FORCE>,
+                        Int<0>,
+                        Int<12603>
+                      >,
+                      Int<-10813>,
+                      Int<32768>
+                    >,
+                    0,
+                    32768
+                  >,
+                  ClampF<
+                    Scale<
+                      HoldPeakF<
+                        EffectPulseF<EFFECT_FORCE>,
+                        Int<0>,
+                        Int<12603>
+                      >,
+                      Int<-10813>,
+                      Int<32768>
+                    >,
+                    0,
+                    32768
+                  >
+                >,
+                Int<10158>
+              >
+            >,
+            Int<2621>
+          >,
+          Bump<
+            Sum<
+              Int<16384>,
+              Mult<
+                Mult<
+                  ClampF<
+                    Scale<
+                      HoldPeakF<
+                        EffectPulseF<EFFECT_FORCE>,
+                        Int<0>,
+                        Int<12603>
+                      >,
+                      Int<-10813>,
+                      Int<32768>
+                    >,
+                    0,
+                    32768
+                  >,
+                  ClampF<
+                    Scale<
+                      HoldPeakF<
+                        EffectPulseF<EFFECT_FORCE>,
+                        Int<0>,
+                        Int<12603>
+                      >,
+                      Int<-10813>,
+                      Int<32768>
+                    >,
+                    0,
+                    32768
+                  >
+                >,
+                Int<5243>
+              >
+            >,
+            Int<2621>
+          >,
+          Bump<
+            Sum<
+              Int<16384>,
+              Mult<
+                Mult<
+                  ClampF<
+                    Scale<
+                      HoldPeakF<
+                        EffectPulseF<EFFECT_FORCE>,
+                        Int<0>,
+                        Int<12603>
+                      >,
+                      Int<-10813>,
+                      Int<32768>
+                    >,
+                    0,
+                    32768
+                  >,
+                  ClampF<
+                    Scale<
+                      HoldPeakF<
+                        EffectPulseF<EFFECT_FORCE>,
+                        Int<0>,
+                        Int<12603>
+                      >,
+                      Int<-10813>,
+                      Int<32768>
+                    >,
+                    0,
+                    32768
+                  >
+                >,
+                Int<-7209>
+              >
+            >,
+            Int<2621>
+          >,
+          Bump<
+            Sum<
+              Int<16384>,
+              Mult<
+                Mult<
+                  ClampF<
+                    Scale<
+                      HoldPeakF<
+                        EffectPulseF<EFFECT_FORCE>,
+                        Int<0>,
+                        Int<12603>
+                      >,
+                      Int<-10813>,
+                      Int<32768>
+                    >,
+                    0,
+                    32768
+                  >,
+                  ClampF<
+                    Scale<
+                      HoldPeakF<
+                        EffectPulseF<EFFECT_FORCE>,
+                        Int<0>,
+                        Int<12603>
+                      >,
+                      Int<-10813>,
+                      Int<32768>
+                    >,
+                    0,
+                    32768
+                  >
+                >,
+                Int<-11796>
+              >
+            >,
+            Int<2621>
+          >,
+          Bump<
+            Sum<
+              Int<16384>,
+              Mult<
+                Mult<
+                  ClampF<
+                    Scale<
+                      HoldPeakF<
+                        EffectPulseF<EFFECT_FORCE>,
+                        Int<0>,
+                        Int<12603>
+                      >,
+                      Int<-10813>,
+                      Int<32768>
+                    >,
+                    0,
+                    32768
+                  >,
+                  ClampF<
+                    Scale<
+                      HoldPeakF<
+                        EffectPulseF<EFFECT_FORCE>,
+                        Int<0>,
+                        Int<12603>
+                      >,
+                      Int<-10813>,
+                      Int<32768>
+                    >,
+                    0,
+                    32768
+                  >
+                >,
+                Int<-16384>
+              >
+            >,
+            Int<2621>
+          >
+        >,
+        IsGreaterThan<
+          HoldPeakF<
+            EffectPulseF<EFFECT_FORCE>,
+            Int<0>,
+            Int<12603>
+          >,
+          Int<6554>
+        >
+      >
+    >,
+    AlphaL<
+      Rgb<190,255,30>,
+      Mult<
+        Bump<
+          Int<16384>,
+          Scale<
+            Scale<
+              Subtract<
+                ClampF<
+                  HoldPeakF<
+                    EffectPulseF<EFFECT_FORCE>,
+                    Int<0>,
+                    Int<12603>
+                  >,
+                  0,
+                  8192
+                >,
+                Int<0>
+              >,
+              Int<0>,
+              Int<131072>
+            >,
+            Int<65536>,
+            Int<3277>
+          >
+        >,
+        Mult<
+          Scale<
+            Subtract<
+              ClampF<
+                HoldPeakF<
+                  EffectPulseF<EFFECT_FORCE>,
+                  Int<0>,
+                  Int<12603>
+                >,
+                0,
+                8192
+              >,
+              Int<0>
+            >,
+            Int<0>,
+            Int<131072>
+          >,
+          IsLessThan<
+            HoldPeakF<
+              EffectPulseF<EFFECT_FORCE>,
+              Int<0>,
+              Int<12603>
+            >,
+            Int<8192>
+          >
         >
       >
     >,

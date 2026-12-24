@@ -4,23 +4,24 @@ StylePtr<
       RandomBlinkF<
         Int<24000>
       >,
-      Rgb<205,215,230>,
-      Rgb<16,17,18>
+      Rgb<150,190,255>,
+      Rgb<12,15,20>
     >,
     AlphaL<
-      StripesX<
-        Int<2000>,
-        Int<0>,
+      Rgb<50,0,255>,
+      Int<9175>
+    >,
+    AlphaL<
+      Gradient<
+        Rgb<0,0,255>,
         Rgb<255,0,0>,
-        Black,
-        Rgb<255,170,0>,
-        Black,
-        Rgb<19,255,0>,
-        Black,
-        Rgb<0,160,255>,
-        Black,
-        Rgb<170,0,255>,
-        Black
+        Rgb<255,0,200>,
+        Rgb<0,230,0>,
+        Rgb<0,200,255>,
+        Rgb<255,190,0>,
+        Rgb<0,0,255>,
+        Rgb<255,0,0>,
+        Rgb<255,0,200>
       >,
       Mult<
         HoldPeakF<
@@ -28,23 +29,20 @@ StylePtr<
           Int<0>,
           Int<163840>
         >,
-        Int<22938>
+        Int<26214>
       >
     >,
     AlphaL<
-      StripesX<
-        Int<2000>,
-        Int<0>,
+      Gradient<
+        Rgb<0,0,255>,
         Rgb<255,0,0>,
-        Black,
-        Rgb<255,170,0>,
-        Black,
-        Rgb<19,255,0>,
-        Black,
-        Rgb<0,160,255>,
-        Black,
-        Rgb<170,0,255>,
-        Black
+        Rgb<255,0,200>,
+        Rgb<0,230,0>,
+        Rgb<0,200,255>,
+        Rgb<255,190,0>,
+        Rgb<0,0,255>,
+        Rgb<255,0,0>,
+        Rgb<255,0,200>
       >,
       HoldPeakF<
         IsGreaterThan<
@@ -119,15 +117,23 @@ StylePtr<
         TrInstant
       >,
       TrConcat<
-        TrFade<75>,
-        AlphaL<
-          Black,
-          IsLessThan<
-            RandomPerLEDF,
-            Int<8192>
-          >
+        TrFadeX<Int<88>>,
+        White,
+        TrCenterWipeInX<
+          BendTimePowInvX<
+            Int<330>,
+            Int<52429>
+          >,
+          Int<16384>
         >,
-        TrWipeIn<425>
+        Black,
+        TrWaveX<
+          White,
+          Int<682>,
+          Int<420>,
+          Int<1000000>,
+          Int<16384>
+        >
       >
     >
   >

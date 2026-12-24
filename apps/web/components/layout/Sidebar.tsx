@@ -83,7 +83,7 @@ const GROUPS: GroupDef[] = [
       { id: 'combat-effects',      label: 'Combat Effects' },
       { id: 'layer-compositor',    label: 'Layers', proffieOnly: true },
       { id: 'phases',              label: 'Phases', proffieOnly: true },
-      { id: 'template-tree',      label: 'Template', proffieOnly: true, beta: true },
+      { id: 'template-tree',      label: 'Live code', proffieOnly: true },
     ],
   },
   {

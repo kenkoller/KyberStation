@@ -5,13 +5,22 @@ StylePtr<
       Rgb<170,255,0>
     >,
     AlphaL<
-      Rgb<8,24,10>,
+      Rgb<0,40,30>,
       SmoothStep<
         Scale<
-          HoldPeakF<
-            EffectPulseF<EFFECT_STAB>,
-            Int<700>,
-            Int<6554>
+          ClampF<
+            HoldPeakF<
+              IntSelect<
+                EffectPulseF<EFFECT_STAB>,
+                0,
+                0,
+                37356
+              >,
+              Int<0>,
+              Int<6554>
+            >,
+            0,
+            32768
           >,
           Int<-2621>,
           Int<35389>
@@ -19,23 +28,22 @@ StylePtr<
         Int<-4588>
       >
     >,
-    TransitionPulseL<
-      TrWaveX<
-        Rgb<230,255,120>,
-        Int<500>,
-        Int<33>,
-        Int<260>,
-        Int<0>
-      >,
-      EffectPulseF<EFFECT_STAB>
-    >,
     AlphaL<
       Rgb<200,255,60>,
       Mult<
-        HoldPeakF<
-          EffectPulseF<EFFECT_STAB>,
-          Int<500>,
-          Int<36409>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              EffectPulseF<EFFECT_STAB>,
+              0,
+              0,
+              53620
+            >,
+            Int<0>,
+            Int<29789>
+          >,
+          0,
+          32768
         >,
         Mult<
           Bump<
@@ -43,6 +51,138 @@ StylePtr<
             Int<14746>
           >,
           SparkleF<700,1500>
+        >
+      >
+    >,
+    AlphaL<
+      Black,
+      Mult<
+        Mult<
+          SmoothStep<
+            Scale<
+              Subtract<
+                ClampF<
+                  HoldPeakF<
+                    EffectPulseF<EFFECT_STAB>,
+                    Int<0>,
+                    Int<23406>
+                  >,
+                  26214,
+                  32768
+                >,
+                Int<26214>
+              >,
+              Int<24576>,
+              Int<-122870>
+            >,
+            Int<-6554>
+          >,
+          SmoothStep<
+            Scale<
+              Subtract<
+                ClampF<
+                  HoldPeakF<
+                    EffectPulseF<EFFECT_STAB>,
+                    Int<0>,
+                    Int<23406>
+                  >,
+                  0,
+                  21299
+                >,
+                Int<0>
+              >,
+              Int<34406>,
+              Int<-26088>
+            >,
+            Int<6554>
+          >
+        >,
+        Int<29491>
+      >
+    >,
+    AlphaL<
+      Rgb<220,255,140>,
+      Mult<
+        SmoothStep<
+          Int<26214>,
+          Int<8192>
+        >,
+        Mult<
+          Scale<
+            Subtract<
+              ClampF<
+                HoldPeakF<
+                  EffectPulseF<EFFECT_STAB>,
+                  Int<0>,
+                  Int<23406>
+                >,
+                26214,
+                31130
+              >,
+              Int<26214>
+            >,
+            Int<32768>,
+            Int<-185649>
+          >,
+          Scale<
+            Subtract<
+              ClampF<
+                HoldPeakF<
+                  EffectPulseF<EFFECT_STAB>,
+                  Int<0>,
+                  Int<23406>
+                >,
+                0,
+                9830
+              >,
+              Int<0>
+            >,
+            Int<0>,
+            Int<109231>
+          >
+        >
+      >
+    >,
+    AlphaL<
+      White,
+      Mult<
+        Bump<
+          Int<32768>,
+          Int<9830>
+        >,
+        Mult<
+          Scale<
+            Subtract<
+              ClampF<
+                HoldPeakF<
+                  EffectPulseF<EFFECT_STAB>,
+                  Int<0>,
+                  Int<23406>
+                >,
+                26214,
+                29491
+              >,
+              Int<26214>
+            >,
+            Int<32768>,
+            Int<-294892>
+          >,
+          Scale<
+            Subtract<
+              ClampF<
+                HoldPeakF<
+                  EffectPulseF<EFFECT_STAB>,
+                  Int<0>,
+                  Int<23406>
+                >,
+                9830,
+                22938
+              >,
+              Int<9830>
+            >,
+            Int<0>,
+            Int<81915>
+          >
         >
       >
     >,

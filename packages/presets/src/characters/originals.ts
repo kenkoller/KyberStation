@@ -2,8 +2,9 @@ import type { Preset } from '../types.js';
 import type { RecipeExpressionNode, SerializedBinding } from '../recipes/modulation/types.js';
 
 /**
- * Blades with one idea each, made from layers, reactions, phases and live
- * routes. None of them comes from a film, a game or another blade here.
+ * Blades with one idea each, made from layers, reactions, phases, live routes,
+ * effect looks and signature ignitions. None of them comes from a film, a game
+ * or another blade here.
  *
  * Checked against ProffieOS's own code. Not tried on a saber yet.
  */
@@ -60,6 +61,10 @@ const EFFECTS = {
   shimmer: 0,
 };
 
+/** What effects and swings do; ids and sliders are in packages/codegen/src/effectLooks.ts. */
+const looks = (effectLooks: Record<string, string>, effectLookSettings: Record<string, Record<string, number>> = {}): Look =>
+  ({ effectLooks, effectLookSettings });
+
 /** Several looks; `by` says what goes on to the next one. */
 function phases(by: { by: string; amount?: number; fadeMs?: number }, looks: Array<Look & { name: string }>): Look {
   const complete = looks.map(({ name, ...look }) => ({ id: name.toLowerCase().replace(/\W+/g, '-'), name, look: { ...EFFECTS, ...look } }));
@@ -115,7 +120,7 @@ const timing = (ignition: string, ignitionMs: number, retraction: string, retrac
 
 // ─── Calm ───
 
-const CAVE = rgb(3, 5, 20);
+const CAVE = rgb(18, 8, 84);
 
 const waterClock = original('water-clock', 'Water Clock',
   'A drop falls from the tip into a pool halfway down, and a ring spreads out. It happens eight times a minute. A hit makes a ring of its own.',
@@ -129,10 +134,11 @@ const waterClock = original('water-clock', 'Water Clock',
       band('surface', rgb(0, 210, 230), 48, 50, 2, 70),
     ],
     reactions: [
-      on('ring', 'often', 'wave', { amount: 8, color: rgb(150, 235, 255), at: 50, size: 30, hold: 2600, fade: 1500 }),
+      on('ring', 'often', 'rings', { amount: 8, color: rgb(170, 240, 255), at: 50, size: 90, fade: 3200 }),
       on('splash', 'often', 'color', { amount: 8, color: WHITE, at: 50, size: 14, hold: 60, fade: 450 }),
-      on('hit', 'clash', 'wave', { color: rgb(150, 235, 255), at: 'new', size: 30, hold: 1300, fade: 900 }),
+      on('hit', 'clash', 'rings', { color: rgb(170, 240, 255), at: 'new', size: 70, fade: 1800 }),
     ],
+    ...looks({ blast: 'ripples' }),
     clashColor: rgb(90, 190, 255),
     blastColor: rgb(120, 230, 255),
     lockupColor: rgb(120, 220, 255),
@@ -145,13 +151,15 @@ const firefly = (id: string, perMinute: number, at: number | 'new', patience = 1
   on(id, 'often', 'color', { amount: perMinute, while: 'still', whileAmount: patience, color: FIREFLY, at, size: 9, hold: 250, fade: 1500 });
 
 const fireflies = original('fireflies', 'Fireflies',
-  'A meadow at night. Hold still and fireflies come out. After eight seconds there are more of them. Move, and they are gone.',
+  'A meadow at night. Hold still and fireflies come out. After eight seconds there are more of them. Move, and they are gone. Use the Force and they fly together.',
   {
     ...still(rgb(2, 52, 22), rgb(6, 22, 66)),
     reactions: [
       firefly('one', 13, 'new'), firefly('two', 17, 27), firefly('three', 11, 81),
       firefly('four', 19, 'new', 8), firefly('five', 14, 46, 8), firefly('six', 16, 66, 8), firefly('seven', 12, 12, 8),
     ],
+    ...looks({ force: 'gather' }, { force: { length: 2600 } }),
+    forceColor: FIREFLY,
     clashColor: rgb(120, 170, 60),
     blastColor: FIREFLY,
     lockupColor: rgb(160, 220, 40),
@@ -216,10 +224,15 @@ const candleWalk = original('candle-walk', 'Candle Walk',
       on('smoke', 'swing', 'color', { amount: 240, color: rgb(70, 75, 90), at: 100, size: 32, strength: 70, hold: 500, fade: 1300 }),
       on('ember', 'swing', 'color', { amount: 240, color: rgb(255, 30, 0), at: 80, size: 6, hold: 1500, fade: 700 }),
     ],
+    // A match flares, the wick takes, and the light sinks into the wax.
+    ignitionSteps: [
+      { id: 'match', kind: 'glow', start: 0, length: 30, from: 'tip', color: rgb(255, 190, 90) },
+      { id: 'light', kind: 'wipe', start: 28, length: 72, from: 'tip', pace: 'slower' },
+    ],
     clashColor: rgb(255, 170, 70),
     lockupColor: rgb(255, 150, 30),
   },
-  timing('standard', 800, 'fadeout', 700));
+  timing('built', 1500, 'smoulder', 1200));
 
 // ─── Violent ───
 
@@ -241,26 +254,28 @@ const shortFuse = original('short-fuse', 'Short Fuse',
     clashColor: rgb(255, 200, 120),
     lockupColor: rgb(255, 150, 40),
   },
-  timing('spark', 500, 'standard', 500));
+  timing('fuse', 1300, 'smoulder', 1000));
 
 const aftershock = original('aftershock', 'Aftershock',
   'Hit something and the ground shakes three times: at once, a second later, and once more when you thought it was over.',
   {
-    ...still(rgb(60, 80, 10), rgb(130, 45, 10)),
+    ...still(rgb(0, 130, 80), rgb(0, 70, 150)),
     // Covers that look like the blade at rest hide the second and third shock until it is their turn.
     reactions: [
-      on('third', 'clash', 'crackle', { color: rgb(255, 110, 0), strength: 55, hold: 3400, fade: 500 }),
-      on('calm-again', 'clash', 'style', { style: 'gradient', color: rgb(60, 80, 10), hold: 2900, fade: 10 }),
-      on('second', 'clash', 'crackle', { color: rgb(255, 150, 20), strength: 80, hold: 1650, fade: 450 }),
-      on('calm', 'clash', 'style', { style: 'gradient', color: rgb(60, 80, 10), hold: 1200, fade: 10 }),
-      on('first', 'clash', 'crackle', { color: rgb(255, 225, 140), hold: 200, fade: 450 }),
+      on('third', 'clash', 'crackle', { color: rgb(255, 90, 0), strength: 75, hold: 3500, fade: 700 }),
+      on('calm-again', 'clash', 'style', { style: 'gradient', color: rgb(0, 130, 80), hold: 2900, fade: 10 }),
+      on('second', 'clash', 'crackle', { color: rgb(255, 130, 0), hold: 1750, fade: 600 }),
+      on('calm', 'clash', 'style', { style: 'gradient', color: rgb(0, 130, 80), hold: 1200, fade: 10 }),
+      on('first', 'clash', 'crackle', { color: rgb(255, 190, 40), hold: 250, fade: 500 }),
     ],
+    ...looks({ clash: 'shockwave' }, { clash: { reach: 95, length: 700 } }),
+    clashColor: rgb(255, 200, 60),
     lockupColor: rgb(255, 130, 20),
     blastColor: rgb(255, 190, 90),
   },
-  timing('crackle', 450, 'standard', 500));
+  timing('crackle', 450, 'brownout', 900));
 
-const VOID = rgb(14, 4, 26);
+const VOID = rgb(30, 4, 80);
 
 const collider = original('collider', 'Collider',
   'Two sparks race in from both ends and smash together in the middle, fifteen times a minute.',
@@ -282,7 +297,7 @@ const collider = original('collider', 'Collider',
     blastColor: rgb(0, 210, 255),
     lockupColor: rgb(255, 120, 255),
   },
-  timing('center', 300, 'center', 240));
+  timing('collision', 700, 'center', 240));
 
 const siphon = original('siphon', 'Siphon',
   'Lock blades and red light streams down into your hilt. Let go and your blade keeps the stolen color, then takes eight seconds to turn back.',
@@ -303,10 +318,10 @@ const stinger = original('stinger', 'Stinger',
   {
     ...still(rgb(60, 230, 0), rgb(170, 255, 0)),
     reactions: [
-      on('empty', 'stab', 'fill', { color: rgb(8, 24, 10), hold: 700, fade: 5000 }),
-      on('squirt', 'stab', 'wave', { color: rgb(230, 255, 120), at: 0, size: 60, hold: 260, fade: 500 }),
-      on('drip', 'stab', 'sparks', { color: rgb(200, 255, 60), at: 100, size: 45, hold: 500, fade: 900 }),
+      on('empty', 'stab', 'fill', { color: rgb(0, 40, 30), hold: 700, fade: 5000 }),
+      on('drip', 'stab', 'sparks', { color: rgb(200, 255, 60), at: 100, size: 45, hold: 700, fade: 1100 }),
     ],
+    ...looks({ stab: 'lance' }, { stab: { length: 1400 } }),
     clashColor: rgb(220, 255, 140),
     lockupColor: rgb(230, 255, 60),
   },
@@ -329,7 +344,8 @@ const watcher = original('watcher', 'Watcher',
       band('upper-lid', LID, 84, 100, 6),
     ],
     reactions: [
-      on('blink', 'random', 'color', { amount: 3, color: LID, hold: 90, fade: 110 }),
+      on('blink', 'often', 'color', { amount: 9, color: LID, hold: 50, fade: 90 }),
+      on('blink-again', 'often', 'color', { amount: 5, color: LID, hold: 50, fade: 90 }),
       on('asleep', 'still', 'color', { amount: 3, while: 'down', color: LID, hold: 0, fade: 500 }),
       on('shut', 'clash', 'color', { color: LID, hold: 900, fade: 300 }),
     ],
@@ -338,26 +354,39 @@ const watcher = original('watcher', 'Watcher',
   },
   timing('center', 500, 'center', 400));
 
+const TEST_CARD = [
+  rgb(0, 0, 255), rgb(255, 0, 0), rgb(255, 0, 200), rgb(0, 230, 0), rgb(0, 200, 255), rgb(255, 190, 0),
+  rgb(0, 0, 255), rgb(255, 0, 0), rgb(255, 0, 200),
+];
+
 const badReception = original('bad-reception', 'Bad Reception',
-  'Nothing but static. Raise the blade like an antenna and a picture comes through. Straight up it is clear: bright bars in five colors.',
+  'Nothing but static. Raise the blade like an antenna and a picture comes through. Straight up it is clear: a test card in full color.',
   {
     style: 'automata',
-    baseColor: rgb(205, 215, 230),
+    baseColor: rgb(150, 190, 255),
     generationSpeed: 24,
+    // Static is half black cells. On a blade those are holes, so they glow a little.
+    layers: [band('glow', rgb(50, 0, 255), 0, 100, 1, 28)],
+    // The test card, for the reactions below. The static has no use for it.
+    gradientStops: TEST_CARD.map((color, i) => ({ position: i / (TEST_CARD.length - 1), color })),
     reactions: [
-      on('tuning', 'up', 'style', { gradual: true, style: 'lightPainter', color: rgb(255, 0, 0), strength: 70, fade: 200 }),
-      on('clear', 'up', 'style', { style: 'lightPainter', color: rgb(255, 0, 0), fade: 200 }),
+      on('tuning', 'up', 'style', { gradual: true, style: 'gradient', strength: 80, fade: 200 }),
+      on('clear', 'up', 'style', { style: 'gradient', fade: 200 }),
     ],
     lockupColor: rgb(120, 160, 255),
   },
-  timing('glitch', 500, 'flickerOut', 500));
+  timing('glitch', 500, 'tube-tv', 1100));
 
 const statues = original('statues', 'Statues',
-  'Green means move, red means freeze. It changes when you least expect it. Move on red and the alarm goes off.',
-  phases({ by: 'random', amount: 2, fadeMs: 120 }, [
-    { name: 'Move', ...still(rgb(0, 190, 40), rgb(30, 255, 0)), motionSwingBrighten: 55 },
+  'Green means move, red means freeze. It changes when you least expect it. Move while the searchlight is on and the alarm goes off.',
+  phases({ by: 'random', amount: 8, fadeMs: 120 }, [
     {
-      name: 'Freeze', ...still(rgb(200, 0, 0)),
+      name: 'Move', ...still(rgb(0, 170, 30), rgb(20, 230, 0)), motionSwingBrighten: 55,
+      layers: [mover('go', 'up', rgb(190, 255, 60), 30, 45)],
+    },
+    {
+      name: 'Freeze', ...still(rgb(190, 0, 0)),
+      layers: [mover('searchlight', 'drift', rgb(255, 120, 60), 34, 30)],
       reactions: [
         on('alarm', 'swing', 'color', { amount: 130, color: rgb(255, 150, 0), hold: 900, fade: 300 }),
         on('strobe', 'swing', 'flicker', { amount: 130, color: WHITE, hold: 900, fade: 300 }),
@@ -366,20 +395,30 @@ const statues = original('statues', 'Statues',
   ]),
   timing('standard', 300, 'standard', 400));
 
+const bulb = (glow: Color, filament: Color) => [band('glow', glow, 28, 72, 40), band('filament', filament, 45, 55, 14)];
+
 const oldBulb = original('old-bulb', 'Old Bulb',
-  'It comes on dull red and takes ten seconds to warm up to yellow white. Knock it and the light cuts out, then warms up again.',
-  {
-    ...still(rgb(255, 165, 60), rgb(255, 200, 105)),
-    reactions: [
-      on('warming', 'ignite', 'color', { color: rgb(90, 5, 0), hold: 900, fade: 9000 }),
-      on('cooled', 'clash', 'color', { color: rgb(90, 5, 0), hold: 700, fade: 4500 }),
-      on('loose', 'clash', 'flicker', { color: rgb(255, 210, 130), hold: 450, fade: 250 }),
-      on('cut', 'clash', 'dark', { hold: 160, fade: 60 }),
-    ],
-    clashColor: rgb(255, 230, 170),
-    lockupColor: rgb(255, 240, 200),
-  },
-  timing('stutter', 500, 'fadeout', 1300));
+  'Something in it is loose. Hit it and the light goes bad: dim, buzzing, cutting out. Hit it again and it works.',
+  phases({ by: 'clash', fadeMs: 60 }, [
+    {
+      name: 'Works', ...still(rgb(255, 80, 0)),
+      layers: bulb(rgb(255, 160, 30), rgb(255, 235, 170)),
+      reactions: [
+        on('warming', 'clash', 'color', { color: rgb(120, 12, 0), strength: 90, hold: 100, fade: 1600 }),
+        on('first-warmth', 'ignite', 'color', { color: rgb(120, 12, 0), strength: 90, hold: 1500, fade: 2500 }),
+      ],
+    },
+    {
+      name: 'Loose', ...still(rgb(110, 14, 0)),
+      layers: bulb(rgb(150, 26, 0), rgb(255, 70, 0)),
+      reactions: [
+        on('spark', 'random', 'color', { amount: 34, color: rgb(255, 150, 40), strength: 85, hold: 70, fade: 160 }),
+        on('cut', 'random', 'dark', { amount: 24, strength: 88, hold: 110, fade: 60 }),
+        on('knocked-out', 'clash', 'dark', { strength: 95, hold: 350, fade: 120 }),
+      ],
+    },
+  ]),
+  timing('misfire', 1500, 'smoulder', 1300));
 
 const confetti = (id: string, color: Color, strength = 100) =>
   on(id, 'still', 'sparks', { amount: 1, while: 'down', color, strength, hold: 1500, fade: 2500 });
@@ -416,7 +455,7 @@ const mended = original('mended', 'Mended',
       name: `${i + 1} mended`,
       ...PORCELAIN,
       layers: SEAMS.slice(0, i + 1).map(seam),
-      reactions: [on('molten', 'clash', 'color', { color: rgb(255, 235, 170), at, size: 22, hold: 150, fade: 1300 })],
+      reactions: [on('crack', 'clash', 'crack', { color: rgb(255, 170, 30), at, size: 45, fade: 1700 })],
     })),
     {
       name: 'Gold',
@@ -465,9 +504,11 @@ const starDeath = original('star-death', 'Death of a Star',
     },
     { name: 'Remnant', style: 'neutron', baseColor: rgb(130, 160, 255), neutronSpeed: 2.4 },
   ]),
-  timing('pulse-wave', 600, 'fadeout', 900));
+  timing('overpressure', 1100, 'tube-tv', 1400));
 
-const STEEL = still(rgb(16, 22, 40), rgb(24, 30, 52));
+// The same in every phase, so the code holds it once.
+const LOADING = looks({ blast: 'grounded' }, { blast: { length: 500, size: 20 } });
+const STEEL = still(rgb(10, 24, 70), rgb(20, 36, 90));
 const ROUND = rgb(255, 130, 10);
 const ROUNDS = [16, 33, 50, 67, 84];
 
@@ -476,6 +517,7 @@ const sixShots = original('six-shots', 'Six Shots',
   phases({ by: 'blast', fadeMs: 40 }, [
     {
       name: 'Empty', ...STEEL,
+      ...LOADING,
       reactions: [
         on('smoke', 'blast', 'color', { color: rgb(255, 60, 0), hold: 150, fade: 1600 }),
         on('fire', 'blast', 'crackle', { color: rgb(255, 210, 90), hold: 350, fade: 900 }),
@@ -485,6 +527,7 @@ const sixShots = original('six-shots', 'Six Shots',
     ...ROUNDS.map((at, i) => ({
       name: `${i + 1} loaded`,
       ...STEEL,
+      ...LOADING,
       layers: ROUNDS.slice(0, i + 1).map((x, k) => band(`round-${k}`, ROUND, x - 5, x + 5, 2)),
       reactions: [on('click', 'blast', 'color', { color: WHITE, at, size: 24, hold: 60, fade: 350 })],
     })),
@@ -538,8 +581,8 @@ const LAMPS = [
 const speedTrap = original('speed-trap', 'Speed Trap',
   'Five lamps show how fast you swing. The first three are easy. The red one at the tip needs a hard, clean swing.',
   {
-    ...still(rgb(5, 8, 20)),
-    layers: LAMPS.map(({ at, color }, i) => band(`lamp-${i + 1}`, color, at - 6, at + 6, 2, 16)),
+    ...still(rgb(6, 6, 56)),
+    layers: LAMPS.map(({ at, color }, i) => band(`lamp-${i + 1}`, color, at - 6, at + 6, 2, 30)),
     reactions: [
       ...LAMPS.map(({ at, speed, color }, i) =>
         on(`speed-${i + 1}`, 'swing', 'color', { amount: speed, color, at, size: 25, hold: 1200, fade: 500 })),
@@ -550,7 +593,7 @@ const speedTrap = original('speed-trap', 'Speed Trap',
   timing('stutter', 500, 'standard', 400));
 
 const thinIce = original('thin-ice', 'Thin Ice',
-  'Keep moving or it freezes. When you stop, ice creeps from the tip down to the hilt in eight seconds. One good swing breaks it.',
+  'Keep moving or it freezes. When you stop, ice creeps from the tip down to the hilt in eight seconds. A hit cracks it, and one good swing breaks it.',
   {
     ...still(rgb(150, 205, 255), rgb(225, 245, 255)),
     layers: [
@@ -562,7 +605,8 @@ const thinIce = original('thin-ice', 'Thin Ice',
       on('water', 'swing', 'fill', { amount: 330, gradual: true, color: rgb(0, 45, 150), fade: 8000 }),
       on('shards', 'swing', 'sparks', { amount: 330, color: rgb(230, 250, 255), hold: 60, fade: 700 }),
     ],
-    clashColor: WHITE,
+    ...looks({ clash: 'fracture' }, { clash: { reach: 90, heal: 2600 } }),
+    clashColor: rgb(0, 90, 255),
     lockupColor: rgb(190, 235, 255),
   },
   timing('crackle', 500, 'fadeout', 800));
@@ -579,7 +623,189 @@ const sling = original('sling', 'Sling',
     clashColor: rgb(255, 180, 90),
     lockupColor: rgb(255, 150, 40),
   },
-  timing('standard', 300, 'standard', 400));
+  timing('slingshot', 900, 'flick-off', 600));
+
+// ─── Built around an ignition ───
+
+const liftOff = original('lift-off', 'Lift-Off',
+  'It counts down when you switch it on: a third, two thirds, all of it. Then fire fills the blade and settles into an engine at the hilt. Swing and stars streak past.',
+  {
+    ...still(rgb(16, 0, 120), rgb(0, 40, 170)),
+    layers: [
+      { ...band('engine', rgb(255, 80, 0), 0, 22, 16), kind: 'style', style: 'fire' },
+    ],
+    reactions: [
+      on('exhaust', 'ignite', 'fill', { color: rgb(255, 70, 0), strength: 92, hold: 2900, fade: 3200 }),
+      on('roar', 'ignite', 'crackle', { color: rgb(255, 220, 90), hold: 2600, fade: 2400 }),
+    ],
+    ...looks({ swing: 'slipstream' }, { swing: { speed: 350, size: 14 } }),
+    swingLookColor: rgb(190, 225, 255),
+    lockupColor: rgb(255, 150, 40),
+  },
+  timing('count-in', 2400, 'last-gasp', 1100));
+
+const pogo = original('pogo', 'Pogo',
+  'The blade is a spring. It shoots out, bounces back and wobbles until it settles. Stab something and it gives, then bounces again.',
+  {
+    ...still(rgb(255, 0, 110), rgb(255, 70, 0)),
+    layers: [8, 20, 32, 44, 56, 68, 80, 92].map((at, i) => band(`coil-${i + 1}`, rgb(255, 210, 60), at - 2, at + 2, 3)),
+    ...looks({ stab: 'recoil' }, { stab: { kick: 65, length: 1900 } }),
+    clashColor: rgb(255, 230, 150),
+    lockupColor: rgb(255, 210, 60),
+  },
+  timing('spring', 1300, 'tape-measure', 600));
+
+const blueprint = original('blueprint', 'Blueprint',
+  'A drawing made of light. It is drawn in three passes, up, down and up. Hit something and it is wiped clean and drawn again.',
+  {
+    ...still(rgb(0, 40, 210)),
+    layers: [
+      ...[12.5, 37.5, 62.5, 87.5].map((at, i) => band(`line-${i + 1}`, rgb(120, 200, 255), at - 0.6, at + 0.6, 0.8, 70)),
+      ...[25, 50, 75].map((at, i) => band(`mark-${i + 1}`, rgb(225, 245, 255), at - 1.2, at + 1.2, 0.8)),
+    ],
+    reactions: [on('wiped', 'clash', 'fill', { color: rgb(0, 24, 130), hold: 500, fade: 2400 })],
+    retractionSteps: [
+      { id: 'rub', kind: 'wave', start: 0, length: 60, from: 'tip', color: WHITE },
+      { id: 'out', kind: 'wipe', start: 20, length: 80, from: 'tip', pace: 'slower' },
+    ],
+    clashColor: rgb(180, 225, 255),
+    lockupColor: rgb(200, 235, 255),
+  },
+  timing('light-printer', 2100, 'built', 900));
+
+const cutHere = original('cut-here', 'Cut Here',
+  'A glowing mark follows your wrist up and down the blade. Switch it off and the blade is cut right there. It opens from the same place.',
+  {
+    ...still(rgb(0, 170, 200), rgb(0, 110, 230)),
+    layers: [mover('heat', 'twist', rgb(255, 60, 0), 24, 12, 90), mover('mark', 'twist', rgb(255, 220, 110), 9)],
+    clashColor: rgb(255, 200, 120),
+    lockupColor: rgb(255, 150, 40),
+  },
+  timing('fulcrum', 700, 'sever', 1300));
+
+// ─── Built around a look ───
+
+const bellTower = original('bell-tower', 'Bell Tower',
+  'Hit it and it rings like a bell. Bright and dark bands swap places until it is quiet. It tolls once when you switch it on.',
+  {
+    ...still(rgb(0, 120, 90), rgb(0, 90, 120)),
+    reactions: [on('toll', 'ignite', 'bell', { color: rgb(255, 170, 30), hold: 500, fade: 2800 })],
+    ...looks({ clash: 'bell' }, { clash: { length: 3600, pitch: 260 } }),
+    clashColor: rgb(255, 170, 30),
+    lockupColor: rgb(255, 200, 90),
+  },
+  timing('center', 500, 'center', 700));
+
+const pinball = original('pinball', 'Pinball',
+  'Every shot you block turns into a ball that bounces between hilt and tip until it runs out of speed. Hits launch one too.',
+  {
+    ...still(rgb(50, 0, 160), rgb(130, 0, 150)),
+    layers: [
+      band('bumper-1', rgb(255, 210, 0), 0, 5, 1), band('bumper-2', rgb(0, 220, 255), 29, 34, 1),
+      band('bumper-3', rgb(255, 0, 90), 62, 67, 1), band('bumper-4', rgb(255, 210, 0), 95, 100, 1),
+    ],
+    reactions: [on('launch', 'clash', 'bounce', { color: rgb(255, 235, 170), at: 0, hold: 800, fade: 1700 })],
+    ...looks({ blast: 'ricochet' }, { blast: { trips: 8, length: 3000 } }),
+    clashColor: rgb(255, 210, 0),
+    blastColor: rgb(255, 235, 170),
+    lockupColor: rgb(255, 210, 0),
+  },
+  timing('slingshot', 1200, 'standard', 400));
+
+const tugOfWar = original('tug-of-war', 'Tug of War',
+  'Lock blades and the other color pushes down yours. Raise your blade to push it back out. Lower it and you lose ground.',
+  {
+    ...still(rgb(0, 60, 255), rgb(0, 110, 255)),
+    ...looks({ lockup: 'struggle' }, { lockup: { ease: 55, seam: 16 } }),
+    clashColor: rgb(255, 60, 20),
+    lockupColor: rgb(255, 20, 0),
+  },
+  timing('collision', 700, 'standard', 500));
+
+const bullwhip = original('bullwhip', 'Bullwhip',
+  'Swing hard and stop short, and a crack runs up the blade and bursts at the tip. Swing as you switch it on and it cracks open.',
+  {
+    ...still(rgb(130, 0, 60), rgb(230, 30, 0)),
+    ...looks({ swing: 'whip' }, { swing: { speed: 320, length: 900 } }),
+    swingLookColor: rgb(255, 170, 30),
+    clashColor: rgb(255, 200, 90),
+    lockupColor: rgb(255, 170, 60),
+  },
+  timing('whip-crack', 600, 'tape-measure', 700));
+
+const redShift = original('red-shift', 'Red Shift',
+  'Like a train going past. The blade turns blue while your swing speeds up and orange while it slows down.',
+  {
+    ...still(rgb(110, 0, 130), rgb(150, 0, 110)),
+    ...looks({ swing: 'doppler' }, { swing: { speed: 420, strength: 100 } }),
+    swingLookColor: rgb(0, 150, 255),
+    clashColor: rgb(255, 190, 220),
+    lockupColor: rgb(255, 120, 60),
+  },
+  timing('standard', 300, 'standard', 450));
+
+const returnToSender = original('return-to-sender', 'Return to Sender',
+  'Block a shot and the blade catches it, squeezes it and fires it off the tip. With the Force it holds one in the air until you swing.',
+  {
+    ...still(rgb(0, 150, 60), rgb(0, 190, 110)),
+    ...looks({ blast: 'returnFire', force: 'stasis' }, { blast: { hold: 650 }, force: { depth: 55 } }),
+    blastColor: rgb(255, 20, 0),
+    forceColor: rgb(255, 20, 0),
+    clashColor: rgb(200, 255, 210),
+    lockupColor: rgb(255, 230, 120),
+  },
+  timing('standard', 280, 'standard', 450));
+
+const struckMatch = original('struck-match', 'Struck Match',
+  'A match with a red head. Drag the tip along the floor and sparks fly. The whole blade catches fire and burns for eight seconds.',
+  {
+    ...still(rgb(150, 70, 14), rgb(190, 90, 20)),
+    layers: [band('head', rgb(255, 0, 20), 86, 100, 4)],
+    reactions: [on('burning', 'drag', 'style', { style: 'fire', color: rgb(255, 70, 0), hold: 5000, fade: 3000 })],
+    ...looks({ drag: 'flyingSparks' }, { drag: { reach: 90, speed: 90 } }),
+    dragColor: rgb(255, 200, 80),
+    lockupColor: rgb(255, 170, 50),
+  },
+  timing('standard', 400, 'smoulder', 1200));
+
+const crayon = original('crayon', 'Crayon',
+  'Drag the tip on the floor and it wears down, just like a crayon. Lift it and it is whole again.',
+  {
+    ...still(rgb(255, 170, 0), rgb(255, 190, 0)),
+    layers: [
+      band('paper', rgb(255, 90, 0), 0, 58, 1),
+      ...[6, 10, 48, 52].map((at, i) => band(`print-${i + 1}`, rgb(60, 8, 0), at - 1, at + 1, 0.8)),
+    ],
+    ...looks({ drag: 'wornDown' }, { drag: { size: 70, build: 6 } }),
+    dragColor: rgb(255, 230, 90),
+    clashColor: rgb(255, 235, 170),
+    lockupColor: rgb(255, 240, 150),
+  },
+  timing('standard', 350, 'standard', 450));
+
+const sinkhole = original('sinkhole', 'Sinkhole',
+  'Hit something and all the light is sucked into that spot, then bursts back out. The Force pulls streaks down into your hand.',
+  {
+    ...still(rgb(255, 40, 0), rgb(200, 0, 20)),
+    ...looks({ clash: 'implosion', force: 'pull' }, { clash: { length: 1500 }, force: { length: 2000 } }),
+    clashColor: rgb(255, 190, 60),
+    forceColor: rgb(255, 220, 120),
+    lockupColor: rgb(255, 200, 90),
+  },
+  timing('center', 400, 'tube-tv', 1200));
+
+const fishbowl = original('fishbowl', 'Fishbowl',
+  'A goldfish swims up and down in its bowl. Swing, and the water sloshes back and forth until it settles.',
+  {
+    ...still(rgb(0, 70, 130), rgb(0, 140, 150)),
+    layers: [mover('fish', 'drift', rgb(255, 70, 0), 16, 7), mover('fish-back', 'drift', rgb(255, 190, 40), 6, 7)],
+    ...looks({ swing: 'slosh', blast: 'ripples' }, { swing: { length: 4500, pace: 50 } }),
+    swingLookColor: rgb(140, 255, 240),
+    blastColor: rgb(190, 255, 255),
+    clashColor: rgb(160, 240, 255),
+    lockupColor: rgb(180, 250, 255),
+  },
+  timing('gravity', 900, 'drain', 900));
 
 export const ORIGINAL_PRESETS: Preset[] = [
   waterClock, fireflies, sundial, splitLight, candleWalk,
@@ -587,4 +813,7 @@ export const ORIGINAL_PRESETS: Preset[] = [
   watcher, badReception, statues, oldBulb, encore,
   mended, hitPoints, starDeath, sixShots, oath,
   spiritLevel, speedTrap, thinIce, sling,
+  liftOff, pogo, blueprint, cutHere,
+  bellTower, pinball, tugOfWar, bullwhip, redShift, returnToSender,
+  struckMatch, crayon, sinkhole, fishbowl,
 ];

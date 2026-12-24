@@ -38,7 +38,7 @@ export interface TransitionStyle {
    * `apps/web/public/picker-gifs/{ignition,retraction}/<id>.gif`.
    */
   pickerGifPath?: string;
-  /** Exists only as ProffieOS code: the preview and the saber run the same thing, easing has no say. */
+  /** Exists only as ProffieOS code: the preview and the saber run the same thing, at its own pace. */
   ownCode?: true;
   /** It needs about this long to be seen for what it is. */
   goodMs?: number;
@@ -74,7 +74,7 @@ export const IGNITION_STYLES: ReadonlyArray<TransitionStyle> = [
   { id: 'hyperspace',   label: 'Hyperspace',  desc: 'Streaking star-line ignition',    pickerGifPath: gifPath('ignition', 'hyperspace') },
   { id: 'summon',       label: 'Summon',      desc: 'Force-pull ignition',             pickerGifPath: gifPath('ignition', 'summon') },
   { id: 'seismic',      label: 'Seismic',     desc: 'Ground-shake ripple ignition',    pickerGifPath: gifPath('ignition', 'seismic') },
-  { id: 'custom-curve', label: 'Custom Curve', desc: 'User-defined Bezier curve',      pickerGifPath: gifPath('ignition', 'custom-curve') },
+  { id: 'custom-curve', label: 'Custom Curve', desc: 'A wipe at the pace you draw',    pickerGifPath: gifPath('ignition', 'custom-curve') },
   { id: 'gravity',       label: 'Gravity',       desc: 'Falls out when it points down, climbs when it points up', ownCode: true, goodMs: 800 },
   { id: 'fulcrum',       label: 'Fulcrum',       desc: 'Your twist picks where it starts',             ownCode: true, goodMs: 800 },
   { id: 'whip-crack',    label: 'Whip Crack',    desc: 'Slow when still, all at once in a swing',      ownCode: true, goodMs: 700 },
@@ -103,7 +103,7 @@ export const RETRACTION_STYLES: ReadonlyArray<TransitionStyle> = [
   { id: 'implode',      label: 'Implode',     desc: 'Collapsing inward retraction',    pickerGifPath: gifPath('retraction', 'implode') },
   { id: 'evaporate',    label: 'Evaporate',   desc: 'Fading particle evaporation',     pickerGifPath: gifPath('retraction', 'evaporate') },
   { id: 'spaghettify',  label: 'Spaghettify', desc: 'Stretching gravitational pull',   pickerGifPath: gifPath('retraction', 'spaghettify') },
-  { id: 'custom-curve', label: 'Custom Curve', desc: 'User-defined Bezier curve',      pickerGifPath: gifPath('retraction', 'custom-curve') },
+  { id: 'custom-curve', label: 'Custom Curve', desc: 'A wipe at the pace you draw',    pickerGifPath: gifPath('retraction', 'custom-curve') },
   { id: 'last-gasp',     label: 'Last Gasp',     desc: 'Sinks, gasps back up, then goes',              ownCode: true, goodMs: 1200 },
   { id: 'smoulder',      label: 'Smoulder',      desc: 'Burns down to coals that go out one by one',   ownCode: true, goodMs: 1800 },
   { id: 'hourglass',     label: 'Hourglass',     desc: 'Runs out of whichever end is lower',           ownCode: true, goodMs: 1000 },

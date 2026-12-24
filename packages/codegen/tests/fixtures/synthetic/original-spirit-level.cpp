@@ -92,11 +92,19 @@ StylePtr<
         Mult<
           IsLessThan<
             HoldPeakF<
-              SwingSpeed<100>,
-              Int<3000>,
-              Int<32768>
+              IntSelect<
+                IsGreaterThan<
+                  SwingSpeed<100>,
+                  Int<9830>
+                >,
+                0,
+                0,
+                3000000
+              >,
+              Int<0>,
+              Int<1000000>
             >,
-            Int<9830>
+            Int<1>
           >,
           IsBetween<
             BladeAngle<>,
