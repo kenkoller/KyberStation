@@ -305,6 +305,14 @@ for (const [name, { saber: source, designs }] of Object.entries(saberConfigCases
     .map(([presetName, extra]) => configPreset({ ...BASE, ...extra }, { fontName: 'font1', presetName })));
 }
 
+// The gallery's designs for such sabers, on the saber they were made for.
+for (const shape of ['staff', 'crossguard']) {
+  files[`saber-${shape}-gallery`] = buildChassisConfigFile(
+    { hardwareProfileId: 'stock-proffieboard-v3', layout: { shape, otherLeds: shape === 'staff' ? 132 : 20 } },
+    presetsPkg.ALL_PRESETS.filter((p) => p.shape === shape).map((p) => configPreset({ ...BASE, ...p.config }, { fontName: 'font1', presetName: p.name })),
+  );
+}
+
 for (const [name, contents] of Object.entries(files)) {
   writeFileSync(join(outDir, `${name}.h`), contents);
 }
