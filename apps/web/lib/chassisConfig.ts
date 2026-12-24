@@ -7,6 +7,7 @@ import {
   profileToConfigOptions,
 } from '@kyberstation/hardware-profiles';
 import type { SaberProfile } from '@/stores/saberProfileStore';
+import { boardClash } from './boardMatch';
 import { resolveProp, type PropChoice } from './propFiles';
 import { setDefineInConfig, setTapThresholdInConfig } from './tapSensitivity';
 
@@ -26,6 +27,8 @@ export interface ChassisConfigSource extends PropChoice {
   screen?: boolean;
   /** LEDs in the main blade; leave unset for the chassis's own number. */
   bladeLeds?: number;
+  /** The board the saber is down as, to say so when the chassis has another one. */
+  boardType?: string;
 }
 
 /** The saved choices of a saber that end up in config.h. */
@@ -37,6 +40,7 @@ export function saberChoices(saber: SaberProfile | null | undefined): ChassisCon
     volume: saber?.volume,
     screen: saber?.hasScreen,
     bladeLeds: saber?.bladeLeds,
+    boardType: saber?.boardType,
   };
 }
 
@@ -88,7 +92,9 @@ export function buildChassisConfigFile(
   const options: ConfigOptions = profileToConfigOptions(hardware, presets);
   if (tapThresholdG !== undefined) options.clashThresholdG = tapThresholdG;
   if (source.volume !== undefined) options.volume = source.volume;
-  return buildConfigFile({ ...options, ...propOptions(source, profile, editMode) });
+  const file = buildConfigFile({ ...options, ...propOptions(source, profile, editMode) });
+  const clash = boardClash(source.boardType, hardwareProfileId);
+  return clash ? `// CHECK YOUR BOARD FIRST. ${clash.text}\n\n${file}` : file;
 }
 
 /** The prop part of `ConfigOptions`: which file, its defines, and what was left out. */

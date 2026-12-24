@@ -102,8 +102,10 @@ Nothing was removed.
 
 ## Open
 
-- **Proffieboard V2:** a saber labeled "Proffie V2" still gets a V3 `config.h` when a V3 chassis is chosen. There is no
-  V2 chassis profile. The way that works today is pasting your own `config.h`.
+- **A plain Proffieboard V2** has no chassis profile (Sabertrio is the only V2 we know). Its owner pastes a `config.h`.
+  A board that contradicts the chosen chassis is now said at the choice (saber list, wizard, Hardware, Saber Profiles)
+  and holds back the `config.h` until it is settled (`lib/boardMatch.ts`). The code page puts the warning on top of the
+  file.
 - **Screens of 128 by 64:** ProffieOS needs other display code than `ENABLE_SSD1306`; the page says so.
 - **`ProffieOSSlashAccelerationThreshold`:** ProffieOS 7.12 reads names of up to 32 characters from a file and this one
   has 35, so it can never be set there (`common/config_file.h`). We leave it out. Worth reporting upstream.

@@ -28,6 +28,7 @@
 
 import { useMemo } from 'react';
 import { exportedBladeLeds, parseBladeLeds, usualBladeLeds } from '@/lib/bladeLeds';
+import { BoardClashNote } from '@/components/shared/BoardClashNote';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -222,6 +223,7 @@ export function HardwarePanel(): JSX.Element {
           onSelect={(id) => setBoardId(id)}
           variant="inline"
         />
+        <BoardClashNote className="mt-2" />
       </div>
 
       {/* Topology */}

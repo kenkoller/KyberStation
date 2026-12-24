@@ -7,11 +7,13 @@
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { guideHref } from '@/components/guides/guides';
+import { BoardClashNote, useBoardClash } from '@/components/shared/BoardClashNote';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import {
   ALL_SABERS,
   alternativeWay,
   buildSettingsFile,
+  chassisOf,
   describeWay,
   downloadText,
   FLASH_GUIDE_URL,
@@ -69,6 +71,9 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
   const way = onOtherWay ? other : recommended;
   const info = saber && way && describeWay(way, saber, profile, config);
   const otherInfo = saber && other && describeWay(other, saber, profile, config);
+
+  const chassisId = chassisOf(saber, profile);
+  const { clash } = useBoardClash(chassisId);
 
   const queued = queuedDesigns(profile, presetList);
   const designs = queued ?? [openDesign(config)];
@@ -129,7 +134,8 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
         </p>
       );
   } else if (way === 'software') {
-    action = (
+    // No file for the wrong board: the note asks which one it is first.
+    action = !clash && (
       <>
         <button type="button" className={PRIMARY} onClick={downloadConfig}>
           Download config.h
@@ -213,6 +219,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
               <span aria-hidden="true">⚠</span> {text}
             </p>
           ))}
+          <BoardClashNote chassisId={chassisId} onOther={onLeave} className="mt-3" />
           {steps.length > 0 && (
             <ol className="mt-4 list-decimal pl-5 space-y-1.5 text-ui-base text-text-primary max-w-[70ch]">
               {steps.map((step) => (

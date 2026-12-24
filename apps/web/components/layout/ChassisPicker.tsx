@@ -11,6 +11,8 @@ import { validateFactoryConfig } from '@kyberstation/codegen';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
+import { useBoardClash } from '@/components/shared/BoardClashNote';
+import { boardLabel, configBoard } from '@/lib/boardMatch';
 import { toast } from '@/components/layout/ToastContainer';
 
 /**
@@ -387,6 +389,8 @@ export function ChassisPicker() {
     activeProfile?.hardwareProfileId ?? null,
   );
 
+  const { clash, settle } = useBoardClash(selectedId);
+
   const { dialogRef } = useModalDialog<HTMLDivElement>({
     isOpen,
     onClose: closeStore,
@@ -409,6 +413,7 @@ export function ChassisPicker() {
     }
     const picked = byId(selectedId);
     const label = picked ? `${picked.vendor} ${picked.model}` : selectedId;
+    settle();
     assignChassis(selectedId, label);
     const viaSdCard = picked?.recommendedDelivery === 'runtime-presets';
     toast(
@@ -422,7 +427,9 @@ export function ChassisPicker() {
 
   const handleSavePaste = (text: string) => {
     const profile = assignChassis(CUSTOM_PASTE_PROFILE_ID, 'My saber');
-    updateProfile(profile.id, { customPasteConfig: text });
+    // The pasted file knows its board better than the label does.
+    const board = configBoard(text);
+    updateProfile(profile.id, { customPasteConfig: text, ...(board ? { boardType: boardLabel(board) } : {}) });
     toast('Custom chassis config saved', 'success');
     onClose();
   };
@@ -534,6 +541,12 @@ export function ChassisPicker() {
               />
             </div>
 
+            {clash && (
+              <p role="alert" className="mt-3 rounded border border-[rgb(var(--status-warn))] p-3 text-ui-sm text-text-primary">
+                {clash.text}
+              </p>
+            )}
+
             <div
               className="flex items-center justify-end gap-3 pt-5"
               style={{
@@ -585,7 +598,7 @@ export function ChassisPicker() {
                   fontWeight: 600,
                 }}
               >
-                Save chassis
+                {clash ? `It has a ${clash.version}. Save` : 'Save chassis'}
               </button>
             </div>
           </>

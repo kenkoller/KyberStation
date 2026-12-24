@@ -63,6 +63,10 @@ function hardwareFor(saber: SaberId, profile: SaberProfile | null | undefined): 
   return id ? byId(id) : undefined;
 }
 
+/** The chassis behind a choice, as far as the app knows it. */
+export const chassisOf = (saber: SaberId | null, profile: SaberProfile | null | undefined): string | null =>
+  (saber && hardwareFor(saber, profile)?.id) ?? null;
+
 /** Keep the chosen saber as the one the rest of the app makes files for. */
 export function rememberSaber(saber: SaberId | null): void {
   if (!saber || saber === 'mine') return;

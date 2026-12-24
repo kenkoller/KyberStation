@@ -16,6 +16,7 @@ import {
   BLADE_LENGTHS as CANONICAL_BLADE_LENGTHS,
   type BladeLengthOption as CanonicalBladeLengthOption,
 } from '@/lib/bladeLengths';
+import { boardClash, type BoardClash } from '@/lib/boardMatch';
 import { StatusSignal, type StatusVariant } from '@/components/shared/StatusSignal';
 import type { BladeConfig } from '@kyberstation/engine';
 
@@ -92,7 +93,7 @@ export const BOARDS: BoardOption[] = [
     label: 'Proffie V2',
     storeValue: 'Proffie V2',
     compatibility: 'untested',
-    tagline: 'Code path ready, awaiting community hardware testing.',
+    tagline: 'Not tried on a saber yet. You paste the config.h of your shop, except for a Sabertrio.',
   },
   {
     id: 'cfx',
@@ -475,6 +476,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
               boardId={boardId}
               onBladeLength={setBladeLength}
               onBoard={setBoardId}
+              clash={boardClash(BOARDS.find((b) => b.id === boardId)?.storeValue, activeProfile?.hardwareProfileId)}
             />
           )}
 
@@ -566,11 +568,14 @@ function Step1Hardware({
   boardId,
   onBladeLength,
   onBoard,
+  clash,
 }: {
   bladeLength: BladeLengthOption;
   boardId: BoardId;
   onBladeLength: (b: BladeLengthOption) => void;
   onBoard: (id: BoardId) => void;
+  /** The board doesn't fit the chassis this saber was given before. */
+  clash: BoardClash | null;
 }) {
   return (
     <div className="space-y-5">
@@ -647,6 +652,9 @@ function Step1Hardware({
             );
           })}
         </div>
+        {clash && (
+          <p role="alert" className="mt-2 rounded border border-[rgb(var(--status-warn))] p-3 text-ui-sm text-text-primary">{clash.text}</p>
+        )}
       </div>
     </div>
   );

@@ -17,6 +17,7 @@ import { estimateTotal, formatBytes, CARD_SIZES, BladeEngine } from '@kyberstati
 import type { BladeConfig, RGB } from '@kyberstation/engine';
 import { CARD_TEMPLATES } from '@kyberstation/presets';
 import type { CardTemplate } from '@kyberstation/presets';
+import { BoardClashNote } from '@/components/shared/BoardClashNote';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { downloadCardTemplate, readCardTemplateFile } from '@/lib/bladeConfigIO';
 import { playUISound } from '@/lib/uiSounds';
@@ -438,6 +439,7 @@ function BladeSpecsBlock({ profile, config }: { profile: SaberProfile; config: B
         <DataRow label="Shimmer" value={(config.shimmer * 100).toFixed(0) + '%'} />
         <DataRow label="Board" value={profile.boardType} mono={false} />
       </div>
+      <BoardClashNote />
     </section>
   );
 }

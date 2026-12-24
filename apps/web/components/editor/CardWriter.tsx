@@ -6,6 +6,7 @@ import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
 import { saberChoices, type ChassisConfigSource } from '@/lib/chassisConfig';
+import { BoardClashNote } from '@/components/shared/BoardClashNote';
 import { CONFIG_FILES } from '@/lib/fontFolderFiles';
 import { useFontExtrasStore } from '@/stores/fontExtrasStore';
 import { SaberVolume } from './output/SaberVolume';
@@ -987,6 +988,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
               Picked for your {chassis.vendor} {chassis.model}. {chassisGuidance.summary}
             </p>
           )}
+        {(boardId === 'proffie' || boardId === 'proffie_runtime') && <BoardClashNote className="mt-2" />}
         {chassis && chassisGuidance?.flashKnownToFail && boardId === 'proffie' && (
           <p role="alert" className="text-ui-xs mt-1" style={{ color: 'rgb(var(--status-error))' }}>
             Your {chassis.vendor} {chassis.model} doesn&apos;t start with custom firmware, so a
