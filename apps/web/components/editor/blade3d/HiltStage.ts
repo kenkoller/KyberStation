@@ -128,6 +128,8 @@ export class HiltStage {
     this.clear();
     this.surroundings.dispose();
     this.renderer.dispose();
+    // A browser keeps only so many of these. Not while the canvas stays: it can't get another.
+    if (!this.renderer.domElement.isConnected) this.renderer.forceContextLoss();
   }
 
   private clear(): void {

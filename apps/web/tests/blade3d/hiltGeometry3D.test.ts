@@ -116,6 +116,22 @@ describe('the hilt in 3D', () => {
     materials.dispose();
   });
 
+  it('lights the crystal and the walls round it in the color it gets, and goes dark again', () => {
+    const solids = buildHilt3D(getAssembly('lantern')!);
+    const lit = solids.filter((s) => s.glow === 'crystal');
+    const materials = hiltMaterials(solids);
+    const colors = () => lit.map((s) => (materials.of(s.material) as THREE.MeshStandardMaterial).emissive.getHexString());
+    expect(lit).toHaveLength(2);
+    materials.light({ r: 0, g: 128, b: 255 });
+    expect(colors()).toEqual(['0080ff', '0080ff']);
+    materials.light(null);
+    expect(colors()).toEqual(['000000', '000000']);
+    // The sides of the crystal differ, or it looks flat when it glows.
+    const shades = lit.map((s) => new Set(s.geometry.getAttribute('color').array).size);
+    expect(Math.max(...shades)).toBeGreaterThan(5);
+    materials.dispose();
+  });
+
   it('has faces that look outward, so light falls on them from outside', () => {
     for (const { geometry, glow } of buildHilt3D(getAssembly('minimal')!)) {
       if (glow) continue;

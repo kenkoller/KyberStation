@@ -60,7 +60,7 @@ export const EMITTERS = [
       tube(3, 13.4, { on: 'bright' }), tube(14, 13, { on: 'dark' }), groove(12, 1.2), tube(6, 15.6), groove(13.6), bead(3.4, 16, { on: 'accent' }), tube(4, 15), cut(9, 15, { kind: 'rings', every: 3 }), tube(5, 15),
     ], [{ kind: 'claws', at: 0.8, h: 21, count: 6, out: 3.6 }]),
     part('emitter', 'angled-emitter', 'Cut at an angle', 'standard', [
-      cut(17, 16.4, { kind: 'slant' }), tube(6, 16.4), groove(14), bead(3.4, 16, { on: 'accent' }), tube(5, 15), cut(10, 15, { kind: 'rings', every: 3.3 }), groove(13.8), tube(9, 15),
+      cut(13, 16.4, { kind: 'slant' }), tube(9, 16.4), groove(14), bead(3.4, 16, { on: 'accent' }), tube(5, 15), cut(10, 15, { kind: 'rings', every: 3.3 }), groove(13.8), tube(9, 15),
     ]),
     part('emitter', 'hex-emitter', 'Six flat sides', 'standard', [
       tube(3, 14.6, { on: 'bright' }), cut(22, 17, { kind: 'facets', count: 6 }), groove(13.6), tube(3, 15.4), cut(8, 15, { kind: 'holes', count: 11, rows: 1, size: 1.8 }), tube(3, 15.4), groove(13.8), tube(10, 15),

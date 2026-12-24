@@ -58,6 +58,8 @@ const HOLLOW = look('#0c0d0f', 'matte', { metalness: 1, roughness: 1 });
 const RUBBER = look('#26282c', 'matte');
 const GLASS = look('#07080b', 'coat', { roughness: 0.08 });
 const CRYSTAL = look('#3c454e', 'coat', { roughness: 0.14, glow: 'crystal' });
+/** The walls round a crystal, which it shines on. */
+const LIT_WALL: Look = { ...HOLLOW, glow: 'crystal' };
 
 const rad = (degrees: number) => (degrees * Math.PI) / 180;
 const deg = (radians: number) => (radians * 180) / Math.PI;
@@ -657,7 +659,7 @@ class Builder {
         });
       lofted(frameOf, [[1.6, -0.2, 0.5], [1.5, 0.5, 1], [1.1, 0.8, 1], [0.3, 0.8, 1], [0, 0.4, 0.8], [0, -1.2, 0.3]]);
       const back = Math.max(1, r - half - 6);
-      lofted(HOLLOW, [[0, -1, 1], [0, back, 0.6, true], [-half, back, 0.6, true]]);
+      lofted(LIT_WALL, [[0, -1, 0.3], [0, back, 0.03, true], [-half, back, 0.07, true]]);
       const wide = w.style === 'gem' ? half * 0.62 : Math.min(half * 0.6, 6);
       this.crystal(frame, w.at, r - wide - 1.8, wide, w.h * (w.style === 'gem' ? 0.36 : 0.42));
       if (w.style === 'barred') {
@@ -684,19 +686,23 @@ class Builder {
     this.turned(own, frame, r, [[r, h], ...this.cap(r, bottom, h)]);
   }
 
-  /** Six sides and two points, `z` in front of the middle. */
+  /** Six sides and two points, `z` in front of the middle. One side looks to the front. */
   private crystal(frame: Frame, down: number, z: number, w: number, long: number) {
     const rows = [[0, -1], [1, -0.5], [0.96, 0.56], [0, 1]] as const;
-    this.skin(CRYSTAL).sheet(frame, {
-      cols: 6, rows: 3, closed: true,
-      point: (c, row, out) => {
-        const [size, at] = rows[row]!;
-        const a = (Math.PI / 3) * ((c % 6) + 0.2);
-        out.x = Math.sin(a) * size * w;
-        out.z = z + Math.cos(a) * size * w;
-        out.y = -down - (at + (size ? 0.06 * Math.sin(a) : 0)) * long;
-      },
-    });
+    // Each side as bright as it likes, or a crystal that glows looks flat.
+    for (const [side, bright] of [0.8, 0.22, 0.5, 0.75, 0.3, 0.42].entries()) {
+      this.skin(CRYSTAL).sheet(frame, {
+        cols: 1, rows: 3,
+        point: (c, row, out) => {
+          const [size, at] = rows[row]!;
+          const a = (Math.PI / 3) * (side + c - 0.4);
+          out.x = Math.sin(a) * size * w;
+          out.z = z + Math.cos(a) * size * w;
+          out.y = -down - (at + (size ? 0.06 * Math.sin(a) : 0)) * long;
+          out.shade = size ? bright : bright * 0.6;
+        },
+      });
+    }
   }
 
   /** Cut off at an angle: high on the left, low on the right, round a straight tube. */
