@@ -1,6 +1,7 @@
 // ─── AST Builder ───
 // Converts a BladeConfig into a ProffieOS style AST (StyleNode tree).
 
+import { imageScroll } from './imageScroll.js';
 import * as motion from './motionStyles.js';
 import { customLayers, reactionLayers, type Reaction, type StyleLayer } from './composition.js';
 import { endLayers, refineBase, shadingLayers, swingAmount } from './refinements.js';
@@ -538,31 +539,8 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
       return bandsNode(config, wheel, facets / 6, 6 / rotation);
     }
 
-    case 'imageScroll': {
-      // Sample image at evenly-spaced columns, emit as multi-stop Gradient<>
-      const imgData = config.imageData as Uint8Array | undefined;
-      const imgW = (config.imageWidth as number) ?? 0;
-      const imgH = (config.imageHeight as number) ?? 0;
-      if (!imgData || imgW === 0 || imgH === 0) {
-        return templateNode('color', 'Gradient', base, gradEnd);
-      }
-      // Sample ~12 evenly-spaced columns at the blade midpoint row
-      const sampleCount = Math.min(12, imgW);
-      const midRow = Math.floor(imgH / 2);
-      const sampleColors: StyleNode[] = [];
-      for (let i = 0; i < sampleCount; i++) {
-        const col = Math.floor((i / Math.max(1, sampleCount - 1)) * (imgW - 1));
-        const idx = (midRow * imgW + col) * 3;
-        const color: RGB = {
-          r: imgData[idx] ?? 0,
-          g: imgData[idx + 1] ?? 0,
-          b: imgData[idx + 2] ?? 0,
-        };
-        sampleColors.push(rgbNode(color));
-      }
-      if (sampleColors.length === 1) return sampleColors[0]!;
-      return templateNode('color', 'Gradient', ...sampleColors);
-    }
+    case 'imageScroll':
+      return imageScroll(config) ?? templateNode('color', 'Gradient', base, gradEnd);
 
     case 'painted': {
       const regions = (config.colorPositions as Array<{ position: number; color: RGB; width: number }>) ?? [];

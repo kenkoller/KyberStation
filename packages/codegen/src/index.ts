@@ -33,6 +33,7 @@ export { buildAST } from './ASTBuilder.js';
 export type { BladeConfig, RGB, BuildOptions } from './ASTBuilder.js';
 export { EditArgManager, STANDARD_COLOR_ARGS } from './EditArgManager.js';
 export { emitCode, EMPTY_BRACKET_TEMPLATES } from './CodeEmitter.js';
+export { IMAGE_COLUMNS, IMAGE_ROWS } from './imageScroll.js';
 export { hasFineTuning } from './refinements.js';
 export { MAX_LAYERS, MAX_REACTIONS, REACTION_ACTIONS, REACTION_TRIGGERS } from './composition.js';
 export type { LayerMovement, Reaction, ReactionAction, ReactionTrigger, StyleLayer, TriggerInfo } from './composition.js';
