@@ -316,13 +316,13 @@ export default function AdvancedGuidePage() {
         <p>
           Your code is kept as it is, and exported as it is. Changing colors in the normal pages does not change it. The{' '}
           <strong>Live code</strong> page does: edit the code there, or open <strong>Parts</strong> to see it as a tree.{' '}
-          <strong>Convert to Native</strong> gives you the normal controls back, but keeps only what KyberStation
+          <strong>Use the controls</strong> gives you the normal controls back, but keeps only what KyberStation
           recognized. If parts of your code would be lost, it tells you which and asks first. Save the original before you
           go on.
         </p>
         <GuidePicture
           src="/guides/advanced/imported.webp"
-          alt="The config.h page after an import: a box says the original ProffieOS code is preserved on export, with the buttons Save Preset and Convert to Native, and the imported code below."
+          alt="The config.h page after an import: a box says the original ProffieOS code is preserved on export, with the buttons Save Preset and Use the controls, and the imported code below."
           width={1400}
           height={920}
         />

@@ -37,7 +37,7 @@ export interface ImportStatusBannerProps {
  * Surfaces the import-preservation contract whenever
  * `bladeStore.config.importedRawCode` is set: shows where the code
  * came from, when it was imported, that visualizer edits don't change
- * the exported code, and offers the one-way "Convert to Native"
+ * the exported code, and offers the one-way "Use the controls"
  * escape hatch that strips the import fields and resumes regeneration
  * from BladeConfig.
  *
@@ -152,7 +152,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
                style={{ color: 'rgb(var(--badge-creative))' }}>
             <span aria-hidden="true">↓</span>
             <span>{importedSource === LIVE_CODE ? 'Your code' : importedSource === PRESET_CODE ? 'Written in code' : 'Imported'}</span>
-            <HelpTooltip about="code instead of controls" text="This blade runs its own ProffieOS code, exactly as written. The controls (colors, ignition and so on) don't change it until you click 'Convert to Native'. To change the code itself, open Live code." />
+            <HelpTooltip about="code instead of controls" text="This blade runs its own ProffieOS code, exactly as written. The controls (colors, ignition and so on) don't change it until you click 'Use the controls'. To change the code itself, open Live code." />
           </div>
           <div className="mt-1 text-ui-sm text-text-primary">
             From <span className="font-mono">{sourceLabel}</span>
@@ -167,7 +167,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
             {importedSource === LIVE_CODE ? 'Your code is exported as you wrote it.'
               : importedSource === PRESET_CODE ? 'This preset is written directly in ProffieOS code and is exported that way.'
                 : 'Original ProffieOS code is preserved on export.'}{' '}
-            The controls don&apos;t change it until you convert. Edit it in Live code.
+            The controls don&apos;t change it until you press Use the controls. Edit it in Live code.
           </div>
           {/* Sprint 5C surface (2026-05-03): show what the parser
               detected in the imported style — alternate color phases
@@ -300,9 +300,9 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
               borderColor: 'rgb(var(--badge-creative) / 0.5)',
               color: 'rgb(var(--badge-creative))',
             }}
-            aria-label="Convert to Native: drop the imported code and edit everything with the controls"
+            aria-label="Use the controls: drop the imported code and edit everything with the controls"
           >
-            Convert to Native
+            Use the controls
           </button>
         </div>
       </div>
@@ -310,8 +310,8 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
         <div role="alert" className="mt-3 pt-3 border-t border-border-subtle space-y-2 text-ui-sm text-text-primary">
           <p>
             {lost.length > 0
-              ? 'Converting loses parts of this style, and the blade will look or react differently. KyberStation can’t rebuild these:'
-              : 'Converting rebuilds this style with KyberStation’s own numbers, so the blade can look or react a little differently.'}
+              ? 'The controls can’t make all of this style, so the blade will look or react differently. These parts would be lost:'
+              : 'The controls rebuild this style with KyberStation’s own numbers, so the blade can look or react a little differently.'}
           </p>
           {lost.length > 0 && (
             <p className="font-mono text-ui-xs text-text-secondary break-words">
@@ -333,7 +333,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
               onClick={handleConvert}
               className="min-h-8 px-3 rounded-interactive border border-border-light text-ui-sm text-text-primary"
             >
-              Convert anyway
+              Use them anyway
             </button>
           </div>
         </div>

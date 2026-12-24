@@ -7,7 +7,9 @@
  *   node scripts/guide-pictures.mjs               # all of them
  *   node scripts/guide-pictures.mjs pick output   # some of them
  *
- * URL=http://localhost:3000 and CHROME=<path to Chrome> can be set.
+ * URL=http://localhost:3000 and CHROME=<path to Chrome> can be set. All of them
+ * one after the other take three minutes; to run several at once, give each
+ * its own PORT and its own pictures.
  * It uses its own empty browser profile, so no saved designs, sabers or
  * names of yours can end up in a picture. Needs Node 22 or later. Look at
  * the results, and at the alt texts in apps/web/app/docs, before committing.
@@ -21,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 const URL_BASE = process.env.URL ?? 'http://localhost:3000';
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const OUT = resolve(fileURLToPath(import.meta.url), '../../apps/web/public/guides');
-const PORT = 9377;
+const PORT = Number(process.env.PORT ?? 9377);
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 /** Runs in the page before its own code: skips the welcome screens, and lets a picture stop the blade mid-move. */

@@ -153,7 +153,7 @@ describe('Fett263 corpus round-trip — full user journey', () => {
         // assert the raw code is fully present.
       });
 
-      it('Convert to Native (strip import fields) regenerates from BladeConfig', () => {
+      it('Use the controls (strip import fields) regenerates from BladeConfig', () => {
         const result = parseStyleCode(code);
         if (!result.ast) throw new Error('parse failed');
         const reconstructed = reconstructConfig(result.ast);

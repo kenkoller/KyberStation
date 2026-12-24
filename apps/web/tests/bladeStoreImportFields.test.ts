@@ -1,6 +1,6 @@
 // ─── bladeStore.convertImportToNative — Phase 2B ──────────────────────
 //
-// Pins the one-way "Convert to Native" action that strips the
+// Pins the one-way "Use the controls" action that strips the
 // import-preservation fields from the active config. After conversion,
 // the next codegen export regenerates from BladeConfig fields rather
 // than re-emitting the imported raw code verbatim.

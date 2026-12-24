@@ -35,7 +35,7 @@ describe('White-hot clashes', () => {
   });
 });
 
-describe('Convert to Native', () => {
+describe('Use the controls', () => {
   const importStyle = (style: string) =>
     useBladeStore.setState({
       config: {
@@ -48,20 +48,20 @@ describe('Convert to Native', () => {
   it('asks first when the style would be lost, and does nothing on Keep', () => {
     importStyle('duality');
     render(<ImportStatusBanner />);
-    press(/^Convert to Native/);
+    press(/^Use the controls/);
     expect(screen.getByRole('alert').textContent).toMatch(/loses parts of this style.*AlphaL/);
     press('Keep the original code');
     expect(screen.queryByRole('alert')).toBeNull();
     expect(config().importedRawCode).toBeTruthy();
-    press(/^Convert to Native/);
-    press('Convert anyway');
+    press(/^Use the controls/);
+    press('Use them anyway');
     expect(config().importedRawCode).toBeUndefined();
   });
 
   it('converts at once when nothing changes', () => {
     importStyle(DEFAULT_CONFIG.style);
     render(<ImportStatusBanner />);
-    press(/^Convert to Native/);
+    press(/^Use the controls/);
     expect(config().importedRawCode).toBeUndefined();
   });
 });

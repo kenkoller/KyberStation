@@ -69,7 +69,7 @@ describe('getDeliveryGuidance', () => {
     const g = getDeliveryGuidance(SABERS89_V3_9_BT);
     expect(g.badge).toBe('SD CARD PRESETS');
     expect(g.flashKnownToFail).toBe(false);
-    expect(g.summary).toMatch(/also works.*back up first/);
+    expect(g.summary).toMatch(/works too.*Back up first/);
   });
 
   it('a chassis that fails custom firmware says so', () => {
@@ -77,7 +77,7 @@ describe('getDeliveryGuidance', () => {
     failing.customFirmware = 'fails';
     const g = getDeliveryGuidance(failing);
     expect(g.flashKnownToFail).toBe(true);
-    expect(g.summary).toMatch(/never booted/);
+    expect(g.summary).toMatch(/never started/);
   });
 
   it('untested compile + flash tells the user to back up first', () => {
@@ -87,10 +87,10 @@ describe('getDeliveryGuidance', () => {
     expect(g.summary).toMatch(/back up first/);
   });
 
-  it('bench-confirmed compile + flash drops the warning', () => {
+  it('confirmed compile + flash drops the warning', () => {
     const confirmed = clone(STOCK_PROFFIEBOARD_V3);
     confirmed.customFirmware = 'works';
-    expect(getDeliveryGuidance(confirmed).summary).toMatch(/bench-confirmed\)/);
+    expect(getDeliveryGuidance(confirmed).summary).toMatch(/Tried on a real one/);
   });
 
   it('runtime presets on a chassis without a known flash failure omits the warning', () => {
@@ -98,7 +98,7 @@ describe('getDeliveryGuidance', () => {
     p.recommendedDelivery = 'runtime-presets';
     const g = getDeliveryGuidance(p);
     expect(g.flashKnownToFail).toBe(false);
-    expect(g.summary).not.toMatch(/never booted/);
+    expect(g.summary).not.toMatch(/never started/);
   });
 
   it('custom paste gets its own badge', () => {

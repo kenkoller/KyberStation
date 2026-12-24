@@ -64,7 +64,7 @@ import { ignitionName, retractionName, styleName } from '@/lib/designNames';
  * detects these and re-emits `rawCode` verbatim instead of regenerating
  * from BladeConfig — the only way a Fett263 OS7 import can survive the
  * round-trip without losing templates KyberStation's reconstructor
- * doesn't recognize. The "Convert to Native" button in the OUTPUT
+ * doesn't recognize. The "Use the controls" button in the OUTPUT
  * panel's import banner strips these fields when the user is ready to
  * trade fidelity for full editability.
  */
