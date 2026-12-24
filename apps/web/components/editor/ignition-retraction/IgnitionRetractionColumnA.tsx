@@ -31,6 +31,7 @@ import {
   type TransitionStyle,
 } from '@/lib/transitionCatalogs';
 import type { IgnitionRetractionTab } from './tabState';
+import { OptionList } from '@/components/shared/OptionList';
 
 /** Your own comes first, so nobody has to find it under thirty others. */
 const ownFirst = (list: ReadonlyArray<TransitionStyle>) =>
@@ -134,8 +135,7 @@ export function IgnitionRetractionColumnA({
       </div>
 
       {/* Style list — scrolls below the sticky tabs. */}
-      <ul
-        role="listbox"
+      <OptionList
         aria-label={`${activeTab === 'ignition' ? 'Ignition' : 'Retraction'} styles`}
         aria-activedescendant={`ir-row-${activeTab}-${activeStyleId}`}
         className="flex-1 min-h-0 overflow-y-auto"
@@ -188,7 +188,7 @@ export function IgnitionRetractionColumnA({
             </li>
           );
         })}
-      </ul>
+      </OptionList>
     </div>
   );
 }

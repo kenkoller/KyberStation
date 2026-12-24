@@ -13,8 +13,6 @@ const FOLDERS = [
   'packages/codegen/src/emitters/runtimeVerbs.ts', 'packages/codegen/src/parser',
 ];
 
-/** Being rewritten on another branch (live code page). Take them out of here once that is in. */
-const LATER = /editor\/(CodeOutput|ImportStatusBanner)\.tsx$/;
 /** Text nobody reads on a page: shader code and tests. */
 const SKIP = /postprocessing\/|\/(node_modules|dist|tests|__tests__)\/|\.test\./;
 
@@ -49,7 +47,7 @@ function texts(file: string): Text[] {
   return out;
 }
 
-const ALL = FOLDERS.flatMap((f) => files(join(ROOT, f))).filter((f) => !SKIP.test(f) && !LATER.test(f)).flatMap(texts);
+const ALL = FOLDERS.flatMap((f) => files(join(ROOT, f))).filter((f) => !SKIP.test(f)).flatMap(texts);
 const found = (pattern: RegExp, sentence = true): string[] =>
   // A single word in quotes is a name in the code; people read phrases.
   ALL.filter((t) => pattern.test(t.text) && (!sentence || t.text.includes(' '))).map((t) => `${t.where} ${t.text.slice(0, 90)}`);
