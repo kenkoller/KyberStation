@@ -12,6 +12,7 @@
 // /editor) so what you see here is what you'd flash onto hardware.
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { ALL_PRESETS } from '@kyberstation/presets';
 import type { Preset } from '@kyberstation/presets';
@@ -130,13 +131,13 @@ function MobileCompanionContent() {
             {preset.character} · {preset.era}
           </div>
         </div>
-        <a
+        <Link
           href={`/editor?preset=${encodeURIComponent(preset.id)}`}
           className="text-ui-xs text-text-muted hover:text-text-primary shrink-0 px-2 py-1 rounded border border-border-subtle"
           title={`Open ${preset.name} in the full editor`}
         >
           Edit →
-        </a>
+        </Link>
       </header>
 
       {/* ── Swipe hint ──────────────────────────────────────────────── */}

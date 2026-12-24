@@ -150,6 +150,9 @@ const CODE_PLACEHOLDER_OPEN = 'CODE';
 const CODE_PLACEHOLDER_CLOSE = '';
 const CODE_PLACEHOLDER_RE = /CODE(\d+)/g;
 
+/** CHANGELOG.md links to files next to it; the website doesn't have those. */
+const REPO_FILES = 'https://github.com/kenkoller/KyberStation/blob/main/';
+
 function renderInline(input: string): string {
   let s = input;
   // Stash inline code as opaque placeholders so the subsequent
@@ -164,7 +167,7 @@ function renderInline(input: string): string {
   s = s.replace(
     /\[([^\]]+)\]\(([^)]+)\)/g,
     (_, label, url) =>
-      `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`,
+      `<a href="${/^(https?:|#)/.test(url) ? url : REPO_FILES + url}" target="_blank" rel="noopener noreferrer">${label}</a>`,
   );
   // Bold (handle before italic so **a** doesn't get eaten by single asterisks).
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');

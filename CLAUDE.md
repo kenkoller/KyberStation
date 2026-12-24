@@ -352,6 +352,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **Setting up a saber:** `lib/saberPaths.ts` holds the list of sabers and `setUpSaber`, used by the wizard, Simple, the picker and "+ New Saber". The wizard starts each blade from `DEFAULT_CONFIG` and keeps only the saber's own settings.
 - **Names on screen:** the sidebar groups are Design, Reactivity and Your saber (`Sidebar.tsx`). Add to saber was Queue, Export was Output, Buttons & Gestures was Gesture Controls, My blades was Yours. Code ids keep the old names.
 - **Second color:** `lib/secondColor.ts` lists the styles that have one, its field (`gradientEnd` or `edgeColor`) and its default. `tests/secondColor.test.tsx` finds styles missing from it.
+- **Opening another look** goes through `lib/onThisSaber.ts`, which keeps the saber's LED count, strip and button layout.
 - **Preview hilt, tube and width** are in `stores/previewSaberStore.ts` (Hardware page), not in the design.
 - **Presets written in code** keep it in `config.importedRawCode` with `importedSource: 'KyberStation'`; the normal controls don't change them.
 - **Guides:** `/docs` holds four guides (`app/docs/{first-blade,on-your-saber,how-to,advanced}`, frame in `components/guides/`) and a reference (`components/docs/referenceData.ts`) that reads styles, effects and shortcuts from the code. `tests/docsPage.test.tsx` checks its claims about what reaches the saber; when a control starts or stops working, update both.
@@ -367,7 +368,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **Random mixes of all features:** `scripts/mixed-cases.mjs` feeds both hardware checks (`mixed`). It finds what single-feature cases miss; add new features to it.
 - **SD deck editing:** `apps/web/lib/runtimeDeck.ts` + `DeckEditor.tsx`.
 - **config.h for a chassis** is built only by `apps/web/lib/chassisConfig.ts` (code panel and Card Writer). Each preset needs exactly `NUM_BLADES` styles; `padPresetStyles()` handles it.
-- **Raw URLs** (`fetch`, workers, share links) go through `apps/web/lib/basePath.ts`, or they 404 under `/KyberStation`.
+- **Raw URLs** (`fetch`, workers, share links) go through `apps/web/lib/basePath.ts`, or they 404 under `/KyberStation`. Links to our own pages use `Link`. After `NEXT_PUBLIC_BASE_PATH=/KyberStation pnpm build` (stop the dev server first), `node scripts/check-site-links.mjs` follows every link of the built site.
 - **Card writes** back up and verify first, and stop if the backup fails (`backupFilesBeforeWrite`). Runtime presets write `presets.ini` + an identical `presets.tmp`.
 - **Delivery path per chassis:** `recommendedDelivery` / `customFirmware` in `packages/hardware-profiles`, read by the chassis picker, the Flash panel and the Card Writer.
 - **Codegen gates:** golden `.cpp` fixtures are compared byte for byte; regenerate with `KYBERSTATION_WRITE_FIXTURES=1` when output changes on purpose. Templates whose arguments all have defaults need `Name<>` (`EMPTY_BRACKET_TEMPLATES`). `Sin<>` takes RPM. `TrConcat` needs a color between transitions.

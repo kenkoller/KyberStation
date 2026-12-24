@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 const REPO_URL = 'https://github.com/kenkoller/KyberStation';
 const ISSUES_URL = 'https://github.com/kenkoller/KyberStation/issues';
 const FLASH_GUIDE_URL =
@@ -53,12 +55,12 @@ export function MarketingFooter() {
                   {link.label}
                 </a>
               ) : (
-                <a
+                <Link
                   href={link.href}
                   className="inline-flex min-h-6 items-center hover:text-text-secondary transition-colors"
                 >
                   {link.label}
-                </a>
+                </Link>
               )}
               {index < PRIMARY_LINKS.length - 1 && (
                 <span aria-hidden="true" className="text-text-muted">
