@@ -34,7 +34,7 @@ export interface OtherBlades extends BladeStart {
 type Look = Record<string, unknown>;
 
 /** Belongs to the saber or to the design as a whole, not to one blade. */
-const WHOLE = /^(name|hiltId|propFileId|gestureDefines|ledCount|customLedCount|stripType|bladeType|crystal|otherBlades)$/;
+const WHOLE = /^(name|hiltId|propFileId|gestureDefines|ledCount|customLedCount|stripType|bladeType|litPart|crystal|otherBlades)$/;
 /** Only the main blade, and the blades that follow it, can have phases. */
 const PHASES = /^(phase|phases|phaseSwitch)$/;
 
