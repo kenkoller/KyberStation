@@ -30,7 +30,7 @@ export const PRIMARY_LINKS: readonly FooterLink[] = [
  * Shared marketing footer. Used by both the landing page and the
  * marketing sub-routes (`/features`, `/showcase`, `/changelog`,
  * `/community`, `/faq`, `/docs`). Tone matches `docs/LAUNCH_PLAN.md` — humble,
- * clear about the GPL-3.0 ProffieOS aggregate-work boundary, and
+ * clear that ProffieOS is a separate GPL-3.0 project, and
  * explicit that nothing here is affiliated with Lucasfilm.
  */
 export function MarketingFooter() {
@@ -70,9 +70,9 @@ export function MarketingFooter() {
         </div>
 
         <p className="text-[13px] max-w-2xl mx-auto leading-relaxed text-text-secondary">
-          KyberStation source is MIT-licensed. ProffieOS template reference
-          material is GPL-3.0 and is distributed as an aggregate work under the
-          terms of that license.
+          KyberStation source is MIT-licensed. ProffieOS, the firmware it writes
+          code for, is GPL-3.0 and not part of this app. Firmware you build with
+          the two falls under the GPL-3.0.
         </p>
 
         <p className="text-[13px] max-w-2xl mx-auto leading-relaxed">

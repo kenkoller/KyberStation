@@ -127,8 +127,8 @@ export function LandingBetaNotice() {
                   <strong className="text-text-primary font-semibold">
                     Always back up your firmware
                   </strong>{' '}
-                  before flashing anything new. Turns &ldquo;bricked
-                  saber&rdquo; into &ldquo;30-second recovery.&rdquo;
+                  before flashing anything new. It is the only sure way back to
+                  the software your saber came with.
                 </span>
               </li>
             </ul>
@@ -169,7 +169,7 @@ export function LandingBetaNotice() {
                 ✓
               </span>
               <span>
-                <strong className="text-text-primary font-semibold">Your own firmware on a Proffieboard</strong>: almost everything arrives. Every style exports, a few as close matches. Confirmed on the 89sabers V3.9 and V3.9-BT, one board of each; other boards are untested. Back up first.
+                <strong className="text-text-primary font-semibold">Your own firmware on a Proffieboard</strong>: almost everything arrives. Every style exports, a few as close matches. Confirmed on the 89sabers V3.9 and V3.9-BT, one board of each; other boards are untested. The newest features, such as layers, reactions, phases and routing, have not been tried on a saber yet. Back up first.
               </span>
             </li>
             <li className="flex gap-2">
@@ -177,7 +177,7 @@ export function LandingBetaNotice() {
                 ✓
               </span>
               <span>
-                <strong className="text-text-primary font-semibold">Presets on the SD card</strong>: names, fonts, tracks and order always arrive. Your colors and timing do too, confirmed on the 89sabers V3.9-BT.
+                <strong className="text-text-primary font-semibold">Presets on the SD card</strong>: names, fonts, tracks and order always arrive. Colors and timing do too, for the simpler styles; how a blade moves and reacts is left out. Confirmed on the 89sabers V3.9-BT.
               </span>
             </li>
             <li className="flex gap-2">
@@ -185,7 +185,7 @@ export function LandingBetaNotice() {
                 ⚠
               </span>
               <span>
-                <strong className="text-text-primary font-semibold">Xenopixel V3</strong>: a real SD card file, with 8 of its about 25 blade effects and 12 of its about 50 ignitions. Clash, lockup and blast can&apos;t be set from a file.
+                <strong className="text-text-primary font-semibold">Xenopixel V3</strong>: files for the SD card, with the closest of its 8 light effects and 12 ignition styles. Clash, lockup and blast colors stay as they are on your saber. We haven&apos;t tried the files on a real one.
               </span>
             </li>
             <li className="flex gap-2">

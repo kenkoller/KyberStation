@@ -41,14 +41,14 @@ software. The format is described in
 ## Pre-Flash Backup Checklist
 
 Before flashing custom firmware to a Proffieboard for the first time, back up
-everything. The STM32 has readout protection enabled -- you cannot extract
-firmware or config data from the board after flashing.
+everything. Take a full copy of the firmware with `dfu-util` first (see
+[`FLASH_GUIDE.md` §7](FLASH_GUIDE.md#7--mandatory-back-up-your-existing-firmware)).
+That copy can be written back, but it doesn't give you the original `config.h`.
 
 - [ ] Copy the entire SD card contents to your Mac (all font folders, tracks,
   common, presets.ini).
 - [ ] Save the original `config.h` file separately. If you did not receive one
-  with the saber, ask the manufacturer or check their support resources. Once
-  you flash, the original is gone.
+  with the saber, ask the manufacturer or check their support resources.
 - [ ] Save `presets.ini` if it exists on the SD card (Fett263 edit mode stores
   preset changes here).
 - [ ] Note the original volume setting, LED count, prop file, and any Fett263
@@ -401,7 +401,8 @@ blade actually has 144, approximately 24 LEDs at the tip will not light.
 | 36"         | 132 -- 144        |
 | 40"         | 147               |
 
-The 89sabers chassis with a 36" blade uses 144 LEDs.
+Makers fit different numbers of LEDs in the same length, so count yours or ask.
+Our two 89sabers use 128 LEDs in the main blade and 30 in the crystal chamber.
 
 ### Where LED Count Appears in Config
 

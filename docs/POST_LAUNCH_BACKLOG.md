@@ -4,6 +4,8 @@ Single index of deferred work as of **2026-04-27 overnight** (post-overnight UI/
 
 **Update cadence:** review at the start of every multi-PR sprint. Move items to ✅ when they ship; promote items between target versions as priorities shift.
 
+> **"Open now" checked against the code on 2026-12-23.** The older lists below were only spot-checked.
+>
 > **Last audited: 2026-12-22** — see [`DEVELOPMENT_PLAN_2026-12.md`](DEVELOPMENT_PLAN_2026-12.md), now the active plan. Everything below about V3.9-BT flashing predates the finding that we were writing an image without a boot block.
 >
 > **Previously audited: 2026-09-24** — whole-repo audit ([`research/AUDIT_2026-09-24_FABLE.md`](research/AUDIT_2026-09-24_FABLE.md)) after 129 idle days. **The active plan is [`DEVELOPMENT_PLAN_2026-09.md`](DEVELOPMENT_PLAN_2026-09.md); it supersedes the 2026-05-16 "Recommended next sequence" below.** Corrections from that audit: Wave 8 (button-routing sub-tab) shipped 2026-05-16/17 in #354–#356 and is marked ✅ below; V3.9-BT custom flash is now 11/11 failed (2026-05-19 session record recovered to `research/SESSION_2026-05-19_DEEP_DIVE_V39BT_FLASH.md`).
@@ -14,19 +16,24 @@ Single index of deferred work as of **2026-04-27 overnight** (post-overnight UI/
 
 ---
 
-## 🧭 Open now (2026-12-22)
+## 🧭 Open now (2026-12-23)
 
 Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-12.md`](DEVELOPMENT_PLAN_2026-12.md).
 
 | Item | Size | Notes |
 |---|---|---|
-| **Preview vs. ProffieOS comparison** | M | Render generated code with ProffieOS's own classes. |
-| **Run the firmware-build workflow and bundle its output** | S | The Flash panel's bundled options return 404 until then. |
-| **Closer matches for a few styles** | S–M | Crackle lights 70–80% at once, Hyperspace is approximate, Gradient drift isn't exported, and button-triggered shimmer that uses `EffectPulseF` lasts one frame. |
-| **`app/error.tsx`** | S | A render error blanks the whole page. |
+| **Try the new features on a saber** | M | Layers, reactions, phases, routing, built ignitions, newer ignitions and effect looks, Live code, the newest original presets. None has run on one. |
+| **A stock Proffieboard** (V3.9 or V2.2) | — | Never tried. Files compile, routing on a V2 included. Needs a board or a report. |
+| **Xenopixel V3 on a real saber** | — | A published manual (2023 and 2024 editions) numbers the effects and ignitions differently from our tables, so files may pick another look. Needs a board or the maker's own config file. |
+| **Browser flash with a correct image** | S | Not tried since April 2026. |
+| **Safari, Firefox, a screen reader, the phone hilt on a phone** | S | Nobody has checked them. |
+| **Closer matches for older ignitions and retractions** | S–M | Some are simpler on the saber than in the preview. The reference in the app lists which. |
+| ✅ ~~Preview vs. ProffieOS comparison~~ | | `scripts/preview-check/run.sh` |
+| ✅ ~~Bundled firmware files~~ | | Removed from the Flash panel; they never existed. |
+| ✅ ~~`app/error.tsx`~~ | | Done. |
 | **Offline support** | S–M | The service worker is never registered. |
 | **Web stack upgrade** (Next 14 → 16, React 19, R3F 9, Vitest) | L | Next 14 is past end of life; needs Ken's OK. |
-| **ESLint + Dependabot + CodeQL + strict status checks** | S | Needs Ken's OK for the lockfile and repo settings. |
+| **ESLint + Dependabot + strict status checks** (CodeQL is there) | S | Needs Ken's OK for the lockfile and repo settings. |
 
 ---
 
@@ -74,7 +81,7 @@ Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-12.m
 | **Item B Safari BladeCanvas bloom** | P31 audit 2026-04-27 | M | Bloom pipeline `lighter` composite differs subtly in Safari WebKit. Ken's hands-on debug. |
 | **Sub-1024 layout pass (full)** | `CLAUDE.md` Ken's #2 | M | PR #277 cleared brand drift + status bar BOARD-BOARD dedup; full breakpoint pass still open. |
 | **Fett263 Prop File Editor Level 3 — custom prop file generation** | [`POST_LAUNCH_BACKLOG.md`](POST_LAUNCH_BACKLOG.md) prop-editor table | XL | Visual state machine → compilable `*_buttons.h`. Evaluate community demand after Level 1 (shipped #305) + Wave 8 land. |
-| **Modulation v1.1 full feature set** | [`MODULATION_ROUTING_ROADMAP.md`](MODULATION_ROUTING_ROADMAP.md) | XL | Beyond v1.1 Core: full peggy parser surface, all 11 modulators wired, drag-to-route polish, V2.2 profile validation. |
+| ✅ **Modulation v1.1 full feature set** | [`MODULATION_ROUTING_ROADMAP.md`](MODULATION_ROUTING_ROADMAP.md) | XL | Replaced by live routing (December 2026), on V3.9 and V2.2. Not tried on a saber. |
 | **Modulation v1.2 Creative** | same | XL | Chains + macros + LFO + conditionals + snapshots + sidechain + UDFs. |
 | **Modulation v1.3 Advanced** | same | XL | Envelope followers + step sequencers + `ModulationGraphPanel` + community UDF library + gesture recording. |
 | **Sound Font Library + Custom Presets + Card Presets** | [`SOUND_FONT_LIBRARY_AND_CUSTOM_PRESETS.md`](SOUND_FONT_LIBRARY_AND_CUSTOM_PRESETS.md) | XL (3 phases) | Phase A: user preset store + save flow + browser UI. Phase B: font library directory picker. Phase C: card preset data model + composer + storage budget integration. |

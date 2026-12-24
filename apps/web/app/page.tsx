@@ -15,7 +15,7 @@ const OG_IMAGE = `${siteConfig.url}${siteConfig.ogImage}`;
 export const metadata: Metadata = {
   title: 'KyberStation: Universal Saber Style Engine',
   description:
-    'A visual editor for lightsaber blade styles. Design, simulate, and export Proffieboard-compatible ProffieOS code without trial-and-error compiles.',
+    'A visual editor for lightsaber blade styles. See a blade move before you build it, then export ProffieOS code for a Proffieboard. A free hobby project.',
   openGraph: {
     title: 'KyberStation: Universal Saber Style Engine',
     description:

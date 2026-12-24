@@ -1,6 +1,6 @@
 # Sources
 
-A source is a live signal that moves a slider while the blade is lit. All of these run on the saber itself. The list in the app comes from [`packages/codegen/src/routes.ts`](../../../packages/codegen/src/routes.ts).
+A source is a live signal that moves a slider while the blade is lit. The saber works all of these out itself (not tried on a real one yet). The list in the app comes from [`packages/codegen/src/routes.ts`](../../../packages/codegen/src/routes.ts).
 
 | Source | What it follows |
 |---|---|

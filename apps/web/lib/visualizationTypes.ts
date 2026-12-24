@@ -125,7 +125,7 @@ export const VISUALIZATION_LAYERS: VisualizationLayer[] = [
     id: 'power-draw',
     label: 'POWER DRAW',
     shortLabel: 'POWER',
-    description: 'Estimated milliamp draw per LED at the current brightness. Dashed line marks the per-pixel budget at the 5A board limit.',
+    description: 'Estimated milliamp draw per LED at the current brightness. Dashed line marks each LED’s share of the 5 A we warn at.',
     category: 'extended',
     defaultVisible: true,
     color: '#ffaa00',

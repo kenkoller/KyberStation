@@ -1,6 +1,6 @@
 # Flashing Your Saber — KyberStation FLASH_GUIDE
 
-> **KyberStation v1.0 is a design tool first.** This guide walks you through compiling and flashing a KyberStation-generated config to a Proffieboard using the `dfu-util` command-line workflow. The in-browser WebUSB FlashPanel is **experimental** in v1.0 — see [§10](#10-the-webusb-flashpanel-is-experimental) below.
+> **KyberStation is a design tool first.** This guide walks you through compiling and flashing a KyberStation-generated config to a Proffieboard using the `dfu-util` command-line workflow. The in-browser WebUSB FlashPanel is **experimental** — see [§10](#10-the-webusb-flashpanel-is-experimental) below.
 
 > **Audience:** Proffieboard owners on macOS, Linux, or Windows (WSL or MSYS2). You'll spend ~10 minutes the first time you set this up. After that, every reflash is two commands.
 
@@ -139,10 +139,10 @@ KyberStation generates a `config.h` that drops into the ProffieOS source tree. Y
 ```bash
 git clone https://github.com/profezzorn/ProffieOS.git ~/ProffieOS
 cd ~/ProffieOS
-git checkout v7.14   # or the latest stable tag from the ProffieOS repo
+git checkout v7.12   # the version we compile against
 ```
 
-KyberStation's codegen targets ProffieOS 7.x. Newer 7.x point releases should work; if a future ProffieOS API breaks compilation, file an issue at [github.com/kenkoller/KyberStation/issues](https://github.com/kenkoller/KyberStation/issues/new?template=bug_report.md).
+KyberStation writes for ProffieOS 7.x and every export is checked against 7.12. Newer 7.x releases should work, but we haven't tried them, and we haven't looked at 8.x yet. If a file doesn't compile, file an issue at [github.com/kenkoller/KyberStation/issues](https://github.com/kenkoller/KyberStation/issues/new?template=bug_report.md).
 
 ---
 
@@ -178,7 +178,7 @@ For a Proffieboard V2 board, use `ProffieboardV2-L433CC:dosfs=sdspi` in place of
 You should see something like:
 
 ```
-Sketch uses 213484 bytes (40%) of program storage space. Maximum is 524288 bytes.
+Sketch uses 213484 bytes (42%) of program storage space. Maximum is 507904 bytes.
 ```
 
 If compile fails: that's a code/config issue, not a flash issue. Most likely your KyberStation config references a feature that requires a specific ProffieOS version, or references a board capability your fqbn doesn't have. Read the error, fix the cause, recompile.
@@ -193,7 +193,7 @@ There are two ways in. Try them in order:
 
 ### Method A — Vendor button combo (recommended for assembled sabers)
 
-The button combo varies by saber vendor. Common combos:
+The button combo varies by saber vendor. We have only used the 89sabers one; the others are what we were told, so ask your vendor if they don't work:
 
 | Vendor | Combo |
 |---|---|
@@ -235,11 +235,11 @@ That's the STMicro ROM bootloader, ready to accept a DFU upload. If you don't se
 
 ## 7. ⚠ Mandatory: back up your existing firmware
 
-> **DO NOT SKIP THIS STEP.** This single command turns "I just bricked my saber" into "I just lost 30 seconds." If your new firmware doesn't boot for any reason — bug in the config, vendor option-byte mismatch, board variant we haven't tested — you'll restore from this backup and the saber will be back where it started.
+> **DO NOT SKIP THIS STEP.** This single command turns "I just bricked my saber" into "I just lost 30 seconds." If your new firmware doesn't boot for any reason — a bug in the config, a saber wired differently, a board we haven't tested — you'll restore from this backup and the saber will be back where it started.
 
 Before flashing **anything new**, dump the current firmware to a file:
 
-### V3 (512 KiB / Proffieboard V3.9, V3 Lite)
+### V3 (512 KiB / Proffieboard V3.9)
 
 ```bash
 dfu-util -d 0x0483:0xdf11 -a 0 -U ~/my-saber-backup-$(date +%Y%m%d).bin \
@@ -267,7 +267,7 @@ ls -la ~/my-saber-backup-*.bin
 # Expect ~524288 bytes (V3) or ~262144 bytes (V2). Anything zero-byte = failed dump.
 ```
 
-**Store this somewhere safe** — same folder as your config, a Dropbox/iCloud sync folder, a tagged Git repo, whatever you'll be able to find in 6 months. If your saber came from a vendor with a custom bootloader (89sabers, KR, Saberbay), this backup is **the only copy** of that bootloader you control. Don't lose it.
+**Store this somewhere safe** — same folder as your config, a Dropbox/iCloud sync folder, a tagged Git repo, whatever you'll be able to find in 6 months. If your saber came from a shop, this backup may be **the only copy** of its software you can get. Don't lose it.
 
 > **Vendor-customized boards have a second alternate.** If your saber came pre-flashed by a vendor, run `dfu-util -l` and look for `alt=1` (Option Bytes). You never need to write to it to flash ProffieOS. Read [§11](#11-vendor-customized-boards) before flashing those boards.
 
@@ -321,7 +321,7 @@ If the saber does **not** boot — LEDs dark, no audio, USB does not re-enumerat
 
 ## 9. If the flash fails — capture boot logs
 
-When a fresh flash produces a saber that won't boot — LEDs dark, no audio, USB doesn't re-enumerate as a CDC device, or the chip falls back to DFU mode within seconds of leaving the bootloader — the most useful thing you can do (before reflashing your backup) is **capture the ProffieOS init log over USB serial**. The chip is alive long enough to print some output even when init crashes; that output usually identifies the exact failure.
+When a fresh flash produces a saber that won't boot — LEDs dark, no audio, USB doesn't re-enumerate as a CDC device, or the chip falls back to DFU mode within seconds of leaving the bootloader — the most useful thing you can do (before reflashing your backup) is **capture the ProffieOS init log over USB serial**. Sometimes the chip prints a few lines before it stops, and they can show where it went wrong.
 
 A boot log makes the difference between "my flash failed" (which is unactionable) and "my flash failed at the `WS281XBlade::Setup()` step on a 89sabers V3.9-BT" (which is actionable). KyberStation maintainers can use the log to diagnose your issue from a GitHub issue without needing physical access to your chassis.
 
@@ -389,9 +389,9 @@ File at [github.com/kenkoller/KyberStation/issues/new](https://github.com/kenkol
 
 1. **Full boot log** — paste between triple-backticks so the formatting is preserved. Include the entire output from your `screen` session: the lines before the crash, the crash itself (often a stack-trace-like dump), and any output after. Don't trim — the full sequence is what identifies the failure mode.
 2. **Vendor and chassis** — e.g. "89sabers V3.9-BT (Feasycom BT module)", "stock Proffieboard V3.9 from Hubbe", "DIY build, custom pinout (described below)". Match the rows in [`HARDWARE_COMPATIBILITY.md`](HARDWARE_COMPATIBILITY.md) if your chassis is listed.
-3. **KyberStation version** — run `git describe --tags` in your KyberStation checkout, or note the version shown in the editor's About panel. If you used the live `kyberstation.app` instead of a local clone, note the date you exported the config.
+3. **KyberStation version** — run `git describe --tags` in your KyberStation checkout, or note the version at the bottom of the home page. If you used the website, note the date you exported the config.
 4. **Path used** — pick one:
-   - **Compile + flash (default)** — used KyberStation's default `config.h`, compiled with `arduino-cli`, flashed via `dfu-util`. Note: this path is known to fail on vendor chassis without a vendor profile — see [`HARDWARE_COMPATIBILITY.md`](HARDWARE_COMPATIBILITY.md).
+   - **Compile + flash (default)** — used KyberStation's default `config.h`, compiled with `arduino-cli`, flashed via `dfu-util`. Note: a plain file usually doesn't fit a saber that a shop wired differently — see [`HARDWARE_COMPATIBILITY.md`](HARDWARE_COMPATIBILITY.md).
    - **Vendor profile + compile + flash** — picked a chassis profile in the editor before exporting. Note which profile (`89sabers-v3.9`, `sabertrio-standard`, etc.).
    - **Custom-paste + compile + flash** — pasted your factory `config.h` into the **Another saber: paste your config.h** chassis option. Attach the sanitized version of the pasted config.
    - **Runtime presets (SD card)** — wrote `presets.ini` to the SD card instead of flashing firmware. Include the saber's `pli` output if you can capture it.
@@ -406,17 +406,17 @@ Once the log is captured: detach `screen`, enter DFU mode again, and follow [§1
 
 ## 10. The WebUSB FlashPanel is experimental
 
-KyberStation's in-browser FlashPanel (the FLASH button on the bottom Delivery rail) is shipped as **experimental** in v1.0. The protocol is implemented and verified against a comprehensive mock test suite, but on real hardware the manifest phase has a known bug that can leave the chip stuck in DFU mode after a successful write.
+KyberStation's in-browser FlashPanel (the FLASH button on the bottom Delivery rail) is **experimental**. The protocol is implemented and verified against a comprehensive mock test suite, but on real hardware the manifest phase has a known bug that can leave the chip stuck in DFU mode after a successful write.
 
-**For v1.0, use the `dfu-util` workflow above.** It's the validated path; it has the mandatory backup step; it's recoverable.
+**Use the `dfu-util` workflow above.** It worked on our two bench boards, it has the backup step, and you can go back.
 
-The FlashPanel will be revisited in v0.16+ once we've root-caused the manifest-phase issue. If you want to experiment with it anyway: the panel itself has a disclaimer + acknowledgement step, and you can always recover via this guide.
+We haven't found the cause of the manifest-phase problem yet, and haven't tried the panel on a board since we corrected the firmware file. If you want to experiment with it anyway: the panel itself has a disclaimer + acknowledgement step, and you can always recover via this guide.
 
 ---
 
 ## 11. Vendor-customized boards
 
-Some saber vendors customize the Proffieboard before shipping — different bootloader, different Option Bytes, different memory layout. **A stock ProffieOS firmware compiled with default settings may not boot on a vendor-customized board.**
+Saber shops wire the board their own way: more than one blade, other pins, a different number of LEDs, their own prop file or settings. **A config made for a plain Proffieboard may leave such a saber dark or behaving oddly**, even though the board itself is fine.
 
 ### 89sabers V3.9-BT — custom flashing works (2026-12-23)
 
@@ -450,11 +450,11 @@ The helper script `scripts/hardware-test/backup-proffieboard-v3.sh` runs this co
 
 ### KR Sabers, Saberbay, Vader's Vault
 
-These vendors use similar customization patterns to 89sabers — vendor splash screens, custom font selections in the default config, and sometimes their own prop files. **Don't touch Option Bytes**, start from the vendor's own config, and keep your backup.
+We haven't tried any of these. Expect their own wiring and settings. **Don't touch Option Bytes**, start from the vendor's own config, and keep your backup.
 
 ### Stock Proffieboards (Fredrik Hubbe / direct from the vendor)
 
-If you bought your Proffieboard directly from [fredrik.hubbe.net](https://fredrik.hubbe.net/lightsaber/v3/) or assembled it yourself, you have a stock board. No Option Byte gotchas, no vendor bootloader stage. The standard steps should work, and our files compile for these boards, but nobody has confirmed one on a stock board yet. If you try it, please [tell us](https://github.com/kenkoller/KyberStation/issues).
+If you bought your Proffieboard directly from [fredrik.hubbe.net](https://fredrik.hubbe.net/lightsaber/v3/) or assembled it yourself, you have a stock board. The standard steps should work, and our files compile for these boards, but nobody has confirmed one on a stock board yet. If you try it, please [tell us](https://github.com/kenkoller/KyberStation/issues).
 
 ---
 
@@ -472,7 +472,7 @@ dfu-util -d 0x0483:0xdf11 -a 0 -s 0x08000000:leave \
   -D ~/my-saber-backup-YYYYMMDD.bin
 ```
 
-This restores your saber to exactly the state it was in before you started. Original sounds, original config, original everything. **30 seconds, fully recoverable.**
+This puts the saber's software back to what it was before you started. The sounds are on the SD card, so keep a copy of that too. On our 89sabers V3.9-BT this has worked every time.
 
 If the backup file restore also fails to boot:
 
@@ -541,7 +541,7 @@ Yes. Open `~/ProffieOS/ProffieOS.ino` in Arduino IDE, select **Tools → Board �
 
 ### "Why not let KyberStation flash directly from the browser?"
 
-We do — there's a WebUSB FlashPanel inside the editor. But on real hardware its manifest phase has a known bug, so for v1.0 it's labeled experimental and we recommend the dfu-util workflow as the validated path. See [§10](#10-the-webusb-flashpanel-is-experimental).
+We do — there's a WebUSB FlashPanel inside the editor. But on real hardware it has a known problem finishing, so it's labeled experimental and we recommend the dfu-util workflow. See [§10](#10-the-webusb-flashpanel-is-experimental).
 
 ### "Do I really have to back up every time?"
 
@@ -549,7 +549,7 @@ Strictly: only the first time, since the backup captures whatever firmware your 
 
 ### "What's the worst that can happen if I skip the backup and the flash goes wrong?"
 
-The chip is alive (the STM32 ROM bootloader is silicon-burned and recoverable via DFU). But you'd have lost any vendor customization that came with the board — vendor splash screens, vendor-default presets, vendor-tweaked option bytes. Restoring those without a backup means contacting your saber vendor and asking for their factory firmware, which they may or may not provide. With a backup: 30 seconds and you're done.
+The chip can still be flashed (its DFU loader is in ROM and can't be overwritten). But you'd have lost the software that came with the saber, with the shop's presets and settings. Restoring that without a backup means contacting your saber vendor and asking for their factory firmware, which they may or may not provide. With a backup: 30 seconds and you're done.
 
 ### "Can I share configs with other people?"
 
@@ -557,15 +557,14 @@ Yes — KyberStation has a Kyber Code share feature that encodes the full config
 
 ### "What about Verso, CFX, Golden Harvest, Xenopixel?"
 
-KyberStation's editor and visualizer work for any Neopixel saber, but the **flashing path is Proffieboard-specific**. CFX and Golden Harvest use their own proprietary tools; Xenopixel boards are flashed via SD card config files, not USB DFU. KyberStation's role on those boards is design and visualization, not flashing.
+You can design with any of them in mind, but **flashing is only for Proffieboards**. For a Xenopixel V3 you can download files for its SD card, which nobody has tried on a real one yet. For the others you only get notes to copy colors and timings from.
 
 ---
 
 ## See also
 
-- [`docs/HARDWARE_COMPATIBILITY.md`](HARDWARE_COMPATIBILITY.md) — public compatibility matrix: which vendor chassis have been tested, by which path, and what's known to work or not. Check before flashing a vendor chassis for the first time.
+- [`docs/HARDWARE_COMPATIBILITY.md`](HARDWARE_COMPATIBILITY.md) — public compatibility matrix: which vendor chassis have been tested, by which path, and what's known to work or not. Check before flashing a vendor saber for the first time.
 - [`docs/WEBUSB_FLASH.md`](WEBUSB_FLASH.md) — protocol details for the (experimental) in-browser flasher.
-- [`docs/PROFFIE_REFERENCE.md`](PROFFIE_REFERENCE.md) — ProffieOS template reference, useful when debugging config errors.
 - [Fredrik Hubbe's Proffieboard docs](https://fredrik.hubbe.net/lightsaber/v3/) — upstream hardware documentation.
 - [Crucible forum](https://crucible.hubbe.net/) — the saber community's canonical Q&A archive.
 

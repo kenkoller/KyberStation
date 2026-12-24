@@ -1121,22 +1121,24 @@ export function SaberProfileManager() {
             <div>
               <label htmlFor="new-saber-board" className="text-ui-xs text-text-muted block mb-1">Board</label>
               <select id="new-saber-board" value={newBoard} onChange={(e) => setNewBoard(e.target.value)} className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary">
-                <optgroup label="Everything can be changed">
+                <optgroup label="Proffie">
                   <option>Proffie V3</option>
                   <option>Proffie V2</option>
                   <option>Proffie Lite</option>
                   <option>Proffie Clone</option>
+                </optgroup>
+                <optgroup label="Notes only">
                   <option>CFX</option>
                   <option>GH V4</option>
                   <option>GH V3</option>
                 </optgroup>
-                <optgroup label="Some things can be changed">
+                <optgroup label="Xenopixel">
                   <option>Xenopixel V3</option>
                   <option>Xenopixel V2</option>
+                </optgroup>
+                <optgroup label="To design with only">
                   <option>Verso</option>
                   <option>DamienSaber</option>
-                </optgroup>
-                <optgroup label="Fixed colors only">
                   <option>SN-Pixel V4</option>
                   <option>SN-Pixel V4 Pro</option>
                   <option>Asteria</option>

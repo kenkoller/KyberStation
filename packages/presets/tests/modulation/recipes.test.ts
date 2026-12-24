@@ -96,13 +96,12 @@ const BUILT_IN_MODULATOR_IDS = new Set<string>([
 
 /**
  * Mirror of board IDs in `apps/web/lib/boardProfiles.ts::BOARD_PROFILES`
- * where `supportsModulation === true`. Preview-only and V2.2 (modulation
- * disabled for v1.0) are intentionally excluded — no recipe should target
- * a board it can't run on.
+ * where `supportsModulation === true`. No recipe should target a board that
+ * can't run it.
  */
 const MODULATION_CAPABLE_BOARD_IDS = new Set<string>([
   'proffie-v3.9',
-  'golden-harvest-v3',
+  'proffie-v2.2',
 ]);
 
 /** v1.0 scope cap from the impl plan (no hard cap; 5 is the recipe ceiling). */

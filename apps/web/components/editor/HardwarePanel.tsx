@@ -768,7 +768,7 @@ export function HardwarePanel(): JSX.Element {
         >
           <span aria-hidden="true">✕</span>
           <span>
-            Peak draw ({stats.peakMA.toLocaleString()} mA) exceeds Proffieboard 5A limit. Reduce
+            Peak draw ({stats.peakMA.toLocaleString()} mA) is above the 5 A we warn at. Reduce
             LED count, brightness, or use a lighter color.
           </span>
         </div>

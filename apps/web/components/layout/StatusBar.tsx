@@ -14,7 +14,7 @@ import { useStorageBudget } from '@/lib/storageBudget';
 
 const MA_PER_CHANNEL = 20; // one color of one WS2812B LED at full brightness
 const BOARD_IDLE_MA = 50;
-const BOARD_MAX_MA = 5000; // a Proffieboard's rated maximum
+const BOARD_MAX_MA = 5000; // our own careful limit; the maker names none
 
 const amps = (ma: number) => `${(ma / 1000).toFixed(1)} A`;
 

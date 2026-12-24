@@ -1,6 +1,6 @@
 # Recipes
 
-Press one in **Reactivity → Routing** to add its routes, then change them as you like. They all run live on the saber.
+Press one in **Reactivity → Routing** to add its routes, then change them as you like. They are made to run live on the saber, but have not been tried on one yet.
 
 | Recipe | Routes | What it does |
 |---|---|---|

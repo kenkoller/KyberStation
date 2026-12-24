@@ -37,8 +37,8 @@ export default function ChangelogPage() {
               Changelog
             </h1>
             <p className="font-sans text-[15px] md:text-base leading-relaxed text-text-secondary max-w-2xl mx-auto">
-              Every release of KyberStation, oldest version to most
-              recent. Mirrors the{' '}
+              Every release of KyberStation, newest
+              first. Mirrors the{' '}
               <a
                 href="https://github.com/kenkoller/KyberStation/blob/main/CHANGELOG.md"
                 target="_blank"

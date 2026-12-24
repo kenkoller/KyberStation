@@ -266,33 +266,13 @@ export function buildRainbowStyleString(p: RainbowVerbParams): string {
 }
 
 /**
- * TypeScript port of ProffieOS 7.12 `CurrentPreset::IsValidStyleString()`
- * (`common/current_preset.h:38-51`):
- *
- *   if (strlen(s) < 5) return false;
- *   for (; *s != ' '; s++) { if ('a' <= *s && *s <= 'z') continue; return false; }
- *   for (; *s; s++) { if digit / ' ' / ',' continue; return false; }
- *   return true;
- *
- * Note the first loop only ends at a space: a verb with no arguments at all
- * (e.g. bare `rainbow`) hits the terminating NUL and is rejected.
+ * Whether the saber accepts this as a style line: a verb in small letters, a
+ * space, then only digits, spaces and commas. A verb without a space after it
+ * is refused, and so is anything shorter than five characters. The rules are
+ * those of ProffieOS 7.12 (`common/current_preset.h`).
  */
 export function isValidRuntimeStyleString(s: string): boolean {
-  if (s.length < 5) return false;
-  let i = 0;
-  for (; i < s.length && s[i] !== ' '; i++) {
-    const ch = s[i]!;
-    if (ch >= 'a' && ch <= 'z') continue;
-    return false;
-  }
-  if (i >= s.length) return false; // reached NUL before a space
-  for (; i < s.length; i++) {
-    const ch = s[i]!;
-    if (ch >= '0' && ch <= '9') continue;
-    if (ch === ' ' || ch === ',') continue;
-    return false;
-  }
-  return true;
+  return s.length >= 5 && /^[a-z]* [0-9 ,]*$/.test(s);
 }
 
 // ─── Which design knobs each verb has a slot for ───

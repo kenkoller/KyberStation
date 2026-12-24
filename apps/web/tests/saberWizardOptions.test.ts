@@ -89,16 +89,8 @@ describe('SaberWizard BOARDS', () => {
     expect(v2?.compatibility).toBe('untested');
   });
 
-  it('non-Proffie boards are reference-only', () => {
-    // CFX / GH / Xenopixel live in different firmware ecosystems entirely;
-    // the generated ProffieOS config.h won't run on them.
-    for (const id of [
-      'cfx',
-      'gh-v4',
-      'gh-v3',
-      'xenopixel-v3',
-      'xenopixel-v2',
-    ] as const) {
+  it('boards we write nothing for are reference-only', () => {
+    for (const id of ['cfx', 'gh-v4', 'gh-v3', 'xenopixel-v2'] as const) {
       const b = BOARDS.find((board) => board.id === id);
       expect(b?.compatibility).toBe('reference');
     }
@@ -114,10 +106,10 @@ describe('SaberWizard BOARDS', () => {
     const xv2 = BOARDS.find((b) => b.id === 'xenopixel-v2');
     expect(xv3?.storeValue).toBe('Xenopixel V3');
     expect(xv2?.storeValue).toBe('Xenopixel V2');
-    // Xenopixel's tagline is honest about the design-reference limitation
-    // (preloaded effect files, not flashable from C++ config).
-    expect(xv3?.tagline.toLowerCase()).toContain('preloaded');
-    expect(xv2?.tagline.toLowerCase()).toContain('preloaded');
+    // We write SD card files for the V3 only, and nobody has tried them.
+    expect(xv3?.compatibility).toBe('untested');
+    expect(xv3?.tagline).toContain('Nobody has tried them');
+    expect(xv2?.tagline).toContain('for a Xenopixel V3');
   });
 
   it('Xenopixel storeValue strings match SaberProfileManager + CodeOutput keys', () => {

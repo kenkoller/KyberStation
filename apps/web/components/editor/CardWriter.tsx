@@ -362,7 +362,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       if (presets.length > 16 && !useAdvancedRuntimeVerb) {
         notices.push({
           type: 'warning',
-          text: `You have ${presets.length} presets. Most sabers come with 16 to 28 factory styles, and presets past the last one show a blank blade.`,
+          text: `You have ${presets.length} presets. If your saber came with fewer than that, the presets past its last one show a blank blade.`,
         });
       }
       if (outputMethod === 'zip') {

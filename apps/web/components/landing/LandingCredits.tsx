@@ -49,7 +49,7 @@ export function LandingCredits() {
             Built on shoulders
           </h2>
           <p className="mt-4 max-w-2xl mx-auto text-text-secondary text-[15px] leading-relaxed">
-            KyberStation wouldn&apos;t exist without decades of work from the
+            KyberStation wouldn&apos;t exist without years of work from the
             Proffieboard ecosystem. This page is too short for a full thanks
             list. This is a start.
           </p>
@@ -64,8 +64,8 @@ export function LandingCredits() {
                 <strong className="text-text-primary font-semibold">
                   Fredrik Hübinette
                 </strong>{' '}
-                created and maintains ProffieOS, the firmware every
-                Proffieboard saber runs. KyberStation generates configs
+                created and maintains ProffieOS, the firmware that
+                runs on a Proffieboard. KyberStation generates configs
                 targeted at ProffieOS 7.x.{' '}
                 <strong className="text-text-primary font-semibold">
                   Fett263&apos;s
@@ -85,8 +85,8 @@ export function LandingCredits() {
                 <strong className="text-text-primary font-semibold">
                   Crucible
                 </strong>{' '}
-                Discord and Saber Forum communities answer hundreds of
-                hardware and software questions a day. Hobbyist tinkerers,
+                forum and the saber groups on Discord and Reddit answer
+                hardware and software questions every day. Hobbyist tinkerers,
                 installers, and content creators have shaped the conventions
                 this app builds on.
               </p>
@@ -109,7 +109,7 @@ export function LandingCredits() {
                 <strong className="text-text-primary font-semibold">
                   Saber Theory
                 </strong>
-                , and the whole Discord font scene supply the audio that
+                , and many others supply the audio that
                 makes a saber feel alive.
               </p>
             }

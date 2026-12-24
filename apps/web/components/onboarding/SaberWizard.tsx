@@ -64,13 +64,11 @@ export type BoardId =
  *   verified  — a KyberStation export has run on this exact kind of board.
  *               None yet: the confirmed sabers (89sabers V3.9 and V3.9-BT, 2026-12-23)
  *               are vendor builds, not a stock Proffie V3.
- *   untested  — KyberStation generates correct ProffieOS code for this board
- *               but real-hardware flash hasn't been confirmed yet. Community
- *               testing welcome.
- *   reference — board lives in a different firmware ecosystem entirely
- *               (CFX / GH / Xeno etc.); the editor + visualizer work but
- *               flash output won't run. Picked for documentation parity,
- *               not for export.
+ *   untested  — we write files for this board (code for a Proffieboard, SD
+ *               card files for a Xenopixel V3), but nobody has confirmed them
+ *               on a real one.
+ *   reference — we write nothing this board can read. The editor and the
+ *               preview work.
  */
 export type BoardCompatibility = 'verified' | 'untested' | 'reference';
 
@@ -131,8 +129,8 @@ export const BOARDS: BoardOption[] = [
     label: 'Xenopixel V3',
     storeValue: 'Xenopixel V3',
     profileId: 'xenopixel',
-    compatibility: 'reference',
-    tagline: 'Design here as a reference. Xenopixel plays its own preloaded effects.',
+    compatibility: 'untested',
+    tagline: 'You can download files for its SD card. Nobody has tried them on a real one yet.',
   },
   {
     id: 'xenopixel-v2',
@@ -140,7 +138,7 @@ export const BOARDS: BoardOption[] = [
     storeValue: 'Xenopixel V2',
     profileId: 'xenopixel',
     compatibility: 'reference',
-    tagline: 'Design here as a reference. Xenopixel plays its own preloaded effects.',
+    tagline: 'Design here as a reference. Our files are for a Xenopixel V3.',
   },
 ];
 
@@ -157,7 +155,7 @@ const COMPAT_META: Record<
   untested: {
     variant: 'warning',
     label: 'UNTESTED',
-    description: 'The code is ready, nobody has tried it on this board',
+    description: 'The files are ready, nobody has tried them on this board',
   },
   reference: {
     variant: 'error',
