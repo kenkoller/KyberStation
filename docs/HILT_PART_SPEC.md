@@ -60,7 +60,7 @@ node scripts/hilt-sheet.mjs out.webp hilts          # every hilt
 node scripts/hilt-sheet.mjs out.webp emitter grip   # every part of a type
 ```
 
-draws each one flat and in 3D, from the same side and in the same size. The two should show the same. `TURN=40 TILT=20 ONLY=3d` turns them, `SIZES=150,45` adds the sizes of the editor and the gallery.
+draws each one flat and in 3D ([Meridian](images/hilts/meridian.webp), [parts added in 0.26](images/hilts/new-parts.webp), [hilts](images/hilts/new-hilts.webp)), from the same side and in the same size. The two should show the same. `TURN=40 TILT=20 ONLY=3d` turns them, `SIZES=150,45` adds the sizes of the editor and the gallery.
 
 ## Drawing
 
@@ -73,7 +73,7 @@ The light comes from the left of an upright hilt, which is the top of one that l
 `buildHilt3D(design)` gives one mesh per material, so a hilt is a handful of draw calls. What you can feel is real shape: ribs, slots, holes, flats, claws. What is too fine for that is a small pattern made in code (`hiltPatterns.ts`), used as a bump map: knurling, leather, brushed and worn metal, carbon, wood. There are no picture files.
 
 - It has to run on a phone. `tests/blade3d/hiltGeometry3D.test.ts` keeps every hilt under 40,000 triangles and 12 materials.
-- `hiltMaterials(solids)` makes the materials. Call `dispose()` on it, and on each geometry, when the hilt goes. The patterns are shared and stay.
+- `hiltMaterials(solids)` makes the materials. Call `dispose()` on it, and on each geometry, when the hilt goes. What a pattern looks like is worked out once and kept.
 - `HiltStage.ts` is the small scene of the Hilt page. It draws only when something changed.
 
 **Crystal chamber:** `crystalLight` is what the chamber's LEDs show. To change it many times a second, set `--hilt-crystal` (a color) and `--hilt-crystal-level` (0 to 1) on the svg instead of rendering again.
