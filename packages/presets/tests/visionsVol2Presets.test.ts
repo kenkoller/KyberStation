@@ -27,15 +27,22 @@ describe('Star Wars Visions Vol 2 presets', () => {
     }
   });
 
-  it('every Vol 2 preset has era="animated" + screenAccurate=true', () => {
+  it('every Vol 2 preset has era="animated"; Koten and Tichina are marked as our own idea', () => {
+    // Neither of the two sisters has a lightsaber in "In the Stars".
+    const imagined = ['animated-visions-koten', 'animated-visions-tichina'];
     for (const id of VOL2_IDS) {
       const preset = findById(id)!;
       expect(preset.era).toBe('animated');
-      expect(preset.screenAccurate).toBe(true);
+      expect(preset.screenAccurate, id).toBe(!imagined.includes(id));
     }
   });
 
-  it('Sith characters (Lola, her Master, Golak Inquisitor) all use unstable style + sith affiliation + red base', () => {
+  it('Toul and Rugal carry the names of the characters who hold the blades', () => {
+    expect(findById('animated-visions-tan')!.character).toBe('Toul');
+    expect(findById('animated-visions-rani')!.character).toBe('Rugal');
+  });
+
+  it('Sith characters (Lola, her Master, Golak Inquisitor) all use unstable style + sith affiliation + a warm base', () => {
     const sithIds = [
       'animated-visions-lola',
       'animated-visions-lolas-master',
@@ -51,7 +58,7 @@ describe('Star Wars Visions Vol 2 presets', () => {
     }
   });
 
-  it('Jedi characters (Koten, Tichina, Tan, Rani) all use stable style + jedi affiliation + blue base', () => {
+  it('Jedi characters (Koten, Tichina, Toul, Rugal) all use stable style + jedi affiliation + blue base', () => {
     const jediIds = [
       'animated-visions-koten',
       'animated-visions-tichina',
@@ -74,10 +81,10 @@ describe('Star Wars Visions Vol 2 presets', () => {
     expect(lola.config.shimmer).toBeGreaterThan(master.config.shimmer);
   });
 
-  it('Rani has slow summon ignition for the awakening moment', () => {
-    const rani = findById('animated-visions-rani')!;
-    expect(rani.config.ignition).toBe('summon');
-    expect(rani.config.ignitionMs).toBeGreaterThan(400);
+  it('Rugal has a slow summon ignition', () => {
+    const rugal = findById('animated-visions-rani')!;
+    expect(rugal.config.ignition).toBe('summon');
+    expect(rugal.config.ignitionMs).toBeGreaterThan(400);
   });
 
   it('config shape passes runtime sanity for every Vol 2 preset', () => {
@@ -101,6 +108,6 @@ describe('Star Wars Visions Vol 2 presets', () => {
   it('Vol 1 presets remain shipped alongside Vol 2', () => {
     expect(findById('animated-visions-ronin'), 'Ronin (Vol 1)').toBeDefined();
     expect(findById('animated-visions-kara'), 'Kara (Vol 1)').toBeDefined();
-    expect(findById('animated-visions-tingting'), 'TingTing (Vol 1)').toBeDefined();
+    expect(findById('animated-visions-tingting'), 'Mitaka (Vol 1)').toBeDefined();
   });
 });

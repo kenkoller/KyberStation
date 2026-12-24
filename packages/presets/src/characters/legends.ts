@@ -12,8 +12,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Revan\'s iconic purple lightsaber. The blade of the Prodigal Knight straddles light and dark — a deep, regal violet that has become one of the most recognized sabers in all of Star Wars.',
-    hiltNotes: 'Distinctive hilt with angled emitter shroud, often paired with his Mandalorian mask.',
+      'Knights of the Old Republic. Revan was a Jedi hero, then a Sith Lord, then neither. The purple blade that many fans see as his.',
     config: {
       name: 'DarthRevan',
       baseColor: { r: 140, g: 0, b: 240 },
@@ -43,8 +42,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'KOTOR — Revan as Dark Lord of the Sith during the Jedi Civil War, before the mindwipe that erased a galaxy\'s conqueror. A deep, commanding crimson burning through the same angled-shroud hilt as his Jedi blade, the kyber now bled to a vivid arterial red with a sharp spark-ignition.',
-    hiltNotes: 'Same distinctive hilt, now with a bled kyber crystal.',
+      'Knights of the Old Republic. Revan as the Dark Lord of the Sith who led the war against the Republic, before he lost his memory. A deep, steady red.',
     config: {
       name: 'RevanSith',
       baseColor: { r: 200, g: 0, b: 10 },
@@ -74,8 +72,9 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'KOTOR — Bastila Shan\'s golden saberstaff, the Jedi Sentinel whose Battle Meditation turned the tide of the Jedi Civil War. A warm, radiant amber-yellow with a center-out ignition that mirrors the dual-emitter hilt, evoking the rare saberstaff form she wielded against Malak\'s fleet.',
-    hiltNotes: 'Long double-bladed hilt, saberstaff configuration.',
+      'Knights of the Old Republic. A young Jedi with a rare gift. Her Battle Meditation can turn a whole battle. She fights with a yellow double-bladed lightsaber.',
+    hiltNotes: 'Long hilt with a blade at each end.',
+    topologyNotes: 'Double-bladed. Use this design on both blades.',
     config: {
       name: 'BastilaYellow',
       baseColor: { r: 255, g: 220, b: 0 },
@@ -105,8 +104,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'The Lord of Hunger\'s red lightsaber. A deep, consuming crimson that seems to devour the light around it, mirroring Nihilus\'s insatiable hunger through the Force. Cracked-crystal lore from KOTOR II justifies the unstable shimmer — his blade drinks the life around it.',
-    hiltNotes: 'Standard Sith hilt, though Nihilus rarely relied on his saber over his devastating Force drain.',
+      'Knights of the Old Republic II. The Lord of Hunger, who feeds on the life around him. A dark red blade that seems to be pulled away when it goes out. The flicker is our own touch.',
     config: {
       name: 'DarthNihilus',
       baseColor: { r: 180, g: 0, b: 0 },
@@ -138,8 +136,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'KOTOR II — the Lord of Pain, the Sith assassin who could not die because hatred refused to let him. A harsh, angry crimson driven by the shatter style and fracture ignition, the blade visually cracked and re-knit frame by frame like Sion\'s own ruined body held together by sheer will.',
-    hiltNotes: 'Crooked, scarred hilt mirroring his body\'s broken state. Recovered from his fallen Sith Lord predecessors during the KOTOR II Trayus Academy era.',
+      'Knights of the Old Republic II. The Lord of Pain, whose broken body is held together by his hatred. The light in this red blade breaks into pieces, which is our own touch.',
     config: {
       name: 'DarthSion',
       baseColor: { r: 200, g: 10, b: 0 },
@@ -171,8 +168,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'KOTOR — Darth Malak, Revan\'s apprentice and the second Dark Lord of the Jedi Civil War, his face a chrome jaw-prosthetic after Revan took the rest. A bold, domineering scarlet with a scroll ignition that suits the heavy hilt and his crushing duelist style atop the Star Forge.',
-    hiltNotes: 'Large hilt matching Malak\'s imposing stature.',
+      'Knights of the Old Republic. Revan\'s apprentice, who betrayed him and took his place. A metal jaw covers the wound Revan gave him. A strong, steady red.',
     config: {
       name: 'DarthMalak',
       baseColor: { r: 235, g: 10, b: 10 },
@@ -202,8 +198,8 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'The Jedi Exile\'s cyan lightsaber. A tranquil, piercing icy-blue blade rebuilt after the Mandalorian Wars. Color is configurable in-game — cyan is the canonical default.',
-    hiltNotes: 'Rebuilt hilt after years without a lightsaber following Malachor V.',
+      'Knights of the Old Republic II. The Jedi Exile, sent away by the Council after the Mandalorian Wars. In the game you choose the color. This cyan one is our pick.',
+    hiltNotes: 'She builds a new lightsaber, because the Council kept her old one.',
     config: {
       name: 'MeetraSurik',
       baseColor: { r: 0, g: 200, b: 240 },
@@ -232,8 +228,8 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Starkiller\'s blue lightsaber after turning to the light. A brilliant cobalt blade wielded with raw, unbridled power by Vader\'s secret apprentice turned rebel hero.',
-    hiltNotes: 'Compact hilt with reverse grip. Kento Marek\'s original lightsaber.',
+      'The Force Unleashed. Darth Vader\'s secret apprentice turns against him and helps to start the Rebellion. A strong blue for his time on the light side.',
+    hiltNotes: 'He holds it in a backhand grip.',
     config: {
       name: 'StarkillerBlue',
       baseColor: { r: 20, g: 70, b: 255 },
@@ -241,7 +237,7 @@ export const LEGENDS_PRESETS: Preset[] = [
       lockupColor: { r: 140, g: 170, b: 255 },
       blastColor: { r: 100, g: 150, b: 255 },
       dragColor: { r: 255, g: 180, b: 0 },
-      style: 'photon',
+      style: 'stable',
       ignition: 'spark',
       retraction: 'standard',
       ignitionMs: 200,
@@ -264,8 +260,8 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Starkiller\'s red lightsabers from the dark-side path. Dual-wielded crimson blades burning with unchecked fury — the canonical unstable blade of Force Unleashed, cracked-crystal dark-side corruption made visible.',
-    hiltNotes: 'Dual reverse-grip hilts for the Sith Stalker armor configuration.',
+      'The Force Unleashed. The red blade of Darth Vader\'s secret apprentice, who hunts the last Jedi for him. The flicker is our own touch.',
+    hiltNotes: 'He holds it in a backhand grip.',
     config: {
       name: 'StarkillerRed',
       baseColor: { r: 255, g: 5, b: 5 },
@@ -297,8 +293,8 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Heir to the Empire and beyond — Mara Jade Skywalker, the Emperor\'s Hand who became a Jedi Master and Luke\'s wife. A magenta-tinged violet built between Palpatine\'s shadow and the New Jedi Order, the warm-leaning purple split between the red she once wielded and the blue of the man she loved.',
-    hiltNotes: 'Sleek, functional hilt. Later used Luke\'s spare blue saber as well.',
+      'The Star Wars novels. Mara Jade was the Emperor\'s agent and later became a Jedi and Luke\'s wife. A blade between pink and purple, like the one from her days as an agent.',
+    hiltNotes: 'Luke later gave her Anakin\'s old blue lightsaber.',
     config: {
       name: 'MaraJadePurple',
       baseColor: { r: 180, g: 20, b: 220 },
@@ -328,8 +324,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'Kyle Katarn\'s blue lightsaber from the Dark Forces / Jedi Knight games — his most canonically recognized blade (Jedi Outcast, Jedi Academy). The dependable cobalt blade of the mercenary-turned-Jedi Battlemaster.',
-    hiltNotes: 'Rahn\'s lightsaber, passed to Kyle. Simple, rugged design befitting a soldier.',
+      'Jedi Outcast and Jedi Academy. The mercenary who became a Jedi. This is the blue lightsaber he built himself at Luke\'s academy.',
     config: {
       name: 'KyleKatarnBlue',
       baseColor: { r: 0, g: 120, b: 255 },
@@ -347,10 +342,10 @@ export const LEGENDS_PRESETS: Preset[] = [
     },
   },
 
-  // ── Kyle Katarn (Green - Legacy era secondary) ──
+  // ── Kyle Katarn (Green - Qu Rahn's lightsaber, Dark Forces II) ──
   {
     id: 'legends-kyle-katarn-green',
-    name: 'Kyle Katarn (Green - Legacy era)',
+    name: 'Kyle Katarn (Green - Dark Forces II)',
     character: 'Kyle Katarn',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -358,8 +353,8 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'Kyle\'s green-bladed Jedi Academy era — the mercenary-turned-Battlemaster training the next generation of the New Jedi Order. A dependable, slightly darker emerald than the Council greens, scroll-ignited tip-to-emitter as Kyle picks up where Luke leaves the day-to-day of the Order behind.',
-    hiltNotes: 'Rahn\'s lightsaber, passed to Kyle. Simple, rugged design befitting a soldier.',
+      'Dark Forces II. Kyle\'s first lightsaber, with a green blade. It belonged to the Jedi Qu Rahn, whom the Dark Jedi Jerec had killed.',
+    hiltNotes: 'Qu Rahn\'s lightsaber.',
     config: {
       name: 'KyleKatarnGreen',
       baseColor: { r: 15, g: 200, b: 40 },
@@ -388,8 +383,8 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'Legacy of the Force — Jaina Solo, the Sword of the Jedi, daughter of Han and Leia and the one who finally cut down her own twin to end the Caedus war. A clear bright violet inherited from Mara Jade\'s saber after her aunt\'s death, the warmer pink-leaning purple matching Jaina\'s blunt-edged combat style.',
-    hiltNotes: 'Inherited Mara Jade\'s lightsaber after Mara\'s death — slim, formal Jedi hilt with a curved emitter shroud. NJO / Legacy of the Force novels.',
+      'The Star Wars novels. The daughter of Han and Leia, called the Sword of the Jedi. She has to stop her own twin brother. A bright purple.',
+    hiltNotes: 'She built it herself at Luke\'s academy.',
     config: {
       name: 'JainaSolo',
       baseColor: { r: 150, g: 30, b: 255 },
@@ -407,10 +402,10 @@ export const LEGENDS_PRESETS: Preset[] = [
     },
   },
 
-  // ── Jacen Solo (Blue - pre-fall Jedi) ──
+  // ── Jacen Solo (Green - Jedi) ── (id still says blue)
   {
     id: 'legends-jacen-solo-blue',
-    name: 'Jacen Solo (Blue - Pre-Fall Jedi)',
+    name: 'Jacen Solo (Green - Jedi)',
     character: 'Jacen Solo',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -418,14 +413,14 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'Jacen Solo\'s blue lightsaber from his Jedi years. The son of Han and Leia, twin of Jaina, wielded this cerulean blade through the New Jedi Order era before his tragic descent into Darth Caedus.',
-    hiltNotes: 'Standard Jedi hilt, plain and functional.',
+      'The Star Wars novels. The son of Han and Leia as a young Jedi, long before he became Darth Caedus. A clear, steady green.',
+    hiltNotes: 'He built it at Luke\'s academy on Yavin 4.',
     config: {
-      name: 'JacenSoloJedi',
-      baseColor: { r: 30, g: 110, b: 255 },
-      clashColor: { r: 200, g: 220, b: 255 },
-      lockupColor: { r: 140, g: 180, b: 255 },
-      blastColor: { r: 110, g: 165, b: 255 },
+      name: 'JacenSoloGreen',
+      baseColor: { r: 20, g: 215, b: 60 },
+      clashColor: { r: 200, g: 255, b: 195 },
+      lockupColor: { r: 130, g: 240, b: 140 },
+      blastColor: { r: 100, g: 245, b: 110 },
       dragColor: { r: 255, g: 200, b: 100 },
       style: 'stable',
       ignition: 'standard',
@@ -448,8 +443,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'Darth Caedus\'s red lightsaber. Once Jacen Solo with a blue blade, now the Sith Lord whose fall echoes Anakin\'s — a deep arterial red reflecting his tragic descent.',
-    hiltNotes: 'Rebuilt from his Jedi hilt after his fall, with Sith modifications and a bled crystal. Described in the Legacy of the Force novels.',
+      'The Star Wars novels. Jacen Solo falls to the dark side and takes the name Darth Caedus. At first he keeps his green blade, later he builds this red one.',
     config: {
       name: 'DarthCaedus',
       baseColor: { r: 220, g: 0, b: 15 },
@@ -470,7 +464,7 @@ export const LEGENDS_PRESETS: Preset[] = [
   // ── Corran Horn ──
   {
     id: 'legends-corran-horn-silver',
-    name: 'Corran Horn (Silver/White)',
+    name: 'Corran Horn (Silver)',
     character: 'Corran Horn',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -478,8 +472,9 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'I, Jedi — Corran Horn\'s silver-white blade, hand-built from a hijacked speeder-bike throttle while he infiltrated Luke\'s academy as the Rogue Squadron pilot turned reluctant Jedi. The blade is near-white with a barely-warm tint, dual-phase capable, and pushes a faint rotoscope shimmer rather than a flat saturated color — a one-of-one signature among the New Jedi Order.',
-    hiltNotes: 'Constructed from a speeder bike throttle. Dual-phase: standard and extended reach.',
+      'The novel I, Jedi. The pilot from Rogue Squadron builds this lightsaber in secret, under cover among pirates. Its blade is silver.',
+    hiltNotes:
+      'Built from spare parts. The real one can grow longer, and its blade then turns purple.',
     config: {
       name: 'CorranHorn',
       baseColor: { r: 220, g: 225, b: 240 },
@@ -509,8 +504,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Exar Kun\'s blue lightsaber from his Jedi apprenticeship under Vodo-Siosk Baas. A vivid azure blade — wielded before his descent into Sith lore and the Great Sith War.',
-    hiltNotes: 'Standard Jedi hilt, before its later modification into the first known double-bladed saber.',
+      'The Tales of the Jedi comics. The blue blade of a proud young Jedi, trained by Master Vodo-Siosk Baas, before he turns to the Sith.',
     config: {
       name: 'ExarKunJedi',
       baseColor: { r: 30, g: 80, b: 255 },
@@ -529,10 +523,10 @@ export const LEGENDS_PRESETS: Preset[] = [
     },
   },
 
-  // ── Exar Kun (Sith - red double-bladed) ──
+  // ── Exar Kun (Sith - blue double-bladed) ──
   {
     id: 'legends-exar-kun-sith',
-    name: 'Exar Kun (Red - Sith Double-Bladed)',
+    name: 'Exar Kun (Blue - Double-Bladed)',
     character: 'Exar Kun',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -540,15 +534,16 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Exar Kun\'s red double-bladed lightsaber as Dark Lord of the Sith — the first known saberstaff in canon. A vivid, sinister crimson wielded by the Sith who nearly destroyed the Jedi 4,000 years before Yavin in the Great Sith War.',
-    hiltNotes: 'The original double-bladed lightsaber design, modified from a standard Jedi hilt using Sith knowledge.',
+      'The Tales of the Jedi comics. As a Sith Lord Exar Kun builds one of the first double-bladed lightsabers. Its blades stay blue.',
+    hiltNotes: 'Long hilt with a blade at each end.',
+    topologyNotes: 'Double-bladed. Use this design on both blades.',
     config: {
-      name: 'ExarKunSith',
-      baseColor: { r: 220, g: 10, b: 10 },
-      clashColor: { r: 255, g: 190, b: 140 },
-      lockupColor: { r: 245, g: 75, b: 40 },
-      blastColor: { r: 230, g: 55, b: 25 },
-      dragColor: { r: 255, g: 120, b: 0 },
+      name: 'ExarKunDoubleBladed',
+      baseColor: { r: 20, g: 70, b: 255 },
+      clashColor: { r: 190, g: 210, b: 255 },
+      lockupColor: { r: 120, g: 155, b: 255 },
+      blastColor: { r: 90, g: 140, b: 255 },
+      dragColor: { r: 255, g: 180, b: 80 },
       style: 'stable',
       ignition: 'center',
       retraction: 'center',
@@ -571,8 +566,8 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'Tales of the Jedi — Nomi Sunrider, the housewife who became Grand Master of the Jedi Order during the Great Sith War. A verdant Jedi green ignited from Andur Sunrider\'s inherited hilt after her husband\'s murder, the steady shimmer suiting a Battle Meditation savant who never wanted the saber she still picked up to defend her daughter.',
-    hiltNotes: 'Andur Sunrider\'s lightsaber, inherited after her husband\'s murder — Nomi reluctantly took it up to defend their daughter Vima. Tales of the Jedi comics.',
+      'The Tales of the Jedi comics. After her husband Andur is murdered, Nomi picks up his lightsaber to protect their daughter. She later leads the Jedi. A clear, steady green.',
+    hiltNotes: 'It belonged to her husband, Andur Sunrider.',
     config: {
       name: 'NomiSunrider',
       baseColor: { r: 0, g: 200, b: 30 },
@@ -590,10 +585,10 @@ export const LEGENDS_PRESETS: Preset[] = [
     },
   },
 
-  // ── Ulic Qel-Droma (Blue - Jedi era) ──
+  // ── Ulic Qel-Droma (Yellow-green - Jedi era) ── (id still says blue)
   {
     id: 'legends-ulic-qel-droma-blue',
-    name: 'Ulic Qel-Droma (Blue)',
+    name: 'Ulic Qel-Droma (Yellow-Green)',
     character: 'Ulic Qel-Droma',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -601,14 +596,13 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'Tales of the Jedi — Ulic Qel-Droma\'s pre-fall blue, the Jedi Knight and Krath infiltrator before Aleema Keto seduced him and Exar Kun chained him to the Sith. A bright Old-Republic cobalt with a fadeout retraction that hints at the man\'s slow disappearance into the dark before redemption.',
-    hiltNotes: 'Old-Republic-era Jedi hilt, ornate and ancestral — built during his apprenticeship under Arca Jeth. Tales of the Jedi comics.',
+      'The Tales of the Jedi comics. A brave young Jedi who tries to defeat the dark side from the inside and gets lost in it. A yellow-green blade.',
     config: {
-      name: 'UlicQelDroma',
-      baseColor: { r: 40, g: 100, b: 255 },
-      clashColor: { r: 200, g: 220, b: 255 },
-      lockupColor: { r: 140, g: 180, b: 255 },
-      blastColor: { r: 110, g: 160, b: 255 },
+      name: 'UlicQelDromaYellowGreen',
+      baseColor: { r: 150, g: 235, b: 30 },
+      clashColor: { r: 235, g: 255, b: 190 },
+      lockupColor: { r: 200, g: 245, b: 110 },
+      blastColor: { r: 190, g: 255, b: 90 },
       dragColor: { r: 255, g: 200, b: 100 },
       style: 'stable',
       ignition: 'standard',
@@ -631,8 +625,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'Ulic Qel-Droma\'s red lightsaber during his tenure as Exar Kun\'s Sith apprentice. A deep, mournful crimson wielded before his redemption — the tragic weapon of the Fallen Jedi.',
-    hiltNotes: 'Same Jedi-era hilt rebled with a Sith crystal during the Krath War. Tales of the Jedi: The Sith War comics.',
+      'The Tales of the Jedi comics. Ulic as the apprentice of Exar Kun in the war against the Jedi. The red blade is our own idea for this time.',
     config: {
       name: 'UlicQelDromaSith',
       baseColor: { r: 210, g: 10, b: 10 },
@@ -661,8 +654,8 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Path of Destruction — Darth Bane, the architect of the Rule of Two and the orbalisk-armored Sith Lord who hid his order in the shadows for a thousand years. A deep menacing crimson run through the unstable style with audible flicker, evoking the rage-fueled combat that defined the Bane trilogy before the orbalisks finally ate him alive.',
-    hiltNotes: 'Curved hilt design. Bane later encased himself in orbalisks that served as living armor.',
+      'The Darth Bane novels. The Sith Lord who made the rule that there are only two Sith, a master and an apprentice. A deep red. The flicker is our own touch.',
+    hiltNotes: 'A curved hilt.',
     config: {
       name: 'DarthBane',
       baseColor: { r: 200, g: 0, b: 0 },
@@ -694,8 +687,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Darth Plagueis\'s red lightsaber. The Wise — Sidious\'s master who could manipulate midi-chlorians to create life. The slow pulse evokes the life-giving, life-taking rhythm of his forbidden art.',
-    hiltNotes: 'Elegant Muun-proportioned hilt.',
+      'The novel Darth Plagueis. The master of Darth Sidious, who tried to beat death itself. The slow pulse, like breathing, is our own touch.',
     config: {
       name: 'DarthPlagueis',
       baseColor: { r: 170, g: 0, b: 10 },
@@ -728,8 +720,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'Star Wars: Legacy — Darth Talon, the Twi\'lek Hand of Darth Krayt and one of his deadliest hunters more than a century after the Battle of Endor. A fierce, vivid scarlet over a slim One Sith hilt, the wipe ignition snapping out fast enough to match her Vaapad-trained acrobatic combat.',
-    hiltNotes: 'Slim, ornate One Sith hilt with curved emitter and dark-metal grip — built during her training under Darth Krayt. Star Wars: Legacy comics.',
+      'The Legacy comics. A Twi\'lek Sith covered in tattoos, who serves Darth Krayt. A bright red that starts fast.',
     config: {
       name: 'DarthTalon',
       baseColor: { r: 255, g: 15, b: 10 },
@@ -758,8 +749,9 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Star Wars: Legacy — Darth Krayt, once A\'Sharad Hett the Tusken Jedi Master, now the immortal Yuuzhan-Vong-corrupted founder of the One Sith Empire that toppled the Fels. A deep crimson burning across dual Vong-coral hilts, the fracture ignition and dissolve retraction evoking the unstable Vongspawn flesh keeping him alive.',
-    hiltNotes: 'Dual lightsabers, coral-encrusted Yuuzhan Vong-influenced hilts.',
+      'The Legacy comics. Once the Jedi A\'Sharad Hett, now the leader of a new Sith Order. He fights with two red lightsabers.',
+    hiltNotes: 'Two single lightsabers.',
+    topologyNotes: 'Two lightsabers. Use this design on both.',
     config: {
       name: 'DarthKrayt',
       baseColor: { r: 210, g: 5, b: 0 },
@@ -789,8 +781,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'Star Wars: Legacy — Cade Skywalker, the bounty-hunter great-great-grandson of Luke who buried his name and his lightsaber after his father\'s murder. A rough-edged blue with a sharp spark ignition, the slightly darker tone reflecting the years Cade spent hiding from the Skywalker legacy before reclaiming it against Krayt\'s Sith.',
-    hiltNotes: 'Skywalker-family hilt, weathered and unkempt from years of bounty-hunting before Cade reclaimed his Jedi heritage. Star Wars: Legacy comics.',
+      'The Legacy comics. A descendant of Luke who turned his back on the Jedi and became a bounty hunter. This blue is our own pick for him.',
     config: {
       name: 'CadeSkywalker',
       baseColor: { r: 30, g: 90, b: 255 },
@@ -811,7 +802,7 @@ export const LEGENDS_PRESETS: Preset[] = [
   // ── Maris Brood ──
   {
     id: 'legends-maris-brood-red',
-    name: 'Maris Brood (Red - Tonfa)',
+    name: 'Maris Brood (Red)',
     character: 'Maris Brood',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -819,8 +810,9 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'The Force Unleashed — Maris Brood, Shaak Ti\'s Zabrak Padawan who survived the Jedi Purge only to fall to Felucia\'s feral wilds. Paired tonfa-grip shoto blades in fierce scarlet, the wipe ignition snapping out fast enough to suit her acrobatic claw-and-strike combat against Starkiller.',
-    hiltNotes: 'Paired tonfa-grip lightsabers with perpendicular handles.',
+      'The Force Unleashed. The Zabrak apprentice of Shaak Ti, who gives in to the dark side on Felucia. She fights with two short red blades.',
+    hiltNotes: 'Two short lightsabers with a grip on the side, held like batons.',
+    topologyNotes: 'Two lightsabers. Use this design on both.',
     config: {
       name: 'MarisBrood',
       baseColor: { r: 240, g: 10, b: 20 },
@@ -849,8 +841,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'General Rahm Kota\'s green lightsaber. The grizzled Clone Wars veteran and militia leader — a weathered, battle-hardened emerald blade.',
-    hiltNotes: 'Katana-inspired hilt with wrapped grip.',
+      'The Force Unleashed. A Jedi general who trusted his own soldiers instead of the clones. Starkiller blinds him, and he later helps him. A dark green.',
     config: {
       name: 'RahmKota',
       baseColor: { r: 10, g: 190, b: 35 },
@@ -871,7 +862,7 @@ export const LEGENDS_PRESETS: Preset[] = [
   // ── PROXY ──
   {
     id: 'legends-proxy-prism',
-    name: 'PROXY (Variable - Prism)',
+    name: 'PROXY (Rainbow)',
     character: 'PROXY',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -879,8 +870,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'PROXY\'s holographic lightsaber — constantly shifting color and form as the droid mimics various Jedi and Sith combatants.',
-    hiltNotes: 'Holographic projection, changes to match whatever combatant PROXY is imitating.',
+      'The Force Unleashed. The training droid of Starkiller uses holograms to look like other fighters. This blade runs through all colors, which is our own idea.',
     config: {
       name: 'PROXY',
       baseColor: { r: 100, g: 200, b: 255 },
@@ -912,8 +902,8 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Darth Traya\'s purple lightsaber — or rather, lightsabers, as she wielded three simultaneously through the Force. The archetypal grey character of Legends, teaching her student to question both Jedi and Sith dogma.',
-    hiltNotes: 'Three lightsabers controlled telekinetically.',
+      'Knights of the Old Republic II. The old teacher Kreia is also the Sith Lord Darth Traya. At the end three purple lightsabers float around her and fight for her.',
+    hiltNotes: 'Three lightsabers, moved by the Force alone.',
     config: {
       name: 'DarthTraya',
       baseColor: { r: 120, g: 40, b: 180 },
@@ -921,7 +911,7 @@ export const LEGENDS_PRESETS: Preset[] = [
       lockupColor: { r: 160, g: 90, b: 210 },
       blastColor: { r: 150, g: 70, b: 200 },
       dragColor: { r: 255, g: 180, b: 80 },
-      style: 'aurora',
+      style: 'stable',
       ignition: 'drip-up',
       retraction: 'unravel',
       ignitionMs: 400,
@@ -946,8 +936,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'Visas Marr\'s red lightsaber. The blind Miraluka Sith assassin bound to Darth Nihilus — wielded for most of her career before finding redemption through the Jedi Exile.',
-    hiltNotes: 'Standard Sith hilt, later swapped for a Jedi crystal if redeemed.',
+      'Knights of the Old Republic II. A Miraluka who sees only through the Force. She serves Darth Nihilus until the Exile defeats her. A dark, steady red.',
     config: {
       name: 'VisasMarr',
       baseColor: { r: 200, g: 0, b: 15 },
@@ -976,8 +965,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'Visas Marr\'s blue lightsaber after her redemption through the Jedi Exile. The blind Miraluka refitted her hilt with a Jedi crystal, symbolizing the light she never physically saw but always sensed.',
-    hiltNotes: 'Reconstructed hilt with Jedi crystal after her redemption.',
+      'Knights of the Old Republic II. Visas Marr after she leaves Darth Nihilus and joins the Exile. In the game you can change her blade. This blue one is our pick.',
     config: {
       name: 'VisasMarrRedeemed',
       baseColor: { r: 30, g: 110, b: 255 },
@@ -1006,8 +994,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'The Sith Emperor who lived for over a thousand years. A blade of ancient, terrifying power — deep blood-red, wielded by the consumer of worlds.',
-    hiltNotes: 'Ancient Sith hilt of pre-Republic design, maintained for over a millennium across his many host bodies. SWTOR / The Old Republic novels.',
+      'The Old Republic. The Sith Emperor lives for more than a thousand years by taking over new bodies. He fights with the Force. This dark red blade is our own idea.',
     config: {
       name: 'DarthVitiate',
       baseColor: { r: 180, g: 0, b: 0 },
@@ -1037,8 +1024,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Darth Malgus\'s red lightsaber. The cybernetic Sith Lord of the SWTOR era — wielder of the deep crimson blade that sacked the Jedi Temple on Coruscant.',
-    hiltNotes: 'Imposing Sith-era hilt, matched to his heavy armored physique.',
+      'The Old Republic. The Sith Lord with the breathing mask who leads the attack on the Jedi Temple on Coruscant. A strong, steady red.',
     config: {
       name: 'DarthMalgus',
       baseColor: { r: 220, g: 5, b: 10 },
@@ -1061,10 +1047,10 @@ export const LEGENDS_PRESETS: Preset[] = [
   // BANTAM ERA / NEW JEDI ORDER NOVELS
   // ═══════════════════════════════════════════════════════════════════
 
-  // ── Anakin Solo (Sword of the Jedi era) ──
+  // ── Anakin Solo ──
   {
     id: 'legends-anakin-solo-blue',
-    name: 'Anakin Solo (New Jedi Order)',
+    name: 'Anakin Solo',
     character: 'Anakin Solo',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -1072,13 +1058,13 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Han and Leia\'s youngest, named for his grandfather. A bright Jedi blue with quick ignition reflecting his prodigious raw talent. Killed at Myrkr in the Yuuzhan Vong war — a generation\'s loss.',
-    hiltNotes: 'Skywalker-lineage hilt with embedded chrysopaz crystal — built by Anakin during his time as Luke\'s apprentice.',
+      'The Star Wars novels. The youngest child of Han and Leia, named after his grandfather. He dies as a hero in the war against the Yuuzhan Vong. His blade is violet.',
+    hiltNotes: 'He repairs it with a living crystal that he took from the enemy.',
     config: {
       name: 'AnakinSolo',
-      baseColor: { r: 30, g: 130, b: 245 },
-      clashColor: { r: 230, g: 240, b: 255 },
-      lockupColor: { r: 150, g: 200, b: 255 },
+      baseColor: { r: 150, g: 45, b: 255 },
+      clashColor: { r: 230, g: 215, b: 255 },
+      lockupColor: { r: 185, g: 110, b: 255 },
       blastColor: { r: 255, g: 255, b: 255 },
       style: 'stable',
       ignition: 'standard',
@@ -1102,8 +1088,8 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Luke and Mara Jade\'s son. The Skywalker line continued through Legacy of the Force and the Fate of the Jedi novels. A clean Jedi blue with steady measured shimmer reflecting his thoughtful, watchful temperament.',
-    hiltNotes: 'A streamlined Skywalker-pattern hilt; built under his father\'s instruction.',
+      'The Star Wars novels. The son of Luke and Mara Jade, who grows up in a time of war between Jedi and Sith. A clear, steady blue.',
+    hiltNotes: 'Modeled on his father\'s.',
     config: {
       name: 'BenSkywalker',
       baseColor: { r: 25, g: 115, b: 240 },
@@ -1132,8 +1118,8 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Hapan princess and Jedi Knight, eventually Queen Mother of the Hapes Consortium. Her unique turquoise blade is focused through a rancor tooth instead of a kyber crystal — a Dathomiri spiritual choice. The tooth\'s flaw cost her an arm during a training accident with Jacen Solo.',
-    hiltNotes: 'Single-handed grip rebuilt after her left arm was lost when the rancor-tooth focuser cracked mid-spar with Jacen. Hapan royal accents along the pommel.',
+      'The Young Jedi Knights novels. A princess of Hapes and a warrior of Dathomir. She lost an arm when her first lightsaber failed. This is her second, a turquoise one.',
+    hiltNotes: 'The hilt is carved from the tooth of a rancor.',
     config: {
       name: 'TenelKa',
       baseColor: { r: 50, g: 200, b: 220 },
@@ -1154,7 +1140,7 @@ export const LEGENDS_PRESETS: Preset[] = [
   // ── Lowbacca ──
   {
     id: 'legends-lowbacca-bronze',
-    name: 'Lowbacca (Wookiee Jedi)',
+    name: 'Lowbacca (Bronze)',
     character: 'Lowbacca',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -1162,8 +1148,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Chewbacca\'s nephew and a member of Luke\'s academy. A rare Wookiee Jedi who built a single-bladed saber with a rich amber-bronze crystal — the warm earth-tones of Kashyyyk distilled into a blade.',
-    hiltNotes: 'Wookiee-sized hilt forged from Kashyyyk metals; bandolier mount for hands-free carry. Often paired with his miniature droid Em Teedee.',
+      'The Young Jedi Knights novels. Chewbacca\'s nephew learns to be a Jedi at Luke\'s academy. His blade has a rare bronze color and starts slowly.',
     config: {
       name: 'Lowbacca',
       baseColor: { r: 230, g: 150, b: 50 },
@@ -1192,8 +1177,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Insane clone of Jedi Master Jorus C\'baoth, ally to Grand Admiral Thrawn during the Heir to the Empire trilogy. A corrupted forest-green blade with high shimmer — the Jedi color worn over a fractured mind. Light-side affiliation by lineage but his actions were Sith-aligned.',
-    hiltNotes: 'A pre-Empire Jedi Master\'s hilt, dented and worn from his decades on Wayland.',
+      'The Thrawn novels. The mad clone of a Jedi Master, who works with Grand Admiral Thrawn. He fights with the Force. This restless green blade is our own idea.',
     config: {
       name: 'JoruusCbaoth',
       baseColor: { r: 0, g: 230, b: 50 },
@@ -1223,8 +1207,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Fosh Jedi who served the Old Republic, taught Jacen Solo unconventional Force philosophy, and may have been Sith all along. A vibrant gold-yellow blade with warm shimmer — the color of someone who walked between light and dark for centuries.',
-    hiltNotes: 'Slim ancient hilt with avian-feathered grip; predates the Clone Wars by decades.',
+      'The New Jedi Order novels. A Jedi who looks a bit like a bird and teaches Jacen Solo in her own hard way. The golden yellow is our own pick.',
     config: {
       name: 'Vergere',
       baseColor: { r: 255, g: 210, b: 0 },
@@ -1257,14 +1240,13 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'The grouchy hermit Jedi from Kashyyyk who joined Revan\'s party in KOTOR. A muted older-Jedi blue with steady, unhurried ignition — the blade of someone who has stopped trying to prove anything.',
-    hiltNotes: 'Old Republic Jedi hilt, worn pommel, hand-wrapped grip showing decades of use.',
+      'Knights of the Old Republic. The old Jedi who has lived alone in the forests of Kashyyyk for years and says what he thinks. A calm green.',
     config: {
       name: 'JoleeBindo',
-      baseColor: { r: 50, g: 120, b: 220 },
-      clashColor: { r: 220, g: 235, b: 255 },
-      lockupColor: { r: 160, g: 200, b: 250 },
-      blastColor: { r: 240, g: 250, b: 255 },
+      baseColor: { r: 30, g: 205, b: 60 },
+      clashColor: { r: 200, g: 255, b: 195 },
+      lockupColor: { r: 130, g: 240, b: 140 },
+      blastColor: { r: 100, g: 245, b: 110 },
       style: 'stable',
       ignition: 'standard',
       retraction: 'standard',
@@ -1287,8 +1269,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'The Cathar Jedi Padawan in Revan\'s KOTOR party. Cyan-blue blade reflecting her blue kyber crystal — earned after rejecting the dark side temptation on Dantooine.',
-    hiltNotes: 'Slim hilt sized for Cathar grip; integrated crystal-window viewport along the throat.',
+      'Knights of the Old Republic. The Cathar Jedi who gives in to her anger and comes back from it. In the game you can change her blade. This cyan one is our pick.',
     config: {
       name: 'Juhani',
       baseColor: { r: 0, g: 200, b: 240 },
@@ -1317,14 +1298,14 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'The dogmatic Jedi historian from KOTOR 2 who isolates herself on Telos with the Holocron Vault. A muted violet — the color of someone whose connection to the living Force has gone cold and brittle, matching her in-game Vault collection.',
-    hiltNotes: 'Long ornate hilt with antique Jedi heraldry; collected from the Vault rather than personally crafted.',
+      'Knights of the Old Republic II. The Jedi historian who hides on Telos. She kept the lightsaber that the Council took from the Exile, and she fights with it. Ours is cyan.',
+    hiltNotes: 'The Exile\'s old lightsaber.',
     config: {
       name: 'Atris',
-      baseColor: { r: 138, g: 43, b: 226 },
-      clashColor: { r: 220, g: 200, b: 255 },
-      lockupColor: { r: 180, g: 130, b: 240 },
-      blastColor: { r: 200, g: 160, b: 250 },
+      baseColor: { r: 0, g: 190, b: 245 },
+      clashColor: { r: 215, g: 245, b: 255 },
+      lockupColor: { r: 130, g: 220, b: 255 },
+      blastColor: { r: 170, g: 235, b: 255 },
       style: 'stable',
       ignition: 'standard',
       retraction: 'fadeout',
@@ -1351,8 +1332,9 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Grand Master of the Jedi Order during the SWTOR era. Descendant of Bastila Shan and Revan. A clean Jedi blue with a quiet authority — the leader of a Jedi Order that survived the Sith Empire\'s return.',
-    hiltNotes: 'A long, elegant hilt of Mandalorian-influenced design — Satele\'s mother trained her with the heritage of the Mandalorian Wars.',
+      'The Old Republic. The Grand Master of the Jedi, a descendant of Bastila Shan and Revan. She fights with a blue double-bladed lightsaber.',
+    hiltNotes: 'Long hilt with a blade at each end.',
+    topologyNotes: 'Double-bladed. Use this design on both blades.',
     config: {
       name: 'SateleShan',
       baseColor: { r: 30, g: 130, b: 250 },
@@ -1381,8 +1363,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'SWTOR Sith Lord, member of the Empire\'s Sith Intelligence and (eventually) ally of the Outlander. A controlled, deep red — Lana favors precision over spectacle. The Sith who would rather negotiate than destroy.',
-    hiltNotes: 'Polished gold-and-black Sith hilt; engraved reliefs of Korriban tomb statuary along the throat.',
+      'The Old Republic. A Sith Lord who prefers a clear head to blind rage and becomes a close ally of the player. The flicker is our own touch.',
     config: {
       name: 'LanaBeniko',
       baseColor: { r: 220, g: 5, b: 15 },
@@ -1411,8 +1392,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'SWTOR Jedi Knight\'s primary companion, secret Child of the Emperor. A bright Jedi blue with quick energetic ignition matching her impulsive Knight-class temperament.',
-    hiltNotes: 'Standard SWTOR-era Jedi Knight hilt with Padawan-engraved Pyrian wave crystal.',
+      'The Old Republic. The young Jedi who travels with the Jedi Knight and hides where she comes from. In the game you choose her color. This blue is our pick.',
     config: {
       name: 'KiraCarsen',
       baseColor: { r: 40, g: 140, b: 250 },
@@ -1441,8 +1421,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Member of the Dark Council in SWTOR, eventual leader of the Sith Empire who unites with the Republic against Vitiate. A heavy, warm crimson — Marr\'s lightsaber carries the weight of millennia of Sith tradition without the volatility of younger Lords.',
-    hiltNotes: 'Massive armored hilt of black duranium and tempered red glass; Marr\'s helmet visible reflected in the saber\'s polished crossguard.',
+      'The Old Republic. A masked Sith Lord on the Dark Council, who joins forces with old enemies when the Emperor becomes a danger to all. The flicker is our own touch.',
     config: {
       name: 'DarthMarr',
       baseColor: { r: 220, g: 0, b: 10 },
@@ -1472,8 +1451,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Sith Warrior class storyline antagonist in SWTOR. A heavy, bloodthirsty red — Baras is the manipulator who outlived smarter Sith because he never trusted anyone, including himself.',
-    hiltNotes: 'Massive armored hilt with corpulent grip; engraved with Sith heraldry from his stint on the Dark Council.',
+      'The Old Republic. The teacher of the Sith Warrior, a schemer who betrays his own student to gain power. A bright red. The flicker is our own touch.',
     config: {
       name: 'DarthBaras',
       baseColor: { r: 230, g: 5, b: 5 },
@@ -1507,9 +1485,9 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Bane\'s apprentice, the second Sith Lord of the Banite Rule of Two. Wields a double-bladed lightsaber inherited from her early Jedi-Padawan training. A vivid blood-red with the patient instability of a Sith who spent years learning before striking.',
-    hiltNotes: 'Saberstaff hilt — rebuilt from a Jedi double-blade design she trained on as a Padawan, repurposed after her fall to the Sith.',
-    topologyNotes: 'Double-bladed staff configuration.',
+      'The Darth Bane novels. Bane\'s apprentice, whom he finds as a child on Ruusan. She builds a double-bladed lightsaber. A bright red. The flicker is our own touch.',
+    hiltNotes: 'Long hilt with a blade at each end.',
+    topologyNotes: 'Double-bladed. Use this design on both blades.',
     config: {
       name: 'DarthZannah',
       baseColor: { r: 240, g: 5, b: 10 },
@@ -1531,10 +1509,10 @@ export const LEGENDS_PRESETS: Preset[] = [
   // FORCE UNLEASHED ADDITIONAL
   // ═══════════════════════════════════════════════════════════════════
 
-  // ── Kazdan Paratus (Junk Jedi) ──
+  // ── Kazdan Paratus ──
   {
     id: 'legends-kazdan-paratus-blue',
-    name: 'Kazdan Paratus (Junk Jedi)',
+    name: 'Kazdan Paratus',
     character: 'Kazdan Paratus',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -1542,8 +1520,8 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'The deranged Aleena Jedi Master who rebuilt the Jedi Temple in scrap on Raxus Prime. Battles Starkiller in The Force Unleashed. A bright Jedi blue, but with the uneasy shimmer of someone whose Force connection broke alongside his sanity.',
-    hiltNotes: 'A Frankenstein hilt assembled from junkyard parts after Order 66; the original was lost on Coruscant.',
+      'The Force Unleashed. A Jedi Master who lost his mind and rebuilt the Jedi Temple out of scrap on Raxus Prime. A blue blade that starts in jerks and never settles.',
+    hiltNotes: 'A lightsaber pike, a short blade on a long pole.',
     config: {
       name: 'KazdanParatus',
       baseColor: { r: 30, g: 140, b: 255 },
@@ -1569,7 +1547,7 @@ export const LEGENDS_PRESETS: Preset[] = [
   // ── Jerec ──
   {
     id: 'legends-jerec-red',
-    name: 'Jerec (Blind Dark Jedi)',
+    name: 'Jerec (Dark Jedi)',
     character: 'Jerec',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -1577,8 +1555,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'The blind Miraluka Dark Jedi from Jedi Knight: Dark Forces 2. Hunted Kyle Katarn for the Valley of the Jedi\'s power. A volatile crimson blade with frequent flicker — the unsteady gait of a man ruling by ambition rather than wisdom.',
-    hiltNotes: 'Imperial Inquisitor-style hilt with a chrome activation collar; Jerec wields it through Force-sight rather than visual aim.',
+      'Dark Forces II. The blind Dark Jedi who races Kyle Katarn to the Valley of the Jedi. The restless red is our own take.',
     config: {
       name: 'Jerec',
       baseColor: { r: 240, g: 5, b: 15 },
@@ -1608,14 +1585,14 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Chistori Reborn warlord from Jedi Outcast — Dark Jedi sentenced for Padawan-killing, escaped Jedi prison, came back with an army. A toxic green blade — corrupted Jedi green now bled through with Sith intent.',
-    hiltNotes: 'A salvaged Jedi-era hilt with Reborn-faction modifications; Desann was a Jedi student before his fall.',
+      'Jedi Outcast. A former student of Luke who leads an army of Dark Jedi called the Reborn. A red blade. The flicker is our own touch.',
+    hiltNotes: 'Large and heavy, like its owner.',
     config: {
-      name: 'Desann',
-      baseColor: { r: 30, g: 230, b: 80 },
-      clashColor: { r: 200, g: 255, b: 200 },
-      lockupColor: { r: 130, g: 250, b: 130 },
-      blastColor: { r: 200, g: 255, b: 200 },
+      name: 'DesannRed',
+      baseColor: { r: 235, g: 10, b: 10 },
+      clashColor: { r: 255, g: 205, b: 170 },
+      lockupColor: { r: 255, g: 85, b: 50 },
+      blastColor: { r: 255, g: 100, b: 70 },
       style: 'unstable',
       ignition: 'spark',
       retraction: 'fadeout',
@@ -1639,8 +1616,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'Female Reborn-cult Sith from Jedi Academy — apprentice to Desann and later cult leader hunting the Scepter of Ragnos. Crimson red with quick, agile flicker reflecting her duelist combat style.',
-    hiltNotes: 'A slender hilt rebuilt during her cult-leader era with Sith-glyph etching.',
+      'Jedi Outcast and Jedi Academy. Desann\'s apprentice, who later leads a cult that wants to bring an old Sith Lord back. A bright red. The flicker is our own touch.',
     config: {
       name: 'TavionAxmis',
       baseColor: { r: 235, g: 10, b: 15 },
@@ -1673,8 +1649,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Plagueis\'s Master, a Bith Sith Lord from the Plagueis novel. Crimson with the cool, calculated stability of a scientist-Sith — Tenebrous saw the Force as an equation to solve, not a passion to embrace.',
-    hiltNotes: 'A precision-engineered hilt of polished durasteel and lab-glass viewport — built more like a scientific instrument than a weapon.',
+      'The novel Darth Plagueis. The Bith who trained Plagueis and thought of the Force as a science. A cool, even red.',
     config: {
       name: 'DarthTenebrous',
       baseColor: { r: 220, g: 5, b: 5 },
@@ -1703,8 +1678,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'General of the Army of Light during the New Sith Wars; the Jedi who defeated Lord Kaan\'s Brotherhood at the Seventh Battle of Ruusan. A deep, commanding Jedi blue — the color of a thousand-year war\'s end.',
-    hiltNotes: 'Old-Republic-era Jedi General hilt; ornate quillon-style guards rare for the period.',
+      'The Darth Bane novels. The Jedi general who leads the Army of Light against the Sith on Ruusan and dies there. The deep blue is our own pick.',
     config: {
       name: 'LordHoth',
       baseColor: { r: 0, g: 100, b: 240 },
@@ -1729,7 +1703,7 @@ export const LEGENDS_PRESETS: Preset[] = [
   // ── Lumiya ──
   {
     id: 'legends-lumiya-red-lightwhip',
-    name: 'Lumiya (Sith Lightwhip)',
+    name: 'Lumiya (Lightwhip)',
     character: 'Lumiya',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -1737,14 +1711,14 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Shira Brie / Lumiya, Marvel-era Star Wars comics Sith and Vader\'s secret apprentice. Wields a flexible lightwhip — represented here as a single-blade with high shimmer to evoke the whip\'s coiling motion (true lightwhip topology is post-launch engine work).',
-    hiltNotes: 'Sith-Marvel-era hilt with multiple flexible filament emitters; the whip extends and coils on activation.',
+      'The Star Wars comics from the 1980s. A Sith who fights Luke with a whip of light. This is a normal blade in the yellow of her whip. The flicker is our own touch.',
+    hiltNotes: 'A lightwhip with several strands.',
     config: {
-      name: 'Lumiya',
-      baseColor: { r: 230, g: 5, b: 15 },
-      clashColor: { r: 255, g: 200, b: 170 },
-      lockupColor: { r: 255, g: 80, b: 50 },
-      blastColor: { r: 255, g: 100, b: 70 },
+      name: 'LumiyaYellow',
+      baseColor: { r: 255, g: 205, b: 20 },
+      clashColor: { r: 255, g: 250, b: 205 },
+      lockupColor: { r: 255, g: 230, b: 110 },
+      blastColor: { r: 255, g: 240, b: 160 },
       style: 'unstable',
       ignition: 'spark',
       retraction: 'fadeout',
@@ -1772,8 +1746,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'The Jedi Exile\'s roguish pilot companion in KOTOR II. A former Sith assassin trained to resist Force techniques, Atton constructs a yellow-green blade late in his journey — the color of a reluctant convert who never fully trusted the Force.',
-    hiltNotes: 'Improvised hilt built from salvaged parts aboard the Ebon Hawk; functional over elegant.',
+      'Knights of the Old Republic II. The pilot of the Ebon Hawk used to hunt Jedi and can become one himself. In the game you choose his color. This yellow-green is our pick.',
     config: {
       name: 'AttonRand',
       baseColor: { r: 180, g: 230, b: 30 },
@@ -1795,7 +1768,7 @@ export const LEGENDS_PRESETS: Preset[] = [
   // ── Arcann ──
   {
     id: 'legends-arcann-gold',
-    name: 'Arcann (Gold-White)',
+    name: 'Arcann (Yellow)',
     character: 'Arcann',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -1803,16 +1776,15 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Prince of the Eternal Empire in SWTOR, son of Valkorion. Arcann\'s golden-white blade reflects the Zakuulan tradition — neither Jedi nor Sith, but something older and more regal. His arc spans patricide, tyranny, and eventual redemption.',
-    hiltNotes: 'Zakuulan royal lightsaber pike with ornate gold inlay; wielded one-handed after losing his left arm.',
+      'The Old Republic. A prince of the Eternal Empire who kills his twin brother in anger and takes the throne from his father. A golden yellow blade.',
     config: {
       name: 'Arcann',
-      baseColor: { r: 255, g: 230, b: 130 },
-      clashColor: { r: 255, g: 255, b: 220 },
-      lockupColor: { r: 255, g: 240, b: 170 },
-      blastColor: { r: 255, g: 250, b: 200 },
+      baseColor: { r: 255, g: 205, b: 30 },
+      clashColor: { r: 255, g: 250, b: 205 },
+      lockupColor: { r: 255, g: 230, b: 110 },
+      blastColor: { r: 255, g: 240, b: 160 },
       dragColor: { r: 255, g: 200, b: 60 },
-      style: 'prism',
+      style: 'stable',
       ignition: 'wipe',
       retraction: 'standard',
       ignitionMs: 300,
@@ -1827,7 +1799,7 @@ export const LEGENDS_PRESETS: Preset[] = [
   // ── Vaylin ──
   {
     id: 'legends-vaylin-yellow',
-    name: 'Vaylin (Amber)',
+    name: 'Vaylin (Yellow)',
     character: 'Vaylin',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -1835,11 +1807,10 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'High Justice of the Eternal Empire, Arcann\'s sister and Valkorion\'s most powerful child. Vaylin\'s amber lightsaber pike crackles with barely contained rage — her immense Force power was shackled by conditioning on Nathema, and the blade mirrors that volatility.',
-    hiltNotes: 'Zakuulan lightsaber pike, shorter and more aggressive than Arcann\'s; scarred from battlefield use.',
+      'The Old Republic. Arcann\'s sister, stronger in the Force than her brothers and full of rage. Her yellow lightsaber was a gift from her father. The flicker is our own touch.',
     config: {
       name: 'Vaylin',
-      baseColor: { r: 255, g: 190, b: 30 },
+      baseColor: { r: 255, g: 210, b: 0 },
       clashColor: { r: 255, g: 255, b: 200 },
       lockupColor: { r: 255, g: 220, b: 100 },
       blastColor: { r: 255, g: 240, b: 130 },
@@ -1859,7 +1830,7 @@ export const LEGENDS_PRESETS: Preset[] = [
   // ── Lord Scourge ──
   {
     id: 'legends-lord-scourge-red',
-    name: 'Lord Scourge (Crimson)',
+    name: 'Lord Scourge (Red)',
     character: 'Lord Scourge',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -1867,8 +1838,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'The Emperor\'s Wrath in SWTOR, a Sith Pureblood who served Vitiate for three centuries before betraying him to aid the Jedi Knight. His deep crimson blade carries the weight of immortality — granted by the Emperor, it preserved Scourge but stripped him of all feeling.',
-    hiltNotes: 'Ancient Sith hilt of Pureblood design, maintained across centuries of service to the Emperor.',
+      'The Old Republic. The Emperor made him immortal, but took all his feelings. After three hundred years he joins the Jedi. A dark, steady red.',
     config: {
       name: 'LordScourge',
       baseColor: { r: 200, g: 0, b: 20 },
@@ -1890,7 +1860,7 @@ export const LEGENDS_PRESETS: Preset[] = [
   // ── Darth Jadus ──
   {
     id: 'legends-darth-jadus-red',
-    name: 'Darth Jadus (Blood Red)',
+    name: 'Darth Jadus (Dark Red)',
     character: 'Darth Jadus',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -1898,8 +1868,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Dark Council member and primary antagonist of the SWTOR Imperial Agent storyline. Considered second only to the Emperor in power, Jadus is the masked phantom of Sith Intelligence. His blade is a controlled, almost elegant crimson — terrifying precisely because of how calm he is while wielding it.',
-    hiltNotes: 'Minimalist dark-metal hilt; Jadus values function over Sith ornamentation.',
+      'The Old Republic. The masked Sith Lord behind the plot in the story of the Imperial Agent. A dark, steady red is our own pick for him.',
     config: {
       name: 'DarthJadus',
       baseColor: { r: 190, g: 0, b: 10 },
@@ -1907,7 +1876,7 @@ export const LEGENDS_PRESETS: Preset[] = [
       lockupColor: { r: 230, g: 50, b: 30 },
       blastColor: { r: 210, g: 30, b: 10 },
       dragColor: { r: 255, g: 110, b: 0 },
-      style: 'plasma',
+      style: 'stable',
       ignition: 'standard',
       retraction: 'fadeout',
       ignitionMs: 300,
@@ -1921,7 +1890,7 @@ export const LEGENDS_PRESETS: Preset[] = [
   // ── Nadia Grell ──
   {
     id: 'legends-nadia-grell-green',
-    name: 'Nadia Grell (Emerald)',
+    name: 'Nadia Grell (Green)',
     character: 'Nadia Grell',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -1929,8 +1898,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'SWTOR Jedi Consular\'s final companion and Padawan, daughter of Senator Tobas Grell of Sarkhai. Nadia is raw Force potential barely tempered by training — her emerald blade pulses with untamed energy that the Consular helps her channel.',
-    hiltNotes: 'Standard SWTOR-era Jedi hilt; Nadia built hers under the Consular\'s guidance on Tython.',
+      'The Old Republic. A senator\'s daughter with a strong gift for the Force, who becomes the Padawan of the Jedi Consular. The pulsing green is our own pick.',
     config: {
       name: 'NadiaGrell',
       baseColor: { r: 30, g: 200, b: 50 },
@@ -1960,8 +1928,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Arcann\'s twin brother and fellow prince of the Eternal Empire, killed by Arcann in a rage during the SWTOR "Sacrifice" cinematic. Thexan\'s golden blade is identical to his brother\'s — the tragedy is that they were mirror images until jealousy shattered the pair.',
-    hiltNotes: 'Zakuulan royal lightsaber pike, twin to Arcann\'s; recovered after Thexan\'s death.',
+      'The Old Republic. Arcann\'s twin brother, who dies by Arcann\'s hand when he protects their father. We gave him a golden blade like his brother\'s.',
     config: {
       name: 'Thexan',
       baseColor: { r: 255, g: 220, b: 100 },
@@ -1983,7 +1950,7 @@ export const LEGENDS_PRESETS: Preset[] = [
   // ── Empress Acina ──
   {
     id: 'legends-empress-acina-red',
-    name: 'Empress Acina (Sith Red)',
+    name: 'Empress Acina (Red)',
     character: 'Empress Acina',
     era: 'expanded-universe',
     continuity: 'legends',
@@ -1991,8 +1958,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Self-proclaimed Sith Empress after the fall of the Eternal Empire in SWTOR. Acina survived the Dark Council purges through cunning rather than raw power. Her blade is a refined, imperial red — the color of someone who clawed her way to the throne over the corpses of more powerful Sith.',
-    hiltNotes: 'Ornate imperial hilt with Sith Empire insignia; befitting her claimed station as Empress.',
+      'The Old Republic. A member of the Dark Council who takes the empty throne of the Sith Empire after its defeat by the Eternal Empire. A dark, steady red.',
     config: {
       name: 'EmpressAcina',
       baseColor: { r: 210, g: 10, b: 20 },
@@ -2022,8 +1988,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'SWTOR Sith Warrior companion, a former Jedi Padawan with the unique ability to see the true nature of any Force user. Turned to the dark side, Jaesa embraces the Sith path with zealous abandon — her red blade burns with a convert\'s fervor that unsettles even her master.',
-    hiltNotes: 'Rebuilt from her Jedi hilt with Sith modifications; the transition marks are still visible.',
+      'The Old Republic. She can see what people are really like inside. If the Sith Warrior leads her to the dark side, she enjoys it. The flames are our own touch.',
     config: {
       name: 'JaesaDark',
       baseColor: { r: 230, g: 15, b: 15 },
@@ -2053,8 +2018,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'The Last Handmaiden, secret daughter of Jedi Master Arren Kae, and companion of the Jedi Exile in KOTOR II. Trained as an Echani warrior first and a Jedi second, Brianna\'s icy cyan blade reflects her disciplined martial heritage — every strike is precise, every form textbook.',
-    hiltNotes: 'Sleek hilt built on Telos, blending Echani martial aesthetics with Jedi construction.',
+      'Knights of the Old Republic II. The youngest of the handmaidens who serve Atris. She can leave to become a Jedi. In the game you choose her color. This cyan is our pick.',
     config: {
       name: 'Brianna',
       baseColor: { r: 0, g: 200, b: 240 },
@@ -2084,8 +2048,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'The quiet Zabrak technician from KOTOR II who helped build the Mass Shadow Generator at Malachor V. Bao-Dur constructs his lightsaber under the Jedi Exile\'s guidance — a blue blade with the steady precision of an engineer who understands every component inside the hilt he assembled.',
-    hiltNotes: 'Custom-machined hilt built with Bao-Dur\'s technical expertise; integrated with his cybernetic arm\'s power cell.',
+      'Knights of the Old Republic II. The quiet Zabrak engineer who built the weapon that ended the Mandalorian Wars. In the game you choose his color. This blue is our pick.',
     config: {
       name: 'BaoDur',
       baseColor: { r: 40, g: 120, b: 240 },
@@ -2115,8 +2078,7 @@ export const LEGENDS_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: false,
     description:
-      'The Disciple, a former Jedi hopeful turned Republic historian who joins the Jedi Exile in KOTOR II. Mical\'s blue blade is earnest and unadorned — the lightsaber of a scholar who always believed he was meant to be a Jedi, finally given the chance.',
-    hiltNotes: 'Standard Jedi hilt built from archived schematics Mical studied during his years as a Republic historian.',
+      'Knights of the Old Republic II. A historian who once wanted to be a Jedi and gets a second chance. In the game you choose his color. This light blue is our pick.',
     config: {
       name: 'Mical',
       baseColor: { r: 50, g: 140, b: 250 },

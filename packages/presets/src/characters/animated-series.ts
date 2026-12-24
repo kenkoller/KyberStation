@@ -12,8 +12,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Ahsoka\'s primary green lightsaber from The Clone Wars. Vivid emerald blade with a warm shimmer reminiscent of her early Padawan years.',
-    hiltNotes: 'Custom curved hilt gifted by Anakin Skywalker.',
+      'The Clone Wars. Ahsoka\'s first lightsaber, with a bright green blade. She holds it in a backhand grip.',
     config: {
       name: 'AhsokaCWGreen',
       baseColor: { r: 0, g: 220, b: 40 },
@@ -42,8 +41,8 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Clone Wars season 2 onward — Ahsoka\'s shorter shoto blade, paired with her primary green saber for Jar\'Kai dual-wielding. Slightly warmer yellow-green than the main blade, a subtle palette cue that this is the offhand weapon balancing her lead.',
-    hiltNotes: 'Compact shoto hilt for reverse-grip.',
+      'The Clone Wars. From season 3 on Ahsoka fights with a second, shorter blade. Its yellow-green sets it apart from her main one.',
+    hiltNotes: 'A short hilt for her other hand.',
     config: {
       name: 'AhsokaCWShoto',
       baseColor: { r: 128, g: 235, b: 20 },
@@ -60,10 +59,10 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     },
   },
 
-  // ── Ahsoka Tano (Rebels / Mandalorian) ── White dual blades
+  // ── Ahsoka Tano (Rebels) ── White dual blades
   {
     id: 'animated-ahsoka-rebels-white',
-    name: 'Ahsoka Tano (Rebels/Mandalorian - White)',
+    name: 'Ahsoka Tano (Rebels - White)',
     character: 'Ahsoka Tano',
     era: 'animated',
     affiliation: 'neutral',
@@ -71,8 +70,8 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Purified white blades carried by Ahsoka after leaving the Jedi Order. Brilliant silver-white with a subtle cool shimmer.',
-    hiltNotes: 'Curved hilts with white wrappings, based on purified kyber crystals from an Inquisitor.',
+      'Star Wars Rebels. Ahsoka took the crystals from an Inquisitor she had defeated and healed them, which turned them white. A clean, cool white.',
+    hiltNotes: 'Two hilts. One blade is shorter than the other.',
     config: {
       name: 'AhsokaWhite',
       baseColor: { r: 240, g: 240, b: 250 },
@@ -80,7 +79,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
       lockupColor: { r: 180, g: 200, b: 240 },
       blastColor: { r: 220, g: 235, b: 255 },
       dragColor: { r: 180, g: 190, b: 220 },
-      style: 'photon',
+      style: 'stable',
       ignition: 'summon',
       retraction: 'evaporate',
       ignitionMs: 280,
@@ -111,9 +110,9 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The ancient Mandalorian Darksaber. On a 1D Neopixel strip the canonical 2D-outlined blade is approximated as a bright-white emitter + tip with a near-black body — the honest hardware approximation per Fett263 conventions.',
-    hiltNotes: 'Unique rectangular hilt of Mandalorian beskar, the only one of its kind.',
-    topologyNotes: 'Flat blade profile rather than cylindrical. Hardware approximation: bright emitter + bright tip framing a near-black middle.',
+      'The Clone Wars. The leader of Death Watch fights with the Darksaber, an old Mandalorian weapon. On an LED blade it is nearly black, with white light at the hilt and the tip.',
+    hiltNotes: 'A flat, squared hilt. There is only one Darksaber.',
+    topologyNotes: 'In the series the blade is flat and pointed like a sword.',
     config: {
       name: 'Darksaber',
       baseColor: { r: 5, g: 5, b: 5 },
@@ -130,19 +129,19 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     },
   },
 
-  // ── Ezra Bridger ──
+  // ── Ezra Bridger (Ahsoka series) ──
   {
     id: 'animated-ezra-bridger-blue',
-    name: 'Ezra Bridger (Blue)',
+    name: 'Ezra Bridger (Ahsoka series)',
     character: 'Ezra Bridger',
-    era: 'animated',
+    era: 'expanded-universe',
     affiliation: 'jedi',
     tier: 'detailed',
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Ezra\'s second lightsaber — a traditional blue blade replacing his earlier blaster-saber hybrid.',
-    hiltNotes: 'Cross-guard style hilt built on Atollon. First hilt was a blaster hybrid destroyed by Vader.',
+      'The Ahsoka series. Ezra builds a new lightsaber with Huyang\'s help, using the same kind of emitter as his master Kanan. Its blade is blue, like Kanan\'s.',
+    hiltNotes: 'Modeled on Kanan\'s hilt.',
     config: {
       name: 'EzraBridger',
       baseColor: { r: 20, g: 80, b: 255 },
@@ -172,8 +171,8 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Ezra\'s first lightsaber — a unique blaster-saber hybrid built from spare parts on Lothal. A scrappy, street-kid weapon.',
-    hiltNotes: 'Compact blaster/saber hybrid with integrated stun blaster. Destroyed by Vader on Malachor.',
+      'Star Wars Rebels. Ezra\'s first lightsaber, which is also a stun blaster. The blue blade stutters as it starts, as homemade things do.',
+    hiltNotes: 'Lightsaber and stun blaster in one. Vader destroys it on Malachor.',
     config: {
       name: 'EzraHybrid',
       baseColor: { r: 30, g: 100, b: 255 },
@@ -201,8 +200,8 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Star Wars Rebels — the saber Caleb Dume buried after Order 66 and rebuilt as Kanan Jarrus. A steady deep blue with the slow summon ignition of a Knight who relearned the form in hiding, restrained for the years he spent denying it before the Ghost crew pulled him back to the fight.',
-    hiltNotes: 'Two-piece modular hilt that separates for concealment.',
+      'Star Wars Rebels. After Order 66 Kanan hid his lightsaber for years, until he drew it again to protect his crew. A deep, steady blue.',
+    hiltNotes: 'It comes apart into two pieces, which makes it easy to hide.',
     config: {
       name: 'KananJarrus',
       baseColor: { r: 30, g: 100, b: 255 },
@@ -232,8 +231,9 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Grand Inquisitor\'s spinning double-bladed red lightsaber. Menacing crimson with aggressive flicker.',
-    hiltNotes: 'Crescent-shaped spinning hilt with dual emitters. Capable of helicopter flight mode.',
+      'Star Wars Rebels. The leader of the Inquisitors fights with a red double-bladed lightsaber that can spin. The strong flicker is our own touch.',
+    hiltNotes: 'A ring around the hilt lets the blades spin.',
+    topologyNotes: 'Double-bladed. Use this design on both blades.',
     config: {
       name: 'GrandInquisitor',
       baseColor: { r: 240, g: 20, b: 10 },
@@ -258,14 +258,14 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     id: 'animated-second-sister-red',
     name: 'Second Sister (Red)',
     character: 'Second Sister',
-    era: 'animated',
+    era: 'expanded-universe',
     affiliation: 'sith',
     tier: 'base',
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Trilla Suduri as the Second Sister. Deep blood-red blade with a controlled, precise flicker.',
-    hiltNotes: 'Standard Inquisitor spinning hilt.',
+      'Jedi: Fallen Order. The Inquisitor who hunts Cal Kestis. Under the helmet she is Trilla Suduri, once Cere Junda\'s Padawan. A dark red. The flicker is our own touch.',
+    hiltNotes: 'Double-bladed, with a ring that lets the blades spin.',
     config: {
       name: 'SecondSister',
       baseColor: { r: 220, g: 0, b: 10 },
@@ -288,14 +288,14 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     id: 'animated-third-sister-reva-red',
     name: 'Third Sister / Reva (Red)',
     character: 'Reva Sevander',
-    era: 'animated',
+    era: 'expanded-universe',
     affiliation: 'sith',
     tier: 'detailed',
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Reva\'s aggressive red double-bladed saber. Fierce scarlet with volatile energy matching her volatile temperament.',
-    hiltNotes: 'Double-bladed Inquisitor spinning hilt, often used as a single blade.',
+      'The Obi-Wan Kenobi series. The Inquisitor who hunts Obi-Wan and in truth wants revenge on Darth Vader. The flicker is our own touch.',
+    hiltNotes: 'Double-bladed. She often uses only one of the blades.',
     config: {
       name: 'ThirdSisterReva',
       baseColor: { r: 255, g: 20, b: 10 },
@@ -326,8 +326,8 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Fifth Brother\'s imposing red blade. A deep, powerful crimson with heavy weight.',
-    hiltNotes: 'Large Inquisitor spinning hilt matching his brutish fighting style.',
+      'Star Wars Rebels. A big, heavy-handed Inquisitor who hunts Kanan and Ezra with the Seventh Sister. A deep red. The flicker is our own touch.',
+    hiltNotes: 'Double-bladed, with a ring that lets the blades spin.',
     config: {
       name: 'FifthBrother',
       baseColor: { r: 200, g: 0, b: 0 },
@@ -358,8 +358,8 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Seventh Sister\'s sleek red blade. A sharp, vivid crimson with a refined, almost surgical feel.',
-    hiltNotes: 'Compact Inquisitor spinning hilt suited to her agile fighting style.',
+      'Star Wars Rebels. An Inquisitor who hunts Kanan and Ezra with the Fifth Brother and sends small droids ahead. A bright red. The flicker is our own touch.',
+    hiltNotes: 'Double-bladed, with a ring that lets the blades spin.',
     config: {
       name: 'SeventhSister',
       baseColor: { r: 240, g: 10, b: 20 },
@@ -391,9 +391,9 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Darksaber wielded by Sabine Wren after claiming it in Mandalorian tradition. Same ancient blade, new warrior — same hardware approximation.',
-    hiltNotes: 'Mandalorian Darksaber — identical hilt to Pre Vizsla\'s, passed through combat.',
-    topologyNotes: 'Flat blade profile. Hardware approximation: bright emitter + tip framing a near-black middle.',
+      'Star Wars Rebels. Sabine finds the Darksaber, learns to use it from Kanan and later gives it to Bo-Katan. Nearly black, with white light at the hilt and the tip.',
+    hiltNotes: 'The same flat, squared hilt that Pre Vizsla carried.',
+    topologyNotes: 'In the series the blade is flat and pointed like a sword.',
     config: {
       name: 'SabineDarksaber',
       baseColor: { r: 5, g: 5, b: 5 },
@@ -410,25 +410,25 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     },
   },
 
-  // ── Sabine Wren (Ahsoka series) ──
+  // ── Sabine Wren (Ahsoka series, Ezra's green lightsaber) ──
   {
     id: 'animated-sabine-wren-blue',
-    name: 'Sabine Wren (Blue - Ahsoka series)',
+    name: 'Sabine Wren (Ezra\'s Lightsaber)',
     character: 'Sabine Wren',
-    era: 'animated',
+    era: 'expanded-universe',
     affiliation: 'jedi',
     tier: 'detailed',
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Sabine\'s blue-bladed lightsaber from the Ahsoka series, trained by Ahsoka Tano. A bright azure blade in the hands of a Mandalorian learning the Jedi way.',
-    hiltNotes: 'Ezra\'s lightsaber passed to Sabine. Modified with Mandalorian personal touches.',
+      'The Ahsoka series. Ezra left his green lightsaber to Sabine. She trains with it as Ahsoka\'s apprentice.',
+    hiltNotes: 'Ezra\'s second hilt. Sabine added a guard to it.',
     config: {
-      name: 'SabineBlue',
-      baseColor: { r: 20, g: 80, b: 255 },
-      clashColor: { r: 200, g: 220, b: 255 },
-      lockupColor: { r: 150, g: 180, b: 255 },
-      blastColor: { r: 100, g: 160, b: 255 },
+      name: 'SabineWrenGreen',
+      baseColor: { r: 0, g: 215, b: 45 },
+      clashColor: { r: 200, g: 255, b: 200 },
+      lockupColor: { r: 140, g: 250, b: 150 },
+      blastColor: { r: 220, g: 255, b: 220 },
       dragColor: { r: 255, g: 180, b: 0 },
       style: 'stable',
       ignition: 'standard',
@@ -446,14 +446,14 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     id: 'animated-cal-kestis-blue',
     name: 'Cal Kestis (Blue)',
     character: 'Cal Kestis',
-    era: 'animated',
+    era: 'expanded-universe',
     affiliation: 'jedi',
     tier: 'detailed',
     screenAccurate: false,
     author: 'on-screen',
     description:
-      'Cal Kestis\'s default blue lightsaber from Jedi: Fallen Order — the blade on first ignition and in marketing/box art. A bright, hopeful blade. (Cyan is a customization unlock rather than the default.)',
-    hiltNotes: 'Jaro Tapal\'s repaired hilt, later rebuilt on Bogano.',
+      'Jedi: Fallen Order. Cal starts the game with the repaired lightsaber of his old master, Jaro Tapal. This is the blue version. In the game you can pick other colors.',
+    hiltNotes: 'After it breaks he rebuilds it on Ilum, with a crystal he finds there.',
     config: {
       name: 'CalKestisBlue',
       baseColor: { r: 30, g: 100, b: 255 },
@@ -478,14 +478,13 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     id: 'animated-cere-junda-blue',
     name: 'Cere Junda (Blue)',
     character: 'Cere Junda',
-    era: 'animated',
+    era: 'expanded-universe',
     affiliation: 'jedi',
     tier: 'base',
     screenAccurate: false,
     author: 'on-screen',
     description:
-      'Jedi: Fallen Order — Cere Junda\'s reclaimed lightsaber, dormant during her years of guilt and exile before she fights alongside Cal Kestis aboard the Stinger Mantis. A composed steady blue with minimal shimmer, befitting a former Master who has stared the dark side down and chosen to keep teaching.',
-    hiltNotes: 'Restored Jedi hilt reclaimed after years in hiding.',
+      'Jedi: Fallen Order and Survivor. Cere Junda laid down her lightsaber after the Empire took her Padawan. This is the blue one she uses once she fights again.',
     config: {
       name: 'CereJunda',
       baseColor: { r: 40, g: 110, b: 255 },
@@ -507,14 +506,13 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     id: 'animated-baylan-skoll-orange',
     name: 'Baylan Skoll (Orange-Red)',
     character: 'Baylan Skoll',
-    era: 'animated',
+    era: 'expanded-universe',
     affiliation: 'neutral',
     tier: 'detailed',
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Baylan Skoll\'s distinctive orange-red blade. A warm, magmatic hue between Jedi and Sith — fitting for a fallen master seeking something beyond both orders.',
-    hiltNotes: 'Ornate hilt of older Jedi design, well-maintained despite years away from the Order.',
+      'The Ahsoka series. A former Jedi who survived Order 66 and now fights for pay. His blade is orange-red, neither Jedi nor Sith.',
     config: {
       name: 'BaylanSkoll',
       baseColor: { r: 255, g: 110, b: 20 },
@@ -522,7 +520,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
       lockupColor: { r: 255, g: 150, b: 80 },
       blastColor: { r: 255, g: 130, b: 50 },
       dragColor: { r: 200, g: 60, b: 0 },
-      style: 'cinder',
+      style: 'stable',
       ignition: 'scroll',
       retraction: 'fadeout',
       ignitionMs: 380,
@@ -536,23 +534,20 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
 
   // ── Shin Hati ──
   // NB: A second Shin Hati preset exists in extended-universe.ts as
-  // `eu-shin-hati-orange` with a `fire` style instead of `cinder`. The
-  // two presets are intentional sibling interpretations of the same
-  // live-action Ahsoka-series character — cooler/cleaner cinder here vs.
-  // hotter/more volatile fire treatment in eu. Keep IDs distinct so the
-  // gallery can offer both. See GALLERY_AUDIT_2026-05-16_A4_canon-era.md.
+  // `eu-shin-hati-orange`. This one shows the steady orange blade from the
+  // series; the other one is our own idea with a `fire` style. Keep the
+  // IDs distinct so the gallery can offer both.
   {
     id: 'animated-shin-hati-orange',
     name: 'Shin Hati (Orange)',
     character: 'Shin Hati',
-    era: 'animated',
+    era: 'expanded-universe',
     affiliation: 'neutral',
     tier: 'detailed',
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Shin Hati\'s orange lightsaber. A sharp, intense amber-orange blade wielded by Baylan Skoll\'s apprentice with cold precision.',
-    hiltNotes: 'Simple, functional hilt reflecting her pragmatic training under Baylan.',
+      'The Ahsoka series. Baylan Skoll\'s apprentice. Her orange blade is close in color to her master\'s.',
     config: {
       name: 'ShinHatiAnimated',
       baseColor: { r: 255, g: 120, b: 0 },
@@ -560,7 +555,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
       lockupColor: { r: 255, g: 170, b: 70 },
       blastColor: { r: 255, g: 150, b: 30 },
       dragColor: { r: 200, g: 80, b: 0 },
-      style: 'cinder',
+      style: 'stable',
       ignition: 'scroll',
       retraction: 'scroll',
       ignitionMs: 300,
@@ -581,13 +576,14 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     id: 'animated-din-djarin-darksaber',
     name: 'Din Djarin (Darksaber)',
     character: 'Din Djarin',
-    era: 'animated',
+    era: 'expanded-universe',
     affiliation: 'neutral',
     tier: 'detailed',
     screenAccurate: true,
     author: 'on-screen',
-    description: 'The Mandalorian struggles to wield the ancient Darksaber. Same canonical Darksaber visual on hardware (bright emitter + tip, near-black body); his hesitation is captured in the slower stutter ignition rather than blade instability.',
-    hiltNotes: 'Ancient Mandalorian Darksaber — flat blade, angular hilt with black finish.',
+    description:
+      'The Mandalorian. Din wins the Darksaber but never learns to wield it well, so ours starts in jerks. Nearly black, with white light at the hilt and the tip.',
+    hiltNotes: 'A flat, squared hilt.',
     config: {
       name: 'DinDarksaber',
       baseColor: { r: 5, g: 5, b: 5 },
@@ -609,13 +605,14 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     id: 'animated-ahsoka-liveaction-white',
     name: 'Ahsoka Tano (Live-Action)',
     character: 'Ahsoka Tano',
-    era: 'animated',
+    era: 'expanded-universe',
     affiliation: 'jedi',
     tier: 'detailed',
     screenAccurate: true,
     author: 'on-screen',
-    description: 'The Ahsoka series — pure white blades with a photon particle stream effect, representing her fully realized connection to the Force.',
-    hiltNotes: 'Custom curved hilts with white leather wrapping, evolved from Rebels design.',
+    description:
+      'The Mandalorian and Ahsoka. Ahsoka carries two lightsabers with white blades. A clean, bright white.',
+    hiltNotes: 'Two hilts. One blade is shorter than the other.',
     config: {
       name: 'AhsokaLive',
       baseColor: { r: 240, g: 245, b: 255 },
@@ -623,7 +620,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
       lockupColor: { r: 200, g: 210, b: 240 },
       blastColor: { r: 255, g: 255, b: 255 },
       dragColor: { r: 180, g: 190, b: 210 },
-      style: 'photon',
+      style: 'stable',
       ignition: 'center',
       retraction: 'fadeout',
       ignitionMs: 250,
@@ -644,10 +641,9 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     affiliation: 'jedi',
     tier: 'base',
     screenAccurate: false,
-    author: 'on-screen',
+    author: 'KyberStation',
     description:
-      'Speculative interpretation of a personal lightsaber for the ancient droid saber-architect. Huyang is not shown wielding a lightsaber in on-screen Star Wars media — he is the Jedi Order\'s saber construction expert. A clean, precise blue reflecting 25,000 years of craftsmanship.',
-    hiltNotes: 'Speculative personal lightsaber for the ancient droid — canonically he is the saber architect, not a wielder.',
+      'Huyang is the old droid who teaches young Jedi to build their lightsabers. He never fights with one himself. This clean blue blade is our own idea.',
     config: {
       name: 'Huyang',
       baseColor: { r: 30, g: 120, b: 255 },
@@ -664,19 +660,18 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     },
   },
 
-  // ── Grogu (speculative) ──
+  // ── Grogu (our own idea) ── Yoda's lightsaber, which Luke offers him
   {
     id: 'animated-grogu',
-    name: 'Grogu (Armored Youngling)',
+    name: 'Grogu (Yoda\'s Lightsaber)',
     character: 'Grogu',
-    era: 'animated',
+    era: 'expanded-universe',
     affiliation: 'jedi',
     tier: 'detailed',
-    screenAccurate: true,
-    author: 'on-screen',
+    screenAccurate: false,
+    author: 'KyberStation',
     description:
-      'Grogu\'s tiny lightsaber built by the Armorer. A pure, bright green shoto blade — small but fierce, just like its wielder.',
-    hiltNotes: 'Beskar-forged shoto hilt, built by the Armorer with a rancor tooth accent.',
+      'The Book of Boba Fett. Luke offers Grogu Yoda\'s lightsaber, but he picks the armor from the Mandalorian. This green blade that slowly pulses is our idea of the other choice.',
     config: {
       name: 'Grogu',
       baseColor: { r: 0, g: 230, b: 30 },
@@ -705,9 +700,8 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
   // entries); Vol 2 is broader and can land in a follow-up sprint.
   //
   // Each preset uses an existing engine style with hardware-fidelity-safe
-  // colors. Where the screen visual exceeds what 1D Neopixel can deliver
-  // (Ronin\'s simultaneous red-core-plus-white-blade is 2D, like the
-  // Darksaber), the description is honest about the approximation chosen.
+  // colors. Where the screen look is more than one row of LEDs can show,
+  // the description says so.
 
   // ── Ronin (The Duel) ──
   {
@@ -720,8 +714,8 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The wandering bandit-hunter wielding a bled red kyber crystal in a katana-shape hilt. On screen the blade reads as a red core inside a pale-white energy sheath — a 2D layered effect outside what 1D Neopixel can render. The hardware approximation here uses red `unstable` with heavy white modulation through clash + lockup, capturing the bled-kyber-yearning-for-redemption character without claiming a visual the strip cannot deliver.',
-    hiltNotes: 'Katana-shape hilt with a thumb-activation slider; the saber draws from a wide-tsuba scabbard mount.',
+      'The Duel. A wandering swordsman who was once a Sith and now fights them. His blade is red, and clashes flash nearly white. The flicker is our own touch.',
+    hiltNotes: 'He carries it in a sheath, like a samurai sword.',
     config: {
       name: 'Ronin',
       baseColor: { r: 220, g: 0, b: 5 },
@@ -752,8 +746,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Sith twin who turns against his sister. Trigger Studio gives him a sleek, decisive crimson blade — slightly more controlled than typical Sith unstable; he\'s the half of the pair who might still walk away.',
-    hiltNotes: 'Polished black-and-gold hilt mounted in a Star Destroyer-shaped lightsaber plinth he and his sister built into.',
+      'The Twins. Karre and his sister Am serve the dark side. He steals the crystal that powers their weapon, to save her from it. The flicker is our own touch.',
     config: {
       name: 'Karre',
       baseColor: { r: 230, g: 10, b: 10 },
@@ -782,8 +775,8 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Karre\'s twin sister and his rival. Where Karre wavers, Am commits — her blade burns hotter, more volatile, with a heavier cracked-kyber bleed. A second crimson preset paired with the same Star Destroyer mount but tuned for the opposing temperament.',
-    hiltNotes: 'Identical hilt design to Karre; the pair were built as a matched set on the Star Destroyer they fight aboard.',
+      'The Twins. Am wants to keep the crystal her brother Karre stole, and she fights him for it in space. Her red flickers more than his. That is our own touch.',
+    hiltNotes: 'She has six lightsabers built into her armor.',
     config: {
       name: 'Am',
       baseColor: { r: 240, g: 0, b: 5 },
@@ -813,14 +806,13 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The lightsmith\'s daughter who builds her own blade and arrives last to the Margrave\'s summit. Her saber is a saturated yellow — the color of one who chose her own path. A clean stable Jedi yellow, slightly cooler than the Acolyte\'s Sentinel blades, befitting a brand-new construction.',
-    hiltNotes: 'Compact hilt with a chrome activation collar and a kyber-window inlay; built in her father\'s workshop just days before the duel.',
+      'The Ninth Jedi. A lightsaber maker\'s daughter who takes his new lightsabers to a temple in the sky. Hers has no color at first, then it turns green.',
     config: {
       name: 'KaraNinthJedi',
-      baseColor: { r: 255, g: 220, b: 0 },
-      clashColor: { r: 255, g: 250, b: 200 },
-      lockupColor: { r: 255, g: 230, b: 100 },
-      blastColor: { r: 255, g: 240, b: 170 },
+      baseColor: { r: 20, g: 220, b: 60 },
+      clashColor: { r: 200, g: 255, b: 200 },
+      lockupColor: { r: 140, g: 250, b: 150 },
+      blastColor: { r: 220, g: 255, b: 220 },
       style: 'stable',
       ignition: 'standard',
       retraction: 'standard',
@@ -843,14 +835,14 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Final survivor of her Order, hiding in a village under siege by raiders. Her late-master\'s blue lightsaber, kept dormant until she draws it to defend the bride. A composed, classical Jedi blue — the steadiness of someone who only ignites when there\'s no other choice.',
-    hiltNotes: 'Classical Jedi-issue hilt with a pilgrim\'s wrap, weatherworn from the years she spent in hiding.',
+      'The Village Bride. A Jedi in hiding who steps in to save a village from raiders. Her blade is golden yellow.',
+    hiltNotes: 'Shaped like a Japanese sword.',
     config: {
       name: 'F',
-      baseColor: { r: 30, g: 130, b: 255 },
-      clashColor: { r: 220, g: 240, b: 255 },
-      lockupColor: { r: 140, g: 200, b: 255 },
-      blastColor: { r: 200, g: 230, b: 255 },
+      baseColor: { r: 255, g: 205, b: 20 },
+      clashColor: { r: 255, g: 250, b: 200 },
+      lockupColor: { r: 255, g: 230, b: 110 },
+      blastColor: { r: 255, g: 240, b: 170 },
       style: 'stable',
       ignition: 'standard',
       retraction: 'fadeout',
@@ -873,14 +865,13 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'A Jedi Master investigating dark-side disturbances on a quiet outer-rim world. Trigger gives him a deep, unhurried Jedi blue — patient, ancient, the blade of someone who has already seen too much.',
-    hiltNotes: 'Worn brass-and-leather hilt, hand-carved Jedi insignia on the pommel.',
+      'The Elder. A Jedi Master who meets an old and very strong dark warrior on a remote planet. A calm, steady green.',
     config: {
       name: 'TajinCrosser',
-      baseColor: { r: 0, g: 100, b: 230 },
-      clashColor: { r: 220, g: 235, b: 255 },
-      lockupColor: { r: 130, g: 180, b: 240 },
-      blastColor: { r: 200, g: 220, b: 255 },
+      baseColor: { r: 0, g: 205, b: 50 },
+      clashColor: { r: 200, g: 255, b: 200 },
+      lockupColor: { r: 140, g: 250, b: 150 },
+      blastColor: { r: 220, g: 255, b: 220 },
       style: 'stable',
       ignition: 'standard',
       retraction: 'standard',
@@ -903,14 +894,14 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'A rabbit-folk former-slave gifted a lightsaber by Master Yasaburo. A bright sky-blue blade — Geno Studio\'s palette runs warmer than typical Star Wars Jedi blue, befitting the family-drama heart of the episode.',
-    hiltNotes: 'Slim hilt with an asymmetric activation lever, sized for a child\'s grip; engraved with the Yasaburo family crest.',
+      'Lop and Ochō. Yasaburo takes in the runaway Lop and raises her as his daughter. She gets the green lightsaber that has been in his family for generations.',
+    hiltNotes: 'In the episode there is writing on the blade.',
     config: {
       name: 'Lop',
-      baseColor: { r: 80, g: 170, b: 255 },
-      clashColor: { r: 230, g: 240, b: 255 },
-      lockupColor: { r: 180, g: 215, b: 255 },
-      blastColor: { r: 220, g: 235, b: 255 },
+      baseColor: { r: 40, g: 220, b: 80 },
+      clashColor: { r: 200, g: 255, b: 200 },
+      lockupColor: { r: 140, g: 250, b: 150 },
+      blastColor: { r: 220, g: 255, b: 220 },
       style: 'stable',
       ignition: 'standard',
       retraction: 'standard',
@@ -922,25 +913,24 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     },
   },
 
-  // ── Master TingTing (T0-B1) ──
+  // ── Professor Mitaka (T0-B1) ── (id still says TingTing)
   {
     id: 'animated-visions-tingting',
-    name: 'Master TingTing (Visions: T0-B1)',
-    character: 'TingTing',
+    name: 'Professor Mitaka (Visions: T0-B1)',
+    character: 'Mitaka',
     era: 'animated',
     affiliation: 'jedi',
     tier: 'base',
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Mentor of the child-droid T0-B1. Science Saru gives her a soft purple blade — the color of a Jedi who has reconciled the Force\'s extremes, raised a robot child, and made a quiet life on a forgotten desert world.',
-    hiltNotes: 'Rounded hilt with brass-tone accents and a hand-grip wrap that has been replaced too many times to count.',
+      'T0-B1. A Jedi who hides from the Empire as a professor and builds the robot boy T0-B1. A steady blue.',
     config: {
-      name: 'TingTing',
-      baseColor: { r: 170, g: 70, b: 240 },
-      clashColor: { r: 230, g: 200, b: 255 },
-      lockupColor: { r: 200, g: 110, b: 255 },
-      blastColor: { r: 220, g: 180, b: 255 },
+      name: 'VisionsMitaka',
+      baseColor: { r: 30, g: 120, b: 255 },
+      clashColor: { r: 220, g: 235, b: 255 },
+      lockupColor: { r: 140, g: 195, b: 255 },
+      blastColor: { r: 200, g: 225, b: 255 },
       style: 'stable',
       ignition: 'standard',
       retraction: 'standard',
@@ -957,11 +947,12 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
   // Visions Vol 2 widened the studio roster beyond Japan to include
   // Spain, Ireland, Chile, India, South Africa, France, the UK, and
   // Korea. Vol 2 saber-wielders span fewer episodes than Vol 1; this
-  // batch covers the seven where a saber is meaningful to the story.
+  // batch covers seven. Koten and Tichina have no lightsaber on screen;
+  // their presets are our own idea and say so.
   // Episodes without canonical saber-wielders ("I Am Your Mother",
   // "The Pit", "Aau\'s Song", "The Spy Dancer") are not represented.
 
-  // ── Lola (Sith - El Estudio) ──
+  // ── Lola (Sith - El Guiri Studios) ──
   {
     id: 'animated-visions-lola',
     name: 'Lola (Visions: Sith)',
@@ -972,14 +963,13 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The young Sith apprentice who paints emotion through color. El Estudio (Spain) gives her a vivid Sith red that pulses with her grief — by the end of the episode the kyber crystal cracks and the bleed runs even hotter. Unstable style with high shimmer matches her painter\'s volatility.',
-    hiltNotes: 'A traditional saber hilt covered in handprints from the paint she uses to process her trauma — the El Estudio design is unique to this character.',
+      'Sith. Lola has left the Sith to live as a painter. Her blade is yellow, and a second, red blade lights up when her old Master finds her. The flicker is our own touch.',
     config: {
       name: 'Lola',
-      baseColor: { r: 235, g: 5, b: 10 },
-      clashColor: { r: 255, g: 230, b: 220 },
-      lockupColor: { r: 255, g: 100, b: 70 },
-      blastColor: { r: 255, g: 130, b: 90 },
+      baseColor: { r: 255, g: 200, b: 0 },
+      clashColor: { r: 255, g: 250, b: 200 },
+      lockupColor: { r: 255, g: 120, b: 30 },
+      blastColor: { r: 255, g: 235, b: 150 },
       dragColor: { r: 255, g: 80, b: 0 },
       style: 'unstable',
       ignition: 'spark',
@@ -1004,8 +994,8 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Sith Master who keeps Lola pinned to her trauma. A more controlled crimson than his apprentice — older, slower, more certain. Still unstable per Inquisitor convention but with a tighter shimmer reflecting his discipline.',
-    hiltNotes: 'A traditional Sith saber hilt; Lola\'s painted handprints are notably absent from his.',
+      'Sith. The Sith Lord who comes to bring his runaway apprentice Lola back. A dark red with a light flicker.',
+    hiltNotes: 'Its shape was inspired by the Tizona, the sword of El Cid.',
     config: {
       name: 'LolasMaster',
       baseColor: { r: 200, g: 0, b: 5 },
@@ -1023,7 +1013,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     },
   },
 
-  // ── Koten (In the Stars - Punkrobot) ──
+  // ── Koten (In the Stars - Punkrobot) ── no lightsaber on screen
   {
     id: 'animated-visions-koten',
     name: 'Koten (Visions: In the Stars)',
@@ -1031,11 +1021,10 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     era: 'animated',
     affiliation: 'jedi',
     tier: 'base',
-    screenAccurate: true,
-    author: 'on-screen',
+    screenAccurate: false,
+    author: 'KyberStation',
     description:
-      'Older sister, survivor of an Imperial-poisoned planet. She inherited her mother\'s blue saber and uses it sparingly — water is more precious than combat in her arc. A measured Jedi blue with a slow ignition reflecting her caution.',
-    hiltNotes: 'An older, well-worn hilt — the rebuild of her late mother\'s saber. Punkrobot\'s stop-motion gives it a hand-machined look.',
+      'In the Stars. Koten looks after her little sister on a planet the Empire has ruined. She has no lightsaber. This calm blue one is our own idea.',
     config: {
       name: 'Koten',
       baseColor: { r: 30, g: 120, b: 250 },
@@ -1053,7 +1042,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     },
   },
 
-  // ── Tichina (In the Stars) ──
+  // ── Tichina (In the Stars) ── no lightsaber on screen
   {
     id: 'animated-visions-tichina',
     name: 'Tichina (Visions: In the Stars)',
@@ -1061,11 +1050,10 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     era: 'animated',
     affiliation: 'jedi',
     tier: 'base',
-    screenAccurate: true,
-    author: 'on-screen',
+    screenAccurate: false,
+    author: 'KyberStation',
     description:
-      'Younger sister, more reckless. Where Koten holds back, Tichina goes first. A slightly brighter blue than her sister\'s — youthful confidence that hasn\'t been tempered yet.',
-    hiltNotes: 'A second saber rebuilt by Tichina from spare parts during the planet\'s long collapse; cruder than Koten\'s inherited hilt but functional.',
+      'In the Stars. Koten\'s little sister, who dares more than she should. She has no lightsaber. This bright blue one is our own idea.',
     config: {
       name: 'Tichina',
       baseColor: { r: 60, g: 150, b: 255 },
@@ -1083,21 +1071,20 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     },
   },
 
-  // ── Tan (Journey to the Dark Head - Studio Mir) ──
+  // ── Toul (Journey to the Dark Head - Studio Mir) ── (id still says Tan)
   {
     id: 'animated-visions-tan',
-    name: 'Tan (Visions: Journey to the Dark Head)',
-    character: 'Tan',
+    name: 'Toul (Visions: Journey to the Dark Head)',
+    character: 'Toul',
     era: 'animated',
     affiliation: 'jedi',
     tier: 'base',
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'A young Jedi-aspirant who undertakes a pilgrimage to a colossal dark-side stone head with his non-Force-sensitive friend. A standard Padawan blue saber, classical and clean — the journey itself is the point, not the weapon.',
-    hiltNotes: 'Standard Studio Mir hilt design with a single emitter; Korean-aesthetic engravings along the grip per the studio\'s house style.',
+      'Journey to the Dark Head. A young Jedi who helps the mechanic Ara destroy the head of a giant dark statue. A clean, steady blue.',
     config: {
-      name: 'Tan',
+      name: 'VisionsToul',
       baseColor: { r: 40, g: 130, b: 250 },
       clashColor: { r: 220, g: 235, b: 255 },
       lockupColor: { r: 140, g: 200, b: 255 },
@@ -1113,21 +1100,22 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     },
   },
 
-  // ── Rani (The Bandits of Golak - 88 Pictures) ──
+  // ── Rugal (The Bandits of Golak - 88 Pictures) ── (id still says Rani)
   {
     id: 'animated-visions-rani',
-    name: 'Rani (Visions: The Bandits of Golak)',
-    character: 'Rani',
+    name: 'Rugal (Visions: The Bandits of Golak)',
+    character: 'Rugal',
     era: 'animated',
     affiliation: 'jedi',
     tier: 'detailed',
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'A young Force-sensitive girl pursued by an Inquisitor across rural India. At the climax she ignites her late mother\'s saber for the first time — a heritage Jedi blue that proves her birthright. Slightly slower ignition reflecting the awakening moment, not a trained Knight\'s reflex.',
-    hiltNotes: 'A late-Republic Jedi hilt hidden in her family\'s farmhouse for years; 88 Pictures gives it a slightly weathered, dust-touched finish.',
+      'The Bandits of Golak. An innkeeper who hides that she is a Jedi. She draws two blue lightsabers from her cane to protect the girl Rani.',
+    hiltNotes: 'Her cane comes apart into two hilts.',
+    topologyNotes: 'Two lightsabers. Use this design on both.',
     config: {
-      name: 'Rani',
+      name: 'VisionsRugal',
       baseColor: { r: 0, g: 130, b: 245 },
       clashColor: { r: 220, g: 240, b: 255 },
       lockupColor: { r: 150, g: 210, b: 255 },
@@ -1154,8 +1142,8 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Imperial Inquisitor pursuing Rani across the Golak countryside. Standard Inquisitor cracked-kyber red with the convention\'s unstable bleed — same bureaucratic-pursuit menace as the rest of the live-action / animated Inquisitor roster.',
-    hiltNotes: 'A standard Inquisitor double-bladed spinning hilt, slightly travel-worn from the chase across rural farmland.',
+      'The Bandits of Golak. The Inquisitor who hunts the girl Rani, with a red double-bladed lightsaber that spins. The flicker is our own touch.',
+    topologyNotes: 'Double-bladed. Use this design on both blades.',
     config: {
       name: 'GolakInquisitor',
       baseColor: { r: 230, g: 10, b: 15 },
@@ -1188,8 +1176,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Kel Dor Jedi Master and Council member known for his deep bond with clone troopers of the Wolfpack. Steady blue blade reflecting his calm, measured combat style and unwavering sense of duty.',
-    hiltNotes: 'Elongated cylindrical hilt with a simple pommel, suited to his armored-gauntlet grip.',
+      'The Clone Wars. The blue blade of the Jedi Master who leads the Wolfpack and looks after his clone troopers.',
     config: {
       name: 'PloKoon',
       baseColor: { r: 0, g: 120, b: 255 },
@@ -1219,8 +1206,8 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Nautolan Jedi Master famous for his infectious grin and underwater combat mastery. Vibrant green blade with a lively pulsing shimmer evoking the bioluminescent depths of Glee Anselm.',
-    hiltNotes: 'Waterproof hilt with twin-pronged emitter designed for aquatic combat.',
+      'The Clone Wars. The green blade of the Nautolan Jedi Master who smiles in the middle of a fight. The slow pulse is our own touch.',
+    hiltNotes: 'Built to work under water.',
     config: {
       name: 'KitFisto',
       baseColor: { r: 0, g: 210, b: 50 },
@@ -1250,8 +1237,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Twi\'lek Jedi Knight known for her graceful and acrobatic Ataru fighting style. Rich blue blade with a luminous photon quality reflecting her fluid, dance-like saber work across multiple Clone Wars campaigns.',
-    hiltNotes: 'Sleek curved hilt with minimal grip texturing, suited to her flowing combat form.',
+      'The Clone Wars. The blue blade of the Twi\'lek Jedi Knight, known for her fast, acrobatic fighting.',
     config: {
       name: 'AaylaSecura',
       baseColor: { r: 0, g: 100, b: 240 },
@@ -1259,7 +1245,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
       lockupColor: { r: 130, g: 190, b: 255 },
       blastColor: { r: 170, g: 215, b: 255 },
       dragColor: { r: 255, g: 190, b: 80 },
-      style: 'photon',
+      style: 'stable',
       ignition: 'standard',
       retraction: 'standard',
       ignitionMs: 280,
@@ -1281,8 +1267,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Mirialan Jedi Master renowned for her precise Soresu defensive form. Clean green blade with minimal shimmer, embodying her disciplined and composed approach to combat.',
-    hiltNotes: 'Ornate hilt with Mirialan geometric patterns and a flared emitter shroud.',
+      'The Clone Wars. The green blade of the Mirialan Jedi Master, known for her calm and her discipline.',
     config: {
       name: 'LuminaraUnduli',
       baseColor: { r: 0, g: 200, b: 60 },
@@ -1312,8 +1297,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Luminara Unduli\'s Padawan who grew disillusioned with the Jedi Order during the Clone Wars. Her blue blade carried a quiet intensity that foreshadowed her eventual fall from the Jedi path.',
-    hiltNotes: 'Standard Padawan hilt with Mirialan accent markings matching her master\'s tradition.',
+      'The Clone Wars. Luminara\'s Padawan loses faith in the Jedi and bombs their Temple. This is her blue blade from before that.',
     config: {
       name: 'BarrissOffee',
       baseColor: { r: 0, g: 110, b: 235 },
@@ -1343,8 +1327,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Togruta Jedi Master who oversaw clone trooper training on Kamino. Her blue blade carries an ethereal aurora quality befitting her role as guardian of the Republic\'s most vital asset.',
-    hiltNotes: 'Curved hilt with a wide guard ring, designed for one-handed Makashi-influenced technique.',
+      'The Clone Wars. The blue blade of the Togruta Jedi Master who looks after the young clones on Kamino.',
     config: {
       name: 'ShaakTi',
       baseColor: { r: 0, g: 115, b: 250 },
@@ -1352,7 +1335,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
       lockupColor: { r: 140, g: 195, b: 255 },
       blastColor: { r: 180, g: 220, b: 255 },
       dragColor: { r: 255, g: 200, b: 90 },
-      style: 'aurora',
+      style: 'stable',
       ignition: 'standard',
       retraction: 'standard',
       ignitionMs: 320,
@@ -1374,8 +1357,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Zabrak Jedi Master who served on the Council and was among the strike team that confronted Chancellor Palpatine. A no-nonsense warrior with a clean, direct blue blade.',
-    hiltNotes: 'Utilitarian hilt with a ridged grip section, built for aggressive two-handed combat.',
+      'The Zabrak Jedi Master in the time of the Clone Wars. His lightsaber has been shown in blue and in green. This blue is a little darker than our film version.',
     config: {
       name: 'AgenKolar',
       baseColor: { r: 0, g: 105, b: 240 },
@@ -1405,8 +1387,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Iktotchi Jedi Master, telepathic ace pilot, and Council member who joined the Palpatine arrest team. His green blade is as steady and reliable as his piloting instincts.',
-    hiltNotes: 'Compact thick-bodied hilt with a conical emitter, designed for cockpit-accessible storage.',
+      'The green blade of the Iktotchi Jedi Master in the time of the Clone Wars. He is a gifted pilot and can read minds.',
     config: {
       name: 'SaeseeTiin',
       baseColor: { r: 0, g: 195, b: 55 },
@@ -1425,10 +1406,10 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     },
   },
 
-  // ── Depa Billaba (Clone Wars) ──
+  // ── Depa Billaba (Comics) ──
   {
     id: 'animated-depa-billaba-green',
-    name: 'Depa Billaba (Clone Wars - Green)',
+    name: 'Depa Billaba (Comics - Green)',
     character: 'Depa Billaba',
     era: 'animated',
     affiliation: 'jedi',
@@ -1436,8 +1417,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Jedi Master and Council member who trained Caleb Dume (later Kanan Jarrus). A Vaapad practitioner with a vibrant green blade carrying a rhythmic pulse that hints at her connection to the aggressive Form VII.',
-    hiltNotes: 'Traditional Jedi hilt with wrapped leather grip and a tapered emitter.',
+      'The Jedi Master who trained Caleb Dume, later Kanan Jarrus. A comic from 2015 gives her a green blade instead of the blue one. The slow pulse is our own touch.',
     config: {
       name: 'DepaBillaba',
       baseColor: { r: 0, g: 210, b: 45 },
@@ -1467,8 +1447,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Kiffar Jedi Master and undercover specialist who walked dangerously close to the dark side during his mission with Asajj Ventress. His green blade carries an unsettled, unstable edge reflecting his psychometric abilities and inner turmoil.',
-    hiltNotes: 'Rugged field hilt with worn leather binding, built to survive deep-cover missions.',
+      'The Clone Wars. A Jedi who works undercover and comes close to the dark side. His blade is green. The flicker is our own touch.',
     config: {
       name: 'QuinlanVos',
       baseColor: { r: 0, g: 200, b: 50 },

@@ -10,8 +10,8 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     affiliation: 'jedi',
     tier: 'base',
     description:
-      'Jedi: Fallen Order / Survivor — Cal\'s green kyber crystal swap on Ilum, the moment a Padawan in hiding accepts a Knight\'s blade. Classical bright Jedi green from his Bogano-rebuilt hilt, paired with the spark ignition that has been his signature since BD-1 first booted the workbench scene.',
-    hiltNotes: 'Customizable hilt rebuilt on Bogano, multiple material options.',
+      'Jedi: Fallen Order and Survivor. Green is one of the colors you can pick for Cal. A bright green that starts with a spark.',
+    hiltNotes: 'In the games you build the hilt yourself from many parts.',
     config: {
       name: 'CalKestisGreen',
       baseColor: { r: 10, g: 225, b: 50 },
@@ -35,7 +35,7 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     affiliation: 'jedi',
     tier: 'base',
     description:
-      'Jedi: Survivor — Cal\'s rare orange kyber, one of the unlockable crystal swaps available after the Jedha story arc. A warm amber glow that sits between Jedi green and Inquisitor red, suiting the older, harder Cal who has spent five years running from the Empire and lost too many friends to claim the Knight\'s blue.',
+      'Jedi: Fallen Order and Survivor. Orange is one of the colors you can pick for Cal. A warm orange that starts with a spark.',
     config: {
       name: 'CalKestisOrange',
       baseColor: { r: 255, g: 140, b: 0 },
@@ -59,7 +59,7 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     affiliation: 'jedi',
     tier: 'base',
     description:
-      'Jedi: Fallen Order / Survivor — Cal\'s purple kyber, the rarest player-selectable crystal across both games. A rich saturated violet without the Mace Windu reds, befitting a survivor who has come close enough to the dark to know the line. Same spark ignition as the green and blue variants — the saber\'s rhythm is Cal\'s, even when the color isn\'t.',
+      'Jedi: Fallen Order and Survivor. Purple is one of the colors you can pick for Cal. A strong purple that starts with a spark.',
     config: {
       name: 'CalKestisPurple',
       baseColor: { r: 160, g: 30, b: 255 },
@@ -83,7 +83,8 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     affiliation: 'sith',
     tier: 'detailed',
     description:
-      'A speculative "what-if" branch — Cal Kestis if the Jedi: Survivor finale had gone the other way. Bled crimson kyber with the glitch ignition + shatter retraction of a crystal that was forced rather than tuned, the volatility of a Padawan-turned-Knight who chose Bode\'s path instead of Cere\'s. Not the game\'s canonical ending.',
+      'In Jedi: Fallen Order you can give Cal a red blade when you play the story a second time. We made it a dark side version, with a strong flicker.',
+    screenAccurate: false,
     config: {
       name: 'CalKestisRed',
       baseColor: { r: 255, g: 0, b: 10 },
@@ -114,9 +115,9 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: true,
     description:
-      'Cal\'s crossguard stance from Jedi: Survivor. A heavier, more powerful fighting style with lateral energy vents.',
-    hiltNotes: 'Rebuilt hilt with crossguard emitters, unlocked from High Republic tomb on Jedha.',
-    topologyNotes: 'Main blade with two crossguard quillons.',
+      'Jedi: Survivor. Cal can fight with a crossguard lightsaber, which is slow and hits hard. A light, steady blue with a slow ignition.',
+    hiltNotes: 'Two short side blades protect the hand.',
+    topologyNotes: 'One main blade and two short side blades.',
     config: {
       name: 'CalKestisCrossguard',
       baseColor: { r: 0, g: 160, b: 255 },
@@ -124,7 +125,7 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
       lockupColor: { r: 160, g: 200, b: 255 },
       blastColor: { r: 120, g: 190, b: 255 },
       dragColor: { r: 255, g: 180, b: 0 },
-      style: 'photon',
+      style: 'stable',
       ignition: 'spark',
       retraction: 'standard',
       ignitionMs: 400,
@@ -148,9 +149,9 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: true,
     description:
-      'Cal\'s double-bladed configuration. Wide sweeping attacks with dual cyan blades extending from a staff hilt.',
-    hiltNotes: 'Split hilt with dual emitters, can switch between single and double-bladed modes.',
-    topologyNotes: 'Double-bladed staff saber.',
+      'Jedi: Fallen Order and Survivor. Cal can turn his lightsaber into a double-bladed one for wide swings. A light, steady blue.',
+    hiltNotes: 'Works with one blade or with two.',
+    topologyNotes: 'Double-bladed. Use this design on both blades.',
     config: {
       name: 'CalKestisDouble',
       baseColor: { r: 0, g: 160, b: 255 },
@@ -177,8 +178,8 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     description:
-      'Merrin, the Nightsister ally of Cal Kestis. A speculative "what-if" saber tuned to her green magick aura — she does not canonically wield a lightsaber.',
-    hiltNotes: 'Imagined lightsaber with Nightsister-influenced components (non-canonical).',
+      'Jedi: Fallen Order and Survivor. Merrin is a Nightsister who fights with green magic, not with a lightsaber. This glowing green blade is our own idea.',
+    author: 'KyberStation',
     config: {
       name: 'MerrinNightsister',
       baseColor: { r: 0, g: 210, b: 60 },
@@ -208,9 +209,9 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     affiliation: 'jedi',
     tier: 'detailed',
     description:
-      'Stellan Gios\'s blue crossguard lightsaber from the High Republic era. A noble, radiant azure blade.',
-    hiltNotes: 'Ornate crossguard hilt of High Republic Jedi design, predating Kylo Ren\'s by centuries.',
-    topologyNotes: 'Main blade with two crossguard quillons.',
+      'The High Republic books. A Jedi Master on the Council who leads Starlight Beacon. His blue lightsaber has two side blades.',
+    hiltNotes: 'The side blades fold away when the lightsaber is off.',
+    topologyNotes: 'One main blade and two short side blades.',
     config: {
       name: 'StellanGios',
       baseColor: { r: 30, g: 120, b: 255 },
@@ -218,7 +219,7 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
       lockupColor: { r: 140, g: 180, b: 255 },
       blastColor: { r: 100, g: 160, b: 255 },
       dragColor: { r: 255, g: 200, b: 0 },
-      style: 'photon',
+      style: 'stable',
       ignition: 'scroll',
       retraction: 'scroll',
       ignitionMs: 380,
@@ -239,9 +240,8 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     affiliation: 'jedi',
     tier: 'detailed',
     description:
-      'Vernestra Rwoh\'s unique purple lightsaber that can convert into a lightwhip. A vibrant violet with fluid motion.',
-    hiltNotes: 'Modified hilt with lightwhip conversion mechanism, youngest Jedi Knight in a generation.',
-    topologyNotes: 'Standard blade mode, but hilt supports lightwhip extension.',
+      'The High Republic books. Vernestra became a Jedi Knight as a teenager. Her purple lightsaber can turn into a whip. This design is a normal blade that slowly pulses.',
+    hiltNotes: 'A turn of the hilt changes the blade into a lightwhip.',
     config: {
       name: 'VernrestaRwoh',
       baseColor: { r: 140, g: 20, b: 255 },
@@ -273,8 +273,7 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Kelleran Beq\'s blue lightsaber. The Sabered Hand, champion of the Jedi Temple training grounds who rescued Grogu during Order 66.',
-    hiltNotes: 'Dual-wielder with standard Jedi hilts.',
+      'The Mandalorian. The Jedi who saves Grogu from the Temple during Order 66. He picks up a blue lightsaber and fights with it next to his green one.',
     config: {
       name: 'KelleranBeq',
       baseColor: { r: 20, g: 90, b: 255 },
@@ -291,19 +290,18 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     },
   },
 
-  // ── Shin Hati ──
+  // ── Shin Hati (our own idea, burning) ──
   {
     id: 'eu-shin-hati-orange',
-    name: 'Shin Hati (Orange)',
+    name: 'Shin Hati (Flame)',
     character: 'Shin Hati',
     era: 'expanded-universe',
-    affiliation: 'sith',
+    affiliation: 'neutral',
     tier: 'detailed',
-    screenAccurate: true,
-    author: 'on-screen',
+    screenAccurate: false,
+    author: 'KyberStation',
     description:
-      'Shin Hati\'s red-orange lightsaber. Dave Filoni described the Ahsoka-series saber as intentionally fluctuating between red and orange, symbolic of her dark-side-coded moral ambiguity as Baylan Skoll\'s apprentice.',
-    hiltNotes: 'Simple, functional hilt reflecting her pragmatic training under Baylan.',
+      'Our own take on the blade of Baylan Skoll\'s apprentice from the Ahsoka series. The same orange-red, but it burns like a flame.',
     config: {
       name: 'ShinHati',
       baseColor: { r: 255, g: 100, b: 40 },
@@ -336,8 +334,8 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Marrok\'s red lightsaber. A sinister, smoky crimson wielded by the mysterious dark-side mercenary in Ahsoka. The smoldering character comes through high-shimmer cracked-kyber bleed (Inquisitor unstable convention) plus a slow stutter ignition + fadeout retraction. Upon death, green Nightsister magick was released — a one-time visual moment, not the canonical baseline blade look.',
-    hiltNotes: 'Inquisitor-style hilt beneath dark armor.',
+      'The Ahsoka series. A masked fighter with the lightsaber of an Inquisitor. When he falls, green mist pours out of his armor. The flicker is our own touch.',
+    hiltNotes: 'Double-bladed, with a ring that lets the blades spin.',
     config: {
       name: 'Marrok',
       baseColor: { r: 230, g: 10, b: 10 },
@@ -367,8 +365,8 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: true,
     description:
-      'Trilla Suduri\'s red double-bladed lightsaber as the Second Sister in Jedi: Fallen Order. A controlled, lethal crimson with the cracked-kyber bleed every Inquisitor inherits — controlled here means tighter shimmer, not zero shimmer.',
-    hiltNotes: 'Inquisitor spinning double-bladed hilt.',
+      'Jedi: Fallen Order. Trilla was a Padawan until the Empire broke her and made her the Second Sister. This red flickers less than our Second Sister blade.',
+    hiltNotes: 'Double-bladed, with a ring that lets the blades spin.',
     config: {
       name: 'TrillaSuduri',
       baseColor: { r: 220, g: 5, b: 15 },
@@ -395,9 +393,8 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: true,
     description:
-      'Dagan Gera\'s bled red lightsaber from Jedi: Survivor. Once a High Republic Jedi Knight, his crystal was bled (not cracked) into a stable red — his saber burns with betrayal and obsession, not instability.',
-    hiltNotes: 'Ancient High Republic hilt design with split/crossguard capability.',
-    topologyNotes: 'Convertible single/crossguard modes.',
+      'Jedi: Survivor. A Jedi from the High Republic who wakes up after a very long sleep and turns against the Order. His yellow blade turns red.',
+    hiltNotes: 'It comes apart into two lightsabers.',
     config: {
       name: 'DaganGera',
       baseColor: { r: 240, g: 15, b: 5 },
@@ -427,8 +424,7 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: true,
     description:
-      'Bode Akuna\'s revealed red lightsaber from Jedi: Survivor. A hidden Jedi turned ISB agent, his blade reflects his betrayal.',
-    hiltNotes: 'Concealed standard hilt, dual-wielded with a blaster.',
+      'Jedi: Survivor. Cal\'s friend Bode turns out to be a Jedi who spies for the Empire. He takes Dagan Gera\'s red lightsaber and uses it against Cal.',
     config: {
       name: 'BodeAkuna',
       baseColor: { r: 255, g: 20, b: 20 },
@@ -436,7 +432,7 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
       lockupColor: { r: 255, g: 105, b: 65 },
       blastColor: { r: 255, g: 80, b: 45 },
       dragColor: { r: 200, g: 0, b: 0 },
-      style: 'plasma',
+      style: 'stable',
       ignition: 'stutter',
       retraction: 'fadeout',
       ignitionMs: 280,
@@ -459,8 +455,8 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: true,
     description:
-      'Taron Malicos\'s dual red lightsabers from Dathomir. A fallen Jedi Master corrupted by the dark side and Nightbrother influence.',
-    hiltNotes: 'Dual standard hilts, scarred and weathered from years on Dathomir.',
+      'Jedi: Fallen Order. A Jedi Master who survived Order 66 and gave in to the dark side on Dathomir. He fights with two red blades. The flames are our own touch.',
+    hiltNotes: 'Two single lightsabers.',
     config: {
       name: 'TaronMalicos',
       baseColor: { r: 210, g: 0, b: 5 },
@@ -492,8 +488,8 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     affiliation: 'jedi',
     tier: 'base',
     description:
-      'Avar Kriss\'s green lightsaber from the High Republic. A brilliant, inspiring emerald blade befitting the Hero of Hetzal — she perceives the Force as a unifying "Song" connecting every Jedi.',
-    hiltNotes: 'Elegant High Republic hilt, single green blade with a distinctive resonant hum consonant with her Song of the Force perception (per Light of the Jedi).',
+      'The High Republic books. The Jedi Master known as the Hero of Hetzal, who hears the Force as a song. A bright, steady green.',
+    hiltNotes: 'A silver-white hilt with a crossguard.',
     config: {
       name: 'AvarKriss',
       baseColor: { r: 0, g: 210, b: 45 },
@@ -517,14 +513,16 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     affiliation: 'jedi',
     tier: 'detailed',
     description:
-      'The High Republic Phase I novels and Marvel run — Keeve Trennis, freshly knighted on Starlight Beacon during the Hetzal Emergence. A vibrant emerald blade with the aurora style\'s slow-drifting bands, evoking the Force-as-light that the High Republic Jedi felt before the Nihil shattered the era.',
+      'The High Republic comics. A young Jedi who is knighted at Starlight Beacon. Her lightsaber comes apart into two green ones.',
+    topologyNotes: 'Double-bladed. Use this design on both blades.',
+    hiltNotes: 'Two hilts that join into a double-bladed lightsaber.',
     config: {
       name: 'KeeveTrennis',
       baseColor: { r: 30, g: 200, b: 80 },
       clashColor: { r: 200, g: 255, b: 200 },
       lockupColor: { r: 150, g: 230, b: 150 },
       blastColor: { r: 255, g: 255, b: 255 },
-      style: 'aurora',
+      style: 'stable',
       ignition: 'scroll',
       retraction: 'scroll',
       ignitionMs: 350,
@@ -544,14 +542,14 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     affiliation: 'jedi',
     tier: 'base',
     description:
-      'The High Republic novels — Loden Greatstorm, Trandoshan Jedi Master and one of the era\'s preeminent Wayfinders. A brilliant golden yellow blade that became a symbol of the era after his capture and death at Marchion Ro\'s hands; the saber outlived its wielder and now hangs on the Nihil flagship as a trophy. Photon style holds the color steady, the way Loden held the line.',
+      'The High Republic books. The Twi\'lek Jedi Master who trained Bell Zettifar and was held captive by the Nihil. A golden yellow blade.',
     config: {
       name: 'LodenGreatstorm',
       baseColor: { r: 255, g: 215, b: 0 },
       clashColor: { r: 255, g: 245, b: 200 },
       lockupColor: { r: 255, g: 225, b: 120 },
       blastColor: { r: 255, g: 255, b: 255 },
-      style: 'photon',
+      style: 'stable',
       ignition: 'standard',
       retraction: 'standard',
       ignitionMs: 300,
@@ -567,8 +565,10 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     era: 'expanded-universe',
     affiliation: 'other',
     tier: 'detailed',
-    description: 'The Eye of the Nihil — Marchion Ro wields Loden Greatstorm\'s looted yellow saber as a trophy; he has no personal lightsaber in canon. Presented here with the crackling unease of his Evereni touch on a once-proud Jedi blade.',
-    hiltNotes: 'Loden Greatstorm\'s High Republic hilt, looted after Loden\'s death and carried as a trophy of the Nihil\'s war against the Jedi. Not Marchion Ro\'s own weapon.',
+    description:
+      'The High Republic books. The leader of the Nihil is no Jedi, but he uses the yellow lightsaber of his captive Loden Greatstorm. The breaking light is our own touch.',
+    hiltNotes: 'Loden Greatstorm\'s lightsaber, not his own.',
+    screenAccurate: false,
     config: {
       name: 'MarchionRo',
       baseColor: { r: 255, g: 215, b: 0 },
@@ -594,7 +594,9 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     era: 'expanded-universe',
     affiliation: 'jedi',
     tier: 'detailed',
-    description: 'Unconventional High Republic Jedi and Form V Guardian. Plasma arcs dance along his canonical blue blade, reflecting his emotional intensity.',
+    description:
+      'The High Republic books. A Jedi who likes to try things his own way. A blue blade with bright, restless edges. The moving light is our own touch.',
+    screenAccurate: false,
     config: {
       name: 'ElzarMann',
       baseColor: { r: 60, g: 80, b: 255 },
@@ -621,14 +623,16 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     affiliation: 'jedi',
     tier: 'detailed',
     description:
-      'The High Republic novels — Orla Jareni, the Umbaran Wayseeker who left the Coruscant Temple to walk her own path through the Force. Her saber\'s rare white kyber renders here as a faintly prismatic glow with center ignition + center retraction, the symmetry of a Jedi who answers to no Council and no fixed orthodoxy.',
+      'The High Republic books. An Umbaran Jedi who left the Temple to follow the Force on her own path. Her double-bladed lightsaber is white.',
+    topologyNotes: 'Double-bladed. Use this design on both blades.',
+    hiltNotes: 'A hinge in the middle lets the hilt fold.',
     config: {
       name: 'OrlaJareni',
       baseColor: { r: 230, g: 235, b: 250 },
       clashColor: { r: 255, g: 255, b: 255 },
       lockupColor: { r: 200, g: 210, b: 240 },
       blastColor: { r: 255, g: 255, b: 255 },
-      style: 'prism',
+      style: 'stable',
       ignition: 'center',
       retraction: 'center',
       ignitionMs: 300,
@@ -648,14 +652,14 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     affiliation: 'jedi',
     tier: 'base',
     description:
-      'The High Republic novels — Burryaga Agaburry, Wookiee Padawan to Master Nib Assek and a rare Force-sensitive among his species. An oversized green crossguard blade with a slow 600 ms scroll ignition that suits a Wookiee\'s deliberate weight, the saber unfurling like a thought he\'s ready to act on rather than a switch he flipped.',
-    hiltNotes: 'High Republic crossguard hilt sized for a Wookiee grip.',
-    topologyNotes: 'Crossguard blade with lateral quillons.',
+      'The High Republic books. A young Wookiee Jedi, the Padawan of Nib Assek. A blue blade that takes its time to start.',
+    hiltNotes: 'A large hilt with a metal crossguard.',
+    topologyNotes: 'One blade. The crossguard is part of the hilt.',
     config: {
       name: 'Burryaga',
-      baseColor: { r: 0, g: 255, b: 100 },
-      clashColor: { r: 200, g: 255, b: 220 },
-      lockupColor: { r: 150, g: 240, b: 185 },
+      baseColor: { r: 0, g: 110, b: 255 },
+      clashColor: { r: 200, g: 225, b: 255 },
+      lockupColor: { r: 140, g: 190, b: 255 },
       blastColor: { r: 255, g: 255, b: 255 },
       style: 'stable',
       ignition: 'scroll',
@@ -688,8 +692,7 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Barriss Offee post-fall, reforged as an Inquisitor. The Tales of the Empire arc shows her wielding the standard Inquisitor cracked-kyber red — the bleed of someone broken and reshaped by the Empire before she ultimately rejects the path. Uses the canonical `unstable` style shared by the rest of the Inquisitor roster.',
-    hiltNotes: 'Standard Inquisitor double-bladed spinning hilt; her Mirialan tattoos visible on the grip across the show\'s flashback frames.',
+      'Tales of the Empire. After Order 66 Barriss is taken to the Inquisitors and trains with them, until she turns her back on them. The flicker is our own touch.',
     config: {
       name: 'InquisitorBarriss',
       baseColor: { r: 220, g: 5, b: 15 },
@@ -728,14 +731,14 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: true,
     author: 'on-screen',
-    description: 'Master Sol — calm, contemplative Jedi Master at the center of The Acolyte. A deep emerald-green blade befitting the Cerean-trained master who carries the weight of Brendok with him.',
-    hiltNotes: 'Late-High-Republic single-emitter hilt with banded grip and leaf-engraved pommel.',
+    description:
+      'The Acolyte. The Jedi Master who trained Osha and hides what happened on Brendok. A deep, steady blue.',
     config: {
       name: 'Sol',
-      baseColor: { r: 30, g: 200, b: 60 },
-      clashColor: { r: 220, g: 255, b: 220 },
-      lockupColor: { r: 140, g: 240, b: 130 },
-      blastColor: { r: 200, g: 255, b: 200 },
+      baseColor: { r: 20, g: 80, b: 255 },
+      clashColor: { r: 210, g: 225, b: 255 },
+      lockupColor: { r: 140, g: 180, b: 255 },
+      blastColor: { r: 190, g: 215, b: 255 },
       style: 'stable',
       ignition: 'standard',
       retraction: 'standard',
@@ -757,13 +760,14 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: true,
     author: 'on-screen',
-    description: 'Master Indara — composed Jedi Master killed in The Acolyte\'s opening cantina duel. Steady, measured Jedi blue from a master who deflected fire mid-conversation.',
-    hiltNotes: 'High Republic two-tone hilt with chrome accent ring.',
+    description:
+      'The Acolyte. The Jedi Master whom Mae attacks in a noodle shop at the start of the series. Her blade is a bright green.',
+    hiltNotes: 'A hilt in gold and silver.',
     config: {
       name: 'Indara',
-      baseColor: { r: 30, g: 120, b: 255 },
-      clashColor: { r: 220, g: 235, b: 255 },
-      lockupColor: { r: 140, g: 200, b: 255 },
+      baseColor: { r: 20, g: 225, b: 60 },
+      clashColor: { r: 210, g: 255, b: 205 },
+      lockupColor: { r: 140, g: 245, b: 150 },
       blastColor: { r: 255, g: 255, b: 255 },
       style: 'stable',
       ignition: 'standard',
@@ -785,13 +789,13 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: true,
     author: 'on-screen',
-    description: 'Yord Fandar\'s by-the-book Jedi Knight blade — bright cobalt blue from a young master who treats the Code as scaffolding. Killed by Mae in the Khofar attack.',
-    hiltNotes: 'Standard High Republic Jedi Knight hilt, tightly machined.',
+    description:
+      'The Acolyte. A Jedi Knight who sticks to the rules. He falls to the Stranger on Khofar. His blade is yellow.',
     config: {
       name: 'YordFandar',
-      baseColor: { r: 60, g: 140, b: 255 },
-      clashColor: { r: 230, g: 240, b: 255 },
-      lockupColor: { r: 160, g: 210, b: 255 },
+      baseColor: { r: 255, g: 215, b: 0 },
+      clashColor: { r: 255, g: 250, b: 205 },
+      lockupColor: { r: 255, g: 230, b: 110 },
       blastColor: { r: 255, g: 255, b: 255 },
       style: 'stable',
       ignition: 'standard',
@@ -813,14 +817,14 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: true,
     author: 'on-screen',
-    description: 'Jecki Lon\'s blue Padawan blade — a cooler, more analytical shade than her master Sol. Fights with twin-blade precision before her death at Qimir\'s hands.',
-    hiltNotes: 'Slim Padawan-issue hilt with a chrome activation slider.',
+    description:
+      'The Acolyte. Sol\'s Padawan, who fights the Stranger on Khofar with two lightsabers and loses her life. Her blade is green.',
     config: {
       name: 'JeckiLon',
-      baseColor: { r: 40, g: 130, b: 240 },
-      clashColor: { r: 220, g: 235, b: 255 },
-      lockupColor: { r: 150, g: 200, b: 255 },
-      blastColor: { r: 240, g: 250, b: 255 },
+      baseColor: { r: 0, g: 215, b: 60 },
+      clashColor: { r: 210, g: 255, b: 205 },
+      lockupColor: { r: 140, g: 245, b: 150 },
+      blastColor: { r: 240, g: 255, b: 240 },
       style: 'stable',
       ignition: 'standard',
       retraction: 'standard',
@@ -841,8 +845,9 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: true,
     author: 'on-screen',
-    description: 'Master Vernestra Rwoh\'s standard purple lightsaber — the locked-form variant of her signature lightwhip. The youngest Mirialan Jedi Master in centuries, leading the Acolyte investigation with cool detachment.',
-    hiltNotes: 'Convertible hilt that locks into a standard blade or unfolds into a lightwhip; this preset is the standard configuration.',
+    description:
+      'The Acolyte. Vernestra is a Jedi Master now and leads the search for the killer. Her purple lightsaber as a normal, steady blade.',
+    hiltNotes: 'A turn of the hilt changes the blade into a lightwhip.',
     config: {
       name: 'VernestraStd',
       baseColor: { r: 170, g: 60, b: 240 },
@@ -870,13 +875,14 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: true,
     author: 'on-screen',
-    description: 'Master Kelnacca — Wookiee Jedi who retreated to a quiet cabin on Khofar before Qimir found him. Deep, steady Jedi blue from one of the few canonical Wookiee Jedi shown on-screen.',
-    hiltNotes: 'Oversized hilt sized for a Wookiee grip, carved Mythosaur-spine motif at the pommel.',
+    description:
+      'The Acolyte. A Wookiee Jedi Master who lives alone in the woods of Khofar. A deep, steady green with a slow ignition.',
+    hiltNotes: 'A large hilt with a worn grip.',
     config: {
       name: 'Kelnacca',
-      baseColor: { r: 0, g: 100, b: 240 },
-      clashColor: { r: 220, g: 230, b: 255 },
-      lockupColor: { r: 130, g: 190, b: 255 },
+      baseColor: { r: 0, g: 195, b: 45 },
+      clashColor: { r: 210, g: 255, b: 205 },
+      lockupColor: { r: 140, g: 245, b: 150 },
       blastColor: { r: 255, g: 255, b: 255 },
       style: 'stable',
       ignition: 'scroll',
@@ -898,13 +904,13 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     tier: 'base',
     screenAccurate: true,
     author: 'on-screen',
-    description: 'Torbin\'s blue blade — the Jedi who took a Barash vow on Olega and meditated for years before Mae forced him out of his silence. A calm, even tone fitting his ascetic discipline.',
-    hiltNotes: 'Plain ribbed hilt with no ornamentation — befitting his vow of austerity.',
+    description:
+      'The Acolyte. A Jedi who has kept silent for years out of guilt over Brendok, floating in meditation on Olega. His blade is yellow.',
     config: {
       name: 'Torbin',
-      baseColor: { r: 30, g: 130, b: 255 },
-      clashColor: { r: 220, g: 240, b: 255 },
-      lockupColor: { r: 140, g: 200, b: 255 },
+      baseColor: { r: 255, g: 205, b: 20 },
+      clashColor: { r: 255, g: 250, b: 205 },
+      lockupColor: { r: 255, g: 230, b: 110 },
       blastColor: { r: 255, g: 255, b: 255 },
       style: 'stable',
       ignition: 'standard',
@@ -926,8 +932,9 @@ export const EXTENDED_UNIVERSE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: true,
     author: 'on-screen',
-    description: 'Qimir — "The Stranger" — wields a deep crimson blade beneath his cortosis-veined helmet. The Sith hunter who manipulates Mae and Osha through The Acolyte; the unstable bleed reflects a master operating outside the Rule of Two.',
-    hiltNotes: 'Cortosis-armored hilt with a curved guard and helmet-tethered chain. Designed to deflect lightsaber strikes through its cortosis weave.',
+    description:
+      'The Acolyte. Qimir seems harmless until he puts on the mask of the Stranger. A dark red. The flicker is our own touch.',
+    hiltNotes: 'The hilt comes apart into two lightsabers, a long one and a short one.',
     config: {
       name: 'Qimir',
       baseColor: { r: 180, g: 0, b: 0 },

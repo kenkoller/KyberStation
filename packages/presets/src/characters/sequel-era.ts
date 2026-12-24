@@ -19,11 +19,9 @@ export const SEQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Cracked kyber crystal producing an unstable, flickering blade with a slightly orange-red tint. The crossguard vents excess energy through lateral quillons.',
-    hiltNotes:
-      'Ancient cruciform design with crossguard quillons. Exposed wiring, raw metallic finish, cracked kyber crystal.',
-    topologyNotes:
-      'Crossguard topology — main blade plus two shorter lateral quillons. Quillons are typically 1/3 the length of the main blade.',
+      'The cracked crystal inside makes this red blade crackle and flicker. Two short side blades let the extra heat out.',
+    hiltNotes: 'Cross-shaped hilt with bare wiring and a rough finish.',
+    topologyNotes: 'One main blade and two short side blades.',
     config: {
       name: 'KyloRen',
       baseColor: { r: 200, g: 10, b: 0 },
@@ -60,9 +58,8 @@ export const SEQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Anakin\'s original Graflex, called to Rey on Takodana. Bright blue blade faithful to the cooler color grading of the sequel trilogy.',
-    hiltNotes:
-      'Graflex with repaired internals after being split on the Supremacy. Wrapped grip added by Rey.',
+      'The Force Awakens. The Skywalker lightsaber calls to Rey on Takodana, and on Starkiller Base it flies to her hand. A bright, steady blue.',
+    hiltNotes: 'The old Skywalker hilt. It breaks apart in The Last Jedi, and Rey repairs it.',
     config: {
       name: 'ReySkywalkerSaber',
       baseColor: { r: 0, g: 120, b: 255 },
@@ -93,9 +90,8 @@ export const SEQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Rey\'s self-built saber revealed at the end of TROS. A warm gold-yellow blade — the color of the Jedi Sentinel tradition — symbolizing a new beginning.',
-    hiltNotes:
-      'Constructed from Rey\'s quarterstaff. Hinged switchblade-style activation mechanism with a rotating emitter.',
+      'The Rise of Skywalker. The lightsaber Rey built herself and lights up at the end of the film. A warm golden yellow.',
+    hiltNotes: 'Made with a part of her old quarterstaff. A turning ring switches it on.',
     config: {
       name: 'ReyYellow',
       baseColor: { r: 255, g: 200, b: 0 },
@@ -103,7 +99,7 @@ export const SEQUEL_ERA_PRESETS: Preset[] = [
       lockupColor: { r: 255, g: 220, b: 80 },
       blastColor: { r: 255, g: 255, b: 220 },
       dragColor: { r: 200, g: 160, b: 0 },
-      style: 'aurora',
+      style: 'stable',
       ignition: 'wipe',
       retraction: 'fadeout',
       ignitionMs: 280,
@@ -127,9 +123,8 @@ export const SEQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Last Jedi — Luke\'s green saber from the Crait Force projection and the flashback at Ben Solo\'s hut. Same ROTJ blade color, rendered with sequel-era lighting.',
-    hiltNotes:
-      'Same hilt as ROTJ. Shown only in flashback and Force projection — Luke did not physically carry the saber on Ahch-To.',
+      'The Last Jedi. The green blade from the flashbacks to the night in Ben Solo\'s hut. On Crait Luke appears with the blue Skywalker lightsaber instead.',
+    hiltNotes: 'The same hilt as in Return of the Jedi.',
     config: {
       name: 'LukeTLJ',
       baseColor: { r: 0, g: 220, b: 40 },
@@ -150,7 +145,7 @@ export const SEQUEL_ERA_PRESETS: Preset[] = [
 
   {
     id: 'st-leia',
-    name: 'Leia Organa',
+    name: 'Leia Organa (TROS)',
     character: 'Leia Organa',
     era: 'sequel',
     affiliation: 'jedi',
@@ -158,9 +153,8 @@ export const SEQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Leia\'s saber as wielded by Rey on Ajan Kloss and Exegol. A deep royal blue, slightly more saturated than the Skywalker saber.',
-    hiltNotes:
-      'Elegant rounded hilt, given to Rey after Leia sensed her own death at the end of her Jedi path.',
+      'The Rise of Skywalker. Leia\'s old lightsaber, which Rey takes along to Exegol and uses against the Emperor. A deep, steady blue.',
+    hiltNotes: 'Luke kept it on Ahch-To until Rey needed it.',
     config: {
       name: 'LeiaST',
       baseColor: { r: 0, g: 100, b: 255 },
@@ -189,9 +183,8 @@ export const SEQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Ben Solo redeemed — wielding the Skywalker saber on Exegol after turning back to the light. Same blue blade as Rey\'s Skywalker saber, representing his return to the Jedi legacy.',
-    hiltNotes:
-      'Graflex (Skywalker saber), received from Rey via Force bond. Ben discards Kylo\'s crossguard into the ocean.',
+      'The Rise of Skywalker. Ben Solo turns back to the light. On Exegol he fights with the Skywalker lightsaber, which Rey sends to him through the Force.',
+    hiltNotes: 'The Skywalker hilt. He has thrown his own lightsaber into the sea on Kef Bir.',
     config: {
       name: 'BenSolo',
       baseColor: { r: 0, g: 120, b: 255 },
@@ -218,11 +211,9 @@ export const SEQUEL_ERA_PRESETS: Preset[] = [
     affiliation: 'sith',
     tier: 'detailed',
     screenAccurate: false,
-    author: 'on-screen',
+    author: 'KyberStation',
     description:
-      'The resurrected Emperor on Exegol. Palpatine never ignites a saber on-screen in TROS — this is a Legends-era / speculative-canon interpretation based on supplementary material, showing a deep blood-red blade befitting the Sith Eternal.',
-    hiltNotes:
-      'Electrum-plated Phrik hilt (Legends-era lore, pre-Disney canon). Rarely ignited by this point.',
+      'On Exegol the Emperor fights with lightning and never draws a lightsaber. This dark red blade with glowing embers is our own idea.',
     config: {
       name: 'PalpatineTROS',
       baseColor: { r: 255, g: 0, b: 0 },
@@ -254,8 +245,8 @@ export const SEQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Finn wielding the Skywalker saber against Kylo Ren on Starkiller Base. The same blue blade, but Finn\'s untrained swings give the ignition a slightly desperate quality.',
-    hiltNotes: 'Graflex / Skywalker saber, first wielded by Finn before Rey claims it.',
+      'The Force Awakens. Finn fights with the Skywalker lightsaber on Takodana and against Kylo Ren on Starkiller Base. A bright, steady blue.',
+    hiltNotes: 'The old Skywalker hilt.',
     config: {
       name: 'FinnSkywalker',
       baseColor: { r: 0, g: 120, b: 255 },
@@ -281,11 +272,10 @@ export const SEQUEL_ERA_PRESETS: Preset[] = [
     era: 'sequel',
     affiliation: 'sith',
     tier: 'detailed',
-    screenAccurate: true,
+    screenAccurate: false,
     author: 'on-screen',
     description:
-      'The Praetorian Guard\'s vibro-blade weapons glow with a fierce crimson. Not lightsabers, but high-powered energy weapons with a similar visual intensity.',
-    hiltNotes: 'Various weapon forms: dual blades, chain whip, pole-arm. All with red energy edges.',
+      'Snoke\'s red guards from The Last Jedi. Their blades and whips are not lightsabers, but the edges glow. This red blade with moving light is inspired by them.',
     config: {
       name: 'PraetorianGuard',
       baseColor: { r: 255, g: 20, b: 10 },
@@ -316,8 +306,8 @@ export const SEQUEL_ERA_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Dark Rey from the TROS Force vision on Kef Bir. A hinged double-bladed red lightsaber with an aggressive, menacing presence.',
-    hiltNotes: 'Hinged double-bladed hilt that unfolds from a single grip, similar to her yellow saber design but corrupted.',
+      'The Rise of Skywalker. In the wreck of the Death Star Rey meets a dark version of herself with a red double-bladed lightsaber. The flicker is our own touch.',
+    hiltNotes: 'Two hilts joined by a hinge. They fold out into one long weapon.',
     config: {
       name: 'ReyDarkVision',
       baseColor: { r: 255, g: 0, b: 10 },
