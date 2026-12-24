@@ -618,12 +618,15 @@ export function Randomizer() {
         </h3>
         <button
           onClick={handleMutate}
-          className="w-full px-3 py-2 rounded text-ui-xs font-medium transition-colors border border-border-subtle bg-bg-surface text-text-secondary hover:text-text-primary hover:border-border-light"
+          disabled={Boolean(config.importedRawCode)}
+          className="w-full disabled:opacity-40 disabled:cursor-not-allowed px-3 py-2 rounded text-ui-xs font-medium transition-colors border border-border-subtle bg-bg-surface text-text-secondary hover:text-text-primary hover:border-border-light"
         >
           Change this design a little
         </button>
         <p className="text-ui-sm text-text-muted mt-1.5">
-          Changes two to four things a little, such as a color or a time. Press it again and again until you like it.
+          {config.importedRawCode
+            ? 'This blade is written in code, so there is nothing here to change a little. Pick another preset or make a random design first.'
+            : 'Changes two to four things a little, such as a color or a time. Press it again and again until you like it.'}
         </p>
       </div>
 

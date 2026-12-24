@@ -7,7 +7,7 @@
 // Uses existing presets and theme tokens — zero new visual primitives.
 
 import { useState, useCallback } from 'react';
-import { useBladeStore } from '@/stores/bladeStore';
+import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { useSaberProfileStore, type SaberProfile } from '@/stores/saberProfileStore';
 import { playUISound } from '@/lib/uiSounds';
 import { useModalDialog } from '@/hooks/useModalDialog';
@@ -251,8 +251,15 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
       ? currentConfig.ledCount
       : bladeLength.ledCount;
 
+    // A new blade: only what belongs to the saber itself stays. Layers, reactions,
+    // phases or code of the blade that was open would change this one.
+    const { stripType, propFileId, gestureDefines } = currentConfig;
     const next: BladeConfig = {
-      ...currentConfig,
+      ...DEFAULT_CONFIG,
+      ledCount: currentConfig.ledCount,
+      ...(stripType ? { stripType } : {}),
+      ...(propFileId ? { propFileId } : {}),
+      ...(gestureDefines ? { gestureDefines } : {}),
       name: 'Wizard Saber',
       ...(applyHardware ? { ledCount } : {}),
       baseColor: color,
@@ -438,6 +445,17 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
               className="touch-target px-4 py-1 rounded text-ui-sm font-medium bg-accent text-bg-deep disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Create saber
+            </button>
+          ) : (step === 2 ? archetype : color) ? (
+            // Something is picked already, so there is a way on without picking it again.
+            <button
+              onClick={() => {
+                setStep(step === 2 ? 3 : 4);
+                playUISound('button-click');
+              }}
+              className="touch-target px-4 py-1 rounded text-ui-sm font-medium bg-accent text-bg-deep"
+            >
+              Continue →
             </button>
           ) : (
             <div />
