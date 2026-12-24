@@ -4,11 +4,12 @@ import { memo, useCallback, useEffect, useRef, type PointerEvent, type RefObject
 import type { BladeEngine } from '@kyberstation/engine';
 import { HiltRenderer } from '@/components/hilt/HiltRenderer';
 import { useAnimationFrame } from '@/hooks/useAnimationFrame';
+import { useSaberPicture } from '@/hooks/useSaberPicture';
 import { BladeLight } from '@/lib/blade/light';
 import { bladeWidth, milkyTube } from '@/lib/blade/previewSaber';
+import { turnedTo } from '@/lib/blade/saberLayout';
 import { drawShell } from '@/lib/blade/shell';
-import { HILT_INCHES, inferBladeInches, MAX_BLADE_INCHES } from '@/lib/bladeRenderMetrics';
-import { getAssembly } from '@/lib/hilts';
+import { HILT_INCHES, MAX_BLADE_INCHES } from '@/lib/bladeRenderMetrics';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -27,13 +28,13 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
   const hiltBoxRef = useRef<HTMLDivElement>(null);
   const hiltRef = useRef<HTMLImageElement | null>(null);
   const view = useRef({ tilt: 0, sway: 0, time: 0 });
-  const buffers = useRef<{ scene: HTMLCanvasElement; small: HTMLCanvasElement; light: BladeLight } | null>(null);
+  const buffers = useRef<{ scene: HTMLCanvasElement; small: HTMLCanvasElement; lights: BladeLight[] } | null>(null);
   const drag = useRef({ x: 0, y: 0, time: 0 });
   const settle = useRef<ReturnType<typeof setTimeout>>();
 
   const name = useBladeStore((s) => s.config.name);
-  const hiltId = useBladeStore((s) => s.config.hiltId as string | undefined);
-  const assembly = hiltId && getAssembly(hiltId) ? hiltId : 'graflex';
+  const crystal = useBladeStore((s) => (s.isOn ? s.config.baseColor : null));
+  const { hilt: design, hiltInches, blades, inches, behind } = useSaberPicture();
   const look = useBladeLookStore((s) => s.look);
   const reduceBloom = useAccessibilityStore((s) => s.reduceBloom);
   const reducedMotion = useAccessibilityStore((s) => s.reducedMotion);
@@ -41,7 +42,10 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
   // Canvas can't draw an SVG element, only an image of one.
   useEffect(() => {
     const svg = hiltBoxRef.current?.querySelector('svg');
-    if (!svg) return;
+    if (!svg) {
+      hiltRef.current = null;
+      return;
+    }
     const image = new Image();
     image.onload = () => {
       hiltRef.current = image;
@@ -50,7 +54,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
     return () => {
       image.onload = null;
     };
-  }, [assembly]);
+  }, [design, crystal]);
 
   useEffect(() => () => clearTimeout(settle.current), []);
 
@@ -64,7 +68,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         const b = (buffers.current ??= {
           scene: document.createElement('canvas'),
           small: document.createElement('canvas'),
-          light: new BladeLight(),
+          lights: [],
         });
         const scene = b.scene.getContext('2d');
         const small = b.small.getContext('2d');
@@ -88,15 +92,13 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         v.tilt += (-targetAngle * (phone ? 14 : 8) - v.tilt) * ease(150);
         v.sway += ((reducedMotion ? 0 : swingSpeed * 5) - v.sway) * ease(75);
 
-        // One scale for hilt and blade: the longest blade just fits.
-        const inch = (w * (phone ? 0.93 : 0.86)) / (HILT_INCHES + MAX_BLADE_INCHES);
+        // One scale for hilt and blades: the longest single blade just fits.
+        const inch = (w * (phone ? 0.93 : 0.86)) / Math.max(HILT_INCHES + MAX_BLADE_INCHES, behind + inches);
         const { width, tip, shape, showTube, tube } = usePreviewSaberStore.getState();
-        const hiltLength = HILT_INCHES * inch;
-        const length = inferBladeInches(engine.leds.count) * inch;
-        const left = (w - hiltLength - length) / 2;
-        const startX = left + hiltLength;
+        const startX = (w + (behind - inches) * inch) / 2;
         const hilt = hiltRef.current;
-        const hiltHeight = hilt?.naturalWidth ? (hiltLength * hilt.naturalHeight) / hilt.naturalWidth : hiltLength * 0.18;
+        const hiltLength = hiltInches * inch;
+        const hiltHeight = hilt?.naturalWidth ? (hiltLength * hilt.naturalHeight) / hilt.naturalWidth : 0;
         const centerY = h * (phone ? 0.5 : 0.46);
 
         scene.setTransform(1, 0, 0, 1, 0, 0);
@@ -105,15 +107,23 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         scene.translate(startX, centerY);
         scene.rotate(((v.tilt + Math.sin(v.time / 90) * v.sway) * Math.PI) / 180);
         scene.translate(-startX, -centerY);
-        if (hilt) scene.drawImage(hilt, left, centerY - hiltHeight / 2, hiltLength, hiltHeight);
-        const body = { startX, length, centerY, radius: (bladeWidth({ width, shape }) / 2) * inch, tip, shape };
-        if (showTube) drawShell(scene, { ...body, milky: milkyTube(tube) });
-        b.light.draw(scene, engine.leds, {
-          ...body,
-          look,
-          width: w,
-          height: h,
-          haloScale: reduceBloom ? 0.4 : 1,
+        if (hilt) scene.drawImage(hilt, startX - hiltLength, centerY - hiltHeight / 2, hiltLength, hiltHeight);
+        blades.forEach((blade, i) => {
+          if (blade.segment >= engine.topology.segments.length) return;
+          const turned = turnedTo(blade.heading, w, h);
+          const [bladeX, bladeY] = turned.at(startX + blade.x * inch, centerY + blade.y * inch);
+          // A flat blade has round side blades, if any.
+          const kind = blade.heading === 'right' || blade.heading === 'left' ? shape : 'round';
+          const body = {
+            startX: bladeX, centerY: bladeY, length: blade.length * inch, radius: (bladeWidth({ width, shape: kind }) / 2) * inch, tip, shape: kind,
+          };
+          scene.save();
+          scene.transform(...turned.matrix);
+          if (showTube) drawShell(scene, { ...body, milky: milkyTube(tube) });
+          (b.lights[i] ??= new BladeLight()).draw(scene, engine.bladeLeds(blade.segment), {
+            ...body, look, width: turned.width, height: turned.height, haloScale: reduceBloom ? 0.4 : 1,
+          });
+          scene.restore();
         });
         ctx.drawImage(b.scene, 0, 0);
 
@@ -137,7 +147,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         ctx.fillStyle = fade;
         ctx.fillRect(0, floor, w, h - floor);
       },
-      [engineRef, look, reduceBloom, reducedMotion],
+      [engineRef, look, reduceBloom, reducedMotion, blades, behind, inches, hiltInches],
     ),
   );
 
@@ -167,7 +177,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         onPointerMove={onPointerMove}
       />
       <div ref={hiltBoxRef} hidden>
-        <HiltRenderer assemblyId={assembly} orientation="horizontal" longAxisSize={600} ariaLabel="" />
+        {design && <HiltRenderer assembly={design} orientation="horizontal" longAxisSize={600} crystalLight={crystal} ariaLabel="" />}
       </div>
     </>
   );

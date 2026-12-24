@@ -392,7 +392,7 @@ export function MobileShell({
             willChange: isInspecting ? 'transform' : undefined,
           }}
         >
-          <BladeCanvas engineRef={engineRef} vertical={false} compact />
+          <BladeCanvas engineRef={engineRef} />
         </div>
         {/* Zoom HUD — only visible during Inspect mode. */}
         {isInspecting && <MobileInspectHUD />}

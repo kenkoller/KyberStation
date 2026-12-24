@@ -27,7 +27,8 @@
 // without React or the UI store.
 
 import { useMemo, type ReactNode } from 'react';
-import { BLADE_DIAMETERS, DIFFUSION_TYPES, HILT_STYLES, SVG_HILT_STYLE_TO_ASSEMBLY } from '@/lib/blade/previewSaber';
+import { BLADE_DIAMETERS, DIFFUSION_TYPES } from '@/lib/blade/previewSaber';
+import { useHiltChoices, useHiltId } from '@/lib/hilts/choices';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import { exportedBladeLeds, parseBladeLeds, usualBladeLeds } from '@/lib/bladeLeds';
 import { BoardClashNote } from '@/components/shared/BoardClashNote';
@@ -36,6 +37,7 @@ import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { TOPOLOGY_PRESETS, type BladeConfig } from '@kyberstation/engine';
+import { GoTo } from '@/components/shared/GoTo';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { RadialGauge } from '@/components/shared/RadialGauge';
 import { StatusSignal } from '@/components/shared/StatusSignal';
@@ -114,13 +116,10 @@ function PreviewSaber() {
   return (
     <div data-testid="preview-saber">
       <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1">How it looks here</h4>
-      <p className="text-ui-xs text-text-muted mb-2">Only for the preview in Advanced. Your saber gets none of it.</p>
+      <p className="text-ui-xs text-text-muted mb-2">Only for the preview in Advanced. Your saber gets none of it. Build your own hilt under <GoTo section="hilt" />.</p>
       <div className="grid grid-cols-3 phone:grid-cols-1 gap-3">
-        {pick('Hilt', 'The hilt drawn next to the blade.', hilt, (v) => change({ hilt: v }), (
-          <>
-            <optgroup label="Simple shapes">{HILT_STYLES.filter((h) => !(h.id in SVG_HILT_STYLE_TO_ASSEMBLY)).map(option)}</optgroup>
-            <optgroup label="Drawn in detail">{HILT_STYLES.filter((h) => h.id in SVG_HILT_STYLE_TO_ASSEMBLY).map(option)}</optgroup>
-          </>
+        {pick('Hilt', 'The hilt drawn next to the blade.', useHiltId(hilt), (v) => change({ hilt: v }), (
+          useHiltChoices().map((g) => <optgroup key={g.label} label={g.label}>{g.hilts.map(option)}</optgroup>)
         ))}
         {pick('Tube', 'How much the blade tube spreads the light. In a clear tube you see each LED.', tube, (v) => change({ tube: v }), DIFFUSION_TYPES.map(option))}
         {pick('Blade width', 'The outside width of the blade tube.', width, (v) => change({ width: Number(v) }), (

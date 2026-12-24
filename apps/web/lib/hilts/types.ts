@@ -55,8 +55,8 @@ export interface Section {
   /** Half the width at the top, and at the bottom when it differs. */
   r: number;
   r2?: number;
-  /** Rounded outward or inward instead of straight. */
-  form?: 'bead' | 'cove';
+  /** Rounded outward, inward, or off toward the end, instead of straight. */
+  form?: 'bead' | 'cove' | 'dome';
   /** Default `body`. */
   on?: Surface;
   cut?: Cut;

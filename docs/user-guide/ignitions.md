@@ -10,8 +10,10 @@ The [reference](https://kenkoller.github.io/KyberStation/docs#ignition) lists al
 |---|---|
 | The blade from the films | Standard |
 | A quick, bright start | Spark, or a shorter time |
-| An unstable or damaged saber | Crackle, Stutter, Misfire |
-| Something slow and grand | Fuse, Count In, Overpressure |
+| An unstable or damaged saber | Crackle, Stutter, Misfire, Tune In |
+| Something slow and grand | Fuse, Count In, Overpressure, Thunderclap, First Beats |
+| Something playful | Ping Pong, Stack Up, Stone Drop |
+| A retraction that leaves something behind | Last Embers, Blown Out, Afterglow |
 | It to depend on how you hold the hilt | Gravity (up or down), Fulcrum (twist), Whip Crack (swing) |
 | Your own | Build Your Own: put steps on a timeline |
 

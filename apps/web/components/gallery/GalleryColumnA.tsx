@@ -21,10 +21,9 @@
 
 import { useCallback, useEffect, useId, useState } from 'react';
 import type { Preset } from '@kyberstation/presets';
-import { ALL_PRESETS } from '@kyberstation/presets';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
 import { useUserPresetStore, type UserPreset } from '@/stores/userPresetStore';
-import { openSavedPreset } from '@/stores/openPresetStore';
+import { openOwnBlade } from '@/lib/openInEditor';
 import { toast } from '@/lib/toastManager';
 import {
   type GalleryFilters,
@@ -39,6 +38,7 @@ import {
   FACTION_OPTIONS,
   SOURCE_OPTIONS,
   STYLE_OPTIONS,
+  countFilters,
 } from './galleryAB.types';
 import { OptionList } from '@/components/shared/OptionList';
 
@@ -73,7 +73,7 @@ export function GalleryColumnA({
 
   const handleLoadUserPreset = useCallback(
     (preset: UserPreset) => {
-      openSavedPreset(preset);
+      openOwnBlade(preset);
       toast.success(`Loaded "${preset.name}"`);
     },
     [],
@@ -95,6 +95,8 @@ export function GalleryColumnA({
     key: K,
     value: GalleryFilters[K],
   ) => onFiltersChange({ ...filters, [key]: value });
+
+  const narrowed = countFilters(filters) > 0 || filters.search.trim() !== '';
 
   return (
     <div
@@ -119,11 +121,8 @@ export function GalleryColumnA({
             <span aria-hidden="true">{filtersCollapsed ? '▸' : '▾'}</span>
             {' '}Filters
           </button>
-          <span
-            className="text-ui-xs font-mono text-text-muted tabular-nums"
-            aria-live="polite"
-          >
-            {filtered.length} / {ALL_PRESETS.length}
+          <span className="text-ui-xs tabular-nums text-text-muted" aria-live="polite" data-testid="gallery-column-a-count">
+            {narrowed && `${filtered.length} ${filtered.length === 1 ? 'blade' : 'blades'}`}
           </span>
         </div>
 
@@ -134,7 +133,7 @@ export function GalleryColumnA({
           type="search"
           value={filters.search}
           onChange={(e) => update('search', e.target.value)}
-          placeholder={`Search ${ALL_PRESETS.length} presets…`}
+          placeholder="Search by name or character"
           className="w-full bg-bg-surface border border-border-subtle rounded px-2 py-1 text-ui-xs font-mono placeholder:text-text-muted focus:border-accent-border outline-none"
           aria-label="Search presets"
         />
@@ -191,16 +190,9 @@ export function GalleryColumnA({
         </div>
         )}
 
-        {/* Footer line: count + shuffle controls — always visible even
+        {/* Footer line: shuffle controls — always visible even
             when filters are collapsed so users keep access to Shuffle. */}
         <div className="flex items-center gap-2 pt-1">
-          <span
-            className="text-ui-xs font-mono text-text-muted tabular-nums"
-            aria-live="polite"
-            data-testid="gallery-column-a-count"
-          >
-            {filtered.length} / {ALL_PRESETS.length}
-          </span>
           <span className="ml-auto inline-flex items-center gap-1">
             <button
               type="button"
@@ -244,7 +236,7 @@ export function GalleryColumnA({
         >
           <div className="px-3 py-2 flex items-center justify-between bg-bg-deep/30">
             <span className="font-mono uppercase text-ui-xs text-text-muted tracking-[0.10em]">
-              My Presets
+              My blades
             </span>
             <span className="text-ui-xs font-mono text-text-muted tabular-nums">
               {isLoadingPresets ? '...' : userPresets.length}

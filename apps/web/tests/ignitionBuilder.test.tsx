@@ -87,7 +87,7 @@ describe('the ignition page', () => {
     expect(offered()).toEqual(PACES.map((p) => p.id));
     fireEvent.change(pace()!, { target: { value: 'bounce' } });
     expect(config().ignitionEasing).toEqual({ type: 'preset', name: 'bounce' });
-    fireEvent.click(screen.getByRole('option', { name: /^Spark/ }));
+    fireEvent.click(screen.getByRole('option', { name: /^Spark\b/ }));
     // It can't go back and forth: it runs even, and says so.
     expect(offered()).not.toContain('bounce');
     expect(pace()!.value).toBe('linear');
@@ -96,6 +96,11 @@ describe('the ignition page', () => {
     screen.getByText('Spring has its own pace.');
     fireEvent.click(screen.getByRole('option', { name: /^Stutter/ }));
     screen.getByText('Stutter has its own pace.');
+    // The newest ones exist only as code, and take a pace all the same.
+    fireEvent.click(screen.getByRole('option', { name: /Sparks First/ }));
+    expect(offered()).toEqual(PACES.map((p) => p.id).filter((id) => id !== 'bounce'));
+    fireEvent.change(pace()!, { target: { value: 'ease-in-quad' } });
+    expect(generateStyleCode(config() as Parameters<typeof generateStyleCode>[0])).toContain('BendTimePowX');
   });
 
   it('keeps the pace of an older design until you choose another', () => {

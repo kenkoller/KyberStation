@@ -2,7 +2,7 @@
 // how it is read back.
 import { alphaOf, CLEAR, EffectManager, evaluateTemplateString, PROFFIE_MAX } from '@kyberstation/template-eval';
 import type { BladeState, Transition } from '@kyberstation/template-eval';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BladeEngine } from '../../engine/src/BladeEngine';
 import { createEasingFunction, EASING_PRESETS } from '../../engine/src/easing';
 import { paceFor } from '../../engine/src/ignition/index';
@@ -42,16 +42,16 @@ function onOff(text: string): [string, string] {
 }
 
 const LEDS = 100;
-/** How much light there is at each hundredth of the time. */
-function film(transitionCode: string, kind: Direction, ms = 1000): number[] {
+/** How much light there is at each hundredth of the time, or in as many frames as you ask for. */
+function film(transitionCode: string, kind: Direction, ms = 1000, frames = 100): number[] {
   const transition = evaluateTemplateString(transitionCode) as Transition;
   const effects = new EffectManager();
   effects.triggerEffectAt(kind === 'ignition' ? 'EFFECT_IGNITION' : 'EFFECT_RETRACTION', 0, 0);
   transition.begin();
   const [a, b] = kind === 'ignition' ? [{ r: 0, g: 0, b: 0 }, CLEAR] : [CLEAR, { r: 0, g: 0, b: 0 }];
-  return Array.from({ length: 101 }, (_, i) => {
+  return Array.from({ length: frames + 1 }, (_, i) => {
     const state: BladeState = {
-      isOn: kind === 'ignition', numLeds: LEDS, timeMs: (i * ms) / 100, deltaMsF: ms / 100, swingSpeed: 0,
+      isOn: kind === 'ignition', numLeds: LEDS, timeMs: (i * ms) / frames, deltaMsF: ms / frames, swingSpeed: 0,
       bladeAngle: 16384, twistAngle: 16384, soundLevel: 0, batteryLevel: PROFFIE_MAX, variation: 0,
     };
     transition.run(state, effects);
@@ -104,7 +104,8 @@ describe('exporting', () => {
             const text = code({ [kind]: id, ...way, ...extra }, options);
             expect(validateStyleCode(text).errors, `${id} ${JSON.stringify(way)}`).toEqual([]);
             expect(parseStyleCode(text).errors, `${id} ${JSON.stringify(way)}`).toEqual([]);
-            expect(text.length, id).toBeLessThan(6000);
+            // The longest is Seeds with a pace and the sound: 5 KB on the saber.
+            expect(text.length, id).toBeLessThan(7000);
           }
         }
       }
@@ -113,7 +114,7 @@ describe('exporting', () => {
 
   it('leaves no fixed time when it matches the sound', () => {
     for (const name of ['ease-in-quad', 'bounce']) {
-      for (const id of paced('ignition').filter((id) => id !== 'glitch' || name !== 'bounce')) {
+      for (const id of paced('ignition').filter((id) => name !== 'bounce' || takesPace(id, 'ignition').bounce)) {
         const [on] = onOff(code({ ignition: id, ignitionEasing: preset(name), matchSound: { ignition: true } }));
         expect(on, id).toContain('WavLen<EFFECT_IGNITION>');
         // What is left of the set time is the fallback for a font without the sound.
@@ -144,9 +145,8 @@ describe('exporting', () => {
 const easedConfig = (kind: Direction, name: string) => ({ ...BASE, [`${kind}Easing`]: preset(name) }) as BladeConfig;
 
 it.each(DIRECTIONS)('the preview eases the %s ids that the code eases', (kind) => {
-  // The engine runs these as code whatever the pace, so it has no list of them.
-  const always = new Set([BUILT, CUSTOM_CURVE, ...[...SIGNATURE_IGNITIONS, ...SIGNATURE_RETRACTIONS].map((s) => s.id)]);
-  for (const id of idsOf(kind).filter((id) => !always.has(id))) {
+  // Your own steps and a drawn curve always run as code.
+  for (const id of idsOf(kind).filter((id) => id !== BUILT && id !== CUSTOM_CURVE)) {
     for (const name of ['ease-in-quad', 'bounce']) {
       expect(paceFor(id, preset(name)) !== null, `${id} ${name}`).toBe(paceOf(easedConfig(kind, name), kind, id) !== null);
     }
@@ -154,7 +154,9 @@ it.each(DIRECTIONS)('the preview eases the %s ids that the code eases', (kind) =
 });
 
 describe('what it shows', () => {
-  const cases = DIRECTIONS.flatMap((kind) => paced(kind).map((id) => [kind, id] as const));
+  const inParts = new Set([...SIGNATURE_IGNITIONS, ...SIGNATURE_RETRACTIONS].filter((s) => s.paced).map((s) => s.id));
+  const all = DIRECTIONS.flatMap((kind) => paced(kind).map((id) => [kind, id] as const));
+  const cases = all.filter(([, id]) => !inParts.has(id));
 
   it.each(cases)('%s %s runs the even one at the chosen pace', (kind, id) => {
     const side = kind === 'ignition' ? 0 : 1;
@@ -176,6 +178,30 @@ describe('what it shows', () => {
         expect(lit[i], `${name} at ${i} %`).toBeLessThan(Math.max(...near) + slack);
       }
     }
+  });
+
+  // These jump and blink, so a frame early or late can be all the light there
+  // is. Small frames, because each part of a TrConcat starts a frame late.
+  const SLACK: Record<string, number> = {
+    'stone-drop': 0.2, supernova: 0.13, // A ring crosses at one speed; only its light can be bent.
+  };
+  it.each(all.filter(([, id]) => inParts.has(id)))('%s %s runs each of its parts at the chosen pace', (kind, id) => {
+    const FRAMES = 800;
+    const own = (extra: object) => film(onOff(code({ [kind]: id, [`${kind}Ms`]: 8000, ...extra }))[kind === 'ignition' ? 0 : 1]!, kind, 8000, FRAMES);
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.4);
+    const even = own({});
+    for (const name of ['ease-in-quad', 'ease-out-quart', 'ease-in-out-quart', 'elastic']) {
+      const pace = paceOf(easedConfig(kind, name), kind, id);
+      const lit = own({ [`${kind}Easing`]: preset(name) });
+      const share = (i: number) => FRAMES * paceAt(pace, Math.max(0, Math.min(1, i / FRAMES)));
+      for (let i = 10; i < FRAMES - 10; i++) {
+        const near = even.slice(Math.max(0, Math.floor(share(i - 8)) - 8), Math.ceil(share(i + 8)) + 9);
+        const slack = SLACK[id] ?? 0.07;
+        expect(lit[i], `${name} at frame ${i}`).toBeGreaterThan(Math.min(...near) - slack);
+        expect(lit[i], `${name} at frame ${i}`).toBeLessThan(Math.max(...near) + slack);
+      }
+    }
+    random.mockRestore();
   });
 
   it.each(CURVES)('a curve drawn as %j, %j, %j, %j', (...curve) => {

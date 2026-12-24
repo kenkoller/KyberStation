@@ -51,7 +51,7 @@ const WAYS_IN: ReadonlyArray<WayIn> = [
     index: 'W.03',
     title: 'Share your saber',
     description:
-      'Every design fits in a short link. Post it on Reddit or Discord or send it to a friend: they open it and see exactly what you made.',
+      'Every design fits in a link. Post it on Reddit or Discord or send it to a friend: they open it and see exactly what you made.',
     bullets: [
       'The link holds the whole design',
       'No server, no account, no telemetry',

@@ -56,8 +56,29 @@ describe('Image Scroll on the saber', () => {
   it('keeps the pace of a bigger picture from an older design', () => {
     const code = generateStyleCode({ ...BASE, ...picture(300, 144), scrollSpeed: 30 }, { comments: false }).replace(/\s+/g, '');
     // 300 columns at 30 a second is 10 s, in 24 steps.
-    expect(code).toContain('Divide<TimeSinceEffect<EFFECT_IGNITION>,Int<417>>');
-    expect(code.match(/Gradient</g)).toHaveLength(IMAGE_COLUMNS);
+    expect(code).toContain('Divide<TimeSinceEffect<>,Int<417>>');
+    // One more for the column it rests on.
+    expect(code.match(/Gradient</g)).toHaveLength(IMAGE_COLUMNS + 1);
+  });
+
+  it.each(['loop', 'once', 'pingpong'])('%s: starts at the first column again with every ignition', (scrollRepeatMode) => {
+    const config = { ...BASE, ...size, scrollRepeatMode, scrollSpeed: 12 } as BladeConfig;
+    const saber = evaluateTemplateString(emitCode(buildAST(config).args[0]!.args[0]!, { minified: true }));
+    const effects = new EffectManager();
+    const redAt = (from: number, to: number) => {
+      for (let t = from; t <= to; t += 10) {
+        saber.run({ isOn: true, numLeds: LEDS, timeMs: t, deltaMs: 10, swingSpeed: 0, bladeAngle: 0, twistAngle: 0, soundLevel: 0, batteryLevel: 1 } as unknown as Parameters<typeof saber.run>[0], effects);
+      }
+      return saber.getColor(70).r;
+    };
+    effects.triggerEffectAt('EFFECT_IGNITION', 0);
+    expect(redAt(0, 40)).toBe(0);
+    const later = redAt(50, 700);
+    expect(later).toBeGreaterThan(60);
+    // The second time it is as far as it was at the same moment of the first.
+    effects.triggerEffectAt('EFFECT_IGNITION', 9_000);
+    expect(redAt(9_000, 9_040)).toBe(0);
+    expect(redAt(9_050, 9_700)).toBe(later);
   });
 
   it('reads a picture that went through JSON as a byte array', () => {

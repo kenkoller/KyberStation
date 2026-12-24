@@ -81,9 +81,7 @@ const Picture = memo(function Picture({ id, drawing, place }: { id: string; draw
         {drawing.paints.map(([name, p]) => <Gradient key={name} id={`${id}-${name}`} paint={p} />)}
         {drawing.groups.some((g) => g.crystals.length > 0) && (
           <radialGradient id={`${id}-crystal`}>
-            <stop offset="0" style={{ stopColor: CRYSTAL }} />
-            <stop offset="0.45" style={{ stopColor: CRYSTAL, stopOpacity: 0.42 }} />
-            <stop offset="1" style={{ stopColor: CRYSTAL, stopOpacity: 0 }} />
+            {GLOW.map(([at, opacity]) => <stop key={at} offset={at} style={{ stopColor: CRYSTAL, stopOpacity: opacity }} />)}
           </radialGradient>
         )}
       </defs>
@@ -113,6 +111,8 @@ const Picture = memo(function Picture({ id, drawing, place }: { id: string; draw
 });
 
 const CRYSTAL = 'var(--hilt-crystal, #fff)';
+/** Light gets weaker quickly at first, then slowly, so the glow has no edge. */
+const GLOW = [[0, 1], [0.15, 0.78], [0.3, 0.5], [0.5, 0.22], [0.7, 0.08], [0.85, 0.025], [1, 0]] as const;
 const LIT = { opacity: 'var(--hilt-crystal-level, 0)' };
 
 function Gradient({ id, paint: { kind, stops } }: { id: string; paint: Paint }) {

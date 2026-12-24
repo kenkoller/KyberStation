@@ -34,10 +34,14 @@ import {
   setBladeMaterialLook,
   showPixels,
 } from './BladeMaterial';
-import { createHiltGeometry3D, createHiltMaterial } from './HiltGeometry3D';
+import { buildHilt3D } from './HiltGeometry3D';
 import { BladePostProcessing } from './postprocessing';
+import { GLOW_LAYER } from './postprocessing/UnrealBloom';
 import { useBladeLookStore } from '../../../stores/bladeLookStore';
-import { bladeWidth } from '../../../lib/blade/previewSaber';
+import { bladeWidth, milkyTube } from '../../../lib/blade/previewSaber';
+import type { Heading, PlacedBlade } from '../../../lib/blade/saberLayout';
+import type { HiltDesign } from '../../../lib/hilts';
+import { useSaberPicture } from '../../../hooks/useSaberPicture';
 import { usePreviewSaberStore } from '../../../stores/previewSaberStore';
 import { useAccessibilityStore } from '../../../stores/accessibilityStore';
 import { useBreakpoint } from '../../../hooks/useBreakpoint';
@@ -170,21 +174,41 @@ function EmitterGlow({ color, intensity }: { color: THREE.Color; intensity: numb
   );
 }
 
-// ─── Hilt Mesh (Phase 2B) ─
-// LatheGeometry from SVG profile, or fallback to default cylindrical hilt.
+// ─── Hilt ─
 
-function HiltMesh() {
-  const hiltGeo = useMemo(() => createHiltGeometry3D(null), []);
-  const hiltMat = useMemo(() => createHiltMaterial(), []);
+function Hilt({ design, engineRef }: { design: HiltDesign; engineRef: React.RefObject<BladeEngine | null> }) {
+  const { solids, materials, crystal } = useMemo(() => {
+    const solids = buildHilt3D(design);
+    const materials = new Map<string, THREE.MeshStandardMaterial>();
+    let crystal: THREE.MeshStandardMaterial | null = null;
+    for (const { material, color, metalness, roughness, glow } of solids) {
+      if (materials.has(material)) continue;
+      const made = new THREE.MeshStandardMaterial({ color, metalness, roughness, side: THREE.DoubleSide });
+      if (glow === 'light') made.emissive.set(color);
+      if (glow === 'crystal') crystal = made;
+      materials.set(material, made);
+    }
+    return { solids, materials, crystal: crystal as THREE.MeshStandardMaterial | null };
+  }, [design]);
 
-  useEffect(() => {
-    return () => {
-      hiltGeo.dispose();
-      hiltMat.dispose();
-    };
-  }, [hiltGeo, hiltMat]);
+  useEffect(
+    () => () => {
+      for (const { geometry } of solids) geometry.dispose();
+      for (const material of materials.values()) material.dispose();
+    },
+    [solids, materials],
+  );
 
-  return <mesh geometry={hiltGeo} material={hiltMat} />;
+  useFrame(() => {
+    const color = engineRef.current?.crystalColor;
+    if (crystal && color) crystal.emissive.setRGB(color.r / 255, color.g / 255, color.b / 255);
+  });
+
+  return (
+    <>
+      {solids.map(({ geometry, material }, i) => <mesh key={i} geometry={geometry} material={materials.get(material)} />)}
+    </>
+  );
 }
 
 // ─── Blade Mesh ─
@@ -193,13 +217,21 @@ function HiltMesh() {
 interface BladeMeshProps {
   engineRef: React.RefObject<BladeEngine | null>;
   ledCount: number;
-  bladeLength: number;
+  blade: PlacedBlade;
 }
 
-function BladeMesh({ engineRef, ledCount, bladeLength }: BladeMeshProps) {
-  const emitterColorRef = useRef(new THREE.Color(0, 0, 0));
+const glow = (mesh: THREE.Mesh | null) => mesh?.layers.enable(GLOW_LAYER);
 
-  const { width, tip, shape } = usePreviewSaberStore();
+/** A blade is built upright, like the hilt. The others are turned from there. */
+const TURN: Record<Heading, number> = { right: 0, left: Math.PI, up: Math.PI / 2, down: -Math.PI / 2 };
+
+function BladeMesh({ engineRef, ledCount, blade }: BladeMeshProps) {
+  const emitterColorRef = useRef(new THREE.Color(0, 0, 0));
+  const bladeLength = blade.length * INCH_3D;
+
+  const { width, tip, shape: saberShape, showTube, tube } = usePreviewSaberStore();
+  // A flat blade has round side blades, if any.
+  const shape = blade.heading === 'right' || blade.heading === 'left' ? saberShape : 'round';
   // One mesh for tube and tip, so there is no seam between them
   const bladeGeo = useMemo(
     () => createBladeGeometry({ ledCount, length: bladeLength, radius: (bladeWidth({ width, shape }) / 2) * INCH_3D, tip, shape, radialSegments: 32 }),
@@ -217,9 +249,9 @@ function BladeMesh({ engineRef, ledCount, bladeLength }: BladeMeshProps) {
   // Per-frame: upload the LED buffer to the material's texture
   useFrame(() => {
     const engine = engineRef.current;
-    if (!engine) return;
+    if (!engine || blade.segment >= engine.topology.segments.length) return;
 
-    const pixels = engine.getPixels();
+    const pixels = engine.bladeLeds(blade.segment).buffer;
     showPixels(bladeMat, pixels);
 
     // Update emitter color from the first few LEDs
@@ -246,8 +278,13 @@ function BladeMesh({ engineRef, ledCount, bladeLength }: BladeMeshProps) {
   }, [bladeMat]);
 
   return (
-    <group>
-      <mesh geometry={bladeGeo} material={bladeMat} />
+    <group position={[blade.y * INCH_3D, blade.x * INCH_3D, 0]} rotation={[0, 0, TURN[blade.heading]]}>
+      {showTube && (
+        <mesh geometry={bladeGeo} renderOrder={-1}>
+          <meshStandardMaterial color="#c9d2dc" transparent opacity={0.1 + 0.25 * milkyTube(tube)} roughness={0.25} depthWrite={false} />
+        </mesh>
+      )}
+      <mesh geometry={bladeGeo} material={bladeMat} ref={glow} />
 
       {/* Emitter point light */}
       <EmitterGlow color={emitterColorRef.current} intensity={0.5} />
@@ -258,17 +295,19 @@ function BladeMesh({ engineRef, ledCount, bladeLength }: BladeMeshProps) {
 // ─── Scene Driver ─
 // Manages the full 3D scene inside the R3F Canvas
 
-/** Metal only looks like metal with something to reflect: two soft lights. */
+/** Metal only looks like metal with something to reflect: a bright window above, softer light around it. */
 function Reflections() {
   return (
-    <Environment resolution={64} frames={1}>
-      <Lightformer intensity={3} position={[0, 4, 2]} scale={[8, 2, 1]} />
-      <Lightformer intensity={0.8} position={[0, -1, 5]} scale={[8, 3, 1]} />
+    <Environment resolution={128} frames={1}>
+      <color attach="background" args={['#15181d']} />
+      <Lightformer intensity={7} position={[0, 4, 2.5]} scale={[12, 1.8, 1]} />
+      <Lightformer intensity={1.8} position={[0, 1.2, 5]} scale={[12, 2.4, 1]} />
+      <Lightformer intensity={0.8} position={[0, -3, 4]} scale={[12, 2, 1]} color="#9fb4d0" />
+      <Lightformer intensity={2} position={[0, 1, -5]} scale={[12, 3, 1]} />
     </Environment>
   );
 }
 
-const HILT_LENGTH = 11 * INCH_3D;
 /** Narrow, like a long lens, so the near end doesn't look fatter. */
 const CAMERA_FOV = 12;
 
@@ -276,27 +315,25 @@ const CAMERA_FOV = 12;
  * Stand where the whole saber fits, slightly above it and to one side.
  * Runs when the panel changes shape, and otherwise leaves the camera alone.
  */
-function FrameSaber({ bladeLength }: { bladeLength: number }) {
+function FrameSaber({ length }: { length: number }) {
   const camera = useThree((s) => s.camera);
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
   useEffect(() => {
-    const distance = cameraDistance(bladeLength, aspect);
+    const distance = cameraDistance(length, aspect);
     camera.position.set(distance * 0.12, distance * 0.16, distance);
     camera.lookAt(0, 0, 0);
-  }, [camera, aspect, bladeLength]);
+  }, [camera, aspect, length]);
   return null;
 }
 
-/** How far away the saber, lying across the view, just fits with some room. */
-export function cameraDistance(bladeLength: number, aspect: number): number {
-  const half = ((bladeLength + HILT_LENGTH) / 2) * 1.15;
-  return half / (Math.tan((CAMERA_FOV * Math.PI) / 360) * aspect) + 0.1;
+/** How far away a saber this long, lying across the view, just fits with some room. */
+export function cameraDistance(length: number, aspect: number): number {
+  return (length * 0.575) / (Math.tan((CAMERA_FOV * Math.PI) / 360) * aspect) + 0.1;
 }
 
 interface SceneDriverProps {
   engineRef: React.RefObject<BladeEngine | null>;
   ledCount: number;
-  bladeLength: number;
   /** Optional auxiliary callback fired on click (engine.triggerEffect is
    *  already called inline by SceneDriver — callbacks are for audio /
    *  logging side-effects only). */
@@ -313,11 +350,11 @@ interface SceneDriverProps {
 function SceneDriver({
   engineRef,
   ledCount,
-  bladeLength,
   onBladeClick,
   onBladeHold,
   onDragRetract,
 }: SceneDriverProps) {
+  const { hilt, blades, inches, behind } = useSaberPicture();
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pointerDownRef = useRef(false);
   const holdFiredRef = useRef(false);
@@ -406,26 +443,21 @@ function SceneDriver({
       {/* Scene lighting — minimal, blade is self-luminous */}
       <directionalLight position={[0.5, 2, 1.5]} intensity={1} />
       <Reflections />
-      <FrameSaber bladeLength={bladeLength} />
+      <FrameSaber length={(inches + behind) * INCH_3D} />
 
       {/* The saber is built upright; lay it down, hilt on the left as in the
           2D view, with its middle at the center of the view. */}
-      <group rotation={[0, 0, -Math.PI / 2]} position={[-(bladeLength - HILT_LENGTH) / 2, 0, 0]}>
-      {/* Blade mesh group — interactive */}
+      <group rotation={[0, 0, -Math.PI / 2]} position={[((behind - inches) / 2) * INCH_3D, 0, 0]}>
+      {/* The blades, which can be clicked */}
       <group
         onPointerDown={handlePointerDown as unknown as (e: unknown) => void}
         onPointerUp={handlePointerUp as unknown as (e: unknown) => void}
         onPointerMove={handlePointerMove as unknown as (e: unknown) => void}
       >
-        <BladeMesh
-          engineRef={engineRef}
-          ledCount={ledCount}
-          bladeLength={bladeLength}
-        />
+        {blades.map((blade) => <BladeMesh key={blade.segment} engineRef={engineRef} ledCount={ledCount} blade={blade} />)}
       </group>
 
-      {/* Hilt mesh (LatheGeometry from SVG profile) */}
-      <HiltMesh />
+      {hilt && <Hilt design={hilt} engineRef={engineRef} />}
       </group>
 
       {/* Camera controls — Phase 2C: rotateSpeed tuned slightly below the
@@ -491,10 +523,6 @@ export function BladeScene3D({
   const { handlePointerMove, handlePointerEnter, handlePointerLeave } =
     useMouseSwing(engineRef);
 
-  // Scale blade length by LED count (144 LEDs ≈ 36 inches ≈ ~0.9m)
-  // Normalized to 1.0 scene unit for the default 144 LEDs
-  const bladeLength = (ledCount / 144) * 1.0;
-
   return (
     <div
       ref={containerRef}
@@ -520,7 +548,6 @@ export function BladeScene3D({
         <SceneDriver
           engineRef={engineRef}
           ledCount={ledCount}
-          bladeLength={bladeLength}
           onBladeClick={onBladeClick}
           onBladeHold={onBladeHold}
           onDragRetract={onDragRetract}

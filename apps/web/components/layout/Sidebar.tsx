@@ -75,6 +75,7 @@ const GROUPS: GroupDef[] = [
     sections: [
       { id: 'my-saber',         label: 'Saber Profiles' },
       { id: 'hardware',         label: 'Hardware' },
+      { id: 'hilt',             label: 'Hilt' },
       { id: 'gesture-controls', label: 'Buttons & Gestures' },
       { id: 'audio',            label: 'Audio' },
       { id: 'output',           label: 'Export' },

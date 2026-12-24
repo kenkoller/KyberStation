@@ -26,6 +26,11 @@ export const SECTION_HELP: Record<SectionId, SectionHelp> = {
     about: 'What your saber is made of. The export uses this, so check it once, above all the number of LEDs.',
     guide: '/docs/on-your-saber#which-saber',
   },
+  'hilt': {
+    label: 'Hilt',
+    about: 'The hilt next to your blade in the preview. Pick one, or build your own from parts. Your saber gets none of it.',
+    guide: '/docs/how-to#hilt',
+  },
   'blade-style': {
     label: 'Blade Style',
     about: 'What the blade looks like while it is on. Pick a style from the list, then shape it with its sliders.',

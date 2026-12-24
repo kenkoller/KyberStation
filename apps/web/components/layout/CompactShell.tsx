@@ -8,8 +8,6 @@ import { useWizardLink } from '@/hooks/useWizardLink';
 import type { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useSoundSwitch, type SoundSwitch } from '@/hooks/useSoundSwitch';
 import { whenIdle } from '@/lib/whenIdle';
-import { useUIStore } from '@/stores/uiStore';
-import type { RenderMode } from '@/stores/uiStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { PreviewErrorNotice } from '@/components/editor/PreviewErrorNotice';
 import { BladeCanvas } from '@/components/editor/BladeCanvas';
@@ -46,7 +44,6 @@ interface TabletShellProps {
   toggleWithAudio: () => void;
   triggerEffectWithAudio: (type: string) => void;
   releaseEffect: (type: string) => void;
-  renderMode: RenderMode;
   sound: SoundSwitch;
 }
 
@@ -61,7 +58,6 @@ function TabletShell({
   toggleWithAudio,
   triggerEffectWithAudio,
   releaseEffect,
-  renderMode,
   sound,
 }: TabletShellProps) {
   return (
@@ -127,7 +123,7 @@ function TabletShell({
         >
           <div className="h-full p-1 flex flex-col">
             <PreviewErrorNotice />
-            <BladeCanvas engineRef={engineRef} compact panelMode vertical={false} renderMode={renderMode} />
+            <BladeCanvas engineRef={engineRef} />
           </div>
         </div>
 
@@ -190,7 +186,6 @@ export function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel 
     release: releaseEffect,
   } = useBladeControls(audio);
   const sound = useSoundSwitch();
-  const renderMode = useUIStore((s) => s.renderMode);
   const isOn = useBladeStore((s) => s.isOn);
 
   const handlers = useMemo(
@@ -237,7 +232,6 @@ export function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel 
           toggleWithAudio={toggleWithAudio}
           triggerEffectWithAudio={triggerEffectWithAudio}
           releaseEffect={releaseEffect}
-          renderMode={renderMode}
           sound={sound}
         />
       )}

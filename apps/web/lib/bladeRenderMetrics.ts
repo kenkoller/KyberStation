@@ -9,21 +9,12 @@
 // the canvas but 100% of container width in the pixel strip underneath —
 // LED positions don't visually align between the two surfaces.
 //
-// This module re-exposes the same design-space geometry that `BladeCanvas`
-// uses internally (DESIGN_W=1200, BLADE_START=274, BLADE_LEN=830,
-// MAX_BLADE_INCHES=40, auto-fit fill ratio 0.90) so sibling panels can
-// compute the **same** blade rect without duplicating the math or lifting
-// BladeCanvas's internal state.
+// `lib/blade/saberLayout.ts` places hilt and blades with the same constants, so
+// blade, LEDs and graphs line up.
 //
 // Pure functions — no React, no DOM. Node-only vitest covers them.
 
-/** Design-space canvas width used by BladeCanvas. */
-export const DESIGN_W = 1200;
-/** Design-space X where the blade (not the hilt) starts. */
-export const BLADE_START = 274;
-/** Design-space width of a full-length (MAX_BLADE_INCHES) blade. */
-export const BLADE_LEN = 830;
-/** Blade inches that correspond to BLADE_LEN in design space. */
+/** The longest blade: it ends at AUTO_FIT_FILL, shorter ones before that. */
 export const MAX_BLADE_INCHES = 40;
 /**
  * BladeCanvas's auto-fit zoom targets `cw * AUTO_FIT_FILL` as the visible
@@ -42,21 +33,6 @@ export const MAX_BLADE_INCHES = 40;
  *     even on the longest 40" preset.
  */
 export const AUTO_FIT_FILL = 0.90;
-/** Tail margin (past blade tip) BladeCanvas reserves in design-space. */
-export const BLADE_TAIL_MARGIN_DS = 40;
-/**
- * Legacy design-space left-pull (pre-1.5f). Phase 1.5f replaced the
- * fixed auto-fit pull with a user-draggable vertical divider —
- * `bladeStartFrac` in uiStore — that defines Point A as a fraction
- * of container width. Left as an export at 0 so external callers
- * that still import the symbol compile, but NEW code should read
- * `bladeStartFrac` from uiStore and feed it into
- * `computeBladeRenderMetrics` via the `bladeStartFrac` option.
- *
- * @deprecated Use `bladeStartFrac` (uiStore) + computeBladeRenderMetrics({ bladeStartFrac }).
- */
-export const AUTO_FIT_LEFT_PULL_DS = 0;
-
 /**
  * Map an LED count to the blade length in inches that BladeCanvas would
  * render it as. Re-exports the canonical implementation in
@@ -70,10 +46,6 @@ export { inferBladeInches };
 
 /** A usual hilt, in inches. It has to fit between the left edge and the blade. */
 export const HILT_INCHES = 11;
-
-/** How wide the hilt is, in percent of the canvas, on the same scale as the blade. */
-export const hiltWidthPercent = (bladeStartFrac: number, inches = HILT_INCHES): number =>
-  Math.min(bladeStartFrac / 10, ((AUTO_FIT_FILL * 100 - bladeStartFrac / 10) / MAX_BLADE_INCHES) * inches);
 
 export interface BladeRenderMetrics {
   /** Pixel X where the blade (not the hilt) begins within the container. */
@@ -102,9 +74,7 @@ export interface ComputeBladeMetricsInput {
   panX?: number;
   /**
    * Phase 1.5f: Point A as fraction-of-container-width × 1000 (e.g. 180 →
-   * 0.18). Matches `uiStore.bladeStartFrac`. When omitted we fall back to
-   * REGION_LIMITS default so callers that haven't been wired up yet get
-   * the right-of-hilt position they used to get from AUTO_FIT_LEFT_PULL_DS.
+   * 0.18), from `useSaberPicture`. REGION_LIMITS' default when left out.
    */
   bladeStartFrac?: number;
 }

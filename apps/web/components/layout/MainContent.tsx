@@ -24,6 +24,7 @@ import {
   EffectPanel,
   GestureControlPanel,
   HardwarePanel,
+  HiltPage,
   IgnitionRetractionAB,
   IgnitionRetractionPanel,
   LayersPanel,
@@ -87,6 +88,7 @@ function renderLegacySection(
   switch (activeSection) {
     case 'my-saber':            return <MySaberPanel />;
     case 'hardware':            return <HardwarePanel />;
+    case 'hilt':                return <HiltPage />;
     case 'blade-style':         return <StylePanel />;
     case 'color':               return <ColorPanel />;
     case 'ignition-retraction': return <IgnitionRetractionPanel />;
