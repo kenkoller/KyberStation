@@ -141,9 +141,9 @@ export default function OnYourSaberGuide() {
         </p>
         <GuidePicture
           src="/guides/on-your-saber/choose-saber.webp"
-          alt="The Put it on my saber tab. It lists seven choices, and 89sabers V3.9-BT is chosen. The The app suggests copying the blade to the SD card and says: It leaves out: how the blade moves and reacts."
+          alt="The Put it on my saber tab. It lists seven choices, and 89sabers V3.9-BT is chosen. The app suggests copying the blade to the SD card and says: It leaves out: how the blade moves and reacts."
           width={1800}
-          height={576}
+          height={660}
           caption="The app tells you what the card can’t carry. Here, Battle Scars would no longer keep its marks."
         />
         <h3>Choose firmware if you want the whole blade</h3>
