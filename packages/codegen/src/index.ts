@@ -58,6 +58,8 @@ export {
 } from './liveCode/check.js';
 export type { CheckedCode, CodeKind, CodeNode, CodeParameter, CodeProblem, CodeTemplate } from './liveCode/check.js';
 export { formatCode } from './liveCode/format.js';
+export { flashBase, flashCostOfStyles, flashLimit, flashMargin, flashParts } from './flashCost.js';
+export type { FlashBase, FlashParts } from './flashCost.js';
 export { codeHelp } from './liveCode/help.js';
 export { CODE_SNIPPETS, placeSnippet } from './liveCode/snippets.js';
 export type { CodeSnippet, SnippetEdit } from './liveCode/snippets.js';
