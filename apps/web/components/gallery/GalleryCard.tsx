@@ -59,7 +59,7 @@ export const GalleryCard = memo(function GalleryCard({
     minHeight: small ? undefined : 320,
     borderColor: active
       ? `rgba(${r}, ${g}, ${b}, 0.85)`
-      : 'rgb(var(--border-subtle))',
+      : 'var(--border-subtle)',
     transition:
       'border-color 600ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 600ms cubic-bezier(0.4, 0, 0.2, 1)',
     boxShadow: active

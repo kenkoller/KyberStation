@@ -161,7 +161,7 @@ function GalleryViewToggle({
         onClick={() => onChange('list')}
         label="List"
         testId="gallery-view-toggle-list"
-        title="Show presets as a list with hero detail panel"
+        title="A list, with the chosen design shown large"
       />
     </div>
   );

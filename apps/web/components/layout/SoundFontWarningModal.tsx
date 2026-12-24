@@ -65,7 +65,7 @@ export function SoundFontWarningModal() {
             marginBottom: '6px',
           }}
         >
-          ⚠ Missing sound font folders on card
+          ⚠ Some sound fonts are not on the card
         </h2>
         <p
           id="sound-font-warning-desc"
@@ -142,14 +142,12 @@ export function SoundFontWarningModal() {
           {available.length > 0 ? (
             <>
               Your card has these font folders: <span style={{ color: 'rgb(var(--text-secondary))' }}>{available.join(', ')}</span>.
-              Copy the missing folders onto the card before flashing, or
-              edit the affected presets to reference an existing folder.
+              Copy the missing folders to the card first, or give those presets a font that is on it.
             </>
           ) : (
             <>
-              The selected directory has no font folders at its root. This
-              card likely isn't a Proffieboard SD card, or hasn't been
-              initialized with sound font content yet.
+              The folder you picked has no font folders in it. Maybe it isn&rsquo;t the top folder of the card, or
+              the sounds were never put on it.
             </>
           )}
         </p>

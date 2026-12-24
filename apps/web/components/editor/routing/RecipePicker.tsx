@@ -31,21 +31,21 @@ export function RecipePicker({ onLoaded }: { onLoaded?: (firstId: string) => voi
   return (
     <div className="flex flex-col gap-1.5 p-2 rounded border border-border-subtle bg-bg-deep/40">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-ui-xs text-text-muted">Recipes</span>
+        <span className="text-ui-xs text-text-muted">Ready-made routes</span>
         <span className="text-ui-xs" style={{ color: 'rgb(var(--status-ok))' }} aria-live="polite">
           {lastLoaded && `Added ${lastLoaded}`}
         </span>
       </div>
-      <div className="grid gap-1" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))' }}>
+      <div className="grid gap-1" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
         {MODULATION_RECIPES.map((recipe) => (
           <button
             key={recipe.id}
             type="button"
             onClick={() => loadRecipe(recipe)}
             className="text-left min-h-[28px] px-2 py-1.5 rounded border border-border-subtle bg-bg-surface text-ui-xs text-text-primary hover:border-accent hover:bg-accent/5 transition-colors"
-            title={recipe.description}
           >
             {recipe.name}
+            <span className="block text-text-secondary">{recipe.description}</span>
           </button>
         ))}
       </div>

@@ -281,7 +281,7 @@ describe('MySaberColumnA — profile list', () => {
     const html = renderToStaticMarkup(createElement(MySaberColumnA));
     // A dash would leave people guessing.
     expect(html).toContain('Unconfigured');
-    expect(html).toMatch(/Unconfigured[\s\S]*?No chassis yet/);
+    expect(html).toMatch(/Unconfigured[\s\S]*?No model chosen/);
   });
 
   it('falls back to "No presets yet" when the active config has no entries', () => {

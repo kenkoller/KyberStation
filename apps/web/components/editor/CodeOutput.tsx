@@ -674,8 +674,8 @@ export function CodeOutput() {
       {/* Import / Export / Share */}
       <div className="mt-4 pt-4 border-t border-border-subtle">
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3 flex items-center gap-1">
-          Import / Export / Share
-          <HelpTooltip about="Import, export and share" text="Export saves this design as a file, as a backup or to send to somebody. A share link or QR code holds the whole design. Import opens a file made here." />
+          Save, open and share
+          <HelpTooltip about="Save, open and share" text="A file is a backup of this design, or something to send. A share link or QR code holds the whole design too: whoever opens it gets a copy to change. Nothing is uploaded." />
         </h3>
         <div className="flex flex-wrap gap-2">
           <button
@@ -683,14 +683,14 @@ export function CodeOutput() {
             className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border
               bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
           >
-            Export Config
+            Save as file
           </button>
           <button
             onClick={() => fileInputRef.current?.click()}
             className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border
               bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
           >
-            Import Config
+            Open a file
           </button>
           <button
             onClick={handleShareLink}
@@ -709,14 +709,14 @@ export function CodeOutput() {
                 : undefined
             }
           >
-            {shareCopied ? 'Link Copied!' : 'Share Link'}
+            {shareCopied ? 'Link copied' : 'Copy share link'}
           </button>
           <button
             onClick={handleShowQR}
             className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border
               bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
           >
-            QR Code
+            QR code
           </button>
         </div>
         <input
@@ -747,12 +747,12 @@ export function CodeOutput() {
             <div className="flex items-start gap-3">
               <img
                 src={qrDataUrl}
-                alt="QR Code for blade preset"
+                alt="QR code of this design"
                 className="w-32 h-32 rounded"
               />
               <div className="flex-1 min-w-0">
                 <p className="text-ui-base text-text-secondary mb-2">
-                  Scan to load this preset on another device
+                  Scan this with your phone to open the design there
                 </p>
                 <div className="flex gap-2">
                   <button
@@ -775,18 +775,14 @@ export function CodeOutput() {
           </div>
         )}
 
-        <p className="text-ui-xs text-text-muted mt-2">
-          Export saves your config as a .kyberstation.json file. Share Link copies a URL that
-          anyone can open to load your exact configuration. QR Code generates a scannable image.
-        </p>
       </div>
 
       {/* C++ Style Import */}
       <div className="mt-4 pt-4 border-t border-border-subtle">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
-            Import C++ Style
-            <HelpTooltip about="Import C++ Style" text="Paste a ProffieOS style you already have, from your own config.h or from a library. KyberStation reads its colors, style and ignition, and says how much of it it understood. Code it cannot read still plays, just as written." proffie="StylePtr<...>" />
+            Import ProffieOS code
+            <HelpTooltip about="Import ProffieOS code" text="Paste a ProffieOS style you already have, from your own config.h or from a library. KyberStation reads its colors, style and ignition, and says how much of it it understood. Code it cannot read still plays, just as written." proffie="StylePtr<...>" />
           </h3>
           <button
             onClick={() => setShowCppImport(!showCppImport)}
@@ -845,7 +841,7 @@ export function CodeOutput() {
                 }}
                 className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium border bg-accent-dim border-accent-border text-accent hover:bg-accent/20 transition-colors"
               >
-                Parse
+                Read the code
               </button>
               {cppResult && (
                 <button
@@ -1084,7 +1080,7 @@ export function CodeOutput() {
             {cppResult && !cppDesign && (
               <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-ui-sm text-text-secondary font-medium">Parse Result</span>
+                  <span className="text-ui-sm text-text-secondary font-medium">What we found</span>
                   {(() => {
                     const statusVar =
                       cppResult.confidence >= 0.7

@@ -500,10 +500,10 @@ function EquippedFontBlock({ profile }: { profile: SaberProfile }) {
   const fonts = new Set(activeConfig?.entries.map((e, i) => primaryFontFolder(e.fontName, i).toLowerCase())).size;
   return (
     <section className="space-y-1">
-      <SectionHeader label="Equipped Sound Font" help="The sound font directory loaded for preview. Individual presets can override this via the Card Preset composer." />
+      <SectionHeader label="Sound fonts" help="The font you hear in the preview, and the ones this saber’s presets use. Each preset has its own font, set in the preset list." />
       <div>
-        <DataRow label="Loaded" value={fontName ?? <span className="text-text-muted italic">none</span>} />
-        <DataRow label="First Preset" value={firstPresetFont ?? <span className="text-text-muted italic">n/a</span>} />
+        <DataRow label="In the preview" value={fontName ?? <span className="text-text-muted italic">none</span>} />
+        <DataRow label="First preset" value={firstPresetFont ?? <span className="text-text-muted italic">n/a</span>} />
         <DataRow label="On the card" value={`${fonts} font${fonts === 1 ? '' : 's'}`} />
       </div>
     </section>
@@ -829,7 +829,7 @@ function CardEntryRow({
                 }
               : {
                   color: 'rgb(var(--text-muted))',
-                  borderColor: 'rgb(var(--border-subtle))',
+                  borderColor: 'var(--border-subtle)',
                 }
         }
       >

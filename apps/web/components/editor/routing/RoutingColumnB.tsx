@@ -64,8 +64,7 @@ function NewRoute({
         )}
         <AddBindingForm onAdded={onAdded} />
         <p className="text-ui-xs text-text-muted leading-relaxed">
-          Routes run on the saber: the slider keeps following its source. You can also start from a recipe, or drag a
-          source onto a slider.
+          The slider follows its source for as long as the blade is on. It does so on the saber too.
         </p>
       </div>
     </div>

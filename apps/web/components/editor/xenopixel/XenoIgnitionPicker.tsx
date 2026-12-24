@@ -15,7 +15,7 @@ export function XenoIgnitionPicker({ selectedIgnition, onSelectIgnition }: XenoI
     <div className="space-y-4">
       {/* Blade Modes (IDs 0-4) */}
       <div>
-        <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-[rgb(var(--text-muted))]">
+        <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-text-muted">
           Blade Modes
         </h4>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -33,7 +33,7 @@ export function XenoIgnitionPicker({ selectedIgnition, onSelectIgnition }: XenoI
 
       {/* Special Preon Ignitions (IDs 5-11) */}
       <div>
-        <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-[rgb(var(--text-muted))]">
+        <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-text-muted">
           Special Preon Ignitions
         </h4>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -70,14 +70,14 @@ function IgnitionCard({ id, name, isSelected, onSelect }: IgnitionCardProps) {
       className={[
         'rounded-lg border p-3 text-left transition-colors',
         isSelected
-          ? 'border-[rgb(var(--color-accent))] bg-[rgb(var(--color-accent))]/10'
-          : 'border-[var(--border-subtle)] hover:border-[rgb(var(--color-accent))]/50',
+          ? 'border-accent bg-accent/10'
+          : 'border-border-subtle hover:border-accent/50',
       ].join(' ')}
     >
-      <div className="text-xs font-mono text-[rgb(var(--text-muted))]">
+      <div className="text-xs font-mono text-text-muted">
         #{id}
       </div>
-      <div className="text-sm font-medium text-[rgb(var(--text-primary))]">
+      <div className="text-sm font-medium text-text-primary">
         {name}
       </div>
     </button>

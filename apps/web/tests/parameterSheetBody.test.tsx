@@ -78,9 +78,9 @@ describe('ParameterSheetBody', () => {
     );
   });
 
-  it('aria-label on the input is generic ("Edit parameter value")', () => {
+  it('aria-label on the input is short', () => {
     const html = render();
-    expect(html).toContain('aria-label="Edit parameter value"');
+    expect(html).toContain('aria-label="Value"');
   });
 
   it('headline uses tabular-nums for stable numeric width', () => {

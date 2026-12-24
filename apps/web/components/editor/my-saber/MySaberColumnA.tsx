@@ -62,7 +62,7 @@ function summariseProfile(profile: SaberProfile): ProfileRow {
   return {
     id: profile.id,
     name: profile.name,
-    chassisType: profile.chassisType || 'No chassis yet',
+    chassisType: profile.chassisType || 'No model chosen',
     boardType: profile.boardType,
     ledCount,
     bladeColorCss,

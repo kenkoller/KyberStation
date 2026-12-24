@@ -112,7 +112,7 @@ export function CanvasToolbar() {
           editMode
             ? {
                 // Crystal-colour halo that tracks the current blade base colour.
-                boxShadow: '0 0 10px rgb(var(--crystal-accent) / 0.35)',
+                boxShadow: '0 0 10px rgb(var(--accent) / 0.35)',
               }
             : undefined
         }

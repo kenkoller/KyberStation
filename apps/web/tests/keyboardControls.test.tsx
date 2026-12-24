@@ -78,7 +78,7 @@ describe('Blade Painter', () => {
       config: { ...start, style: 'painted', colorPositions: [{ position: 0.5, width: 0.2, color: { r: 1, g: 2, b: 3 } }] },
     });
     render(<BladePainter />);
-    fireEvent.keyDown(screen.getByRole('slider', { name: /Drag handle/ }), { key: 'ArrowRight' });
+    fireEvent.keyDown(screen.getByRole('slider', { name: /move it/ }), { key: 'ArrowRight' });
     expect(useBladeStore.getState().config.colorPositions![0].position).toBeCloseTo(0.51);
   });
 });

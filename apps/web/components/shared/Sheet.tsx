@@ -214,7 +214,7 @@ export function SheetContent({
     right: 0,
     bottom: 0,
     background: 'rgb(var(--bg-deep))',
-    borderTop: '1px solid rgb(var(--border-subtle) / 1)',
+    borderTop: '1px solid var(--border-subtle)',
     borderTopLeftRadius: 12,
     borderTopRightRadius: 12,
     boxShadow: '0 -8px 32px rgba(0, 0, 0, 0.4)',
@@ -275,7 +275,7 @@ export function SheetContent({
               width: 40,
               height: 4,
               borderRadius: 2,
-              background: 'rgb(var(--border-light))',
+              background: 'var(--border-light)',
             }}
           />
         </div>
@@ -287,7 +287,7 @@ export function SheetContent({
             alignItems: 'center',
             gap: 8,
             padding: '0 16px 12px 16px',
-            borderBottom: '1px solid rgb(var(--border-subtle) / 1)',
+            borderBottom: '1px solid var(--border-subtle)',
             flexShrink: 0,
           }}
         >
@@ -317,7 +317,7 @@ export function SheetContent({
               alignItems: 'center',
               justifyContent: 'center',
               background: 'transparent',
-              border: '1px solid rgb(var(--border-subtle) / 1)',
+              border: '1px solid var(--border-subtle)',
               borderRadius: 'var(--r-interactive, 4px)',
               color: 'rgb(var(--text-muted))',
               cursor: 'pointer',
@@ -349,7 +349,7 @@ export function SheetContent({
           <footer
             style={{
               padding: '12px 16px',
-              borderTop: '1px solid rgb(var(--border-subtle) / 1)',
+              borderTop: '1px solid var(--border-subtle)',
               background: 'rgb(var(--bg-primary))',
               flexShrink: 0,
             }}

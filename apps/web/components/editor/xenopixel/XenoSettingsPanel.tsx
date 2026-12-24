@@ -31,15 +31,19 @@ export function XenoSettingsPanel({ settings, onSettingsChange }: XenoSettingsPa
 
   return (
     <div className="space-y-6">
+      <p className="text-xs text-text-muted">
+        These names are the Xenopixel&apos;s own, and its manual says what each mode does. If you are not sure about a
+        switch, leave it as it is.
+      </p>
       {/* ── Volume ────────────────────────────────────────────── */}
       <section className="space-y-2">
-        <h3 className="text-sm font-medium text-[rgb(var(--text-primary))]">Volume</h3>
+        <h3 className="text-sm font-medium text-text-primary">Volume</h3>
         {settings.volume > 90 && (
           <div
             role="alert"
             className="rounded border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-300"
           >
-            High volume may cause distortion or speaker damage.
+            This loud, the sound can distort, and a small speaker can break.
           </div>
         )}
         <SliderRow
@@ -55,7 +59,7 @@ export function XenoSettingsPanel({ settings, onSettingsChange }: XenoSettingsPa
 
       {/* ── Clash ─────────────────────────────────────────────── */}
       <section className="space-y-2">
-        <h3 className="text-sm font-medium text-[rgb(var(--text-primary))]">Clash</h3>
+        <h3 className="text-sm font-medium text-text-primary">Clash</h3>
         <SliderRow
           label="Clash Sensitivity"
           value={settings.clashSensitivity}
@@ -74,13 +78,13 @@ export function XenoSettingsPanel({ settings, onSettingsChange }: XenoSettingsPa
 
       {/* ── Blade Length ───────────────────────────────────────── */}
       <section className="space-y-2">
-        <h3 className="text-sm font-medium text-[rgb(var(--text-primary))]">Blade Length</h3>
-        <div className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] p-3">
+        <h3 className="text-sm font-medium text-text-primary">Blade Length</h3>
+        <div className="flex items-center gap-3 rounded-lg border border-border-subtle p-3">
           <label
             htmlFor="xeno-pixel-number"
-            className="text-sm text-[rgb(var(--text-primary))] shrink-0"
+            className="text-sm text-text-primary shrink-0"
           >
-            Pixel Count
+            Number of LEDs
           </label>
           <input
             id="xeno-pixel-number"
@@ -92,18 +96,17 @@ export function XenoSettingsPanel({ settings, onSettingsChange }: XenoSettingsPa
               const n = parseInt(e.target.value, 10);
               if (!isNaN(n)) update({ pixelNumber: Math.max(1, Math.min(n, 300)) });
             }}
-            className="w-20 rounded border border-[var(--border-subtle)] bg-transparent px-2 py-1 text-sm font-mono text-[rgb(var(--text-primary))] text-right"
+            className="w-20 rounded border border-border-subtle bg-transparent px-2 py-1 text-sm font-mono text-text-primary text-right"
           />
-          <span className="text-xs text-[rgb(var(--text-muted))]">LEDs</span>
         </div>
-        <p className="text-xs text-[rgb(var(--text-muted))] px-1">
+        <p className="text-xs text-text-muted px-1">
           The number of LEDs in your blade. Xenopixel starts at 133. A 36&quot; blade has 128 to 144, depending on the maker.
         </p>
       </section>
 
       {/* ── Blade Modes ───────────────────────────────────────── */}
       <section className="space-y-2">
-        <h3 className="text-sm font-medium text-[rgb(var(--text-primary))]">Blade Modes</h3>
+        <h3 className="text-sm font-medium text-text-primary">Blade Modes</h3>
         <div className="grid grid-cols-2 gap-2">
           <SettingsToggle
             label="Velocity"
@@ -130,7 +133,7 @@ export function XenoSettingsPanel({ settings, onSettingsChange }: XenoSettingsPa
 
       {/* ── Action Modes ──────────────────────────────────────── */}
       <section className="space-y-2">
-        <h3 className="text-sm font-medium text-[rgb(var(--text-primary))]">Action Modes</h3>
+        <h3 className="text-sm font-medium text-text-primary">Action Modes</h3>
         <div className="grid grid-cols-2 gap-2">
           <SettingsToggle
             label="Multi-Block"
@@ -152,7 +155,7 @@ export function XenoSettingsPanel({ settings, onSettingsChange }: XenoSettingsPa
 
       {/* ── Timing ────────────────────────────────────────────── */}
       <section className="space-y-2">
-        <h3 className="text-sm font-medium text-[rgb(var(--text-primary))]">Timing</h3>
+        <h3 className="text-sm font-medium text-text-primary">Timing</h3>
         <SliderRow
           label="Power-On Time"
           value={settings.powerOnTime}
@@ -175,7 +178,7 @@ export function XenoSettingsPanel({ settings, onSettingsChange }: XenoSettingsPa
 
       {/* ── Sound ─────────────────────────────────────────────── */}
       <section className="space-y-2">
-        <h3 className="text-sm font-medium text-[rgb(var(--text-primary))]">Sound</h3>
+        <h3 className="text-sm font-medium text-text-primary">Sound</h3>
         <SettingsToggle
           label="Countdown"
           checked={settings.countdown}
@@ -201,8 +204,8 @@ interface SliderRowProps {
 function SliderRow({ label, value, min, max, step, onChange, unit }: SliderRowProps) {
   const id = `xeno-slider-${label.toLowerCase().replace(/\s+/g, '-')}`;
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] p-3">
-      <label htmlFor={id} className="text-sm text-[rgb(var(--text-primary))] shrink-0">
+    <div className="flex items-center gap-3 rounded-lg border border-border-subtle p-3">
+      <label htmlFor={id} className="text-sm text-text-primary shrink-0">
         {label}
       </label>
       <input
@@ -213,9 +216,9 @@ function SliderRow({ label, value, min, max, step, onChange, unit }: SliderRowPr
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-1.5 w-full accent-[rgb(var(--color-accent))]"
+        className="h-1.5 w-full accent-[rgb(var(--accent))]"
       />
-      <span className="text-xs font-mono text-[rgb(var(--text-muted))] w-16 text-right tabular-nums">
+      <span className="text-xs font-mono text-text-muted w-16 text-right tabular-nums">
         {value}{unit}
       </span>
     </div>
@@ -231,8 +234,8 @@ interface SettingsToggleProps {
 function SettingsToggle({ label, checked, onChange }: SettingsToggleProps) {
   const id = `xeno-setting-${label.toLowerCase().replace(/\s+/g, '-')}`;
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] p-3">
-      <label htmlFor={id} className="text-sm text-[rgb(var(--text-primary))]">
+    <div className="flex items-center justify-between gap-3 rounded-lg border border-border-subtle p-3">
+      <label htmlFor={id} className="text-sm text-text-primary">
         {label}
       </label>
       <input
@@ -241,7 +244,7 @@ function SettingsToggle({ label, checked, onChange }: SettingsToggleProps) {
         role="switch"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-4 w-4 accent-[rgb(var(--color-accent))]"
+        className="h-4 w-4 accent-[rgb(var(--accent))]"
       />
     </div>
   );

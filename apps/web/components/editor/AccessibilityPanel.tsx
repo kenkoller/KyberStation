@@ -5,10 +5,10 @@ import type { ColorblindMode } from '@/stores/accessibilityStore';
 import { useModalDialog } from '@/hooks/useModalDialog';
 
 const COLORBLIND_OPTIONS: Array<{ value: ColorblindMode; label: string; description: string }> = [
-  { value: 'none', label: 'None', description: 'Default color palette' },
-  { value: 'deuteranopia', label: 'Deuteranopia', description: 'Most common: difficulty distinguishing red and green' },
-  { value: 'protanopia', label: 'Protanopia', description: 'Red colors appear dim or absent' },
-  { value: 'tritanopia', label: 'Tritanopia', description: 'Difficulty distinguishing blue and yellow' },
+  { value: 'none', label: 'None', description: 'The normal colors' },
+  { value: 'deuteranopia', label: 'Deuteranopia', description: 'Red and green are hard to tell apart. The most common one' },
+  { value: 'protanopia', label: 'Protanopia', description: 'Red looks dark' },
+  { value: 'tritanopia', label: 'Tritanopia', description: 'Blue and yellow are hard to tell apart' },
 ];
 
 /** The settings themselves, also under Settings on a computer. */
@@ -114,15 +114,15 @@ export function AccessibilityControls() {
           </button>
         </div>
         <p className="text-ui-xs text-text-muted">
-          Disables all ambient animations and transitions. Blade preview still updates normally.
+          No moving decoration in the app. The blade itself still moves.
         </p>
       </div>
 
-      {/* Reduce Bloom */}
+      {/* Less glow */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <label htmlFor="a11y-reduce-bloom" className="text-ui-base font-medium text-text-primary">
-            Reduce Bloom
+            Less glow
           </label>
           <button
             id="a11y-reduce-bloom"
@@ -140,7 +140,7 @@ export function AccessibilityControls() {
           </button>
         </div>
         <p className="text-ui-xs text-text-muted">
-          Scales blade halo brightness to 40% for photosensitive users. The glow remains visible but subdued.
+          Less than half the glow around the blade, for eyes that are sensitive to light.
         </p>
       </div>
 
@@ -197,11 +197,11 @@ export function AccessibilityPanel({ onClose }: { onClose: () => void }) {
       <div className="bg-bg-secondary border border-border-light rounded-lg shadow-xl w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border-subtle">
-          <h2 id="a11y-panel-title" className="text-ui-lg font-semibold text-text-primary">Accessibility Settings</h2>
+          <h2 id="a11y-panel-title" className="text-ui-lg font-semibold text-text-primary">Easier to see and read</h2>
           <button
             onClick={onClose}
             className="w-8 h-8 flex items-center justify-center rounded text-text-muted hover:text-text-primary hover:bg-bg-surface transition-colors"
-            aria-label="Close accessibility settings"
+            aria-label="Close"
           >
             &times;
           </button>
@@ -216,7 +216,7 @@ export function AccessibilityPanel({ onClose }: { onClose: () => void }) {
               onClick={reset}
               className="px-4 py-2 rounded text-ui-sm font-medium border border-border-subtle text-text-muted hover:text-text-primary hover:border-border-light transition-colors"
             >
-              Reset to Defaults
+              Back to normal
             </button>
           </div>
         </div>

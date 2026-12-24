@@ -26,9 +26,9 @@ import { toast } from '@/components/layout/ToastContainer';
 export const CUSTOM_PASTE_PROFILE_ID = 'custom-paste';
 
 const PROVENANCE_LABEL: Record<HardwareProfile['source'], string> = {
-  'vendor-confirmed': 'VENDOR',
-  'community-validated': 'COMMUNITY',
-  'community-submitted': 'SUBMITTED',
+  'vendor-confirmed': 'FROM THE MAKER',
+  'community-validated': 'CHECKED BY USERS',
+  'community-submitted': 'SENT IN BY A USER',
   experimental: 'EXPERIMENTAL',
 };
 
@@ -403,7 +403,7 @@ export function ChassisPicker() {
 
   const handleConfirmList = () => {
     if (!selectedId) {
-      toast('Pick a chassis to continue', 'warning');
+      toast('Pick your saber to continue', 'warning');
       return;
     }
     if (selectedId === CUSTOM_PASTE_PROFILE_ID) {
@@ -437,8 +437,8 @@ export function ChassisPicker() {
 
   const headerTitle =
     reason === 'export-block'
-      ? 'Pick your chassis before exporting'
-      : 'Pick your saber chassis';
+      ? 'Which saber do you have?'
+      : 'Which saber do you have?';
 
   const headerSubtitle =
     reason === 'export-block'
@@ -598,7 +598,7 @@ export function ChassisPicker() {
                   fontWeight: 600,
                 }}
               >
-                {clash ? `It has a ${clash.version}. Save` : 'Save chassis'}
+                {clash ? `It has a ${clash.version}. Save` : 'Use this saber'}
               </button>
             </div>
           </>

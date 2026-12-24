@@ -348,7 +348,7 @@ describe('ImportStatusBanner', () => {
       ];
       const html = renderToStaticMarkup(createElement(ImportStatusBanner));
       expect(html).toContain(
-        'aria-label="Switch the visualizer to a different imported preset"',
+        'aria-label="Preset shown in the preview"',
       );
     });
 

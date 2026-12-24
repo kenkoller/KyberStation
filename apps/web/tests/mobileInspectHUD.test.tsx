@@ -54,7 +54,7 @@ describe('MobileInspectHUD', () => {
   it('renders role="toolbar" with the zoom-controls aria-label', () => {
     const html = renderToStaticMarkup(createElement(MobileInspectHUD));
     expect(html).toContain('role="toolbar"');
-    expect(html).toContain('aria-label="Blade zoom controls"');
+    expect(html).toContain('aria-label="Zoom"');
   });
 
   it('exposes data-mobile-inspect-hud (tap-outside exit hook)', () => {
@@ -72,7 +72,7 @@ describe('MobileInspectHUD', () => {
   it('renders a 🎯 re-center button with data-recenter', () => {
     const html = renderToStaticMarkup(createElement(MobileInspectHUD));
     expect(html).toContain('data-recenter');
-    expect(html).toContain('aria-label="Re-center and reset zoom"');
+    expect(html).toContain('aria-label="Whole blade again"');
   });
 
   it('marks the active zoom button via data-active', () => {

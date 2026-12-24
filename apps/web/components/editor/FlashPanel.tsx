@@ -484,11 +484,11 @@ function ChassisFlashWarning({
       }}
     >
       <p className="text-ui-xs font-semibold mb-1.5" style={{ color: 'rgb(var(--status-error))' }}>
-        Custom firmware hasn&apos;t booted on your saber&apos;s chassis yet ({chassisLabel})
+        Software you build yourself hasn&apos;t started on your kind of saber yet ({chassisLabel})
       </p>
       <p className="text-ui-xs text-text-primary leading-relaxed mb-2">
-        Every custom build tried on this chassis left the saber dark until its full backup
-        was restored. Copy your blade to its SD card instead.
+        Every build tried on this saber left it dark until its full backup was put back. Copy your blade to its
+        SD card instead.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         {onOpenCardWriter && (
@@ -557,7 +557,7 @@ function ConnectedActions({
         className="flex items-start gap-2 px-3 py-2 rounded-panel border cursor-pointer transition-colors"
         style={{
           background: dryRun ? 'rgb(var(--status-info) / 0.08)' : 'rgb(var(--bg-surface))',
-          borderColor: dryRun ? 'rgb(var(--status-info) / 0.35)' : 'rgb(var(--border-subtle))',
+          borderColor: dryRun ? 'rgb(var(--status-info) / 0.35)' : 'var(--border-subtle)',
         }}
       >
         <input

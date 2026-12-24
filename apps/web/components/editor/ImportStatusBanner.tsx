@@ -193,7 +193,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
                         className="inline-block w-3 h-3 rounded-sm border"
                         style={{
                           background: `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`,
-                          borderColor: 'rgb(var(--border-light))',
+                          borderColor: 'var(--border-light)',
                         }}
                         title={`rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`}
                         aria-label={`Alt phase color ${idx + 1}`}
@@ -257,7 +257,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
                   borderColor: 'rgb(var(--badge-creative) / 0.4)',
                   color: 'rgb(var(--badge-creative))',
                 }}
-                aria-label="Switch the visualizer to a different imported preset"
+                aria-label="Preset shown in the preview"
               >
                 {recentImportBatch!.map((entry, idx) => (
                   <option key={entry.id} value={entry.id}>

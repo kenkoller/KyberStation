@@ -169,9 +169,9 @@ export function SaberProfileSwitcher({
                   type="text"
                   value={newChassis}
                   onChange={(e) => setNewChassis(e.target.value)}
-                  placeholder="Chassis (e.g., 89sabers Vader)"
+                  placeholder="Saber (for example 89sabers Vader)"
                   className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary placeholder:text-text-muted"
-                  aria-label="Chassis (the saber you bought)"
+                  aria-label="Which saber it is, from which shop"
                   onKeyDown={(e) => { if (e.key === 'Enter') handleCreate(); }}
                 />
                 <div className="flex gap-1.5">

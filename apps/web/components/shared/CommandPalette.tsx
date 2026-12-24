@@ -174,7 +174,7 @@ export function CommandPalette() {
           maxWidth: 'calc(100vw - 40px)',
           maxHeight: 'min(60vh, 480px)',
           background: 'rgb(var(--bg-deep))',
-          border: '1px solid rgb(var(--border-light) / 1)',
+          border: '1px solid var(--border-light)',
           borderRadius: 'var(--r-interactive, 4px)',
           boxShadow:
             '0 24px 60px rgba(0, 0, 0, 0.6), 0 4px 10px rgba(0, 0, 0, 0.4)',
@@ -190,7 +190,7 @@ export function CommandPalette() {
             alignItems: 'center',
             padding: '0 14px',
             height: 44,
-            borderBottom: '1px solid rgb(var(--border-subtle) / 1)',
+            borderBottom: '1px solid var(--border-subtle)',
             gap: 10,
           }}
         >
@@ -292,14 +292,14 @@ export function CommandPalette() {
             gap: 14,
             padding: '0 14px',
             height: 28,
-            borderTop: '1px solid rgb(var(--border-subtle) / 1)',
+            borderTop: '1px solid var(--border-subtle)',
             fontSize: 12,
             color: 'rgb(var(--text-muted))',
             letterSpacing: '0.02em',
             background: 'rgb(var(--bg-primary))',
           }}
         >
-          <FooterChord glyph="↑↓" label="navigate" />
+          <FooterChord glyph="↑↓" label="move" />
           <FooterChord glyph="↵" label="run" />
           <FooterChord glyph="ESC" label="close" />
           <div style={{ flex: 1 }} />
@@ -430,7 +430,7 @@ function CommandRows({
                       fontSize: 12,
                       color: 'rgb(var(--text-muted))',
                       padding: '1px 6px',
-                      border: '1px solid rgb(var(--border-subtle) / 1)',
+                      border: '1px solid var(--border-subtle)',
                       borderRadius: 'var(--r-chrome, 2px)',
                     }}
                   >
@@ -463,7 +463,7 @@ function FooterChord({ glyph, label }: { glyph: string; label: string }) {
           fontSize: 12.5,
           color: 'rgb(var(--text-secondary))',
           padding: '1px 4px',
-          border: '1px solid rgb(var(--border-subtle) / 1)',
+          border: '1px solid var(--border-subtle)',
           borderRadius: 'var(--r-chrome, 2px)',
         }}
       >

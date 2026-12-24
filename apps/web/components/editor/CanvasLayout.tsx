@@ -327,7 +327,7 @@ export function CanvasLayout({
         style={{
           left: `calc(${bladeStartFrac / 10}% - 4px)`,
           background:
-            'linear-gradient(to right, transparent 0, transparent 3px, rgb(var(--border-subtle) / 0.6) 3px, rgb(var(--border-subtle) / 0.6) 5px, transparent 5px)',
+            'linear-gradient(to right, transparent 0, transparent 3px, var(--border-subtle) 3px, var(--border-subtle) 5px, transparent 5px)',
           touchAction: 'none',
         }}
       />

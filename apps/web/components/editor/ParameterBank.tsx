@@ -472,7 +472,7 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
                 }
               : {
                   color: 'rgb(var(--text-muted))',
-                  borderColor: 'rgb(var(--border-subtle))',
+                  borderColor: 'var(--border-subtle)',
                 }
           }
           title={noRoute ?? 'Let a formula move this slider while the blade is on'}

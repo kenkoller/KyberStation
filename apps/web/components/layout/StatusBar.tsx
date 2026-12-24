@@ -146,7 +146,7 @@ function getConnectionDisplay(
       return {
         status,
         variant: 'error',
-        text: 'Connection error',
+        text: 'Problem with the USB connection',
         colorClass: 'text-[rgb(var(--status-error))]',
       };
     case 'idle':

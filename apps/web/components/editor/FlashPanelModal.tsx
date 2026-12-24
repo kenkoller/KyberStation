@@ -60,7 +60,7 @@ export function FlashPanelModal({ isOpen, onClose, onOpenCardWriter }: FlashPane
           maxWidth: 'calc(100vw - 40px)',
           maxHeight: '84vh',
           background: 'rgb(var(--bg-secondary))',
-          border: '1px solid rgb(var(--border-light) / 1)',
+          border: '1px solid var(--border-light)',
           borderRadius: 'var(--r-interactive, 4px)',
           boxShadow:
             '0 24px 60px rgba(0, 0, 0, 0.6), 0 4px 10px rgba(0, 0, 0, 0.4)',

@@ -140,12 +140,12 @@ describe('ParameterSheetContent — SSR shape', () => {
 
   it('renders the drag handle with aria-label', () => {
     const html = render(true);
-    expect(html).toContain('aria-label="Drag to resize parameter sheet"');
+    expect(html).toContain('aria-label="Drag to make this bigger or smaller"');
   });
 
   it('renders a close button with aria-label', () => {
     const html = render(true);
-    expect(html).toContain('aria-label="Close parameter sheet"');
+    expect(html).toContain('aria-label="Close"');
   });
 
   it('marks data-state="peek" when initialState is peek (default)', () => {

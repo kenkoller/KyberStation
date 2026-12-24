@@ -405,8 +405,8 @@ export function TimelinePanel() {
               ? 'bg-accent-dim border-accent-border text-accent'
               : 'bg-bg-deep border-border-subtle text-text-muted hover:text-text-secondary'
           }`}
-          title="Toggle loop"
-          aria-label={loop ? 'Disable loop' : 'Enable loop'}
+          title="Start again when it ends"
+          aria-label={loop ? 'Stop starting again' : 'Start again when it ends'}
           aria-pressed={loop}
         >
           <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -604,7 +604,7 @@ export function TimelinePanel() {
                         removeEvent(evt.id);
                         if (selectedId === evt.id) setSelectedId(null);
                       }}
-                      title="Remove event"
+                      title="Remove this effect"
                       aria-label={`Remove ${EVENT_LABELS[evt.type]} event`}
                     >
                       <svg width="6" height="6" viewBox="0 0 6 6" fill="none" stroke="currentColor" strokeWidth="1.5">

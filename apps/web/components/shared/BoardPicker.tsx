@@ -230,7 +230,7 @@ function BoardPickerModal({
           maxWidth: 'calc(100vw - 40px)',
           maxHeight: 'calc(100vh - 20vh)',
           background: 'rgb(var(--bg-deep))',
-          border: '1px solid rgb(var(--border-light) / 1)',
+          border: '1px solid var(--border-light)',
           borderRadius: 'var(--r-interactive, 4px)',
           boxShadow:
             '0 24px 60px rgba(0, 0, 0, 0.6), 0 4px 10px rgba(0, 0, 0, 0.4)',
@@ -243,7 +243,7 @@ function BoardPickerModal({
         {/* Header */}
         <header
           className="flex items-center justify-between px-4 py-3"
-          style={{ borderBottom: '1px solid rgb(var(--border-subtle) / 1)' }}
+          style={{ borderBottom: '1px solid var(--border-subtle)' }}
         >
           <div className="flex flex-col gap-0.5 min-w-0">
             <h2
@@ -296,7 +296,7 @@ function BoardPickerModal({
           className="flex items-center gap-3 px-4 py-2 text-ui-xs font-mono
             text-text-muted"
           style={{
-            borderTop: '1px solid rgb(var(--border-subtle) / 1)',
+            borderTop: '1px solid var(--border-subtle)',
             background: 'rgb(var(--bg-primary))',
             letterSpacing: '0.06em',
           }}
@@ -386,10 +386,10 @@ function BoardCard({ board, selected, onSelect }: BoardCardProps) {
               color: 'rgb(var(--status-ok))',
               letterSpacing: '0.06em',
             }}
-            title="End-to-end hardware validated 2026-04-20"
+            title="Software made with KyberStation has run on two boards of this kind, both from 89sabers."
             data-testid={`board-validated-${board.id}`}
           >
-            {'\u2713'} hardware-validated
+            {'\u2713'} tried on a saber
           </span>
         )}
       </div>
@@ -411,17 +411,17 @@ function BoardCard({ board, selected, onSelect }: BoardCardProps) {
         data-testid={`board-stats-${board.id}`}
       >
         <Stat
-          label="LEDS"
+          label="LEDs"
           value={String(board.maxLedCount)}
           testId={`board-leds-${board.id}`}
         />
         <Stat
-          label="FLASH"
+          label="Memory"
           value={formatFlashKiB(board.flashSize)}
           testId={`board-flash-${board.id}`}
         />
         <Stat
-          label="BTN"
+          label="Buttons"
           value={String(board.buttonCount)}
           testId={`board-btn-${board.id}`}
         />

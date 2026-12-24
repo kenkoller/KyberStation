@@ -267,7 +267,7 @@ export function ExpressionEditor({
               background: canSave ? 'rgb(var(--status-magenta) / 0.1)' : 'transparent',
               borderColor: canSave
                 ? 'rgb(var(--status-magenta))'
-                : 'rgb(var(--border-subtle))',
+                : 'var(--border-subtle)',
               cursor: canSave ? 'pointer' : 'not-allowed',
               opacity: canSave ? 1 : 0.5,
             }}

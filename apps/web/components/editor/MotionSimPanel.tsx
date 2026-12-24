@@ -12,8 +12,8 @@ export function MotionSimPanel() {
       {/* Motion sliders */}
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
-          Motion Parameters
-          <HelpTooltip about="Motion Parameters" text="These sliders stand in for the motion sensor in your saber. Styles, layers, reactions and routes that follow motion answer right away. Nothing here is exported." proffie="SwingSpeed<>, BladeAngle<>, TwistAngle<>" />
+          How you move it
+          <HelpTooltip about="How you move it" text="These sliders stand in for the motion sensor in your saber. Styles, layers, reactions and routes that follow motion answer right away. Nothing here is exported." proffie="SwingSpeed<>, BladeAngle<>, TwistAngle<>" />
         </h3>
 
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">
@@ -84,8 +84,8 @@ export function MotionSimPanel() {
       {/* Auto modes */}
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
-          Auto Modes
-          <HelpTooltip about="Auto Modes" text="The blade moves or fights by itself, so you can watch. Only the preview does this." />
+          By itself
+          <HelpTooltip about="By itself" text="The blade moves or fights by itself, so you can watch. Only the preview does this." />
         </h3>
 
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">
@@ -100,7 +100,7 @@ export function MotionSimPanel() {
               onClick={() => setMotionSim({ autoSwing: !motionSim.autoSwing })}
               role="switch"
               aria-checked={motionSim.autoSwing}
-              aria-label="Toggle auto-swing"
+              aria-label="Auto-Swing"
               className={`relative after:absolute after:-inset-1 w-10 h-5 rounded-full transition-colors ${
                 motionSim.autoSwing ? 'bg-accent' : 'bg-bg-deep border border-border-subtle'
               }`}
@@ -124,7 +124,7 @@ export function MotionSimPanel() {
               onClick={() => setMotionSim({ autoDuel: !motionSim.autoDuel })}
               role="switch"
               aria-checked={motionSim.autoDuel}
-              aria-label="Toggle auto-duel"
+              aria-label="Auto-Duel"
               className={`relative after:absolute after:-inset-1 w-10 h-5 rounded-full transition-colors ${
                 motionSim.autoDuel ? 'bg-accent' : 'bg-bg-deep border border-border-subtle'
               }`}

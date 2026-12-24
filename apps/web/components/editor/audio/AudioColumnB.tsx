@@ -193,7 +193,7 @@ export function AudioColumnB(): JSX.Element {
                   .replace('rgb(', 'rgba(')
                   .replace(')', ' / 0.35)')}`,
               }}
-              title={`Pairing score ${Math.round(pairingScore * 100)}%: a good match for this blade`}
+              title="A guess from the font’s name and your blade’s color and style"
             >
               {pairing.label}
             </span>
@@ -305,18 +305,16 @@ export function AudioColumnB(): JSX.Element {
             {!libraryHandle && hasFileSystemAccess && (
               <div className="border-2 border-dashed border-border-subtle rounded-panel p-3 text-center">
                 <div className="text-ui-xs text-text-muted mb-2 flex items-center justify-center gap-1">
-                  Or point KyberStation at your local sound font collection
-                  for an instant searchable library.
-                  <HelpTooltip about="your font folder" text="Choose the folder that holds all your sound fonts, one folder each. KyberStation looks through them and says which sounds are missing. The files stay on your computer." />
+                  Or choose the folder that holds all your fonts, and they are listed on the left.
                 </div>
                 <div className="inline-flex items-center gap-1.5">
                   <button
                     onClick={handlePickLibrary}
                     className="px-3 py-1.5 rounded border border-accent bg-accent-dim/20 text-accent text-ui-xs font-medium hover:bg-accent-dim/40 transition-colors"
                   >
-                    Set Font Library Folder
+                    Choose my font folder
                   </button>
-                  <HelpTooltip about="your font folder" text="The folder that holds your sound fonts, one folder each. KyberStation looks through them and says which are complete. Your browser remembers the folder." />
+                  <HelpTooltip about="your font folder" text="The folder that holds your sound fonts, one folder each. KyberStation looks through them and says which are complete. Your browser remembers the folder. The files stay on your computer." />
                 </div>
               </div>
             )}
@@ -330,17 +328,12 @@ export function AudioColumnB(): JSX.Element {
                 }}
               >
                 <p>
-                  Font library browsing requires the File System Access API.
-                  Supported in Chrome, Edge, Arc, and Brave (Brave users:
-                  enable{' '}
+                  This browser can&rsquo;t open your whole font folder at once. Chrome and Edge on a computer can. In
+                  Brave, turn on{' '}
                   <code className="font-mono px-1 py-0.5 rounded bg-bg-deep/60 text-ui-xs">
                     brave://flags/#file-system-access-api
-                  </code>
-                  ). Not yet supported in Safari or Firefox.
-                </p>
-                <p>
-                  You can still import individual fonts via drag-and-drop
-                  above.
+                  </code>{' '}
+                  first. You can still open one font at a time above.
                 </p>
               </div>
             )}
@@ -590,14 +583,14 @@ export function AudioColumnB(): JSX.Element {
           </div>
         )}
 
-        {activeSubTab === 'swing' && <SwingTuning />}
+        {activeSubTab === 'swing' && <SwingTuning onOpenFont={() => setActiveSubTab('events')} />}
 
         {/* ── Effect chain presets ───────────────────────────────── */}
         {activeSubTab === 'presets' && (
           <div className="space-y-3">
             <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
-              Effect Chain Presets
-              <HelpTooltip about="Effect sets" text="Ready-made mixes of the equalizer and the effects. One click sets all of them, and you can adjust each one after. For listening here only." />
+              Ready-made mixes
+              <HelpTooltip about="Ready-made mixes" text="Settings for the equalizer and the effects together. One click sets all of them, and you can adjust each one after. For listening here only." />
             </h4>
             <div className="grid grid-cols-1 gap-2">
               {EFFECT_PRESETS.map((preset) => {
@@ -625,7 +618,7 @@ export function AudioColumnB(): JSX.Element {
             {/* Active effects summary. */}
             <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle">
               <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2">
-                Active Effects
+                What is changed now
               </h4>
               <div className="flex flex-wrap gap-1.5">
                 {MIXER_CONTROLS.filter((c) => {
@@ -644,7 +637,7 @@ export function AudioColumnB(): JSX.Element {
                   (c) => (mixerValues[c.id] ?? c.default) === c.default,
                 ) && (
                   <span className="text-ui-sm text-text-muted">
-                    No effects active
+                    Nothing: you hear the font as it is
                   </span>
                 )}
               </div>

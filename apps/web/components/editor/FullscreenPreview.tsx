@@ -262,7 +262,7 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
           <button
             onClick={() => setOrientation(isVertical ? 'horizontal' : 'vertical')}
             title={`Switch to ${isVertical ? 'horizontal' : 'vertical'} (O)`}
-            aria-label="Toggle blade orientation"
+            aria-label="Turn the blade upright or flat"
             className="w-9 h-8 flex items-center justify-center rounded border border-cyan-700/50 bg-cyan-950/60 text-cyan-300 hover:bg-cyan-800/60 hover:border-cyan-400/70 hover:text-cyan-100 hover:shadow-[0_0_8px_rgba(34,211,238,0.4)] transition-all duration-100 active:scale-90 text-xs font-mono"
           >
             {isVertical ? (
@@ -285,8 +285,8 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
           {/* Exit fullscreen */}
           <button
             onClick={toggleFullscreen}
-            title="Exit fullscreen (Esc)"
-            aria-label="Exit fullscreen preview"
+            title="Leave fullscreen. Key: Esc"
+            aria-label="Leave fullscreen"
             className="w-9 h-8 flex items-center justify-center rounded border border-red-800/60 bg-red-950/50 text-red-400 hover:bg-red-900/60 hover:border-red-500/70 hover:text-red-200 hover:shadow-[0_0_8px_rgba(239,68,68,0.4)] transition-all duration-100 active:scale-90"
           >
             <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -315,8 +315,8 @@ export function FullscreenButton({ className }: { className?: string }) {
   return (
     <button
       onClick={toggleFullscreen}
-      title={isFullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen blade preview'}
-      aria-label={isFullscreen ? 'Exit fullscreen preview' : 'Enter fullscreen blade preview'}
+      title={isFullscreen ? 'Leave fullscreen. Key: Esc' : 'Fullscreen blade preview'}
+      aria-label={isFullscreen ? 'Leave fullscreen' : 'Show the blade fullscreen'}
       className={[
         'flex items-center justify-center rounded border transition-all duration-100 active:scale-90',
         isFullscreen

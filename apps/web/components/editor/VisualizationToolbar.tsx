@@ -216,7 +216,7 @@ function DebugToggle({ isActive, onToggle }: DebugToggleProps) {
         onMouseLeave={hide}
         onFocus={show}
         onBlur={hide}
-        aria-label={isActive ? 'Disable per-pixel debug mode' : 'Enable per-pixel debug mode'}
+        aria-label={isActive ? 'Stop looking at single LEDs' : 'Look at single LEDs'}
         aria-pressed={isActive}
         className={[
           'flex items-center justify-center w-8 h-8 rounded-md text-ui-xs',
@@ -237,7 +237,7 @@ function DebugToggle({ isActive, onToggle }: DebugToggleProps) {
         onMouseEnter={keepOpen}
         onMouseLeave={hide}
       >
-        <p className="text-ui-xs font-semibold text-text-primary mb-0.5">Debug Mode</p>
+        <p className="text-ui-xs font-semibold text-text-primary mb-0.5">Single LEDs</p>
         <p className="text-ui-xs text-text-secondary leading-relaxed">
           Point at the blade to see the color and the current of a single LED.
         </p>
@@ -265,7 +265,7 @@ function ResetButton({ onReset }: ResetButtonProps) {
         onMouseLeave={hide}
         onFocus={show}
         onBlur={hide}
-        aria-label="Reset layers to defaults"
+        aria-label="The usual graphs"
         className={[
           'flex items-center justify-center w-8 h-8 rounded-md text-ui-xs',
           'border border-border-light/60 text-text-muted bg-[rgba(255,255,255,0.03)]',
@@ -285,7 +285,7 @@ function ResetButton({ onReset }: ResetButtonProps) {
         onMouseLeave={hide}
       >
         <p className="text-ui-xs text-text-secondary leading-relaxed">
-          Reset all layers to default visibility.
+          Back to the usual graphs.
         </p>
       </PortalTooltip>
     </span>
@@ -336,7 +336,7 @@ export function VisualizationToolbar({
           isHorizontal ? 'flex-row' : 'flex-col',
         ].join(' ')}
         role="group"
-        aria-label="Core layers"
+        aria-label="Main graphs"
       >
         {CORE_LAYERS.map((layer) => (
           <LayerToggle
@@ -364,7 +364,7 @@ export function VisualizationToolbar({
           isHorizontal ? 'flex-row' : 'flex-col',
         ].join(' ')}
         role="group"
-        aria-label="Extended layers"
+        aria-label="More graphs"
       >
         {EXTENDED_LAYERS.map((layer) => (
           <LayerToggle

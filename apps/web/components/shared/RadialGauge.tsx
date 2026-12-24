@@ -246,7 +246,7 @@ export function RadialGauge({
         <path
           d={TRACK_PATH}
           fill="none"
-          stroke="rgb(var(--border-subtle))"
+          stroke="var(--border-subtle)"
           strokeWidth={TRACK_WIDTH}
           strokeLinecap="round"
           opacity={0.6}

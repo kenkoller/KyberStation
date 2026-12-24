@@ -110,7 +110,7 @@ export function GradientMixer() {
         aria-controls="gradient-mixer-panel"
       >
         <span className="text-ui-xs" aria-hidden="true">{isOpen ? '\u25BC' : '\u25B6'}</span>
-        Gradient Mixer
+        Save and mix gradients
       </button>
 
       {isOpen && (
@@ -121,7 +121,7 @@ export function GradientMixer() {
               type="text"
               value={saveName}
               onChange={(e) => setSaveName(e.target.value)}
-              placeholder="Name this gradient..."
+              placeholder="Name of this gradient"
               aria-label="Gradient name"
               className="flex-1 px-2 py-1 rounded text-ui-sm bg-bg-deep border border-border-subtle text-text-primary placeholder:text-text-muted"
             />
@@ -149,10 +149,10 @@ export function GradientMixer() {
                         handleLoad(i);
                       }
                     }}
-                    title={`Load "${sg.name}"`}
+                    title={`Put "${sg.name}" on the blade`}
                     role="button"
                     tabIndex={0}
-                    aria-label={`Load gradient "${sg.name}"`}
+                    aria-label={`Put gradient "${sg.name}" on the blade`}
                   />
                   <span className="text-ui-xs text-text-muted truncate w-16" title={sg.name}>{sg.name}</span>
                   <button
@@ -160,7 +160,8 @@ export function GradientMixer() {
                     className={`text-ui-xs px-1 py-0.5 rounded border transition-colors ${
                       mixSlotA === i ? 'border-accent text-accent' : 'border-border-subtle text-text-muted'
                     }`}
-                    aria-label={`Set "${sg.name}" as mix slot A`}
+                    aria-label={`Mix from "${sg.name}"`}
+                    title="Mix from this one"
                     aria-pressed={mixSlotA === i}
                   >
                     A
@@ -170,7 +171,8 @@ export function GradientMixer() {
                     className={`text-ui-xs px-1 py-0.5 rounded border transition-colors ${
                       mixSlotB === i ? 'border-accent text-accent' : 'border-border-subtle text-text-muted'
                     }`}
-                    aria-label={`Set "${sg.name}" as mix slot B`}
+                    aria-label={`Mix to "${sg.name}"`}
+                    title="Mix to this one"
                     aria-pressed={mixSlotB === i}
                   >
                     B
@@ -179,6 +181,7 @@ export function GradientMixer() {
                     onClick={() => handleDelete(i)}
                     className="text-ui-xs px-1 py-0.5 rounded border border-border-subtle text-red-400 hover:bg-red-900/20 transition-colors"
                     aria-label={`Delete gradient "${sg.name}"`}
+                    title="Delete this gradient"
                   >
                     X
                   </button>
@@ -200,7 +203,7 @@ export function GradientMixer() {
                   value={mixRatio}
                   onChange={(e) => setMixRatio(Number(e.target.value))}
                   className="flex-1"
-                  aria-label="Gradient mix ratio"
+                  aria-label="How much of B"
                   aria-valuemin={0}
                   aria-valuemax={1}
                   aria-valuenow={mixRatio}
@@ -214,13 +217,19 @@ export function GradientMixer() {
                 onClick={handleMix}
                 className="w-full text-ui-sm py-1 rounded border border-accent-border text-accent hover:bg-accent/10 transition-colors"
               >
-                Blend A + B
+                Put the mix on the blade
               </button>
             </div>
           )}
 
-          {savedGradients.length === 0 && (
-            <p className="text-ui-xs text-text-muted">Save gradients to mix them. Select A and B slots to blend.</p>
+          {savedGradients.length < 2 ? (
+            <p className="text-ui-xs text-text-muted">
+              Save two gradients, then press A on one and B on the other to mix them.
+            </p>
+          ) : (
+            (mixSlotA === null || mixSlotB === null) && (
+              <p className="text-ui-xs text-text-muted">Press A on one gradient and B on another to mix them.</p>
+            )
           )}
         </div>
       )}

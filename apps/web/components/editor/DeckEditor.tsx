@@ -200,6 +200,12 @@ export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO, canEd
               </select>
             </label>
 
+            <p className="text-ui-xs text-text-muted">
+              Name, sound font and place in the list can be changed right here. <strong>Use design</strong> gives a preset
+              the look chosen above.{canEditLook && <> <strong>Edit look</strong> opens the preset&rsquo;s own look in the editor.</>}{' '}
+              Nothing is written before you press <strong>Save deck to card</strong>.
+            </p>
+
             <ol className="space-y-1.5">
               {rows.map(({ id, preset }, i) => {
                 const look = describeStyle(preset.styles[0] ?? '');
@@ -252,11 +258,11 @@ export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO, canEd
                         </button>
                       )}
                       <button type="button" className={BUTTON} disabled={locked || i === 0}
-                        aria-label={`Move ${preset.name} up`} onClick={() => move(i, -1)}>
+                        aria-label={`Move ${preset.name} up`} title="Earlier in the deck" onClick={() => move(i, -1)}>
                         ↑
                       </button>
                       <button type="button" className={BUTTON} disabled={locked || i === rows.length - 1}
-                        aria-label={`Move ${preset.name} down`} onClick={() => move(i, 1)}>
+                        aria-label={`Move ${preset.name} down`} title="Later in the deck" onClick={() => move(i, 1)}>
                         ↓
                       </button>
                       <button type="button" className={BUTTON} disabled={locked}
@@ -278,7 +284,7 @@ export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO, canEd
                   const preset = newDeckPreset(deck, design.name, folder, design.config);
                   setRows((all) => [...all, { id: nextId.current++, preset }]);
                 }}>
-                Add design as a new preset
+                Add it as a new preset
               </button>
               <button type="button" className={BUTTON} disabled={locked || !changed}
                 onClick={() => show(deck)}>

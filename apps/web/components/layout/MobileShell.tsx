@@ -251,7 +251,8 @@ export function MobileShell({
             playUISound('tab-switch');
             setDrawerOpen(true);
           }}
-          aria-label="Open editor sections menu"
+          aria-label="All pages of the editor"
+          title="All pages of the editor"
           aria-expanded={drawerOpen}
           aria-haspopup="dialog"
           className="flex items-center gap-1.5 px-2 border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light transition-colors rounded-interactive"
@@ -278,7 +279,8 @@ export function MobileShell({
           <button
             type="button"
             onClick={audio.toggleMute}
-            aria-label={audio.muted ? 'Unmute audio' : 'Mute audio'}
+            aria-label={audio.muted ? 'Turn the sound on' : 'Turn the sound off'}
+            title={audio.muted ? 'Turn the sound on' : 'Turn the sound off'}
             className={[
               'flex items-center justify-center rounded-interactive border transition-colors text-ui-xs',
               audio.muted
@@ -297,7 +299,8 @@ export function MobileShell({
           <button
             type="button"
             onClick={() => setShowA11yPanel(true)}
-            aria-label="Accessibility settings"
+            aria-label="Easier to see and read"
+              title="Easier to see and read"
             className="flex items-center justify-center rounded-interactive border border-border-subtle text-text-muted hover:text-text-primary transition-colors text-ui-xs"
             style={{ minHeight: 32, minWidth: 32 }}
           >
@@ -316,7 +319,8 @@ export function MobileShell({
           <button
             type="button"
             onClick={toggleWithAudio}
-            aria-label={isOn ? 'Retract blade' : 'Ignite blade'}
+            aria-label={isOn ? 'Turn the blade off' : 'Turn the blade on'}
+            title={isOn ? 'Turn the blade off' : 'Turn the blade on'}
             className={[
               'px-3 rounded-interactive text-ui-xs font-bold uppercase tracking-wider transition-all border',
               isOn
@@ -395,7 +399,7 @@ export function MobileShell({
         className="w-full shrink-0 bg-bg-primary border-b border-border-subtle"
         style={{ height: 'var(--mobile-pixel-strip-h)' }}
         role="region"
-        aria-label="Pixel strip"
+        aria-label="The LEDs"
       >
         <PixelStripPanel engineRef={engineRef} />
       </div>

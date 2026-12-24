@@ -13,7 +13,7 @@ import { RecipePicker } from './RecipePicker';
 import { ExpressionEditor } from './ExpressionEditor';
 import { withoutRoute } from '@/lib/firmwareCost';
 import { CostBadge } from '../output/CostBadge';
-import { RouteNote, useRouteNotes } from './RouteFields';
+import { AMOUNT_SAYS, RouteNote, useRouteNotes } from './RouteFields';
 import { COMBINE_MODES, driverName, isFormula, sourceColor, sourceKeyOf, sourceSays } from '@/lib/routing';
 
 // Stable empty array reference — passing `[]` as a Zustand selector
@@ -109,8 +109,8 @@ function BindingRow({ binding }: BindingRowProps) {
           'minmax(80px, 120px) 10px minmax(80px, 1fr) 28px 70px 1fr 32px 24px',
         background: isBypassed ? 'rgb(var(--bg-deep) / 0.4)' : 'rgb(var(--bg-surface))',
         borderColor: isBypassed
-          ? 'rgb(var(--border-subtle))'
-          : 'rgb(var(--border-subtle))',
+          ? 'var(--border-subtle)'
+          : 'var(--border-subtle)',
         borderStyle: isBypassed ? 'dashed' : 'solid',
         boxShadow: isBypassed ? 'none' : `inset 3px 0 0 ${color}`,
         opacity: isBypassed ? 0.55 : 1,
@@ -204,7 +204,7 @@ function BindingRow({ binding }: BindingRowProps) {
           }
           className="flex-1 accent-accent"
           aria-label="Amount"
-          title={`Amount: ${Math.round(binding.amount * 100)}%`}
+          title={AMOUNT_SAYS}
         />
         <span className="font-mono tabular-nums text-text-muted shrink-0 w-8 text-right">
           {Math.round(binding.amount * 100)}%
@@ -221,7 +221,7 @@ function BindingRow({ binding }: BindingRowProps) {
           background: isBypassed ? 'rgb(var(--status-warn) / 0.15)' : 'transparent',
           borderColor: isBypassed
             ? 'rgb(var(--status-warn))'
-            : 'rgb(var(--border-subtle))',
+            : 'var(--border-subtle)',
         }}
         title={isBypassed ? 'Turn this route on' : 'Turn this route off'}
         aria-pressed={!isBypassed}

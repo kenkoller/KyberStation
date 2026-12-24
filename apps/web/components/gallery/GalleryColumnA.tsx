@@ -178,7 +178,7 @@ export function GalleryColumnA({
             + showcase entries, leaving canon + legends + creative variants. */}
         <label
           className="flex items-center gap-2 px-1 py-0.5 cursor-pointer text-ui-xs font-mono uppercase tracking-[0.08em] text-text-muted hover:text-text-primary select-none"
-          title="Hide all non-Star-Wars entries (pop-culture tributes, real-world mythology, KyberStation showcase tech demos)"
+          title="Hide designs from other films, games and myths, and our own"
         >
           <input
             type="checkbox"
@@ -213,8 +213,8 @@ export function GalleryColumnA({
               ].join(' ')}
               title={
                 filters.shuffleSeed !== null
-                  ? 'Re-shuffle (click again for a new order)'
-                  : 'Shuffle preset order'
+                  ? 'Another random order'
+                  : 'Random order'
               }
               aria-pressed={filters.shuffleSeed !== null}
             >
@@ -226,7 +226,7 @@ export function GalleryColumnA({
                 type="button"
                 onClick={() => update('shuffleSeed', null)}
                 className="px-2 py-0.5 rounded text-ui-xs font-mono uppercase text-text-muted hover:text-text-primary border border-border-subtle hover:border-border-light transition-colors"
-                title="Restore default order"
+                title="Back to the usual order"
               >
                 Reset
               </button>
@@ -257,7 +257,7 @@ export function GalleryColumnA({
           ) : userPresets.length === 0 ? (
             <div className="px-3 py-4 text-center" data-testid="my-presets-empty">
               <span className="text-ui-xs text-text-muted leading-relaxed">
-                No saved presets yet. Use the Save button in the action bar to save your current design.
+                No saved presets yet. In the editor, press Save above the blade to keep a design here.
               </span>
             </div>
           ) : (
@@ -284,7 +284,7 @@ export function GalleryColumnA({
               No presets match
             </span>
             <span className="text-ui-xs text-text-muted leading-relaxed max-w-[240px]">
-              Try clearing a filter or adjusting your search query.
+              Take away a filter or try another word.
             </span>
           </div>
         ) : (

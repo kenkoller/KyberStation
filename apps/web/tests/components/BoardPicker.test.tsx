@@ -240,7 +240,7 @@ describe('BoardPicker — modal variant', () => {
       }),
     );
     expect(markup).toContain('data-testid="board-validated-proffie-v3.9"');
-    expect(markup).toContain('hardware-validated');
+    expect(markup).toContain('tried on a saber');
     // No other board gets the badge
     const validatedMatches =
       markup.match(/data-testid="board-validated-[^"]+"/g) ?? [];
