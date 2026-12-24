@@ -16,6 +16,7 @@ import { EffectTriggerBar } from '@/components/editor/EffectTriggerBar';
 import { PauseButton } from '@/components/layout/PauseButton';
 import { AccessibilityPanel } from '@/components/editor/AccessibilityPanel';
 import { SaberProfileSwitcher } from '@/components/editor/SaberProfileSwitcher';
+import { HiltMode } from '@/components/hilt/HiltMode';
 import { FullscreenPreview, FullscreenButton } from '@/components/editor/FullscreenPreview';
 import { StatusBar } from '@/components/layout/StatusBar';
 import { VisualizationToolbar } from '@/components/editor/VisualizationToolbar';
@@ -237,6 +238,7 @@ export function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel 
 
   return (
     <>
+      <HiltMode engineRef={engineRef} toggle={toggleWithAudio} trigger={triggerEffectWithAudio} release={releaseEffect} audio={audio} />
       {isMobile ? (
         <MobileShell
           showA11yPanel={showA11yPanel}

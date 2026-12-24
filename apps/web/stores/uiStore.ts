@@ -121,6 +121,8 @@ export interface UIStore {
   tabOrder: string[];
   /** Fullscreen preview mode — blade takes over entire viewport */
   isFullscreen: boolean;
+  /** The phone itself is the hilt (`HiltMode`). */
+  hiltMode: boolean;
   /** Orientation of the blade in fullscreen preview */
   fullscreenOrientation: FullscreenOrientation;
   /**
@@ -320,6 +322,7 @@ export interface UIStore {
   setLayoutMode: (mode: LayoutMode) => void;
   setTabOrder: (order: string[]) => void;
   toggleFullscreen: () => void;
+  setHiltMode: (open: boolean) => void;
   setFullscreenOrientation: (o: FullscreenOrientation) => void;
   setEditMode: (on: boolean) => void;
   toggleEditMode: () => void;
@@ -693,6 +696,7 @@ export const useUIStore = create<UIStore>((set) => ({
   layoutMode: 'sidebar',
   tabOrder: [],
   isFullscreen: false,
+  hiltMode: false,
   fullscreenOrientation: 'horizontal',
   editMode: false,
   editTarget: 'lockup',
@@ -809,6 +813,8 @@ export const useUIStore = create<UIStore>((set) => ({
   })),
   setLayoutMode: (layoutMode) => set({ layoutMode }),
   setTabOrder: (tabOrder) => set({ tabOrder }),
+  setHiltMode: (hiltMode) => set(hiltMode ? { hiltMode, isFullscreen: false } : { hiltMode }),
+
   toggleFullscreen: () => set((state) => ({ isFullscreen: !state.isFullscreen })),
   setFullscreenOrientation: (fullscreenOrientation) => set({ fullscreenOrientation }),
   setEditMode: (editMode) => set({ editMode }),

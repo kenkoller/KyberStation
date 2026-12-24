@@ -466,7 +466,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       {
         id: 'fullscreen-preview',
         title: 'Fullscreen',
-        text: ['Shows only the blade. The buttons hide after 3 seconds. Move the mouse or touch the screen to bring them back. On a phone you can turn on motion and swing the phone itself.'],
+        text: ['Shows only the blade. The buttons hide after 3 seconds. Move the mouse or touch the screen to bring them back. On a phone, Use as hilt lets you swing the phone itself.'],
       },
       {
         id: 'visualization-stack',

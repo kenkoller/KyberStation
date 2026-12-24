@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useHistoryTracking } from '@/hooks/useHistoryTracking';
-import { useDeviceMotion } from '@/hooks/useDeviceMotion';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { useUIStore } from '@/stores/uiStore';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -33,7 +32,6 @@ export function AppShell() {
   useHistoryTracking();
   const level = useEditorLevelStore((s) => s.level);
   const setSidebarWidth = useUIStore((s) => s.setSidebarWidth);
-  const setMotionSim = useBladeStore((s) => s.setMotionSim);
 
   const { isMobile, isTablet } = useBreakpoint();
   const [showA11yPanel, setShowA11yPanel] = useState(false);
@@ -60,20 +58,6 @@ export function AppShell() {
       window.removeEventListener('pointerup', onUp);
     };
   }, [setSidebarWidth]);
-  const { motionData } = useDeviceMotion();
-
-  // Feed gyro data into the engine's motion simulator + smooth-swing audio
-  useEffect(() => {
-    if (motionData.isActive) {
-      setMotionSim({
-        swing: motionData.swingSpeed * 100,
-        angle: (motionData.bladeAngle + 1) * 50, // map -1..1 to 0..100
-        twist: (motionData.twistAngle + 1) * 50,
-      });
-      audio.updateSwing(motionData.swingSpeed);
-    }
-  }, [motionData, setMotionSim, audio]);
-
   // Subscribe to motion sim slider changes so that manual slider
   // adjustments also drive the smooth-swing crossfade.
   useEffect(() => {

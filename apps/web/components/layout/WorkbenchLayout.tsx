@@ -42,6 +42,7 @@ import { SaberProfileSwitcher } from '@/components/editor/SaberProfileSwitcher';
 // W10 (2026-04-22): desktop retired the 4-column TabColumnContent
 // layout. DesignPanel owns everything now via ReorderableSections.
 import { FullscreenPreview, FullscreenButton } from '@/components/editor/FullscreenPreview';
+import { HiltMode } from '@/components/hilt/HiltMode';
 import { DataTicker } from '@/components/hud/DataTicker';
 import { EditorLevelSwitch } from '@/components/shared/EditorLevelSwitch';
 import { useTickerStore } from '@/stores/tickerStore';
@@ -1433,6 +1434,7 @@ export function WorkbenchLayout() {
        * FULLSCREEN PREVIEW — portal-style fixed overlay
        * ════════════════════════════════════════════════════ */}
       <FullscreenPreview engineRef={engineRef} onTriggerEffect={triggerEffectWithAudio} />
+      <HiltMode engineRef={engineRef} toggle={toggleWithAudio} trigger={triggerEffectWithAudio} release={releaseEffect} audio={audio} />
 
       {/* ════════════════════════════════════════════════════
        * SETTINGS MODAL

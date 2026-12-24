@@ -17,6 +17,7 @@ import { useUndoRedo } from '@/hooks/useUndoRedo';
 import { useWizardLink } from '@/hooks/useWizardLink';
 import { showLight } from '@/lib/blade/light';
 import { copyShareLink, preloadShareLink, ShareLinkLoadError } from '@/lib/shareLink';
+import { HiltMode, HiltModeButton } from '@/components/hilt/HiltMode';
 import { PhaseBar } from '@/components/editor/composition/PhaseBar';
 import { advancedParts } from '@/lib/simple/design';
 import { toast } from '@/lib/toastManager';
@@ -156,6 +157,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
             Guide
           </Link>
         </div>
+        <HiltModeButton className={styles.hilt}>Use this phone as the hilt</HiltModeButton>
       </main>
 
       <SimpleActions toggle={toggle} trigger={trigger} release={release} />
@@ -208,6 +210,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         {tab === 'saber' && <SaberPanel />}
       </section>
 
+      <HiltMode engineRef={engineRef} toggle={toggle} trigger={trigger} release={release} audio={audio} />
       {saving && <SaveDialog onClose={() => setSaving(false)} />}
       {wizardOpened && <SaberWizard open={wizard} onClose={() => setWizard(false)} />}
     </div>

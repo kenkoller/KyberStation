@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Your phone as the hilt (2026-12-23)
+
+#### Added
+
+- **Use as hilt** on phones and tablets: the screen becomes the blade and the phone the hilt. It follows swings, tilt and roll, a knock is a clash, a tap blocks a shot and a long press is a lockup.
+
+#### Removed
+
+- The old motion switch in full screen. It mistook turning speed for the angle.
+
 ### Phases (2026-12-23)
 
 #### Added

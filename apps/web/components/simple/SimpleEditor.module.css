@@ -36,6 +36,7 @@
 .hint b { display: none; color: var(--text); font-size: 17px; }
 .view { position: absolute; right: 14px; top: 6px; display: flex; color: var(--soft); font-size: 15px; }
 .view button, .view a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; }
+.hilt { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 22px; color: var(--text); background: rgb(var(--bg-deep) / 0.7); white-space: nowrap; }
 .view button:hover, .view a:hover { color: var(--text); }
 
 .actions { display: flex; justify-content: safe center; gap: 8px; padding: 10px 16px; background: var(--stage); overflow-x: auto; scrollbar-width: none; }
