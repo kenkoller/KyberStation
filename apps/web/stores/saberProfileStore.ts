@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { readCrystal, readLayout } from '@/lib/saberSetup';
-import { OWN_HILT, readPreviewSaber, type PreviewSaber } from '@/lib/blade/previewSaber';
+import { OWN_HILT, savedPreviewSaber, type SavedPreviewSaber } from '@/lib/blade/previewSaber';
 import type { PresetListEntry } from './presetListStore';
 import { wholeDesign } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
@@ -91,7 +91,7 @@ export interface SaberProfile {
   /** Unset: the usual one. */
   battery?: SaberBattery;
   /** The hilt and blade tube to draw. Unset shows the ones last used. */
-  preview?: PreviewSaber;
+  preview?: SavedPreviewSaber;
   /** @deprecated Use cardConfigs instead. Kept for migration. */
   presetEntries: PresetListEntry[];
   fontAssignments: Record<string, string>;
@@ -183,9 +183,9 @@ function countUnusableEntries(data: { presetEntries?: unknown; cardConfigs?: unk
 }
 
 /** The hilt and blade of an imported saber. A hilt of its own joins the user's hilts. */
-function importedPreview(data: { preview?: unknown; ownHilt?: unknown }): PreviewSaber {
-  const preview = readPreviewSaber(data.preview);
-  if (!preview.hilt.startsWith(OWN_HILT)) return preview;
+function importedPreview(data: { preview?: unknown; ownHilt?: unknown }): SavedPreviewSaber {
+  const preview = savedPreviewSaber(data.preview);
+  if (!preview.hilt?.startsWith(OWN_HILT)) return preview;
   const hilt = useOwnHiltStore.getState().bring(data.ownHilt);
   return hilt ? { ...preview, hilt } : preview;
 }

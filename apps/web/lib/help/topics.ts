@@ -194,6 +194,9 @@ const HELP_TOPICS = {
   'number-of-buttons': { text: 'How many buttons your saber has. The list below shows what to press.' },
   'hilt-change': { name: 'Change this hilt', text: 'Makes a copy of this hilt that is yours, to swap its parts and colors. The first one stays as it is.' },
   'hilt-surprise': { name: 'Surprise me', text: 'Puts together a hilt from random parts. Press it again for another.' },
+  'hilt-3d': { name: '3D', text: 'Shows the hilt in 3D, so you can turn it and look at it from every side. Press it again for the flat picture.' },
+  'hilt-turn': { text: 'The hilt in 3D. Drag sideways to turn it round, and up or down to roll it. The arrow keys do the same, and Home puts it back.' },
+  'hilt-kinds': { text: 'Shows all hilts, or only one kind of them.' },
   'hilt-pick': { text: 'Puts this hilt on the saber in the preview. It is a picture only, and nothing on your real saber changes.' },
 
   // Sound and export

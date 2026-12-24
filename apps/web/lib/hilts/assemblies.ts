@@ -13,8 +13,10 @@ const hilt = (id: string, displayName: string, kind: HiltKind, look: Look, ...pi
 
 const [GOLD, BRONZE, COPPER, STEEL, RED] = ['#d3a02f', '#94703a', '#ae6440', '#a9b1b9', '#9e2028'];
 const [BROWN, TAN, GRAY] = ['#4a3220', '#8a5a33', '#5f6469'];
+const [BRASS, BLUE] = ['#b08d45', '#23549c'];
 
 const HILTS: HiltAssembly[] = [
+  hilt('meridian', 'Meridian', 'straight', { length: 10.8, finish: 'steel', accent: BRASS }, 'meridian-emitter', 'meridian-switch', { partId: 'meridian-grip', finish: 'gunmetal' }, 'meridian-pommel'),
   hilt('minimal', 'Minimal', 'straight', { length: 10, finish: 'brushed', accent: STEEL }, 'leia-rebels-emitter', 'plain-switch', 'plain-grip', 'plain-pommel'),
   hilt('classic', 'Classic', 'straight', { length: 10.4, finish: 'steel', accent: STEEL }, 'flat-top', 'plain-switch', 'chrome-trim', 'ribbed-grip', 'classic-pommel'),
   hilt('graflex', 'Graflex', 'straight', { finish: 'steel' }, 'graflex-emitter', 'graflex-switch', 't-tracks-grip', 'classic-pommel'),
@@ -34,16 +36,26 @@ const HILTS: HiltAssembly[] = [
   hilt('savage', 'Savage', 'straight', { length: 10.4, finish: 'black', accent: BRONZE, wrap: GRAY }, { partId: 'maul-emitter', finish: 'gunmetal' }, 'dark-switch', 'taped-grip', { partId: 'raw-pommel', finish: 'gunmetal' }),
   hilt('inquisitor', 'Inquisitor', 'straight', { length: 10.4, finish: 'gunmetal', accent: RED }, 'ringed-emitter', 'inquisitor-switch', 'ribbed-grip', 'inquisitor-mount'),
   hilt('palpatine', 'Palpatine', 'straight', { finish: 'gold', accent: STEEL }, 'ornate-emitter', 'gold-band', 'dooku-canon-switch', 'windu-grip', 'ornate-pommel'),
+  hilt('ironwood', 'Ironwood', 'straight', { length: 10.6, finish: 'gunmetal', accent: BRASS, wrap: BROWN }, 'leaning-emitter', 'toggle-switch', 'wood-grip', 'hex-pommel'),
+  hilt('blackline', 'Blackline', 'straight', { length: 10.6, finish: 'black', accent: STEEL }, { partId: 'angled-emitter', finish: 'gunmetal' }, 'screen-switch', 'carbon-grip', 'meridian-pommel'),
+  hilt('anvil', 'Anvil', 'straight', { length: 10.4, finish: 'brushed', accent: COPPER }, 'hex-emitter', 'lights-switch', { partId: 'hex-grip', finish: 'gunmetal' }, 'hex-pommel'),
+  hilt('briar', 'Briar', 'straight', { length: 10.8, finish: 'weathered', accent: BRONZE }, 'crown-emitter', 'dial-switch', 'studded-grip', 'spike-pommel'),
+  hilt('lantern', 'Lantern', 'straight', { length: 11.6, finish: 'steel', accent: GOLD }, 'barred-emitter', 'leia-rebels-switch', 'chamber-barred', 'piped-grip', 'cage-pommel'),
+  hilt('saddler', 'Saddler', 'straight', { length: 10.4, finish: 'brushed', accent: BRASS, wrap: TAN }, 'flat-top', 'zigzag-band', 'leia-rebels-switch', 'stacked-grip', 'chain-pommel'),
   hilt('dooku-canon', 'Dooku (Curved)', 'curved', { length: 11, finish: 'steel', accent: GOLD }, 'dooku-canon-emitter', 'dooku-canon-switch', 'dooku-canon-grip', 'dooku-canon-pommel'),
   hilt('count', 'Count', 'curved', { length: 10.8, finish: 'gunmetal', accent: BRONZE }, 'curved-emitter', 'curved-switch', 'curved-grip', 'curved-pommel'),
   hilt('ventress-pair', 'Ventress', 'curved', { length: 10, finish: 'gunmetal', accent: COPPER, wrap: '#6e1f22' }, 'ventress-emitter', 'ventress-switch', 'ventress-grip', 'ventress-pommel'),
+  hilt('crescent', 'Crescent', 'curved', { length: 11, finish: 'steel', accent: BRASS, wrap: TAN }, 'meridian-emitter', 'rope-ring', 'curved-switch', 'curved-wood-grip', 'curved-pommel'),
   hilt('shoto-sage', 'Shoto', 'short', { length: 9, finish: 'steel', accent: BRONZE }, 'compact-emitter', 'sage-switch', 'short-grip', 'sage-pommel'),
   hilt('fulcrum-pair', 'Fulcrum', 'short', { finish: 'gunmetal', accent: STEEL }, 'compact-emitter', 'fulcrum-switch', 'fulcrum-grip', 'pointed-pommel'),
   hilt('ahsoka-fulcrum', 'Ahsoka (Fulcrum)', 'short', { finish: 'white', accent: STEEL }, 'compact-emitter', 'fulcrum-switch', 'fulcrum-grip', 'pointed-pommel'),
+  hilt('sparrow', 'Sparrow', 'short', { length: 9, finish: 'copper', accent: STEEL }, 'slim-flare-emitter', 'slim-lights-switch', 'short-grip', 'slim-vented-pommel'),
   hilt('ren-vent', 'Vented Crossguard', 'guard', { finish: 'brushed', accent: RED, wrap: '#232427' }, 'vented-emitter', 'crossguard-quillon', 'dark-switch', 'taped-grip', 'raw-pommel'),
   hilt('kylo', 'Kylo (Crossguard)', 'guard', { finish: 'weathered', accent: RED, wrap: '#232427' }, 'vented-emitter', 'crossguard-quillon', 'leia-rebels-switch', 'covertec-grip', { partId: 'raw-pommel', finish: 'black' }),
+  hilt('bastion', 'Bastion', 'guard', { length: 11.4, finish: 'gunmetal', accent: BRASS }, 'finned-emitter', 'tapered-guard', 'plain-switch', 'twisted-grip', 'cage-pommel'),
   hilt('zabrak-staff', 'Staff', 'staff', { length: 13, finish: 'steel', accent: STEEL }, 'dual-emitter-top', 'staff-body', 'dual-emitter-bottom'),
   hilt('maul-staff', 'Maul (Staff)', 'staff', { length: 13, finish: 'gunmetal', accent: RED }, 'dual-emitter-top', 'brass-band', 'staff-body', 'brass-band', 'dual-emitter-bottom'),
+  hilt('tandem', 'Tandem', 'staff', { length: 13, finish: 'steel', accent: BLUE }, 'crown-emitter', 'hex-nut', 'staff-body', 'hex-nut', 'claw-second-blade'),
 ];
 
 export const ASSEMBLY_CATALOG: Record<string, HiltAssembly> = Object.fromEntries(HILTS.map((h) => [h.id, h]));

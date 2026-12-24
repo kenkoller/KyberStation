@@ -126,7 +126,26 @@ function Gradient({ id, paint: { kind, stops } }: { id: string; paint: Paint }) 
       </pattern>
     );
   }
-  const all = stops.map(([at, color, opacity]) => <stop key={at} offset={at} stopColor={color} stopOpacity={opacity} />);
+  if (kind === 'grain') {
+    return (
+      <pattern id={id} width={16} height={90} x={-8} patternUnits="userSpaceOnUse">
+        <path d="M1.5 0q1.6 22 0 45t0 45M5.6 0q-1.4 26 .4 48t-.4 42M9.4 0q1.8 18 -.2 40t.2 50M13.6 0q-1.2 24 .3 46t-.3 44" fill="none" stroke="#000" strokeWidth={0.55} opacity={0.42} />
+        <path d="M3.4 0q1.2 24 .2 46t-.2 44M11.4 0q-1 20 .4 44t-.4 46" fill="none" stroke="#000" strokeWidth={1.3} opacity={0.16} />
+        <path d="M2.4 0q1.4 24 0 46t0 44M7.6 0q-1 24 .4 46t-.4 44M15.2 0q-1 24 .3 46t-.3 44" fill="none" stroke="#fff" strokeWidth={0.5} opacity={0.16} />
+      </pattern>
+    );
+  }
+  if (kind === 'weave') {
+    // Two threads over, two under, and each row one further.
+    return (
+      <pattern id={id} width={8} height={8} patternUnits="userSpaceOnUse">
+        <path d="M0 0h4v2h-4zM2 2h4v2h-4zM4 4h4v2h-4zM6 6h2v2h-2zM0 6h2v2h-2z" fill="#fff" opacity={0.17} />
+        <path d="M4 0h4v2h-4zM6 2h2v2h-2zM0 2h2v2h-2zM0 4h4v2h-4zM2 6h4v2h-4z" fill="#000" opacity={0.3} />
+        <path d="M0 1.7h8v.3h-8zM0 3.7h8v.3h-8zM0 5.7h8v.3h-8zM0 7.7h8v.3h-8z" fill="#000" opacity={0.35} />
+      </pattern>
+    );
+  }
+  const all = stops.map(([at, color, opacity], i) => <stop key={i} offset={at} stopColor={color} stopOpacity={opacity} />);
   return kind === 'dome'
     ? <radialGradient id={id} cx={0.5} cy={0.5} r={0.56} fx={0.34} fy={0.3}>{all}</radialGradient>
     : <linearGradient id={id} x1={0} y1={0} {...(kind === 'across' ? { x2: 1, y2: 0 } : { x2: 0, y2: 1 })}>{all}</linearGradient>;

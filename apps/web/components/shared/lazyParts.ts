@@ -68,6 +68,12 @@ export const BladeScene3D = lazyPart(
   { name: 'the 3D view' },
 );
 
+/** A hilt to turn round, on the Hilt page. Brings three.js as well. */
+export const HiltTurntable = lazyPart(
+  () => import('@/components/editor/hilt/HiltTurntable').then((m) => m.HiltTurntable),
+  { name: 'the hilt in 3D' },
+);
+
 export const EffectComparisonPanel = lazyPart(
   () => import('@/components/editor/EffectComparisonPanel').then((m) => m.EffectComparisonPanel),
   { name: 'the effect comparison' },

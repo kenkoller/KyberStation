@@ -11,6 +11,16 @@ export const band = (r: number, y: number, h: number) => rect(-r, y, 2 * r, h);
 export const ellipse = (cx: number, cy: number, rx: number, ry: number) =>
   `M${n(cx - rx)} ${n(cy)}a${n(rx)} ${n(ry)} 0 1 0 ${n(2 * rx)} 0a${n(rx)} ${n(ry)} 0 1 0 ${n(-2 * rx)} 0z`;
 
+/** An ellipse, `turn` degrees clockwise. */
+export function oval(cx: number, cy: number, rx: number, ry: number, turn: number): string {
+  const [dx, dy] = [rx * Math.cos(rad(turn)), rx * Math.sin(rad(turn))];
+  const arc = `a${n(rx)} ${n(ry)} ${n(turn)} 1 0`;
+  return `M${n(cx - dx)} ${n(cy - dy)}${arc} ${n(2 * dx)} ${n(2 * dy)}${arc} ${n(-2 * dx)} ${n(-2 * dy)}z`;
+}
+
+export const line = (points: ReadonlyArray<readonly [x: number, y: number]>) =>
+  `M${points.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}`;
+
 export const polygon = (points: ReadonlyArray<readonly [x: number, y: number]>) =>
   `M${points.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}z`;
 
@@ -31,16 +41,10 @@ export function pill(x: number, y: number, w: number, h: number, corner = 1): st
   return `M${n(x + c)} ${n(y)}h${cw}q${p} 0 ${p} ${p}v${ch}q0 ${p} ${m} ${p}h${n(2 * c - w)}q${m} 0 ${m} ${m}v${n(2 * c - h)}q0 ${m} ${p} ${m}z`;
 }
 
-/** Angles on the side you see, for things spread evenly round the hilt. */
-export function around(count: number, edge = 84): number[] {
-  const step = 360 / count;
-  const from = count % 2 ? 0 : step / 2;
-  return Array.from({ length: count + 1 }, (_, i) => from + (i - Math.ceil(count / 2)) * step).filter((a) => Math.abs(a) < edge);
-}
+const EVEN: readonly number[] = Array.from({ length: 9 }, (_, i) => -90 + i * 22.5);
 
 /** A strip that winds round the hilt: `middle` is its height at each angle. Cut off at `y0` and `y1`. */
-export function wound(r: number, y0: number, y1: number, thickness: number, middle: (angle: number) => number): string {
-  const angles = Array.from({ length: 9 }, (_, i) => -90 + i * 22.5);
+export function wound(r: number, y0: number, y1: number, thickness: number, middle: (angle: number) => number, angles = EVEN): string {
   const at = (a: number, off: number) => [across(r, a), Math.min(y1, Math.max(y0, middle(a) + off))] as const;
   return polygon([...angles.map((a) => at(a, -thickness / 2)), ...[...angles].reverse().map((a) => at(a, thickness / 2))]);
 }

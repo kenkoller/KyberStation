@@ -152,7 +152,7 @@ export interface PreviewSaber extends FlatBlade {
 }
 
 export const USUAL_SABER: PreviewSaber = {
-  hilt: 'minimal',
+  hilt: 'meridian',
   tube: 'medium',
   width: 0.875,
   tip: 'parabolic',
@@ -182,6 +182,17 @@ export const inchesUp = ({ halfWidth, flat }: BladeBody): number => {
   const { rise } = flat ? flatOutline(flat.outline) : { rise: 0 };
   return rise > 0 ? halfWidth * (1 + rise) : 0;
 };
+
+/**
+ * What is kept: the hilt only when it isn't the usual one, so whoever never
+ * picked a hilt gets the new one when the usual one changes.
+ */
+export type SavedPreviewSaber = Omit<PreviewSaber, 'hilt'> & { hilt?: string };
+
+export function savedPreviewSaber(saber: unknown): SavedPreviewSaber {
+  const { hilt, ...rest } = readPreviewSaber(saber);
+  return hilt === USUAL_SABER.hilt ? rest : { hilt, ...rest };
+}
 
 /** Hilts the user built have ids that start with this. */
 export const OWN_HILT = 'mine-';

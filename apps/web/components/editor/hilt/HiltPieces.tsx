@@ -124,14 +124,23 @@ function PartPictures({ piece, look: { finish, accent, wrap }, onPick }: {
     () => alternatives(piece.partId).map((p) => ({
       id: p.id,
       label: p.displayName,
+      family: p.family,
       height: p.height,
       hilt: { parts: [{ partId: p.id, finish: piece.finish, accentColor: piece.accentColor }], finish, accent, wrap },
     })),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the same pictures for every part of a type
     [type, piece.finish, piece.accentColor, finish, accent, wrap],
   );
+  const families = [...new Set(pictures.map((p) => p.family))];
   return (
-    <PictureList name={type ? TYPE[type] : 'Part'} items={pictures} chosen={piece.partId} onPick={onPick}
-      picture={(p) => <HiltRenderer assembly={p.hilt} orientation="horizontal" longAxisSize={p.height * SCALE} ariaLabel="" className="h-auto max-w-full" />} />
+    <div className="space-y-3">
+      {families.map((family) => (
+        <section key={family} className="space-y-1.5">
+          {families.length > 1 && <h5 className="text-ui-sm text-text-secondary">{family}</h5>}
+          <PictureList name={`${type ? TYPE[type] : 'Part'}: ${family}`} items={pictures.filter((p) => p.family === family)} chosen={piece.partId} onPick={onPick}
+            picture={(p) => <HiltRenderer assembly={p.hilt} orientation="horizontal" longAxisSize={p.height * SCALE} ariaLabel="" className="h-auto max-w-full" />} />
+        </section>
+      ))}
+    </div>
   );
 }

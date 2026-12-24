@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import { HiltRenderer } from '@/components/hilt/HiltRenderer';
-import { FINISHES, getAssembly, type HiltDesign } from '@/lib/hilts';
+import { FINISHES, allAssemblies, getAssembly, type HiltDesign } from '@/lib/hilts';
 
 afterEach(cleanup);
 
@@ -19,6 +19,20 @@ it('draws several hilts on a page without mixing up their colors', () => {
   expect(used.filter((id) => !ids.includes(id))).toEqual([]);
   // SimpleStage turns the picture into an image, where other characters break.
   for (const id of ids) expect(id).toMatch(/^[\w-]+$/);
+});
+
+it('has every paint it uses, in every hilt at every size', () => {
+  for (const hilt of allAssemblies()) {
+    for (const size of [45, 150, 900]) {
+      const { container } = render(<HiltRenderer assembly={hilt} longAxisSize={size} />);
+      const ids = new Set([...container.querySelectorAll('[id]')].map((e) => e.id));
+      const used = [...container.innerHTML.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]!);
+      expect(used.filter((id) => !ids.has(id)), `${hilt.id} at ${size}`).toEqual([]);
+      const numbers = [...container.querySelectorAll('path')].map((p) => p.getAttribute('d')).join(' ');
+      expect(numbers, `${hilt.id} at ${size}`).not.toMatch(/NaN|undefined|Infinity/);
+      cleanup();
+    }
+  }
 });
 
 it('has the blade in the middle of its short side, standing or lying', () => {

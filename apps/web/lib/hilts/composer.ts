@@ -39,8 +39,11 @@ function resized(p: HiltPart, growing: number, all: number): HiltPart {
     }
     return after;
   };
-  const fittings = p.fittings.map((f) => ({ ...f, at: place(f.at) }));
-  return { ...makePart(p.type, p.id, p.displayName, [p.top, p.bottom], sections, fittings) };
+  // What lies along the hilt gets as long as the stretch it is on.
+  const fittings = p.fittings.map((f) => ({
+    ...f, at: place(f.at), ...((f.kind === 'pipe' || f.kind === 'chain' || f.kind === 'claws') && { h: place(f.at + f.h) - place(f.at) }),
+  }));
+  return { ...p, sections, fittings, height: sections.reduce((sum, s) => sum + s.h, 0) };
 }
 
 /** Parts that are no longer in the catalog are left out. Null when none are left. */
@@ -99,10 +102,13 @@ const OPENING = 6;
 export function emitterWidth(hilt: ComposedHilt): number {
   let y = 0;
   let widest = 0;
-  for (const s of hilt.placements[0]?.part.sections ?? []) {
+  const end = hilt.placements[0]?.part;
+  for (const s of end?.sections ?? []) {
     if (y < OPENING) widest = Math.max(widest, s.r, s.r2 ?? 0);
     y += s.h;
   }
+  // Prongs stand round the opening.
+  for (const f of end?.fittings ?? []) if (f.kind === 'claws' && f.at < OPENING) widest += f.out;
   return (2 * widest * hilt.widthFactor) / UNITS_PER_INCH;
 }
 

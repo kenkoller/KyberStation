@@ -24,6 +24,7 @@ import {
   showPixels,
 } from './BladeMaterial';
 import { buildHilt3D } from './HiltGeometry3D';
+import { hiltMaterials } from './hiltMaterials';
 import { BladePostProcessing } from './postprocessing';
 import { GLOW_LAYER } from './postprocessing/UnrealBloom';
 import { useBladeLookStore } from '../../../stores/bladeLookStore';
@@ -76,36 +77,24 @@ function EmitterGlow({ color, intensity }: { color: THREE.Color; intensity: numb
 // ─── Hilt ─
 
 function Hilt({ design, engineRef }: { design: HiltDesign; engineRef: React.RefObject<BladeEngine | null> }) {
-  const { solids, materials, crystal } = useMemo(() => {
+  const { solids, materials } = useMemo(() => {
     const solids = buildHilt3D(design);
-    const materials = new Map<string, THREE.MeshStandardMaterial>();
-    let crystal: THREE.MeshStandardMaterial | null = null;
-    for (const { material, color, metalness, roughness, glow } of solids) {
-      if (materials.has(material)) continue;
-      const made = new THREE.MeshStandardMaterial({ color, metalness, roughness, side: THREE.DoubleSide });
-      if (glow === 'light') made.emissive.set(color);
-      if (glow === 'crystal') crystal = made;
-      materials.set(material, made);
-    }
-    return { solids, materials, crystal: crystal as THREE.MeshStandardMaterial | null };
+    return { solids, materials: hiltMaterials(solids) };
   }, [design]);
 
   useEffect(
     () => () => {
       for (const { geometry } of solids) geometry.dispose();
-      for (const material of materials.values()) material.dispose();
+      materials.dispose();
     },
     [solids, materials],
   );
 
-  useFrame(() => {
-    const color = engineRef.current?.crystalColor;
-    if (crystal && color) crystal.emissive.setRGB(color.r / 255, color.g / 255, color.b / 255);
-  });
+  useFrame(() => materials.light(engineRef.current?.crystalColor));
 
   return (
     <>
-      {solids.map(({ geometry, material }, i) => <mesh key={i} geometry={geometry} material={materials.get(material)} />)}
+      {solids.map(({ geometry, material }) => <mesh key={material} geometry={geometry} material={materials.of(material)} />)}
     </>
   );
 }

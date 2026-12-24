@@ -91,7 +91,7 @@ export function addPart(parts: AssemblyPart[], partId: string): { parts: Assembl
 export function shows(partId: string, surface: Surface): boolean {
   const part = getPart(partId);
   if (!part) return false;
-  return part.sections.some((s) => s.on === surface)
+  return part.sections.some((s) => s.on === surface || (s.cut && 'core' in s.cut && s.cut.core === surface))
     || part.fittings.some((f) => {
       if (f.kind === 'window') return surface === 'accent';
       if (f.kind === 'button' && !f.on) return surface === 'accent' && !f.color;
@@ -107,7 +107,7 @@ const OFTEN: Record<FinishId, number> = {
 };
 
 /** Only at home on a staff, a crossguard or a slim hilt. */
-const SPECIAL = new Set(['staff-body', 'dual-emitter-bottom', 'crossguard-quillon', 'choke', 'inquisitor-mount']);
+const SPECIAL = new Set(['staff-body', 'dual-emitter-bottom', 'claw-second-blade', 'crossguard-quillon', 'tapered-guard', 'choke', 'inquisitor-mount']);
 
 /** A new hilt from parts that go together. `random` gives 0 to 1. */
 export function surpriseHilt(random: () => number = Math.random): HiltDesign {

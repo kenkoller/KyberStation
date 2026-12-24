@@ -21,7 +21,7 @@ export interface Crystal {
   front: Layer[];
 }
 
-export type WindowStyle = 'slot' | 'cage' | 'gem';
+export type WindowStyle = 'slot' | 'cage' | 'gem' | 'hex' | 'barred';
 
 interface Opening {
   style: WindowStyle;
@@ -38,8 +38,15 @@ interface Opening {
 export function crystalBehind({ style, y, h, half, frame, plate }: Opening): { layers: Layer[]; crystal: Crystal } {
   const top = y - h / 2;
   const cage = style === 'cage';
-  const room = style === 'gem' ? ellipse(0, y, half, h / 2) : pill(-half, top, 2 * half, h, cage ? 0.8 : half);
-  const around = style === 'gem' ? ellipse(0, y, half + 1.6, h / 2 + 1.6) : pill(-half - 1.6, top - 1.6, 2 * half + 3.2, h + 3.2, half + 1.6);
+  /** The opening, or its frame when it is a little larger. */
+  const opening = (more: number) => {
+    const [x, v] = [half + more, h / 2 + more];
+    if (style === 'gem') return ellipse(0, y, x, v);
+    if (style === 'hex') return polygon([[0, y - v], [x, y - v * 0.62], [x, y + v * 0.62], [0, y + v], [-x, y + v * 0.62], [-x, y - v * 0.62]]);
+    return pill(-x, y - v, 2 * x, 2 * v, cage ? 0.8 : x);
+  };
+  const room = opening(0);
+  const around = opening(1.6);
 
   // Seen from the side: six corners, a bright face on the left and a dark one on the right.
   const w = style === 'gem' ? half * 0.62 : Math.min(half * 0.6, 6);
@@ -59,9 +66,14 @@ export function crystalBehind({ style, y, h, half, frame, plate }: Opening): { l
     for (const x of [-half * 0.84, half * 0.84]) {
       front.push({ d: pill(x - 1.1, top, 2.8, h, 0.5), fill: '#000', opacity: 0.55 }, { d: pill(x - 1.3, top, 2.6, h, 0.5), fill: frame });
     }
-  } else {
+  } else if (style !== 'hex') {
     // Glass.
     front.push({ d: style === 'gem' ? ellipse(-half * 0.3, y - h * 0.24, half * 0.36, h * 0.09) : pill(-half * 0.72, top + half * 0.7, half * 0.26, h - half * 1.4, half), fill: '#fff', opacity: 0.2 });
+  }
+
+  if (style === 'barred') {
+    const bars = (off: number) => [-0.25, 0, 0.25].map((t) => pill(-half - 0.6, y + t * h - 0.8 + off, 2 * half + 1.2, 1.6, 0.4)).join('');
+    front.push({ d: bars(0.9), fill: '#000', opacity: 0.55 }, { d: bars(0), fill: frame });
   }
 
   return {
