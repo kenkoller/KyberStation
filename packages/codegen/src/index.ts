@@ -33,6 +33,7 @@ export { buildAST, DEFAULT_DRAG_COLOR, DEFAULT_LIGHTNING_COLOR, DEFAULT_MELT_COL
 export type { BladeConfig, RGB, BuildOptions } from './ASTBuilder.js';
 export { EditArgManager, STANDARD_COLOR_ARGS } from './EditArgManager.js';
 export { emitCode, EMPTY_BRACKET_TEMPLATES } from './CodeEmitter.js';
+export { IMAGE_COLUMNS, IMAGE_ROWS } from './imageScroll.js';
 export { hasFineTuning } from './refinements.js';
 export {
   chosenLook, DEFAULT_FORCE_COLOR, DEFAULT_SWING_COLOR, EFFECT_LOOKS, LOOK_EFFECTS, lookSettings, PLAIN_LOOKS,

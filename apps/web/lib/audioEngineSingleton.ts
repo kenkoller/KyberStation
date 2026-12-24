@@ -43,9 +43,11 @@ import {
   parseFileList,
   extractFontName,
   decodeFilesByCategory,
+  readFontConfigFiles,
   type FontManifest,
 } from '@kyberstation/sound';
 
+import { settingsOf, useFontExtrasStore } from '@/stores/fontExtrasStore';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import { useAudioMixerStore } from '@/stores/audioMixerStore';
 import { useAudioMuteStore } from '@/stores/audioMuteStore';
@@ -207,6 +209,20 @@ function cancelHumStart(): void {
   humStartTimer = null;
 }
 
+/** Give the engine the settings and swing sounds of the open font. */
+function applyFontSettings(nodes: AudioEngineNodes): void {
+  const { fontName, buffers } = useAudioFontStore.getState();
+  const settings = settingsOf(fontName);
+  humVolume = settings.humVolume / 16;
+  nodes.player.setHumVolume(humVolume);
+  nodes.player.setEffectVolume(settings.effectVolume / 16);
+  nodes.smoothSwing.settings = settings;
+  nodes.smoothSwing.loadAccents(buffers.get('swing') ?? []);
+}
+
+/** The open font's hum loudness, before a swing pushes it down. */
+let humVolume = 1;
+
 // Subscriptions installed once at first init. The cleanup fns get
 // invoked from `__resetAudioEngineForTesting` (tests only); in
 // production the singleton lives for the lifetime of the page.
@@ -301,6 +317,7 @@ export function ensureAudioEngineInit(): boolean {
 
     // SmoothSwing engine outputs through the same master gain.
     const smoothSwing = new SmoothSwingEngine(ctx, masterGain);
+    smoothSwing.onHumVolume = (volume) => player.setHumVolume(humVolume * volume);
 
     const sounds = createSyntheticSounds(ctx);
 
@@ -319,6 +336,13 @@ export function ensureAudioEngineInit(): boolean {
       analyser,
       sounds,
     };
+
+    applyFontSettings(engineNodes);
+    installedSubscriptions.push(
+      useFontExtrasStore.subscribe(() => {
+        if (engineNodes) applyFontSettings(engineNodes);
+      }),
+    );
 
     // ── Install module-scope subscriptions (once per singleton) ──
     //
@@ -393,6 +417,8 @@ export function ensureAudioEngineInit(): boolean {
         const nodes = engineNodes;
         if (!nodes) return;
 
+        applyFontSettings(nodes);
+
         // (a) Hum hot-swap
         if (humActive) {
           const humBufs = state.buffers.get('hum');
@@ -414,9 +440,8 @@ export function ensureAudioEngineInit(): boolean {
         // (b) Reactive SmoothSwing pair load.
         const lowBufs = state.buffers.get('swingl');
         const highBufs = state.buffers.get('swingh');
-        if (lowBufs && highBufs && lowBufs.length > 0 && highBufs.length > 0) {
-          nodes.smoothSwing.loadPairs(lowBufs, highBufs);
-        }
+        if (lowBufs && highBufs) nodes.smoothSwing.loadPairs(lowBufs, highBufs);
+        else nodes.smoothSwing.loadPairs([], []);
       }),
     );
 
@@ -467,7 +492,10 @@ export function playIgnition(): void {
   const inBuf = getBufferFor('ignition');
   if (inBuf) nodes.player.playOneShot(inBuf);
 
-  // Start hum after ignition finishes
+  // ProffieOS brings the hum in shortly before the ignition sound ends.
+  const { fontName } = useAudioFontStore.getState();
+  const length = (inBuf?.duration ?? 0) * 1000;
+  const delay = fontName ? Math.max(0, length - settingsOf(fontName).humStart) : 500;
   cancelHumStart();
   humStartTimer = setTimeout(() => {
     humStartTimer = null;
@@ -476,7 +504,7 @@ export function playIgnition(): void {
       nodes.player.playHum(humBuf);
       humActive = true;
     }
-  }, 500);
+  }, delay);
 
   // Start smooth-swing engine (plays silently until swing speed > threshold)
   nodes.smoothSwing.start();
@@ -587,6 +615,9 @@ export async function loadFont(files: FileList | File[]): Promise<FontManifest |
     // Parse file list into manifest
     const manifest = parseFileList(files);
     const name = extractFontName(files);
+
+    // Read before the font is announced, so its first swing is right.
+    useFontExtrasStore.getState().setOwnFiles(name, await readFontConfigFiles(files));
 
     // Decode audio files
     const { buffers, warnings } = await decodeFilesByCategory(

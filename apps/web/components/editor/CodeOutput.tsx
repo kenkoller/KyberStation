@@ -1,15 +1,18 @@
 'use client';
 import { useMemo, useCallback, useState, useRef } from 'react';
 import { editorShareUrl } from '@/lib/basePath';
-import { buildChassisConfigFile, configPreset, propOptions } from '@/lib/chassisConfig';
+import { buildChassisConfigFile, configPreset, propOptions, saberChoices } from '@/lib/chassisConfig';
+import { DEFAULT_VOLUME } from '@/lib/saberVolume';
 import { propChoice, resolveProp } from '@/lib/propFiles';
 import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
 import { DEFAULT_TAP_THRESHOLD } from '@/lib/tapSensitivity';
+import { SaberVolume } from './output/SaberVolume';
 import { TapSensitivity } from './output/TapSensitivity';
+import { useQueuedDesigns } from '@/hooks/useQueuedDesigns';
+import { resolveExportFont } from '@/lib/fontNames';
 import { playUISound } from '@/lib/uiSounds';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
-import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import {
   generateStyleCode,
@@ -243,11 +246,16 @@ const BOARDS_WITH_CODEGEN = new Set([
  */
 const ENGINE_ONLY_STYLE_IDS = new Set<string>(ENGINE_ONLY_STYLE_IDS_LIST);
 
+const NO_PRESETS: ReturnType<typeof useQueuedDesigns> = [];
+
 export function CodeOutput() {
   const config = useBladeStore((s) => s.config);
   const loadPreset = useBladeStore((s) => s.loadPreset);
   const savePreset = useUserPresetStore((s) => s.savePreset);
-  const presetListEntries = usePresetListStore((s) => s.entries);
+  const queue = useQueuedDesigns();
+  /** Show only the open design, although there are presets for a whole file. */
+  const [onlyOpen, setOnlyOpen] = useState(false);
+  const presetListEntries = onlyOpen ? NO_PRESETS : queue;
   const activeProfile = useSaberProfileStore((s) => s.getActiveProfile());
   const profileBoard = activeProfile?.boardType ?? 'Proffie V3';
   const proffieBoardType = PROFFIE_BOARD_MAP[profileBoard] ?? 'proffieboard_v3';
@@ -264,7 +272,6 @@ export function CodeOutput() {
   const editMode = useUIStore((s) => s.editMode);
   const setEditMode = useUIStore((s) => s.setEditMode);
   const setRecentImportBatch = useUIStore((s) => s.setRecentImportBatch);
-  const [volume, setVolume] = useState(1500);
   const [showCppImport, setShowCppImport] = useState(false);
   const [cppInput, setCppInput] = useState('');
   const [cppResult, setCppResult] = useState<ReconstructedConfig | null>(null);
@@ -284,12 +291,12 @@ export function CodeOutput() {
     try {
       if (presetListEntries.length > 0) {
         // Generate full config.h with all presets from the list
-        const presets = presetListEntries.map(({ config: design, fontName, presetName }) =>
-          configPreset(design, { fontName, presetName }, editMode),
+        const presets = presetListEntries.map(({ config: design, fontName, presetName }, i) =>
+          configPreset(design, { fontName: resolveExportFont(fontName, i).configName, presetName }, editMode),
         );
 
         const chassisConfig = buildChassisConfigFile(
-          { hardwareProfileId, customPasteConfig, editMode, tapThresholdG, ...propChoice(config) },
+          { ...saberChoices(activeProfile), editMode, ...propChoice(config) },
           presets,
         );
         if (chassisConfig !== null) return chassisConfig;
@@ -298,13 +305,13 @@ export function CodeOutput() {
         // pre-v0.17 hardcoded defaults so users who haven't yet picked
         // a chassis still see a config in the panel (export-time guard
         // in `handleDownload` blocks actual download until they pick).
-        const prop = propOptions(propChoice(config), undefined, editMode);
+        const prop = propOptions({ ...propChoice(config), screen: activeProfile?.hasScreen }, undefined, editMode);
 
         return buildConfigFile({
           boardType: proffieBoardType,
           numBlades: 1,
           numButtons: 2,
-          volume,
+          volume: activeProfile?.volume ?? DEFAULT_VOLUME,
           clashThresholdG: tapThresholdG ?? DEFAULT_TAP_THRESHOLD,
           maxClashStrength: 200,
           ...prop,
@@ -327,7 +334,7 @@ export function CodeOutput() {
     } catch {
       return '// Error generating code — check your configuration';
     }
-  }, [config, presetListEntries, editMode, volume, proffieBoardType, hardwareProfileId, customPasteConfig, tapThresholdG]);
+  }, [config, presetListEntries, editMode, proffieBoardType, activeProfile, tapThresholdG]);
 
   const exportedProp = useMemo(
     () => resolveProp(propChoice(config), hardwareProfileId ? hardwareProfileById(hardwareProfileId) : undefined),
@@ -527,7 +534,7 @@ export function CodeOutput() {
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
           {isMultiPreset ? `Full file (${presetListEntries.length} presets)` : `Generated ${isProffie ? 'ProffieOS' : profileBoard} Code`}
-          <HelpTooltip text="ProffieOS code made from your design. With presets on your list, this is a complete config.h. Without, it is one style to paste into the presets[] part of your own config.h." proffie="StylePtr<Layers<...>>" />
+          <HelpTooltip text="ProffieOS code made from your design. With presets on your saber's list, this is a complete config.h. Without, it is one style to paste into the presets[] part of your own config.h." proffie="StylePtr<Layers<...>>" />
         </h3>
         <div className="flex gap-2">
           <button
@@ -561,6 +568,29 @@ export function CodeOutput() {
         </div>
       </div>
 
+      {queue.length > 0 && (
+        <div className="flex gap-1 mb-2" role="group" aria-label="What to show">
+          {[
+            { label: 'Whole config.h', only: false },
+            { label: 'Only the open design', only: true },
+          ].map(({ label, only }) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={onlyOpen === only}
+              onClick={() => setOnlyOpen(only)}
+              className={`min-h-[24px] px-2 py-1 rounded text-ui-xs border ${
+                onlyOpen === only
+                  ? 'bg-accent-dim border-accent-border text-accent'
+                  : 'bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="bg-black/40 rounded-panel border border-border-subtle overflow-hidden">
         <pre className="p-4 text-ui-base font-mono leading-[1.7] overflow-x-auto whitespace-pre max-h-[400px] overflow-y-auto">
           {lines.map((line, i) => (
@@ -587,26 +617,7 @@ export function CodeOutput() {
       {/* Volume Control — only relevant when generating a full config */}
       {isMultiPreset && (
         <div className="mt-4 pt-4 border-t border-border-subtle">
-          <div className="flex items-center gap-3">
-            <label htmlFor="volume-slider" className="text-ui-sm font-medium text-text-secondary shrink-0 flex items-center gap-1">
-              Volume
-              <HelpTooltip text="Master volume written into config.h. ProffieOS range is 0–3000. Default 1500 is safe for most speakers; lower if your speaker distorts, raise only if you've confirmed your speaker can handle it." proffie="VOLUME" />
-            </label>
-            <input
-              id="volume-slider"
-              type="range"
-              min={500}
-              max={3000}
-              step={50}
-              value={volume}
-              onChange={(e) => setVolume(Number(e.target.value))}
-              className="flex-1"
-            />
-            <span className="text-ui-sm font-mono text-text-muted w-12 text-right tabular-nums">{volume}</span>
-          </div>
-          <p className="text-ui-xs text-text-muted mt-1">
-            Sets how loud the saber is, from 500 to 3000.
-          </p>
+          <SaberVolume id="volume-code" />
           <div className="mt-4">
             <TapSensitivity id="tap-force-code" />
           </div>

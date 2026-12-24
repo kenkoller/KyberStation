@@ -141,8 +141,8 @@ export function MotionSimPanel() {
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">
           <div className="text-ui-xs text-text-secondary leading-relaxed">
             <p className="mb-2">
-              These sliders simulate the Proffieboard IMU (accelerometer + gyroscope) sensor data
-              that drives motion-reactive styles.
+              These sliders move the blade on this page only. On the saber, its motion sensor
+              takes their place. Nothing here is exported.
             </p>
           </div>
 
@@ -167,7 +167,7 @@ export function MotionSimPanel() {
               <div className="text-ui-sm text-accent font-medium">TwistAngle&lt;&gt;</div>
               <div className="text-ui-sm text-text-muted">
                 Maps to twist slider. Used by twist-on effects.
-                Range: -32768 to 32768.
+                Range: 0 to 32768.
               </div>
             </div>
 

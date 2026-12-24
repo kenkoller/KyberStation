@@ -386,8 +386,8 @@ export function WorkbenchLayout() {
   }, [toggle, audio]);
 
   const triggerEffectWithAudio = useCallback(
-    (type: string) => {
-      triggerEffect(type);
+    (type: string, params?: { strength?: number }) => {
+      triggerEffect(type, params);
       const audioMap: Record<string, () => void> = {
         clash: audio.playClash,
         blast: audio.playBlast,
@@ -473,7 +473,7 @@ export function WorkbenchLayout() {
     [toggleWithAudio, triggerEffectWithAudio, releaseEffect, openShortcutsHelp, engineRef, router],
   );
   useKeyboardShortcuts(handlers);
-  useTimelinePlayback(toggleWithAudio, triggerEffectWithAudio);
+  useTimelinePlayback(toggleWithAudio, triggerEffectWithAudio, releaseEffect);
 
   // ── ⌘K command palette ──
   // Arm the global ⌘K listener. Registration below supplies the initial

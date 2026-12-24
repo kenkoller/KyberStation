@@ -5,10 +5,14 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
-import type { ChassisConfigSource } from '@/lib/chassisConfig';
+import { saberChoices, type ChassisConfigSource } from '@/lib/chassisConfig';
+import { CONFIG_FILES } from '@/lib/fontFolderFiles';
+import { useFontExtrasStore } from '@/stores/fontExtrasStore';
+import { SaberVolume } from './output/SaberVolume';
 import { TapSensitivity } from './output/TapSensitivity';
 import { boostConfigColors, COLOR_BOOST_LEVELS, type ColorBoostLevel } from '@/lib/ledColorBoost';
 import { primaryFontFolder, resolveExportFont } from '@/lib/fontNames';
+import { exportedBladeLeds } from '@/lib/bladeLeds';
 import { FLASH_GUIDE_URL, queuedDesigns } from '@/lib/saberPaths';
 import {
   exportMultiPresetZip,
@@ -22,6 +26,7 @@ import {
   detectBoardFromDirectory,
   listExistingPresets,
   backupFilesBeforeWrite,
+  readFileBytesIfExists,
   verifyFileContents,
   type DetectedBoard,
   type ExistingPreset,
@@ -185,6 +190,12 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
   }, []);
 
   const presetListEntries = usePresetListStore((s) => s.entries);
+  const fontsWithExtras = useFontExtrasStore((s) => s.fonts);
+  /** Fonts whose settings or screen pictures were changed here. */
+  const fontExtras = useMemo(
+    () => Object.values(fontsWithExtras).filter((f) => Object.keys(f.tuned).length > 0 || Object.keys(f.images ?? {}).length > 0),
+    [fontsWithExtras],
+  );
   const activeProfileId = useSaberProfileStore((s) => s.activeProfileId);
   const profiles = useSaberProfileStore((s) => s.profiles);
 
@@ -225,9 +236,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
   const chassisSource = useMemo<ChassisConfigSource>(() => {
     const profile = profiles.find((p) => p.id === activeProfileId);
     return {
-      hardwareProfileId: profile?.hardwareProfileId,
-      customPasteConfig: profile?.customPasteConfig,
-      tapThresholdG: profile?.tapThresholdG,
+      ...saberChoices(profile),
       editMode,
       ...propChoice(config),
     };
@@ -314,12 +323,12 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
 
     // LED count mismatch (Proffie default maxLedsPerStrip is 144)
     if (boardId === 'proffie') {
-      const maxLeds = chassis ? Math.max(...chassis.blades.map((b) => b.ledCount)) : 144;
+      const maxLeds = exportedBladeLeds(profiles.find((p) => p.id === activeProfileId)) ?? 144;
       for (const preset of presets) {
         if (preset.config.ledCount !== maxLeds) {
           notices.push({
             type: 'warning',
-            text: `Your blade has ${preset.config.ledCount} LEDs but your saber is set up for ${maxLeds}. This works, but matching them saves memory.`,
+            text: `Your blade has ${preset.config.ledCount} LEDs but your saber is set up for ${maxLeds}. You can change that on the Hardware page.`,
           });
           break; // Only warn once
         }
@@ -337,6 +346,21 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
           text: 'The sound folders come without sounds. Copy your own sound files into each one afterwards.',
         });
       }
+    }
+
+    if (fontExtras.length > 0) {
+      const names = fontExtras.map((f) => f.folder).join(', ');
+      notices.push(
+        boardId === 'proffie' || boardId === 'proffie_runtime'
+          ? {
+              type: 'info',
+              text:
+                outputMethod === 'card'
+                  ? `Your sound settings and screen pictures for ${names} go into those font folders if they are on the card. Everything else in the folders stays.`
+                  : `The ZIP has your sound settings and screen pictures for ${names}. Copy them into those font folders.`,
+            }
+          : { type: 'warning', text: `Your sound settings and screen pictures for ${names} are for ProffieOS. They are not in this export.` },
+      );
     }
 
     // Runtime-preset-specific notices.
@@ -400,7 +424,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
     }
 
     return notices;
-  }, [buildExportPresets, boardId, outputMethod, discoveredInstallTime, useAdvancedRuntimeVerb, chassis]);
+  }, [buildExportPresets, boardId, outputMethod, discoveredInstallTime, useAdvancedRuntimeVerb, chassis, fontExtras]);
 
   // ─── Config Summary ───
 
@@ -460,6 +484,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         presets,
         boardId,
         chassis: chassisSource,
+        fontExtras,
         // ZIP path uses the placeholder when there's nothing discovered yet.
         runtimeInstallTime: discoveredInstallTime ?? undefined,
         runtimeNumBlades,
@@ -492,7 +517,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         text: `Failed to create ZIP: ${err instanceof Error ? err.message : String(err)}`,
       });
     }
-  }, [buildExportPresets, boardId, addStatus, clearStatus, discoveredInstallTime, runtimeNumBlades, useAdvancedRuntimeVerb, chassisSource]);
+  }, [buildExportPresets, boardId, addStatus, clearStatus, discoveredInstallTime, runtimeNumBlades, useAdvancedRuntimeVerb, chassisSource, fontExtras]);
 
   // ─── Write to Card ───
 
@@ -637,6 +662,8 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         boardId,
         chassis: chassisSource,
         foldersOnCard,
+        fontExtras,
+        readFromCard: (path) => readFileBytesIfExists(dirHandle, path),
         runtimeInstallTime: runtimeInstallTimeToUse,
         runtimeNumBlades,
         runtimeUseAdvancedVerb:
@@ -695,7 +722,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       // presets.ini + the byte-identical presets.tmp + the README.
       const writeResult = await writeZipEntriesToDirectory(zip, dirHandle, (done, total) => {
         setProgress(60 + Math.round((done / total) * 25));
-      });
+      }, foldersOnCard);
       for (const skipped of writeResult.skipped) {
         addStatus({ type: 'warning', text: `Skipped ${skipped.reason}: ${skipped.path}` });
       }
@@ -742,6 +769,21 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         }
       }
 
+      // Sound settings and screen pictures in the font folders.
+      if (boardId === 'proffie' || boardId === 'proffie_runtime') {
+        const inFonts = Object.values(zip.files).filter(
+          (entry) => !entry.dir && (CONFIG_FILES.some((f) => entry.name.endsWith(`/${f}`)) || entry.name.endsWith('.bmp')),
+        );
+        for (const entry of inFonts) {
+          const verified = await verifyFileContents(dirHandle, entry.name, await entry.async('uint8array'));
+          addStatus(
+            verified
+              ? { type: 'success', text: `Verified ${entry.name}.` }
+              : { type: 'warning', text: `${entry.name} is not on the card as it should be. Write to the card again.` },
+          );
+        }
+      }
+
       setProgress(100);
       setPhase('done');
       playUISound('success');
@@ -758,7 +800,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         text: `Write failed: ${err instanceof Error ? err.message : String(err)}`,
       });
     }
-  }, [buildExportPresets, boardId, autoBackup, addStatus, clearStatus, runtimeNumBlades, useAdvancedRuntimeVerb, chassisSource]);
+  }, [buildExportPresets, boardId, autoBackup, addStatus, clearStatus, runtimeNumBlades, useAdvancedRuntimeVerb, chassisSource, fontExtras]);
 
   // ─── Preset toggle ───
 
@@ -1130,7 +1172,10 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
 
       {boardId === 'proffie' && (
         <div className="mb-4">
-          <TapSensitivity id="tap-force-card" />
+          <SaberVolume id="volume-card" />
+          <div className="mt-4">
+            <TapSensitivity id="tap-force-card" />
+          </div>
         </div>
       )}
 

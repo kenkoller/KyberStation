@@ -51,7 +51,7 @@ const STYLE_TEXT: Record<string, string> = {
   tidal: 'Waves with bright crests.',
   mirage: 'A shimmer like the air above a hot road.',
   painted: 'Colors that you place along the blade yourself.',
-  imageScroll: 'Shows a picture one column at a time, for photos with a long exposure.',
+  imageScroll: 'Shows a picture one column at a time, for photos with a long exposure. The saber shows it as 24 columns of 16 colors at most, and it takes about 20 KB of the firmware.',
   sithFlicker: 'The whole blade drops to almost dark, several times a second.',
   bladeCharge: 'The color gathers at the tip as you swing faster.',
   darksaber: 'Bright at the hilt and the tip, almost black in between. It ignores the blade color.',
@@ -588,15 +588,15 @@ export const REFERENCE: readonly ReferenceSection[] = [
       {
         items: [
           { name: 'Board', text: 'The board in your hilt. It decides what the preview shows and which files you can export.' },
-          { name: 'Shape', text: 'Single blade. Staff, Crossguard, Triple and Inquisitor are a beta.' },
+          { name: 'Shape', text: 'For the preview only. Staff, Crossguard, Triple and Inquisitor are a beta. The blades in config.h come from the saber you picked.' },
           { name: 'Length', text: `Sets the number of LEDs. ${lengths}.` },
-          { name: 'LED count', text: 'Type the real number if yours is different. If it is wrong, the tip stays dark or the colors stretch past the end.' },
-          { name: 'Strips', text: 'How many LED strips are in the blade, from 1 to 5. More strips use more power.' },
-          { name: 'Brightness', text: 'For the power estimate on this page only.' },
+          { name: 'LED count', text: 'Type the real number if yours is different. If it is wrong, the tip stays dark or the colors stretch past the end. It is saved with your saber and goes into config.h.' },
+          { name: 'Strips', text: 'How many LED strips are in the blade, from 1 to 5. For the preview and the power estimate.' },
+          { name: 'Brightness', text: 'For the preview and the power estimate. Your saber runs at full brightness.' },
           { name: 'Battery', text: 'For the running time and the warning.' },
         ],
       },
-      { id: 'saber-profiles', title: 'Saber Profiles', text: ['A profile holds one saber: which chassis it has, and the list of presets for its SD card. Make one per saber. You can add presets from the gallery, from your own blades or from the open design, and change their order by dragging or with Alt and the arrow keys.'] },
+      { id: 'saber-profiles', title: 'Saber Profiles', text: ['A profile holds one saber: which chassis it has, and the list of presets for its SD card. Make one per saber. You can add presets from the gallery, from your own blades or from the open design, and change their order by dragging or with Alt and the arrow keys. This list is the queue: config.h, the ZIP and the SD card are made from it.'] },
       { title: 'What we have tested', text: ['Firmware made here works on the 89sabers V3.9 and V3.9-BT, one of each. A plain Proffieboard has not been tried yet. The code for it does compile.'], links: [{ label: 'Tested sabers', href: HARDWARE_URL }] },
     ],
   },
@@ -621,7 +621,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
     id: 'sounds',
     title: 'Sounds',
     parts: [
-      { text: ['In Advanced, under Output, Audio. This is to listen here. It doesn’t change the sound files on your saber.'] },
+      { text: ['In Advanced, under Output, Audio. KyberStation never changes your sound files. What reaches your saber is Swing and hum: settings that ProffieOS reads from the font’s folder. The rest is to listen here.'] },
       {
         id: 'font-library',
         title: 'Sound fonts',
@@ -632,9 +632,23 @@ export const REFERENCE: readonly ReferenceSection[] = [
         ],
       },
       {
+        id: 'swing-tuning',
+        title: 'Swing and hum',
+        text: [
+          'Smooth, Snappy and Heavy are ready-made feels for your swings. Below them you set each one yourself: how fast a swing has to be, how sharply the sound grows, how loud it gets, how much the hum steps back, and how softly the two swing sounds blend.',
+          'Press Swing once to hear a change. The preview uses the same formulas as ProffieOS.',
+          'The changes go into smoothsw.ini and config.ini in the font’s folder, with the ZIP and with Write to Card. No flashing is needed. Lines you already have in those files stay.',
+        ],
+        items: [
+          { name: 'Extra swing sounds', text: 'Fast swings can also play the font’s single swing or slash sounds. Normally off.' },
+          { name: 'Hum and effects', text: 'How loud the hum and the other sounds of this font are, and when the hum comes in.' },
+          { name: 'Fonts with lswing and hswing', text: 'These keep their swing settings in font_config.txt, so you can’t set them here.' },
+        ],
+      },
+      {
         id: 'audio-mixer',
         title: 'Equalizer and effects',
-        text: ['Bass, mid and treble, and effects like reverb and echo. Six ready-made mixes are under Effect Presets. The Sequencer plays events one after another.'],
+        text: ['For the preview only. Bass, mid and treble, and effects like reverb and echo, with six ready-made sets. The Sequencer plays events one after another. A saber plays the sound files as they are.'],
       },
       {
         title: 'On your saber',
@@ -659,6 +673,8 @@ export const REFERENCE: readonly ReferenceSection[] = [
           { name: 'CFX, Golden Harvest and others', text: 'Notes with your colors and timing. You enter them yourself.' },
           { name: 'Color Boost', text: 'Makes colors stronger on the saber, because real LEDs look paler than a screen. Off, Vivid or Max, on the SD card page.' },
           { name: 'Tap sensitivity', text: 'How hard a tap must be before the saber counts it as a clash.' },
+          { name: 'Volume', text: 'How loud the whole saber is. It is saved with your saber and goes into config.h.' },
+          { name: 'Small screen', text: 'For a hilt with a small screen of 128 by 32 dots: draw or load the pictures ProffieOS shows when the saber starts, lights up or hits something. Not tried on a real screen yet.' },
         ],
       },
       {

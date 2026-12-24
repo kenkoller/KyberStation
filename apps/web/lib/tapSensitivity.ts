@@ -33,11 +33,17 @@ export function defaultTapThreshold(
   return profile?.clashThresholdG ?? DEFAULT_TAP_THRESHOLD;
 }
 
+/** Set a `#define` in a pasted config.h, adding the line if it has none. */
+export function setDefineInConfig(configH: string, name: string, value?: number): string {
+  const line = `#define ${name}${value === undefined ? '' : ` ${value}`}`;
+  const existing = new RegExp(`^[ \\t]*#define[ \\t]+${name}\\b[^\\n/]*`, 'm');
+  if (existing.test(configH)) return configH.replace(existing, (old) => line + (/\s*$/.exec(old)?.[0] ?? ''));
+  return configH.replace(/^[ \t]*#ifdef[ \t]+CONFIG_TOP[^\n]*\n/m, (top) => `${top}${line}\n`);
+}
+
 /** Set the threshold in a pasted config.h, adding the line if it has none. */
 export function setTapThresholdInConfig(configH: string, threshold: number): string {
-  if (DEFINE.test(configH)) return configH.replace(DEFINE, `$1${threshold}`);
-  return configH.replace(
-    /^[ \t]*#ifdef[ \t]+CONFIG_TOP[^\n]*\n/m,
-    (line) => `${line}#define CLASH_THRESHOLD_G ${threshold}\n`,
-  );
+  return DEFINE.test(configH)
+    ? configH.replace(DEFINE, `$1${threshold}`)
+    : setDefineInConfig(configH, 'CLASH_THRESHOLD_G', threshold);
 }

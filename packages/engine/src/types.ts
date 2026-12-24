@@ -645,7 +645,7 @@ export interface BladeConfig {
   emitterFlareWidth?: number;       // Width of emitter flare (0-50, default 5)
 
   // ── Image Scroll (Light Painting) ──
-  imageData?: Uint8Array;           // RGB pixel data (3 bytes per pixel, row-major)
+  imageData?: ArrayLike<number>;    // RGB, 3 bytes per pixel, rows from hilt to tip
   imageWidth?: number;              // Image width in pixels (columns = scroll frames)
   imageHeight?: number;             // Image height in pixels (rows = blade LEDs)
   scrollSpeed?: number;             // Pixels per second (default 30)

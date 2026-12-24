@@ -27,6 +27,9 @@
 // without React or the UI store.
 
 import { useMemo } from 'react';
+import { exportedBladeLeds, parseBladeLeds, usualBladeLeds } from '@/lib/bladeLeds';
+import { useChassisPickerStore } from '@/stores/chassisPickerStore';
+import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { TOPOLOGY_PRESETS, type BladeConfig } from '@kyberstation/engine';
@@ -107,6 +110,12 @@ export function HardwarePanel(): JSX.Element {
 
   const { boardId, setBoardId } = useBoardProfile();
 
+  const saber = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
+  const updateProfile = useSaberProfileStore((s) => s.updateProfile);
+  const openChassisPicker = useChassisPickerStore((s) => s.open);
+  const usualLeds = usualBladeLeds(saber);
+  const exportedLeds = exportedBladeLeds(saber);
+
   // ─── Derived state ───
   const stripType = (config.stripType as string) ?? 'single';
   const ledCount = config.ledCount ?? 132;
@@ -140,9 +149,14 @@ export function HardwarePanel(): JSX.Element {
   const headroomText = headroomLabel(stats);
 
   // ─── Handlers ───
+  /** The LEDs in the blade you own: for the preview, and for the saber's config.h. */
+  const setLeds = (n: number) => {
+    updateConfig({ ledCount: n });
+    if (saber && usualLeds !== undefined) updateProfile(saber.id, { bladeLeds: parseBladeLeds(n) });
+  };
   const handleLengthChange = (inches: number) => {
     const preset = BLADE_LENGTHS.find((b) => b.inches === inches);
-    if (preset) updateConfig({ ledCount: preset.ledCount });
+    if (preset) setLeds(preset.ledCount);
   };
 
   const handleTopologyChange = (topoId: string) => {
@@ -164,7 +178,7 @@ export function HardwarePanel(): JSX.Element {
   const handleLedOverride = (raw: string) => {
     const n = parseInt(raw, 10);
     if (Number.isFinite(n) && n > 0 && n <= 1024) {
-      updateConfig({ ledCount: n });
+      setLeds(n);
     }
   };
 
@@ -194,8 +208,7 @@ export function HardwarePanel(): JSX.Element {
       >
         Configuration
         <HelpTooltip
-          text="Physical hardware config — board, blade topology, length, strip count, LED override, brightness. Power draw flows from these inputs into the live readout below."
-          proffie="BladeConfig / WS281XBladePtr<>"
+          text="What your saber is made of. The board and the number of LEDs reach your files. The shape, the strips, the brightness and the battery are for the preview and the power estimate."
         />
       </h3>
 
@@ -216,8 +229,7 @@ export function HardwarePanel(): JSX.Element {
         <label className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
           Topology
           <HelpTooltip
-            text="Physical blade layout. Single = standard saber, Staff = double-ended, Crossguard = main blade + quillons (Kylo Ren style)."
-            proffie="BladeConfig blades[]"
+            text="The shape of the saber in the preview. How many blades your saber really has, and how they are wired, comes from the saber you picked."
           />
         </label>
         <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Blade topology">
@@ -263,7 +275,7 @@ export function HardwarePanel(): JSX.Element {
         <label className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
           Blade Length
           <HelpTooltip
-            text="Physical blade length in inches. LED count auto-adjusts at standard 3.6 LEDs/inch density."
+            text="The length of the blade you own. It sets the number of LEDs, for the preview and for your saber's config.h."
             proffie="maxLedsPerStrip"
           />
         </label>
@@ -308,8 +320,7 @@ export function HardwarePanel(): JSX.Element {
         <label className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
           Strip Configuration
           <HelpTooltip
-            text="Number of neopixel LED strips inside the blade tube. More strips = brighter and more even illumination, but draw more power."
-            proffie="WS281XBladePtr<ledCount, bladePin, Color8::GRB, PowerPINS<...>>"
+            text="How many LED strips sit side by side in the tube. This changes the glow in the preview and the power estimate. Your saber needs no setting for it: strips side by side all show the same."
           />
         </label>
         <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Strip configuration">
@@ -339,6 +350,38 @@ export function HardwarePanel(): JSX.Element {
         </div>
       </div>
 
+      <p className="text-ui-xs text-text-secondary" data-testid="hw-exported-leds">
+        {exportedLeds !== undefined ? (
+          <>
+            config.h for {saber?.name}: <span className="font-mono">{exportedLeds}</span> LEDs.{' '}
+            {saber?.bladeLeds !== undefined && saber.bladeLeds !== usualLeds ? (
+              <button type="button" onClick={() => updateProfile(saber.id, { bladeLeds: undefined })} className="min-h-[24px] underline text-accent">
+                Use the maker&rsquo;s {usualLeds}
+              </button>
+            ) : (
+              'Pick a length or type a number to change it.'
+            )}
+            {ledCount !== exportedLeds && (
+              <>
+                {' '}This design is previewed with <span className="font-mono">{ledCount}</span>.{' '}
+                <button type="button" onClick={() => updateConfig({ ledCount: exportedLeds })} className="min-h-[24px] underline text-accent">
+                  Preview with {exportedLeds}
+                </button>
+              </>
+            )}
+          </>
+        ) : saber?.hardwareProfileId ? (
+          'Your pasted config.h sets the number of LEDs on the saber. Here it only changes the preview.'
+        ) : (
+          <>
+            <button type="button" onClick={() => openChassisPicker()} className="min-h-[24px] underline text-accent">
+              Pick your saber
+            </button>{' '}
+            to have the number of LEDs in its config.h.
+          </>
+        )}
+      </p>
+
       {/* LED count override + brightness, side-by-side */}
       <div className="grid grid-cols-2 gap-3">
         <div>
@@ -347,7 +390,7 @@ export function HardwarePanel(): JSX.Element {
             className="text-ui-xs text-text-muted uppercase tracking-wider font-mono mb-1 flex items-center gap-1"
           >
             LEDs
-            <HelpTooltip text="Override the blade-length LED preset. Use for non-standard builds." proffie="maxLedsPerStrip" />
+            <HelpTooltip text="The exact number, if none of the lengths fits your blade." proffie="maxLedsPerStrip" />
           </label>
           <input
             id="hw-led-override"
@@ -386,7 +429,7 @@ export function HardwarePanel(): JSX.Element {
             className="text-ui-xs text-text-muted uppercase tracking-wider font-mono mb-1 flex items-center gap-1"
           >
             Brightness
-            <HelpTooltip text="UI brightness scaling, 0–100%. Drives the live power draw readout below." />
+            <HelpTooltip text="Brightness of the preview, and part of the power estimate below. It is not exported: your saber runs at full brightness." />
           </label>
           <div className="flex items-center gap-2">
             <input
@@ -520,8 +563,7 @@ export function HardwarePanel(): JSX.Element {
         >
           Battery
           <HelpTooltip
-            text="The Li-ion cell in your saber chassis. Specs (capacity, max continuous discharge, voltage) come from manufacturer datasheets. The peak-draw warning fires when calculated peak amperage exceeds 90% of the cell's rated continuous discharge."
-            proffie="BATTERY_MONITOR_PIN — battery state monitoring"
+            text="For the estimate and the warning here only; nothing about the battery is exported. Specs (capacity, max continuous discharge, voltage) come from manufacturer datasheets. The peak-draw warning fires when calculated peak amperage exceeds 90% of the cell's rated continuous discharge."
           />
         </label>
         <select

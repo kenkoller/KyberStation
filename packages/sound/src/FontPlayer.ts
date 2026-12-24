@@ -8,17 +8,33 @@ export class FontPlayer {
   private context: AudioContext;
   private outputNode: GainNode;
   private humSource: AudioBufferSourceNode | null = null;
+  private humGain: GainNode;
+  private effectGain: GainNode;
   private disposed = false;
 
   constructor(context: AudioContext) {
     this.context = context;
     this.outputNode = context.createGain();
     this.outputNode.gain.value = 1.0;
+    this.humGain = context.createGain();
+    this.humGain.connect(this.outputNode);
+    this.effectGain = context.createGain();
+    this.effectGain.connect(this.outputNode);
   }
 
   /** Get the output node to connect to the filter chain or destination */
   getOutput(): GainNode {
     return this.outputNode;
+  }
+
+  /** 0-1. Glides, because swings change it every frame. */
+  setHumVolume(volume: number): void {
+    this.humGain.gain.setTargetAtTime(volume, this.context.currentTime, 0.015);
+  }
+
+  /** 0-1, for ignition, clash and the other single sounds. */
+  setEffectVolume(volume: number): void {
+    this.effectGain.gain.setTargetAtTime(volume, this.context.currentTime, 0.015);
   }
 
   /** Load an audio file from a URL into an AudioBuffer */
@@ -40,7 +56,7 @@ export class FontPlayer {
     const source = this.context.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
-    source.connect(this.outputNode);
+    source.connect(this.humGain);
     source.start();
     this.humSource = source;
   }
@@ -67,7 +83,7 @@ export class FontPlayer {
 
     const source = this.context.createBufferSource();
     source.buffer = buffer;
-    source.connect(this.outputNode);
+    source.connect(this.effectGain);
 
     source.onended = () => {
       source.disconnect();
@@ -81,6 +97,8 @@ export class FontPlayer {
     if (this.disposed) return;
     this.disposed = true;
     this.stopHum();
+    this.humGain.disconnect();
+    this.effectGain.disconnect();
     this.outputNode.disconnect();
   }
 }

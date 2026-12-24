@@ -533,7 +533,7 @@ export const FUNCTIONS: Record<string, Factory> = {
   Sum: variadic((a, b) => a + b),
   Subtract: variadic((a, b) => a - b),
   Mult: mult,
-  Divide: variadic((a, b) => (b === 0 ? 0 : a / b)),
+  Divide: variadic((a, b) => (b === 0 ? 0 : Math.trunc(a / b))),
   Percentage: pure([null, null], (x, percent) => (x * percent) / 100),
   ModF: pure([null, null], mod),
   ClampF: pure([null, 0, MAX], clamp), ClampFX: pure([null, 0, MAX], clamp),

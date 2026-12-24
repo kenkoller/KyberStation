@@ -3,7 +3,8 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { useTimelineStore } from '@/stores/timelineStore';
 import type { TimelineEventType, EasingCurve } from '@/stores/timelineStore';
-import { EasingCurvePreview } from '@/components/editor/EasingCurvePreview';
+import { clashStrengthG } from '@/hooks/useTimelinePlayback';
+import { SUSTAINED_EFFECT_IDS } from '@/lib/keyboardShortcuts';
 import {
   ANIMATION_TEMPLATES,
   getCategories,
@@ -11,22 +12,6 @@ import {
 } from '@kyberstation/engine';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { isTextEntryTarget } from '@/lib/keyboardTargets';
-
-const EASING_OPTIONS: EasingCurve[] = [
-  'linear', 'ease-in-quad', 'ease-out-quad', 'ease-in-out-quad',
-  'ease-in-cubic', 'ease-out-cubic', 'bounce', 'elastic',
-];
-
-const EASING_LABELS: Record<EasingCurve, string> = {
-  'linear': 'Linear',
-  'ease-in-quad': 'Ease In',
-  'ease-out-quad': 'Ease Out',
-  'ease-in-out-quad': 'Ease In/Out',
-  'ease-in-cubic': 'Cubic In',
-  'ease-out-cubic': 'Cubic Out',
-  'bounce': 'Bounce',
-  'elastic': 'Elastic',
-};
 
 /* ------------------------------------------------------------------ */
 /*  Constants                                                          */
@@ -106,7 +91,6 @@ export function TimelinePanel() {
   const removeEvent = useTimelineStore((s) => s.removeEvent);
   const moveEvent = useTimelineStore((s) => s.moveEvent);
   const updateEventDuration = useTimelineStore((s) => s.updateEventDuration);
-  const updateEventEasing = useTimelineStore((s) => s.updateEventEasing);
   const updateEventIntensity = useTimelineStore((s) => s.updateEventIntensity);
   const updateEventLabel = useTimelineStore((s) => s.updateEventLabel);
   const setDuration = useTimelineStore((s) => s.setDuration);
@@ -308,7 +292,7 @@ export function TimelinePanel() {
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
           Effect Sequencer
-          <HelpTooltip text="Choreograph a timed sequence of blade effects (clash, blast, lockup, etc.) for demo playback. Place events on the timeline, press Play, and watch them fire on the blade preview in real time. Great for rehearsing choreography or recording demo videos. Click the track to add events, drag to reposition, resize from the right edge." />
+          <HelpTooltip text="Play a fight on the preview: place clashes, blasts and lockups in time and press Play. Click the track to add an event, drag to move it, and pull its right edge to hold it longer." />
         </h3>
         <div className="flex items-center gap-2">
           {/* View toggle: Timeline / Cue List (ETC Eos register per UX North Star §4) */}
@@ -363,11 +347,8 @@ export function TimelinePanel() {
           <span className="text-ui-sm text-text-muted">s</span>
         </div>
       </div>
-
-      {/* Description */}
-      <p className="text-ui-xs text-text-muted -mt-1">
-        Schedule blade effects on a timeline for choreographed demo playback.
-        Press Play to fire each effect on the blade preview in sequence.
+      <p className="text-ui-xs text-text-secondary">
+        For the preview only. On the saber, your hands decide when these effects come.
       </p>
 
       {/* Playback controls */}
@@ -689,7 +670,7 @@ export function TimelinePanel() {
         const evt = events.find((e) => e.id === selectedId);
         if (!evt) return null;
         const color = EVENT_COLORS[evt.type];
-        const isInstant = evt.type === 'ignite' || evt.type === 'retract';
+        const isHeld = SUSTAINED_EFFECT_IDS.has(evt.type);
         return (
           <div className="rounded bg-bg-deep border border-border-subtle p-3 space-y-2.5">
             {/* Header row */}
@@ -707,12 +688,12 @@ export function TimelinePanel() {
             </div>
 
             {/* Properties grid */}
-            <div className="grid grid-cols-1 desktop:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 desktop:grid-cols-2 gap-3">
               {/* Duration */}
               <div>
                 <label htmlFor={`event-duration-${evt.id}`} className="text-ui-xs text-text-muted uppercase tracking-wider mb-1 flex items-center gap-1">
                   Duration
-                  <HelpTooltip text="How long the effect lasts in seconds. Instant events (ignite/retract) use the timing set in the Effect Panel instead." position="bottom" />
+                  <HelpTooltip text="How long lockup, lightning, drag and melt are held. The other events run by themselves, for as long as the design says." position="bottom" />
                 </label>
                 <div className="flex items-center gap-1">
                   <input
@@ -722,7 +703,7 @@ export function TimelinePanel() {
                     max={10}
                     step={0.1}
                     value={evt.eventDuration}
-                    disabled={isInstant}
+                    disabled={!isHeld}
                     onChange={(e) => updateEventDuration(evt.id, Number(e.target.value))}
                     className="touch-target w-full px-1.5 py-0.5 rounded bg-bg-surface border border-border-subtle text-ui-sm text-text-primary text-center outline-none focus:border-accent-border disabled:opacity-40"
                   />
@@ -730,46 +711,12 @@ export function TimelinePanel() {
                 </div>
               </div>
 
-              {/* Easing Curve */}
+              {/* How hard a clash hits. The other effects have no strength. */}
+              {evt.type === 'clash' && (
               <div>
-                <label htmlFor={`event-easing-${evt.id}`} className="text-ui-xs text-text-muted uppercase tracking-wider mb-1 flex items-center gap-1">
-                  Easing
-                  <HelpTooltip text="Acceleration curve for the effect animation. Linear = constant speed. Ease Out = fast start, slow end (natural). Bounce/Elastic add spring physics." proffie="TrEaseX<>" position="bottom" />
-                </label>
-                <div className="flex items-center gap-2">
-                  <select
-                    id={`event-easing-${evt.id}`}
-                    value={evt.easingCurve}
-                    disabled={isInstant}
-                    onChange={(e) => updateEventEasing(evt.id, e.target.value as EasingCurve)}
-                    className="touch-target flex-1 px-1 py-0.5 rounded bg-bg-surface border border-border-subtle text-ui-sm text-text-primary outline-none focus:border-accent-border disabled:opacity-40"
-                  >
-                    {EASING_OPTIONS.map((e) => (
-                      <option key={e} value={e}>{EASING_LABELS[e]}</option>
-                    ))}
-                  </select>
-                  {/* Live SVG preview of the chosen curve. Disabled events
-                      render in muted grey so it's obvious the selector is
-                      greyed-out too. */}
-                  <div
-                    className="shrink-0 rounded bg-bg-surface border border-border-subtle px-1 py-0.5"
-                    title={`${EASING_LABELS[evt.easingCurve]} curve`}
-                    style={{ opacity: isInstant ? 0.3 : 1 }}
-                  >
-                    <EasingCurvePreview
-                      curve={evt.easingCurve}
-                      color={isInstant ? 'rgb(var(--text-muted))' : color}
-                      width={70}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Intensity */}
-              <div>
-                <label htmlFor={`event-intensity-${evt.id}`} className="text-ui-xs text-text-muted uppercase tracking-wider mb-1 flex items-center gap-1">
-                  Intensity
-                  <HelpTooltip text="Strength of the visual effect. Lower intensity makes the event subtler. At 100%, the effect renders at full brightness/size." proffie="Scale<>" position="bottom" />
+                <label htmlFor={`event-intensity-${evt.id}`} className="text-ui-xs text-text-muted mb-1 flex items-center gap-1">
+                  How hard it hits
+                  <HelpTooltip text="From a tap to a full blow. Styles and reactions that follow the strength of a clash answer to it." proffie="ClashImpactF<>" position="bottom" />
                 </label>
                 <div className="flex items-center gap-1.5">
                   <input
@@ -782,11 +729,12 @@ export function TimelinePanel() {
                     onChange={(e) => updateEventIntensity(evt.id, Number(e.target.value))}
                     className="flex-1 h-1 accent-accent"
                   />
-                  <span className="text-ui-xs text-text-muted tabular-nums w-6 text-right">
-                    {Math.round(evt.intensity * 100)}%
+                  <span className="text-ui-xs text-text-muted font-mono tabular-nums w-8 text-right">
+                    {Math.round(clashStrengthG(evt.intensity))} g
                   </span>
                 </div>
               </div>
+              )}
             </div>
           </div>
         );
@@ -800,7 +748,7 @@ export function TimelinePanel() {
         <span>
           {events.length === 0
             ? 'Click the track above to place your first effect, or use a template'
-            : `${events.length} event${events.length !== 1 ? 's' : ''} \u2014 click track to add, drag to reposition, Delete key to remove`}
+            : `${events.length} event${events.length !== 1 ? 's' : ''} : click the track to add, drag to move, Delete key to remove`}
         </span>
         {events.length > 0 && <span>drag right edge to resize</span>}
       </div>
@@ -1180,7 +1128,7 @@ function CueListView({
           {rows.map(({ cueNum, event: evt }) => {
             const color = EVENT_COLORS[evt.type];
             const isSelected = selectedId === evt.id;
-            const isInstant = evt.type === 'ignite' || evt.type === 'retract';
+            const isInstant = !SUSTAINED_EFFECT_IDS.has(evt.type);
 
             const timeEditing = editing?.id === evt.id && editing.col === 'time';
             const durationEditing = editing?.id === evt.id && editing.col === 'duration';
@@ -1240,7 +1188,7 @@ function CueListView({
                         setSelectedId(evt.id);
                         beginEdit(evt.id, 'time', evt.startTime.toFixed(3));
                       }}
-                      title="Click to edit — accepts MM:SS.ms or plain seconds"
+                      title="Click to edit. Takes minutes and seconds (0:02.5) or plain seconds"
                     >
                       {formatTime(evt.startTime)}
                     </button>
@@ -1296,7 +1244,7 @@ function CueListView({
                         setSelectedId(evt.id);
                         beginEdit(evt.id, 'duration', evt.eventDuration.toFixed(2));
                       }}
-                      title={isInstant ? 'Instant trigger' : 'Click to edit duration in seconds'}
+                      title={isInstant ? 'Runs by itself' : 'Click to change how long it is held, in seconds'}
                     >
                       {isInstant ? '—' : `${evt.eventDuration.toFixed(2)}s`}
                     </button>

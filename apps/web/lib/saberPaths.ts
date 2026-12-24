@@ -7,7 +7,8 @@
 
 import type { BladeConfig } from '@kyberstation/engine';
 import { byId, type HardwareProfile } from '@kyberstation/hardware-profiles';
-import { buildChassisConfigFile, configPreset } from '@/lib/chassisConfig';
+import { activeCard } from '@/lib/activeCard';
+import { buildChassisConfigFile, configPreset, saberChoices } from '@/lib/chassisConfig';
 import { customizedKnobs, getDeliverability, humanizeKnob } from '@/lib/deliverability';
 import { resolveExportFont } from '@/lib/fontNames';
 import type { PresetListEntry } from '@/stores/presetListStore';
@@ -286,7 +287,7 @@ export function queuedDesigns(
   profile: SaberProfile | null | undefined,
   presetList: readonly PresetListEntry[],
 ): Array<NamedDesign & { id: string }> | null {
-  const card = profile?.cardConfigs.find((c) => c.id === profile.activeCardConfigId) ?? profile?.cardConfigs[0];
+  const card = profile ? activeCard(profile) : undefined;
   const entries = card && card.entries.length > 0 ? card.entries : presetList;
   if (entries.length === 0) return null;
   return entries.map(({ id, presetName, fontName, config }) => ({ id, presetName, fontName, config }));
@@ -304,9 +305,7 @@ export function buildSettingsFile(
   const saber = useSaberProfileStore.getState().getActiveProfile();
   return buildChassisConfigFile(
     {
-      hardwareProfileId: saber?.hardwareProfileId,
-      customPasteConfig: saber?.customPasteConfig,
-      tapThresholdG: saber?.tapThresholdG,
+      ...saberChoices(saber),
       ...options,
     },
     designs.map((d, i) =>

@@ -25,7 +25,18 @@ export { AudioFilterChain } from './filters/AudioFilterChain.js';
 export { FILTER_CHAIN_PRESETS } from './filters/presets.js';
 
 export { FontPlayer } from './FontPlayer.js';
-export { SmoothSwingEngine } from './SmoothSwingEngine.js';
+export { SmoothSwingEngine, SwingModel, FULL_SWING_DEGREES } from './SmoothSwingEngine.js';
+export type { SwingVolumes } from './SmoothSwingEngine.js';
 
-export { parseFileList, extractFontName, decodeFilesByCategory, scanDirectoryHandle, loadFontFromDirectoryHandle } from './FontParser.js';
+export {
+  DEFAULT_FONT_SETTINGS,
+  FONT_SETTINGS,
+  FONT_SETTING_IDS,
+  SWING_PRESETS,
+  mergeFontConfig,
+  parseFontConfig,
+} from './fontConfig.js';
+export type { FontConfigFile, FontSetting, FontSettingId, FontSettings } from './fontConfig.js';
+
+export { parseFileList, extractFontName, decodeFilesByCategory, scanDirectoryHandle, loadFontFromDirectoryHandle, readFontConfigFiles } from './FontParser.js';
 export type { LibraryFontEntry } from './FontParser.js';

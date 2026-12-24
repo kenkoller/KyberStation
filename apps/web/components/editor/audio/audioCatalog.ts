@@ -131,7 +131,7 @@ export const COMPLETENESS_COLORS: Record<
 
 // ─── Column B sub-tabs ─────────────────────────────────────────────────
 
-export type AudioSubTab = 'events' | 'mixer' | 'presets' | 'sequencer';
+export type AudioSubTab = 'events' | 'swing' | 'mixer' | 'presets' | 'sequencer';
 
 export interface AudioSubTabDef {
   id: AudioSubTab;
@@ -139,7 +139,8 @@ export interface AudioSubTabDef {
 }
 
 /**
- * Column B is itself tabbed — events / mixer / effect presets / sequencer.
+ * Column B is itself tabbed. "Swing and hum" is the one that reaches the
+ * saber; the effects and the sequencer only change what plays here.
  * Declared as a static catalog so the wrapper test can assert against
  * the count without reaching into the rendered DOM.
  *
@@ -149,10 +150,11 @@ export interface AudioSubTabDef {
  * so users don't lose access to the effect cue list.
  */
 export const AUDIO_SUBTABS: ReadonlyArray<AudioSubTabDef> = [
-  { id: 'events',    label: 'Events'         },
-  { id: 'mixer',     label: 'EQ / Effects'   },
-  { id: 'presets',   label: 'Effect Presets' },
-  { id: 'sequencer', label: 'Sequencer'      },
+  { id: 'events',    label: 'Sounds'               },
+  { id: 'swing',     label: 'Swing and hum'        },
+  { id: 'mixer',     label: 'Effects (preview)'    },
+  { id: 'presets',   label: 'Effect sets (preview)' },
+  { id: 'sequencer', label: 'Sequencer (preview)'  },
 ];
 
 export const DEFAULT_AUDIO_SUBTAB: AudioSubTab = 'events';
@@ -165,3 +167,7 @@ export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+/** Shown above the equalizer and effects, which ProffieOS has nothing like. */
+export const PREVIEW_ONLY_EFFECTS =
+  'Only for listening here. ProffieOS plays sound files as they are and has no equalizer or effects. To have them on the saber, change the files in an audio program. For swing, hum and effect loudness on the saber, use Swing and hum.';

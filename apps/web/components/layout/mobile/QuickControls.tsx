@@ -7,17 +7,14 @@
 // handoff/HANDOFF.md" §"Quick controls" + the v1-synthesis bodies, the
 // slider set differs per section:
 //
-//   COLOR  → Hue / Sat / Bright / Shimmer / Tempo / Depth
+//   COLOR  → Hue / Sat / Bright / Shimmer / two of the style's own
 //   STYLE  → Tempo / Depth / Wave / Emitter / Shimmer / Hue Shft
 //   MOTION → Swing / Stab / Twist / Angle / Auto Sw / Auto Du
 //
-// Phase 4.3 ships the COLOR variant fully wired: Hue / Sat / Bright +
-// Shimmer all read + write live store fields. Tempo + Depth render
-// in placeholder mode (`disabled` + static display values) until the
-// follow-up phases expose style-specific tempo + depth on bladeStore.
-// The slot is occupied so the 2-col layout matches the handoff spec
-// today; the wiring is a one-line follow-up when the fields land.
+// The last two sliders are the first two settings of the blade style
+// (STYLE_PARAMS). A style without settings leaves them out.
 
+import { STYLE_PARAMS } from '@/components/editor/blade-style/styleCatalog';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { rgbToHsl, hslToRgb } from '@/lib/colorHsl';
@@ -31,6 +28,8 @@ import { useParameterSheetStore } from '@/stores/parameterSheetStore';
 export function ColorQuickControls() {
   const baseColor = useBladeStore((s) => s.config.baseColor);
   const shimmer = useBladeStore((s) => s.config.shimmer ?? 0);
+  const config = useBladeStore((s) => s.config);
+  const styleParams = (STYLE_PARAMS[config.style] ?? []).slice(0, 2);
   const updateConfig = useBladeStore((s) => s.updateConfig);
   const brightness = useUIStore((s) => s.brightness);
   const setBrightness = useUIStore((s) => s.setBrightness);
@@ -191,28 +190,22 @@ export function ColorQuickControls() {
         onChange={setShimmer}
         onLongPress={openShimmerSheet}
       />
-      {/* Tempo + Depth — placeholder slots awaiting Phase 4.3.x style-
-          specific store fields. Disabled state telegraphs they're
-          read-only today; the 2-col layout still matches handoff. */}
-      <MiniSlider
-        label="Tempo"
-        displayValue="—"
-        unit="bpm"
-        value={0}
-        min={0}
-        max={1}
-        color="muted"
-        disabled
-      />
-      <MiniSlider
-        label="Depth"
-        displayValue="—"
-        value={0}
-        min={0}
-        max={1}
-        color="muted"
-        disabled
-      />
+      {styleParams.map((param) => {
+        const value = (config[param.key] as number | undefined) ?? param.defaultValue;
+        return (
+          <MiniSlider
+            key={param.key}
+            label={param.label}
+            displayValue={String(Math.round(value * 100) / 100)}
+            value={value}
+            min={param.min}
+            max={param.max}
+            step={param.step}
+            color="info"
+            onChange={(v) => updateConfig({ [param.key]: v })}
+          />
+        );
+      })}
     </div>
   );
 }

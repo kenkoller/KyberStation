@@ -522,7 +522,7 @@ export function OLEDPreview() {
         </div>
       </div>
       <p className="text-ui-xs text-text-muted">
-        Simulated Proffieboard OLED output
+        Decoration only. A real screen shows the preset’s name and the pictures below; it has no moving blade or meters.
       </p>
     </div>
   );

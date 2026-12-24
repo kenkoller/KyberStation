@@ -270,6 +270,14 @@ for (const prop of PROP_FILES) {
   }
 }
 
+// What people set for their own saber: a screen in the hilt, the volume, the
+// number of LEDs and the tap. Once for a chassis we know, once for a pasted file.
+const { buildChassisConfigFile } = await import(new URL('../../apps/web/lib/chassisConfig.ts', import.meta.url));
+const choices = { screen: true, volume: 1200, bladeLeds: 97, tapThresholdG: 2.5 };
+const saber = (source) => buildChassisConfigFile({ ...source, ...choices }, [entry('one', BASE)]);
+files['own-saber'] = saber({ hardwareProfileId: '89sabers-v3.9' });
+files['own-saber-pasted'] = saber({ hardwareProfileId: 'custom-paste', customPasteConfig: files['profile-stock-proffieboard-v3'] });
+
 for (const [name, contents] of Object.entries(files)) {
   writeFileSync(join(outDir, `${name}.h`), contents);
 }

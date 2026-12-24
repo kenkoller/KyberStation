@@ -5,6 +5,7 @@
  * and categorizes each .wav file by its ProffieOS naming convention.
  */
 
+import type { FontConfigFile } from './fontConfig.js';
 import type { SoundCategory, SoundFile, SmoothSwingPair, FontManifest, FontFormat } from './types.js';
 
 /**
@@ -360,7 +361,8 @@ export async function scanDirectoryHandle(
 
 /**
  * Load files from a specific font subdirectory for full audio decoding.
- * Returns a File array compatible with parseFileList/decodeFilesByCategory.
+ * Returns a File array compatible with parseFileList/decodeFilesByCategory,
+ * with the font's own settings files in it for readFontConfigFiles.
  */
 export async function loadFontFromDirectoryHandle(
   rootHandle: FileSystemDirectoryHandle,
@@ -389,7 +391,8 @@ export async function loadFontFromDirectoryHandle(
     for await (const child of (dirHandle as DirHandleWithIter).values()) {
       if (child.kind === 'file') {
         const lower = child.name.toLowerCase();
-        if (!lower.endsWith('.wav')) continue;
+        const isSettings = depth === 0 && (lower === 'smoothsw.ini' || lower === 'config.ini');
+        if (!lower.endsWith('.wav') && !isSettings) continue;
         if (child.name.startsWith('._')) continue; // macOS Finder sidecars
         const file = await (child as FileSystemFileHandle).getFile();
         const path = relPath ? `${relPath}/${child.name}` : child.name;
@@ -407,7 +410,7 @@ export async function loadFontFromDirectoryHandle(
 
   await walk(fontHandle, '', 0);
 
-  return files;
+  return files.some((f) => f.name.toLowerCase().endsWith('.wav')) ? files : [];
 }
 
 /**
@@ -469,4 +472,17 @@ export async function decodeFilesByCategory(
   }
 
   return { buffers, warnings };
+}
+
+/** The font's own ProffieOS settings files, from its top folder. */
+export async function readFontConfigFiles(
+  files: FileList | File[],
+): Promise<Partial<Record<FontConfigFile, string>>> {
+  const found: Partial<Record<FontConfigFile, string>> = {};
+  for (const file of Array.from(files)) {
+    const depth = (file.webkitRelativePath || file.name).split('/').length;
+    const name = file.name.toLowerCase();
+    if (depth <= 2 && (name === 'smoothsw.ini' || name === 'config.ini')) found[name] = await file.text();
+  }
+  return found;
 }

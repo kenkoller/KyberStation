@@ -5,11 +5,11 @@
 // Coverage:
 //   1. Renders role="group" with the quick-controls aria-label.
 //   2. data-quick-controls="color" hook present.
-//   3. 6 MiniSliders render: Hue / Sat / Bright / Shimmer / Tempo / Depth.
+//   3. MiniSliders render: Hue / Sat / Bright / Shimmer.
 //   4. Hue + Sat values reflect HSL of the bladeStore baseColor.
 //   5. Bright reflects uiStore.brightness.
 //   6. Shimmer reflects bladeStore.config.shimmer (× 100 displayed).
-//   7. Tempo + Depth render in disabled placeholder mode.
+//   7. The blade style's first two settings follow, if it has any.
 
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -21,6 +21,7 @@ const mockState = vi.hoisted(() => ({
   baseColor: { r: 0, g: 140, b: 255 } as { r: number; g: number; b: number },
   shimmer: 0.42,
   brightness: 85,
+  style: 'stable',
 }));
 
 vi.mock('@/stores/bladeStore', () => {
@@ -29,6 +30,7 @@ vi.mock('@/stores/bladeStore', () => {
       config: {
         baseColor: mockState.baseColor,
         shimmer: mockState.shimmer,
+        style: mockState.style,
       },
       updateConfig: () => {},
     })) as unknown as {
@@ -58,9 +60,9 @@ describe('ColorQuickControls', () => {
     expect(html).toContain('data-quick-controls="color"');
   });
 
-  it('renders all 6 expected sliders by label', () => {
+  it('renders its four own sliders by label', () => {
     const html = renderToStaticMarkup(createElement(ColorQuickControls));
-    for (const label of ['Hue', 'Sat', 'Bright', 'Shimmer', 'Tempo', 'Depth']) {
+    for (const label of ['Hue', 'Sat', 'Bright', 'Shimmer']) {
       // Label appears inside a <span> in the slider header.
       expect(html).toContain(`>${label}<`);
     }
@@ -81,13 +83,12 @@ describe('ColorQuickControls', () => {
     expect(html).toContain('value="0.42"');
   });
 
-  it('Tempo + Depth render disabled (placeholder slots)', () => {
+  it('ends with the first two settings of the blade style', () => {
+    expect(renderToStaticMarkup(createElement(ColorQuickControls)).match(/type="range"/g)).toHaveLength(4);
+    mockState.style = 'aurora';
     const html = renderToStaticMarkup(createElement(ColorQuickControls));
-    // Both Tempo + Depth should propagate disabled to their input.
-    expect(html).toMatch(/aria-label="Tempo slider"[^>]*disabled|disabled[^>]*aria-label="Tempo slider"/);
-    expect(html).toMatch(/aria-label="Depth slider"[^>]*disabled|disabled[^>]*aria-label="Depth slider"/);
-    // And display value falls to em-dash.
-    expect(html).toMatch(/>—</);
+    expect(html).toContain('aria-label="Wave Count slider"');
+    expect(html).toContain('aria-label="Drift Speed slider"');
   });
 
   it('grid uses 2-column template', () => {

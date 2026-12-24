@@ -9,6 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Every control does something, or says it doesn't (2026-12-23)
+
+Every control of both editors was followed to the files you take away. What we found is in `docs/research/CONTROL_AUDIT_2026-12.md`, and a test now fails when a new control leads nowhere.
+
+#### Added
+
+- Tune how a font's swings and hum sound: Smooth, Snappy, Heavy or your own numbers, under Audio. The settings go into the font's folder on the card, so the saber needs no new software for them.
+- Pictures for a 128 by 32 screen in the hilt: draw them or load them, and they are exported with the font.
+- Image Scroll shows your picture on the saber: 24 columns of 16 colors.
+- The config.h page shows the file for your whole preset list, with a switch for only the open design.
+
+#### Changed
+
+- Controls that only affect the preview say so, and the export names settings that no saber gets.
+- The timeline has no easing setting any more. It never did anything.
+
+#### Fixed
+
+- Volume, blade length and LED count reach config.h.
+- The preview has as many LEDs as the design says.
+- Copy Presets copies presets, and the numbers in the saber menu count them.
+- Duration and clash strength work on the timeline.
+- Tempo and Depth on phones were placeholders. They are the first two settings of the style now.
+
 ### Build your own ignition (2026-12-23)
 
 #### Added

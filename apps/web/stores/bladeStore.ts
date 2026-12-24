@@ -114,9 +114,23 @@ export function getPresetLoadCount(): number {
   return presetLoadCount;
 }
 
+/** The preview's blade, with its main part at this many LEDs. */
+function withLedCount(topology: BladeTopology, ledCount: number): BladeTopology {
+  if (!ledCount || ledCount === topology.totalLEDs) return topology;
+  return {
+    ...topology,
+    totalLEDs: ledCount,
+    segments: topology.segments.map((seg, i) => (i === 0 ? { ...seg, endLED: ledCount - 1 } : seg)),
+  };
+}
+
+/** A single blade is as long as the design says. Several blades keep their own layout. */
+const followDesign = (topology: BladeTopology, config: BladeConfig) =>
+  topology.segments.length === 1 ? withLedCount(topology, config.ledCount) : topology;
+
 export const useBladeStore = create<BladeStore>((set) => ({
   config: DEFAULT_CONFIG,
-  topology: DEFAULT_TOPOLOGY,
+  topology: withLedCount(DEFAULT_TOPOLOGY, DEFAULT_CONFIG.ledCount),
   activeSegmentId: 'main',
   // W1 (2026-04-22): saber default-on so the analysis rail panels
   // have a lit blade to visualise on first load — empty waveforms
@@ -139,9 +153,12 @@ export const useBladeStore = create<BladeStore>((set) => ({
   effectLog: [],
 
   updateConfig: (partial) =>
-    set((state) => ({ config: { ...state.config, ...partial } })),
+    set((state) => {
+      const config = { ...state.config, ...partial };
+      return { config, topology: followDesign(state.topology, config) };
+    }),
 
-  setConfig: (config) => set({ config }),
+  setConfig: (config) => set((state) => ({ config, topology: followDesign(state.topology, config) })),
 
   setStyle: (styleId) =>
     set((state) => ({ config: { ...state.config, style: styleId } })),
@@ -181,22 +198,7 @@ export const useBladeStore = create<BladeStore>((set) => ({
 
   loadPreset: (config) => {
     presetLoadCount++;
-    set((state) => {
-      // If the preset's ledCount differs from the current topology, rebuild
-      // the topology so the engine's LEDArray matches the expected LED count.
-      if (config.ledCount && config.ledCount !== state.topology.totalLEDs) {
-        const newEndLED = config.ledCount - 1;
-        const updatedTopology: BladeTopology = {
-          ...state.topology,
-          totalLEDs: config.ledCount,
-          segments: state.topology.segments.map((seg, i) =>
-            i === 0 ? { ...seg, endLED: newEndLED } : seg,
-          ),
-        };
-        return { config, topology: updatedTopology };
-      }
-      return { config };
-    });
+    set((state) => ({ config, topology: withLedCount(state.topology, config.ledCount) }));
   },
 
   convertImportToNative: () =>

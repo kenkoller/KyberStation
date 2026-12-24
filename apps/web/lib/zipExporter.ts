@@ -23,8 +23,10 @@ import {
 } from '@kyberstation/codegen';
 import type { ConfigOptions } from '@kyberstation/codegen';
 import { buildChassisConfigFile, configPreset, propOptions, type ChassisConfigSource } from './chassisConfig';
+import { DEFAULT_VOLUME } from './saberVolume';
 import { DEFAULT_TAP_THRESHOLD } from './tapSensitivity';
-import { fontNameOrDefault, resolveExportFont, type ExportFont } from './fontNames';
+import { fontNameOrDefault, primaryFontFolder, resolveExportFont, type ExportFont } from './fontNames';
+import { fontFolderFiles, type FontExtras } from './fontFolderFiles';
 import { useXenopixelSettingsStore } from '@/stores/xenopixelSettingsStore';
 import { ensureDirectory, writeFileToDirectory } from './cardDetector';
 import {
@@ -106,6 +108,10 @@ export interface MultiExportOptions {
    * is there keeps that exact name, and no placeholder folder is added.
    */
   foldersOnCard?: readonly string[];
+  /** Sound settings and screen pictures of the user's fonts. ProffieOS cards only. */
+  fontExtras?: readonly FontExtras[];
+  /** Reads a file from the card (direct write), so what it says is kept. */
+  readFromCard?: (path: string) => Promise<Uint8Array | null>;
   runtimeInstallTime?: string;
   runtimeNumBlades?: 1 | 2 | 3 | 4;
   runtimeUseAdvancedVerb?: boolean;
@@ -143,7 +149,7 @@ function generateProffieConfig(
     boardType: 'proffieboard_v3',
     numBlades: 1,
     numButtons: 2,
-    volume: 2000,
+    volume: chassis?.volume ?? DEFAULT_VOLUME,
     clashThresholdG: chassis?.tapThresholdG ?? DEFAULT_TAP_THRESHOLD,
     maxClashStrength: 16,
     ...propOptions(chassis ?? {}, {
@@ -796,11 +802,20 @@ export async function exportMultiPresetZip(options: MultiExportOptions): Promise
     boardOptions,
     chassis,
     foldersOnCard,
+    fontExtras = [],
+    readFromCard,
     runtimeInstallTime,
     runtimeNumBlades,
     runtimeUseAdvancedVerb,
   } = options;
   const zip = new JSZip();
+
+  if (boardId === 'proffie' || boardId === 'proffie_runtime') {
+    const usedFolders = presets.map((p, i) => primaryFontFolder(p.fontName, i));
+    for (const file of await fontFolderFiles(fontExtras, { foldersOnCard, usedFolders, readFromCard })) {
+      zip.file(file.path, file.content);
+    }
+  }
 
   switch (boardId) {
     case 'proffie': {
@@ -966,12 +981,14 @@ export interface ZipDirectoryWriteResult {
  * runtime board that means presets.ini AND the identical presets.tmp.
  *
  * Security: rejects path traversal, absolute paths, and any path part
- * outside `[a-zA-Z0-9._-]`.
+ * outside `[a-zA-Z0-9._-]` that is not a folder of the card.
  */
 export async function writeZipEntriesToDirectory(
   zip: JSZip,
   dirHandle: FileSystemDirectoryHandle,
   onProgress?: (done: number, total: number) => void,
+  /** Folders already on the card: their names are fine, spaces and all. */
+  foldersOnCard: readonly string[] = [],
 ): Promise<ZipDirectoryWriteResult> {
   const result: ZipDirectoryWriteResult = { written: [], skipped: [] };
   const paths = Object.keys(zip.files);
@@ -989,7 +1006,7 @@ export async function writeZipEntriesToDirectory(
     }
 
     const parts = path.replace(/\/$/, '').split('/');
-    if (!parts.every((p) => SAFE_PATH_PART.test(p))) {
+    if (!parts.every((p, i) => SAFE_PATH_PART.test(p) || (i === 0 && foldersOnCard.includes(p)))) {
       result.skipped.push({ path, reason: 'invalid name' });
       onProgress?.(done, paths.length);
       continue;
@@ -1006,7 +1023,8 @@ export async function writeZipEntriesToDirectory(
       for (const part of parts) {
         current = await ensureDirectory(current, part);
       }
-      const content = await entry.async('string');
+      // Bytes: sounds and pictures would not survive being read as text.
+      const content = (await entry.async('uint8array')) as Uint8Array<ArrayBuffer>;
       await writeFileToDirectory(current, fileName, content);
       result.written.push(path);
     }
