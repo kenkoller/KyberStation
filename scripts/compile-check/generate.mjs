@@ -165,7 +165,6 @@ const argify = (preset) => ({
   presetName: `argify ${preset.presetName}`,
   styleCodes: [styleToString(argifyTemplate(parseTemplateString(preset.styleCodes[0])))],
 });
-live.push(...matrix.map(argify));
 
 for (const shorthand of [
   'StyleNormalPtr<Red,Yellow,300,500,Blue,Green>()',
@@ -197,7 +196,9 @@ const files = {
   phases: stockConfig(phased),
   mixed: stockConfig(Object.entries(mixedCases(codegen, styles, BASE, 24)).map(([name, extra], i) => entry(name, { ...BASE, ...extra }, { editMode: i % 4 === 0 }))),
   ignitions: stockConfig(turning),
+  // Two configs: together they no longer fit on a board.
   'edit-mode': stockConfig(live),
+  'edit-mode-matrix': stockConfig(matrix.map(argify)),
   'edit-mode-routes': stockConfig(routes.map(argify)),
   'edit-mode-ignitions': stockConfig(Object.entries(ignitionCases(codegen))
     .map(([name, extra]) => entry(`edit ${name}`, { ...BASE, ...extra }, { editMode: true }))),

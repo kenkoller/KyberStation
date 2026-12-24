@@ -23,7 +23,7 @@ export function mixedDesign(codegen, styles, base, seed) {
   const { between, one, chance, some } = random(seed);
   const {
     BUILT, EFFECT_LOOKS, IGNITION_STEPS, PHASE_TRIGGERS, REACTION_ACTIONS, REACTION_TRIGGERS,
-    ROUTE_EVENTS, ROUTE_SLIDERS, ROUTE_SOURCES, SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS, TRANSITION_MAPPINGS, lookOf,
+    PACES, ROUTE_EVENTS, ROUTE_SLIDERS, ROUTE_SOURCES, SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS, TRANSITION_MAPPINGS, lookOf,
   } = codegen;
   const color = () => ({ r: between(0, 255), g: between(0, 255), b: between(0, 255) });
 
@@ -83,7 +83,11 @@ export function mixedDesign(codegen, styles, base, seed) {
       pace: one(['even', 'faster', 'slower']), to: between(0, 100), ...(chance(0.5) && { color: color() }),
     };
   });
+  const pace = () => (chance(0.3)
+    ? { type: 'cubic-bezier', controlPoints: [between(0, 100), between(0, 100), between(0, 100), between(0, 100)].map((x) => x / 100) }
+    : { type: 'preset', name: one(PACES).id });
   const turning = {
+    ignitionEasing: pace(), retractionEasing: pace(),
     ignition: one([BUILT, one(SIGNATURE_IGNITIONS).id, one(older('ignition'))]),
     retraction: one([BUILT, one(SIGNATURE_RETRACTIONS).id, one(older('retraction'))]),
     ignitionMs: between(100, 2000), retractionMs: between(100, 3000), ignitionSteps: steps(), retractionSteps: steps(),

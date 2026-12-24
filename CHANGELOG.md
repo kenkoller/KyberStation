@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Ignitions at your pace (2026-12-23)
+
+- **Pace reaches the saber.** Seven choices for ignitions and retractions, from "Starts very slow" to "Bounces first", with a plot of what is exported. Compared with ProffieOS, not tried on a saber yet.
+- **Custom Curve** is exported as a wipe at the pace you draw. It was a plain wipe before.
+- Ignitions made of several parts say that they have their own pace. Older designs keep the easing they were saved with.
+- Fixed: the pictures of Scroll, Wipe and Fade Out were empty.
+
 ### Timing you can trust, and 14 more originals (2026-12-23)
 
 - **Fourteen new original blades** built around an ignition or an effect look, among them Lift-Off, Pinball, Tug of War and Struck Match. The gallery now has 510 presets.
