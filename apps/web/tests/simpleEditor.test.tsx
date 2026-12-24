@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type { BladeConfig } from '@kyberstation/engine';
 import { generateStyleCode } from '@kyberstation/codegen';
+import { ALL_PRESETS } from '@kyberstation/presets';
+import { DEFAULT_FILTERS, filterPresets } from '@/components/gallery/galleryAB.types';
 import { decodeGlyphToConfig, encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
 
 const mocks = vi.hoisted(() => ({
@@ -213,6 +216,86 @@ describe('SimpleEditor', () => {
     const { config, topology } = useBladeStore.getState();
     expect(advancedParts(config, topology)).toBeNull();
     expect(advancedParts({ ...config, dualModeIgnition: true }, topology)).toBe('settings');
+    for (const key of ['layers', 'reactions'] as const) {
+      const preset = ALL_PRESETS.find((p) => !p.config.importedRawCode && (p.config[key] as unknown[] | undefined)?.length)!;
+      expect(advancedParts(preset.config as BladeConfig, topology), preset.name).toBe('settings');
+      expect(advancedParts({ ...config, [key]: [] }, topology)).toBeNull();
+    }
+  });
+
+  describe('the gallery inside Pick a look', () => {
+    beforeEach(() => {
+      vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} });
+      Element.prototype.scrollIntoView = vi.fn();
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    const browse = () => press('Browse all blades');
+    const cards = () => within(screen.getByRole('list', { name: 'Blades' })).getAllByRole('button');
+    const search = (value: string) => fireEvent.change(screen.getByLabelText('Search the gallery'), { target: { value } });
+
+    it('finds a blade, opens it on this saber, and stays open for the next', async () => {
+      useBladeStore.getState().updateConfig({ ledCount: 128, stripType: 'dual-neo' });
+      render(<Editor />);
+      browse();
+      expect(document.activeElement?.textContent).toBe('Back');
+      search('padawan');
+      fireEvent.click(screen.getByRole('button', { name: /^Obi-Wan Kenobi \(Padawan\)/ }));
+      expect(design()).toMatchObject({ name: 'Obi-Wan Kenobi (Padawan)', ledCount: 128, stripType: 'dual-neo' });
+      expect(mocks.replayIgnition).toHaveBeenCalled();
+      const first = design();
+      const open = () => cards().filter((c) => c.getAttribute('aria-pressed') === 'true');
+      expect(open()).toHaveLength(1);
+      await waitFor(() => expect(useHistoryStore.getState().canUndo).toBe(true));
+
+      search('');
+      fireEvent.click(cards()[5]);
+      expect(design()).not.toEqual(first);
+      press('Undo');
+      expect(design()).toEqual(first);
+    });
+
+    it('filters, says how many match, and clears', () => {
+      render(<Editor />);
+      browse();
+      const all = cards().length;
+      fireEvent.change(screen.getByRole('combobox', { name: 'Side' }), { target: { value: 'sith' } });
+      fireEvent.change(screen.getByRole('combobox', { name: 'Color' }), { target: { value: 'green' } });
+      const matches = filterPresets(ALL_PRESETS, { ...DEFAULT_FILTERS, faction: 'sith', colorFamily: 'green' }).length;
+      expect(matches).toBeGreaterThan(0);
+      expect(screen.getByText(`${matches} ${matches === 1 ? 'blade' : 'blades'}`)).toBeTruthy();
+      search('no such blade');
+      expect(screen.getByText(/^No blades match/)).toBeTruthy();
+      press('Clear');
+      expect(cards()).toHaveLength(all);
+      press('Show more');
+      expect(cards().length).toBeGreaterThan(all);
+    });
+
+    it('is still there, with the same search, after changing the color', () => {
+      render(<Editor />);
+      browse();
+      search('padawan');
+      fireEvent.click(cards()[0]);
+      openTab('Color');
+      fireEvent.click(screen.getAllByRole('button', { name: 'Green' })[0]);
+      expect(design().name).toBe('My blade');
+      openTab('Pick a look');
+      expect(screen.getByLabelText<HTMLInputElement>('Search the gallery').value).toBe('padawan');
+      press('Back');
+      expect(document.activeElement?.textContent).toBe('Browse all blades');
+    });
+
+    it('says which blades are written in code, before and after opening one', () => {
+      const { name } = ALL_PRESETS.find((p) => p.config.importedRawCode)!;
+      render(<Editor />);
+      browse();
+      search(name);
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}\\s*Written in code`) }));
+      openTab('Color');
+      expect(screen.getByText(/^This blade is written in code/)).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Green' })).toBeNull();
+    });
   });
 
   it('asks for the saber once, at the last step', async () => {

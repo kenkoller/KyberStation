@@ -1,10 +1,10 @@
 'use client';
 
-import { memo, useCallback, useMemo } from 'react';
-import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { BladeConfig } from '@kyberstation/engine';
 import { chosenLook, EFFECT_LOOKS, type LookEffect } from '@kyberstation/codegen';
 import { ALL_PRESETS } from '@kyberstation/presets';
+import { DEFAULT_FILTERS, type GalleryFilters } from '@/components/gallery/galleryAB.types';
 import { colorOf, withLook } from '@/lib/effectLooks';
 import { secondColor } from '@/lib/secondColor';
 import { showTransition } from '@/lib/showTransition';
@@ -16,11 +16,11 @@ import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { useBladeStore } from '@/stores/bladeStore';
 import { linkOpenPreset } from '@/stores/openPresetStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
-import { LookThumb } from './LookThumb';
-import { Choice, ColorPick, Group } from './parts';
+import { GalleryPanel } from './GalleryPanel';
+import { Card, Choice, ColorPick, Group } from './parts';
 import styles from './SimpleEditor.module.css';
 
-const GALLERY_NAMES = new Set(ALL_PRESETS.map((p) => p.name));
+const GALLERY_NAMES = new Set(ALL_PRESETS.flatMap((p) => [p.name, p.config.name ?? p.name]));
 
 /** The choice closest to a design's own value, so one is always marked. */
 const nearest = (values: number[], value: number) =>
@@ -34,25 +34,14 @@ function edit(change: Partial<BladeConfig>) {
 
 // ─── Pick a look ───
 
-interface CardProps {
-  name: string;
-  about?: string;
-  config: BladeConfig;
-  selected: boolean;
-  onPick: (config: BladeConfig) => void;
+interface LookPanelProps {
+  replay: () => void;
+  /** What the gallery is searched for, or null while it is closed. */
+  gallery: GalleryFilters | null;
+  onGallery: (next: GalleryFilters | null) => void;
 }
 
-const Card = memo(function Card({ name, about, config, selected, onPick }: CardProps) {
-  return (
-    <button type="button" className={styles.card} aria-pressed={selected} onClick={() => onPick(config)}>
-      <LookThumb config={config} />
-      <b>{name}</b>
-      {about && <span>{about}</span>}
-    </button>
-  );
-});
-
-export function LookPanel({ replay }: { replay: () => void }) {
+export function LookPanel({ replay, gallery, onGallery }: LookPanelProps) {
   const config = useBladeStore((s) => s.config);
   const mine = useUserPresetStore((s) => s.presets);
   const current = useMemo(() => JSON.stringify(config), [config]);
@@ -65,6 +54,27 @@ export function LookPanel({ replay }: { replay: () => void }) {
     },
     [replay],
   );
+
+  const pressed = useRef(false);
+  const galleryButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!gallery && pressed.current) galleryButton.current?.focus();
+  }, [gallery]);
+
+  if (gallery) {
+    return (
+      <GalleryPanel
+        filters={gallery}
+        onFilters={onGallery}
+        onPick={pick}
+        onClose={() => {
+          pressed.current = true;
+          onGallery(null);
+        }}
+        takeFocus={pressed.current}
+      />
+    );
+  }
 
   return (
     <>
@@ -93,9 +103,17 @@ export function LookPanel({ replay }: { replay: () => void }) {
       ))}
       <section className={`${styles.shelf} ${styles.more}`} aria-label="Gallery">
         <h3>Gallery</h3>
-        <Link href="/gallery" className={styles.all}>
-          See all {ALL_PRESETS.length} blades
-        </Link>
+        <button
+          ref={galleryButton}
+          type="button"
+          className={styles.all}
+          onClick={() => {
+            pressed.current = true;
+            onGallery(DEFAULT_FILTERS);
+          }}
+        >
+          Browse all blades
+        </button>
       </section>
     </>
   );

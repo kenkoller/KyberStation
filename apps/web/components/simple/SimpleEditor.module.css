@@ -74,6 +74,18 @@
   .more { position: sticky; right: -24px; flex: none; align-self: stretch; margin-right: -24px; padding: 0 24px 0 20px; background: rgb(var(--bg-secondary)); box-shadow: -18px 0 18px -6px rgb(var(--bg-secondary)); }
 }
 
+.library { flex: 1 1 100%; min-width: 0; }
+.find { position: sticky; top: -16px; z-index: 1; display: flex; align-items: center; gap: 10px; margin: -16px -24px 12px; padding: 10px 24px; background: rgb(var(--bg-secondary)); border-bottom: 1px solid var(--line); }
+.find input, .find select, .back { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: rgb(var(--bg-primary)); color: var(--text); }
+.find input { flex: 0 1 280px; min-width: 0; }
+.find select[data-on='true'] { border-color: var(--blade); }
+.filters { display: flex; align-items: center; gap: 8px; }
+.count { flex: 1; text-align: right; color: var(--soft); white-space: nowrap; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; }
+.grid .card { width: 100%; height: 100%; }
+.grid .card b { white-space: normal; line-height: 1.25; margin-bottom: 2px; }
+@media (min-width: 761px) { .editor:has(.library) { grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 45vh); } }
+
 .group { max-width: 760px; }
 .half { flex: 1 1 420px; max-width: 620px; display: grid; gap: 20px; }
 .saber .group { max-width: 900px; width: 100%; }
@@ -132,6 +144,15 @@
   .short { display: inline; }
   .panel { grid-row: 4; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; gap: 22px; padding: 14px; border-top: 1px solid var(--line); }
   .looks { gap: 20px; }
+  .editor:has(.library) { grid-template-rows: auto minmax(140px, 1fr) auto minmax(0, 50dvh) auto; }
+  .editor:has(.library) .hint span { display: none; }
+  .find { top: -14px; flex-wrap: wrap; margin: -14px -14px 12px; padding: 10px 14px; gap: 8px; }
+  .find input { flex: 1; }
+  .find > a, .count:empty { display: none; }
+  .filters { flex-basis: 100%; overflow-x: auto; margin: 0 -14px; padding: 0 14px; scrollbar-width: none; }
+  .filters > * { flex: none; }
+  .count { flex: none; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
   .half { flex: none; }
   .cards { overflow-x: auto; margin: 0 -14px; padding: 2px 14px 4px; scrollbar-width: none; }
   .card { width: 146px; }

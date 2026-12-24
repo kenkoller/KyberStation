@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { useRouter } from 'next/navigation';
 import { guideHref } from '@/components/guides/guides';
 import { PreviewErrorNotice } from '@/components/editor/PreviewErrorNotice';
+import type { GalleryFilters } from '@/components/gallery/galleryAB.types';
 import { preloadAdvanced } from '@/components/layout/lazyShells';
 import { EditorLevelSwitch } from '@/components/shared/EditorLevelSwitch';
 import { useOpened } from '@/components/shared/lazyPart';
@@ -56,6 +57,8 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
   useNoTabBarGutter();
 
   const [tab, setTab] = useState<TabId>('look');
+  // Kept here, so changing a color and coming back finds the same blades.
+  const [gallery, setGallery] = useState<GalleryFilters | null>(null);
   const [saving, setSaving] = useState(false);
   const [wizard, setWizard] = useState(false);
   useWizardLink(() => setWizard(true));
@@ -194,7 +197,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         id="simple-panel"
         role="tabpanel"
         aria-labelledby={`simple-tab-${tab}`}
-        className={`${styles.panel} ${tab === 'look' ? styles.looks : tab === 'saber' ? styles.saber : ''}`}
+        className={`${styles.panel} ${tab === 'look' && !gallery ? styles.looks : tab === 'saber' ? styles.saber : ''}`}
       >
         {advanced && tab !== 'look' && tab !== 'saber' && (
           <div className={styles.advanced}>
@@ -211,7 +214,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
           </div>
         )}
         {!locked && (tab === 'color' || tab === 'reacts') && <PhaseBar />}
-        {tab === 'look' && <LookPanel replay={replay} />}
+        {tab === 'look' && <LookPanel replay={replay} gallery={gallery} onGallery={setGallery} />}
         {tab === 'color' && !locked && <ColorPanel />}
         {tab === 'ignition' && !locked && <IgnitionPanel replay={replay} />}
         {tab === 'reacts' && !locked && <ReactPanel swing={() => swing('Swing')} clash={clash} />}

@@ -40,8 +40,10 @@ export default function FirstBladePage() {
           <strong>Look</strong>.
         </p>
         <p>
-          Want more to choose from? Open the <Link className={LINK} href="/gallery">Gallery</Link>, select a blade, then{' '}
-          <strong>Open in the editor</strong>. That brings it into the editor.
+          Want more to choose from? Press <strong>Browse all blades</strong> under <strong>Gallery</strong>. Search or
+          filter, and select a blade to try it right away. The list stays open for the next one, and{' '}
+          <strong>Undo</strong> brings back the one before. The <Link className={LINK} href="/gallery">gallery page</Link>{' '}
+          tells you more about each blade.
         </p>
       </GuideSection>
 

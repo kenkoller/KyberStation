@@ -1,8 +1,28 @@
-import type { ReactNode } from 'react';
-import type { RGB } from '@kyberstation/engine';
+import { memo, type ReactNode } from 'react';
+import type { BladeConfig, RGB } from '@kyberstation/engine';
 import { fromHex, sameColor, toHex } from '@/lib/simple/design';
 import { COLORS } from '@/lib/simple/looks';
+import { LookThumb } from './LookThumb';
 import styles from './SimpleEditor.module.css';
+
+interface CardProps {
+  name: string;
+  about?: string;
+  config: BladeConfig;
+  selected: boolean;
+  onPick: (config: BladeConfig) => void;
+}
+
+/** One look, with its picture. */
+export const Card = memo(function Card({ name, about, config, selected, onPick }: CardProps) {
+  return (
+    <button type="button" className={styles.card} aria-pressed={selected} onClick={() => onPick(config)}>
+      <LookThumb config={config} />
+      <b>{name}</b>
+      {about && <span>{about}</span>}
+    </button>
+  );
+});
 
 export function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
