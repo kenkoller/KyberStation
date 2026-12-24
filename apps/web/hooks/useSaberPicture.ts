@@ -23,7 +23,8 @@ export function useSaberPicture() {
   return useMemo(() => {
     const size = hiltSize(hilt);
     const blades = placeBlades(topology, inches, size);
-    const startFrac = bladeStartFor(wanted, inchesBehind(blades, showHilt ? size?.length ?? 0 : 0));
-    return { hilt: showHilt ? hilt : null, hiltInches: size?.length ?? 0, blades, inches, startFrac };
+    /** How far the saber goes the other way from where the main blade starts. */
+    const behind = inchesBehind(blades, showHilt ? size?.length ?? 0 : 0);
+    return { hilt: showHilt ? hilt : null, hiltInches: size?.length ?? 0, blades, inches, behind, startFrac: bladeStartFor(wanted, behind) };
   }, [topology, inches, hilt, showHilt, wanted]);
 }
