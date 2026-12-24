@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 24 blades written in code (2026-12-23)
+
+- **Twenty-four new blades** written directly in ProffieOS code, among them Waterfall, Fireworks, Snake, Stacker, Bleeding Crystal and Northern Lights. They run on the 89sabers V3.9-BT. The gallery now has 534 presets.
+- They open in both editors like any other preset, and the page says that code drives the blade. Live code shows how each one is made.
+- They need firmware: an SD card can't carry a blade written in code, and the gallery and the exports say so.
+- **Fixed: counting blades in the preview.** When a hit changed a counter, a transition that was already running could show the count from before the hit. Fireworks burst in the wrong color because of it.
+- **Fixed:** Ember as an SD card preset was nearly dark. It now has the same dark red and orange as in the editor.
+- **Tried on a saber:** seven of the eight styles that an SD card preset can use look on the 89sabers V3.9-BT as the app describes them. The eighth picks one of the saber's own presets.
+
 ### Every page looked at again (2026-12-23)
 
 #### Added
