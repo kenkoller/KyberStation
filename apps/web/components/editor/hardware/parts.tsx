@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
+import type { HelpTopicId } from '@/lib/help/topics';
 
 export const control =
   'min-h-[32px] w-full min-w-0 bg-bg-deep border border-border-subtle rounded-interactive px-2 py-1.5 text-ui-sm text-text-primary focus:outline-none focus:border-accent-border';
@@ -93,24 +94,25 @@ export function NumberField({ label, help, note, value, min, max, step = 1, onCh
   );
 }
 
-export function Tick({ label, checked, onChange }: { label: ReactNode; checked: boolean; onChange: (on: boolean) => void }) {
+export function Tick({ label, checked, onChange, help }: { label: ReactNode; checked: boolean; onChange: (on: boolean) => void; help?: HelpTopicId }) {
   return (
     <label className="flex min-h-[28px] items-center gap-2 text-ui-sm text-text-primary">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" checked={checked} data-help={help} onChange={(e) => onChange(e.target.checked)} />
       {label}
     </label>
   );
 }
 
 /** A few choices side by side, each with a line about it. */
-export function Choices<Id extends string | number>({ label, options, value, onPick }: {
+export function Choices<Id extends string | number>({ label, options, value, onPick, help }: {
   label: string;
   options: ReadonlyArray<{ id: Id; label: string; about?: string }>;
   value: Id | undefined;
   onPick: (id: Id) => void;
+  help?: HelpTopicId;
 }) {
   return (
-    <div role="group" aria-label={label} className="grid grid-cols-2 gap-1.5">
+    <div role="group" aria-label={label} data-help={help} className="grid grid-cols-2 gap-1.5">
       {options.map((o) => (
         <button
           key={o.id}

@@ -47,6 +47,7 @@ import { SECTION_HELP } from '@/lib/sectionHelp';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { useEditorLevelStore, type EditorLevel } from '@/stores/editorLevelStore';
 import { useHelpStore } from '@/stores/helpStore';
+import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore, type SectionId } from '@/stores/uiStore';
 
 const SELF_EVIDENT = [
@@ -132,6 +133,21 @@ describe('everything has an explanation', () => {
     useBladeStore.setState({ config: FULL });
     useUIStore.setState({ activeSection: section });
     render(<MainContent triggerEffect={none} releaseEffect={none} />);
+    expect(await everythingWithoutWords()).toEqual([]);
+  }, 60_000);
+
+  it.each(['staff', 'crossguard'] as const)('Hardware for a %s with a crystal', async (shape) => {
+    const { createProfile, updateProfile, switchProfile } = useSaberProfileStore.getState();
+    const { id } = createProfile('Mine');
+    updateProfile(id, { layout: { shape, otherLeds: 20 }, crystal: { leds: 4 } });
+    switchProfile(id);
+    useBladeStore.setState({ config: { ...DEFAULT_CONFIG, crystal: { look: 'breathe', always: true }, otherBlades: { delayMs: 200 } } });
+    useUIStore.setState({ activeSection: 'hardware' });
+    render(<MainContent triggerEffect={none} releaseEffect={none} />);
+    await settle();
+    // The wires are folded away, and can still be opened.
+    for (const folded of document.body.querySelectorAll('details')) folded.open = true;
+    expect(screen.getAllByText('Wires on the board')).toHaveLength(2);
     expect(await everythingWithoutWords()).toEqual([]);
   }, 60_000);
 

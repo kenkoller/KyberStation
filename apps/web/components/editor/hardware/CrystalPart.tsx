@@ -27,14 +27,14 @@ function Look() {
   const ma = Math.round(((color.r + color.g + color.b) / 255) * MA_PER_CHANNEL * lights.crystalLeds + BOARD_IDLE_MA);
   return (
     <>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3" data-help="crystal-look">
         <PickOne label="In this design it is" value={look} note={CRYSTAL_LOOKS.find((l) => l.id === look)?.about}
           onPick={(id) => change({ look: CRYSTAL_LOOKS.find((l) => l.id === id)?.id ?? 'blade' })}>
           {CRYSTAL_LOOKS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
         </PickOne>
         {own && <ColorOrSame label="Color of the crystal" same="Same as the blade" color={config.crystal?.color} start={config.baseColor} onPick={(next) => change({ color: next })} />}
       </div>
-      {own && <Tick label="Also while the blade is off" checked={always} onChange={(on) => change({ always: on || undefined })} />}
+      {own && <Tick help="crystal-always" label="Also while the blade is off" checked={always} onChange={(on) => change({ always: on || undefined })} />}
       {always && (
         <p className="text-ui-sm text-text-secondary" data-testid="hw-crystal-cost">
           This uses your battery while the saber lies there: up to {ma} mA, which would empty a full one in about {Math.max(1, Math.round(hoursFrom(battery.capacityMah, ma)))} hours.
@@ -85,7 +85,7 @@ export function CrystalPart() {
             </div>
           )}
           {crystal && wire && (
-            <details className="text-ui-sm">
+            <details className="text-ui-sm" data-help="wires">
               <summary className="min-h-[28px] cursor-pointer text-text-secondary">Wires on the board</summary>
               <div className="mt-2"><Wire name="Crystal chamber" wire={wire} onChange={(next) => changeSaber({ crystal: { ...crystal, wire: next } })} /></div>
             </details>

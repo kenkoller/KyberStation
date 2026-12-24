@@ -48,9 +48,10 @@ export function FitsYourSaber({ design, short, className = '' }: { design?: Blad
     </>
   );
   const says = [...points, ...notes];
+  const press = verdict === 'ask' ? 'Say which saber you have, and see whether it can play this design.' : 'Opens the Hardware page, with the settings of your saber.';
   if (short || verdict === 'ask') {
     return (
-      <button type="button" onClick={() => (verdict === 'ask' ? pickSaber() : openPage('hardware'))} title={says.join(' ') || undefined} data-testid="fits-your-saber"
+      <button type="button" onClick={() => (verdict === 'ask' ? pickSaber() : openPage('hardware'))} title={says.join(' ') || press} data-testid="fits-your-saber"
         className={`min-h-[24px] shrink-0 text-left text-ui-sm text-text-secondary hover:text-text-primary ${className}`}>
         {line}
       </button>
