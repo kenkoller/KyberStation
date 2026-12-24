@@ -8,6 +8,8 @@ import { getParameter } from '@/lib/parameterGroups';
 import { driverName, isFormula, sourceColor, sourceKeyOf, sourceSays } from '@/lib/routing';
 import { ModulatorPlateBar } from './ModulatorPlateBar';
 import { RecipePicker } from './RecipePicker';
+import { withoutRoute } from '@/lib/firmwareCost';
+import { CostBadge } from '../output/CostBadge';
 import { RouteNote, useRouteNotes } from './RouteFields';
 
 const EMPTY_BINDINGS: readonly SerializedBinding[] = [];
@@ -154,7 +156,12 @@ function RouteRow({ binding, report, isSelected, onSelect, onRemove, onToggle }:
           ×
         </button>
       </div>
-      {!off && <RouteNote report={report} />}
+      {!off && (
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1"><RouteNote report={report} /></div>
+          <CostBadge id={binding.id} without={withoutRoute} />
+        </div>
+      )}
     </li>
   );
 }

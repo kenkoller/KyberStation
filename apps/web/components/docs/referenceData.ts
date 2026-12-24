@@ -232,7 +232,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         ],
         items: [
           { name: 'Setup', text: 'Your sabers, and the blade and battery in them.' },
-          { name: 'Design', text: 'Style, color, ignition, effects and layers. Templates are a beta.' },
+          { name: 'Design', text: 'Style, color, ignition, effects, layers, and Live code to write a blade yourself.' },
           { name: 'Reactivity', text: 'Your own reactions, routing, a motion simulation, and gestures.' },
           { name: 'Output', text: 'Sound, and everything to put the blade on your saber.' },
         ],
@@ -546,6 +546,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
           { name: 'The board', text: 'A Proffieboard can give the blade about 5 A. Above that it can restart or get damaged.' },
           { name: 'The battery', text: 'Each battery also has its own limit. A basic 18650 gives about 10 A, a good one 15 A or more.' },
           { name: 'In the editor', text: 'Hardware shows the estimate for your blade. The bar at the bottom warns you when it is too much.' },
+          { name: 'Battery time', text: 'Output, What it costs, plays a typical minute on your blade and works out the hours from it. It lists what it assumes.' },
           { name: 'maxLedsPerStrip', text: 'This line in config.h reserves memory. It doesn’t limit the power.' },
         ],
       },
@@ -597,6 +598,14 @@ export const REFERENCE: readonly ReferenceSection[] = [
         ],
       },
       {
+        id: 'firmware-space',
+        title: 'Firmware space',
+        text: [
+          'Firmware you build yourself has to fit on the board: 508 KB on a Proffieboard V3, 262 KB on a V2. Output, What it costs, estimates how much your design or your whole preset list takes, and how far off that can be. Layers, reactions and routes show their own share.',
+          'The numbers come from real builds of ProffieOS 7.12. Presets on the SD card take no firmware space.',
+        ],
+      },
+      {
         id: 'flashing',
         title: 'Flashing',
         text: [
@@ -605,6 +614,25 @@ export const REFERENCE: readonly ReferenceSection[] = [
           'Install from the browser is an experiment. Nobody has confirmed it on a real saber, so use the steps in the Flash Guide.',
         ],
         links: [{ label: 'Flash Guide', href: FLASH_GUIDE_URL }],
+      },
+    ],
+  },
+  {
+    id: 'live-code',
+    title: 'Live code',
+    parts: [
+      { text: ['Write or paste ProffieOS style code next to the blade, and the blade follows as you type. It is in Advanced, under Design. It needs new software on the saber: SD card presets can’t run your own code.'] },
+      {
+        items: [
+          { name: 'Problems', text: 'Marked at the spot, with what is wrong and often a fix. The blade keeps the last code that worked.' },
+          { name: 'Suggestions', text: 'Names appear as you type. Enter or Tab puts one in, with its values. Ctrl and Space opens the list.' },
+          { name: 'Colors', text: 'Every color in the code is listed under it. Click one to change it in place.' },
+          { name: 'Numbers', text: 'Put the cursor in one, then hold Alt and press the up or down arrow. Add Shift for bigger steps.' },
+          { name: 'Your own names', text: 'A name we don’t know can be a template or define of yours. Tell Live code that it is, and it stops marking it.' },
+          { name: 'Not in our preview', text: 'A few ProffieOS templates can’t run in the preview. Live code says which. They are still exported as you wrote them.' },
+          { name: 'Code or controls', text: 'While your code drives the blade, the normal pages say so and don’t change it. Use the controls brings your earlier design back. Your code is kept until you close the page.' },
+          { name: 'Parts', text: 'The same code as a tree, to change one number or color at a time.' },
+        ],
       },
     ],
   },

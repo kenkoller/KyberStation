@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { MAX_REACTIONS, REACTION_ACTIONS, REACTION_TRIGGERS } from '@kyberstation/codegen';
 import type { Reaction } from '@kyberstation/engine';
 import { CONDITIONS, STARTERS, infoOf, newId, newReaction, sentence, tryout, type Motion } from '@/lib/composition';
+import { withoutReaction } from '@/lib/firmwareCost';
 import { useBladeStore } from '@/stores/bladeStore';
+import { CostBadge } from '../output/CostBadge';
 import { Button, ItemRow, Pick, PickColor, PickStyle, Slide, changeItem, moveItem } from './parts';
 
 interface Props {
@@ -122,7 +124,7 @@ export function ReactionsPanel(props: Props) {
               onDown={i < reactions.length - 1 ? () => set(moveItem(reactions, r.id, 1)) : undefined}
               onCopy={room < 1 ? undefined : () => add([{ ...r, id: newId() }])}
               onRemove={() => set(changeItem(reactions, r.id, null))}
-              action={<Button onClick={() => play(r)}>Try it</Button>}>
+              action={<><CostBadge id={r.id} without={withoutReaction} /><Button onClick={() => play(r)}>Try it</Button></>}>
               <Settings r={r} change={change} />
             </ItemRow>
           );

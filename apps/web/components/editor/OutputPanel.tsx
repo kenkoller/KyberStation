@@ -2,6 +2,7 @@
 import { useMemo } from 'react';
 import { OLEDPreview } from './OLEDPreview';
 import { PresetListPanel } from './PresetListPanel';
+import { CostPage } from './output/CostPage';
 import { ConfigSummary } from './output/ConfigSummary';
 import { ExportFlow } from './output/ExportFlow';
 // SaberProfileManager moved to MySaberPanel under SETUP/My Saber as part of
@@ -14,6 +15,12 @@ export function OutputPanel() {
       id: 'preset-list',
       title: 'Preset List',
       children: <PresetListPanel />,
+    },
+    {
+      id: 'cost',
+      title: 'What it costs',
+      defaultOpen: false,
+      children: <CostPage />,
     },
     {
       id: 'config-summary',

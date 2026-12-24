@@ -1,0 +1,88 @@
+/** @vitest-environment jsdom */
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { BladeConfig } from '@kyberstation/engine';
+import { ALL_PRESETS } from '@kyberstation/presets';
+import { CostBadge } from '@/components/editor/output/CostBadge';
+import { CostPage } from '@/components/editor/output/CostPage';
+import { costOfDesigns, firmwareSpace, kilobytes, routesOf, withoutLayer, withoutReaction, withoutRoute } from '@/lib/firmwareCost';
+import { addConfigToQueue } from '@/lib/addToQueue';
+import { newReaction } from '@/lib/composition';
+import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
+import { useSaberProfileStore } from '@/stores/saberProfileStore';
+
+const reaction = newReaction();
+const withReaction: BladeConfig = { ...DEFAULT_CONFIG, reactions: [reaction] };
+
+beforeEach(() => useBladeStore.setState({ config: withReaction }));
+afterEach(cleanup);
+
+describe('firmware space', () => {
+  it('takes a part out without touching the rest', () => {
+    const binding = { id: 'b', source: 'swing', target: 'shimmer' };
+    const config = {
+      ...withReaction,
+      layers: [{ id: 'l' }, { id: 'm' }],
+      modulation: { version: 1, bindings: [binding] },
+    } as unknown as BladeConfig;
+    expect(withoutLayer(config, 'l').layers).toEqual([{ id: 'm' }]);
+    expect(withoutReaction(config, reaction.id).reactions).toEqual([]);
+    expect(routesOf(withoutRoute(config, 'b'))).toEqual([]);
+    expect(routesOf(config)).toHaveLength(1);
+  });
+
+  it('compares with the room on the board', () => {
+    const v3 = firmwareSpace([DEFAULT_CONFIG], DEFAULT_CONFIG, {});
+    expect(v3.limit).toBe(507_904);
+    expect(v3.verdict).toBe('fits');
+    expect(firmwareSpace([DEFAULT_CONFIG], DEFAULT_CONFIG, { boardName: 'Proffie V2' }).limit).toBe(262_144);
+    const many = ALL_PRESETS.slice(0, 80).map((p) => ({ ...DEFAULT_CONFIG, ...p.config }));
+    const full = firmwareSpace(many, DEFAULT_CONFIG, { boardName: 'Proffie V2' });
+    expect(full.verdict).toBe('over');
+    expect(full.each).toHaveLength(many.length);
+  });
+
+  it('counts the menu that Edit Mode needs', () => {
+    const chassis = { hardwareProfileId: '89sabers-v3.9' };
+    expect(firmwareSpace([DEFAULT_CONFIG], DEFAULT_CONFIG, chassis, true).base)
+      .toBeGreaterThan(firmwareSpace([DEFAULT_CONFIG], DEFAULT_CONFIG, chassis).base + 5_000);
+  });
+
+  it('writes sizes short', () => {
+    expect([kilobytes(20), kilobytes(640), kilobytes(12_400)]).toEqual(['0 KB', '0.6 KB', '12 KB']);
+  });
+});
+
+describe('cost of a part', () => {
+  it('shows next to it', () => {
+    render(<CostBadge id={reaction.id} without={withoutReaction} />);
+    expect(screen.getByText(/^\d+(\.\d)? KB$/)).toBeTruthy();
+    expect(costOfDesigns([withReaction])).toBeGreaterThan(costOfDesigns([DEFAULT_CONFIG]));
+  });
+
+  it('is not shown while your own code drives the blade', () => {
+    useBladeStore.setState({ config: { ...withReaction, importedRawCode: 'StylePtr<Red>()' } });
+    const { container } = render(<CostBadge id={reaction.id} without={withoutReaction} />);
+    expect(container.textContent).toBe('');
+  });
+});
+
+describe('What it costs', () => {
+  it('counts the presets waiting for the saber, as the export does', () => {
+    addConfigToQueue({ ...DEFAULT_CONFIG, style: 'fire' });
+    addConfigToQueue(DEFAULT_CONFIG);
+    render(<CostPage />);
+    expect(screen.getByText(/^Your preset list of 2/)).toBeTruthy();
+    expect(screen.getByLabelText('Presets by firmware space').children).toHaveLength(2);
+    useSaberProfileStore.setState({ profiles: [], activeProfileId: null });
+  });
+
+  it('gives firmware, battery and card, with the margin and what is assumed', async () => {
+    render(<CostPage />);
+    expect(screen.getByText(/give or take/)).toBeTruthy();
+    expect(screen.getByText(/^Reaction: /)).toBeTruthy();
+    expect(screen.getByLabelText('SD card size')).toBeTruthy();
+    expect(screen.getByText(/Assumes 20 mA/)).toBeTruthy();
+    await waitFor(() => expect(screen.getByText(/with the blade lit/)).toBeTruthy(), { timeout: 20_000 });
+  }, 25_000);
+});
