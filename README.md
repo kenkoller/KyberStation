@@ -16,7 +16,7 @@
 
 **Free · browser-based · MIT licensed · no accounts · no backend · hobby project · beta**
 
-> **57** blade styles · **8** effects with **53** looks (swings have their own) · **32** ignitions · **23** retractions · **534** presets
+> **57** blade styles · **8** effects with **53** looks (swings have their own) · **45** ignitions · **36** retractions · **534** presets
 
 Design a blade, watch it move, and take it to your saber:
 
@@ -39,7 +39,7 @@ The [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and 
 
 - **57 blade styles**. Twenty-four react to how you hold, swing and hit: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat, Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon's Breath, Ghost, Light Painter, Two Spells, Fuel Gauge, Combo and Echo (the last four haven't been tried on a saber yet). The rest: Stable, Unstable, Fire, Pulse, Rotoscope, Gradient, Photon, Plasma, Crystal Shatter, Aurora, Cinder, Prism, Painted, Image Scroll, Gravity, Data Stream, Ember, Automata, Helix, Candle, Shatter, Neutron, Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage, Darksaber, Sith Flicker, Blade Charge, Tempo Lock
 - **53 looks for effects and swings**. Clash, Blast, Stab, Force, Lockup, Drag, Melt, Lightning and swings each have a plain version and a choice of others: a clash that cracks the blade and heals, a blast that bounces between hilt and tip, a lockup that builds heat and vents it, a swing that leaves an afterimage (none tried on a saber yet)
-- **32 ignitions + 23 retractions** at seven paces or one you draw, as long as your font's sound if you like, or built from your own steps on a timeline (the newer ones haven't been tried on a saber yet)
+- **45 ignitions + 36 retractions** at seven paces or one you draw, as long as your font's sound if you like, or built from your own steps on a timeline (the newer ones haven't been tried on a saber yet)
 - Multi-directional layer compositing with per-segment effect scoping
 - Headless engine, zero DOM dependencies, runs in the browser and in tests
 
@@ -242,7 +242,7 @@ kyberstation/
 ├── packages/engine/            # Headless blade simulation engine
 │   ├── styles/                 # 57 style implementations
 │   ├── effects/                # 22 effect types
-│   ├── ignition/               # 32 ignitions + 23 retractions
+│   ├── ignition/               # 45 ignitions + 36 retractions
 │   ├── modulation/             # Modulation routing (modulators, bindings, sampler)
 │   ├── templateEval/           # Bridge to the ProffieOS template interpreter
 │   └── motion/                 # Motion simulation

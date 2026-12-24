@@ -30,12 +30,12 @@ import type { BladeConfig } from '@kyberstation/engine';
 // ── Catalog coverage ────────────────────────────────────────────────────
 
 describe('ALL_IGNITIONS', () => {
-  it('covers all 30 ignition IDs that need nothing from the user, from transitionCatalogs', () => {
+  it('covers all 43 ignition IDs that need nothing from the user, from transitionCatalogs', () => {
     const catalogIds = IGNITION_STYLES
       .map((s) => s.id)
       .filter((id) => id !== 'custom-curve' && id !== 'built');
-    expect(catalogIds).toHaveLength(30);
-    expect(ALL_IGNITIONS).toHaveLength(30);
+    expect(catalogIds).toHaveLength(43);
+    expect(ALL_IGNITIONS).toHaveLength(43);
     for (const id of catalogIds) {
       expect(ALL_IGNITIONS).toContain(id);
     }
@@ -48,12 +48,12 @@ describe('ALL_IGNITIONS', () => {
 });
 
 describe('ALL_RETRACTIONS', () => {
-  it('covers all 21 retraction IDs that need nothing from the user, from transitionCatalogs', () => {
+  it('covers all 34 retraction IDs that need nothing from the user, from transitionCatalogs', () => {
     const catalogIds = RETRACTION_STYLES
       .map((s) => s.id)
       .filter((id) => id !== 'custom-curve' && id !== 'built');
-    expect(catalogIds).toHaveLength(21);
-    expect(ALL_RETRACTIONS).toHaveLength(21);
+    expect(catalogIds).toHaveLength(34);
+    expect(ALL_RETRACTIONS).toHaveLength(34);
     for (const id of catalogIds) {
       expect(ALL_RETRACTIONS).toContain(id);
     }

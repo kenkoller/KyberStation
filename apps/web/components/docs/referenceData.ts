@@ -2,7 +2,7 @@
 // packages it reads its lists from never reach the browser.
 
 import {
-  CUSTOM_CURVE, EFFECT_LOOKS, IGNITION_STEPS, LOOK_EFFECTS, MAX_LAYERS, MAX_PHASES, MAX_REACTIONS, MAX_STEPS, PACES,
+  BUILT, CUSTOM_CURVE, EFFECT_LOOKS, IGNITION_STEPS, LOOK_EFFECTS, MAX_LAYERS, MAX_PHASES, MAX_REACTIONS, MAX_STEPS, PACES,
   PHASE_TRIGGERS, PLAIN_LOOKS, REACTION_ACTIONS, REACTION_TRIGGERS, SHORTEST_SOUND_MS, takesPace, type LookEffect, type StepKind,
 } from '@kyberstation/codegen';
 import { BLADE_LENGTH_PRESETS } from '@kyberstation/engine';
@@ -75,6 +75,19 @@ const IGNITION_TEXT: Record<string, string> = {
   slingshot: 'A bright bead is pulled from the tip down to the hilt, then let go.',
   'light-printer': 'Three passes from hilt to tip, each one brighter.',
   zipper: 'Every other piece lights on the way up, and the gaps close on the way back.',
+  'sparks-first': 'Three sparks race to the tip and wait there. The blade comes after them.',
+  seeds: 'Five points light up, one here, one there, and grow until they meet.',
+  'spin-up': 'A streak runs off the tip, comes back in at the hilt, and gets longer until it fills the blade.',
+  blinds: 'Eight pieces open at the same moment, like window blinds.',
+  'stack-up': 'Blocks of light fly up from the hilt and pile up from the tip down.',
+  'ping-pong': 'A spark bounces from end to end, faster each time, until the whole blade flashes on.',
+  'stone-drop': 'Three rings spread from the middle, as if a stone fell into water. Then the blade itself.',
+  'neon-tube': 'Both ends glow orange, the blade blinks twice, and then it stays on.',
+  thunderclap: 'Two flashes of lightning in the dark. Then a white bang, and the blade rolls in.',
+  'red-hot': 'Heats up like steel, from dark red to orange to white, and then takes your color.',
+  'tune-in': 'Static, with a torn picture coming through twice. Then it holds.',
+  'first-beats': 'A soft double beat in the middle of the blade, a pause, and a strong beat that lights all of it.',
+  loading: 'Fills like a loading bar, stops twice, and waits a little too long just before the end.',
   built: 'Your own steps on a timeline. See below.',
 };
 
@@ -88,6 +101,19 @@ const RETRACTION_TEXT: Record<string, string> = {
   unzip: 'Every other piece goes out on the way down, the rest on the way back.',
   'flick-off': 'Swing as you turn it off and the light flies off the tip. Held still, it sinks into the hilt.',
   sever: 'Cut in two where your twist puts it, with burning edges.',
+  'last-embers': 'Dies down to six embers, which go out one by one.',
+  'blown-out': 'Flickers like a candle and goes out. A red wick and some smoke stay for a moment.',
+  'signal-lost': 'The picture tears twice, turns to static, and fades.',
+  afterglow: 'Goes off at once, except for a dim glow that takes its time.',
+  unstack: 'The blade comes apart in blocks that drop into the hilt, one after the other.',
+  'spin-down': 'A dark gap runs around the blade, grows, and slows down until nothing is left.',
+  'lights-out': 'Eight parts of the blade are switched off, one here, one there.',
+  flatline: 'Two beats, the second one weaker. Then a bright dot runs out along the dark blade.',
+  slosh: 'What is left of the light runs to the hilt, to the tip and back, and gets shorter all the way.',
+  'burn-down': 'A flame eats the blade from the tip and leaves it glowing red for a moment.',
+  dust: 'Falls apart light by light, all over the blade, until none is left.',
+  supernova: 'Flares up white and is gone. What is left flies out from the middle in two rings.',
+  squeeze: 'Gets shorter and whiter until only a white stub is left at the hilt. Then that pops off the tip.',
   built: 'Your own steps on a timeline. See below.',
 };
 
@@ -127,6 +153,11 @@ const paceable = [
 ].filter((s) => !s.ownCode && s.id !== CUSTOM_CURVE);
 const ownPace = paceable.filter((s) => !s.any).map((s) => s.label);
 const cantBounce = paceable.filter((s) => s.any && !s.bounce).map((s) => s.label);
+/** "Gravity to Zipper": the ones that exist only as code and take a pace, or don't. */
+const inCode = (list: readonly TransitionStyle[], kind: 'ignition' | 'retraction', paced: boolean) => {
+  const names = list.filter((s) => s.ownCode && s.id !== BUILT && takesPace(s.id, kind).any === paced).map((s) => s.label);
+  return `${names[0]} to ${names.at(-1)}`;
+};
 
 /** Quick Controls, group by group, with the texts behind their "?". */
 const sliderParts = [{ label: 'Always there', description: undefined, params: QUICK_ACCESS }, ...PARAM_GROUPS].map((group) => ({
@@ -280,7 +311,8 @@ export const REFERENCE: readonly ReferenceSection[] = [
         title: 'Pace',
         text: [
           'How an ignition or retraction gets going. The time stays the one you set. At any pace but Even, the preview runs the code your saber gets.',
-          `Some have a pace of their own, and the page says so: ${ownPace.join(', ')}, and the newer ones from Gravity and Last Gasp on. ${cantBounce.join(', ')} can’t bounce.`,
+          `Some have a pace of their own, and the page says so: ${ownPace.join(', ')}, the ignitions from ${inCode(IGNITION_STYLES, 'ignition', false)} and the retractions from ${inCode(RETRACTION_STYLES, 'retraction', false)}.`,
+          `${cantBounce.join(', ')} can’t bounce. Neither can the ignitions from ${inCode(IGNITION_STYLES, 'ignition', true)} and the retractions from ${inCode(RETRACTION_STYLES, 'retraction', true)}.`,
           'Custom Curve is a wipe whose pace you draw, with two handles. Your saber follows the line within a few percent.',
         ],
         items: PACES.map(({ id, label }) => ({ name: label, text: PACE_TEXT[id] })),
