@@ -13,7 +13,7 @@
 //     5. Section tabs            (32px)   — COLOR / STYLE / MOTION / FX / HW / ROUTE
 //
 //   SCROLLING content:
-//     - Inspector when on 'my-saber' (default home)
+//     - Inspector (Quick Controls) on the Quick tab
 //     - MainContent panel when on a tab section or any drawer-only section
 //
 //   STICKY bottom:
@@ -36,7 +36,7 @@
 
 import { useEffect, useState, useRef, type RefObject } from 'react';
 import type { BladeEngine } from '@kyberstation/engine';
-import { useUIStore, type SectionId } from '@/stores/uiStore';
+import { useUIStore } from '@/stores/uiStore';
 import { BladeCanvas } from '@/components/editor/BladeCanvas';
 import { Inspector } from '@/components/editor/Inspector';
 import { MainContent } from '@/components/layout/MainContent';
@@ -56,8 +56,6 @@ import { useInspectModeStore } from '@/stores/inspectModeStore';
 import { ColorRail } from '@/components/layout/mobile/ColorRail';
 import { ColorQuickControls } from '@/components/layout/mobile/QuickControls';
 import { playUISound } from '@/lib/uiSounds';
-
-const HOME_SECTION: SectionId = 'my-saber';
 
 interface MobileShellProps {
   showA11yPanel: boolean;
@@ -84,10 +82,9 @@ export function MobileShell({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const activeSection = useUIStore((s) => s.activeSection);
 
-  // 'my-saber' is the home section — its body is the Inspector (Quick
-  // Controls). Every other section renders its MainContent panel. The
-  // sticky chrome above is identical regardless of section.
-  const isHome = activeSection === HOME_SECTION;
+  // The Quick tab shows the Inspector (Quick Controls). Every section,
+  // Saber Profiles too, renders its MainContent panel.
+  const isHome = useUIStore((s) => s.mobileQuick);
 
   const hamburgerRef = useRef<HTMLButtonElement | null>(null);
 
@@ -419,7 +416,7 @@ export function MobileShell({
 
       {/* ══ SCROLLING BODY ═══════════════════════════════════════════════ */}
 
-      {/* Body — Inspector on home, MainContent on every other section.
+      {/* Body: Inspector on the Quick tab, MainContent on every section.
           Single scroll region; sticky chrome above + status bar below
           stay anchored. */}
       <div

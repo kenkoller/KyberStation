@@ -5,7 +5,7 @@
 // Horizontal scrollable tabs that replace the drawer for shallow editing
 // navigation. Per "Claude Design Mobile handoff/HANDOFF.md" §"Section
 // tabs" verdict:
-//   - 6 tabs: COLOR · STYLE · MOTION · FX · HW · ROUTE
+//   - Quick (Quick Controls), then 6 tabs: COLOR · STYLE · MOTION · FX · HW · ROUTE
 //   - Active tab = accent border-bottom + tinted bg
 //   - Horizontally scrollable, replaces drawer for shallow nav
 //   - Drawer stays reserved for: profiles, presets, library
@@ -43,6 +43,17 @@ export const MOBILE_SECTION_TAB_IDS = new Set<SectionId>(
   MOBILE_SECTION_TABS.map((t) => t.id),
 );
 
+const TAB_STYLE = { minWidth: 'var(--touch-target)', height: '100%' };
+const tabClass = (active: boolean) =>
+  [
+    'shrink-0 px-3 flex items-center justify-center',
+    'text-ui-xs font-medium uppercase tracking-[0.12em]',
+    'border-b-2 transition-colors',
+    active
+      ? 'text-accent border-accent bg-accent-dim/40'
+      : 'text-text-secondary border-transparent hover:text-text-primary',
+  ].join(' ');
+
 interface MobileSectionTabsProps {
   /** Optional callback fired after a tab is picked — used by host to close
    *  any open drawer / sheet on selection. */
@@ -53,8 +64,11 @@ export function MobileSectionTabs({ onPick }: MobileSectionTabsProps) {
   const activeSection = useUIStore((s) => s.activeSection);
   const setActiveSection = useUIStore((s) => s.setActiveSection);
 
+  const quick = useUIStore((s) => s.mobileQuick);
+  const setMobileQuick = useUIStore((s) => s.setMobileQuick);
+
   function handlePick(id: SectionId) {
-    if (id !== activeSection) {
+    if (quick || id !== activeSection) {
       playUISound('tab-switch');
       setActiveSection(id);
     }
@@ -75,8 +89,24 @@ export function MobileSectionTabs({ onPick }: MobileSectionTabsProps) {
           'linear-gradient(to right, black calc(100% - 24px), transparent)',
       }}
     >
+      <button
+        type="button"
+        role="tab"
+        aria-selected={quick}
+        aria-controls="mobile-section-content"
+        data-section-id="quick"
+        data-active={quick || undefined}
+        onClick={() => {
+          if (!quick) playUISound('tab-switch');
+          setMobileQuick(true);
+        }}
+        className={tabClass(quick)}
+        style={TAB_STYLE}
+      >
+        Quick
+      </button>
       {MOBILE_SECTION_TABS.map((tab) => {
-        const active = tab.id === activeSection;
+        const active = !quick && tab.id === activeSection;
         return (
           <button
             key={tab.id}
@@ -87,18 +117,8 @@ export function MobileSectionTabs({ onPick }: MobileSectionTabsProps) {
             data-section-id={tab.id}
             data-active={active || undefined}
             onClick={() => handlePick(tab.id)}
-            className={[
-              'shrink-0 px-3 flex items-center justify-center',
-              'text-ui-xs font-medium uppercase tracking-[0.12em]',
-              'border-b-2 transition-colors',
-              active
-                ? 'text-accent border-accent bg-accent-dim/40'
-                : 'text-text-secondary border-transparent hover:text-text-primary',
-            ].join(' ')}
-            style={{
-              minWidth: 'var(--touch-target)',
-              height: '100%',
-            }}
+            className={tabClass(active)}
+            style={TAB_STYLE}
           >
             {tab.label}
           </button>

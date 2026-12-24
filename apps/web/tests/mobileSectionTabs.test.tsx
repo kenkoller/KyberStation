@@ -68,12 +68,12 @@ describe('MobileSectionTabs', () => {
 
   it('renders each tab as a button with role="tab"', () => {
     const html = renderToStaticMarkup(createElement(MobileSectionTabs));
-    // Six tab role attributes (one per handoff tab).
+    // Quick, then one per handoff tab.
     const tabMatches = html.match(/role="tab"/g);
-    expect(tabMatches?.length).toBe(MOBILE_SECTION_TABS.length);
+    expect(tabMatches?.length).toBe(MOBILE_SECTION_TABS.length + 1);
     // Every tab is a real <button>.
     const buttons = html.match(/<button[^>]*role="tab"/g);
-    expect(buttons?.length).toBe(MOBILE_SECTION_TABS.length);
+    expect(buttons?.length).toBe(MOBILE_SECTION_TABS.length + 1);
   });
 
   it('marks aria-selected on every tab', () => {

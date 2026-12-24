@@ -360,6 +360,9 @@ export interface UIStore {
 
   // ── Left-rail overhaul setters ──
   setActiveSection: (section: SectionId) => void;
+  /** Phones: the Quick tab lies over the open section. Opening a section leaves it. */
+  mobileQuick: boolean;
+  setMobileQuick: (open: boolean) => void;
   toggleSidebarGroup: (group: SidebarGroupId) => void;
 
   // ── Gallery view setter ──
@@ -914,8 +917,10 @@ export const useUIStore = create<UIStore>((set) => ({
   // ── Left-rail overhaul setters ──
   setActiveSection: (section) => {
     saveActiveSection(section);
-    set({ activeSection: section });
+    set({ activeSection: section, mobileQuick: false });
   },
+  mobileQuick: false,
+  setMobileQuick: (mobileQuick) => set({ mobileQuick }),
   toggleSidebarGroup: (group) => {
     set((s) => {
       const next = { ...s.sidebarGroupCollapsed, [group]: !s.sidebarGroupCollapsed[group] };
