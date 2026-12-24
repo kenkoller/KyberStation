@@ -82,6 +82,7 @@ export const HardwarePanel = lazyPart(
   () => import('@/components/editor/HardwarePanel').then((m) => m.HardwarePanel),
   { name },
 );
+export const HiltPage = lazyPart(() => import('@/components/editor/hilt/HiltPage').then((m) => m.HiltPage), { name });
 /** Draws the crystal in 3D, so it brings three.js. */
 export const CrystalPanel = lazyPart(() => import('@/components/editor/CrystalPanel').then((m) => m.CrystalPanel), {
   name,
@@ -155,6 +156,7 @@ export function preloadSections(): void {
     IgnitionRetractionAB,
     CombatEffectsAB,
     HardwarePanel,
+    HiltPage,
     LayersPanel,
     PhasesPanel,
     ReactionsPanel,

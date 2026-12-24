@@ -153,7 +153,9 @@ class Drafter {
         this.section({ h: h * 0.72, r: s.r, on: s.on }, p);
         this.section({ h: h * 0.28, r: s.r - ribs.depth, on: s.on === 'dark' ? 'accent' : 'dark' }, p);
       } else {
-        this.section({ h, r: s.r, on: s.on }, p);
+        // A little longer than it is, so no gap opens on the outside of the curve.
+        this.section({ h: h + 1.4, r: s.r, on: s.on }, p);
+        this.now.at -= 1.4;
       }
     }
   }
@@ -170,7 +172,7 @@ class Drafter {
 
     if (s.cut?.kind === 'ribs') this.ribs(s.cut.every, s.cut.depth, s, y, r, fill);
     else out.body(fill, Math.max(r, r2), shape);
-    if (s.form) out.over.push({ d: shape, fill: this.overlay(s.form === 'bead' ? 'round' : 'hollow') });
+    if (s.form) out.over.push({ d: shape, fill: this.overlay(FORM[s.form]) });
     else if (Math.abs(r2 - r) > 0.2) out.tone(r2 < r ? 'facingDown' : 'facingUp', shape);
     if (s.cut) this.texture(s, y, r, p);
     if (fine && s.h > 3 && this.marked.get(fill) === 'worn') this.wear(s.h, y, Math.min(r, r2), p.y + y);
@@ -444,6 +446,8 @@ class Drafter {
   }
 }
 
+const FORM = { bead: 'round', cove: 'hollow', dome: 'end' } as const;
+
 function outline(s: Section, y: number, r: number, r2: number): string {
   const end = n(y + s.h);
   if (s.form === 'bead') {
@@ -454,6 +458,10 @@ function outline(s: Section, y: number, r: number, r2: number): string {
   if (s.form === 'cove') {
     const waist = Math.min(r, r2) - Math.min(s.h * 0.35, 5);
     return `M${n(-r)} ${n(y)}H${n(r)}Q${n(waist)} ${n(y + s.h / 2)} ${n(r2)} ${end}H${n(-r2)}Q${n(-waist)} ${n(y + s.h / 2)} ${n(-r)} ${n(y)}z`;
+  }
+  if (s.form === 'dome') {
+    const [side, near] = [n(y + s.h * 0.55), r2 + (r - r2) * 0.6];
+    return `M${n(-r)} ${n(y)}H${n(r)}C${n(r)} ${side} ${n(near)} ${end} ${n(r2)} ${end}H${n(-r2)}C${n(-near)} ${end} ${n(-r)} ${side} ${n(-r)} ${n(y)}z`;
   }
   return polygon([[-r, y], [r, y], [r2, y + s.h], [-r2, y + s.h]]);
 }

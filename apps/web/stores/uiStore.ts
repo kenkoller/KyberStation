@@ -30,6 +30,7 @@ export type SectionId =
   // SETUP — what saber are you designing for?
   | 'my-saber'
   | 'hardware'
+  | 'hilt'
   // DESIGN — how does it look?
   | 'blade-style'
   | 'color'
@@ -471,7 +472,7 @@ const SIDEBAR_COLLAPSE_STORAGE_KEY = 'kyberstation-sidebar-collapse';
 
 const VALID_SECTION_IDS: ReadonlyArray<SectionId> = [
   // SETUP
-  'my-saber', 'hardware',
+  'my-saber', 'hardware', 'hilt',
   // DESIGN
   'blade-style', 'color', 'ignition-retraction', 'combat-effects', 'layer-compositor', 'phases',
   // REACTIVITY
