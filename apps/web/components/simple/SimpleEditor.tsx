@@ -187,6 +187,8 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         ))}
       </div>
 
+      <div className={styles.below}>
+      <div className={styles.blades}>{tab !== 'saber' && <BladeBar />}</div>
       <section
         key={tab}
         id="simple-panel"
@@ -194,7 +196,6 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         aria-labelledby={`simple-tab-${tab}`}
         className={`${styles.panel} ${tab === 'look' && !gallery ? styles.looks : tab === 'saber' ? styles.saber : ''}`}
       >
-        {tab !== 'saber' && <div className={styles.blades}><BladeBar /></div>}
         {advanced && tab !== 'look' && tab !== 'saber' && (
           <div className={styles.advanced}>
             <p>
@@ -216,6 +217,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         {tab === 'reacts' && !locked && <ReactPanel swing={() => swing('Swing')} clash={clash} />}
         {tab === 'saber' && <SaberPanel />}
       </section>
+      </div>
 
       <HiltMode engineRef={engineRef} toggle={toggle} trigger={trigger} release={release} audio={{ muted: !sound.on, toggleMute: sound.press }} />
       {sound.dialog}

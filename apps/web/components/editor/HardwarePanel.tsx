@@ -105,7 +105,6 @@ export function HardwarePanel(): JSX.Element {
           </Part>
           <LayoutPart />
           <CrystalPart />
-          <LookPart />
         </div>
 
         <div className={column}>
@@ -118,7 +117,6 @@ export function HardwarePanel(): JSX.Element {
             <ExportedLeds />
             <LitPart />
           </Part>
-          <OtherBladesPart />
         </div>
 
         {/* On a middling screen these two go side by side below the others. */}
@@ -129,6 +127,8 @@ export function HardwarePanel(): JSX.Element {
           <PowerPart />
         </div>
       </div>
+      <OtherBladesPart />
+      <LookPart />
     </div>
   );
 }

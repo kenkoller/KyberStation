@@ -8,7 +8,7 @@ import { useSaberPicture } from '@/hooks/useSaberPicture';
 import { useSwingByDrag } from '@/hooks/useSwingByDrag';
 import { BladeLight } from '@/lib/blade/light';
 import { bladeBody, milkyTube } from '@/lib/blade/previewSaber';
-import { turnedTo } from '@/lib/blade/saberLayout';
+import { inchesAside, turnedTo } from '@/lib/blade/saberLayout';
 import { drawShell } from '@/lib/blade/shell';
 import { HILT_INCHES, MAX_BLADE_INCHES } from '@/lib/bladeRenderMetrics';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
@@ -121,8 +121,9 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         });
         ctx.drawImage(b.scene, 0, 0);
 
-        // The floor's reflection: a small copy, flipped. Scaling it back up blurs it.
-        const floor = h * 0.74;
+        // The floor's reflection: a small copy, flipped. Scaling it back up blurs it. A side blade stays above the floor.
+        const lowest = centerY + inchesAside(blades) * inch;
+        const floor = Math.max(h * 0.74, lowest);
         small.drawImage(b.scene, 0, 0, b.small.width, b.small.height);
         ctx.save();
         ctx.beginPath();
@@ -130,7 +131,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         ctx.clip();
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = reduceBloom ? 0.12 : 0.3;
-        ctx.translate(0, floor * 2 - h * 0.16);
+        ctx.translate(0, floor * 2 - (floor > lowest ? h * 0.16 : 0));
         ctx.scale(1, -1);
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(b.small, 0, 0, w, h);

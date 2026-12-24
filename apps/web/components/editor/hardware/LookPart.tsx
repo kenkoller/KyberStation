@@ -19,7 +19,7 @@ export function LookPart() {
   return (
     <Part title="How it looks here" testId="preview-saber">
       <p className="text-ui-xs text-text-muted">Only for the preview, and saved with your saber. None of it goes into your files. Build your own hilt on the <GoTo section="hilt">Hilt page</GoTo>.</p>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
         <PickOne label="Shape of the tube" value={shape} onPick={(v) => change({ shape: BLADE_SHAPES.find((s) => s.id === v)?.id })}>
           {BLADE_SHAPES.map(option)}
         </PickOne>

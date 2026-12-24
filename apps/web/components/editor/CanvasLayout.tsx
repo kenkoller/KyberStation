@@ -233,7 +233,7 @@ export function CanvasLayout({
               stats (total amperage + avg luma). */}
           {showPixelPanel && (
             <div
-              className={`flex flex-col overflow-hidden relative ${aside > 0 ? 'min-h-16 shrink' : 'min-h-0 shrink-0'}`}
+              className={`flex flex-col overflow-hidden relative ${aside > 0 ? 'min-h-12 shrink' : 'min-h-0 shrink-0'}`}
               style={{ height: pixelStripHeight }}
             >
               <PixelStripHeader pixels={pixels} isPaused={isPausedForStats} togglePixelPanel={togglePixelPanel} />

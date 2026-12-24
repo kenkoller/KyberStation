@@ -73,7 +73,9 @@ export function OtherBladesPart() {
             color={otherBlades?.color} start={baseColor} onPick={(color) => setConfig(withOthersColor(config, count, color))} />
         </div>
       )}
-      {others.map((name, i) => <OtherBlade key={name} blade={i + 1} name={name} />)}
+      <div className={`grid items-start gap-3 ${others.length > 1 ? '[@media(min-width:1000px)]:grid-cols-2' : ''}`}>
+        {others.map((name, i) => <OtherBlade key={name} blade={i + 1} name={name} />)}
+      </div>
     </Part>
   );
 }
