@@ -2,8 +2,8 @@
 
 // ─── IgnitionRetractionColumnA — Sidebar A/B v2 Phase 3 ───────────────
 //
-// Two-tab toggle (Ignition / Retraction) at the top, then a filtered
-// 19-ignition or 13-retraction list with thumbnails. Replaces the
+// Two-tab toggle (Ignition / Retraction) at the top, then the list of
+// ignitions or retractions with thumbnails. Replaces the
 // MiniGalleryPicker grids in legacy `IgnitionRetractionPanel.tsx` (the
 // off-flag fallback) with a focused list-of-styles surface.
 //
@@ -20,6 +20,7 @@
 // survives reload.
 
 import { useMemo } from 'react';
+import { BUILT } from '@kyberstation/codegen';
 import { useBladeStore } from '@/stores/bladeStore';
 import { playUISound } from '@/lib/uiSounds';
 import { getIgnitionThumbnail } from '@/lib/ignitionThumbnails';
@@ -30,6 +31,10 @@ import {
   type TransitionStyle,
 } from '@/lib/transitionCatalogs';
 import type { IgnitionRetractionTab } from './tabState';
+
+/** Your own comes first, so nobody has to find it under thirty others. */
+const ownFirst = (list: ReadonlyArray<TransitionStyle>) =>
+  [...list.filter((s) => s.id === BUILT), ...list.filter((s) => s.id !== BUILT)];
 
 interface ListEntry {
   style: TransitionStyle;
@@ -53,7 +58,7 @@ export function IgnitionRetractionColumnA({
   // there's no need to recompute on every render.
   const ignitionEntries: ListEntry[] = useMemo(
     () =>
-      IGNITION_STYLES.map((style) => ({
+      ownFirst(IGNITION_STYLES).map((style) => ({
         style,
         thumbnail: getIgnitionThumbnail(style.id).thumbnail,
       })),
@@ -62,7 +67,7 @@ export function IgnitionRetractionColumnA({
 
   const retractionEntries: ListEntry[] = useMemo(
     () =>
-      RETRACTION_STYLES.map((style) => ({
+      ownFirst(RETRACTION_STYLES).map((style) => ({
         style,
         thumbnail: getRetractionThumbnail(style.id).thumbnail,
       })),
@@ -161,7 +166,7 @@ export function IgnitionRetractionColumnA({
             >
               {/* 40×40 thumbnail well. */}
               <div
-                className="shrink-0 bg-bg-deep rounded-chrome overflow-hidden border border-border-subtle"
+                className="shrink-0 bg-bg-deep rounded-chrome overflow-hidden border border-border-subtle [&>svg]:w-full [&>svg]:h-full"
                 style={{ width: 40, height: 40 }}
                 aria-hidden="true"
               >

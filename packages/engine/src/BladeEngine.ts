@@ -405,6 +405,15 @@ export class BladeEngine {
     }
   }
 
+  /** Play the retraction from a fully lit blade, whatever the blade is doing. */
+  replayRetraction(): void {
+    this._state = BladeState.ON;
+    this._extendProgress = 1;
+    this._preonElapsed = 0;
+    this._templateEvalBridge?.switchOn();
+    this.retract();
+  }
+
   // ─── Effect controls ───
 
   /**

@@ -1,6 +1,6 @@
 // ─── Shared transition catalogs (v0.14.0 PR 5a) ──────────────────────────────
 //
-// Single source of truth for the 19 ignition + 13 retraction styles. Prior
+// Single source of truth for the ignition + retraction styles. Prior
 // to this module the catalogs were duplicated inline across three sites:
 //
 //   components/editor/IgnitionRetractionPanel.tsx    (deep-tuning panel)
@@ -16,6 +16,8 @@
 // picks it up automatically (plus MGP thumbnail lookups via
 // `lib/ignitionThumbnails.ts` + `lib/retractionThumbnails.ts` — add the
 // entry there too so the picker UI has a thumbnail to show).
+
+import { BUILT } from '@kyberstation/codegen';
 
 export interface TransitionStyle {
   /** Machine id — matches the engine's ignition / retraction registry. */
@@ -36,6 +38,10 @@ export interface TransitionStyle {
    * `apps/web/public/picker-gifs/{ignition,retraction}/<id>.gif`.
    */
   pickerGifPath?: string;
+  /** Exists only as ProffieOS code: the preview and the saber run the same thing, easing has no say. */
+  ownCode?: true;
+  /** It needs about this long to be seen for what it is. */
+  goodMs?: number;
 }
 
 /**
@@ -69,6 +75,19 @@ export const IGNITION_STYLES: ReadonlyArray<TransitionStyle> = [
   { id: 'summon',       label: 'Summon',      desc: 'Force-pull ignition',             pickerGifPath: gifPath('ignition', 'summon') },
   { id: 'seismic',      label: 'Seismic',     desc: 'Ground-shake ripple ignition',    pickerGifPath: gifPath('ignition', 'seismic') },
   { id: 'custom-curve', label: 'Custom Curve', desc: 'User-defined Bezier curve',      pickerGifPath: gifPath('ignition', 'custom-curve') },
+  { id: 'gravity',       label: 'Gravity',       desc: 'Falls out when it points down, climbs when it points up', ownCode: true, goodMs: 800 },
+  { id: 'fulcrum',       label: 'Fulcrum',       desc: 'Your twist picks where it starts',             ownCode: true, goodMs: 800 },
+  { id: 'whip-crack',    label: 'Whip Crack',    desc: 'Slow when still, all at once in a swing',      ownCode: true, goodMs: 700 },
+  { id: 'spring',        label: 'Spring',        desc: 'Shoots too far, bounces back, settles',        ownCode: true, goodMs: 1000 },
+  { id: 'collision',     label: 'Collision',     desc: 'Two fronts crash in the middle',               ownCode: true, goodMs: 800 },
+  { id: 'fuse',          label: 'Fuse',          desc: 'A spark climbs and leaves embers, then fire',  ownCode: true, goodMs: 1500 },
+  { id: 'count-in',      label: 'Count In',      desc: 'One, two, three, on',                          ownCode: true, goodMs: 1400 },
+  { id: 'misfire',       label: 'Misfire',       desc: 'Coughs and dies twice, then catches',          ownCode: true, goodMs: 1500 },
+  { id: 'overpressure',  label: 'Overpressure',  desc: 'Heat builds at the hilt until it bursts',      ownCode: true, goodMs: 1200 },
+  { id: 'slingshot',     label: 'Slingshot',     desc: 'Pulled back from the tip, then let go',        ownCode: true, goodMs: 1000 },
+  { id: 'light-printer', label: 'Light Printer', desc: 'Three passes, each one brighter',              ownCode: true, goodMs: 1500 },
+  { id: 'zipper',        label: 'Zipper',        desc: 'Every other piece, then the gaps close',       ownCode: true, goodMs: 900 },
+  { id: BUILT,           label: 'Build Your Own', desc: 'Your steps on a timeline',                    ownCode: true },
 ];
 
 export const RETRACTION_STYLES: ReadonlyArray<TransitionStyle> = [
@@ -85,6 +104,16 @@ export const RETRACTION_STYLES: ReadonlyArray<TransitionStyle> = [
   { id: 'evaporate',    label: 'Evaporate',   desc: 'Fading particle evaporation',     pickerGifPath: gifPath('retraction', 'evaporate') },
   { id: 'spaghettify',  label: 'Spaghettify', desc: 'Stretching gravitational pull',   pickerGifPath: gifPath('retraction', 'spaghettify') },
   { id: 'custom-curve', label: 'Custom Curve', desc: 'User-defined Bezier curve',      pickerGifPath: gifPath('retraction', 'custom-curve') },
+  { id: 'last-gasp',     label: 'Last Gasp',     desc: 'Sinks, gasps back up, then goes',              ownCode: true, goodMs: 1200 },
+  { id: 'smoulder',      label: 'Smoulder',      desc: 'Burns down to coals that go out one by one',   ownCode: true, goodMs: 1800 },
+  { id: 'hourglass',     label: 'Hourglass',     desc: 'Runs out of whichever end is lower',           ownCode: true, goodMs: 1000 },
+  { id: 'tape-measure',  label: 'Tape Measure',  desc: 'Creeps, then snaps into the hilt',             ownCode: true, goodMs: 900 },
+  { id: 'tube-tv',       label: 'Tube TV',       desc: 'White flash, a line, a last bright dot',       ownCode: true, goodMs: 900 },
+  { id: 'brownout',      label: 'Brownout',      desc: 'Loses power in trembling steps',               ownCode: true, goodMs: 1300 },
+  { id: 'unzip',         label: 'Unzip',         desc: 'Every other piece goes, then the rest',        ownCode: true, goodMs: 900 },
+  { id: 'flick-off',     label: 'Flick Off',     desc: 'Swing to throw the light off the tip',         ownCode: true, goodMs: 600 },
+  { id: 'sever',         label: 'Sever',         desc: 'Your twist picks where it is cut',             ownCode: true, goodMs: 900 },
+  { id: BUILT,           label: 'Build Your Own', desc: 'Your steps on a timeline',                    ownCode: true },
 ];
 
 /** All ignition + retraction picker GIF paths in one flat array — handy

@@ -182,6 +182,12 @@ export class TemplateEvalBridge {
     this.inOut?.settle(false);
   }
 
+  /** As if the blade had been lit for a while, so that it can retract. */
+  switchOn(): void {
+    this.wasOn = true;
+    this.inOut?.settle(true);
+  }
+
   /**
    * Run one frame of the template evaluator and write results into the LED buffer.
    * Returns false when the template broke; see `error`.

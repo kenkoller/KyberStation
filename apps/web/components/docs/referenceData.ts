@@ -1,6 +1,7 @@
 // The reference on /docs. Only the server page imports this file, so the
 // packages it reads its lists from never reach the browser.
 
+import { BUILT, IGNITION_STEPS, MAX_STEPS, SHORTEST_SOUND_MS, type StepKind } from '@kyberstation/codegen';
 import { MAX_LAYERS, MAX_REACTIONS, REACTION_ACTIONS, REACTION_TRIGGERS } from '@kyberstation/codegen';
 import { generateStyleCode } from '@kyberstation/codegen';
 import { BLADE_LENGTH_PRESETS, ENGINE_EFFECT_TO_TEMPLATE, type BladeConfig, type EffectType } from '@kyberstation/engine';
@@ -115,6 +116,19 @@ const IGNITION_TEXT: Record<string, string> = {
   summon: 'Scattered points grow until they meet.',
   seismic: 'A thick wave that leaves the blade shaking.',
   'custom-curve': 'You draw how fast it fills.',
+  gravity: 'Light with weight. It falls out of a blade that points down, and has to climb one that points up.',
+  fulcrum: 'A hot point appears where your twist puts it, then opens both ways.',
+  'whip-crack': 'Hold still and it unrolls gently. Swing, and it is there at once, with a white shock running back from the tip.',
+  spring: 'Shoots past its length, bounces back and settles.',
+  collision: 'Light races in from both ends, meets in the middle and throws a shock wave back out.',
+  fuse: 'A spark climbs the dark blade and leaves embers behind. Then the fire takes.',
+  'count-in': 'A third, two thirds, the whole blade, each with a blink. Then it comes on.',
+  misfire: 'Coughs and dies, coughs louder and dies again, then catches.',
+  overpressure: 'A white glow builds at the hilt until it bursts up the blade.',
+  slingshot: 'A bright bead is pulled from the tip down to the hilt, then let go.',
+  'light-printer': 'Three passes from hilt to tip, each one brighter.',
+  zipper: 'Every other piece lights on the way up, and the gaps close on the way back.',
+  built: 'Your own steps on a timeline. See below.',
 };
 
 const RETRACTION_TEXT: Record<string, string> = {
@@ -131,6 +145,16 @@ const RETRACTION_TEXT: Record<string, string> = {
   evaporate: 'Small groups flash white and disappear.',
   spaghettify: 'Stretches toward the hilt, as if a black hole pulls it in.',
   'custom-curve': 'You draw how fast it goes out.',
+  'last-gasp': 'Sinks, gasps back up, then goes.',
+  smoulder: 'Burns down to glowing coals that go out from the tip.',
+  hourglass: 'Runs out of whichever end is lower. Held level, it runs out of both.',
+  'tape-measure': 'Creeps back at first, then snaps in with a flash at the hilt.',
+  'tube-tv': 'A white flash, then the blade shrinks to a bright dot that lingers, like an old television.',
+  brownout: 'Loses power in trembling steps, with one last surge.',
+  unzip: 'Every other piece goes out on the way down, the rest on the way back.',
+  'flick-off': 'Swing as you turn it off and the light flies off the tip. Held still, it sinks into the hilt.',
+  sever: 'Cut in two where your twist puts it, with burning edges.',
+  built: 'Your own steps on a timeline. See below.',
 };
 
 const BASE = {
@@ -148,12 +172,25 @@ const BASE = {
   ledCount: 144,
 } satisfies BladeConfig;
 
+const STEP_TEXT: Record<StepKind, string> = {
+  wipe: 'Lights the blade, or puts it out, from the hilt, the tip, the middle or both ends.',
+  fade: 'Lights the whole blade at once, or dims it.',
+  slide: 'Moves the end of the blade to a place you choose. Use several to go back and forth.',
+  flash: 'The whole blade flashes in a color.',
+  fill: 'A color fills the blade, then fades.',
+  wave: 'A bright ring runs along the blade.',
+  glow: 'A glow that grows at one point.',
+  sparks: 'Small sparks all over.',
+  flicker: 'The blade trembles.',
+  pause: 'Nothing happens. It holds the end back when it comes last.',
+};
+
 /** Several animations share one ProffieOS transition; say which, from the exported code. */
 function transitions(kind: 'ignition' | 'retraction', list: readonly TransitionStyle[], text: Record<string, string>) {
   const first = new Map<string, string>();
   return list.map(({ id, label, desc }): ReferenceItem => {
     const code = generateStyleCode({ ...BASE, [kind]: id });
-    const same = first.get(code);
+    const same = id === BUILT ? undefined : first.get(code);
     if (!same) first.set(code, label);
     const about = text[id] ?? `${desc}.`;
     const plainFade = kind === 'ignition' && id === 'drip-up' ? ' On the saber it is a plain fade.' : '';
@@ -277,11 +314,29 @@ export const REFERENCE: readonly ReferenceSection[] = [
       {
         text: [
           'Ignition is how the blade turns on, retraction how it turns off. You can mix any two and set how long each takes.',
-          'ProffieOS can’t draw all of them, so some are simpler on the saber than here. The lists say which.',
+          'ProffieOS can’t draw all of the older ones, so some are simpler on the saber than here. The lists say which. From Gravity and Last Gasp on, the preview runs the code your saber gets.',
+          'The newer ones have not been tried on a saber yet. They need new software on it: SD card presets keep their own ignition.',
         ],
       },
       { title: `Ignitions (${IGNITION_STYLES.length})`, items: transitions('ignition', IGNITION_STYLES, IGNITION_TEXT) },
       { title: `Retractions (${RETRACTION_STYLES.length})`, items: transitions('retraction', RETRACTION_STYLES, RETRACTION_TEXT) },
+      {
+        id: 'ignition-steps',
+        title: 'Build your own',
+        text: [
+          `Choose Build Your Own on the Ignition & Retraction page. You get a timeline with up to ${MAX_STEPS} steps, one for each direction. Steps can overlap. Drag them, or use the arrow keys, with Shift for the length.`,
+          'Start from a ready-made one if you like, or turn your ignition around for the retraction. Your steps stay in the design when you try another ignition.',
+        ],
+        items: IGNITION_STEPS.map((s) => ({ name: s.label, text: STEP_TEXT[s.id] })),
+      },
+      {
+        id: 'match-sound',
+        title: 'As long as the sound',
+        text: [
+          'Ignition, retraction, blasts, and clashes with stabs can each last as long as the sound your saber plays with them. It works with every ignition.',
+          `Without a sound, or with one shorter than ${SHORTEST_SOUND_MS} ms, the saber uses the time you set. The preview uses the average length of the sounds in the font you loaded, and the time you set when there is no font.`,
+        ],
+      },
     ],
   },
   {
@@ -436,7 +491,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         title: 'Hardware Preview',
         text: [
           'Hardware Preview runs the same ProffieOS code you export and shows the LEDs it would light. It is on by default. You can turn it off with HW above the blade in Advanced. Then you see KyberStation’s own drawing, which is less exact.',
-          'Ignition and retraction are always our own drawing.',
+          'It also runs the newer ignitions and retractions and the ones you build. The older ones are our own drawing.',
         ],
       },
       {

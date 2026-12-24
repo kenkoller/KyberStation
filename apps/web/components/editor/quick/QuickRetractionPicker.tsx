@@ -3,7 +3,7 @@
 // ─── QuickRetractionPicker — compact row wrapper for the Inspector ────────
 //
 // Structurally identical to QuickIgnitionPicker. Consumes the canonical
-// 13-retraction catalog from `lib/transitionCatalogs.ts` — shared with
+// retraction catalog from `lib/transitionCatalogs.ts` — shared with
 // IgnitionRetractionPanel.tsx. Uses a wider ms range (100–3000) matching
 // the deep-tuning panel's slider. Writes via setRetraction +
 // updateConfig({ retractionMs }).

@@ -1,3 +1,4 @@
+import { withSteps } from '@/lib/ignitionSteps';
 import { create } from 'zustand';
 import type {
   BladeConfig,
@@ -55,6 +56,9 @@ export interface BladeStore {
   /** The last special ability used (Fett263 prop), and how many there have been. */
   ability: { id: UserAbility; count: number } | null;
 
+  /** The last ignition or retraction played for a look, and how many there have been. */
+  replay: { what: 'ignition' | 'retraction'; count: number } | null;
+
   // Effect log
   effectLog: string[];
 
@@ -70,6 +74,7 @@ export interface BladeStore {
   setFps: (fps: number) => void;
   setMotionSim: (partial: Partial<BladeStore['motionSim']>) => void;
   castAbility: (id: UserAbility) => void;
+  playTransition: (what: 'ignition' | 'retraction') => void;
   addEffectLog: (entry: string) => void;
   setTopology: (topology: BladeTopology) => void;
   setActiveSegment: (segmentId: string) => void;
@@ -126,6 +131,7 @@ export const useBladeStore = create<BladeStore>((set) => ({
     autoDuel: false,
   },
   ability: null,
+  replay: null,
   effectLog: [],
 
   updateConfig: (partial) =>
@@ -140,10 +146,10 @@ export const useBladeStore = create<BladeStore>((set) => ({
     set((state) => ({ config: { ...state.config, [key]: color } })),
 
   setIgnition: (id) =>
-    set((state) => ({ config: { ...state.config, ignition: id } })),
+    set((state) => ({ config: { ...state.config, ...withSteps('ignition', id, state.config), ignition: id } })),
 
   setRetraction: (id) =>
-    set((state) => ({ config: { ...state.config, retraction: id } })),
+    set((state) => ({ config: { ...state.config, ...withSteps('retraction', id, state.config), retraction: id } })),
 
   setBladeState: (bladeState) => set({ bladeState }),
 
@@ -156,6 +162,8 @@ export const useBladeStore = create<BladeStore>((set) => ({
 
   castAbility: (id) =>
     set((state) => ({ ability: { id, count: (state.ability?.count ?? 0) + 1 } })),
+
+  playTransition: (what) => set((state) => ({ replay: { what, count: (state.replay?.count ?? 0) + 1 } })),
 
   addEffectLog: (entry) =>
     set((state) => ({

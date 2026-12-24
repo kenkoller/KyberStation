@@ -10,6 +10,7 @@ import { REFERENCE, STYLE_COUNT } from '@/components/docs/referenceData';
 import { searchReference } from '@/components/docs/searchReference';
 import { STYLE_PARAMS } from '@/components/editor/blade-style/styleCatalog';
 import { GUIDES } from '@/components/guides/guides';
+import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { DEFAULT_CONFIG } from '@/stores/bladeStore';
 
 const web = join(__dirname, '..');
@@ -105,8 +106,8 @@ describe('what the reference says', () => {
   it('has every style, effect, ignition and retraction', () => {
     expect(STYLE_COUNT).toBe(57);
     expect([...itemsOf('effects', 'On your saber'), ...itemsOf('effects', 'Only in')]).toHaveLength(22);
-    expect(itemsOf('ignition', 'Ignitions')).toHaveLength(19);
-    expect(itemsOf('ignition', 'Retractions')).toHaveLength(13);
+    expect(itemsOf('ignition', 'Ignitions')).toHaveLength(IGNITION_STYLES.length);
+    expect(itemsOf('ignition', 'Retractions')).toHaveLength(RETRACTION_STYLES.length);
   });
 
   it('is right about which sliders are exported', () => {

@@ -23,6 +23,7 @@ import { describeRoutes, hasFineTuning, type BladeConfig as ExportConfig } from 
 import type { BladeConfig } from '@kyberstation/engine';
 import {
   mapBladeConfigToRuntimeStyle,
+  readSoundMatch,
   RUNTIME_VERB_SLOTS,
   type RuntimeStyleMapping,
   type RuntimeVerb,
@@ -68,6 +69,7 @@ export type DesignKnob =
   | 'fineTuning'
   | 'layers'
   | 'reactions'
+  | 'matchSound'
   | 'modulation';
 
 /** Per-knob delivery status with a user-facing rationale. */
@@ -171,6 +173,7 @@ export function customizedKnobs(config: BladeConfig): Set<DesignKnob> {
   if (hasFineTuning(config as Parameters<typeof hasFineTuning>[0])) customized.add('fineTuning');
   if (config.layers?.some((l) => !l.hidden)) customized.add('layers');
   if (config.reactions?.some((r) => !r.off)) customized.add('reactions');
+  if (Object.values(readSoundMatch(config as unknown as ExportConfig)).some(Boolean)) customized.add('matchSound');
   // Modulation: any non-empty bindings array counts as customized.
   const modulation = (config as BladeConfig & { modulation?: { bindings?: unknown[] } }).modulation;
   if (modulation?.bindings && modulation.bindings.length > 0) {
@@ -256,6 +259,10 @@ const PROFFIE_RUNTIME_PHASE_A_TABLE: KnobTable = {
   reactions: {
     capability: 'dropped-silently',
     reason: 'SD card presets have no setting for your own reactions. They need new software on the saber.',
+  },
+  matchSound: {
+    capability: 'dropped-silently',
+    reason: 'SD card presets have no setting for lasting as long as the sound. It needs new software on the saber.',
   },
   modulation: {
     capability: 'dropped-silently',
@@ -425,6 +432,10 @@ function buildProffieRuntimeCustomTable(config: BladeConfig): KnobTable {
       capability: 'dropped-silently',
       reason: 'SD card presets have no setting for your own reactions. They need new software on the saber.',
     },
+    matchSound: {
+      capability: 'dropped-silently',
+      reason: 'SD card presets have no setting for lasting as long as the sound. It needs new software on the saber.',
+    },
     modulation: {
       capability: 'dropped-silently',
       reason: "SD card presets can't carry routing. It needs new software on the saber.",
@@ -479,6 +490,7 @@ const PROFFIE_COMPILE_FLASH_TABLE: KnobTable = {
   fineTuning: { capability: 'deliverable', reason: 'Noise, waves, blending, tip color and the other fine tuning are built into the style.' },
   layers: { capability: 'deliverable', reason: 'Your layers are built into the style.' },
   reactions: { capability: 'deliverable', reason: 'Your reactions are built into the style.' },
+  matchSound: { capability: 'deliverable', reason: 'The saber reads the length of its own sounds.' },
   modulation: {
     capability: 'deliverable',
     reason: 'Your routes work live on the saber.',
@@ -510,6 +522,7 @@ const XENOPIXEL_TABLE: KnobTable = {
   fineTuning: { capability: 'dropped-silently', reason: 'Xenopixel has no settings for noise, waves, blending or tip color.' },
   layers: { capability: 'dropped-silently', reason: 'Xenopixel shows one built-in effect at a time.' },
   reactions: { capability: 'dropped-silently', reason: 'Xenopixel has its own fixed reactions.' },
+  matchSound: { capability: 'dropped-silently', reason: 'Xenopixel uses the times you set.' },
   modulation: { capability: 'dropped-silently', reason: 'Xenopixel has nothing like routing.' },
 };
 
@@ -576,6 +589,7 @@ const ALL_KNOBS: DesignKnob[] = [
   'fineTuning',
   'layers',
   'reactions',
+  'matchSound',
   'modulation',
 ];
 
@@ -669,6 +683,7 @@ const KNOB_LABELS: Record<DesignKnob, string> = {
   fineTuning: 'fine tuning',
   layers: 'layers',
   reactions: 'reactions',
+  matchSound: 'sound matching',
   modulation: 'routing',
 };
 

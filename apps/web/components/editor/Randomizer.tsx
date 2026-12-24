@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import type { BladeConfig } from '@kyberstation/engine';
+import { BUILT } from '@kyberstation/codegen';
 import { playUISound } from '@/lib/uiSounds';
 import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { MODULATION_RECIPES } from '@kyberstation/presets';
@@ -27,12 +28,12 @@ const ALL_STYLES = [
 
 /**
  * Ignition IDs derived from the canonical transition catalog
- * (`lib/transitionCatalogs.ts`). Excludes `custom-curve` since it
- * requires user-defined Bezier data the randomizer can't generate.
+ * (`lib/transitionCatalogs.ts`). Excludes `custom-curve`
+ * and `built`: the user makes those.
  */
 const ALL_IGNITIONS = IGNITION_STYLES
   .map((s) => s.id)
-  .filter((id) => id !== 'custom-curve');
+  .filter((id) => id !== 'custom-curve' && id !== BUILT);
 
 /**
  * Retraction IDs derived from the canonical transition catalog.
@@ -40,7 +41,7 @@ const ALL_IGNITIONS = IGNITION_STYLES
  */
 const ALL_RETRACTIONS = RETRACTION_STYLES
   .map((s) => s.id)
-  .filter((id) => id !== 'custom-curve');
+  .filter((id) => id !== 'custom-curve' && id !== BUILT);
 
 /**
  * Bare-source modulation recipes suitable for randomization. Expression-
@@ -229,6 +230,10 @@ function randomColorFromTheme(theme: ThemeDef): { r: number; g: number; b: numbe
 /** Generate a full random BladeConfig for a given theme. */
 function generateConfig(theme: ThemeDef): BladeConfig {
   const style = pick(theme.styles);
+  const ignition = pick(ALL_IGNITIONS);
+  const retraction = pick(ALL_RETRACTIONS);
+  // Some need more time than a random speed gives them.
+  const goodMs = (list: typeof IGNITION_STYLES, id: string) => list.find((s) => s.id === id)?.goodMs;
   const config: BladeConfig = {
     name: 'Randomized',
     baseColor: randomColorFromTheme(theme),
@@ -236,10 +241,10 @@ function generateConfig(theme: ThemeDef): BladeConfig {
     lockupColor: randomColorFromTheme({ ...theme, lightRange: [55, 75] }),
     blastColor: randomColorFromTheme({ ...theme, lightRange: [70, 90] }),
     style,
-    ignition: pick(ALL_IGNITIONS),
-    retraction: pick(ALL_RETRACTIONS),
-    ignitionMs: randInt(200, 800),
-    retractionMs: randInt(200, 600),
+    ignition,
+    retraction,
+    ignitionMs: goodMs(IGNITION_STYLES, ignition) ?? randInt(200, 800),
+    retractionMs: goodMs(RETRACTION_STYLES, retraction) ?? randInt(200, 600),
     shimmer: Math.round(randRange(0, 0.6) * 100) / 100,
     clashDecay: randInt(150, 500),
     // Placeholder ledCount — overridden by applyLocks() with the user's

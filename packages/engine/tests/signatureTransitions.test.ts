@@ -125,6 +125,20 @@ describe('switching while it runs', () => {
     expect(brightness(engine)).toBeLessThan(0.05);
   });
 
+  it('a retraction can be played from a dark blade', () => {
+    const { engine, config: c } = film('last-gasp', true);
+    expect(engine.state).toBe('off');
+    engine.replayRetraction();
+    engine.update(STEP, c);
+    engine.update(STEP, c);
+    const px = engine.getPixels();
+    expect(px[2]).toBeGreaterThan(200);
+    let frames = 0;
+    while (engine.state !== 'off' && frames < 400) { engine.update(STEP, c); frames++; }
+    expect(frames).toBeGreaterThan(50);
+    expect(frames).toBeLessThan(150);
+  });
+
   it('a changed design does not light up again', () => {
     const { engine, config: c } = film('collision', false);
     engine.setPreviewTemplate(template('TrWipe<900>'));
