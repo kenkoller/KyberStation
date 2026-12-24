@@ -397,7 +397,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **V3.9 non-BT** ("blackboard"): works. Runs KyberStation firmware as of 2026-12-23 (11 presets, all seven motion styles, tried with a blade). Its audio dropouts came from its SD card (3 of 24 light-ups; 0 of 24 with the gray board's card, same firmware). `proffie-serial.sh RebootDFU` enters DFU without buttons.
 - **Stock Hubbe boards:** untested. The first `config.h` confirmed on a saber was the blackboard's.
 
-**Tests:** 12,274 on 2026-12-24, all green (web 4,604 · codegen 4,821 · engine 1,541 · presets 475 · template-eval 288 · boards 278 · hardware-profiles 138 · sound 129). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 542 presets, 57 blade styles, 30 themes. The engine has 22 effects; the app offers the 9 a saber can play.
+**Tests:** 12,275 on 2026-12-24, all green (web 4,605 · codegen 4,821 · engine 1,541 · presets 475 · template-eval 288 · boards 278 · hardware-profiles 138 · sound 129). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 542 presets, 57 blade styles, 30 themes. The engine has 22 effects; the app offers the 9 a saber can play.
 
 **Open, in priority order** (full list: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
 
