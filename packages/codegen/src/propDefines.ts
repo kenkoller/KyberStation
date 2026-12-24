@@ -9,6 +9,7 @@
 // knows: one press goes to the next look, without a menu.
 
 import type { BladeConfig } from './ASTBuilder.js';
+import { looksOf } from './bladeLooks.js';
 import { phaseDesigns, phaseTrigger } from './phases.js';
 import type { PresetEntry } from './types.js';
 
@@ -24,11 +25,13 @@ const CONFLICTS: Readonly<Record<string, readonly string[]>> = {
 const nameOf = (define: string) => define.trim().split(/\s+/)[0]!;
 const conflictsOf = (define: string) => CONFLICTS[define] ?? [];
 
-/** The prop defines this design needs in config.h, or undefined for none. */
-export function requiredPropDefines(config: BladeConfig): string[] | undefined {
-  if (config.importedRawCode) return undefined;
-  const styles = [config.style, ...(phaseDesigns(config) ?? []).map((d) => d.style)];
-  const by = phaseTrigger(config);
+/** The prop defines this design needs in config.h, or undefined for none. `others` is how many blades the saber has besides the main one. */
+export function requiredPropDefines(config: BladeConfig, others = 0): string[] | undefined {
+  // Code of one's own says nothing about what it needs.
+  const looks = looksOf(config, others).filter((look) => !look.importedRawCode);
+  if (looks.length === 0) return undefined;
+  const styles = looks.flatMap((look) => [look, ...(phaseDesigns(look) ?? [])]).map((look) => look.style);
+  const by = looks.map(phaseTrigger).find((trigger) => trigger !== null);
   const needed = [
     ...(styles.includes('twoSpells') || by === 'ability' ? [SPECIAL_ABILITIES] : []),
     ...(by === 'menu' ? [COLOR_CHANGE_DIRECT] : []),
