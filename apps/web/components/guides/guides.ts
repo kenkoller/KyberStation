@@ -13,6 +13,12 @@ export const GUIDES = [
     summary: 'Find out which saber you have, choose between SD card and firmware, and fix common problems.',
   },
   {
+    slug: 'update-mode',
+    title: 'Update mode (DFU), step by step',
+    minutes: 5,
+    summary: 'Only for new software: which two buttons to press, how to tell it worked, and what to do when something goes wrong.',
+  },
+  {
     slug: 'how-to',
     title: 'How do I…?',
     minutes: 10,
