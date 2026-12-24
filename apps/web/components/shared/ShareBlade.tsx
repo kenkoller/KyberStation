@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { downloadConfigAsFile } from '@/lib/bladeConfigIO';
-import { downloadQR, generateQRDataUrl } from '@/lib/qrCode';
 import { openBladeFile } from '@/lib/sentBlade';
 import { copyShareLink, preloadShareLink, shareLink, ShareLinkLoadError, ShareLinkTooLongError } from '@/lib/shareLink';
 import { toast } from '@/lib/toastManager';
@@ -25,7 +24,7 @@ function sayWhy(error: unknown): void {
 /** Send the open blade as a link, a QR code or a file, and open one someone sent. */
 export function ShareBlade({ onOpened }: { onOpened?: () => void }) {
   const config = useWholeDesign();
-  const [qr, setQr] = useState<string | null>(null);
+  const [qr, setQr] = useState<{ picture: string; squares: number } | null>(null);
   const [canSend, setCanSend] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -56,14 +55,14 @@ export function ShareBlade({ onOpened }: { onOpened?: () => void }) {
   };
   const showQr = async () => {
     try {
-      // Fixed colors, whatever the theme: phones read these best.
-      setQr(generateQRDataUrl(await shareLink(config), { size: 256, fgColor: '#ffffff', bgColor: '#0a0a10' }));
-    } catch (error) {
-      if (error instanceof ShareLinkLoadError) sayWhy(error);
+      const [link, { qrCode }] = await Promise.all([shareLink(config), import('@/lib/qrCode')]);
+      const code = qrCode(link);
+      if (code) setQr({ picture: code.canvas.toDataURL(), squares: code.squares });
       else toast.error('This blade holds too much for a QR code. Copy the link, or save it as a file.');
+    } catch (error) {
+      sayWhy(error);
     }
   };
-  const saveQr = () => void shareLink(config).then((url) => downloadQR(url, name.replace(/\s+/g, '_')), sayWhy);
 
   return (
     <div className="space-y-3">
@@ -91,11 +90,12 @@ export function ShareBlade({ onOpened }: { onOpened?: () => void }) {
       </div>
       {qr && (
         <div className="flex flex-wrap items-center gap-3">
+          {/* Big enough that a phone can tell the squares apart. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={qr} alt="QR code of this design" className="h-40 w-40 rounded" />
+          <img src={qr.picture} alt="QR code of this design" style={{ width: Math.max(200, qr.squares * 3), imageRendering: 'pixelated' }} className="max-w-full rounded" />
           <div className="max-w-[220px] space-y-2">
             <p className="text-ui-sm text-text-secondary">Scan it with a phone to open the blade there.</p>
-            <button type="button" className={BUTTON} onClick={saveQr}>Save the picture</button>
+            <a className={`${BUTTON} inline-flex items-center`} href={qr.picture} download={`${name.replace(/\s+/g, '_')}.png`}>Save the picture</a>
           </div>
         </div>
       )}

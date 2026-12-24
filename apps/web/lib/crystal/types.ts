@@ -32,27 +32,27 @@ export const CRYSTAL_FORMS: Record<CrystalFormId, CrystalForm> = {
   natural: {
     id: 'natural',
     name: 'Natural',
-    description: 'Irregular hexagonal prism, rough-cut. Most Jedi blades.',
+    description: 'Rough and six-sided. Most blades have this one.',
   },
   bled: {
     id: 'bled',
     name: 'Bled',
-    description: 'Hex prism with red veins and asymmetric twist. Sith.',
+    description: 'Twisted, with red veins. For blades that are mostly red.',
   },
   cracked: {
     id: 'cracked',
     name: 'Cracked',
-    description: 'Fractured prism with exposed raw energy. Unstable blades.',
+    description: 'Broken open, with the light coming out. For unstable blades.',
   },
   'obsidian-bipyramid': {
     id: 'obsidian-bipyramid',
     name: 'Obsidian Bipyramid',
-    description: 'Double-pyramid, black with white modules. Darksaber.',
+    description: 'Black, with a point at both ends. For the darksaber.',
   },
   paired: {
     id: 'paired',
     name: 'Paired',
-    description: 'Two prisms side-by-side. Dual-blade / saberstaff.',
+    description: 'Two crystals side by side. For a saber with two blades.',
   },
 };
 

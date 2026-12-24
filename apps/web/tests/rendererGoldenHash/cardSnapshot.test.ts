@@ -3,30 +3,12 @@
 // Pins the rendered-canvas output of individual card drawers across
 // layout × theme combinations. Catches drift in:
 //
-//   • drawBackdrop's grid-dot lattice, blueprint details, corner
-//     brackets, edge vignette, and scanlines.
+//   • drawBackdrop's colors (each theme and blade color its own).
 //   • drawBlade's use of `BladeLight`, theme-aware composite mode, and engine → LED
-//     buffer capture path.
+//     buffer capture path. Hashed pixel for pixel: it is all arithmetic.
 //
-// What this DOES NOT cover (text-heavy drawers):
-//
-//   • drawHeader, drawMetadata, drawFooter — all use Orbitron /
-//     JetBrains Mono text rendering, which diverges between macOS
-//     (Core Text) and Linux CI (FreeType + Pango). Even coarse
-//     hashing is too granular to mask font-glyph rasterization
-//     drift. See PR #147 drop notes for background.
-//   • drawHilt — uses SVG → Image → drawImage which needs DOM.
-//   • drawQr — uses qrSurface module + external qrcode dep.
-//
-// === Strategy ===
-// drawBackdrop: uses `hashCanvasCoarse` because it contains one small
-// text element (the "◢ CLASSIFIED: BLADE-A" archive stamp) whose
-// rendering diverges across platforms. The coarse 4×4 tile + 16-level
-// quantization absorbs that variance.
-//
-// drawBlade: uses `hashCanvas` (full fidelity) because it's entirely
-// pixel-aligned math — capsule rasterizer + bloom mip-chain with no
-// text or font rendering involved.
+// The words, the hilt and the square code aren't hashed: macOS and Linux
+// draw letters differently, and the hilt needs a browser.
 //
 // === When a hash mismatch fires ===
 // Same procedure as bladeRenderer.test.ts:
@@ -54,6 +36,7 @@ import type {
 } from '@/lib/sharePack/card/cardTypes';
 import { saberTopology, type BladeConfig } from '@kyberstation/engine';
 import { cardSaber } from '@/lib/sharePack/card/cardSaber';
+import { cardLines } from '@/lib/sharePack/card/drawWords';
 import { ledBufferFrom } from '@/lib/blade/ledBuffer';
 import { useBladeStore } from '@/stores/bladeStore';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
@@ -114,22 +97,13 @@ function buildCardContext(
   // from the OffscreenCanvasRenderingContext2D branch of the Ctx union.
   // The cast is safe — drawers only call standard 2D context methods.
   const ctx = canvas.getContext('2d')! as unknown as import('@/lib/sharePack/card/cardTypes').Ctx;
-  const options: CardSnapshotOptions = {
-    config,
-    glyph: 'test-glyph-abc123',
-  };
-  // Dummy QR canvas — drawBackdrop and drawBlade don't use it.
-  const qrCanvas = createTestCanvas(168, 168) as unknown as HTMLCanvasElement;
-  return { ctx, options, layout, theme, qrCanvas };
+  const options: CardSnapshotOptions = { config };
+  return { ctx, options, layout, theme };
 }
 
 // ─── drawBackdrop golden-hash ──────────────────────────────────────
 //
-// Tests 5 themes × the DEFAULT_LAYOUT. Uses coarse hashing because
-// the archive stamp renders font glyphs that diverge cross-platform
-// (Cairo Core Text on macOS vs FreeType+Pango on Linux CI).
-// Instead of snapshot-matching platform-specific hashes, we verify
-// structural invariants: canvas is painted, each theme is unique.
+// 5 themes on the wide card: each is painted, and each looks different.
 
 describe('drawBackdrop golden-hash', () => {
   const themes: [string, CardTheme][] = [
@@ -329,9 +303,8 @@ describe('card-snapshot FNV drift sentinel', () => {
 // but they catch regressions like a layout missing a field.
 
 describe('card catalog sanity', () => {
-  it('LAYOUT_CATALOG has at least 4 entries', () => {
-    const ids = Object.keys(LAYOUT_CATALOG);
-    expect(ids.length).toBeGreaterThanOrEqual(4);
+  it('offers a wide, a square and a tall card', () => {
+    expect(Object.keys(LAYOUT_CATALOG)).toEqual(['default', 'instagram', 'story']);
   });
 
   it('THEME_CATALOG has exactly 5 entries', () => {
@@ -343,8 +316,8 @@ describe('card catalog sanity', () => {
     for (const [id, layout] of Object.entries(LAYOUT_CATALOG)) {
       expect(layout.width).toBeGreaterThan(0);
       expect(layout.height).toBeGreaterThan(0);
-      expect(layout.headerH).toBeGreaterThan(0);
-      expect(layout.footerH).toBeGreaterThan(0);
+      expect(layout.width - layout.left * 2 - layout.codeSize - 32, 'room for words beside the code').toBeGreaterThan(550);
+      expect(layout.heroY + layout.heroH, 'the saber ends above the name').toBeLessThan(layout.nameY - layout.nameSize);
       expect(layout.id).toBe(id);
       const end = layout.saberOrientation === 'vertical' ? layout.height : layout.width;
       expect(layout.saberFrom).toBeGreaterThan(0);
@@ -354,7 +327,7 @@ describe('card catalog sanity', () => {
   });
 
   describe('the saber on the card', () => {
-    const card = (layout: CardLayout, ledCount = 144) => ({ layout, options: { config: { ...OBI_WAN_BLUE, ledCount }, glyph: 'x' } });
+    const card = (layout: CardLayout, ledCount = 144) => ({ layout, options: { config: { ...OBI_WAN_BLUE, ledCount } } });
     afterEach(() => useBladeStore.getState().setTopology(saberTopology('single', { mainLeds: 144 })));
 
     it.each(Object.values(LAYOUT_CATALOG).flatMap((l) => (['single', 'staff', 'crossguard'] as const).map((shape) => [l.id, shape, l] as const)))(
@@ -381,48 +354,27 @@ describe('card catalog sanity', () => {
     });
   });
 
-  it('every theme fills all CardTheme tokens', () => {
-    const requiredKeys: (keyof CardTheme)[] = [
-      'id',
-      'backdropBladeWash',
-      'backdropMid',
-      'backdropOuter',
-      'backdropEdge',
-      'scanlineColor',
-      'scanlineAlpha',
-      'gridColor',
-      'gridAlpha',
-      'hudBracketColor',
-      'watermarkColor',
-      'archiveStampBg',
-      'archiveStampText',
-      'vignetteColor',
-      'bladeComposite',
-      'headerBand',
-      'headerText',
-      'headerAccent',
-      'headerSeparator',
-      'metadataTitle',
-      'metadataSpec',
-      'metadataGlyphLabel',
-      'metadataGlyphText',
-      'chipBg',
-      'chipText',
-      'chipBorder',
-      'chipGlyph',
-      'qrBg',
-      'qrLabelText',
-      'qrPanelBorder',
-      'footerBand',
-      'footerText',
-      'footerSeparator',
-    ];
-    for (const [id, theme] of Object.entries(THEME_CATALOG)) {
-      for (const key of requiredKeys) {
-        expect(theme[key]).toBeDefined();
+  it('every theme can be read: 4.5 to 1 on each of its background colors', () => {
+    const light = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    for (const theme of Object.values(THEME_CATALOG)) {
+      for (const ground of [theme.backdropMid, theme.backdropOuter, theme.backdropEdge]) {
+        for (const words of [theme.name, theme.text, theme.quiet]) {
+          const [a, b] = [light(ground), light(words)].sort((x, y) => y - x);
+          expect((a! + 0.05) / (b! + 0.05), `${theme.id}: ${words} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+        }
       }
-      expect(theme.id).toBe(id);
     }
+  });
+
+  it('says the style, ignition and retraction by the names the app uses', () => {
+    expect(cardLines({ config: { ...OBI_WAN_BLUE, ignition: 'scroll', ignitionMs: 700 } })).toEqual([
+      'Stable, 144 LEDs',
+      'On: Scroll, 0.7 s',
+      'Off: Standard, 0.5 s',
+    ]);
   });
 });
 

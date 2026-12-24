@@ -140,6 +140,10 @@ export default function FirstBladePage() {
           the same. <strong>Save as file</strong> and <strong>QR code</strong> are there too.
         </p>
         <p>
+          To post your blade, choose <strong>Picture or GIF</strong> at the top of that window. You pick what moves, the
+          shape and the background. A phone that scans the square code on the picture opens the blade.
+        </p>
+        <p>
           Did someone send you a blade? A link opens by itself. For a file, press <strong>Share</strong>, then{' '}
           <strong>Open a file</strong>. Press <strong>Save</strong> to keep it in My blades, or <strong>Undo</strong> to
           go back to your own.

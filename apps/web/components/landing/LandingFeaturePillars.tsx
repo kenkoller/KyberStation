@@ -77,7 +77,7 @@ const PILLARS: PillarProps[] = [
     icon: 'picture',
     title: 'Links and Pictures',
     description:
-      'Share a blade as a link that holds the whole design. Or as a picture or an animated GIF: that part is still rough, and you turn it on in the settings.',
+      'Share a blade as a link that holds the whole design, as a picture with a code to scan, or as a moving GIF.',
   },
 ];
 

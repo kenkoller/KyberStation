@@ -13,7 +13,7 @@ export function cardSaber({ layout, options }: Pick<CardContext, 'layout' | 'opt
   // An upright saber is a lying one, turned with `layDown`.
   const [width, height] = upright ? [layout.height, layout.width] : [layout.width, layout.height];
   const [from, to] = upright ? [layout.height - layout.saberTo, layout.height - layout.saberFrom] : [layout.saberFrom, layout.saberTo];
-  const room = upright ? layout.width : layout.heroH;
+  const room = upright ? layout.width - 2 * layout.left : layout.heroH;
 
   const long = saber.behind + saber.inches;
   const reach = Math.max(1, ...saber.blades.map((b) => (b.heading === 'up' || b.heading === 'down' ? Math.abs(b.y) + b.length : 0)));

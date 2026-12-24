@@ -79,7 +79,7 @@ const GROUPS: GroupDef[] = [
       { id: 'gesture-controls', label: 'Buttons & Gestures' },
       { id: 'audio',            label: 'Audio' },
       { id: 'output',           label: 'Export' },
-      { id: 'my-crystal',       label: 'Saber Card / Crystal', crystalGated: true },
+      { id: 'my-crystal',       label: 'Kyber Crystal', crystalGated: true },
     ],
   },
 ];
@@ -171,7 +171,7 @@ export function Sidebar({ className, style }: SidebarProps) {
                           className={[
                             'w-full text-left pl-6 pr-3 py-1 text-ui-xs transition-colors',
                             active
-                              ? 'text-accent bg-accent-dim/30 border-l-2 border-accent'
+                              ? 'text-accent bg-accent-dim border-l-2 border-accent'
                               : 'text-text-secondary hover:text-text-primary hover:bg-bg-deep/30 border-l-2 border-transparent',
                           ].join(' ')}
                         >

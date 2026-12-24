@@ -4,14 +4,14 @@ exports[`card-snapshot FNV drift sentinel > hashCanvas on a solid-fill 10×10 is
 
 exports[`card-snapshot FNV drift sentinel > hashCanvasCoarse on a solid-fill 10×10 is stable 1`] = `"2109d845"`;
 
-exports[`drawBlade golden-hash > obi-wan-blue × default theme 1`] = `"f1a476c1"`;
+exports[`drawBlade golden-hash > obi-wan-blue × default theme 1`] = `"2e8c4177"`;
 
-exports[`drawBlade golden-hash > obi-wan-blue × light theme 1`] = `"f1a476c1"`;
+exports[`drawBlade golden-hash > obi-wan-blue × light theme 1`] = `"2e8c4177"`;
 
-exports[`drawBlade golden-hash > vader-red × default theme 1`] = `"06a07b29"`;
+exports[`drawBlade golden-hash > vader-red × default theme 1`] = `"95166713"`;
 
-exports[`drawBlade golden-hash > vader-red × light theme 1`] = `"06a07b29"`;
+exports[`drawBlade golden-hash > vader-red × light theme 1`] = `"95166713"`;
 
-exports[`drawBlade golden-hash > yoda-green × default theme 1`] = `"37b5a359"`;
+exports[`drawBlade golden-hash > yoda-green × default theme 1`] = `"880df97a"`;
 
-exports[`drawBlade golden-hash > yoda-green × light theme 1`] = `"37b5a359"`;
+exports[`drawBlade golden-hash > yoda-green × light theme 1`] = `"880df97a"`;

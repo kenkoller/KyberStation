@@ -108,8 +108,8 @@ export const SECTION_HELP: Record<SectionId, SectionHelp> = {
     guide: '/docs/on-your-saber#card-or-firmware',
   },
   'my-crystal': {
-    label: 'My Crystal',
-    about: 'Your design as a crystal, and a picture of your blade to share.',
+    label: 'Kyber Crystal',
+    about: 'Your design as a kyber crystal in 3D.',
     guide: '/docs/first-blade#share',
   },
 };

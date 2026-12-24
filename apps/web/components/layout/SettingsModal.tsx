@@ -283,7 +283,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           {/* Variant picker — which Aurebesh font-face to render. Always
               available (even when mode === 'off') so the user's preferred
               variant is also picked up by decorative .sw-aurebesh elements. */}
-          <div className="pt-3 border-t border-border-subtle/40">
+          <div className="pt-3 border-t border-border-subtle">
             <label
               htmlFor="aurebesh-variant"
               className="block text-ui-xs text-text-muted mb-1.5"
@@ -451,7 +451,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 className={[
                   'flex-1 px-3 py-2 rounded border text-ui-sm font-mono font-medium transition-colors',
                   timeScale === speed
-                    ? 'border-accent/60 text-accent bg-accent-dim/30'
+                    ? 'border-accent/60 text-accent bg-accent-dim'
                     : 'border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light',
                 ].join(' ')}
               >
@@ -507,7 +507,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             className={`px-3 py-2.5 rounded border transition-colors ${
               effectAutoRelease.enabled
                 ? 'border-border-light bg-bg-deep/50'
-                : 'border-border-subtle/50 bg-bg-deep/30 opacity-60'
+                : 'border-border-subtle bg-bg-deep/30 opacity-60'
             }`}
           >
             <div className="flex items-center justify-between gap-3">
@@ -631,7 +631,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
   // 2026-04-29: Experimental section — opt-in toggles for preview-quality
   // panels we're not ready to surface for everyone yet. First entry is
-  // the Three.js Kyber Crystal / Saber Card panel.
+  // the Three.js Kyber Crystal page.
   const renderExperimental = (): ReactNode => (
     <section className="py-4">
       <SectionToggle
@@ -645,7 +645,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <div>
               <p className="text-ui-sm text-text-secondary">Show the crystal page</p>
               <p className="text-ui-xs text-text-muted">
-                Adds a page under Your saber with your design as a kyber crystal in 3D, and as a picture to share. Still rough.
+                Adds a page under Your saber with your design as a kyber crystal in 3D. Still rough.
               </p>
             </div>
             <ToggleSwitch
@@ -751,8 +751,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   className={[
                     'px-4 py-2 rounded-lg text-ui-xs border transition-colors',
                     active
-                      ? 'text-accent bg-accent-dim/30 border-accent-border/60'
-                      : 'text-text-muted hover:text-text-secondary border-border-subtle/60 hover:border-border-light',
+                      ? 'text-accent bg-accent-dim border-accent-border'
+                      : 'text-text-muted hover:text-text-secondary border-border-subtle hover:border-border-light',
                   ].join(' ')}
                 >
                   {tab.label}

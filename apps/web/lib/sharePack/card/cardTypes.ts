@@ -1,184 +1,62 @@
-// ─── Share Card — Shared Types ───
-//
-// Every drawer module imports from here. Agents working on individual
-// drawers should NOT modify this file — if you need a new token, add
-// it as a local export at the top of your drawer module and we'll
-// factor it out during integration.
-
 import type { BladeConfig } from '@kyberstation/engine';
-
-// ─── Canvas 2D context (works for both HTMLCanvasElement and OffscreenCanvas) ───
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
-// ─── Public options (passed to renderCardSnapshot) ───
-
 export interface CardSnapshotOptions {
   config: BladeConfig;
-  /** Glyph string for the QR embedded in the corner. */
-  glyph: string;
-  /** Optional public crystal name printed in the metadata. */
-  crystalName?: string;
-  /** Optional preset name printed as the hero title. */
+  /** What the blade is called. Without it, the design's own name. */
   presetName?: string;
-  /** Layout preset — defaults to DEFAULT_LAYOUT (1200×675 landscape). */
+  /** A QR code that opens the design, no larger than the layout's `codeSize`. */
+  code?: HTMLCanvasElement;
   layout?: CardLayout;
-  /** Theme preset — defaults to DEFAULT_THEME (dark deep-space). */
   theme?: CardTheme;
-  /** Output width override (scales the layout). */
+  /** Size of the picture, where it should differ from the layout's. */
   width?: number;
-  /** Output height override. */
   height?: number;
 }
 
-// ─── Layout — positions and sizes in logical card coordinates ───
-
-export type SaberOrientation = 'horizontal' | 'vertical';
-
+/** Where everything goes, in pixels of the card at its own size. */
 export interface CardLayout {
   id: string;
-
-  /** Logical canvas width (may be scaled for output). */
   width: number;
-  /** Logical canvas height. */
   height: number;
-
-  /** Top header band height. */
-  headerH: number;
-  /** Bottom footer band height. */
-  footerH: number;
-
-  /** Hero area (saber) top Y. */
+  /** The left edge of all words, and the line the app's name stands on. */
+  left: number;
+  top: number;
+  /** The room for the saber, side blades included. */
   heroY: number;
-  /** Hero area height. */
   heroH: number;
-
   /** The saber lies between these: left and right, or top and bottom when it stands. */
   saberFrom: number;
   saberTo: number;
-
-  /** QR panel size (square). */
-  qrSize: number;
-  /** QR panel top-left X. */
-  qrX: number;
-  /** QR panel top-left Y. */
-  qrY: number;
-  /** Gap between QR and its "SCAN" label. */
-  qrLabelGap: number;
-
-  /** Metadata column left X. */
-  metadataLeftX: number;
-  /** Metadata title baseline Y. */
-  metadataTopY: number;
-  /** Metadata column max width (used for truncation). */
-  metadataMaxWidth: number;
-
-  /** Defaults to 'horizontal'. A standing saber has its tip at the top. */
-  saberOrientation?: SaberOrientation;
+  /** The blade's name: the line it stands on, and its size. The rest follows from it. */
+  nameY: number;
+  nameSize: number;
+  /** The most room for the QR code, bottom right. */
+  codeSize: number;
+  /** Lying when left out. A standing saber has its tip at the top. */
+  saberOrientation?: 'horizontal' | 'vertical';
 }
-
-// ─── Theme — color palette tokens ───
-//
-// Drawers reference these tokens by name. Agent E will add LIGHT_THEME,
-// IMPERIAL_THEME, JEDI_THEME, SPACE_THEME later — each should fill in
-// every token so drawers never have to null-check.
 
 export interface CardTheme {
   id: string;
-
-  // ─── Backdrop ───
-  /** Opacity of the blade-color inner wash on the backdrop radial. */
+  /** How much of the blade's color is behind it, 0 to 1. */
   backdropBladeWash: number;
   backdropMid: string;
   backdropOuter: string;
   backdropEdge: string;
-  scanlineColor: string;
-  scanlineAlpha: number;
-
-  // ─── HUD chrome (drawn in drawBackdrop) ───
-  gridColor: string;
-  gridAlpha: number;
-  hudBracketColor: string;
-  watermarkColor: string;
-  archiveStampBg: string;
-  archiveStampText: string;
-  /** Edge-vignette gradient outer color. Default themes use translucent
-   *  black for darkening corners; light themes can use translucent white
-   *  or warm cream for a paper-grain feel. */
-  vignetteColor: string;
-
-  // ─── Hilt ───
-  /** Accent color override applied to the SVG hilt assembly. Default
-   *  themes use a neutral chrome silver; faction themes can override
-   *  (warm gold for Jedi parchment, crimson for Imperial, etc.). */
-
-  // ─── Blade ───
-  /**
-   * Compositing mode used when the blade renderer paints its bloom
-   * mips + body capsule onto the card. Dark themes use `'lighter'`
-   * (additive a + b) for a saturated halo against deep-space chrome.
-   * Light themes that paint over a near-white backdrop must use
-   * `'source-over'` (the default canvas op) — additive blending on a
-   * paper-white field over-brightens to pure white and the blade
-   * loses its color identity. `'screen'` (1 − (1−a)(1−b)) is also
-   * valid for "soft additive" treatments. Each theme declares its
-   * own preference here so `drawBlade` doesn't special-case theme
-   * ids.
-   */
+  /** How the blade's light lands on the card. */
   bladeComposite: GlobalCompositeOperation;
-
-  // ─── Header ───
-  headerBand: string;
-  headerText: string;
-  headerAccent: string;
-  headerSeparator: string;
-
-  // ─── Metadata ───
-  metadataTitle: string;
-  metadataSpec: string;
-  metadataGlyphLabel: string;
-  metadataGlyphText: string;
-
-  // ─── Chips (drawn alongside metadata) ───
-  chipBg: string;
-  chipText: string;
-  chipBorder: string;
-  /** Faction glyph fill when a chip has a glyph marker. */
-  chipGlyph: string;
-
-  // ─── QR panel ───
-  qrBg: string;
-  qrLabelText: string;
-  qrPanelBorder: string;
-
-  // ─── Footer ───
-  footerBand: string;
-  footerText: string;
-  footerSeparator: string;
+  /** The blade's name, its settings, and whose card it is. */
+  name: string;
+  text: string;
+  quiet: string;
 }
 
-// ─── CardContext — passed to every drawer ───
-
+/** What every part of the card is drawn from. */
 export interface CardContext {
   ctx: Ctx;
   options: CardSnapshotOptions;
   layout: CardLayout;
   theme: CardTheme;
-  /** Pre-rendered QR raster (drawQr composites it onto the card). */
-  qrCanvas: HTMLCanvasElement;
-}
-
-// ─── Chip — pill used in the metadata strip ───
-
-export interface Chip {
-  /** Label text (e.g. "Natural", "Jedi", "144 LEDs"). */
-  label: string;
-  /** Optional unicode glyph prefix (e.g. "☉", "✦", "◆"). */
-  glyph?: string;
-  /**
-   * Optional override for border/glyph color. Use for strong semantic
-   * markers (faction Jedi = jade, Sith = crimson, etc.). Falls back to
-   * `theme.chipBorder` / `theme.chipGlyph`.
-   */
-  accent?: string;
 }

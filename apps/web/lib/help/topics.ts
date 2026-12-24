@@ -214,7 +214,13 @@ const HELP_TOPICS = {
   'font-folder': { name: 'Choose a font folder', text: 'Opens a sound font from your computer, such as a folder of your SD card. You then hear its own sounds with your blade. Nothing is uploaded.' },
   'export-other': { name: 'Other ways', text: 'More ways to get your design out: SD card files, the code to read or paste, and what it costs in memory. The one above is what we suggest for your saber.' },
   'crystal-picture': { text: 'Saves a picture of the crystal in the color of your blade.' },
-  'crystal-card': { text: 'Saves a picture of your blade with its name and settings, to post or send.' },
+  'share-as-link': { text: 'A link, a code to scan or a file. Whoever gets it can open and change the whole design.' },
+  'share-as-picture': { text: 'Your blade with its name and settings as a picture or a moving GIF, to post or send. The code on it opens the design.' },
+  'share-picture-moves': { text: 'A picture stands still. A GIF shows the blade lit, turning on and off, or playing an effect.' },
+  'share-picture-shape': { text: 'Wide suits most posts, square suits a feed, and tall fills a phone.' },
+  'share-picture-background': { text: 'The colors around your blade. The blade keeps its own.' },
+  'share-picture-save': { text: 'Saves exactly what you see above to your downloads.' },
+  'share-picture-send': { text: 'Hands the picture to another app on this device, such as your messages.' },
   'crystal-code': { text: 'Copies the code of your design. It is the part of a share link that holds the blade.' },
 } satisfies Record<string, HelpTopic>;
 

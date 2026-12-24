@@ -211,12 +211,12 @@ AlphaL<
     icon: 'picture',
     title: 'Pictures to Share',
     intro:
-      'A card with your blade on it, or an animated GIF. This part is still rough and normally off: turn it on under Experimental in the settings of the Advanced editor.',
+      'Your saber with its name and settings, as a picture or a moving GIF. Press Share in the editor, then Picture or GIF.',
     bullets: [
-      'Themes: Deep Space, Imperial, Jedi, Light, Pure Black',
-      'Layouts: Default, OG (Twitter), Instagram square, Story portrait',
-      'GIFs of the blade at rest, turning on and off, or taking a hit',
-      'A QR code in the corner opens the design',
+      'Wide, square, or tall for stories',
+      'Five backgrounds, dark and light',
+      'GIFs of the blade lit, turning on and off, swinging, blocking a shot or stabbing',
+      'A QR code on the picture opens the design on a phone',
     ],
   },
   {
@@ -241,7 +241,7 @@ AlphaL<
     bullets: [
       'Presets, sabers and settings are kept by your browser',
       'If the connection drops, what is already open keeps working',
-      'Export anytime: ProffieOS code, config.h, share-card PNG, GIF, ZIP',
+      'Export anytime: ProffieOS code, config.h, pictures, GIFs, ZIP',
     ],
   },
 ];
