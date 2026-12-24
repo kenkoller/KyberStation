@@ -14,8 +14,10 @@ import { useModalDialog } from '@/hooks/useModalDialog';
 import { inferBladeInches } from '@/lib/bladeRenderMetrics';
 import {
   BLADE_LENGTHS as CANONICAL_BLADE_LENGTHS,
+  bladeLedNote,
   type BladeLengthOption as CanonicalBladeLengthOption,
 } from '@/lib/bladeLengths';
+import { usualBladeLeds } from '@/lib/bladeLeds';
 import { boardClash, type BoardClash } from '@/lib/boardMatch';
 import { StatusSignal, type StatusVariant } from '@/components/shared/StatusSignal';
 import type { BladeConfig } from '@kyberstation/engine';
@@ -100,35 +102,35 @@ export const BOARDS: BoardOption[] = [
     label: 'CFX',
     storeValue: 'CFX',
     compatibility: 'reference',
-    tagline: 'Editor + design reference. Configure your CFX via Plecter Studio.',
+    tagline: 'Design here as a reference, then set your CFX up with its own app.',
   },
   {
     id: 'gh-v4',
     label: 'GH V4',
     storeValue: 'GH V4',
     compatibility: 'reference',
-    tagline: 'Editor + design reference. Configure via your vendor companion app.',
+    tagline: 'Design here as a reference, then use the app of your saber\'s maker.',
   },
   {
     id: 'gh-v3',
     label: 'GH V3',
     storeValue: 'GH V3',
     compatibility: 'reference',
-    tagline: 'Editor + design reference. Configure via your vendor companion app.',
+    tagline: 'Design here as a reference, then use the app of your saber\'s maker.',
   },
   {
     id: 'xenopixel-v3',
     label: 'Xenopixel V3',
     storeValue: 'Xenopixel V3',
     compatibility: 'reference',
-    tagline: 'Editor + design reference. Xenopixel uses preloaded effect files.',
+    tagline: 'Design here as a reference. Xenopixel plays its own preloaded effects.',
   },
   {
     id: 'xenopixel-v2',
     label: 'Xenopixel V2',
     storeValue: 'Xenopixel V2',
     compatibility: 'reference',
-    tagline: 'Editor + design reference. Xenopixel uses preloaded effect files.',
+    tagline: 'Design here as a reference. Xenopixel plays its own preloaded effects.',
   },
 ];
 
@@ -140,17 +142,17 @@ const COMPAT_META: Record<
   verified: {
     variant: 'success',
     label: 'VERIFIED',
-    description: 'Hardware-validated — known working',
+    description: 'Seen working on this board',
   },
   untested: {
     variant: 'warning',
     label: 'UNTESTED',
-    description: 'Code ready, hardware testing pending',
+    description: 'The code is ready, nobody has tried it on this board',
   },
   reference: {
     variant: 'error',
     label: 'REFERENCE',
-    description: 'Editor + reference only — flash unsupported',
+    description: 'For looking only: nothing here goes on this board',
   },
 };
 
@@ -277,7 +279,7 @@ export const VIBES: VibeOption[] = [
   {
     id: 'mystical',
     label: 'Mystical',
-    desc: 'Slow centre-out ignition. Dramatic, deliberate.',
+    desc: 'Slow, from the middle out. Dramatic, deliberate.',
     shimmer: 0.15,
     ignitionMs: 600,
     retractionMs: 1200,
@@ -361,10 +363,15 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
       ? { r: 255, g: 255, b: 255 }
       : { r: 255, g: 200, b: 80 };
 
+    // The same length as before keeps its own number: a 128 LED blade is a 36" one too.
+    const ledCount = inferBladeInches(currentConfig.ledCount) === bladeLength.inches
+      ? currentConfig.ledCount
+      : bladeLength.ledCount;
+
     const next: BladeConfig = {
       ...currentConfig,
       name: 'Wizard Saber',
-      ...(applyHardware ? { ledCount: bladeLength.ledCount } : {}),
+      ...(applyHardware ? { ledCount } : {}),
       baseColor: color,
       clashColor,
       lockupColor: { r: 255, g: 200, b: 80 },
@@ -382,7 +389,13 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
       const board = BOARDS.find((b) => b.id === boardId);
       if (board) {
         if (activeProfile) {
-          updateProfileFn(activeProfile.id, { boardType: board.storeValue });
+          updateProfileFn(activeProfile.id, {
+            boardType: board.storeValue,
+            // As on the Hardware page: with a chassis, its config.h follows the blade you own.
+            ...(ledCount !== currentConfig.ledCount && usualBladeLeds(activeProfile) !== undefined
+              ? { bladeLeds: ledCount }
+              : {}),
+          });
         } else {
           createProfileFn('My Saber', '', board.storeValue);
         }
@@ -435,12 +448,12 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
             <p id="saber-wizard-step-label" className="text-ui-xs text-text-muted">
               Step {step} of 4 ·{' '}
               {step === 1
-                ? 'Hardware'
+                ? 'Your saber'
                 : step === 2
-                ? 'Archetype'
+                ? 'Kind'
                 : step === 3
-                ? 'Colour'
-                : 'Vibe'}
+                ? 'Color'
+                : 'Mood'}
             </p>
           </div>
           <button
@@ -580,9 +593,9 @@ function Step1Hardware({
   return (
     <div className="space-y-5">
       <p className="text-ui-sm text-text-muted">
-        Tell us about your saber so the editor matches your hardware. Already
-        set up? Pick &ldquo;Skip for now&rdquo; — you can change this later in
-        Profile + Code panels.
+        Your blade and board, so the preview and the files fit your saber. Not
+        sure? Pick &ldquo;Skip for now&rdquo;. You can change both later under
+        Setup, in Saber Profiles and Hardware.
       </p>
 
       {/* Blade length */}
@@ -601,7 +614,7 @@ function Step1Hardware({
                 key={b.inches}
                 onClick={() => onBladeLength(b)}
                 aria-pressed={isSelected}
-                aria-label={`${b.label} blade — ${b.ledCount} LEDs`}
+                aria-label={`${b.label} blade, ${b.ledCount} LEDs`}
                 {...(isSelected ? { 'data-autofocus': true } : {})}
                 className={`touch-target px-2 py-2 rounded-panel border text-ui-sm font-mono transition-colors ${
                   isSelected
@@ -614,6 +627,7 @@ function Step1Hardware({
             );
           })}
         </div>
+        <p className="mt-2 text-ui-xs text-text-muted">{bladeLedNote(bladeLength.inches)}</p>
       </div>
 
       {/* Board */}
@@ -621,9 +635,9 @@ function Step1Hardware({
         <div className="flex items-baseline justify-between mb-2">
           <h3 className="text-ui-sm font-semibold text-text-primary">Board</h3>
           <div className="flex items-center gap-3 text-ui-xs">
-            <StatusSignal variant="success" label="Verified — hardware-validated" compact />
-            <StatusSignal variant="warning" label="Untested — community testing pending" compact />
-            <StatusSignal variant="error" label="Reference only — flash unsupported" compact />
+            <StatusSignal variant="success" label="Verified: seen working on this board" compact />
+            <StatusSignal variant="warning" label="Untested: nobody has tried it on this board" compact />
+            <StatusSignal variant="error" label="Reference: for looking only" compact />
           </div>
         </div>
         <div className="grid grid-cols-1 tablet:grid-cols-2 gap-2">
@@ -670,8 +684,8 @@ function Step2Archetype({
   return (
     <div className="space-y-2">
       <p className="text-ui-sm text-text-muted mb-3">
-        Pick the identity of your saber. This sets sensible defaults for colour
-        and style — you can fine-tune everything afterward.
+        Pick what kind of saber it is. That chooses a color and a blade style
+        to start from. You can change everything afterward.
       </p>
       <div className="grid grid-cols-1 tablet:grid-cols-2 gap-2">
         {ARCHETYPES.map((a, idx) => (
@@ -717,8 +731,8 @@ function Step3Color({
   return (
     <div className="space-y-2">
       <p className="text-ui-sm text-text-muted mb-3">
-        Pick a crystal colour. These are canon shades — you can tune them later
-        in the Colour panel.
+        Pick a crystal color. These are the shades from the films and shows.
+        You can adjust them later under Color.
       </p>
       <div className="grid grid-cols-2 tablet:grid-cols-3 gap-2">
         {swatches.map((s) => {
@@ -732,7 +746,7 @@ function Step3Color({
               key={s.id}
               onClick={() => onSelect(s.color)}
               aria-pressed={!!isSelected}
-              aria-label={`${s.label} — rgb(${s.color.r}, ${s.color.g}, ${s.color.b})`}
+              aria-label={s.label}
               className={`flex items-center gap-2 p-2 rounded-panel border transition-colors ${
                 isSelected
                   ? 'bg-accent-dim border-accent'
@@ -771,8 +785,8 @@ function Step4Vibe({
   return (
     <div className="space-y-2">
       <p className="text-ui-sm text-text-muted mb-3">
-        Pick a vibe. This applies ignition style, timing, and shimmer — the
-        feel of the saber.
+        Pick a mood. It sets how the blade lights up, how fast, and how much
+        it shimmers.
       </p>
       <div className="grid grid-cols-1 tablet:grid-cols-2 gap-2">
         {VIBES.map((v) => (
@@ -780,7 +794,7 @@ function Step4Vibe({
             key={v.id}
             onClick={() => onSelect(v)}
             aria-pressed={selected?.id === v.id}
-            aria-label={`${v.label} — ${v.desc}`}
+            aria-label={`${v.label}: ${v.desc}`}
             className={`text-left p-3 rounded-panel border transition-colors ${
               selected?.id === v.id
                 ? 'bg-accent-dim border-accent text-accent'
