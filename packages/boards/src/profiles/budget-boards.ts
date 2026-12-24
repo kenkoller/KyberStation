@@ -371,7 +371,7 @@ const VERSO_STYLES: BoardProfile['supportedStyles'] = [
 export const VERSO: BoardProfile = {
   id: 'verso',
   name: 'Verso',
-  manufacturer: 'Sabertrio',
+  manufacturer: 'KR Sabers',
   versions: ['1.0'],
   capabilities: {
     neopixelSupport: true,
@@ -383,9 +383,9 @@ export const VERSO: BoardProfile = {
     multiBladeSupport: false,
     oledSupport: false,
     gestureControl: true,
-    colorProfiles: 20,
+    colorProfiles: 16,
     soundFontFormat: 'generic',
-    maxPresets: 20,
+    maxPresets: 16,
     tier: 2,
     customIgnition: false,
     customRetraction: false,
@@ -405,7 +405,7 @@ export const VERSO: BoardProfile = {
     layerCompositing: false,
     transitionCustomization: false,
   },
-  configFormat: 'txt-multifile',
+  configFormat: 'ini-txt',
   supportedEffects: VERSO_EFFECTS,
   supportedStyles: VERSO_STYLES,
   ledConfig: {

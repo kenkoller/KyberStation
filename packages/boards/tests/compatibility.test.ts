@@ -526,11 +526,14 @@ describe('Board capability flags', () => {
       expect(v4.capabilities.audioReactiveStyles).toBe(true);
     });
 
-    it('V4 supports melt effect but V3 does not', () => {
-      const v3Melt = v3.supportedEffects.find((e) => e.kyberstationEffect === 'melt');
-      const v4Melt = v4.supportedEffects.find((e) => e.kyberstationEffect === 'melt');
-      expect(v3Melt!.boardEffectName).toBeNull();
-      expect(v4Melt!.boardEffectName).toBe('melt');
+    // The makers' manuals: melt mode on both, text files on the SD card, and
+    // SaberTec makes them.
+    it('both have melt, text settings files and the same maker', () => {
+      for (const board of [v3, v4]) {
+        expect(board.supportedEffects.find((e) => e.kyberstationEffect === 'melt')!.boardEffectName).toBe('melt');
+        expect(board.configFormat).toBe('txt-multifile');
+        expect(board.manufacturer).toBe('SaberTec');
+      }
     });
   });
 });

@@ -1,3 +1,9 @@
+// Only the Xenopixel tables of this package are used by the app. The profiles
+// and their scores are not shown anywhere: most of their numbers (LED limits,
+// preset counts, supported effects of the budget boards) were never checked
+// against a maker's document. Don't quote them to users. What we know is in
+// docs/HARDWARE_COMPATIBILITY.md and apps/web/lib/boardProfiles.ts.
+
 export type BoardId =
   | 'proffieboard-v2'
   | 'proffieboard-v3'
@@ -18,7 +24,7 @@ export type BoardId =
 
 export type BoardTier = 1 | 2 | 3;
 
-export type ConfigFormat = 'cpp-template' | 'ini-txt' | 'txt-multifile' | 'json' | 'none';
+export type ConfigFormat = 'cpp-template' | 'ini-txt' | 'txt-multifile' | 'none';
 export type SoundFontFormat = 'proffie' | 'cfx' | 'ghv3' | 'plecter' | 'generic';
 
 export interface BoardCapabilities {
