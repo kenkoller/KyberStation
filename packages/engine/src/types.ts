@@ -420,7 +420,8 @@ export interface Reaction {
   gradual?: boolean;
   while?: Reaction['when'];
   whileAmount?: number;
-  do: 'color' | 'dark' | 'crackle' | 'sparks' | 'flicker' | 'wave' | 'fill' | 'style';
+  do: 'color' | 'dark' | 'crackle' | 'sparks' | 'flicker' | 'wave' | 'fill' | 'style'
+    | 'crack' | 'rings' | 'shards' | 'bounce' | 'bell' | 'freeze' | 'implode' | 'drops';
   color: RGB;
   style?: string;
   place: 'all' | 'spot' | 'new';
@@ -606,6 +607,15 @@ export interface BladeConfig {
   /** The one this design holds. */
   phase?: number;
   phaseSwitch?: PhaseSwitch;
+
+  // ── Looks for the combat effects and swings ──
+  // Look ids and slider values per effect (clash, blast, stab, force, lockup,
+  // drag, melt, lightning, swing). packages/codegen/src/effectLooks.ts has the
+  // list; unset or unknown means the plain effect.
+  effectLooks?: Partial<Record<string, string>>;
+  effectLookSettings?: Partial<Record<string, Record<string, number>>>;
+  forceColor?: RGB;                 // Color of a Force look (default light blue)
+  swingLookColor?: RGB;             // Color of a swing look (default white)
 
   // ── Tip & Emitter ──
   tipColor?: RGB;                   // Different color at blade tip

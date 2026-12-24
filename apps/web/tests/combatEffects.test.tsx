@@ -1,22 +1,20 @@
 // ─── Combat-effects A/B — Phase 4 catalog + Column A + Column B tests ─
 //
 // Pins down the contract for the new combat-effects section:
-//   1. Catalog shape: 21 effects, GENERAL row id is reserved.
+//   1. Catalog shape: the 8 effects a saber has, GENERAL row id is reserved.
 //   2. Catalog ↔ keyboard-shortcut alignment: every effect with a
 //      shortcut in EFFECT_SHORTCUTS must mark the same `shortcut`
 //      letter; this drift sentinel catches the "added a shortcut but
 //      forgot the catalog" failure mode.
 //   3. Catalog ↔ engine-registry alignment: every catalog id is a
 //      valid engine EffectType (passes safe to triggerEffect).
-//   4. Column A renders all 22 rows (GENERAL + 21) in document order.
+//   4. Column A renders every row (GENERAL, 8 effects, swing).
 //   5. Column A active row picks up `selectedId` prop.
 //   6. Column B's GENERAL branch renders Preon / Dual-Mode UI and
 //      hides the per-effect Trigger button.
-//   7. Column B's effect branch renders the Trigger button and shows
-//      per-effect parameters when the effect has any.
-//   8. Column B's effect branch renders a "no parameters" hint for
-//      effects without a customization block.
-//   9. Trigger button is disabled when handlers aren't connected.
+//   7. Column B's effect branch renders the Trigger button and the looks
+//      (tests/effectLooks.test.tsx has the rest about looks).
+//   8. Trigger button is disabled when handlers aren't connected.
 //
 // Pattern: renderToStaticMarkup from react-dom/server — no jsdom
 // dependency, matches the existing apps/web tests.
@@ -24,6 +22,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
+import { EFFECT_LOOKS, LOOK_EFFECTS } from '@kyberstation/codegen';
 import { useBladeStore } from '../stores/bladeStore';
 import { useActiveEffectsStore } from '../stores/activeEffectsStore';
 import { EFFECT_SHORTCUTS } from '../lib/keyboardShortcuts';
@@ -49,11 +48,7 @@ function resetEffectsState() {
       preonColor: undefined,
       preonMs: 300,
       dualModeIgnition: false,
-      clashLocation: undefined,
-      clashIntensity: undefined,
-      blastCount: undefined,
-      blastSpread: undefined,
-      stabDepth: undefined,
+      effectLooks: undefined,
       lockupPosition: undefined,
       lockupRadius: undefined,
       blastPosition: undefined,
@@ -64,8 +59,8 @@ function resetEffectsState() {
 }
 
 describe('combat-effects catalog', () => {
-  it('contains exactly 22 entries', () => {
-    expect(COMBAT_EFFECTS.length).toBe(22);
+  it('has the effects the exported code reacts to, and no others', () => {
+    expect(COMBAT_EFFECTS.map((e) => e.id).sort()).toEqual(LOOK_EFFECTS.filter((e) => e !== 'swing').sort());
   });
 
   it('uses unique ids for every effect', () => {
@@ -123,7 +118,7 @@ describe('combat-effects catalog', () => {
 describe('CombatEffectsColumnA', () => {
   beforeEach(resetEffectsState);
 
-  it('renders all 22 rows (GENERAL + 21 effects)', () => {
+  it('renders all rows (GENERAL, the effects, swing)', () => {
     const html = renderToStaticMarkup(
       createElement(CombatEffectsColumnA, {
         selectedId: 'clash',
@@ -136,7 +131,8 @@ describe('CombatEffectsColumnA', () => {
     // Spot-check three effects from across the categories.
     expect(html).toContain('combat-effect-row-clash');
     expect(html).toContain('combat-effect-row-lockup');
-    expect(html).toContain('combat-effect-row-bifurcate');
+    expect(html).toContain('combat-effect-row-swing');
+    expect(html).not.toContain('combat-effect-row-bifurcate');
     // Every effect in the catalog has a row.
     for (const e of COMBAT_EFFECTS) {
       expect(html).toContain(`combat-effect-row-${e.id}`);
@@ -201,7 +197,7 @@ describe('CombatEffectsColumnB — GENERAL view', () => {
 describe('CombatEffectsColumnB — per-effect view', () => {
   beforeEach(resetEffectsState);
 
-  it('renders the Trigger button + Color + Parameters for clash', () => {
+  it('renders the Trigger button, the looks and the color for clash', () => {
     const html = renderToStaticMarkup(
       createElement(CombatEffectsColumnB, {
         selectedId: 'clash',
@@ -212,11 +208,8 @@ describe('CombatEffectsColumnB — per-effect view', () => {
     // Header + trigger.
     expect(html).toContain('Clash');
     expect(html).toContain('Trigger Clash');
-    // Color override + parameter sliders should mount.
     expect(html).toContain('Color');
-    expect(html).toContain('Parameters');
-    expect(html).toContain('Location');
-    expect(html).toContain('Intensity');
+    for (const look of EFFECT_LOOKS.clash) expect(html).toContain(look.about);
   });
 
   it('uses the "Hold" label for sustained effects when not held', () => {
@@ -253,20 +246,6 @@ describe('CombatEffectsColumnB — per-effect view', () => {
     expect(html).not.toContain('Release Clash');
   });
 
-  it('renders the "no parameters" hint for effects without a customization block', () => {
-    const html = renderToStaticMarkup(
-      createElement(CombatEffectsColumnB, {
-        selectedId: 'force',
-        triggerEffect: () => {},
-        releaseEffect: () => {},
-      }),
-    );
-    expect(html).toContain('Force');
-    expect(html).toContain('No tunable parameters for this effect.');
-    // Trigger button should still mount.
-    expect(html).toContain('Trigger Force');
-  });
-
   it('disables the Trigger button when handlers are absent', () => {
     const html = renderToStaticMarkup(
       createElement(CombatEffectsColumnB, {
@@ -289,7 +268,5 @@ describe('CombatEffectsColumnB — per-effect view', () => {
     );
     expect(html).toContain('Position');
     expect(html).toContain('Radius');
-    expect(html).toContain('Count'); // params slider
-    expect(html).toContain('Spread'); // params slider
   });
 });

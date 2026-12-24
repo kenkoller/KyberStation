@@ -31,7 +31,7 @@ Design and visualize blade styles for many boards. Export ProffieOS `config.h` f
 ### Blade Engine
 
 - **57 blade styles**. Twenty-four react to how you hold, swing and hit: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat, Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon's Breath, Ghost, Light Painter, Two Spells, Fuel Gauge, Combo and Echo (the last four haven't been tried on a saber yet). The rest: Stable, Unstable, Fire, Pulse, Rotoscope, Gradient, Photon, Plasma, Crystal Shatter, Aurora, Cinder, Prism, Painted, Image Scroll, Gravity, Data Stream, Ember, Automata, Helix, Candle, Shatter, Neutron, Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage, Darksaber, Sith Flicker, Blade Charge, Tempo Lock
-- **22 effect types**, Clash, Lockup, Blast, Drag, Melt, Lightning, Stab, Force, Shockwave, Scatter, Fragment, Ripple, Freeze, Overcharge, Bifurcate, Invert, Ghost Echo, Splinter, Coronary, Glitch Matrix, Siphon, Unstable Kylo
+- **Over 50 looks for effects and swings**. Clash, Blast, Stab, Force, Lockup, Drag, Melt, Lightning and swings each have a plain version and a choice of others: a clash that cracks the blade and heals, a blast that bounces between hilt and tip, a lockup that builds heat and vents it, a swing that leaves an afterimage (none tried on a saber yet)
 - **19 ignition + 13 retraction animations** with 10 easing curves and custom easing support
 - Multi-directional layer compositing with per-segment effect scoping
 - Headless engine, zero DOM dependencies, runs in browser, tests, or Electron
@@ -40,7 +40,7 @@ Design and visualize blade styles for many boards. Export ProffieOS `config.h` f
 
 <img src="apps/web/public/marketing/lockup-loop.gif" alt="Lockup effect, sustained warm pulses where blades cross" width="600" />
 
-- **Click-to-trigger** any of 22 effects from the action bar (Clash, Lockup, Blast, Stab) or keyboard (`C`, `L`, `B`, `S`)
+- **Click-to-trigger** every effect the saber has from the action bar (Clash, Lockup, Blast, Stab) or keyboard (`C`, `L`, `B`, `S`), each with a choice of looks
 - **Sustained effects** (Lockup, Drag, Melt) hold while the trigger is held, the visualizer shows the live held state
 - **Spatial placement**, blast position + radius, lockup pivot point, drag tail length all configurable
 - **Live routing**, let any of 18 sources (swing, tilt, twist, sound, battery, time, clash, lockup, ignition, retraction, blaster and lightning blocks, twist flick, stab and more) move 24 sliders and the base color on the saber itself: click, drag, or write a formula

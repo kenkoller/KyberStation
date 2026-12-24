@@ -33,7 +33,7 @@ export function LandingValueStrip() {
         <ValueCell
           index="01 / DESIGN"
           title="WYSIWYG, not config editing"
-          detail="57 blade styles, 22 effects, 19 ignition animations. Click the blade to place spatial effects. Every style exports as ProffieOS code."
+          detail="57 blade styles, 19 ignitions, and over 50 looks for clashes, blasts, lockups and swings. Click the blade to place spatial effects. Every style exports as ProffieOS code."
         />
         <ValueCell
           index="02 / SIMULATE"

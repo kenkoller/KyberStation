@@ -133,6 +133,11 @@ export default function AdvancedGuidePage() {
           <strong>Combat Effects</strong> and <strong>Ignition &amp; Retraction</strong>.
         </p>
         <p>
+          In <strong>Combat Effects</strong> every effect has a choice of looks, and so do swings. A clash can crack the
+          blade, and harder hits crack it further. A lockup can build heat and vent it when you let go. Press{' '}
+          <strong>Try it</strong> next to a look to pick it and see it.
+        </p>
+        <p>
           <strong>Layers</strong> adds your own right above the style: a color or a second style, with its own place,
           strength and movement. A layer can drift, follow the tilt of the blade, or ride up on a swing.
         </p>

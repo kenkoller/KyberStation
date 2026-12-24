@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Looks for effects and swings (2026-12-23)
+
+#### Added
+
+- 53 looks for clashes, blasts, stabs, Force, lockups, drags, melts, lightning and swings, each with its own sliders. Pick and try them under Combat Effects. Simple offers a few for clashes and swings. None has been tried on a saber yet.
+- Eight new things a reaction can do: crack and heal, ripple like water, throw glowing pieces, bounce a bolt, ring like a bell, freeze over, pull the light in, and let molten drops run.
+
+#### Changed
+
+- The Force effect can now show something on the blade.
+
+#### Removed
+
+- 13 effects, 8 shortcuts and 5 sliders that only worked in the preview and never reached the saber. The new looks replace most of the ideas behind them.
+
 ### Original presets (2026-12-23)
 
 #### Added

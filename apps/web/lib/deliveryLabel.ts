@@ -18,7 +18,7 @@ export function deliveryLabel(config: BladeConfig): DeliveryLabel {
   const { knobs } = getDeliverability(config, 'proffie_runtime', { runtimeUseAdvancedVerb: true });
   const customized = customizedKnobs(config);
   const lost = knobs.some((k) => CHARACTER.has(k.knob) && k.capability === 'dropped-silently' && customized.has(k.knob));
-  const exact = knobs.find((k) => k.knob === 'style')?.capability === 'deliverable';
+  const exact = knobs.find((k) => k.knob === 'style')?.capability === 'deliverable' && !customized.has('effectLooks');
   const result: DeliveryLabel = lost
     ? { label: 'Needs firmware', detail: 'An SD card keeps only the colors. Flash firmware to get the whole effect.' }
     : {

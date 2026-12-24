@@ -19,6 +19,10 @@ export function phaseCases(codegen, base) {
     'slow blend': make(three, { by: 'menu', fadeMs: 2000 }),
     'own clash colors': make([{}, { baseColor: red, clashColor: green }], { by: 'menu' }),
     'layers and reactions': make([{ layers: [layer] }, { baseColor: red, reactions: [reaction] }], { by: 'ability' }),
+    'own effect looks': make([
+      { effectLooks: { clash: 'fracture', lockup: 'heat', swing: 'centrifuge' } },
+      { baseColor: red, effectLooks: { clash: 'bell', blast: 'ripples', force: 'pull' } },
+    ], { by: 'menu' }),
     'different styles': make([{ style: 'fire' }, { style: 'aurora' }, { style: 'zen' }, { style: 'comet' }], { by: 'menu' }),
     'second phase open': { ...make(three, { by: 'menu' }), baseColor: red, phase: 1 },
   };

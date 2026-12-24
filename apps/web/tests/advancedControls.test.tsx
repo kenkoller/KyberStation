@@ -24,9 +24,9 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('White-hot clashes', () => {
-  it.each(['clash', 'unstableKylo'] as const)('can be set on the %s page and reaches the code', (id) => {
+  it('can be set on the Clash page and reaches the code', () => {
     const before = generateStyleCode(config());
-    render(<CombatEffectsColumnB selectedId={id} />);
+    render(<CombatEffectsColumnB selectedId="clash" />);
     const box = screen.getByRole('checkbox', { name: /White-hot clashes/ });
     fireEvent.click(box);
     expect(generateStyleCode(config())).toMatch(/SimpleClashL<\s*White,\s*60/);

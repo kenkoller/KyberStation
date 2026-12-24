@@ -78,7 +78,7 @@ const fillTo = (color: Arg, position: StyleNode, softness: number) =>
  * (functions/change_slowly.h), so it has to reach the target during ignition
  * instead of crawling there from an arbitrary number.
  */
-const follow = (target: StyleNode, speed: StyleNode) =>
+export const follow = (target: StyleNode, speed: StyleNode) =>
   t('ChangeSlowly', target, t('Sum', speed,
     t('IntSelect', t('Trigger', 'EFFECT_IGNITION', int(0), int(250), int(0)), 0, 0, 2000000000)));
 

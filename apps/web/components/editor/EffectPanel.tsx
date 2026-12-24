@@ -6,10 +6,16 @@
 // concerns (Preon, Easing Curves, Dual-Mode Ignition, Custom Curve
 // scrubs) STAY here for now — they'll move to IgnitionRetractionPanel
 // in a follow-up PR once the deeper concerns there are reorganized.
+import { useState } from 'react';
+import type { LookEffect } from '@kyberstation/codegen';
+import type { EffectHandlers } from '@/hooks/useLookTryout';
 import { useBladeStore } from '@/stores/bladeStore';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { CollapsibleSection } from '@/components/shared/CollapsibleSection';
 import { ScrubField } from '@/components/shared/ScrubField';
+import { COMBAT_EFFECTS, SWING_ROW } from './combat-effects/effectCatalog';
+import { LookPicker } from './combat-effects/LookPicker';
+import { Pick } from './composition/parts';
 // IGNITION_STYLES + RETRACTION_STYLES still needed for the Dual-Mode
 // Ignition / Custom Curve dropdowns below — those are unique to this
 // panel and not duplicated in IgnitionRetractionPanel.
@@ -36,13 +42,26 @@ const EASING_PRESETS = [
   { id: 'snap', label: 'Snap' },
 ];
 
-export function EffectPanel() {
+const LOOK_NAMES: ReadonlyArray<{ id: LookEffect; label: string }> = [
+  ...COMBAT_EFFECTS.map((e) => ({ id: e.id as LookEffect, label: e.label })),
+  { id: SWING_ROW.id, label: SWING_ROW.label },
+];
+
+export function EffectPanel(effects: EffectHandlers) {
+  const [lookFor, setLookFor] = useState<LookEffect>('clash');
   const config = useBladeStore((s) => s.config);
   const updateConfig = useBladeStore((s) => s.updateConfig);
   const effectLog = useBladeStore((s) => s.effectLog);
 
   return (
     <div className="space-y-2">
+      <CollapsibleSection title="Looks" defaultOpen={true} persistKey="EffectPanel.looks">
+        <div className="space-y-2">
+          <Pick label="Effect" value={lookFor} options={LOOK_NAMES} onPick={setLookFor} />
+          <LookPicker key={lookFor} effect={lookFor} {...effects} />
+        </div>
+      </CollapsibleSection>
+
       {/* Spatial effects — fine-tune the positions set via canvas Edit Mode */}
       <CollapsibleSection
         title="Spatial Effects"
@@ -332,82 +351,6 @@ export function EffectPanel() {
         </div>
       </CollapsibleSection>
 
-      {/* Effect Customization */}
-      <CollapsibleSection
-        title="Effect Customization"
-        defaultOpen={false}
-        persistKey="EffectPanel.customization"
-        headerAccessory={
-          <HelpTooltip text="Fine-tune the visual behavior of clash, blast, and stab effects. These settings control location, intensity, count, spread, and depth." />
-        }
-      >
-        <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">
-          {/* Clash controls */}
-          <div className="space-y-2">
-            <span className="text-ui-xs text-text-muted uppercase tracking-wider font-semibold">Clash</span>
-            <ScrubField
-              label="Location"
-              min={0} max={100} step={1}
-              value={(config.clashLocation as number | undefined) ?? 50}
-              onChange={(v) => updateConfig({ clashLocation: v })}
-              ariaLabel="Clash location on blade"
-              unit="%"
-              className="gap-2"
-              readoutClassName="w-7"
-            />
-            <ScrubField
-              label="Intensity"
-              min={0} max={100} step={1}
-              value={(config.clashIntensity as number | undefined) ?? 75}
-              onChange={(v) => updateConfig({ clashIntensity: v })}
-              ariaLabel="Clash intensity"
-              unit="%"
-              className="gap-2"
-              readoutClassName="w-7"
-            />
-          </div>
-
-          {/* Blast controls */}
-          <div className="space-y-2">
-            <span className="text-ui-xs text-text-muted uppercase tracking-wider font-semibold">Blast</span>
-            <ScrubField
-              label="Count"
-              min={1} max={5} step={1}
-              value={(config.blastCount as number | undefined) ?? 1}
-              onChange={(v) => updateConfig({ blastCount: v })}
-              ariaLabel="Blast mark count"
-              className="gap-2"
-              readoutClassName="w-7"
-            />
-            <ScrubField
-              label="Spread"
-              min={0} max={100} step={1}
-              value={(config.blastSpread as number | undefined) ?? 50}
-              onChange={(v) => updateConfig({ blastSpread: v })}
-              ariaLabel="Blast mark spread"
-              unit="%"
-              className="gap-2"
-              readoutClassName="w-7"
-            />
-          </div>
-
-          {/* Stab controls */}
-          <div className="space-y-2">
-            <span className="text-ui-xs text-text-muted uppercase tracking-wider font-semibold">Stab</span>
-            <ScrubField
-              label="Depth"
-              min={0} max={100} step={1}
-              value={(config.stabDepth as number | undefined) ?? 80}
-              onChange={(v) => updateConfig({ stabDepth: v })}
-              ariaLabel="Stab effect depth"
-              unit="%"
-              className="gap-2"
-              readoutClassName="w-7"
-            />
-          </div>
-        </div>
-      </CollapsibleSection>
-
       {/* Custom Curve Controls */}
       {(config.ignition === 'custom-curve' || config.retraction === 'custom-curve') && (
         <CollapsibleSection
@@ -526,8 +469,6 @@ export function EffectPanel() {
           <span className="text-text-secondary">Stab</span>
           <span className="text-text-muted">F</span>
           <span className="text-text-secondary">Force</span>
-          <span className="text-text-muted">W</span>
-          <span className="text-text-secondary">Shockwave</span>
         </div>
       </div>
     </div>

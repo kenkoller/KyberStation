@@ -9,7 +9,7 @@ import { pageMetadata } from '@/lib/marketing/pageMetadata';
 export const metadata = pageMetadata({
   title: 'Features',
   description:
-    'Explore KyberStation feature pillars — 57 blade styles, 22 combat effects, live routing, ProffieOS codegen, and more.',
+    'Explore KyberStation feature pillars — 57 blade styles, over 50 looks for clashes, blasts, lockups and swings, live routing, ProffieOS codegen, and more.',
   path: '/features',
 });
 
@@ -125,12 +125,12 @@ const PILLARS: Pillar[] = [
   {
     anchor: 'combat-effects',
     glyph: '⚡',
-    title: '22 Combat Effects',
+    title: 'Combat Effects',
     intro:
       'Real-time effect triggers with spatial placement on the blade. Click anywhere on the visualizer to drop a Lockup, Blast, or Drag at that LED.',
     bullets: [
       'Clash, Lockup, Blast, Drag, Melt, Stab, Lightning, Force',
-      'Shockwave, Scatter, Fragment, Ripple, Freeze, Overcharge, Bifurcate',
+      'Over 50 looks to choose from, for swings too: Fracture, Shockwave, Frost, Ricochet, Build heat, Afterimage, Sonic boom, and more',
       'Dual-mode ignition — different behavior for saber-up vs saber-down',
       'Held-state visuals; sustained effects glow until released',
     ],

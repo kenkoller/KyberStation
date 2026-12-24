@@ -1,9 +1,11 @@
 // The reference on /docs. Only the server page imports this file, so the
 // packages it reads its lists from never reach the browser.
 
-import { MAX_LAYERS, MAX_PHASES, MAX_REACTIONS, PHASE_TRIGGERS, REACTION_ACTIONS, REACTION_TRIGGERS } from '@kyberstation/codegen';
+import {
+  EFFECT_LOOKS, LOOK_EFFECTS, MAX_LAYERS, MAX_PHASES, MAX_REACTIONS, PHASE_TRIGGERS, PLAIN_LOOKS, REACTION_ACTIONS, REACTION_TRIGGERS, type LookEffect,
+} from '@kyberstation/codegen';
 import { generateStyleCode } from '@kyberstation/codegen';
-import { BLADE_LENGTH_PRESETS, ENGINE_EFFECT_TO_TEMPLATE, type BladeConfig, type EffectType } from '@kyberstation/engine';
+import { BLADE_LENGTH_PRESETS, type BladeConfig } from '@kyberstation/engine';
 import { ALL_PRESETS } from '@kyberstation/presets';
 import { BLADE_STYLES, INTERACTIVE_STYLES } from '@/components/editor/blade-style/styleCatalog';
 import { COMBAT_EFFECTS } from '@/components/editor/combat-effects/effectCatalog';
@@ -57,6 +59,7 @@ const STYLE_TEXT: Record<string, string> = {
 
 const interactive = new Set(INTERACTIVE_STYLES.map((s) => s.id));
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const calmStyles: ReferenceItem[] = BLADE_STYLES.filter((s) => !interactive.has(s.id)).map((s) => ({
   name: s.label,
   text: STYLE_TEXT[s.id] ?? `${s.desc}.`,
@@ -64,36 +67,26 @@ const calmStyles: ReferenceItem[] = BLADE_STYLES.filter((s) => !interactive.has(
 export const STYLE_COUNT = calmStyles.length + INTERACTIVE_STYLES.length;
 
 const EFFECT_TEXT: Record<string, string> = {
-  clash: 'A short flash when two blades hit.',
-  blast: 'A mark where the blade stops a blaster bolt.',
-  stab: 'A flash at the tip when you thrust.',
-  lockup: 'Two blades pressed together. It flickers where they touch.',
-  drag: 'Sparks at the tip, as if you pull it along the ground.',
-  melt: 'A hot glow at the tip, as if it burns through a door.',
-  lightning: 'Arcs along the blade while it blocks lightning.',
-  force: 'A wave that runs along the blade.',
-  unstableKylo: 'A clash. Turn on White-hot clashes here or under Clash, and every clash is a longer white flash, on the saber too.',
-  shockwave: 'Two rings that move away from the point of impact.',
-  scatter: 'Small sparks all over the blade.',
-  fragment: 'The blade splits into pieces, then comes back together.',
-  ripple: 'Rings that spread like a drop in water.',
-  freeze: 'Ice that spreads over the blade.',
-  overcharge: 'The blade gets too bright, flickers and drops back.',
-  bifurcate: 'One side turns warm, the other cool.',
-  invert: 'All colors flip for a moment.',
-  ghostEcho: 'A fading copy of the blade.',
-  splinter: 'Sharp pieces slide apart and snap back.',
-  coronary: 'A burst of light, followed by rings.',
-  glitchMatrix: 'Pieces of the blade scramble like a broken video.',
-  siphon: 'The light drains to one point, then floods back.',
+  clash: 'Two blades hit.',
+  blast: 'The blade stops a blaster bolt.',
+  stab: 'You thrust with the tip.',
+  lockup: 'Two blades pressed together.',
+  drag: 'You pull the tip along the ground.',
+  melt: 'The tip burns through a door.',
+  lightning: 'The blade blocks lightning.',
+  force: 'You press the Force button.',
 };
 
-const effects = COMBAT_EFFECTS.map((e) => ({
-  id: e.id,
-  onSaber: ENGINE_EFFECT_TO_TEMPLATE[e.id] !== null,
-  item: { name: e.label, keys: e.shortcut ?? undefined, text: EFFECT_TEXT[e.id] ?? `${e.desc}.` } satisfies ReferenceItem,
+const effects: ReferenceItem[] = COMBAT_EFFECTS.map((e) => ({
+  name: e.label,
+  keys: e.shortcut ?? undefined,
+  text: `${EFFECT_TEXT[e.id] ?? `${e.desc}.`} Plain: ${lower(PLAIN_LOOKS[e.id as LookEffect])}`,
 }));
-const worksOnSaber = (effect: string) => ENGINE_EFFECT_TO_TEMPLATE[effect as EffectType] !== null;
+const lookCount = Object.values(EFFECT_LOOKS).reduce((n, looks) => n + looks.length, 0);
+const lookParts = LOOK_EFFECTS.map((effect) => ({
+  title: `${effect === 'swing' ? 'Swing' : COMBAT_EFFECTS.find((e) => e.id === effect)!.label} looks (${EFFECT_LOOKS[effect].length})`,
+  items: EFFECT_LOOKS[effect].map((look) => ({ name: look.label, text: look.about })),
+}));
 
 const IGNITION_TEXT: Record<string, string> = {
   standard: 'Grows from hilt to tip at an even speed.',
@@ -220,7 +213,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
           { name: 'Pick a look', text: 'Ready-made blades to start from.' },
           { name: 'Color', text: 'The colors of the blade and its effects.' },
           { name: 'Ignition', text: 'How it turns on and off, and how fast.' },
-          { name: 'How it reacts', text: 'What a swing does.' },
+          { name: 'How it reacts', text: 'What a swing and a clash do.' },
           { name: 'Put it on my saber', text: 'Asks which saber you have and shows the way that fits.' },
         ],
       },
@@ -258,16 +251,19 @@ export const REFERENCE: readonly ReferenceSection[] = [
     parts: [
       {
         text: [
-          `An effect is what the blade does when something happens to it. There are ${effects.length}. The key in front plays it in the editor.`,
+          `An effect is what the blade does when something happens to it. There are ${effects.length}, all of them on your saber too. The key in front plays it in the editor.`,
           'Lockup, Drag, Melt and Lightning stay on. Press the key again to stop them.',
         ],
+        items: effects,
       },
-      { title: 'On your saber too', items: effects.filter((e) => e.onSaber).map((e) => e.item) },
       {
-        title: 'Only in the preview',
-        text: ['ProffieOS has nothing like these, so they are not in the exported files. With Hardware Preview on, which is normal, they do nothing here either. Turn off HW above the blade to see them.'],
-        items: effects.filter((e) => !e.onSaber).map((e) => e.item),
+        title: 'Looks',
+        text: [
+          `Each effect has a plain version and a choice of looks, and so do swings: ${lookCount} in all. Pick them in Advanced, under Combat Effects. Try it plays one on the blade, and each has sliders of its own, such as size, length or speed.`,
+          'The saber works them out while it runs: how hard the hit was, how long you hold a lockup, how fast you swing. It can’t tell where it was hit, so a hit lands in a new spot each time. Looks need new software on the saber: SD card presets leave them out.',
+        ],
       },
+      ...lookParts,
     ],
   },
   {
@@ -310,7 +306,9 @@ export const REFERENCE: readonly ReferenceSection[] = [
         title: `What the blade can do (${REACTION_ACTIONS.length})`,
         items: REACTION_ACTIONS.map((a) => ({
           name: capital(a.label),
-          text: a.place ? 'All along the blade, in one place, or in a new spot each time.' : 'From the hilt up.',
+          text: a.look
+            ? a.place ? 'In one place, or in a new spot each time.' : 'The whole blade.'
+            : a.place ? 'All along the blade, in one place, or in a new spot each time.' : 'From the hilt up.',
         })),
       },
       {
@@ -417,7 +415,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         items: EFFECT_SHORTCUTS.map((s) => ({
           keys: s.key,
           name: s.label,
-          text: `${s.sustained ? 'Press again to stop.' : 'Plays once.'}${worksOnSaber(s.effect) ? '' : ' Only with Hardware Preview off.'}`,
+          text: s.sustained ? 'Press again to stop.' : 'Plays once.',
         })),
       },
       {

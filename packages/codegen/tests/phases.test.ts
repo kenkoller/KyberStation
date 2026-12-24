@@ -30,6 +30,17 @@ describe('phases', () => {
     expect(ownClash.match(/SimpleClashL/g)).toHaveLength(2);
   });
 
+  it('can each have their own effect looks', () => {
+    const plain = code(TWO);
+    const own = code({ ...TWO, phases: [phase('a'), phase('b', { baseColor: RED, effectLooks: { clash: 'bell' } })] });
+    expect(own).not.toBe(plain);
+    expect(own.match(/SimpleClashL/g)).toHaveLength(1); // only the first phase
+    const same = { effectLooks: { clash: 'bell' } };
+    const shared = code({ ...TWO, ...same, phases: [phase('a', same), phase('b', { baseColor: RED, ...same })] });
+    expect(shared).not.toContain('SimpleClashL');
+    expect(shared.length).toBeLessThan(own.length + 50); // on top once, not per phase
+  });
+
   it.each(PHASE_TRIGGERS.map((t) => t.id))('can switch by %s', (by) => {
     const config = { ...TWO, phaseSwitch: { by } };
     expect(validateAST(buildAST(config)).errors).toEqual([]);
