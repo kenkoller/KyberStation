@@ -89,6 +89,10 @@ export function applyReconstructedConfig(
     retraction: cppResult.retraction ?? 'standard',
     ignitionMs: cppResult.ignitionMs ?? 300,
     retractionMs: cppResult.retractionMs ?? 800,
+    ignitionEasing: cppResult.ignitionEasing,
+    retractionEasing: cppResult.retractionEasing,
+    ignitionCurve: cppResult.ignitionCurve,
+    retractionCurve: cppResult.retractionCurve,
     // Spatial effects (Edit Mode).
     lockupPosition: cppResult.lockupPosition,
     lockupRadius: cppResult.lockupRadius,

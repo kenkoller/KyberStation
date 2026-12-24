@@ -59,6 +59,10 @@ function deriveLabel(prev: BladeConfig, next: BladeConfig): string {
     ignitionSteps: 'ignition steps',
     retractionSteps: 'retraction steps',
     matchSound: 'sound matching',
+    ignitionEasing: 'ignition pace',
+    retractionEasing: 'retraction pace',
+    ignitionCurve: 'ignition curve',
+    retractionCurve: 'retraction curve',
     name: 'blade name',
   };
   for (const [field, label] of Object.entries(namedFields) as [keyof BladeConfig, string][]) {

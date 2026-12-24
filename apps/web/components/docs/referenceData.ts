@@ -2,8 +2,8 @@
 // packages it reads its lists from never reach the browser.
 
 import {
-  BUILT, EFFECT_LOOKS, IGNITION_STEPS, LOOK_EFFECTS, MAX_LAYERS, MAX_PHASES, MAX_REACTIONS, MAX_STEPS, PHASE_TRIGGERS, PLAIN_LOOKS,
-  REACTION_ACTIONS, REACTION_TRIGGERS, SHORTEST_SOUND_MS, type LookEffect, type StepKind,
+  BUILT, CUSTOM_CURVE, EFFECT_LOOKS, IGNITION_STEPS, LOOK_EFFECTS, MAX_LAYERS, MAX_PHASES, MAX_REACTIONS, MAX_STEPS, PACES,
+  PHASE_TRIGGERS, PLAIN_LOOKS, REACTION_ACTIONS, REACTION_TRIGGERS, SHORTEST_SOUND_MS, takesPace, type LookEffect, type StepKind,
 } from '@kyberstation/codegen';
 import { generateStyleCode } from '@kyberstation/codegen';
 import { BLADE_LENGTH_PRESETS, type BladeConfig } from '@kyberstation/engine';
@@ -108,7 +108,7 @@ const IGNITION_TEXT: Record<string, string> = {
   hyperspace: 'A bright point at the hilt, streaks, then a solid blade.',
   summon: 'Scattered points grow until they meet.',
   seismic: 'A thick wave that leaves the blade shaking.',
-  'custom-curve': 'You draw how fast it fills.',
+  'custom-curve': 'Grows from the hilt. You draw how fast.',
   gravity: 'Light with weight. It falls out of a blade that points down, and has to climb one that points up.',
   fulcrum: 'A hot point appears where your twist puts it, then opens both ways.',
   'whip-crack': 'Hold still and it unrolls gently. Swing, and it is there at once, with a white shock running back from the tip.',
@@ -137,7 +137,7 @@ const RETRACTION_TEXT: Record<string, string> = {
   implode: 'Falls in from both ends to one point.',
   evaporate: 'Small groups flash white and disappear.',
   spaghettify: 'Stretches toward the hilt, as if a black hole pulls it in.',
-  'custom-curve': 'You draw how fast it goes out.',
+  'custom-curve': 'Shrinks to the hilt. You draw how fast.',
   'last-gasp': 'Sinks, gasps back up, then goes.',
   smoulder: 'Burns down to glowing coals that go out from the tip.',
   hourglass: 'Runs out of whichever end is lower. Held level, it runs out of both.',
@@ -178,6 +178,16 @@ const STEP_TEXT: Record<StepKind, string> = {
   pause: 'Nothing happens. It holds the end back when it comes last.',
 };
 
+const PACE_TEXT: Record<(typeof PACES)[number]['id'], string> = {
+  linear: 'The same speed all the way. Every design starts with this.',
+  'ease-in-quad': 'Slow at first, then faster and faster.',
+  'ease-in-quart': 'Hardly moves at first, then rushes.',
+  'ease-out-quad': 'Fast at first, then slower.',
+  'ease-out-quart': 'Most of it at once, then the last bit slowly.',
+  'ease-in-out-cubic': 'Slow to start and slow to arrive, fast in between.',
+  bounce: 'Two small hops, then all the way.',
+};
+
 /** Several animations share one ProffieOS transition; say which, from the exported code. */
 function transitions(kind: 'ignition' | 'retraction', list: readonly TransitionStyle[], text: Record<string, string>) {
   const first = new Map<string, string>();
@@ -193,6 +203,13 @@ function transitions(kind: 'ignition' | 'retraction', list: readonly TransitionS
     };
   });
 }
+
+const paceable = [
+  ...IGNITION_STYLES.map((s) => ({ ...s, ...takesPace(s.id, 'ignition') })),
+  ...RETRACTION_STYLES.map((s) => ({ ...s, ...takesPace(s.id, 'retraction') })),
+].filter((s) => !s.ownCode && s.id !== CUSTOM_CURVE);
+const ownPace = paceable.filter((s) => !s.any).map((s) => s.label);
+const cantBounce = paceable.filter((s) => s.any && !s.bounce).map((s) => s.label);
 
 const themeNames = (themes: ReadonlyArray<{ label: string }>) => themes.map((t) => t.label).join(', ');
 const lengths = Object.values(BLADE_LENGTH_PRESETS)
@@ -324,6 +341,16 @@ export const REFERENCE: readonly ReferenceSection[] = [
           'Start from a ready-made one if you like, or turn your ignition around for the retraction. Your steps stay in the design when you try another ignition.',
         ],
         items: IGNITION_STEPS.map((s) => ({ name: s.label, text: STEP_TEXT[s.id] })),
+      },
+      {
+        id: 'pace',
+        title: 'Pace',
+        text: [
+          'How an ignition or retraction gets going. The time stays the one you set. At any pace but Even, the preview runs the code your saber gets.',
+          `Some have a pace of their own, and the page says so: ${ownPace.join(', ')}, and the newer ones from Gravity and Last Gasp on. ${cantBounce.join(', ')} can’t bounce.`,
+          'Custom Curve is a wipe whose pace you draw, with two handles. Your saber follows the line within a few percent.',
+        ],
+        items: PACES.map(({ id, label }) => ({ name: label, text: PACE_TEXT[id] })),
       },
       {
         id: 'match-sound',

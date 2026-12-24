@@ -362,7 +362,7 @@ function GeneralView(): JSX.Element {
           aria-label="Related sections"
         >
           <p className="leading-relaxed">
-            Speed, easing curves, and custom-curve editing live in{' '}
+            Speed, pace and custom curves are in{' '}
             <span className="text-text-secondary">Ignition &amp; Retraction</span>.
           </p>
         </div>

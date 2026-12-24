@@ -3,6 +3,7 @@
 import { alphaOf, CLEAR, EffectManager, evaluateTemplateString, PROFFIE_MAX } from '@kyberstation/template-eval';
 import type { BladeState, Transition } from '@kyberstation/template-eval';
 import { describe, expect, it } from 'vitest';
+import { BladeEngine } from '../../engine/src/BladeEngine';
 import { createEasingFunction, EASING_PRESETS } from '../../engine/src/easing';
 import { paceFor } from '../../engine/src/ignition/index';
 import {
@@ -187,6 +188,40 @@ describe('what it shows', () => {
       for (const done of [lit[i]!, 1 - out[i]!]) {
         expect(done, `${i} %`).toBeGreaterThan(low);
         expect(done, `${i} %`).toBeLessThan(high);
+      }
+    }
+  });
+
+  it.each([
+    ['at the set time', {}, 1000],
+    ['as long as the sound', { matchSound: { ignition: true, retraction: true } }, 2000],
+  ])('in the editor, %s', (_, extra, ms) => {
+    const curve: CurvePoints = [0.9, 0.1, 0.9, 0.3];
+    const design = { ...BASE, style: 'stable', ignitionEasing: preset('bounce'), retraction: CUSTOM_CURVE, retractionCurve: curve, ...extra } as BladeConfig;
+    const engine = new BladeEngine();
+    engine.setPreviewTemplate(generateStyleCode(design));
+    engine.soundLengths = { ignition: 2000, retraction: 2000 };
+    const config = design as unknown as Parameters<BladeEngine['update']>[1];
+    const play = (over: string) => {
+      const lit: number[] = [];
+      while (engine.state !== over && lit.length < 300) {
+        engine.update(ms / 100, config);
+        const px = engine.getPixels();
+        lit.push(Array.from({ length: 132 }, (_, i) => px[i * 3 + 2]!).filter((b) => b > 100).length / 132);
+      }
+      return lit;
+    };
+    engine.ignite(config);
+    const on = play('on');
+    engine.retract();
+    const off = play('off');
+    const [bounce, drawn] = [paceOf(design, 'ignition', 'standard'), paceOf(design, 'retraction', CUSTOM_CURVE)];
+    for (const [film, done] of [[on, (x: number) => paceAt(bounce, x)], [off, (x: number) => 1 - paceAt(drawn, x)]] as const) {
+      expect(Math.abs(film.length - 100)).toBeLessThan(4);
+      for (let i = 10; i < 96; i += 5) {
+        const near = [i - 1, i, i + 1, i + 2].map((k) => done(Math.min(1, k / 100)));
+        expect(film[i]!, `${i} %`).toBeGreaterThan(Math.min(...near) - 0.03);
+        expect(film[i]!, `${i} %`).toBeLessThan(Math.max(...near) + 0.03);
       }
     }
   });

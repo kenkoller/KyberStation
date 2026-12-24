@@ -331,18 +331,24 @@ describe('getBundleDeliverability', () => {
 
   it('empty bundle falls back to a default config instead of throwing', () => {
     const report = getBundleDeliverability([], 'proffie_runtime');
-    expect(report.knobs).toHaveLength(27);
+    expect(report.knobs).toHaveLength(28);
   });
 
-  it('names preview-only settings when a preset has them, and says nothing otherwise', () => {
-    const plain = defaultConfig();
-    const eased = { ...plain, ignitionEasing: { type: 'preset', name: 'bounce' } } as BladeConfig;
-    const line = (configs: BladeConfig[]) => getBundleDeliverability(configs, 'proffie').knobs.find((k) => k.knob === 'previewOnly');
-    expect(line([plain, plain])).toBeUndefined();
-    expect(line([plain, eased])).toMatchObject({
-      capability: 'dropped-silently',
-      reason: '1 of 2 presets: No saber gets these yet: ignition easing.',
-    });
+  it('has no preview-only settings to name at the moment', () => {
+    expect(getBundleDeliverability([defaultConfig()], 'proffie').knobs.some((k) => k.knob === 'previewOnly')).toBe(false);
+  });
+
+  it('carries a pace in compiled files only, and only counts one that shows', () => {
+    const eased = { ...defaultConfig(), ignitionEasing: { type: 'preset', name: 'bounce' } } as BladeConfig;
+    const pace = (config: BladeConfig, target: 'proffie_runtime' | 'proffie' | 'xenopixel') =>
+      getDeliverability(config, target).knobs.find((k) => k.knob === 'pace')!.capability;
+    expect(pace(eased, 'proffie')).toBe('deliverable');
+    expect(pace(eased, 'proffie_runtime')).toBe('dropped-silently');
+    expect(pace(eased, 'xenopixel')).toBe('dropped-silently');
+    expect(customizedKnobs(eased)).toContain('pace');
+    expect(customizedKnobs({ ...eased, ignition: 'spark' })).not.toContain('pace');
+    expect(customizedKnobs({ ...eased, ignition: 'stutter', dualModeIgnition: true, ignitionUp: 'center' } as BladeConfig)).toContain('pace');
+    expect(customizedKnobs({ ...eased, ignitionEasing: { type: 'preset', name: 'linear' } } as BladeConfig)).not.toContain('pace');
   });
 
   it('says a swing reaction needs a compiled file', () => {

@@ -2,11 +2,12 @@
 import { act, cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  BUILT, generateStyleCode, IGNITION_STEPS, MAX_STEPS, readSteps, SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS,
+  BUILT, generateStyleCode, IGNITION_STEPS, MAX_STEPS, PACES, readSteps, SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS,
 } from '@kyberstation/codegen';
 import { createIgnition, createRetraction } from '@kyberstation/engine';
 import { IgnitionRetractionAB } from '@/components/editor/ignition-retraction';
 import { MatchSound } from '@/components/editor/ignition-retraction/MatchSound';
+import { Pace } from '@/components/editor/ignition-retraction/Pace';
 import { StepBuilder } from '@/components/editor/ignition-retraction/StepBuilder';
 import { useBladeEngine } from '@/hooks/useBladeEngine';
 import { useHistoryTracking } from '@/hooks/useHistoryTracking';
@@ -78,11 +79,49 @@ describe('the ignition page', () => {
     expect(screen.queryByText(/needs time to show/)).toBeNull();
   });
 
-  it('shows easing only where it does something', () => {
+  it('offers a pace only where it does something', () => {
     render(<IgnitionRetractionAB />);
-    expect(screen.queryByLabelText('Curve')).not.toBeNull();
+    const pace = () => screen.queryByLabelText('How it starts') as HTMLSelectElement | null;
+    const offered = () => [...pace()!.options].map((o) => o.value);
+    expect(offered()).toEqual(PACES.map((p) => p.id));
+    fireEvent.change(pace()!, { target: { value: 'bounce' } });
+    expect(config().ignitionEasing).toEqual({ type: 'preset', name: 'bounce' });
+    fireEvent.click(screen.getByRole('option', { name: /^Spark/ }));
+    // It can't go back and forth: it runs even, and says so.
+    expect(offered()).not.toContain('bounce');
+    expect(pace()!.value).toBe('linear');
     fireEvent.click(screen.getByRole('option', { name: /Spring/ }));
-    expect(screen.queryByLabelText('Curve')).toBeNull();
+    expect(pace()).toBeNull();
+    screen.getByText('Spring has its own pace.');
+    fireEvent.click(screen.getByRole('option', { name: /^Stutter/ }));
+    screen.getByText('Stutter has its own pace.');
+  });
+
+  it('keeps the pace of an older design until you choose another', () => {
+    useBladeStore.getState().updateConfig({ ignitionEasing: { type: 'preset', name: 'elastic' } });
+    render(<Pace direction="ignition" />);
+    const pace = screen.getByLabelText('How it starts') as HTMLSelectElement;
+    expect(pace.selectedOptions[0]!.text).toBe('Waits, then jumps (from an older design)');
+    fireEvent.change(pace, { target: { value: 'ease-out-quad' } });
+    expect(config().ignitionEasing).toEqual({ type: 'preset', name: 'ease-out-quad' });
+    expect([...pace.options].map((o) => o.value)).not.toContain('elastic');
+  });
+
+  it('draws a custom curve with two handles', () => {
+    useBladeStore.getState().updateConfig({ retraction: 'custom-curve', retractionCurve: 'broken' as never });
+    render(<Pace direction="retraction" />);
+    expect(screen.queryByLabelText('How it starts')).toBeNull();
+    const up = screen.getByRole('slider', { name: 'Start, up' });
+    expect((up as HTMLInputElement).value).toBe('10');
+    fireEvent.change(up, { target: { value: '80' } });
+    expect(config().retractionCurve).toEqual([0.25, 0.8, 0.25, 1]);
+  });
+
+  it('has a pace for each of two ignitions that takes one', () => {
+    useBladeStore.getState().updateConfig({ dualModeIgnition: true, ignitionUp: 'center', ignitionDown: 'spring' });
+    render(<Pace direction="ignition" />);
+    screen.getByLabelText('How it starts');
+    screen.getByText('Spring has its own pace.');
   });
 });
 

@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { EFFECT_LOOKS, generateStyleCode, LOOK_EFFECTS } from '@kyberstation/codegen';
+import { EFFECT_LOOKS, generateStyleCode, LOOK_EFFECTS, PACES } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import DocsPage from '@/app/docs/page';
 import { REFERENCE, STYLE_COUNT } from '@/components/docs/referenceData';
@@ -53,7 +53,7 @@ describe('the docs page', () => {
 
   it('filters while you type, and comes back when the box is empty', async () => {
     render(<DocsPage />);
-    search('hyperspace');
+    search('seismic');
     await waitFor(() => expect(titles()).toEqual(['Ignition and retraction']));
     expect(screen.getByRole('status').textContent).toBe('1 result');
     search('');
@@ -74,7 +74,7 @@ describe('the docs page', () => {
       scrolled(this.id);
     };
     render(<DocsPage />);
-    search('hyperspace');
+    search('seismic');
     await waitFor(() => expect(document.getElementById('undo-redo')).toBeNull());
     act(() => {
       window.location.hash = 'undo-redo';
@@ -114,6 +114,7 @@ describe('what the reference says', () => {
     }
     expect(itemsOf('ignition', 'Ignitions')).toHaveLength(IGNITION_STYLES.length);
     expect(itemsOf('ignition', 'Retractions')).toHaveLength(RETRACTION_STYLES.length);
+    expect(itemsOf('ignition', 'Pace').map((i) => i.name)).toEqual(PACES.map((p) => p.label));
   });
 
   it('is right about which sliders are exported', () => {
