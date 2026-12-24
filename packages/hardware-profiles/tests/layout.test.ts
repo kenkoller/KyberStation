@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  profileToConfigOptions, SABERS89_V3_9, saberBlades, setupProblems, sharesPower, STOCK_PROFFIEBOARD_V3, WIRINGS,
+  otherBladeNumbers, profileToConfigOptions, SABERS89_V3_9, saberBlades, separateBlades, setupProblems, sharesPower, STOCK_PROFFIEBOARD_V3, WIRINGS,
   type SaberSetup, type SaberShape,
 } from '../src/index.js';
 
@@ -73,6 +73,27 @@ describe('the blades of a saber', () => {
     expect(sharesPower(saberBlades(stock, { layout: { shape: 'staff' } }))).toBe(false);
     expect(sharesPower(saberBlades(stock, { layout: { shape: 'crossguard', otherLeds: 20, wiring: 'before' } }))).toBe(false);
     expect(sharesPower(saberBlades(stock, { layout: { shape: 'staff', wires: [{ dataPin: 'blade2Pin', powerPins: ['bladePowerPin2'] }] } }))).toBe(true);
+  });
+});
+
+describe('blades that can look different', () => {
+  const all = (shape: 'staff' | 'crossguard') => WIRINGS[shape].map((wiring) => [wiring, separateBlades({ shape, otherLeds: 20, wiring })]);
+
+  it('are the ones with data of their own', () => {
+    expect(Object.fromEntries(all('staff'))).toEqual({ own: 1, copies: 0 });
+    expect(Object.fromEntries(all('crossguard'))).toEqual({ own: 2, shared: 1, chained: 2, before: 2, copies: 0 });
+    for (const layout of [undefined, { shape: 'single' as const }, { shape: 'folded' as const }]) expect(separateBlades(layout)).toBe(0);
+  });
+
+  it('are counted past a crystal, as many as the config has styles for', () => {
+    for (const shape of ['staff', 'crossguard'] as const) {
+      for (const wiring of WIRINGS[shape]) {
+        const layout = { shape, otherLeds: 20, wiring };
+        const numbers = otherBladeNumbers(saberBlades(SABERS89_V3_9, { layout }));
+        expect(numbers[0]).toBe(0);
+        expect(Math.max(...numbers)).toBe(separateBlades(layout));
+      }
+    }
   });
 });
 

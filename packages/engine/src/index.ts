@@ -1,5 +1,5 @@
 // ─── Core engine ───
-export { BladeEngine, type EngineRenderPath } from './BladeEngine.js';
+export { BladeEngine, type EngineRenderPath, type OtherBladeStyle } from './BladeEngine.js';
 export {
   captureSequence,
   captureSequenceWithStates,
@@ -60,6 +60,8 @@ export type {
   EasingConfig,
   RenderMode,
   OtherBlades,
+  BladeLook,
+  BladeStart,
   BladeConfig,
   CrystalLook,
   SegmentRole,

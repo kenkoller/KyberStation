@@ -286,6 +286,8 @@ export interface BladeSegment {
   dataPinIndex?: number; // which physical data pin (for codegen)
   /** Soldered to the main blade's data wire, so it shows what the main blade's first LEDs show. */
   copiesMain?: boolean;
+  /** Which of the other blades it is, counted from 1, when that isn't its place in the list: side blades on one wire are both the first. */
+  look?: number;
   animationConfig?: SegmentAnimationConfig;
 }
 
@@ -468,14 +470,32 @@ export interface CrystalLook {
   always?: boolean;
 }
 
-/** How a staff's second blade or a crossguard's side blades differ from the main one. */
-export interface OtherBlades {
-  /** Unset takes the main blade's color. */
-  color?: RGB;
+/** When a blade lights up. */
+export interface BladeStart {
   /** Light up this many ms after the main blade starts. */
   delayMs?: number;
   /** Light up when the main blade is out. Goes before `delayMs`. */
   afterMain?: boolean;
+}
+
+/** What one of the other blades has for itself. Same as in codegen's bladeLooks.ts. */
+export interface BladeLook {
+  /** The settings of a whole look. Unset follows the main blade. */
+  look?: Record<string, unknown>;
+  /** Unset takes the start of `OtherBlades`. */
+  start?: BladeStart;
+}
+
+/** How a staff's second blade or a crossguard's side blades differ from the main one. */
+export interface OtherBlades extends BladeStart {
+  /** For blades that follow the main one. Unset takes its color. */
+  color?: RGB;
+  /** One for all other blades, or one for each. Null follows the main blade. */
+  own?: ReadonlyArray<BladeLook | null>;
+  /** While one of them is being edited: which, counted from 1. The design's own fields are that blade's then. */
+  editing?: number;
+  /** The design as the main blade has it, while another blade is being edited. */
+  main?: Record<string, unknown>;
 }
 
 export interface BladeConfig {
