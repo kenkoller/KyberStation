@@ -73,7 +73,7 @@ function deriveLabel(prev: BladeConfig, next: BladeConfig): string {
       return `Changed ${label}`;
     }
   }
-  return 'Updated blade config';
+  return 'Changed the blade';
 }
 
 export function useHistoryTracking() {
@@ -114,7 +114,7 @@ export function useHistoryTracking() {
 
       const label = prevConfigRef.current
         ? deriveLabel(prevConfigRef.current, next)
-        : 'Updated blade config';
+        : 'Changed the blade';
 
       prevConfigRef.current = next;
 

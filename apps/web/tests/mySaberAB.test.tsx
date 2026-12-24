@@ -221,14 +221,14 @@ function reset(): void {
 describe('MySaberColumnA — profile list', () => {
   beforeEach(reset);
 
-  it('renders the "+ New Profile" affordance at the top of A', () => {
+  it('renders the "+ New Saber" button at the top of A', () => {
     const html = renderToStaticMarkup(createElement(MySaberColumnA));
-    expect(html).toContain('+ New Profile');
+    expect(html).toContain('+ New Saber');
   });
 
   it('renders the empty-state message when there are no profiles', () => {
     const html = renderToStaticMarkup(createElement(MySaberColumnA));
-    expect(html).toContain('No saber profiles yet');
+    expect(html).toContain('No sabers yet');
   });
 
   it('renders one row per profile in saberProfileStore', () => {
@@ -283,16 +283,16 @@ describe('MySaberColumnA — profile list', () => {
     expect(html).toContain('Proffie V3');
   });
 
-  it('falls back to "—" for chassis when blank', () => {
+  it('says so when no chassis was picked', () => {
     mockState.profiles = [
       makeProfile({ id: 'p1', name: 'Unconfigured', chassisType: '' }),
     ];
     mockState.activeProfileId = 'p1';
 
     const html = renderToStaticMarkup(createElement(MySaberColumnA));
-    // The em-dash placeholder appears inside the chassis row.
+    // A dash would leave people guessing.
     expect(html).toContain('Unconfigured');
-    expect(html).toMatch(/Unconfigured[\s\S]*?—/);
+    expect(html).toMatch(/Unconfigured[\s\S]*?No chassis yet/);
   });
 
   it('falls back to "No presets yet" when the active config has no entries', () => {

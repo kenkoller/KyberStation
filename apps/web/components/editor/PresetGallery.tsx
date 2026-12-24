@@ -29,6 +29,7 @@ import {
 import { eraGlyph, factionGlyph } from '@/components/shared/StatusSignal';
 import { FilenameReveal } from '@/hooks/useFilenameReveal';
 import { GalleryMarquee } from './GalleryMarquee';
+import { ignitionName, retractionName, styleName } from '@/lib/designNames';
 
 // ─── Helpers used by PresetDetail ───
 
@@ -57,12 +58,6 @@ function getEraCssClass(era: Era): string {
     default: return 'text-text-muted';
   }
 }
-
-const STYLE_LABELS: Record<string, string> = {
-  stable: 'Stable', unstable: 'Unstable', fire: 'Fire', pulse: 'Pulse',
-  rotoscope: 'Rotoscope', gradient: 'Gradient', photon: 'Photon', plasma: 'Plasma',
-  crystalShatter: 'Crystal Shatter', aurora: 'Aurora', cinder: 'Cinder', prism: 'Prism',
-};
 
 // `isLegends` is no longer consumed inside this file (OV3 trim removed
 // the Gallery filter UI that used it). Legends handling now lives in
@@ -181,17 +176,17 @@ export function PresetDetail({
         <div>
           <span className="text-text-secondary font-medium">Style</span>
           <br />
-          {STYLE_LABELS[preset.config.style] ?? preset.config.style}
+          {styleName(preset.config.style)}
         </div>
         <div>
           <span className="text-text-secondary font-medium">Ignition</span>
           <br />
-          {preset.config.ignition} ({preset.config.ignitionMs}ms)
+          {ignitionName(preset.config.ignition)}, {preset.config.ignitionMs} ms
         </div>
         <div>
           <span className="text-text-secondary font-medium">Retraction</span>
           <br />
-          {preset.config.retraction} ({preset.config.retractionMs}ms)
+          {retractionName(preset.config.retraction)}, {preset.config.retractionMs} ms
         </div>
       </div>
 

@@ -98,6 +98,7 @@ import {
   presetContinuity,
   type GalleryFilters,
 } from '@/components/gallery/galleryAB.types';
+import { styleName } from '@/lib/designNames';
 
 // ── Helpers ───────────────────────────────────────────────────────────
 
@@ -339,7 +340,7 @@ describe('GalleryColumnB — render contract', () => {
     expect(markup).toContain('data-testid="gallery-detail-load"');
     expect(markup).toContain('Load preset');
     // Spec rows must surface canonical metadata.
-    expect(markup).toContain(obiWan.config.style);
+    expect(markup).toContain(styleName(obiWan.config.style));
     expect(markup).toContain(`${obiWan.config.ledCount}`);
   });
 

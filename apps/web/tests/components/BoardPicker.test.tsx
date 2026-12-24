@@ -229,7 +229,7 @@ describe('BoardPicker — modal variant', () => {
     expect(markup).not.toContain('data-testid="board-preview-note-golden-harvest-v3"');
 
     // Note text itself
-    expect(markup).toContain("Can&#x27;t flash from KyberStation yet");
+    expect(markup).toContain("KyberStation can&#x27;t put anything on this board yet");
   });
 
   it("marks Proffieboard V3.9 as hardware-validated; no other board carries that badge", () => {

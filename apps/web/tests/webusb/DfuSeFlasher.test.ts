@@ -91,14 +91,14 @@ describe('DfuSeFlasher.flash — error paths', () => {
   it('rejects an empty firmware binary', async () => {
     const { flasher } = await makeFlasher();
     await expect(flasher.flash({ firmware: new Uint8Array(0) })).rejects.toThrow(
-      /refusing to flash/,
+      /file is empty. Nothing was written/,
     );
   });
 
   it('rejects firmware that exceeds the 1 MiB safety cap', async () => {
     const { flasher } = await makeFlasher();
     const oversized = new Uint8Array(1024 * 1024 + 1);
-    await expect(flasher.flash({ firmware: oversized })).rejects.toThrow(/exceeds/);
+    await expect(flasher.flash({ firmware: oversized })).rejects.toThrow(/more than the 1048576 that fit/);
   });
 
   it('rejects firmware larger than the advertised flash region', async () => {

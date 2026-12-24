@@ -539,7 +539,7 @@ export function PixelDebugOverlay({
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      aria-label="Pixel debug overlay — hover to inspect, click to pin"
+      aria-label="Pixel debug overlay: hover to inspect, click to pin"
       role="region"
     >
       {/* ── Hover highlight line ────────────────────────────────────────── */}

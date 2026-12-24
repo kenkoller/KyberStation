@@ -288,7 +288,7 @@ const PROFFIE_RUNTIME_PHASE_A_TABLE: KnobTable = {
   },
   style: {
     capability: 'dropped-silently',
-    reason: 'Factory-style mode uses the factory blade style at the same list position — whatever your saber has there, not the style you designed.',
+    reason: 'Factory-style mode uses the factory blade style at the same list position: whatever your saber has there, not the style you designed.',
   },
   ignition: {
     capability: 'dropped-silently',

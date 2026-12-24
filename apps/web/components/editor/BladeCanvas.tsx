@@ -9,7 +9,7 @@ import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { getThemeById } from '@/lib/canvasThemes';
 import { playUISound } from '@/lib/uiSounds';
 import { AUTO_FIT_FILL } from '@/lib/bladeRenderMetrics';
-import { BLADE_LENGTHS as BLADE_LENGTH_OPTIONS, inferBladeInches } from '@/lib/bladeLengths';
+import { BLADE_LENGTHS, inferBladeInches } from '@/lib/bladeLengths';
 import { getStripCoreScale } from '@/lib/blade/stripConfiguration';
 // The blade itself is drawn by `lib/blade/light.ts`, shared with thumbnails,
 // share cards and GIFs. What lives below needs per-frame state.
@@ -115,25 +115,7 @@ const STRIP_TYPES: StripType[] = [
 ];
 
 // ─── Blade length options ───
-//
-// Decorate the canonical engine-derived options with the human-friendly
-// captions this configBar select used before the lift. Source of truth:
-// `lib/bladeLengths.ts` (which derives from `BLADE_LENGTH_PRESETS`).
-
-const BLADE_LENGTH_LABELS: Record<number, string> = {
-  20: 'Yoda (20")',
-  24: 'Short (24")',
-  28: 'Medium (28")',
-  32: 'Standard (32")',
-  36: 'Long (36")',
-  40: 'Extra Long (40")',
-};
-
-const BLADE_LENGTHS = BLADE_LENGTH_OPTIONS.map((b) => ({
-  label: BLADE_LENGTH_LABELS[b.inches] ?? b.label,
-  inches: b.inches,
-  ledCount: b.ledCount,
-}));
+// Names and numbers come from `lib/bladeLengths.ts`, as everywhere else.
 
 // ─── Topology options (for the selector) ───
 
@@ -1022,8 +1004,8 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
           ch,
           ghost,
         });
-        captureBufferAsLayer(ghost, '11a. Motion ghost — raw buffer', `The halo added up over recent frames. Swing: ${(swing * 100).toFixed(1)}%.`, cw, ch);
-        captureDeltaAsLayer(ctx, '11b. Motion ghost — composited trail', `Trail drawn at α=${motionGhostCompositeAlpha(swing, bloomAlphaScale).toFixed(3)}.`, cw, ch);
+        captureBufferAsLayer(ghost, '11a. Motion ghost, raw buffer', `The halo added up over recent frames. Swing: ${(swing * 100).toFixed(1)}%.`, cw, ch);
+        captureDeltaAsLayer(ctx, '11b. Motion ghost, composited trail', `Trail drawn at α=${motionGhostCompositeAlpha(swing, bloomAlphaScale).toFixed(3)}.`, cw, ch);
       } else {
         clearGhost(motionGhostRef.current);
       }
@@ -2150,7 +2132,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
 
       // Draw blade + background in rotated space
       drawBackground(ctx);
-      captureDeltaAsLayer(ctx, '00. Background — theme fill + grid + rulers', 'Theme background color + (optional) measurement grid + edge rulers. The starting canvas before any blade pixels are drawn.', cw, ch);
+      captureDeltaAsLayer(ctx, '00. Background: theme fill + grid + rulers', 'Theme background color + (optional) measurement grid + edge rulers. The starting canvas before any blade pixels are drawn.', cw, ch);
       drawBladeView(ctx, engine);
 
       // Restore rotation and original dimensions
@@ -2238,7 +2220,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       }
 
       drawBackground(ctx);
-      captureDeltaAsLayer(ctx, '00. Background — theme fill + grid + rulers', 'Theme background color + (optional) measurement grid + edge rulers. The starting canvas before any blade pixels are drawn.', cw, ch);
+      captureDeltaAsLayer(ctx, '00. Background: theme fill + grid + rulers', 'Theme background color + (optional) measurement grid + edge rulers. The starting canvas before any blade pixels are drawn.', cw, ch);
 
       switch (viewMode) {
         case 'blade': drawBladeView(ctx, engine); break;
@@ -2517,7 +2499,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
           ref={canvasRef}
           className="blade-canvas absolute inset-0 w-full h-full"
           role="img"
-          aria-label="Blade style preview visualizer"
+          aria-label="Preview of your blade"
           onPointerDown={handleCanvasPointerDown}
           onPointerMove={(e) => {
             handleCanvasPointerMove(e);

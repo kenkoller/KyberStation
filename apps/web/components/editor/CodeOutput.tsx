@@ -48,6 +48,7 @@ import {
 import { honestConfidence } from '@/lib/import/importCoverage';
 import { savedDesignFor } from '@/lib/import/savedDesign';
 import { useUserPresetStore } from '@/stores/userPresetStore';
+import { ignitionName, retractionName, styleName } from '@/lib/designNames';
 
 /**
  * Map a `ReconstructedConfig` (output of `reconstructConfig`) into a full
@@ -1118,7 +1119,7 @@ export function CodeOutput() {
                   </p>
                 )}
                 <div className="text-ui-sm text-text-muted space-y-0.5">
-                  <div>Style: <span className="text-text-secondary">{cppResult.style}</span></div>
+                  <div>Style: <span className="text-text-secondary">{cppResult.style && styleName(cppResult.style)}</span></div>
                   {cppResult.baseColor && (
                     <div className="flex items-center gap-1">
                       Base:
@@ -1131,8 +1132,8 @@ export function CodeOutput() {
                       </span>
                     </div>
                   )}
-                  <div>Ignition: <span className="text-text-secondary">{cppResult.ignition} ({cppResult.ignitionMs}ms)</span></div>
-                  <div>Retraction: <span className="text-text-secondary">{cppResult.retraction} ({cppResult.retractionMs}ms)</span></div>
+                  <div>Ignition: <span className="text-text-secondary">{cppResult.ignition && ignitionName(cppResult.ignition)}, {cppResult.ignitionMs} ms</span></div>
+                  <div>Retraction: <span className="text-text-secondary">{cppResult.retraction && retractionName(cppResult.retraction)}, {cppResult.retractionMs} ms</span></div>
                 </div>
                 {cppResult.warnings.length > 0 && (
                   <div

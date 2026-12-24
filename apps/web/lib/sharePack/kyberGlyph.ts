@@ -63,7 +63,7 @@ export class KyberGlyphVersionError extends Error {
   readonly version: number;
   constructor(version: number) {
     super(
-      `Unknown Kyber Glyph version ${version}. This crystal may be from a newer version of KyberStation — update the app to decode it.`,
+      `Unknown Kyber Glyph version ${version}. This crystal may be from a newer version of KyberStation. Update the app to decode it.`,
     );
     this.name = 'KyberGlyphVersionError';
     this.version = version;

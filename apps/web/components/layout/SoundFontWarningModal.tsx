@@ -39,7 +39,7 @@ export function SoundFontWarningModal() {
       aria-labelledby="sound-font-warning-title"
       aria-describedby="sound-font-warning-desc"
       className="fixed inset-0 z-[55] flex items-center justify-center"
-      style={{ background: 'rgba(var(--bg-deep), 0.92)' }}
+      style={{ background: 'rgb(var(--bg-deep) / 0.92)' }}
       onClick={(e) => {
         if (e.target === e.currentTarget) cancel();
       }}
@@ -76,10 +76,9 @@ export function SoundFontWarningModal() {
             lineHeight: 1.5,
           }}
         >
-          The presets below reference font folders that aren't on the SD
-          card you just selected. ProffieOS will silently fall back to its
-          default font when these presets activate — your saber will
-          ignite but won't play the sounds you designed for.
+          These presets use sound fonts that aren&apos;t on the SD card you
+          picked. The saber will still light up, but it won&apos;t play the
+          sounds you chose for them.
         </p>
 
         <div

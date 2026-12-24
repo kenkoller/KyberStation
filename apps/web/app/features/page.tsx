@@ -9,7 +9,7 @@ import { pageMetadata } from '@/lib/marketing/pageMetadata';
 export const metadata = pageMetadata({
   title: 'Features',
   description:
-    'Explore KyberStation feature pillars — 57 blade styles, over 50 looks for clashes, blasts, lockups and swings, live routing, ProffieOS codegen, and more.',
+    'What KyberStation does: 57 blade styles, over 50 looks for clashes, blasts, lockups and swings, sliders that follow your swing, code for ProffieOS, and more.',
   path: '/features',
 });
 
@@ -86,17 +86,17 @@ const PILLARS: Pillar[] = [
     glyph: '◇',
     title: '57 Blade Styles',
     intro:
-      'Every base style ships as a typed engine class with codegen parity. Mix and match in the layer compositor; stack effects on top.',
+      'Every style exports as real ProffieOS code. Put layers over it and effects on top.',
     bullets: [
       'Stable, Unstable, Fire, Plasma, Photon, Pulse, Gradient, Rotoscope',
       'Crystal Shatter, Aurora, Cinder, Prism, Gravity, Data Stream, Ember',
       'React to how you move: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat',
       'New: Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon\'s Breath, Ghost, Light Painter',
       'Automata, Helix, Candle, Shatter, Neutron, Darksaber',
-      'Real ProffieOS templates emit per style — no visualizer-only fakes',
+      'Exported as ProffieOS code, so your saber can play them',
     ],
     code: {
-      caption: 'Sample emit · stable + AudioFlicker',
+      caption: 'Part of the code of a steady blade',
       language: 'C++',
       body: `StylePtr<InOutTrL<
   TrWipe<300>,
@@ -118,7 +118,7 @@ const PILLARS: Pillar[] = [
     bullets: [
       '190+ Star Wars presets (prequel, OT, sequel, animated, legends, EU)',
       '130+ pop-culture entries (LOTR, mythology, MCU, DC, Zelda, FF/KH, Halo, Harry Potter, anime)',
-      'Hardware-fidelity audited in the visualizer — colors and motion accurate for what 1D Neopixel strips can render (real-saber transfer depends on chassis + export path; see deliverability panel)',
+      'Made for what a strip of LEDs can really show. Before you export, the editor tells you what your saber will get',
       'Filter by era, faction, color family, or continuity',
     ],
   },
@@ -127,12 +127,12 @@ const PILLARS: Pillar[] = [
     glyph: '⚡',
     title: 'Combat Effects',
     intro:
-      'Real-time effect triggers with spatial placement on the blade. Click anywhere on the visualizer to drop a Lockup, Blast, or Drag at that LED.',
+      'Try every effect while the blade is lit, and choose where on the blade it lands.',
     bullets: [
       'Clash, Lockup, Blast, Drag, Melt, Stab, Lightning, Force',
       'Over 50 looks to choose from, for swings too: Fracture, Shockwave, Frost, Ricochet, Build heat, Afterimage, Sonic boom, and more',
-      'Dual-mode ignition — different behavior for saber-up vs saber-down',
-      'Held-state visuals; sustained effects glow until released',
+      'Two ignitions in one: another one when the saber points up',
+      'Lockup, drag and melt stay on until you let go',
     ],
   },
   {
@@ -140,12 +140,11 @@ const PILLARS: Pillar[] = [
     glyph: '↯',
     title: '19 × 13 Transitions',
     intro:
-      'Nineteen ignition animations and thirteen retractions, freely mixed. Compact 24×24 thumbnails in the picker so you can audition without typing.',
+      'Nineteen ignition animations and thirteen retractions, freely mixed. See each one move before you pick it.',
     bullets: [
       'Ignitions: Standard, Scroll, Spark, Center, Wipe, Stutter, Glitch, Crackle, Fracture, Flash Fill, Pulse Wave, Drip Up, and more',
       'Retractions: Dissolve, Flicker Out, Unravel, Drain, Implode, Fade, and more',
-      'Per-style timing curves; tune ignitionMs / retractionMs independently',
-      'Preview each one before you pick it',
+      'Set how long each one takes',
     ],
   },
   {
@@ -177,14 +176,14 @@ AlphaL<
   {
     anchor: 'codegen',
     glyph: '∷',
-    title: 'ProffieOS Codegen',
+    title: 'ProffieOS Code',
     intro:
-      'AST-based emitter targeting ProffieOS 7.x. Validated end-to-end against the real compile pipeline (213 KB binary builds clean from a KyberStation-generated config).',
+      'A whole config.h for ProffieOS 7, checked by compiling it with the same tools you would use.',
     bullets: [
-      'Real C++ output — no string concatenation, no template-bracket bugs',
-      'Compiles unmodified in Arduino IDE with the Proffieboard board manager',
-      'Builds the full config.h with every preset wired',
-      '2,854 codegen tests covering AST round-trip + transition mapping',
+      'Readable code you can edit yourself',
+      'Compiles as it is in the Arduino IDE with the Proffieboard board manager',
+      'All your presets in one file',
+      'Paste ProffieOS code you already have and see it move',
     ],
   },
   {
@@ -192,12 +191,12 @@ AlphaL<
     glyph: '♪',
     title: 'Sound Font Manager',
     intro:
-      'Auto-detect Proffie and CFX font folders. Preview SmoothSwing pairs. Map fonts to presets. Recognizes 12 modern Proffie sound categories.',
+      'Finds your Proffie and CFX sound fonts, plays them with the blade, and gives each preset its own.',
     bullets: [
-      'Folder picker via the File System Access API (with Brave FSA flag warning)',
-      'Live SmoothSwing crossfade engine — V1 + V2',
-      'Audio waveform analysis layer — read RMS as the blade idles',
-      'Hum hot-swap on font change; Mute via shared store',
+      'Reads a folder on your computer in Chrome and Edge (Brave needs a setting turned on)',
+      'Swing sounds as the saber plays them (SmoothSwing V1 and V2)',
+      'See the sound as a wave while the blade hums',
+      'Change the font and hear it right away',
     ],
   },
   {
@@ -210,7 +209,7 @@ AlphaL<
       'Themes: Deep Space, Imperial, Jedi, Light, Pure Black',
       'Layouts: Default, OG (Twitter), Instagram square, Story portrait',
       'GIF variants: 1 s idle hum loop, 2.5 s ignition cycle (≤2 MB / ≤5 MB)',
-      'Kyber Code URL in a corner QR — scannable from any phone',
+      'A QR code in the corner opens the design on any phone',
     ],
   },
   {
@@ -218,12 +217,12 @@ AlphaL<
     glyph: '✦',
     title: 'Kyber Code Sharing',
     intro:
-      'Encode any saber design as a base58 URL fragment. Send a `?s=<glyph>` link; the recipient loads the exact preset on the editor.',
+      'A whole design in a short link. Whoever opens it sees exactly what you made.',
     bullets: [
-      'MessagePack + delta-vs-default + raw-deflate + base58 (~18–130 chars typical)',
-      'Versioned payload byte for forward compatibility',
-      'Round-trips every BladeConfig field including modulation bindings',
-      'Renderable as a 3D Kyber Crystal via the My Crystal panel',
+      'Usually 18 to 130 characters',
+      'Links you made earlier keep working',
+      'Holds everything, routing included',
+      'Nothing is uploaded: the design is in the link',
     ],
   },
   {
@@ -233,9 +232,8 @@ AlphaL<
     intro:
       'No login. No backend. No analytics. No telemetry. Every project stays in your browser unless you export it. Installable as an app from the browser menu; opening it needs a connection.',
     bullets: [
-      'IndexedDB for projects, presets, profiles, and card queues',
-      'localStorage for layout + accessibility + theme preferences',
-      'Service worker — works on a flight with zero network',
+      'Presets, sabers and settings are kept by your browser',
+      'Lose the connection while you work and nothing stops',
       'Export anytime: ProffieOS code, config.h, share-card PNG, GIF, ZIP',
     ],
   },
@@ -265,10 +263,8 @@ export default function FeaturesPage() {
               What KyberStation does
             </h1>
             <p className="font-sans text-[15px] md:text-base leading-relaxed text-text-secondary max-w-2xl mx-auto">
-              Ten feature pillars, each shipping in v1.0. Sample
-              ProffieOS code peeks alongside the styles + modulation
-              entries so you can read the actual output before you open
-              the editor.
+              Ten things it does, with a bit of the ProffieOS code it
+              writes.
             </p>
           </ScrollReveal>
         </div>
@@ -310,8 +306,8 @@ export default function FeaturesPage() {
             </div>
             <p className="mt-6 text-[13px] text-text-muted max-w-2xl leading-relaxed">
               Every preset in the showcase renders through the same
-              engine you&apos;d use to design your own. No screenshots —
-              this is the actual output, frame-by-frame.
+              engine you&apos;d use to design your own. These are not
+              recordings: the blades run in your browser.
             </p>
           </ScrollReveal>
         </div>

@@ -81,7 +81,7 @@ export function BladeLayersDebugOverlay({
                       ? 'bg-accent text-bg-deep font-semibold'
                       : 'bg-bg-secondary text-text-secondary hover:text-text-primary'
                   }`}
-                  title="Each pass on black — what this pass alone contributes"
+                  title="Each pass on black: what this pass alone contributes"
                 >
                   Isolated
                 </button>
@@ -92,7 +92,7 @@ export function BladeLayersDebugOverlay({
                       ? 'bg-accent text-bg-deep font-semibold'
                       : 'bg-bg-secondary text-text-secondary hover:text-text-primary'
                   }`}
-                  title="Cumulative canvas state after each pass — watch the render build up"
+                  title="The picture after each pass: watch it build up"
                 >
                   Cumulative
                 </button>

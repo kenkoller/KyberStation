@@ -12,7 +12,7 @@ import type { RGB, StyleContext } from '../../types.js';
 export class XenoPulseStyle extends BaseStyle {
   readonly id = 'xeno-pulse';
   readonly name = 'Xeno Pulse';
-  readonly description = 'Uniform breathing pulse — whole blade brightens and dims together.';
+  readonly description = 'Uniform breathing pulse: whole blade brightens and dims together.';
 
   /** Pulse period in seconds. ~1.8 s ≈ 0.556 Hz. */
   private static readonly PERIOD = 1.8;

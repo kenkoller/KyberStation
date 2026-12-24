@@ -182,7 +182,7 @@ export function ResizeHandle({
         onDoubleClick={onDoubleClick}
         onKeyDown={onKeyDown}
         className={[
-          'absolute bg-transparent hover:bg-accent/40 active:bg-accent/70 transition-colors z-10',
+          'absolute bg-transparent hover:bg-accent/40 focus-visible:bg-accent/70 active:bg-accent/70 transition-colors z-10',
           isHorizontal
             ? 'top-0 bottom-0 -left-1 -right-1 cursor-col-resize'
             : '-top-1 -bottom-1 left-0 right-0 cursor-row-resize',

@@ -50,8 +50,8 @@ export function NewSaberCard({ onClick, cardKey }: NewSaberCardProps) {
         transition:
           'box-shadow 400ms cubic-bezier(0.4, 0, 0.2, 1), background-color 400ms cubic-bezier(0.4, 0, 0.2, 1)',
         boxShadow: isHovered
-          ? '0 0 48px 2px rgba(var(--accent), 0.42)'
-          : '0 0 24px 0 rgba(var(--accent), 0.18)',
+          ? '0 0 48px 2px rgb(var(--accent) / 0.42)'
+          : '0 0 24px 0 rgb(var(--accent) / 0.18)',
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -64,7 +64,7 @@ export function NewSaberCard({ onClick, cardKey }: NewSaberCardProps) {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse 45% 60% at center, rgba(var(--accent), 0.18) 0%, transparent 70%)',
+            'radial-gradient(ellipse 45% 60% at center, rgb(var(--accent) / 0.18) 0%, transparent 70%)',
           opacity: isHovered ? 0.9 : 0.55,
           filter: 'blur(18px)',
           transition:
@@ -85,7 +85,7 @@ export function NewSaberCard({ onClick, cardKey }: NewSaberCardProps) {
             fontSize: '72px',
             lineHeight: 1,
             color: 'rgb(var(--accent))',
-            textShadow: '0 0 24px rgba(var(--accent), 0.6)',
+            textShadow: '0 0 24px rgb(var(--accent) / 0.6)',
           }}
         >
           ✦

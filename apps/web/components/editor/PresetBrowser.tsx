@@ -24,6 +24,7 @@ import type { Preset, Era, Affiliation } from '@kyberstation/presets';
 import { PanelSkeleton } from '@/components/shared/Skeleton';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { affiliationColor } from '@/lib/factionStyles';
+import { styleName } from '@/lib/designNames';
 
 const ERA_OPTIONS: Array<{ id: Era | 'all'; label: string; count: number }> = [
   { id: 'all', label: 'All Eras', count: ALL_PRESETS.length },
@@ -41,21 +42,6 @@ const AFFILIATION_OPTIONS: Array<{ id: Affiliation | 'all'; label: string }> = [
   { id: 'neutral', label: 'Neutral' },
   { id: 'other', label: 'Other' },
 ];
-
-const STYLE_LABELS: Record<string, string> = {
-  stable: 'Stable',
-  unstable: 'Unstable',
-  fire: 'Fire',
-  pulse: 'Pulse',
-  rotoscope: 'Rotoscope',
-  gradient: 'Gradient',
-  photon: 'Photon',
-  plasma: 'Plasma',
-  crystalShatter: 'Crystal Shatter',
-  aurora: 'Aurora',
-  cinder: 'Cinder',
-  prism: 'Prism',
-};
 
 function rgbToHex(r: number, g: number, b: number): string {
   return (
@@ -151,7 +137,7 @@ function PresetCard({
 
         {/* Style + ignition */}
         <div className="text-ui-xs text-text-muted mt-0.5 truncate">
-          {STYLE_LABELS[preset.config.style] ?? preset.config.style} &middot;{' '}
+          {styleName(preset.config.style)} &middot;{' '}
           {preset.config.ignitionMs}ms
         </div>
 
@@ -269,7 +255,7 @@ function UserPresetCard({
             {preset.name}
           </div>
           <div className="text-ui-xs text-text-muted mt-0.5 truncate">
-            {STYLE_LABELS[preset.config.style] ?? preset.config.style} &middot; {preset.config.ignitionMs}ms
+            {styleName(preset.config.style)} &middot; {preset.config.ignitionMs}ms
             {preset.fontAssociation && (
               <span className="ml-1 text-text-muted">&middot; {preset.fontAssociation}</span>
             )}
@@ -409,7 +395,7 @@ export function PresetBrowser() {
         const imported = await readConfigFromFile(file);
         loadPreset(imported);
       } catch (err) {
-        setImportError(err instanceof Error ? err.message : 'Failed to import config');
+        setImportError(err instanceof Error ? err.message : "Couldn't open that file");
       }
       if (fileInputRef.current) fileInputRef.current.value = '';
     },

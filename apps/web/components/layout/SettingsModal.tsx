@@ -437,10 +437,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       {sections.mouseSwing && (
         <div className="mt-3 space-y-3">
           <p className="text-ui-xs text-text-muted">
-            When enabled, moving the mouse over the blade canvas drives the
-            swing simulation — horizontal velocity controls swing speed,
-            vertical position controls blade angle. Provides immediate visual
-            feedback for motion-reactive styles without the MotionSim sliders.
+            Move the mouse over the blade to swing it: sideways for speed, up
+            and down for the angle. Handy for styles that react to motion.
           </p>
 
           <div
@@ -478,9 +476,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       {sections.playbackSpeed && (
         <div className="mt-3 space-y-3">
           <p className="text-ui-xs text-text-muted">
-            Slow down blade animations to inspect fast transitions,
-            ignition arcs, and effect timing. Also available via the
-            speed button next to Pause.
+            Slow the preview down to look closely at an ignition or an
+            effect. The speed button next to Pause does the same.
           </p>
           <div className="flex items-center gap-2">
             {[1, 0.5, 0.25].map((speed) => (
@@ -513,11 +510,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       {sections.effects && (
         <div className="mt-3 space-y-3">
           <p className="text-ui-xs text-text-muted">
-            When enabled, sustained effects (Lockup, Drag, Melt, Lightning,
-            Force) automatically release after the configured duration —
-            useful for demos / showcases where manual release is awkward.
-            Default off; advanced users keep the explicit press-again-to-
-            release behavior.
+            Lockup, drag, melt, lightning and force normally stay on until
+            you press them again. Turn this on to have them end by themselves.
           </p>
 
           <label
@@ -599,7 +593,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       {sections.feedback && (
         <div className="mt-3 space-y-3">
           <p className="text-ui-xs text-text-muted">
-            KyberStation is a hobby project and your feedback shapes what comes next. Every report and suggestion goes to GitHub Issues — no account needed to read, a free GitHub account is required to post.
+            KyberStation is a hobby project and your feedback shapes what comes next. Reports and suggestions go to GitHub Issues. Anyone can read them; to post you need a free GitHub account.
           </p>
 
           <div className="space-y-2">
@@ -627,7 +621,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <span className="text-lg leading-none mt-0.5" aria-hidden="true">💡</span>
               <div className="min-w-0">
                 <div className="text-ui-sm font-medium text-text-primary">Suggest a feature</div>
-                <div className="text-ui-xs text-text-muted mt-0.5">Something new you'd like to see added</div>
+                <div className="text-ui-xs text-text-muted mt-0.5">Something you'd like to see added</div>
               </div>
             </a>
 
@@ -655,7 +649,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <span className="text-lg leading-none mt-0.5" aria-hidden="true">💬</span>
               <div className="min-w-0">
                 <div className="text-ui-sm font-medium text-text-primary">Ask a question</div>
-                <div className="text-ui-xs text-text-muted mt-0.5">For anything that isn't a bug or concrete feature</div>
+                <div className="text-ui-xs text-text-muted mt-0.5">For anything else</div>
               </div>
             </a>
           </div>
@@ -692,7 +686,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <div>
               <p className="text-ui-sm text-text-secondary">Show Crystal panel (experimental)</p>
               <p className="text-ui-xs text-text-muted">
-                Adds a "Saber Card / Crystal" entry under OUTPUT. Three.js Kyber Crystal renderer + share-card export — preview quality.
+                Adds a page under Output with your design as a kyber crystal in 3D, and as a picture to share. Still rough.
               </p>
             </div>
             <ToggleSwitch

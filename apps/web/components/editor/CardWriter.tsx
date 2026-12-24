@@ -6,6 +6,7 @@ import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
 import { saberChoices, type ChassisConfigSource } from '@/lib/chassisConfig';
+import { BoardClashNote } from '@/components/shared/BoardClashNote';
 import { CONFIG_FILES } from '@/lib/fontFolderFiles';
 import { useFontExtrasStore } from '@/stores/fontExtrasStore';
 import { SaberVolume } from './output/SaberVolume';
@@ -63,24 +64,10 @@ import { playUISound } from '@/lib/uiSounds';
 import { useCommitCeremony, phaseToStage } from '@/hooks/useCommitCeremony';
 import { DeckEditor } from './DeckEditor';
 import { propChoice } from '@/lib/propFiles';
+import { styleName } from '@/lib/designNames';
 
 // ─── Preset Registry ───
 // Same presets used in PresetBrowser, kept minimal here for the card writer.
-
-const STYLE_LABELS: Record<string, string> = {
-  stable: 'Stable',
-  unstable: 'Unstable',
-  fire: 'Fire',
-  pulse: 'Pulse',
-  rotoscope: 'Rotoscope',
-  gradient: 'Gradient',
-  photon: 'Photon',
-  plasma: 'Plasma',
-  crystalShatter: 'Crystal Shatter',
-  aurora: 'Aurora',
-  cinder: 'Cinder',
-  prism: 'Prism',
-};
 
 function rgbToHex(r: number, g: number, b: number): string {
   return (
@@ -569,7 +556,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
           setPhase('idle');
           addStatus({
             type: 'info',
-            text: 'Write cancelled — add missing font folders to the card and try again.',
+            text: 'Write cancelled. Add missing font folders to the card and try again.',
           });
           return;
         }
@@ -987,6 +974,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
               Picked for your {chassis.vendor} {chassis.model}. {chassisGuidance.summary}
             </p>
           )}
+        {(boardId === 'proffie' || boardId === 'proffie_runtime') && <BoardClashNote className="mt-2" />}
         {chassis && chassisGuidance?.flashKnownToFail && boardId === 'proffie' && (
           <p role="alert" className="text-ui-xs mt-1" style={{ color: 'rgb(var(--status-error))' }}>
             Your {chassis.vendor} {chassis.model} doesn&apos;t start with custom firmware, so a
@@ -1026,7 +1014,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
                   Keep factory blade styles <span className="text-text-muted">(safe default)</span>
                 </span>
                 <span className="text-ui-xs text-text-muted">
-                  Only preset names, order and sound fonts change — your colors and blade style stay on
+                  Only preset names, order and sound fonts change: your colors and blade style stay on
                   your computer. Each preset gets the factory style at the same list position, so a name can land on a different factory blade.
                 </span>
               </div>
@@ -1082,7 +1070,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
                     )}
                   </div>
                   <span className="text-ui-xs text-text-muted shrink-0">
-                    {STYLE_LABELS[entry.style] ?? entry.style}
+                    {styleName(entry.style)}
                   </span>
                 </div>
               );
@@ -1116,7 +1104,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
                   {config.name ?? 'Current Style'}
                 </span>
                 <span className="text-ui-xs text-text-muted">
-                  {STYLE_LABELS[config.style] ?? config.style}
+                  {styleName(config.style)}
                 </span>
                 {boardId === 'proffie_runtime' && selectedPresets.has('current') && (
                   <RuntimeStyleChip badge={runtimeBadges?.[0] ?? null} position={0} />
@@ -1124,7 +1112,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
               </div>
             </label>
             <p className="text-ui-xs text-text-muted mt-1 px-2">
-              {selectedPresets.size} preset(s) selected &mdash; add presets from the Gallery to export multiple
+              {selectedPresets.size === 1 ? '1 preset' : `${selectedPresets.size} presets`} selected. Add more from the Gallery to export several.
             </p>
           </div>
         )}
@@ -1297,7 +1285,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
               checked={autoBackup}
               onChange={(e) => setAutoBackup(e.target.checked)}
               disabled={isWorking}
-              aria-label="Auto-backup existing config before overwriting"
+              aria-label="Back up the files on the card first"
               className="accent-accent w-3.5 h-3.5"
             />
             <span className="text-ui-xs text-text-secondary">

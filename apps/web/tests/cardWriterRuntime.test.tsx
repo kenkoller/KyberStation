@@ -51,7 +51,7 @@ describe('CardWriter — proffie_runtime', () => {
   it('factory mode says the design stays on the computer and names the factory slot', () => {
     const { container } = renderRuntimeCardWriter();
     expect(container.textContent).toContain(
-      'Only preset names, order and sound fonts change — your colors and blade style stay on your computer.',
+      'Only preset names, order and sound fonts change: your colors and blade style stay on your computer.',
     );
     expect(container.textContent).toContain("Plays factory style 1");
   });

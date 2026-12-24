@@ -1,6 +1,7 @@
 import type { BladeConfig, RGB } from '@kyberstation/engine';
 import type { UserPreset } from '@/lib/fontDB';
 import type { CardConfig } from '@/stores/saberProfileStore';
+import { LATEST_VERSION } from '@/lib/version';
 
 const SCHEMA_ID = 'kyberstation-config';
 const SCHEMA_VERSION = 1;
@@ -77,7 +78,7 @@ export function serializeConfig(config: BladeConfig): string {
     version: SCHEMA_VERSION,
     config,
     exportedAt: new Date().toISOString(),
-    exportedFrom: 'KyberStation v0.1.0',
+    exportedFrom: `KyberStation v${LATEST_VERSION}`,
   };
   return JSON.stringify(file, null, 2);
 }
@@ -106,7 +107,7 @@ export function deserializeConfig(json: string): BladeConfig {
   }
 
   if (!validateBladeConfig(config)) {
-    throw new Error('Invalid blade configuration — missing or malformed fields');
+    throw new Error('Invalid blade configuration: missing or malformed fields');
   }
 
   return config;
@@ -166,7 +167,7 @@ export function serializeCollection(presets: UserPreset[]): string {
     version: COLLECTION_VERSION,
     presets,
     exportedAt: new Date().toISOString(),
-    exportedFrom: 'KyberStation v0.1.0',
+    exportedFrom: `KyberStation v${LATEST_VERSION}`,
   };
   return JSON.stringify(file, null, 2);
 }
@@ -288,7 +289,7 @@ export function serializeCardTemplate(cardConfig: CardConfig): string {
       source: e.source,
     })),
     exportedAt: new Date().toISOString(),
-    exportedFrom: 'KyberStation v0.1.0',
+    exportedFrom: `KyberStation v${LATEST_VERSION}`,
   };
   return JSON.stringify(file, null, 2);
 }

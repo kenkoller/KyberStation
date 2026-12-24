@@ -139,17 +139,15 @@ export function BladeStyleColumnB(): JSX.Element {
         )}
 
         {/* Style-specific parameters. Only renders when the catalog has
-            an entry for this style; matches legacy `STYLE_PARAMS[id] && (…)`
-            pattern. The list is sometimes empty (painted / imageScroll have
-            empty arrays); we still mount the section for those because the
-            gradient mixer is conditional inside it. */}
-        {params && (
+            an entry for this style. Painted and Image Scroll have no sliders:
+            their own section above is all there is to set. */}
+        {params && !((showPainted || showImageScroll) && params.length === 0) && (
           <CollapsibleSection
             title="Style Parameters"
             defaultOpen={true}
             persistKey="BladeStyleColumnB.style-parameters"
             headerAccessory={
-              <HelpTooltip text="Fine-tune the selected style's behavior. These sliders are specific to the current style — switching styles may show different parameters." />
+              <HelpTooltip text="Sliders for the style you picked. Another style has other sliders." />
             }
           >
             <div className="space-y-2 bg-bg-surface rounded-panel p-2 border border-border-subtle">
@@ -167,9 +165,9 @@ export function BladeStyleColumnB(): JSX.Element {
                   <GradientMixer />
                 </>
               )}
-              {params.length === 0 && !showGradientUI && !showPainted && !showImageScroll && (
+              {params.length === 0 && !showGradientUI && (
                 <p className="text-ui-xs text-text-muted italic px-1 py-0.5">
-                  No tunable parameters for this style.
+                  This style has no sliders of its own.
                 </p>
               )}
             </div>
@@ -184,7 +182,7 @@ export function BladeStyleColumnB(): JSX.Element {
           aria-label="Related sections"
         >
           <p className="leading-relaxed">
-            Color and brightness moved to dedicated sections — open
+            Color and brightness have pages of their own: open
             <span className="text-text-secondary"> Color</span> in the sidebar
             for the deep color editor and
             <span className="text-text-secondary"> Hardware</span> for

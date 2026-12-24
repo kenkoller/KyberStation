@@ -46,7 +46,7 @@ export interface BladeLengthOption {
  *   - 36" — Standard — the de-facto standard Neopixel blade length and
  *           the most widely-sold option. One full WS2812B 1m strip
  *           ships at 144 LEDs/m, which is exactly this entry's count.
- *           Use this length unless you have a specific reason not to.
+ *           Many makers cut it shorter: see `BLADE_LED_RANGES`.
  *   - 40" — Extra Long — duelist / display preference. Sold by some
  *           vendors as an extra-long option.
  */
@@ -62,8 +62,7 @@ export const BLADE_LENGTH_CAPTIONS: Record<number, string> = {
 /**
  * Vendor-reality boolean: is this blade length commonly sold by major
  * Neopixel saber vendors? `true` for 24"/32"/36"/40"; `false` for 20"
- * and 28" which exist but are niche. Used by the LED-count override
- * warning + (if a future picker wants) to mark uncommon entries.
+ * and 28" which exist but are niche.
  */
 export const COMMON_BLADE_INCHES: ReadonlySet<number> = new Set([24, 32, 36, 40]);
 
@@ -94,11 +93,11 @@ export const BLADE_LENGTHS: readonly BladeLengthOption[] = Object.entries(
  * NOT exceed (piecewise ladder). Counts above the longest preset round
  * down to the longest preset's inches.
  *
- * Examples (with the canonical 73/88/103/117/132/147 ladder):
+ * Examples (with the 73/88/103/117/144/147 ladder):
  *   inferBladeInches(73)   -> 20
  *   inferBladeInches(74)   -> 24
- *   inferBladeInches(132)  -> 36   (NOT 40 — this is the drift fix)
- *   inferBladeInches(133)  -> 40
+ *   inferBladeInches(128)  -> 36   (what several makers put in a 36" blade)
+ *   inferBladeInches(145)  -> 40
  *   inferBladeInches(1000) -> 40   (clamped to longest preset)
  */
 export function inferBladeInches(ledCount: number): number {
@@ -126,10 +125,30 @@ export function bladeLengthLabel(inches: number): string {
  * Look up the canonical LED count for a given blade-inches value
  * by exact match. Returns `undefined` when the inches value isn't
  * in the canonical preset set (e.g. an unusual user input).
- *
- * Callers that need the LED-override divergence warning use this
- * to check `config.ledCount !== canonicalLedCountForInches(inferred)`.
  */
 export function canonicalLedCountForInches(inches: number): number | undefined {
   return BLADE_LENGTHS.find((b) => b.inches === inches)?.ledCount;
+}
+
+/**
+ * LEDs found in blades sold as each length, fewest to most. Makers cut the
+ * strip differently, so no table is right for everyone. Sources (2026-12-23):
+ * Sabertrio's blade page (70/83/115/128/145), the setup guides of CCSabers and
+ * ISABERS (132 or 144 for 36"), our chassis profiles, and the table above.
+ * 28" is left out: no maker's number was found.
+ */
+export const BLADE_LED_RANGES: Record<number, readonly [number, number]> = {
+  20: [70, 73],
+  24: [83, 88],
+  32: [115, 117],
+  36: [128, 144],
+  40: [145, 147],
+};
+
+/** Why a number here can differ from the one on the maker's page, in plain words. */
+export function bladeLedNote(inches: number): string {
+  const range = BLADE_LED_RANGES[inches];
+  return range
+    ? `Makers differ: a ${inches}" blade has ${range[0]} to ${range[1]} LEDs. If your saber's maker names a number, use that one.`
+    : "Makers differ. If your saber's maker names a number, use that one.";
 }

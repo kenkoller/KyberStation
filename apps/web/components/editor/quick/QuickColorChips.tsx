@@ -165,7 +165,7 @@ export function QuickColorChips() {
           data-testid="quick-color-chip-custom"
           onClick={handleCustomClick}
           aria-label="Open full color editor"
-          title="Custom… — open the full Color editor"
+          title="Another color: opens the Color page"
           className="w-6 h-6 rounded-full border border-border-subtle hover:border-accent-border hover:text-accent text-text-muted text-ui-xs font-mono flex items-center justify-center transition-colors shrink-0"
         >
           <span aria-hidden="true">⊕</span>

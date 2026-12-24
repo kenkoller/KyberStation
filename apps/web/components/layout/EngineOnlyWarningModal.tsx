@@ -37,7 +37,7 @@ export function EngineOnlyWarningModal() {
       aria-labelledby="engine-only-warning-title"
       aria-describedby="engine-only-warning-desc"
       className="fixed inset-0 z-[55] flex items-center justify-center"
-      style={{ background: 'rgba(var(--bg-deep), 0.92)' }}
+      style={{ background: 'rgb(var(--bg-deep) / 0.92)' }}
       onClick={(e) => {
         if (e.target === e.currentTarget) cancel();
       }}
@@ -63,7 +63,7 @@ export function EngineOnlyWarningModal() {
             marginBottom: '6px',
           }}
         >
-          ⚠ Preview styles will export as Stable
+          ⚠ Some styles only work in the preview
         </h2>
         <p
           id="engine-only-warning-desc"
@@ -74,10 +74,10 @@ export function EngineOnlyWarningModal() {
             lineHeight: 1.5,
           }}
         >
-          The presets below use blade styles that don't yet have a ProffieOS
-          codegen handler. KyberStation will export them as the fallback
+          These presets use blade styles that can&apos;t be exported yet. Your
+          saber will get
           <code style={{ fontFamily: 'monospace', color: 'rgb(var(--text-secondary))', padding: '0 4px' }}>stable</code>
-          style on hardware — the flashed firmware won't match your canvas preview.
+          instead, so it won't look like the preview.
         </p>
 
         <div
@@ -125,8 +125,8 @@ export function EngineOnlyWarningModal() {
             lineHeight: 1.5,
           }}
         >
-          To match what you see on canvas, give each of these presets another style before
-          exporting.
+          To keep the preview and the saber alike, give these presets another
+          style first.
         </p>
 
         <div

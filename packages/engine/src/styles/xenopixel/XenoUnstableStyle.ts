@@ -13,7 +13,7 @@ import { noise } from '../../noise.js';
 export class XenoUnstableStyle extends BaseStyle {
   readonly id = 'xeno-unstable';
   readonly name = 'Xeno Unstable';
-  readonly description = 'Per-pixel random brightness flicker — crackling kyber crystal.';
+  readonly description = 'Per-pixel random brightness flicker: crackling kyber crystal.';
 
   getColor(position: number, time: number, context: StyleContext): RGB {
     const base = context.config.baseColor;

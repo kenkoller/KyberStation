@@ -71,10 +71,10 @@ export function XenoConfigPreview({ fontNumber = 1 }: XenoConfigPreviewProps) {
     const ignitionName = XENO_IGNITION_STYLES.find((s) => s.id === F)?.name ?? `Ignition ${F}`;
 
     return [
-      `A (Blade Effect): ${A} — ${bladeEffectName}`,
+      `A (Blade Effect): ${A} (${bladeEffectName})`,
       `B (Blaster):      ${globalSettings.blasterEffect}`,
       `C (Force):        ${globalSettings.forceEffect}`,
-      `F (Ignition):     ${F} — ${ignitionName}`,
+      `F (Ignition):     ${F} (${ignitionName})`,
       `G (Ignite ms):    ${config.ignitionMs ?? 200}`,
       `H (Retract ms):   ${config.retractionMs ?? 500}`,
     ].join('\n');

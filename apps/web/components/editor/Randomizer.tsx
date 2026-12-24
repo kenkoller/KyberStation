@@ -8,7 +8,7 @@ import { playUISound } from '@/lib/uiSounds';
 import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { MODULATION_RECIPES } from '@kyberstation/presets';
 import { MiniSaber } from '@/components/shared/MiniSaber';
-import { INTERACTIVE_STYLES } from './blade-style/styleCatalog';
+import { styleName } from '@/lib/designNames';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -52,37 +52,6 @@ const ALL_RETRACTIONS = RETRACTION_STYLES
 const BARE_SOURCE_RECIPES = MODULATION_RECIPES.filter(
   (r) => r.bindings.every((b) => b.source !== null),
 );
-
-const STYLE_LABELS: Record<string, string> = {
-  stable: 'Stable',
-  unstable: 'Unstable',
-  fire: 'Fire',
-  pulse: 'Pulse',
-  rotoscope: 'Rotoscope',
-  gradient: 'Gradient',
-  photon: 'Photon',
-  plasma: 'Plasma',
-  crystalShatter: 'Crystal Shatter',
-  aurora: 'Aurora',
-  cinder: 'Cinder',
-  prism: 'Prism',
-  dataStream: 'Data Stream',
-  gravity: 'Gravity',
-  ember: 'Ember',
-  automata: 'Automata',
-  helix: 'Helix',
-  candle: 'Candle',
-  shatter: 'Shatter',
-  neutron: 'Neutron',
-  torrent: 'Torrent',
-  moire: 'Moire',
-  cascade: 'Cascade',
-  vortex: 'Vortex',
-  nebula: 'Nebula',
-  tidal: 'Tidal',
-  mirage: 'Mirage',
-  ...Object.fromEntries(INTERACTIVE_STYLES.map((s) => [s.id, s.label])),
-};
 
 // ---------------------------------------------------------------------------
 // Theme definitions
@@ -389,7 +358,6 @@ export {
   ALL_IGNITIONS as __ALL_IGNITIONS,
   ALL_RETRACTIONS as __ALL_RETRACTIONS,
   ALL_STYLES as __ALL_STYLES,
-  STYLE_LABELS as __STYLE_LABELS,
   BARE_SOURCE_RECIPES as __BARE_SOURCE_RECIPES,
 };
 export {
@@ -441,7 +409,7 @@ function MiniPreviewCard({
       </div>
       {/* Style name */}
       <span className="text-ui-sm text-text-secondary truncate w-full text-center">
-        {STYLE_LABELS[config.style] ?? config.style}
+        {styleName(config.style)}
       </span>
       {/* Timing info */}
       <span className="text-ui-xs text-text-muted font-mono">
@@ -650,7 +618,7 @@ export function Randomizer() {
           onClick={handleMutate}
           className="w-full px-3 py-2 rounded text-ui-xs font-medium transition-colors border border-border-subtle bg-bg-surface text-text-secondary hover:text-text-primary hover:border-border-light"
         >
-          Nudge Current Config
+          Change this design a little
         </button>
         <p className="text-ui-sm text-text-muted mt-1.5">
           Randomly tweaks 2-4 parameters by small amounts. Great for iterating.

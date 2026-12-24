@@ -5,6 +5,7 @@ import { validateBladeConfig } from '@/lib/bladeConfigIO';
 import { reportSaveFailure } from '@/lib/persistFailure';
 import { activeCard } from '@/lib/activeCard';
 import { parseBladeLeds } from '@/lib/bladeLeds';
+import { boardLabel, chassisBoard } from '@/lib/boardMatch';
 import { parseVolume } from '@/lib/saberVolume';
 import { parseTapThreshold } from '@/lib/tapSensitivity';
 import { toast } from '@/lib/toastManager';
@@ -351,7 +352,8 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
   assignChassis: (hardwareProfileId, newProfileName) => {
     let target = get().getActiveProfile();
     if (!target) {
-      target = get().createProfile(newProfileName);
+      const board = chassisBoard(hardwareProfileId);
+      target = get().createProfile(newProfileName, '', board ? boardLabel(board) : undefined);
       // createProfile only activates the new profile when no id is set; a
       // stale activeProfileId (deleted profile) would otherwise win.
       if (get().activeProfileId !== target.id) get().switchProfile(target.id);

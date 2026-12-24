@@ -24,13 +24,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
 import { EFFECT_LOOKS, LOOK_EFFECTS } from '@kyberstation/codegen';
 import { useBladeStore } from '../stores/bladeStore';
+import { useUIStore } from '../stores/uiStore';
 import { useActiveEffectsStore } from '../stores/activeEffectsStore';
 import { EFFECT_SHORTCUTS } from '../lib/keyboardShortcuts';
 import {
   COMBAT_EFFECTS,
   COMBAT_EFFECT_GENERAL,
   COMBAT_EFFECT_GENERAL_ID,
-  DEFAULT_COMBAT_EFFECT_ID,
   getCombatEffect,
   isEffectRowId,
 } from '../components/editor/combat-effects';
@@ -79,7 +79,7 @@ describe('combat-effects catalog', () => {
   });
 
   it('default selection points at a real effect (not GENERAL)', () => {
-    expect(isEffectRowId(DEFAULT_COMBAT_EFFECT_ID)).toBe(true);
+    expect(isEffectRowId(useUIStore.getState().combatEffect)).toBe(true);
   });
 
   it('every keyboard shortcut effect has a matching catalog entry', () => {
@@ -255,7 +255,7 @@ describe('CombatEffectsColumnB — per-effect view', () => {
     // React renders attributes BEFORE children, so the order in the
     // serialized button is `disabled=""` ... then `Trigger Clash`.
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>[\s\S]*?Trigger Clash/);
-    expect(html).toContain('Engine handlers not connected');
+    expect(html).toContain('Use the keyboard or the buttons above the blade.');
   });
 
   it('renders spatial Position + Radius for blast', () => {

@@ -104,7 +104,7 @@ function buildAuditedCommands(env: MockEnv): Command[] {
     { id: 'toggle:reduce-motion',  group: 'TOGGLE', title: env.reducedMotion ? 'Disable Reduced Motion' : 'Enable Reduced Motion',  icon: '·', run: () => env.setReducedMotion(!env.reducedMotion) },
 
     // VIEW
-    { id: 'view:toggle-fx-compare', group: 'VIEW', title: 'Toggle FX Comparison strips', icon: '·', run: env.toggleEffectComparison },
+    { id: 'view:toggle-fx-compare', group: 'VIEW', title: 'Effects side by side', icon: '·', run: env.toggleEffectComparison },
     { id: 'view:mute-audio',        group: 'VIEW', title: 'Toggle audio mute',           icon: '·', run: env.toggleSoundMute },
     { id: 'view:settings',          group: 'VIEW', title: 'Open Settings',               icon: '·', run: () => env.setShowSettings(true) },
     { id: 'view:help',              group: 'VIEW', title: 'Keyboard shortcuts help',     icon: '·', run: env.openShortcutsHelp },

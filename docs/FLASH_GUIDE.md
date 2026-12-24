@@ -393,7 +393,7 @@ File at [github.com/kenkoller/KyberStation/issues/new](https://github.com/kenkol
 4. **Path used** — pick one:
    - **Compile + flash (default)** — used KyberStation's default `config.h`, compiled with `arduino-cli`, flashed via `dfu-util`. Note: this path is known to fail on vendor chassis without a vendor profile — see [`HARDWARE_COMPATIBILITY.md`](HARDWARE_COMPATIBILITY.md).
    - **Vendor profile + compile + flash** — picked a chassis profile in the editor before exporting. Note which profile (`89sabers-v3.9`, `sabertrio-standard`, etc.).
-   - **Custom-paste + compile + flash** — pasted your factory `config.h` into the **CUSTOM · Paste your config.h** chassis option. Attach the sanitized version of the pasted config.
+   - **Custom-paste + compile + flash** — pasted your factory `config.h` into the **Another saber: paste your config.h** chassis option. Attach the sanitized version of the pasted config.
    - **Runtime presets (SD card)** — wrote `presets.ini` to the SD card instead of flashing firmware. Include the saber's `pli` output if you can capture it.
 5. **Expected vs actual behavior** — one or two sentences. Example: "Expected: saber boots, font announces. Actual: USB doesn't re-enumerate after `:leave` completes; chip falls back to DFU within ~2 seconds."
 6. **Recovery status** — confirm you've successfully reflashed your backup from [§7](#7--mandatory-back-up-your-existing-firmware) (or note that you skipped the backup and now need help). Recovery first, debugging second — the saber being functional makes everything easier.

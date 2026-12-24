@@ -51,7 +51,7 @@ export function LandingCredits() {
           <p className="mt-4 max-w-2xl mx-auto text-text-secondary text-[15px] leading-relaxed">
             KyberStation wouldn&apos;t exist without decades of work from the
             Proffieboard ecosystem. This page is too short for a full thanks
-            list — what follows is a starting point.
+            list. This is a start.
           </p>
         </header>
 
@@ -64,14 +64,14 @@ export function LandingCredits() {
                 <strong className="text-text-primary font-semibold">
                   Fredrik Hübinette
                 </strong>{' '}
-                created and maintains ProffieOS — the firmware every
+                created and maintains ProffieOS, the firmware every
                 Proffieboard saber runs. KyberStation generates configs
                 targeted at ProffieOS 7.x.{' '}
                 <strong className="text-text-primary font-semibold">
                   Fett263&apos;s
                 </strong>{' '}
-                community style libraries and prop file inspired the codegen
-                output shape.
+                style library and prop file shaped the code KyberStation
+                writes.
               </p>
             }
           />
@@ -99,7 +99,7 @@ export function LandingCredits() {
             body={
               <p>
                 Saber vendors build the Neopixel hardware these designs run
-                on — including 89sabers, KR Sabers, Saberbay, Vader&apos;s
+                on, including 89sabers, KR Sabers, Saberbay, Vader&apos;s
                 Vault, and Genesis Custom Sabers, among many others. Sound
                 font makers like{' '}
                 <strong className="text-text-primary font-semibold">

@@ -108,9 +108,8 @@ export const SABERS89_V3_9_BT: HardwareProfile = {
   recommendedDelivery: 'runtime-presets',
   customFirmware: 'works',
   notes:
-    'Shares physical topology with 89sabers V3.9 (non-BT): 128 LED main + 30 LED crystal. ' +
-    'Adds ENABLE_SERIAL for the on-board Feasycom FSC-BT909 BT module (UART3). ' +
-    'Custom firmware confirmed on a real saber on 2026-12-23; Bluetooth after a flash is untested. ' +
-    'Runtime presets (SD card; PR #325) are the easier path and keep the factory firmware. ' +
-    'Before flashing, back up both flash banks: see FLASH_GUIDE.md.',
+    '128 LEDs in the blade and 30 in the crystal chamber, as in the V3.9 without Bluetooth. ' +
+    'Your own firmware was confirmed on a real saber on 2026-12-23; Bluetooth after that is untested. ' +
+    'Presets on the SD card are the easier way and keep the firmware it came with. ' +
+    'Back up the saber before you flash it: the Flash Guide shows how.',
 };

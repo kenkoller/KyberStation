@@ -30,6 +30,7 @@ import {
   colorsMatch,
   type ColorPreset,
 } from './colorCatalog';
+import { OptionList } from '@/components/shared/OptionList';
 
 function rgbToHex(r: number, g: number, b: number): string {
   return (
@@ -71,7 +72,7 @@ export function ColorColumnA(): JSX.Element {
       <div
         className="px-3 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0 sticky top-0 z-10"
         role="tablist"
-        aria-label="Color channel"
+        aria-label="Which color"
       >
         <div className="flex gap-1.5 flex-wrap">
           {COLOR_CHANNELS.map((ch) => {
@@ -113,8 +114,7 @@ export function ColorColumnA(): JSX.Element {
       </div>
 
       {/* Preset list — scrolls below the sticky tabs. */}
-      <ul
-        role="listbox"
+      <OptionList
         aria-label="Canon color presets"
         className="flex-1 min-h-0 overflow-y-auto"
       >
@@ -178,7 +178,7 @@ export function ColorColumnA(): JSX.Element {
             </li>
           );
         })}
-      </ul>
+      </OptionList>
     </div>
   );
 }

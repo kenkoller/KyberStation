@@ -240,7 +240,7 @@ describe('ColorPanel — gradient interactions', () => {
     mockState.activeColorChannel = 'baseColor';
     const markup = html();
     expect(markup).toMatch(
-      /role="application"[^>]*aria-label="Gradient bar — click to add color stops"/,
+      /role="application"[^>]*aria-label="Gradient bar: click to add color stops"/,
     );
   });
 

@@ -3,7 +3,7 @@
 // Validates the Surprise Me randomizer covers all current engine features:
 //   - Full ignition catalog (minus custom-curve)
 //   - Full retraction catalog (minus custom-curve)
-//   - All 51 styles present in STYLE_LABELS
+//   - All 51 styles have a name
 //   - clashDecay generation + lock preservation
 //   - Modulation binding generation from bare-source recipes
 //   - Lock system prevents re-randomization of locked fields
@@ -13,12 +13,12 @@
 
 import { describe, it, expect } from 'vitest';
 import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
+import { styleName } from '@/lib/designNames';
 import { MODULATION_RECIPES } from '@kyberstation/presets';
 import {
   __ALL_IGNITIONS as ALL_IGNITIONS,
   __ALL_RETRACTIONS as ALL_RETRACTIONS,
   __ALL_STYLES as ALL_STYLES,
-  __STYLE_LABELS as STYLE_LABELS,
   __BARE_SOURCE_RECIPES as BARE_SOURCE_RECIPES,
   __generateConfig as generateConfig,
   __randomModulationBindings as randomModulationBindings,
@@ -65,18 +65,13 @@ describe('ALL_RETRACTIONS', () => {
   });
 });
 
-describe('STYLE_LABELS', () => {
-  it('has a label for every style in ALL_STYLES', () => {
-    for (const style of ALL_STYLES) {
-      expect(STYLE_LABELS).toHaveProperty(style);
-      expect(typeof STYLE_LABELS[style]).toBe('string');
-      expect(STYLE_LABELS[style].length).toBeGreaterThan(0);
-    }
+describe('ALL_STYLES', () => {
+  it('has a name for every style', () => {
+    for (const style of ALL_STYLES) expect(styleName(style)).toMatch(/^[A-Z]/);
   });
 
   it('covers all 51 styles', () => {
     expect(ALL_STYLES).toHaveLength(51);
-    expect(Object.keys(STYLE_LABELS)).toHaveLength(51);
   });
 });
 

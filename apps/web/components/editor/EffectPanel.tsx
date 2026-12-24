@@ -71,7 +71,7 @@ export function EffectPanel(effects: EffectHandlers) {
             format={() =>
               typeof config.lockupPosition === 'number'
                 ? `${Math.round(config.lockupPosition * 100)}%`
-                : '—'
+                : 'none'
             }
             inlineAccessory={
               <button
@@ -105,7 +105,7 @@ export function EffectPanel(effects: EffectHandlers) {
             format={() =>
               typeof config.blastPosition === 'number'
                 ? `${Math.round(config.blastPosition * 100)}%`
-                : '—'
+                : 'none'
             }
             className="gap-3 pt-1 border-t border-border-subtle/50"
             inlineAccessory={
@@ -139,7 +139,7 @@ export function EffectPanel(effects: EffectHandlers) {
         persistKey="EffectPanel.preon"
         headerAccessory={
           <HelpTooltip
-            text="Preon plays a short colour flash BEFORE ignition — a charging-up moment that builds anticipation. Requires ProffieOS 7.x."
+            text="A short flash of color before the blade lights up, like something charging. Needs ProffieOS 7."
             proffie="TransitionEffectL<TrConcat<TrInstant, <color>, TrFade<ms>>, EFFECT_PREON>"
           />
         }
@@ -159,7 +159,7 @@ export function EffectPanel(effects: EffectHandlers) {
             <>
               <div className="flex items-center gap-3">
                 <label htmlFor="preon-color" className="text-ui-xs text-text-secondary w-28 shrink-0">
-                  Flash colour
+                  Flash color
                 </label>
                 <input
                   id="preon-color"
@@ -186,7 +186,7 @@ export function EffectPanel(effects: EffectHandlers) {
                   className="w-8 h-6 rounded border border-border-subtle cursor-pointer bg-transparent p-0"
                 />
                 <span className="text-ui-xs text-text-muted">
-                  Falls back to base colour if unset
+                  Uses the base color until you pick one
                 </span>
               </div>
 

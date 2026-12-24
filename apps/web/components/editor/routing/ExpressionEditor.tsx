@@ -163,7 +163,7 @@ export function ExpressionEditor({
       className="absolute z-50 mt-1 p-3 rounded border border-border-light bg-bg-deep/95 backdrop-blur-sm shadow-xl"
       style={{
         width: 380,
-        boxShadow: '0 8px 24px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(var(--status-magenta), 0.3)',
+        boxShadow: '0 8px 24px rgba(0,0,0,0.5), inset 0 0 0 1px rgb(var(--status-magenta) / 0.3)',
       }}
       role="dialog"
       aria-label={`Formula for ${targetLabel}`}
@@ -264,7 +264,7 @@ export function ExpressionEditor({
             className="px-3 py-1 rounded text-ui-xs border transition-colors"
             style={{
               color: canSave ? 'rgb(var(--status-magenta))' : 'rgb(var(--text-muted))',
-              background: canSave ? 'rgba(var(--status-magenta), 0.1)' : 'transparent',
+              background: canSave ? 'rgb(var(--status-magenta) / 0.1)' : 'transparent',
               borderColor: canSave
                 ? 'rgb(var(--status-magenta))'
                 : 'rgb(var(--border-subtle))',

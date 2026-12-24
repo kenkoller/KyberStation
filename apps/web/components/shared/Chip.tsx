@@ -114,7 +114,7 @@ export function Chip({
       role="button"
       onClick={onClick}
       aria-pressed={ariaPressed ?? active}
-      title={subtitle ? `${label} — ${subtitle}` : label}
+      title={subtitle ? `${label}: ${subtitle}` : label}
       style={activeBorderStyle}
       className={[baseClasses, stateClasses, focusClasses, snapClass, className ?? '']
         .filter(Boolean)

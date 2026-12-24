@@ -360,7 +360,7 @@ export function ColorColumnB(): JSX.Element {
             <div
               className="w-14 h-7 rounded-t-sm border border-white/10"
               style={{ backgroundColor: rgbToHex(activeColor.r, activeColor.g, activeColor.b) }}
-              aria-label="Picker colour (sRGB)"
+              aria-label="Pick a color"
             />
             <div
               className="w-14 h-7 rounded-b-sm border border-white/10"
@@ -425,7 +425,7 @@ export function ColorColumnB(): JSX.Element {
           <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
             HSL Adjustment
             <HelpTooltip
-              text="Hue, Saturation, Lightness — an intuitive way to fine-tune colors. ProffieOS uses RGB internally, but HSL is easier for color design."
+              text="Hue picks the color, saturation how strong it is, lightness how bright. ProffieOS stores red, green and blue; this is the easier way to choose."
               proffie="RotateColorsX<Int<hue>, Rgb<...>>"
             />
           </h3>
@@ -585,7 +585,7 @@ export function ColorColumnB(): JSX.Element {
                       onClick={() => setColor(effectiveChannel, hc)}
                       className="touch-target group relative"
                       aria-label={`Apply harmony color ${getSaberColorName(hc.r, hc.g, hc.b)} to ${effectiveChannel}`}
-                      title={`${getSaberColorName(hc.r, hc.g, hc.b)} — Rgb<${hc.r},${hc.g},${hc.b}>`}
+                      title={`${getSaberColorName(hc.r, hc.g, hc.b)}: Rgb<${hc.r},${hc.g},${hc.b}>`}
                     >
                       <span
                         className="block w-7 h-7 rounded border border-white/15 group-hover:border-accent transition-colors"

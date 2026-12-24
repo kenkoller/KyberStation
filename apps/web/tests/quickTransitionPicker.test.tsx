@@ -233,7 +233,7 @@ describe('QuickIgnitionPicker — rendered shape', () => {
   it('the trigger aria-label includes the current ignition label', () => {
     mockState.config = { ...DEFAULT_CONFIG, ignition: 'wipe' };
     const markup = htmlIgnition();
-    expect(markup).toMatch(/aria-label="Change ignition — current: Wipe"/);
+    expect(markup).toMatch(/aria-label="Change ignition, now Wipe"/);
   });
 
   it('falls back gracefully when ignition id is unknown (still renders)', () => {
@@ -281,7 +281,7 @@ describe('QuickRetractionPicker — rendered shape', () => {
   it('the trigger aria-label includes the current retraction label', () => {
     mockState.config = { ...DEFAULT_CONFIG, retraction: 'shatter' };
     const markup = htmlRetraction();
-    expect(markup).toMatch(/aria-label="Change retraction — current: Shatter"/);
+    expect(markup).toMatch(/aria-label="Change retraction, now Shatter"/);
   });
 });
 

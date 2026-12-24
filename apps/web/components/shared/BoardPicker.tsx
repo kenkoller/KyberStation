@@ -254,7 +254,7 @@ function BoardPickerModal({
               Select Board
             </h2>
             <p className="text-ui-xs text-text-muted">
-              Board capability gates styles, effects, modulation, and flash.
+              What a board can do decides which styles and effects reach your saber.
             </p>
           </div>
           {onClose && (
@@ -337,7 +337,7 @@ function BoardCard({ board, selected, onSelect }: BoardCardProps) {
       type="button"
       onClick={() => onSelect(board.id)}
       aria-pressed={selected}
-      aria-label={`${board.displayName} — ${statusLabel}`}
+      aria-label={`${board.displayName}: ${statusLabel}`}
       className="relative flex flex-col items-stretch gap-2 p-3 text-left
         transition-colors cursor-pointer rounded-interactive"
       style={{
@@ -434,7 +434,7 @@ function BoardCard({ board, selected, onSelect }: BoardCardProps) {
           style={{ color: 'rgb(var(--status-info))' }}
           data-testid={`board-preview-note-${board.id}`}
         >
-          Can't flash from KyberStation yet — designed for visualization.
+          KyberStation can't put anything on this board yet. The preview works.
         </p>
       )}
     </button>

@@ -66,6 +66,8 @@ export interface UIStore {
   showHUD: boolean;
   canvasTheme: string;
   showEffectComparison: boolean;
+  /** The row picked on the Combat Effects page: an effect, 'swing' or '__general__'. */
+  combatEffect: string;
   /** Which color channel is actively being edited in ColorPanel */
   activeColorChannel: string;
   /** Analyze mode shows pixel strip + RGB graph; clean mode hides them for cinematic view */
@@ -302,6 +304,7 @@ export interface UIStore {
   toggleHUD: () => void;
   setCanvasTheme: (theme: string) => void;
   toggleEffectComparison: () => void;
+  setCombatEffect: (combatEffect: string) => void;
   setActiveColorChannel: (channel: string) => void;
   toggleAnalyzeMode: () => void;
   setVerticalPanelWidths: (widths: { blade: number; strip: number; graph: number }) => void;
@@ -357,6 +360,9 @@ export interface UIStore {
 
   // ── Left-rail overhaul setters ──
   setActiveSection: (section: SectionId) => void;
+  /** Phones: the Quick tab lies over the open section. Opening a section leaves it. */
+  mobileQuick: boolean;
+  setMobileQuick: (open: boolean) => void;
   toggleSidebarGroup: (group: SidebarGroupId) => void;
 
   // ── Gallery view setter ──
@@ -675,6 +681,7 @@ export const useUIStore = create<UIStore>((set) => ({
   showHUD: true,
   canvasTheme: 'deep-space',
   showEffectComparison: false,
+  combatEffect: 'clash',
   activeColorChannel: 'baseColor',
   analyzeMode: true,
   verticalPanelWidths: { blade: 0.50, strip: 0.12, graph: 0.38 },
@@ -762,6 +769,7 @@ export const useUIStore = create<UIStore>((set) => ({
   toggleHUD: () => set((state) => ({ showHUD: !state.showHUD })),
   setCanvasTheme: (canvasTheme) => set({ canvasTheme }),
   toggleEffectComparison: () => set((state) => ({ showEffectComparison: !state.showEffectComparison })),
+  setCombatEffect: (combatEffect) => set({ combatEffect }),
   setActiveColorChannel: (activeColorChannel) => set({ activeColorChannel }),
   toggleAnalyzeMode: () => set((state) => ({ analyzeMode: !state.analyzeMode })),
   setVerticalPanelWidths: (verticalPanelWidths) => set({ verticalPanelWidths }),
@@ -909,8 +917,10 @@ export const useUIStore = create<UIStore>((set) => ({
   // ── Left-rail overhaul setters ──
   setActiveSection: (section) => {
     saveActiveSection(section);
-    set({ activeSection: section });
+    set({ activeSection: section, mobileQuick: false });
   },
+  mobileQuick: false,
+  setMobileQuick: (mobileQuick) => set({ mobileQuick }),
   toggleSidebarGroup: (group) => {
     set((s) => {
       const next = { ...s.sidebarGroupCollapsed, [group]: !s.sidebarGroupCollapsed[group] };

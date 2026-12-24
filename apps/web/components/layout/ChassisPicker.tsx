@@ -11,6 +11,8 @@ import { validateFactoryConfig } from '@kyberstation/codegen';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
+import { useBoardClash } from '@/components/shared/BoardClashNote';
+import { boardLabel, configBoard } from '@/lib/boardMatch';
 import { toast } from '@/components/layout/ToastContainer';
 
 /**
@@ -82,7 +84,7 @@ function ProfileCard({
   return (
     <button
       onClick={onClick}
-      className="text-left corner-rounded btn-hum no-aurebesh w-full"
+      className="shrink-0 text-left corner-rounded btn-hum no-aurebesh w-full"
       style={{
         padding: '12px 14px',
         background: isSelected
@@ -96,7 +98,7 @@ function ProfileCard({
       }}
       aria-pressed={isSelected}
     >
-      <div className="flex items-center justify-between gap-2 mb-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
         <div
           className="text-ui-sm font-mono"
           style={{
@@ -164,7 +166,7 @@ function CustomPasteCard({
   return (
     <button
       onClick={onClick}
-      className="text-left corner-rounded btn-hum no-aurebesh w-full"
+      className="shrink-0 text-left corner-rounded btn-hum no-aurebesh w-full"
       style={{
         padding: '12px 14px',
         background: isSelected
@@ -177,7 +179,7 @@ function CustomPasteCard({
       aria-pressed={isSelected}
       data-custom-paste-card
     >
-      <div className="flex items-center justify-between gap-2 mb-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
         <div
           className="text-ui-sm font-mono"
           style={{
@@ -186,7 +188,7 @@ function CustomPasteCard({
             letterSpacing: '0.08em',
           }}
         >
-          CUSTOM · Paste your config.h
+          Another saber: paste your config.h
         </div>
         <ProvenanceBadge source="experimental" />
       </div>
@@ -195,8 +197,8 @@ function CustomPasteCard({
         style={{ color: 'rgb(var(--text-muted))', lineHeight: 1.4 }}
       >
         {hasExistingPaste
-          ? 'You have a paste saved — click to edit or replace it.'
-          : 'For vendors KyberStation doesn’t yet profile (Sabertrio, KR Sabers, DIY builds, etc.). Paste your factory config.h and KyberStation will preserve everything except the Preset presets[] array on export.'}
+          ? 'Your config.h is saved. Click to change or replace it.'
+          : 'For a saber that isn’t in this list, or one you built. Paste the config.h it came with. Only the list of presets in it is replaced.'}
       </div>
     </button>
   );
@@ -228,7 +230,7 @@ function PasteView({ initialText, onSave, onBack }: PasteViewProps) {
           marginBottom: '6px',
         }}
       >
-        Paste your factory config.h
+        Paste the config.h your saber came with
       </h2>
       <p
         id="chassis-picker-subtitle"
@@ -239,19 +241,20 @@ function PasteView({ initialText, onSave, onBack }: PasteViewProps) {
           lineHeight: 1.5,
         }}
       >
-        KyberStation preserves everything except the{' '}
+        Only the{' '}
         <code style={{ fontFamily: 'monospace', color: 'rgb(var(--text-secondary))' }}>
           Preset presets[]
         </code>{' '}
-        array. Your CONFIG_TOP defines, BladeConfig, prop file, and CONFIG_BUTTONS
-        sections ship verbatim on every export.
+        list is replaced with your presets. Everything else, like the blades,
+        the buttons and the settings at the top, stays exactly as it is.
       </p>
 
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value.slice(0, 262144))}
         spellCheck={false}
-        placeholder="// Paste the full contents of your factory config.h here&#10;#ifdef CONFIG_TOP&#10;..."
+        aria-label="Your config.h"
+        placeholder="// Paste the whole file here&#10;#ifdef CONFIG_TOP&#10;..."
         data-autofocus
         className="font-mono text-ui-xs"
         style={{
@@ -280,7 +283,7 @@ function PasteView({ initialText, onSave, onBack }: PasteViewProps) {
           role="alert"
         >
           <div style={{ fontWeight: 600, marginBottom: '4px' }}>
-            Validation issues — fix before saving:
+            This has to be fixed before you can save:
           </div>
           <ul style={{ margin: 0, paddingLeft: '16px' }}>
             {errors.map((e, i) => (
@@ -304,7 +307,7 @@ function PasteView({ initialText, onSave, onBack }: PasteViewProps) {
           }}
           role="status"
         >
-          ✓ Looks like a valid factory config.h — ready to save.
+          ✓ This looks like a complete config.h. You can save it.
         </div>
       )}
 
@@ -346,7 +349,7 @@ function PasteView({ initialText, onSave, onBack }: PasteViewProps) {
             fontWeight: 600,
           }}
         >
-          Save custom config
+          Save this config.h
         </button>
       </div>
     </>
@@ -387,6 +390,8 @@ export function ChassisPicker() {
     activeProfile?.hardwareProfileId ?? null,
   );
 
+  const { clash, settle } = useBoardClash(selectedId);
+
   const { dialogRef } = useModalDialog<HTMLDivElement>({
     isOpen,
     onClose: closeStore,
@@ -409,12 +414,13 @@ export function ChassisPicker() {
     }
     const picked = byId(selectedId);
     const label = picked ? `${picked.vendor} ${picked.model}` : selectedId;
+    settle();
     assignChassis(selectedId, label);
     const viaSdCard = picked?.recommendedDelivery === 'runtime-presets';
     toast(
       viaSdCard
-        ? `Chassis set: ${label} — export with SD-card runtime presets`
-        : `Chassis set: ${label}`,
+        ? `${label}: put your presets on its SD card, no flashing needed`
+        : `Your saber: ${label}`,
       'success',
     );
     onClose();
@@ -422,8 +428,10 @@ export function ChassisPicker() {
 
   const handleSavePaste = (text: string) => {
     const profile = assignChassis(CUSTOM_PASTE_PROFILE_ID, 'My saber');
-    updateProfile(profile.id, { customPasteConfig: text });
-    toast('Custom chassis config saved', 'success');
+    // The pasted file knows its board better than the label does.
+    const board = configBoard(text);
+    updateProfile(profile.id, { customPasteConfig: text, ...(board ? { boardType: boardLabel(board) } : {}) });
+    toast('Your config.h is saved', 'success');
     onClose();
   };
 
@@ -434,8 +442,8 @@ export function ChassisPicker() {
 
   const headerSubtitle =
     reason === 'export-block'
-      ? "KyberStation needs to know your hardware before emitting a config — defaults won't boot on a vendor chassis."
-      : 'KyberStation uses this to recommend how your designs reach the saber and to tailor exported configs. Change it anytime from the StatusBar chip.';
+      ? "KyberStation needs to know your saber before it writes a config.h. A saber from a shop won't start with the wrong one."
+      : 'This decides how your designs reach the saber and what goes into its files. You can change it anytime: click the name of your saber at the bottom of the window.';
 
   return (
     <div
@@ -445,17 +453,16 @@ export function ChassisPicker() {
       aria-labelledby="chassis-picker-title"
       aria-describedby="chassis-picker-subtitle"
       className="fixed inset-0 z-[50] flex items-center justify-center"
-      style={{ background: 'rgba(var(--bg-deep), 0.92)' }}
+      style={{ background: 'rgb(var(--bg-deep) / 0.92)' }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className="relative w-full max-w-xl mx-4 corner-rounded"
+        className="relative w-full max-w-xl mx-4 p-7 phone:p-4 corner-rounded"
         style={{
           background: 'rgb(var(--bg-secondary))',
           border: '1px solid var(--border-light)',
-          padding: '28px',
           maxHeight: '90vh',
           display: 'flex',
           flexDirection: 'column',
@@ -504,7 +511,7 @@ export function ChassisPicker() {
                   marginBottom: '16px',
                 }}
               >
-                No saber profile yet — saving creates one named after the chassis
+                No saber profile yet. Saving makes one named after the saber
                 you pick. You can rename it later in Saber Profiles.
               </div>
             )}
@@ -533,6 +540,12 @@ export function ChassisPicker() {
                 }}
               />
             </div>
+
+            {clash && (
+              <p role="alert" className="mt-3 rounded border border-[rgb(var(--status-warn))] p-3 text-ui-sm text-text-primary">
+                {clash.text}
+              </p>
+            )}
 
             <div
               className="flex items-center justify-end gap-3 pt-5"
@@ -585,7 +598,7 @@ export function ChassisPicker() {
                   fontWeight: 600,
                 }}
               >
-                Save chassis
+                {clash ? `It has a ${clash.version}. Save` : 'Save chassis'}
               </button>
             </div>
           </>

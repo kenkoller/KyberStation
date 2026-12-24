@@ -52,10 +52,10 @@ export function useSharedConfig() {
       } catch (err) {
         if (err instanceof kyberGlyph.KyberGlyphVersionError) {
           toast.error(
-            `Couldn't decode this crystal — it may be from a newer version of KyberStation`,
+            `Couldn't open this design. It may come from a newer version of KyberStation`,
           );
         } else {
-          toast.error(`Couldn't decode this crystal — the glyph is malformed`);
+          toast.error(`Couldn't open this design: the link is damaged or cut short`);
         }
         setShareError(err instanceof Error ? err.message : 'Invalid crystal glyph');
         return false;

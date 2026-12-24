@@ -55,7 +55,7 @@ export async function connectProffieboardDfu(): Promise<ConnectedProffieboard> {
   if (interfaceNumber === undefined) {
     await safeClose(device);
     throw new DfuError(
-      `Selected USB device (VID=${hex4(device.vendorId)} PID=${hex4(device.productId)}) does not expose a DFU interface. Make sure the Proffieboard is in DFU mode — hold the BOOT button while plugging in USB.`,
+      `Selected USB device (VID=${hex4(device.vendorId)} PID=${hex4(device.productId)}) does not expose a DFU interface. Make sure the Proffieboard is in DFU mode, hold the BOOT button while plugging in USB.`,
     );
   }
 
@@ -93,7 +93,7 @@ export async function connectProffieboardDfu(): Promise<ConnectedProffieboard> {
   const manufacturer = device.manufacturerName ?? 'STMicroelectronics';
   const product = device.productName ?? 'STM32 DFU Device';
   const flashKib = Math.round(flashBytes / 1024);
-  const summary = `${manufacturer} ${product} — ${flashKib} KiB flash ready`;
+  const summary = `${manufacturer} ${product}: ${flashKib} KiB flash ready`;
 
   return { device, dfu, summary, flashBytes };
 }

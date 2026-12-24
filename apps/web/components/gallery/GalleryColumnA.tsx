@@ -40,6 +40,7 @@ import {
   SOURCE_OPTIONS,
   STYLE_OPTIONS,
 } from './galleryAB.types';
+import { OptionList } from '@/components/shared/OptionList';
 
 export interface GalleryColumnAProps {
   filters: GalleryFilters;
@@ -287,8 +288,7 @@ export function GalleryColumnA({
             </span>
           </div>
         ) : (
-          <ul
-            role="listbox"
+          <OptionList
             aria-label="Preset library"
             aria-activedescendant={
               selectedId ? `gallery-row-${selectedId}` : undefined
@@ -303,7 +303,7 @@ export function GalleryColumnA({
                 onSelect={() => onSelect(preset.id)}
               />
             ))}
-          </ul>
+          </OptionList>
         )}
       </div>
     </div>

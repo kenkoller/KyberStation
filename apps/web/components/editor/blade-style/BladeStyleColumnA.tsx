@@ -26,6 +26,7 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { playUISound } from '@/lib/uiSounds';
 import { getStyleThumbnail } from '@/lib/styleThumbnails';
 import { BLADE_STYLES } from './styleCatalog';
+import { OptionList } from '@/components/shared/OptionList';
 
 export function BladeStyleColumnA(): JSX.Element {
   const activeStyle = useBladeStore((s) => s.config.style);
@@ -69,8 +70,7 @@ export function BladeStyleColumnA(): JSX.Element {
       </div>
 
       {/* Scrollable list body */}
-      <ul
-        role="listbox"
+      <OptionList
         aria-label="Blade style"
         aria-activedescendant={`blade-style-row-${activeStyle}`}
         className="flex-1 min-h-0 overflow-y-auto"
@@ -129,7 +129,7 @@ export function BladeStyleColumnA(): JSX.Element {
             </li>
           );
         })}
-      </ul>
+      </OptionList>
     </div>
   );
 }

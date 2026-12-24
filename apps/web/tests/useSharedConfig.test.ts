@@ -304,9 +304,9 @@ describe('useSharedConfig — error paths', () => {
     expect(result.current.shareError).toBeTruthy();
     // The hook reports the underlying parse error message.
     expect(typeof result.current.shareError).toBe('string');
-    // User-facing toast says "malformed".
+    // The message says what is wrong with the link.
     expect(mocks.toastErrorSpy).toHaveBeenCalledWith(
-      expect.stringMatching(/malformed/i),
+      expect.stringMatching(/damaged or cut short/),
     );
   });
 

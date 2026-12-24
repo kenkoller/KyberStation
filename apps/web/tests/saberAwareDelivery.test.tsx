@@ -96,7 +96,7 @@ describe('ChassisPicker', () => {
     expect(activeProfile()?.hardwareProfileId).toBe('89sabers-v3.9-bt');
     expect(activeProfile()?.name).toBe('89sabers V3.9-BT');
     expect(toast).toHaveBeenCalledWith(
-      expect.stringMatching(/SD-card runtime presets/),
+      expect.stringMatching(/put your presets on its SD card/),
       'success',
     );
   });

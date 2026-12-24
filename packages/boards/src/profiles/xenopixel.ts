@@ -67,7 +67,7 @@ export const XENO_FORCE_EFFECTS: readonly XenoLightEffect[] = [
 export const XENO_FIRMWARE_FEATURES: readonly XenoFirmwareFeatures[] = [
   {
     version: '1.0',
-    label: 'V1.0 — Base',
+    label: 'V1.0: Base',
     perFolderFontConfig: false,
     motorCrystalChamber: false,
     btMode: false,
@@ -79,7 +79,7 @@ export const XENO_FIRMWARE_FEATURES: readonly XenoFirmwareFeatures[] = [
   },
   {
     version: '1.2',
-    label: 'V1.2 — Motor + BT',
+    label: 'V1.2: Motor + BT',
     perFolderFontConfig: false,
     motorCrystalChamber: true,
     btMode: true,
@@ -91,7 +91,7 @@ export const XENO_FIRMWARE_FEATURES: readonly XenoFirmwareFeatures[] = [
   },
   {
     version: '1.2.5',
-    label: 'V1.2.5 — Per-Font Config',
+    label: 'V1.2.5: Per-Font Config',
     perFolderFontConfig: true,
     motorCrystalChamber: true,
     btMode: true,
@@ -103,7 +103,7 @@ export const XENO_FIRMWARE_FEATURES: readonly XenoFirmwareFeatures[] = [
   },
   {
     version: '1.3.1',
-    label: 'V1.3.1 — Melt + Lightning',
+    label: 'V1.3.1: Melt + Lightning',
     perFolderFontConfig: true,
     motorCrystalChamber: true,
     btMode: true,
@@ -115,7 +115,7 @@ export const XENO_FIRMWARE_FEATURES: readonly XenoFirmwareFeatures[] = [
   },
   {
     version: '1.4.0',
-    label: 'V1.4.0 — In/Out Time + Custom',
+    label: 'V1.4.0: In/Out Time + Custom',
     perFolderFontConfig: true,
     motorCrystalChamber: true,
     btMode: true,
@@ -162,18 +162,18 @@ const XENOPIXEL_EFFECTS_V3: BoardProfile['supportedEffects'] = [
 
 // Map Xenopixel V3's actual blade effects to KyberStation style entries
 const XENOPIXEL_STYLES_V2: BoardProfile['supportedStyles'] = [
-  { kyberstationStyle: 'stable', boardStyleName: 'solid', notes: 'Solid blade color — primary Xenopixel V2 mode' },
+  { kyberstationStyle: 'stable', boardStyleName: 'solid', notes: 'Solid blade color, the main mode of a Xenopixel V2' },
 ];
 
 const XENOPIXEL_STYLES_V3: BoardProfile['supportedStyles'] = [
   { kyberstationStyle: 'fire', boardStyleName: 'fire', configMapping: { bladeEffect: '0' }, notes: 'Fire Blade effect (ID 0)' },
-  { kyberstationStyle: 'stable', boardStyleName: 'steady', configMapping: { bladeEffect: '1' }, notes: 'Steady Blade — solid color (ID 1)' },
-  { kyberstationStyle: 'unstable', boardStyleName: 'unstable', configMapping: { bladeEffect: '2' }, notes: 'Unstable Blade — flicker effect (ID 2)' },
-  { kyberstationStyle: 'rainbow', boardStyleName: 'rainbow', configMapping: { bladeEffect: '3' }, notes: 'Rainbow Blade — cycling colors (ID 3)' },
-  { kyberstationStyle: 'candy', boardStyleName: 'candy', configMapping: { bladeEffect: '4' }, notes: 'Candy Blade — multi-color segments (ID 4)' },
-  { kyberstationStyle: 'crystalShatter', boardStyleName: 'crack', configMapping: { bladeEffect: '5' }, notes: 'Crack Blade — crack/break effect (ID 5)' },
-  { kyberstationStyle: 'pulse', boardStyleName: 'pulse', configMapping: { bladeEffect: '6' }, notes: 'Pulse Blade — breathing pulse (ID 6)' },
-  { kyberstationStyle: 'flashing', boardStyleName: 'flashing', configMapping: { bladeEffect: '7' }, notes: 'Flashing Blade — strobe/flash (ID 7)' },
+  { kyberstationStyle: 'stable', boardStyleName: 'steady', configMapping: { bladeEffect: '1' }, notes: 'Steady Blade: solid color (ID 1)' },
+  { kyberstationStyle: 'unstable', boardStyleName: 'unstable', configMapping: { bladeEffect: '2' }, notes: 'Unstable Blade: flicker effect (ID 2)' },
+  { kyberstationStyle: 'rainbow', boardStyleName: 'rainbow', configMapping: { bladeEffect: '3' }, notes: 'Rainbow Blade: cycling colors (ID 3)' },
+  { kyberstationStyle: 'candy', boardStyleName: 'candy', configMapping: { bladeEffect: '4' }, notes: 'Candy Blade: multi-color segments (ID 4)' },
+  { kyberstationStyle: 'crystalShatter', boardStyleName: 'crack', configMapping: { bladeEffect: '5' }, notes: 'Crack Blade: crack/break effect (ID 5)' },
+  { kyberstationStyle: 'pulse', boardStyleName: 'pulse', configMapping: { bladeEffect: '6' }, notes: 'Pulse Blade: breathing pulse (ID 6)' },
+  { kyberstationStyle: 'flashing', boardStyleName: 'flashing', configMapping: { bladeEffect: '7' }, notes: 'Flashing Blade: strobe/flash (ID 7)' },
 ];
 
 const XENOPIXEL_TERMINOLOGY: BoardProfile['terminology'] = {
@@ -245,7 +245,7 @@ export const XENOPIXEL_V2: BoardProfile = {
       'audio-reactive', 'motion-reactive', 'effect-customization',
     ],
     showWarnings: [
-      'Xenopixel V2 supports color presets only — all blade styles appear as solid colors.',
+      'Xenopixel V2 supports color presets only: all blade styles appear as solid colors.',
       'Effects are firmware-baked and cannot be customized.',
       'Color changes are limited to 16 fixed-palette presets.',
     ],
@@ -312,7 +312,7 @@ export const XENOPIXEL_V3: BoardProfile = {
       'audio-reactive', 'motion-reactive',
     ],
     showWarnings: [
-      'Xenopixel V3 supports 8 blade effects and 12 ignition styles — select from the built-in options below.',
+      'Xenopixel V3 supports 8 blade effects and 12 ignition styles. Pick from the ones below.',
       'Full RGB color selection via color wheel.',
       'Export generates SD card config files (fontconfig.ini + config.ini) ready to drop onto your SD card.',
     ],

@@ -248,7 +248,7 @@ export class DfuDevice {
     const data = result.data;
     if (data.getUint8(1) !== 0x21) {
       throw new DfuError(
-        `Device returned descriptor type 0x${data.getUint8(1).toString(16)} — expected 0x21 (DFU functional)`,
+        `Device returned descriptor type 0x${data.getUint8(1).toString(16)}, expected 0x21 (DFU functional)`,
       );
     }
     const desc: DfuFunctionalDescriptor = {

@@ -28,6 +28,7 @@
 
 import { useMemo } from 'react';
 import { exportedBladeLeds, parseBladeLeds, usualBladeLeds } from '@/lib/bladeLeds';
+import { BoardClashNote } from '@/components/shared/BoardClashNote';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -55,7 +56,7 @@ import {
 } from '@/lib/batteryTypes';
 import {
   BLADE_LENGTHS,
-  canonicalLedCountForInches,
+  bladeLedNote,
   inferBladeInches,
 } from '@/lib/bladeLengths';
 
@@ -68,11 +69,11 @@ import {
 // with no engine-side counterpart.
 
 const STRIP_TYPES = [
-  { id: 'single', label: '1 Strip', icon: '│', desc: 'Single neopixel strip' },
-  { id: 'dual-neo', label: '2 Strip', icon: '║', desc: 'Dual strip, brighter' },
-  { id: 'tri-neo', label: '3 Strip', icon: '┃┃┃', desc: 'Tri strip, even light' },
-  { id: 'quad-neo', label: '4 Strip', icon: '╬', desc: 'Quad strip, ultra-even' },
-  { id: 'penta-neo', label: '5 Strip', icon: '╬│', desc: 'Penta strip, maximum light' },
+  { id: 'single', label: '1 strip', icon: '│', desc: 'The usual kind' },
+  { id: 'dual-neo', label: '2 strips', icon: '║', desc: 'Brighter' },
+  { id: 'tri-neo', label: '3 strips', icon: '┃┃┃', desc: 'Even light all round' },
+  { id: 'quad-neo', label: '4 strips', icon: '╬', desc: 'Very even light' },
+  { id: 'penta-neo', label: '5 strips', icon: '╬│', desc: 'The most light' },
 ];
 
 // Topology BETA flag (2026-04-29): only single-blade is launch-shipped at
@@ -82,10 +83,10 @@ const STRIP_TYPES = [
 // users know they're using a preview surface.
 const TOPOLOGY_OPTIONS = [
   { id: 'single', label: 'Single Blade', icon: '╱', desc: 'Standard lightsaber', beta: false },
-  { id: 'staff', label: 'Staff', icon: '╲╱', desc: 'Double-ended saber staff', beta: true },
-  { id: 'crossguard', label: 'Crossguard', icon: '┼', desc: 'Main blade + quillons', beta: true },
+  { id: 'staff', label: 'Staff', icon: '╲╱', desc: 'A blade at each end', beta: true },
+  { id: 'crossguard', label: 'Crossguard', icon: '┼', desc: 'Main blade and two short ones', beta: true },
   { id: 'triple', label: 'Triple', icon: '╲│╱', desc: 'Three blades', beta: true },
-  { id: 'inquisitor', label: 'Inquisitor', icon: '◎', desc: 'Spinning double ring', beta: true },
+  { id: 'inquisitor', label: 'Inquisitor', icon: '◎', desc: 'Two blades on a spinning ring', beta: true },
 ];
 
 // ─── Component ───────────────────────────────────────────────────────
@@ -122,16 +123,9 @@ export function HardwarePanel(): JSX.Element {
   const baseColor = config.baseColor ?? { r: 0, g: 0, b: 255 };
   const currentLength = inferBladeInches(ledCount);
 
-  // LED-count divergence warning: real-world Neopixel saber blades
-  // ship with vendor-canonical LED counts for each length (e.g. 36"
-  // = 144 LEDs from a 1m WS2812B strip). Manually setting an LED
-  // count outside that mapping is allowed (custom builds exist) but
-  // worth flagging so a user doesn't accidentally desync the
-  // simulator from their actual hardware. Non-blocking — the warning
-  // never gates the input.
-  const canonicalLedCount = canonicalLedCountForInches(currentLength);
-  const ledCountIsUnusual =
-    canonicalLedCount !== undefined && ledCount !== canonicalLedCount;
+  // Makers put 128 to 144 LEDs in a 36" blade, so a number that isn't in our
+  // table is normal. Only one that no single blade has is worth a remark.
+  const ledCountIsUnusual = topology.presetId === 'single' && (ledCount < 40 || ledCount > 160);
 
   const stats = useMemo(
     () =>
@@ -222,17 +216,18 @@ export function HardwarePanel(): JSX.Element {
           onSelect={(id) => setBoardId(id)}
           variant="inline"
         />
+        <BoardClashNote className="mt-2" />
       </div>
 
       {/* Topology */}
       <div>
         <label className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
-          Topology
+          Shape
           <HelpTooltip
             text="The shape of the saber in the preview. How many blades your saber really has, and how they are wired, comes from the saber you picked."
           />
         </label>
-        <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Blade topology">
+        <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Blade shape">
           {TOPOLOGY_OPTIONS.map((t) => (
             <button
               key={t.id}
@@ -294,7 +289,7 @@ export function HardwarePanel(): JSX.Element {
                     : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
-                <span className="text-ui-sm w-20 text-left shrink-0">{b.label}</span>
+                <span className="text-ui-sm w-28 text-left shrink-0">{b.label}</span>
                 <div className="flex-1 h-2 bg-bg-deep rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all ${
@@ -303,15 +298,13 @@ export function HardwarePanel(): JSX.Element {
                     style={{ width: `${(b.inches / 40) * 100}%` }}
                   />
                 </div>
-                <span className="text-ui-xs text-text-muted tabular-nums w-10 text-right">
-                  {b.ledCount} LED
+                <span className="text-ui-xs text-text-muted tabular-nums w-16 shrink-0 text-right">
+                  {b.ledCount} LEDs
                 </span>
               </button>
             ))}
           </div>
-          <div className="text-ui-xs text-text-muted text-center">
-            {currentLength}" = {ledCount} LEDs
-          </div>
+          <p className="text-ui-xs text-text-muted" data-testid="hw-led-note">{bladeLedNote(currentLength)}</p>
         </div>
       </div>
 
@@ -409,7 +402,7 @@ export function HardwarePanel(): JSX.Element {
             aria-label="LED count override"
             data-testid="hw-led-override"
           />
-          {ledCountIsUnusual && canonicalLedCount !== undefined ? (
+          {ledCountIsUnusual ? (
             <div
               id="hw-led-override-warning"
               role="status"
@@ -417,9 +410,9 @@ export function HardwarePanel(): JSX.Element {
               data-testid="hw-led-override-warning"
               className="mt-1 text-ui-xs text-[rgb(var(--badge-creative))] leading-snug"
             >
-              {ledCount} LEDs is unusual for a {currentLength}&quot; blade
-              (typical: {canonicalLedCount}). Most Neopixel sabers ship with
-              the canonical count for their length.
+              {ledCount < 40
+                ? 'Very short for a blade: a 20" one has about 70 LEDs.'
+                : 'More than one blade has: a 40" one has about 147 LEDs.'}
             </div>
           ) : null}
         </div>

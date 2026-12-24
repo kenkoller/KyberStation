@@ -13,7 +13,7 @@ export function MotionSimPanel() {
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
           Motion Parameters
-          <HelpTooltip text="Simulate the Proffieboard's IMU sensor data. These sliders drive motion-reactive styles in real time. See also: Style Panel for motion-responsive styles like AudioFlicker." proffie="SwingSpeed<>, BladeAngle<>, TwistAngle<>" />
+          <HelpTooltip text="These sliders stand in for the motion sensor in your saber. Styles, layers and reactions that follow motion answer right away." proffie="SwingSpeed<>, BladeAngle<>, TwistAngle<>" />
         </h3>
 
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">
@@ -21,7 +21,7 @@ export function MotionSimPanel() {
           <div>
             <ScrubField
               id="motion-swing"
-              label={<>Swing Speed <HelpTooltip text="How fast the saber is being swung. Drives AudioFlicker intensity and SmoothSwing crossfade. 0 = still, 100 = full swing." proffie="SwingSpeed<>" position="right" /></>}
+              label={<>Swing Speed <HelpTooltip text="How fast the saber is being swung, from still to a full swing." proffie="SwingSpeed<>" position="right" /></>}
               min={0} max={100}
               value={motionSim.swing}
               onChange={(v) => setMotionSim({ swing: v })}
@@ -39,7 +39,7 @@ export function MotionSimPanel() {
           <div>
             <ScrubField
               id="motion-angle"
-              label={<>Blade Angle <HelpTooltip text="Tilt of the blade relative to the ground. Used by angle-responsive styles and Dual-Mode Ignition. See also: Effect Panel for angle-based ignition switching." proffie="BladeAngle<>" position="right" /></>}
+              label={<>Blade Angle <HelpTooltip text="Where the blade points, from straight down to straight up. Some styles follow it, and so does the ignition that depends on the angle." proffie="BladeAngle<>" position="right" /></>}
               min={0} max={100}
               value={motionSim.angle}
               onChange={(v) => setMotionSim({ angle: v })}
@@ -58,7 +58,7 @@ export function MotionSimPanel() {
           <div>
             <ScrubField
               id="motion-twist"
-              label={<>Twist <HelpTooltip text="Rotational twist of the hilt. Used by twist-on ignition and twist-responsive effects. Negative = counter-clockwise, positive = clockwise." proffie="TwistAngle<>" position="right" /></>}
+              label={<>Twist <HelpTooltip text="How far the hilt is turned around its own length. Styles that follow a twist answer to it." proffie="TwistAngle<>" position="right" /></>}
               min={0} max={100}
               value={motionSim.twist}
               onChange={(v) => setMotionSim({ twist: v })}
@@ -67,9 +67,9 @@ export function MotionSimPanel() {
               readoutClassName="w-10"
             />
             <div className="flex justify-between text-ui-xs text-text-muted mt-1 ml-[108px]">
-              <span>CCW</span>
-              <span>Neutral</span>
-              <span>CW</span>
+              <span>Turned left</span>
+              <span>Middle</span>
+              <span>Turned right</span>
             </div>
           </div>
         </div>
@@ -79,7 +79,7 @@ export function MotionSimPanel() {
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
           Auto Modes
-          <HelpTooltip text="Automated motion and combat simulation for hands-free previewing. Auto-Swing oscillates swing speed; Auto-Duel triggers random clash, blast, and lockup effects." />
+          <HelpTooltip text="The blade moves or fights by itself, so you can watch." />
         </h3>
 
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">
@@ -87,7 +87,7 @@ export function MotionSimPanel() {
             <div>
               <span className="text-ui-xs text-text-secondary">Auto-Swing</span>
               <p className="text-ui-sm text-text-muted">
-                Oscillates swing speed for demo preview
+                Swings the blade again and again
               </p>
             </div>
             <button
@@ -111,7 +111,7 @@ export function MotionSimPanel() {
             <div>
               <span className="text-ui-xs text-text-secondary">Auto-Duel</span>
               <p className="text-ui-sm text-text-muted">
-                Triggers random combat effects automatically
+                Plays clashes, blasts and lockups at random
               </p>
             </div>
             <button
@@ -136,7 +136,7 @@ export function MotionSimPanel() {
       {/* ProffieOS mapping info */}
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5">
-          ProffieOS Mapping
+          On the saber
         </h3>
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">
           <div className="text-ui-xs text-text-secondary leading-relaxed">
@@ -150,40 +150,32 @@ export function MotionSimPanel() {
             <div className="border-b border-border-subtle pb-2">
               <div className="text-ui-sm text-accent font-medium">SwingSpeed&lt;&gt;</div>
               <div className="text-ui-sm text-text-muted">
-                Maps to swing speed slider. Drives AudioFlicker, responsive effects.
-                Range: 0 (still) to 32768 (max swing).
+                The swing slider. From 0 (still) to 32768 (full swing).
               </div>
             </div>
 
             <div className="border-b border-border-subtle pb-2">
               <div className="text-ui-sm text-accent font-medium">BladeAngle&lt;&gt;</div>
               <div className="text-ui-sm text-text-muted">
-                Maps to blade angle slider. Used by angle-responsive styles.
-                Range: 0 (down) to 32768 (up).
+                The angle slider. From 0 (down) to 32768 (up).
               </div>
             </div>
 
             <div className="border-b border-border-subtle pb-2">
               <div className="text-ui-sm text-accent font-medium">TwistAngle&lt;&gt;</div>
               <div className="text-ui-sm text-text-muted">
-                Maps to twist slider. Used by twist-on effects.
-                Range: 0 to 32768.
+                The twist slider. From 0 to 32768.
               </div>
             </div>
 
             <div className="pb-2">
               <div className="text-ui-sm text-accent font-medium">SoundLevel&lt;&gt;</div>
               <div className="text-ui-sm text-text-muted">
-                Derived from swing speed. Drives AudioFlicker and responsive hum styles.
-                Range: 0 to 32768.
+                Follows the swing slider here, and the real sound on the saber. From 0 to 32768.
               </div>
             </div>
           </div>
 
-          <div className="mt-3 p-2 bg-bg-deep rounded text-ui-sm text-text-muted border border-border-subtle">
-            <span className="text-accent">TIP:</span> Enable Auto-Swing for a quick demo.
-            Enable Auto-Duel to see clash/blast/lockup effects triggered randomly.
-          </div>
         </div>
       </div>
     </div>

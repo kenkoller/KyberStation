@@ -7,7 +7,7 @@ import { loadChangelog } from '@/lib/marketing/changelogParser';
 export const metadata = pageMetadata({
   title: 'Changelog',
   description:
-    'Release notes for KyberStation — every version since v0.1.0, including v1.0 launch posture, modulation routing, and saber GIF infrastructure.',
+    'What changed in KyberStation, version by version.',
   path: '/changelog',
 });
 

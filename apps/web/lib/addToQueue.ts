@@ -105,13 +105,13 @@ export function addToQueueWithToast(config: BladeConfig): AddToQueueResult {
   // The store has already reported a failed save; don't claim success on top.
   if (!result.persisted) return result;
 
-  toast.success(`Added to queue (${result.presetCount} presets)`);
+  toast.success(`Added to queue (${result.presetCount} ${result.presetCount === 1 ? 'preset' : 'presets'})`);
 
   if (result.presetCount > QUEUE_WARNING_THRESHOLD) {
     // Delayed warning so it appears after the success toast
     setTimeout(() => {
       toast.warning(
-        'Queue is getting large — consider removing unused presets',
+        "The queue is getting long. You may want to remove presets you don't need",
       );
     }, 500);
   }

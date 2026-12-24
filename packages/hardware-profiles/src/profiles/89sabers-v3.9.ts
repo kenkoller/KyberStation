@@ -81,8 +81,7 @@ export const SABERS89_V3_9: HardwareProfile = {
   recommendedDelivery: 'compile-flash',
   customFirmware: 'works',
   notes:
-    "Sourced from CCSabers' published OS 7.12 config pack (89V3_allfont.h). " +
-    'Confirmed on a real saber on 2026-12-23 with KyberStation firmware. ' +
-    "MOTION_TIMEOUT captured from line 44 redefinition (60 * 3 * 800 = 144000 ms); " +
-    "line 30's 180000 ms value is overridden by line 44 in the source file.",
+    // MOTION_TIMEOUT: line 44 of 89V3_allfont.h (60 * 3 * 800 = 144000 ms) overrides line 30 (180000 ms).
+    "The values come from CCSabers' own config files for ProffieOS 7.12 (89V3_allfont.h). " +
+    'Confirmed on a real saber on 2026-12-23 with a design made here.',
 };

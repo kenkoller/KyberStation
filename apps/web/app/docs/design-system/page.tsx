@@ -109,7 +109,7 @@ export default function DesignSystemPage() {
           Design System
         </h1>
         <p className="text-ui-sm" style={{ color: 'rgb(var(--text-muted))' }}>
-          Internal design system reference — not visible to end users
+          Internal design system reference, not visible to end users
         </p>
       </header>
 

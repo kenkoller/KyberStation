@@ -107,7 +107,7 @@ function BindingRow({ binding }: BindingRowProps) {
         // so column alignment stays consistent across rows.
         gridTemplateColumns:
           'minmax(80px, 120px) 10px minmax(80px, 1fr) 28px 70px 1fr 32px 24px',
-        background: isBypassed ? 'rgba(var(--bg-deep), 0.4)' : 'rgb(var(--bg-surface))',
+        background: isBypassed ? 'rgb(var(--bg-deep) / 0.4)' : 'rgb(var(--bg-surface))',
         borderColor: isBypassed
           ? 'rgb(var(--border-subtle))'
           : 'rgb(var(--border-subtle))',
@@ -153,13 +153,13 @@ function BindingRow({ binding }: BindingRowProps) {
             isEditing
               ? {
                   color: 'rgb(var(--status-magenta))',
-                  background: 'rgba(var(--status-magenta), 0.15)',
+                  background: 'rgb(var(--status-magenta) / 0.15)',
                   borderColor: 'rgb(var(--status-magenta))',
                 }
               : {
                   color: 'rgb(var(--status-magenta))',
                   background: 'transparent',
-                  borderColor: 'rgba(var(--status-magenta), 0.5)',
+                  borderColor: 'rgb(var(--status-magenta) / 0.5)',
                 }
           }
           title={isEditing ? 'Close editor' : 'Edit formula'}
@@ -218,7 +218,7 @@ function BindingRow({ binding }: BindingRowProps) {
         className="h-6 rounded border flex items-center justify-center text-ui-xs transition-colors"
         style={{
           color: isBypassed ? 'rgb(var(--status-warn))' : 'rgb(var(--text-muted))',
-          background: isBypassed ? 'rgba(var(--status-warn), 0.15)' : 'transparent',
+          background: isBypassed ? 'rgb(var(--status-warn) / 0.15)' : 'transparent',
           borderColor: isBypassed
             ? 'rgb(var(--status-warn))'
             : 'rgb(var(--border-subtle))',

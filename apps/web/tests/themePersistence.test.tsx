@@ -27,4 +27,12 @@ describe('theme persistence', () => {
     renderHook(() => useThemeApplier());
     expect(useUIStore.getState().canvasTheme).toBe('deep-space');
   });
+
+  it('colors the page without framing it', () => {
+    renderHook(() => useThemeApplier());
+    act(() => useUIStore.getState().setCanvasTheme('tatooine'));
+    expect(document.documentElement.style.getPropertyValue('--accent')).not.toBe('');
+    // These classes draw a border, which also made every page scroll by 2 px.
+    expect(document.documentElement.className).not.toMatch(/material-|corner-|border-/);
+  });
 });

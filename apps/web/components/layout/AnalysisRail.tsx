@@ -23,6 +23,7 @@
 import { useState, useMemo } from 'react';
 import { useVisualizationStore } from '@/stores/visualizationStore';
 import { useUIStore } from '@/stores/uiStore';
+import { liveSwing } from '@/lib/liveSwing';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { LayerCanvas, computeLayerReadout } from '@/components/editor/VisualizationStack';
@@ -201,7 +202,7 @@ function AnalysisRailRow({
     <button
       type="button"
       onClick={() => onExpand(layer.id)}
-      aria-label={`${layer.label} — ${isExpanded ? 'currently expanded' : 'click to expand below pixel strip'}`}
+      aria-label={`${layer.label}: ${isExpanded ? 'shown large below the blade' : 'show it large below the blade'}`}
       aria-pressed={isExpanded}
       title={layer.description}
       className={`flex flex-col rounded-chrome text-left w-full overflow-hidden transition-colors ${
@@ -296,7 +297,6 @@ function LayerReadout({
   isPaused: boolean;
 }) {
   const brightness = useUIStore((s) => s.brightness);
-  const swing = useBladeStore((s) => s.motionSim.swing);
   const bladeState = useBladeStore((s) => s.bladeState);
   const rgbLumaChannels = useVisualizationStore((s) => s.rgbLumaChannels);
   const audioAnalyser = useAudioAnalyser();
@@ -307,7 +307,7 @@ function LayerReadout({
     () => {
       const next = computeLayerReadout(layerId, pixels, pixelCount, {
         brightness,
-        swingSpeed: swing / 100,
+        swingSpeed: liveSwing(),
         bladeState: bladeState as string,
         rgbLumaChannels,
         audioWaveform: layerId === 'audio-waveform' ? audioAnalyser.getLatest() : null,

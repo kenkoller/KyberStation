@@ -4,11 +4,13 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { CardWriterModal } from '@/components/editor/CardWriterModal';
 import { DeckEditor } from '@/components/editor/DeckEditor';
+import { BoardClashNote, useBoardClash } from '@/components/shared/BoardClashNote';
 import { guideHref } from '@/components/guides/guides';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import {
   buildSettingsFile,
   CARD_STEPS,
+  chassisOf,
   describeWay,
   downloadText,
   FLASH_GUIDE_URL,
@@ -39,6 +41,8 @@ export function SaberPanel() {
   const way = saber && recommendedWay(saber, profile);
   const info = saber && way && describeWay(way, saber, profile, config);
   const design = openDesign(config);
+  const chassisId = chassisOf(saber, profile);
+  const { clash } = useBoardClash(chassisId);
 
   const downloadConfig = () => {
     rememberSaber(saber);
@@ -62,6 +66,7 @@ export function SaberPanel() {
         ))}
       </Group>
 
+      {(way === 'sd-card' || way === 'software') && <BoardClashNote chassisId={chassisId} />}
       {info && way === 'sd-card' && (
         <Next title={info.title} about={info.about}>
           <button
@@ -81,7 +86,8 @@ export function SaberPanel() {
           title={info.title}
           about={`${info.about} ${info.tested?.text ?? ''} The settings file replaces the presets on your saber with this one blade, and looks for its sounds in a folder named ${design.fontName}.`}
         >
-          <button type="button" className={styles.go} onClick={downloadConfig}>
+          {/* No file for the wrong board: the note above asks which one it is first. */}
+          <button type="button" className={styles.go} onClick={downloadConfig} disabled={clash !== null}>
             Download the file
           </button>
           <a className={styles.textLink} href={FLASH_GUIDE_URL} target="_blank" rel="noreferrer">

@@ -20,7 +20,10 @@
 import { chosenLook, EFFECT_LOOKS, type LookEffect } from '@kyberstation/codegen';
 import { useActiveEffectsStore } from '@/stores/activeEffectsStore';
 import { useBladeStore } from '@/stores/bladeStore';
+import { useUIStore } from '@/stores/uiStore';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { playUISound } from '@/lib/uiSounds';
+import { Button } from '../composition/parts';
 import {
   COMBAT_EFFECTS,
   COMBAT_EFFECT_GENERAL,
@@ -29,6 +32,7 @@ import {
   type CombatEffectCategory,
   type CombatEffectRowId,
 } from './effectCatalog';
+import { OptionList } from '@/components/shared/OptionList';
 
 // Tailwind config exposes --bg / --accent / --text / --border tokens as
 // classes; the status / faction palette only exists as raw CSS variables.
@@ -64,21 +68,24 @@ export function CombatEffectsColumnA({
     onSelect(id);
   };
 
+  const { isMobile, isTablet } = useBreakpoint();
+  const comparing = useUIStore((s) => s.showEffectComparison);
+  const toggleComparison = useUIStore((s) => s.toggleEffectComparison);
+
   const config = useBladeStore((s) => s.config);
   const lookOf = (id: string) => (id in EFFECT_LOOKS ? chosenLook(config, id as LookEffect)?.label : undefined);
   const rows = [...COMBAT_EFFECTS, { ...SWING_ROW, category: 'exotic' as const, sustained: false, shortcut: null }];
 
   return (
     <div className="flex flex-col h-full" data-testid="combat-effects-column-a">
-      <div className="px-3 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
-        <h3 className="font-mono uppercase text-ui-xs tracking-[0.10em] text-text-muted">
-          Effects and swings
-        </h3>
+      <div className="flex min-h-[40px] items-center justify-between gap-2 px-3 py-1.5 border-b border-border-subtle bg-bg-deep/50 shrink-0">
+        <h3 className="text-ui-sm font-semibold text-text-primary">Effects and swings</h3>
+        {/* The strips are part of the desktop layout. */}
+        {!isMobile && !isTablet && <Button pressed={comparing} onClick={toggleComparison}>Side by side</Button>}
       </div>
 
       {/* Scrollable list body. */}
-      <ul
-        role="listbox"
+      <OptionList
         aria-label="Combat effect"
         aria-activedescendant={`combat-effect-row-${selectedId}`}
         className="flex-1 min-h-0 overflow-y-auto"
@@ -191,7 +198,7 @@ export function CombatEffectsColumnA({
                   {effect.sustained && (
                     <span
                       className="shrink-0 text-ui-xs uppercase tracking-wider px-1 rounded text-text-muted border border-border-subtle"
-                      title="Sustained — toggles on/off rather than firing once"
+                      title="Stays on until you press it again"
                     >
                       hold
                     </span>
@@ -222,7 +229,7 @@ export function CombatEffectsColumnA({
             </li>
           );
         })}
-      </ul>
+      </OptionList>
     </div>
   );
 }

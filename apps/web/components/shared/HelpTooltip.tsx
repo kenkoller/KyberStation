@@ -1,5 +1,5 @@
 'use client';
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useId } from 'react';
 import { createPortal } from 'react-dom';
 
 interface HelpTooltipProps {
@@ -73,6 +73,7 @@ function calcTooltipPosition(
 }
 
 export function HelpTooltip({ text, proffie, position = 'top' }: HelpTooltipProps) {
+  const id = useId();
   const [visible, setVisible] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number; resolved: string }>({ top: 0, left: 0, resolved: position });
   const tooltipRef = useRef<HTMLDivElement>(null);
@@ -142,7 +143,7 @@ export function HelpTooltip({ text, proffie, position = 'top' }: HelpTooltipProp
   const tooltipContent = (
     <div
       ref={tooltipRef}
-      id="help-tooltip"
+      id={id}
       role="tooltip"
       onMouseEnter={() => { clearTimers(); setVisible(true); }}
       onMouseLeave={hide}
@@ -184,7 +185,13 @@ export function HelpTooltip({ text, proffie, position = 'top' }: HelpTooltipProp
         onBlur={hide}
         className="relative inline-flex items-center justify-center w-[18px] h-[18px] min-w-0 min-h-0 after:absolute after:-inset-[3px] rounded-full border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border focus-visible:text-accent focus-visible:border-accent-border transition-colors text-ui-xs font-bold leading-none"
         aria-label="Help"
-        aria-describedby={visible ? 'help-tooltip' : undefined}
+        aria-describedby={id}
+        onKeyDown={(e) => {
+          if (e.key !== 'Escape' || !visible) return;
+          e.stopPropagation();
+          clearTimers();
+          setVisible(false);
+        }}
       >
         ?
       </button>

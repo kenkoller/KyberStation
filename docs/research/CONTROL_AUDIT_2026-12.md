@@ -32,6 +32,7 @@ sliders. Also not covered: the "phone as a hilt" mode, which is newer than this 
 | Volume | Loudness of the saber | n/a | no | `output/SaberVolume.tsx:37`, `lib/chassisConfig.ts:74` | Saved with the saber, written as `VOLUME`. |
 | Swing settings of a saber profile | Sensitivity and so on | no | no | `audio/SwingTuning.tsx`, `lib/fontFolderFiles.ts` | Replaced by "Swing and hum" on the Audio page, which writes `smoothsw.ini` and `config.ini`. |
 | Screen pictures (OLED editor) | Pictures for a screen in the hilt | drawing only | no: inverted, wrong names, lost when leaving, not exported | `OLEDEditor.tsx:399`, `lib/screenImages.ts:9`, ProffieOS `display/ssd1306.h:728-752` | Rewritten and real, for 128 by 32 screens. `ENABLE_SSD1306` goes into `config.h`. |
+| Effect comparison ("Side by side" on Combat Effects) | Every effect of the design next to each other | a sketch with the engine's own effects, without the chosen looks | view | `lib/blade/effectStrip.ts`, `EffectComparisonPanel.tsx` | Drawn by the exported code, with looks, reactions and the phase being edited. Only strips on screen are drawn, and only the one in use plays, unless you press Play all. A click opens the effect. |
 | Phone: Tempo and Depth sliders | Looked like sliders | no | no: placeholders | `layout/mobile/QuickControls.tsx` | Now the first two settings of the blade style. |
 | Ignition and retraction easing | How the blade gets going | yes | no, now yes | `packages/codegen/src/pace.ts`, ProffieOS `transitions/base.h` | Now called Pace, with seven plain names. "Starts slow" and "Starts fast" are exact, "Slow at both ends" is within 3 %, a bounce moves the edge of the light. Ignitions of several parts say that they have their own pace. Designs with the old names keep their shape. |
 | Custom Curve, both directions | A curve you draw | a mask that bent the place, not the time | a plain wipe, now yes | same file | A wipe at the pace of the curve, within 5 %. Steep curves use eight short steps. |
@@ -63,7 +64,6 @@ sliders. Also not covered: the "phone as a hilt" mode, which is newer than this 
 |---|---|---|
 | Audio: equalizer, effects, effect sets, sequencer | A saber plays the sound files as they are. The tabs say "(preview)". | `audio/audioCatalog.ts:155` |
 | Motion simulation, auto swing, auto duel | It stands in for your hands. | `MotionSimPanel.tsx:145` |
-| Effect comparison | Drawn with the engine's own effects, not the saber's code. | `EffectComparisonPanel.tsx:356` |
 | Shape (staff, crossguard and so on) | The blades in `config.h` come from the chassis profile. | `HardwarePanel.tsx:211` |
 | Strips, brightness, battery | Glow and power estimate. Brightness had a wrong ProffieOS name next to it; removed. | `HardwarePanel.tsx:432`, `:566` |
 | The moving screen above the picture editor (`OLEDPreview`) | An invented screen with meters and a moving blade. ProffieOS shows a name and pictures. | `OLEDPreview.tsx:525` |
@@ -91,20 +91,21 @@ Nothing was removed.
 
 1. **`OLEDPreview`** (Output, Small screen). It shows a screen no ProffieOS saber has. The picture editor below it does
    the real job.
-2. **Effect comparison**, or draw it with the saber's code. As a sketch it can differ from the big blade next to it.
-3. **Files nothing opens any more:** `PresetGallery` (with `GalleryMarquee`), `PresetBrowser`, `CanvasToolbar`,
+2. **Files nothing opens any more:** `PresetGallery` (with `GalleryMarquee`), `PresetBrowser`, `CanvasToolbar`,
    `StorageBudgetPanel`, `EasingCurvePreview`.
-4. **The old single-column pages** behind `useABLayout`, which no control can switch off any more: `StylePanel`,
+3. **The old single-column pages** behind `useABLayout`, which no control can switch off any more: `StylePanel`,
    `EffectPanel`, `IgnitionRetractionPanel`, `ColorPanel`, `OutputPanel`, `AudioPanel`, and `PresetListPanel` with
    `presetListStore`. Every fix has to be made twice as long as they exist. A browser that
    stored the old setting would still get them.
-5. **`BladeConfig` fields without a control or code:** `stutter*`, `glitch*`, `spark*`, `shatter*`, `wipeSoftness`,
+4. **`BladeConfig` fields without a control or code:** `stutter*`, `glitch*`, `spark*`, `shatter*`, `wipeSoftness`,
    `hiltId`, `customLedCount`, `clashDecay`.
 
 ## Open
 
-- **Proffieboard V2:** a saber labeled "Proffie V2" still gets a V3 `config.h` when a V3 chassis is chosen. There is no
-  V2 chassis profile. The way that works today is pasting your own `config.h`.
+- **A plain Proffieboard V2** has no chassis profile (Sabertrio is the only V2 we know). Its owner pastes a `config.h`.
+  A board that contradicts the chosen chassis is now said at the choice (saber list, wizard, Hardware, Saber Profiles)
+  and holds back the `config.h` until it is settled (`lib/boardMatch.ts`). The code page puts the warning on top of the
+  file.
 - **Screens of 128 by 64:** ProffieOS needs other display code than `ENABLE_SSD1306`; the page says so.
 - **`ProffieOSSlashAccelerationThreshold`:** ProffieOS 7.12 reads names of up to 32 characters from a file and this one
   has 35, so it can never be set there (`common/config_file.h`). We leave it out. Worth reporting upstream.

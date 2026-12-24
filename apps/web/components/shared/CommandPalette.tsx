@@ -371,12 +371,10 @@ function CommandRows({
                   background: active
                     ? 'rgb(var(--bg-surface))'
                     : 'transparent',
-                  borderLeft: active
-                    ? '2px solid rgb(var(--accent))'
-                    : '2px solid transparent',
-                  paddingLeft: active ? 8 : 10,
+                  borderWidth: '0 0 0 2px',
+                  borderStyle: 'solid',
+                  borderColor: active ? 'rgb(var(--accent))' : 'transparent',
                   cursor: 'pointer',
-                  border: 'none',
                   width: '100%',
                   textAlign: 'left',
                   font: 'inherit',

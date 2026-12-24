@@ -246,7 +246,7 @@ class Parser {
           this.advance();
         } else {
           this.warnings.push({
-            message: `Unclosed angle bracket in "${name}<...>" — source may be missing a '>'.`,
+            message: `"${name}<...>" is not closed: a '>' may be missing.`,
             position: nameToken.position,
             template: name,
           });
@@ -303,7 +303,7 @@ class Parser {
           this.advance();
         } else {
           this.warnings.push({
-            message: `Unclosed paren in "${name}(...)" — source may be missing a ')'.`,
+            message: `"${name}(...)" is not closed: a ')' may be missing.`,
             position: nameToken.position,
             template: name,
           });
@@ -466,7 +466,7 @@ class Parser {
     const registered = lookupTemplate(name);
     if (!registered) {
       this.warnings.push({
-        message: `Unknown template "${name}" — may be a typo or an OS7 feature not yet registered in KyberStation.`,
+        message: `Unknown template "${name}": it may be a typo, or something KyberStation doesn't know yet.`,
         position,
         template: name,
       });

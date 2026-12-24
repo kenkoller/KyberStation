@@ -63,6 +63,10 @@ function hardwareFor(saber: SaberId, profile: SaberProfile | null | undefined): 
   return id ? byId(id) : undefined;
 }
 
+/** The chassis behind a choice, as far as the app knows it. */
+export const chassisOf = (saber: SaberId | null, profile: SaberProfile | null | undefined): string | null =>
+  (saber && hardwareFor(saber, profile)?.id) ?? null;
+
 /** Keep the chosen saber as the one the rest of the app makes files for. */
 export function rememberSaber(saber: SaberId | null): void {
   if (!saber || saber === 'mine') return;
@@ -248,7 +252,7 @@ export function stepsFor(way: DeliveryWay, soundFolders: readonly string[]): rea
     case 'paste-config':
       return [
         'Find the config.h for your saber. The shop often has it on its support page, or will send it if you ask.',
-        'Open the saber list below and choose “Paste your config.h”.',
+        'Open the saber list below and choose “Another saber”.',
         'Paste the whole file and save. The next steps appear here.',
       ];
     case 'xenopixel':

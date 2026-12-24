@@ -108,9 +108,9 @@ export function LandingBladeHero({ which, className }: LandingBladeHeroProps) {
     <div
       className={`relative pointer-events-none ${className ?? ''}`}
       role="img"
-      aria-label={`${which === 'top' ? 'Upper' : 'Lower'} kyber saber preview — ${
+      aria-label={`${which === 'top' ? 'Upper' : 'Lower'} blade preview: ${
         which === 'top'
-          ? 'canonical hero colors'
+          ? 'colors from the films'
           : 'creative blade styles'
       } morphing while ignited`}
     >

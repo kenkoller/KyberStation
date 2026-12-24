@@ -82,11 +82,10 @@ export const SABERTRIO_STANDARD: HardwareProfile = {
   recommendedDelivery: 'custom-paste',
   customFirmware: 'untested',
   notes:
-    'Reference values from Ricapar/sabertrio-proffie (community-curated, not vendor-direct). ' +
-    'Captures the primary 115-LED blade only — Sabertrio chassis also wire 2 side blades ' +
-    '(Krosgaard variants) + a CreeXPE2 activation-switch LED that KyberStation Phase 1 cannot emit. ' +
-    "Uses vendor-custom prop file 's3button_config.h' (not in stock ProffieOS — source from " +
-    "Ricapar's repo or Sabertrio support). " +
-    'For full chassis fidelity (side blades + activation switch + BLADE_DETECT_PIN), ' +
-    'switch to Custom · Paste your config.h instead.',
+    'The values come from Ricapar/sabertrio-proffie, kept by the community, not from the maker. ' +
+    'Only the main blade of 115 LEDs is included. The two side blades of a crossguard, the light in ' +
+    'the button and blade detection are not. ' +
+    "It needs the button file 's3button_config.h', which is not part of ProffieOS: get it from " +
+    "Ricapar's page or from Sabertrio. " +
+    'To keep everything your saber has, paste the config.h it came with instead.',
 };

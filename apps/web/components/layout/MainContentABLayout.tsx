@@ -59,7 +59,7 @@ export interface MainContentABLayoutProps {
 export function MainContentABLayout({
   columnA,
   columnB,
-  resizeLabel = 'Column A width',
+  resizeLabel = 'List width',
 }: MainContentABLayoutProps): JSX.Element {
   const columnAWidth = useUIStore((s) => s.columnAWidth);
   const setColumnAWidth = useUIStore((s) => s.setColumnAWidth);

@@ -52,7 +52,7 @@ export function GradientEditorBody({ editor }: GradientEditorBodyProps) {
                 selectedIndex === i ? 'border-accent' : 'border-border-subtle'
               }`}
               style={{ width: '24px', height: '24px' }}
-              title={`Stop ${i + 1} — drag to reposition`}
+              title={`Stop ${i + 1}: drag to reposition`}
             />
           </div>
         ))}
@@ -63,7 +63,7 @@ export function GradientEditorBody({ editor }: GradientEditorBodyProps) {
         ref={barRef}
         onClick={handleBarClick}
         role="application"
-        aria-label="Gradient bar — click to add color stops"
+        aria-label="Gradient bar: click to add color stops"
         className={`h-6 rounded border border-border-subtle ${
           draggingIndex !== null ? 'cursor-grabbing' : 'cursor-crosshair'
         }`}

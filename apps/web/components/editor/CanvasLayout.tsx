@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useUIStore, REGION_LIMITS } from '@/stores/uiStore';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
+import { liveSwing } from '@/lib/liveSwing';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useVisualizationStore, type RgbLumaChannelKey } from '@/stores/visualizationStore';
 import { useAnimationFrame } from '@/hooks/useAnimationFrame';
@@ -326,7 +327,6 @@ export function CanvasLayout({
           left: `calc(${bladeStartFrac / 10}% - 4px)`,
           background:
             'linear-gradient(to right, transparent 0, transparent 3px, rgb(var(--border-subtle) / 0.6) 3px, rgb(var(--border-subtle) / 0.6) 5px, transparent 5px)',
-          outline: 'none',
           touchAction: 'none',
         }}
       />
@@ -594,7 +594,7 @@ function ExpandedSlotResizeHandle() {
         onPointerCancel={endDrag}
         onDoubleClick={onDoubleClick}
         onKeyDown={onKeyDown}
-        className="absolute -top-1 -bottom-1 left-0 right-0 bg-transparent hover:bg-accent/40 active:bg-accent/70 transition-colors z-10 cursor-row-resize"
+        className="absolute -top-1 -bottom-1 left-0 right-0 bg-transparent hover:bg-accent/40 focus-visible:bg-accent/70 active:bg-accent/70 transition-colors z-10 cursor-row-resize"
         style={{ outline: 'none', touchAction: 'none' }}
       />
     </div>
@@ -726,7 +726,6 @@ function SlotHeaderReadout({
   isPaused: boolean;
 }) {
   const brightness = useUIStore((s) => s.brightness);
-  const swing = useBladeStore((s) => s.motionSim.swing);
   const bladeState = useBladeStore((s) => s.bladeState);
   const rgbLumaChannels = useVisualizationStore((s) => s.rgbLumaChannels);
 
@@ -736,7 +735,7 @@ function SlotHeaderReadout({
     () => {
       const next = computeLayerReadout(layerId, pixels, pixelCount, {
         brightness,
-        swingSpeed: swing / 100,
+        swingSpeed: liveSwing(),
         bladeState: bladeState as string,
         rgbLumaChannels,
       });

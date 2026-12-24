@@ -97,7 +97,7 @@ export const GHV3_PROFILE: BoardProfile = {
     hideFeatures: ['layer-compositor', 'oled-preview', 'edit-mode', 'sub-blade'],
     disableFeatures: ['custom-ignition-code', 'custom-transition-code', 'layer-compositing', 'audio-reactive'],
     showWarnings: [
-      'Golden Harvest V3 uses its own style system — custom layer compositing is not available.',
+      "Golden Harvest V3 uses its own style system. Your own layers can't be used on it.",
       'Effect customization is limited to color and parameter adjustments.',
     ],
   },
@@ -153,7 +153,7 @@ export const GHV4_PROFILE: BoardProfile = {
     hideFeatures: ['layer-compositor', 'sub-blade'],
     disableFeatures: ['custom-ignition-code', 'custom-transition-code', 'layer-compositing'],
     showWarnings: [
-      'Golden Harvest V4 uses JSON-based configuration — custom code generation is not available.',
+      "Golden Harvest V4 uses JSON-based configuration. KyberStation can't write files for it.",
       'Effect customization is limited to color and parameter adjustments.',
     ],
   },

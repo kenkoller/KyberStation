@@ -143,7 +143,7 @@ function TabletShell({
         <div
           className="shrink-0 overflow-y-auto max-h-[160px] border-b border-border-subtle bg-bg-primary"
           role="region"
-          aria-label="Visualization analysis layers"
+          aria-label="Graphs of the blade"
         >
           <VisualizationStack
             pixelData={pixelBufRef.current}

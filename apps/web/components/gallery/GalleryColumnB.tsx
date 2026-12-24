@@ -25,6 +25,7 @@ import { playUISound } from '@/lib/uiSounds';
 import { MiniSaber } from '@/components/shared/MiniSaber';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
 import { ERA_NAMES, presetContinuity } from './galleryAB.types';
+import { ignitionName, retractionName, styleName } from '@/lib/designNames';
 
 export interface GalleryColumnBProps {
   preset: Preset | null;
@@ -159,8 +160,8 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
                 ].join(' ')}
                 title={
                   screenAccurate
-                    ? 'On-screen accurate — drawn from film/TV reference'
-                    : 'Creative interpretation — not on-screen accurate'
+                    ? 'As seen on screen, matched to the films and shows'
+                    : 'A free interpretation, not as seen on screen'
                 }
               >
                 <span aria-hidden="true">
@@ -227,14 +228,14 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
         {/* Spec grid — config snapshot */}
         <section
           className="grid grid-cols-2 gap-x-6 gap-y-2 max-w-md"
-          aria-label="Configuration snapshot"
+          aria-label="The design in short"
         >
-          <SpecRow label="Style" value={preset.config.style} />
+          <SpecRow label="Style" value={styleName(preset.config.style)} />
           <SpecRow label="Tier" value={preset.tier} />
           <SpecRow label="Source" value={continuityLabel(continuity)} />
           <SpecRow label="LEDs" value={String(preset.config.ledCount)} />
-          <SpecRow label="Ignition" value={preset.config.ignition} />
-          <SpecRow label="Retraction" value={preset.config.retraction} />
+          <SpecRow label="Ignition" value={ignitionName(preset.config.ignition)} />
+          <SpecRow label="Retraction" value={retractionName(preset.config.retraction)} />
           <SpecRow
             label="Ignite"
             value={`${preset.config.ignitionMs} ms`}
@@ -268,7 +269,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
             {preset.topologyNotes && (
               <div>
                 <span className="font-mono uppercase tracking-[0.08em] text-text-secondary mr-2">
-                  Topology
+                  Blades
                 </span>
                 {preset.topologyNotes}
               </div>

@@ -38,7 +38,7 @@ const PILLARS: PillarProps[] = [
     glyph: '◇',
     title: '57 Blade Styles',
     description:
-      'Stable, Unstable, Fire, Plasma, Crystal Shatter, Aurora, Helix, Candle — and 49 more. Mix layers, stack effects, build something unique.',
+      'Stable, Unstable, Fire, Plasma, Crystal Shatter, Aurora, Helix, Candle, and 49 more. Mix layers, stack effects, make something of your own.',
   },
   {
     glyph: '★',
@@ -60,21 +60,21 @@ const PILLARS: PillarProps[] = [
   },
   {
     glyph: '◈',
-    title: 'Modulation Routing',
+    title: 'Routing',
     description:
-      'Wire swing, sound, angle, twist, or clash signals to design parameters. Live driver evaluation in the visualizer; a subset map to live ProffieOS templates in codegen, the rest snapshot as static values (see deliverability panel before export).',
+      'Let a swing, the sound, a tilt, a twist or a clash move a slider while the blade is lit. The saber works it out itself, so the preview and the blade agree.',
   },
   {
     glyph: '∷',
-    title: 'ProffieOS Codegen',
+    title: 'ProffieOS Code',
     description:
-      'Real C++ output, validated against ProffieOS 7.x. Builds the full config.h with every preset wired. Compile validated on stock Proffieboard V3; vendor chassis (89sabers, Sabertrio, KR Sabers) require chassis profile or custom-paste of factory config.',
+      'A whole config.h with all your presets, checked by compiling it with the real tools for ProffieOS 7.12. It fits your saber when you pick its chassis, or paste the config.h the shop gave you.',
   },
   {
     glyph: '♪',
     title: 'Sound Font Manager',
     description:
-      'Auto-detect Proffie and CFX font folders. Preview SmoothSwing pairs. Map fonts to presets. Ships with the Brave file-system flag warning.',
+      'Auto-detect Proffie and CFX font folders. Preview SmoothSwing pairs. Map fonts to presets. Reads folders in Chrome and Edge; Brave needs a setting turned on.',
   },
   {
     glyph: '◐',
@@ -105,8 +105,7 @@ export function LandingFeaturePillars() {
             What you get
           </h2>
           <p className="mt-4 max-w-xl mx-auto text-text-secondary text-[15px] leading-relaxed">
-            Everything below ships in v1.0. No login. No paywall. No backend
-            calls. Your designs stay in your browser unless you export them.
+            No login. No paywall. No server. Your designs stay in your browser unless you export them.
           </p>
         </header>
 

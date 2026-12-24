@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { OUTPUT_STEPS, type OutputStepId } from './outputCatalog';
+import { OptionList } from '@/components/shared/OptionList';
 
 export interface OutputColumnAProps {
   activeStep: OutputStepId;
@@ -27,7 +28,7 @@ export function OutputColumnA({ activeStep, onSelect }: OutputColumnAProps): JSX
 
   return (
     <div className="flex flex-col h-full" data-testid="output-column-a">
-      <ul role="listbox" aria-label="Ways to export" className="flex-1 min-h-0 overflow-y-auto py-1">
+      <OptionList aria-label="Ways to export" className="flex-1 min-h-0 overflow-y-auto py-1">
         {OUTPUT_STEPS.map((step, index) => {
           const isActive = step.id === activeStep;
           return [
@@ -64,7 +65,7 @@ export function OutputColumnA({ activeStep, onSelect }: OutputColumnAProps): JSX
             </li>,
           ];
         })}
-      </ul>
+      </OptionList>
     </div>
   );
 }

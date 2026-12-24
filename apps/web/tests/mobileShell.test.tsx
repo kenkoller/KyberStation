@@ -12,7 +12,7 @@
 //
 //   SCROLLING body:
 //     - Analysis rail (rgb-luma LayerCanvas) at top
-//     - Inspector when activeSection='my-saber'
+//     - Inspector on the Quick tab
 //     - MainContent when activeSection is anything else
 //
 //   STICKY bottom:
@@ -33,6 +33,7 @@ import type { BladeEngine } from '@kyberstation/engine';
 
 const mockState = vi.hoisted(() => ({
   activeSection: 'my-saber' as string,
+  mobileQuick: false,
   ledCount: 144,
   isPaused: false,
   reducedMotion: false,
@@ -47,6 +48,8 @@ vi.mock('@/stores/uiStore', () => {
       setActiveSection: (s: string) => {
         mockState.activeSection = s;
       },
+      mobileQuick: mockState.mobileQuick,
+      setMobileQuick: () => {},
       isPaused: mockState.isPaused,
     })) as unknown as {
     (selector: (s: unknown) => unknown): unknown;
@@ -287,9 +290,17 @@ describe('MobileShell — Phase 4.2 layout shape', () => {
     expect(html).not.toContain('data-layer-id="rgb-luma"');
   });
 
-  it('home (my-saber) view renders Inspector inside scroll body', () => {
+  it('Saber Profiles shows the profiles, not Quick Controls', () => {
     mockState.activeSection = 'my-saber';
     const html = renderShell();
+    expect(html).toContain('data-testid="mock-main-content"');
+    expect(html).not.toContain('data-testid="mock-inspector"');
+  });
+
+  it('the Quick tab renders Inspector inside scroll body', () => {
+    mockState.mobileQuick = true;
+    const html = renderShell();
+    mockState.mobileQuick = false;
     expect(html).toMatch(
       /<div id="mobile-section-content"[\s\S]*?data-testid="mock-inspector"/,
     );

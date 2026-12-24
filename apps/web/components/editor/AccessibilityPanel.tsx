@@ -6,7 +6,7 @@ import { useModalDialog } from '@/hooks/useModalDialog';
 
 const COLORBLIND_OPTIONS: Array<{ value: ColorblindMode; label: string; description: string }> = [
   { value: 'none', label: 'None', description: 'Default color palette' },
-  { value: 'deuteranopia', label: 'Deuteranopia', description: 'Most common — difficulty distinguishing red and green' },
+  { value: 'deuteranopia', label: 'Deuteranopia', description: 'Most common: difficulty distinguishing red and green' },
   { value: 'protanopia', label: 'Protanopia', description: 'Red colors appear dim or absent' },
   { value: 'tritanopia', label: 'Tritanopia', description: 'Difficulty distinguishing blue and yellow' },
 ];
