@@ -131,14 +131,12 @@ export function useBladeEngine() {
     applyEngineRenderPlan(engine, planEngineRender(config, { boardId, hardwarePreview }));
   }, [boardId, hardwarePreview, config]);
 
-  // Sync engine topology when store topology changes (e.g. preset load with different ledCount)
+  // Sync engine topology when store topology changes. Not by its number of LEDs:
+  // a crossguard can have as many as a single blade.
   useEffect(() => {
     const engine = engineRef.current;
     if (!engine) return;
-    const currentPixels = engine.getPixels();
-    if (currentPixels.length !== topology.totalLEDs * 3) {
-      engine.setTopology(topology);
-    }
+    if (engine.topology !== topology) engine.setTopology(topology);
   }, [topology]);
 
   // Sync motion simulation targets
