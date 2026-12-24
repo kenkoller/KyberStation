@@ -74,6 +74,8 @@ export const STARTERS: readonly Starter[] = [
   { name: 'Aimed at the sky', reactions: [{ when: 'up', do: 'crackle', color: rgb(200, 220, 255), place: 'spot', at: 100, size: 80, holdMs: 200, fadeMs: 800 }] },
   { name: 'Meditation', reactions: [{ when: 'still', amount: 4, do: 'style', style: 'aurora', color: rgb(0, 200, 255), place: 'all', holdMs: 0, fadeMs: 1500 }] },
   { name: 'Lock and overload', reactions: [{ when: 'lockup', do: 'crackle', color: rgb(255, 255, 255), place: 'all', holdMs: 0, fadeMs: 1200 }] },
+  { name: 'Hard hits crack it', reactions: [{ when: 'hardClash', amount: 40, do: 'crack', color: rgb(255, 255, 255), place: 'new', size: 80, holdMs: 0, fadeMs: 4000 }] },
+  { name: 'Frozen while still', reactions: [{ when: 'still', amount: 3, do: 'freeze', color: rgb(170, 230, 255), place: 'spot', at: 50, size: 90, holdMs: 0, fadeMs: 4000 }] },
   { name: 'Unstable', reactions: [{ when: 'random', amount: 70, do: 'sparks', color: rgb(255, 255, 255), place: 'new', size: 50, holdMs: 60, fadeMs: 250 }] },
   { name: 'Low battery warning', reactions: [{ when: 'battery', amount: 20, do: 'color', color: rgb(255, 0, 0), place: 'spot', at: 0, size: 25, holdMs: 0, fadeMs: 500 }] },
 ];

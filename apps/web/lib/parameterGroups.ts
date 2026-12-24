@@ -199,13 +199,6 @@ const PARAMETER_DESCRIPTORS_ALL: ReadonlyArray<Omit<ParameterDescriptor, 'isModu
   { path: 'wipeSoftness', displayName: 'Wipe Softness', group: 'timing', range: { min: 1, max: 20 }, default: 3, unit: '' },
   { path: 'shatterScale', displayName: 'Shatter Scale', group: 'timing', range: { min: 5, max: 50 }, default: 20, unit: '' },
   { path: 'shatterDimSpeed', displayName: 'Shatter Dim Speed', group: 'timing', range: { min: 10, max: 100 }, default: 100, unit: '' },
-
-  // ── Effect customization ─────────────────────────────────────────────
-  { path: 'clashLocation', displayName: 'Clash Location', group: 'other', range: { min: 0, max: 100 }, default: 50, unit: '' },
-  { path: 'clashIntensity', displayName: 'Clash Intensity', group: 'other', range: { min: 0, max: 100 }, default: 75, unit: '' },
-  { path: 'blastCount', displayName: 'Blast Count', group: 'other', range: { min: 1, max: 5 }, default: 1, unit: '' },
-  { path: 'blastSpread', displayName: 'Blast Spread', group: 'other', range: { min: 0, max: 100 }, default: 50, unit: '' },
-  { path: 'stabDepth', displayName: 'Stab Depth', group: 'other', range: { min: 0, max: 100 }, default: 80, unit: '' },
 ];
 
 /** A route may only move what the exported code can move while the saber runs. */

@@ -714,11 +714,8 @@ export function WorkbenchLayout() {
         icon: '▶',
         run: () => handleEffectCommand('stab'),
       },
-      // W4b — 17 effects pruned from the visible action bar and exposed
-      // here in the AUDITION palette group. The `kbd` strings mirror
-      // EFFECT_SHORTCUTS_BY_CODE in `lib/keyboardShortcuts.ts` exactly;
-      // effects without a single-letter hotkey (scatter/ripple/freeze/
-      // overcharge/invert) intentionally omit the `kbd` field.
+      // The rest of the effects the saber has. The `kbd` strings mirror
+      // EFFECT_SHORTCUTS_BY_CODE in `lib/keyboardShortcuts.ts`.
       {
         id: 'audition:lightning',
         group: 'AUDITION',
@@ -750,105 +747,6 @@ export function WorkbenchLayout() {
         kbd: 'F',
         icon: '▶',
         run: () => handleEffectCommand('force'),
-      },
-      {
-        id: 'audition:shockwave',
-        group: 'AUDITION',
-        title: 'Trigger Shockwave',
-        kbd: 'W',
-        icon: '▶',
-        run: () => handleEffectCommand('shockwave'),
-      },
-      {
-        id: 'audition:scatter',
-        group: 'AUDITION',
-        title: 'Trigger Scatter',
-        icon: '▶',
-        run: () => handleEffectCommand('scatter'),
-      },
-      {
-        id: 'audition:fragment',
-        group: 'AUDITION',
-        title: 'Trigger Fragment',
-        kbd: 'R',
-        icon: '▶',
-        run: () => handleEffectCommand('fragment'),
-      },
-      {
-        id: 'audition:ripple',
-        group: 'AUDITION',
-        title: 'Trigger Ripple',
-        icon: '▶',
-        run: () => handleEffectCommand('ripple'),
-      },
-      {
-        id: 'audition:freeze',
-        group: 'AUDITION',
-        title: 'Trigger Freeze',
-        icon: '▶',
-        run: () => handleEffectCommand('freeze'),
-      },
-      {
-        id: 'audition:overcharge',
-        group: 'AUDITION',
-        title: 'Trigger Overcharge',
-        icon: '▶',
-        run: () => handleEffectCommand('overcharge'),
-      },
-      {
-        id: 'audition:bifurcate',
-        group: 'AUDITION',
-        title: 'Trigger Bifurcate',
-        kbd: 'V',
-        icon: '▶',
-        run: () => handleEffectCommand('bifurcate'),
-      },
-      {
-        id: 'audition:invert',
-        group: 'AUDITION',
-        title: 'Trigger Invert',
-        icon: '▶',
-        run: () => handleEffectCommand('invert'),
-      },
-      {
-        id: 'audition:ghostEcho',
-        group: 'AUDITION',
-        title: 'Trigger Ghost Echo',
-        kbd: 'G',
-        icon: '▶',
-        run: () => handleEffectCommand('ghostEcho'),
-      },
-      {
-        id: 'audition:splinter',
-        group: 'AUDITION',
-        title: 'Trigger Splinter',
-        kbd: 'P',
-        icon: '▶',
-        run: () => handleEffectCommand('splinter'),
-      },
-      {
-        id: 'audition:coronary',
-        group: 'AUDITION',
-        title: 'Trigger Coronary',
-        kbd: 'E',
-        icon: '▶',
-        run: () => handleEffectCommand('coronary'),
-      },
-      {
-        id: 'audition:glitchMatrix',
-        group: 'AUDITION',
-        title: 'Trigger Glitch Matrix',
-        kbd: 'X',
-        icon: '▶',
-        run: () => handleEffectCommand('glitchMatrix'),
-      },
-      {
-        id: 'audition:siphon',
-        group: 'AUDITION',
-        title: 'Trigger Siphon',
-        kbd: 'H',
-        icon: '▶',
-        run: () => handleEffectCommand('siphon'),
       },
       // ── VIEW ──────────────────────────────────────────────────────
       {

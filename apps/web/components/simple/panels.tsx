@@ -3,9 +3,13 @@
 import { memo, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import type { BladeConfig } from '@kyberstation/engine';
+import { chosenLook, EFFECT_LOOKS, type LookEffect } from '@kyberstation/codegen';
 import { ALL_PRESETS } from '@kyberstation/presets';
+import { colorOf, withLook } from '@/lib/effectLooks';
 import { changesBlade, nameAfterEdit, openLook, swingReaction, withSwingReaction, type SwingReaction } from '@/lib/simple/design';
-import { IGNITIONS, SHELVES, SHIMMERS, SPEEDS, type Look } from '@/lib/simple/looks';
+import {
+  CLASH_CHOICES, IGNITIONS, SHELVES, SHIMMERS, SPEEDS, SWING_CHOICES, type Look, type ReactionChoice,
+} from '@/lib/simple/looks';
 import { useBladeStore } from '@/stores/bladeStore';
 import { linkOpenPreset } from '@/stores/openPresetStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
@@ -170,6 +174,13 @@ const SWINGS: ReadonlyArray<{ id: SwingReaction; name: string }> = [
   { id: 'color', name: 'Changes color' },
 ];
 
+/** A look picked in Advanced is offered too, so there is always one marked. */
+function withChosen(choices: readonly ReactionChoice[], effect: LookEffect, chosen: string | null): readonly ReactionChoice[] {
+  if (choices.some((c) => c.id === chosen)) return choices;
+  const look = EFFECT_LOOKS[effect].find((l) => l.id === chosen)!;
+  return [...choices, { id: look.id, name: look.label, about: 'Picked in Advanced' }];
+}
+
 interface ReactPanelProps {
   swing: () => void;
   clash: () => void;
@@ -183,6 +194,15 @@ export function ReactPanel({ swing, clash }: ReactPanelProps) {
     setConfig({ ...withSwingReaction(open, to, color), name: nameAfterEdit(open.name, GALLERY_NAMES) });
     if (to !== 'none') swing();
   };
+  const swingLook = chosenLook(config, 'swing')?.id ?? null;
+  const clashLook = chosenLook(config, 'clash')?.id ?? null;
+  const pickLook = (effect: 'swing' | 'clash', id: string | null) => {
+    const { config: open, setConfig } = useBladeStore.getState();
+    setConfig({ ...withLook(open, effect, id), name: nameAfterEdit(open.name, GALLERY_NAMES) });
+    // The preview takes a moment to pick up another look.
+    if (effect === 'clash') setTimeout(clash, 100);
+    else if (id !== null) setTimeout(swing, 100);
+  };
   return (
     <>
       <Group title="When you swing">
@@ -195,7 +215,28 @@ export function ReactPanel({ swing, clash }: ReactPanelProps) {
           <ColorPick value={config.motionSwingColorShift} onPick={(color) => react('color', color)} />
         </Group>
       )}
-      <Group title="Flash when blades clash">
+      <Group title="Swing effect">
+        {withChosen(SWING_CHOICES, 'swing', swingLook).map(({ id, name, about }) => (
+          <Choice key={name} name={name} about={about} selected={swingLook === id} onPick={() => pickLook('swing', id)} />
+        ))}
+      </Group>
+      {swingLook !== null && (
+        <Group title="Color of the swing effect">
+          <ColorPick
+            value={colorOf(config, 'swing')}
+            onPick={(swingLookColor) => {
+              edit({ swingLookColor });
+              setTimeout(swing, 100);
+            }}
+          />
+        </Group>
+      )}
+      <Group title="When blades clash">
+        {withChosen(CLASH_CHOICES, 'clash', clashLook).map(({ id, name, about }) => (
+          <Choice key={name} name={name} about={about} selected={clashLook === id} onPick={() => pickLook('clash', id)} />
+        ))}
+      </Group>
+      <Group title="Clash color">
         <ColorPick
           value={config.clashColor}
           onPick={(clashColor) => {

@@ -104,7 +104,7 @@ function renderLegacySection(
     case 'blade-style':         return <StylePanel />;
     case 'color':               return <ColorPanel />;
     case 'ignition-retraction': return <IgnitionRetractionPanel />;
-    case 'combat-effects':      return <EffectPanel />;
+    case 'combat-effects':      return <EffectPanel {...effects} />;
     case 'layer-compositor':    return <LayersPanel />;
     case 'reactions':           return <ReactionsPanel {...effects} />;
     case 'template-tree':       return <TemplateTreePanel />;

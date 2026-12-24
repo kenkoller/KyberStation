@@ -19,7 +19,7 @@
 //     callers always get a structured response. Future PRs flesh those
 //     out fully.
 
-import { describeRoutes, hasFineTuning, type BladeConfig as ExportConfig } from '@kyberstation/codegen';
+import { chosenLook, describeRoutes, hasFineTuning, LOOK_EFFECTS, type BladeConfig as ExportConfig } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import {
   mapBladeConfigToRuntimeStyle,
@@ -65,6 +65,7 @@ export type DesignKnob =
   | 'retractionMs'
   | 'shimmer'
   | 'swingReaction'
+  | 'effectLooks'
   | 'fineTuning'
   | 'layers'
   | 'reactions'
@@ -168,6 +169,7 @@ export function customizedKnobs(config: BladeConfig): Set<DesignKnob> {
   if (config.motionSwingColorShift || (config.motionSwingBrighten ?? 0) > 0) {
     customized.add('swingReaction');
   }
+  if (LOOK_EFFECTS.some((effect) => chosenLook(config as Parameters<typeof chosenLook>[0], effect))) customized.add('effectLooks');
   if (hasFineTuning(config as Parameters<typeof hasFineTuning>[0])) customized.add('fineTuning');
   if (config.layers?.some((l) => !l.hidden)) customized.add('layers');
   if (config.reactions?.some((r) => !r.off)) customized.add('reactions');
@@ -244,6 +246,10 @@ const PROFFIE_RUNTIME_PHASE_A_TABLE: KnobTable = {
   swingReaction: {
     capability: 'dropped-silently',
     reason: 'SD card presets have no setting for a swing reaction. It needs new software on the saber.',
+  },
+  effectLooks: {
+    capability: 'dropped-silently',
+    reason: 'SD card presets have no setting for effect and swing looks. They need new software on the saber.',
   },
   fineTuning: {
     capability: 'dropped-silently',
@@ -413,6 +419,10 @@ function buildProffieRuntimeCustomTable(config: BladeConfig): KnobTable {
       capability: 'dropped-silently',
       reason: 'SD card presets have no setting for a swing reaction. It needs new software on the saber.',
     },
+    effectLooks: {
+      capability: 'dropped-silently',
+      reason: 'SD card presets have no setting for effect and swing looks. They need new software on the saber.',
+    },
     fineTuning: {
       capability: 'dropped-silently',
       reason: 'SD card presets have no setting for noise, waves, blending, tip color and the other fine tuning. It needs new software on the saber.',
@@ -476,6 +486,7 @@ const PROFFIE_COMPILE_FLASH_TABLE: KnobTable = {
     reason: 'Exported as a noise layer for Stable, Unstable, Gradient, Painted, Prism and Rotoscope. The other styles have their own fixed flicker and ignore the shimmer value, in the editor and on the saber.',
   },
   swingReaction: { capability: 'deliverable', reason: 'The blade reacts to swings.' },
+  effectLooks: { capability: 'deliverable', reason: 'Your effect and swing looks are built into the style.' },
   fineTuning: { capability: 'deliverable', reason: 'Noise, waves, blending, tip color and the other fine tuning are built into the style.' },
   layers: { capability: 'deliverable', reason: 'Your layers are built into the style.' },
   reactions: { capability: 'deliverable', reason: 'Your reactions are built into the style.' },
@@ -507,6 +518,7 @@ const XENOPIXEL_TABLE: KnobTable = {
   retractionMs: { capability: 'deliverable', reason: 'Your timing is used.' },
   shimmer: { capability: 'dropped-silently', reason: 'Xenopixel has no setting for shimmer.' },
   swingReaction: { capability: 'dropped-silently', reason: 'Xenopixel has no color or brightness reaction to swings.' },
+  effectLooks: { capability: 'dropped-silently', reason: 'Xenopixel has its own fixed looks for clash, blast and lockup.' },
   fineTuning: { capability: 'dropped-silently', reason: 'Xenopixel has no settings for noise, waves, blending or tip color.' },
   layers: { capability: 'dropped-silently', reason: 'Xenopixel shows one built-in effect at a time.' },
   reactions: { capability: 'dropped-silently', reason: 'Xenopixel has its own fixed reactions.' },
@@ -573,6 +585,7 @@ const ALL_KNOBS: DesignKnob[] = [
   'retractionMs',
   'shimmer',
   'swingReaction',
+  'effectLooks',
   'fineTuning',
   'layers',
   'reactions',
@@ -666,6 +679,7 @@ const KNOB_LABELS: Record<DesignKnob, string> = {
   retractionMs: 'retraction timing',
   shimmer: 'shimmer',
   swingReaction: 'swing reaction',
+  effectLooks: 'effect looks',
   fineTuning: 'fine tuning',
   layers: 'layers',
   reactions: 'reactions',

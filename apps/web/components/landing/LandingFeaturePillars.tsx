@@ -48,9 +48,9 @@ const PILLARS: PillarProps[] = [
   },
   {
     glyph: '⚡',
-    title: '22 Combat Effects',
+    title: '50+ Effect Looks',
     description:
-      'Clash, Lockup, Blast, Drag, Melt, Lightning, Stab, Force, Shockwave, Ripple, Freeze. Each one with spatial placement on the blade.',
+      'Clash, Lockup, Blast, Drag, Melt, Lightning, Stab, Force and swings. A clash that cracks the blade, a lockup that builds heat, a swing that leaves an afterimage.',
   },
   {
     glyph: '↯',

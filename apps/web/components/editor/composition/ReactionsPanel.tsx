@@ -68,11 +68,16 @@ function Settings({ r, change }: { r: Reaction; change: (c: Partial<Reaction>) =
   const gate = r.while ? infoOf(r.while) : null;
   const action = REACTION_ACTIONS.find((a) => a.id === r.do) ?? REACTION_ACTIONS[0]!;
   const wave = r.do === 'wave';
+  const look = action.look === true;
+  const pickAction = (id: Reaction['do']) => {
+    const starts = REACTION_ACTIONS.find((a) => a.id === id)?.look === true;
+    change({ do: id, ...(id === 'style' && !r.style ? { style: 'aurora' } : {}), ...(starts && r.place === 'all' ? { place: 'new' } : {}) });
+  };
   return (
     <>
       <Pick label="When" value={r.when} options={REACTION_TRIGGERS} onPick={(id) => change({ when: id, amount: undefined, gradual: undefined })} />
       {when.amount && <Slide {...when.amount} value={r.amount ?? when.amount.default} onChange={(amount) => change({ amount })} />}
-      {when.gradual && !wave && (
+      {when.gradual && !wave && !look && (
         <label className="flex min-h-[24px] items-center gap-2 pl-[124px] text-ui-sm text-text-primary">
           <input type="checkbox" checked={r.gradual ?? false} onChange={(e) => change({ gradual: e.target.checked })} />
           The more, the stronger
@@ -82,15 +87,21 @@ function Settings({ r, change }: { r: Reaction; change: (c: Partial<Reaction>) =
         options={[{ id: ALWAYS, label: '(always)' }, ...CONDITIONS.filter((c) => c.id !== r.when)]}
         onPick={(id) => change({ while: id === ALWAYS ? undefined : (id as Reaction['when']), whileAmount: undefined })} />
       {gate?.amount && <Slide {...gate.amount} value={r.whileAmount ?? gate.amount.default} onChange={(whileAmount) => change({ whileAmount })} />}
-      <Pick label="Then" value={r.do} options={REACTION_ACTIONS} onPick={(id) => change({ do: id, ...(id === 'style' && !r.style ? { style: 'aurora' } : {}) })} />
+      <Pick label="Then" value={r.do} options={REACTION_ACTIONS} onPick={pickAction} />
       {r.do === 'style' && <PickStyle value={r.style ?? 'aurora'} onPick={(style) => change({ style })} />}
       {action.color && <PickColor value={r.color} onPick={(color) => change({ color })} />}
-      {action.place && <Pick label="Where" value={r.place} options={wave ? [{ id: 'all', label: 'From the hilt' }, ...PLACES.slice(1)] : PLACES} onPick={(place) => change({ place })} />}
+      {action.place && <Pick label="Where" value={r.place} options={wave ? [{ id: 'all', label: 'From the hilt' }, ...PLACES.slice(1)] : look ? PLACES.slice(1) : PLACES} onPick={(place) => change({ place })} />}
       {action.place && r.place === 'spot' && <Slide label="Place" value={r.at} onChange={(at) => change({ at })} />}
-      {action.place && (wave || r.place !== 'all') && <Slide label="Size" min={5} value={r.size} onChange={(size) => change({ size })} />}
+      {action.place && !action.oneSize && (wave || r.place !== 'all') && <Slide label="Size" min={5} value={r.size} onChange={(size) => change({ size })} />}
       {action.strength && <Slide label="Strength" value={r.strength} onChange={(strength) => change({ strength })} />}
-      <Slide label={wave ? 'Travel time' : 'Stays'} unit=" ms" min={wave ? 50 : 0} max={5000} step={50} value={r.holdMs} onChange={(holdMs) => change({ holdMs })} />
-      <Slide label="Fades over" unit=" ms" min={50} max={5000} step={50} value={r.fadeMs} onChange={(fadeMs) => change({ fadeMs })} />
+      {look ? (
+        <Slide label="Length" unit=" ms" min={100} max={8000} step={50} value={r.holdMs + r.fadeMs} onChange={(ms) => change({ holdMs: 0, fadeMs: ms })} />
+      ) : (
+        <>
+          <Slide label={wave ? 'Travel time' : 'Stays'} unit=" ms" min={wave ? 50 : 0} max={5000} step={50} value={r.holdMs} onChange={(holdMs) => change({ holdMs })} />
+          <Slide label="Fades over" unit=" ms" min={50} max={5000} step={50} value={r.fadeMs} onChange={(fadeMs) => change({ fadeMs })} />
+        </>
+      )}
     </>
   );
 }

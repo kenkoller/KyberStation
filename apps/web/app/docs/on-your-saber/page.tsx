@@ -70,7 +70,8 @@ export default function OnYourSaberGuide() {
           is one hit, <strong>Blast</strong> is a blocked shot, and a lockup is two blades pressed together.
         </p>
         <p>
-          Under <strong>How it reacts</strong> you can make a blade brighter or change its color when you swing. The
+          Under <strong>How it reacts</strong> you choose what a swing and a clash look like: a trail of light, for
+          example, or a blade that cracks where it is hit. The
           blades on the <strong>Reacts to you</strong> shelf go further. Battle Scars, for example, keeps a glowing mark
           after each hit.
         </p>

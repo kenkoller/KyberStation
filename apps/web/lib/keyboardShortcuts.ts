@@ -31,23 +31,15 @@ export interface EffectShortcut {
  */
 export const EFFECT_SHORTCUTS: readonly EffectShortcut[] = [
   // ── One-shot effects ──
-  { key: 'C', code: 'KeyC', effect: 'clash',        label: 'Clash',        sustained: false },
-  { key: 'B', code: 'KeyB', effect: 'blast',        label: 'Blast',        sustained: false },
-  { key: 'S', code: 'KeyS', effect: 'stab',         label: 'Stab',         sustained: false },
-  { key: 'F', code: 'KeyF', effect: 'force',        label: 'Force',        sustained: false },
-  { key: 'W', code: 'KeyW', effect: 'shockwave',    label: 'Shockwave',    sustained: false },
-  { key: 'R', code: 'KeyR', effect: 'fragment',     label: 'Fragment',     sustained: false },
-  { key: 'V', code: 'KeyV', effect: 'bifurcate',    label: 'Bifurcate',    sustained: false },
-  { key: 'G', code: 'KeyG', effect: 'ghostEcho',    label: 'Ghost Echo',   sustained: false },
-  { key: 'P', code: 'KeyP', effect: 'splinter',     label: 'Splinter',     sustained: false },
-  { key: 'E', code: 'KeyE', effect: 'coronary',     label: 'Coronary',     sustained: false },
-  { key: 'X', code: 'KeyX', effect: 'glitchMatrix', label: 'Glitch Matrix', sustained: false },
-  { key: 'H', code: 'KeyH', effect: 'siphon',       label: 'Siphon',       sustained: false },
+  { key: 'C', code: 'KeyC', effect: 'clash',        label: 'Clash',      sustained: false },
+  { key: 'B', code: 'KeyB', effect: 'blast',        label: 'Blast',      sustained: false },
+  { key: 'S', code: 'KeyS', effect: 'stab',         label: 'Stab',       sustained: false },
+  { key: 'F', code: 'KeyF', effect: 'force',        label: 'Force',      sustained: false },
   // ── Sustained effects (toggle on/off) ──
-  { key: 'L', code: 'KeyL', effect: 'lockup',       label: 'Lockup',       sustained: true  },
-  { key: 'D', code: 'KeyD', effect: 'drag',         label: 'Drag',         sustained: true  },
-  { key: 'M', code: 'KeyM', effect: 'melt',         label: 'Melt',         sustained: true  },
-  { key: 'N', code: 'KeyN', effect: 'lightning',    label: 'Lightning',    sustained: true  },
+  { key: 'L', code: 'KeyL', effect: 'lockup',       label: 'Lockup',     sustained: true  },
+  { key: 'D', code: 'KeyD', effect: 'drag',         label: 'Drag',       sustained: true  },
+  { key: 'M', code: 'KeyM', effect: 'melt',         label: 'Melt',       sustained: true  },
+  { key: 'N', code: 'KeyN', effect: 'lightning',    label: 'Lightning',  sustained: true  },
 ] as const;
 
 /**

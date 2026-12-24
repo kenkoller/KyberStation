@@ -3,11 +3,12 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { generateStyleCode } from '@kyberstation/codegen';
+import { EFFECT_LOOKS, generateStyleCode, LOOK_EFFECTS } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import DocsPage from '@/app/docs/page';
 import { REFERENCE, STYLE_COUNT } from '@/components/docs/referenceData';
 import { searchReference } from '@/components/docs/searchReference';
+import { COMBAT_EFFECTS } from '@/components/editor/combat-effects';
 import { STYLE_PARAMS } from '@/components/editor/blade-style/styleCatalog';
 import { GUIDES } from '@/components/guides/guides';
 import { DEFAULT_CONFIG } from '@/stores/bladeStore';
@@ -104,7 +105,12 @@ describe('what the reference says', () => {
 
   it('has every style, effect, ignition and retraction', () => {
     expect(STYLE_COUNT).toBe(57);
-    expect([...itemsOf('effects', 'On your saber'), ...itemsOf('effects', 'Only in')]).toHaveLength(22);
+    expect(REFERENCE.find((s) => s.id === 'effects')!.parts[0]!.items).toHaveLength(8);
+    for (const effect of LOOK_EFFECTS) {
+      const label = effect === 'swing' ? 'Swing' : COMBAT_EFFECTS.find((e) => e.id === effect)!.label;
+      const shown = itemsOf('effects', `${label} looks`);
+      expect(shown.map((i) => i.name), effect).toEqual(EFFECT_LOOKS[effect].map((look) => look.label));
+    }
     expect(itemsOf('ignition', 'Ignitions')).toHaveLength(19);
     expect(itemsOf('ignition', 'Retractions')).toHaveLength(13);
   });

@@ -97,6 +97,23 @@ export const IGNITIONS: ReadonlyArray<{ id: string; name: string; about: string 
   { id: 'hyperspace', name: 'Hyperspace', about: 'Streaks, then full' },
 ];
 
+/** A few of the looks in packages/codegen/src/effectLooks.ts; Advanced has them all. null is the plain effect. */
+export interface ReactionChoice { id: string | null; name: string; about: string }
+
+export const CLASH_CHOICES: readonly ReactionChoice[] = [
+  { id: null, name: 'Flash', about: 'The whole blade lights up' },
+  { id: 'fracture', name: 'Fracture', about: 'It cracks, then heals' },
+  { id: 'shockwave', name: 'Shockwave', about: 'Two rings race away' },
+  { id: 'frost', name: 'Frost', about: 'Ice creeps out' },
+];
+
+export const SWING_CHOICES: readonly ReactionChoice[] = [
+  { id: null, name: 'Nothing extra', about: 'Only the sound' },
+  { id: 'afterimage', name: 'Afterimage', about: 'Light trails behind' },
+  { id: 'sonicBoom', name: 'Sonic boom', about: 'A ring snaps off the tip' },
+  { id: 'centrifuge', name: 'Centrifuge', about: 'Light flies to the tip' },
+];
+
 export const SPEEDS: ReadonlyArray<{ name: string; ms: number }> = [
   { name: 'Slow', ms: 900 },
   { name: 'Normal', ms: 300 },

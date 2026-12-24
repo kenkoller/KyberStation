@@ -17,7 +17,8 @@ vi.mock('@/components/simple/LookThumb', () => ({ LookThumb: () => null }));
 import { SimpleEditor } from '@/components/simple/SimpleEditor';
 import { useHistoryTracking } from '@/hooks/useHistoryTracking';
 import { advancedParts, changesBlade, nameAfterEdit, swingReaction, withSwingReaction } from '@/lib/simple/design';
-import { IGNITIONS, SHELVES, SPEEDS } from '@/lib/simple/looks';
+import { withLook } from '@/lib/effectLooks';
+import { CLASH_CHOICES, IGNITIONS, SHELVES, SPEEDS, SWING_CHOICES } from '@/lib/simple/looks';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { savedEditorLevel, useEditorLevelStore } from '@/stores/editorLevelStore';
 import { useHistoryStore } from '@/stores/historyStore';
@@ -78,6 +79,16 @@ describe('what Simple offers really exports', () => {
       expect(code(next)).not.toBe(code(vader));
       expect(code(decodeGlyphToConfig(encodeGlyphFromConfig(next)))).toBe(code(next));
       expect(code(withSwingReaction(next, 'none'))).toBe(code(withSwingReaction(vader, 'none')));
+    }
+  });
+  it('every clash and swing effect changes the code, survives a share link and can be taken off', () => {
+    for (const [effect, choices] of [['clash', CLASH_CHOICES], ['swing', SWING_CHOICES]] as const) {
+      const designs = choices.map(({ id }) => withLook(vader, effect, id));
+      expect(new Set(designs.map(code)).size, effect).toBe(choices.length);
+      for (const next of designs) {
+        expect(code(decodeGlyphToConfig(encodeGlyphFromConfig(next)))).toBe(code(next));
+        expect(code(withLook(next, effect, null))).toBe(code(vader));
+      }
     }
   });
   it('knows when a style ignores the blade color', () => {
