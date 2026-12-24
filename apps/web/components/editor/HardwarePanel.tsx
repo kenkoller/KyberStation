@@ -26,7 +26,9 @@
 // All math lives in `lib/powerDraw.ts` so it can be unit-tested
 // without React or the UI store.
 
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
+import { BLADE_DIAMETERS, DIFFUSION_TYPES, HILT_STYLES, SVG_HILT_STYLE_TO_ASSEMBLY } from '@/lib/blade/previewSaber';
+import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import { exportedBladeLeds, parseBladeLeds, usualBladeLeds } from '@/lib/bladeLeds';
 import { BoardClashNote } from '@/components/shared/BoardClashNote';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
@@ -88,6 +90,46 @@ const TOPOLOGY_OPTIONS = [
 ];
 
 // ─── Component ───────────────────────────────────────────────────────
+
+/** How the saber itself is drawn. Only for looking at: nothing here is exported. */
+function PreviewSaber() {
+  const { hilt, tube, width, change } = usePreviewSaberStore();
+  const pick = (label: string, help: string, value: string | number, onChange: (value: string) => void, options: ReactNode) => (
+    <div>
+      <div className="text-ui-xs text-text-muted uppercase tracking-wider font-mono mb-1 flex items-center gap-1">
+        {label}
+        <HelpTooltip about={label} text={help} />
+      </div>
+      <select
+        aria-label={`${label} in the preview`}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="touch-target w-full bg-bg-deep border border-border-subtle rounded-interactive px-2 py-1.5 text-ui-sm text-text-primary focus:outline-none focus:border-accent-border"
+      >
+        {options}
+      </select>
+    </div>
+  );
+  const option = (o: { id: string; label: string }) => <option key={o.id} value={o.id}>{o.label}</option>;
+  return (
+    <div data-testid="preview-saber">
+      <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1">How it looks here</h4>
+      <p className="text-ui-xs text-text-muted mb-2">Only for the preview in Advanced. Your saber gets none of it.</p>
+      <div className="grid grid-cols-3 phone:grid-cols-1 gap-3">
+        {pick('Hilt', 'The hilt drawn next to the blade.', hilt, (v) => change({ hilt: v }), (
+          <>
+            <optgroup label="Simple shapes">{HILT_STYLES.filter((h) => !(h.id in SVG_HILT_STYLE_TO_ASSEMBLY)).map(option)}</optgroup>
+            <optgroup label="Drawn in detail">{HILT_STYLES.filter((h) => h.id in SVG_HILT_STYLE_TO_ASSEMBLY).map(option)}</optgroup>
+          </>
+        ))}
+        {pick('Tube', 'How much the blade tube spreads the light. In a clear tube you see each LED.', tube, (v) => change({ tube: v }), DIFFUSION_TYPES.map(option))}
+        {pick('Blade width', 'The outside width of the blade tube.', width, (v) => change({ width: Number(v) }), (
+          BLADE_DIAMETERS.map((d) => <option key={d.inches} value={d.inches}>{d.label}</option>)
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function HardwarePanel(): JSX.Element {
   const config = useBladeStore((s) => s.config);
@@ -437,6 +479,8 @@ export function HardwarePanel(): JSX.Element {
           </div>
         </div>
       </div>
+
+      <PreviewSaber />
 
       {/* ─── Divider — POWER DRAW (live) ─── */}
       <div className="flex items-center gap-2 pt-2" aria-hidden="true">
