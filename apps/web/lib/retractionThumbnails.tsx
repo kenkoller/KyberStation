@@ -93,7 +93,7 @@ export const RETRACTION_THUMBNAILS: Record<string, RetractionThumbnailEntry> = {
     thumbnail: (
       <Svg>
         <defs>
-          <linearGradient id="ret-scroll-grad" x1="0" x2="1" y1="0" y2="0">
+          <linearGradient id="ret-scroll-grad" gradientUnits="userSpaceOnUse" x1="8" x2="92" y1="0" y2="0">
             <stop offset="0" stopColor={ACCENT_FAINT} />
             <stop offset="1" stopColor={ACCENT} />
           </linearGradient>
@@ -104,7 +104,7 @@ export const RETRACTION_THUMBNAILS: Record<string, RetractionThumbnailEntry> = {
     compactThumbnail: (
       <CompactSvg>
         <defs>
-          <linearGradient id="ret-scroll-grad-c" x1="0" x2="1" y1="0" y2="0">
+          <linearGradient id="ret-scroll-grad-c" gradientUnits="userSpaceOnUse" x1="3" x2="21" y1="0" y2="0">
             <stop offset="0" stopColor={ACCENT_FAINT} />
             <stop offset="1" stopColor={ACCENT} />
           </linearGradient>
@@ -119,7 +119,7 @@ export const RETRACTION_THUMBNAILS: Record<string, RetractionThumbnailEntry> = {
     thumbnail: (
       <Svg>
         <defs>
-          <linearGradient id="ret-fade-grad" x1="0" x2="1" y1="0" y2="0">
+          <linearGradient id="ret-fade-grad" gradientUnits="userSpaceOnUse" x1="8" x2="92" y1="0" y2="0">
             <stop offset="0" stopColor={ACCENT} stopOpacity="1" />
             <stop offset="0.5" stopColor={ACCENT} stopOpacity="0.5" />
             <stop offset="1" stopColor={ACCENT} stopOpacity="0" />
@@ -131,7 +131,7 @@ export const RETRACTION_THUMBNAILS: Record<string, RetractionThumbnailEntry> = {
     compactThumbnail: (
       <CompactSvg>
         <defs>
-          <linearGradient id="ret-fade-grad-c" x1="0" x2="1" y1="0" y2="0">
+          <linearGradient id="ret-fade-grad-c" gradientUnits="userSpaceOnUse" x1="3" x2="21" y1="0" y2="0">
             <stop offset="0" stopColor={ACCENT} stopOpacity="1" />
             <stop offset="1" stopColor={ACCENT} stopOpacity="0" />
           </linearGradient>
