@@ -55,7 +55,7 @@ export function EasingCurvePreview({
         y1={height}
         x2={width}
         y2={height}
-        stroke="rgb(var(--border-subtle, 255 255 255 / 0.15))"
+        stroke="var(--border-subtle)"
         strokeWidth={1}
       />
       <line
@@ -63,7 +63,7 @@ export function EasingCurvePreview({
         y1={0}
         x2={0}
         y2={height}
-        stroke="rgb(var(--border-subtle, 255 255 255 / 0.15))"
+        stroke="var(--border-subtle)"
         strokeWidth={1}
       />
       {/* Diagonal reference (linear curve) for scale */}

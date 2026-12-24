@@ -89,6 +89,7 @@ function ActionRow() {
     <div className="flex items-center gap-2">
       <button
         onClick={surprise}
+        title="Make a new random blade. Undo brings the last one back."
         className="relative flex-1 px-4 py-2 rounded-lg text-ui-sm font-semibold transition-all border border-accent/50 bg-accent/10 text-accent hover:bg-accent/20 hover:border-accent active:scale-[0.97] font-cinematic overflow-hidden group"
       >
         <span className="absolute inset-0 rounded-lg bg-accent/5 animate-pulse pointer-events-none" />
@@ -102,7 +103,7 @@ function ActionRow() {
             ? 'border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
             : 'border-border-subtle/50 text-text-muted cursor-not-allowed'
         }`}
-        title={canUndo ? 'Undo last Surprise Me' : 'No history'}
+        title={canUndo ? 'Bring back the blade from before Surprise Me' : 'Nothing to undo yet'}
       >
         Undo
       </button>

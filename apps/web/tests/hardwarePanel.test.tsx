@@ -246,7 +246,7 @@ describe('classifyHeadroom — (c) headroom variant matches expected status colo
     expect(classifyHeadroom(stats)).toBe('error');
   });
 
-  it('headroom label reads "X% headroom" with X clamped at 0', () => {
+  it('headroom label says how much is to spare, with X clamped at 0', () => {
     const safe = computePowerDraw({
       ledCount: 30,
       stripType: 'single',
@@ -254,7 +254,7 @@ describe('classifyHeadroom — (c) headroom variant matches expected status colo
       brightnessPct: 100,
       batteryIdx: 0,
     });
-    expect(headroomLabel(safe)).toMatch(/^\d+% headroom$/);
+    expect(headroomLabel(safe)).toMatch(/^\d+% to spare$/);
 
     const fried = computePowerDraw({
       ledCount: 200, // way over budget
@@ -263,7 +263,16 @@ describe('classifyHeadroom — (c) headroom variant matches expected status colo
       brightnessPct: 100,
       batteryIdx: 0,
     });
-    expect(headroomLabel(fried)).toBe('0% headroom');
+    expect(headroomLabel(fried)).toBe('0% to spare');
+  });
+});
+
+describe('running time', () => {
+  it('goes by the battery that was picked', () => {
+    const base = { ledCount: 132, stripType: 'single', baseColor: { r: 0, g: 0, b: 255 }, brightnessPct: 100, batteryIdx: 0 };
+    const small = computePowerDraw({ ...base, capacityMah: 1000 }).runtimeMinutes;
+    const big = computePowerDraw({ ...base, capacityMah: 5000 }).runtimeMinutes;
+    expect(big / small).toBeCloseTo(5, 0);
   });
 });
 
@@ -354,21 +363,16 @@ describe('HardwarePanel — SSR shape', () => {
     const mod = await import('@/components/editor/HardwarePanel');
     const markup = renderToStaticMarkup(createElement(mod.HardwarePanel));
 
-    expect(markup).toContain('Channel Breakdown');
+    expect(markup).toContain('Red, green and blue');
     // Each channel band is present
     for (const ch of ['R', 'G', 'B']) {
       // The label + ' mA' value pair
       expect(markup).toContain(`>${ch}<`);
     }
 
-    // Battery selectors — both the new manufacturer-spec selector
-    // (drives the safety warning) and the legacy mAh-only runtime cell
-    // selector (drives the runtime estimator).
+    // One battery picker, for the running time and for the warning.
     expect(markup).toContain('id="hw-battery-id"');
-    expect(markup).toContain('id="hw-battery-runtime"');
-    for (const bp of BATTERY_PRESETS) {
-      expect(markup).toContain(bp.label);
-    }
+    expect(markup).not.toContain('id="hw-battery-runtime"');
   });
 
   it('renders all 5 topology options + 5 strip-type options + 6 blade lengths', async () => {

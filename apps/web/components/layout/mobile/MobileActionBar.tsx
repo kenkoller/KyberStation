@@ -20,6 +20,7 @@
 // pressing the matching keyboard shortcut.
 
 import { useState, useRef, useEffect } from 'react';
+import { effectHint } from '@/lib/keyboardShortcuts';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useActiveEffectsStore } from '@/stores/activeEffectsStore';
 import { toggleOrTriggerEffect, type EffectHandlers } from '@/lib/effectToggle';
@@ -178,7 +179,7 @@ export function MobileActionBar({
           height: 'var(--touch-target)',
           width: 'var(--touch-target)',
         }}
-        title={`${chip.label} (${chip.letter})`}
+        title={chip.id === 'ignite' ? (isOn ? 'Turn the blade off' : 'Turn the blade on') : effectHint(chip.id)}
       >
         <Icon d={chip.iconPath} size={18} />
         <span
@@ -208,6 +209,7 @@ export function MobileActionBar({
           type="button"
           onClick={() => setOverflowOpen((v) => !v)}
           aria-label="More effects"
+          title="Lightning, drag, melt and force"
           aria-expanded={overflowOpen}
           aria-haspopup="menu"
           className={[

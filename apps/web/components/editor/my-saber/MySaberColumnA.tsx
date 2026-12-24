@@ -10,13 +10,7 @@
 //   - The LED count (from the active card config's first entry, falling
 //     back to the placeholder "?" when no entries have been authored yet)
 //
-// Top of A: a "+ New Profile" button that creates a fresh profile with a
-// reasonable default name and switches to it immediately. This mirrors
-// the `+ New Saber` flow in the legacy SaberProfileManager but skips the
-// inline create-form modal — for the "fast-path A column" we want a
-// single click to create + select; users can rename or fill in chassis
-// details from the character-sheet hero in Column B (which has the
-// existing edit-notes flow).
+// Sabers are added in Column B, whose form asks for the board and the SD card.
 //
 // Active row: matches `activeProfileId`. Visual treatment mirrors the
 // blade-style / color / ignition-retraction A/B columns:
@@ -68,7 +62,7 @@ function summariseProfile(profile: SaberProfile): ProfileRow {
   return {
     id: profile.id,
     name: profile.name,
-    chassisType: profile.chassisType || 'No chassis yet',
+    chassisType: profile.chassisType || 'No model chosen',
     boardType: profile.boardType,
     ledCount,
     bladeColorCss,
@@ -108,7 +102,6 @@ export function MySaberColumnA(): JSX.Element {
   const profiles = useSaberProfileStore((s) => s.profiles);
   const activeProfileId = useSaberProfileStore((s) => s.activeProfileId);
   const switchProfile = useSaberProfileStore((s) => s.switchProfile);
-  const createProfile = useSaberProfileStore((s) => s.createProfile);
 
   const rows = useMemo(() => profiles.map(summariseProfile), [profiles]);
 
@@ -118,41 +111,8 @@ export function MySaberColumnA(): JSX.Element {
     switchProfile(id);
   };
 
-  const handleCreate = (): void => {
-    // Auto-name the profile so users can click-create-edit without a
-    // create-form modal. They can rename via the edit-notes flow in
-    // Column B once they're in the character sheet.
-    const nextNumber = profiles.length + 1;
-    const name = `My Saber ${nextNumber}`;
-    const created = createProfile(name);
-    playUISound('success');
-    // createProfile both inserts AND auto-switches if it's the first
-    // profile, but we explicitly switch here so subsequent creates
-    // always select the freshly-created profile.
-    if (created && created.id !== activeProfileId) {
-      switchProfile(created.id);
-    }
-  };
-
   return (
     <div className="flex flex-col h-full" data-testid="my-saber-column-a">
-      {/* Sticky header — "+ New Profile" affordance at the top of A. */}
-      <div className="px-3 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
-        <button
-          type="button"
-          onClick={handleCreate}
-          className="w-full px-2 py-1.5 rounded-chrome text-ui-sm font-medium bg-accent-dim border border-accent-border text-accent hover:bg-accent/20 transition-colors"
-        >
-          + New Saber
-        </button>
-      </div>
-
-      {/* Scrollable list body */}
-      {rows.length === 0 ? (
-        <div className="flex-1 min-h-0 overflow-y-auto px-3 py-4 text-ui-xs text-text-muted italic text-center">
-          No sabers yet. Press + New Saber to add your first one.
-        </div>
-      ) : (
         <OptionList
           aria-label="Saber profile"
           aria-activedescendant={
@@ -207,7 +167,6 @@ export function MySaberColumnA(): JSX.Element {
             );
           })}
         </OptionList>
-      )}
     </div>
   );
 }

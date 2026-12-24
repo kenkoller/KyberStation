@@ -22,6 +22,9 @@ import {
 const SELECT =
   'w-full min-h-[28px] bg-bg-surface border border-border-subtle rounded px-2 py-1 text-ui-xs text-text-primary focus:outline-none focus:border-accent';
 
+/** How strong a route is. Said the same in the form and in the list. */
+export const AMOUNT_SAYS = 'How much of the slider the source moves. 100% is all the way.';
+
 function Field({ id, label, hint, children }: { id: string; label: ReactNode; hint?: ReactNode; children: ReactNode }) {
   return (
     <div>
@@ -117,6 +120,7 @@ export function AmountField({ id, value, onChange }: { id: string; value: number
           <span className="font-mono tabular-nums text-text-secondary">{percent}%</span>
         </>
       }
+      hint={AMOUNT_SAYS}
     >
       <input
         id={id}

@@ -109,7 +109,7 @@ const THEMES: Record<string, ThemeDef> = {
     styles: ['prism', 'aurora', 'gradient', 'photon', 'nebula', 'vortex', 'mirage', 'rollingStar'],
   },
   random: {
-    label: 'Random',
+    label: 'Anything',
     hueRanges: [[0, 360]],
     satRange: [50, 100],
     lightRange: [35, 65],
@@ -124,11 +124,11 @@ const THEMES: Record<string, ThemeDef> = {
 type LockKey = 'colors' | 'style' | 'effects' | 'timing' | 'modulation';
 
 const LOCK_OPTIONS: { key: LockKey; label: string }[] = [
-  { key: 'colors', label: 'Lock Colors' },
-  { key: 'style', label: 'Lock Style' },
-  { key: 'effects', label: 'Lock Effects' },
-  { key: 'timing', label: 'Lock Timing' },
-  { key: 'modulation', label: 'Lock Routing' },
+  { key: 'colors', label: 'Colors' },
+  { key: 'style', label: 'Blade style' },
+  { key: 'effects', label: 'Effect colors' },
+  { key: 'timing', label: 'Ignition and retraction' },
+  { key: 'modulation', label: 'Routing' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -484,9 +484,9 @@ export function Randomizer() {
   const handleMutate = useCallback(() => {
     playUISound('button-click');
     pushHistory(config);
-    setConfig(mutateConfig(config));
+    setConfig(applyLocks(mutateConfig(config), config, locks));
     playUISound('success');
-  }, [config, pushHistory, setConfig]);
+  }, [config, locks, pushHistory, setConfig]);
 
   const handleGenerateBatch = useCallback(() => {
     const theme = THEMES[activeTheme] ?? THEMES.random;
@@ -535,7 +535,7 @@ export function Randomizer() {
       {/* Surprise Me */}
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
-          Style Generator
+          Try something random
         </h3>
         <div className="flex gap-2">
           <button
@@ -554,7 +554,7 @@ export function Randomizer() {
                 ? 'border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
                 : 'border-border-subtle/50 text-text-muted cursor-not-allowed'
             }`}
-            title={history.length > 0 ? `Undo (${history.length} steps)` : 'No history'}
+            title={history.length > 0 ? 'Back to the design before' : 'Nothing to undo yet'}
           >
             Undo
           </button>
@@ -564,13 +564,14 @@ export function Randomizer() {
       {/* Theme Presets */}
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
-          Theme
+          Colors and styles from
         </h3>
         <div className="flex flex-wrap gap-1.5">
           {Object.entries(THEMES).map(([key, theme]) => (
             <button
               key={key}
               onClick={() => setActiveTheme(key)}
+              aria-pressed={activeTheme === key}
               className={`px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border ${
                 activeTheme === key
                   ? 'border-accent bg-accent-dim text-accent'
@@ -586,7 +587,7 @@ export function Randomizer() {
       {/* Constrained Randomizer Locks */}
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
-          Lock Parameters
+          Keep these as they are
         </h3>
         <div className="grid grid-cols-2 gap-2">
           {LOCK_OPTIONS.map(({ key, label }) => {
@@ -595,13 +596,14 @@ export function Randomizer() {
               <button
                 key={key}
                 onClick={() => toggleLock(key)}
+                aria-pressed={isLocked}
                 className={`flex items-center gap-2 px-3 py-2 rounded text-ui-xs transition-colors border ${
                   isLocked
                     ? 'border-accent/60 bg-accent-dim text-accent'
                     : 'border-border-subtle bg-bg-surface text-text-secondary hover:text-text-primary hover:border-border-light'
                 }`}
               >
-                <span className="text-ui-sm">{isLocked ? '\u{1F512}' : '\u{1F513}'}</span>
+                <span aria-hidden className="text-ui-sm">{isLocked ? '\u{1F512}' : '\u{1F513}'}</span>
                 <span className="font-medium">{label}</span>
               </button>
             );
@@ -612,7 +614,7 @@ export function Randomizer() {
       {/* Mutation Mode */}
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
-          Mutation Mode
+          Small changes
         </h3>
         <button
           onClick={handleMutate}
@@ -621,20 +623,20 @@ export function Randomizer() {
           Change this design a little
         </button>
         <p className="text-ui-sm text-text-muted mt-1.5">
-          Randomly tweaks 2-4 parameters by small amounts. Great for iterating.
+          Changes two to four things a little, such as a color or a time. Press it again and again until you like it.
         </p>
       </div>
 
       {/* Batch Preview */}
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
-          Batch Preview
+          Six to choose from
         </h3>
         <button
           onClick={handleGenerateBatch}
           className="w-full px-3 py-2 rounded text-ui-xs font-medium transition-colors border border-border-subtle bg-bg-surface text-text-secondary hover:text-text-primary hover:border-border-light mb-3"
         >
-          Generate 6 Variations
+          Show six random designs
         </button>
 
         {showBatch && batchConfigs.length > 0 && (
@@ -659,7 +661,7 @@ export function Randomizer() {
                     : 'border-border-subtle/50 text-text-muted cursor-not-allowed'
                 }`}
               >
-                Apply Selected
+                Use this one
               </button>
               <button
                 onClick={() => {
@@ -669,7 +671,7 @@ export function Randomizer() {
                 }}
                 className="px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
               >
-                Dismiss
+                Close
               </button>
             </div>
           </div>

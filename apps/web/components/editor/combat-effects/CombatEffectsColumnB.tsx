@@ -25,6 +25,7 @@ import { chosenLook, EFFECT_LOOKS, type LookEffect } from '@kyberstation/codegen
 import { useBladeStore } from '@/stores/bladeStore';
 import { useActiveEffectsStore } from '@/stores/activeEffectsStore';
 import { CollapsibleSection } from '@/components/shared/CollapsibleSection';
+import { GoTo } from '@/components/shared/GoTo';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { ScrubField } from '@/components/shared/ScrubField';
 import { toggleOrTriggerEffect } from '@/lib/effectToggle';
@@ -42,9 +43,15 @@ import { LookColor, LookPicker } from './LookPicker';
 
 // ─── Effects with a place of their own ─────────────────────────────────
 
-const POSITIONS: Record<string, { positionKey: string; radiusKey: string; defaultRadius: number }> = {
-  blast: { positionKey: 'blastPosition', radiusKey: 'blastRadius', defaultRadius: 0.5 },
-  lockup: { positionKey: 'lockupPosition', radiusKey: 'lockupRadius', defaultRadius: 0.12 },
+const POSITIONS: Record<string, { positionKey: string; radiusKey: string; defaultRadius: number; unset: string; help: string }> = {
+  blast: {
+    positionKey: 'blastPosition', radiusKey: 'blastRadius', defaultRadius: 0.5, unset: 'random',
+    help: 'Where shots land: 0% is the hilt, 100% the tip. Until you set it, every shot lands somewhere else.',
+  },
+  lockup: {
+    positionKey: 'lockupPosition', radiusKey: 'lockupRadius', defaultRadius: 0.12, unset: 'not set',
+    help: 'Where the other blade touches yours: 0% is the hilt, 100% the tip. Until you set it, the plain lockup covers the whole blade.',
+  },
 };
 
 const isLookEffect = (id: string): id is LookEffect => id in EFFECT_LOOKS;
@@ -134,7 +141,7 @@ function GeneralView(): JSX.Element {
             General
           </h3>
           <span className="text-ui-xs text-text-muted truncate">
-            For all effects: flash before ignition, two ignitions, log
+            A flash before the ignition, two ignitions in one, and what you played
           </span>
         </div>
       </header>
@@ -147,7 +154,8 @@ function GeneralView(): JSX.Element {
           persistKey="CombatEffectsColumnB.preon"
           headerAccessory={
             <HelpTooltip
-              text="A short flash of color before the blade lights up, like something charging. Needs ProffieOS 7."
+              about="Preon"
+              text="A short flash of color before the blade lights up, like something charging. It happens at every ignition."
               proffie="TransitionEffectL<TrConcat<TrInstant, <color>, TrFade<ms>>, EFFECT_PREON>"
             />
           }
@@ -160,7 +168,7 @@ function GeneralView(): JSX.Element {
                 onChange={(e) => updateConfig({ preonEnabled: e.target.checked })}
                 className="accent-accent"
               />
-              Enable pre-ignition flash
+              Flash before the blade lights up
             </label>
 
             {preonEnabled && (
@@ -180,13 +188,14 @@ function GeneralView(): JSX.Element {
                     className="w-8 h-6 rounded border border-border-subtle cursor-pointer bg-transparent p-0"
                   />
                   <span className="text-ui-xs text-text-muted">
-                    Uses the base color until you pick one
+                    The blade color until you pick one
                   </span>
                 </div>
 
                 <ScrubField
                   id="general-preon-ms"
-                  label="Duration"
+                  label="Flash time"
+                  help="How long the flash takes. The blade waits for it before it lights up."
                   min={50}
                   max={2000}
                   step={50}
@@ -207,7 +216,8 @@ function GeneralView(): JSX.Element {
           persistKey="CombatEffectsColumnB.dual-mode"
           headerAccessory={
             <HelpTooltip
-              text="When enabled, blade angle selects between two different ignition/retraction animations. Tilt up for one, tilt down for another."
+              about="Dual-Mode Ignition"
+              text="Two ignitions in one preset: point the blade up when you turn it on for one, down for the other. Retraction can do the same."
               proffie="TrSelect<BladeAngle<>, TrWipe<>, TrWipeIn<>>"
             />
           }
@@ -221,7 +231,7 @@ function GeneralView(): JSX.Element {
                 className="w-3 h-3 rounded border-border-subtle accent-accent"
               />
               <span className="text-ui-xs text-text-secondary">
-                Enable angle-based ignition switching
+                Another ignition when the blade points down
               </span>
             </label>
 
@@ -229,7 +239,8 @@ function GeneralView(): JSX.Element {
               <>
                 <ScrubField
                   id="general-dual-angle-threshold"
-                  label="Angle Threshold"
+                  label="Counts as up from"
+                  help="Where down ends and up begins. 0% is a level blade, 100% points straight up."
                   min={0}
                   max={100}
                   step={5}
@@ -246,7 +257,7 @@ function GeneralView(): JSX.Element {
                       htmlFor="general-dual-ignition-up"
                       className="text-ui-xs text-text-muted uppercase mb-1 block"
                     >
-                      Ignition Up
+                      Ignition, pointing up
                     </label>
                     <select
                       id="general-dual-ignition-up"
@@ -266,7 +277,7 @@ function GeneralView(): JSX.Element {
                       htmlFor="general-dual-ignition-down"
                       className="text-ui-xs text-text-muted uppercase mb-1 block"
                     >
-                      Ignition Down
+                      Ignition, pointing down
                     </label>
                     <select
                       id="general-dual-ignition-down"
@@ -286,7 +297,7 @@ function GeneralView(): JSX.Element {
                       htmlFor="general-dual-retraction-up"
                       className="text-ui-xs text-text-muted uppercase mb-1 block"
                     >
-                      Retraction Up
+                      Retraction, pointing up
                     </label>
                     <select
                       id="general-dual-retraction-up"
@@ -306,7 +317,7 @@ function GeneralView(): JSX.Element {
                       htmlFor="general-dual-retraction-down"
                       className="text-ui-xs text-text-muted uppercase mb-1 block"
                     >
-                      Retraction Down
+                      Retraction, pointing down
                     </label>
                     <select
                       id="general-dual-retraction-down"
@@ -329,17 +340,17 @@ function GeneralView(): JSX.Element {
 
         {/* Effect log — full, unfiltered */}
         <CollapsibleSection
-          title="Effect Log"
+          title="What you played"
           defaultOpen={false}
           persistKey="CombatEffectsColumnB.log"
           headerAccessory={
-            <HelpTooltip text="Chronological record of triggered effects during this session. Most recent first." />
+            <HelpTooltip about="What you played" text="Every effect you played on the preview since you opened the page, newest first." />
           }
         >
           <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle max-h-[250px] overflow-y-auto">
             {effectLog.length === 0 ? (
               <p className="text-ui-xs text-text-muted italic">
-                No effects triggered yet. Use keyboard shortcuts or the action bar.
+                Nothing yet. Press Clash or Blast above the blade.
               </p>
             ) : (
               <div className="space-y-1">
@@ -356,16 +367,9 @@ function GeneralView(): JSX.Element {
           </div>
         </CollapsibleSection>
 
-        {/* Pointer to ignition-retraction for related concerns. */}
-        <div
-          className="rounded-panel border border-border-subtle bg-bg-surface px-3 py-2 text-ui-xs text-text-muted"
-          aria-label="Related sections"
-        >
-          <p className="leading-relaxed">
-            Speed, pace and custom curves are in{' '}
-            <span className="text-text-secondary">Ignition &amp; Retraction</span>.
-          </p>
-        </div>
+        <p className="px-1 text-ui-sm text-text-secondary">
+          How fast and in what way the blade lights up is set in <GoTo section="ignition-retraction" />.
+        </p>
       </div>
     </div>
   );
@@ -438,7 +442,7 @@ function EffectView({
   }
 
   const handlersConnected = !!(triggerEffect && releaseEffect);
-  const triggerLabel = effect.sustained ? (isHeld ? 'Release' : 'Hold') : 'Trigger';
+  const triggerLabel = effect.sustained ? (isHeld ? 'End' : 'Start') : 'Play';
 
   return (
     <div className="flex flex-col h-full" data-testid="combat-effects-column-b">
@@ -463,7 +467,7 @@ function EffectView({
           </h3>
           <span className="text-ui-xs text-text-muted truncate">{effect.desc}</span>
           <span className="text-ui-xs uppercase tracking-wider px-1.5 rounded text-text-muted border border-border-subtle">
-            {effect.sustained ? 'sustained' : 'one-shot'}
+            {effect.sustained ? 'until you let go' : 'plays once'}
           </span>
           {effect.shortcut && (
             <kbd
@@ -548,7 +552,7 @@ function EffectView({
             defaultOpen={true}
             persistKey={`CombatEffectsColumnB.${effectId}.spatial`}
             headerAccessory={
-              <HelpTooltip text="Where on the blade this effect happens. Easier to set by clicking the blade in Edit Mode; these sliders dial in exact values." />
+              <HelpTooltip about="Position" text={spatial.help} />
             }
           >
             <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">
@@ -574,7 +578,7 @@ function EffectView({
                     ? `${Math.round(
                         (config[spatial.positionKey] as number) * 100,
                       )}%`
-                    : 'none'
+                    : spatial.unset
                 }
                 inlineAccessory={
                   <button
@@ -585,7 +589,7 @@ function EffectView({
                         [spatial.radiusKey]: undefined,
                       })
                     }
-                    title="Clear (use runtime default)"
+                    title="No fixed position any more"
                     aria-label={`Clear ${effect.label} position`}
                     className="text-ui-xs text-text-muted hover:text-text-primary px-1"
                   >
@@ -596,7 +600,8 @@ function EffectView({
               {!chosen && (
                 <ScrubField
                   id={`effect-${effectId}-rad`}
-                  label="Radius"
+                  label="Size"
+                  help="How much of the blade lights up around that place. Set a position first."
                   min={2}
                   max={100}
                   step={1}
@@ -615,17 +620,17 @@ function EffectView({
 
         {/* Filtered effect log — last 5 occurrences of this effect. */}
         <CollapsibleSection
-          title="Recent triggers"
+          title="Last times"
           defaultOpen={false}
           persistKey={`CombatEffectsColumnB.${effectId}.recent`}
           headerAccessory={
-            <HelpTooltip text="Last 5 times this specific effect fired in the current session." />
+            <HelpTooltip about="Last times" text="The last five times you played this effect on the preview." />
           }
         >
           <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle max-h-[180px] overflow-y-auto">
             {filteredLog.length === 0 ? (
               <p className="text-ui-xs text-text-muted italic">
-                Not triggered yet this session.
+                You haven’t played it yet.
               </p>
             ) : (
               <div className="space-y-1">

@@ -70,7 +70,7 @@ function SettingRow({ id, value, own, onChange, disabled }: { id: FontSettingId;
     <div className="flex flex-wrap items-center gap-x-2 min-h-[24px]">
       <span className="w-44 phone:w-full shrink-0 text-ui-xs text-text-secondary flex items-center gap-1">
         <label htmlFor={`font-${id}`}>{label}</label>
-        <HelpTooltip text={help} proffie={`${key} in ${file}`} />
+        <HelpTooltip about={label} text={help} proffie={`${key} in ${file}`} />
       </span>
       <input
         id={`font-${id}`}
@@ -92,7 +92,7 @@ function SettingRow({ id, value, own, onChange, disabled }: { id: FontSettingId;
 }
 
 /** How a font's swings, hum and effects behave: ProffieOS's settings files in its folder. */
-export function SwingTuning() {
+export function SwingTuning({ onOpenFont }: { onOpenFont?: () => void }) {
   const fontName = useAudioFontStore((s) => s.fontName);
   const manifest = useAudioFontStore((s) => s.manifest);
   const extras = useFontExtrasStore((s) => (fontName ? s.fonts[fontName.toLowerCase()] : undefined));
@@ -109,9 +109,18 @@ export function SwingTuning() {
 
   if (!fontName) {
     return (
-      <p className="text-ui-sm text-text-secondary">
-        Open a sound font first. Then you can set how its swings, hum and effects behave, and hear it here.
-      </p>
+      <div className="space-y-2 text-ui-sm text-text-secondary">
+        <p>Open a sound font first. Then you can set how its swings, hum and effects behave, and hear it here.</p>
+        {onOpenFont && (
+          <button
+            type="button"
+            onClick={onOpenFont}
+            className="min-h-[28px] rounded border border-accent-border bg-accent-dim px-3 text-accent transition-colors hover:bg-accent/20"
+          >
+            Open a sound font
+          </button>
+        )}
+      </div>
     );
   }
 

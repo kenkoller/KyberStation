@@ -124,7 +124,7 @@ export function AnalysisRail({
   return (
     <aside
       role="complementary"
-      aria-label="Analysis layers"
+      aria-label="Graphs of the blade"
       className={`shrink-0 bg-bg-secondary/40 overflow-x-hidden overflow-y-auto ${className}`}
       style={{ ...style, width: resolvedWidth }}
     >
@@ -159,7 +159,7 @@ export function AnalysisRail({
               Analysis
             </span>
             <span className="leading-snug text-text-muted">
-              No layers available.
+              No graphs switched on.
             </span>
           </div>
         )

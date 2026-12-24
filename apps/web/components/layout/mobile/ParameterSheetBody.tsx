@@ -128,7 +128,7 @@ export function ParameterSheetBody({
           step={step}
           value={value}
           onChange={(e) => onChange(parseFloat(e.target.value))}
-          aria-label="Edit parameter value"
+          aria-label="Value"
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           style={{ touchAction: 'pan-y' }}
         />

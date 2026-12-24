@@ -272,7 +272,7 @@ describe('Xenopixel board-gated panel switching', () => {
           onSettingsChange: noop,
         }),
       );
-      expect(html).not.toContain('distortion');
+      expect(html).not.toContain('can distort');
     });
 
     it('shows volume warning above 90%', () => {
@@ -282,7 +282,7 @@ describe('Xenopixel board-gated panel switching', () => {
           onSettingsChange: noop,
         }),
       );
-      expect(html).toContain('distortion');
+      expect(html).toContain('can distort');
     });
   });
 

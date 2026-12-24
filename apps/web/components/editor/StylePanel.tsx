@@ -80,7 +80,7 @@ export function StylePanel() {
         defaultOpen={true}
         persistKey="StylePanel.blade-style"
         headerAccessory={
-          <HelpTooltip text="Choose the base animation style. Each style has a unique visual character and may expose its own tunable parameters below." proffie="StylePtr<...>" />
+          <HelpTooltip about="Blade Style" text="Choose the base animation style. Each style has a unique visual character and may expose its own tunable parameters below." proffie="StylePtr<...>" />
         }
       >
         <div className="max-h-[420px] overflow-y-auto rounded border border-border-subtle p-1.5">
@@ -112,7 +112,7 @@ export function StylePanel() {
           defaultOpen={true}
           persistKey="StylePanel.style-parameters"
           headerAccessory={
-            <HelpTooltip text="Sliders for the style you picked. Another style has other sliders." />
+            <HelpTooltip about="Style Parameters" text="Sliders for the style you picked. Another style has other sliders." />
           }
         >
           <div className="space-y-2 bg-bg-surface rounded-panel p-2 border border-border-subtle">
@@ -136,7 +136,7 @@ export function StylePanel() {
         defaultOpen={false}
         persistKey="StylePanel.hardware"
         headerAccessory={
-          <HelpTooltip text="The number and brightness of the LEDs in the preview. Set them to match your blade. The Hardware page has the length, the shape and the battery." proffie="MaxLedsPerStrip" />
+          <HelpTooltip about="Hardware" text="The number and brightness of the LEDs in the preview. Set them to match your blade. The Hardware page has the length, the shape and the battery." proffie="MaxLedsPerStrip" />
         }
       >
         <div className="space-y-2 bg-bg-surface rounded-panel p-2 border border-border-subtle">

@@ -461,9 +461,9 @@ describe('AudioColumnB — render contract', () => {
     // Under SSR `typeof window === 'undefined'` so the warn-banner branch
     // fires. Either way one of the two informational blocks is rendered.
     const markup = htmlB();
-    const hasPicker = markup.includes('Set Font Library Folder');
+    const hasPicker = markup.includes('Choose my font folder');
     const hasWarn = markup.includes(
-      'Font library browsing requires the File System Access API',
+      'open your whole font folder at once',
     );
     expect(hasPicker || hasWarn).toBe(true);
   });

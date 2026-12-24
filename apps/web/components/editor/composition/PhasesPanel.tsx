@@ -3,6 +3,7 @@ import { MAX_PHASES, PHASE_FADE_MS, PHASE_TRIGGERS, goToPhase, type PhaseTrigger
 import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
 import type { BladeConfig, Reaction } from '@kyberstation/engine';
 import { PHASE_SETS, addPhase, howToSwitch, movePhase, phaseTabs, removePhase, renamePhase, withPhaseSet } from '@/lib/phases';
+import { AMOUNT_HELP } from '@/lib/composition';
 import { propChoice, propWarnings, resolveProp } from '@/lib/propFiles';
 import { toHex } from '@/lib/simple/design';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -38,8 +39,7 @@ export function PhasesPanel(props: EffectHandlers) {
   return (
     <div className="space-y-4">
       <p className="text-ui-sm text-text-secondary">
-        Give one preset several looks, and switch between them while the blade is lit. Each phase has its own style, colors, effects,
-        layers, reactions and routing. Ignition and retraction are the same for all.
+        Each phase has its own style, colors, effects, layers, reactions and routing. Ignition and retraction are the same for all.
       </p>
       <Button onClick={() => set(addPhase(config))} disabled={tabs.length >= MAX_PHASES}>
         {tabs.length === 0 ? 'Add a second phase' : 'Add a phase'}
@@ -61,9 +61,9 @@ export function PhasesPanel(props: EffectHandlers) {
             ))}
           </ol>
           <section aria-label="Switching" className="space-y-2">
-            <Pick label="Next phase when" value={by} options={PHASE_TRIGGERS} onPick={(id) => updateConfig({ phaseSwitch: { by: id, fadeMs: config.phaseSwitch?.fadeMs } })} />
-            {trigger.amount && <Slide {...trigger.amount} value={config.phaseSwitch?.amount ?? trigger.amount.default} onChange={(amount) => change({ amount })} />}
-            <Slide label="Blend over" unit=" ms" max={3000} step={50} value={config.phaseSwitch?.fadeMs ?? PHASE_FADE_MS} onChange={(fadeMs) => change({ fadeMs })} />
+            <Pick label="Next phase when" help={null} value={by} options={PHASE_TRIGGERS} onPick={(id) => updateConfig({ phaseSwitch: { by: id, fadeMs: config.phaseSwitch?.fadeMs } })} />
+            {trigger.amount && <Slide {...trigger.amount} help={AMOUNT_HELP[by as Reaction['when']] ?? null} value={config.phaseSwitch?.amount ?? trigger.amount.default} onChange={(amount) => change({ amount })} />}
+            <Slide label="Blend over" help="How long one phase takes to turn into the next. At 0 it switches at once." unit=" ms" max={3000} step={50} value={config.phaseSwitch?.fadeMs ?? PHASE_FADE_MS} onChange={(fadeMs) => change({ fadeMs })} />
             {how && <p className="text-ui-sm text-text-primary"><strong>On your saber:</strong> {how}</p>}
             {warnings.map((w) => <p key={w} className="text-ui-sm text-text-primary">{w}</p>)}
             <Button onClick={tryIt}>Try it</Button>

@@ -171,11 +171,11 @@ export function CanvasLayout({
                     ? 'bg-red-900/30 border-red-700/50 text-red-400 hover:bg-red-900/50 ignite-btn-on'
                     : 'bg-accent-dim border-accent-border text-accent hover:bg-accent/20 ignite-btn-off'
                 }`}
-                title={isOn ? 'Retract blade (Space)' : 'Ignite blade (Space)'}
+                title={isOn ? 'Turn the blade off. Key: Space' : 'Turn the blade on. Key: Space'}
               >
                 {isOn ? 'Retract' : 'Ignite'}
               </button>
-              <PauseButton />
+              <PauseButton speed={false} />
               <VariantCycler engineRef={engineRef} />
               <TimeScaleControl engineRef={engineRef} />
               <span className="w-px h-5 bg-border-subtle mx-1" aria-hidden="true" />
@@ -202,7 +202,7 @@ export function CanvasLayout({
                   : 'text-text-muted hover:text-text-primary'
               }`}
               aria-label={showHilt ? 'Hide hilt' : 'Show hilt'}
-              title={showHilt ? 'Hide hilt' : 'Show hilt'}
+              title={showHilt ? 'Hide the hilt' : 'Show the hilt'}
             >
               Hilt
             </button>
@@ -213,10 +213,10 @@ export function CanvasLayout({
                   ? 'text-accent bg-accent/10'
                   : 'text-text-muted hover:text-text-primary'
               }`}
-              aria-label={showGrid ? 'Hide inch-ruler grid' : 'Show inch-ruler grid'}
-              title={showGrid ? 'Hide grid' : 'Show grid'}
+              aria-label={showGrid ? 'Hide the ruler' : 'Show the ruler'}
+              title={showGrid ? 'Hide the ruler' : 'Show a ruler in inches behind the blade'}
             >
-              Grid
+              Ruler
             </button>
             {viewControls && (
               <>
@@ -249,7 +249,7 @@ export function CanvasLayout({
           defaultValue={REGION_LIMITS.pixelStripHeight.default}
           onChange={setPixelStripHeight}
           invert
-          ariaLabel="Resize pixel strip height"
+          ariaLabel="Height of the LED strip"
         />
       )}
 
@@ -314,7 +314,8 @@ export function CanvasLayout({
       <div
         role="separator"
         aria-orientation="vertical"
-        aria-label="Resize blade start divider (Point A)"
+        aria-label="Where the blade starts"
+        title="Drag to move the start of the blade. Double-click to put it back."
         aria-valuemin={REGION_LIMITS.bladeStartFrac.min}
         aria-valuemax={REGION_LIMITS.bladeStartFrac.max}
         aria-valuenow={bladeStartFrac}
@@ -326,7 +327,7 @@ export function CanvasLayout({
         style={{
           left: `calc(${bladeStartFrac / 10}% - 4px)`,
           background:
-            'linear-gradient(to right, transparent 0, transparent 3px, rgb(var(--border-subtle) / 0.6) 3px, rgb(var(--border-subtle) / 0.6) 5px, transparent 5px)',
+            'linear-gradient(to right, transparent 0, transparent 3px, var(--border-subtle) 3px, var(--border-subtle) 5px, transparent 5px)',
           touchAction: 'none',
         }}
       />
@@ -341,7 +342,7 @@ export function CanvasLayout({
           )}
           {!showPixelPanel && (
             <button onClick={togglePixelPanel} className="text-ui-xs bg-bg-deep/80 border border-border-subtle rounded px-1.5 py-0.5 text-text-muted hover:text-accent transition-colors">
-              + Pixel
+              + LEDs
             </button>
           )}
         </div>
@@ -407,10 +408,10 @@ function PixelStripHeader({
     <div className="flex items-center justify-between px-2 h-8 bg-bg-secondary/80 border-b border-border-subtle shrink-0 gap-2">
       <div className="flex items-center gap-2 min-w-0">
         <span className="text-ui-xs text-text-muted uppercase tracking-wider font-medium select-none shrink-0">
-          Pixel Strip
+          LEDs
         </span>
         {readout && (
-          <span className="text-ui-xs font-mono tabular-nums text-[rgba(255,170,0,0.75)] truncate">
+          <span className="text-ui-xs font-mono tabular-nums text-[rgba(255,170,0,0.75)] truncate" title="Power the blade draws right now, and how bright it is on average. Both are estimates.">
             {readout}
           </span>
         )}
@@ -418,8 +419,8 @@ function PixelStripHeader({
       <button
         onClick={togglePixelPanel}
         className="text-ui-xs text-text-muted hover:text-text-primary transition-colors px-1 shrink-0"
-        aria-label="Hide Pixel Strip panel"
-        title="Hide Pixel Strip"
+        aria-label="Hide the LEDs"
+        title="Hide the LEDs"
       >
         ✕
       </button>
@@ -652,8 +653,8 @@ function ExpandedAnalysisSlot({
           type="button"
           onClick={() => setExpandedId(null)}
           className="text-ui-xs text-text-muted hover:text-text-primary transition-colors px-1 shrink-0"
-          aria-label={`Close ${layer.label} expanded view`}
-          title="Close expanded view"
+          aria-label={`Close graph: ${layer.label}`}
+          title="Close this graph"
         >
           ✕
         </button>
@@ -677,15 +678,15 @@ function RgbLumaSlotChips() {
   const channels = useVisualizationStore((s) => s.rgbLumaChannels);
   const toggle = useVisualizationStore((s) => s.toggleRgbLumaChannel);
 
-  const chips: Array<{ key: RgbLumaChannelKey; label: string; color: string }> = [
-    { key: 'r', label: 'R', color: '#ff4444' },
-    { key: 'g', label: 'G', color: '#44ff88' },
-    { key: 'b', label: 'B', color: '#4488ff' },
-    { key: 'l', label: 'L', color: '#e8e8e8' },
+  const chips: Array<{ key: RgbLumaChannelKey; label: string; name: string; color: string }> = [
+    { key: 'r', label: 'R', name: 'Red', color: '#ff4444' },
+    { key: 'g', label: 'G', name: 'Green', color: '#44ff88' },
+    { key: 'b', label: 'B', name: 'Blue', color: '#4488ff' },
+    { key: 'l', label: 'L', name: 'Brightness', color: '#e8e8e8' },
   ];
 
   return (
-    <div className="flex items-center gap-0.5 shrink-0" role="group" aria-label="RGB+L channel toggles">
+    <div className="flex items-center gap-0.5 shrink-0" role="group" aria-label="Lines in this graph">
       {chips.map((c) => {
         const enabled = channels[c.key];
         return (
@@ -693,9 +694,9 @@ function RgbLumaSlotChips() {
             key={c.key}
             type="button"
             onClick={() => toggle(c.key)}
-            aria-label={`Toggle ${c.label} channel`}
+            aria-label={c.name}
             aria-pressed={enabled}
-            title={`${c.label} channel · ${enabled ? 'on' : 'off'}`}
+            title={`${enabled ? 'Hide' : 'Show'} the line for ${c.name.toLowerCase()}`}
             className="w-4 h-4 rounded-[2px] border text-ui-xs font-mono leading-none inline-flex items-center justify-center transition-colors"
             style={{
               borderColor: enabled ? c.color : 'rgba(255,255,255,0.18)',

@@ -43,7 +43,6 @@ import {
   computePowerDraw,
   classifyHeadroom,
   headroomLabel,
-  BATTERY_PRESETS,
   BOARD_MAX_MA,
 } from '@/lib/powerDraw';
 import {
@@ -51,7 +50,6 @@ import {
   DEFAULT_CUSTOM_BATTERY,
   resolveBattery,
   exceedsBatteryMargin,
-  BATTERY_WARNING_THRESHOLD,
   type BatteryType,
 } from '@/lib/batteryTypes';
 import {
@@ -99,8 +97,6 @@ export function HardwarePanel(): JSX.Element {
 
   const brightness = useUIStore((s) => s.brightness);
   const setBrightness = useUIStore((s) => s.setBrightness);
-  const batteryIdx = useUIStore((s) => s.batteryPresetIdx ?? 0);
-  const setBatteryIdx = useUIStore((s) => s.setBatteryPresetIdx);
   const batteryId = useUIStore((s) => s.batteryId);
   const setBatteryId = useUIStore((s) => s.setBatteryId);
   const customBattery = useUIStore((s) => s.customBattery);
@@ -134,9 +130,10 @@ export function HardwarePanel(): JSX.Element {
         stripType,
         baseColor,
         brightnessPct: brightness,
-        batteryIdx,
+        batteryIdx: 0,
+        capacityMah: battery.capacityMah,
       }),
-    [ledCount, stripType, baseColor, brightness, batteryIdx],
+    [ledCount, stripType, baseColor, brightness, battery.capacityMah],
   );
 
   const headroomVariant = classifyHeadroom(stats);
@@ -202,6 +199,7 @@ export function HardwarePanel(): JSX.Element {
       >
         Configuration
         <HelpTooltip
+          about="Configuration"
           text="What your saber is made of. The board and the number of LEDs reach your files. The shape, the strips, the brightness and the battery are for the preview and the power estimate."
         />
       </h3>
@@ -221,12 +219,13 @@ export function HardwarePanel(): JSX.Element {
 
       {/* Topology */}
       <div>
-        <label className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+        <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
           Shape
           <HelpTooltip
+            about="Shape"
             text="The shape of the saber in the preview. How many blades your saber really has, and how they are wired, comes from the saber you picked."
           />
-        </label>
+        </h4>
         <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Blade shape">
           {TOPOLOGY_OPTIONS.map((t) => (
             <button
@@ -267,13 +266,14 @@ export function HardwarePanel(): JSX.Element {
 
       {/* Blade Length */}
       <div>
-        <label className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+        <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
           Blade Length
           <HelpTooltip
+            about="Blade Length"
             text="The length of the blade you own. It sets the number of LEDs, for the preview and for your saber's config.h."
             proffie="maxLedsPerStrip"
           />
-        </label>
+        </h4>
         <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle">
           <div className="space-y-1.5 mb-3" role="radiogroup" aria-label="Blade length">
             {BLADE_LENGTHS.map((b) => (
@@ -310,12 +310,13 @@ export function HardwarePanel(): JSX.Element {
 
       {/* Strip Configuration */}
       <div>
-        <label className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+        <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
           Strip Configuration
           <HelpTooltip
+            about="Strip Configuration"
             text="How many LED strips sit side by side in the tube. This changes the glow in the preview and the power estimate. Your saber needs no setting for it: strips side by side all show the same."
           />
-        </label>
+        </h4>
         <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Strip configuration">
           {STRIP_TYPES.map((s) => (
             <button
@@ -378,13 +379,10 @@ export function HardwarePanel(): JSX.Element {
       {/* LED count override + brightness, side-by-side */}
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label
-            htmlFor="hw-led-override"
-            className="text-ui-xs text-text-muted uppercase tracking-wider font-mono mb-1 flex items-center gap-1"
-          >
-            LEDs
-            <HelpTooltip text="The exact number, if none of the lengths fits your blade." proffie="maxLedsPerStrip" />
-          </label>
+          <div className="text-ui-xs text-text-muted uppercase tracking-wider font-mono mb-1 flex items-center gap-1">
+            <label htmlFor="hw-led-override">LEDs</label>
+            <HelpTooltip about="LEDs" text="The exact number, if none of the lengths fits your blade." proffie="maxLedsPerStrip" />
+          </div>
           <input
             id="hw-led-override"
             type="number"
@@ -417,13 +415,10 @@ export function HardwarePanel(): JSX.Element {
           ) : null}
         </div>
         <div>
-          <label
-            htmlFor="hw-brightness"
-            className="text-ui-xs text-text-muted uppercase tracking-wider font-mono mb-1 flex items-center gap-1"
-          >
-            Brightness
-            <HelpTooltip text="Brightness of the preview, and part of the power estimate below. It is not exported: your saber runs at full brightness." />
-          </label>
+          <div className="text-ui-xs text-text-muted uppercase tracking-wider font-mono mb-1 flex items-center gap-1">
+            <label htmlFor="hw-brightness">Brightness</label>
+            <HelpTooltip about="Brightness" text="Brightness of the preview, and part of the power estimate below. It is not exported: your saber runs at full brightness." />
+          </div>
           <div className="flex items-center gap-2">
             <input
               id="hw-brightness"
@@ -461,7 +456,7 @@ export function HardwarePanel(): JSX.Element {
           value={drawAmps}
           max={budgetAmps}
           unit="A"
-          label="POWER"
+          label="THIS COLOR"
           tiers={{ warn: warnAmps, critical: criticalAmps }}
           glyphPairing
           size={120}
@@ -472,10 +467,10 @@ export function HardwarePanel(): JSX.Element {
             <span className="text-lg font-bold font-mono tabular-nums text-text-primary" data-testid="hw-peak-amps">
               {peakAmps.toFixed(1)} A
             </span>
-            <span className="text-ui-xs text-text-muted">peak</span>
+            <span className="text-ui-xs text-text-muted">with every LED white</span>
           </div>
           <div className="text-ui-xs text-text-muted">
-            <span className="tabular-nums">{budgetAmps.toFixed(1)} A</span> battery limit
+            <span className="tabular-nums">{budgetAmps.toFixed(1)} A</span> is what we count with for the board
           </div>
           <div data-testid="hw-headroom-signal">
             <StatusSignal variant={headroomVariant} size="sm" label={headroomText}>
@@ -488,25 +483,25 @@ export function HardwarePanel(): JSX.Element {
       {/* Per-LED breakdown — avg / peak / total LEDs / runtime */}
       <div className="grid grid-cols-2 gap-2">
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-          <div className="text-ui-xs text-text-muted">Peak (white)</div>
+          <div className="text-ui-xs text-text-muted">With every LED white</div>
           <div className="text-ui-sm font-mono tabular-nums text-text-secondary">
             {stats.peakMA.toLocaleString()} mA
           </div>
         </div>
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-          <div className="text-ui-xs text-text-muted">Avg (~60% duty)</div>
+          <div className="text-ui-xs text-text-muted">This color, on average</div>
           <div className="text-ui-sm font-mono tabular-nums text-text-secondary">
             {stats.avgMA.toLocaleString()} mA
           </div>
         </div>
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-          <div className="text-ui-xs text-text-muted">Total LEDs</div>
+          <div className="text-ui-xs text-text-muted">LEDs in all</div>
           <div className="text-ui-sm font-mono tabular-nums text-text-secondary">
             {stats.totalLEDs}
           </div>
         </div>
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-          <div className="text-ui-xs text-text-muted">Runtime Est.</div>
+          <div className="text-ui-xs text-text-muted">Running time, about</div>
           <div className="text-ui-sm font-mono tabular-nums text-text-secondary" data-testid="hw-runtime">
             {stats.runtimeMinutes >= 60
               ? `${Math.floor(stats.runtimeMinutes / 60)}h ${stats.runtimeMinutes % 60}m`
@@ -517,7 +512,7 @@ export function HardwarePanel(): JSX.Element {
 
       {/* Per-channel R/G/B breakdown — channel hex stays literal R/G/B identity */}
       <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle space-y-1.5">
-        <div className="text-ui-xs text-text-muted mb-1">Channel Breakdown</div>
+        <div className="text-ui-xs text-text-muted mb-1">Red, green and blue</div>
         {[
           { label: 'R', value: stats.rMA, color: '#ef4444' },
           { label: 'G', value: stats.gMA, color: '#22c55e' },
@@ -550,15 +545,13 @@ export function HardwarePanel(): JSX.Element {
 
       {/* ─── Battery (selector + spec readout + safety check) ─── */}
       <div data-testid="hw-battery-section">
-        <label
-          htmlFor="hw-battery-id"
-          className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1"
-        >
-          Battery
+        <div className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+          <label htmlFor="hw-battery-id">Battery</label>
           <HelpTooltip
-            text="For the estimate and the warning here only; nothing about the battery is exported. Specs (capacity, max continuous discharge, voltage) come from manufacturer datasheets. The peak-draw warning fires when calculated peak amperage exceeds 90% of the cell's rated continuous discharge."
+            about="Battery"
+            text="What powers your saber. Used for the running time and the warning below; nothing about it is exported. The warning comes when the blade could ask for more than 90% of what the battery can give without a break."
           />
-        </label>
+        </div>
         <select
           id="hw-battery-id"
           value={batteryId}
@@ -573,7 +566,7 @@ export function HardwarePanel(): JSX.Element {
               {b.label}
             </option>
           ))}
-          <option value="custom">Custom (specify mAh + max discharge)</option>
+          <option value="custom">Another battery (type its numbers)</option>
         </select>
 
         {/* Custom battery editor — only shown for the 'custom' selection. */}
@@ -662,8 +655,8 @@ export function HardwarePanel(): JSX.Element {
               </div>
             </div>
             <div className="text-ui-xs text-text-muted leading-snug">
-              Use values from your cell&apos;s manufacturer datasheet. The
-              max-discharge value drives the safety warning below.
+              The numbers are in the maker&apos;s data sheet. Max A is what it can give without a break; the
+              warning below goes by it.
             </div>
           </div>
         )}
@@ -719,40 +712,19 @@ export function HardwarePanel(): JSX.Element {
           >
             <span aria-hidden="true">⚠</span>
             <span>
-              Peak draw{' '}
+              At its brightest the blade asks for{' '}
               <span className="font-mono tabular-nums">
-                {peakAmps.toFixed(1)}A
-              </span>{' '}
-              approaches the {battery.label.split(' (')[0]} rated max{' '}
+                {peakAmps.toFixed(1)} A
+              </span>
+              . The {battery.label.split(' (')[0]} is made for up to{' '}
               <span className="font-mono tabular-nums">
-                {battery.maxDischargeA}A
-              </span>{' '}
-              ({batteryWarningPct}% of rating, threshold{' '}
-              {Math.round(BATTERY_WARNING_THRESHOLD * 100)}%). Consider a
-              higher-drain cell or reduce LED count / brightness.
+                {battery.maxDischargeA} A
+              </span>
+              , so that is {batteryWarningPct}% of it. Use a battery that can give more, or lower the
+              brightness.
             </span>
           </div>
         )}
-      </div>
-
-      {/* Legacy mAh-only runtime estimator (drives the runtime readout above). */}
-      <div className="flex items-center gap-2">
-        <label htmlFor="hw-battery-runtime" className="text-ui-xs text-text-muted shrink-0">
-          Runtime cell:
-        </label>
-        <select
-          id="hw-battery-runtime"
-          value={batteryIdx}
-          onChange={(e) => setBatteryIdx?.(Number(e.target.value))}
-          aria-label="Battery type for runtime estimation"
-          className="flex-1 bg-bg-deep border border-border-subtle rounded-interactive px-2 py-1 text-ui-xs text-text-secondary"
-        >
-          {BATTERY_PRESETS.map((bp, i) => (
-            <option key={i} value={i}>
-              {bp.label}
-            </option>
-          ))}
-        </select>
       </div>
 
       {/* Warnings */}
@@ -768,8 +740,8 @@ export function HardwarePanel(): JSX.Element {
         >
           <span aria-hidden="true">✕</span>
           <span>
-            Peak draw ({stats.peakMA.toLocaleString()} mA) is above the 5 A we warn at. Reduce
-            LED count, brightness, or use a lighter color.
+            All LEDs in full white would take {(stats.peakMA / 1000).toFixed(1)} A, more than the 5 A
+              we warn at. Lower the brightness, or keep long full-white flashes out of the design.
           </span>
         </div>
       )}
@@ -784,8 +756,7 @@ export function HardwarePanel(): JSX.Element {
         >
           <span aria-hidden="true">⚠</span>
           <span>
-            Estimated runtime under 30 minutes. Consider a higher capacity battery or lower
-            brightness.
+            This battery lasts less than about 30 minutes. A bigger one or less brightness helps.
           </span>
         </div>
       )}

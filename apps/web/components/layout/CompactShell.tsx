@@ -88,15 +88,16 @@ function TabletShell({
                 ? 'border-border-subtle text-text-muted hover:text-text-secondary'
                 : 'border-accent-border/40 text-accent bg-accent-dim/30'
             }`}
-            title={audio.muted ? 'Unmute audio' : 'Mute audio'}
+            title={audio.muted ? 'Turn the sound on' : 'Turn the sound off'}
           >
-            {audio.muted ? 'Sound OFF' : 'Sound ON'}
+            {audio.muted ? 'Sound off' : 'Sound on'}
           </button>
           {/* Accessibility settings */}
           <button
             onClick={() => setShowA11yPanel(true)}
             className="touch-target w-7 h-7 flex items-center justify-center rounded-full border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border transition-colors text-ui-sm"
-            aria-label="Accessibility settings"
+            aria-label="Easier to see and read"
+            title="Easier to see and read"
           >
             {'⚙'}
           </button>

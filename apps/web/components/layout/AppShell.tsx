@@ -16,6 +16,7 @@ import { usePresetListSync } from '@/hooks/usePresetListSync';
 import { CompactShell, WorkbenchLayout } from '@/components/layout/lazyShells';
 import { SimpleEditor } from '@/components/simple/SimpleEditor';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
+import { TitleHints } from '@/components/shared/TitleHints';
 
 export function AppShell() {
   // Layout-independent side effects — run once, whatever the breakpoint.
@@ -73,22 +74,25 @@ export function AppShell() {
     return unsub;
   }, [audio]);
 
-  if (level === 'simple') return <SimpleEditor audio={audio} />;
+  if (level === 'simple') return <><SimpleEditor audio={audio} /><TitleHints /></>;
 
   // ─── Desktop Layout ───
   // WorkbenchLayout owns the desktop BladeEngine — one simulation, one rAF
   // tick — together with its keyboard shortcuts and timeline playback.
   if (!isMobile && !isTablet) {
-    return <WorkbenchLayout />;
+    return <><WorkbenchLayout /><TitleHints /></>;
   }
 
   // ─── Mobile / Tablet ───
   return (
-    <CompactShell
-      isMobile={isMobile}
-      audio={audio}
-      showA11yPanel={showA11yPanel}
-      setShowA11yPanel={setShowA11yPanel}
-    />
+    <>
+      <CompactShell
+        isMobile={isMobile}
+        audio={audio}
+        showA11yPanel={showA11yPanel}
+        setShowA11yPanel={setShowA11yPanel}
+      />
+      <TitleHints />
+    </>
   );
 }

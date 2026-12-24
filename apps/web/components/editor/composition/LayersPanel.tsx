@@ -41,9 +41,6 @@ export function LayersPanel() {
 
   return (
     <div className="space-y-3">
-      <p className="text-ui-sm text-text-secondary">
-        Stack colors and other styles on your blade. The top of the list covers what is below it. Clashes and other effects always stay on top.
-      </p>
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => add(newLayer('color'))} disabled={full}>Add a color</Button>
         <Button onClick={() => add(newLayer('style'))} disabled={full}>Add a style</Button>
@@ -65,17 +62,17 @@ export function LayersPanel() {
               action={<CostBadge id={layer.id} without={withoutLayer} />}>
               {layer.kind === 'style' && <PickStyle value={layer.style ?? 'stable'} onPick={(style) => change({ style })} />}
               <PickColor value={layer.color} onPick={(color) => change({ color })} />
-              <Slide label="Strength" value={layer.strength} onChange={(strength) => change({ strength })} />
-              <Pick label="Movement" value={moves} options={MOVES} onPick={(id) => change({ moves: id })} />
-              {BY_ITSELF.has(moves) && <Slide label="Trips a minute" unit="" min={1} max={120} value={layer.speed ?? 12} onChange={(speed) => change({ speed })} />}
+              <Slide label="Strength" help="How much of this layer you see. At 100% it hides what is below it, at 50% the two mix." value={layer.strength} onChange={(strength) => change({ strength })} />
+              <Pick label="Movement" help="A layer can stay in place, run along the blade by itself, or follow how you hold and swing the saber." value={moves} options={MOVES} onPick={(id) => change({ moves: id })} />
+              {BY_ITSELF.has(moves) && <Slide label="Trips a minute" help="How often it runs along the blade. 60 is once a second." unit="" min={1} max={120} value={layer.speed ?? 12} onChange={(speed) => change({ speed })} />}
               {moves === 'none' ? (
                 <>
-                  <Slide label="Starts at" value={layer.from} onChange={(from) => change({ from })} />
-                  <Slide label="Ends at" value={layer.to} onChange={(to) => change({ to })} />
-                  <Slide label="Soft edges" value={layer.softness} onChange={(softness) => change({ softness })} />
+                  <Slide label="Starts at" help="Where the layer begins. 0% is the hilt, 100% is the tip." value={layer.from} onChange={(from) => change({ from })} />
+                  <Slide label="Ends at" help="Where the layer stops. 0% is the hilt, 100% is the tip." value={layer.to} onChange={(to) => change({ to })} />
+                  <Slide label="Soft edges" help="How gently the layer runs into the rest of the blade. At 0% the edge is sharp. A layer over the whole blade has no edges." value={layer.softness} onChange={(softness) => change({ softness })} />
                 </>
               ) : (
-                <Slide label="Width" min={2} value={Math.abs(layer.to - layer.from)} onChange={(width) => change({ from: 0, to: width })} />
+                <Slide label="Width" help="How much of the blade the layer covers while it moves. Its edges are always soft." min={2} value={Math.abs(layer.to - layer.from)} onChange={(width) => change({ from: 0, to: width })} />
               )}
             </ItemRow>
           );

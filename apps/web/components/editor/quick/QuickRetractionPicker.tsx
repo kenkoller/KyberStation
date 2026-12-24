@@ -32,7 +32,7 @@ export function QuickRetractionPicker() {
           thumbnail: entry.thumbnail,
           // T1.2 (2026-04-29): see QuickIgnitionPicker for rationale.
           compactThumbnail: entry.compactThumbnail,
-          description: style.desc,
+          description: style.onSaber ? `${style.desc}. On the saber: ${style.onSaber}` : style.desc,
         };
       }),
     [],

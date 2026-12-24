@@ -45,12 +45,11 @@ export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindings
         >
           New route
         </button>
-        <RecipePicker onLoaded={onSelect} />
       </div>
 
       {bindings.length === 0 ? (
         <p className="px-3 py-4 text-ui-xs text-text-muted text-center leading-relaxed">
-          No routes yet. A route makes a slider follow something the saber feels or hears.
+          No routes yet. Fill in the form, or add a ready-made one.
         </p>
       ) : (
         <OptionList aria-label="Routes" className="divide-y divide-border-subtle/40 shrink-0">
@@ -72,7 +71,10 @@ export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindings
       )}
 
       <div className="px-3 py-2 border-t border-border-subtle">
-        <h4 className="text-ui-xs text-text-muted mb-1.5">Sources</h4>
+        <RecipePicker onLoaded={onSelect} />
+      </div>
+      <div className="px-3 py-2 border-t border-border-subtle">
+        <h4 className="text-ui-xs text-text-muted mb-1.5">Or pick one of these, then a slider</h4>
         <ModulatorPlateBar />
       </div>
     </div>

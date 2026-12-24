@@ -539,7 +539,7 @@ export function CodeOutput() {
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
           {isMultiPreset ? `Full file (${presetListEntries.length} presets)` : `Generated ${isProffie ? 'ProffieOS' : profileBoard} Code`}
-          <HelpTooltip text="ProffieOS code made from your design. With presets on your saber's list, this is a complete config.h. Without, it is one style to paste into the presets[] part of your own config.h." proffie="StylePtr<Layers<...>>" />
+          <HelpTooltip about="the code" text="ProffieOS code made from your design. With presets on your saber's list, this is a complete config.h. Without, it is one style to paste into the presets[] part of your own config.h." proffie="StylePtr<Layers<...>>" />
         </h3>
         <div className="flex gap-2">
           <button
@@ -613,7 +613,7 @@ export function CodeOutput() {
         {!hasCodegen ? (
           `KyberStation can't make files for ${profileBoard} yet. You can still design, save and share.`
         ) : isMultiPreset ? (
-          `Complete config for ${profileBoard} with ${presetListEntries.length} preset(s) in order.${isProffie ? ' Build it with ProffieOS 7.x.' : ' This code is for Proffieboards; your saber cannot read it.'}`
+          `Complete config for ${profileBoard} with ${presetListEntries.length === 1 ? '1 preset' : `${presetListEntries.length} presets, in order`}.${isProffie ? ' Build it with ProffieOS 7.x.' : ' This code is for Proffieboards; your saber cannot read it.'}`
         ) : (
           `Generated for ${profileBoard}.${isProffie ? ' Paste it into the presets[] part of your config.h.' : ' This code is for Proffieboards; your saber cannot read it.'}`
         )}
@@ -640,11 +640,9 @@ export function CodeOutput() {
                 onChange={(e) => setEditMode(e.target.checked)}
                 className="w-3 h-3 rounded border-border-subtle accent-accent"
               />
-              <span className="text-ui-sm font-medium text-text-secondary flex items-center gap-1">
-                Fett263 Edit Mode
-                <HelpTooltip text="Lets you change colors on the saber itself with its buttons, without building the software again. Needs the Fett263 button controls." proffie="FETT263_EDIT_MODE_MENU" />
-              </span>
+              <span className="text-ui-sm font-medium text-text-secondary">Fett263 Edit Mode</span>
             </label>
+            <HelpTooltip about="Fett263 Edit Mode" text="Lets you change colors on the saber itself with its buttons, without building the software again. Needs the Fett263 button controls." proffie="FETT263_EDIT_MODE_MENU" />
           </div>
           {editMode && (
             <span className="text-ui-xs text-accent">
@@ -676,8 +674,8 @@ export function CodeOutput() {
       {/* Import / Export / Share */}
       <div className="mt-4 pt-4 border-t border-border-subtle">
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3 flex items-center gap-1">
-          Import / Export / Share
-          <HelpTooltip text="Export your config as a .kyberstation.json file for backup, share with a link, or generate a QR code. Import loads a previously exported config or one shared by another user." />
+          Save, open and share
+          <HelpTooltip about="Save, open and share" text="A file is a backup of this design, or something to send. A share link or QR code holds the whole design too: whoever opens it gets a copy to change. Nothing is uploaded." />
         </h3>
         <div className="flex flex-wrap gap-2">
           <button
@@ -685,14 +683,14 @@ export function CodeOutput() {
             className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border
               bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
           >
-            Export Config
+            Save as file
           </button>
           <button
             onClick={() => fileInputRef.current?.click()}
             className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border
               bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
           >
-            Import Config
+            Open a file
           </button>
           <button
             onClick={handleShareLink}
@@ -711,14 +709,14 @@ export function CodeOutput() {
                 : undefined
             }
           >
-            {shareCopied ? 'Link Copied!' : 'Share Link'}
+            {shareCopied ? 'Link copied' : 'Copy share link'}
           </button>
           <button
             onClick={handleShowQR}
             className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border
               bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
           >
-            QR Code
+            QR code
           </button>
         </div>
         <input
@@ -749,12 +747,12 @@ export function CodeOutput() {
             <div className="flex items-start gap-3">
               <img
                 src={qrDataUrl}
-                alt="QR Code for blade preset"
+                alt="QR code of this design"
                 className="w-32 h-32 rounded"
               />
               <div className="flex-1 min-w-0">
                 <p className="text-ui-base text-text-secondary mb-2">
-                  Scan to load this preset on another device
+                  Scan this with your phone to open the design there
                 </p>
                 <div className="flex gap-2">
                   <button
@@ -777,18 +775,14 @@ export function CodeOutput() {
           </div>
         )}
 
-        <p className="text-ui-xs text-text-muted mt-2">
-          Export saves your config as a .kyberstation.json file. Share Link copies a URL that
-          anyone can open to load your exact configuration. QR Code generates a scannable image.
-        </p>
       </div>
 
       {/* C++ Style Import */}
       <div className="mt-4 pt-4 border-t border-border-subtle">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
-            Import C++ Style
-            <HelpTooltip text="Paste existing ProffieOS C++ style code to reverse-engineer it into KyberStation. The parser extracts colors, style type, ignition, and retraction settings. Confidence score indicates how complete the reconstruction is." proffie="StylePtr<...>" />
+            Import ProffieOS code
+            <HelpTooltip about="Import ProffieOS code" text="Paste a ProffieOS style you already have, from your own config.h or from a library. KyberStation reads its colors, style and ignition, and says how much of it it understood. Code it cannot read still plays, just as written." proffie="StylePtr<...>" />
           </h3>
           <button
             onClick={() => setShowCppImport(!showCppImport)}
@@ -847,7 +841,7 @@ export function CodeOutput() {
                 }}
                 className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium border bg-accent-dim border-accent-border text-accent hover:bg-accent/20 transition-colors"
               >
-                Parse
+                Read the code
               </button>
               {cppResult && (
                 <button
@@ -1086,7 +1080,7 @@ export function CodeOutput() {
             {cppResult && !cppDesign && (
               <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-ui-sm text-text-secondary font-medium">Parse Result</span>
+                  <span className="text-ui-sm text-text-secondary font-medium">What we found</span>
                   {(() => {
                     const statusVar =
                       cppResult.confidence >= 0.7

@@ -111,6 +111,7 @@ export function GestureControlPanel() {
         <h3 className="text-ui-sm text-text-primary font-semibold flex items-center gap-1 mb-1.5">
           Prop file
           <HelpTooltip
+            about="Prop file"
             text="The part of ProffieOS that decides what buttons and gestures do. Your choice goes into config.h and counts for every preset in it."
             proffie={`#include "../props/${header}"`}
           />

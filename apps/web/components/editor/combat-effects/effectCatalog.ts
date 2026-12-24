@@ -94,7 +94,7 @@ export interface CombatEffectGeneralEntry {
 export const COMBAT_EFFECT_GENERAL: CombatEffectGeneralEntry = {
   id: COMBAT_EFFECT_GENERAL_ID,
   label: 'General',
-  desc: 'Preon flash · Dual-mode ignition · Effect log',
+  desc: 'Flash before ignition, two ignitions in one',
   glyph: '◌',
 };
 

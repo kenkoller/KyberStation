@@ -9,6 +9,8 @@
 // Selection happens in the Sidebar; this component just renders.
 
 import { useUIStore, type SectionId } from '@/stores/uiStore';
+import { SectionHeader } from './SectionHeader';
+import { SECTION_HELP } from '@/lib/sectionHelp';
 import { PhaseBar } from '@/components/editor/composition/PhaseBar';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { DesignSourceBar } from '@/components/editor/live-code/DesignSourceBar';
@@ -63,25 +65,6 @@ interface MainContentProps {
   releaseEffect?: (type: string) => void;
 }
 
-const SECTION_LABELS: Record<SectionId, string> = {
-  'my-saber':            'Saber Profiles',
-  'hardware':            'Hardware',
-  'blade-style':         'Blade Style',
-  'color':               'Color',
-  'ignition-retraction': 'Ignition & Retraction',
-  'combat-effects':      'Combat Effects',
-  'layer-compositor':    'Layers',
-  'phases':              'Phases',
-  'reactions':           'Reactions',
-  'template-tree':       'Live code',
-  'routing':             'Routing',
-  'motion-simulation':   'Motion Simulation',
-  'gesture-controls':    'Gesture Controls',
-  'audio':               'Audio',
-  'output':              'Output',
-  'my-crystal':          'My Crystal',
-};
-
 function renderLegacySection(
   activeSection: SectionId,
   isXenopixel: boolean,
@@ -132,15 +115,9 @@ export function MainContent({
   const useABLayout = useUIStore((s) => s.useABLayout);
   const { boardId } = useBoardProfile();
   const isXenopixel = boardId === 'xenopixel';
-  const label = SECTION_LABELS[activeSection];
+  const { label } = SECTION_HELP[activeSection];
 
-  // Sidebar A/B v2 — sections that consume the MainContentABLayout
-  // wrapper render their own section-internal chrome (Column A list /
-  // Column B header), so the outer panel-header is suppressed when A/B
-  // is active for the section. Phase 2 added `blade-style`; Phase 3
-  // adds `color` + `ignition-retraction`. Other sections still render
-  // the legacy single-panel shell with the SECTION_LABELS header above
-  // the body.
+  // Sections with a list on the left bring their own two columns.
   //
   // When the active board is Xenopixel, most A/B sections fall through
   // to the legacy path which renders the simpler Xenopixel panels.
@@ -209,6 +186,7 @@ export function MainContent({
         aria-label={label}
         style={style}
       >
+        <SectionHeader section={activeSection} isXenopixel={isXenopixel} />
         <DesignSourceBar section={activeSection} />
         {phaseBar}
         {abContent}
@@ -226,11 +204,7 @@ export function MainContent({
       aria-label={label}
       style={style}
     >
-      <header className="px-4 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
-        <h2 className="font-mono uppercase text-ui-xs tracking-[0.12em] text-text-secondary">
-          {label}
-        </h2>
-      </header>
+      <SectionHeader section={activeSection} isXenopixel={isXenopixel} />
       <DesignSourceBar section={activeSection} />
       {phaseBar}
       <div className="flex-1 min-h-0 overflow-y-auto p-3">

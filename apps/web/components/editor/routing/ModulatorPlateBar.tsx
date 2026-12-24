@@ -234,7 +234,7 @@ function ModulatorPlate({ descriptor, armed, onClick }: ModulatorPlateProps) {
         // convention (uneven browser support at our release baseline).
         ['--mod-color' as string]: color,
         background: 'rgb(var(--bg-surface))',
-        borderColor: armed ? color : 'rgb(var(--border-subtle))',
+        borderColor: armed ? color : 'var(--border-subtle)',
         // Layered box-shadow priority: armed > reciprocal hover > base.
         // Reciprocal applies a 1.5px outer ring (subtler than armed's
         // full 1px solid + scale combo) preserving the inset stripe.

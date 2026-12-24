@@ -130,7 +130,7 @@ export const MarqueeCard = forwardRef<HTMLAnchorElement | HTMLButtonElement, Mar
       // on top of the static 1px CSS border. Combined effect reads as a
       // 2px colored edge without toggling border width (which would
       // shift layout by a pixel and cause a twitch).
-      borderColor: isHovered ? `rgba(${r},${g},${b},0.85)` : 'rgb(var(--border-subtle))',
+      borderColor: isHovered ? `rgba(${r},${g},${b},0.85)` : 'var(--border-subtle)',
       transition:
         'border-color 800ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 800ms cubic-bezier(0.4, 0, 0.2, 1)',
       // Double-layer shadow on hover: inset 1px inner stroke (simulates

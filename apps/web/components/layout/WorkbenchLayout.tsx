@@ -59,6 +59,7 @@ import { REGION_LIMITS } from '@/stores/uiStore';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { MainContent } from '@/components/layout/MainContent';
 import { useCommandPalette, useRegisterCommands } from '@/hooks/useCommandPalette';
+import { sectionCommands } from '@/lib/sectionCommands';
 import { useCommandStore, type Command } from '@/stores/commandStore';
 import { withBasePath } from '@/lib/basePath';
 import { CANVAS_THEMES } from '@/lib/canvasThemes';
@@ -277,7 +278,7 @@ export function WorkbenchLayout() {
                 ? 'bg-accent-dim text-accent border-r border-accent-border/40'
                 : 'bg-transparent text-text-muted hover:text-text-secondary border-r border-border-subtle'
             }`}
-            title="Single blade preview"
+            title="One blade"
             aria-pressed={!showStateGrid}
           >
             Single
@@ -289,10 +290,10 @@ export function WorkbenchLayout() {
                 ? 'bg-accent-dim text-accent'
                 : 'bg-transparent text-text-muted hover:text-text-secondary'
             }`}
-            title={`All 9 blade states · ${kbdFor('5')}`}
+            title={`The blade in all its states at once: off, lighting up, hit and so on. Key: ${kbdFor('5')}`}
             aria-pressed={showStateGrid}
           >
-            All States
+            All states
           </button>
         </div>
         {/* Phase 2A: 2D/3D blade view toggle */}
@@ -304,7 +305,7 @@ export function WorkbenchLayout() {
                 ? 'bg-accent-dim text-accent border-r border-accent-border/40'
                 : 'bg-transparent text-text-muted hover:text-text-secondary border-r border-border-subtle'
             }`}
-            title="Blade from the side"
+            title="The blade from the side"
             aria-pressed={!bladeView3D}
           >
             2D
@@ -318,7 +319,7 @@ export function WorkbenchLayout() {
                 ? 'bg-accent-dim text-accent'
                 : 'bg-transparent text-text-muted hover:text-text-secondary'
             }`}
-            title="Blade in 3D"
+            title="The whole saber in 3D. Drag to turn it, click the blade to hit it there."
             aria-pressed={bladeView3D}
           >
             3D
@@ -335,10 +336,10 @@ export function WorkbenchLayout() {
               ? 'bg-accent-dim text-accent border-accent-border/40'
               : 'bg-transparent text-text-muted hover:text-text-secondary border-border-subtle'
           }`}
-          title="Hardware Preview: run the code you export, so you see what the saber shows"
+          title="On: the preview runs the code your saber gets. Only some older ignitions look richer here than on the saber; their page says which. Off: a simpler drawing that can differ from the saber."
           aria-pressed={hardwarePreview}
         >
-          HW
+          As on saber
         </button>
         <FullscreenButton className="w-5 h-5" />
       </>
@@ -403,7 +404,7 @@ export function WorkbenchLayout() {
     [triggerEffect, audio],
   );
 
-  // Shared effect-command dispatcher used by every palette AUDITION row
+  // Shared effect-command dispatcher used by every palette effect row
   // and the action-bar chips. For sustained effects (Lockup, Drag,
   // Melt, Lightning, Force) it toggles — re-triggering from any source
   // while the effect is held releases it. For one-shots (Clash, Blast,
@@ -497,7 +498,7 @@ export function WorkbenchLayout() {
   }, [surpriseMe]);
 
   const commands = useMemo<Command[]>(() => {
-    const goToSection = (section: SectionId) => () => {
+    const goToSection = (section: SectionId) => {
       playUISound('tab-switch');
       router.push('/editor');
       setActiveSection(section);
@@ -511,128 +512,20 @@ export function WorkbenchLayout() {
         id: 'nav:gallery',
         group: 'NAVIGATE',
         title: 'Go to Gallery',
+        subtitle: 'Ready-made blades to start from',
         kbd: kbdFor('1'),
         icon: '⚒',
         run: () => router.push('/gallery'),
       },
-      {
-        id: 'nav:blade-style',
-        group: 'NAVIGATE',
-        title: 'Go to Blade Style',
-        kbd: kbdFor('2'),
-        icon: '⚒',
-        run: goToSection('blade-style'),
-      },
-      {
-        id: 'nav:color',
-        group: 'NAVIGATE',
-        title: 'Go to Color',
-        icon: '⚒',
-        run: goToSection('color'),
-      },
-      {
-        id: 'nav:ignition-retraction',
-        group: 'NAVIGATE',
-        title: 'Go to Ignition & Retraction',
-        icon: '⚒',
-        run: goToSection('ignition-retraction'),
-      },
-      {
-        id: 'nav:combat-effects',
-        group: 'NAVIGATE',
-        title: 'Go to Combat Effects',
-        icon: '⚒',
-        run: goToSection('combat-effects'),
-      },
-      {
-        id: 'nav:layer-compositor',
-        group: 'NAVIGATE',
-        title: 'Go to Layers',
-        icon: '⚒',
-        run: goToSection('layer-compositor'),
-      },
-      {
-        id: 'nav:phases',
-        group: 'NAVIGATE',
-        title: 'Go to Phases',
-        icon: '⚒',
-        run: goToSection('phases'),
-      },
-      {
-        id: 'nav:reactions',
-        group: 'NAVIGATE',
-        title: 'Go to Reactions',
-        icon: '⚒',
-        run: goToSection('reactions'),
-      },
-      {
-        id: 'nav:routing',
-        group: 'NAVIGATE',
-        title: 'Go to Routing',
-        icon: '⚒',
-        run: goToSection('routing'),
-      },
-      {
-        id: 'nav:motion-simulation',
-        group: 'NAVIGATE',
-        title: 'Go to Motion Simulation',
-        icon: '⚒',
-        run: goToSection('motion-simulation'),
-      },
-      {
-        id: 'nav:gesture-controls',
-        group: 'NAVIGATE',
-        title: 'Go to Gesture Controls',
-        icon: '⚒',
-        run: goToSection('gesture-controls'),
-      },
-      {
-        id: 'nav:my-saber',
-        group: 'NAVIGATE',
-        title: 'Go to Saber Profiles',
-        subtitle: 'Saber profile manager',
-        icon: '⚒',
-        run: goToSection('my-saber'),
-      },
-      {
-        id: 'nav:hardware',
-        group: 'NAVIGATE',
-        title: 'Go to Hardware',
-        icon: '⚒',
-        run: goToSection('hardware'),
-      },
-      {
-        id: 'nav:my-crystal',
-        group: 'NAVIGATE',
-        title: 'Go to My Crystal',
-        subtitle: 'Saber Card / Kyber Crystal export',
-        icon: '⚒',
-        run: goToSection('my-crystal'),
-      },
-      {
-        id: 'nav:audio',
-        group: 'NAVIGATE',
-        title: 'Go to Audio',
-        kbd: kbdFor('3'),
-        icon: '⚒',
-        run: goToSection('audio'),
-      },
-      {
-        id: 'nav:output',
-        group: 'NAVIGATE',
-        title: 'Go to Output',
-        kbd: kbdFor('4'),
-        icon: '⚒',
-        run: goToSection('output'),
-      },
+      ...sectionCommands(goToSection, kbdFor),
       // ── EDIT — current-config side-effects (save, queue, randomize) ──
       // These actions read the live bladeStore inside their `run` so the
       // palette doesn't need to re-render on every parameter tweak.
       {
         id: 'edit:save-preset',
         group: 'EDIT',
-        title: 'Save current as preset',
-        subtitle: 'Save this design to My Presets',
+        title: 'Save this design',
+        subtitle: 'Keep it in this browser, under My Presets',
         icon: '⭐',
         run: handleSavePreset,
       },
@@ -640,7 +533,7 @@ export function WorkbenchLayout() {
         id: 'edit:add-to-queue',
         group: 'EDIT',
         title: 'Add to queue',
-        subtitle: 'Add current design to active saber profile card queue',
+        subtitle: 'Add this design to the presets of your saber',
         icon: '📌',
         run: handleAddToQueue,
       },
@@ -648,7 +541,7 @@ export function WorkbenchLayout() {
         id: 'edit:surprise-me',
         group: 'EDIT',
         title: 'Surprise me',
-        subtitle: 'Randomize the current blade design',
+        subtitle: 'A new blade by chance. Undo brings yours back',
         icon: '✨',
         run: handleSurpriseMe,
       },
@@ -658,8 +551,8 @@ export function WorkbenchLayout() {
       {
         id: 'toggle:pause',
         group: 'TOGGLE',
-        title: 'Toggle pause',
-        subtitle: 'Stop the blade where it is',
+        title: 'Pause or go on',
+        subtitle: 'Freeze the picture of the blade',
         kbd: 'Esc',
         icon: '⏸',
         run: () => togglePause('full'),
@@ -667,57 +560,56 @@ export function WorkbenchLayout() {
       {
         id: 'toggle:reduce-bloom',
         group: 'TOGGLE',
-        title: reduceBloom ? 'Disable Reduce Bloom' : 'Enable Reduce Bloom',
-        subtitle: 'Tone down blade glow + bloom intensity',
+        title: reduceBloom ? 'Full glow' : 'Less glow',
+        subtitle: 'How strongly the blade shines on screen',
         icon: '·',
         run: () => setReduceBloom(!reduceBloom),
       },
       {
         id: 'toggle:reduce-motion',
         group: 'TOGGLE',
-        title: reducedMotion ? 'Disable Reduced Motion' : 'Enable Reduced Motion',
-        subtitle: 'Honour OS reduced-motion preference',
+        title: reducedMotion ? 'All motion on screen' : 'Less motion on screen',
+        subtitle: 'Fewer moving things in the app',
         icon: '·',
         run: () => setReducedMotion(!reducedMotion),
       },
-      // ── AUDITION ──────────────────────────────────────────────────
+      // ── EFFECTS ──────────────────────────────────────────────────
       {
         id: 'audition:ignite',
-        group: 'AUDITION',
-        title: 'Ignite / Retract blade',
-        subtitle: 'Toggle blade on/off',
+        group: 'EFFECTS',
+        title: 'Turn the blade on or off',
         kbd: 'Space',
         icon: '▶',
         run: toggleWithAudio,
       },
       {
         id: 'audition:clash',
-        group: 'AUDITION',
-        title: 'Trigger Clash',
+        group: 'EFFECTS',
+        title: 'Clash',
         kbd: 'C',
         icon: '▶',
         run: () => handleEffectCommand('clash'),
       },
       {
         id: 'audition:blast',
-        group: 'AUDITION',
-        title: 'Trigger Blast',
+        group: 'EFFECTS',
+        title: 'Blast',
         kbd: 'B',
         icon: '▶',
         run: () => handleEffectCommand('blast'),
       },
       {
         id: 'audition:lockup',
-        group: 'AUDITION',
-        title: 'Hold Lockup',
+        group: 'EFFECTS',
+        title: 'Lockup',
         kbd: 'L',
         icon: '▶',
         run: () => handleEffectCommand('lockup'),
       },
       {
         id: 'audition:stab',
-        group: 'AUDITION',
-        title: 'Trigger Stab',
+        group: 'EFFECTS',
+        title: 'Stab',
         kbd: 'S',
         icon: '▶',
         run: () => handleEffectCommand('stab'),
@@ -726,32 +618,32 @@ export function WorkbenchLayout() {
       // EFFECT_SHORTCUTS_BY_CODE in `lib/keyboardShortcuts.ts`.
       {
         id: 'audition:lightning',
-        group: 'AUDITION',
-        title: 'Hold Lightning',
+        group: 'EFFECTS',
+        title: 'Lightning',
         kbd: 'N',
         icon: '▶',
         run: () => handleEffectCommand('lightning'),
       },
       {
         id: 'audition:drag',
-        group: 'AUDITION',
-        title: 'Hold Drag',
+        group: 'EFFECTS',
+        title: 'Drag',
         kbd: 'D',
         icon: '▶',
         run: () => handleEffectCommand('drag'),
       },
       {
         id: 'audition:melt',
-        group: 'AUDITION',
-        title: 'Hold Melt',
+        group: 'EFFECTS',
+        title: 'Melt',
         kbd: 'M',
         icon: '▶',
         run: () => handleEffectCommand('melt'),
       },
       {
         id: 'audition:force',
-        group: 'AUDITION',
-        title: 'Trigger Force',
+        group: 'EFFECTS',
+        title: 'Force',
         kbd: 'F',
         icon: '▶',
         run: () => handleEffectCommand('force'),
@@ -768,8 +660,8 @@ export function WorkbenchLayout() {
       {
         id: 'view:mute-audio',
         group: 'VIEW',
-        title: 'Toggle audio mute',
-        subtitle: 'Silence font audio + UI sounds',
+        title: 'Sound on or off',
+        subtitle: 'The saber and the buttons',
         icon: '·',
         run: toggleSoundMute,
       },
@@ -783,7 +675,7 @@ export function WorkbenchLayout() {
       {
         id: 'view:help',
         group: 'VIEW',
-        title: 'Keyboard shortcuts help',
+        title: 'Keyboard shortcuts',
         kbd: '?',
         icon: '·',
         run: openShortcutsHelp,
@@ -927,7 +819,7 @@ export function WorkbenchLayout() {
             onClick={toggleSoundMute}
             variant={audio.muted ? 'default' : 'accent'}
             className={audio.muted ? undefined : 'bg-accent-dim/30'}
-            title={audio.muted ? 'Unmute all audio (font sounds + UI sounds)' : 'Mute all audio'}
+            title={audio.muted ? 'Turn on the sounds of the saber and the buttons' : 'Turn off all sounds'}
           >
             {audio.muted ? 'Sound OFF' : 'Sound ON'}
           </HeaderButton>
@@ -936,6 +828,7 @@ export function WorkbenchLayout() {
           <Link
             href="/docs"
             target="_blank"
+            title="Guides, and what every setting does. Opens in a new tab."
             className="inline-flex items-center justify-center h-7 px-2 rounded-interactive text-ui-xs font-medium border border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light transition-colors select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-secondary hidden desktop:inline-flex"
           >
             Docs
@@ -947,7 +840,7 @@ export function WorkbenchLayout() {
           <HeaderButton
             onClick={() => useCommandStore.getState().open()}
             className="hidden desktop:inline-flex gap-1.5 font-mono bg-bg-deep/40 tracking-wider"
-            title={`Open command palette (${kbdFor('K')})`}
+            title={`Type a few letters to find any page, effect or theme. Key: ${kbdFor('K')}`}
             aria-label="Open command palette"
           >
             Command <kbd className="font-mono text-text-muted">{kbdFor('K')}</kbd>
@@ -956,7 +849,7 @@ export function WorkbenchLayout() {
           <HeaderButton
             onClick={() => setShowWizard(true)}
             variant="accent"
-            title="Saber Wizard: a preset in four steps"
+            title="A new blade in four steps: saber, character, color, feel"
             aria-label="Open Saber Wizard"
             style={{
               // Subtle crystal-colour glow on hover — the var is set by

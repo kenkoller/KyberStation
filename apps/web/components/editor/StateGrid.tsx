@@ -31,13 +31,13 @@ interface StateGridRow {
 const ROWS: readonly StateGridRow[] = [
   { id: 'off',        label: 'OFF',            state: BladeState.OFF },
   { id: 'preon',      label: 'PREON',          state: BladeState.PREON,      progress: 0.5 },
-  { id: 'igniting',   label: 'IGNITING 50%',   state: BladeState.IGNITING,   progress: 0.5 },
-  { id: 'on',         label: 'IDLE ON',        state: BladeState.ON },
+  { id: 'igniting',   label: 'LIGHTING UP',   state: BladeState.IGNITING,   progress: 0.5 },
+  { id: 'on',         label: 'ON',        state: BladeState.ON },
   { id: 'clash',      label: 'CLASH',          state: BladeState.ON, effect: 'clash' },
   { id: 'blast',      label: 'BLAST',          state: BladeState.ON, effect: 'blast' },
   { id: 'lockup',     label: 'LOCKUP',         state: BladeState.ON, effect: 'lockup' },
   { id: 'drag',       label: 'DRAG',           state: BladeState.ON, effect: 'drag' },
-  { id: 'retracting', label: 'RETRACTING 50%', state: BladeState.RETRACTING, progress: 0.5 },
+  { id: 'retracting', label: 'GOING OUT', state: BladeState.RETRACTING, progress: 0.5 },
 ] as const;
 
 interface StateGridProps {

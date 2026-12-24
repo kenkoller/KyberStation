@@ -218,7 +218,7 @@ describe('StatusBar.getStatusBarConnectionDisplay — six-state mapping', () => 
 
   it('error → ERROR/error/error', () => {
     const d = getStatusBarConnectionDisplay('error', null);
-    expect(d.text).toBe('Connection error');
+    expect(d.text).toBe('Problem with the USB connection');
     expect(d.variant).toBe('error');
     expect(d.colorClass).toContain('--status-error');
   });

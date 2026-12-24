@@ -135,6 +135,8 @@ interface CardWriterProps {
   startOn?: BoardId;
 }
 
+const countOf = (n: number) => (n === 1 ? '1 preset' : `${n} presets`);
+
 export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {}) {
   const config = useBladeStore((s) => s.config);
 
@@ -494,7 +496,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       setShowPostExport(true);
       addStatus({
         type: 'success',
-        text: `ZIP downloaded with ${presets.length} preset(s) for ${BOARDS[boardId].label}.`,
+        text: `ZIP downloaded with ${countOf(presets.length)} for ${BOARDS[boardId].label}.`,
       });
     } catch (err) {
       setPhase('error');
@@ -633,7 +635,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         if (existing.length > 0) {
           addStatus({
             type: 'info',
-            text: `Found ${existing.length} existing preset(s): ${existing.map((p) => p.name).join(', ')}`,
+            text: `Found ${countOf(existing.length)} on the card: ${existing.map((p) => p.name).join(', ')}`,
           });
         }
       } else {
@@ -777,7 +779,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       setShowPostExport(true);
       addStatus({
         type: 'success',
-        text: `SD card write complete. ${presets.length} preset(s) written for ${BOARDS[boardId].label}.`,
+        text: `The card is ready: ${countOf(presets.length)} for ${BOARDS[boardId].label}.`,
       });
     } catch (err) {
       setPhase('error');
@@ -929,10 +931,6 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
           filter: none !important;
         }
       `}</style>
-      <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-4">
-        SD card and files
-      </h3>
-
       {/* Target Board Selector */}
       <div className="mb-4">
         <label htmlFor="card-writer-board" className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
@@ -1076,7 +1074,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
               );
             })}
             <p className="text-ui-xs text-accent mt-1 px-2">
-              Using {resolvedEntries.length} preset(s) from {activeProfileId ? 'your saber' : 'your preset list'} (in order)
+              {resolvedEntries.length === 1 ? '1 preset' : `${resolvedEntries.length} presets, in this order,`} from {activeProfileId ? 'your saber’s list' : 'your list'}
             </p>
             {runtimeFidelityTally && (
               <p className="text-ui-xs text-text-muted px-2">
@@ -1092,7 +1090,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
                 checked={selectedPresets.has('current')}
                 onChange={() => togglePreset('current')}
                 disabled={isWorking}
-                aria-label="Include current style preset in export"
+                aria-label="Include the open design"
                 className="accent-accent w-3.5 h-3.5"
               />
               <div
@@ -1101,7 +1099,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
               />
               <div className="flex-1 min-w-0">
                 <span className="text-ui-xs text-text-primary truncate block">
-                  {config.name ?? 'Current Style'}
+                  {config.name ?? 'Your design'}
                 </span>
                 <span className="text-ui-xs text-text-muted">
                   {styleOf(config)}
@@ -1112,7 +1110,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
               </div>
             </label>
             <p className="text-ui-xs text-text-muted mt-1 px-2">
-              {selectedPresets.size === 1 ? '1 preset' : `${selectedPresets.size} presets`} selected. Add more from the Gallery to export several.
+              {selectedPresets.size === 0 ? 'Nothing chosen yet.' : 'Only the design you have open.'} To put several on the card, press Queue above the blade for each one.
             </p>
           </div>
         )}
@@ -1729,7 +1727,7 @@ function CommitCeremonyStrip({
                       }
                     : {
                         color: 'rgb(var(--text-muted))',
-                        borderColor: 'rgb(var(--border-subtle))',
+                        borderColor: 'var(--border-subtle)',
                       }
                 }
                 aria-label={`${stage.label}: ${tone}`}
@@ -1887,7 +1885,6 @@ function DeliverabilityPanel({ presets, boardId, runtimeUseAdvancedVerb }: Deliv
                 <span
                   key={k.knob}
                   className="inline-block px-1.5 py-0.5 rounded text-ui-xs"
-                  title={k.reason}
                   style={{
                     background: 'rgb(var(--status-ok) / 0.12)',
                     color: 'rgb(var(--status-ok))',
@@ -1920,7 +1917,6 @@ function DeliverabilityPanel({ presets, boardId, runtimeUseAdvancedVerb }: Deliv
                 <span
                   key={k.knob}
                   className="inline-block px-1.5 py-0.5 rounded text-ui-xs"
-                  title={k.reason}
                   style={{
                     background:
                       aggregated.overall === 'design-only'
@@ -1954,7 +1950,6 @@ function DeliverabilityPanel({ presets, boardId, runtimeUseAdvancedVerb }: Deliv
                 <span
                   key={k.knob}
                   className="inline-block px-1.5 py-0.5 rounded text-ui-xs"
-                  title={k.reason}
                   style={{
                     background: 'rgb(var(--accent-warm) / 0.12)',
                     color: 'rgb(var(--accent-warm))',
@@ -1968,9 +1963,18 @@ function DeliverabilityPanel({ presets, boardId, runtimeUseAdvancedVerb }: Deliv
           </div>
         )}
 
-        <p className="text-ui-xs text-text-muted pt-1 border-t border-border-subtle">
-          {aggregated.summary} Point at an item to see why.
-        </p>
+        <p className="text-ui-xs text-text-muted pt-1 border-t border-border-subtle">{aggregated.summary}</p>
+        <details className="text-ui-xs text-text-secondary">
+          <summary className="min-h-6 cursor-pointer text-accent">Why, one by one</summary>
+          <dl className="mt-1 space-y-1">
+            {[...doesntTransfer, ...partial, ...transfers].map((k) => (
+              <div key={k.knob}>
+                <dt className="inline text-text-primary">{humanizeKnob(k.knob)}: </dt>
+                <dd className="inline">{k.reason}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
       </div>
     </div>
   );

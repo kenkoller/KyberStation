@@ -152,7 +152,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
                style={{ color: 'rgb(var(--badge-creative))' }}>
             <span aria-hidden="true">↓</span>
             <span>{importedSource === LIVE_CODE ? 'Your code' : importedSource === PRESET_CODE ? 'Written in code' : 'Imported'}</span>
-            <HelpTooltip text="This blade runs its own ProffieOS code, exactly as written. The controls (colors, ignition and so on) don't change it until you click 'Convert to Native'. To change the code itself, open Live code." />
+            <HelpTooltip about="code instead of controls" text="This blade runs its own ProffieOS code, exactly as written. The controls (colors, ignition and so on) don't change it until you click 'Convert to Native'. To change the code itself, open Live code." />
           </div>
           <div className="mt-1 text-ui-sm text-text-primary">
             From <span className="font-mono">{sourceLabel}</span>
@@ -195,7 +195,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
                         className="inline-block w-3 h-3 rounded-sm border"
                         style={{
                           background: `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`,
-                          borderColor: 'rgb(var(--border-light))',
+                          borderColor: 'var(--border-light)',
                         }}
                         title={`rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`}
                         aria-label={`Alt phase color ${idx + 1}`}
@@ -259,7 +259,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
                   borderColor: 'rgb(var(--badge-creative) / 0.4)',
                   color: 'rgb(var(--badge-creative))',
                 }}
-                aria-label="Switch the visualizer to a different imported preset"
+                aria-label="Preset shown in the preview"
               >
                 {recentImportBatch!.map((entry, idx) => (
                   <option key={entry.id} value={entry.id}>

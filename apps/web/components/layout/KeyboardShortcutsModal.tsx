@@ -145,7 +145,7 @@ export function KeyboardShortcutsModal({
               Keyboard Shortcuts
             </h2>
             <p className="text-ui-xs text-text-muted mt-0.5">
-              Press <Kbd>?</Kbd> anywhere to reopen this panel
+              Press <Kbd>?</Kbd> anywhere to open this list
             </p>
           </div>
           <button
@@ -166,14 +166,14 @@ export function KeyboardShortcutsModal({
           />
 
           <ShortcutGroup
-            title="One-shot effects"
-            subtitle="Fire a single triggered effect on the blade"
+            title="Quick effects"
+            subtitle="These play once"
             rows={oneShotRows}
           />
 
           <ShortcutGroup
-            title="Sustained effects"
-            subtitle="Press once to activate, press again to release"
+            title="Effects that stay on"
+            subtitle="Press once to start, again to stop"
             rows={sustainedRows}
           />
 
@@ -186,7 +186,7 @@ export function KeyboardShortcutsModal({
         {/* ── Footer ── */}
         <div className="shrink-0 px-5 py-3 border-t border-border-subtle flex items-center justify-between">
           <p className="text-ui-xs text-text-muted">
-            Shortcuts ignored while typing in a field
+            These keys do nothing while you type in a field
           </p>
           <button
             type="button"

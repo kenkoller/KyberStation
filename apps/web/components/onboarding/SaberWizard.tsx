@@ -486,7 +486,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
                 background:
                   s <= step
                     ? 'rgb(var(--accent))'
-                    : 'rgb(var(--border-subtle, 255 255 255 / 0.15))',
+                    : 'var(--border-subtle)',
               }}
             />
           ))}

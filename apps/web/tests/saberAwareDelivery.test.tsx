@@ -89,7 +89,7 @@ describe('ChassisPicker', () => {
     render(createElement(ChassisPicker));
 
     fireEvent.click(screen.getByText('89SABERS · V3.9-BT'));
-    const save = screen.getByRole('button', { name: 'Save chassis' }) as HTMLButtonElement;
+    const save = screen.getByRole('button', { name: 'Use this saber' }) as HTMLButtonElement;
     expect(save.disabled).toBe(false);
     fireEvent.click(save);
 
@@ -134,7 +134,7 @@ describe('FlashPanel chassis gate', () => {
   it('V3.9-BT: no chassis warning, Connect enabled', () => {
     withActiveChassis('89sabers-v3.9-bt');
     render(createElement(FlashPanel, {}));
-    expect(screen.queryByText(/Custom firmware hasn.t booted on your saber.s chassis yet/)).toBeNull();
+    expect(screen.queryByText(/Software you build yourself hasn.t started on your kind of saber yet/)).toBeNull();
     expect(connectButton().disabled).toBe(false);
   });
 
@@ -146,7 +146,7 @@ describe('FlashPanel chassis gate', () => {
     withFailingChassis();
     render(createElement(FlashPanel, { onOpenCardWriter: () => {} }));
 
-    expect(screen.getByRole('alert').textContent).toMatch(/Custom firmware hasn.t booted on your saber.s chassis yet/);
+    expect(screen.getByRole('alert').textContent).toMatch(/Software you build yourself hasn.t started on your kind of saber yet/);
     expect(connectButton().disabled).toBe(true);
 
     fireEvent.click(screen.getByRole('checkbox', { name: /Flash anyway/ }));
@@ -171,13 +171,13 @@ describe('FlashPanel chassis gate', () => {
   it('stock Proffieboard: no chassis warning, Connect enabled', () => {
     withActiveChassis('stock-proffieboard-v3');
     render(createElement(FlashPanel, {}));
-    expect(screen.queryByText(/Custom firmware hasn.t booted on your saber.s chassis yet/)).toBeNull();
+    expect(screen.queryByText(/Software you build yourself hasn.t started on your kind of saber yet/)).toBeNull();
     expect(connectButton().disabled).toBe(false);
   });
 
   it('no chassis assigned: no chassis warning', () => {
     withActiveChassis(undefined);
     render(createElement(FlashPanel, {}));
-    expect(screen.queryByText(/Custom firmware hasn.t booted on your saber.s chassis yet/)).toBeNull();
+    expect(screen.queryByText(/Software you build yourself hasn.t started on your kind of saber yet/)).toBeNull();
   });
 });

@@ -217,7 +217,7 @@ export function BladePainter() {
             {/* Center drag handle */}
             <div
               role="slider"
-              aria-label={`Drag handle for color region ${i + 1}`}
+              aria-label={`Color ${i + 1}: move it`}
               aria-valuetext={`${Math.round(region.position * 100)}% from the hilt`}
               aria-valuenow={Math.round(region.position * 100)}
               aria-valuemin={0}
@@ -262,16 +262,16 @@ export function BladePainter() {
               onChange={(e) =>
                 handleUpdateRegion(selectedIndex, { color: hexToRgb(e.target.value) })
               }
-              aria-label="Region color"
+              aria-label="This color"
               className="w-8 h-6 rounded cursor-pointer border border-border-subtle bg-transparent"
             />
             <span className="text-ui-xs text-text-secondary flex-1">
-              Region {selectedIndex + 1}
+              Color {selectedIndex + 1}
             </span>
             <button
               onClick={() => handleDelete(selectedIndex)}
               disabled={positions.length <= 1}
-              aria-label="Delete selected color region"
+              aria-label="Delete this color"
               className="min-h-6 text-ui-xs px-1.5 py-0.5 rounded border border-border-subtle text-red-400 hover:bg-red-900/20 disabled:opacity-30 transition-colors"
             >
               Delete
@@ -290,7 +290,7 @@ export function BladePainter() {
                   position: Math.max(0, Math.min(1, Number(e.target.value) / 100)),
                 })
               }
-              aria-label="Region position"
+              aria-label="Where this color is"
               className="flex-1"
             />
             <span className="text-ui-xs text-text-muted font-mono w-7 text-right">
@@ -310,7 +310,7 @@ export function BladePainter() {
                   width: Math.max(0.05, Math.min(0.5, Number(e.target.value) / 100)),
                 })
               }
-              aria-label="Region width"
+              aria-label="How wide this color is"
               className="flex-1"
             />
             <span className="text-ui-xs text-text-muted font-mono w-7 text-right">
@@ -327,7 +327,7 @@ export function BladePainter() {
           type="color"
           value={brushColor}
           onChange={(e) => setBrushColor(e.target.value)}
-          aria-label="Brush color"
+          aria-label="Next color"
           className="w-8 h-6 shrink-0 rounded cursor-pointer border border-border-subtle bg-transparent"
         />
         <input
@@ -337,7 +337,8 @@ export function BladePainter() {
           step={1}
           value={Math.round(brushWidth * 100)}
           onChange={(e) => setBrushWidth(Number(e.target.value) / 100)}
-          aria-label="Brush width"
+          aria-label="Width of the next color"
+          title="Width of the next color"
           className="w-16"
         />
         <span className="font-mono">{Math.round(brushWidth * 100)}%</span>

@@ -71,7 +71,7 @@ export function TimeScaleControl({ engineRef }: TimeScaleControlProps) {
               }`}
               aria-label={`Set playback speed to ${preset}x`}
               aria-pressed={isActive}
-              title={`${preset}x speed`}
+              title={preset === 1 ? 'Normal speed' : `${preset < 1 ? 'Slower' : 'Faster'} than on the saber`}
             >
               {preset}&#xD7;
             </button>
@@ -87,9 +87,9 @@ export function TimeScaleControl({ engineRef }: TimeScaleControlProps) {
       onClick={toggleExpanded}
       className="px-1.5 py-0.5 rounded text-ui-xs text-text-muted hover:text-accent hover:bg-accent/10 transition-colors border border-transparent hover:border-accent-border"
       aria-label="Open playback speed controls"
-      title="Playback speed"
+      title="Play the preview slower or faster. Keys: [ and ]"
     >
-      1&#xD7;
+      Speed 1&#xD7;
     </button>
   );
 }

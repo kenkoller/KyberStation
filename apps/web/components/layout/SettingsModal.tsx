@@ -238,29 +238,29 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const renderAurebesh = (): ReactNode => (
     <section className="py-4">
       <SectionToggle
-        label="Aurebesh Mode"
+        label="Aurebesh"
         open={sections.aurebesh}
         onToggle={() => toggleSection('aurebesh')}
       />
       {sections.aurebesh && (
         <div className="mt-3 space-y-3">
           <p className="text-ui-xs text-text-muted">
-            Render UI text in the Star Wars Aurebesh script.
+            Show the app’s words in Aurebesh, the alphabet of Star Wars.
           </p>
 
           <div className="space-y-2">
             {(
               [
-                { value: 'off', label: 'Off', desc: 'Normal English text throughout' },
+                { value: 'off', label: 'Off', desc: 'Plain English everywhere' },
                 {
                   value: 'labels',
                   label: 'Labels',
-                  desc: 'UI labels and section headings in Aurebesh',
+                  desc: 'Only headings and labels',
                 },
                 {
                   value: 'full',
                   label: 'Full',
-                  desc: 'All interface text rendered in Aurebesh',
+                  desc: 'Every word. Hard to read; come back here to switch it off',
                 },
               ] as Array<{ value: AurebeshMode; label: string; desc: string }>
             ).map(({ value, label, desc }) => (
@@ -306,7 +306,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               htmlFor="aurebesh-variant"
               className="block text-ui-xs text-text-muted mb-1.5"
             >
-              Variant
+              Style of the letters
             </label>
             <select
               id="aurebesh-variant"
@@ -323,7 +323,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <option value="legends-tech">Legends Tech</option>
             </select>
             <p className="text-ui-xs text-text-muted mt-1.5">
-              Switches the Aurebesh font-face. Canon is the standard letterforms; Tech variants emphasize numerics and machine-readability; Legends variants use expanded-universe forms.
+              Canon is the usual one. Legends has the older letter shapes, and the Tech ones look more like a machine wrote them.
             </p>
           </div>
         </div>
@@ -535,7 +535,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 Enable auto-release
               </div>
               <div className="text-ui-xs text-text-muted mt-0.5">
-                Sustained effects release automatically after the timeout below.
+                These effects end by themselves after the time below.
               </div>
             </div>
           </label>
@@ -684,7 +684,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         <div className="mt-3 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-ui-sm text-text-secondary">Show Crystal panel (experimental)</p>
+              <p className="text-ui-sm text-text-secondary">Show the crystal page</p>
               <p className="text-ui-xs text-text-muted">
                 Adds a page under Output with your design as a kyber crystal in 3D, and as a picture to share. Still rough.
               </p>
@@ -693,7 +693,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               id="experimental-show-crystal"
               checked={showCrystal}
               onChange={setShowCrystal}
-              label="Show Crystal panel"
+              label="Show the crystal page"
             />
           </div>
         </div>
@@ -714,7 +714,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-ui-sm text-text-secondary">Default layout</p>
-              <p className="text-ui-xs text-text-muted">Set all panels back to their normal size</p>
+              <p className="text-ui-xs text-text-muted">Put all parts of the screen back to their normal size</p>
             </div>
             <button
               type="button"
@@ -747,7 +747,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         <div className="flex items-center justify-between px-5 py-4 border-b border-border-subtle shrink-0">
           <div>
             <h2 id="settings-modal-title" className="text-ui-lg font-semibold text-text-primary tracking-wide">Settings</h2>
-            <p className="text-ui-xs text-text-muted mt-0.5">KyberStation configuration</p>
           </div>
           <button
             type="button"

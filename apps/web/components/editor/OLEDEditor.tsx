@@ -242,7 +242,7 @@ export function OLEDEditor() {
     <div className="space-y-3">
       <h3 className="text-ui-sm text-accent font-semibold flex items-center gap-1">
         Screen pictures
-        <HelpTooltip text="Pictures for a small screen in the hilt (SSD1306, 128 by 32 dots). ProffieOS shows them at the moments listed here. Each sound font has its own set." proffie="ENABLE_SSD1306" />
+        <HelpTooltip about="Screen pictures" text="Pictures for a small screen in the hilt (SSD1306, 128 by 32 dots). ProffieOS shows them at the moments listed here. Each sound font has its own set." proffie="ENABLE_SSD1306" />
       </h3>
 
       <div className="space-y-1">

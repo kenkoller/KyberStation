@@ -14,6 +14,22 @@ export function newLayer(kind: StyleLayer['kind']): StyleLayer {
   };
 }
 
+/**
+ * Behind the "?" of a trigger's own slider. Null when its name says it all;
+ * tests/controlHelp.test.tsx wants an entry for each one that has a slider.
+ */
+export const AMOUNT_HELP: Partial<Record<Reaction['when'], string | null>> = {
+  hardClash: 'How hard the hit has to be. Low answers to a tap, high only to a real blow.',
+  clashes: null,
+  swing: 'In degrees a second. A calm swing is around 200, a hard one 600 and more.',
+  still: null,
+  loud: 'How loud the saber has to be. It follows its own sound, not the noise around it.',
+  on: null,
+  battery: null,
+  often: null,
+  random: 'Low is now and then, high is nearly all the time.',
+};
+
 export const infoOf = (when: Reaction['when']): TriggerInfo =>
   REACTION_TRIGGERS.find((t) => t.id === when) ?? REACTION_TRIGGERS[0]!;
 

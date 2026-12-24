@@ -72,7 +72,7 @@ export const BATTERIES: BatteryType[] = [
     maxDischargeA: 30,
     voltageNominal: 3.7,
     tier: 'standard',
-    notes: 'Most common high-drain 18650 in modern Proffie sabers: large headroom.',
+    notes: 'Most common high-drain 18650 in modern Proffie sabers: plenty to spare.',
     // Sony US18650VTC6 datasheet: 3000mAh, 30A max continuous (with
     // temperature monitoring), 15A continuous without. Saber community
     // uses the 30A figure; the cell can sustain it briefly under typical
@@ -86,7 +86,7 @@ export const BATTERIES: BatteryType[] = [
     maxDischargeA: 15,
     voltageNominal: 3.7,
     tier: 'standard',
-    notes: 'Reliable mid-range 18650: comfortable headroom for 144 LEDs.',
+    notes: 'Reliable mid-range 18650: enough for 144 LEDs.',
     // Samsung INR18650-30Q datasheet: 3000mAh nominal, 15A maximum
     // continuous discharge. Widely used in Proffie sabers as a mid-tier
     // pick. https://www.imrbatteries.com/content/samsung_30q.pdf
@@ -99,7 +99,7 @@ export const BATTERIES: BatteryType[] = [
     maxDischargeA: 35,
     voltageNominal: 3.7,
     tier: 'high-drain',
-    notes: 'High-drain 18650: large headroom, slightly less capacity.',
+    notes: 'High-drain 18650: plenty to spare, slightly less capacity.',
     // Molicel INR18650-P26A datasheet: 2600mAh, 35A max continuous.
     // Trades capacity for sustained current capability.
     // https://www.molicel.com/wp-content/uploads/INR18650P26A-V3-80092.pdf

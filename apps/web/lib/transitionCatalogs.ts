@@ -40,6 +40,8 @@ export interface TransitionStyle {
   pickerGifPath?: string;
   /** Exists only as ProffieOS code: the preview and the saber run the same thing, at its own pace. */
   ownCode?: true;
+  /** What the saber does when ProffieOS can't draw it the way the preview does. */
+  onSaber?: string;
   /** It needs about this long to be seen for what it is. */
   goodMs?: number;
 }
@@ -56,25 +58,25 @@ function gifPath(kind: 'ignition' | 'retraction', id: string): string {
 }
 
 export const IGNITION_STYLES: ReadonlyArray<TransitionStyle> = [
-  { id: 'standard',     label: 'Standard',    desc: 'Classic linear ignition',         pickerGifPath: gifPath('ignition', 'standard') },
-  { id: 'scroll',       label: 'Scroll',      desc: 'Scrolling pixel fill',            pickerGifPath: gifPath('ignition', 'scroll') },
-  { id: 'spark',        label: 'Spark',       desc: 'Crackling spark ignition',        pickerGifPath: gifPath('ignition', 'spark') },
-  { id: 'center',       label: 'Center Out',  desc: 'Ignites from center',             pickerGifPath: gifPath('ignition', 'center') },
-  { id: 'wipe',         label: 'Wipe',        desc: 'Soft wipe reveal',                pickerGifPath: gifPath('ignition', 'wipe') },
-  { id: 'stutter',      label: 'Stutter',     desc: 'Flickering unstable ignition',    pickerGifPath: gifPath('ignition', 'stutter') },
-  { id: 'glitch',       label: 'Glitch',      desc: 'Digital glitch effect',           pickerGifPath: gifPath('ignition', 'glitch') },
-  { id: 'twist',        label: 'Twist',       desc: 'Spiral ignition driven by twist', pickerGifPath: gifPath('ignition', 'twist') },
-  { id: 'swing',        label: 'Swing',       desc: 'Speed-reactive swing ignition',   pickerGifPath: gifPath('ignition', 'swing') },
-  { id: 'stab',         label: 'Stab',        desc: 'Rapid center-out burst',          pickerGifPath: gifPath('ignition', 'stab') },
-  { id: 'crackle',      label: 'Crackle',     desc: 'Random segment flicker fill',     pickerGifPath: gifPath('ignition', 'crackle') },
-  { id: 'fracture',     label: 'Fracture',    desc: 'Radiating crack points',          pickerGifPath: gifPath('ignition', 'fracture') },
-  { id: 'flash-fill',   label: 'Flash Fill',  desc: 'White flash then color wipe',     pickerGifPath: gifPath('ignition', 'flash-fill') },
-  { id: 'pulse-wave',   label: 'Pulse Wave',  desc: 'Sequential building waves',       pickerGifPath: gifPath('ignition', 'pulse-wave') },
-  { id: 'drip-up',      label: 'Drip Up',     desc: 'Fluid upward flow',               pickerGifPath: gifPath('ignition', 'drip-up') },
-  { id: 'hyperspace',   label: 'Hyperspace',  desc: 'Streaking star-line ignition',    pickerGifPath: gifPath('ignition', 'hyperspace') },
-  { id: 'summon',       label: 'Summon',      desc: 'Force-pull ignition',             pickerGifPath: gifPath('ignition', 'summon') },
-  { id: 'seismic',      label: 'Seismic',     desc: 'Ground-shake ripple ignition',    pickerGifPath: gifPath('ignition', 'seismic') },
-  { id: 'custom-curve', label: 'Custom Curve', desc: 'A wipe at the pace you draw',    pickerGifPath: gifPath('ignition', 'custom-curve') },
+  { id: 'standard', label: 'Standard', desc: 'Grows from hilt to tip at an even speed', pickerGifPath: gifPath('ignition', 'standard') },
+  { id: 'scroll', label: 'Scroll', desc: 'The same as Standard', pickerGifPath: gifPath('ignition', 'scroll') },
+  { id: 'spark', label: 'Spark', desc: 'Grows from the hilt with a bright spark in front', pickerGifPath: gifPath('ignition', 'spark') },
+  { id: 'center', label: 'Center Out', desc: 'Starts in the middle and grows both ways', pickerGifPath: gifPath('ignition', 'center') },
+  { id: 'wipe', label: 'Wipe', desc: 'Like Standard, with a softer front edge', pickerGifPath: gifPath('ignition', 'wipe'), onSaber: 'a plain wipe, like Standard' },
+  { id: 'stutter', label: 'Stutter', desc: 'Moves forward in jerks', pickerGifPath: gifPath('ignition', 'stutter') },
+  { id: 'glitch', label: 'Glitch', desc: 'Random pixels light up ahead of the blade', pickerGifPath: gifPath('ignition', 'glitch') },
+  { id: 'twist', label: 'Twist', desc: 'Grows with a wave that follows how you twist the hilt', pickerGifPath: gifPath('ignition', 'twist'), onSaber: 'a plain wipe, like Standard' },
+  { id: 'swing', label: 'Swing', desc: 'Fills faster when you swing', pickerGifPath: gifPath('ignition', 'swing') },
+  { id: 'stab', label: 'Stab', desc: 'A fast burst from the middle', pickerGifPath: gifPath('ignition', 'stab'), onSaber: 'the same as Center Out' },
+  { id: 'crackle', label: 'Crackle', desc: 'Random parts flicker on until the blade is full', pickerGifPath: gifPath('ignition', 'crackle') },
+  { id: 'fracture', label: 'Fracture', desc: 'Light spreads from several cracks at once', pickerGifPath: gifPath('ignition', 'fracture'), onSaber: 'a plain wipe, like Standard' },
+  { id: 'flash-fill', label: 'Flash Fill', desc: 'A white flash, then the color fills in', pickerGifPath: gifPath('ignition', 'flash-fill') },
+  { id: 'pulse-wave', label: 'Pulse Wave', desc: 'Four waves, each reaching further than the last', pickerGifPath: gifPath('ignition', 'pulse-wave') },
+  { id: 'drip-up', label: 'Drip Up', desc: 'Rises like liquid, with drops in front', pickerGifPath: gifPath('ignition', 'drip-up'), onSaber: 'a plain fade' },
+  { id: 'hyperspace', label: 'Hyperspace', desc: 'A bright point at the hilt, streaks, then a solid blade', pickerGifPath: gifPath('ignition', 'hyperspace') },
+  { id: 'summon', label: 'Summon', desc: 'Scattered points grow until they meet', pickerGifPath: gifPath('ignition', 'summon'), onSaber: 'a plain wipe, like Standard' },
+  { id: 'seismic', label: 'Seismic', desc: 'A thick wave that leaves the blade shaking', pickerGifPath: gifPath('ignition', 'seismic'), onSaber: 'a plain wipe, like Standard' },
+  { id: 'custom-curve', label: 'Custom Curve', desc: 'Grows from the hilt. You draw how fast', pickerGifPath: gifPath('ignition', 'custom-curve') },
   { id: 'gravity',       label: 'Gravity',       desc: 'Falls out when it points down, climbs when it points up', ownCode: true, goodMs: 800 },
   { id: 'fulcrum',       label: 'Fulcrum',       desc: 'Your twist picks where it starts',             ownCode: true, goodMs: 800 },
   { id: 'whip-crack',    label: 'Whip Crack',    desc: 'Slow when still, all at once in a swing',      ownCode: true, goodMs: 700 },
@@ -91,19 +93,19 @@ export const IGNITION_STYLES: ReadonlyArray<TransitionStyle> = [
 ];
 
 export const RETRACTION_STYLES: ReadonlyArray<TransitionStyle> = [
-  { id: 'standard',     label: 'Standard',    desc: 'Linear retraction',               pickerGifPath: gifPath('retraction', 'standard') },
-  { id: 'scroll',       label: 'Scroll',      desc: 'Scrolling retract',               pickerGifPath: gifPath('retraction', 'scroll') },
-  { id: 'fadeout',      label: 'Fade Out',    desc: 'Fading retraction',               pickerGifPath: gifPath('retraction', 'fadeout') },
-  { id: 'center',       label: 'Center In',   desc: 'Retracts to center',              pickerGifPath: gifPath('retraction', 'center') },
-  { id: 'shatter',      label: 'Shatter',     desc: 'Shattering retraction',           pickerGifPath: gifPath('retraction', 'shatter') },
-  { id: 'dissolve',     label: 'Dissolve',    desc: 'Random shuffle turn-off',         pickerGifPath: gifPath('retraction', 'dissolve') },
-  { id: 'flickerOut',   label: 'Flicker Out', desc: 'Tip-to-base flicker band',        pickerGifPath: gifPath('retraction', 'flickerOut') },
-  { id: 'unravel',      label: 'Unravel',     desc: 'Sinusoidal thread unwind',        pickerGifPath: gifPath('retraction', 'unravel') },
-  { id: 'drain',        label: 'Drain',       desc: 'Gravity drain with meniscus',     pickerGifPath: gifPath('retraction', 'drain') },
-  { id: 'implode',      label: 'Implode',     desc: 'Collapsing inward retraction',    pickerGifPath: gifPath('retraction', 'implode') },
-  { id: 'evaporate',    label: 'Evaporate',   desc: 'Fading particle evaporation',     pickerGifPath: gifPath('retraction', 'evaporate') },
-  { id: 'spaghettify',  label: 'Spaghettify', desc: 'Stretching gravitational pull',   pickerGifPath: gifPath('retraction', 'spaghettify') },
-  { id: 'custom-curve', label: 'Custom Curve', desc: 'A wipe at the pace you draw',    pickerGifPath: gifPath('retraction', 'custom-curve') },
+  { id: 'standard', label: 'Standard', desc: 'Shrinks from tip to hilt at an even speed', pickerGifPath: gifPath('retraction', 'standard') },
+  { id: 'scroll', label: 'Scroll', desc: 'The same as Standard', pickerGifPath: gifPath('retraction', 'scroll') },
+  { id: 'fadeout', label: 'Fade Out', desc: 'The whole blade gets dimmer', pickerGifPath: gifPath('retraction', 'fadeout') },
+  { id: 'center', label: 'Center In', desc: 'Shrinks from both ends to the middle', pickerGifPath: gifPath('retraction', 'center') },
+  { id: 'shatter', label: 'Shatter', desc: 'Breaks into pieces that go dark', pickerGifPath: gifPath('retraction', 'shatter'), onSaber: 'a plain fade, like Fade Out' },
+  { id: 'dissolve', label: 'Dissolve', desc: 'Pixels go out in a random order', pickerGifPath: gifPath('retraction', 'dissolve'), onSaber: 'a plain fade, like Fade Out' },
+  { id: 'flickerOut', label: 'Flicker Out', desc: 'Goes out from the tip, flickering like an old lamp', pickerGifPath: gifPath('retraction', 'flickerOut') },
+  { id: 'unravel', label: 'Unravel', desc: 'Unwinds from the tip like a thread', pickerGifPath: gifPath('retraction', 'unravel'), onSaber: 'a plain fade, like Fade Out' },
+  { id: 'drain', label: 'Drain', desc: 'Runs out from hilt to tip', pickerGifPath: gifPath('retraction', 'drain') },
+  { id: 'implode', label: 'Implode', desc: 'Falls in from both ends to one point', pickerGifPath: gifPath('retraction', 'implode'), onSaber: 'the same as Center In' },
+  { id: 'evaporate', label: 'Evaporate', desc: 'Small groups flash white and disappear', pickerGifPath: gifPath('retraction', 'evaporate'), onSaber: 'a plain fade, like Fade Out' },
+  { id: 'spaghettify', label: 'Spaghettify', desc: 'Stretches toward the hilt, as if a black hole pulls it in', pickerGifPath: gifPath('retraction', 'spaghettify'), onSaber: 'a plain fade that snaps off at the end' },
+  { id: 'custom-curve', label: 'Custom Curve', desc: 'Shrinks to the hilt. You draw how fast', pickerGifPath: gifPath('retraction', 'custom-curve') },
   { id: 'last-gasp',     label: 'Last Gasp',     desc: 'Sinks, gasps back up, then goes',              ownCode: true, goodMs: 1200 },
   { id: 'smoulder',      label: 'Smoulder',      desc: 'Burns down to coals that go out one by one',   ownCode: true, goodMs: 1800 },
   { id: 'hourglass',     label: 'Hourglass',     desc: 'Runs out of whichever end is lower',           ownCode: true, goodMs: 1000 },

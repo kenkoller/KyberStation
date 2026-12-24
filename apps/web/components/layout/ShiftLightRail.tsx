@@ -32,7 +32,7 @@ export function ShiftLightRail({
       className="shrink-0 flex items-stretch gap-[2px] px-3 bg-bg-deep/60 border-t border-b border-border-subtle"
       style={{ height: 5 }}
       aria-hidden="true"
-      title={`Shift-light · blade RMS ${(rms * 100).toFixed(0)}%`}
+      title={`How bright the blade is right now: ${(rms * 100).toFixed(0)}%`}
     >
       {Array.from({ length: SHIFT_LED_COUNT }, (_, i) => {
         const bucket = shiftLedColor(i, SHIFT_LED_COUNT, rms);

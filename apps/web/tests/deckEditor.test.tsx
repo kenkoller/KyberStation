@@ -26,7 +26,7 @@ it('opens a card, edits the deck and saves it', async () => {
   await screen.findByDisplayValue('First');
   expect(screen.getByText('Factory style 1')).toBeTruthy();
   expect((screen.getByLabelText('Open First in the editor') as HTMLButtonElement).disabled).toBe(true);
-  expect((screen.getByText('Save deck to card') as HTMLButtonElement).disabled).toBe(true);
+  expect((screen.getByRole('button', { name: 'Save deck to card' }) as HTMLButtonElement).disabled).toBe(true);
 
   fireEvent.click(screen.getByLabelText('Open Second in the editor'));
   expect(useBladeStore.getState().config).toMatchObject({ style: 'fire', baseColor: { r: 255, g: 0, b: 0 } });
@@ -34,8 +34,8 @@ it('opens a card, edits the deck and saves it', async () => {
   fireEvent.click(screen.getByLabelText('Move Second up'));
   fireEvent.change(screen.getByLabelText('Name of preset 1'), { target: { value: 'Flame' } });
   fireEvent.change(screen.getByLabelText('Sound font of preset 1'), { target: { value: 'Maul' } });
-  fireEvent.click(screen.getByText('Add design as a new preset'));
-  fireEvent.click(screen.getByText('Save deck to card'));
+  fireEvent.click(screen.getByText('Add it as a new preset'));
+  fireEvent.click(screen.getByRole('button', { name: 'Save deck to card' }));
 
   await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Saved 3 presets'));
   const saved = new TextDecoder().decode(card.files.get('presets.ini'));

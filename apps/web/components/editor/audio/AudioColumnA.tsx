@@ -303,13 +303,13 @@ export function AudioColumnA(): JSX.Element {
                 <div className="flex items-center gap-2 text-ui-xs text-text-muted">
                   <span className="tabular-nums">{fileCount} files</span>
                   {row.kind === 'library' && row.entry.hasSmoothSwing && (
-                    <span title="Has SmoothSwing audio pairs">SS</span>
+                    <span title="Its swings follow the speed of your swing (SmoothSwing)">smooth swings</span>
                   )}
                   {pair.tag !== 'neutral' && (
                     <span
                       className="text-ui-xs uppercase tracking-wider font-mono"
                       style={{ color: pair.color }}
-                      title={`Pairing score ${Math.round(score * 100)}%`}
+                      title="A guess from the font’s name and your blade’s color and style"
                     >
                       {pair.label}
                     </span>

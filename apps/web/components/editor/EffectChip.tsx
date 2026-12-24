@@ -13,7 +13,7 @@
 // the engine.
 
 import { useActiveEffectsStore } from '@/stores/activeEffectsStore';
-import { SUSTAINED_EFFECT_IDS } from '@/lib/keyboardShortcuts';
+import { effectHint, SUSTAINED_EFFECT_IDS } from '@/lib/keyboardShortcuts';
 
 export interface EffectChipProps {
   type: string;
@@ -46,8 +46,8 @@ export function EffectChip({
   );
 
   const activeTitle = isSustained && isActive
-    ? `Release ${label} (press ${hotkey} or click)`
-    : `${label} effect (${hotkey})`;
+    ? `End ${label}. Key: ${hotkey}`
+    : effectHint(type);
 
   return (
     <button

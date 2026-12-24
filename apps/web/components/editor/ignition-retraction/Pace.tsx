@@ -68,7 +68,8 @@ export function Pace({ direction }: { direction: IgnitionRetractionTab }) {
       <h4 className="text-ui-sm font-semibold text-text-primary">Pace</h4>
       {paced.length > 0 && (
         <>
-          <Pick label={drawn ? `For ${paced.map(nameOf).join(' and ')}` : 'How it starts'} value={value} options={options}
+          <Pick label={drawn ? `For ${paced.map(nameOf).join(' and ')}` : 'How it starts'}
+            help="How the light gets going within the time you set. The line below shows it." value={value} options={options}
             onPick={(id) => id !== OLDER && updateConfig({ [easingKey]: { type: 'preset', name: id } })} />
           <Plot pace={shown} how={how} />
         </>
@@ -77,7 +78,7 @@ export function Pace({ direction }: { direction: IgnitionRetractionTab }) {
         <>
           <p className="text-ui-sm text-text-secondary">Custom Curve is a wipe at the pace you draw. Two handles bend the line, one at the start and one at the end.</p>
           {HANDLES.map((label, i) => (
-            <Slide key={label} label={label} value={Math.round(curve[i]! * 100)}
+            <Slide key={label} label={label} help={null} value={Math.round(curve[i]! * 100)}
               onChange={(v) => updateConfig({ [curveKey]: curve.map((x, k) => (k === i ? v / 100 : x)) as CurvePoints })} />
           ))}
           <Plot pace={paceOf(design, direction, CUSTOM_CURVE)} curve={curve} how={how} />

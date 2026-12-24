@@ -1,30 +1,43 @@
 'use client';
 import { useId, type ReactNode } from 'react';
 import type { RGB } from '@kyberstation/engine';
+import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { ScrubField } from '@/components/shared/ScrubField';
 import { fromHex, toHex } from '@/lib/simple/design';
 import { BLADE_STYLES } from '../blade-style/styleCatalog';
 
 const FIELD = 'min-h-[28px] flex-1 min-w-0 px-2 py-1 rounded text-ui-sm bg-bg-deep border border-border-subtle text-text-primary';
 
-export function Line({ label, children }: { label: string; children: (id: string) => ReactNode }) {
+const LABEL = 'w-32 sm:w-36 text-ui-sm text-text-secondary';
+
+/**
+ * What a setting does on the blade, shown behind a "?". Null when its name
+ * says it all; every caller has to decide.
+ */
+type Help = string | null;
+
+export function Line({ label, help, children }: { label: string; help: Help; children: (id: string) => ReactNode }) {
   const id = useId();
   return (
     <div className="flex items-center gap-3">
-      <label htmlFor={id} className="w-28 shrink-0 text-ui-sm text-text-secondary">{label}</label>
+      <span className={`flex shrink-0 items-center gap-1.5 ${LABEL}`}>
+        <label htmlFor={id}>{label}</label>
+        {help && <HelpTooltip about={label} text={help} />}
+      </span>
       {children(id)}
     </div>
   );
 }
 
-export function Pick<T extends string>({ label, value, options, onPick }: {
+export function Pick<T extends string>({ label, help, value, options, onPick }: {
   label: string;
+  help: Help;
   value: T;
   options: ReadonlyArray<{ id: T; label: string }>;
   onPick: (id: T) => void;
 }) {
   return (
-    <Line label={label}>
+    <Line label={label} help={help}>
       {(id) => (
         <select id={id} value={value} onChange={(e) => onPick(e.target.value as T)} className={FIELD}>
           {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
@@ -35,12 +48,12 @@ export function Pick<T extends string>({ label, value, options, onPick }: {
 }
 
 export function PickStyle({ value, onPick }: { value: string; onPick: (id: string) => void }) {
-  return <Pick label="Style" value={value} options={BLADE_STYLES} onPick={onPick} />;
+  return <Pick label="Style" help={null} value={value} options={BLADE_STYLES} onPick={onPick} />;
 }
 
 export function PickColor({ value, onPick }: { value: RGB; onPick: (color: RGB) => void }) {
   return (
-    <Line label="Color">
+    <Line label="Color" help={null}>
       {(id) => (
         <input id={id} type="color" value={toHex(value)} onChange={(e) => onPick(fromHex(e.target.value))}
           className="w-12 h-7 rounded cursor-pointer border border-border-subtle bg-transparent" />
@@ -49,12 +62,12 @@ export function PickColor({ value, onPick }: { value: RGB; onPick: (color: RGB) 
   );
 }
 
-export function Slide({ label, value, min = 0, max = 100, step = 1, unit = '%', onChange }: {
-  label: string; value: number; min?: number; max?: number; step?: number; unit?: string; onChange: (v: number) => void;
+export function Slide({ label, help, value, min = 0, max = 100, step = 1, unit = '%', onChange }: {
+  label: string; help: Help; value: number; min?: number; max?: number; step?: number; unit?: string; onChange: (v: number) => void;
 }) {
   return (
-    <ScrubField label={label} ariaLabel={label} value={value} min={min} max={max} step={step} unit={unit} onChange={onChange}
-      labelClassName="w-28 text-ui-sm text-text-secondary" readoutClassName="w-20 text-right" />
+    <ScrubField label={label} ariaLabel={label} help={help ?? undefined} value={value} min={min} max={max} step={step} unit={unit} onChange={onChange}
+      labelClassName={LABEL} readoutClassName="w-20 text-right" />
   );
 }
 

@@ -307,7 +307,7 @@ export function TimelinePanel() {
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
           Effect Sequencer
-          <HelpTooltip text="Play a fight on the preview: place clashes, blasts and lockups in time and press Play. Click the track to add an event, drag to move it, and pull its right edge to hold it longer." />
+          <HelpTooltip about="Effect Sequencer" text="Play a fight on the preview: place clashes, blasts and lockups in time and press Play. Click the track to add an event, drag to move it, and pull its right edge to hold it longer." />
         </h3>
         <div className="flex items-center gap-2">
           {/* View toggle: Timeline / Cue List (ETC Eos register per UX North Star §4) */}
@@ -405,8 +405,8 @@ export function TimelinePanel() {
               ? 'bg-accent-dim border-accent-border text-accent'
               : 'bg-bg-deep border-border-subtle text-text-muted hover:text-text-secondary'
           }`}
-          title="Toggle loop"
-          aria-label={loop ? 'Disable loop' : 'Enable loop'}
+          title="Start again when it ends"
+          aria-label={loop ? 'Stop starting again' : 'Start again when it ends'}
           aria-pressed={loop}
         >
           <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -604,7 +604,7 @@ export function TimelinePanel() {
                         removeEvent(evt.id);
                         if (selectedId === evt.id) setSelectedId(null);
                       }}
-                      title="Remove event"
+                      title="Remove this effect"
                       aria-label={`Remove ${EVENT_LABELS[evt.type]} event`}
                     >
                       <svg width="6" height="6" viewBox="0 0 6 6" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -734,10 +734,10 @@ export function TimelinePanel() {
             <div className="grid grid-cols-1 desktop:grid-cols-2 gap-3">
               {/* Duration */}
               <div>
-                <label htmlFor={`event-duration-${evt.id}`} className="text-ui-xs text-text-muted uppercase tracking-wider mb-1 flex items-center gap-1">
-                  Duration
-                  <HelpTooltip text="How long lockup, lightning, drag and melt are held. The other events run by themselves, for as long as the design says." position="bottom" />
-                </label>
+                <div className="text-ui-xs text-text-muted uppercase tracking-wider mb-1 flex items-center gap-1">
+                  <label htmlFor={`event-duration-${evt.id}`}>Duration</label>
+                  <HelpTooltip about="Duration" text="How long lockup, lightning, drag and melt are held. The other events run by themselves, for as long as the design says." position="bottom" />
+                </div>
                 <div className="flex items-center gap-1">
                   <input
                     id={`event-duration-${evt.id}`}
@@ -757,10 +757,10 @@ export function TimelinePanel() {
               {/* How hard a clash hits. The other effects have no strength. */}
               {evt.type === 'clash' && (
               <div>
-                <label htmlFor={`event-intensity-${evt.id}`} className="text-ui-xs text-text-muted mb-1 flex items-center gap-1">
-                  How hard it hits
-                  <HelpTooltip text="From a tap to a full blow. Styles and reactions that follow the strength of a clash answer to it." proffie="ClashImpactF<>" position="bottom" />
-                </label>
+                <div className="text-ui-xs text-text-muted mb-1 flex items-center gap-1">
+                  <label htmlFor={`event-intensity-${evt.id}`}>How hard it hits</label>
+                  <HelpTooltip about="How hard it hits" text="From a tap to a full blow. Styles and reactions that follow the strength of a clash answer to it." proffie="ClashImpactF<>" position="bottom" />
+                </div>
                 <div className="flex items-center gap-1.5">
                   <input
                     id={`event-intensity-${evt.id}`}
