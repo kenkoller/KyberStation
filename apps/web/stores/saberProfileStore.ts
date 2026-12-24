@@ -12,6 +12,7 @@ import { useOwnHiltStore } from './ownHiltStore';
 import { activeCard } from '@/lib/activeCard';
 import { parseBladeLeds } from '@/lib/bladeLeds';
 import { boardLabel, chassisBoard } from '@/lib/boardMatch';
+import { showBoardOf } from '@/lib/saberBoard';
 import { parseVolume } from '@/lib/saberVolume';
 import { parseTapThreshold } from '@/lib/tapSensitivity';
 import { toast } from '@/lib/toastManager';
@@ -356,7 +357,7 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
     return profile;
   },
 
-  deleteProfile: (id) =>
+  deleteProfile: (id) => {
     set((state) => {
       const profiles = state.profiles.filter((p) => p.id !== id);
       const activeProfileId = state.activeProfileId === id
@@ -364,13 +365,17 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
         : state.activeProfileId;
       saveToStorage(profiles, activeProfileId);
       return { profiles, activeProfileId };
-    }),
+    });
+    showBoardOf(get().getActiveProfile() ?? undefined);
+  },
 
-  switchProfile: (id) =>
+  switchProfile: (id) => {
     set((state) => {
       saveToStorage(state.profiles, id);
       return { activeProfileId: id };
-    }),
+    });
+    showBoardOf(get().getActiveProfile() ?? undefined);
+  },
 
   updateProfile: (id, updates) =>
     set((state) => {

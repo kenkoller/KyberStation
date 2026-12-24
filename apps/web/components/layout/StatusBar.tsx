@@ -9,6 +9,7 @@ import type { StatusVariant } from '@/components/shared/StatusSignal';
 import { BoardPicker } from '@/components/shared/BoardPicker';
 import { FitsYourSaber } from '@/components/shared/FitsYourSaber';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
+import { pickBoard } from '@/lib/changeSaber';
 import { BOARD_MAX_MA } from '@/lib/powerDraw';
 import { useSaberPower } from '@/hooks/useSaberPower';
 import { useStorageBudget } from '@/lib/storageBudget';
@@ -166,7 +167,7 @@ export type StatusBarMode = 'default' | 'scroll';
  * board; everything else shows up only when there is something to report.
  */
 export function StatusBar({ mode = 'default' }: { mode?: StatusBarMode } = {}) {
-  const { boardId, setBoardId } = useBoardProfile();
+  const { boardId } = useBoardProfile();
   const status = useWebusbStore((s) => s.status);
   const conn = getConnectionDisplay(status, useWebusbStore((s) => s.deviceName));
   const { tier, usageFraction } = useStorageBudget();
@@ -193,7 +194,7 @@ export function StatusBar({ mode = 'default' }: { mode?: StatusBarMode } = {}) {
         </StatusNote>
       )}
       <div className="ml-auto shrink-0" data-statusbar-board>
-        <BoardPicker variant="inline" selectedBoardId={boardId} onSelect={setBoardId} />
+        <BoardPicker variant="inline" selectedBoardId={boardId} onSelect={pickBoard} />
       </div>
     </div>
   );

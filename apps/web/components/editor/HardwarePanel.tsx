@@ -19,7 +19,7 @@ import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { oldBattery } from '@/lib/batteryTypes';
 import { stripTypeOf, type BladeChoice } from '@/lib/bladeCatalogue';
 import { exportedBladeLeds, parseBladeLeds, usualBladeLeds } from '@/lib/bladeLeds';
-import { changeSaber } from '@/lib/changeSaber';
+import { changeSaber, pickBoard } from '@/lib/changeSaber';
 import { getStripCount } from '@/lib/powerDraw';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
@@ -76,7 +76,7 @@ export function HardwarePanel(): JSX.Element {
   const ledCount = useBladeStore((s) => s.config.ledCount);
   const stripType = useBladeStore((s) => s.config.stripType);
   const updateConfig = useBladeStore((s) => s.updateConfig);
-  const { boardId, setBoardId } = useBoardProfile();
+  const { boardId } = useBoardProfile();
   const saber = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
 
   const pickBlade = ({ blade, leds, look }: BladeChoice) => {
@@ -95,7 +95,7 @@ export function HardwarePanel(): JSX.Element {
       <FitsYourSaber />
 
       <Part title="Board" testId="hw-section-config" help="The board inside your saber. It decides which files you can make for it.">
-        <BoardPicker selectedBoardId={boardId} onSelect={(id) => setBoardId(id)} variant="inline" />
+        <BoardPicker selectedBoardId={boardId} onSelect={pickBoard} variant="inline" />
         <BoardClashNote className="mt-2" />
       </Part>
 

@@ -1,8 +1,6 @@
-import { readStoredBoardId } from '@/hooks/useBoardProfile';
+import { readStoredBoardId, writeStoredBoardId } from '@/hooks/useBoardProfile';
+import { BOARD_NAMES, boardIdFor } from '@/lib/saberBoard';
 import { useSaberProfileStore, type SaberProfile } from '@/stores/saberProfileStore';
-
-/** What a board in the board picker is called in a saved saber. */
-const BOARD_NAMES: Readonly<Record<string, string>> = { 'proffie-v2.2': 'Proffie V2', xenopixel: 'Xenopixel V3', cfx: 'CFX' };
 
 export type SaberParts = Partial<Pick<SaberProfile, 'blade' | 'bladeLeds' | 'layout' | 'crystal' | 'battery'>>;
 
@@ -16,4 +14,13 @@ export function changeSaber(parts: SaberParts): SaberProfile {
   }
   store.updateProfile(saber.id, parts);
   return useSaberProfileStore.getState().getActiveProfile()!;
+}
+
+/** A choice in the board picker. The saber in use remembers it. */
+export function pickBoard(id: string): void {
+  writeStoredBoardId(id);
+  const { getActiveProfile, updateProfile } = useSaberProfileStore.getState();
+  const saber = getActiveProfile();
+  // "Proffie Clone" says more than the picker's V3 does.
+  if (saber && BOARD_NAMES[id] && boardIdFor(saber.boardType) !== id) updateProfile(saber.id, { boardType: BOARD_NAMES[id] });
 }
