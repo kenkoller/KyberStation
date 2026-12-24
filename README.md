@@ -2,7 +2,7 @@
 
 ### 🪐 [**Open KyberStation →**](https://kenkoller.github.io/KyberStation/)
 
-**No install.** Made for Chrome, Edge and Brave on a computer; phones and tablets get a smaller editor. Nobody has checked it in Safari or Firefox yet.
+**No install.** Made for Chrome, Edge and Brave on a computer; phones and tablets get a smaller editor. We last looked at it in Safari and Firefox in April 2026.
 
 [![CI](https://github.com/kenkoller/KyberStation/actions/workflows/ci.yml/badge.svg)](https://github.com/kenkoller/KyberStation/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -16,8 +16,6 @@
 
 **Free · browser-based · MIT licensed · no accounts · no backend · hobby project · beta**
 
-> **57** blade styles · **8** effects with **53** looks (swings have their own) · **32** ignitions · **23** retractions · **534** presets
-
 Design a blade, watch it move, and take it to your saber:
 
 - **Proffieboard, with new firmware:** a `config.h` for ProffieOS 7.x. Confirmed on an 89sabers V3.9 and an 89sabers V3.9-BT, one board of each (2026-12-23). A plain Proffieboard V3 or V2 should work, and the files compile for both, but nobody has tried one yet.
@@ -29,7 +27,7 @@ The [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and 
 
 > Think "DAW for lightsabers", if GarageBand let you design blade animations instead of music tracks.
 
-> **Still a beta.** KyberStation is a **design tool first**: visual editor + simulator + ProffieOS code generator. To flash a generated config to a real Proffieboard, use the documented `dfu-util` workflow in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md). The in-browser WebUSB FlashPanel is experimental; see the Flash section below.
+> **Still a beta.** KyberStation is a **design tool first**: visual editor + simulator + ProffieOS code generator. To flash a generated config to a real Proffieboard, use the documented `dfu-util` workflow in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md). You can also install from the browser; the Flash section below says what we have tried.
 
 **Docs:** [Your first blade](https://kenkoller.github.io/KyberStation/docs/first-blade) · [Put it on your saber](https://kenkoller.github.io/KyberStation/docs/on-your-saber) · [Go further](https://kenkoller.github.io/KyberStation/docs/advanced) · [Reference](https://kenkoller.github.io/KyberStation/docs) · [Routing](docs/user-guide/README.md) · [Flash Guide](docs/FLASH_GUIDE.md) · [Hardware compatibility](docs/HARDWARE_COMPATIBILITY.md) · [Changelog](CHANGELOG.md)
 
@@ -37,9 +35,9 @@ The [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and 
 
 ### Blade Engine
 
-- **57 blade styles**. Twenty-four react to how you hold, swing and hit: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat, Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon's Breath, Ghost, Light Painter, Two Spells, Fuel Gauge, Combo and Echo (the last four haven't been tried on a saber yet). The rest: Stable, Unstable, Fire, Pulse, Rotoscope, Gradient, Photon, Plasma, Crystal Shatter, Aurora, Cinder, Prism, Painted, Image Scroll, Gravity, Data Stream, Ember, Automata, Helix, Candle, Shatter, Neutron, Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage, Darksaber, Sith Flicker, Blade Charge, Tempo Lock
-- **53 looks for effects and swings**. Clash, Blast, Stab, Force, Lockup, Drag, Melt, Lightning and swings each have a plain version and a choice of others: a clash that cracks the blade and heals, a blast that bounces between hilt and tip, a lockup that builds heat and vents it, a swing that leaves an afterimage (none tried on a saber yet)
-- **32 ignitions + 23 retractions** at seven paces or one you draw, as long as your font's sound if you like, or built from your own steps on a timeline (the newer ones haven't been tried on a saber yet)
+- **Blade styles**. Twenty-four react to how you hold, swing and hit: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat, Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon's Breath, Ghost, Light Painter, Two Spells, Fuel Gauge, Combo and Echo (the last four haven't been tried on a saber yet). The rest: Stable, Unstable, Fire, Pulse, Rotoscope, Gradient, Photon, Plasma, Crystal Shatter, Aurora, Cinder, Prism, Painted, Image Scroll, Gravity, Data Stream, Ember, Automata, Helix, Candle, Shatter, Neutron, Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage, Darksaber, Sith Flicker, Blade Charge, Tempo Lock
+- **Looks for effects and swings**. Clash, Blast, Stab, Force, Lockup, Drag, Melt, Lightning and swings each have a plain version and a choice of others: a clash that cracks the blade and heals, a blast that bounces between hilt and tip, a lockup that builds heat and vents it, a swing that leaves an afterimage (none tried on a saber yet)
+- **Ignitions and retractions** at seven paces or one you draw, as long as your font's sound if you like, or built from your own steps on a timeline (the newer ones haven't been tried on a saber yet)
 - Multi-directional layer compositing with per-segment effect scoping
 - Headless engine, zero DOM dependencies, runs in the browser and in tests
 
@@ -50,11 +48,11 @@ The [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and 
 - **Click-to-trigger** every effect the saber has from the action bar or the keyboard (`C`, `L`, `B`, `S` and more), each with a choice of looks
 - **Sustained effects** (Lockup, Drag, Melt) hold while the trigger is held, the visualizer shows the live held state
 - **Spatial placement**, blast position + radius, lockup pivot point, drag tail length all configurable
-- **Live routing**, let any of 18 sources (swing, tilt, twist, sound, battery, time, clash, lockup, ignition, retraction, blaster and lightning blocks, twist flick, stab and more) move 24 sliders and the base color on the saber itself: click, drag, or write a formula
+- **Live routing**, let many sources (swing, tilt, twist, sound, battery, time, clash, lockup, ignition, retraction, blaster and lightning blocks, twist flick, stab and more) move the sliders and the base color on the saber itself: click, drag, or write a formula
 
 ### Build your own (Advanced)
 
-New in the next release. It is compiled for a real board and compared with ProffieOS's own rendering, but none of it has been tried on a saber yet. The same goes for live routing above.
+New in 0.24. It is compiled for a real board and compared with ProffieOS's own rendering, but none of it has been tried on a saber yet. The same goes for live routing above.
 
 - **Layers**, stack colors and other styles on the blade, still or moving with tilt, sound or swings
 - **Reactions**, plain sentences such as "when it points down, turn red" or "when I hold still, fill up"
@@ -97,24 +95,21 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 
 **Help us improve hardware coverage.** If you flash your saber and hit anything unexpected, please file a [hardware report](https://github.com/kenkoller/KyberStation/issues/new?template=hardware_report.md) with your saber vendor, board variant, OS, and what happened.
 
-### Blade Topologies (8 configurations)
+### Blade Topologies
 - Single, Staff, Crossguard, Triple, Quad-Star, Inquisitor Ring, Split Blade, Accent LEDs
 - Per-segment effect scoping, ring rotation, configurable blade lengths (20"–40")
 
 ### Sound System
 - Sound font parser and Web Audio playback engine
 - SmoothSwing simulation, with the formulas ProffieOS uses
-- **13 stackable audio filters**, LP/HP/BP, distortion, reverb, delay, tremolo, chorus, flanger, phaser, bitcrusher, pitch shift, compressor
+- **Stackable audio filters**, LP/HP/BP, distortion, reverb, delay, tremolo, chorus, flanger, phaser, bitcrusher, pitch shift, compressor
 - Dynamic filter parameters driven by swing speed, blade angle, twist, LFO, or noise
-- 6 built-in filter chain presets
+- Ready-made filter chains to start from
 
-### User Presets & Collections
-- One-click **Save Preset** from the action bar, snapshots the current config to your local library with auto-named entries
-- "My Presets" sidebar section in the gallery with click-to-load, delete, and color swatches
-- Save any blade configuration as a reusable preset in your personal library
-- Tag, search, sort, duplicate, and organize presets
-- Export/import preset collections as `.kyberstation-collection.json` bundles
-- Thumbnail auto-capture from the blade canvas (engine-rendered MiniSaber preview)
+### My blades
+- **Save** keeps the open blade in your browser, and saving again updates it
+- **My blades** is the first shelf of the gallery: open one, delete one, or mark blades from the library with a heart
+- Export all your blades as one file and import them again, in another browser too
 
 ### Font Library
 - Directory picker scans your local sound font collection (Chromium browsers)
@@ -126,8 +121,8 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 - **Inline rename + private workbench notes + description** per profile, keep build journals or vendor notes attached to a saber without exposing them in the generated config
 - **Click-to-rename card presets** in the queue, quick relabel without opening a modal
 - One-click **Add to saber** at the bottom of the editor puts the open design on the list of presets for your saber
-- Card Preset Composer, add from Gallery, My Presets, or current editor state
-- 4 built-in starter templates (OT Essentials, Prequel Collection, Dark Side Pack, Dueling Minimalist)
+- Card Preset Composer, add from the gallery, your saved blades, or the open design
+- Starter templates (OT Essentials, Prequel Collection, Dark Side Pack, Dueling Minimalist)
 - Storage budget estimation per preset entry with real font sizes when library connected
 - SD Card Writer, generate a ZIP with config.h and font directories, ready to extract
 
@@ -135,9 +130,10 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 
 <img src="apps/web/public/marketing/color-cycle.gif" alt="A blade cycling through eight canonical saber colors" width="600" />
 
-- **534 presets** across canon, Legends, kinetic-style cuts, and pop-culture sources (LOTR, Marvel, DC, Zelda, mythology, anime, gaming, kids' cartoons, Power Rangers, mascots)
-- **Grid view as default** with view toggle, color/style/era filter rail, click-to-open detail modal showing full config + load/share actions
-- Filter to canon, Legends, other worlds or original ideas
+- **Ready-made blades** from canon, Legends and our own ideas, and from other worlds (LOTR, Marvel, DC, Zelda, mythology, anime, gaming, kids' cartoons, Power Rangers, mascots)
+- **One page**: search and filters at the top, featured blades, and the whole library below. Pick a filter and it shows the matches
+- **Try before you open it**: every blade has buttons to ignite it, retract it, and set off the effects it reacts to
+- A list view for those who prefer it
 - Surprise Me randomizer pulls from the full ignition + retraction + modulation catalogs
 
 ### Sharing
@@ -158,13 +154,13 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 - **Use as hilt** on a phone: the screen is the blade, and it follows your swings (not tried on a real phone yet)
 
 ### Marketing Pages
-- **`/features`**, long-form ledger of 10 feature pillars with deep-link anchors and inline ProffieOS code peeks
-- **`/showcase`**, curated 20-saber tour grouped JEDI / SITH / STYLE / CROSS, click-through to editor via Kyber Code
+- **`/features`**, what it does, with deep-link anchors and inline ProffieOS code peeks
+- **`/showcase`**, a picked tour grouped JEDI / SITH / STYLE / CROSS, click-through to editor via Kyber Code
 - **`/changelog`**, auto-rendered from `CHANGELOG.md` with per-release anchors
-- **`/faq`**, 13 entries answered in the humble hobby-project tone, native `<details>`/`<summary>`
+- **`/faq`**, common questions and answers
 
 ### Looking closer
-- Ten graphs next to the blade: LED pixels, color channels, power draw, hue, saturation, effects, swing, transition, sound and storage
+- Graphs next to the blade: LED pixels, color channels, power draw, hue, saturation, effects, swing, transition, sound and storage
 - Per-pixel debug overlay: hover for RGB/hex/HSL/mA/SW color name, click to pin info cards, range selection
 
 ### Fullscreen Preview
@@ -176,7 +172,7 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 - Three performance levels for slower computers
 - Aurebesh mode: Off, Labels, Full (toggle all UI text to Star Wars script)
 - UI sounds: Star Wars-style beep/chirp feedback with Web Audio synthesis (default off)
-- 30 scene themes (9 base + 21 extended) with material, corner, border, and ambient properties
+- Scene themes with material, corner, border, and ambient properties
 - Global pause toggle freezes all animations app-wide
 - Undo/redo with 50-entry history and human-readable labels
 
@@ -211,10 +207,9 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser. You'll
-land on the identity page, click **Open Editor** to start building, **Launch
-Wizard** for a guided 4-step setup, or **Browse Gallery** to jump straight
-to curated presets.
+Open [http://localhost:3000](http://localhost:3000) in your browser. On
+the home page, click **Open Editor** to start building, **Launch Wizard** for a
+guided setup in four steps, or **Browse Gallery** to look at ready-made blades.
 
 ## Development
 
@@ -240,15 +235,15 @@ kyberstation/
 │   ├── stores/                 # Zustand stores (blade, ui, layout, history, presets, audio, …)
 │   └── lib/                    # Config I/O, Kyber Code encoding, SD-card export, WebUSB flash
 ├── packages/engine/            # Headless blade simulation engine
-│   ├── styles/                 # 57 style implementations
-│   ├── effects/                # 22 effect types
-│   ├── ignition/               # 32 ignitions + 23 retractions
+│   ├── styles/                 # Style implementations
+│   ├── effects/                # Effect types
+│   ├── ignition/               # Ignitions and retractions
 │   ├── modulation/             # Modulation routing (modulators, bindings, sampler)
 │   ├── templateEval/           # Bridge to the ProffieOS template interpreter
 │   └── motion/                 # Motion simulation
 ├── packages/template-eval/     # ProffieOS C++ template parser + per-LED interpreter
 ├── packages/codegen/           # AST-based ProffieOS C++ generator, runtime presets.ini + Xenopixel emitters
-├── packages/presets/           # Character preset library (534 presets, all eras)
+├── packages/presets/           # Character preset library, all eras
 ├── packages/sound/             # Sound font parser, player, filter chain
 ├── packages/boards/            # Board data (Xenopixel tables; the profiles are not shown in the app)
 ├── packages/hardware-profiles/ # Vendor chassis profiles (pin maps, blade topology, prop defines)

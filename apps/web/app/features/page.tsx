@@ -90,7 +90,7 @@ const PILLARS: Pillar[] = [
     intro:
       'Every style exports as real ProffieOS code, a few as close matches. Put layers over it and effects on top.',
     bullets: [
-      'Stable, Unstable, Fire, Plasma, Photon, Pulse, Gradient, Rotoscope',
+      'Stable, Unstable, Fire, Plasma Storm, Photon Blade, Pulse, Gradient, Rotoscope',
       'Crystal Shatter, Aurora, Cinder, Prism, Gravity, Data Stream, Ember',
       'React to how you move: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat',
       'Also Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon\'s Breath, Ghost, Light Painter. We designed these on a real saber',
@@ -115,14 +115,14 @@ const PILLARS: Pillar[] = [
     icon: 'presets',
     title: 'Ready-made Blades',
     intro:
-      'Well-known Star Wars sabers, sabers from other worlds, and our own ideas. Click any card to open it in the editor and make it yours.',
+      'Well-known Star Wars sabers, sabers from other worlds, and our own ideas. Try one in the gallery, then open it in the editor and make it yours.',
     bullets: [
       'From Star Wars: the films, the series, and Legends',
       'From other worlds: LOTR, Marvel, DC, Zelda, Final Fantasy, Halo, Harry Potter, anime, myths',
       'Our own ideas, many of them about how you move the saber',
       'Most have only been seen on a screen so far',
       'Before you export, the editor tells you what your saber will get',
-      'Filter by era, faction, color family, or continuity',
+      'Search by name or character, or filter by era, side, color, style and source',
     ],
   },
   {
@@ -145,8 +145,8 @@ const PILLARS: Pillar[] = [
     intro:
       `${COUNTS.ignitions} ways to turn the blade on and ${COUNTS.retractions} to turn it off, freely mixed. See each one move before you pick it.`,
     bullets: [
-      'Ignitions: Standard, Scroll, Spark, Center, Wipe, Stutter, Glitch, Crackle, Fracture, Flash Fill, Pulse Wave, Drip Up, and more',
-      'Retractions: Dissolve, Flicker Out, Unravel, Drain, Implode, Fade, and more',
+      'Ignitions: Standard, Scroll, Spark, Center Out, Wipe, Stutter, Glitch, Crackle, Fracture, Flash Fill, Pulse Wave, Drip Up, and more',
+      'Retractions: Dissolve, Flicker Out, Unravel, Drain, Implode, Fade Out, and more',
       'Set how long each one takes, or build your own from steps',
       'The newer ones, and the ones you build, have not been tried on a saber yet',
     ],
