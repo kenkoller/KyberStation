@@ -77,13 +77,16 @@ class Drafter {
   private bottom = 0;
   /** Worth drawing what is about a unit in size. */
   private fine: boolean;
+  /** So small that every line would only add noise. */
+  private tiny: boolean;
   /** The thinnest line that still shows. */
   private hair: number;
   private wide: number;
 
   constructor(private design: HiltDesign, private hilt: ComposedHilt, private px: number, private accent?: string) {
     this.fine = px >= 0.6;
-    this.hair = Math.max(0.6, 0.75 / px);
+    this.tiny = px < 0.34;
+    this.hair = Math.min(2.2, Math.max(0.6, 0.75 / px));
     this.wide = hilt.widthFactor;
   }
 
@@ -178,7 +181,10 @@ class Drafter {
     if (fine && s.h > 3 && this.marked.get(fill) === 'worn') this.wear(s.h, y, Math.min(r, r2), p.y + y);
 
     const step = last ? last.r - r : 0;
-    if (last && step > 0.3) {
+    if (this.tiny) {
+      // The outline and the metals tell a hilt this small apart.
+      if (last && last.part !== p) out.tone('seam', band(Math.min(r, last.r), y, hair));
+    } else if (last && step > 0.3) {
       out.over.push({ d: band(r, y, Math.min(s.h, 1.4 + step * 1.3, 8)), fill: this.overlay('under') });
       if (y > 0) out.tone('seam', band(last.r, y - hair * 0.7, hair * 0.7));
     } else if (last && step < -0.3) {
@@ -350,6 +356,7 @@ class Drafter {
   // ─── Fittings ───
 
   private fitting(f: Fitting, p: PartPlacement, y: number) {
+    if (this.tiny && (f.kind === 'loop' || f.kind === 'knob')) return;
     const out = this.now;
     const r = this.radiusAt(p, f.at);
     switch (f.kind) {

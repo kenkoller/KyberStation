@@ -76,6 +76,16 @@ describe('hilts', () => {
   });
 });
 
+it('leaves out what only adds noise on a card', () => {
+  // On the gallery's cards a hilt is about 45 pixels long, and its edges turned into a row of beads.
+  const graflex = allAssemblies().find((a) => a.id === 'graflex')!;
+  const layers = (size: number) => drawHilt(graflex, size)!.groups.flatMap((g) => g.layers);
+  const hasGlint = (size: number) => layers(size).some((l) => l.fill === '@glint');
+  const loops = (size: number) => layers(size).filter((l) => l.line).length;
+  expect([hasGlint(45), loops(45)]).toEqual([false, 0]);
+  expect([hasGlint(160), loops(160)]).toEqual([true, 2]);
+});
+
 it('offers finishes and colors with names', () => {
   for (const list of [FINISHES, ACCENTS, WRAPS]) {
     expect(new Set(list.map((x) => x.label)).size).toBe(list.length);
