@@ -115,7 +115,7 @@ function PixelTooltip({ pixel, x, y, containerH }: TooltipProps) {
           style={{ backgroundColor: `rgb(${r},${g},${b})` }}
           aria-hidden="true"
         />
-        <span className="text-[10px] font-mono font-semibold text-accent tracking-widest">
+        <span className="text-ui-xs font-mono font-semibold text-accent tracking-widest">
           #{pixel.index.toString().padStart(3, '0')}
         </span>
         <span className="ml-auto text-ui-xs font-mono text-text-muted truncate">{hex}</span>
@@ -204,10 +204,10 @@ function PinnedCard({ pixel, anchorPct, vertical, onUnpin }: PinnedCardProps) {
         <span className="ml-auto text-text-muted">{hex}</span>
         <button
           onClick={() => onUnpin(pixel.index)}
-          aria-label={`Unpin pixel ${pixel.index}`}
+          aria-label={`Let go of this LED ${pixel.index}`}
           className="flex-shrink-0 w-4 h-4 flex items-center justify-center rounded hover:bg-white/10 text-text-muted hover:text-red-400 transition-colors ml-0.5"
         >
-          <span aria-hidden="true" className="text-[10px] leading-none">&times;</span>
+          <span aria-hidden="true" className="text-ui-xs leading-none">&times;</span>
         </button>
       </div>
 
@@ -539,7 +539,7 @@ export function PixelDebugOverlay({
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      aria-label="Pixel debug overlay — hover to inspect, click to pin"
+      aria-label="Single LEDs: point at one to see its color, click to keep it"
       role="region"
     >
       {/* ── Hover highlight line ────────────────────────────────────────── */}

@@ -6,7 +6,7 @@ import { lerpColor } from '../LEDArray.js';
 export class CinderStyle extends BaseStyle {
   readonly id = 'cinder';
   readonly name = 'Cinder';
-  readonly description = 'Smoldering ember effect — dark blade with glowing hot spots.';
+  readonly description = 'Smoldering embers: a dark blade with glowing hot spots.';
 
   getColor(position: number, timeMs: number, context: StyleContext): RGB {
     const base = context.config.baseColor;

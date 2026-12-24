@@ -13,11 +13,11 @@ import { LandingFooter } from '@/components/landing/LandingFooter';
 const OG_IMAGE = `${siteConfig.url}${siteConfig.ogImage}`;
 
 export const metadata: Metadata = {
-  title: 'KyberStation — Universal Saber Style Engine',
+  title: 'KyberStation: Universal Saber Style Engine',
   description:
-    'A visual editor for lightsaber blade styles. Design, simulate, and export Proffieboard-compatible ProffieOS code without trial-and-error compiles.',
+    'A visual editor for lightsaber blade styles. See a blade move before you build it, then export ProffieOS code for a Proffieboard. A free hobby project.',
   openGraph: {
-    title: 'KyberStation — Universal Saber Style Engine',
+    title: 'KyberStation: Universal Saber Style Engine',
     description:
       'Design, preview, and export lightsaber blade styles for Proffieboard. A visual editor with motion sim, audio sync, and ProffieOS code generation.',
     type: 'website',
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
         url: OG_IMAGE,
         width: siteConfig.ogImageWidth,
         height: siteConfig.ogImageHeight,
-        alt: `${siteConfig.name} — ${siteConfig.tagline}`,
+        alt: `${siteConfig.name}: ${siteConfig.tagline}`,
       },
     ],
   },

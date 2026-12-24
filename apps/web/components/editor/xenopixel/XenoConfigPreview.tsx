@@ -71,10 +71,10 @@ export function XenoConfigPreview({ fontNumber = 1 }: XenoConfigPreviewProps) {
     const ignitionName = XENO_IGNITION_STYLES.find((s) => s.id === F)?.name ?? `Ignition ${F}`;
 
     return [
-      `A (Blade Effect): ${A} — ${bladeEffectName}`,
+      `A (Blade Effect): ${A} (${bladeEffectName})`,
       `B (Blaster):      ${globalSettings.blasterEffect}`,
       `C (Force):        ${globalSettings.forceEffect}`,
-      `F (Ignition):     ${F} — ${ignitionName}`,
+      `F (Ignition):     ${F} (${ignitionName})`,
       `G (Ignite ms):    ${config.ignitionMs ?? 200}`,
       `H (Retract ms):   ${config.retractionMs ?? 500}`,
     ].join('\n');
@@ -82,27 +82,27 @@ export function XenoConfigPreview({ fontNumber = 1 }: XenoConfigPreviewProps) {
 
   return (
     <div className="space-y-4">
-      <h3 className="text-sm font-medium text-[rgb(var(--text-primary))]">
-        Config Preview
+      <h3 className="text-sm font-medium text-text-primary">
+        The files for your card
       </h3>
-      <p className="text-xs text-[rgb(var(--text-muted))]">
-        Live preview of the INI files that will be written to the SD card.
+      <p className="text-xs text-text-muted">
+        They change as you change your design. The number after each letter is explained under the first file.
       </p>
 
       {/* fontconfig.ini */}
       <div className="space-y-1">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono font-medium text-[rgb(var(--color-accent))]">
+          <span className="text-xs font-mono font-medium text-accent">
             fontconfig.ini
           </span>
-          <span className="text-xs text-[rgb(var(--text-muted))]">
-            (per-font preset line)
+          <span className="text-xs text-text-muted">
+            (one line for each font)
           </span>
         </div>
-        <pre className="rounded-lg border border-[var(--border-subtle)] bg-[rgb(var(--bg-deep))]/50 p-3 text-xs font-mono text-[rgb(var(--text-primary))] overflow-x-auto whitespace-pre">
+        <pre className="rounded-lg border border-border-subtle bg-bg-deep/50 p-3 text-xs font-mono text-text-primary overflow-x-auto whitespace-pre">
           {fontconfigIni}
         </pre>
-        <pre className="rounded-lg border border-[var(--border-subtle)]/50 bg-transparent p-2 text-[10px] font-mono text-[rgb(var(--text-muted))] overflow-x-auto whitespace-pre leading-relaxed">
+        <pre className="rounded-lg border border-border-subtle bg-transparent p-2 text-ui-xs font-mono text-text-muted overflow-x-auto whitespace-pre leading-relaxed">
           {fontconfigAnnotation}
         </pre>
       </div>
@@ -110,14 +110,14 @@ export function XenoConfigPreview({ fontNumber = 1 }: XenoConfigPreviewProps) {
       {/* config.ini */}
       <div className="space-y-1">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono font-medium text-[rgb(var(--color-accent))]">
+          <span className="text-xs font-mono font-medium text-accent">
             set/config.ini
           </span>
-          <span className="text-xs text-[rgb(var(--text-muted))]">
-            (global settings)
+          <span className="text-xs text-text-muted">
+            (settings for the whole saber)
           </span>
         </div>
-        <pre className="rounded-lg border border-[var(--border-subtle)] bg-[rgb(var(--bg-deep))]/50 p-3 text-xs font-mono text-[rgb(var(--text-primary))] overflow-x-auto whitespace-pre max-h-48 overflow-y-auto">
+        <pre className="rounded-lg border border-border-subtle bg-bg-deep/50 p-3 text-xs font-mono text-text-primary overflow-x-auto whitespace-pre max-h-48 overflow-y-auto">
           {configIni}
         </pre>
       </div>

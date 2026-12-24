@@ -98,6 +98,7 @@ import {
   presetContinuity,
   type GalleryFilters,
 } from '@/components/gallery/galleryAB.types';
+import { styleName } from '@/lib/designNames';
 
 // ── Helpers ───────────────────────────────────────────────────────────
 
@@ -337,9 +338,9 @@ describe('GalleryColumnB — render contract', () => {
     expect(markup).toContain(obiWan.name);
     expect(markup).toContain(obiWan.character);
     expect(markup).toContain('data-testid="gallery-detail-load"');
-    expect(markup).toContain('Load preset');
+    expect(markup).toContain('Open in the editor');
     // Spec rows must surface canonical metadata.
-    expect(markup).toContain(obiWan.config.style);
+    expect(markup).toContain(styleName(obiWan.config.style));
     expect(markup).toContain(`${obiWan.config.ledCount}`);
   });
 
@@ -350,10 +351,10 @@ describe('GalleryColumnB — render contract', () => {
     expect(markup).toContain(`${preset.name} blade preview`);
   });
 
-  it('exposes the Kyber Code share button', () => {
+  it('exposes the share button', () => {
     const preset = ALL_PRESETS[0];
     const markup = htmlB({ preset });
-    expect(markup).toContain('Kyber Code');
+    expect(markup).toContain('Copy a link to this preset');
     expect(markup).toContain('aria-label="Copy share link"');
   });
 

@@ -1,17 +1,17 @@
 {
   "baseColor": {
-    "b": 130,
-    "g": 230,
+    "b": 30,
+    "g": 205,
     "r": 255
   },
   "blastColor": {
-    "b": 200,
-    "g": 250,
+    "b": 160,
+    "g": 240,
     "r": 255
   },
   "clashColor": {
-    "b": 220,
-    "g": 255,
+    "b": 205,
+    "g": 250,
     "r": 255
   },
   "dragColor": {
@@ -23,8 +23,8 @@
   "ignitionMs": 300,
   "ledCount": 144,
   "lockupColor": {
-    "b": 170,
-    "g": 240,
+    "b": 110,
+    "g": 230,
     "r": 255
   },
   "name": "Arcann",
@@ -32,6 +32,6 @@
   "retractionMs": 350,
   "rotationSpeed": 1.8,
   "shimmer": 0.15,
-  "style": "prism",
+  "style": "stable",
   "swingFxIntensity": 0.45
 }

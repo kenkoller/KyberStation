@@ -1,24 +1,6 @@
 'use client';
 
-// ─── RoutingPanel — v0.14.0 left-rail overhaul ───────────────────────
-//
-// Single panel that fuses the modulation-routing UX. Top-to-bottom:
-//
-//   1. MODULATORS section — `<ModulatorPlateBar />` rendered verbatim
-//      (5 plates with live viz + click-to-route arming).
-//   2. Divider with live binding count: "─── ACTIVE BINDINGS (N) ───"
-//   3. BINDINGS section — `<BindingList />` rendered verbatim. That
-//      component already nests RecipePicker + AddBindingForm + the
-//      empty-state hint (which references the modulator plates), so we
-//      keep it as-is rather than duplicating those entry points here.
-//
-// Board gating happens at the SIDEBAR level (Lane A) — RoutingPanel
-// always renders assuming it is mounted. The internal components still
-// self-guard for safety, but this panel does NOT re-check
-// `canBoardModulate`.
-//
-// Lower-risk than rewriting either child — RoutingPanel is pure
-// composition + a divider header.
+// ─── Routing on one column, for narrow screens: sources, then routes ───
 
 import { ModulatorPlateBar } from './ModulatorPlateBar';
 import { BindingList } from './BindingList';
@@ -37,11 +19,11 @@ export function RoutingPanel() {
       {/* MODULATORS — section header + plate bar */}
       <section
         data-testid="routing-panel-modulators"
-        aria-label="Modulators"
+        aria-label="Sources"
         className="flex flex-col gap-2"
       >
-        <h4 className="font-mono uppercase text-ui-xs tracking-[0.12em] text-text-muted px-1">
-          Modulators
+        <h4 className="text-ui-xs text-text-muted px-1">
+          Sources
         </h4>
         <ModulatorPlateBar />
       </section>
@@ -56,8 +38,8 @@ export function RoutingPanel() {
           aria-hidden="true"
           className="flex-1 border-t border-border-subtle/60"
         />
-        <span className="font-mono uppercase text-ui-xs tracking-[0.12em] text-text-muted">
-          Active Bindings
+        <span className="text-ui-xs text-text-muted">
+          Routes
           <span
             className="ml-1.5 tabular-nums"
             data-testid="routing-panel-binding-count"
@@ -74,7 +56,7 @@ export function RoutingPanel() {
       {/* BINDINGS — list + RecipePicker + AddBindingForm + empty state */}
       <section
         data-testid="routing-panel-bindings"
-        aria-label="Active modulation bindings"
+        aria-label="Routes"
         className="flex flex-col gap-2"
       >
         <BindingList />

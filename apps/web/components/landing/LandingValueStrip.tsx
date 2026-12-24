@@ -1,3 +1,5 @@
+import { COUNTS } from '@/lib/marketing/counts';
+
 interface ValueCellProps {
   index: string;
   title: string;
@@ -32,18 +34,18 @@ export function LandingValueStrip() {
       <div className="max-w-6xl mx-auto px-6 md:px-8 grid lg:grid-cols-3 gap-10 lg:gap-16">
         <ValueCell
           index="01 / DESIGN"
-          title="WYSIWYG, not config editing"
-          detail="40 blade styles, 22 effects, 19 ignition animations. Click the blade to place spatial effects. Every style exports as ProffieOS code."
+          title="See it, don't type it"
+          detail={`${COUNTS.styles} blade styles, ${COUNTS.ignitions} ignitions, and ${COUNTS.effectLooks} looks for clashes, blasts, lockups and swings. Click the blade to place an effect. Every style exports as ProffieOS code.`}
         />
         <ValueCell
           index="02 / SIMULATE"
-          title="Motion, audio, and real diffusion"
-          detail="Swing, angle, and twist drive the sim. Audio sync pitches the sound font to gesture. Neopixel gamma and WS2812b bias in the preview — not a cartoon."
+          title="Motion, sound and glow"
+          detail="Swing, tilt and twist the blade on screen, with the sounds of your own font. The preview runs the code you export. It is close, but a screen never looks quite like a real blade."
         />
         <ValueCell
           index="03 / EXPORT"
           title="Honest about what transfers"
-          detail="Proffieboard V3 generated config.h compiles in Arduino IDE. Vendor chassis + runtime presets supported with explicit deliverability gating — KyberStation tells you what will transfer to your saber and what won't before you export."
+          detail="Pick your saber, and KyberStation tells you what will reach it and what won't, before you export. Presets on the SD card or your own firmware, whichever your saber takes."
         />
       </div>
     </section>

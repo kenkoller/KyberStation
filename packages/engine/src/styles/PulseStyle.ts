@@ -4,23 +4,22 @@ import type { RGB, StyleContext } from '../types.js';
 export class PulseStyle extends BaseStyle {
   readonly id = 'pulse';
   readonly name = 'Pulse';
-  readonly description = 'Smooth sine-wave pulsing along the blade length.';
+  readonly description = 'The whole blade swells toward white and back.';
 
-  getColor(position: number, timeMs: number, context: StyleContext): RGB {
+  getColor(_position: number, timeMs: number, context: StyleContext): RGB {
     const base = context.config.baseColor;
-    const pos = position;
     const t = timeMs / 1000;
 
     const pulseSpeed = (context.config.pulseSpeed as number | undefined) ?? 1;
-    const pulseMinBright = (context.config.pulseMinBright as number | undefined) ?? 0.3;
+    const pulseMinBright = (context.config.pulseMinBright as number | undefined) ?? 1;
 
-    const wave = Math.sin(t * (4 * pulseSpeed) - pos * 8) * 0.5 + 0.5;
-    const bright = pulseMinBright + wave * (1 - pulseMinBright);
-
-    return {
-      r: base.r * bright,
-      g: base.g * bright,
-      b: base.b * bright,
+    // One pulse every 3 s at speed 1, up to 24% white, as in the export.
+    const wave = Math.sin((t * pulseSpeed * 2 * Math.PI) / 3) * 0.5 + 0.5;
+    const channel = (c: number) => {
+      const low = c * pulseMinBright;
+      return low + wave * (c + (255 - c) * 0.24 - low);
     };
+
+    return { r: channel(base.r), g: channel(base.g), b: channel(base.b) };
   }
 }

@@ -36,9 +36,9 @@ export function ScanSweep({
           borderRadius: '50%',
           background: `conic-gradient(
             from 0deg,
-            rgba(var(--accent), 0.10) 0deg,
-            rgba(var(--accent), 0.06) 20deg,
-            rgba(var(--accent), 0.02) 40deg,
+            rgb(var(--accent) / 0.10) 0deg,
+            rgb(var(--accent) / 0.06) 20deg,
+            rgb(var(--accent) / 0.02) 40deg,
             transparent 60deg,
             transparent 360deg
           )`,

@@ -23,6 +23,25 @@
     "r": 150
   },
   "name": "GhostSignal",
+  "reactions": [
+    {
+      "amount": 8,
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 255,
+        "r": 255
+      },
+      "do": "dark",
+      "fadeMs": 120,
+      "holdMs": 90,
+      "id": "dropout",
+      "place": "all",
+      "size": 30,
+      "strength": 95,
+      "when": "often"
+    }
+  ],
   "retraction": "fadeout",
   "retractionMs": 600,
   "shimmer": 0.12,

@@ -19,9 +19,9 @@ import { playUISound } from '@/lib/uiSounds';
 import {
   MarqueeCard,
   MarqueeRow,
-  spreadByHue,
   type MarqueeCardPreset,
 } from '@/components/shared/SaberMarqueeArray';
+import { spreadByHue } from '@/lib/hueSpread';
 import { NewSaberCard } from './NewSaberCard';
 import { SurpriseMeCard } from './SurpriseMeCard';
 import { SaberWizard } from '@/components/onboarding/SaberWizard';
@@ -311,7 +311,7 @@ function FilterRail({
     <div
       className="sticky top-0 z-10 w-full overflow-x-auto backdrop-blur-sm border-b border-border-subtle"
       style={{
-        background: 'rgba(var(--bg-deep), 0.85)',
+        background: 'rgb(var(--bg-deep) / 0.85)',
         paddingTop: '10px',
         paddingBottom: '10px',
       }}

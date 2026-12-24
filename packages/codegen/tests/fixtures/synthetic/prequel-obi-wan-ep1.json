@@ -1,7 +1,7 @@
 {
   "baseColor": {
-    "b": 32,
-    "g": 215,
+    "b": 255,
+    "g": 130,
     "r": 0
   },
   "blastColor": {
@@ -28,9 +28,9 @@
   "shimmer": 0.05,
   "style": "stable",
   "swingColorShift": {
-    "b": 60,
-    "g": 255,
-    "r": 0
+    "b": 255,
+    "g": 170,
+    "r": 60
   },
   "swingFxIntensity": 0.3
 }

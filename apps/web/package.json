@@ -1,6 +1,6 @@
 {
   "name": "@kyberstation/web",
-  "version": "0.22.0",
+  "version": "0.24.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -21,7 +21,6 @@
     "@kyberstation/sound": "workspace:*",
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
-    "@react-three/postprocessing": "^3.0.4",
     "bs58": "^6.0.0",
     "dexie": "^4.4.2",
     "gif.js": "^0.2.0",

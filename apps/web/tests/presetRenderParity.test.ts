@@ -30,7 +30,7 @@
 // allowlist states its premise and the suite verifies that premise still
 // holds, so entries cannot silently rot.
 //
-// Runtime: one sweep in beforeAll (~4–5 s locally for 455 presets); the
+// Runtime: one sweep in beforeAll (~4–5 s locally for 500 presets); the
 // individual invariant tests only read the recorded measurements and list
 // every offending preset in their failure message.
 
@@ -38,6 +38,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { ALL_PRESETS, type Preset } from '@kyberstation/presets';
 import { generateStyleCode } from '@kyberstation/codegen';
 import { BladeEngine, type BladeConfig, type EngineRenderPath } from '@kyberstation/engine';
+import type { ModulationPayload } from '@kyberstation/engine';
 import {
   bladeStats,
   hueDistance,
@@ -64,6 +65,7 @@ const SPARSE_PARTICLE_PRESETS: ReadonlySet<string> = new Set([
   'creative-neutron-drift',
   'showcase-neutron-star',
   'pop-myth-cu-chulainn-stream',
+  'interactive-ghost', // a few random glints on a nearly dark blade
 ]);
 
 /** Near-white base colour — a (near-)white blade is the intended look. */
@@ -80,6 +82,7 @@ const MIN_LIT_FRACTION = 0.5;
 const LIT_FRACTION: Readonly<Record<string, number>> = {
   ember: 0.2, // between its embers
   darksaber: 0.1, // only the ends are white
+  livingDarksaber: 0.1, // the same until it is swung
   vortex: 0.3, // between its two strands
   cascade: 0.35, // between its falling bands
 };
@@ -89,6 +92,19 @@ const LIT_FRACTION: Readonly<Record<string, number>> = {
  */
 const CANDLE_DRIFT_PER_LED = 6;
 const CANDLE_FLARE = 1.25;
+/** Transitions with a light of their own, which can outshine the blade halfway. */
+const TRANSITION_GLOW: Readonly<Record<string, number>> = {
+  collision: 1.1, // the two halves meet in a flash
+  smoulder: 1.35, // the blade burns down to embers
+  sever: 1.15, // the cut ends glow
+};
+/**
+ * Collider's sparks meet every four seconds, and Statues changes color at
+ * random. Two of them drift apart, and one can flash while it turns off.
+ */
+const CHANGES_BY_ITSELF: ReadonlySet<string> = new Set(['original-collider', 'original-statues']);
+/** A design written as code: its style field says nothing about the look, and most of them act by themselves. */
+const isCode = (m: Measurement) => Boolean(m.config.importedRawCode);
 /** Share of pure-white LEDs that counts as a white-out. */
 const WHITE_OUT_FRACTION = 0.9;
 /** Brightness (vs. steady ON) above which a mid-transition frame looks "fully lit". */
@@ -131,8 +147,9 @@ const DT = 20; // ms per frame
 const SETTLE_FRAMES = 10; // after reaching ON
 const LOCKUP_FRAMES = 20;
 const RELEASE_FRAMES = 40; // 800 ms: a 300 ms fade, then hotter lockup flames leave the blade
-const SLOW_FLAMES = ['ember', 'cinder']; // drift one or two LEDs per 20 ms frame
+const SLOW_RELEASE = ['ember', 'cinder', 'meltdown']; // flames that drift, and a blade that cools for 2.5 s
 const SLOW_RELEASE_FRAMES = 160;
+const SIPHON_RELEASE_FRAMES = 440; // it keeps the stolen color for 8.5 s
 const MAX_FRAMES = 500; // guard against a state machine that never settles
 
 interface Measurement {
@@ -257,7 +274,9 @@ function measure(preset: Preset, presetIndex: number, rng: SeededRandom): Measur
     m.lockupChangedLeds = Math.max(m.lockupChangedLeds, changedLeds(ref.getPixels(), lock.getPixels()));
   }
   lock.releaseEffect('lockup');
-  for (let i = SLOW_FLAMES.includes(config.style) ? SLOW_RELEASE_FRAMES : RELEASE_FRAMES; i > 0; i--) stepBoth();
+  const releaseFrames = preset.id === 'original-siphon' ? SIPHON_RELEASE_FRAMES
+    : SLOW_RELEASE.includes(config.style) ? SLOW_RELEASE_FRAMES : RELEASE_FRAMES;
+  for (let i = 0; i < releaseFrames; i++) stepBoth();
   m.lockupResidue = absDiff(ref.getPixels(), lock.getPixels());
 
   // ── Retraction (reference engine only) ──
@@ -364,8 +383,11 @@ describe(`preset render gate — ${ALL_PRESETS.length} presets through codegen �
   it('an ignited blade is not black', () => {
     const bad = offenders((m) => {
       if (!m.on) return 'never reached ON';
-      if (m.on.lit === 0) return 'no LED lit';
-      if (!SPARSE_PARTICLE_PRESETS.has(m.preset.id) && m.on.lit < m.on.count * (LIT_FRACTION[m.config.style] ?? MIN_LIT_FRACTION)) {
+      // Ghost's glow at rest is below the "lit" level, and it can be between glints.
+      // Glow Stick lights dark, until you hit something.
+      if (m.preset.id === 'coded-glow-stick') return null;
+      if (m.config.style === 'ghost' ? m.on.brightness === 0 : m.on.lit === 0) return 'no LED lit';
+      if (!isCode(m) && !SPARSE_PARTICLE_PRESETS.has(m.preset.id) && m.on.lit < m.on.count * (LIT_FRACTION[m.config.style] ?? MIN_LIT_FRACTION)) {
         return `only ${m.on.lit}/${m.on.count} LEDs lit`;
       }
       return null;
@@ -390,7 +412,7 @@ describe(`preset render gate — ${ALL_PRESETS.length} presets through codegen �
       // Both must look fully lit: a pulsing style can be brighter with half
       // its LEDs on than it is, lit end to end, at the bottom of a pulse.
       const fullyLit = Math.min(m.midIgnitionRatio, m.midIgnitionLitRatio ?? 1);
-      return fullyLit >= MID_TRANSITION_MAX_RATIO
+      return fullyLit >= MID_TRANSITION_MAX_RATIO * (TRANSITION_GLOW[m.config.ignition] ?? 1)
         ? `mid-ignition brightness ${fmt(m.midIgnitionRatio)}× ON (ignition '${m.config.ignition}')`
         : null;
     });
@@ -407,8 +429,12 @@ describe(`preset render gate — ${ALL_PRESETS.length} presets through codegen �
   });
 
   it('a released lockup fades out completely', () => {
+    // A hue that turns with the sound keeps where it got to. The two blades
+    // heard different (random) sound during the lockup, so they stay apart.
+    const hueFollowsSound = (m: Measurement) =>
+      (m.config.modulation as ModulationPayload | undefined)?.bindings.some((b) => b.source === 'sound' && b.target === 'colorHueShiftSpeed') ?? false;
     const bad = offenders((m) =>
-      m.lockupResidue > (m.config.style === 'candle' ? (m.on?.count ?? 0) * CANDLE_DRIFT_PER_LED : 0) ? `lockup residue ${m.lockupResidue} after ${RELEASE_FRAMES * DT} ms` : null,
+      !isCode(m) && !hueFollowsSound(m) && !CHANGES_BY_ITSELF.has(m.preset.id) && m.lockupResidue > (m.config.style === 'candle' ? (m.on?.count ?? 0) * CANDLE_DRIFT_PER_LED : 0) ? `lockup residue ${m.lockupResidue} after ${RELEASE_FRAMES * DT} ms` : null,
     );
     expect(bad, bad.join('\n')).toEqual([]);
   });
@@ -417,8 +443,8 @@ describe(`preset render gate — ${ALL_PRESETS.length} presets through codegen �
     const bad = offenders((m) => {
       if (!m.reachedOff) return 'never reached OFF';
       if (m.offBrightness !== 0) return `OFF blade not dark (brightness ${m.offBrightness})`;
-      if (SPARSE_PARTICLE_PRESETS.has(m.preset.id)) return null;
-      const flare = m.config.style === 'candle' ? CANDLE_FLARE : 1;
+      if (isCode(m) || SPARSE_PARTICLE_PRESETS.has(m.preset.id) || CHANGES_BY_ITSELF.has(m.preset.id)) return null;
+      const flare = Math.max(m.config.style === 'candle' ? CANDLE_FLARE : 1, TRANSITION_GLOW[m.config.retraction] ?? 1);
       if (m.midRetractionRatio === null || m.midRetractionRatio >= MID_TRANSITION_MAX_RATIO * flare) {
         return `mid-retraction brightness ${fmt(m.midRetractionRatio)}× ON (retraction '${m.config.retraction}')`;
       }
@@ -434,7 +460,7 @@ describe(`preset render gate — ${ALL_PRESETS.length} presets through codegen �
     expect(parameterMeans.size).toBeGreaterThan(100);
     const bad = offenders((m) => {
       const paramMean = parameterMeans.get(m.preset.id);
-      if (!paramMean || !m.onMean) return null;
+      if (!paramMean || !m.onMean || isCode(m)) return null;
       const t = toHsv(m.onMean);
       const p = toHsv(paramMean);
       const problems: string[] = [];
@@ -462,7 +488,7 @@ describe(`preset render gate — ${ALL_PRESETS.length} presets through codegen �
     for (const id of SPARSE_PARTICLE_PRESETS) {
       const p = byId.get(id);
       if (!p) stale.push(`${id}: not in ALL_PRESETS`);
-      else if (p.config.style !== 'neutron') stale.push(`${id}: style is '${p.config.style}', not 'neutron'`);
+      else if (!['neutron', 'ghost'].includes(p.config.style)) stale.push(`${id}: style is '${p.config.style}', not 'neutron' or 'ghost'`);
     }
     for (const id of NEAR_WHITE_PRESETS) {
       const p = byId.get(id);

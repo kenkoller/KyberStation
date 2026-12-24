@@ -31,7 +31,7 @@
   --accent: 74 158 255;
   --accent-warm: 255 107 53;
   --text-primary: 208 212 220;
-  --text-secondary: 138 143 154;
+  --text-secondary: 176 181 192;
   /* text-muted raised from `74 78 88` (#4a4e58, ≈1.6:1) to clear WCAG AA
      body-text contrast (≈4.7:1 on --bg-primary). Used in ~654 places —
      one-line change per the 2026-04-19 a11y audit. */
@@ -188,12 +188,12 @@
    Font scale is driven by --font-scale (set by useAccessibilityApplier).
    ═══════════════════════════════════════════════════════════════════════════ */
 
-.text-ui-xs   { font-size: calc(9px * var(--font-scale));  line-height: 1.4; }
-.text-ui-sm   { font-size: calc(10px * var(--font-scale)); line-height: 1.4; }
-.text-ui-base { font-size: calc(11px * var(--font-scale)); line-height: 1.5; }
-.text-ui-md   { font-size: calc(12px * var(--font-scale)); line-height: 1.5; }
-.text-ui-lg   { font-size: calc(13px * var(--font-scale)); line-height: 1.5; }
-.text-ui-xl   { font-size: calc(14px * var(--font-scale)); line-height: 1.5; }
+.text-ui-xs   { font-size: calc(12px * var(--font-scale));  line-height: 1.4; }
+.text-ui-sm   { font-size: calc(13px * var(--font-scale)); line-height: 1.4; }
+.text-ui-base { font-size: calc(14px * var(--font-scale)); line-height: 1.5; }
+.text-ui-md   { font-size: calc(14px * var(--font-scale)); line-height: 1.5; }
+.text-ui-lg   { font-size: calc(15px * var(--font-scale)); line-height: 1.5; }
+.text-ui-xl   { font-size: calc(16px * var(--font-scale)); line-height: 1.5; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    ACCESSIBILITY: High Contrast Mode
@@ -294,6 +294,21 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    ACCESSIBILITY: Touch Targets (WCAG 2.5.5 — 44px minimum on touch devices)
    ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Nothing clickable is smaller than 24px (WCAG 2.5.8). `:where` keeps this
+   weaker than any utility class, so a control can still ask for more. */
+:where(button:not([role='switch']), select, [role='tab'], summary) {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+/* A slider keeps its thin track, but can be grabbed 10px above and below it. */
+input[type='range'] {
+  box-sizing: content-box;
+  padding-block: 10px;
+  margin-block: -10px;
+  background-clip: content-box !important;
+}
 
 @media (max-width: 1023px) {
   .touch-target {
@@ -403,8 +418,7 @@ input[type='range'] {
   appearance: none;
   height: 4px;
   border-radius: 2px;
-  background: rgb(var(--bg-deep));
-  outline: none;
+  background: var(--border-light); /* visible on every panel color */
 }
 input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -450,6 +464,19 @@ input[type='range']::-moz-range-thumb {
   from { transform: translateX(-50%); }
   to   { transform: translateX(0); }
 }
+
+/* A new saber on the home page coming up in place of the last one */
+@keyframes kb-appear {
+  from { opacity: 0; }
+}
+
+/* The line that runs over the ignition steps while the blade plays them */
+@keyframes kb-playhead {
+  from { transform: translateX(0); }
+  99% { opacity: 1; }
+  to { transform: translateX(100%); opacity: 0; }
+}
+.kb-playhead { animation: kb-playhead linear forwards; }
 
 /* Respect OS reduced-motion: freeze the marquee at rest. */
 @media (prefers-reduced-motion: reduce) {
@@ -500,8 +527,8 @@ html.perf-lite [style*="skeleton-shimmer"] {
   /* Amber pulse — the retract button isn't an error, it's an action warning.
      Using --badge-creative (amber 251 146 60) reserves --status-error for
      actual failures. */
-  0%, 100% { box-shadow: 0 0 8px rgba(var(--badge-creative), 0.3); }
-  50% { box-shadow: 0 0 12px rgba(var(--badge-creative), 0.4); }
+  0%, 100% { box-shadow: 0 0 8px rgb(var(--badge-creative) / 0.3); }
+  50% { box-shadow: 0 0 12px rgb(var(--badge-creative) / 0.4); }
 }
 .ignite-btn-off { animation: ignite-pulse 2s ease-in-out infinite; }
 .ignite-btn-on { animation: retract-breathe 1.5s ease-in-out infinite; }
@@ -1196,16 +1223,16 @@ html.aurebesh-full [data-no-aurebesh] {
 
 .dot-matrix {
   font-family: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;
-  font-size: calc(10px * var(--font-scale));
+  font-size: calc(12px * var(--font-scale));
   line-height: 1.4;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgb(var(--accent) / 0.6);
+  color: rgb(var(--accent) / 0.85);
 }
 
 .dot-matrix-bright {
   font-family: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;
-  font-size: calc(10px * var(--font-scale));
+  font-size: calc(12px * var(--font-scale));
   line-height: 1.4;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -1724,12 +1751,12 @@ html.perf-lite .gallery-card:hover {
   left: 0;
   color: rgb(var(--accent) / 0.7);
   font-family: var(--font-jetbrains-mono), monospace;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   top: 0.45rem;
 }
 .changelog-body code {
   font-family: var(--font-jetbrains-mono), monospace;
-  font-size: 0.85em;
+  font-size: max(0.85em, 12px);
   padding: 0.1em 0.35em;
   background: rgb(var(--bg-deep) / 0.7);
   color: rgb(var(--text-primary));

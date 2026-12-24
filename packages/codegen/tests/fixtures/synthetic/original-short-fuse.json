@@ -1,0 +1,133 @@
+{
+  "baseColor": {
+    "b": 0,
+    "g": 0,
+    "r": 190
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 120,
+    "g": 200,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 0,
+    "g": 0,
+    "r": 190
+  },
+  "ignition": "fuse",
+  "ignitionMs": 1300,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 40,
+    "g": 150,
+    "r": 255
+  },
+  "name": "Short Fuse",
+  "reactions": [
+    {
+      "at": 50,
+      "color": {
+        "b": 0,
+        "g": 80,
+        "r": 255
+      },
+      "do": "color",
+      "fadeMs": 2600,
+      "holdMs": 5500,
+      "id": "fireball",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "force"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 40,
+        "g": 190,
+        "r": 255
+      },
+      "do": "crackle",
+      "fadeMs": 1800,
+      "holdMs": 5600,
+      "id": "debris",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "force"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 255,
+        "r": 255
+      },
+      "do": "color",
+      "fadeMs": 350,
+      "holdMs": 5120,
+      "id": "flash",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "force"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 12,
+        "g": 12,
+        "r": 16
+      },
+      "do": "color",
+      "fadeMs": 10,
+      "holdMs": 5000,
+      "id": "burnt",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "force"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 110,
+        "g": 220,
+        "r": 255
+      },
+      "do": "fill",
+      "fadeMs": 5000,
+      "holdMs": 330,
+      "id": "spark",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "force"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 0,
+        "g": 0,
+        "r": 190
+      },
+      "do": "fill",
+      "fadeMs": 5000,
+      "holdMs": 0,
+      "id": "fuse",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "force"
+    }
+  ],
+  "retraction": "smoulder",
+  "retractionMs": 1000,
+  "shimmer": 0,
+  "style": "gradient"
+}

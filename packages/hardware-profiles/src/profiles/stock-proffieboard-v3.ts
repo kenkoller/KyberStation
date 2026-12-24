@@ -48,7 +48,6 @@ export const STOCK_PROFFIEBOARD_V3: HardwareProfile = {
   recommendedDelivery: 'compile-flash',
   customFirmware: 'untested',
   notes:
-    "Reference design matching Hubbe's stock Proffieboard V3 dev board. " +
-    "KyberStation's hardcoded defaults derive from this profile. " +
-    'Not yet boot-confirmed end-to-end with KyberStation-emitted firmware.',
+    'A plain Proffieboard V3, wired as in the ProffieOS examples. ' +
+    'For a saber you built yourself. Nobody has tried a design from here on one yet.',
 };

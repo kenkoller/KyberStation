@@ -1,0 +1,52 @@
+{
+  "baseColor": {
+    "b": 60,
+    "g": 150,
+    "r": 0
+  },
+  "blastColor": {
+    "b": 0,
+    "g": 20,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 210,
+    "g": 255,
+    "r": 200
+  },
+  "effectLookSettings": {
+    "blast": {
+      "hold": 650
+    },
+    "force": {
+      "depth": 55
+    }
+  },
+  "effectLooks": {
+    "blast": "returnFire",
+    "force": "stasis"
+  },
+  "forceColor": {
+    "b": 0,
+    "g": 20,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 110,
+    "g": 190,
+    "r": 0
+  },
+  "ignition": "standard",
+  "ignitionMs": 280,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 120,
+    "g": 230,
+    "r": 255
+  },
+  "name": "Return to Sender",
+  "retraction": "standard",
+  "retractionMs": 450,
+  "shimmer": 0,
+  "style": "gradient"
+}

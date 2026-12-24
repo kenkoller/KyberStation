@@ -1,12 +1,21 @@
 StylePtr<
   Layers<
     Stripes<
-      2369,
-      178,
-      Rgb<121,93,114>,
-      Rgb<121,146,114>,
-      Rgb<68,146,114>,
-      Rgb<121,146,114>
+      10557,
+      23,
+      Rgb<0,30,170>,
+      Rgb<0,140,160>,
+      Rgb<0,60,220>
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        Int<3277>
+      >
     >,
     BlastL<
       Rgb<200,230,255>

@@ -1,0 +1,145 @@
+{
+  "baseColor": {
+    "b": 0,
+    "g": 200,
+    "r": 170
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 0,
+    "g": 200,
+    "r": 170
+  },
+  "ignition": "center",
+  "ignitionMs": 400,
+  "layers": [
+    {
+      "color": {
+        "b": 0,
+        "g": 95,
+        "r": 70
+      },
+      "from": 0,
+      "id": "rim",
+      "kind": "color",
+      "moves": "tilt",
+      "softness": 0,
+      "speed": 12,
+      "strength": 100,
+      "to": 27
+    },
+    {
+      "color": {
+        "b": 200,
+        "g": 255,
+        "r": 245
+      },
+      "from": 0,
+      "id": "bubble",
+      "kind": "color",
+      "moves": "tilt",
+      "softness": 0,
+      "speed": 12,
+      "strength": 100,
+      "to": 17
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 0,
+        "r": 0
+      },
+      "from": 37,
+      "id": "mark-1",
+      "kind": "color",
+      "softness": 0.5,
+      "strength": 100,
+      "to": 39
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 0,
+        "r": 0
+      },
+      "from": 61,
+      "id": "mark-2",
+      "kind": "color",
+      "softness": 0.5,
+      "strength": 100,
+      "to": 63
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 160,
+    "g": 255,
+    "r": 255
+  },
+  "name": "Spirit Level",
+  "reactions": [
+    {
+      "at": 0,
+      "color": {
+        "b": 50,
+        "g": 255,
+        "r": 0
+      },
+      "do": "color",
+      "fadeMs": 250,
+      "holdMs": 0,
+      "id": "good-1",
+      "place": "spot",
+      "size": 55,
+      "strength": 100,
+      "when": "level"
+    },
+    {
+      "at": 100,
+      "color": {
+        "b": 50,
+        "g": 255,
+        "r": 0
+      },
+      "do": "color",
+      "fadeMs": 250,
+      "holdMs": 0,
+      "id": "good-2",
+      "place": "spot",
+      "size": 55,
+      "strength": 100,
+      "when": "level"
+    },
+    {
+      "amount": 3,
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 255,
+        "r": 255
+      },
+      "do": "wave",
+      "fadeMs": 900,
+      "holdMs": 900,
+      "id": "steady",
+      "place": "spot",
+      "size": 45,
+      "strength": 100,
+      "when": "still",
+      "while": "level"
+    }
+  ],
+  "retraction": "center",
+  "retractionMs": 400,
+  "shimmer": 0,
+  "style": "gradient"
+}

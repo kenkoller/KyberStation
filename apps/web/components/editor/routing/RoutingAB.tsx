@@ -35,9 +35,10 @@ export function RoutingAB(): JSX.Element {
         <RoutingColumnB
           selectedBindingId={selectedBindingId}
           onClearSelection={() => setSelectedBindingId(null)}
+          onSelect={setSelectedBindingId}
         />
       }
-      resizeLabel="Binding list width"
+      resizeLabel="Route list width"
     />
   );
 }

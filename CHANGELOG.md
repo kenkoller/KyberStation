@@ -7,7 +7,455 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [0.24.0] — 2026-12-24
+
+**Blades that react.** The largest release so far, in short:
+
+- **A simple editor** for new visitors, and an Advanced one with layers, reactions, phases, live routing, your own ignitions and Live code.
+- **79 more presets**, most of them blades that react to how you move, 534 in all.
+- **The preview runs the code your saber gets**, and one light model draws the blade on every screen.
+- **Custom firmware works** on the 89sabers V3.9 and V3.9-BT, tried on one board of each. Every other board is untested.
+- **Safer SD cards:** the app backs up the files it replaces, checks the copy, and only then writes.
+- **Four guides**, and a help text for every control in Advanced.
+
+The parts below follow the work, newest first. Most of the new functions have not been tried on a saber yet; where one has, it says so.
+
+### A clearer app, and presets that say what they do (2026-12-23)
+
+The whole app was walked through as a first-time visitor and as an experienced user, on a desktop, tablet and phone size. All 534 presets were compared with what their blade does.
+
+#### Added
+
+- The home page shows real presets that move and react, our unusual blades first.
+- A fourth guide, with short steps for one task at a time: phases, reactions, your own ignition and more.
+- Every control in Advanced has a name and a help text, and a route says what its slider does.
+- Eleven blades with a second color, such as Duality, Plasma and Vortex, let you pick it in both editors.
+- "+ New Saber" asks which saber it is and sets it up, as the wizard does.
+- Exports say so when the open design is not on your saber's list.
+
+#### Changed
+
+- The pages of Advanced are grouped into Design, Reactivity and Your saber.
+- Some names are plainer: Queue is now Add to saber, Output is Export, Gesture Controls is Buttons & Gestures, Yours is My blades, and Convert to Native is Use the controls.
+- The hilt, tube and width of the preview are on the Hardware page, on every screen size, and are remembered.
+- On tablets the blade and its light strip come first.
+- The effect buttons say that the blade has to be on.
+
+#### Fixed
+
+- **The wizard makes a new blade.** Layers, phases and code of the blade that was open used to stay in it.
+- **Opening a preset, or Surprise Me, keeps your saber's settings.** The number of LEDs and the button layout used to go back to the usual ones, and an export could then be for the wrong blade.
+- **The links at the bottom of every page** led nowhere on the public site, and so did Edit on the phone page and the links to files in the changelog.
+- **Names, facts and colors of presets** were corrected. Among the colors: Obi-Wan in Episode I is blue, Sabine Wren is green, Savage Opress is red. A few presets have a new name because the old one promised something else.
+- Reloading the page no longer opens the wizard again.
+- Sharing shows the link to copy when the browser does not allow copying.
+- Escape closes the saber picker, and the bottom of every page in Advanced can be reached.
+
+#### Removed
+
+- The brightness strip without a label at the bottom of Advanced, and buttons on tablets that opened empty graphs.
+
+### 24 blades written in code (2026-12-23)
+
+- **Twenty-four new blades** written directly in ProffieOS code, among them Waterfall, Fireworks, Snake, Stacker, Bleeding Crystal and Northern Lights. They run on the 89sabers V3.9-BT. The gallery now has 534 presets.
+- They open in both editors like any other preset, and the page says that code drives the blade. Live code shows how each one is made.
+- They need firmware: an SD card can't carry a blade written in code, and the gallery and the exports say so.
+- **Fixed: counting blades in the preview.** When a hit changed a counter, a transition that was already running could show the count from before the hit. Fireworks burst in the wrong color because of it.
+- **Fixed:** Ember as an SD card preset was nearly dark. It now has the same dark red and orange as in the editor.
+- **Tried on a saber:** seven of the eight styles that an SD card preset can use look on the 89sabers V3.9-BT as the app describes them. The eighth picks one of the saber's own presets.
+
+### What we say is what we know (2026-12-23)
+
+We compared what the app and the guides say about boards, tests and numbers with the code, ProffieOS and the makers' manuals, and corrected what wasn't true.
+
+#### Changed
+
+- The website, the README and the guides say which features have been tried on a saber (two 89sabers) and which haven't.
+- The board picker shows only facts we could check, and says for each board whether we tried it.
+- The numbers on the website are counted from the app itself.
+- The notes for CFX and Golden Harvest no longer name tools we can't confirm.
+
+#### Fixed
+
+- **Routing works on a Proffieboard V2.** The app switched it off, but all of it builds for a V2.
+- The Xenopixel files say that nobody has tried them yet, and that some manuals number the looks differently.
+- Golden Harvest V3 is made by SaberTec and Verso by KR Sabers.
+
+### Every page looked at again (2026-12-23)
+
+#### Added
+
+- Effect comparison shows all effects side by side, drawn by the code your saber runs.
+- The timeline and the blade painter work by touch and keyboard, and the timeline has an Add effect button.
+- Quick Controls have their own tab on phones.
+
+#### Changed
+
+- Plainer words throughout, and new pictures in the guides.
+- The blade length pages say that makers fit different numbers of LEDs in the same length.
+
+#### Fixed
+
+- **A Proffie V2 no longer gets a config.h for a V3.** When a saber's board and its chassis contradict each other, the app says so and asks first.
+- The board you pick in the wizard is the board every page shows.
+- Saber Profiles opens on phones.
+- The list of sabers no longer overlaps itself, and dialogs dim the page behind them.
+- Pages no longer have a thin frame or scroll by 2 pixels.
+- The swing graph follows the blade.
+- Lists need one press of Tab, help texts are read out correctly, and sliders show their track and focus.
+
+### Live code, and what a design costs (2026-12-23)
+
+- **Live code:** write or paste ProffieOS style code and watch the blade follow. Mistakes are marked in place, names complete as you type, and Save, share and every export use your code. It replaces the beta Template page, which is now its Parts view.
+- **What it costs:** see how much firmware space your design or preset list takes, and how long the battery lasts, before you build. Layers, reactions and routes show their own share. Space is estimated from more than 450 measured builds. Battery time is a calculation that has not been compared with a saber.
+- The design pages now say when imported or your own code drives the blade, and how to go back to the controls.
+- **Fixed:** a strobe in the preview flashes at the same moments as on the saber.
+
+### Ignitions at your pace (2026-12-23)
+
+- **Pace reaches the saber.** Seven choices for ignitions and retractions, from "Starts very slow" to "Bounces first", with a plot of what is exported. Compared with ProffieOS, not tried on a saber yet.
+- **Custom Curve** is exported as a wipe at the pace you draw. It was a plain wipe before.
+- Ignitions made of several parts say that they have their own pace. Older designs keep the easing they were saved with.
+- Fixed: the pictures of Scroll, Wipe and Fade Out were empty.
+
+### Timing you can trust, and 14 more originals (2026-12-23)
+
+- **Fourteen new original blades** built around an ignition or an effect look, among them Lift-Off, Pinball, Tug of War and Struck Match. The gallery now has 510 presets.
+- **Sixteen of the first 24 originals are stronger:** Bad Reception has no black gaps, Statues always moves, Old Bulb has a loose contact, and Thin Ice cracks when hit.
+- Gallery cards also show drag, melt, lightning and lockup looks.
+- **Fixed: "hold still" and reactions keep their time.** ProffieOS runs a hold from its first moment, so a reaction could end early after a long swing, and "hold still for 3 seconds" could come sooner. Every swing or hit now starts the time again.
+- **Fixed: Whip crack and the shake gesture** worked only sometimes, for the same reason.
+- **Fixed: simulated motion** ran twice as fast on a 120 Hz screen, and a swing stopped slower than a hand stops it.
+- Slow countdowns in the preview take as long as on the saber.
+- Designs with the new ignitions no longer get a false "Unknown template" warning.
+
+### Every control does something, or says it doesn't (2026-12-23)
+
+Every control of both editors was followed to the files you take away. What we found is in `docs/research/CONTROL_AUDIT_2026-12.md`, and a test now fails when a new control leads nowhere.
+
+#### Added
+
+- Tune how a font's swings and hum sound: Smooth, Snappy, Heavy or your own numbers, under Audio. The settings go into the font's folder on the card, so the saber needs no new software for them.
+- Pictures for a 128 by 32 screen in the hilt: draw them or load them, and they are exported with the font.
+- Image Scroll shows your picture on the saber: 24 columns of 16 colors.
+- The config.h page shows the file for your whole preset list, with a switch for only the open design.
+
+#### Changed
+
+- Controls that only affect the preview say so, and the export names settings that no saber gets.
+- The timeline has no easing setting any more. It never did anything.
+
+#### Fixed
+
+- Volume, blade length and LED count reach config.h.
+- The preview has as many LEDs as the design says.
+- Copy Presets copies presets, and the numbers in the saber menu count them.
+- Duration and clash strength work on the timeline.
+- Tempo and Depth on phones were placeholders. They are the first two settings of the style now.
+
+### Build your own ignition (2026-12-23)
+
+#### Added
+
+- Build Your Own: chain and overlap up to 10 steps on a timeline, one for the ignition and one for the retraction, with ready-made starters. It is the first choice on the Ignition & Retraction page.
+- 12 new ignitions and 9 new retractions. Some react to how you hold, twist or swing the saber as it lights: Gravity falls out fast when the hilt points down, Whip Crack depends on your swing.
+- "As long as the sound": the ignition, retraction, blasts and plain clashes can last as long as the sound your saber plays.
+- Buttons that play the ignition and the retraction, and a hint when one needs more time than it has.
+
+These need new software on the saber and have not been tried on one yet.
+
+#### Changed
+
+- The preview of the new ignitions and retractions runs the code your saber gets.
+- Random designs give each new ignition the time it needs.
+
+#### Fixed
+
+- A looping transition with a pause in it now previews the way ProffieOS plays it.
+
+### Looks for effects and swings (2026-12-23)
+
+#### Added
+
+- 53 looks for clashes, blasts, stabs, Force, lockups, drags, melts, lightning and swings, each with its own sliders. Pick and try them under Combat Effects. Simple offers a few for clashes and swings. None has been tried on a saber yet.
+- Eight new things a reaction can do: crack and heal, ripple like water, throw glowing pieces, bounce a bolt, ring like a bell, freeze over, pull the light in, and let molten drops run.
+
+#### Changed
+
+- The Force effect can now show something on the blade.
+
+#### Removed
+
+- 13 effects, 8 shortcuts and 5 sliders that only worked in the preview and never reached the saber. The new looks replace most of the ideas behind them.
+
+### Original presets (2026-12-23)
+
+#### Added
+
+- 24 original blades with one idea each, such as a fuse that burns down and explodes, an eye that looks where you point it, and ice that creeps in when you stop moving. They have their own shelf in the gallery. None has been tried on a saber yet.
+- Five of them tell a story over a fight or a game: Mended, Hit Points, Death of a Star, Six Shots and Statues.
+
+#### Fixed
+
+- "It has been on for a while" in Reactions could miss the ignition on the saber and never happen.
+
+### Buttons and the 3D view (2026-12-23)
+
+#### Added
+
+- The Routing tab of Gesture Controls works with the Shtok and Caiwyn props. Every prop lists only the events it really sends, and how to set them off.
+
+#### Fixed
+
+- The lists of what the buttons do had mistakes for Fett263, SA22C, BC and Shtok.
+- A route edited on the Routing page no longer disappears from Gesture Controls, and a route your prop never sets off says so.
+- The tip of the blade no longer looks detached in the 3D view, and the last LEDs show.
+- Clicking Ignite right after Advanced opened turned the blade off again.
+- The modulation bench script builds a blade that really changes color with a swing.
+
+### Your phone as the hilt (2026-12-23)
+
+#### Added
+
+- **Use as hilt** on phones and tablets: the screen becomes the blade and the phone the hilt. It follows swings, tilt and roll, a knock is a clash, a tap blocks a shot and a long press is a lockup.
+
+#### Removed
+
+- The old motion switch in full screen. It mistook turning speed for the angle.
+
+### Phases (2026-12-23)
+
+#### Added
+
+- **Phases:** up to six complete looks in one preset, each with its own style, colors, effects, layers, reactions and routing. Switch with color change on the hilt (any prop file), by twisting it (Fett263), or let a hit, a block, a new ignition or chance do it. The saber blends from one look to the next.
+- The Phases page says which buttons to press with your prop file, has Try it, and has four sets to start from. A bar on every page shows which phase you are editing.
+
+### Layers and Reactions (2026-12-23)
+
+#### Added
+
+- **Reactions:** build your own interactive blade in plain sentences. When something happens (22 triggers, from a hard hit to holding still), the blade does something (8 actions), where and for as long as you choose. Add a condition, press Try it, or start from nine ready-made ones.
+- **Layers now work.** Stack colors and other styles on any blade, each with its own place, strength and movement. Layers can follow the tilt, the roll, a swing or the sound.
+- Both are part of the design: undo, saving, sharing, the preview and the exported code all include them.
+
+#### Changed
+
+- The old Layers page was connected to nothing, including its bypass, mute, solo and SmoothSwing settings. The new one replaces it.
+
+### Live routing (2026-12-23)
+
+#### Added
+
+- **Routing moves almost any slider, live on the saber.** 18 sources (swing, tilt, twist, sound, battery, time, clash, lockup, blocks, gestures and more) can drive 24 sliders and the base color. It is no longer a beta.
+- Formulas run on the saber too. The editor says right away when one can't.
+
+#### Changed
+
+- All 11 recipes work on the saber. Breathing Blade, Heartbeat Pulse and Battery Saver now dim the blade, and Angle-Reactive Tip is called Raise to Glow, because it lights the hilt end.
+- Settings that are fixed once they are on the saber refuse a route and say why.
+
+#### Fixed
+
+- Add, multiply, replace and the other ways to combine now count in the export.
+- Button and gesture routes react to signals the saber really sends, and fade instead of flashing for one frame.
+
+### Nothing half-finished in Advanced (2026-12-23)
+
+#### Added
+
+- **Choose your prop file.** Six ProffieOS props with their switches and a map of what each button does. The choice goes into config.h.
+- White-hot clashes, Darksaber in Blade Style, and contrast, color-blind and text size settings on a computer.
+
+#### Changed
+
+- The own sliders of Fire, Plasma Storm, Gradient, Pulse, Unstable and Blade Charge reach the saber. 20 gallery blades already used them and now look as designed.
+- Importing code shows how much was recognized, and Convert to Native asks before anything is lost.
+
+#### Fixed
+
+- Imported styles keep their Shimmer. The HW button is no longer cut off.
+
+#### Removed
+
+- Plasma's Frequency slider, seven Fett263 switches ProffieOS doesn't have, and three settings that did nothing.
+
+### Advanced sliders that work (2026-12-23)
+
+#### Added
+
+- **All 21 unfinished sliders in Advanced now change the blade,** in the preview and on the saber, with every style: drifting noise, traveling waves, a second style blended in, tip color, emitter glow, hue shift, saturation pulse, flicker, and reactions to tilt and twist.
+- Swing reactions can fade slowly and answer to gentler swings.
+
+#### Changed
+
+- These sliders start at zero, so a blade looks the same until you move one. If you moved one before, when it did nothing, that design now shows it.
+- Swing FX and Wave in Quick Controls now set how strong the effect is.
+- The app says so when an SD card preset would leave this fine tuning out.
+
+### Guides (2026-12-23)
+
+#### Added
+
+- **Three short guides with pictures:** Your first blade, Put it on your saber, and Go further. The editors, the gallery and the export panel link to them.
+- **A reference you can search,** under the guides on the Docs page. It matches the current app, and says which effects, ignitions and sliders reach your saber and which don't.
+
+#### Changed
+
+- "Editor" in the gallery's top bar opens the editor you were using. It used to switch everyone to Advanced.
+- The gallery's buttons say "Open in the editor" and "Share".
+
+#### Fixed
+
+- **Turning on Special Abilities no longer gives a file that won't compile.** It now replaces the Multi-Phase setting it clashes with.
+- **Importing a `config.h` with a single preset keeps just its style.** The next export used to put one file inside the other, which didn't compile.
+- The FAQ no longer says that installing from the browser works on stock boards. Nobody has confirmed it.
+
+
+### Faster loading (2026-12-23)
+
+#### Added
+
+- If part of the app can't be downloaded, it says so and offers to try again. Your design is kept.
+
+#### Changed
+
+- **The editor opens in less than half the time** on a slow connection. A new visitor downloads 320 kB of code instead of 1.12 MB, and the home page is half its former size.
+- The 3D view, advanced sections, SD card and flash tools, wizard and settings are downloaded when you open them or while the browser is idle.
+
+### Small screens (2026-12-23)
+
+#### Fixed
+
+- On a phone, the advanced editor's top bar no longer cuts off the name, and sound has its own icon instead of a second "OFF" button.
+
+### Safer SD cards and clearer saber choices (2026-12-23)
+
+#### Changed
+
+- The simple editor offers the same saber choices as the advanced one, so a saber from another shop is no longer pointed at the file for a plain Proffieboard.
+- When the SD card can't carry how a blade moves and reacts, the app says so in those words.
+
+#### Fixed
+
+- **Closing the SD card window asks first** when your deck changes aren't on the card yet. They used to be lost without a word.
+- Xenopixel settings are checked after they are written to the card, and the file list shows the folders they really go in.
+- The instructions in the preset ZIP start with taking the SD card out. They used to ask for a USB mode many sabers don't have.
+- The Flash Guide matches how the app exports today.
+
+### Presets that are easy to find and keep (2026-12-23)
+
+#### Added
+
+- **The gallery opens on short shelves,** with your own blades first. Search or "See all" shows the whole library, and the filters use full words.
+- **Cards show what a blade does** when you point at them, and say whether it fits on an SD card or needs firmware.
+- **Mark any preset with a heart** to keep it under Yours.
+- **Export all your saved blades** as one file, and import them in another browser. Importing never changes a blade you already have.
+
+#### Changed
+
+- **One save panel everywhere,** with notes, tags and a picture. Save updates the blade you opened; Save as new makes a copy.
+- The simple editor's "Reacts to you" shelf features six of the new interactive blades.
+
+### Four more interactive blades (2026-12-23)
+
+Compiled for a real board and compared with ProffieOS's own code, but not tried on a saber yet. They need custom firmware.
+
+#### Added
+
+- **Two Spells:** hold Aux and twist, right for ice, left for fire. A config.h with this blade turns on the Fett263 prop's special abilities, which replaces hold-and-twist preset changing for every preset in that config.
+- **Fuel Gauge:** point it straight down and the blade shows how full the battery is.
+- **Combo:** quick clashes climb through the colors, up to white sparks.
+- **Echo:** a clash makes the blade shimmer for as long as its sound lasts.
+- Both editors can cast the spells in the preview. The style panel also sets the battery level, and the simple editor can point a blade down.
+
+#### Fixed
+
+- Imported code that uses `WavLen` now previews with no length until its effect happens, as on a saber.
+
+### Export in plain language (2026-12-23)
+
+#### Changed
+
+- **Export asks which saber you have,** then shows one recommended way with its steps. The other ways are still there.
+- Export screens use plain words, and say what `config.h` is and what to do with it.
+- **Installing from the browser** shows each warning at the step it is about, and says it isn't confirmed on a real saber yet.
+
+#### Fixed
+
+- The flash panel no longer offers three firmware files that didn't exist.
+- `.iap` files, which would stop a saber from starting, are refused by name as well as by contents.
+- The card page no longer suggests that copying `config.h` to the card is enough.
+- Links to the closed GitHub Discussions now go to Issues.
+
+### Thirteen blades designed on a real saber (2026-12-23)
+
+Hand-written, tried and approved in the hilt of an 89sabers V3.9-BT, then added here. The exported code has the same structure as the approved blades, with side shades now worked out from the main color. It was compared with ProffieOS's own code and compiles, but has not been flashed again. They need custom firmware; SD-card presets keep only the colors.
+
+#### Added
+
+- **Thirteen styles, each with a preset in the gallery.**
+  - *Tilt and twist:* Duality (one color raised, another lowered), Hourglass (sand pours to the low end), Frequency (twist to tune the bands).
+  - *Swings:* Kinetic Battery (five swings charge it, a clash lets it go), Comet, Zen (breathes until you move), Living Darksaber, Dragon's Breath and Ghost.
+  - *Hits:* High Striker (climbs with the force of the hit), Battle Scars (burns that cool slowly), Meltdown (a lockup that goes white hot).
+  - *In the dark:* Light Painter.
+- **Clashes in the preview have a strength.** Each one hits a little harder or softer, as on a saber, so High Striker climbs to a different height every time.
+
+### Easier to read (2026-12-23)
+
+#### Changed
+
+- **Bigger text.** Nothing in the app is smaller than 12 px now; most of the Advanced editor used to be 9 to 11 px. Labels use the plain Inter font, and the code font is kept for numbers and code.
+- **Clearer text.** Faint grays are brighter in all 30 themes, and small text is checked against each theme's panels in the tests.
+- **Bigger buttons.** Buttons, links and boxes to tick are at least 24 px in size, and sliders are easier to grab.
+- **Calmer status bars.** They name your design and your saber or board. Power, connection, SD card space, unsaved changes and a slow preview appear only when there is something to say. Clock, build number, theme, LED count and readouts that never changed are gone. Hover over the Graphics buttons to see the frame rate.
+- The gallery no longer shows the editor's status bar.
+- Preset names in the gallery are shown in full.
+
+#### Fixed
+
+- On tablets, the settings row pushed the blade underneath the toolbar.
+- On phones and tablets, a second tiny graph was drawn across the blade.
+- On phones, some gallery filters ran off the side of the screen.
+
+### A simple editor (2026-12-23)
+
+#### Added
+
+- **Simple and Advanced.** New visitors get a simple editor: a large blade you can drag to swing, and five small panels (Pick a look, Color, Ignition, How it reacts, Put it on my saber). One switch, always visible, opens the full editor. Your design comes along, and your choice is remembered. People who used KyberStation before stay in Advanced.
+- **Undo, Share and Save on phones and tablets.** They were missing there.
+- **Saving asks before replacing** a blade with the same name, in the simple editor.
+
+#### Changed
+
+- **No splash screen and no setup questions.** The editor opens right away, and asks for your saber only when you want to put a blade on it.
+- The scrolling Aurebesh strip is off by default. You can turn it on in Settings.
+
+#### Fixed
+
+- **Swing Brighten and Swing Color Shift now reach the saber.** The controls were in the editor, but exports left them out. Files for the SD card (runtime presets) and Xenopixel still can't carry them, and the app says so.
+
+
+### One blade look (2026-12-23)
+
+#### Added
+
+- **Two ways to see your blade:** *To the eye* shows rich color as in a room and is the default; *On camera* shows the white core of photos and films. The switch is above the blade and in Settings. It never changes an export.
+
+#### Changed
+
+- **Every blade is drawn the same way,** in the editor, the gallery, the home page, share cards, GIFs and 3D. Bright colors keep their hue: blue no longer turns cyan, and orange no longer turns yellow.
+- **Gallery and home page blades run the code you would export,** so a card matches what opens when you click it. They are also sharp on high-resolution screens.
+- The 3D view shows the whole saber, with a metal hilt.
+
+#### Fixed
+
+- **The 3D view keeps its controls.** Before, the toolbar disappeared and only a reload brought back 2D.
+- 3D shows the LEDs that are lit, also for ignitions that don't start at the hilt.
+- The light share card no longer has a dark spot in the middle.
+
+#### Removed
+
+- The unused package `@react-three/postprocessing`.
 
 ### Release preparation (2026-12-23)
 

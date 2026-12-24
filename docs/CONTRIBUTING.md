@@ -3,9 +3,7 @@
 > **Current contribution policy:** Outside pull requests are not currently
 > accepted while the project is still taking shape. **Bug reports, feature
 > ideas, and style requests are very welcome** — the best way to help right
-> now is to [file an issue](https://github.com/kenkoller/KyberStation/issues/new/choose)
-> or start a thread in
-> [GitHub Discussions](https://github.com/kenkoller/KyberStation/discussions).
+> now is to [file an issue](https://github.com/kenkoller/KyberStation/issues/new/choose).
 > This policy will likely change as the project stabilizes; revisit at 30 days
 > post-launch.
 >
@@ -116,6 +114,4 @@ Use GitHub Issues with the appropriate template:
 - **Feature request** — Something new
 - **Style request** — New blade style or preset
 
-For general questions or open-ended discussion, use
-[GitHub Discussions](https://github.com/kenkoller/KyberStation/discussions)
-rather than filing an issue.
+General questions are welcome as [issues](https://github.com/kenkoller/KyberStation/issues/new/choose) too.

@@ -22,9 +22,9 @@
     "g": 200,
     "r": 0
   },
-  "name": "EnergySword",
+  "name": "AlienEnergySword",
   "retraction": "center",
   "retractionMs": 300,
   "shimmer": 0.3,
-  "style": "prism"
+  "style": "plasma"
 }

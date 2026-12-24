@@ -1,26 +1,26 @@
 {
   "baseColor": {
-    "b": 230,
-    "g": 100,
+    "b": 50,
+    "g": 205,
     "r": 0
   },
   "blastColor": {
-    "b": 255,
-    "g": 220,
-    "r": 200
+    "b": 220,
+    "g": 255,
+    "r": 220
   },
   "clashColor": {
-    "b": 255,
-    "g": 235,
-    "r": 220
+    "b": 200,
+    "g": 255,
+    "r": 200
   },
   "ignition": "standard",
   "ignitionMs": 380,
   "ledCount": 144,
   "lockupColor": {
-    "b": 240,
-    "g": 180,
-    "r": 130
+    "b": 150,
+    "g": 250,
+    "r": 140
   },
   "name": "TajinCrosser",
   "retraction": "standard",

@@ -2,8 +2,7 @@
 //
 // The vitest env for apps/web is node-only (no jsdom). We test:
 //   1. Pure helpers exported from BoardPicker (STATUS_LABELS,
-//      STATUS_TOKENS, isHardwareValidated, formatFlashKiB,
-//      summarizeBoard).
+//      STATUS_TOKENS, isHardwareValidated, formatFlashKiB).
 //   2. Rendering via `react-dom/server`'s `renderToStaticMarkup` — each
 //      test feeds props and asserts against the emitted HTML. Portal
 //      is sidestepped by calling the modal subcomponent through a thin
@@ -54,12 +53,10 @@ import {
   STATUS_TOKENS,
   isHardwareValidated,
   formatFlashKiB,
-  summarizeBoard,
 } from '@/components/shared/BoardPicker';
 import {
   BOARD_PROFILES,
   DEFAULT_BOARD_ID,
-  getBoardProfile,
 } from '@/lib/boardProfiles';
 import {
   readStoredBoardId,
@@ -161,14 +158,6 @@ describe('BoardPicker — helpers', () => {
     expect(formatFlashKiB(128 * 1024)).toBe('128 KiB');
     expect(formatFlashKiB(64 * 1024)).toBe('64 KiB');
   });
-
-  it('summarizeBoard includes LED count, flash size, and button count', () => {
-    const v3 = getBoardProfile('proffie-v3.9')!;
-    const summary = summarizeBoard(v3);
-    expect(summary).toContain('264');       // LEDs
-    expect(summary).toContain('512 KiB');   // flash
-    expect(summary).toContain('3-button');  // buttons
-  });
 });
 
 // ─── Modal rendering ─────────────────────────────────────────────────
@@ -210,41 +199,30 @@ describe('BoardPicker — modal variant', () => {
     }
   });
 
-  it('shows the preview-only note on CFX, Xenopixel, and Verso only', () => {
+  it('says on every card what works and what has been tried', () => {
     const markup = html(
       createElement(BoardPicker, {
         selectedBoardId: DEFAULT_BOARD_ID,
         onSelect: () => {},
       }),
     );
-
-    // Preview-only callouts are present on exactly the three preview boards.
-    expect(markup).toContain('data-testid="board-preview-note-cfx"');
-    expect(markup).toContain('data-testid="board-preview-note-xenopixel"');
-    expect(markup).toContain('data-testid="board-preview-note-verso"');
-
-    // NOT on Proffie V3.9, V2.2, or Golden Harvest.
-    expect(markup).not.toContain('data-testid="board-preview-note-proffie-v3.9"');
-    expect(markup).not.toContain('data-testid="board-preview-note-proffie-v2.2"');
-    expect(markup).not.toContain('data-testid="board-preview-note-golden-harvest-v3"');
-
-    // Note text itself
-    expect(markup).toContain("Can&#x27;t flash from KyberStation yet");
+    for (const board of BOARD_PROFILES) {
+      expect(markup).toContain(`data-testid="board-note-${board.id}"`);
+    }
+    expect(markup).toContain('A plain one has not been tried yet.');
   });
 
-  it("marks Proffieboard V3.9 as hardware-validated; no other board carries that badge", () => {
+  it('marks only the Proffieboard V3.9 as tried on a saber', () => {
     const markup = html(
       createElement(BoardPicker, {
         selectedBoardId: DEFAULT_BOARD_ID,
         onSelect: () => {},
       }),
     );
-    expect(markup).toContain('data-testid="board-validated-proffie-v3.9"');
-    expect(markup).toContain('hardware-validated');
-    // No other board gets the badge
-    const validatedMatches =
-      markup.match(/data-testid="board-validated-[^"]+"/g) ?? [];
-    expect(validatedMatches.length).toBe(1);
+    expect(markup.match(/data-testid="board-validated-[^"]+"/g)).toEqual([
+      'data-testid="board-validated-proffie-v3.9"',
+    ]);
+    expect(markup).toContain('tried on a saber');
   });
 
   it('marks the selected card with aria-pressed=true; others with false', () => {
@@ -263,7 +241,7 @@ describe('BoardPicker — modal variant', () => {
     );
   });
 
-  it('renders key stats (LEDs, flash size, buttons) per card', () => {
+  it('shows the numbers we can back up, and no others', () => {
     const markup = html(
       createElement(BoardPicker, {
         selectedBoardId: DEFAULT_BOARD_ID,
@@ -271,14 +249,11 @@ describe('BoardPicker — modal variant', () => {
       }),
     );
     for (const board of BOARD_PROFILES) {
-      expect(markup).toContain(`data-testid="board-stats-${board.id}"`);
-      expect(markup).toContain(`data-testid="board-leds-${board.id}"`);
-      expect(markup).toContain(`data-testid="board-flash-${board.id}"`);
-      expect(markup).toContain(`data-testid="board-btn-${board.id}"`);
-      // LED count + flash KiB both present in the rendered string
-      expect(markup).toContain(String(board.maxLedCount));
-      expect(markup).toContain(formatFlashKiB(board.flashSize));
+      expect(markup.includes(`data-testid="board-flash-${board.id}"`)).toBe(board.flashSize !== undefined);
+      expect(markup.includes(`data-testid="board-btn-${board.id}"`)).toBe(board.buttonCount !== undefined);
     }
+    expect(markup).toContain('512 KiB');
+    expect(markup).toContain('256 KiB');
   });
 
   it('shows the close button when onClose is provided', () => {
@@ -326,7 +301,7 @@ describe('BoardPicker — inline variant', () => {
   beforeEach(() => installStorageShim());
   afterEach(() => uninstallStorageShim());
 
-  it('renders as a compact button with BOARD label + board name', () => {
+  it('renders as a compact button with Board label + board name', () => {
     const markup = html(
       createElement(BoardPicker, {
         selectedBoardId: DEFAULT_BOARD_ID,
@@ -335,7 +310,7 @@ describe('BoardPicker — inline variant', () => {
       }),
     );
     expect(markup).toContain('data-testid="board-picker-inline"');
-    expect(markup).toContain('BOARD');
+    expect(markup).toContain('Board');
     expect(markup).toContain('Proffieboard V3.9');
     // The inline button includes min-width in style so it stays compact
     expect(markup).toContain('min-width:160px');

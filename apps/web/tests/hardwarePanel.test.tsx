@@ -246,7 +246,7 @@ describe('classifyHeadroom — (c) headroom variant matches expected status colo
     expect(classifyHeadroom(stats)).toBe('error');
   });
 
-  it('headroom label reads "X% headroom" with X clamped at 0', () => {
+  it('headroom label says how much is to spare, with X clamped at 0', () => {
     const safe = computePowerDraw({
       ledCount: 30,
       stripType: 'single',
@@ -254,7 +254,7 @@ describe('classifyHeadroom — (c) headroom variant matches expected status colo
       brightnessPct: 100,
       batteryIdx: 0,
     });
-    expect(headroomLabel(safe)).toMatch(/^\d+% headroom$/);
+    expect(headroomLabel(safe)).toMatch(/^\d+% to spare$/);
 
     const fried = computePowerDraw({
       ledCount: 200, // way over budget
@@ -263,7 +263,16 @@ describe('classifyHeadroom — (c) headroom variant matches expected status colo
       brightnessPct: 100,
       batteryIdx: 0,
     });
-    expect(headroomLabel(fried)).toBe('0% headroom');
+    expect(headroomLabel(fried)).toBe('0% to spare');
+  });
+});
+
+describe('running time', () => {
+  it('goes by the battery that was picked', () => {
+    const base = { ledCount: 132, stripType: 'single', baseColor: { r: 0, g: 0, b: 255 }, brightnessPct: 100, batteryIdx: 0 };
+    const small = computePowerDraw({ ...base, capacityMah: 1000 }).runtimeMinutes;
+    const big = computePowerDraw({ ...base, capacityMah: 5000 }).runtimeMinutes;
+    expect(big / small).toBeCloseTo(5, 0);
   });
 });
 
@@ -354,21 +363,16 @@ describe('HardwarePanel — SSR shape', () => {
     const mod = await import('@/components/editor/HardwarePanel');
     const markup = renderToStaticMarkup(createElement(mod.HardwarePanel));
 
-    expect(markup).toContain('Channel Breakdown');
+    expect(markup).toContain('Red, green and blue');
     // Each channel band is present
     for (const ch of ['R', 'G', 'B']) {
       // The label + ' mA' value pair
       expect(markup).toContain(`>${ch}<`);
     }
 
-    // Battery selectors — both the new manufacturer-spec selector
-    // (drives the safety warning) and the legacy mAh-only runtime cell
-    // selector (drives the runtime estimator).
+    // One battery picker, for the running time and for the warning.
     expect(markup).toContain('id="hw-battery-id"');
-    expect(markup).toContain('id="hw-battery-runtime"');
-    for (const bp of BATTERY_PRESETS) {
-      expect(markup).toContain(bp.label);
-    }
+    expect(markup).not.toContain('id="hw-battery-runtime"');
   });
 
   it('renders all 5 topology options + 5 strip-type options + 6 blade lengths', async () => {
@@ -381,7 +385,7 @@ describe('HardwarePanel — SSR shape', () => {
     }
 
     // Strip configurations
-    for (const s of ['1 Strip', '2 Strip', '3 Strip', '4 Strip', '5 Strip']) {
+    for (const s of ['1 strip', '2 strips', '3 strips', '4 strips', '5 strips']) {
       expect(markup).toContain(s);
     }
 
@@ -402,61 +406,11 @@ describe('HardwarePanel — SSR shape', () => {
     }
   });
 
-  it('does NOT surface the LED-override warning when ledCount matches the canonical for the inferred length', async () => {
-    // Default bladeStore.config.ledCount is 144 (canonical for 36").
-    // The warning should be silent — typical install path.
+  it('says that makers differ, and calls no usual number odd', async () => {
     const mod = await import('@/components/editor/HardwarePanel');
     const markup = renderToStaticMarkup(createElement(mod.HardwarePanel));
+    expect(markup).toContain('a 36&quot; blade has 128 to 144 LEDs');
     expect(markup).not.toContain('data-testid="hw-led-override-warning"');
-    // The aria-invalid hint on the input should also be `false`.
     expect(markup).toContain('aria-invalid="false"');
-    expect(markup).not.toContain('aria-invalid="true"');
-  });
-});
-
-// ─── Pure logic test for the LED-override divergence warning ──────────
-//
-// The HardwarePanel render-time test above can't easily flip the
-// bladeStore default — Zustand 4's React binding pins SSR to
-// `getInitialState()`. Test the warning's logic shape directly using
-// the same `canonicalLedCountForInches` + `inferBladeInches` lookups
-// the panel performs internally.
-
-describe('HardwarePanel — LED-count divergence sentinel logic', () => {
-  it('flags a manually-typed LED count that diverges from the inferred-bucket canonical', async () => {
-    const { canonicalLedCountForInches, inferBladeInches } = await import(
-      '@/lib/bladeLengths'
-    );
-
-    // 130 LEDs sits inside the 36" bucket (118..144) but doesn't match
-    // the 36" canonical (144). The panel infers length from ledCount,
-    // looks up the canonical for that bucket, and warns on mismatch.
-    const inferred = inferBladeInches(130);
-    expect(inferred).toBe(36);
-    const canonical = canonicalLedCountForInches(inferred);
-    expect(canonical).toBe(144);
-    // Divergence check: the panel's `ledCountIsUnusual` becomes true.
-    expect(canonical !== undefined && canonical !== 130).toBe(true);
-  });
-
-  it('does not flag 144 LEDs on the 36" canonical layout', async () => {
-    const { canonicalLedCountForInches, inferBladeInches } = await import(
-      '@/lib/bladeLengths'
-    );
-    const inferred = inferBladeInches(144);
-    expect(inferred).toBe(36);
-    expect(canonicalLedCountForInches(inferred)).toBe(144);
-  });
-
-  it('does not flag every canonical preset against itself (round-trip invariant)', async () => {
-    const { BLADE_LENGTHS, canonicalLedCountForInches, inferBladeInches } =
-      await import('@/lib/bladeLengths');
-
-    for (const opt of BLADE_LENGTHS) {
-      const inferred = inferBladeInches(opt.ledCount);
-      const canonical = canonicalLedCountForInches(inferred);
-      // Forward: ledCount → inferred inches → canonical ledCount; equal.
-      expect(canonical).toBe(opt.ledCount);
-    }
   });
 });

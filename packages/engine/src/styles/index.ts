@@ -39,6 +39,23 @@ import { SoundMeterStyle } from './SoundMeterStyle.js';
 import { StormStyle } from './StormStyle.js';
 import { ResonanceStyle } from './ResonanceStyle.js';
 import { HeartbeatStyle } from './HeartbeatStyle.js';
+import { DualityStyle } from './DualityStyle.js';
+import { HourglassStyle } from './HourglassStyle.js';
+import { HighStrikerStyle } from './HighStrikerStyle.js';
+import { KineticBatteryStyle } from './KineticBatteryStyle.js';
+import { BattleScarsStyle } from './BattleScarsStyle.js';
+import { MeltdownStyle } from './MeltdownStyle.js';
+import { ZenStyle } from './ZenStyle.js';
+import { FrequencyStyle } from './FrequencyStyle.js';
+import { CometStyle } from './CometStyle.js';
+import { LivingDarksaberStyle } from './LivingDarksaberStyle.js';
+import { DragonsBreathStyle } from './DragonsBreathStyle.js';
+import { GhostStyle } from './GhostStyle.js';
+import { LightPainterStyle } from './LightPainterStyle.js';
+import { TwoSpellsStyle } from './TwoSpellsStyle.js';
+import { FuelGaugeStyle } from './FuelGaugeStyle.js';
+import { ComboStyle } from './ComboStyle.js';
+import { EchoStyle } from './EchoStyle.js';
 
 export { BaseStyle, FrameStyle } from './BaseStyle.js';
 export { StableStyle } from './StableStyle.js';
@@ -81,6 +98,23 @@ export { SoundMeterStyle } from './SoundMeterStyle.js';
 export { StormStyle } from './StormStyle.js';
 export { ResonanceStyle } from './ResonanceStyle.js';
 export { HeartbeatStyle } from './HeartbeatStyle.js';
+export { DualityStyle } from './DualityStyle.js';
+export { HourglassStyle } from './HourglassStyle.js';
+export { HighStrikerStyle } from './HighStrikerStyle.js';
+export { KineticBatteryStyle } from './KineticBatteryStyle.js';
+export { BattleScarsStyle } from './BattleScarsStyle.js';
+export { MeltdownStyle } from './MeltdownStyle.js';
+export { ZenStyle } from './ZenStyle.js';
+export { FrequencyStyle } from './FrequencyStyle.js';
+export { CometStyle } from './CometStyle.js';
+export { LivingDarksaberStyle } from './LivingDarksaberStyle.js';
+export { DragonsBreathStyle } from './DragonsBreathStyle.js';
+export { GhostStyle } from './GhostStyle.js';
+export { LightPainterStyle } from './LightPainterStyle.js';
+export { TwoSpellsStyle } from './TwoSpellsStyle.js';
+export { FuelGaugeStyle } from './FuelGaugeStyle.js';
+export { ComboStyle } from './ComboStyle.js';
+export { EchoStyle } from './EchoStyle.js';
 
 // ─── Xenopixel Styles ───
 export { XenoFireStyle } from './xenopixel/XenoFireStyle.js';
@@ -135,6 +169,23 @@ export const STYLE_REGISTRY: Record<string, () => BladeStyle> = {
   storm: () => new StormStyle(),
   resonance: () => new ResonanceStyle(),
   heartbeat: () => new HeartbeatStyle(),
+  duality: () => new DualityStyle(),
+  hourglass: () => new HourglassStyle(),
+  highStriker: () => new HighStrikerStyle(),
+  kineticBattery: () => new KineticBatteryStyle(),
+  battleScars: () => new BattleScarsStyle(),
+  meltdown: () => new MeltdownStyle(),
+  zen: () => new ZenStyle(),
+  frequency: () => new FrequencyStyle(),
+  comet: () => new CometStyle(),
+  livingDarksaber: () => new LivingDarksaberStyle(),
+  dragonsBreath: () => new DragonsBreathStyle(),
+  ghost: () => new GhostStyle(),
+  lightPainter: () => new LightPainterStyle(),
+  twoSpells: () => new TwoSpellsStyle(),
+  fuelGauge: () => new FuelGaugeStyle(),
+  combo: () => new ComboStyle(),
+  echo: () => new EchoStyle(),
 };
 
 /**

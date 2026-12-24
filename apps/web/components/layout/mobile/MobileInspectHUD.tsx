@@ -29,7 +29,7 @@ export function MobileInspectHUD() {
   return (
     <div
       role="toolbar"
-      aria-label="Blade zoom controls"
+      aria-label="Zoom"
       data-mobile-inspect-hud
       className="absolute top-2 right-2 z-30 flex items-center gap-1 px-1 py-1 rounded-interactive border border-border-light"
       style={{
@@ -50,12 +50,12 @@ export function MobileInspectHUD() {
               // that exceed the new zoom's allowed pan range.
               useInspectModeStore.getState().setPanX(0);
             }}
-            aria-label={`Set blade zoom to ${btn.label}`}
+            aria-label={`Zoom to ${btn.label}`}
             aria-pressed={active}
             data-zoom-value={btn.value}
             data-active={active || undefined}
             className={[
-              'flex items-center justify-center rounded-interactive font-mono text-[11px] font-semibold tracking-wide transition-colors',
+              'flex items-center justify-center rounded-interactive font-mono text-ui-xs font-semibold tracking-wide transition-colors',
               active
                 ? 'bg-accent text-bg-deep'
                 : 'text-text-primary hover:bg-bg-surface/40',
@@ -69,7 +69,7 @@ export function MobileInspectHUD() {
       <button
         type="button"
         onClick={recenter}
-        aria-label="Re-center and reset zoom"
+        aria-label="Whole blade again"
         data-recenter
         className="flex items-center justify-center rounded-interactive text-text-primary hover:bg-bg-surface/40 transition-colors"
         style={{ minWidth: 36, height: 28, padding: '0 6px', fontSize: 14 }}

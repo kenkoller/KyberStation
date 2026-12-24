@@ -27,7 +27,7 @@
   "retraction": "scroll",
   "retractionMs": 400,
   "shimmer": 0.08,
-  "style": "aurora",
+  "style": "stable",
   "swingFxIntensity": 0.3,
   "waveCount": 3
 }

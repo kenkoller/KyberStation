@@ -27,7 +27,7 @@
     "g": 230,
     "r": 160
   },
-  "name": "EnergySword",
+  "name": "HaloEnergySword",
   "retraction": "dissolve",
   "retractionMs": 250,
   "shimmer": 0.25,

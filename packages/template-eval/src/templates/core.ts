@@ -66,7 +66,7 @@ export interface Kind {
   form: 'solid' | 'plain' | 'multiplied';
 }
 
-const SOLID: Kind = { overdrive: false, form: 'solid' };
+export const SOLID: Kind = { overdrive: false, form: 'solid' };
 const kinds = new WeakMap<StyleTemplate, Kind>();
 
 export function kindOf(node: StyleTemplate): Kind {
@@ -91,6 +91,24 @@ function dim(c: Color): Color {
   const a = alphaOf(c);
   return a >= 1 || a <= 0 ? c : { r: c.r * a, g: c.g * a, b: c.b * a, a };
 }
+
+/** A color as ProffieOS turns it into another kind: the same quirk. */
+export function convert(c: Color, from: Kind, to: Kind): Color {
+  return to.overdrive && !from.overdrive && from.form === 'multiplied' ? dim(c) : c;
+}
+
+/** The kind of `MixColors(a, b)`. */
+export function mixedKind(a: Kind, b: Kind): Kind {
+  return {
+    overdrive: a.overdrive || b.overdrive,
+    form: a.form === 'solid' && b.form === 'solid' ? 'solid' : 'multiplied',
+  };
+}
+
+/** `RGBA_um_nod::Transparent()` */
+export const CLEAR_KIND: Kind = { overdrive: false, form: 'plain' };
+/** `RGBA`, which every other kind can turn into. */
+export const ANY_KIND: Kind = { overdrive: true, form: 'multiplied' };
 
 /** Puts layers on top of each other, first one lowest. */
 export function stack(layers: StyleTemplate[]): StyleTemplate {
@@ -265,24 +283,44 @@ export function audioSample(state: BladeState, effects: EffectSystem): number {
 
 // ─── Effects ───
 
-/** Effects some layer of the style being built takes care of. */
-let handled = new Set<string>();
+/** What the layers of one style share. */
+interface StyleScope {
+  /** Effects some layer takes care of. */
+  handled: Set<string>;
+  /** When the style was loaded, once it has run. */
+  loadedAt: number | null;
+}
+
+const newScope = (): StyleScope => ({ handled: new Set(), loadedAt: null });
+let scope = newScope();
+
+/** When the style was loaded: its first frame, or the clock starting over. */
+function loadTime(style: StyleScope, state: BladeState): number {
+  if (style.loadedAt === null || state.timeMs < style.loadedAt) style.loadedAt = state.timeMs - state.deltaMsF;
+  return style.loadedAt;
+}
 
 /** Runs `build` for one style, so its layers know about each other. */
-export function buildStyle<T>(build: () => T): T {
-  const outer = handled;
-  handled = new Set();
+export function buildStyle(build: () => StyleTemplate): StyleTemplate {
+  const outer = scope;
+  const mine = scope = newScope();
   try {
-    return build();
+    const style = build();
+    const run = style.run.bind(style);
+    style.run = (state, effects) => {
+      loadTime(mine, state);
+      run(state, effects);
+    };
+    return style;
   } finally {
-    handled = outer;
+    scope = outer;
   }
 }
 
 /** Marks an effect or lockup type as handled; returns the style's full set. */
 export function handles(type?: string): ReadonlySet<string> {
-  if (type) handled.add(type);
-  return handled;
+  if (type) scope.handled.add(type);
+  return scope.handled;
 }
 
 /** The event that set off the layer now running (for EffectPosition etc.). */
@@ -305,7 +343,7 @@ export function withEffect(event: EffectEvent | null, run: () => void): void {
 /** Reports each event of one type once. */
 export class EffectDetector {
   private seen: EffectEvent | null = null;
-  private started = false;
+  private readonly style = scope;
   private readonly styleHandles: ReadonlySet<string>;
 
   constructor(private readonly type: EffectType) {
@@ -321,13 +359,14 @@ export class EffectDetector {
   }
 
   detect(state: BladeState, effects: EffectSystem): EffectEvent | null {
+    const loadedAt = loadTime(this.style, state);
     const event = this.find(effects);
-    // A style that was just loaded must not replay an old event.
-    const stale = !this.started && !!event && event.startTimeMs < state.timeMs - state.deltaMsF;
-    this.started = true;
     if (!event || event === this.seen) return null;
     this.seen = event;
-    return stale ? null : event;
+    // A style that was just loaded must not replay an old event. A detector
+    // that first runs later, inside a transition, still finds the one that
+    // started it. ProffieOS forgets events after seven seconds.
+    return event.startTimeMs < loadedAt || state.timeMs - event.startTimeMs > 7000 ? null : event;
   }
 }
 
@@ -337,10 +376,22 @@ export class EffectDetector {
 
 const OPAQUE: Color = { r: 255, g: 255, b: 255 };
 
+/** A transition between two kinds of colors, and the kind that comes out. */
+export interface Bound {
+  kind: Kind;
+  blend(from: Color, to: Color, led: number): Color;
+}
+
 export abstract class Transition extends BaseStyleTemplate {
   abstract begin(): void;
   abstract get done(): boolean;
   abstract blend(from: Color, to: Color, led: number): Color;
+
+  /** `getColor()` for these kinds of colors, with every conversion on the way. */
+  bind(from: Kind, to: Kind): Bound {
+    const kind = mixedKind(from, to);
+    return { kind, blend: (a, b, led) => this.blend(convert(a, from, kind), convert(b, to, kind), led) };
+  }
 
   /** How much of the end color shows, 0-32768. */
   getInteger(led: number): number {
@@ -374,12 +425,24 @@ export class TimedTransition extends Transition {
   constructor(
     private readonly ms: StyleTemplate,
     private readonly kids: StyleTemplate[],
-    /** `progress` is 0-1, `elapsed` in ms, `first` on the first frame. */
-    private readonly shape: (progress: number, f: Frame & { elapsed: number; first: boolean }) =>
+    /**
+     * `progress` is 0-1, `elapsed` in ms, `first` on the first frame. `over`
+     * comes a frame after progress reaches 1: ProffieOS waits until the time
+     * has passed.
+     */
+    private readonly shape: (progress: number, f: Frame & { elapsed: number; first: boolean; over: boolean }) =>
       (from: Color, to: Color, led: number) => Color,
+    /** For waves and sparks, which mix `from` with a color of their own. */
+    private readonly paint?: StyleTemplate,
   ) {
     super();
     this.bend = bendOf(ms);
+  }
+
+  bind(from: Kind, to: Kind): Bound {
+    if (!this.paint) return super.bind(from, to);
+    const kind = mixedKind(from, kindOf(this.paint));
+    return { kind, blend: (a, b, led) => this.blend(convert(a, from, kind), b, led) };
   }
 
   begin(): void {
@@ -404,7 +467,7 @@ export class TimedTransition extends Transition {
     if (elapsed > this.length) this.length = 0;
     const progress = this.length === 0 ? 1 : this.bend(elapsed / this.length);
     this.at = this.shape(progress, {
-      state, effects, n: state.numLeds || 144, now: state.timeMs, delta: state.deltaMsF, elapsed, first,
+      state, effects, n: state.numLeds || 144, now: state.timeMs, delta: state.deltaMsF, elapsed, first, over: this.length === 0,
     });
   }
 
@@ -432,6 +495,11 @@ export class ActiveTransition {
     if (!this.active) return;
     this.transition.run(state, effects);
     if (this.transition.done) this.active = false;
+  }
+
+  bind(from: Kind, to: Kind): Bound {
+    const { kind, blend } = this.transition.bind(from, to);
+    return { kind, blend: (a, b, led) => (this.active ? blend(a, b, led) : convert(b, to, kind)) };
   }
 
   blend(from: Color, to: Color, led: number): Color {

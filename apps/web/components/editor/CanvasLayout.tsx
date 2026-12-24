@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useUIStore, REGION_LIMITS } from '@/stores/uiStore';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
+import { liveSwing } from '@/lib/liveSwing';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useVisualizationStore, type RgbLumaChannelKey } from '@/stores/visualizationStore';
 import { useAnimationFrame } from '@/hooks/useAnimationFrame';
@@ -11,7 +12,6 @@ import { PauseButton } from '@/components/layout/PauseButton';
 import { PinnedEffectChips, EffectsPinDropdown } from '@/components/editor/EffectsPinDropdown';
 import { SavePresetButton } from '@/components/editor/SavePresetButton';
 import { toggleOrTriggerEffect } from '@/lib/effectToggle';
-import { AddToQueueButton } from './AddToQueueButton';
 import { PreviewErrorNotice } from './PreviewErrorNotice';
 import { VariantCycler } from './VariantCycler';
 import { TimeScaleControl } from './TimeScaleControl';
@@ -46,6 +46,8 @@ interface CanvasLayoutProps {
    * buttons drive + defines the node; CanvasLayout just renders it.
    */
   viewControls?: React.ReactNode;
+  /** Replaces the 2D blade, for the 3D view. The controls stay the same. */
+  bladeView?: React.ReactNode;
 }
 
 /**
@@ -67,6 +69,7 @@ export function CanvasLayout({
   onTriggerEffect,
   onReleaseEffect,
   viewControls,
+  bladeView,
 }: CanvasLayoutProps) {
   const showBladePanel = useUIStore((s) => s.showBladePanel);
   const showPixelPanel = useUIStore((s) => s.showPixelPanel);
@@ -146,7 +149,7 @@ export function CanvasLayout({
     <div ref={containerRef} className="relative flex flex-col h-full w-full gap-0 overflow-hidden border-x border-border-subtle">
       {/* ── Blade Panel — full width, horizontal ── */}
       {showBladePanel && (
-        <div className="flex flex-col min-h-0 overflow-hidden relative flex-1">
+        <div className="flex flex-col overflow-hidden relative grow shrink-0">
           {/*
             Phase 1.5l: row order swapped. Action bar (IGNITE + effects)
             is now the TOP row — it's the highest-frequency interaction
@@ -156,7 +159,7 @@ export function CanvasLayout({
           */}
           {canMountActionBar && (
             <div
-              className="shrink-0 flex items-center gap-1.5 px-2 h-8 border-b border-border-subtle bg-bg-secondary/40 flex-wrap"
+              className="relative z-30 shrink-0 flex items-center gap-1.5 px-2 min-h-8 border-b border-border-subtle bg-bg-secondary flex-wrap"
               role="toolbar"
               aria-label="Blade actions and effects"
             >
@@ -167,11 +170,11 @@ export function CanvasLayout({
                     ? 'bg-red-900/30 border-red-700/50 text-red-400 hover:bg-red-900/50 ignite-btn-on'
                     : 'bg-accent-dim border-accent-border text-accent hover:bg-accent/20 ignite-btn-off'
                 }`}
-                title={isOn ? 'Retract blade (Space)' : 'Ignite blade (Space)'}
+                title={isOn ? 'Turn the blade off. Key: Space' : 'Turn the blade on. Key: Space'}
               >
                 {isOn ? 'Retract' : 'Ignite'}
               </button>
-              <PauseButton />
+              <PauseButton speed={false} />
               <VariantCycler engineRef={engineRef} />
               <TimeScaleControl engineRef={engineRef} />
               <span className="w-px h-5 bg-border-subtle mx-1" aria-hidden="true" />
@@ -183,22 +186,21 @@ export function CanvasLayout({
               <EffectsPinDropdown />
               <span className="w-px h-5 bg-border-subtle mx-1" aria-hidden="true" />
               <SavePresetButton />
-              <AddToQueueButton />
             </div>
           )}
           <PanelHeader
-            title="Blade Preview"
+            title="Blade"
             onToggle={toggleBladePanel}
           >
             <button
               onClick={toggleShowHilt}
               className={`text-ui-xs px-1.5 py-0.5 rounded transition-colors ${
                 showHilt
-                  ? 'text-accent/70 bg-accent/10'
-                  : 'text-text-muted/40 hover:text-text-muted'
+                  ? 'text-accent bg-accent/10'
+                  : 'text-text-muted hover:text-text-primary'
               }`}
               aria-label={showHilt ? 'Hide hilt' : 'Show hilt'}
-              title={showHilt ? 'Hide hilt' : 'Show hilt'}
+              title={showHilt ? 'Hide the hilt' : 'Show the hilt'}
             >
               Hilt
             </button>
@@ -206,13 +208,13 @@ export function CanvasLayout({
               onClick={toggleShowGrid}
               className={`text-ui-xs px-1.5 py-0.5 rounded transition-colors ${
                 showGrid
-                  ? 'text-accent/70 bg-accent/10'
-                  : 'text-text-muted/40 hover:text-text-muted'
+                  ? 'text-accent bg-accent/10'
+                  : 'text-text-muted hover:text-text-primary'
               }`}
-              aria-label={showGrid ? 'Hide inch-ruler grid' : 'Show inch-ruler grid'}
-              title={showGrid ? 'Hide grid' : 'Show grid'}
+              aria-label={showGrid ? 'Hide the ruler' : 'Show the ruler'}
+              title={showGrid ? 'Hide the ruler' : 'Show a ruler in inches behind the blade'}
             >
-              Grid
+              Ruler
             </button>
             {viewControls && (
               <>
@@ -222,10 +224,13 @@ export function CanvasLayout({
             )}
           </PanelHeader>
           <PreviewErrorNotice />
-          <div className="flex-1 min-h-0 overflow-hidden">
+          {/* The blade keeps at least this height; in a small window the graphs below give way. */}
+          <div className="h-0 grow min-h-24 overflow-hidden">
             {/* `compact` selects the 240-tall design-space layout (bladeY=60)
                 which is sized for small panel renders. */}
-            <BladeCanvas engineRef={engineRef} vertical={false} renderMode="photorealistic" panelMode compact />
+            {bladeView ?? (
+              <BladeCanvas engineRef={engineRef} vertical={false} renderMode="photorealistic" panelMode compact />
+            )}
           </div>
         </div>
       )}
@@ -242,7 +247,7 @@ export function CanvasLayout({
           defaultValue={REGION_LIMITS.pixelStripHeight.default}
           onChange={setPixelStripHeight}
           invert
-          ariaLabel="Resize pixel strip height"
+          ariaLabel="Height of the LED strip"
         />
       )}
 
@@ -285,17 +290,15 @@ export function CanvasLayout({
           )}
 
           {/* ── Expanded Analysis Slot ──
-              Populated by AnalysisRail's ↗ affordance. Defaults to rgb-luma
-              so the "pixel strip + waveform below" shape users had before
-              the overhaul is preserved on fresh load. */}
+              Populated by AnalysisRail's ↗ affordance; closed at first. */}
           <ExpandedAnalysisSlot pixels={pixels} pixelCount={pixelCount} />
         </>
       )}
 
       {/*
         Phase 1.5f: draggable Point-A divider. Absolute-positioned
-        so it spans the entire BLADE PREVIEW panel vertically (panel
-        header, action bar, blade canvas, strip, analysis slot). The
+        so it spans the entire BLADE PREVIEW panel vertically (blade
+        canvas, strip, analysis slot); the rows of buttons cover it. The
         divider's X is `bladeStartFrac / 10`% of the panel width —
         identical formula to the one every rail's
         computeBladeRenderMetrics call uses, so they all anchor
@@ -307,7 +310,8 @@ export function CanvasLayout({
       <div
         role="separator"
         aria-orientation="vertical"
-        aria-label="Resize blade start divider (Point A)"
+        aria-label="Where the blade starts"
+        title="Drag to move the start of the blade. Double-click to put it back."
         aria-valuemin={REGION_LIMITS.bladeStartFrac.min}
         aria-valuemax={REGION_LIMITS.bladeStartFrac.max}
         aria-valuenow={bladeStartFrac}
@@ -319,8 +323,7 @@ export function CanvasLayout({
         style={{
           left: `calc(${bladeStartFrac / 10}% - 4px)`,
           background:
-            'linear-gradient(to right, transparent 0, transparent 3px, rgb(var(--border-subtle) / 0.6) 3px, rgb(var(--border-subtle) / 0.6) 5px, transparent 5px)',
-          outline: 'none',
+            'linear-gradient(to right, transparent 0, transparent 3px, var(--border-subtle) 3px, var(--border-subtle) 5px, transparent 5px)',
           touchAction: 'none',
         }}
       />
@@ -335,7 +338,7 @@ export function CanvasLayout({
           )}
           {!showPixelPanel && (
             <button onClick={togglePixelPanel} className="text-ui-xs bg-bg-deep/80 border border-border-subtle rounded px-1.5 py-0.5 text-text-muted hover:text-accent transition-colors">
-              + Pixel
+              + LEDs
             </button>
           )}
         </div>
@@ -401,19 +404,19 @@ function PixelStripHeader({
     <div className="flex items-center justify-between px-2 h-8 bg-bg-secondary/80 border-b border-border-subtle shrink-0 gap-2">
       <div className="flex items-center gap-2 min-w-0">
         <span className="text-ui-xs text-text-muted uppercase tracking-wider font-medium select-none shrink-0">
-          Pixel Strip
+          LEDs
         </span>
         {readout && (
-          <span className="text-ui-xs font-mono tabular-nums text-[rgba(255,170,0,0.75)] truncate">
+          <span className="text-ui-xs font-mono tabular-nums text-[rgba(255,170,0,0.75)] truncate" title="Power the blade draws right now, and how bright it is on average. Both are estimates.">
             {readout}
           </span>
         )}
       </div>
       <button
         onClick={togglePixelPanel}
-        className="text-ui-xs text-text-muted/50 hover:text-text-muted transition-colors px-1 shrink-0"
-        aria-label="Hide Pixel Strip panel"
-        title="Hide Pixel Strip"
+        className="text-ui-xs text-text-muted hover:text-text-primary transition-colors px-1 shrink-0"
+        aria-label="Hide the LEDs"
+        title="Hide the LEDs"
       >
         ✕
       </button>
@@ -436,23 +439,21 @@ function PanelHeader({
   // in WorkbenchLayout (moved DOWN to top-11 in 1.5e so it no longer
   // competes with this row for horizontal space).
   //
-  // Phase 1.5j: `pr-20` spacer dropped now that the overlay is moved
-  // vertically out of the collision zone. The children row gets the
-  // full horizontal space it needs for the consolidated IGNITE +
-  // effects + view toggles.
+  // The buttons wrap onto a second line when the panel is narrow. They used to
+  // scroll sideways without a scrollbar, which hid HW at 1280 px.
   return (
-    <div className="flex items-center justify-between px-2 h-8 bg-bg-secondary/80 border-b border-border-subtle shrink-0 gap-2">
-      <div className="flex items-center gap-2 min-w-0 flex-wrap">
+    <div className="relative z-30 flex items-center justify-between px-2 py-0.5 min-h-8 bg-bg-secondary border-b border-border-subtle shrink-0 gap-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
         <span className="text-ui-xs text-text-muted uppercase tracking-wider font-medium select-none shrink-0">
           {title}
         </span>
-        <div className="flex items-center gap-1 min-w-0 flex-wrap">
+        <div className="flex flex-wrap items-center gap-1 whitespace-nowrap [&_button]:min-h-6 [&_button]:min-w-6">
           {children}
         </div>
       </div>
       <button
         onClick={onToggle}
-        className="text-ui-xs text-text-muted/50 hover:text-text-muted transition-colors px-1 shrink-0"
+        className="text-ui-xs text-text-muted hover:text-text-primary transition-colors px-1 shrink-0"
         aria-label={`Hide ${title} panel`}
         title={`Hide ${title}`}
       >
@@ -590,7 +591,7 @@ function ExpandedSlotResizeHandle() {
         onPointerCancel={endDrag}
         onDoubleClick={onDoubleClick}
         onKeyDown={onKeyDown}
-        className="absolute -top-1 -bottom-1 left-0 right-0 bg-transparent hover:bg-accent/40 active:bg-accent/70 transition-colors z-10 cursor-row-resize"
+        className="absolute -top-1 -bottom-1 left-0 right-0 bg-transparent hover:bg-accent/40 focus-visible:bg-accent/70 active:bg-accent/70 transition-colors z-10 cursor-row-resize"
         style={{ outline: 'none', touchAction: 'none' }}
       />
     </div>
@@ -647,9 +648,9 @@ function ExpandedAnalysisSlot({
         <button
           type="button"
           onClick={() => setExpandedId(null)}
-          className="text-ui-xs text-text-muted/60 hover:text-text-primary transition-colors px-1 shrink-0"
-          aria-label={`Close ${layer.label} expanded view`}
-          title="Close expanded view"
+          className="text-ui-xs text-text-muted hover:text-text-primary transition-colors px-1 shrink-0"
+          aria-label={`Close graph: ${layer.label}`}
+          title="Close this graph"
         >
           ✕
         </button>
@@ -673,15 +674,15 @@ function RgbLumaSlotChips() {
   const channels = useVisualizationStore((s) => s.rgbLumaChannels);
   const toggle = useVisualizationStore((s) => s.toggleRgbLumaChannel);
 
-  const chips: Array<{ key: RgbLumaChannelKey; label: string; color: string }> = [
-    { key: 'r', label: 'R', color: '#ff4444' },
-    { key: 'g', label: 'G', color: '#44ff88' },
-    { key: 'b', label: 'B', color: '#4488ff' },
-    { key: 'l', label: 'L', color: '#e8e8e8' },
+  const chips: Array<{ key: RgbLumaChannelKey; label: string; name: string; color: string }> = [
+    { key: 'r', label: 'R', name: 'Red', color: '#ff4444' },
+    { key: 'g', label: 'G', name: 'Green', color: '#44ff88' },
+    { key: 'b', label: 'B', name: 'Blue', color: '#4488ff' },
+    { key: 'l', label: 'L', name: 'Brightness', color: '#e8e8e8' },
   ];
 
   return (
-    <div className="flex items-center gap-0.5 shrink-0" role="group" aria-label="RGB+L channel toggles">
+    <div className="flex items-center gap-0.5 shrink-0" role="group" aria-label="Lines in this graph">
       {chips.map((c) => {
         const enabled = channels[c.key];
         return (
@@ -689,10 +690,10 @@ function RgbLumaSlotChips() {
             key={c.key}
             type="button"
             onClick={() => toggle(c.key)}
-            aria-label={`Toggle ${c.label} channel`}
+            aria-label={c.name}
             aria-pressed={enabled}
-            title={`${c.label} channel · ${enabled ? 'on' : 'off'}`}
-            className="w-4 h-4 rounded-[2px] border text-[9px] font-mono leading-none inline-flex items-center justify-center transition-colors"
+            title={`${enabled ? 'Hide' : 'Show'} the line for ${c.name.toLowerCase()}`}
+            className="w-4 h-4 rounded-[2px] border text-ui-xs font-mono leading-none inline-flex items-center justify-center transition-colors"
             style={{
               borderColor: enabled ? c.color : 'rgba(255,255,255,0.18)',
               color: enabled ? c.color : 'rgba(255,255,255,0.35)',
@@ -722,7 +723,6 @@ function SlotHeaderReadout({
   isPaused: boolean;
 }) {
   const brightness = useUIStore((s) => s.brightness);
-  const swing = useBladeStore((s) => s.motionSim.swing);
   const bladeState = useBladeStore((s) => s.bladeState);
   const rgbLumaChannels = useVisualizationStore((s) => s.rgbLumaChannels);
 
@@ -732,7 +732,7 @@ function SlotHeaderReadout({
     () => {
       const next = computeLayerReadout(layerId, pixels, pixelCount, {
         brightness,
-        swingSpeed: swing / 100,
+        swingSpeed: liveSwing(),
         bladeState: bladeState as string,
         rgbLumaChannels,
       });
@@ -743,7 +743,7 @@ function SlotHeaderReadout({
 
   if (!readout) return null;
   return (
-    <span className="text-ui-xs font-mono tabular-nums text-text-muted/80 truncate min-w-0">
+    <span className="text-ui-xs font-mono tabular-nums text-text-muted truncate min-w-0">
       {readout}
     </span>
   );

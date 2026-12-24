@@ -668,6 +668,208 @@ export const STYLE_THUMBNAILS: Record<string, StyleThumbnailEntry> = {
     ),
   },
 
+  duality: {
+    label: 'Duality',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <line x1="8" y1={BLADE_Y} x2="48" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
+        <circle cx="50" cy={BLADE_Y} r="5" fill={ACCENT} />
+      </Svg>
+    ),
+  },
+
+  hourglass: {
+    label: 'Hourglass',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <line x1="8" y1={BLADE_Y} x2="30" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
+        <line x1="74" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
+        {[40, 50, 60].map((x) => (
+          <circle key={x} cx={x} cy={BLADE_Y} r="2" fill={ACCENT} />
+        ))}
+      </Svg>
+    ),
+  },
+
+  highStriker: {
+    label: 'High Striker',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <line x1="8" y1={BLADE_Y} x2="66" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
+        <path d={`M80 ${BLADE_Y - 9} V${BLADE_Y + 9}`} stroke={ACCENT} strokeWidth="3" />
+      </Svg>
+    ),
+  },
+
+  kineticBattery: {
+    label: 'Kinetic Battery',
+    thumbnail: (
+      <Svg>
+        {[14, 32, 50, 68, 86].map((x, i) => (
+          <line key={x} x1={x - 7} y1={BLADE_Y} x2={x + 7} y2={BLADE_Y} stroke={i < 3 ? ACCENT : ACCENT_DIM} strokeWidth="8" />
+        ))}
+      </Svg>
+    ),
+  },
+
+  battleScars: {
+    label: 'Battle Scars',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        {[34, 58, 76].map((x) => (
+          <circle key={x} cx={x} cy={BLADE_Y} r="5" fill={ACCENT} />
+        ))}
+      </Svg>
+    ),
+  },
+
+  meltdown: {
+    label: 'Meltdown',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <ellipse cx="55" cy={BLADE_Y} rx="24" ry="6" fill={ACCENT} opacity="0.5" />
+        <ellipse cx="55" cy={BLADE_Y} rx="10" ry="8" fill={ACCENT} />
+      </Svg>
+    ),
+  },
+
+  zen: {
+    label: 'Zen',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <path d={`M8 ${BLADE_Y} Q29 ${BLADE_Y - 14} 50 ${BLADE_Y} T92 ${BLADE_Y}`} stroke={ACCENT} strokeWidth="2.5" fill="none" />
+      </Svg>
+    ),
+  },
+
+  frequency: {
+    label: 'Frequency',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <line x1="10" y1={BLADE_Y} x2="14" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
+        <line x1="20" y1={BLADE_Y} x2="27" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
+        <line x1="36" y1={BLADE_Y} x2="48" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
+        <line x1="60" y1={BLADE_Y} x2="82" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
+      </Svg>
+    ),
+  },
+
+  comet: {
+    label: 'Comet',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <path d={`M30 ${BLADE_Y} L76 ${BLADE_Y - 5} L76 ${BLADE_Y + 5} Z`} fill={ACCENT} />
+        <circle cx="77" cy={BLADE_Y} r="6" fill={ACCENT} />
+      </Svg>
+    ),
+  },
+
+  darksaber: {
+    label: 'Darksaber',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <line x1="8" y1={BLADE_Y} x2="14" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
+        <line x1="86" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
+      </Svg>
+    ),
+  },
+
+  livingDarksaber: {
+    label: 'Living Darksaber',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <line x1="8" y1={BLADE_Y} x2="14" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
+        <line x1="86" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
+        <path d={`M20 ${BLADE_Y} L34 ${BLADE_Y - 5} L46 ${BLADE_Y + 5} L60 ${BLADE_Y - 5} L80 ${BLADE_Y}`} stroke={ACCENT} strokeWidth="1.5" fill="none" />
+      </Svg>
+    ),
+  },
+
+  dragonsBreath: {
+    label: "Dragon's Breath",
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <path d={`M8 ${BLADE_Y + 5} Q24 ${BLADE_Y - 14} 34 ${BLADE_Y} Q46 ${BLADE_Y - 11} 54 ${BLADE_Y} Q64 ${BLADE_Y - 8} 74 ${BLADE_Y + 5} Z`} fill={ACCENT} />
+      </Svg>
+    ),
+  },
+
+  ghost: {
+    label: 'Ghost',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" strokeLinecap="round" strokeDasharray="1 9" opacity="0.6" />
+      </Svg>
+    ),
+  },
+
+  lightPainter: {
+    label: 'Light Painter',
+    thumbnail: (
+      <Svg>
+        {[12, 31, 50, 69, 88].map((x) => (
+          <circle key={x} cx={x} cy={BLADE_Y} r="5" fill={ACCENT} />
+        ))}
+      </Svg>
+    ),
+  },
+
+  twoSpells: {
+    label: 'Two Spells',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <path d={`M14 ${BLADE_Y} H38 M20 ${BLADE_Y - 9} L32 ${BLADE_Y + 9} M32 ${BLADE_Y - 9} L20 ${BLADE_Y + 9}`} stroke={ACCENT} strokeWidth="2.5" />
+        <path d={`M60 ${BLADE_Y + 5} Q66 ${BLADE_Y - 14} 72 ${BLADE_Y - 2} Q80 ${BLADE_Y - 10} 86 ${BLADE_Y + 5} Z`} fill={ACCENT} />
+      </Svg>
+    ),
+  },
+
+  fuelGauge: {
+    label: 'Fuel Gauge',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        <line x1="8" y1={BLADE_Y} x2="60" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
+        <path d={`M29 ${BLADE_Y - 9} V${BLADE_Y + 9} M50 ${BLADE_Y - 9} V${BLADE_Y + 9} M71 ${BLADE_Y - 9} V${BLADE_Y + 9}`} stroke={ACCENT} strokeWidth="1.5" />
+      </Svg>
+    ),
+  },
+
+  combo: {
+    label: 'Combo',
+    thumbnail: (
+      <Svg>
+        {[0.25, 0.4, 0.6, 0.8, 1].map((opacity, i) => (
+          <line key={opacity} x1={8 + i * 17} y1={BLADE_Y} x2={24 + i * 17} y2={BLADE_Y} stroke={ACCENT} strokeWidth={4 + i * 2} opacity={opacity} />
+        ))}
+      </Svg>
+    ),
+  },
+
+  echo: {
+    label: 'Echo',
+    thumbnail: (
+      <Svg>
+        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
+        {[5, 10, 15].map((r) => (
+          <circle key={r} cx="50" cy={BLADE_Y} r={r} fill="none" stroke={ACCENT} strokeWidth="2" opacity={1.1 - r / 16} />
+        ))}
+      </Svg>
+    ),
+  },
+
   heartbeat: {
     label: 'Heartbeat',
     thumbnail: (

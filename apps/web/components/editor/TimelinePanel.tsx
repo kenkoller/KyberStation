@@ -3,7 +3,8 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { useTimelineStore } from '@/stores/timelineStore';
 import type { TimelineEventType, EasingCurve } from '@/stores/timelineStore';
-import { EasingCurvePreview } from '@/components/editor/EasingCurvePreview';
+import { clashStrengthG } from '@/hooks/useTimelinePlayback';
+import { SUSTAINED_EFFECT_IDS } from '@/lib/keyboardShortcuts';
 import {
   ANIMATION_TEMPLATES,
   getCategories,
@@ -11,22 +12,6 @@ import {
 } from '@kyberstation/engine';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { isTextEntryTarget } from '@/lib/keyboardTargets';
-
-const EASING_OPTIONS: EasingCurve[] = [
-  'linear', 'ease-in-quad', 'ease-out-quad', 'ease-in-out-quad',
-  'ease-in-cubic', 'ease-out-cubic', 'bounce', 'elastic',
-];
-
-const EASING_LABELS: Record<EasingCurve, string> = {
-  'linear': 'Linear',
-  'ease-in-quad': 'Ease In',
-  'ease-out-quad': 'Ease Out',
-  'ease-in-out-quad': 'Ease In/Out',
-  'ease-in-cubic': 'Cubic In',
-  'ease-out-cubic': 'Cubic Out',
-  'bounce': 'Bounce',
-  'elastic': 'Elastic',
-};
 
 /* ------------------------------------------------------------------ */
 /*  Constants                                                          */
@@ -66,7 +51,8 @@ const ALL_EVENT_TYPES: TimelineEventType[] = [
 const SPEED_OPTIONS = [0.25, 0.5, 1, 2] as const;
 
 /** Visual width of each event block in pixels */
-const EVENT_BLOCK_WIDTH = 36;
+/** Wide enough for the longest name. */
+const EVENT_BLOCK_WIDTH = 64;
 const EVENT_BLOCK_HEIGHT = 24;
 
 /** Pixels per second at zoom=1 */
@@ -106,7 +92,6 @@ export function TimelinePanel() {
   const removeEvent = useTimelineStore((s) => s.removeEvent);
   const moveEvent = useTimelineStore((s) => s.moveEvent);
   const updateEventDuration = useTimelineStore((s) => s.updateEventDuration);
-  const updateEventEasing = useTimelineStore((s) => s.updateEventEasing);
   const updateEventIntensity = useTimelineStore((s) => s.updateEventIntensity);
   const updateEventLabel = useTimelineStore((s) => s.updateEventLabel);
   const setDuration = useTimelineStore((s) => s.setDuration);
@@ -176,6 +161,13 @@ export function TimelinePanel() {
     [xToTime],
   );
 
+  /** The same menu without a mouse: it adds at the playhead. */
+  const openAddMenu = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setAddMenuPos({ x: r.left, y: r.bottom, time: currentTime });
+    setSelectedId(null);
+  };
+
   const handleAddEvent = useCallback(
     (type: TimelineEventType) => {
       if (!addMenuPos) return;
@@ -187,7 +179,7 @@ export function TimelinePanel() {
 
   /* ----- drag events ----- */
   const startDrag = useCallback(
-    (e: React.MouseEvent, eventId: string, startTime: number) => {
+    (e: React.PointerEvent, eventId: string, startTime: number) => {
       e.stopPropagation();
       setSelectedId(eventId);
       setDragging({
@@ -202,7 +194,7 @@ export function TimelinePanel() {
   useEffect(() => {
     if (!dragging) return;
 
-    const onMove = (e: MouseEvent) => {
+    const onMove = (e: PointerEvent) => {
       const dx = e.clientX - dragging.startMouseX;
       const dtSec = dx / pxPerSec;
       const newTime = clamp(dragging.startTime + dtSec, 0, duration);
@@ -211,17 +203,17 @@ export function TimelinePanel() {
 
     const onUp = () => setDragging(null);
 
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
     return () => {
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
     };
   }, [dragging, pxPerSec, duration, moveEvent]);
 
   /* ----- resize drag (right edge of event block) ----- */
   const startResize = useCallback(
-    (e: React.MouseEvent, eventId: string, startDuration: number) => {
+    (e: React.PointerEvent, eventId: string, startDuration: number) => {
       e.stopPropagation();
       e.preventDefault();
       setResizing({ eventId, startMouseX: e.clientX, startDuration });
@@ -232,7 +224,7 @@ export function TimelinePanel() {
   useEffect(() => {
     if (!resizing) return;
 
-    const onMove = (e: MouseEvent) => {
+    const onMove = (e: PointerEvent) => {
       const dx = e.clientX - resizing.startMouseX;
       const dtSec = dx / pxPerSec;
       const newDuration = Math.max(0.1, resizing.startDuration + dtSec);
@@ -241,11 +233,11 @@ export function TimelinePanel() {
 
     const onUp = () => setResizing(null);
 
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
     return () => {
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
     };
   }, [resizing, pxPerSec, updateEventDuration]);
 
@@ -253,8 +245,15 @@ export function TimelinePanel() {
   useEffect(() => {
     if (!addMenuPos) return;
     const close = () => setAddMenuPos(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+    };
     window.addEventListener('mousedown', close, { once: true });
-    return () => window.removeEventListener('mousedown', close);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('mousedown', close);
+      window.removeEventListener('keydown', onKey);
+    };
   }, [addMenuPos]);
 
   /* ----- keyboard: delete selected ----- */
@@ -308,7 +307,7 @@ export function TimelinePanel() {
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
           Effect Sequencer
-          <HelpTooltip text="Choreograph a timed sequence of blade effects (clash, blast, lockup, etc.) for demo playback. Place events on the timeline, press Play, and watch them fire on the blade preview in real time. Great for rehearsing choreography or recording demo videos. Click the track to add events, drag to reposition, resize from the right edge." />
+          <HelpTooltip about="Effect Sequencer" text="Play a fight on the preview: place clashes, blasts and lockups in time and press Play. Click the track to add an event, drag to move it, and pull its right edge to hold it longer." />
         </h3>
         <div className="flex items-center gap-2">
           {/* View toggle: Timeline / Cue List (ETC Eos register per UX North Star §4) */}
@@ -327,7 +326,7 @@ export function TimelinePanel() {
                   ? 'bg-accent-dim text-accent'
                   : 'text-text-muted hover:text-text-secondary'
               }`}
-              title="Horizontal timeline view"
+              title="Effects along a line of time"
             >
               Timeline
             </button>
@@ -341,9 +340,9 @@ export function TimelinePanel() {
                   ? 'bg-accent-dim text-accent'
                   : 'text-text-muted hover:text-text-secondary'
               }`}
-              title="Tabular cue list (ETC Eos style)"
+              title="The same effects as a table"
             >
-              Cue List
+              List
             </button>
           </div>
           <label htmlFor="timeline-duration" className="text-ui-sm text-text-muted">Duration</label>
@@ -363,11 +362,8 @@ export function TimelinePanel() {
           <span className="text-ui-sm text-text-muted">s</span>
         </div>
       </div>
-
-      {/* Description */}
-      <p className="text-ui-xs text-text-muted -mt-1">
-        Schedule blade effects on a timeline for choreographed demo playback.
-        Press Play to fire each effect on the blade preview in sequence.
+      <p className="text-ui-xs text-text-secondary">
+        For the preview only. On the saber, your hands decide when these effects come.
       </p>
 
       {/* Playback controls */}
@@ -409,8 +405,8 @@ export function TimelinePanel() {
               ? 'bg-accent-dim border-accent-border text-accent'
               : 'bg-bg-deep border-border-subtle text-text-muted hover:text-text-secondary'
           }`}
-          title="Toggle loop"
-          aria-label={loop ? 'Disable loop' : 'Enable loop'}
+          title="Start again when it ends"
+          aria-label={loop ? 'Stop starting again' : 'Start again when it ends'}
           aria-pressed={loop}
         >
           <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -438,6 +434,17 @@ export function TimelinePanel() {
             </button>
           ))}
         </div>
+
+        <button
+          type="button"
+          onClick={openAddMenu}
+          aria-haspopup="menu"
+          aria-expanded={addMenuPos !== null}
+          title="Adds an effect where the playhead stands"
+          className="touch-target px-2 py-1 rounded text-ui-sm border border-border-subtle bg-bg-deep text-text-muted hover:text-text-secondary transition-colors"
+        >
+          Add effect
+        </button>
 
         {/* Clear all */}
         {events.length > 0 && (
@@ -472,11 +479,11 @@ export function TimelinePanel() {
               return (
                 <div
                   key={tick.time}
-                  className="absolute top-0 flex flex-col items-center"
+                  className={`absolute top-0 flex flex-col ${tick.time === 0 ? 'items-start' : 'items-center'}`}
                   style={{ left: `${x}px` }}
                 >
                   {tick.major && (
-                    <span className="text-ui-xs text-text-muted leading-none whitespace-nowrap -translate-x-1/2">
+                    <span className={`text-ui-xs text-text-muted leading-none whitespace-nowrap ${tick.time === 0 ? 'translate-x-0.5' : '-translate-x-1/2'}`}>
                       {tick.time}s
                     </span>
                   )}
@@ -513,10 +520,10 @@ export function TimelinePanel() {
             {/* Empty-state guide */}
             {events.length === 0 && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 pointer-events-none">
-                <span className="text-ui-sm text-text-muted/60 font-medium">No events yet</span>
-                <span className="text-ui-xs text-text-muted/40 text-center max-w-[260px] leading-relaxed">
-                  Click anywhere on this track to place a blade effect (clash, blast, lockup, etc.),
-                  or expand Animation Templates below to drop a preset combo.
+                <span className="text-ui-sm text-text-muted font-medium">No events yet</span>
+                <span className="text-ui-xs text-text-muted text-center max-w-[260px] leading-relaxed">
+                  Click this track to place a clash, a blast, a lockup or another effect.
+                  Or open Ready-made sequences below.
                 </span>
               </div>
             )}
@@ -539,15 +546,24 @@ export function TimelinePanel() {
                   aria-selected={isSelected}
                   aria-roledescription="draggable item"
                   aria-label={`${EVENT_LABELS[evt.type]} at ${evt.startTime.toFixed(1)}s`}
-                  className="absolute cursor-grab active:cursor-grabbing group"
+                  tabIndex={0}
+                  className="absolute cursor-grab active:cursor-grabbing group touch-none"
                   style={{
-                    left: `${hasDuration ? x : x - EVENT_BLOCK_WIDTH / 2}px`,
+                    left: `${x}px`,
                     top: '8px',
                     width: `${blockWidth}px`,
                     height: `${EVENT_BLOCK_HEIGHT}px`,
                     zIndex: isSelected ? 10 : 1,
                   }}
-                  onMouseDown={(e) => startDrag(e, evt.id, evt.startTime)}
+                  onPointerDown={(e) => startDrag(e, evt.id, evt.startTime)}
+                  onFocus={() => setSelectedId(evt.id)}
+                  onKeyDown={(e) => {
+                    const step = { ArrowLeft: -0.1, ArrowRight: 0.1 }[e.key];
+                    if (step === undefined || e.target !== e.currentTarget) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    moveEvent(evt.id, clamp(Math.round((evt.startTime + step) * 10) / 10, 0, duration));
+                  }}
                   onClick={(e) => {
                     e.stopPropagation();
                     setSelectedId(evt.id);
@@ -573,7 +589,7 @@ export function TimelinePanel() {
                     {hasDuration && blockWidth > 60 && (
                       <span
                         className="text-ui-xs font-mono select-none pr-3 shrink-0"
-                        style={{ color: `${color}88` }}
+                        style={{ color }}
                       >
                         {evt.eventDuration.toFixed(1)}s
                       </span>
@@ -582,13 +598,13 @@ export function TimelinePanel() {
                     {/* Delete button (visible on hover / selection) */}
                     <button
                       className="touch-target absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-bg-deep border border-border-subtle text-text-muted
-                        flex items-center justify-center opacity-0 group-hover:opacity-100 hover:text-red-400 hover:border-red-500 transition-opacity"
+                        flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-red-400 hover:border-red-500 transition-opacity"
                       onClick={(e) => {
                         e.stopPropagation();
                         removeEvent(evt.id);
                         if (selectedId === evt.id) setSelectedId(null);
                       }}
-                      title="Remove event"
+                      title="Remove this effect"
                       aria-label={`Remove ${EVENT_LABELS[evt.type]} event`}
                     >
                       <svg width="6" height="6" viewBox="0 0 6 6" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -601,7 +617,7 @@ export function TimelinePanel() {
                       <div
                         className="absolute right-0 top-0 bottom-0 w-2 cursor-ew-resize opacity-0 group-hover:opacity-100 transition-opacity"
                         style={{ backgroundColor: `${color}44` }}
-                        onMouseDown={(e) => startResize(e, evt.id, evt.eventDuration)}
+                        onPointerDown={(e) => startResize(e, evt.id, evt.eventDuration)}
                       />
                     )}
                   </div>
@@ -610,7 +626,7 @@ export function TimelinePanel() {
                   <div
                     className="absolute w-px"
                     style={{
-                      left: hasDuration ? '0px' : `${EVENT_BLOCK_WIDTH / 2}px`,
+                      left: '0px',
                       top: `${EVENT_BLOCK_HEIGHT}px`,
                       height: `${120 - EVENT_BLOCK_HEIGHT - 8 - 4}px`,
                       backgroundColor: `${color}44`,
@@ -621,10 +637,9 @@ export function TimelinePanel() {
                   <span
                     className="absolute text-ui-xs font-mono whitespace-nowrap"
                     style={{
-                      left: hasDuration ? '0px' : `${EVENT_BLOCK_WIDTH / 2}px`,
-                      transform: hasDuration ? 'none' : 'translateX(-50%)',
+                      left: '0px',
                       bottom: `-${120 - EVENT_BLOCK_HEIGHT - 8 - 2}px`,
-                      color: `${color}88`,
+                      color,
                     }}
                   >
                     {evt.startTime.toFixed(2)}s
@@ -662,15 +677,24 @@ export function TimelinePanel() {
       {addMenuPos && (
         <div
           className="fixed z-50 py-1 rounded bg-bg-secondary border border-border-subtle shadow-lg max-h-64 overflow-y-auto"
-          style={{ left: addMenuPos.x, top: addMenuPos.y - 12, transform: 'translateY(-100%)' }}
+          style={{
+            left: Math.min(addMenuPos.x, window.innerWidth - 170),
+            ...(addMenuPos.y > 290
+              ? { top: addMenuPos.y - 12, transform: 'translateY(-100%)' }
+              : { top: addMenuPos.y + 4 }),
+          }}
+          role="menu"
+          aria-label="Effect to add"
           onMouseDown={(e) => e.stopPropagation()}
         >
           <div className="px-3 py-1 text-ui-xs text-text-muted uppercase tracking-wider">
             Add at {addMenuPos.time.toFixed(2)}s
           </div>
-          {ALL_EVENT_TYPES.map((type) => (
+          {ALL_EVENT_TYPES.map((type, i) => (
             <button
               key={type}
+              role="menuitem"
+              autoFocus={i === 0}
               className="touch-target flex items-center gap-2 w-full px-3 py-1.5 text-ui-base text-text-secondary hover:bg-bg-deep hover:text-text-primary transition-colors"
               onClick={() => handleAddEvent(type)}
             >
@@ -689,15 +713,15 @@ export function TimelinePanel() {
         const evt = events.find((e) => e.id === selectedId);
         if (!evt) return null;
         const color = EVENT_COLORS[evt.type];
-        const isInstant = evt.type === 'ignite' || evt.type === 'retract';
+        const isHeld = SUSTAINED_EFFECT_IDS.has(evt.type);
         return (
           <div className="rounded bg-bg-deep border border-border-subtle p-3 space-y-2.5">
             {/* Header row */}
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
               <span className="text-ui-base text-text-primary font-medium">{EVENT_LABELS[evt.type]}</span>
-              <span className="text-ui-sm text-text-muted">@</span>
-              <span className="text-ui-sm font-mono text-text-secondary">{evt.startTime.toFixed(3)}s</span>
+              <span className="text-ui-sm text-text-muted">at</span>
+              <span className="text-ui-sm font-mono text-text-secondary">{evt.startTime.toFixed(2)} s</span>
               <button
                 onClick={() => { removeEvent(evt.id); setSelectedId(null); }}
                 className="touch-target ml-auto px-2 py-0.5 rounded text-ui-sm border border-border-subtle bg-bg-deep text-red-400 hover:border-red-500 hover:text-red-300 transition-colors"
@@ -707,13 +731,13 @@ export function TimelinePanel() {
             </div>
 
             {/* Properties grid */}
-            <div className="grid grid-cols-1 desktop:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 desktop:grid-cols-2 gap-3">
               {/* Duration */}
               <div>
-                <label htmlFor={`event-duration-${evt.id}`} className="text-ui-xs text-text-muted uppercase tracking-wider mb-1 flex items-center gap-1">
-                  Duration
-                  <HelpTooltip text="How long the effect lasts in seconds. Instant events (ignite/retract) use the timing set in the Effect Panel instead." position="bottom" />
-                </label>
+                <div className="text-ui-xs text-text-muted uppercase tracking-wider mb-1 flex items-center gap-1">
+                  <label htmlFor={`event-duration-${evt.id}`}>Duration</label>
+                  <HelpTooltip about="Duration" text="How long lockup, lightning, drag and melt are held. The other events run by themselves, for as long as the design says." position="bottom" />
+                </div>
                 <div className="flex items-center gap-1">
                   <input
                     id={`event-duration-${evt.id}`}
@@ -722,7 +746,7 @@ export function TimelinePanel() {
                     max={10}
                     step={0.1}
                     value={evt.eventDuration}
-                    disabled={isInstant}
+                    disabled={!isHeld}
                     onChange={(e) => updateEventDuration(evt.id, Number(e.target.value))}
                     className="touch-target w-full px-1.5 py-0.5 rounded bg-bg-surface border border-border-subtle text-ui-sm text-text-primary text-center outline-none focus:border-accent-border disabled:opacity-40"
                   />
@@ -730,47 +754,13 @@ export function TimelinePanel() {
                 </div>
               </div>
 
-              {/* Easing Curve */}
+              {/* How hard a clash hits. The other effects have no strength. */}
+              {evt.type === 'clash' && (
               <div>
-                <label htmlFor={`event-easing-${evt.id}`} className="text-ui-xs text-text-muted uppercase tracking-wider mb-1 flex items-center gap-1">
-                  Easing
-                  <HelpTooltip text="Acceleration curve for the effect animation. Linear = constant speed. Ease Out = fast start, slow end (natural). Bounce/Elastic add spring physics." proffie="TrEaseX<>" position="bottom" />
-                </label>
-                <div className="flex items-center gap-2">
-                  <select
-                    id={`event-easing-${evt.id}`}
-                    value={evt.easingCurve}
-                    disabled={isInstant}
-                    onChange={(e) => updateEventEasing(evt.id, e.target.value as EasingCurve)}
-                    className="touch-target flex-1 px-1 py-0.5 rounded bg-bg-surface border border-border-subtle text-ui-sm text-text-primary outline-none focus:border-accent-border disabled:opacity-40"
-                  >
-                    {EASING_OPTIONS.map((e) => (
-                      <option key={e} value={e}>{EASING_LABELS[e]}</option>
-                    ))}
-                  </select>
-                  {/* Live SVG preview of the chosen curve. Disabled events
-                      render in muted grey so it's obvious the selector is
-                      greyed-out too. */}
-                  <div
-                    className="shrink-0 rounded bg-bg-surface border border-border-subtle px-1 py-0.5"
-                    title={`${EASING_LABELS[evt.easingCurve]} curve`}
-                    style={{ opacity: isInstant ? 0.3 : 1 }}
-                  >
-                    <EasingCurvePreview
-                      curve={evt.easingCurve}
-                      color={isInstant ? 'rgb(var(--text-muted))' : color}
-                      width={70}
-                    />
-                  </div>
+                <div className="text-ui-xs text-text-muted mb-1 flex items-center gap-1">
+                  <label htmlFor={`event-intensity-${evt.id}`}>How hard it hits</label>
+                  <HelpTooltip about="How hard it hits" text="From a tap to a full blow. Styles and reactions that follow the strength of a clash answer to it." proffie="ClashImpactF<>" position="bottom" />
                 </div>
-              </div>
-
-              {/* Intensity */}
-              <div>
-                <label htmlFor={`event-intensity-${evt.id}`} className="text-ui-xs text-text-muted uppercase tracking-wider mb-1 flex items-center gap-1">
-                  Intensity
-                  <HelpTooltip text="Strength of the visual effect. Lower intensity makes the event subtler. At 100%, the effect renders at full brightness/size." proffie="Scale<>" position="bottom" />
-                </label>
                 <div className="flex items-center gap-1.5">
                   <input
                     id={`event-intensity-${evt.id}`}
@@ -782,11 +772,12 @@ export function TimelinePanel() {
                     onChange={(e) => updateEventIntensity(evt.id, Number(e.target.value))}
                     className="flex-1 h-1 accent-accent"
                   />
-                  <span className="text-ui-xs text-text-muted tabular-nums w-6 text-right">
-                    {Math.round(evt.intensity * 100)}%
+                  <span className="text-ui-xs text-text-muted font-mono tabular-nums w-8 text-right">
+                    {Math.round(clashStrengthG(evt.intensity))} g
                   </span>
                 </div>
               </div>
+              )}
             </div>
           </div>
         );
@@ -799,10 +790,9 @@ export function TimelinePanel() {
       <div className="flex items-center justify-between text-ui-xs text-text-muted">
         <span>
           {events.length === 0
-            ? 'Click the track above to place your first effect, or use a template'
-            : `${events.length} event${events.length !== 1 ? 's' : ''} \u2014 click track to add, drag to reposition, Delete key to remove`}
+            ? 'Or press Add effect: it goes where the playhead stands.'
+            : `${events.length} effect${events.length !== 1 ? 's' : ''}. Click the track to add one, drag it or use the arrow keys to move it, press Delete to remove it. Pull the right edge of a held effect to make it longer.`}
         </span>
-        {events.length > 0 && <span>drag right edge to resize</span>}
       </div>
     </div>
   );
@@ -857,10 +847,11 @@ function TemplatePalette() {
     <div>
       <button
         onClick={() => setOpen(!open)}
+        aria-expanded={open}
         className="touch-target text-ui-sm text-text-muted hover:text-accent transition-colors flex items-center gap-1"
       >
-        <span className="text-ui-xs">{open ? '\u25BC' : '\u25B6'}</span>
-        Animation Templates
+        <span className="text-ui-xs" aria-hidden="true">{open ? '\u25BC' : '\u25B6'}</span>
+        Ready-made sequences
       </button>
 
       {open && (
@@ -900,11 +891,12 @@ function TemplatePalette() {
                     {t.name}
                   </span>
                   <span className="text-ui-xs text-text-muted ml-1.5">
-                    {t.totalDuration}s &middot; {t.events.length} events
+                    {t.totalDuration} s, {t.events.length} effects
                   </span>
                 </div>
                 <button
-                  className="touch-target text-ui-xs px-1.5 py-0.5 rounded border border-border-subtle text-text-muted opacity-0 group-hover:opacity-100 hover:text-accent hover:border-accent-border/40 transition-all"
+                  className="touch-target text-ui-xs px-1.5 py-0.5 rounded border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border/40 transition-all"
+                  aria-label={`Add ${t.name}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleDropTemplate(t.id);
@@ -917,7 +909,7 @@ function TemplatePalette() {
           </div>
 
           <p className="text-ui-xs text-text-muted">
-            Click a template to add it at the playhead position ({formatTime(useTimelineStore.getState().currentTime)}).
+            A sequence starts where the playhead stands ({formatTime(currentTime)}).
           </p>
         </div>
       )}
@@ -1116,10 +1108,9 @@ function CueListView({
   if (events.length === 0) {
     return (
       <div className="rounded border border-border-subtle bg-bg-deep p-6 flex flex-col items-center justify-center gap-1.5">
-        <span className="text-ui-sm text-text-muted/60 font-medium">No cues yet</span>
-        <span className="text-ui-xs text-text-muted/40 text-center max-w-[360px] leading-relaxed">
-          Switch to Timeline view and click the track to place a cue, or expand
-          Animation Templates below to drop a preset combo.
+        <span className="text-ui-sm text-text-muted font-medium">No effects yet</span>
+        <span className="text-ui-xs text-text-muted text-center max-w-[360px] leading-relaxed">
+          Press Add effect, or open Ready-made sequences below.
         </span>
       </div>
     );
@@ -1180,7 +1171,7 @@ function CueListView({
           {rows.map(({ cueNum, event: evt }) => {
             const color = EVENT_COLORS[evt.type];
             const isSelected = selectedId === evt.id;
-            const isInstant = evt.type === 'ignite' || evt.type === 'retract';
+            const isInstant = !SUSTAINED_EFFECT_IDS.has(evt.type);
 
             const timeEditing = editing?.id === evt.id && editing.col === 'time';
             const durationEditing = editing?.id === evt.id && editing.col === 'duration';
@@ -1229,7 +1220,7 @@ function CueListView({
                         else if (e.key === 'Escape') { e.preventDefault(); cancelEdit(); }
                       }}
                       className="w-full bg-bg-surface border border-accent-border rounded px-1 py-0.5 font-mono tabular-nums text-ui-sm outline-none"
-                      aria-label={`Edit time for cue ${cueNum}`}
+                      aria-label={`Edit the time of effect ${cueNum}`}
                     />
                   ) : (
                     <button
@@ -1240,7 +1231,7 @@ function CueListView({
                         setSelectedId(evt.id);
                         beginEdit(evt.id, 'time', evt.startTime.toFixed(3));
                       }}
-                      title="Click to edit — accepts MM:SS.ms or plain seconds"
+                      title="Click to edit. Takes minutes and seconds (0:02.5) or plain seconds"
                     >
                       {formatTime(evt.startTime)}
                     </button>
@@ -1282,7 +1273,7 @@ function CueListView({
                         else if (e.key === 'Escape') { e.preventDefault(); cancelEdit(); }
                       }}
                       className="w-full bg-bg-surface border border-accent-border rounded px-1 py-0.5 font-mono tabular-nums text-ui-sm outline-none disabled:opacity-40"
-                      aria-label={`Edit duration for cue ${cueNum}`}
+                      aria-label={`Edit how long effect ${cueNum} is held`}
                       disabled={isInstant}
                     />
                   ) : (
@@ -1296,9 +1287,9 @@ function CueListView({
                         setSelectedId(evt.id);
                         beginEdit(evt.id, 'duration', evt.eventDuration.toFixed(2));
                       }}
-                      title={isInstant ? 'Instant trigger' : 'Click to edit duration in seconds'}
+                      title={isInstant ? 'Runs by itself' : 'Click to change how long it is held, in seconds'}
                     >
-                      {isInstant ? '—' : `${evt.eventDuration.toFixed(2)}s`}
+                      {isInstant ? 'instant' : `${evt.eventDuration.toFixed(2)}s`}
                     </button>
                   )}
                 </td>
@@ -1319,7 +1310,7 @@ function CueListView({
                         else if (e.key === 'Escape') { e.preventDefault(); cancelEdit(); }
                       }}
                       className="w-full bg-bg-surface border border-accent-border rounded px-1 py-0.5 text-ui-sm outline-none"
-                      aria-label={`Edit notes for cue ${cueNum}`}
+                      aria-label={`Edit the note of effect ${cueNum}`}
                       placeholder="Add a note"
                     />
                   ) : (
@@ -1333,7 +1324,7 @@ function CueListView({
                       }}
                       title="Click to add a note"
                     >
-                      {evt.label ? evt.label : <span className="text-text-muted/50 italic">add note</span>}
+                      {evt.label ? evt.label : <span className="text-text-muted italic">add note</span>}
                     </button>
                   )}
                 </td>
@@ -1348,8 +1339,8 @@ function CueListView({
                       removeEvent(evt.id);
                       if (selectedId === evt.id) setSelectedId(null);
                     }}
-                    title="Remove cue"
-                    aria-label={`Remove cue ${cueNum}`}
+                    title="Remove this effect"
+                    aria-label={`Remove effect ${cueNum}`}
                   >
                     <svg width="8" height="8" viewBox="0 0 6 6" fill="none" stroke="currentColor" strokeWidth="1.5">
                       <path d="M1 1l4 4M5 1l-4 4" />
@@ -1363,7 +1354,7 @@ function CueListView({
       </table>
 
       <div className="px-2 py-1 text-ui-xs text-text-muted border-t border-border-subtle/40 bg-bg-deep/50">
-        {rows.length} cue{rows.length !== 1 ? 's' : ''} &middot; arrow keys navigate, Enter edits, Esc cancels
+        {rows.length} effect{rows.length !== 1 ? 's' : ''}. The arrow keys go up and down, Enter edits the time, Esc cancels.
       </div>
     </div>
   );

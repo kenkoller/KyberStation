@@ -5,7 +5,6 @@ import type {
   BladeStyle,
   BladeTopology,
   BlendMode,
-  EasingFunction,
   EffectContext,
   EffectParams,
   EffectType,
@@ -16,14 +15,14 @@ import type {
   RGB,
   StyleContext,
   EffectScoping,
+  UserAbility,
 } from './types.js';
 import { BladeState, DEFAULT_TOPOLOGY } from './types.js';
 import { LEDArray, lerpColor, scaleColor, clampColor } from './LEDArray.js';
 import { MotionSimulator } from './motion/MotionSimulator.js';
-import { createEasingFunction } from './easing.js';
 import { createStyle, XENO_STYLE_REGISTRY } from './styles/index.js';
 import { createEffect } from './effects/index.js';
-import { createIgnition, createRetraction } from './ignition/index.js';
+import { createIgnition, createRetraction, paceFor, runsAsCode } from './ignition/index.js';
 import { XENO_IGNITION_REGISTRY } from './ignition/xenopixel/index.js';
 import {
   sampleModulators,
@@ -134,6 +133,13 @@ export class BladeEngine {
   private _lastRenderPath: EngineRenderPath = 'off';
   private _elapsedTime: number = 0;
   private _clashCount = 0;
+  private _blastCount = 0;
+  private _clashStrength = 8;
+  private _ability: StyleContext['ability'];
+  /** Steps of the hilt's color change since the design last changed. */
+  private _variation = 0;
+  /** Battery charge, 0-1. The preview is full unless the UI says otherwise. */
+  batteryLevel = 1;
   /** Preon elapsed ms — counts up while in PREON state, resets on leave. */
   private _preonElapsed: number = 0;
   /** Time-scale multiplier for slow-motion / fast-forward inspection.
@@ -167,13 +173,26 @@ export class BladeEngine {
    *  through the same pixel-accurate pipeline used for imported configs. */
   private _previewTemplateCode: string | null = null;
 
+  // ─── Ignitions that exist only as ProffieOS code ───
+  /** This ignition or retraction runs the template's own transition. */
+  private _live = false;
+  /** Whether `_live` was settled for it, and whether it has begun. */
+  private _liveStage: 'new' | 'waiting' | 'running' = 'new';
+  private _matchSound: BladeConfig['matchSound'];
+
+  /**
+   * How long the loaded font's sounds are, in ms. `WavLen<>` in the code reads
+   * them, and designs with `matchSound` last as long. Leave out what isn't
+   * known: such a design then takes its set time, as a saber without that
+   * sound does.
+   */
+  soundLengths: Partial<Record<'ignition' | 'retraction' | EffectType, number>> = {};
+
   // ─── Caches ───
   private styleCache: Map<string, BladeStyle> = new Map();
   private effectPool: Map<string, BladeEffect> = new Map();
   private ignitionCache: Map<string, IgnitionAnimation> = new Map();
   private retractionCache: Map<string, IgnitionAnimation> = new Map();
-  private ignitionEasing: EasingFunction | null = null;
-  private retractionEasing: EasingFunction | null = null;
 
   // ─── Segment ignition delays ───
   private segmentDelayProgress: Map<string, number> = new Map();
@@ -288,6 +307,7 @@ export class BladeEngine {
    * Call with `null` to clear and revert to normal rendering.
    */
   setPreviewTemplate(code: string | null): void {
+    if (code !== this._previewTemplateCode) this._variation = 0;
     this._previewTemplateCode = code;
     if (code && !this._templateEvalBridge) {
       this._templateEvalBridge = new TemplateEvalBridge();
@@ -334,6 +354,7 @@ export class BladeEngine {
     } else {
       this._state = BladeState.IGNITING;
     }
+    this._liveStage = 'new';
     // If currently retracting, we resume from current progress
     // (allows re-ignite during retraction)
     this.segmentDelayProgress.clear();
@@ -348,6 +369,7 @@ export class BladeEngine {
       return;
     }
     this._state = BladeState.RETRACTING;
+    this._liveStage = 'new';
     this.segmentDelayProgress.clear();
   }
 
@@ -370,6 +392,8 @@ export class BladeEngine {
     this._state = BladeState.OFF;
     this._extendProgress = 0;
     this._preonElapsed = 0;
+    this._liveStage = 'new';
+    this._templateEvalBridge?.switchOff();
     this.segmentDelayProgress.clear();
     this.leds.clear();
     // Start igniting from scratch (possibly via PREON if enabled)
@@ -378,6 +402,15 @@ export class BladeEngine {
     } else {
       this._state = BladeState.IGNITING;
     }
+  }
+
+  /** Play the retraction from a fully lit blade, whatever the blade is doing. */
+  replayRetraction(): void {
+    this._state = BladeState.ON;
+    this._extendProgress = 1;
+    this._preonElapsed = 0;
+    this._templateEvalBridge?.switchOn();
+    this.retract();
   }
 
   // ─── Effect controls ───
@@ -396,11 +429,15 @@ export class BladeEngine {
   ]);
 
   triggerEffect(type: EffectType, params?: EffectParams): void {
-    if (this._renderMode === 'template-eval' && this._templateEvalBridge) {
-      this._templateEvalBridge.triggerEffect(type, params?.position);
+    if (type === 'clash') {
+      this._clashCount++;
+      this._clashStrength = params?.strength ?? 3 + Math.random() * 10;
     }
+    if (type === 'blast') this._blastCount++;
 
-    if (type === 'clash') this._clashCount++;
+    if (this._renderMode === 'template-eval' && this._templateEvalBridge) {
+      this._templateEvalBridge.triggerEffect(type, params?.position, this._clashStrength, this.effectSoundMs(type));
+    }
 
     const segmentId = params?.segmentId ?? '_global';
 
@@ -423,6 +460,18 @@ export class BladeEngine {
     // Report it to the modulation sampler (see `_activeEffectTypes`).
     this._activeEffectTypes.add(type);
     if (!effect.isHeld()) this._oneShotPulses.add(type);
+  }
+
+  /** Use color change on the hilt: a blade with phases shows the next one. */
+  changeColor(): void {
+    if (this._state === BladeState.ON || this._state === BladeState.IGNITING) this._variation++;
+  }
+
+  /** Use one of the Fett263 prop's special abilities. Only styles made for one react. */
+  triggerUserEffect(id: UserAbility): void {
+    if (this._state !== BladeState.ON && this._state !== BladeState.IGNITING) return;
+    this._ability = { id, count: (this._ability?.count ?? 0) + 1 };
+    if (this._renderMode === 'template-eval') this._templateEvalBridge?.triggerUserEffect(id);
   }
 
   /**
@@ -536,7 +585,7 @@ export class BladeEngine {
       bladeAngle: this.motion.bladeAngle,
       twistAngle: this.motion.twistAngle,
       soundLevel: this.motion.soundLevel,
-      batteryLevel: 1.0,
+      batteryLevel: this.batteryLevel,
       ...progressFields,
       config,
     };
@@ -621,10 +670,7 @@ export class BladeEngine {
     // (a) Update motion simulator
     this.motion.update(scaledDelta);
 
-    // (b) Update easing functions if config has changed
-    this.updateEasings(config);
-
-    // (b.5) Preon phase — pre-ignition colour flash. Progress through the
+    // (b) Preon phase — pre-ignition colour flash. Progress through the
     //       preon duration, then transition to IGNITING so the normal
     //       extend-progress pipeline takes over.
     if (this._state === BladeState.PREON) {
@@ -658,6 +704,8 @@ export class BladeEngine {
     }
 
     // (c) Update ignition/retraction progress
+    this._matchSound = config.matchSound;
+    this.chooseLive(config);
     this.updateExtendProgress(scaledDelta, config);
 
     // (d) Update state machine transitions
@@ -685,6 +733,10 @@ export class BladeEngine {
       if (!this._templateEvalBridge) {
         this._templateEvalBridge = new TemplateEvalBridge();
       }
+      const turning = this._state === BladeState.RETRACTING ? 'retraction' : 'ignition';
+      this._templateEvalBridge.liveTransitions = this._live;
+      this._templateEvalBridge.onOffSoundMs =
+        this.soundLengths[turning] ?? (config.matchSound?.[turning] ? this.turningMs(config, turning) : undefined);
       const ok =
         this._templateEvalBridge.setTemplate(templateCode) &&
         this._templateEvalBridge.renderFrame(
@@ -696,11 +748,12 @@ export class BladeEngine {
           this.motion.bladeAngle,
           this.motion.twistAngle,
           this.motion.soundLevel,
-          1.0, // batteryLevel — simulated, always full
-          0,   // variation — default 0
+          this.batteryLevel,
+          this._variation,
         );
       if (ok) {
-        // The template's InOutTrL is a per-frame no-op in the interpreter;
+        if (this._live) this._liveStage = 'running';
+        // Unless it runs live, InOutTrL shows nothing in the interpreter;
         // draw its ignition / retraction with the same mask the parameter
         // engine uses, so the configured ignition style is what you see.
         if (this._templateEvalBridge.delegatesIgnitionMask) {
@@ -741,8 +794,12 @@ export class BladeEngine {
       bladeAngle: this.motion.bladeAngle,
       twistAngle: this.motion.twistAngle,
       soundLevel: this.motion.soundLevel,
-      batteryLevel: 1.0, // simulated — always full
+      batteryLevel: this.batteryLevel,
       clashCount: this._clashCount,
+      blastCount: this._blastCount,
+      clashStrength: this._clashStrength,
+      lockupHeld: this.isEffectHeldAnywhere('lockup'),
+      ability: this._ability,
       ...progressFields,
       config: modulatedConfig,
     };
@@ -861,9 +918,15 @@ export class BladeEngine {
     this._extendProgress = 0;
     this._elapsedTime = 0;
     this._clashCount = 0;
+    this._blastCount = 0;
+    this._ability = undefined;
+    this.batteryLevel = 1;
     this._timeScale = 1.0;
     this.leds.clear();
     this._lastRenderPath = 'off';
+    this._live = false;
+    this._liveStage = 'new';
+    this._templateEvalBridge?.switchOff();
     this.motion.reset();
     this.segmentDelayProgress.clear();
     // Reset all active effects
@@ -874,34 +937,60 @@ export class BladeEngine {
     this._oneShotPulses.clear();
   }
 
-  // ─── Private: Easing ───
+  // ─── Private: Extend progress ───
 
-  private updateEasings(config: BladeConfig): void {
-    // Cache easing functions; rebuild only when config changes.
-    // For simplicity we rebuild each frame — createEasingFunction is cheap
-    // for presets (just a lookup). A config-diff check can be added later
-    // if profiling shows this as a bottleneck.
-    if (config.ignitionEasing) {
-      this.ignitionEasing = createEasingFunction(config.ignitionEasing);
-    } else {
-      this.ignitionEasing = null;
-    }
-    if (config.retractionEasing) {
-      this.retractionEasing = createEasingFunction(config.retractionEasing);
-    } else {
-      this.retractionEasing = null;
-    }
+  /** How long this ignition or retraction takes. */
+  private turningMs(config: BladeConfig, turning: 'ignition' | 'retraction'): number {
+    const set = turning === 'ignition' ? config.ignitionMs : config.retractionMs;
+    const sound = this.soundLengths[turning];
+    // 100 ms: codegen's SHORTEST_SOUND_MS.
+    return Math.max(1, config.matchSound?.[turning] && sound !== undefined && sound >= 100 ? sound : set);
   }
 
-  // ─── Private: Extend progress ───
+  /** What `WavLen` reads for an effect; 0 is "no sound", undefined "unknown". */
+  private effectSoundMs(type: EffectType): number | undefined {
+    const known = this.soundLengths[type];
+    if (known !== undefined) return known;
+    const matched = type === 'blast' ? this._matchSound?.blast : (type === 'clash' || type === 'stab') && this._matchSound?.clash;
+    return matched ? 0 : undefined;
+  }
+
+  /**
+   * Once per ignition or retraction: does the template run it, or does the
+   * engine draw a mask? A blade in several parts always gets masks, because
+   * the template sees all its LEDs as one strip.
+   */
+  private chooseLive(config: BladeConfig): void {
+    if (this._state !== BladeState.IGNITING && this._state !== BladeState.RETRACTING) {
+      this._live = false;
+      return;
+    }
+    if (this._liveStage !== 'new') return;
+    this._liveStage = 'waiting';
+    const { ignitionId, retractionId } = this.chosenTransitions(config, this.motion.bladeAngle);
+    this._live = this._renderMode === 'template-eval'
+      && Boolean(this._previewTemplateCode || config.importedRawCode)
+      && this._topology.segments.length === 1
+      && (this._state === BladeState.RETRACTING
+        ? runsAsCode(retractionId, true) || paceFor(retractionId, config.retractionEasing) !== null
+        : runsAsCode(ignitionId, false) || paceFor(ignitionId, config.ignitionEasing) !== null);
+  }
 
   private updateExtendProgress(deltaMs: number, config: BladeConfig): void {
     if (this._state === BladeState.IGNITING) {
-      const rate = deltaMs / Math.max(1, config.ignitionMs);
+      const rate = deltaMs / this.turningMs(config, 'ignition');
       this._extendProgress = Math.min(1, this._extendProgress + rate);
     } else if (this._state === BladeState.RETRACTING) {
-      const rate = deltaMs / Math.max(1, config.retractionMs);
+      const rate = deltaMs / this.turningMs(config, 'retraction');
       this._extendProgress = Math.max(0, this._extendProgress - rate);
+    }
+    if (!this._live) return;
+    // The code decides when it is over, which can depend on how it was held.
+    const over = this._liveStage === 'running' && !this._templateEvalBridge?.transitioning;
+    if (this._state === BladeState.IGNITING) {
+      this._extendProgress = over ? 1 : Math.min(this._extendProgress, 0.999);
+    } else {
+      this._extendProgress = over ? 0 : Math.max(this._extendProgress, 0.001);
     }
   }
 
@@ -911,13 +1000,32 @@ export class BladeEngine {
     if (this._state === BladeState.IGNITING && this._extendProgress >= 1) {
       this._extendProgress = 1;
       this._state = BladeState.ON;
+      this._live = false;
     } else if (this._state === BladeState.RETRACTING && this._extendProgress <= 0) {
       this._extendProgress = 0;
       this._state = BladeState.OFF;
+      this._live = false;
     }
   }
 
   // ─── Private: Segment rendering ───
+
+  /** The design's ignition and retraction for how the hilt is held. */
+  private chosenTransitions(
+    config: BladeConfig,
+    bladeAngle: number,
+    segment: BladeSegment = this._topology.segments[0]!,
+  ): { ignitionId: string; retractionId: string } {
+    // Use config values (from the UI) rather than segment defaults,
+    // so that changing ignition/retraction style in the UI is immediately visible.
+    const ignitionId = config.ignition ?? segment.ignition;
+    const retractionId = config.retraction ?? segment.retraction;
+    if (!config.dualModeIgnition) return { ignitionId, retractionId };
+    // Dual-mode ignition: select ignition/retraction based on blade angle
+    return bladeAngle > (config.ignitionAngleThreshold ?? 0.3)
+      ? { ignitionId: config.ignitionUp ?? ignitionId, retractionId: config.retractionUp ?? retractionId }
+      : { ignitionId: config.ignitionDown ?? ignitionId, retractionId: config.retractionDown ?? retractionId };
+  }
 
   /**
    * Resolve this frame's ignition-or-retraction animation and eased
@@ -935,39 +1043,14 @@ export class BladeEngine {
     // Per-segment ignition progress, accounting for delay
     const segmentProgress = this.getSegmentExtendProgress(segment, config);
 
-    // Use config values (from the UI) rather than segment defaults,
-    // so that changing ignition/retraction style in the UI is immediately visible.
-    let ignitionId = config.ignition ?? segment.ignition;
-    let retractionId = config.retraction ?? segment.retraction;
-
-    // Dual-mode ignition: select ignition/retraction based on blade angle
-    if (config.dualModeIgnition) {
-      const angleThreshold = config.ignitionAngleThreshold ?? 0.3;
-      const isUp = bladeAngle > angleThreshold;
-      if (isUp) {
-        ignitionId = config.ignitionUp ?? ignitionId;
-        retractionId = config.retractionUp ?? retractionId;
-      } else {
-        ignitionId = config.ignitionDown ?? ignitionId;
-        retractionId = config.retractionDown ?? retractionId;
-      }
-    }
+    const { ignitionId, retractionId } = this.chosenTransitions(config, bladeAngle, segment);
 
     const ignition = this.getIgnition(ignitionId);
     const retraction = this.getRetraction(retractionId);
 
-    // Configure custom curve ignition with control points from config
-    if (ignitionId === 'custom-curve' && config.ignitionCurve && 'setControlPoints' in ignition) {
-      (ignition as { setControlPoints(p: [number, number, number, number]): void }).setControlPoints(config.ignitionCurve);
-    }
-    if (retractionId === 'custom-curve' && config.retractionCurve && 'setControlPoints' in retraction) {
-      (retraction as { setControlPoints(p: [number, number, number, number]): void }).setControlPoints(config.retractionCurve);
-    }
-
-    return {
-      animation: this._state === BladeState.RETRACTING ? retraction : ignition,
-      progress: this.applyEasing(segmentProgress),
-    };
+    return this._state === BladeState.RETRACTING
+      ? { animation: retraction, progress: this.atPace(segmentProgress, retractionId, config) }
+      : { animation: ignition, progress: this.atPace(segmentProgress, ignitionId, config) };
   }
 
   /**
@@ -1123,21 +1206,14 @@ export class BladeEngine {
     return this._extendProgress;
   }
 
-  /**
-   * Apply easing to the extend progress if configured.
-   */
-  private applyEasing(progress: number): number {
-    if (this._state === BladeState.IGNITING || this._state === BladeState.ON) {
-      return this.ignitionEasing ? this.ignitionEasing(progress) : progress;
-    }
+  /** Progress at the pace of this ignition or retraction. */
+  private atPace(progress: number, id: string, config: BladeConfig): number {
     if (this._state === BladeState.RETRACTING) {
-      // For retraction, progress goes 1→0. The easing expects 0→1 input,
-      // so we invert, apply, and invert back.
-      if (this.retractionEasing) {
-        return 1 - this.retractionEasing(1 - progress);
-      }
+      // Progress goes 1→0 here; a pace wants how much is done.
+      const pace = paceFor(id, config.retractionEasing);
+      return pace ? 1 - pace(1 - progress) : progress;
     }
-    return progress;
+    return paceFor(id, config.ignitionEasing)?.(progress) ?? progress;
   }
 
   /**

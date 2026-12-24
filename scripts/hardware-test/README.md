@@ -28,6 +28,15 @@ scripts/hardware-test/deploy-sd-bench-setup.sh /Volumes/<SD_NAME>
 For preset-only loading via serial (no SD pull), step 1 + `load-runtime-presets.sh`
 is enough — see that script's header for the serial-command pattern.
 
+## `verb-bench.sh`
+
+Walks the saber through one design per runtime verb (`standard`, `advanced`,
+`unstable`, `fire`, `cycle`, `rainbow`, `strobe`) over USB serial, asks what
+you see at each step, and writes the answers to `bench-logs/`. It changes only
+the style of the preset the saber is on and puts the old one back at the end.
+`DRY_RUN=1` prints the commands without sending them. The same comparison
+against ProffieOS's own code, with no saber: `scripts/preview-check/run.sh verb`.
+
 ## `generate-tts-prompts.sh`
 
 macOS-only. Uses `say` + `afconvert` to produce one `font.wav` per
@@ -144,26 +153,27 @@ bench run produces a fresh artifact tied to the user's install_time.
 
 ## `build-modulation-test-config.mjs`
 
-Used 2026-04-27 evening to validate v1.1 Core's live AST-level modulation
-binding pipeline on a real Proffieboard V3.9 (89sabers, macOS, Brave).
+Shows a live route on a real saber: the blade is blue while held still and
+turns red as it swings. It needs no sound, so it also works on a board
+without an SD card.
 
-**What it does**: imports `generateStyleCode` + `buildConfigFile` from
-`@kyberstation/codegen`, constructs a BladeConfig with a swing→shimmer
-modulation binding, emits the full `config.h`, and post-processes the
-shimmer-Mix slot to demonstrate v1.2-style hue mixing (blue↔red) ahead
-of the architectural lift. Writes to
-`ProffieOS/config/v3-modulation-test.h`.
+**What it does**: three routes move the red, green and blue of the base color
+with swing speed. The script exports that design with `generateStyleCode` +
+`buildConfigFile` from `@kyberstation/codegen` and writes a full `config.h`,
+unchanged, to `ProffieOS/config/v3-modulation-test.h` or to the path you give
+it. It stops with an error if a route can't run on the saber.
 
-**Output AST shape** (after post-processing):
+**The part to look for in the output**:
 ```cpp
 Mix<
-  Scale<SwingSpeed<400>, Int<0>, Int<32768>>,
-  Rgb<0,140,255>,
-  Rgb<255,40,40>
+  SwingSpeed<400>,
+  AudioFlicker<Rgb<0,140,255>, ...>,
+  AudioFlicker<Rgb<255,41,41>, ...>
 >
 ```
 
-— blade primary color is the live driver, no AudioFlicker audio-gate.
+The first version, used on 2026-04-27 on an 89sabers V3.9, had to patch the
+exported code to get this. Routes on the base color do it since 2026-12.
 
 ## Prerequisites
 
@@ -201,11 +211,10 @@ mv ProffieOS/ProffieOS.ino.bak ProffieOS/ProffieOS.ino
 
 ## Adding new test variants
 
-Edit the `modulation` constant in `build-modulation-test-config.mjs`. The
+Edit the `bindings` in `build-modulation-test-config.mjs`. The
 binding shape must match what the codegen consumes — see
 `packages/engine/src/modulation/types.ts` for `SerializedBinding` and
-`packages/codegen/src/proffieOSEmitter/mapBindings.ts` for the
-mappable-source heuristics. Note especially the canonical expression AST
+`packages/codegen/src/routes.ts` for what can run live. Note especially the canonical expression AST
 format (`{ kind: 'literal' | 'var' | 'binary' | 'call' }`, NOT
 `{ type: 'BinaryOp' | 'Number' | 'Variable' }` — the latter looks correct
-but silently snapshots).
+but the route is left out).

@@ -100,6 +100,13 @@ describe('renderMarkdown', () => {
     );
   });
 
+  it('sends links to files of the repository to GitHub, which has them', () => {
+    const md = '## [1.0.0] — 2026-01-01\n\n- See [the plan](docs/PLAN.md) and [a site](https://example.com).\n';
+    const [release] = parseChangelog(md);
+    expect(JSON.stringify(release)).toContain('https://github.com/kenkoller/KyberStation/blob/main/docs/PLAN.md');
+    expect(JSON.stringify(release)).toContain('href=\\"https://example.com\\"');
+  });
+
   it('renders links with target=_blank for external URLs', () => {
     const html = renderMarkdown('See [docs](https://example.com).');
     expect(html).toContain('href="https://example.com"');

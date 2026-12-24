@@ -1,0 +1,32 @@
+import Dexie, { type Table } from 'dexie';
+import type { AppSetting, LibraryFontEntry, StoredFont, StoredLibraryHandle, UserPreset } from './fontDB';
+
+// ─── Database definition ───
+
+export class KyberStationDB extends Dexie {
+  fonts!: Table<StoredFont, string>;
+  settings!: Table<AppSetting, string>;
+  userPresets!: Table<UserPreset, string>;
+  libraryHandles!: Table<StoredLibraryHandle, string>;
+  libraryFonts!: Table<LibraryFontEntry, string>;
+
+  constructor() {
+    super('kyberstation-fonts');
+    this.version(1).stores({
+      fonts: 'name',
+      settings: 'key',
+    });
+    this.version(2).stores({
+      fonts: 'name',
+      settings: 'key',
+      userPresets: 'id, name, createdAt, updatedAt',
+    });
+    this.version(3).stores({
+      fonts: 'name',
+      settings: 'key',
+      userPresets: 'id, name, createdAt, updatedAt',
+      libraryHandles: 'id',
+      libraryFonts: 'name',
+    });
+  }
+}

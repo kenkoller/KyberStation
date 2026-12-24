@@ -1,28 +1,28 @@
 {
   "baseColor": {
-    "b": 240,
-    "g": 70,
-    "r": 170
+    "b": 255,
+    "g": 120,
+    "r": 30
   },
   "blastColor": {
     "b": 255,
-    "g": 180,
-    "r": 220
+    "g": 225,
+    "r": 200
   },
   "clashColor": {
     "b": 255,
-    "g": 200,
-    "r": 230
+    "g": 235,
+    "r": 220
   },
   "ignition": "standard",
   "ignitionMs": 340,
   "ledCount": 144,
   "lockupColor": {
     "b": 255,
-    "g": 110,
-    "r": 200
+    "g": 195,
+    "r": 140
   },
-  "name": "TingTing",
+  "name": "VisionsMitaka",
   "retraction": "standard",
   "retractionMs": 380,
   "shimmer": 0.06,

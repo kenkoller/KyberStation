@@ -1,18 +1,18 @@
 {
   "baseColor": {
-    "b": 255,
-    "g": 100,
-    "r": 40
+    "b": 30,
+    "g": 235,
+    "r": 150
   },
   "blastColor": {
-    "b": 255,
-    "g": 160,
-    "r": 110
+    "b": 90,
+    "g": 255,
+    "r": 190
   },
   "clashColor": {
-    "b": 255,
-    "g": 220,
-    "r": 200
+    "b": 190,
+    "g": 255,
+    "r": 235
   },
   "dragColor": {
     "b": 100,
@@ -23,11 +23,11 @@
   "ignitionMs": 320,
   "ledCount": 144,
   "lockupColor": {
-    "b": 255,
-    "g": 180,
-    "r": 140
+    "b": 110,
+    "g": 245,
+    "r": 200
   },
-  "name": "UlicQelDroma",
+  "name": "UlicQelDromaYellowGreen",
   "retraction": "fadeout",
   "retractionMs": 420,
   "shimmer": 0.1,

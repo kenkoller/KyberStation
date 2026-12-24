@@ -14,6 +14,7 @@
     "g": 255,
     "r": 0
   },
+  "facets": 24,
   "ignition": "hyperspace",
   "ignitionMs": 100,
   "ledCount": 144,
@@ -25,6 +26,7 @@
   "name": "MaxRGB",
   "retraction": "shatter",
   "retractionMs": 150,
+  "rotationSpeed": 6,
   "shimmer": 1,
-  "style": "vortex"
+  "style": "prism"
 }

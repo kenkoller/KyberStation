@@ -27,6 +27,6 @@
   "retraction": "standard",
   "retractionMs": 500,
   "shimmer": 0.2,
-  "style": "aurora",
+  "style": "stable",
   "swingFxIntensity": 0.25
 }

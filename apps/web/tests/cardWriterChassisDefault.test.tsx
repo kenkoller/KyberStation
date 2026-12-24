@@ -56,14 +56,14 @@ describe('CardWriter chassis-aware defaults', () => {
     render(<CardWriter />);
     expect(boardSelect().value).toBe('proffie_runtime');
     expect((screen.getByLabelText('Use my colors and blade style') as HTMLInputElement).checked).toBe(true);
-    expect(screen.getByText(/Picked for your 89sabers V3\.9-BT/).textContent).toMatch(/no firmware flash needed/);
+    expect(screen.getByText(/Picked for your 89sabers V3\.9-BT/).textContent).toMatch(/no flashing needed/);
   });
 
   it('V3.9-BT: a config.h export gets no warning, because custom firmware works', () => {
     setChassis('89sabers-v3.9-bt');
     render(<CardWriter />);
     fireEvent.change(boardSelect(), { target: { value: 'proffie' } });
-    expect(screen.queryByText(/doesn.t boot custom firmware/)).toBeNull();
+    expect(screen.queryByText(/doesn.t start with custom firmware/)).toBeNull();
   });
 
   it('a chassis that fails custom firmware: a config.h export warns that it will not run', () => {
@@ -74,7 +74,7 @@ describe('CardWriter chassis-aware defaults', () => {
       setChassis('89sabers-v3.9-bt');
       render(<CardWriter />);
       fireEvent.change(boardSelect(), { target: { value: 'proffie' } });
-      expect(screen.getByRole('alert').textContent).toMatch(/doesn.t boot custom firmware/);
+      expect(screen.getByRole('alert').textContent).toMatch(/doesn.t start with custom firmware/);
     } finally {
       chassis.customFirmware = was;
     }
@@ -84,6 +84,6 @@ describe('CardWriter chassis-aware defaults', () => {
     setChassis('stock-proffieboard-v3');
     render(<CardWriter />);
     expect(boardSelect().value).toBe('proffie');
-    expect(screen.queryByText(/doesn.t boot custom firmware/)).toBeNull();
+    expect(screen.queryByText(/doesn.t start with custom firmware/)).toBeNull();
   });
 });

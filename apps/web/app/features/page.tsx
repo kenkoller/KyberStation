@@ -4,12 +4,13 @@ import { MarketingFooter } from '@/components/marketing/MarketingFooter';
 import { ScrollReveal } from '@/components/marketing/ScrollReveal';
 import { InlineCodePeek } from '@/components/marketing/InlineCodePeek';
 import { LiveBladePreview } from '@/components/marketing/LiveBladePreview';
+import { COUNTS } from '@/lib/marketing/counts';
 import { pageMetadata } from '@/lib/marketing/pageMetadata';
 
 export const metadata = pageMetadata({
   title: 'Features',
   description:
-    'Explore KyberStation feature pillars — 40 blade styles, 22 combat effects, modulation routing, ProffieOS codegen, and more.',
+    `What KyberStation does: ${COUNTS.styles} blade styles, ${COUNTS.effectLooks} looks for clashes, blasts, lockups and swings, sliders that follow your swing, code for ProffieOS, and more.`,
   path: '/features',
 });
 
@@ -84,108 +85,109 @@ const PILLARS: Pillar[] = [
   {
     anchor: 'blade-styles',
     glyph: '◇',
-    title: '40 Blade Styles',
+    title: `${COUNTS.styles} Blade Styles`,
     intro:
-      'Every base style ships as a typed engine class with codegen parity. Mix and match in the layer compositor; stack effects on top.',
+      'Every style exports as real ProffieOS code, a few as close matches. Put layers over it and effects on top.',
     bullets: [
       'Stable, Unstable, Fire, Plasma, Photon, Pulse, Gradient, Rotoscope',
       'Crystal Shatter, Aurora, Cinder, Prism, Gravity, Data Stream, Ember',
-      'New: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance and Heartbeat react to how you move',
+      'React to how you move: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat',
+      'Also Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon\'s Breath, Ghost, Light Painter. We designed these on a real saber',
+      'New, and not tried on a saber yet: Two Spells, Fuel Gauge, Combo and Echo',
       'Automata, Helix, Candle, Shatter, Neutron, Darksaber',
-      'Real ProffieOS templates emit per style — no visualizer-only fakes',
     ],
     code: {
-      caption: 'Sample emit · stable + AudioFlicker',
+      caption: 'Part of the code of a steady blade',
       language: 'C++',
-      body: `StylePtr<InOutTrL<
-  TrWipe<300>,
-  TrWipeIn<500>,
-  Layers<
-    AudioFlicker<Rgb<15,105,245>, Rgb<255,255,255>>,
-    BlastL<White, 200, 100, EFFECT_BLAST>,
-    LockupTrL<...>
-  >
+      body: `StylePtr<Layers<
+  AudioFlicker<Rgb<0,0,255>, Mix<Int<16384>, Rgb<0,0,255>, White>>,
+  BlastL<Rgb<255,255,255>>,
+  SimpleClashL<Rgb<255,255,255>, 40>,
+  LockupTrL<AudioFlickerL<Rgb<255,200,80>>, TrInstant, TrFade<300>, SaberBase::LOCKUP_NORMAL>,
+  ...
+  InOutTrL<TrWipe<300>, TrWipeIn<500>>
 >>()`,
     },
   },
   {
     anchor: 'presets',
     glyph: '★',
-    title: '450+ Presets',
+    title: `${COUNTS.presets} Presets`,
     intro:
-      'Every Jedi, Sith, and Inquisitor across the canon era files plus 130+ cross-franchise sabers spanning LOTR, Marvel, DC, Zelda, Halo, Harry Potter, anime, and more. Click any card to drop into the editor and make it yours.',
+      'Well-known Star Wars sabers, sabers from other worlds, and our own ideas. Click any card to open it in the editor and make it yours.',
     bullets: [
-      '190+ Star Wars presets (prequel, OT, sequel, animated, legends, EU)',
-      '130+ pop-culture entries (LOTR, mythology, MCU, DC, Zelda, FF/KH, Halo, Harry Potter, anime)',
-      'Hardware-fidelity audited in the visualizer — colors and motion accurate for what 1D Neopixel strips can render (real-saber transfer depends on chassis + export path; see deliverability panel)',
+      `${COUNTS.starWarsPresets} from Star Wars: the films, the series, and Legends`,
+      `${COUNTS.otherWorldPresets} from other worlds: LOTR, Marvel, DC, Zelda, Final Fantasy, Halo, Harry Potter, anime, myths`,
+      `${COUNTS.ownPresets} of our own. Most presets have only been seen on a screen`,
+      'Before you export, the editor tells you what your saber will get',
       'Filter by era, faction, color family, or continuity',
     ],
   },
   {
     anchor: 'combat-effects',
     glyph: '⚡',
-    title: '22 Combat Effects',
+    title: 'Combat Effects',
     intro:
-      'Real-time effect triggers with spatial placement on the blade. Click anywhere on the visualizer to drop a Lockup, Blast, or Drag at that LED.',
+      'Try every effect while the blade is lit, and choose where on the blade it lands.',
     bullets: [
       'Clash, Lockup, Blast, Drag, Melt, Stab, Lightning, Force',
-      'Shockwave, Scatter, Fragment, Ripple, Freeze, Overcharge, Bifurcate',
-      'Dual-mode ignition — different behavior for saber-up vs saber-down',
-      'Held-state visuals; sustained effects glow until released',
+      `${COUNTS.effectLooks} looks to choose from, for swings too: Fracture, Shockwave, Frost, Ricochet, Build heat, Afterimage, Sonic boom, and more. The new ones have not been tried on a saber yet`,
+      'Two ignitions in one: another one when the saber points up',
+      'Lockup, drag and melt stay on until you let go',
     ],
   },
   {
     anchor: 'transitions',
     glyph: '↯',
-    title: '19 × 13 Transitions',
+    title: 'Ignitions and Retractions',
     intro:
-      'Nineteen ignition animations and thirteen retractions, freely mixed. Compact 24×24 thumbnails in the picker so you can audition without typing.',
+      `${COUNTS.ignitions} ways to turn the blade on and ${COUNTS.retractions} to turn it off, freely mixed. See each one move before you pick it.`,
     bullets: [
       'Ignitions: Standard, Scroll, Spark, Center, Wipe, Stutter, Glitch, Crackle, Fracture, Flash Fill, Pulse Wave, Drip Up, and more',
       'Retractions: Dissolve, Flicker Out, Unravel, Drain, Implode, Fade, and more',
-      'Per-style timing curves; tune ignitionMs / retractionMs independently',
-      'Wave 5 picker — drag-to-route from the modulator plates onto any timing parameter',
+      'Set how long each one takes, or build your own from steps',
+      'The newer ones, and the ones you build, have not been tried on a saber yet',
     ],
   },
   {
     anchor: 'modulation',
     glyph: '◈',
-    title: 'Modulation Routing',
+    title: 'Routing',
     intro:
-      'Wire any swing, sound, angle, twist, clash, time, lockup, preon, ignition, retraction, or battery signal to any blade parameter. Live driver evaluation in the visualizer; AST-level template injection in the codegen.',
+      'Let swing, sound, tilt, twist, battery, a clash or a blaster block move a slider while the blade is lit. The saber works it out itself. We build it with the real tools and compare it with ProffieOS on a computer, but have not tried it on a saber yet.',
     bullets: [
-      '11 modulators with bespoke live-viz glyphs',
-      'Per-binding combinator (replace, add, multiply, scale)',
-      'Math expression editor — peggy parser + evaluator, with live ✓/✕ feedback',
-      '11 starter recipes (heartbeat, breathing, battery saver, twist-driven hue, more)',
-      'AST-level template injection — emits live `Mix<Scale<SwingSpeed<...>, ...>>`',
+      `${COUNTS.routeSources} sources and ${COUNTS.routeSliders} sliders, plus the base color`,
+      'For a Proffieboard, with firmware you build yourself',
+      'Add, multiply, replace, or take the higher or lower one',
+      'Write a formula with several sources. It says right away whether the saber can run it',
+      `${COUNTS.routeRecipes} recipes to start from, such as heartbeat, breathing and battery saver`,
     ],
     code: {
-      caption: 'Modulation emit · swing → shimmer',
+      caption: 'Swing moves the shimmer',
       language: 'C++',
-      body: `// MODULATION (v1.1 Core)
-// LIVE: shimmer ← scale(swing, 0..0.6) × 100%
-StylePtr<InOutTrL<
-  TrWipe<300>, TrWipeIn<500>,
-  AudioFlicker<
-    Mix<Scale<SwingSpeed<400>, Int<0>, Int<19660>>,
-        Rgb<15,105,245>, White>,
-    White
+      body: `// live: swing -> shimmer, add 60%
+AlphaL<
+  Black,
+  Scale<
+    BrownNoiseF<Int<12000>>,
+    Int<0>,
+    Scale<SwingSpeed<400>, Int<3277>, Int<22938>>
   >
->>()`,
+>`,
     },
   },
   {
     anchor: 'codegen',
     glyph: '∷',
-    title: 'ProffieOS Codegen',
+    title: 'ProffieOS Code',
     intro:
-      'AST-based emitter targeting ProffieOS 7.x. Validated end-to-end against the real compile pipeline (213 KB binary builds clean from a KyberStation-generated config).',
+      'A whole config.h for ProffieOS 7. We check our code by building it with ProffieOS 7.12 and the same tools you would use.',
     bullets: [
-      'Real C++ output — no string concatenation, no template-bracket bugs',
-      'Compiles unmodified in Arduino IDE with the Proffieboard board manager',
-      'Builds the full config.h with every preset wired',
-      '2,854 codegen tests covering AST round-trip + transition mapping',
+      'Readable code you can edit yourself',
+      'Works with the Arduino tools and the Proffieboard board manager',
+      'Firmware made with it has run on two 89sabers sabers. Other sabers are untested',
+      'All your presets in one file',
+      'Paste ProffieOS code you already have and see it move',
     ],
   },
   {
@@ -193,25 +195,25 @@ StylePtr<InOutTrL<
     glyph: '♪',
     title: 'Sound Font Manager',
     intro:
-      'Auto-detect Proffie and CFX font folders. Preview SmoothSwing pairs. Map fonts to presets. Recognizes 12 modern Proffie sound categories.',
+      'Finds your Proffie and CFX sound fonts, plays them with the blade, and gives each preset its own.',
     bullets: [
-      'Folder picker via the File System Access API (with Brave FSA flag warning)',
-      'Live SmoothSwing crossfade engine — V1 + V2',
-      'Audio waveform analysis layer — read RMS as the blade idles',
-      'Hum hot-swap on font change; Mute via shared store',
+      'Reads a folder on your computer in Chrome and Edge (Brave needs a setting turned on)',
+      'Swing sounds worked out with the formulas ProffieOS uses (SmoothSwing V1 and V2)',
+      'See the sound as a wave while the blade hums',
+      'Change the font and hear it right away',
     ],
   },
   {
     anchor: 'cards',
     glyph: '◐',
-    title: 'Saber Card Snapshots',
+    title: 'Pictures to Share',
     intro:
-      'One-click 1200×675 share cards for posting your design. Five themes, four layouts, plus animated GIF export from the My Crystal panel.',
+      'A card with your blade on it, or an animated GIF. This part is still rough and normally off: turn it on under Experimental in the settings of the Advanced editor.',
     bullets: [
       'Themes: Deep Space, Imperial, Jedi, Light, Pure Black',
       'Layouts: Default, OG (Twitter), Instagram square, Story portrait',
-      'GIF variants: 1 s idle hum loop, 2.5 s ignition cycle (≤2 MB / ≤5 MB)',
-      'Kyber Code URL in a corner QR — scannable from any phone',
+      'GIFs of the blade at rest, turning on and off, or taking a hit',
+      'A QR code in the corner opens the design',
     ],
   },
   {
@@ -219,12 +221,12 @@ StylePtr<InOutTrL<
     glyph: '✦',
     title: 'Kyber Code Sharing',
     intro:
-      'Encode any saber design as a base58 URL fragment. Send a `?s=<glyph>` link; the recipient loads the exact preset on the editor.',
+      'A whole design in one link. Whoever opens it gets the same design.',
     bullets: [
-      'MessagePack + delta-vs-default + raw-deflate + base58 (~18–130 chars typical)',
-      'Versioned payload byte for forward compatibility',
-      'Round-trips every BladeConfig field including modulation bindings',
-      'Renderable as a 3D Kyber Crystal via the My Crystal panel',
+      'Usually a few hundred characters. Big designs make longer links',
+      'Links you made earlier keep working',
+      'Holds everything, routing included',
+      'Nothing is uploaded: the design is in the link',
     ],
   },
   {
@@ -234,9 +236,8 @@ StylePtr<InOutTrL<
     intro:
       'No login. No backend. No analytics. No telemetry. Every project stays in your browser unless you export it. Installable as an app from the browser menu; opening it needs a connection.',
     bullets: [
-      'IndexedDB for projects, presets, profiles, and card queues',
-      'localStorage for layout + accessibility + theme preferences',
-      'Service worker — works on a flight with zero network',
+      'Presets, sabers and settings are kept by your browser',
+      'If the connection drops, what is already open keeps working',
       'Export anytime: ProffieOS code, config.h, share-card PNG, GIF, ZIP',
     ],
   },
@@ -266,10 +267,8 @@ export default function FeaturesPage() {
               What KyberStation does
             </h1>
             <p className="font-sans text-[15px] md:text-base leading-relaxed text-text-secondary max-w-2xl mx-auto">
-              Ten feature pillars, each shipping in v1.0. Sample
-              ProffieOS code peeks alongside the styles + modulation
-              entries so you can read the actual output before you open
-              the editor.
+              Ten things it does, with a bit of the ProffieOS code it
+              writes.
             </p>
           </ScrollReveal>
         </div>
@@ -284,7 +283,7 @@ export default function FeaturesPage() {
             <div className="flex items-baseline justify-between gap-4 mb-6">
               <div>
                 <div
-                  className="font-mono text-[11px] tracking-widest mb-1 tabular-nums"
+                  className="font-mono text-ui-xs tracking-widest mb-1 tabular-nums"
                   style={{ color: 'rgb(var(--accent))' }}
                 >
                   ● LIVE NOW
@@ -311,8 +310,8 @@ export default function FeaturesPage() {
             </div>
             <p className="mt-6 text-[13px] text-text-muted max-w-2xl leading-relaxed">
               Every preset in the showcase renders through the same
-              engine you&apos;d use to design your own. No screenshots —
-              this is the actual output, frame-by-frame.
+              engine you&apos;d use to design your own. These are not
+              recordings: the blades run in your browser.
             </p>
           </ScrollReveal>
         </div>
@@ -339,7 +338,7 @@ export default function FeaturesPage() {
                 </h2>
                 <a
                   href={`#${pillar.anchor}`}
-                  className="ml-auto font-mono text-[11px] tracking-widest text-text-muted hover:text-accent transition-colors"
+                  className="ml-auto inline-flex h-6 w-6 shrink-0 items-center justify-center font-mono text-ui-xs tracking-widest text-text-muted hover:text-accent transition-colors"
                   aria-label={`Direct link to ${pillar.title}`}
                 >
                   #

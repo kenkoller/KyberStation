@@ -1,32 +1,90 @@
-// ─── Modulation Routing — v1.1 Core ──────────────────────
-//
-// This blade carries 6 live-modulation bindings in KyberStation's editor.
-// Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,
-// PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings
-// that don't fit a current template slot snapshot to a static value.
-//
-// Snapshotted to static values (source -> target * combinator * amount -> snapshot):
-//   sound -> colorHueShiftSpeed * replace * 100% -> 0  [no AST slot - deferred]
-//   sound -> shimmer * add * 50% -> 0.1800  [no AST slot - deferred]
-//   sound -> baseColor.b * add * 30% -> 230  [no AST slot - deferred]
-//   (expression) -> shimmer * add * 20% -> 0.1800
-//   swing -> colorHueShiftSpeed * add * 30% -> 0  [no AST slot - deferred]
-//
-// Skipped bindings:
-//   colorSaturationPulse - target path invalid or non-numeric
-//
-// See docs/MODULATION_ROUTING_ROADMAP.md for the v1.1+ ladder.
-// ───────────────────────────────────────────────────────────
+// Routing in this design:
+//   live: sound -> colorHueShiftSpeed, replace 100%
+//   live: sound -> colorSaturationPulse, replace 70%
+//   live: sound -> shimmer, add 50%
+//   live: sound -> baseColor.b, add 30%
+//   live: sin(time * 0.0003) * 0.3 + 0.4 -> shimmer, add 20%
+//   live: swing -> colorHueShiftSpeed, add 30%
 
 StylePtr<
   Layers<
-    Stripes<
-      5528,
-      111,
-      Rgb<131,193,139>,
-      Rgb<101,216,139>,
-      Rgb<47,216,139>,
-      Rgb<101,216,139>
+    RotateColorsX<
+      Saw<
+        Scale<
+          ClampF<
+            HoldPeakF<
+              Sum<
+                NoisySoundLevel,
+                Scale<
+                  SwingSpeed<400>,
+                  Int<0>,
+                  Int<9830>
+                >
+              >,
+              Int<0>,
+              Int<1000000000>
+            >,
+            0,
+            32768
+          >,
+          Int<0>,
+          Int<30>
+        >
+      >,
+      Mix<
+        NoisySoundLevel,
+        Stripes<
+          5528,
+          111,
+          Rgb<131,193,139>,
+          Rgb<101,216,139>,
+          Rgb<47,216,139>,
+          Rgb<101,216,139>
+        >,
+        Stripes<
+          5528,
+          111,
+          Rgb<131,193,152>,
+          Rgb<101,216,152>,
+          Rgb<47,216,152>,
+          Rgb<101,216,152>
+        >
+      >
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        Sum<
+          Scale<
+            NoisySoundLevel,
+            Int<5898>,
+            Int<22282>
+          >,
+          Scale<
+            PulsingF<
+              Int<20944>
+            >,
+            Int<656>,
+            Int<4587>
+          >
+        >
+      >
+    >,
+    AlphaL<
+      White,
+      Scale<
+        Sin<Int<15>>,
+        Int<0>,
+        Scale<
+          NoisySoundLevel,
+          Int<0>,
+          Int<16056>
+        >
+      >
     >,
     BlastL<
       Rgb<240,250,255>

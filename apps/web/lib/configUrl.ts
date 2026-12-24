@@ -104,7 +104,7 @@ export async function decodeConfig(hash: string): Promise<BladeConfig> {
   try {
     parsed = JSON.parse(json);
   } catch {
-    throw new Error('Invalid share link — could not decode configuration');
+    throw new Error('Invalid share link: could not decode configuration');
   }
 
   // Expand short keys and compact RGB arrays
@@ -115,7 +115,7 @@ export async function decodeConfig(hash: string): Promise<BladeConfig> {
   }
 
   if (!validateBladeConfig(expanded)) {
-    throw new Error('Invalid share link — configuration is malformed');
+    throw new Error('Invalid share link: configuration is malformed');
   }
 
   return expanded as BladeConfig;

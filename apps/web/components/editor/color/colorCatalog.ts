@@ -17,6 +17,9 @@
 // in the color readout. Keep presets in sync with the landmark table —
 // the landmark is the source of truth for the human-readable name.
 
+import type { BladeConfig, RGB } from '@kyberstation/engine';
+import { secondColor } from '@/lib/secondColor';
+
 export interface ColorPreset {
   id: string;
   label: string;
@@ -74,11 +77,19 @@ export interface ColorChannel {
 }
 
 export const COLOR_CHANNELS: ReadonlyArray<ColorChannel> = [
-  { key: 'baseColor',   label: 'Base',   description: 'Primary blade color' },
-  { key: 'clashColor',  label: 'Clash',  description: 'Flash on impact' },
-  { key: 'lockupColor', label: 'Lockup', description: 'Sustained blade lock' },
-  { key: 'blastColor',  label: 'Blast',  description: 'Blaster deflection' },
+  { key: 'baseColor',   label: 'Blade',  description: 'The blade itself' },
+  { key: 'clashColor',  label: 'Clash',  description: 'The flash when something hits the blade' },
+  { key: 'lockupColor', label: 'Lockup', description: 'Where two blades are locked together' },
+  { key: 'blastColor',  label: 'Blast',  description: 'The spot where you block a blaster shot' },
 ];
+
+/** The colors this design has. A few styles have a second one of their own. */
+export function colorChannels(config: BladeConfig): ReadonlyArray<ColorChannel & { color: RGB }> {
+  const of = (ch: ColorChannel) => ({ ...ch, color: (config[ch.key] as RGB | undefined) ?? { r: 128, g: 128, b: 128 } });
+  const [blade, ...rest] = COLOR_CHANNELS.map(of);
+  const second = secondColor(config);
+  return [blade!, ...(second ? [{ key: second.key, label: 'Second', description: second.when, color: second.color }] : []), ...rest];
+}
 
 // ─── Active-match epsilon ──────────────────────────────────────────────
 //

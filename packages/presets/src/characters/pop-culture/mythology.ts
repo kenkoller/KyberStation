@@ -29,16 +29,14 @@ export const MYTHOLOGY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The sword in the stone, or the sword of the Lake — the blade of Arthur Pendragon. Golden-white with a kingly halo (aurora style). Bright, stable, ceremonial; the light of a rightful sovereign.',
-    hiltNotes:
-      'Gilded cruciform longsword, jewelled pommel. Scabbard said to prevent the wielder from bleeding.',
+      'The sword of King Arthur. In one story he pulls it from a stone, in another the Lady of the Lake gives it to him. A pale gold that slowly swells.',
     config: {
       name: 'Excalibur',
       baseColor: { r: 255, g: 240, b: 180 },
       clashColor: { r: 255, g: 255, b: 255 },
       lockupColor: { r: 255, g: 240, b: 200 },
       blastColor: { r: 255, g: 255, b: 240 },
-      style: 'aurora',
+      style: 'rotoscope',
       ignition: 'flash-fill',
       retraction: 'standard',
       ignitionMs: 500,
@@ -62,9 +60,7 @@ export const MYTHOLOGY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The Grass-Cutter — drawn from the tail of the eight-headed serpent Yamata-no-Orochi, one of Japan\'s Three Imperial Regalia. Jade-green core with wind-silver streaks; the sword that once turned back a grass-fire by cutting the wind itself.',
-    hiltNotes:
-      'Japanese straight-sword (tsurugi), woven silk grip, iron tsuba. Kept at Atsuta Shrine.',
+      'The Japanese god Susanoo finds this sword in the tail of an eight-headed serpent. It is one of the three imperial treasures. A bright green with lighter stripes.',
     config: {
       name: 'Kusanagi',
       baseColor: { r: 60, g: 220, b: 140 },
@@ -95,9 +91,7 @@ export const MYTHOLOGY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The Barbed Spear of Mortal Pain — the cursed weapon of Ulster, whose barbs open into thirty points inside the wound. Once thrown, it cannot miss, and it can only be withdrawn by cutting the body open. Crimson-red with aggressive unstable flicker; a weapon that carries its curse in every frame.',
-    hiltNotes:
-      'Celtic barbed spear, bone-and-bronze haft. Thrown from the foot; said to be made from the bone of a sea-monster.',
+      'The spear of the Irish hero Cú Chulainn. Its barbs open inside the wound, so it cannot be pulled out again. A dark, flickering red.',
     config: {
       name: 'GaeBolg',
       baseColor: { r: 220, g: 20, b: 30 },
@@ -128,9 +122,7 @@ export const MYTHOLOGY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The dragon-slayer, reforged from the shards of Odin\'s sword by Regin for Sigurd, who used it to kill Fafnir. Steel-silver blade with a red-hot heart suggesting the anvil-fire and dragon\'s blood still within it.',
-    hiltNotes:
-      'Norse longsword, gold-wound grip, hilt of Odin\'s gift. Pommel said to have cracked an anvil when tested.',
+      'The sword that Sigurd uses to kill the dragon Fafnir in the Norse sagas. The smith Regin forges it from broken pieces. Red at the hilt, silver at the tip.',
     config: {
       name: 'Gram',
       baseColor: { r: 200, g: 210, b: 220 },
@@ -166,9 +158,7 @@ export const MYTHOLOGY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      '"Joyful" — the sword of Charlemagne, which in the legend changed color thirty times a day so that no one could fix its hue. Royal blue-gold base with rotoscope shimmer to approximate the hue-drift. Animated hue-cycling is a visualizer-only suggestion; the real ProffieOS emission is a static base color with warm swing FX.',
-    hiltNotes:
-      'Frankish longsword, gilded cruciform hilt, pommel reputedly containing the Lance of Longinus.',
+      'The sword of Charlemagne. An old French poem says that it changes color thirty times a day. Ours stays blue, with a slow swell and golden clashes.',
     config: {
       name: 'Joyeuse',
       baseColor: { r: 80, g: 120, b: 255 },
@@ -199,9 +189,7 @@ export const MYTHOLOGY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The Rainbow-Sword of Fergus — said to have left a rainbow arc as it struck, and to cleave the tops from hills. Multi-stop gradient across the full hue wheel represents the rainbow trail; the blade itself reads as a shifting prism.',
-    hiltNotes:
-      'Celtic two-handed greatsword, spiral-wire grip. Used in battle to shear whole hilltops.',
+      'The sword of the Irish hero Fergus mac Róich. When he swings it, it is as long as a rainbow and cuts the tops off hills. All the colors of the rainbow in a row.',
     config: {
       name: 'Caladbolg',
       baseColor: { r: 120, g: 180, b: 255 },
@@ -241,16 +229,14 @@ export const MYTHOLOGY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The sickle-sword of Perseus, given by Hermes and used to sever the head of Medusa. Adamantine-white with a cold, precise halo — the blade of a single mortal-severing stroke.',
-    hiltNotes:
-      'Greek harpē — straight-spined, curved hooked edge, bronze fittings. Forged of adamant.',
+      'The curved sword that Perseus uses to cut off the head of Medusa. A cool, steady white.',
     config: {
       name: 'Harpe',
       baseColor: { r: 240, g: 245, b: 255 },
       clashColor: { r: 255, g: 255, b: 255 },
       lockupColor: { r: 220, g: 230, b: 255 },
       blastColor: { r: 255, g: 255, b: 255 },
-      style: 'photon',
+      style: 'stable',
       ignition: 'center',
       retraction: 'fadeout',
       ignitionMs: 300,
@@ -274,9 +260,7 @@ export const MYTHOLOGY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The three-pointed spear of the sea-god — forged by the Cyclopes alongside Zeus\'s thunderbolts and Hades\' helm. Sea-foam blue-green with a restless, storm-god rhythm. Pulse style suggests the tide\'s pulse; crackle ignition the breaking of a wave.',
-    hiltNotes:
-      'Bronze trident, three coral-tipped prongs, gold inlay along the haft. Strikes the earth to summon horses and storms.',
+      'The weapon of the Greek god of the sea, made by the Cyclopes. He can shake the earth with it. A blue-green that swells and falls like the tide.',
     config: {
       name: 'Trident',
       baseColor: { r: 60, g: 200, b: 210 },
@@ -307,8 +291,7 @@ export const MYTHOLOGY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The Old Norse hammer Mjölnir as a blade of bound storm. Twin lightning-strands in electric blue spiral around the channel — the rumbling helix of Thor's chariot wheels passing through the heavens. Distinct from the MCU re-imagining: rougher, older, more thunder than light.",
-    hiltNotes: 'Short oak haft wrapped in iron bands and runic inscriptions.',
+      'Mjölnir, the hammer of the Norse god Thor, who uses it to fight giants. Light blue stripes wind along the blade. For the Marvel version see Mjolnir.',
     config: {
       name: 'ThorMjolnir',
       baseColor: { r: 100, g: 180, b: 255 },
@@ -339,8 +322,7 @@ export const MYTHOLOGY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The blade hung over Damocles' throne by a single horse-hair — symbol of every ruler's ever-present peril. Heavy gold-amber energy that pools downward, always threatening to fall. The weight of the crown, made luminous.",
-    hiltNotes: 'Greek xiphos with gold-leaf grip and a single thread visibly suspending the emitter.',
+      'A courtier takes the place of his king for one meal and sees a sword above his head, held by a single horsehair. The golden light moves as you tilt the blade.',
     config: {
       name: 'Damocles',
       baseColor: { r: 240, g: 180, b: 30 },
@@ -370,8 +352,7 @@ export const MYTHOLOGY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The diamond-thunderbolt of Indra — both indestructible and irresistible. Pure white energy spinning in a tight vortex, the kind of brilliance that legend says blinded asuras and dispelled illusion. Calm at its core, lightning at its edges.",
-    hiltNotes: 'Bronze ritual scepter with five-pronged ends and lotus-base pommel.',
+      'The thunderbolt of the Hindu god Indra, as hard as a diamond and as strong as lightning. White light turns around the blade.',
     config: {
       name: 'Vajra',
       baseColor: { r: 240, g: 245, b: 255 },
@@ -401,8 +382,7 @@ export const MYTHOLOGY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The legendary onna-musha of the Genpei War, said to ride the river of battle as a current rides its banks. Her naginata is reimagined as a blade of moving water — pale jade with foam-white wave crests rolling along the polearm.",
-    hiltNotes: 'Long lacquered shaft with a curved blade emitter and silk-tassel pommel.',
+      'A famous woman warrior from twelfth-century Japan. Her weapon as a blade of moving water, in a light green with white crests.',
     config: {
       name: 'TomoeNaginata',
       baseColor: { r: 100, g: 220, b: 180 },
@@ -432,8 +412,7 @@ export const MYTHOLOGY_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "When Cú Chulainn entered ríastrad, his battle-frenzy, his body twisted and his eyes burned. This is the blade that frenzy might wield: a single hot-orange particle of fury bouncing endlessly along the channel, leaving a smoldering trail. Different from his Gáe Bolg (also in this collection) — this is the warp-spasm given form.",
-    hiltNotes: 'Iron sword hilt with twisted Celtic knotwork along the grip.',
+      'When the Irish hero Cú Chulainn fights in a rage, his whole body changes. One bright orange spark races up and down the blade and leaves a trail.',
     config: {
       name: 'CuChulainnStream',
       baseColor: { r: 255, g: 130, b: 30 },

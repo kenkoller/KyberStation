@@ -1,26 +1,26 @@
 {
   "baseColor": {
-    "b": 226,
-    "g": 43,
-    "r": 138
+    "b": 245,
+    "g": 190,
+    "r": 0
   },
   "blastColor": {
-    "b": 250,
-    "g": 160,
-    "r": 200
+    "b": 255,
+    "g": 235,
+    "r": 170
   },
   "clashColor": {
     "b": 255,
-    "g": 200,
-    "r": 220
+    "g": 245,
+    "r": 215
   },
   "ignition": "standard",
   "ignitionMs": 380,
   "ledCount": 144,
   "lockupColor": {
-    "b": 240,
-    "g": 130,
-    "r": 180
+    "b": 255,
+    "g": 220,
+    "r": 130
   },
   "name": "Atris",
   "retraction": "fadeout",

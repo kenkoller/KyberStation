@@ -26,10 +26,11 @@ import { useUIStore } from '@/stores/uiStore';
 import { playUISound } from '@/lib/uiSounds';
 import {
   COLOR_PRESETS,
-  COLOR_CHANNELS,
+  colorChannels,
   colorsMatch,
   type ColorPreset,
 } from './colorCatalog';
+import { OptionList } from '@/components/shared/OptionList';
 
 function rgbToHex(r: number, g: number, b: number): string {
   return (
@@ -48,14 +49,13 @@ export function ColorColumnA(): JSX.Element {
 
   // Coerce non-canonical channels (legacy `dragColor` etc.) back to
   // baseColor so the tab strip stays responsive even on stale state.
-  const isCanonicalChannel = COLOR_CHANNELS.some((c) => c.key === activeChannel);
-  const effectiveChannel = isCanonicalChannel ? activeChannel : 'baseColor';
+  const channels = colorChannels(config);
+  const active = channels.find((c) => c.key === activeChannel) ?? channels[0]!;
+  const effectiveChannel = active.key;
 
   // Resolve the channel's current color so we can highlight the
   // matching preset row (if any).
-  const channelColor = (config as Record<string, unknown>)[effectiveChannel] as
-    | { r: number; g: number; b: number }
-    | undefined;
+  const channelColor = active.color;
 
   const handlePresetClick = useCallback(
     (preset: ColorPreset) => {
@@ -71,14 +71,11 @@ export function ColorColumnA(): JSX.Element {
       <div
         className="px-3 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0 sticky top-0 z-10"
         role="tablist"
-        aria-label="Color channel"
+        aria-label="Which color"
       >
         <div className="flex gap-1.5 flex-wrap">
-          {COLOR_CHANNELS.map((ch) => {
-            const channelDisplayColor =
-              ((config as Record<string, unknown>)[ch.key] as
-                | { r: number; g: number; b: number }
-                | undefined) ?? { r: 128, g: 128, b: 128 };
+          {channels.map((ch) => {
+            const channelDisplayColor = ch.color;
             const isActive = effectiveChannel === ch.key;
             return (
               <button
@@ -113,8 +110,7 @@ export function ColorColumnA(): JSX.Element {
       </div>
 
       {/* Preset list — scrolls below the sticky tabs. */}
-      <ul
-        role="listbox"
+      <OptionList
         aria-label="Canon color presets"
         className="flex-1 min-h-0 overflow-y-auto"
       >
@@ -158,8 +154,8 @@ export function ColorColumnA(): JSX.Element {
                 >
                   {preset.label}
                 </div>
-                <div className="text-ui-xs text-text-muted truncate font-mono">
-                  Rgb&lt;{preset.color.r},{preset.color.g},{preset.color.b}&gt;
+                <div className="text-ui-xs text-text-muted line-clamp-2 font-mono">
+                  {preset.color.r}, {preset.color.g}, {preset.color.b}
                 </div>
               </div>
               {/* Category badge */}
@@ -178,7 +174,7 @@ export function ColorColumnA(): JSX.Element {
             </li>
           );
         })}
-      </ul>
+      </OptionList>
     </div>
   );
 }

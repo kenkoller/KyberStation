@@ -8,7 +8,7 @@
 //   4. Column A renders the empty-state message when there are 0 profiles.
 //   5. Column A surfaces each profile's chassis + LED count + board.
 //   6. Column B's header reflects the active profile's name.
-//   7. Column B's header falls back to "My Saber" when no profile is active.
+//   7. Column B's header falls back to "Saber Profiles" when no profile is active.
 //   8. Column B mounts SaberProfileManager (the spec's character sheet).
 //   9. The MySaberAB wrapper composes Column A + Column B + the
 //      MainContentABLayout split shell (data-mainab-layout="split").
@@ -207,7 +207,6 @@ vi.mock('@/lib/uiSounds', () => ({ playUISound: () => {} }));
 
 import { MySaberAB } from '@/components/editor/my-saber';
 import { MySaberColumnA } from '@/components/editor/my-saber/MySaberColumnA';
-import { MySaberColumnB } from '@/components/editor/my-saber/MySaberColumnB';
 
 // ── Suite ──────────────────────────────────────────────────────────
 
@@ -220,16 +219,6 @@ function reset(): void {
 
 describe('MySaberColumnA — profile list', () => {
   beforeEach(reset);
-
-  it('renders the "+ New Profile" affordance at the top of A', () => {
-    const html = renderToStaticMarkup(createElement(MySaberColumnA));
-    expect(html).toContain('+ New Profile');
-  });
-
-  it('renders the empty-state message when there are no profiles', () => {
-    const html = renderToStaticMarkup(createElement(MySaberColumnA));
-    expect(html).toContain('No saber profiles yet');
-  });
 
   it('renders one row per profile in saberProfileStore', () => {
     mockState.profiles = [
@@ -283,16 +272,28 @@ describe('MySaberColumnA — profile list', () => {
     expect(html).toContain('Proffie V3');
   });
 
-  it('falls back to "—" for chassis when blank', () => {
+  it('says so when no chassis was picked', () => {
     mockState.profiles = [
       makeProfile({ id: 'p1', name: 'Unconfigured', chassisType: '' }),
     ];
     mockState.activeProfileId = 'p1';
 
     const html = renderToStaticMarkup(createElement(MySaberColumnA));
-    // The em-dash placeholder appears inside the chassis row.
+    // A dash would leave people guessing.
     expect(html).toContain('Unconfigured');
-    expect(html).toMatch(/Unconfigured[\s\S]*?—/);
+    expect(html).toMatch(/Unconfigured[\s\S]*?Which saber is not chosen yet/);
+  });
+
+  it('names the saber once', () => {
+    mockState.profiles = [
+      makeProfile({ id: 'p1', name: '89sabers V3.9-BT', chassisType: '', hardwareProfileId: '89sabers-v3.9-bt' }),
+      makeProfile({ id: 'p2', name: 'Vader', chassisType: '', hardwareProfileId: '89sabers-v3.9' }),
+    ];
+    mockState.activeProfileId = 'p1';
+
+    const html = renderToStaticMarkup(createElement(MySaberColumnA));
+    expect(html.match(/89sabers V3\.9-BT/g)).toHaveLength(1);
+    expect(html).toMatch(/Vader[\s\S]*?89sabers V3\.9</);
   });
 
   it('falls back to "No presets yet" when the active config has no entries', () => {
@@ -310,32 +311,26 @@ describe('MySaberColumnA — profile list', () => {
 describe('MySaberColumnB — character sheet shell', () => {
   beforeEach(reset);
 
-  it('renders the header label using the active profile name', () => {
+  it('shows the active saber, with one button that adds another', () => {
     mockState.profiles = [
       makeProfile({ id: 'p1', name: 'Vader ANH', chassisType: '89sabers Vader' }),
+      makeProfile({ id: 'p2', name: 'Luke ROTJ' }),
     ];
     mockState.activeProfileId = 'p1';
 
-    const html = renderToStaticMarkup(createElement(MySaberColumnB));
-    expect(html).toContain('data-testid="my-saber-column-b-header"');
+    const html = renderToStaticMarkup(createElement(MySaberAB));
     expect(html).toContain('Vader ANH');
     expect(html).toContain('89sabers Vader');
+    expect(html.match(/New Saber/g)).toHaveLength(1);
+    // The list is next to it, so there is no second way to switch.
+    expect(html).not.toContain('role="tablist"');
   });
 
-  it('falls back to "My Saber" when no profile is active', () => {
-    const html = renderToStaticMarkup(createElement(MySaberColumnB));
-    expect(html).toContain('My Saber');
-  });
-
-  it('mounts SaberProfileManager — its panel header lives in the body', () => {
-    mockState.profiles = [makeProfile({ id: 'p1', name: 'Test' })];
-    mockState.activeProfileId = 'p1';
-
-    const html = renderToStaticMarkup(createElement(MySaberColumnB));
-    // SaberProfileManager renders a "Saber Profiles" h3 in its panel
-    // header — the marker we use to confirm the legacy component is
-    // mounted under Column B.
-    expect(html).toContain('Saber Profiles');
+  it('says what to do when there is no saber yet, in one place', () => {
+    const html = renderToStaticMarkup(createElement(MySaberAB));
+    expect(html).toContain('data-mainab-layout="single"');
+    expect(html).not.toContain('New Saber');
+    expect(html.match(/Add your saber/g)).toHaveLength(1);
   });
 });
 
@@ -358,6 +353,6 @@ describe('MySaberAB — wrapper composes the AB layout split shell', () => {
     // Column B's body marker.
     expect(html).toContain('data-testid="my-saber-column-b"');
     // Resize handle's a11y label is the wrapper's resizeLabel prop.
-    expect(html).toContain('Profile list width');
+    expect(html).toContain('Width of the list');
   });
 });

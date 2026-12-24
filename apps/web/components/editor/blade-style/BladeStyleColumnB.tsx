@@ -33,6 +33,7 @@ import { GradientMixer } from '../GradientMixer';
 import { BladePainter } from '../BladePainter';
 import { ImageScrollPanel } from '../ImageScrollPanel';
 import { CollapsibleSection } from '@/components/shared/CollapsibleSection';
+import { GoTo } from '@/components/shared/GoTo';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { ScrubField } from '@/components/shared/ScrubField';
 import { BLADE_STYLES, STYLE_PARAMS, type StyleParamDef, getBladeStyle } from './styleCatalog';
@@ -58,7 +59,8 @@ function StyleParamSlider({
       value={value}
       onChange={onChange}
       format={(v) => v.toFixed(decimals)}
-      labelClassName="w-24"
+      help={param.help}
+      labelClassName="w-36"
       readoutClassName="w-10"
     />
   );
@@ -114,7 +116,7 @@ export function BladeStyleColumnB(): JSX.Element {
             defaultOpen={true}
             persistKey="BladeStyleColumnB.painted"
             headerAccessory={
-              <HelpTooltip text="Hand-paint blade colors per LED. The painted strip becomes the live blade output." />
+              <HelpTooltip about="Blade Painter" text="Put colors where you want them along the blade. They stand still, so this suits blades with bands or a colored tip." />
             }
           >
             <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
@@ -129,7 +131,7 @@ export function BladeStyleColumnB(): JSX.Element {
             defaultOpen={true}
             persistKey="BladeStyleColumnB.imageScroll"
             headerAccessory={
-              <HelpTooltip text="Scroll an image down the blade for light-painting effects. Drop in any PNG / JPG." />
+              <HelpTooltip about="Image Scroll" text="For photos with a long exposure: the blade shows a picture one column at a time while you move it through the air." />
             }
           >
             <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
@@ -139,17 +141,15 @@ export function BladeStyleColumnB(): JSX.Element {
         )}
 
         {/* Style-specific parameters. Only renders when the catalog has
-            an entry for this style; matches legacy `STYLE_PARAMS[id] && (…)`
-            pattern. The list is sometimes empty (painted / imageScroll have
-            empty arrays); we still mount the section for those because the
-            gradient mixer is conditional inside it. */}
-        {params && (
+            an entry for this style. Painted and Image Scroll have no sliders:
+            their own section above is all there is to set. */}
+        {params && !((showPainted || showImageScroll) && params.length === 0) && (
           <CollapsibleSection
             title="Style Parameters"
             defaultOpen={true}
             persistKey="BladeStyleColumnB.style-parameters"
             headerAccessory={
-              <HelpTooltip text="Fine-tune the selected style's behavior. These sliders are specific to the current style — switching styles may show different parameters." />
+              <HelpTooltip about="Style Parameters" text="Sliders for the style you picked. Another style has other sliders." />
             }
           >
             <div className="space-y-2 bg-bg-surface rounded-panel p-2 border border-border-subtle">
@@ -167,35 +167,31 @@ export function BladeStyleColumnB(): JSX.Element {
                   <GradientMixer />
                 </>
               )}
-              {params.length === 0 && !showGradientUI && !showPainted && !showImageScroll && (
+              {params.length === 0 && !showGradientUI && (
                 <p className="text-ui-xs text-text-muted italic px-1 py-0.5">
-                  No tunable parameters for this style.
+                  This style has no sliders of its own.
                 </p>
               )}
             </div>
           </CollapsibleSection>
         )}
 
-        {/* Pointer to the surfaces that USED to live in the StylePanel.
-            Color + Hardware moved out in earlier phases; surface where to
-            find them so users don't search for missing controls. */}
-        <div
-          className="rounded-panel border border-border-subtle bg-bg-surface px-3 py-2 text-ui-xs text-text-muted"
-          aria-label="Related sections"
-        >
-          <p className="leading-relaxed">
-            Color and brightness moved to dedicated sections — open
-            <span className="text-text-secondary"> Color</span> in the sidebar
-            for the deep color editor and
-            <span className="text-text-secondary"> Hardware</span> for
-            brightness + LED count.
-          </p>
-        </div>
+        <p className="text-ui-sm text-text-secondary">
+          Every style takes its color from <GoTo section="color" />. Sliders that work on any style, such as shimmer, noise
+          and a tip color, are in Quick Controls.
+        </p>
 
-        {/* Randomizer — surprise-me + locks + variants. Same component
-            legacy StylePanel mounts at the bottom; keeps the "throw a few
-            and see what sticks" workflow intact for this section. */}
-        <Randomizer />
+        {/* Closed at first: Surprise Me itself is always in Quick Controls. */}
+        <CollapsibleSection
+          title="Random designs"
+          defaultOpen={false}
+          persistKey="BladeStyleColumnB.random"
+          headerAccessory={
+            <HelpTooltip about="Random designs" text="Choose what a random design may use, keep the parts you like, change this one a little, or pick from six." />
+          }
+        >
+          <div className="pt-2"><Randomizer /></div>
+        </CollapsibleSection>
       </div>
     </div>
   );

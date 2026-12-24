@@ -112,7 +112,7 @@ export function CanvasToolbar() {
           editMode
             ? {
                 // Crystal-colour halo that tracks the current blade base colour.
-                boxShadow: '0 0 10px rgb(var(--crystal-accent) / 0.35)',
+                boxShadow: '0 0 10px rgb(var(--accent) / 0.35)',
               }
             : undefined
         }
@@ -150,7 +150,7 @@ export function CanvasToolbar() {
       {/* Style */}
       <label className="flex items-center gap-1 shrink-0">
         <span className="text-text-muted">Style</span>
-        <HelpTooltip text="Base blade animation style. Each style creates a unique visual character for the blade." proffie="StylePtr<Layers<...>>" position="bottom" />
+        <HelpTooltip about="Style" text="Base blade animation style. Each style creates a unique visual character for the blade." proffie="StylePtr<Layers<...>>" position="bottom" />
         <select
           value={config.style}
           onChange={(e) => updateConfig({ style: e.target.value })}
@@ -167,7 +167,7 @@ export function CanvasToolbar() {
       {/* Ignition */}
       <label className="flex items-center gap-1 shrink-0">
         <span className="text-text-muted">Ign</span>
-        <HelpTooltip text="How the blade extends when ignited. Controls the ignition animation." proffie="InOutTrL<TrWipe<...>>" position="bottom" />
+        <HelpTooltip about="Ignition" text="How the blade extends when ignited. Controls the ignition animation." proffie="InOutTrL<TrWipe<...>>" position="bottom" />
         <select
           value={config.ignition}
           onChange={(e) => updateConfig({ ignition: e.target.value })}
@@ -218,7 +218,7 @@ export function CanvasToolbar() {
       {/* Shimmer */}
       <label className="flex items-center gap-1 shrink-0">
         <span className="text-text-muted">Shimmer</span>
-        <HelpTooltip text="Adds subtle brightness variation to the blade for a more organic, living look." proffie="AudioFlicker<>" position="bottom" />
+        <HelpTooltip about="Shimmer" text="Adds subtle brightness variation to the blade for a more organic, living look." proffie="AudioFlicker<>" position="bottom" />
         <input
           type="range"
           min="0"
@@ -235,7 +235,7 @@ export function CanvasToolbar() {
       {/* Scene / Location Theme */}
       <label className="flex items-center gap-1 shrink-0">
         <span className="text-text-muted">Scene</span>
-        <HelpTooltip text="Changes the entire UI theme to match iconic Star Wars locations. Affects all colors, backgrounds, and borders." position="bottom" />
+        <HelpTooltip about="Scene" text="Changes the entire UI theme to match iconic Star Wars locations. Affects all colors, backgrounds, and borders." position="bottom" />
         <select
           value={canvasTheme}
           onChange={(e) => setCanvasTheme(e.target.value)}

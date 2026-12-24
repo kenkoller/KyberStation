@@ -63,9 +63,17 @@ describe('Demon Slayer Hashira presets', () => {
     expect(tengen.config.style).toBe('unstable');
   });
 
-  it('Muichiro (Mist) uses aurora style for the diffuse halo aesthetic', () => {
+  it('Muichiro (Mist) is white, in a style that keeps the color (aurora would turn it blue)', () => {
     const muichiro = findById('pop-anime-muichiro-nichirin')!;
-    expect(muichiro.config.style).toBe('aurora');
+    expect(muichiro.config.style).toBe('rotoscope');
+    const { r, g, b } = muichiro.config.baseColor;
+    expect(Math.min(r, g, b)).toBeGreaterThan(200);
+  });
+
+  it('Obanai (Serpent) is lavender', () => {
+    const obanai = findById('pop-anime-obanai-nichirin')!.config.baseColor;
+    expect(obanai.b).toBeGreaterThan(obanai.r);
+    expect(obanai.r).toBeGreaterThan(obanai.g);
   });
 
   it('Shinobu (Insect) is purple-dominant (r and b > g)', () => {

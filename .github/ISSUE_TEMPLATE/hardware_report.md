@@ -1,21 +1,28 @@
 ---
 name: Hardware Report
-about: Report how KyberStation's Flash panel worked (or didn't) on your board / OS / browser
+about: Tell us how a KyberStation design worked (or didn't) on your saber
 title: "[HW] <board> / <OS> / <browser> — <result>"
 labels: hardware-report
 assignees: ''
 ---
 
-## Thanks for helping validate coverage!
+## Thanks for helping!
 
-We've only been able to verify KyberStation's WebUSB Flash feature on one specific combination (Proffieboard V3.9 + macOS + Brave). Every independent report — success or failure — helps build a real compatibility matrix for users. A short report is plenty.
+So far KyberStation has only been tried on two sabers, an 89sabers V3.9 and an 89sabers V3.9-BT. Every report, good or bad, helps the next person. A short one is plenty; leave out what doesn't apply.
 
-> If your saber uses a non-STM32 board (CFX, Xenopixel, Golden Harvest, etc.), this form doesn't apply — KyberStation can still export your `config.h`, but flashing is done through your vendor's own tool. Please file a regular bug report instead.
+## Which way did you use?
+
+- [ ] New firmware, from the command line or the Arduino IDE
+- [ ] New firmware, installed from the browser
+- [ ] Presets on the SD card
+- [ ] Files for a Xenopixel V3
+
+What worked, and what didn't:
 
 ## Hardware
 
 - **Board revision**: (e.g., Proffieboard V3.9 / V3 + OLED / V2.2 / V1)
-- **Purchased from**: (89sabers / Electro Dynamics / TCSS / other)
+- **Saber or shop**: (maker and model, or DIY)
 - **STM32 on the board** (optional, from the chip's silkscreen): (e.g., STM32L452RE / STM32L433CC)
 
 ## Software
@@ -24,7 +31,7 @@ We've only been able to verify KyberStation's WebUSB Flash feature on one specif
 - **Browser + version**: (e.g., Brave 1.68 / Chrome 130 / Edge 130 / Arc)
 - **KyberStation URL you flashed from**: (deployed GitHub Pages URL, a local `pnpm dev`, or a specific branch)
 
-## Result
+## Installed from the browser?
 
 Pick whichever applies and fill in the details:
 

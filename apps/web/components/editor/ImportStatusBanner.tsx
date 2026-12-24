@@ -4,8 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 import { useUIStore } from '@/stores/uiStore';
+import { SaveDialog } from '@/components/simple/SaveDialog';
+import { LIVE_CODE, PRESET_CODE } from '@/lib/liveCode';
+import { importCoverage } from '@/lib/import/importCoverage';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
-import { toast } from '@/lib/toastManager';
 
 /**
  * Render a relative-time string for the imported-at timestamp.
@@ -35,7 +37,7 @@ export interface ImportStatusBannerProps {
  * Surfaces the import-preservation contract whenever
  * `bladeStore.config.importedRawCode` is set: shows where the code
  * came from, when it was imported, that visualizer edits don't change
- * the exported code, and offers the one-way "Convert to Native"
+ * the exported code, and offers the one-way "Use the controls"
  * escape hatch that strips the import fields and resumes regeneration
  * from BladeConfig.
  *
@@ -48,11 +50,11 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
   const importedSource = config.importedSource;
   const convertImportToNative = useBladeStore((s) => s.convertImportToNative);
   const loadPreset = useBladeStore((s) => s.loadPreset);
-  const savePreset = useUserPresetStore((s) => s.savePreset);
   const userPresets = useUserPresetStore((s) => s.presets);
   const recentImportBatch = useUIStore((s) => s.recentImportBatch);
   const setRecentImportBatch = useUIStore((s) => s.setRecentImportBatch);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   // Auto-scroll the banner into view whenever a new import lands. Tracks
   // the `importedAt` timestamp so we re-scroll for each distinct import
@@ -79,23 +81,12 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
     return formatRelativeTime(importedAt, nowMs ?? Date.now());
   }, [importedAt, nowMs]);
 
-  const handleSave = useCallback(() => {
-    const defaultName =
-      typeof config.name === 'string' && config.name.length > 0
-        ? `${config.name} (imported)`
-        : `Imported preset ${new Date().toLocaleTimeString()}`;
-    const name = window.prompt('Name this preset:', defaultName);
-    if (!name || name.trim().length === 0) return;
-    savePreset(name.trim(), { ...config }, {
-      onSaved: () => {
-        toast.success(`Saved "${name.trim()}"`);
-        setSaved(true);
-        // Reset the "Saved" affordance after a beat — banner stays as long as
-        // the import does, so users can save multiple revisions if they want.
-        setTimeout(() => setSaved(false), 2400);
-      },
-    });
-  }, [config, savePreset]);
+  const handleSaved = useCallback(() => {
+    setSaved(true);
+    // Reset the "Saved" affordance after a beat — banner stays as long as
+    // the import does, so users can save multiple revisions if they want.
+    setTimeout(() => setSaved(false), 2400);
+  }, []);
 
   const handleSwitchPreset = useCallback(
     (presetId: string) => {
@@ -105,6 +96,17 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
     },
     [userPresets, loadPreset],
   );
+
+  // What converting would drop, shown before it happens. Null: not asked yet.
+  const [lost, setLost] = useState<string[] | null>(null);
+  useEffect(() => setLost(null), [importedRawCode]);
+
+  const askToConvert = () => {
+    if (!importedRawCode) return;
+    const coverage = importCoverage(importedRawCode, config);
+    if (coverage.same) handleConvert();
+    else setLost(coverage.lost);
+  };
 
   const handleConvert = useCallback(() => {
     convertImportToNative();
@@ -149,8 +151,8 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
           <div className="flex items-center gap-1.5 text-ui-sm font-semibold uppercase tracking-widest"
                style={{ color: 'rgb(var(--badge-creative))' }}>
             <span aria-hidden="true">↓</span>
-            <span>Imported</span>
-            <HelpTooltip text="When raw imported code is preserved on this preset, KyberStation re-emits it byte-for-byte on export. Visualizer-side edits (colors, ignition timing, etc.) update the preview but won't change what's flashed to the saber until you click 'Convert to Native'." />
+            <span>{importedSource === LIVE_CODE ? 'Your code' : importedSource === PRESET_CODE ? 'Written in code' : 'Imported'}</span>
+            <HelpTooltip about="code instead of controls" text="This blade runs its own ProffieOS code, exactly as written. The controls (colors, ignition and so on) don't change it until you click 'Use the controls'. To change the code itself, open Live code." />
           </div>
           <div className="mt-1 text-ui-sm text-text-primary">
             From <span className="font-mono">{sourceLabel}</span>
@@ -162,9 +164,10 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
             )}
           </div>
           <div className="mt-1.5 text-ui-xs text-text-secondary leading-relaxed">
-            Original ProffieOS code is preserved on export. Visualizer edits
-            update the preview only — they won&apos;t change the exported
-            code until you convert.
+            {importedSource === LIVE_CODE ? 'Your code is exported as you wrote it.'
+              : importedSource === PRESET_CODE ? 'This preset is written directly in ProffieOS code and is exported that way.'
+                : 'Original ProffieOS code is preserved on export.'}{' '}
+            The controls don&apos;t change it until you press Use the controls. Edit it in Live code.
           </div>
           {/* Sprint 5C surface (2026-05-03): show what the parser
               detected in the imported style — alternate color phases
@@ -192,7 +195,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
                         className="inline-block w-3 h-3 rounded-sm border"
                         style={{
                           background: `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`,
-                          borderColor: 'rgb(var(--border-light))',
+                          borderColor: 'var(--border-light)',
                         }}
                         title={`rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`}
                         aria-label={`Alt phase color ${idx + 1}`}
@@ -256,7 +259,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
                   borderColor: 'rgb(var(--badge-creative) / 0.4)',
                   color: 'rgb(var(--badge-creative))',
                 }}
-                aria-label="Switch the visualizer to a different imported preset"
+                aria-label="Preset shown in the preview"
               >
                 {recentImportBatch!.map((entry, idx) => (
                   <option key={entry.id} value={entry.id}>
@@ -270,7 +273,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
         <div className="flex flex-wrap gap-2 shrink-0">
           <button
             type="button"
-            onClick={handleSave}
+            onClick={() => setSaving(true)}
             data-testid="import-banner-save-button"
             className="touch-target px-3 py-1.5 rounded-interactive text-ui-xs font-medium border focus-visible:ring-2 focus-visible:ring-accent transition-colors"
             style={{
@@ -290,19 +293,52 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
           </button>
           <button
             type="button"
-            onClick={handleConvert}
+            onClick={askToConvert}
             className="touch-target px-3 py-1.5 rounded-interactive text-ui-xs font-medium border focus-visible:ring-2 focus-visible:ring-accent transition-colors"
             style={{
               background: 'rgb(var(--badge-creative) / 0.18)',
               borderColor: 'rgb(var(--badge-creative) / 0.5)',
               color: 'rgb(var(--badge-creative))',
             }}
-            aria-label="Convert imported code to native KyberStation config — discards original code, enables full editing"
+            aria-label="Use the controls: drop the imported code and edit everything with the controls"
           >
-            Convert to Native
+            Use the controls
           </button>
         </div>
       </div>
+      {lost && (
+        <div role="alert" className="mt-3 pt-3 border-t border-border-subtle space-y-2 text-ui-sm text-text-primary">
+          <p>
+            {lost.length > 0
+              ? 'The controls can’t make all of this style, so the blade will look or react differently. These parts would be lost:'
+              : 'The controls rebuild this style with KyberStation’s own numbers, so the blade can look or react a little differently.'}
+          </p>
+          {lost.length > 0 && (
+            <p className="font-mono text-ui-xs text-text-secondary break-words">
+              {lost.slice(0, 12).join(', ')}
+              {lost.length > 12 && ` and ${lost.length - 12} more`}
+            </p>
+          )}
+          <p className="text-text-secondary">You can&rsquo;t get the original code back from here, so save the preset first.</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setLost(null)}
+              className="min-h-8 px-3 rounded-interactive border border-accent text-accent bg-accent-dim text-ui-sm"
+            >
+              Keep the original code
+            </button>
+            <button
+              type="button"
+              onClick={handleConvert}
+              className="min-h-8 px-3 rounded-interactive border border-border-light text-ui-sm text-text-primary"
+            >
+              Use them anyway
+            </button>
+          </div>
+        </div>
+      )}
+      {saving && <SaveDialog onClose={() => setSaving(false)} onSaved={handleSaved} />}
     </div>
   );
 }

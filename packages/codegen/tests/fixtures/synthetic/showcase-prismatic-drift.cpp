@@ -1,29 +1,28 @@
-// ─── Modulation Routing — v1.1 Core ──────────────────────
-//
-// This blade carries 4 live-modulation bindings in KyberStation's editor.
-// Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,
-// PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings
-// that don't fit a current template slot snapshot to a static value.
-//
-// Snapshotted to static values (source -> target * combinator * amount -> snapshot):
-//   time -> colorHueShiftSpeed * replace * 50% -> 0
-//   angle -> shimmer * add * 40% -> 0.1600  [no AST slot - deferred]
-//   (expression) -> shimmer * add * 30% -> 0.1600
-//
-// Skipped bindings:
-//   colorSaturationPulse - target path invalid or non-numeric
-//
-// See docs/MODULATION_ROUTING_ROADMAP.md for the v1.1+ ladder.
-// ───────────────────────────────────────────────────────────
+// Routing in this design:
+//   live: time -> colorHueShiftSpeed, replace 50%
+//   live: angle -> shimmer, add 40%
+//   live: twist -> colorSaturationPulse, replace 70%
+//   live: clamp(1 - battery, 0, 0.5) -> shimmer, add 30%
 
 StylePtr<
   Layers<
-    Stripes<
-      7038,
-      58,
-      Rgb<244,37,37>,
-      Rgb<37,244,37>,
-      Rgb<37,37,244>
+    RotateColorsX<
+      Saw<
+        Scale<
+          PulsingF<
+            Int<10000>
+          >,
+          Int<0>,
+          Int<15>
+        >
+      >,
+      Stripes<
+        7038,
+        58,
+        Rgb<244,37,37>,
+        Rgb<37,244,37>,
+        Rgb<37,37,244>
+      >
     >,
     AlphaL<
       Black,
@@ -32,7 +31,42 @@ StylePtr<
           Int<12000>
         >,
         Int<0>,
-        Int<5243>
+        Sum<
+          Scale<
+            BladeAngle<>,
+            Int<5243>,
+            Int<18350>
+          >,
+          Scale<
+            ClampF<
+              HoldPeakF<
+                Scale<
+                  BatteryLevel,
+                  Int<32768>,
+                  Int<0>
+                >,
+                Int<0>,
+                Int<1000000000>
+              >,
+              0,
+              16384
+            >,
+            Int<0>,
+            Int<9830>
+          >
+        >
+      >
+    >,
+    AlphaL<
+      White,
+      Scale<
+        Sin<Int<15>>,
+        Int<0>,
+        Scale<
+          TwistAngle<>,
+          Int<0>,
+          Int<16056>
+        >
       >
     >,
     BlastL<

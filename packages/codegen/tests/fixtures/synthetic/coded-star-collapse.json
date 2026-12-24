@@ -1,0 +1,32 @@
+{
+  "baseColor": {
+    "b": 20,
+    "g": 150,
+    "r": 255
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "ignition": "center",
+  "ignitionMs": 500,
+  "importedRawCode": "StylePtr<\n  Layers<\n    Layers<\n      BrownNoiseFlicker<Rgb<255, 140, 0>, Rgb<255, 225, 110>, 80>,\n      TransitionEffectL<\n        TrConcat<\n          TrCenterWipeIn<900>,\n          Black,\n          TrDelay<350>,\n          Black,\n          TrCenterWipe<120>,\n          White,\n          TrDelay<150>,\n          White,\n          TrFade<600>,\n          Rgb<140, 0, 255>,\n          TrFade<2500>\n        >,\n        EFFECT_FORCE\n      >\n    >,\n    BlastL<Rgb<255, 255, 255>>,\n    SimpleClashL<Rgb<255, 255, 255>, 40>,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 200, 80>>,\n      TrInstant,\n      TrFade<300>,\n      SaberBase::LOCKUP_NORMAL\n    >,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 150, 0>>,\n      TrInstant,\n      TrFade<400>,\n      SaberBase::LOCKUP_DRAG\n    >,\n    LockupTrL<\n      Stripes<3000, -3500, Rgb<100, 100, 255>, White, Rgb<50, 50, 200>>,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_LIGHTNING_BLOCK\n    >,\n    LockupTrL<\n      AlphaL<\n        Mix<NoisySoundLevel, Rgb<255, 200, 0>, White>,\n        SmoothStep<Int<26000>, Int<4000>>\n      >,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_MELT\n    >,\n    InOutTrL<TrCenterWipe<500>, TrCenterWipeIn<700>>\n  >\n>()",
+  "importedSource": "KyberStation",
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Star Collapse",
+  "retraction": "center",
+  "retractionMs": 700,
+  "shimmer": 0,
+  "style": "stable"
+}

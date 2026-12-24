@@ -290,7 +290,7 @@ function ParameterSheetContent({
         {/* ── Drag handle (gesture target) ────────────────────────── */}
         <div
           role="button"
-          aria-label="Drag to resize parameter sheet"
+          aria-label="Drag to make this bigger or smaller"
           tabIndex={-1}
           onPointerDown={onDragStart}
           onPointerMove={onDragMove}
@@ -317,14 +317,14 @@ function ParameterSheetContent({
         >
           <h2
             id={titleId.current}
-            className="font-mono text-text-primary uppercase tracking-[0.08em] text-[12px] font-semibold"
+            className="font-mono text-text-primary uppercase tracking-[0.08em] text-ui-xs font-semibold"
           >
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close parameter sheet"
+            aria-label="Close"
             className="flex items-center justify-center rounded-interactive border border-border-subtle text-text-muted hover:text-text-primary hover:border-border-light transition-colors"
             style={{ width: 32, height: 32, fontSize: 14, lineHeight: 1 }}
           >

@@ -1,30 +1,31 @@
 # Board Compatibility Roadmap
 
-Living document. Last updated: **2026-05-17**.
+Living document from May 2026. The table was corrected on **2026-12-23**; the
+plan below it is kept as it was. For single sabers see
+[`HARDWARE_COMPATIBILITY.md`](HARDWARE_COMPATIBILITY.md), which is the current list.
 
 KyberStation was originally designed as a Proffieboard tool — the only
-saber platform with full programmatic control via ProffieOS. Around v1.0
-the editor + visualizer were extended to every major saber board, but
+saber platform with full programmatic control via ProffieOS. Later
+other boards were added to the board picker for designing, but
 the **export** path stayed Proffieboard-shaped. This roadmap tracks the
 work to make non-Proffie support genuinely useful.
 
-## Current status (post-2026-05-17)
+## Current status (2026-12-23)
 
-| Board | Editor | Visualizer | Export | Flash | Status |
-|---|---|---|---|---|---|
-| **Stock Proffieboard V3** (Fredrik direct, DIY) | ✅ full | ✅ full | ✅ flashable `config.h` | 🟡 historically validated on a since-retired vendor board; no current stock bench reference | **TIER 1** (pending stock-board re-validation) |
-| **89sabers V3.9-BT** (current bench chassis) | ✅ full | ✅ full | ✅ `presets.ini` runtime-preset path validated 2026-05-16 | ❌ custom-firmware flash unreliable (audit: [`docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md`](research/PROFFIE_V39BT_FLASH_FEASIBILITY.md)) | **TIER 1** (runtime-preset path only) |
-| **89sabers V3.9** (non-BT, original validation board, **retired 2026-05-01**) | ✅ full | ✅ full | ✅ flashable `config.h` | ✅ historically verified on hardware 2026-04-20 (board no longer in service) | TIER 1 (historical) |
-| **Proffieboard V2** | ✅ full | ✅ full | ✅ flashable `config.h` | 🟡 untested on hardware | TIER 1 (pending validation) |
-| **Sabertrio / KR Sabers v3+** (BT-equipped vendor chassis, untested in bench) | ✅ full | ✅ full | 🟡 runtime-preset path expected to apply (same `SAVE_PRESET` pattern); custom flash likely subject to same V3.9-BT-style boot-chain constraint | 🟡 untested — runtime-preset path is the recommended default | TIER 1 (pending validation) |
-| **Golden Harvest V3/V4** | ✅ full | ✅ full | 🟡 design-reference `config.ini` | ❌ requires Proffie | TIER 2 |
-| **CFX (Crystal Focus X)** | ✅ full | ✅ full | 🟡 design-reference `config.txt` | ❌ requires Proffie | TIER 2 |
-| **Xenopixel V3** | ✅ full | ✅ full | 🟡 design-reference `config.json` (PR #283) | ❌ preloaded effects | TIER 2 |
-| **Xenopixel V2** | ✅ full | ✅ full | 🟡 design-reference `config.json` | ❌ preloaded effects | TIER 2 |
-| **Verso** | ✅ preview | ✅ full | ❌ none | ❌ requires Proffie | TIER 3 |
-| **Asteria / SN-Pixel V4 / S-RGB / LGT Baselit** | ✅ preview | ✅ partial | ❌ none | ❌ different ecosystem | TIER 3 |
+| Board | What you get | Tried on a real one? |
+|---|---|---|
+| **89sabers V3.9-BT** | `config.h` for new firmware, and presets on the SD card | ✅ both, one saber |
+| **89sabers V3.9** (no Bluetooth) | `config.h` for new firmware | ✅ one saber |
+| **Stock Proffieboard V3.9** | `config.h` for new firmware | ❌ it compiles, nothing more |
+| **Stock Proffieboard V2.2** | `config.h` for new firmware | ❌ it compiles, nothing more |
+| **Sabertrio Standard** | `config.h` for one of its blades | ❌ it compiles, nothing more |
+| **Other Proffie sabers** (KR Sabers, Saberbay, Vader's Vault and more) | Your own `config.h` with new presets in it | ❌ |
+| **Xenopixel V3** | `fontconfig.ini` and `config.ini` for the SD card | ❌ |
+| **Xenopixel V2** | The design as a reference | ❌ |
+| **CFX, Golden Harvest, Verso** | Notes to copy colors and timings from, not a file the saber reads | ❌ |
 
-**2026-05-17 — V3.9-BT flash audit:** Eight custom-firmware flash attempts across 2 bench sessions (2026-05-15 and 2026-05-17) have failed on the 89sabers V3.9-BT. The board's factory firmware lives in physical Bank 2 but the boot chain also depends on 256 KB of vendor-specific content in Bank 1 that public sources can't reproduce. Until ST-Link/SWD is wired up to debug the boot handoff, **custom firmware flash on this chassis is not a sanctioned path**. The runtime-preset SD-card workflow (PR #325, `proffie_runtime` board mode) is validated on the same hardware and is the recommended default. Full audit + decision matrix + recovery scripts at [`docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md`](research/PROFFIE_V39BT_FLASH_FEASIBILITY.md).
+Eleven firmware builds failed on the V3.9-BT in May 2026. The cause was our own
+recipe, an image without a boot block, and not the board.
 
 **Status legend:**
 - ✅ full = honest end-to-end support

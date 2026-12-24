@@ -1,7 +1,18 @@
 // ─── AST Builder ───
 // Converts a BladeConfig into a ProffieOS style AST (StyleNode tree).
 
+import { imageScroll } from './imageScroll.js';
 import * as motion from './motionStyles.js';
+import { customLayers, reactionLayers, type Reaction, type StyleLayer } from './composition.js';
+import { phaseLayers, type Phase, type PhaseSwitch } from './phases.js';
+import {
+  DEFAULT_FORCE_COLOR, DEFAULT_SWING_COLOR, lookLayerRole, lookLayers,
+  type EffectLooks, type EffectLookSettings, type LookEffect,
+} from './effectLooks.js';
+import { BUILT, buildSteps, onlyWhen, usesSteps, type IgnitionStep } from './ignitionBuilder.js';
+import { endLayers, refineBase, shadingLayers, swingAmount } from './refinements.js';
+import { dial, isOn, live, withColorRoutes } from './routes.js';
+import { matchEffectSounds, readSoundMatch, stretchToSound, type SoundMatch } from './soundMatch.js';
 import type { StyleNode } from './types.js';
 import { editColorArgName, type EditColorKey } from './EditArgManager.js';
 import { readStops, sampleStops } from './emitters/runtimeVerbs.js';
@@ -60,6 +71,34 @@ interface BladeConfig {
   retractionDown?: string;
   gradientEnd?: RGB;
   edgeColor?: RGB;
+  // Swing reaction (mirrors engine types)
+  motionSwingColorShift?: RGB;
+  motionSwingBrighten?: number;
+  // Advanced sliders, 0-100 unless noted; see refinements.ts
+  tipColor?: RGB;
+  // Your own layers and reactions; see composition.ts
+  layers?: StyleLayer[];
+  reactions?: Reaction[];
+  // Several looks in one preset; see phases.ts
+  phases?: Phase[];
+  phase?: number;
+  phaseSwitch?: PhaseSwitch;
+  // Chosen looks for the combat effects and swings; see effectLooks.ts
+  effectLooks?: EffectLooks;
+  effectLookSettings?: EffectLookSettings;
+  forceColor?: RGB;
+  swingLookColor?: RGB;
+  // Your own ignition and retraction, used when `ignition` / `retraction`
+  // is 'built'; see ignitionBuilder.ts
+  ignitionSteps?: IgnitionStep[];
+  retractionSteps?: IgnitionStep[];
+  // How it gets going, and the curve of 'custom-curve'; see pace.ts
+  ignitionEasing?: Easing;
+  retractionEasing?: Easing;
+  ignitionCurve?: CurvePoints;
+  retractionCurve?: CurvePoints;
+  // Lengths that follow the sound font; see soundMatch.ts
+  matchSound?: SoundMatch;
   // ── v0.15.x effects priority 5 — Unstable Kylo clash variant ──
   // When true, codegen emits a SimpleClashL<White, 60> overlay alongside
   // the standard clash. See engine `BladeConfig.unstableKylo`.
@@ -119,6 +158,11 @@ function brighten(color: RGB, factor: number): RGB {
 
 function dimmed({ r, g, b }: RGB, k: number): RGB {
   return { r: Math.round(r * k), g: Math.round(g * k), b: Math.round(b * k) };
+}
+
+function blendRgb(a: RGB, b: RGB, k: number): RGB {
+  const at = (from: number, to: number) => Math.round(from + (to - from) * k);
+  return { r: at(a.r, b.r), g: at(a.g, b.g), b: at(a.b, b.b) };
 }
 
 // ─── Sin rate ───
@@ -189,6 +233,24 @@ function gradientStopColors(config: BladeConfig): RGB[] | null {
 
 // ─── Base Style Mapping ───
 
+/** A style's own slider, held between its ends; `atRest` when it was never moved. */
+function slider(value: unknown, atRest: number, min: number, max: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : atRest;
+}
+
+/**
+ * `FireConfig<steady heat, random extra heat, cooling>`. `speed` is LEDs per
+ * 10 ms. Heat cools once per step, so a faster flame gets proportionally more
+ * cooling and still reaches equally far. `random(1)` is 0: 2 is the least.
+ */
+function fireNode(steady: number, extra: number, cooling: number, speed: number, normalSpeed: number): StyleNode[] {
+  return [
+    intNode(speed),
+    templateNode('template', 'FireConfig', intNode(steady), intNode(extra),
+      intNode(Math.max(2, Math.round((cooling * speed) / normalSpeed)))),
+  ];
+}
+
 function buildBaseStyle(config: BladeConfig): StyleNode {
   const base = rgbNode(config.baseColor);
   const edge = config.edgeColor
@@ -218,6 +280,7 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
     // Steady heat keeps the blade lit; the random part makes the flames.
     case 'unstable':
       // StyleFire<Rgb, Mix<Int<10000>, Rgb, White>, 0, 4, FireConfig<200,2500,6>>
+      // Flicker: more of the heat comes in bursts instead of steadily.
       return templateNode(
         'color',
         'StyleFire',
@@ -230,28 +293,34 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
           rawNode('White'),
         ),
         intNode(0),
-        intNode(4),
-        templateNode('template', 'FireConfig', intNode(200), intNode(2500), intNode(6)),
+        ...fireNode(300 - 200 * slider(config.flicker, 0.5, 0, 1), 5000 * slider(config.flicker, 0.5, 0, 1), 6, 4, 4),
       );
 
-    case 'fire':
+    case 'fire': {
       // StyleFire<Rgb, Rgb<255,200,50>, 0, 3, FireConfig<100,2000,5>>
+      // Size: how slowly the heat cools on its way to the tip.
+      // Sparks: random heat. Speed: LEDs per step, 1 to 5.
+      const extra = 500 + 5000 * slider(config.sparkRate, 0.3, 0, 1);
+      const cooling = 10 - 10 * slider(config.fireSize, 0.5, 0, 1);
+      const speed = Math.round(1 + 4 * slider(config.heatSpread, 0.5, 0, 1));
       return templateNode(
         'color',
         'StyleFire',
         base,
         rgbNode({ r: 255, g: 200, b: 50 }),
         intNode(0),
-        intNode(3),
-        templateNode('template', 'FireConfig', intNode(100), intNode(2000), intNode(5)),
+        ...fireNode(100, extra, cooling, speed, 3),
       );
+    }
 
-    case 'pulse':
-      // Pulsing<Rgb, Mix<Int<8000>, Rgb, White>, 3000>
+    case 'pulse': {
+      // Pulsing<Rgb, Mix<Int<8000>, Rgb, White>, 3000>, from a dimmed color
+      // when the low point is below full brightness.
+      const low = slider(config.pulseMinBright, 1, 0, 1);
       return templateNode(
         'color',
         'Pulsing',
-        base,
+        low < 1 ? templateNode('mix', 'Mix', intTemplateNode(Math.round((1 - low) * 32768)), base, rawNode('Black')) : base,
         templateNode(
           'mix',
           'Mix',
@@ -259,8 +328,9 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
           rgbNode(config.baseColor),
           rawNode('White'),
         ),
-        intNode(3000),
+        intNode(3000 / slider(config.pulseSpeed, 1, 0.5, 5)),
       );
+    }
 
     case 'rotoscope':
       // Mix<SwingSpeed<400>, Rgb, Mix<Sin<Int<19>>, Rgb, Rgb<brightened>>>
@@ -280,9 +350,16 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
       );
 
     case 'gradient': {
-      // Gradient<Rgb, Rgb_end>, or the user's own stops. The engine's slow
-      // drift along the blade has no ProffieOS equivalent; this one holds.
+      // Gradient<Rgb, Rgb_end>, or the user's own stops. Gradient<> cannot
+      // move, so scrolling uses Stripes of the same colors: one blade length
+      // from the first color to the last, then back round to the first.
       const stops = gradientStopColors(config);
+      const scroll = slider(config.gradientSpeed, 0, 0, 3);
+      if (scroll > 0) {
+        const colors = stops ?? [config.baseColor, config.gradientEnd ?? brighten(config.baseColor, 0.4)];
+        const run = colors.length / (colors.length - 1); // blade lengths
+        return bandsNode(config, colors, 1 / run, run / (scroll * 0.1));
+      }
       return stops
         ? templateNode('color', 'Gradient', ...stops.map(rgbNode))
         : templateNode('color', 'Gradient', base, gradEnd);
@@ -341,17 +418,16 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
         base,
         rgbNode(config.baseColor),
       );
-      const brightTip = brighten(config.baseColor, 0.6);
-      const dimHilt = {
-        r: Math.round(config.baseColor.r * 0.6),
-        g: Math.round(config.baseColor.g * 0.6),
-        b: Math.round(config.baseColor.b * 0.6),
-      };
+      const boost = slider(config.chargeBoost, 0.6, 0, 1);
+      const pooling = slider(config.chargeExponent, 1, 1, 3);
+      const brightTip = brighten(config.baseColor, boost);
+      const dimHilt = dimmed(config.baseColor, 1 - (boost * 2) / 3);
+      // Gradient<> spaces its colors evenly, so a curve needs more of them.
+      const steps = pooling > 1 ? 4 : 1;
       const chargedGradient = templateNode(
         'color',
         'Gradient',
-        rgbNode(dimHilt),
-        rgbNode(brightTip),
+        ...Array.from({ length: steps + 1 }, (_, i) => rgbNode(blendRgb(dimHilt, brightTip, (i / steps) ** pooling))),
       );
       return templateNode(
         'mix',
@@ -417,14 +493,14 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
 
     case 'plasma':
       // StyleFire<Rgb, EdgeRgb, 0, 5, FireConfig<4,2500,8>>
+      // Flow speed: LEDs per step, 1 to 15.
       return templateNode(
         'color',
         'StyleFire',
         base,
         edge,
         intNode(0),
-        intNode(5),
-        templateNode('template', 'FireConfig', intNode(4), intNode(2500), intNode(8)),
+        ...fireNode(4, 2500, 8, Math.max(1, Math.round(5 * slider(config.phaseSpeed, 1, 0, 3))), 5),
       );
 
     case 'crystalShatter':
@@ -490,31 +566,8 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
       return bandsNode(config, wheel, facets / 6, 6 / rotation);
     }
 
-    case 'imageScroll': {
-      // Sample image at evenly-spaced columns, emit as multi-stop Gradient<>
-      const imgData = config.imageData as Uint8Array | undefined;
-      const imgW = (config.imageWidth as number) ?? 0;
-      const imgH = (config.imageHeight as number) ?? 0;
-      if (!imgData || imgW === 0 || imgH === 0) {
-        return templateNode('color', 'Gradient', base, gradEnd);
-      }
-      // Sample ~12 evenly-spaced columns at the blade midpoint row
-      const sampleCount = Math.min(12, imgW);
-      const midRow = Math.floor(imgH / 2);
-      const sampleColors: StyleNode[] = [];
-      for (let i = 0; i < sampleCount; i++) {
-        const col = Math.floor((i / Math.max(1, sampleCount - 1)) * (imgW - 1));
-        const idx = (midRow * imgW + col) * 3;
-        const color: RGB = {
-          r: imgData[idx] ?? 0,
-          g: imgData[idx + 1] ?? 0,
-          b: imgData[idx + 2] ?? 0,
-        };
-        sampleColors.push(rgbNode(color));
-      }
-      if (sampleColors.length === 1) return sampleColors[0]!;
-      return templateNode('color', 'Gradient', ...sampleColors);
-    }
+    case 'imageScroll':
+      return imageScroll(config) ?? templateNode('color', 'Gradient', base, gradEnd);
 
     case 'painted': {
       const regions = (config.colorPositions as Array<{ position: number; color: RGB; width: number }>) ?? [];
@@ -691,6 +744,57 @@ function buildBaseStyle(config: BladeConfig): StyleNode {
     case 'heartbeat':
       return motion.heartbeat(config.baseColor);
 
+    case 'duality':
+      return motion.duality(config.baseColor, config.gradientEnd);
+
+    case 'hourglass':
+      return motion.hourglass(config.baseColor);
+
+    case 'highStriker':
+      return motion.highStriker(config.baseColor);
+
+    case 'kineticBattery':
+      return motion.kineticBattery(config.baseColor, config.gradientEnd);
+
+    case 'battleScars':
+      return motion.battleScars(config.baseColor);
+
+    case 'meltdown':
+      return motion.meltdown(config.baseColor, config.lockupColor, config.lockupPosition);
+
+    case 'zen':
+      return motion.zen(config.baseColor, config.gradientEnd);
+
+    case 'frequency':
+      return motion.frequency(config.baseColor, config.gradientEnd);
+
+    case 'comet':
+      return motion.comet(config.baseColor);
+
+    case 'livingDarksaber':
+      return motion.livingDarksaber(config.baseColor);
+
+    case 'dragonsBreath':
+      return motion.dragonsBreath(config.baseColor, config.gradientEnd);
+
+    case 'ghost':
+      return motion.ghost(config.baseColor);
+
+    case 'twoSpells':
+      return motion.twoSpells(config.baseColor);
+
+    case 'fuelGauge':
+      return motion.fuelGauge(config.baseColor);
+
+    case 'combo':
+      return motion.combo(config.baseColor);
+
+    case 'echo':
+      return motion.echo(config.baseColor, config.gradientEnd);
+
+    case 'lightPainter':
+      return motion.lightPainter(config.baseColor);
+
     default:
       // Default to stable style
       return templateNode(
@@ -730,14 +834,15 @@ const SHIMMER_DIMS: ReadonlySet<string> = new Set([
  * `AlphaL<Color, Scale<BrownNoiseF<Int<grade>>, Int<0>, Int<shimmer>>>` right
  * above the base style, or null when the style shows no shimmer. The other
  * engine styles ignore `shimmer` (gravity's ±12% of it is not visible), so
- * they get no layer and cost no flash.
+ * they get no layer and cost no flash, unless a route drives it.
  */
 function buildShimmerLayer(config: BladeConfig): StyleNode | null {
   const amount = Math.round(clamp01(config.shimmer) * 32768);
-  if (!(amount > 0)) return null;
+  const routed = live(config, 'shimmer') !== null;
+  if (!(amount > 0) && !routed) return null;
 
   let toward: StyleNode;
-  if (SHIMMER_DIMS.has(config.style)) {
+  if (SHIMMER_DIMS.has(config.style) || (routed && config.style !== 'rotoscope')) {
     toward = rawNode('Black');
   } else if (config.style === 'rotoscope') {
     // RotoscopeStyle shimmers toward its brighter core instead.
@@ -755,9 +860,37 @@ function buildShimmerLayer(config: BladeConfig): StyleNode | null {
       'Scale',
       templateNode('function', 'BrownNoiseF', intTemplateNode(SHIMMER_GRADE)),
       intTemplateNode(0),
-      intTemplateNode(amount),
+      dial(config, 'shimmer', (v) => clamp01(v) * 32768),
     ),
   );
+}
+
+// ─── Swing reaction ───
+
+/**
+ * What a swing adds to any style, right above it and below the effects:
+ * a second color (`motionSwingColorShift`) and extra light
+ * (`motionSwingBrighten`, 0-100).
+ */
+function buildSwingLayers(config: BladeConfig): StyleNode[] {
+  const swing = swingAmount(config);
+  const layers: StyleNode[] = [];
+  if (config.motionSwingColorShift) {
+    layers.push(templateNode('template', 'AlphaL', rgbNode(config.motionSwingColorShift), swing));
+  }
+  if (isOn(config, 'motionSwingBrighten')) {
+    const light = dial(config, 'motionSwingBrighten', (v) => clamp01(v / 100) * 32768);
+    layers.push(
+      templateNode(
+        'template',
+        'AlphaL',
+        rawNode('White'),
+        templateNode('function', 'Scale', swing, intTemplateNode(0), light),
+      ),
+    );
+  }
+  layers.push(...(lookLayers(config, 'swing', config.swingLookColor ?? DEFAULT_SWING_COLOR) ?? []));
+  return layers;
 }
 
 // ─── Preon ───
@@ -787,12 +920,19 @@ function buildPreonLayer(config: BladeConfig): StyleNode | null {
 
 // ─── Effect Layers ───
 
-const DEFAULT_DRAG_COLOR: RGB = { r: 255, g: 150, b: 0 };
-const DEFAULT_LIGHTNING_COLOR: RGB = { r: 100, g: 100, b: 255 };
-const DEFAULT_MELT_COLOR: RGB = { r: 255, g: 200, b: 0 };
+export const DEFAULT_DRAG_COLOR: RGB = { r: 255, g: 150, b: 0 };
+export const DEFAULT_LIGHTNING_COLOR: RGB = { r: 100, g: 100, b: 255 };
+export const DEFAULT_MELT_COLOR: RGB = { r: 255, g: 200, b: 0 };
 
 function buildEffectLayers(config: BladeConfig): StyleNode[] {
   const layers: StyleNode[] = [];
+  /** Adds the look chosen for this effect; false means: build the plain one. */
+  const chosen = (effect: LookEffect, color: RGB): boolean => {
+    const look = lookLayers(config, effect, color);
+    if (look) layers.push(...look);
+    return look !== null;
+  };
+  chosen('force', config.forceColor ?? DEFAULT_FORCE_COLOR);
 
   // ── Stab layer (v0.10.0) ──
   // Stab is not emitted in the baseline preset output. When `stabPosition`
@@ -800,7 +940,9 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
   // TransitionEffectL that fires on EFFECT_STAB with a Bump-masked flash.
   // Uses clashColor as the stab flash tint (matches ProffieOS convention —
   // stab is a localised "impact" feel, visually close to clash).
-  if (typeof config.stabPosition === 'number') {
+  if (chosen('stab', config.clashColor)) {
+    // Drawn by the chosen look.
+  } else if (typeof config.stabPosition === 'number') {
     const pos = positionToProffie(clamp01(config.stabPosition));
     const size = positionToProffie(clamp01(config.stabRadius ?? 0.2));
     layers.push(
@@ -835,7 +977,9 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
   // uniformly. 16384 = half a blade — wide enough to feel punchy but still
   // localised. Without blastPosition, emit the bare BlastL (byte-identical to
   // pre-v0.3.0 output so existing presets don't see a diff).
-  if (typeof config.blastPosition === 'number') {
+  if (chosen('blast', config.blastColor)) {
+    // Drawn by the chosen look.
+  } else if (typeof config.blastPosition === 'number') {
     const pos = positionToProffie(clamp01(config.blastPosition));
     const waveSize = positionToProffie(clamp01(config.blastRadius ?? 0.5));
     layers.push(
@@ -858,9 +1002,11 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
   }
 
   // Clash layer
-  layers.push(
-    templateNode('template', 'SimpleClashL', rgbNode(config.clashColor), intNode(40)),
-  );
+  if (!chosen('clash', config.clashColor)) {
+    layers.push(
+      templateNode('template', 'SimpleClashL', rgbNode(config.clashColor), intNode(40)),
+    );
+  }
 
   // Unstable Kylo clash overlay (v0.15.x effects priority 5)
   // Adds a second SimpleClashL emitting bright white with extended duration
@@ -888,7 +1034,11 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
   // (Edit Mode), so emit the real OS7 `ResponsiveLockupL<>` primitive with
   // TOP/BOTTOM/SIZE args. Otherwise emit the non-positional LockupTrL so
   // existing presets continue to produce identical byte-for-byte output.
-  if (typeof config.lockupPosition === 'number') {
+  if (config.style === 'meltdown') {
+    // The style draws its own lockup.
+  } else if (chosen('lockup', config.lockupColor)) {
+    // Drawn by the chosen look.
+  } else if (typeof config.lockupPosition === 'number') {
     const pos = positionToProffie(clamp01(config.lockupPosition));
     const size = positionToProffie(clamp01(config.lockupRadius ?? 0.12));
     const half = Math.round(size / 2);
@@ -936,7 +1086,9 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
     templateNode('transition', 'TrFade', intNode(400)),
     rawNode('SaberBase::LOCKUP_DRAG'),
   );
-  if (typeof config.dragPosition === 'number') {
+  if (chosen('drag', dragColor)) {
+    // Drawn by the chosen look.
+  } else if (typeof config.dragPosition === 'number') {
     const pos = positionToProffie(clamp01(config.dragPosition));
     const size = positionToProffie(clamp01(config.dragRadius ?? 0.15));
     layers.push(
@@ -958,7 +1110,7 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
 
   // Lightning block lockup
   const lightningColor = config.lightningColor ?? DEFAULT_LIGHTNING_COLOR;
-  layers.push(
+  if (!chosen('lightning', lightningColor)) layers.push(
     templateNode(
       'template',
       'LockupTrL',
@@ -1005,7 +1157,9 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
     templateNode('transition', 'TrFade', intNode(500)),
     rawNode('SaberBase::LOCKUP_MELT'),
   );
-  if (typeof config.meltPosition === 'number') {
+  if (chosen('melt', meltColor)) {
+    // Drawn by the chosen look.
+  } else if (typeof config.meltPosition === 'number') {
     const pos = positionToProffie(clamp01(config.meltPosition));
     const size = positionToProffie(clamp01(config.meltRadius ?? 0.18));
     layers.push(
@@ -1033,7 +1187,8 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
 // paths stay collocated. Unknown IDs fall through to `TrWipe<ms>` for
 // ignition (hilt → tip) and `TrWipeIn<ms>` for retraction (tip → hilt).
 
-import { ignitionFromID, retractionFromID } from './transitionMap.js';
+import { CUSTOM_CURVE, ignitionFromID, retractionFromID, takesPace } from './transitionMap.js';
+import { readCurve, readPace, type CurvePoints, type Easing, type Pace } from './pace.js';
 import { positionToProffie, clamp01 } from './astBinding.js';
 
 /**
@@ -1073,46 +1228,48 @@ function buildUpDownSelector(config: BladeConfig): StyleNode {
   );
 }
 
-function buildIgnitionTransition(config: BladeConfig): StyleNode {
-  if (config.dualModeIgnition && (config.ignitionUp || config.ignitionDown)) {
-    const up = ignitionFromID(
-      config.ignitionUp ?? config.ignition,
-      config.ignitionMs,
-    );
-    const down = ignitionFromID(
-      config.ignitionDown ?? config.ignition,
-      config.ignitionMs,
-    );
-    return templateNode(
-      'transition',
-      'TrSelect',
-      buildUpDownSelector(config),
-      down,
-      up,
-    );
-  }
-  return ignitionFromID(config.ignition, config.ignitionMs);
+/** The pace one of the design's ignitions (or retractions) runs at, null for an even one. */
+export function paceOf(config: BladeConfig, direction: 'ignition' | 'retraction', id: string): Pace | null {
+  if (id === CUSTOM_CURVE) return readCurve(config[`${direction}Curve`]);
+  const pace = readPace(config[`${direction}Easing`]);
+  const takes = takesPace(id, direction);
+  return takes.any && (takes.bounce || pace?.kind !== 'bounce') ? pace : null;
 }
 
-function buildRetractionTransition(config: BladeConfig): StyleNode {
-  if (config.dualModeIgnition && (config.retractionUp || config.retractionDown)) {
-    const up = retractionFromID(
-      config.retractionUp ?? config.retraction,
-      config.retractionMs,
-    );
-    const down = retractionFromID(
-      config.retractionDown ?? config.retraction,
-      config.retractionMs,
-    );
-    return templateNode(
-      'transition',
-      'TrSelect',
-      buildUpDownSelector(config),
-      down,
-      up,
-    );
+interface OnOff {
+  transition: StyleNode;
+  /** Flashes and sparks of the user's own steps, above `InOutTrL`. */
+  layers: StyleNode[];
+}
+
+/** How the blade comes on or goes out: one way, or one per hilt direction. */
+function buildOnOff(config: BladeConfig, direction: 'ignition' | 'retraction'): OnOff {
+  const igniting = direction === 'ignition';
+  const [id, up, down, ms, steps] = igniting
+    ? [config.ignition, config.ignitionUp, config.ignitionDown, config.ignitionMs, config.ignitionSteps]
+    : [config.retraction, config.retractionUp, config.retractionDown, config.retractionMs, config.retractionSteps];
+  const fromID = igniting ? ignitionFromID : retractionFromID;
+  const pace = (choice: string) => paceOf(config, direction, choice);
+  const built = usesSteps(config, direction) ? buildSteps(steps, direction, ms) : null;
+  const make = (choice: string) => (choice === BUILT && built ? built.transition : fromID(choice, ms, pace(choice)));
+
+  let transition: StyleNode;
+  let layers = built?.layers ?? [];
+  if (config.dualModeIgnition && (up || down)) {
+    const selector = buildUpDownSelector(config);
+    const [whenDown, whenUp] = [down ?? id, up ?? id];
+    transition = templateNode('transition', 'TrSelect', selector, make(whenDown), make(whenUp));
+    if (whenDown !== whenUp) layers = onlyWhen(layers, selector, whenDown === BUILT ? 0 : 1);
+  } else {
+    transition = make(id);
   }
-  return retractionFromID(config.retraction, config.retractionMs);
+
+  if (!readSoundMatch(config)[direction]) return { transition, layers };
+  const effect = igniting ? 'EFFECT_IGNITION' : 'EFFECT_RETRACTION';
+  return {
+    transition: stretchToSound(transition, effect, ms),
+    layers: layers.map((layer) => ({ ...stretchToSound(layer, 'this layer', ms), editRole: null })),
+  };
 }
 
 // ─── Main Builder ───
@@ -1139,33 +1296,48 @@ function buildRetractionTransition(config: BladeConfig): StyleNode {
 export interface BuildOptions {
   /** Wrap the editable colors in RgbArg for Fett263 Edit Mode. */
   editMode?: boolean;
+  /** For the app's own blade: start with the phase being edited. */
+  preview?: boolean;
+}
+
+/** A blade that is on: base, own layers?, shimmer?, shading?, swing?, ends?, reactions?, effects... */
+function bladeLayers(config: BladeConfig): StyleNode[] {
+  const shimmer = buildShimmerLayer(config);
+  return [
+    refineBase(config, withColorRoutes(buildBaseStyle)),
+    ...customLayers(config, buildBaseStyle),
+    ...(shimmer ? [shimmer] : []),
+    ...shadingLayers(config),
+    ...buildSwingLayers(config),
+    ...endLayers(config),
+    ...reactionLayers(config, buildBaseStyle),
+    ...matchEffectSounds(buildEffectLayers(config), config),
+  ];
 }
 
 export function buildAST(config: BladeConfig, options?: BuildOptions): StyleNode {
-  const baseStyle = buildBaseStyle(config);
-  const effectLayers = buildEffectLayers(config);
-  const ignitionTr = buildIgnitionTransition(config);
-  const retractionTr = buildRetractionTransition(config);
+  const phases = phaseLayers(config, bladeLayers, options?.preview ?? false);
+  const ignition = buildOnOff(config, 'ignition');
+  const retraction = buildOnOff(config, 'retraction');
 
   // InOutTrL layer
   const inOutLayer = templateNode(
     'wrapper',
     'InOutTrL',
-    ignitionTr,
-    retractionTr,
+    ignition.transition,
+    retraction.transition,
   );
 
-  const shimmerLayer = buildShimmerLayer(config);
   const preonLayer = buildPreonLayer(config);
 
-  // Layers<base, shimmer?, effects..., InOutTrL, preon?>
+  // Layers<blade or phases, InOutTrL, own steps?, preon?>
   const layersNode = templateNode(
     'template',
     'Layers',
-    baseStyle,
-    ...(shimmerLayer ? [shimmerLayer] : []),
-    ...effectLayers,
+    ...(phases ?? bladeLayers(config)),
     inOutLayer,
+    ...ignition.layers,
+    ...retraction.layers,
     ...(preonLayer ? [preonLayer] : []),
   );
 
@@ -1173,7 +1345,8 @@ export function buildAST(config: BladeConfig, options?: BuildOptions): StyleNode
   return {
     type: 'wrapper',
     name: 'StylePtr',
-    args: [options?.editMode ? wrapEditModeArgs(layersNode, config) : layersNode],
+    // Edit Mode has one set of colors, so with phases they stay as designed.
+    args: [options?.editMode && !phases ? wrapEditModeArgs(layersNode, config) : layersNode],
   };
 }
 
@@ -1194,6 +1367,9 @@ const LOCKUP_ROLES: Readonly<Record<string, EditColorKey>> = {
 
 /** The editable role of an effect layer, or null if it has none. */
 function editRoleOf(layer: StyleNode): EditColorKey | null {
+  if (layer.editRole !== undefined) return layer.editRole;
+  const look = lookLayerRole(layer);
+  if (look) return look;
   switch (layer.name) {
     case 'BlastL':
       return 'blastColor';

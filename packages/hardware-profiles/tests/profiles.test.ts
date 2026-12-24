@@ -159,6 +159,6 @@ describe('SABERTRIO_STANDARD', () => {
   });
 
   it('notes point users to custom-paste for full chassis fidelity', () => {
-    expect(SABERTRIO_STANDARD.notes).toMatch(/Custom · Paste your config\.h/);
+    expect(SABERTRIO_STANDARD.notes).toMatch(/paste the config\.h it came with/);
   });
 });

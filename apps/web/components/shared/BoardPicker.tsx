@@ -26,11 +26,9 @@ import { playUISound } from '@/lib/uiSounds';
 // flows that haven't committed the choice yet (the wizard, for
 // example, may want a user's click to stay local until they finish).
 //
-// Status badges + "preview-only" note come directly from the profile
-// registry (`BoardProfile.status`). The only board we call out as
-// "hardware-validated" is Proffieboard V3.9 — per the comment block in
-// `boardProfiles.ts`, that's the one board whose firmware + flash has
-// been validated end-to-end against real hardware.
+// Status badges and the note under each board come from the registry
+// (`BoardProfile.status` and `.note`). "Tried on a saber" is for boards our
+// firmware has run on: two 89sabers builds of the Proffieboard V3.9.
 //
 // ── Styling ────────────────────────────────────────────────────────────
 //
@@ -68,9 +66,8 @@ export const STATUS_TOKENS: Record<BoardStatus, string> = {
 };
 
 /**
- * True when a board has been end-to-end hardware-validated (flash →
- * boot → ignite on real hardware). Currently only Proffieboard V3.9
- * qualifies — see `CLAUDE.md` 2026-04-20 session notes.
+ * True when our firmware has run on this kind of board in a real saber: the
+ * V3.9, in two 89sabers builds, on 2026-12-23. No plain board has been tried.
  */
 export function isHardwareValidated(profile: BoardProfile): boolean {
   return profile.id === 'proffie-v3.9';
@@ -79,12 +76,6 @@ export function isHardwareValidated(profile: BoardProfile): boolean {
 /** Format flash size in KiB for card summary. */
 export function formatFlashKiB(bytes: number): string {
   return `${Math.round(bytes / 1024)} KiB`;
-}
-
-/** Short plain-language summary shown on every card. */
-export function summarizeBoard(profile: BoardProfile): string {
-  const buttons = `${profile.buttonCount}-button`;
-  return `${profile.maxLedCount} LED · ${formatFlashKiB(profile.flashSize)} · ${buttons}`;
 }
 
 // ─── Props ───────────────────────────────────────────────────────────
@@ -140,11 +131,11 @@ function BoardPickerInline({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`Board: ${selected.displayName} (${statusLabel})`}
-        className="flex items-center gap-2 h-7 px-2 text-ui-xs font-mono uppercase tracking-wider
+        className="flex items-center gap-2 h-7 px-2 text-ui-sm
           text-text-primary bg-bg-surface border border-border-subtle
           hover:border-accent/50 hover:bg-bg-card transition-colors
           rounded-chrome"
-        style={{ minWidth: 160, maxWidth: 220 }}
+        style={{ minWidth: 160, maxWidth: 260 }}
         data-testid="board-picker-inline"
       >
         <span
@@ -158,10 +149,7 @@ function BoardPickerInline({
             flexShrink: 0,
           }}
         />
-        <span className="text-text-muted shrink-0">BOARD</span>
-        <span className="text-text-muted" aria-hidden="true">
-          ·
-        </span>
+        <span className="text-text-muted shrink-0">Board</span>
         <span className="truncate text-text-primary">
           {selected.displayName}
         </span>
@@ -233,7 +221,7 @@ function BoardPickerModal({
           maxWidth: 'calc(100vw - 40px)',
           maxHeight: 'calc(100vh - 20vh)',
           background: 'rgb(var(--bg-deep))',
-          border: '1px solid rgb(var(--border-light) / 1)',
+          border: '1px solid var(--border-light)',
           borderRadius: 'var(--r-interactive, 4px)',
           boxShadow:
             '0 24px 60px rgba(0, 0, 0, 0.6), 0 4px 10px rgba(0, 0, 0, 0.4)',
@@ -246,7 +234,7 @@ function BoardPickerModal({
         {/* Header */}
         <header
           className="flex items-center justify-between px-4 py-3"
-          style={{ borderBottom: '1px solid rgb(var(--border-subtle) / 1)' }}
+          style={{ borderBottom: '1px solid var(--border-subtle)' }}
         >
           <div className="flex flex-col gap-0.5 min-w-0">
             <h2
@@ -257,7 +245,7 @@ function BoardPickerModal({
               Select Board
             </h2>
             <p className="text-ui-xs text-text-muted">
-              Board capability gates styles, effects, modulation, and flash.
+              What a board can do decides which styles and effects reach your saber.
             </p>
           </div>
           {onClose && (
@@ -299,7 +287,7 @@ function BoardPickerModal({
           className="flex items-center gap-3 px-4 py-2 text-ui-xs font-mono
             text-text-muted"
           style={{
-            borderTop: '1px solid rgb(var(--border-subtle) / 1)',
+            borderTop: '1px solid var(--border-subtle)',
             background: 'rgb(var(--bg-primary))',
             letterSpacing: '0.06em',
           }}
@@ -333,14 +321,13 @@ function BoardCard({ board, selected, onSelect }: BoardCardProps) {
   const statusLabel = STATUS_LABELS[board.status];
   const statusToken = STATUS_TOKENS[board.status];
   const validated = isHardwareValidated(board);
-  const isPreview = board.status === 'preview-only';
 
   return (
     <button
       type="button"
       onClick={() => onSelect(board.id)}
       aria-pressed={selected}
-      aria-label={`${board.displayName} — ${statusLabel}`}
+      aria-label={`${board.displayName}: ${statusLabel}`}
       className="relative flex flex-col items-stretch gap-2 p-3 text-left
         transition-colors cursor-pointer rounded-interactive"
       style={{
@@ -389,10 +376,10 @@ function BoardCard({ board, selected, onSelect }: BoardCardProps) {
               color: 'rgb(var(--status-ok))',
               letterSpacing: '0.06em',
             }}
-            title="End-to-end hardware validated 2026-04-20"
+            title="Tried on two 89sabers sabers. A plain board has not been tried yet."
             data-testid={`board-validated-${board.id}`}
           >
-            {'\u2713'} hardware-validated
+            {'\u2713'} tried on a saber
           </span>
         )}
       </div>
@@ -413,33 +400,14 @@ function BoardCard({ board, selected, onSelect }: BoardCardProps) {
           text-text-secondary tabular-nums"
         data-testid={`board-stats-${board.id}`}
       >
-        <Stat
-          label="LEDS"
-          value={String(board.maxLedCount)}
-          testId={`board-leds-${board.id}`}
-        />
-        <Stat
-          label="FLASH"
-          value={formatFlashKiB(board.flashSize)}
-          testId={`board-flash-${board.id}`}
-        />
-        <Stat
-          label="BTN"
-          value={String(board.buttonCount)}
-          testId={`board-btn-${board.id}`}
-        />
+        {board.flashSize && <Stat label="Memory" value={formatFlashKiB(board.flashSize)} testId={`board-flash-${board.id}`} />}
+        {board.buttonCount && <Stat label="Buttons" value={String(board.buttonCount)} testId={`board-btn-${board.id}`} />}
       </div>
 
-      {/* Footer note (preview-only callout) */}
-      {isPreview && (
-        <p
-          className="text-ui-xs leading-relaxed"
-          style={{ color: 'rgb(var(--status-info))' }}
-          data-testid={`board-preview-note-${board.id}`}
-        >
-          Can't flash from KyberStation yet — designed for visualization.
-        </p>
-      )}
+      {/* What works on it, and what has been tried */}
+      <p className="text-ui-xs leading-relaxed text-text-secondary" data-testid={`board-note-${board.id}`}>
+        {board.note}
+      </p>
     </button>
   );
 }

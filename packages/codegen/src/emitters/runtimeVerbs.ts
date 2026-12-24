@@ -266,33 +266,13 @@ export function buildRainbowStyleString(p: RainbowVerbParams): string {
 }
 
 /**
- * TypeScript port of ProffieOS 7.12 `CurrentPreset::IsValidStyleString()`
- * (`common/current_preset.h:38-51`):
- *
- *   if (strlen(s) < 5) return false;
- *   for (; *s != ' '; s++) { if ('a' <= *s && *s <= 'z') continue; return false; }
- *   for (; *s; s++) { if digit / ' ' / ',' continue; return false; }
- *   return true;
- *
- * Note the first loop only ends at a space: a verb with no arguments at all
- * (e.g. bare `rainbow`) hits the terminating NUL and is rejected.
+ * Whether the saber accepts this as a style line: a verb in small letters, a
+ * space, then only digits, spaces and commas. A verb without a space after it
+ * is refused, and so is anything shorter than five characters. The rules are
+ * those of ProffieOS 7.12 (`common/current_preset.h`).
  */
 export function isValidRuntimeStyleString(s: string): boolean {
-  if (s.length < 5) return false;
-  let i = 0;
-  for (; i < s.length && s[i] !== ' '; i++) {
-    const ch = s[i]!;
-    if (ch >= 'a' && ch <= 'z') continue;
-    return false;
-  }
-  if (i >= s.length) return false; // reached NUL before a space
-  for (; i < s.length; i++) {
-    const ch = s[i]!;
-    if (ch >= '0' && ch <= '9') continue;
-    if (ch === ' ' || ch === ',') continue;
-    return false;
-  }
-  return true;
+  return s.length >= 5 && /^[a-z]* [0-9 ,]*$/.test(s);
 }
 
 // ─── Which design knobs each verb has a slot for ───
@@ -492,6 +472,23 @@ const STYLE_LABELS: Record<string, string> = {
   storm: 'Storm',
   resonance: 'Resonance',
   heartbeat: 'Heartbeat',
+  duality: 'Duality',
+  hourglass: 'Hourglass',
+  highStriker: 'High Striker',
+  kineticBattery: 'Kinetic Battery',
+  battleScars: 'Battle Scars',
+  meltdown: 'Meltdown',
+  zen: 'Zen',
+  frequency: 'Frequency',
+  comet: 'Comet',
+  livingDarksaber: 'Living Darksaber',
+  dragonsBreath: "Dragon's Breath",
+  ghost: 'Ghost',
+  lightPainter: 'Light Painter',
+  twoSpells: 'Two Spells',
+  fuelGauge: 'Fuel Gauge',
+  combo: 'Combo',
+  echo: 'Echo',
 };
 
 function effectAndTiming(cfg: RuntimeStyleInput): Pick<
@@ -577,7 +574,7 @@ function mapPainted(cfg: RuntimeStyleInput): RuntimeStyleMapping {
       styleString: advancedBlade(cfg, cfg.baseColor, mix(cfg.baseColor, tip, 0.5), tip),
       verb: 'advanced',
       fidelity: 'faithful',
-      note: 'No painted regions — hilt → tip gradient in your colors, held static.',
+      note: 'No painted regions: hilt → tip gradient in your colors, held static.',
     };
   }
   const even: ColorStop[] = colors.map((color, i) => ({
@@ -603,7 +600,7 @@ function colorsOnly(cfg: RuntimeStyleInput, label: string): RuntimeStyleMapping 
     styleString: advancedBlade(cfg, cfg.baseColor, cfg.baseColor, cfg.baseColor),
     verb: 'advanced',
     fidelity: 'colors-only',
-    note: `${label}'s animation needs a firmware flash — the saber shows a solid blade in your base color with your effect colors and timing.`,
+    note: `${label}'s animation needs a firmware flash. The saber shows a solid blade in your base color with your effect colors and timing.`,
   };
 }
 
@@ -637,7 +634,7 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
         styleString: advancedBlade(cfg, base, base, base),
         verb: 'advanced',
         fidelity: 'faithful',
-        note: 'Solid blade in your color with your clash/blast/lockup colors and ignition/retraction timing (steady body — no audio flicker).',
+        note: 'Solid blade in your color with your clash/blast/lockup colors and ignition/retraction timing (steady, without the audio flicker).',
       };
 
     case 'gradient':
@@ -661,7 +658,7 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
         styleString: advancedBlade(cfg, WHITE, { r: 5, g: 5, b: 5 }, WHITE),
         verb: 'advanced',
         fidelity: 'approximate',
-        note: 'White emitter and tip over a dark core — with only 3 gradient stops the core shades grey toward both ends.',
+        note: 'White emitter and tip over a dark core. With only 3 color stops the core turns gray toward both ends.',
       };
 
     case 'mirage': {
@@ -670,7 +667,7 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
         styleString: advancedBlade(cfg, base, mix(base, tip, 0.5), tip),
         verb: 'advanced',
         fidelity: 'colors-only',
-        note: "Mirage's heat-haze shimmer needs a firmware flash — the saber shows its base → bright gradient, held static.",
+        note: "Mirage's heat-haze shimmer needs a firmware flash. The saber shows its base → bright gradient, held static.",
       };
     }
 
@@ -691,7 +688,7 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
         }),
         verb: 'unstable',
         fidelity: 'faithful',
-        note: "ProffieOS's unstable crackle in your colors with your ignition/retraction timing. Clash and blast flash white; lockup is a fixed yellow/red flicker.",
+        note: "ProffieOS's unstable crackle in your colors with your ignition/retraction timing. Clash and blast flash white; lockup flickers between yellow and your color.",
       };
 
     case 'fire':
@@ -699,7 +696,7 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
         styleString: buildFireStyleString({ warmColor: base, hotColor: { r: 255, g: 200, b: 50 } }),
         verb: 'fire',
         fidelity: 'faithful',
-        note: 'ProffieOS fire in your color. No ignition/retraction timing (the flame heats up) and no clash/blast/lockup colors — clash and lockup stoke the flames.',
+        note: 'ProffieOS fire in your color. No ignition/retraction timing (the flame heats up) and no clash/blast/lockup colors: clash and lockup stoke the flames.',
       };
 
     case 'plasma':
@@ -722,14 +719,17 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
       };
 
     case 'ember':
+      // Same two colors as the compile+flash style (ASTBuilder 'ember'), which
+      // does not use the base color. A dimmed base as the warm color left the
+      // blade nearly dark (checked against ProffieOS: scripts/preview-check verb).
       return {
         styleString: buildFireStyleString({
-          warmColor: scale(base, 0.12),
+          warmColor: { r: 30, g: 5, b: 0 },
           hotColor: { r: 255, g: 80, b: 20 },
         }),
         verb: 'fire',
         fidelity: 'approximate',
-        note: 'A dim smolder in your color with orange ProffieOS flames; the drifting embers need a firmware flash.',
+        note: 'Orange ProffieOS flames over a dark red glow, as in the editor (Ember does not use your base color); the slow drifting embers need a firmware flash.',
       };
 
     case 'candle':
@@ -802,7 +802,7 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
         }),
         verb: 'rainbow',
         fidelity: 'faithful',
-        note: "Moving rainbow with your ignition/retraction timing — ProffieOS's Rainbow runs faster and packs more bands than the editor preview. White clash, no blast color.",
+        note: "Moving rainbow with your ignition/retraction timing. ProffieOS's Rainbow runs faster and packs more bands than the editor preview. White clash, no blast color.",
       };
 
     case 'sithFlicker': {
@@ -825,7 +825,7 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
         styleString: strobeFrom(cfg, scale(base, 1 - depth), bpm / 60),
         verb: 'strobe',
         fidelity: 'approximate',
-        note: `Flashes on the beat (${Math.round(bpm)} BPM) — a hard on/off strobe instead of a smooth pulse. The strobe verb flashes a rainbow on clash; blast is white.`,
+        note: `Flashes on the beat (${Math.round(bpm)} BPM): a hard on/off strobe instead of a smooth pulse. The strobe verb flashes a rainbow on clash; blast is white.`,
       };
     }
 
@@ -835,7 +835,7 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
         styleString: advancedBlade(cfg, base, mix(base, tip, 0.5), tip),
         verb: 'advanced',
         fidelity: 'colors-only',
-        note: 'Image scroll (light painting) needs a firmware flash — the saber shows a static base → end gradient.',
+        note: 'Image scroll (light painting) needs a firmware flash. The saber shows a static base → end gradient.',
       };
     }
 
@@ -846,7 +846,7 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
         styleString: advancedBlade(cfg, base, base, base),
         verb: 'advanced',
         fidelity: 'colors-only',
-        note: `Style "${cfg.style}" has no runtime verb — the saber shows a solid blade in your base color with your effect colors and timing.`,
+        note: `Style "${cfg.style}" can't be made from the SD card. The saber shows a solid blade in your base color with your effect colors and timing.`,
       };
     }
   }

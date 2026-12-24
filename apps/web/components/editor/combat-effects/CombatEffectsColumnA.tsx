@@ -2,7 +2,7 @@
 
 // ─── CombatEffectsColumnA — Sidebar A/B v2 Phase 4 ─────────────────────
 //
-// Filterable list of 22 combat effects, with a leading "GENERAL" row
+// List of the combat effects, then swings, with a leading "GENERAL" row
 // for effect-related global settings (Preon + Dual-Mode Ignition).
 // Replaces the bag-of-collapsibles in legacy `EffectPanel.tsx` (the
 // off-flag fallback) with a focused per-effect selection surface.
@@ -10,23 +10,29 @@
 // Per `docs/SIDEBAR_AB_LAYOUT_v2_DESIGN.md` §4.4:
 //   - Each row: glyph thumbnail · label · 1-line description · hotkey
 //     pill (if any) + active-glow when sustained-and-held
-//   - Top of A: search input ("Filter 22 effects…")
+//   - The description is the chosen look, once there is one
 //
 // Selection state is owned by the parent `CombatEffectsAB` wrapper
 // and threaded as props (mirrors IgnitionRetractionAB's tab-state
 // pattern) — Column B reads the same value to know which effect's
 // deep config to render.
 
-import { useMemo } from 'react';
+import { chosenLook, EFFECT_LOOKS, type LookEffect } from '@kyberstation/codegen';
 import { useActiveEffectsStore } from '@/stores/activeEffectsStore';
+import { useBladeStore } from '@/stores/bladeStore';
+import { useUIStore } from '@/stores/uiStore';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { playUISound } from '@/lib/uiSounds';
+import { Button } from '../composition/parts';
 import {
   COMBAT_EFFECTS,
   COMBAT_EFFECT_GENERAL,
   COMBAT_EFFECT_GENERAL_ID,
+  SWING_ROW,
   type CombatEffectCategory,
   type CombatEffectRowId,
 } from './effectCatalog';
+import { OptionList } from '@/components/shared/OptionList';
 
 // Tailwind config exposes --bg / --accent / --text / --border tokens as
 // classes; the status / faction palette only exists as raw CSS variables.
@@ -56,40 +62,36 @@ export function CombatEffectsColumnA({
   // they're being held (parity with the action-bar chip glow).
   const activeEffects = useActiveEffectsStore((s) => s.active);
 
-  // Filter state intentionally left out of Column A's first cut —
-  // 22 effects + GENERAL fits in the visible rail at common heights
-  // and the test of Phase 2 was that filter wasn't load-bearing.
-  // Add it back if user feedback says scanning is hard.
-
   const handleSelect = (id: CombatEffectRowId): void => {
     if (id === selectedId) return;
     playUISound('button-click');
     onSelect(id);
   };
 
-  // Build effect rows once — the table is static so this memo is just
-  // a light future-proof for sort modes.
-  const effectRows = useMemo(() => COMBAT_EFFECTS, []);
+  const { isMobile, isTablet } = useBreakpoint();
+  const comparing = useUIStore((s) => s.showEffectComparison);
+  const toggleComparison = useUIStore((s) => s.toggleEffectComparison);
+
+  const config = useBladeStore((s) => s.config);
+  const lookOf = (id: string) => (id in EFFECT_LOOKS ? chosenLook(config, id as LookEffect)?.label : undefined);
+  const rows = [...COMBAT_EFFECTS, { ...SWING_ROW, category: 'exotic' as const, sustained: false, shortcut: null }];
 
   return (
     <div className="flex flex-col h-full" data-testid="combat-effects-column-a">
-      {/* Sticky header — counts both GENERAL + 22 effects so users see
-          "23 entries" rather than "22 effects + 1 hidden" */}
-      <div className="px-3 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
-        <h3 className="font-mono uppercase text-ui-xs tracking-[0.10em] text-text-muted">
-          Effects · {COMBAT_EFFECTS.length}
-        </h3>
+      <div className="flex min-h-[40px] items-center justify-between gap-2 px-3 py-1.5 border-b border-border-subtle bg-bg-deep/50 shrink-0">
+        <h3 className="text-ui-sm font-semibold text-text-primary">Effects and swings</h3>
+        {/* The strips are part of the desktop layout. */}
+        {!isMobile && !isTablet && <Button pressed={comparing} onClick={toggleComparison}>Side by side</Button>}
       </div>
 
       {/* Scrollable list body. */}
-      <ul
-        role="listbox"
+      <OptionList
         aria-label="Combat effect"
         aria-activedescendant={`combat-effect-row-${selectedId}`}
         className="flex-1 min-h-0 overflow-y-auto"
       >
         {/* GENERAL — pinned first row. Distinct visual treatment so it
-            doesn't look like one of the 22 effects. */}
+            doesn't look like one of the effects. */}
         {(() => {
           const isActive = selectedId === COMBAT_EFFECT_GENERAL_ID;
           return (
@@ -131,7 +133,7 @@ export function CombatEffectsColumnA({
                 >
                   {COMBAT_EFFECT_GENERAL.label}
                 </div>
-                <div className="text-ui-xs text-text-muted truncate">
+                <div className="text-ui-xs text-text-muted line-clamp-2">
                   {COMBAT_EFFECT_GENERAL.desc}
                 </div>
               </div>
@@ -139,9 +141,10 @@ export function CombatEffectsColumnA({
           );
         })()}
 
-        {effectRows.map((effect) => {
+        {rows.map((effect) => {
           const isActive = effect.id === selectedId;
           const isHeld = effect.sustained && activeEffects.has(effect.id);
+          const look = lookOf(effect.id);
           return (
             <li
               key={effect.id}
@@ -195,7 +198,7 @@ export function CombatEffectsColumnA({
                   {effect.sustained && (
                     <span
                       className="shrink-0 text-ui-xs uppercase tracking-wider px-1 rounded text-text-muted border border-border-subtle"
-                      title="Sustained — toggles on/off rather than firing once"
+                      title="Stays on until you press it again"
                     >
                       hold
                     </span>
@@ -208,8 +211,8 @@ export function CombatEffectsColumnA({
                     />
                   )}
                 </div>
-                <div className="text-ui-xs text-text-muted truncate">
-                  {effect.desc}
+                <div className="text-ui-xs text-text-muted line-clamp-2">
+                  {look ? <>Look: <span className="text-text-primary">{look}</span></> : effect.desc}
                 </div>
               </div>
               {/* Right-edge hotkey pill — only when this effect has one.
@@ -226,7 +229,7 @@ export function CombatEffectsColumnA({
             </li>
           );
         })}
-      </ul>
+      </OptionList>
     </div>
   );
 }

@@ -23,6 +23,26 @@
     "r": 0
   },
   "name": "DiscoInferno",
+  "reactions": [
+    {
+      "amount": 50,
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 0,
+        "r": 70
+      },
+      "do": "color",
+      "fadeMs": 200,
+      "gradual": true,
+      "holdMs": 0,
+      "id": "beat",
+      "place": "all",
+      "size": 30,
+      "strength": 100,
+      "when": "loud"
+    }
+  ],
   "retraction": "shatter",
   "retractionMs": 500,
   "shimmer": 0.9,

@@ -16,8 +16,8 @@ import {
 // subscribes through this hook so they react to changes in lockstep.
 //
 // Persistence: localStorage under `STORAGE_KEY`. Falls back to
-// `DEFAULT_BOARD_ID` (Proffieboard V3.9 — the hardware-validated
-// baseline) when the key is absent, unset, or references an unknown id.
+// `DEFAULT_BOARD_ID` (Proffieboard V3.9, the only kind that has
+// been tried on a saber) when the key is absent, unset, or references an unknown id.
 //
 // Cross-tab sync: every `setBoardId` dispatches a synthetic
 // `board-profile-changed` CustomEvent on the window so other hook

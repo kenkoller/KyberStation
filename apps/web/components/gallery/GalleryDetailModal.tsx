@@ -19,14 +19,22 @@ import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Preset } from '@kyberstation/presets';
 import type { BladeConfig } from '@kyberstation/engine';
+import { onThisSaber } from '@/lib/onThisSaber';
 import { useBladeStore } from '@/stores/bladeStore';
 import { editorShareUrl } from '@/lib/basePath';
 import { encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
+import { deliveryLabel } from '@/lib/deliveryLabel';
 import { playUISound } from '@/lib/uiSounds';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { MiniSaber } from '@/components/shared/MiniSaber';
+import { readableOn } from '@/lib/readableOn';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
-import { presetContinuity } from './galleryAB.types';
+import { DeliveryBadge } from './DeliveryBadge';
+import { SourceBadge } from './SourceBadge';
+import { FavoriteButton } from './FavoriteButton';
+import { ERA_NAMES, presetContinuity } from './galleryAB.types';
+import { ignitionName, retractionName, styleOf } from '@/lib/designNames';
 
 export interface GalleryDetailModalProps {
   preset: Preset;
@@ -43,13 +51,14 @@ export function GalleryDetailModal({
     'idle',
   );
 
+  const reducedMotion = useReducedMotion();
   const { dialogRef } = useModalDialog<HTMLDivElement>({
     isOpen: true,
     onClose,
   });
 
   const handleOpenInWorkbench = useCallback(() => {
-    loadPreset(preset.config as BladeConfig);
+    loadPreset(onThisSaber(preset.config as BladeConfig));
     playUISound('preset-loaded');
     router.push('/editor');
   }, [loadPreset, preset.config, router]);
@@ -70,7 +79,6 @@ export function GalleryDetailModal({
 
   const continuity = presetContinuity(preset);
   const isLegends = continuity === 'legends';
-  const screenAccurate = preset.screenAccurate ?? true;
   const { r, g, b } = preset.config.baseColor;
   const accentCss = `rgb(${r}, ${g}, ${b})`;
   const titleId = `gallery-detail-title-${preset.id}`;
@@ -131,7 +139,8 @@ export function GalleryDetailModal({
               bladeThickness={6}
               hiltLength={88}
               controlledIgnited={true}
-              animated={false}
+              animated={!reducedMotion}
+              trick
               fps={30}
               ariaLabel={`${preset.name} blade preview`}
             />
@@ -154,25 +163,17 @@ export function GalleryDetailModal({
                 aria-label="Preset metadata badges"
               >
                 <EraBadge era={preset.era} legends={isLegends} size="md">
-                  {isLegends ? 'Legends' : eraLabel(preset.era)}
+                  {isLegends ? 'Legends' : ERA_NAMES[preset.era]}
                 </EraBadge>
                 <FactionBadge faction={preset.affiliation} size="md">
                   {factionLabel(preset.affiliation)}
                 </FactionBadge>
-                <span
-                  className={[
-                    'inline-flex items-center gap-1 font-mono uppercase tracking-[0.08em] text-[10px]',
-                    screenAccurate ? 'text-accent' : 'text-text-muted',
-                  ].join(' ')}
-                  title={
-                    screenAccurate
-                      ? 'On-screen accurate — drawn from film/TV reference'
-                      : 'Creative interpretation — not on-screen accurate'
-                  }
-                >
-                  <span aria-hidden="true">{screenAccurate ? '✓' : '✦'}</span>
-                  {screenAccurate ? 'Canon-accurate' : 'Creative'}
-                </span>
+                <SourceBadge preset={preset} />
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-ui-xs text-text-secondary">
+                <FavoriteButton preset={preset} />
+                <DeliveryBadge config={preset.config as BladeConfig} />
+                <span>{deliveryLabel(preset.config as BladeConfig).detail}</span>
               </div>
             </header>
 
@@ -189,20 +190,20 @@ export function GalleryDetailModal({
             {/* Spec grid */}
             <section
               className="grid grid-cols-2 gap-x-6 gap-y-2 max-w-md"
-              aria-label="Configuration snapshot"
+              aria-label="The design in short"
             >
-              <SpecRow label="Style" value={preset.config.style} />
-              <SpecRow label="Tier" value={preset.tier} />
+              <SpecRow label="Style" value={styleOf(preset.config)} />
+              <SpecRow label="Detail" value={preset.tier === 'base' ? 'Simple' : 'Fully tuned'} />
               <SpecRow label="Source" value={continuityLabel(continuity)} />
               <SpecRow label="LEDs" value={String(preset.config.ledCount)} />
-              <SpecRow label="Ignition" value={preset.config.ignition} />
-              <SpecRow label="Retraction" value={preset.config.retraction} />
+              <SpecRow label="Ignition" value={ignitionName(preset.config.ignition)} />
+              <SpecRow label="Retraction" value={retractionName(preset.config.retraction)} />
               <SpecRow
-                label="Ignite"
+                label="Turns on in"
                 value={`${preset.config.ignitionMs} ms`}
               />
               <SpecRow
-                label="Retract"
+                label="Turns off in"
                 value={`${preset.config.retractionMs} ms`}
               />
               <SpecRow
@@ -210,9 +211,9 @@ export function GalleryDetailModal({
                 value={`${Math.round(preset.config.shimmer * 100)}%`}
               />
               <SpecRow
-                label="Base"
+                label="Color"
                 value={`rgb(${r}, ${g}, ${b})`}
-                valueColor={accentCss}
+                valueColor={`rgb(${readableOn('5 5 8', `${r} ${g} ${b}`, 4.5).split(' ').join(', ')})`}
               />
             </section>
 
@@ -230,7 +231,7 @@ export function GalleryDetailModal({
                 {preset.topologyNotes && (
                   <div>
                     <span className="font-mono uppercase tracking-[0.08em] text-text-secondary mr-2">
-                      Topology
+                      Blades
                     </span>
                     {preset.topologyNotes}
                   </div>
@@ -252,7 +253,7 @@ export function GalleryDetailModal({
                 {preset.version && (
                   <span>
                     <span className="font-mono uppercase tracking-[0.08em] mr-1.5">
-                      Ver
+                      Version
                     </span>
                     {preset.version}
                   </span>
@@ -274,7 +275,7 @@ export function GalleryDetailModal({
                       ? 'border-red-700/50 text-red-400 bg-red-900/20'
                       : 'border-border-subtle text-text-muted hover:text-text-primary hover:border-border-light',
                 ].join(' ')}
-                title="Copy a Kyber Code link to this preset"
+                title="Copy a link to this preset"
                 aria-label="Copy share link"
               >
                 {copyState === 'copied' ? (
@@ -290,7 +291,7 @@ export function GalleryDetailModal({
                 ) : (
                   <>
                     <span aria-hidden="true">⧉</span>
-                    Kyber Code
+                    Share
                   </>
                 )}
               </button>
@@ -310,7 +311,7 @@ export function GalleryDetailModal({
                 data-testid="gallery-detail-open"
               >
                 <span aria-hidden="true">▸</span>
-                Open in Workbench
+                Open in the editor
               </button>
             </footer>
           </div>
@@ -333,7 +334,7 @@ function SpecRow({
 }): JSX.Element {
   return (
     <div className="flex items-center justify-between gap-3 py-0.5 border-b border-border-subtle/30">
-      <span className="font-mono uppercase text-[10px] tracking-[0.10em] text-text-muted">
+      <span className="font-mono uppercase text-ui-xs tracking-[0.10em] text-text-muted">
         {label}
       </span>
       <span
@@ -345,21 +346,6 @@ function SpecRow({
       </span>
     </div>
   );
-}
-
-function eraLabel(era: Preset['era']): string {
-  switch (era) {
-    case 'prequel':
-      return 'Prequel';
-    case 'original-trilogy':
-      return 'OT';
-    case 'sequel':
-      return 'Sequel';
-    case 'animated':
-      return 'Animated';
-    case 'expanded-universe':
-      return 'EU';
-  }
 }
 
 function factionLabel(f: Preset['affiliation']): string {

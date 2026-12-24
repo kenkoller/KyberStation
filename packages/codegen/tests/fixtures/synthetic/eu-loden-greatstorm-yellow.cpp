@@ -1,18 +1,21 @@
 StylePtr<
   Layers<
-    Stripes<
-      5000,
-      -1500,
+    AudioFlicker<
       Rgb<255,215,0>,
       Mix<
-        Int<14000>,
-        Black,
-        Rgb<255,215,0>
-      >,
-      Pulsing<
+        Int<16384>,
         Rgb<255,215,0>,
-        White,
-        1200
+        White
+      >
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        Int<1638>
       >
     >,
     BlastL<

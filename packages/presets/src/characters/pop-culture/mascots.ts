@@ -32,9 +32,7 @@ export const MASCOT_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The official saber of breakfast champions. Blazing tiger orange with a subtle banded gradient evoking stripes on a sun-warmed pelt. They're GR-R-REAT! Forged in the cereal aisle at dawn, tempered in whole milk, quenched in a bowl no spoon has yet disturbed.",
-    hiltNotes:
-      'Orange-striped grip with a tiger-paw pommel. Kellogg\'s-certified; red bandana optional but strongly encouraged.',
+      'The tiger from the Frosted Flakes box. A bright orange that is lighter in the middle of the blade.',
     config: {
       name: 'TonyTiger',
       baseColor: { r: 255, g: 140, b: 0 },
@@ -70,9 +68,7 @@ export const MASCOT_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'Follow your nose — it always knows. A full-spectrum rainbow blade that sweeps from cherry-red at the emitter through orange, yellow, green, and blue to grape-purple at the tip. Every color of the Froot Loops rainbow, rendered as an honest one-dimensional gradient. A beak-forward saber with nothing to hide.',
-    hiltNotes:
-      'Sky-blue grip with a rainbow-striped pommel and a prominent hook-beak crossguard. Technically a beak, not a guard.',
+      'The bird from the Froot Loops box and his colorful beak. A rainbow from red at the hilt to purple at the tip.',
     config: {
       name: 'ToucanSam',
       baseColor: { r: 255, g: 140, b: 140 },
@@ -111,9 +107,7 @@ export const MASCOT_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "OH YEAH!!! Explosive cherry-red sugary plasma contained in a glass pitcher that has absolutely no business being a lightsaber. Fast ignition — he bursts through the wall at a full sprint, and his saber does too. Every clash is a small home-renovation project.",
-    hiltNotes:
-      'Clear glass-pitcher hilt with cherry-red fill visible through the walls. A smiling face is painted on one side. Structurally questionable; vibes impeccable.',
+      'A big glass pitcher that likes to come in through the wall. A cherry red that burns like fire and is there at once.',
     config: {
       name: 'KoolAid',
       baseColor: { r: 255, g: 20, b: 30 },
@@ -143,10 +137,7 @@ export const MASCOT_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'The refined gentleman\'s blade. Warm tan-beige with a subtle monocle-gold shimmer — the color of a properly-roasted peanut held up to afternoon light. Stable, dignified, and never without a top hat. Please address as "Mr. Peanut" even in the heat of a duel.',
-    hiltNotes:
-      'Monocle-gold ribbed grip with a walking-cane crossguard and a tiny top-hat pommel. Spats, if they made them for hilts, would be included.',
+    description: 'The peanut with the top hat, the monocle and the cane. A light, steady tan.',
     config: {
       name: 'MrPeanut',
       baseColor: { r: 220, g: 190, b: 140 },
@@ -177,9 +168,7 @@ export const MASCOT_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'A Captain\'s blade, fit for the bridge of the S.S. Guppy. Deep nautical navy with gold trim that evokes epaulets and bicorn braid. Stays stable through rough seas and the first splash of milk — the breakfast bowl holds no terrors for one who has tasted the Crunchberry.',
-    hiltNotes:
-      'Navy-wrapped grip with gold admiralty fittings, a bicorn-hat pommel, and an anchor motif etched into the guard.',
+      'The captain from the cereal box, who sails a ship called the Guppy. A dark navy blue with golden clashes.',
     config: {
       name: 'CapnCrunch',
       baseColor: { r: 20, g: 40, b: 160 },
@@ -210,9 +199,7 @@ export const MASCOT_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'Dangerously cheesy. An unstable orange blade with an erratic leopard-spot flicker — each clash leaves a faint orange residue on anything you touch for the next forty-five minutes. Wear gloves. Or don\'t. Chester doesn\'t, and look at him.',
-    hiltNotes:
-      'Orange grip with irregular black-spotted wrap, sunglasses-shaped crossguard, and a pom-pom-tail pommel.',
+      'The cheetah with the sunglasses from the Cheetos bag. A cheesy orange that flickers.',
     config: {
       name: 'ChesterCheetah',
       baseColor: { r: 255, g: 140, b: 50 },
@@ -243,16 +230,14 @@ export const MASCOT_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'Pristine, brilliant, and absolutely spotless. A full-white blade with a light-blue aurora shimmer that suggests freshly-mopped linoleum under fluorescent light. One cross-armed stare and every grease stain in the galaxy surrenders.',
-    hiltNotes:
-      'Mirror-polished chrome grip with a single gold earring at the pommel. Arms crossed sold separately. Bald head not included but strongly implied.',
+      'The bald man with the earring from the bottle of cleaner. A spotless, steady white.',
     config: {
       name: 'MrClean',
       baseColor: { r: 255, g: 255, b: 255 },
       clashColor: { r: 200, g: 230, b: 255 },
       lockupColor: { r: 230, g: 240, b: 255 },
       blastColor: { r: 255, g: 255, b: 255 },
-      style: 'aurora',
+      style: 'stable',
       ignition: 'standard',
       retraction: 'standard',
       ignitionMs: 420,
@@ -276,9 +261,7 @@ export const MASCOT_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "They're magically delicious. Rainbow aurora blade with a warm gold core — hearts, stars, horseshoes, clovers, and blue moons not technically included, but you can almost see them at the edge of perception. Chase this saber across the galaxy and you'll find a pot of kyber at the end of it.",
-    hiltNotes:
-      'Emerald-green grip with a gold-buckle crossguard, four-leaf-clover pommel accent, and a tiny black top hat that tips politely on activation.',
+      'The leprechaun from the Lucky Charms box. Gold at the hilt, then all the colors of a rainbow up to the tip.',
     config: {
       name: 'LuckyLeprechaun',
       baseColor: { r: 255, g: 200, b: 60 },

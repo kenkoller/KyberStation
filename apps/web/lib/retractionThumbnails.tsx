@@ -9,6 +9,7 @@
 // for the rationale.
 
 import type { ReactNode } from 'react';
+import { filmStrip } from './filmStrip';
 
 export interface RetractionThumbnailEntry {
   /** 100×60 SVG. Authoritative shape source. */
@@ -92,7 +93,7 @@ export const RETRACTION_THUMBNAILS: Record<string, RetractionThumbnailEntry> = {
     thumbnail: (
       <Svg>
         <defs>
-          <linearGradient id="ret-scroll-grad" x1="0" x2="1" y1="0" y2="0">
+          <linearGradient id="ret-scroll-grad" gradientUnits="userSpaceOnUse" x1="8" x2="92" y1="0" y2="0">
             <stop offset="0" stopColor={ACCENT_FAINT} />
             <stop offset="1" stopColor={ACCENT} />
           </linearGradient>
@@ -103,7 +104,7 @@ export const RETRACTION_THUMBNAILS: Record<string, RetractionThumbnailEntry> = {
     compactThumbnail: (
       <CompactSvg>
         <defs>
-          <linearGradient id="ret-scroll-grad-c" x1="0" x2="1" y1="0" y2="0">
+          <linearGradient id="ret-scroll-grad-c" gradientUnits="userSpaceOnUse" x1="3" x2="21" y1="0" y2="0">
             <stop offset="0" stopColor={ACCENT_FAINT} />
             <stop offset="1" stopColor={ACCENT} />
           </linearGradient>
@@ -118,7 +119,7 @@ export const RETRACTION_THUMBNAILS: Record<string, RetractionThumbnailEntry> = {
     thumbnail: (
       <Svg>
         <defs>
-          <linearGradient id="ret-fade-grad" x1="0" x2="1" y1="0" y2="0">
+          <linearGradient id="ret-fade-grad" gradientUnits="userSpaceOnUse" x1="8" x2="92" y1="0" y2="0">
             <stop offset="0" stopColor={ACCENT} stopOpacity="1" />
             <stop offset="0.5" stopColor={ACCENT} stopOpacity="0.5" />
             <stop offset="1" stopColor={ACCENT} stopOpacity="0" />
@@ -130,7 +131,7 @@ export const RETRACTION_THUMBNAILS: Record<string, RetractionThumbnailEntry> = {
     compactThumbnail: (
       <CompactSvg>
         <defs>
-          <linearGradient id="ret-fade-grad-c" x1="0" x2="1" y1="0" y2="0">
+          <linearGradient id="ret-fade-grad-c" gradientUnits="userSpaceOnUse" x1="3" x2="21" y1="0" y2="0">
             <stop offset="0" stopColor={ACCENT} stopOpacity="1" />
             <stop offset="1" stopColor={ACCENT} stopOpacity="0" />
           </linearGradient>
@@ -330,5 +331,5 @@ export const RETRACTION_THUMBNAILS: Record<string, RetractionThumbnailEntry> = {
 
 /** Resolve a retraction id to its thumbnail + label, falling back to the default. */
 export function getRetractionThumbnail(id: string): RetractionThumbnailEntry {
-  return RETRACTION_THUMBNAILS[id] ?? DEFAULT_RETRACTION_THUMBNAIL;
+  return RETRACTION_THUMBNAILS[id] ?? filmStrip(id, 'retraction') ?? DEFAULT_RETRACTION_THUMBNAIL;
 }

@@ -1,9 +1,12 @@
 // ─── Combat-effects catalog — Sidebar A/B v2 Phase 4 ──────────────────
 //
-// Shared between CombatEffectsColumnA (the 21-row list + the leading
-// GENERAL row) and CombatEffectsColumnB (the deep editor header). One
-// table — id / label / desc / glyph / category / sustained / shortcut —
-// drives both columns + the test fixtures.
+// Shared between CombatEffectsColumnA (the list + the leading GENERAL row)
+// and CombatEffectsColumnB (the deep editor header). One table — id / label /
+// desc / glyph / category / sustained / shortcut — drives both columns.
+//
+// Only what the saber can do is listed. The engine has more effects
+// (shockwave, scatter, freeze and so on) that ProffieOS has no event for;
+// their ideas live on as looks in packages/codegen/src/effectLooks.ts.
 //
 // ID alignment notes:
 //   - `id` matches the `EffectType` union from `@kyberstation/engine`,
@@ -39,34 +42,33 @@ export interface CombatEffectEntry {
 }
 
 export const COMBAT_EFFECTS: ReadonlyArray<CombatEffectEntry> = [
-  // ── Impact one-shots — direct mechanical hits on the blade ──
-  { id: 'clash',        label: 'Clash',        desc: 'Two blades striking',           glyph: '✦', category: 'impact',    sustained: false, shortcut: 'C' },
-  { id: 'blast',        label: 'Blast',        desc: 'Bolt deflection mark',          glyph: '◉', category: 'impact',    sustained: false, shortcut: 'B' },
-  { id: 'stab',         label: 'Stab',         desc: 'Blade tip impact',              glyph: '➤', category: 'impact',    sustained: false, shortcut: 'S' },
-  { id: 'shockwave',    label: 'Shockwave',    desc: 'Dual Gaussian wavefronts',      glyph: '◎', category: 'impact',    sustained: false, shortcut: 'W' },
-  { id: 'fragment',     label: 'Fragment',     desc: 'Expanding segment gaps',        glyph: '✣', category: 'impact',    sustained: false, shortcut: 'R' },
+  // ── A hit ──
+  { id: 'clash',     label: 'Clash',     desc: 'Two blades hit',                      glyph: '✦', category: 'impact',    sustained: false, shortcut: 'C' },
+  { id: 'blast',     label: 'Blast',     desc: 'The blade stops a blaster bolt',      glyph: '◉', category: 'impact',    sustained: false, shortcut: 'B' },
+  { id: 'stab',      label: 'Stab',      desc: 'A thrust with the tip',               glyph: '➤', category: 'impact',    sustained: false, shortcut: 'S' },
 
-  // ── Sustained — held until released ──
-  { id: 'lockup',       label: 'Lockup',       desc: 'Two blades in contact',         glyph: '⚔', category: 'sustained', sustained: true,  shortcut: 'L' },
-  { id: 'drag',         label: 'Drag',         desc: 'Blade dragged along surface',   glyph: '↻', category: 'sustained', sustained: true,  shortcut: 'D' },
-  { id: 'melt',         label: 'Melt',         desc: 'Blade burning through material', glyph: '◐', category: 'sustained', sustained: true,  shortcut: 'M' },
-  { id: 'lightning',    label: 'Lightning',    desc: 'Force-lightning absorption',    glyph: '⚡', category: 'sustained', sustained: true,  shortcut: 'N' },
+  // ── Held until released ──
+  { id: 'lockup',    label: 'Lockup',    desc: 'Two blades pressed together',         glyph: '⚔', category: 'sustained', sustained: true,  shortcut: 'L' },
+  { id: 'drag',      label: 'Drag',      desc: 'The tip dragged along the ground',    glyph: '↻', category: 'sustained', sustained: true,  shortcut: 'D' },
+  { id: 'melt',      label: 'Melt',      desc: 'The tip burning through metal',       glyph: '◐', category: 'sustained', sustained: true,  shortcut: 'M' },
+  { id: 'lightning', label: 'Lightning', desc: 'The blade blocks lightning',          glyph: '⚡', category: 'sustained', sustained: true,  shortcut: 'N' },
 
-  // ── Exotic one-shots — character-driven flourishes ──
-  { id: 'force',        label: 'Force',        desc: 'Force pulse / push',            glyph: '◈', category: 'exotic',    sustained: false, shortcut: 'F' },
-  { id: 'scatter',      label: 'Scatter',      desc: 'Random pixel flash burst',      glyph: '⁘', category: 'exotic',    sustained: false, shortcut: null },
-  { id: 'ripple',       label: 'Ripple',       desc: 'Concentric ring waves',         glyph: '◯', category: 'exotic',    sustained: false, shortcut: null },
-  { id: 'freeze',       label: 'Freeze',       desc: 'Icy crystal spread',            glyph: '❄', category: 'exotic',    sustained: false, shortcut: null },
-  { id: 'overcharge',   label: 'Overcharge',   desc: 'Power surge + flicker',         glyph: '⚠', category: 'exotic',    sustained: false, shortcut: null },
-  { id: 'bifurcate',    label: 'Bifurcate',    desc: 'Warm / cool color split',       glyph: '⬔', category: 'exotic',    sustained: false, shortcut: 'V' },
-  { id: 'invert',       label: 'Invert',       desc: 'Negative-space flash',          glyph: '◑', category: 'exotic',    sustained: false, shortcut: null },
-  { id: 'ghostEcho',    label: 'Ghost Echo',   desc: 'Trailing afterimage',           glyph: '⌖', category: 'exotic',    sustained: false, shortcut: 'G' },
-  { id: 'splinter',     label: 'Splinter',     desc: 'Cracked-shard scatter',         glyph: '✶', category: 'exotic',    sustained: false, shortcut: 'P' },
-  { id: 'coronary',     label: 'Coronary',     desc: 'Pulsing heartbeat ring',        glyph: '♥', category: 'exotic',    sustained: false, shortcut: 'E' },
-  { id: 'glitchMatrix', label: 'Glitch Matrix', desc: 'Datamosh-style scramble',      glyph: '⌗', category: 'exotic',    sustained: false, shortcut: 'X' },
-  { id: 'siphon',       label: 'Siphon',       desc: 'Energy drain toward emitter',   glyph: '↧', category: 'exotic',    sustained: false, shortcut: 'H' },
-  { id: 'unstableKylo', label: 'Unstable Kylo', desc: 'Crossguard white spark spray',  glyph: '✺', category: 'impact',    sustained: false, shortcut: null },
+  { id: 'force',     label: 'Force',     desc: 'The Force button on the saber',       glyph: '◈', category: 'exotic',    sustained: false, shortcut: 'F' },
 ];
+
+// ─── Swing row ───
+//
+// A swing is not an effect of the engine: it is played by moving the blade.
+// Never pass this id to `triggerEffect`.
+
+export const SWING_ROW_ID = 'swing' as const;
+
+export const SWING_ROW = {
+  id: SWING_ROW_ID,
+  label: 'Swing',
+  desc: 'The blade moves fast',
+  glyph: '⟳',
+} as const;
 
 // ─── Special "GENERAL" row ────────────────────────────────────────────
 //
@@ -92,16 +94,16 @@ export interface CombatEffectGeneralEntry {
 export const COMBAT_EFFECT_GENERAL: CombatEffectGeneralEntry = {
   id: COMBAT_EFFECT_GENERAL_ID,
   label: 'General',
-  desc: 'Preon flash · Dual-mode ignition · Effect log',
+  desc: 'Flash before ignition, two ignitions in one',
   glyph: '◌',
 };
 
-/** Row identity exposed to consumers — either an effect or the GENERAL row. */
-export type CombatEffectRowId = typeof COMBAT_EFFECT_GENERAL_ID | EffectType;
+/** Row identity exposed to consumers: an effect, the swing row or the GENERAL row. */
+export type CombatEffectRowId = typeof COMBAT_EFFECT_GENERAL_ID | typeof SWING_ROW_ID | EffectType;
 
 /**
- * Type guard: is the row id one of the 21 actual effects (i.e. safe to
- * pass to `triggerEffect`)? Exported because Column B's trigger-button
+ * Type guard: is the row id an actual effect (i.e. safe to pass to
+ * `triggerEffect`)? Exported because Column B's trigger-button
  * + filtered log code paths must NOT activate when GENERAL is selected.
  */
 export function isEffectRowId(id: CombatEffectRowId | string): id is EffectType {
@@ -112,7 +114,3 @@ export function isEffectRowId(id: CombatEffectRowId | string): id is EffectType 
 export function getCombatEffect(id: string): CombatEffectEntry | undefined {
   return COMBAT_EFFECTS.find((e) => e.id === id);
 }
-
-// Default selection — opens the panel on Clash since it's the most
-// common effect users tune first (per existing EffectPanel ordering).
-export const DEFAULT_COMBAT_EFFECT_ID: EffectType = 'clash';

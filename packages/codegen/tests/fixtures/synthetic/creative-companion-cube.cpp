@@ -9,6 +9,19 @@ StylePtr<
       >,
       3000
     >,
+    AlphaL<
+      Rgb<255,70,140>,
+      Mult<
+        SmoothStep<
+          Int<14418>,
+          Int<983>
+        >,
+        SmoothStep<
+          Int<18350>,
+          Int<-983>
+        >
+      >
+    >,
     BlastL<
       Rgb<255,150,180>
     >,

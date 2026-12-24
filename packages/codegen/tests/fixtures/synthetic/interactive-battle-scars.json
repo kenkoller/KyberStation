@@ -1,0 +1,30 @@
+{
+  "baseColor": {
+    "b": 220,
+    "g": 0,
+    "r": 70
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "ignition": "standard",
+  "ignitionMs": 350,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Battle Scars",
+  "retraction": "standard",
+  "retractionMs": 600,
+  "shimmer": 0,
+  "style": "battleScars"
+}

@@ -1,0 +1,181 @@
+'use client';
+
+import Link from 'next/link';
+import { useState } from 'react';
+import { CardWriterModal } from '@/components/editor/CardWriterModal';
+import { DeckEditor } from '@/components/editor/DeckEditor';
+import { BoardClashNote, useBoardClash } from '@/components/shared/BoardClashNote';
+import { guideHref } from '@/components/guides/guides';
+import { useModalDialog } from '@/hooks/useModalDialog';
+import {
+  buildSettingsFile,
+  CARD_STEPS,
+  chassisOf,
+  describeWay,
+  downloadText,
+  FLASH_GUIDE_URL,
+  knownSaber,
+  openDesign,
+  recommendedWay,
+  rememberSaber,
+  ALL_SABERS,
+  type SaberId,
+} from '@/lib/saberPaths';
+import { toast } from '@/lib/toastManager';
+import { mayDropDeck } from '@/lib/unsavedDeck';
+import { useBladeStore } from '@/stores/bladeStore';
+import { useEditorLevelStore } from '@/stores/editorLevelStore';
+import { useSaberProfileStore } from '@/stores/saberProfileStore';
+import { Choice, Group } from './parts';
+import styles from './SimpleEditor.module.css';
+import { propChoice } from '@/lib/propFiles';
+
+export function SaberPanel() {
+  const config = useBladeStore((s) => s.config);
+  const profile = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
+  const [picked, setPicked] = useState<SaberId | null>(null);
+  const [open, setOpen] = useState<'card' | 'xenopixel' | null>(null);
+  const known = knownSaber(profile);
+  const saber = picked ?? known;
+  const setLevel = useEditorLevelStore((s) => s.setLevel);
+  const way = saber && recommendedWay(saber, profile);
+  const info = saber && way && describeWay(way, saber, profile, config);
+  const design = openDesign(config);
+  const chassisId = chassisOf(saber, profile);
+  const { clash } = useBoardClash(chassisId);
+
+  const downloadConfig = () => {
+    rememberSaber(saber);
+    const file = buildSettingsFile([design], propChoice(config));
+    if (!file) {
+      toast.error("This saber isn't fully set up. Open Advanced, then Export, to finish it.");
+      return;
+    }
+    downloadText(file, 'config.h');
+    toast.success('config.h is downloaded. The Flash Guide shows what to do with it.');
+  };
+
+  return (
+    <>
+      <Group title="Which saber do you have?">
+        {known === 'mine' && (
+          <Choice name={profile?.name ?? 'My saber'} selected={saber === 'mine'} onPick={() => setPicked('mine')} />
+        )}
+        {ALL_SABERS.map((s) => (
+          <Choice key={s.id} name={s.name} selected={saber === s.id} onPick={() => setPicked(s.id)} />
+        ))}
+      </Group>
+
+      {(way === 'sd-card' || way === 'software') && <BoardClashNote chassisId={chassisId} />}
+      {info && way === 'sd-card' && (
+        <Next title={info.title} about={info.about}>
+          <button
+            type="button"
+            className={styles.go}
+            onClick={() => {
+              rememberSaber(saber);
+              setOpen('card');
+            }}
+          >
+            Open the SD card
+          </button>
+        </Next>
+      )}
+      {info && way === 'software' && (
+        <Next
+          title={info.title}
+          about={`${info.about} ${info.tested?.text ?? ''} The settings file replaces the presets on your saber with this one blade, and looks for its sounds in a folder named ${design.fontName}.`}
+        >
+          {/* No file for the wrong board: the note above asks which one it is first. */}
+          <button type="button" className={styles.go} onClick={downloadConfig} disabled={clash !== null}>
+            Download the file
+          </button>
+          <a className={styles.textLink} href={FLASH_GUIDE_URL} target="_blank" rel="noreferrer">
+            Flash Guide
+          </a>
+        </Next>
+      )}
+      {info && way === 'paste-config' && (
+        <Next title={info.title} about={`${info.about} You can paste it in Advanced, under Export.`}>
+          <button type="button" className={styles.go} onClick={() => setLevel('advanced')}>
+            Open Advanced
+          </button>
+        </Next>
+      )}
+      {info && way === 'xenopixel' && (
+        <Next title={info.title} about={`${info.about} ${info.tested?.text ?? ''}`}>
+          <button type="button" className={styles.go} onClick={() => setOpen('xenopixel')}>
+            Get the files
+          </button>
+        </Next>
+      )}
+      {info && way === 'notes' && (
+        <Next title={info.title} about={`${info.about} The download is in Advanced, under Export.`}>
+          <button type="button" className={styles.go} onClick={() => setLevel('advanced')}>
+            Open Advanced
+          </button>
+        </Next>
+      )}
+      {info && way === 'find-out' && <Next title={info.title} about={info.about} />}
+
+      <Link className={styles.textLink} href={guideHref('on-your-saber')} target="_blank">
+        Guide: Put it on your saber
+      </Link>
+
+      {open === 'card' && <CardDialog onClose={() => setOpen(null)} />}
+      <CardWriterModal isOpen={open === 'xenopixel'} onClose={() => setOpen(null)} board="xenopixel" />
+    </>
+  );
+}
+
+function Next({ title, about, children }: { title: string; about: string; children?: React.ReactNode }) {
+  return (
+    <div className={styles.next}>
+      <div>
+        <h3>{title}</h3>
+        <p>{about}</p>
+      </div>
+      {children && <div className={styles.nextButtons}>{children}</div>}
+    </div>
+  );
+}
+
+/** Puts the open blade on one of the presets already on the card. */
+function CardDialog({ onClose: close }: { onClose: () => void }) {
+  const onClose = () => {
+    if (mayDropDeck()) close();
+  };
+  const { dialogRef } = useModalDialog<HTMLDivElement>({ isOpen: true, onClose });
+  const config = useBladeStore((s) => s.config);
+  const setLevel = useEditorLevelStore((s) => s.setLevel);
+  const canOpenCards = 'showDirectoryPicker' in window;
+  return (
+    <div className={styles.backdrop}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="card-title" className={`${styles.dialog} ${styles.wide}`}>
+        <h2 id="card-title">Copy to your SD card</h2>
+        {canOpenCards ? (
+          <>
+            <ol className={styles.steps}>
+              {CARD_STEPS.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <div className={styles.deck}>
+              <DeckEditor designs={[{ name: config.name ?? 'My blade', config, fontName: '' }]} intro={null} canEditLook={false} />
+            </div>
+          </>
+        ) : (
+          <p>This browser can&apos;t write to SD cards. Save or share your blade, then open it in Chrome or Edge on a computer.</p>
+        )}
+        <div className={styles.buttons}>
+          <button type="button" onClick={() => mayDropDeck() && setLevel('advanced')}>
+            More options in Advanced
+          </button>
+          <button type="button" className={styles.go} onClick={onClose}>
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

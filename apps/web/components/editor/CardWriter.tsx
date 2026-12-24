@@ -5,10 +5,16 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
-import type { ChassisConfigSource } from '@/lib/chassisConfig';
+import { saberChoices, type ChassisConfigSource } from '@/lib/chassisConfig';
+import { BoardClashNote } from '@/components/shared/BoardClashNote';
+import { CONFIG_FILES } from '@/lib/fontFolderFiles';
+import { useFontExtrasStore } from '@/stores/fontExtrasStore';
+import { SaberVolume } from './output/SaberVolume';
 import { TapSensitivity } from './output/TapSensitivity';
 import { boostConfigColors, COLOR_BOOST_LEVELS, type ColorBoostLevel } from '@/lib/ledColorBoost';
 import { primaryFontFolder, resolveExportFont } from '@/lib/fontNames';
+import { exportedBladeLeds } from '@/lib/bladeLeds';
+import { FLASH_GUIDE_URL, queuedDesigns } from '@/lib/saberPaths';
 import {
   exportMultiPresetZip,
   writeZipEntriesToDirectory,
@@ -21,6 +27,7 @@ import {
   detectBoardFromDirectory,
   listExistingPresets,
   backupFilesBeforeWrite,
+  readFileBytesIfExists,
   verifyFileContents,
   type DetectedBoard,
   type ExistingPreset,
@@ -41,6 +48,7 @@ import { useSoundFontWarningStore } from '@/stores/soundFontWarningStore';
 import {
   getDeliverability,
   getBundleDeliverability,
+  knobsInUse,
   getRuntimeFidelityBadge,
   customizedKnobs,
   humanizeKnob,
@@ -56,24 +64,12 @@ import { generateStyleCode } from '@kyberstation/codegen';
 import { playUISound } from '@/lib/uiSounds';
 import { useCommitCeremony, phaseToStage } from '@/hooks/useCommitCeremony';
 import { DeckEditor } from './DeckEditor';
+import { OpenDesignNote } from './output/OpenDesignNote';
+import { propChoice } from '@/lib/propFiles';
+import { styleName, styleOf } from '@/lib/designNames';
 
 // ─── Preset Registry ───
 // Same presets used in PresetBrowser, kept minimal here for the card writer.
-
-const STYLE_LABELS: Record<string, string> = {
-  stable: 'Stable',
-  unstable: 'Unstable',
-  fire: 'Fire',
-  pulse: 'Pulse',
-  rotoscope: 'Rotoscope',
-  gradient: 'Gradient',
-  photon: 'Photon',
-  plasma: 'Plasma',
-  crystalShatter: 'Crystal Shatter',
-  aurora: 'Aurora',
-  cinder: 'Cinder',
-  prism: 'Prism',
-};
 
 function rgbToHex(r: number, g: number, b: number): string {
   return (
@@ -134,12 +130,21 @@ function chassisPrefersRuntime(): boolean {
 
 // ─── Component ───
 
-export function CardWriter() {
+interface CardWriterProps {
+  /** Start on this board and export only the open design, not the preset list. */
+  onlyOpenDesignFor?: BoardId;
+  /** Start on this board, with the preset list. */
+  startOn?: BoardId;
+}
+
+const countOf = (n: number) => (n === 1 ? '1 preset' : `${n} presets`);
+
+export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {}) {
   const config = useBladeStore((s) => s.config);
 
   // Board selection — chassis-aware default (see chassisPrefersRuntime)
   const [boardId, setBoardId] = useState<BoardId>(() =>
-    chassisPrefersRuntime() ? 'proffie_runtime' : 'proffie',
+    onlyOpenDesignFor ?? startOn ?? (chassisPrefersRuntime() ? 'proffie_runtime' : 'proffie'),
   );
 
   // Preset selection — the current config is always an option
@@ -176,6 +181,12 @@ export function CardWriter() {
   }, []);
 
   const presetListEntries = usePresetListStore((s) => s.entries);
+  const fontsWithExtras = useFontExtrasStore((s) => s.fonts);
+  /** Fonts whose settings or screen pictures were changed here. */
+  const fontExtras = useMemo(
+    () => Object.values(fontsWithExtras).filter((f) => Object.keys(f.tuned).length > 0 || Object.keys(f.images ?? {}).length > 0),
+    [fontsWithExtras],
+  );
   const activeProfileId = useSaberProfileStore((s) => s.activeProfileId);
   const profiles = useSaberProfileStore((s) => s.profiles);
 
@@ -216,46 +227,20 @@ export function CardWriter() {
   const chassisSource = useMemo<ChassisConfigSource>(() => {
     const profile = profiles.find((p) => p.id === activeProfileId);
     return {
-      hardwareProfileId: profile?.hardwareProfileId,
-      customPasteConfig: profile?.customPasteConfig,
-      tapThresholdG: profile?.tapThresholdG,
+      ...saberChoices(profile),
       editMode,
-      gestureDefines: config.gestureDefines as string[] | undefined,
+      ...propChoice(config),
     };
-  }, [activeProfileId, profiles, editMode, config.gestureDefines]);
+  }, [activeProfileId, profiles, editMode, config]);
   const chassisGuidance = chassis ? getDeliveryGuidance(chassis) : null;
   const runtimeNumBlades: 1 | 2 | 3 | 4 = chassis?.numBlades ?? 1;
 
-  // Resolve which entries to use: active card config > preset list > current editor config
+  // The saber's card list, else the preset list, else the open design (null).
   const resolvedEntries = useMemo(() => {
-    // Prefer active profile's active card config
-    if (activeProfileId) {
-      const profile = profiles.find((p) => p.id === activeProfileId);
-      if (profile) {
-        const cc = profile.cardConfigs.find((c) => c.id === profile.activeCardConfigId) ?? profile.cardConfigs[0];
-        if (cc && cc.entries.length > 0) {
-          return cc.entries.map((e) => ({
-            id: e.id,
-            presetName: e.presetName,
-            fontName: e.fontName,
-            config: e.config,
-            style: e.config.style,
-          }));
-        }
-      }
-    }
-    // Fall back to preset list
-    if (presetListEntries.length > 0) {
-      return presetListEntries.map((e) => ({
-        id: e.id,
-        presetName: e.presetName,
-        fontName: e.fontName,
-        config: e.config,
-        style: e.config.style,
-      }));
-    }
-    return null; // Will use current editor config
-  }, [activeProfileId, profiles, presetListEntries]);
+    if (onlyOpenDesignFor) return null;
+    const profile = profiles.find((p) => p.id === activeProfileId);
+    return queuedDesigns(profile, presetListEntries)?.map((e) => ({ ...e, style: styleOf(e.config) })) ?? null;
+  }, [onlyOpenDesignFor, activeProfileId, profiles, presetListEntries]);
 
   /** The chosen presets as designed. Exports go through `buildExportPresets`. */
   const listPresets = useCallback((): ExportPreset[] => {
@@ -309,7 +294,7 @@ export function CardWriter() {
     if (!runtimeBadges || runtimeBadges.length === 0) return null;
     const count = (tone: RuntimeFidelityBadge['tone']) =>
       runtimeBadges.filter((b) => b.tone === tone).length;
-    return `${count('ok')} faithful · ${count('partial')} approximate · ${count('warn')} colors only`;
+    return `${count('ok')} close match · ${count('partial')} similar · ${count('warn')} colors only`;
   }, [runtimeBadges]);
 
   // ─── Pre-export Validation ───
@@ -322,19 +307,19 @@ export function CardWriter() {
     if (presets.length === 0) {
       notices.push({
         type: 'error',
-        text: "No presets added. Click '+ Add to Card' to add your current design first.",
+        text: 'No presets chosen. Tick your current design below, or add presets to your list first.',
       });
       return notices;
     }
 
     // LED count mismatch (Proffie default maxLedsPerStrip is 144)
     if (boardId === 'proffie') {
-      const maxLeds = chassis ? Math.max(...chassis.blades.map((b) => b.ledCount)) : 144;
+      const maxLeds = exportedBladeLeds(profiles.find((p) => p.id === activeProfileId)) ?? 144;
       for (const preset of presets) {
         if (preset.config.ledCount !== maxLeds) {
           notices.push({
             type: 'warning',
-            text: `Your blade has ${preset.config.ledCount} LEDs but maxLedsPerStrip is set to ${maxLeds}. This works but wastes memory. Consider matching them.`,
+            text: `Your blade has ${preset.config.ledCount} LEDs but your saber is set up for ${maxLeds}. You can change that on the Hardware page.`,
           });
           break; // Only warn once
         }
@@ -349,9 +334,24 @@ export function CardWriter() {
       if (!hasAnySoundFiles) {
         notices.push({
           type: 'info',
-          text: 'Sound font folders will contain placeholder files. Copy your sound font files (e.g., from your SD card backup) into each font folder after extracting.',
+          text: 'The sound folders come without sounds. Copy your own sound files into each one afterwards.',
         });
       }
+    }
+
+    if (fontExtras.length > 0) {
+      const names = fontExtras.map((f) => f.folder).join(', ');
+      notices.push(
+        boardId === 'proffie' || boardId === 'proffie_runtime'
+          ? {
+              type: 'info',
+              text:
+                outputMethod === 'card'
+                  ? `Your sound settings and screen pictures for ${names} go into those font folders if they are on the card. Everything else in the folders stays.`
+                  : `The ZIP has your sound settings and screen pictures for ${names}. Copy them into those font folders.`,
+            }
+          : { type: 'warning', text: `Your sound settings and screen pictures for ${names} are for ProffieOS. They are not in this export.` },
+      );
     }
 
     // Runtime-preset-specific notices.
@@ -366,18 +366,18 @@ export function CardWriter() {
       if (presets.length > 16 && !useAdvancedRuntimeVerb) {
         notices.push({
           type: 'warning',
-          text: `${presets.length} presets requested. Most factory firmware compiles in 16-28 presets — presets beyond your firmware's built-in bank will show as blank. Check 'pli' output over USB serial for your firmware's preset count.`,
+          text: `You have ${presets.length} presets. If your saber came with fewer than that, the presets past its last one show a blank blade.`,
         });
       }
       if (outputMethod === 'zip') {
         notices.push({
           type: 'info',
-          text: `ZIP export uses an install_time placeholder. In BOTH presets.ini and presets.tmp, replace "${PROFFIE_RUNTIME_INSTALL_TIME_PLACEHOLDER}" with your firmware's install_time (run "pli" over USB serial to find it), then copy both files to the SD card root. Direct "Write to Card" does all of this automatically.`,
+          text: `The ZIP needs one edit by hand: in BOTH presets.ini and presets.tmp, replace "${PROFFIE_RUNTIME_INSTALL_TIME_PLACEHOLDER}" with the date your saber's software was made. KYBERSTATION_README.txt in the ZIP shows how to find it. "Write to Card" does this for you.`,
         });
       } else if (outputMethod === 'card' && discoveredInstallTime) {
         notices.push({
           type: 'info',
-          text: `Detected install_time: ${discoveredInstallTime}. KyberStation will use this when writing presets.ini and presets.tmp.`,
+          text: `Found the date of your saber's software on the card (${discoveredInstallTime}). It will be used in the new files.`,
         });
       }
     }
@@ -402,7 +402,7 @@ export function CardWriter() {
       const labels = Array.from(droppedKnobsAcrossAll).map(humanizeKnob).join(', ');
       notices.push({
         type: 'warning',
-        text: `Your customized ${labels} will NOT transfer via this export path. Only what's listed under "Will transfer" below makes it to the saber.`,
+        text: `Your customized ${labels} will not reach the saber this way. The list above shows what does.`,
       });
     }
 
@@ -410,12 +410,12 @@ export function CardWriter() {
     if (boardId === 'cfx' || boardId === 'golden_harvest') {
       notices.push({
         type: 'info',
-        text: 'This export is design-reference notes only — KyberStation cannot write flashable firmware for this board. The ZIP documents your intended values for manual configuration via the vendor app.',
+        text: 'These are notes, not files your saber can read. Use them to enter your colors and timings in the app that came with your saber.',
       });
     }
 
     return notices;
-  }, [buildExportPresets, boardId, outputMethod, discoveredInstallTime, useAdvancedRuntimeVerb, chassis]);
+  }, [buildExportPresets, boardId, outputMethod, discoveredInstallTime, useAdvancedRuntimeVerb, chassis, fontExtras]);
 
   // ─── Config Summary ───
 
@@ -468,13 +468,14 @@ export function CardWriter() {
     clearStatus();
     setPhase('writing');
     setProgress(30);
-    addStatus({ type: 'info', text: `Building ${BOARDS[boardId].label} ZIP archive...` });
+    addStatus({ type: 'info', text: `Making the ZIP for ${BOARDS[boardId].label}...` });
 
     try {
       const blob = await exportMultiPresetZip({
         presets,
         boardId,
         chassis: chassisSource,
+        fontExtras,
         // ZIP path uses the placeholder when there's nothing discovered yet.
         runtimeInstallTime: discoveredInstallTime ?? undefined,
         runtimeNumBlades,
@@ -497,7 +498,7 @@ export function CardWriter() {
       setShowPostExport(true);
       addStatus({
         type: 'success',
-        text: `ZIP downloaded with ${presets.length} preset(s) for ${BOARDS[boardId].label}.`,
+        text: `ZIP downloaded with ${countOf(presets.length)} for ${BOARDS[boardId].label}.`,
       });
     } catch (err) {
       setPhase('error');
@@ -507,7 +508,7 @@ export function CardWriter() {
         text: `Failed to create ZIP: ${err instanceof Error ? err.message : String(err)}`,
       });
     }
-  }, [buildExportPresets, boardId, addStatus, clearStatus, discoveredInstallTime, runtimeNumBlades, useAdvancedRuntimeVerb, chassisSource]);
+  }, [buildExportPresets, boardId, addStatus, clearStatus, discoveredInstallTime, runtimeNumBlades, useAdvancedRuntimeVerb, chassisSource, fontExtras]);
 
   // ─── Write to Card ───
 
@@ -522,7 +523,7 @@ export function CardWriter() {
 
     // Step 1: Select directory
     setPhase('selecting');
-    addStatus({ type: 'info', text: 'Select your SD card directory...' });
+    addStatus({ type: 'info', text: 'Choose your SD card...' });
 
     let dirHandle: FileSystemDirectoryHandle;
     try {
@@ -530,7 +531,7 @@ export function CardWriter() {
       dirHandleRef.current = dirHandle;
     } catch {
       setPhase('idle');
-      addStatus({ type: 'info', text: 'Directory selection cancelled.' });
+      addStatus({ type: 'info', text: 'No card chosen.' });
       return;
     }
 
@@ -559,13 +560,13 @@ export function CardWriter() {
           setPhase('idle');
           addStatus({
             type: 'info',
-            text: 'Write cancelled — add missing font folders to the card and try again.',
+            text: 'Write cancelled. Add missing font folders to the card and try again.',
           });
           return;
         }
         addStatus({
           type: 'warning',
-          text: `Proceeding despite ${missing.length} missing font folder(s). Copy them to the card before booting the saber.`,
+          text: `Proceeding despite ${missing.length} missing font folder(s). Copy them to the card before you turn the saber on.`,
         });
       }
     } catch {
@@ -577,7 +578,7 @@ export function CardWriter() {
     // Step 2: Detect existing board
     setPhase('detecting');
     setProgress(10);
-    addStatus({ type: 'info', text: 'Scanning directory for existing configuration...' });
+    addStatus({ type: 'info', text: 'Looking at what is on the card...' });
 
     // Probe for runtime preset support up front so we can auto-discover
     // the firmware's install_time when the user is using proffie_runtime.
@@ -592,17 +593,17 @@ export function CardWriter() {
         const source = cardState.ini.installTime ? RUNTIME_PRESETS_INI : RUNTIME_PRESETS_TMP;
         addStatus({
           type: 'success',
-          text: `Found existing ${source}. Using install_time: ${cardState.installTime}`,
+          text: `Found existing ${source}. Using its software date: ${cardState.installTime}`,
         });
       } else if (cardState.ini.exists || cardState.tmp.exists) {
         addStatus({
           type: 'warning',
-          text: 'Existing presets.ini / presets.tmp found but install_time could not be parsed. Placeholder will be used — ProffieOS may reject the file.',
+          text: "Found presets.ini or presets.tmp, but not the date of your saber's software in them. The saber may ignore the new files.",
         });
       } else {
         addStatus({
           type: 'warning',
-          text: 'No existing presets.ini on this card. Boot the saber once with its factory SD card so ProffieOS generates one, then retry. A placeholder install_time will be used otherwise.',
+          text: 'There is no presets.ini on this card, so the saber may ignore the new files. Turn the saber on once with this card in it, so it makes one, then try again.',
         });
       }
       if (cardState.tmp.firmwareWritten) {
@@ -620,13 +621,13 @@ export function CardWriter() {
       if (detected) {
         addStatus({
           type: 'info',
-          text: `Detected ${BOARDS[detected.boardId].label} configuration (${detected.confidence} confidence).`,
+          text: `This looks like a card for: ${BOARDS[detected.boardId].label} (${detected.confidence} confidence).`,
         });
 
         if (detected.boardId !== boardId) {
           addStatus({
             type: 'warning',
-            text: `Warning: Detected board (${BOARDS[detected.boardId].label}) differs from selected target (${BOARDS[boardId].label}).`,
+            text: `The card looks like one for ${BOARDS[detected.boardId].label}, but you chose ${BOARDS[boardId].label}.`,
           });
         }
 
@@ -636,11 +637,11 @@ export function CardWriter() {
         if (existing.length > 0) {
           addStatus({
             type: 'info',
-            text: `Found ${existing.length} existing preset(s): ${existing.map((p) => p.name).join(', ')}`,
+            text: `Found ${countOf(existing.length)} on the card: ${existing.map((p) => p.name).join(', ')}`,
           });
         }
       } else {
-        addStatus({ type: 'info', text: 'No existing board configuration detected. Writing fresh.' });
+        addStatus({ type: 'info', text: 'No saber files on this card yet.' });
       }
 
       setProgress(25);
@@ -652,6 +653,8 @@ export function CardWriter() {
         boardId,
         chassis: chassisSource,
         foldersOnCard,
+        fontExtras,
+        readFromCard: (path) => readFileBytesIfExists(dirHandle, path),
         runtimeInstallTime: runtimeInstallTimeToUse,
         runtimeNumBlades,
         runtimeUseAdvancedVerb:
@@ -703,14 +706,14 @@ export function CardWriter() {
 
       // Step 5: Write files
       setPhase('writing');
-      addStatus({ type: 'info', text: `Writing ${BOARDS[boardId].label} configuration...` });
+      addStatus({ type: 'info', text: `Writing the files for ${BOARDS[boardId].label}...` });
       setProgress(60);
 
       // Same files as the ZIP path — for proffie_runtime that is
       // presets.ini + the byte-identical presets.tmp + the README.
       const writeResult = await writeZipEntriesToDirectory(zip, dirHandle, (done, total) => {
         setProgress(60 + Math.round((done / total) * 25));
-      });
+      }, foldersOnCard);
       for (const skipped of writeResult.skipped) {
         addStatus({ type: 'warning', text: `Skipped ${skipped.reason}: ${skipped.path}` });
       }
@@ -738,17 +741,37 @@ export function CardWriter() {
           } else {
             addStatus({
               type: 'warning',
-              text: `Verification warning: ${name} does not match the new preset list. Re-run Write to Card (or copy both files from a ZIP export) before booting the saber.`,
+              text: `Verification warning: ${name} does not match the new preset list. Re-run Write to Card (or copy both files from a ZIP export) before you turn the saber on.`,
             });
           }
         }
-      } else if (configEntry) {
-        const expectedContent = await configEntry.async('string');
-        const verified = await verifyFileContents(dirHandle, configFileName, expectedContent);
-        if (verified) {
-          addStatus({ type: 'success', text: `Verified ${configFileName} matches expected content.` });
-        } else {
-          addStatus({ type: 'warning', text: `Verification warning: ${configFileName} contents may not match.` });
+      } else {
+        // Xenopixel keeps its settings in folders: set/config.ini and N/fontconfig.ini.
+        const settings = configEntry
+          ? [configEntry]
+          : Object.values(zip.files).filter((entry) => !entry.dir && entry.name.endsWith('.ini'));
+        for (const entry of settings) {
+          const verified = await verifyFileContents(dirHandle, entry.name, await entry.async('string'));
+          addStatus(
+            verified
+              ? { type: 'success', text: `Verified ${entry.name} matches expected content.` }
+              : { type: 'warning', text: `Verification warning: ${entry.name} contents may not match.` },
+          );
+        }
+      }
+
+      // Sound settings and screen pictures in the font folders.
+      if (boardId === 'proffie' || boardId === 'proffie_runtime') {
+        const inFonts = Object.values(zip.files).filter(
+          (entry) => !entry.dir && (CONFIG_FILES.some((f) => entry.name.endsWith(`/${f}`)) || entry.name.endsWith('.bmp')),
+        );
+        for (const entry of inFonts) {
+          const verified = await verifyFileContents(dirHandle, entry.name, await entry.async('uint8array'));
+          addStatus(
+            verified
+              ? { type: 'success', text: `Verified ${entry.name}.` }
+              : { type: 'warning', text: `${entry.name} is not on the card as it should be. Write to the card again.` },
+          );
         }
       }
 
@@ -758,7 +781,7 @@ export function CardWriter() {
       setShowPostExport(true);
       addStatus({
         type: 'success',
-        text: `SD card write complete. ${presets.length} preset(s) written for ${BOARDS[boardId].label}.`,
+        text: `The card is ready: ${countOf(presets.length)} for ${BOARDS[boardId].label}.`,
       });
     } catch (err) {
       setPhase('error');
@@ -768,7 +791,7 @@ export function CardWriter() {
         text: `Write failed: ${err instanceof Error ? err.message : String(err)}`,
       });
     }
-  }, [buildExportPresets, boardId, autoBackup, addStatus, clearStatus, runtimeNumBlades, useAdvancedRuntimeVerb, chassisSource]);
+  }, [buildExportPresets, boardId, autoBackup, addStatus, clearStatus, runtimeNumBlades, useAdvancedRuntimeVerb, chassisSource, fontExtras]);
 
   // ─── Preset toggle ───
 
@@ -910,10 +933,6 @@ export function CardWriter() {
           filter: none !important;
         }
       `}</style>
-      <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-4">
-        SD Card Writer
-      </h3>
-
       {/* Target Board Selector */}
       <div className="mb-4">
         <label htmlFor="card-writer-board" className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
@@ -937,14 +956,15 @@ export function CardWriter() {
         <p className="text-ui-xs text-text-muted mt-1">
           {boardId === 'proffie_runtime' ? (
             <>
-              Config files:{' '}
+              Files:{' '}
               <span className="text-text-secondary">
                 {RUNTIME_PRESETS_INI} + {RUNTIME_PRESETS_TMP}
               </span>
             </>
           ) : (
             <>
-              Config file: <span className="text-text-secondary">{BOARDS[boardId].configFileName}</span>
+              File: <span className="text-text-secondary">{BOARDS[boardId].configFileName}</span>
+              {boardId === 'proffie' && ", the settings file your saber's software is built from"}
             </>
           )}
         </p>
@@ -954,10 +974,11 @@ export function CardWriter() {
               Picked for your {chassis.vendor} {chassis.model}. {chassisGuidance.summary}
             </p>
           )}
+        {(boardId === 'proffie' || boardId === 'proffie_runtime') && <BoardClashNote className="mt-2" />}
         {chassis && chassisGuidance?.flashKnownToFail && boardId === 'proffie' && (
           <p role="alert" className="text-ui-xs mt-1" style={{ color: 'rgb(var(--status-error))' }}>
-            Your {chassis.vendor} {chassis.model} doesn&apos;t boot custom firmware, so a
-            config.h export won&apos;t run on it. Use ProffieOS Runtime (SD card).
+            Your {chassis.vendor} {chassis.model} doesn&apos;t start with custom firmware, so a
+            config.h export won&apos;t run on it. Choose {BOARDS.proffie_runtime.label} instead.
           </p>
         )}
       </div>
@@ -993,9 +1014,8 @@ export function CardWriter() {
                   Keep factory blade styles <span className="text-text-muted">(safe default)</span>
                 </span>
                 <span className="text-ui-xs text-text-muted">
-                  Only preset names, order and sound fonts change — your colors and blade style stay on
-                  your computer. Each preset gets the factory style at the same list position (preset 1 →
-                  factory slot 1), so a name can land on a different factory blade.
+                  Only preset names, order and sound fonts change: your colors and blade style stay on
+                  your computer. Each preset gets the factory style at the same list position, so a name can land on a different factory blade.
                 </span>
               </div>
             </label>
@@ -1015,10 +1035,9 @@ export function CardWriter() {
                   <span style={{ color: 'rgb(var(--accent-warm))' }}>(experimental)</span>
                 </span>
                 <span className="text-ui-xs text-text-muted">
-                  Builds each preset from the closest ProffieOS runtime style (solid, gradient, unstable,
-                  fire, audio-reactive or rainbow) in your colors and timing — each preset below shows how
-                  close it gets. Needs firmware without <code>DISABLE_BASIC_PARSER_STYLES</code> (true for
-                  stock ProffieOS + Fett263 builds; some vendor firmware disables it).
+                  Uses the closest style your saber already knows (solid, gradient, unstable, fire,
+                  sound-reactive or rainbow) in your colors and timing. Each preset below shows how close
+                  it gets. Some shops turn these styles off; if yours did, the blade won&apos;t change.
                 </span>
               </div>
             </label>
@@ -1051,17 +1070,20 @@ export function CardWriter() {
                     )}
                   </div>
                   <span className="text-ui-xs text-text-muted shrink-0">
-                    {STYLE_LABELS[entry.style] ?? entry.style}
+                    {styleName(entry.style)}
                   </span>
                 </div>
               );
             })}
             <p className="text-ui-xs text-accent mt-1 px-2">
-              Using {resolvedEntries.length} preset(s) from {activeProfileId ? 'active card config' : 'Saber Preset List'} (in order)
+              {resolvedEntries.length === 1 ? '1 preset' : `${resolvedEntries.length} presets, in this order,`} from {activeProfileId ? 'your saber’s list' : 'your list'}
             </p>
+            <div className="px-2">
+              <OpenDesignNote list={resolvedEntries} />
+            </div>
             {runtimeFidelityTally && (
               <p className="text-ui-xs text-text-muted px-2">
-                {runtimeFidelityTally} — hover a label for details
+                {runtimeFidelityTally}. Point at a label for details
               </p>
             )}
           </div>
@@ -1073,7 +1095,7 @@ export function CardWriter() {
                 checked={selectedPresets.has('current')}
                 onChange={() => togglePreset('current')}
                 disabled={isWorking}
-                aria-label="Include current style preset in export"
+                aria-label="Include the open design"
                 className="accent-accent w-3.5 h-3.5"
               />
               <div
@@ -1082,10 +1104,10 @@ export function CardWriter() {
               />
               <div className="flex-1 min-w-0">
                 <span className="text-ui-xs text-text-primary truncate block">
-                  {config.name ?? 'Current Style'}
+                  {config.name ?? 'Your design'}
                 </span>
                 <span className="text-ui-xs text-text-muted">
-                  {STYLE_LABELS[config.style] ?? config.style}
+                  {styleOf(config)}
                 </span>
                 {boardId === 'proffie_runtime' && selectedPresets.has('current') && (
                   <RuntimeStyleChip badge={runtimeBadges?.[0] ?? null} position={0} />
@@ -1093,7 +1115,7 @@ export function CardWriter() {
               </div>
             </label>
             <p className="text-ui-xs text-text-muted mt-1 px-2">
-              {selectedPresets.size} preset(s) selected &mdash; add presets from the Gallery to export multiple
+              {selectedPresets.size === 0 ? 'Nothing chosen yet.' : 'Only the design you have open.'} To put several on the card, press Add to saber, at the bottom of the editor, for each one.
             </p>
           </div>
         )}
@@ -1141,7 +1163,10 @@ export function CardWriter() {
 
       {boardId === 'proffie' && (
         <div className="mb-4">
-          <TapSensitivity id="tap-force-card" />
+          <SaberVolume id="volume-card" />
+          <div className="mt-4">
+            <TapSensitivity id="tap-force-card" />
+          </div>
         </div>
       )}
 
@@ -1149,7 +1174,7 @@ export function CardWriter() {
           identical presets.tmp (never one without the other) */}
       <div className="mb-4">
         <label className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
-          {boardId === 'proffie_runtime' ? 'Output Files' : 'Font Folders'}
+          {boardId === 'proffie_runtime' ? 'Files' : 'Files and sound folders'}
         </label>
         <div className="bg-black/30 rounded border border-border-subtle p-3">
           {boardId === 'proffie_runtime' ? (
@@ -1157,7 +1182,7 @@ export function CardWriter() {
               <div className="flex items-center gap-2">
                 <span className="text-text-muted">/</span>
                 <span className="text-accent">{RUNTIME_PRESETS_INI}</span>
-                <span className="text-text-muted">runtime preset list</span>
+                <span className="text-text-muted">your presets</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-text-muted">/</span>
@@ -1170,14 +1195,13 @@ export function CardWriter() {
                 <span className="text-text-muted">install instructions</span>
               </div>
               <p className="text-ui-xs text-text-muted mt-2 px-1 font-sans">
-                Both preset files go on the SD card root. ProffieOS loads a
-                saber-written presets.tmp ahead of a plain presets.ini, so an old
-                on-saber save would silently override your deck — the identical
-                copy closes that gap.
+                Both preset files go on the top level of the SD card. The saber can
+                read either one, so both must be the same. Otherwise an old copy
+                could bring your previous presets back.
               </p>
               <p className="text-ui-xs text-text-muted mt-1 px-1 font-sans">
-                No font folders emitted — your saber&apos;s factory firmware already
-                has the sound fonts. {runtimeNumBlades > 1 && `Each preset emits ${runtimeNumBlades} style lines (one per blade).`}
+                There are no sound folders, because the sounds are already on your
+                saber&apos;s card.
               </p>
             </div>
           ) : (
@@ -1192,16 +1216,20 @@ export function CardWriter() {
               }
               return (
                 <div className="space-y-1">
-                  {exportPresets.map((p) => (
+                  {exportPresets.map((p, i) => (
                     <div key={p.id} className="flex items-center gap-2 text-ui-sm font-mono">
                       <span className="text-text-muted">/</span>
-                      <span className="text-text-secondary">{p.name}/</span>
-                      <span className="text-text-muted">sound font folder</span>
+                      <span className="text-text-secondary">
+                        {boardId === 'xenopixel' ? `${i + 1}/${BOARDS.xenopixel.configFileName}` : `${p.name}/`}
+                      </span>
+                      <span className="text-text-muted">{boardId === 'xenopixel' ? p.name : 'sound folder'}</span>
                     </div>
                   ))}
                   <div className="flex items-center gap-2 text-ui-sm font-mono mt-1 pt-1 border-t border-border-subtle">
                     <span className="text-text-muted">/</span>
-                    <span className="text-accent">{BOARDS[boardId].configFileName}</span>
+                    <span className="text-accent">
+                      {boardId === 'xenopixel' ? 'set/config.ini' : BOARDS[boardId].configFileName}
+                    </span>
                   </div>
                 </div>
               );
@@ -1213,7 +1241,7 @@ export function CardWriter() {
       {/* Output Method */}
       <div className="mb-4">
         <label className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
-          Output Method
+          How
         </label>
         <div className="flex gap-2">
           <button
@@ -1233,7 +1261,7 @@ export function CardWriter() {
             title={
               fsApiAvailable
                 ? 'Write directly to SD card'
-                : 'File System Access API not available (Chrome/Edge only)'
+                : 'This browser cannot write to SD cards. Use Chrome or Edge on a computer.'
             }
             className={`touch-target flex-1 px-3 py-2 rounded text-ui-xs font-medium transition-colors border ${
               outputMethod === 'card'
@@ -1260,11 +1288,11 @@ export function CardWriter() {
               checked={autoBackup}
               onChange={(e) => setAutoBackup(e.target.checked)}
               disabled={isWorking}
-              aria-label="Auto-backup existing config before overwriting"
+              aria-label="Back up the files on the card first"
               className="accent-accent w-3.5 h-3.5"
             />
             <span className="text-ui-xs text-text-secondary">
-              Auto-backup existing config before overwriting
+              Back up the files on the card before replacing them
             </span>
           </label>
         </div>
@@ -1303,7 +1331,7 @@ export function CardWriter() {
       {configSummary.presetCount > 0 && (
         <div className="mb-4 bg-bg-surface rounded-panel border border-border-subtle p-3">
           <h4 className="text-ui-xs text-text-muted uppercase tracking-wider mb-2">
-            Export Summary
+            Summary
           </h4>
           <div className="space-y-1 text-ui-xs">
             <div className="flex justify-between">
@@ -1316,7 +1344,7 @@ export function CardWriter() {
             </div>
             {configSummary.estimatedSize > 0 && (
               <div className="flex justify-between">
-                <span className="text-text-muted">Est. config.h size</span>
+                <span className="text-text-muted">config.h size, about</span>
                 <span className="text-text-primary">
                   {configSummary.estimatedSize < 1024
                     ? `${configSummary.estimatedSize} B`
@@ -1339,7 +1367,7 @@ export function CardWriter() {
                   </div>
                 )}
                 <div className="mt-1.5 pt-1.5 border-t border-border-subtle">
-                  <span className="text-text-muted block mb-1">Files (SD card root):</span>
+                  <span className="text-text-muted block mb-1">Files (top level of the card):</span>
                   <div className="flex flex-wrap gap-1">
                     {[RUNTIME_PRESETS_INI, RUNTIME_PRESETS_TMP, 'KYBERSTATION_README.txt'].map((name) => (
                       <span
@@ -1351,13 +1379,13 @@ export function CardWriter() {
                     ))}
                   </div>
                   <span className="text-text-muted block mt-1">
-                    No font folders — the saber already has its sound fonts.
+                    No sound folders: the saber already has its sounds.
                   </span>
                 </div>
               </>
             ) : (
               <div className="flex justify-between">
-                <span className="text-text-muted">Edit Mode (Fett263)</span>
+                <span className="text-text-muted">Change colors on the saber</span>
                 <span
                   className="font-medium"
                   style={{
@@ -1366,20 +1394,20 @@ export function CardWriter() {
                       : 'rgb(var(--text-muted))',
                   }}
                 >
-                  {configSummary.editModeEnabled ? 'Enabled' : 'Disabled'}
+                  {configSummary.editModeEnabled ? 'On' : 'Off'}
                 </span>
               </div>
             )}
             {boardId !== 'proffie_runtime' && configSummary.fontFolders.length > 0 && (
               <div className="mt-1.5 pt-1.5 border-t border-border-subtle">
-                <span className="text-text-muted block mb-1">Font folders:</span>
+                <span className="text-text-muted block mb-1">Sound folders:</span>
                 <div className="flex flex-wrap gap-1">
                   {configSummary.fontFolders.map((folder, i) => (
                     <span
                       key={i}
                       className="inline-block px-1.5 py-0.5 rounded bg-bg-primary/50 text-text-secondary font-mono text-ui-xs"
                     >
-                      {folder}/
+                      {boardId === 'xenopixel' ? i + 1 : folder}/
                     </span>
                   ))}
                 </div>
@@ -1508,52 +1536,68 @@ export function CardWriter() {
                 <>
                   <li>
                     In both <span className="font-mono text-accent">{RUNTIME_PRESETS_INI}</span> and{' '}
-                    <span className="font-mono text-accent">{RUNTIME_PRESETS_TMP}</span>, replace the{' '}
-                    <span className="font-mono">installed=</span> placeholder (see KYBERSTATION_README.txt)
+                    <span className="font-mono text-accent">{RUNTIME_PRESETS_TMP}</span>, fill in the{' '}
+                    <span className="font-mono">installed=</span> line (see KYBERSTATION_README.txt)
                   </li>
-                  <li>Copy both files to the SD card root, replacing the existing ones</li>
+                  <li>Copy both files to the top level of the SD card, replacing the old ones</li>
                   <li>Safely eject the SD card</li>
-                  <li>Power-cycle the saber</li>
+                  <li>Put it back and turn the saber on</li>
                 </>
               ) : boardId === 'proffie_runtime' ? (
                 <>
                   <li>Safely eject the SD card</li>
                   <li>
-                    Power-cycle the saber — it loads the new{' '}
+                    Put it back and turn the saber on. It reads the new{' '}
                     <span className="font-mono text-accent">{RUNTIME_PRESETS_INI}</span> (
                     <span className="font-mono">{RUNTIME_PRESETS_TMP}</span> is an identical copy)
                   </li>
                   {autoBackup && (
                     <li>
-                      To roll back, rename the <span className="font-mono">presets_backup_…</span> files on
+                      To go back, rename the <span className="font-mono">presets_backup_…</span> files on
                       the card back to presets.ini / presets.tmp
                     </li>
                   )}
                 </>
+              ) : boardId === 'proffie' ? (
+                <>
+                  <li>
+                    On its own, <span className="font-mono text-accent">config.h</span> changes nothing on the
+                    saber. Back up your saber, then build its software with this file.{' '}
+                    <a href={FLASH_GUIDE_URL} target="_blank" rel="noreferrer" className="text-accent underline">
+                      The guide shows how
+                    </a>
+                  </li>
+                  <li>
+                    Put the result on the saber. Use the file ending in .dfu, never the .iap one next to it
+                  </li>
+                  <li>Copy your sound files into each sound folder on the SD card</li>
+                </>
+              ) : boardId === 'cfx' || boardId === 'golden_harvest' ? (
+                <li>Open the notes and enter the values in the app that came with your saber</li>
               ) : outputMethod === 'zip' ? (
                 <>
-                  <li>Extract the ZIP to your SD card root</li>
-                  <li>Copy your sound font files into each font folder</li>
+                  <li>Unpack the ZIP onto the top level of your SD card</li>
+                  <li>Copy your sound files into each sound folder</li>
                   <li>
-                    Verify <span className="font-mono text-accent">{BOARDS[boardId].configFileName}</span> is at the SD card root
+                    Check that the set folder and the numbered folders are at the top level
                   </li>
                   <li>Insert card into your saber and power on</li>
                 </>
               ) : (
                 <>
-                  <li>Copy your sound font files into each font folder on the card</li>
+                  <li>Copy your sound files into each sound folder on the card</li>
                   <li>
-                    Verify <span className="font-mono text-accent">{BOARDS[boardId].configFileName}</span> is at the card root
+                    Check that the set folder and the numbered folders are at the top level
                   </li>
                   <li>Safely eject the SD card</li>
                   <li>Insert card into your saber and power on</li>
                 </>
               )}
             </ol>
-            {boardId === 'proffie' && (
+            {configSummary.editModeEnabled && (
               <p className="text-ui-xs text-text-muted mt-2 border-t border-border-subtle pt-2">
-                Tip: Edit Mode (Fett263) is enabled &mdash; you can fine-tune colors and effects directly on the saber
-                using button combinations. Check the Fett263 prop documentation for details.
+                Tip: with this file you can also change colors on the saber itself, using its buttons. Fett263&apos;s
+                button guide shows how.
               </p>
             )}
           </div>
@@ -1564,11 +1608,11 @@ export function CardWriter() {
       <p className="text-ui-xs text-text-muted mt-3">
         {boardId === 'proffie_runtime'
           ? outputMethod === 'zip'
-            ? 'Downloads a ZIP with presets.ini and an identical presets.tmp. Copy both to your SD card root.'
-            : 'Writes presets.ini and an identical presets.tmp directly to your SD card using the File System Access API. Requires Chrome or Edge.'
+            ? 'Downloads a ZIP with presets.ini and an identical presets.tmp. Copy both to the top level of your SD card.'
+            : 'Writes presets.ini and an identical presets.tmp to your SD card. Needs Chrome or Edge on a computer.'
           : outputMethod === 'zip'
-            ? 'Downloads a ZIP file containing the board config and font folder structure. Extract to your SD card.'
-            : 'Writes files directly to your SD card using the File System Access API. Requires Chrome or Edge.'}
+            ? 'Downloads a ZIP with the files and empty sound folders.'
+            : 'Writes the files to your SD card. Needs Chrome or Edge on a computer.'}
       </p>
     </div>
   );
@@ -1579,9 +1623,9 @@ export function CardWriter() {
 function phaseLabel(phase: WritePhase): string {
   switch (phase) {
     case 'selecting':
-      return 'Select Directory...';
+      return 'Choose the card...';
     case 'detecting':
-      return 'Detecting Board...';
+      return 'Reading the card...';
     case 'backing_up':
       return 'Backing Up...';
     case 'writing':
@@ -1652,7 +1696,7 @@ function CommitCeremonyStrip({
   return (
     <div className="mt-3 bg-bg-surface rounded-panel border border-border-subtle px-3 py-2.5">
       <div className="text-ui-xs uppercase tracking-widest text-text-muted mb-2">
-        Commit Sequence
+        Progress
       </div>
       <div className="flex items-center gap-1">
         {COMMIT_STAGES.map((stage, i) => {
@@ -1688,7 +1732,7 @@ function CommitCeremonyStrip({
                       }
                     : {
                         color: 'rgb(var(--text-muted))',
-                        borderColor: 'rgb(var(--border-subtle))',
+                        borderColor: 'var(--border-subtle)',
                       }
                 }
                 aria-label={`${stage.label}: ${tone}`}
@@ -1763,9 +1807,9 @@ function RuntimeStyleChip({
     return (
       <span
         className="block text-ui-xs text-text-muted mt-0.5"
-        title={`Your colors and blade style stay on your computer. On the saber this preset plays whatever blade style the firmware has in factory slot ${position + 1} (style=builtin ${position} …).`}
+        title={`Your colors and blade style stay on your computer. On the saber this preset plays factory style number ${position + 1}.`}
       >
-        Plays factory slot {position + 1}&apos;s style
+        Plays factory style {position + 1}
       </span>
     );
   }
@@ -1803,7 +1847,7 @@ function RuntimeStyleChip({
 interface DeliverabilityPanelProps {
   presets: ExportPreset[];
   boardId: BoardId;
-  /** Phase C opt-in flag — flips proffie_runtime to the advanced table. */
+  /** "Use my colors and blade style" is on. */
   runtimeUseAdvancedVerb?: boolean;
 }
 
@@ -1821,32 +1865,32 @@ function DeliverabilityPanel({ presets, boardId, runtimeUseAdvancedVerb }: Deliv
     [presets, boardId, runtimeUseAdvancedVerb],
   );
 
-  const transfers = aggregated.knobs.filter((k) => k.capability === 'deliverable');
-  const doesntTransfer = aggregated.knobs.filter(
+  const inUse = useMemo(() => knobsInUse(aggregated, presets.map((p) => p.config)), [aggregated, presets]);
+  const transfers = inUse.filter((k) => k.capability === 'deliverable');
+  const doesntTransfer = inUse.filter(
     (k) => k.capability === 'dropped-silently' || k.capability === 'design-reference',
   );
-  const partial = aggregated.knobs.filter(
+  const partial = inUse.filter(
     (k) => k.capability === 'partial' || k.capability === 'unknown',
   );
 
   return (
     <div className="mb-4">
       <label className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
-        What Will Transfer to Your Saber
+        What reaches your saber
       </label>
       <div className="bg-black/30 rounded border border-border-subtle p-3 space-y-2">
         {/* Will-transfer column */}
         {transfers.length > 0 && (
           <div>
             <p className="text-ui-xs uppercase tracking-wider mb-1" style={{ color: 'rgb(var(--status-ok))' }}>
-              ✓ Transfers
+              ✓ Carries over
             </p>
             <div className="flex flex-wrap gap-1">
               {transfers.map((k) => (
                 <span
                   key={k.knob}
                   className="inline-block px-1.5 py-0.5 rounded text-ui-xs"
-                  title={k.reason}
                   style={{
                     background: 'rgb(var(--status-ok) / 0.12)',
                     color: 'rgb(var(--status-ok))',
@@ -1872,14 +1916,13 @@ function DeliverabilityPanel({ presets, boardId, runtimeUseAdvancedVerb }: Deliv
                     : 'rgb(var(--status-warn))',
               }}
             >
-              {aggregated.overall === 'design-only' ? '📋 Documented (not flashed)' : '✗ Dropped'}
+              {aggregated.overall === 'design-only' ? 'Written down as notes' : '✗ Left out'}
             </p>
             <div className="flex flex-wrap gap-1">
               {doesntTransfer.map((k) => (
                 <span
                   key={k.knob}
                   className="inline-block px-1.5 py-0.5 rounded text-ui-xs"
-                  title={k.reason}
                   style={{
                     background:
                       aggregated.overall === 'design-only'
@@ -1906,14 +1949,13 @@ function DeliverabilityPanel({ presets, boardId, runtimeUseAdvancedVerb }: Deliv
         {partial.length > 0 && (
           <div>
             <p className="text-ui-xs uppercase tracking-wider mb-1" style={{ color: 'rgb(var(--accent-warm))' }}>
-              ⚠ Partial / lossy
+              ⚠ Partly
             </p>
             <div className="flex flex-wrap gap-1">
               {partial.map((k) => (
                 <span
                   key={k.knob}
                   className="inline-block px-1.5 py-0.5 rounded text-ui-xs"
-                  title={k.reason}
                   style={{
                     background: 'rgb(var(--accent-warm) / 0.12)',
                     color: 'rgb(var(--accent-warm))',
@@ -1927,17 +1969,18 @@ function DeliverabilityPanel({ presets, boardId, runtimeUseAdvancedVerb }: Deliv
           </div>
         )}
 
-        <p className="text-ui-xs text-text-muted pt-1 border-t border-border-subtle">
-          Hover any chip to see why. {aggregated.summary}{' '}
-          <a
-            href="https://github.com/kenkoller/KyberStation/blob/main/docs/research/EMIT_PARSER_AUDIT.md"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline text-text-muted hover:text-text-secondary"
-          >
-            Encoding-contracts audit ↗
-          </a>
-        </p>
+        <p className="text-ui-xs text-text-muted pt-1 border-t border-border-subtle">{aggregated.summary}</p>
+        <details className="text-ui-xs text-text-secondary">
+          <summary className="min-h-6 cursor-pointer text-accent">Why, one by one</summary>
+          <dl className="mt-1 space-y-1">
+            {[...doesntTransfer, ...partial, ...transfers].map((k) => (
+              <div key={k.knob}>
+                <dt className="inline text-text-primary">{humanizeKnob(k.knob)}: </dt>
+                <dd className="inline">{k.reason}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
       </div>
     </div>
   );

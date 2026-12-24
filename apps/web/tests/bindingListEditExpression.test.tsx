@@ -159,9 +159,9 @@ describe('BindingList — Wave 3 fx-edit-button visibility', () => {
     setBindings([BARE_SOURCE_BINDING]);
     const markup = html();
     // The aria-label for the fx button is keyed off the param label.
-    // Edit-expression aria-label format: `Edit expression for <Label>`.
-    expect(markup).not.toContain('aria-label="Edit expression for Shimmer"');
-    expect(markup).not.toContain('aria-label="Close expression for Shimmer"');
+    // Edit-expression aria-label format: `Edit formula for <Label>`.
+    expect(markup).not.toContain('aria-label="Edit formula for Shimmer"');
+    expect(markup).not.toContain('aria-label="Close formula for Shimmer"');
     // The fx button text "fx" still shouldn't appear in this row's
     // controls — we render an empty placeholder span instead. (The
     // SOURCE column may render the literal text "fx" for an expression
@@ -171,19 +171,19 @@ describe('BindingList — Wave 3 fx-edit-button visibility', () => {
     // for swing, that's whatever displayName the registry gives it.
     // What we assert here is that no `aria-pressed` button exists on
     // this row beyond the bypass toggle (which is `Toggle bypass`).
-    expect(markup).not.toContain('aria-label="Edit expression for Shimmer"');
+    expect(markup).not.toContain('aria-label="Edit formula for Shimmer"');
   });
 
   it('renders the fx edit button on expression-source binding rows', () => {
     setBindings([EXPRESSION_BINDING]);
     const markup = html();
     // The fx button's aria-label should call out the param it edits.
-    expect(markup).toContain('aria-label="Edit expression for Shimmer"');
+    expect(markup).toContain('aria-label="Edit formula for Shimmer"');
     // It should be a <button> element with aria-pressed="false" (closed
     // by default at initial render).
     expect(markup).toContain('aria-pressed="false"');
     // Its visible label is "fx".
-    expect(markup).toMatch(/<button[^>]*aria-label="Edit expression for Shimmer"[^>]*>[\s\S]*?fx[\s\S]*?<\/button>/);
+    expect(markup).toMatch(/<button[^>]*aria-label="Edit formula for Shimmer"[^>]*>[\s\S]*?fx[\s\S]*?<\/button>/);
   });
 
   it('does NOT mount the ExpressionEditor at initial render (state-gated)', () => {
@@ -191,7 +191,7 @@ describe('BindingList — Wave 3 fx-edit-button visibility', () => {
     const markup = html();
     // The button is rendered, but the editor popover stays hidden until
     // the user toggles `isEditing` to true via click.
-    expect(markup).toContain('aria-label="Edit expression for Shimmer"');
+    expect(markup).toContain('aria-label="Edit formula for Shimmer"');
     expect(markup).not.toContain('data-testid="mock-expression-editor"');
   });
 
@@ -203,11 +203,11 @@ describe('BindingList — Wave 3 fx-edit-button visibility', () => {
     ]);
     const markup = html();
     // Two expression rows → two fx buttons (one per param target).
-    expect(markup).toContain('aria-label="Edit expression for Shimmer"');
-    expect(markup).toContain('aria-label="Edit expression for Base Red"');
+    expect(markup).toContain('aria-label="Edit formula for Shimmer"');
+    expect(markup).toContain('aria-label="Edit formula for Base Red"');
     // Three rows total — we already verified the bare-source row gets
     // no fx button, so no extra buttons should show up beyond the two.
-    const matches = markup.match(/aria-label="Edit expression for/g);
+    const matches = markup.match(/aria-label="Edit formula for/g);
     expect(matches?.length ?? 0).toBe(2);
   });
 
@@ -221,10 +221,10 @@ describe('BindingList — Wave 3 fx-edit-button visibility', () => {
     // We accept either the exact CSS literal or its escaped HTML form.
     const gridTemplatePresent =
       markup.includes(
-        'grid-template-columns:minmax(80px, 120px) 10px minmax(80px, 1fr) 28px 70px 1fr 24px 20px',
+        'grid-template-columns:minmax(80px, 120px) 10px minmax(80px, 1fr) 28px 70px 1fr 32px 24px',
       ) ||
       markup.includes(
-        'grid-template-columns: minmax(80px, 120px) 10px minmax(80px, 1fr) 28px 70px 1fr 24px 20px',
+        'grid-template-columns: minmax(80px, 120px) 10px minmax(80px, 1fr) 28px 70px 1fr 32px 24px',
       );
     expect(gridTemplatePresent).toBe(true);
   });
@@ -240,7 +240,7 @@ describe('BindingList — Wave 3 fx-edit-button accessibility', () => {
     const markup = html();
     // Confirm the fx control is a real button, not a clickable span.
     expect(markup).toMatch(
-      /<button[^>]*type="button"[^>]*aria-label="Edit expression for Shimmer"/,
+      /<button[^>]*type="button"[^>]*aria-label="Edit formula for Shimmer"/,
     );
   });
 
@@ -249,7 +249,7 @@ describe('BindingList — Wave 3 fx-edit-button accessibility', () => {
     const markup = html();
     // At initial render `isEditing` is false → aria-pressed="false".
     // When toggled on (mounted state false→true), the aria-pressed flips
-    // and the aria-label changes to "Close expression for ...". Static
+    // and the aria-label changes to "Close formula for ...". Static
     // markup only exercises the closed state.
     //
     // Both aria-pressed and aria-label live on the same <button> tag;
@@ -257,7 +257,7 @@ describe('BindingList — Wave 3 fx-edit-button accessibility', () => {
     // declaration order, so we assert the pair appears together inside
     // a single open-button element.
     expect(markup).toMatch(
-      /<button[^>]*aria-pressed="false"[^>]*aria-label="Edit expression for Shimmer"[^>]*>/,
+      /<button[^>]*aria-pressed="false"[^>]*aria-label="Edit formula for Shimmer"[^>]*>/,
     );
   });
 });

@@ -1,5 +1,6 @@
 'use client';
 
+import { BladeLookSwitch } from '@/components/shared/BladeLookSwitch';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBladeEngine } from '@/hooks/useBladeEngine';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
@@ -9,10 +10,9 @@ import { useUIStore } from '@/stores/uiStore';
 import type { SectionId } from '@/stores/uiStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
-import { useUserPresetStore } from '@/stores/userPresetStore';
 import { addToQueueWithToast } from '@/lib/addToQueue';
 import { useSurpriseMe } from '@/components/editor/Randomizer';
-import { toast } from '@/lib/toastManager';
+import { whenIdle } from '@/lib/whenIdle';
 import { playUISound, getUISoundEngine } from '@/lib/uiSounds';
 import { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useThemeApplier } from '@/hooks/useThemeApplier';
@@ -21,35 +21,34 @@ import { usePerformanceTier } from '@/hooks/usePerformanceTier';
 import { useAurebesh } from '@/hooks/useAurebesh';
 import { usePauseSystem } from '@/hooks/usePauseSystem';
 import { usePresetListSync } from '@/hooks/usePresetListSync';
-import { useHistoryTracking } from '@/hooks/useHistoryTracking';
 import { useWizardLink } from '@/hooks/useWizardLink';
 import { ShareButton } from '@/components/layout/ShareButton';
 import { UndoRedoButtons } from '@/components/layout/UndoRedoButtons';
 import { HeaderButton } from '@/components/layout/HeaderButton';
 // W11: StatusBar retired — all its segments folded into AppPerfStrip.
-import { FPSCounter } from '@/components/layout/FPSCounter';
-import { SettingsModal } from '@/components/layout/SettingsModal';
+import { SaveDialog } from '@/components/simple/SaveDialog';
+import { preloadSections } from '@/components/layout/lazySections';
 import { KeyboardShortcutsModal } from '@/components/layout/KeyboardShortcutsModal';
-import { SaberWizard } from '@/components/onboarding/SaberWizard';
+import { useOpened } from '@/components/shared/lazyPart';
+import { BladeScene3D, EffectComparisonPanel, SaberWizard, SettingsModal } from '@/components/shared/lazyParts';
 import { VisualizationStack } from '@/components/editor/VisualizationStack';
 import { PixelDebugOverlay } from '@/components/editor/PixelDebugOverlay';
 import { CanvasLayout } from '@/components/editor/CanvasLayout';
-import { BladeScene3D } from '@/components/editor/blade3d';
 // Left-rail overhaul (v0.14.0 PR 2): DesignPanel / AudioPanel / OutputPanel
 // no longer mounted here — Sidebar + MainContent route to them via
 // `components/layout/MainContent.tsx`. DesignPanel.tsx is still alive
 // for the mobile/tablet shells (AppShell) and gets removed in PR 5.
-import { EffectComparisonPanel } from '@/components/editor/EffectComparisonPanel';
-import { SaberProfileSwitcher } from '@/components/editor/SaberProfileSwitcher';
 // W10 (2026-04-22): desktop retired the 4-column TabColumnContent
 // layout. DesignPanel owns everything now via ReorderableSections.
 import { FullscreenPreview, FullscreenButton } from '@/components/editor/FullscreenPreview';
+import { HiltMode } from '@/components/hilt/HiltMode';
 import { DataTicker } from '@/components/hud/DataTicker';
+import { EditorLevelSwitch } from '@/components/shared/EditorLevelSwitch';
+import { useTickerStore } from '@/stores/tickerStore';
 import { CornerBrackets } from '@/components/hud/CornerBrackets';
 import { CanvasSkeleton } from '@/components/shared/Skeleton';
 import { CommandPalette } from '@/components/shared/CommandPalette';
 import { DeliveryRail } from '@/components/layout/DeliveryRail';
-import { ShiftLightRail } from '@/components/layout/ShiftLightRail';
 import { AppPerfStrip } from '@/components/layout/AppPerfStrip';
 import { RightRail } from '@/components/layout/RightRail';
 import { Inspector } from '@/components/editor/Inspector';
@@ -58,7 +57,9 @@ import { REGION_LIMITS } from '@/stores/uiStore';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { MainContent } from '@/components/layout/MainContent';
 import { useCommandPalette, useRegisterCommands } from '@/hooks/useCommandPalette';
+import { sectionCommands } from '@/lib/sectionCommands';
 import { useCommandStore, type Command } from '@/stores/commandStore';
+import { withBasePath } from '@/lib/basePath';
 import { CANVAS_THEMES } from '@/lib/canvasThemes';
 import { EXTENDED_LOCATION_THEMES, EXTENDED_FACTION_THEMES } from '@/lib/extendedThemes';
 import { useMetaKey } from '@/lib/platform';
@@ -178,7 +179,6 @@ export function WorkbenchLayout() {
   useAurebesh();
   usePauseSystem();
   usePresetListSync();
-  useHistoryTracking();
   // Hardware Preview (the "HW" toggle) is resolved inside useBladeEngine
   // together with the board-driven render mode — see lib/engineRenderMode.
 
@@ -252,7 +252,6 @@ export function WorkbenchLayout() {
   // AddToQueueButton), Surprise Me (delegates to the standalone
   // useSurpriseMe hook, which is what the Inspector + Gallery cards
   // already call).
-  const savePreset = useUserPresetStore((s) => s.savePreset);
   const { surprise: surpriseMe } = useSurpriseMe();
 
   // Build the HUD ticker content by interleaving the static lore pool
@@ -265,10 +264,7 @@ export function WorkbenchLayout() {
   // Pattern: every 4th slot gets a live entry, then trailing live
   // entries flush at the end. Result: live data is spread through the
   // loop rather than clumped in one spot.
-  // Phase 1.5r: view-controls JSX shared between CanvasLayout's
-  // BLADE PREVIEW PanelHeader (primary) and the absolute fallback
-  // overlay (for 3D / StateGrid modes where CanvasLayout isn't
-  // mounted). Memoised on the state each button reads.
+  // View controls for CanvasLayout's BLADE PREVIEW header.
   const viewControlsNode = useMemo(
     () => (
       <>
@@ -280,7 +276,7 @@ export function WorkbenchLayout() {
                 ? 'bg-accent-dim text-accent border-r border-accent-border/40'
                 : 'bg-transparent text-text-muted hover:text-text-secondary border-r border-border-subtle'
             }`}
-            title="Single blade preview"
+            title="One blade"
             aria-pressed={!showStateGrid}
           >
             Single
@@ -292,10 +288,10 @@ export function WorkbenchLayout() {
                 ? 'bg-accent-dim text-accent'
                 : 'bg-transparent text-text-muted hover:text-text-secondary'
             }`}
-            title={`All 9 blade states · ${kbdFor('5')}`}
+            title={`The blade in all its states at once: off, lighting up, hit and so on. Key: ${kbdFor('5')}`}
             aria-pressed={showStateGrid}
           >
-            All States
+            All states
           </button>
         </div>
         {/* Phase 2A: 2D/3D blade view toggle */}
@@ -307,24 +303,27 @@ export function WorkbenchLayout() {
                 ? 'bg-accent-dim text-accent border-r border-accent-border/40'
                 : 'bg-transparent text-text-muted hover:text-text-secondary border-r border-border-subtle'
             }`}
-            title="2D blade preview (canvas)"
+            title="The blade from the side"
             aria-pressed={!bladeView3D}
           >
             2D
           </button>
           <button
             onClick={() => !bladeView3D && toggleBladeView3D()}
+            onPointerEnter={BladeScene3D.preload}
+            onFocus={BladeScene3D.preload}
             className={`px-2 py-0.5 text-ui-xs font-medium font-mono uppercase tracking-[0.08em] transition-colors ${
               bladeView3D
                 ? 'bg-accent-dim text-accent'
                 : 'bg-transparent text-text-muted hover:text-text-secondary'
             }`}
-            title="3D blade preview (Three.js)"
+            title="The whole saber in 3D. Drag to turn it, click the blade to hit it there."
             aria-pressed={bladeView3D}
           >
             3D
           </button>
         </div>
+        <BladeLookSwitch />
         {/* Hardware Preview toggle — generates ProffieOS code from current
             config and feeds it through template-eval for pixel-accurate
             rendering. Lets users verify visualizer matches real hardware. */}
@@ -335,10 +334,10 @@ export function WorkbenchLayout() {
               ? 'bg-accent-dim text-accent border-accent-border/40'
               : 'bg-transparent text-text-muted hover:text-text-secondary border-border-subtle'
           }`}
-          title="Hardware Preview — render using real ProffieOS template evaluation"
+          title="On: the preview runs the code your saber gets. Only some older ignitions look richer here than on the saber; their page says which. Off: a simpler drawing that can differ from the saber."
           aria-pressed={hardwarePreview}
         >
-          HW
+          As on saber
         </button>
         <FullscreenButton className="w-5 h-5" />
       </>
@@ -346,6 +345,7 @@ export function WorkbenchLayout() {
     [showStateGrid, toggleStateGrid, bladeView3D, toggleBladeView3D, hardwarePreview, toggleHardwarePreview, kbdFor],
   );
 
+  const showTicker = useTickerStore((s) => s.on);
   const tickerMessages = useMemo(() => {
     const live = [
       `SECTION · ${activeSection.toUpperCase()}`,
@@ -385,8 +385,8 @@ export function WorkbenchLayout() {
   }, [toggle, audio]);
 
   const triggerEffectWithAudio = useCallback(
-    (type: string) => {
-      triggerEffect(type);
+    (type: string, params?: { strength?: number }) => {
+      triggerEffect(type, params);
       const audioMap: Record<string, () => void> = {
         clash: audio.playClash,
         blast: audio.playBlast,
@@ -402,7 +402,7 @@ export function WorkbenchLayout() {
     [triggerEffect, audio],
   );
 
-  // Shared effect-command dispatcher used by every palette AUDITION row
+  // Shared effect-command dispatcher used by every palette effect row
   // and the action-bar chips. For sustained effects (Lockup, Drag,
   // Melt, Lightning, Force) it toggles — re-triggering from any source
   // while the effect is held releases it. For one-shots (Clash, Blast,
@@ -446,12 +446,14 @@ export function WorkbenchLayout() {
   // The landing page's "Launch Wizard" CTA links to /editor?wizard=1
   // expecting this to fire.
   useWizardLink(() => setShowWizard(true));
+  const wizardOpened = useOpened(showWizard);
+  const settingsOpened = useOpened(showSettings);
+  // Later clicks in the sidebar then open their section at once.
+  useEffect(() => whenIdle(preloadSections), []);
   // ── AnalysisRail expand slot (post-OV11 density pass) ──
   // State lives in `uiStore.expandedAnalysisLayerId`. The rail's ↗
   // button routes through the setter; CanvasLayout's ExpandedAnalysisSlot
-  // reads the id directly. Default is `rgb-luma` so the blade /
-  // pixel-strip / waveform stack mirrors the pre-overhaul shape on
-  // first load.
+  // reads the id directly. Closed at first, so the blade has the room.
   const expandedLayerId = useUIStore((s) => s.expandedAnalysisLayerId);
   const setExpandedLayerId = useUIStore((s) => s.setExpandedAnalysisLayerId);
 
@@ -468,7 +470,7 @@ export function WorkbenchLayout() {
     [toggleWithAudio, triggerEffectWithAudio, releaseEffect, openShortcutsHelp, engineRef, router],
   );
   useKeyboardShortcuts(handlers);
-  useTimelinePlayback(toggleWithAudio, triggerEffectWithAudio);
+  useTimelinePlayback(toggleWithAudio, triggerEffectWithAudio, releaseEffect);
 
   // ── ⌘K command palette ──
   // Arm the global ⌘K listener. Registration below supplies the initial
@@ -476,19 +478,9 @@ export function WorkbenchLayout() {
   useCommandPalette();
 
   // EDIT-group palette helpers. Each wraps a side-effecting action with
-  // a UI sound + the same toast / prompt UX the action-bar buttons use.
-  const handleSavePreset = useCallback(() => {
-    const current = useBladeStore.getState().config;
-    const defaultName =
-      (current as Record<string, unknown>).name
-        ? String((current as Record<string, unknown>).name)
-        : `My Preset ${new Date().toLocaleTimeString()}`;
-    const name = window.prompt('Name your preset:', defaultName);
-    if (!name || name.trim().length === 0) return;
-    savePreset(name.trim(), { ...current }, {
-      onSaved: () => toast.success(`Saved "${name.trim()}"`),
-    });
-  }, [savePreset]);
+  // a UI sound + the same toast / save panel the action-bar buttons use.
+  const [savingPreset, setSavingPreset] = useState(false);
+  const handleSavePreset = useCallback(() => setSavingPreset(true), []);
 
   const handleAddToQueue = useCallback(() => {
     const current = useBladeStore.getState().config;
@@ -502,7 +494,7 @@ export function WorkbenchLayout() {
   }, [surpriseMe]);
 
   const commands = useMemo<Command[]>(() => {
-    const goToSection = (section: SectionId) => () => {
+    const goToSection = (section: SectionId) => {
       playUISound('tab-switch');
       router.push('/editor');
       setActiveSection(section);
@@ -516,122 +508,28 @@ export function WorkbenchLayout() {
         id: 'nav:gallery',
         group: 'NAVIGATE',
         title: 'Go to Gallery',
+        subtitle: 'Ready-made blades to start from',
         kbd: kbdFor('1'),
         icon: '⚒',
         run: () => router.push('/gallery'),
       },
-      {
-        id: 'nav:blade-style',
-        group: 'NAVIGATE',
-        title: 'Go to Blade Style',
-        kbd: kbdFor('2'),
-        icon: '⚒',
-        run: goToSection('blade-style'),
-      },
-      {
-        id: 'nav:color',
-        group: 'NAVIGATE',
-        title: 'Go to Color',
-        icon: '⚒',
-        run: goToSection('color'),
-      },
-      {
-        id: 'nav:ignition-retraction',
-        group: 'NAVIGATE',
-        title: 'Go to Ignition & Retraction',
-        icon: '⚒',
-        run: goToSection('ignition-retraction'),
-      },
-      {
-        id: 'nav:combat-effects',
-        group: 'NAVIGATE',
-        title: 'Go to Combat Effects',
-        icon: '⚒',
-        run: goToSection('combat-effects'),
-      },
-      {
-        id: 'nav:layer-compositor',
-        group: 'NAVIGATE',
-        title: 'Go to Layers',
-        icon: '⚒',
-        run: goToSection('layer-compositor'),
-      },
-      {
-        id: 'nav:routing',
-        group: 'NAVIGATE',
-        title: 'Go to Routing',
-        icon: '⚒',
-        run: goToSection('routing'),
-      },
-      {
-        id: 'nav:motion-simulation',
-        group: 'NAVIGATE',
-        title: 'Go to Motion Simulation',
-        icon: '⚒',
-        run: goToSection('motion-simulation'),
-      },
-      {
-        id: 'nav:gesture-controls',
-        group: 'NAVIGATE',
-        title: 'Go to Gesture Controls',
-        icon: '⚒',
-        run: goToSection('gesture-controls'),
-      },
-      {
-        id: 'nav:my-saber',
-        group: 'NAVIGATE',
-        title: 'Go to My Saber',
-        subtitle: 'Saber profile manager',
-        icon: '⚒',
-        run: goToSection('my-saber'),
-      },
-      {
-        id: 'nav:hardware',
-        group: 'NAVIGATE',
-        title: 'Go to Hardware',
-        icon: '⚒',
-        run: goToSection('hardware'),
-      },
-      {
-        id: 'nav:my-crystal',
-        group: 'NAVIGATE',
-        title: 'Go to My Crystal',
-        subtitle: 'Saber Card / Kyber Crystal export',
-        icon: '⚒',
-        run: goToSection('my-crystal'),
-      },
-      {
-        id: 'nav:audio',
-        group: 'NAVIGATE',
-        title: 'Go to Audio',
-        kbd: kbdFor('3'),
-        icon: '⚒',
-        run: goToSection('audio'),
-      },
-      {
-        id: 'nav:output',
-        group: 'NAVIGATE',
-        title: 'Go to Output',
-        kbd: kbdFor('4'),
-        icon: '⚒',
-        run: goToSection('output'),
-      },
+      ...sectionCommands(goToSection, kbdFor),
       // ── EDIT — current-config side-effects (save, queue, randomize) ──
       // These actions read the live bladeStore inside their `run` so the
       // palette doesn't need to re-render on every parameter tweak.
       {
         id: 'edit:save-preset',
         group: 'EDIT',
-        title: 'Save current as preset',
-        subtitle: 'Snapshot current design into My Presets',
+        title: 'Save this design',
+        subtitle: 'Keep it in this browser, under My Presets',
         icon: '⭐',
         run: handleSavePreset,
       },
       {
         id: 'edit:add-to-queue',
         group: 'EDIT',
-        title: 'Add to queue',
-        subtitle: 'Add current design to active saber profile card queue',
+        title: 'Add this design to my saber',
+        subtitle: 'Add it to the list of presets for your saber',
         icon: '📌',
         run: handleAddToQueue,
       },
@@ -639,7 +537,7 @@ export function WorkbenchLayout() {
         id: 'edit:surprise-me',
         group: 'EDIT',
         title: 'Surprise me',
-        subtitle: 'Randomize the current blade design',
+        subtitle: 'A new blade by chance. Undo brings yours back',
         icon: '✨',
         run: handleSurpriseMe,
       },
@@ -649,8 +547,8 @@ export function WorkbenchLayout() {
       {
         id: 'toggle:pause',
         group: 'TOGGLE',
-        title: 'Toggle pause',
-        subtitle: 'Freeze blade engine + animations',
+        title: 'Pause or go on',
+        subtitle: 'Freeze the picture of the blade',
         kbd: 'Esc',
         icon: '⏸',
         run: () => togglePause('full'),
@@ -658,211 +556,108 @@ export function WorkbenchLayout() {
       {
         id: 'toggle:reduce-bloom',
         group: 'TOGGLE',
-        title: reduceBloom ? 'Disable Reduce Bloom' : 'Enable Reduce Bloom',
-        subtitle: 'Tone down blade glow + bloom intensity',
+        title: reduceBloom ? 'Full glow' : 'Less glow',
+        subtitle: 'How strongly the blade shines on screen',
         icon: '·',
         run: () => setReduceBloom(!reduceBloom),
       },
       {
         id: 'toggle:reduce-motion',
         group: 'TOGGLE',
-        title: reducedMotion ? 'Disable Reduced Motion' : 'Enable Reduced Motion',
-        subtitle: 'Honour OS reduced-motion preference',
+        title: reducedMotion ? 'All motion on screen' : 'Less motion on screen',
+        subtitle: 'Fewer moving things in the app',
         icon: '·',
         run: () => setReducedMotion(!reducedMotion),
       },
-      // ── AUDITION ──────────────────────────────────────────────────
+      // ── EFFECTS ──────────────────────────────────────────────────
       {
         id: 'audition:ignite',
-        group: 'AUDITION',
-        title: 'Ignite / Retract blade',
-        subtitle: 'Toggle blade on/off',
+        group: 'EFFECTS',
+        title: 'Turn the blade on or off',
         kbd: 'Space',
         icon: '▶',
         run: toggleWithAudio,
       },
       {
         id: 'audition:clash',
-        group: 'AUDITION',
-        title: 'Trigger Clash',
+        group: 'EFFECTS',
+        title: 'Clash',
         kbd: 'C',
         icon: '▶',
         run: () => handleEffectCommand('clash'),
       },
       {
         id: 'audition:blast',
-        group: 'AUDITION',
-        title: 'Trigger Blast',
+        group: 'EFFECTS',
+        title: 'Blast',
         kbd: 'B',
         icon: '▶',
         run: () => handleEffectCommand('blast'),
       },
       {
         id: 'audition:lockup',
-        group: 'AUDITION',
-        title: 'Hold Lockup',
+        group: 'EFFECTS',
+        title: 'Lockup',
         kbd: 'L',
         icon: '▶',
         run: () => handleEffectCommand('lockup'),
       },
       {
         id: 'audition:stab',
-        group: 'AUDITION',
-        title: 'Trigger Stab',
+        group: 'EFFECTS',
+        title: 'Stab',
         kbd: 'S',
         icon: '▶',
         run: () => handleEffectCommand('stab'),
       },
-      // W4b — 17 effects pruned from the visible action bar and exposed
-      // here in the AUDITION palette group. The `kbd` strings mirror
-      // EFFECT_SHORTCUTS_BY_CODE in `lib/keyboardShortcuts.ts` exactly;
-      // effects without a single-letter hotkey (scatter/ripple/freeze/
-      // overcharge/invert) intentionally omit the `kbd` field.
+      // The rest of the effects the saber has. The `kbd` strings mirror
+      // EFFECT_SHORTCUTS_BY_CODE in `lib/keyboardShortcuts.ts`.
       {
         id: 'audition:lightning',
-        group: 'AUDITION',
-        title: 'Hold Lightning',
+        group: 'EFFECTS',
+        title: 'Lightning',
         kbd: 'N',
         icon: '▶',
         run: () => handleEffectCommand('lightning'),
       },
       {
         id: 'audition:drag',
-        group: 'AUDITION',
-        title: 'Hold Drag',
+        group: 'EFFECTS',
+        title: 'Drag',
         kbd: 'D',
         icon: '▶',
         run: () => handleEffectCommand('drag'),
       },
       {
         id: 'audition:melt',
-        group: 'AUDITION',
-        title: 'Hold Melt',
+        group: 'EFFECTS',
+        title: 'Melt',
         kbd: 'M',
         icon: '▶',
         run: () => handleEffectCommand('melt'),
       },
       {
         id: 'audition:force',
-        group: 'AUDITION',
-        title: 'Trigger Force',
+        group: 'EFFECTS',
+        title: 'Force',
         kbd: 'F',
         icon: '▶',
         run: () => handleEffectCommand('force'),
-      },
-      {
-        id: 'audition:shockwave',
-        group: 'AUDITION',
-        title: 'Trigger Shockwave',
-        kbd: 'W',
-        icon: '▶',
-        run: () => handleEffectCommand('shockwave'),
-      },
-      {
-        id: 'audition:scatter',
-        group: 'AUDITION',
-        title: 'Trigger Scatter',
-        icon: '▶',
-        run: () => handleEffectCommand('scatter'),
-      },
-      {
-        id: 'audition:fragment',
-        group: 'AUDITION',
-        title: 'Trigger Fragment',
-        kbd: 'R',
-        icon: '▶',
-        run: () => handleEffectCommand('fragment'),
-      },
-      {
-        id: 'audition:ripple',
-        group: 'AUDITION',
-        title: 'Trigger Ripple',
-        icon: '▶',
-        run: () => handleEffectCommand('ripple'),
-      },
-      {
-        id: 'audition:freeze',
-        group: 'AUDITION',
-        title: 'Trigger Freeze',
-        icon: '▶',
-        run: () => handleEffectCommand('freeze'),
-      },
-      {
-        id: 'audition:overcharge',
-        group: 'AUDITION',
-        title: 'Trigger Overcharge',
-        icon: '▶',
-        run: () => handleEffectCommand('overcharge'),
-      },
-      {
-        id: 'audition:bifurcate',
-        group: 'AUDITION',
-        title: 'Trigger Bifurcate',
-        kbd: 'V',
-        icon: '▶',
-        run: () => handleEffectCommand('bifurcate'),
-      },
-      {
-        id: 'audition:invert',
-        group: 'AUDITION',
-        title: 'Trigger Invert',
-        icon: '▶',
-        run: () => handleEffectCommand('invert'),
-      },
-      {
-        id: 'audition:ghostEcho',
-        group: 'AUDITION',
-        title: 'Trigger Ghost Echo',
-        kbd: 'G',
-        icon: '▶',
-        run: () => handleEffectCommand('ghostEcho'),
-      },
-      {
-        id: 'audition:splinter',
-        group: 'AUDITION',
-        title: 'Trigger Splinter',
-        kbd: 'P',
-        icon: '▶',
-        run: () => handleEffectCommand('splinter'),
-      },
-      {
-        id: 'audition:coronary',
-        group: 'AUDITION',
-        title: 'Trigger Coronary',
-        kbd: 'E',
-        icon: '▶',
-        run: () => handleEffectCommand('coronary'),
-      },
-      {
-        id: 'audition:glitchMatrix',
-        group: 'AUDITION',
-        title: 'Trigger Glitch Matrix',
-        kbd: 'X',
-        icon: '▶',
-        run: () => handleEffectCommand('glitchMatrix'),
-      },
-      {
-        id: 'audition:siphon',
-        group: 'AUDITION',
-        title: 'Trigger Siphon',
-        kbd: 'H',
-        icon: '▶',
-        run: () => handleEffectCommand('siphon'),
       },
       // ── VIEW ──────────────────────────────────────────────────────
       {
         id: 'view:toggle-fx-compare',
         group: 'VIEW',
-        title: 'Toggle FX Comparison strips',
-        subtitle: 'Show or hide the reference comparison row',
+        title: 'Effects side by side',
+        subtitle: 'Show or hide a strip for every effect of this design',
         icon: '·',
         run: toggleEffectComparison,
       },
       {
         id: 'view:mute-audio',
         group: 'VIEW',
-        title: 'Toggle audio mute',
-        subtitle: 'Silence font audio + UI sounds',
+        title: 'Sound on or off',
+        subtitle: 'The saber and the buttons',
         icon: '·',
         run: toggleSoundMute,
       },
@@ -876,17 +671,25 @@ export function WorkbenchLayout() {
       {
         id: 'view:help',
         group: 'VIEW',
-        title: 'Keyboard shortcuts help',
+        title: 'Keyboard shortcuts',
         kbd: '?',
         icon: '·',
         run: openShortcutsHelp,
+      },
+      {
+        id: 'view:docs',
+        group: 'VIEW',
+        title: 'Guides and reference',
+        subtitle: 'Opens in a new tab',
+        icon: '·',
+        run: () => window.open(withBasePath('/docs'), '_blank', 'noopener'),
       },
       // ── WIZARD ────────────────────────────────────────────────────
       {
         id: 'wizard:open',
         group: 'WIZARD',
         title: 'Open Saber Wizard',
-        subtitle: '3-step guided preset — archetype / colour / vibe',
+        subtitle: 'Four steps: saber, character, color, feel',
         icon: '✦',
         run: () => setShowWizard(true),
       },
@@ -962,14 +765,15 @@ export function WorkbenchLayout() {
     useBladeStore.getState().setIsOn(false);
     const timer = setTimeout(() => {
       autoIgnitedRef.current = true;
-      toggleWithAudio();
+      // Someone quicker than this has lit it already.
+      if (!useBladeStore.getState().isOn) toggleWithAudio();
     }, 500);
     return () => clearTimeout(timer);
   }, [engineReady, toggleWithAudio]);
 
   // ─── Render ───
   return (
-    <div className="h-screen flex flex-col bg-bg-deep text-text-primary font-mono overflow-hidden">
+    <div className="h-screen flex flex-col bg-bg-deep text-text-primary font-sans overflow-hidden">
       {/* ════════════════════════════════════════════════════
        * 1. HEADER BAR
        * ════════════════════════════════════════════════════ */}
@@ -992,8 +796,6 @@ export function WorkbenchLayout() {
               `setActiveSection`. */}
 
           <UndoRedoButtons />
-
-          <SaberProfileSwitcher />
         </div>
 
         {/* Right cluster: FPS, controls, ignite.
@@ -1001,8 +803,6 @@ export function WorkbenchLayout() {
             (its keybinding + toggle logic remain wired below). */}
         <div className="flex items-center gap-2">
           <ShareButton />
-
-          <FPSCounter />
 
           {/* PauseButton removed from header (W4 2026-04-22) — it now
               lives in the action bar alongside Ignite/Retract so the
@@ -1013,7 +813,7 @@ export function WorkbenchLayout() {
             onClick={toggleSoundMute}
             variant={audio.muted ? 'default' : 'accent'}
             className={audio.muted ? undefined : 'bg-accent-dim/30'}
-            title={audio.muted ? 'Unmute all audio (font sounds + UI sounds)' : 'Mute all audio'}
+            title={audio.muted ? 'Turn on the sounds of the saber and the buttons' : 'Turn off all sounds'}
           >
             {audio.muted ? 'Sound OFF' : 'Sound ON'}
           </HeaderButton>
@@ -1022,6 +822,7 @@ export function WorkbenchLayout() {
           <Link
             href="/docs"
             target="_blank"
+            title="Guides, and what every setting does. Opens in a new tab."
             className="inline-flex items-center justify-center h-7 px-2 rounded-interactive text-ui-xs font-medium border border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light transition-colors select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-secondary hidden desktop:inline-flex"
           >
             Docs
@@ -1033,16 +834,16 @@ export function WorkbenchLayout() {
           <HeaderButton
             onClick={() => useCommandStore.getState().open()}
             className="hidden desktop:inline-flex gap-1.5 font-mono bg-bg-deep/40 tracking-wider"
-            title={`Open command palette (${kbdFor('K')})`}
+            title={`Type a few letters to find any page, effect or theme. Key: ${kbdFor('K')}`}
             aria-label="Open command palette"
           >
-            Command <kbd className="font-mono text-text-muted/80">{kbdFor('K')}</kbd>
+            Command <kbd className="font-mono text-text-muted">{kbdFor('K')}</kbd>
           </HeaderButton>
 
           <HeaderButton
             onClick={() => setShowWizard(true)}
             variant="accent"
-            title="Launch the guided Saber Wizard — 4 steps to a complete preset"
+            title="A new blade in four steps: your saber, kind, color and mood"
             aria-label="Open Saber Wizard"
             style={{
               // Subtle crystal-colour glow on hover — the var is set by
@@ -1073,6 +874,8 @@ export function WorkbenchLayout() {
           >
             ⚙
           </HeaderButton>
+
+          <EditorLevelSwitch />
         </div>
       </header>
 
@@ -1089,7 +892,7 @@ export function WorkbenchLayout() {
        * pre-existing vertical arrangement (section 2 blade + section
        * 2b analysis stack below) to a horizontal flex row:
        *
-       *   [AnalysisRail]  [VisualizationToolbar]  [Blade canvas]
+       *   [AnalysisRail]  [Blade canvas]
        *     ^ line-graph                           ^ pixel-shaped
        *       layers                                 layers + pixel strip +
        *                                              RGB graphs stay with
@@ -1111,7 +914,7 @@ export function WorkbenchLayout() {
         className="shrink-0 bg-bg-primary flex overflow-hidden"
         style={{ height: section2Height }}
         role="region"
-        aria-label="Blade visualization"
+        aria-label="Your blade"
       >
         {/* W2 swap (2026-04-22): LEFT is now the Inspector, RIGHT is
             the AnalysisRail. The inspector is the heavier edit surface
@@ -1161,35 +964,6 @@ export function WorkbenchLayout() {
           <div className="h-full relative">
             {!engineReady ? (
               <CanvasSkeleton className="h-full" />
-            ) : bladeView3D ? (
-              <BladeScene3D
-                engineRef={engineRef}
-                className="h-full"
-                // Phase 2C — engine.triggerEffect is fired inside SceneDriver
-                // with a precise blade-position. These callbacks only play
-                // the audio side-effect + emit an effect-log entry, so we
-                // call the bare audio helper instead of triggerEffectWithAudio
-                // (which would double-trigger the engine effect).
-                onBladeClick={(_ledIndex, _position) => {
-                  audio.playClash();
-                  useBladeStore.getState().addEffectLog(
-                    `${new Date().toLocaleTimeString()}: CLASH`,
-                  );
-                }}
-                onBladeHold={(_ledIndex, _position) => {
-                  audio.playLockup();
-                  useBladeStore.getState().addEffectLog(
-                    `${new Date().toLocaleTimeString()}: LOCKUP`,
-                  );
-                }}
-                onDragRetract={() => {
-                  audio.playRetraction();
-                  useBladeStore.getState().setIsOn(false);
-                  useBladeStore.getState().addEffectLog(
-                    `${new Date().toLocaleTimeString()}: RETRACTION (drag)`,
-                  );
-                }}
-              />
             ) : (
               <CanvasLayout
                 engineRef={engineRef}
@@ -1199,6 +973,36 @@ export function WorkbenchLayout() {
                 onTriggerEffect={triggerEffectWithAudio}
                 onReleaseEffect={releaseEffect}
                 viewControls={viewControlsNode}
+                bladeView={bladeView3D ? (
+                  <BladeScene3D
+                    engineRef={engineRef}
+                    className="h-full"
+                    // Phase 2C — engine.triggerEffect is fired inside SceneDriver
+                    // with a precise blade-position. These callbacks only play
+                    // the audio side-effect + emit an effect-log entry, so we
+                    // call the bare audio helper instead of triggerEffectWithAudio
+                    // (which would double-trigger the engine effect).
+                    onBladeClick={(_ledIndex, _position) => {
+                      audio.playClash();
+                      useBladeStore.getState().addEffectLog(
+                        `${new Date().toLocaleTimeString()}: CLASH`,
+                      );
+                    }}
+                    onBladeHold={(_ledIndex, _position) => {
+                      audio.playLockup();
+                      useBladeStore.getState().addEffectLog(
+                        `${new Date().toLocaleTimeString()}: LOCKUP`,
+                      );
+                    }}
+                    onDragRetract={() => {
+                      audio.playRetraction();
+                      useBladeStore.getState().setIsOn(false);
+                      useBladeStore.getState().addEffectLog(
+                        `${new Date().toLocaleTimeString()}: RETRACTION (drag)`,
+                      );
+                    }}
+                  />
+                ) : undefined}
               />
             )}
             {/* Pixel debug overlay — CanvasLayout (2D) is the only mode now,
@@ -1287,7 +1091,7 @@ export function WorkbenchLayout() {
       <div
         className="shrink-0 overflow-y-auto max-h-[200px] border-b border-border-subtle bg-bg-primary"
         role="region"
-        aria-label="Pixel-aligned visualization layers"
+        aria-label="Graphs below the blade"
       >
         <VisualizationStack
           pixelData={pixelBufRef.current}
@@ -1344,8 +1148,7 @@ export function WorkbenchLayout() {
 
       {/* PerformanceBar removed in left-rail overhaul (v0.14.0 PR 2).
           The Inspector's TUNE tab + the new sidebar cover the live-tune
-          surfaces it used to expose. ShiftLightRail still imports
-          `shiftLedColor` from the file; final deletion is PR 5 scope. */}
+          surfaces it used to expose. */}
 
       {/* ════════════════════════════════════════════════════
        * 5c. DELIVERY RAIL — persistent 50px bottom bar
@@ -1356,7 +1159,7 @@ export function WorkbenchLayout() {
        * wrappers around the existing CardWriter / FlashPanel panels
        * (see `CardWriterModal.tsx`, `FlashPanelModal.tsx`). STORAGE +
        * CONN are passive readouts; PROFILE is a dropdown sharing
-       * `SaberProfileSwitcher` with the header (variant='compact').
+       * `SaberProfileSwitcher` with the tablet header (variant='compact').
        *
        * Always visible — the rail's ship-now message is universal.
        * It sits between the bottom chrome and DataTicker
@@ -1364,18 +1167,6 @@ export function WorkbenchLayout() {
        * shape regardless of which tabs or chrome toggles are active.
        * ════════════════════════════════════════════════════ */}
       <DeliveryRail />
-
-      {/* ════════════════════════════════════════════════════
-       * 5d. SHIFT-LIGHT RAIL — W3 (2026-04-22) relocation
-       *
-       * The 32-LED green/amber/red segment bar that formerly sat at
-       * the top of the PerformanceBar now lives here, below the
-       * Delivery Rail and at half its original height (10px → 5px).
-       * Tracks live blade output RMS via the shared `useRmsLevel`
-       * hook. NOT an app-performance indicator — that's AppPerfStrip
-       * immediately below.
-       * ════════════════════════════════════════════════════ */}
-      <ShiftLightRail engineRef={engineRef} />
 
       {/* ════════════════════════════════════════════════════
        * 5e. APP PERF STRIP — W3 app-side FPS + GFX toggle
@@ -1386,7 +1177,7 @@ export function WorkbenchLayout() {
        * slowing things down. GFX choice feeds useAnimationFrame so
        * every RAF in the app honors the cap immediately.
        * ════════════════════════════════════════════════════ */}
-      <AppPerfStrip engineRef={engineRef} />
+      <AppPerfStrip />
 
       {/* ════════════════════════════════════════════════════
        * 6. HUD DATA TICKER — ambient bottom chrome
@@ -1398,32 +1189,36 @@ export function WorkbenchLayout() {
        * slower drift reads as "environmental" rather than "breaking
        * news." Pure decorative chrome; no interactive content.
        * ════════════════════════════════════════════════════ */}
-      <div
-        className="shrink-0 border-t border-border-subtle bg-bg-deep/60 overflow-hidden"
-        style={{ height: 18 }}
-        aria-hidden="true"
-      >
-        <DataTicker
-          data={tickerMessages}
-          speed={60}
-          className="h-full flex items-center pointer-events-none"
-        />
-      </div>
+      {showTicker && (
+        <div
+          className="shrink-0 border-t border-border-subtle bg-bg-deep/60 overflow-hidden"
+          style={{ height: 18 }}
+          aria-hidden="true"
+        >
+          <DataTicker
+            data={tickerMessages}
+            speed={60}
+            className="h-full flex items-center pointer-events-none"
+          />
+        </div>
+      )}
 
       {/* ════════════════════════════════════════════════════
        * FULLSCREEN PREVIEW — portal-style fixed overlay
        * ════════════════════════════════════════════════════ */}
       <FullscreenPreview engineRef={engineRef} onTriggerEffect={triggerEffectWithAudio} />
+      <HiltMode engineRef={engineRef} toggle={toggleWithAudio} trigger={triggerEffectWithAudio} release={releaseEffect} audio={audio} />
 
       {/* ════════════════════════════════════════════════════
        * SETTINGS MODAL
        * ════════════════════════════════════════════════════ */}
-      <SettingsModal isOpen={showSettings} onClose={() => setShowSettings(false)} />
+      {settingsOpened && <SettingsModal isOpen={showSettings} onClose={() => setShowSettings(false)} />}
       <KeyboardShortcutsModal
         isOpen={showShortcutsHelp}
         onClose={() => setShowShortcutsHelp(false)}
       />
-      <SaberWizard open={showWizard} onClose={() => setShowWizard(false)} />
+      {savingPreset && <SaveDialog onClose={() => setSavingPreset(false)} />}
+      {wizardOpened && <SaberWizard open={showWizard} onClose={() => setShowWizard(false)} />}
 
       {/* ════════════════════════════════════════════════════
        * ⌘K COMMAND PALETTE — portal-rendered, opens globally

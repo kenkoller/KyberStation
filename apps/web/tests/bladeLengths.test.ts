@@ -20,6 +20,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { BLADE_LENGTH_PRESETS } from '@kyberstation/engine';
+import { ALL_PROFILES } from '@kyberstation/hardware-profiles';
 import {
   BLADE_LENGTHS,
   BLADE_LENGTH_CAPTIONS,
@@ -27,6 +28,8 @@ import {
   canonicalLedCountForInches,
   inferBladeInches,
   bladeLengthLabel,
+  BLADE_LED_RANGES,
+  bladeLedNote,
 } from '@/lib/bladeLengths';
 
 describe('BLADE_LENGTH_PRESETS (canonical engine table)', () => {
@@ -219,5 +222,30 @@ describe('canonicalLedCountForInches (LED-override sentinel input)', () => {
 
   it('36" returns 144 (the WS2812B 1m strip community standard)', () => {
     expect(canonicalLedCountForInches(36)).toBe(144);
+  });
+});
+
+describe('what makers really build', () => {
+  it('has our own number inside every range', () => {
+    for (const { inches, ledCount } of BLADE_LENGTHS) {
+      const range = BLADE_LED_RANGES[inches];
+      if (!range) continue;
+      expect(ledCount).toBeGreaterThanOrEqual(range[0]);
+      expect(ledCount).toBeLessThanOrEqual(range[1]);
+    }
+  });
+
+  it('has the blades of the sabers we know inside a range', () => {
+    for (const profile of ALL_PROFILES) {
+      const leds = profile.blades[0]!.ledCount;
+      const range = BLADE_LED_RANGES[inferBladeInches(leds)]!;
+      expect(leds, profile.id).toBeGreaterThanOrEqual(range[0]);
+      expect(leds, profile.id).toBeLessThanOrEqual(range[1]);
+    }
+  });
+
+  it('explains a different number in a sentence', () => {
+    expect(bladeLedNote(36)).toBe('Makers differ: a 36" blade has 128 to 144 LEDs. If your saber\'s maker names a number, use that one.');
+    expect(bladeLedNote(28)).toContain('Makers differ.');
   });
 });

@@ -165,6 +165,14 @@ export const functionTemplates: Map<string, TemplateDefinition> = new Map([
     },
   ],
   [
+    'InvertF',
+    {
+      name: 'InvertF',
+      argTypes: ['FUNCTION'],
+      description: '32768 minus a function output',
+    },
+  ],
+  [
     'Ifon',
     {
       name: 'Ifon',
@@ -266,6 +274,14 @@ export const functionTemplates: Map<string, TemplateDefinition> = new Map([
       name: 'SwingSpeed',
       argTypes: ['INTEGER'],
       description: 'Returns swing speed with threshold parameter',
+    },
+  ],
+  [
+    'SwingSpeedX',
+    {
+      name: 'SwingSpeedX',
+      argTypes: ['FUNCTION'],
+      description: 'Returns swing speed with a threshold that can move',
     },
   ],
   [
@@ -402,6 +418,22 @@ export const functionTemplates: Map<string, TemplateDefinition> = new Map([
       name: 'RetractionTime',
       argTypes: ['INTEGER'],
       description: 'Retraction timing function (default duration in ms)',
+    },
+  ],
+  [
+    'BendTimePowX',
+    {
+      name: 'BendTimePowX',
+      argTypes: ['FUNCTION', 'FUNCTION'],
+      description: 'Power time-bending function: a transition that starts slow and speeds up',
+    },
+  ],
+  [
+    'ReverseTimeX',
+    {
+      name: 'ReverseTimeX',
+      argTypes: ['FUNCTION'],
+      description: 'Runs a transition backwards',
     },
   ],
   [

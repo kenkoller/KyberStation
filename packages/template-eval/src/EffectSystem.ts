@@ -6,7 +6,8 @@ import type { EffectEvent, EffectType, EffectSystem as IEffectSystem, LockupType
 export class EffectManager implements IEffectSystem {
   private effects: Map<EffectType, EffectEvent[]> = new Map();
   private _lockupType: LockupType = 'LOCKUP_NONE';
-  private _clashImpact = 0;
+  /** 8 g is a firm tap. */
+  clashStrength = 8;
   private nextWavnum = 0;
 
   get lockupType(): LockupType {
@@ -15,14 +16,6 @@ export class EffectManager implements IEffectSystem {
 
   set lockupType(value: LockupType) {
     this._lockupType = value;
-  }
-
-  get clashImpact(): number {
-    return this._clashImpact;
-  }
-
-  set clashImpact(value: number) {
-    this._clashImpact = value;
   }
 
   triggerEffect(type: EffectType, location?: number): void {
@@ -49,12 +42,13 @@ export class EffectManager implements IEffectSystem {
   /**
    * Trigger an effect with a specific timestamp.
    */
-  triggerEffectAt(type: EffectType, timeMs: number, location?: number): void {
+  triggerEffectAt(type: EffectType, timeMs: number, location?: number, soundMs?: number): void {
     const event: EffectEvent = {
       type,
       location: location ?? Math.floor(Math.random() * 32768),
       startTimeMs: timeMs,
       wavnum: this.nextWavnum++,
+      soundMs,
     };
 
     let list = this.effects.get(type);
@@ -91,6 +85,6 @@ export class EffectManager implements IEffectSystem {
   clear(): void {
     this.effects.clear();
     this._lockupType = 'LOCKUP_NONE';
-    this._clashImpact = 0;
+    this.clashStrength = 8;
   }
 }

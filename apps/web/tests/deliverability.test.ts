@@ -12,6 +12,7 @@ import {
   getBundleDeliverability,
   getRuntimeFidelityBadge,
   humanizeKnob,
+  knobsInUse,
 } from '@/lib/deliverability';
 import { generateStyleCode } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
@@ -95,12 +96,12 @@ describe('getDeliverability — proffie_runtime (Phase A)', () => {
     const report = getDeliverability(c, 'proffie_runtime');
     expect(report.summary).toContain('base color');
     expect(report.summary).toContain('ignition timing');
-    expect(report.summary).toContain('NOT transfer');
+    expect(report.summary).toContain('will not reach the saber');
   });
 
   it('summary is neutral when nothing customized', () => {
     const report = getDeliverability(defaultConfig(), 'proffie_runtime');
-    expect(report.summary).toMatch(/not customized any of the dropped knobs/i);
+    expect(report.summary).toMatch(/Nothing you changed is left out/);
   });
 
   it('reason text names the custom-styles option (in plain language) as the lift path for color knobs', () => {
@@ -159,12 +160,12 @@ describe('getDeliverability — proffie_runtime Phase C (advanced verb)', () => 
     expect(style?.capability).toBe('deliverable');
   });
 
-  it('rationale mentions DISABLE_BASIC_PARSER_STYLES caveat for color knobs', () => {
+  it('says some shops turn the needed styles off', () => {
     const report = getDeliverability(defaultConfig(), 'proffie_runtime', {
       runtimeUseAdvancedVerb: true,
     });
     const baseColor = report.knobs.find((k) => k.knob === 'baseColor');
-    expect(baseColor?.reason).toMatch(/DISABLE_BASIC_PARSER_STYLES/);
+    expect(baseColor?.reason).toMatch(/Some shops turn these styles off/);
   });
 
   it('Phase A behavior preserved when runtimeUseAdvancedVerb=false', () => {
@@ -200,14 +201,14 @@ describe('getDeliverability — cfx + golden_harvest (design-reference)', () => 
     }
   });
 
-  it('summary says KyberStation cannot write flashable firmware', () => {
+  it('summary says these are notes the saber cannot read', () => {
     const report = getDeliverability(defaultConfig(), 'cfx');
-    expect(report.summary).toMatch(/cannot write flashable firmware/i);
+    expect(report.summary).toMatch(/notes, not files your saber can read/);
   });
 });
 
 describe('getDeliverability — proffie (compile+flash)', () => {
-  it('overall is "partial" because style + modulation are partial', () => {
+  it('overall is "partial" because the style is', () => {
     const report = getDeliverability(defaultConfig(), 'proffie');
     expect(report.overall).toBe('partial');
   });
@@ -234,7 +235,7 @@ describe('getDeliverability — proffie (compile+flash)', () => {
   });
 
   it('a customized shimmer is not reported as lost', () => {
-    expect(getDeliverability({ ...defaultConfig(), shimmer: 0.3 }, 'proffie').summary).not.toMatch(/NOT transfer/);
+    expect(getDeliverability({ ...defaultConfig(), shimmer: 0.3 }, 'proffie').summary).not.toMatch(/will not reach/);
   });
 
   it('style is "partial" (engine parity gap)', () => {
@@ -243,10 +244,15 @@ describe('getDeliverability — proffie (compile+flash)', () => {
     expect(style?.capability).toBe('partial');
   });
 
-  it('modulation is "partial" (composer + snapshot fallback)', () => {
-    const report = getDeliverability(defaultConfig(), 'proffie');
-    const mod = report.knobs.find((k) => k.knob === 'modulation');
-    expect(mod?.capability).toBe('partial');
+  it('routing arrives, unless a route can’t run on the saber', () => {
+    const routed = (target: string) => {
+      const config = { ...defaultConfig(), modulation: { version: 1, bindings: [
+        { id: 'a', source: 'swing', expression: null, target, combinator: 'add', amount: 0.5, bypassed: false },
+      ] } } as unknown as BladeConfig;
+      return getDeliverability(config, 'proffie').knobs.find((k) => k.knob === 'modulation')?.capability;
+    };
+    expect(routed('emitterFlare')).toBe('deliverable');
+    expect(routed('ignitionMs')).toBe('partial');
   });
 });
 
@@ -326,7 +332,34 @@ describe('getBundleDeliverability', () => {
 
   it('empty bundle falls back to a default config instead of throwing', () => {
     const report = getBundleDeliverability([], 'proffie_runtime');
-    expect(report.knobs).toHaveLength(16);
+    expect(report.knobs).toHaveLength(28);
+  });
+
+  it('has no preview-only settings to name at the moment', () => {
+    expect(getBundleDeliverability([defaultConfig()], 'proffie').knobs.some((k) => k.knob === 'previewOnly')).toBe(false);
+  });
+
+  it('carries a pace in compiled files only, and only counts one that shows', () => {
+    const eased = { ...defaultConfig(), ignitionEasing: { type: 'preset', name: 'bounce' } } as BladeConfig;
+    const pace = (config: BladeConfig, target: 'proffie_runtime' | 'proffie' | 'xenopixel') =>
+      getDeliverability(config, target).knobs.find((k) => k.knob === 'pace')!.capability;
+    expect(pace(eased, 'proffie')).toBe('deliverable');
+    expect(pace(eased, 'proffie_runtime')).toBe('dropped-silently');
+    expect(pace(eased, 'xenopixel')).toBe('dropped-silently');
+    expect(customizedKnobs(eased)).toContain('pace');
+    expect(customizedKnobs({ ...eased, ignition: 'spark' })).not.toContain('pace');
+    expect(customizedKnobs({ ...eased, ignition: 'stutter', dualModeIgnition: true, ignitionUp: 'center' } as BladeConfig)).toContain('pace');
+    expect(customizedKnobs({ ...eased, ignitionEasing: { type: 'preset', name: 'linear' } } as BladeConfig)).not.toContain('pace');
+  });
+
+  it('says a swing reaction needs a compiled file', () => {
+    const config = { ...defaultConfig(), motionSwingBrighten: 45 };
+    const swing = (target: 'proffie_runtime' | 'proffie') =>
+      getDeliverability(config, target).knobs.find((k) => k.knob === 'swingReaction')!.capability;
+    expect(swing('proffie_runtime')).toBe('dropped-silently');
+    expect(swing('proffie')).toBe('deliverable');
+    expect(customizedKnobs(config).has('swingReaction')).toBe(true);
+    expect(customizedKnobs(defaultConfig()).has('swingReaction')).toBe(false);
   });
 
   it('reports the worst capability per knob and says how many presets it applies to', () => {
@@ -354,20 +387,20 @@ describe('getBundleDeliverability', () => {
 });
 
 describe('describeRuntimeFidelity / getRuntimeFidelityBadge', () => {
-  it('faithful → "Faithful · <verb> verb"', () => {
+  it('faithful → "Close match"', () => {
     const badge = getRuntimeFidelityBadge({ ...defaultConfig(), style: 'unstable' });
-    expect(badge).toMatchObject({ label: 'Faithful · unstable verb', tone: 'ok' });
+    expect(badge).toMatchObject({ label: 'Close match', tone: 'ok' });
     expect(badge.detail.length).toBeGreaterThan(0);
   });
 
   it('approximate cycle → flags it as audio-reactive', () => {
     const badge = getRuntimeFidelityBadge({ ...defaultConfig(), style: 'aurora' });
-    expect(badge).toMatchObject({ label: 'Approximate · cycle verb (audio-reactive)', tone: 'partial' });
+    expect(badge).toMatchObject({ label: 'Similar, follows the sound', tone: 'partial' });
   });
 
   it('colors-only → says the style needs a firmware flash', () => {
     const badge = getRuntimeFidelityBadge({ ...defaultConfig(), style: 'photon' });
-    expect(badge).toMatchObject({ label: 'Colors only — this style needs a firmware flash', tone: 'warn' });
+    expect(badge).toMatchObject({ label: 'Colors only: this style needs new software', tone: 'warn' });
   });
 });
 
@@ -375,6 +408,23 @@ describe('humanizeKnob', () => {
   it('returns lowercase human-friendly labels', () => {
     expect(humanizeKnob('baseColor')).toBe('base color');
     expect(humanizeKnob('ignitionMs')).toBe('ignition timing');
-    expect(humanizeKnob('modulation')).toBe('modulation bindings');
+    expect(humanizeKnob('modulation')).toBe('routing');
+  });
+});
+
+describe('knobsInUse', () => {
+  const plain = defaultConfig();
+
+  it('leaves out features no preset has', () => {
+    const names = knobsInUse(getBundleDeliverability([plain], 'proffie_runtime'), [plain]).map((k) => k.knob);
+    expect(names).toContain('baseColor');
+    expect(names).not.toContain('phases');
+    expect(names).not.toContain('modulation');
+  });
+
+  it('keeps a feature as soon as one preset has it', () => {
+    const swings = { ...plain, motionSwingBrighten: 0.5 } as BladeConfig;
+    const names = knobsInUse(getBundleDeliverability([plain, swings], 'proffie_runtime'), [plain, swings]).map((k) => k.knob);
+    expect(names).toContain('swingReaction');
   });
 });

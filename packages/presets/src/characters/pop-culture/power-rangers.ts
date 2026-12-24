@@ -36,9 +36,7 @@ export const POWER_RANGERS_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The leader. Jason\'s bold Tyrannosaurus-red — confidence, power, the one the others rally behind. Stable blade appropriate to a disciplined team captain; the red is pure and saturated, not sith-crimson.',
-    hiltNotes:
-      'Red diamond-pattern helmet motif near the emitter, gold banding, Power Sword cross-guard.',
+      'Mighty Morphin Power Rangers. Jason leads the team and fights with the Power Sword. A strong, steady red.',
     config: {
       name: 'RedRanger',
       baseColor: { r: 255, g: 30, b: 30 },
@@ -69,9 +67,7 @@ export const POWER_RANGERS_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The genius. Billy\'s Triceratops-royal-blue — the thinker and the builder, whose intelligence is always the backup plan the villain didn\'t account for. Stable blade in a deep saturated blue that reads as cobalt, not sky.',
-    hiltNotes:
-      'Blue diamond-pattern helmet motif near the emitter, gold banding, Power Lance tail-end grip extension.',
+      'Mighty Morphin Power Rangers. Billy is the inventor of the team and fights with the Power Lance. A deep, steady blue.',
     config: {
       name: 'BlueRanger',
       baseColor: { r: 30, g: 80, b: 255 },
@@ -102,9 +98,7 @@ export const POWER_RANGERS_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The heart. Trini\'s Saber-Tooth Tiger yellow-gold — empathy and fierce loyalty in equal measure. Stable blade in a warm sun-gold with a subtle shimmer; bright enough to read as gold at full saturation rather than washed-out cream.',
-    hiltNotes:
-      'Yellow diamond-pattern helmet motif near the emitter, gold banding, paired Power Daggers housed in forearm sheaths (this is the dominant single-blade variant).',
+      'Mighty Morphin Power Rangers. Trini fights with the two Power Daggers. A warm, steady yellow.',
     config: {
       name: 'YellowRanger',
       baseColor: { r: 255, g: 220, b: 0 },
@@ -135,9 +129,7 @@ export const POWER_RANGERS_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The sharpshooter. Kimberly\'s Pterodactyl hot-pink — grace in the air, Power Bow in hand. Stable blade with a crisp saturated pink that reads as aerial and kinetic, not soft or decorative.',
-    hiltNotes:
-      'Pink diamond-pattern helmet motif near the emitter, gold banding, Power Bow-inspired curved crossguard.',
+      'Mighty Morphin Power Rangers. Kimberly fights with the Power Bow. A strong, steady pink.',
     config: {
       name: 'PinkRanger',
       baseColor: { r: 255, g: 100, b: 180 },
@@ -168,9 +160,7 @@ export const POWER_RANGERS_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The hip-hop kido. Zack\'s Mastodon-black — dance-fight discipline, the Power Axe swung with rhythm. Rendered via the canonical `darksaber` engine path per the Hardware Fidelity principle: the WS2812B cannot produce a true-black body, so the engine approximates the blade as a near-black `{r:5,g:5,b:5}` body framed by a bright white emitter + tip. Zack\'s prehistoric Mastodon purple flavor is carried by the lockup and blast effect layers (the engine ignores `baseColor` for darksaber-style presets).',
-    hiltNotes:
-      'Black diamond-pattern helmet motif near the emitter, gold banding, Power Axe twin-bladed head (mirrored on both sides of the hilt at the emitter).',
+      'Mighty Morphin Power Rangers. Zack fights with the Power Axe. Nearly black, with light at the hilt and the tip.',
     config: {
       name: 'BlackRanger',
       baseColor: { r: 5, g: 5, b: 5 },
@@ -201,9 +191,7 @@ export const POWER_RANGERS_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The evil-turned-good. Tommy\'s Green Ranger arc — Rita\'s creation who became the team\'s brother-in-arms. Emerald with a musical pulse evoking the Dragon Dagger flute that summons the Dragonzord. Pulse style represents the rhythmic six-note call rather than continuous waves.',
-    hiltNotes:
-      'Green diamond-pattern helmet motif with gold shield overlay, Dragon Dagger flute-mouthpiece at the pommel.',
+      'Mighty Morphin Power Rangers. Tommy plays his Dragon Dagger like a flute to call the Dragonzord. A bright green that slowly pulses.',
     config: {
       name: 'GreenRanger',
       baseColor: { r: 30, g: 255, b: 120 },
@@ -234,16 +222,14 @@ export const POWER_RANGERS_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The ceremonial second chapter. Tommy\'s ascension to team leader with Saba, the sentient White Tiger talking sword. Brilliant white core with a silver-blue edge halo via aurora style — the White Tigerzord shine. A leader\'s blade, dignified and cool rather than warm-gold.',
-    hiltNotes:
-      'White-and-gold hilt, tiger-head pommel (Saba), chrome accents, gold-banded grip.',
+      'Mighty Morphin Power Rangers. As the White Ranger, Tommy carries Saba, a sword that can talk. A pure white that slowly swells.',
     config: {
       name: 'WhiteRanger',
-      baseColor: { r: 255, g: 255, b: 255 },
+      baseColor: { r: 220, g: 228, b: 240 },
       clashColor: { r: 255, g: 255, b: 255 },
       lockupColor: { r: 230, g: 240, b: 255 },
       blastColor: { r: 255, g: 255, b: 255 },
-      style: 'aurora',
+      style: 'rotoscope',
       ignition: 'standard',
       retraction: 'standard',
       ignitionMs: 380,

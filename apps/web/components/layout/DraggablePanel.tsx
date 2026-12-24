@@ -210,7 +210,7 @@ export function DraggablePanel({
           className={[
             'flex items-center justify-center w-4 h-5 shrink-0',
             'cursor-grab active:cursor-grabbing',
-            'text-text-muted/30 hover:text-text-muted/70 transition-colors',
+            'text-text-muted hover:text-text-primary transition-colors',
           ].join(' ')}
           title="Drag to move panel"
           aria-label={`Drag to move ${label}`}
@@ -239,7 +239,7 @@ export function DraggablePanel({
               {label}
             </h3>
             {description && !isCollapsed && (
-              <p className="text-[10px] text-text-muted/50 font-normal mt-0.5 truncate leading-tight">
+              <p className="text-ui-xs text-text-muted font-normal mt-0.5 truncate leading-tight">
                 {description}
               </p>
             )}
@@ -247,7 +247,7 @@ export function DraggablePanel({
           {/* Chevron */}
           <span
             className={[
-              'text-ui-sm text-text-muted/60 shrink-0 ml-1 transition-transform duration-200',
+              'text-ui-sm text-text-muted shrink-0 ml-1 transition-transform duration-200',
               isCollapsed ? '-rotate-90' : '',
             ].join(' ')}
             aria-hidden

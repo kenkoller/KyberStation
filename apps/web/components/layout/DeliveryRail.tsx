@@ -7,7 +7,8 @@
  * Spec: `docs/UI_OVERHAUL_v2_PROPOSAL.md` §7.
  *
  * Segments (left → right):
- *   [🗡 PROFILE ▾]  [STOR X.X / Y.Y MB ●]  [EXPORT ▸]  [FLASH ▸]  [● CONN …]
+ *   [🗡 PROFILE ▾]  [EXPORT ▸]  [FLASH ▸]
+ *   plus the card's free space and the USB connection, when they matter
  *
  * Mounts between the PerformanceBar (section 5b) and the DataTicker
  * (section 6) in WorkbenchLayout. Always visible regardless of tab —
@@ -23,9 +24,10 @@
 
 import { useState } from 'react';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { AddToQueueButton } from '@/components/editor/AddToQueueButton';
 import { SaberProfileSwitcher } from '@/components/editor/SaberProfileSwitcher';
-import { CardWriterModal } from '@/components/editor/CardWriterModal';
-import { FlashPanelModal } from '@/components/editor/FlashPanelModal';
+import { useOpened } from '@/components/shared/lazyPart';
+import { CardWriterModal, FlashPanelModal } from '@/components/shared/lazyParts';
 import {
   useStorageBudget,
   type StorageTier,
@@ -79,14 +81,11 @@ function SegmentWrapper({ children, ariaLabel, className = '' }: SegmentWrapperP
   );
 }
 
-function SegmentDivider() {
-  return <span aria-hidden="true" className="w-px h-5 bg-border-subtle shrink-0" />;
-}
-
 // ─── STORAGE segment ─────────────────────────────────────────────────────────
 
 function StorageSegment({ compact }: { compact: boolean }) {
   const { budget, tier, usageFraction } = useStorageBudget();
+  if (tier === 'ok') return null;
   const color = tierColor(tier);
   const usedLabel = formatBytes(budget.totalBytes);
   const capLabel = formatBytes(budget.cardSizeBytes);
@@ -94,7 +93,7 @@ function StorageSegment({ compact }: { compact: boolean }) {
 
   // Title reads the full context even when the label is compact — screen
   // readers + tooltip hover both get the full story.
-  const title = `SD storage: ${usedLabel} of ${capLabel} used (${percentLabel}) · tier ${tier}`;
+  const title = `Your sounds and settings take about ${usedLabel} of the ${capLabel} on the SD card (${percentLabel})`;
 
   return (
     <SegmentWrapper ariaLabel="Storage usage">
@@ -109,7 +108,7 @@ function StorageSegment({ compact }: { compact: boolean }) {
       <span
         className="font-mono uppercase tracking-[0.08em] text-text-muted text-ui-xs shrink-0"
       >
-        STOR
+        SD card
       </span>
       <span
         className="font-mono tabular-nums text-ui-xs whitespace-nowrap"
@@ -132,6 +131,7 @@ interface ActionSegmentProps {
   glyph: string;
   onClick: () => void;
   ariaLabel: string;
+  title: string;
   compact: boolean;
   /** Visual accent — EXPORT uses accent, FLASH uses status-warn (danger). */
   accent?: 'accent' | 'warn';
@@ -143,6 +143,7 @@ function ActionSegment({
   glyph,
   onClick,
   ariaLabel,
+  title,
   compact,
   accent = 'accent',
 }: ActionSegmentProps) {
@@ -164,6 +165,7 @@ function ActionSegment({
       type="button"
       onClick={onClick}
       aria-label={ariaLabel}
+      title={title}
       className="flex items-center gap-1.5 px-3 h-8 rounded-chrome font-mono uppercase tracking-[0.08em] text-ui-xs transition-colors shrink-0"
       style={{
         color: textColor,
@@ -193,7 +195,7 @@ function ActionSegment({
 // this surface is purely a read-only mirror.
 //
 // The ≤16-char `deviceName` budget in compact mode keeps the label from
-// shoving the spacer + the SegmentDivider at narrow viewports.
+// shoving the buttons at narrow viewports.
 
 interface ConnDisplay {
   text: string;
@@ -248,6 +250,7 @@ export function deliveryRailConnDisplay(
 function ConnSegment({ compact }: { compact: boolean }) {
   const status = useWebusbStore((s) => s.status);
   const deviceName = useWebusbStore((s) => s.deviceName);
+  if (status === 'idle') return null;
   const { text, color } = deliveryRailConnDisplay(status, deviceName, compact);
   return (
     <SegmentWrapper ariaLabel="WebUSB connection status">
@@ -260,7 +263,7 @@ function ConnSegment({ compact }: { compact: boolean }) {
         }}
       />
       <span className="font-mono uppercase tracking-[0.08em] text-text-muted text-ui-xs shrink-0">
-        CONN
+        Saber
       </span>
       <span
         className="font-mono tabular-nums text-ui-xs whitespace-nowrap"
@@ -286,6 +289,8 @@ function ConnSegment({ compact }: { compact: boolean }) {
 export function DeliveryRail() {
   const [exportOpen, setExportOpen] = useState(false);
   const [flashOpen, setFlashOpen] = useState(false);
+  const exportOpened = useOpened(exportOpen);
+  const flashOpened = useOpened(flashOpen);
 
   // Observe viewport — below the desktop breakpoint (1024px) the rail
   // should compact labels to short forms (per §10 responsive table).
@@ -307,23 +312,21 @@ export function DeliveryRail() {
             with the rail's own 50px height). */}
         <SegmentWrapper ariaLabel="Active saber profile">
           <SaberProfileSwitcher variant="compact" glyph="🗡" />
+          <AddToQueueButton />
         </SegmentWrapper>
 
-        <SegmentDivider />
-
-        {/* STORAGE — passive readout, tier-colored dot. */}
+        {/* Shown when the card is filling up. */}
         <StorageSegment compact={compact} />
 
-        <SegmentDivider />
-
-        {/* EXPORT — opens CardWriter modal. */}
+        {/* EXPORT — asks which saber, then shows the way to it. */}
         <div className="flex items-center h-full px-2">
           <ActionSegment
             label="Export"
             shortLabel="EXP"
             glyph="⬇"
             onClick={() => setExportOpen(true)}
-            ariaLabel="Open export to SD card"
+            ariaLabel="Export: put it on my saber"
+            title="Choose which saber you have, and see how your design gets onto it"
             compact={compact}
             accent="accent"
           />
@@ -336,7 +339,8 @@ export function DeliveryRail() {
             shortLabel="FLS"
             glyph="⚡"
             onClick={() => setFlashOpen(true)}
-            ariaLabel="Open flash to saber"
+            ariaLabel="Flash: write new software to a Proffieboard"
+            title="Write new software to a Proffieboard over USB, from this browser. Nobody has confirmed this way on a real saber yet."
             compact={compact}
             accent="warn"
           />
@@ -345,21 +349,21 @@ export function DeliveryRail() {
         {/* Flex spacer — pushes CONN to the right. */}
         <div className="flex-1" />
 
-        <SegmentDivider />
-
-        {/* CONN — passive readout, right-most. */}
+        {/* Shown while a saber is connected. */}
         <ConnSegment compact={compact} />
       </section>
 
-      <CardWriterModal isOpen={exportOpen} onClose={() => setExportOpen(false)} />
-      <FlashPanelModal
-        isOpen={flashOpen}
-        onClose={() => setFlashOpen(false)}
-        onOpenCardWriter={() => {
-          setFlashOpen(false);
-          setExportOpen(true);
-        }}
-      />
+      {exportOpened && <CardWriterModal isOpen={exportOpen} onClose={() => setExportOpen(false)} />}
+      {flashOpened && (
+        <FlashPanelModal
+          isOpen={flashOpen}
+          onClose={() => setFlashOpen(false)}
+          onOpenCardWriter={() => {
+            setFlashOpen(false);
+            setExportOpen(true);
+          }}
+        />
+      )}
     </>
   );
 }

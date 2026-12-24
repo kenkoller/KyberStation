@@ -14,12 +14,16 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { useHistoryStore } from '@/stores/historyStore';
 import { isRestoringFromHistory } from '@/stores/historyRestoreFlag';
 import { setPendingHistoryFlush } from '@/stores/pendingHistory';
+import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import type { BladeConfig } from '@kyberstation/engine';
 
 const DEBOUNCE_MS = 300;
 
 /** Derive a human-readable label by diffing two configs. */
 function deriveLabel(prev: BladeConfig, next: BladeConfig): string {
+  if (prev.importedRawCode !== next.importedRawCode && prev.name === next.name) {
+    return !next.importedRawCode ? 'Went back to the controls' : 'Changed the code';
+  }
   // Style change
   if (prev.style !== next.style) {
     const name = next.style.charAt(0).toUpperCase() + next.style.slice(1);
@@ -27,12 +31,12 @@ function deriveLabel(prev: BladeConfig, next: BladeConfig): string {
   }
   // Ignition change
   if (prev.ignition !== next.ignition) {
-    const name = next.ignition.charAt(0).toUpperCase() + next.ignition.slice(1);
+    const name = IGNITION_STYLES.find((s) => s.id === next.ignition)?.label ?? next.ignition;
     return `Changed ignition to ${name}`;
   }
   // Retraction change
   if (prev.retraction !== next.retraction) {
-    const name = next.retraction.charAt(0).toUpperCase() + next.retraction.slice(1);
+    const name = RETRACTION_STYLES.find((s) => s.id === next.retraction)?.label ?? next.retraction;
     return `Changed retraction to ${name}`;
   }
   // Color key changes — check known color keys
@@ -55,6 +59,13 @@ function deriveLabel(prev: BladeConfig, next: BladeConfig): string {
     ignitionMs: 'ignition speed',
     retractionMs: 'retraction speed',
     ledCount: 'LED count',
+    ignitionSteps: 'ignition steps',
+    retractionSteps: 'retraction steps',
+    matchSound: 'sound matching',
+    ignitionEasing: 'ignition pace',
+    retractionEasing: 'retraction pace',
+    ignitionCurve: 'ignition curve',
+    retractionCurve: 'retraction curve',
     name: 'blade name',
   };
   for (const [field, label] of Object.entries(namedFields) as [keyof BladeConfig, string][]) {
@@ -62,7 +73,7 @@ function deriveLabel(prev: BladeConfig, next: BladeConfig): string {
       return `Changed ${label}`;
     }
   }
-  return 'Updated blade config';
+  return 'Changed the blade';
 }
 
 export function useHistoryTracking() {
@@ -103,7 +114,7 @@ export function useHistoryTracking() {
 
       const label = prevConfigRef.current
         ? deriveLabel(prevConfigRef.current, next)
-        : 'Updated blade config';
+        : 'Changed the blade';
 
       prevConfigRef.current = next;
 

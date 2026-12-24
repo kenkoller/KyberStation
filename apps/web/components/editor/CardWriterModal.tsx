@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * CardWriterModal — thin wrapper around the existing <CardWriter> panel
- * body rendered as a centered modal dialog.
+ * CardWriterModal — the Export dialog. It opens on "What do you have?" and
+ * the recommended way; with `board` it goes straight to <CardWriter>.
  *
  * The persistent Delivery rail (OV4) surfaces EXPORT at the bottom of
  * every tab. Clicking that segment opens this modal. The existing
@@ -14,7 +14,6 @@
  *   - Centered portal dialog, ~960px wide, max 85vh.
  *   - ESC closes, click-backdrop closes, focus trap via useModalDialog.
  *   - Body scrolls internally when CardWriter's state exceeds 85vh.
- *   - Header shows "Export to SD Card" + a close button.
  *   - Renders nothing while `isOpen` is false (no hidden DOM).
  */
 
@@ -22,13 +21,21 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { CardWriter } from '@/components/editor/CardWriter';
+import { ExportFlow } from '@/components/editor/output/ExportFlow';
+import { mayDropDeck } from '@/lib/unsavedDeck';
+import type { BoardId } from '@/lib/zipExporter';
 
 export interface CardWriterModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Export only the open design, for this board. */
+  board?: BoardId;
 }
 
-export function CardWriterModal({ isOpen, onClose }: CardWriterModalProps) {
+export function CardWriterModal({ isOpen, onClose: close, board }: CardWriterModalProps) {
+  const onClose = () => {
+    if (mayDropDeck()) close();
+  };
   const { dialogRef } = useModalDialog<HTMLDivElement>({ isOpen, onClose });
 
   // SSR safety — createPortal(..., document.body) needs a client-side
@@ -64,7 +71,7 @@ export function CardWriterModal({ isOpen, onClose }: CardWriterModalProps) {
           maxWidth: 'calc(100vw - 40px)',
           maxHeight: '84vh',
           background: 'rgb(var(--bg-secondary))',
-          border: '1px solid rgb(var(--border-light) / 1)',
+          border: '1px solid var(--border-light)',
           borderRadius: 'var(--r-interactive, 4px)',
           boxShadow:
             '0 24px 60px rgba(0, 0, 0, 0.6), 0 4px 10px rgba(0, 0, 0, 0.4)',
@@ -79,9 +86,9 @@ export function CardWriterModal({ isOpen, onClose }: CardWriterModalProps) {
         >
           <h2
             id="cardwriter-modal-heading"
-            className="font-mono uppercase tracking-[0.12em] text-ui-sm text-accent"
+            className="text-ui-lg font-semibold text-text-primary"
           >
-            Export to SD Card
+            {board ? 'Get the files' : 'Put it on my saber'}
           </h2>
           <button
             type="button"
@@ -95,7 +102,7 @@ export function CardWriterModal({ isOpen, onClose }: CardWriterModalProps) {
 
         {/* ── Body ── */}
         <div className="flex-1 overflow-y-auto p-4">
-          <CardWriter />
+          {board ? <CardWriter onlyOpenDesignFor={board} /> : <ExportFlow onLeave={onClose} />}
         </div>
       </div>
     </div>

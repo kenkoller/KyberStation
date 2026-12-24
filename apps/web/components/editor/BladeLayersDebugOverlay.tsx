@@ -81,7 +81,7 @@ export function BladeLayersDebugOverlay({
                       ? 'bg-accent text-bg-deep font-semibold'
                       : 'bg-bg-secondary text-text-secondary hover:text-text-primary'
                   }`}
-                  title="Each pass on black — what this pass alone contributes"
+                  title="Each pass on black: what this pass alone contributes"
                 >
                   Isolated
                 </button>
@@ -92,7 +92,7 @@ export function BladeLayersDebugOverlay({
                       ? 'bg-accent text-bg-deep font-semibold'
                       : 'bg-bg-secondary text-text-secondary hover:text-text-primary'
                   }`}
-                  title="Cumulative canvas state after each pass — watch the render build up"
+                  title="The picture after each pass: watch it build up"
                 >
                   Cumulative
                 </button>
@@ -184,7 +184,7 @@ function LayerThumbnail({
         <div className="font-mono text-xs text-accent font-semibold truncate">
           {capture.name}
         </div>
-        <div className="font-mono text-[11px] text-text-muted leading-snug mt-1 line-clamp-2">
+        <div className="font-mono text-ui-xs text-text-muted leading-snug mt-1 line-clamp-2">
           {capture.description}
         </div>
       </div>

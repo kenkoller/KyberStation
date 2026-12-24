@@ -312,7 +312,7 @@ export function ColorPanel() {
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
           Channel
-          <HelpTooltip text="Select which color channel to edit. Base is the primary blade color, Clash flashes on impact, Lockup holds during sustained blade contact, Blast deflects blaster bolts. The gradient editor is available on the Base channel only — other channels are typically solid colors." proffie="Rgb<r,g,b> / RgbArg<>" />
+          <HelpTooltip about="Channel" text="Pick the color to edit. Base is the blade itself, Clash flashes when blades hit, Lockup glows while they press together, Blast marks a blocked shot. Only Base can be a gradient." proffie="Rgb<r,g,b> / RgbArg<>" />
         </h3>
         <div className="flex flex-wrap gap-1.5">
           {COLOR_CHANNELS.map((ch) => {
@@ -350,7 +350,7 @@ export function ColorPanel() {
           <div
             className="w-14 h-7 rounded-t-sm border border-white/10"
             style={{ backgroundColor: rgbToHex(activeColor.r, activeColor.g, activeColor.b) }}
-            aria-label="Picker colour (sRGB)"
+            aria-label="Pick a color"
           />
           <div
             className="w-14 h-7 rounded-b-sm border border-white/10"
@@ -393,7 +393,7 @@ export function ColorPanel() {
               maxLength={7}
               spellCheck={false}
               aria-label={`Hex color for ${effectiveChannel}`}
-              className="w-20 px-1.5 py-0.5 rounded text-ui-xs font-mono bg-bg-deep border border-border-subtle text-text-secondary focus:border-accent focus:text-accent focus:outline-none transition-colors"
+              className="w-20 min-h-6 px-1.5 py-0.5 rounded text-ui-xs font-mono bg-bg-deep border border-border-subtle text-text-secondary focus:border-accent focus:text-accent focus:outline-none transition-colors"
             />
           </div>
           <div className="text-ui-sm text-accent italic leading-tight">
@@ -412,7 +412,7 @@ export function ColorPanel() {
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
           HSL Adjustment
-          <HelpTooltip text="Hue, Saturation, Lightness — an intuitive way to fine-tune colors. Hue picks the color, Saturation controls vibrancy, Lightness sets brightness. ProffieOS uses RGB internally, but HSL is easier for color design." proffie="RotateColorsX<Int<hue>, Rgb<...>>" />
+          <HelpTooltip about="HSL Adjustment" text="Hue picks the color, saturation how strong it is, lightness how bright. ProffieOS stores red, green and blue; this is the easier way to choose." proffie="RotateColorsX<Int<hue>, Rgb<...>>" />
         </h3>
         <div className="space-y-2 bg-bg-surface rounded-panel p-2 border border-border-subtle">
           {/* Hue */}
@@ -508,7 +508,7 @@ export function ColorPanel() {
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
           RGB Values
-          <HelpTooltip text="Direct red/green/blue channel values (0-255). These map directly to ProffieOS Rgb<> template arguments. Tip: pure blue (0,0,255) draws less power than white (255,255,255)." proffie="Rgb<r,g,b>" />
+          <HelpTooltip about="RGB Values" text="Direct red/green/blue channel values (0-255). These map directly to ProffieOS Rgb<> template arguments. Tip: pure blue (0,0,255) draws less power than white (255,255,255)." proffie="Rgb<r,g,b>" />
         </h3>
         <div className="space-y-2 bg-bg-surface rounded-panel p-2 border border-border-subtle">
           {(['r', 'g', 'b'] as const).map((ch) => (
@@ -549,7 +549,7 @@ export function ColorPanel() {
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
           Canon Presets
-          <HelpTooltip text="Film-accurate lightsaber colors from Star Wars characters. Click any preset to apply it to the currently selected color channel." />
+          <HelpTooltip about="Canon Presets" text="Colors matched to the films and shows. Click one to use it for the color picked above." />
         </h3>
         <div className="flex gap-1.5 mb-2">
           {['all', 'jedi', 'sith', 'neutral'].map((cat) => (
@@ -599,7 +599,7 @@ export function ColorPanel() {
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
           <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
             Auto-Suggest
-            <HelpTooltip text="Generates complementary clash and lockup colors based on your base color. Blue blades get warm orange clashes, green blades get white/yellow, etc." />
+            <HelpTooltip about="Auto-Suggest" text="Generates complementary clash and lockup colors based on your base color. Blue blades get warm orange clashes, green blades get white/yellow, etc." />
           </h3>
           <p className="text-ui-sm text-text-muted mb-2">
             Click to apply complementary colors for effects:
@@ -738,7 +738,7 @@ function ColorHarmonySection({
     <div>
       <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
         Color Harmony
-        <HelpTooltip text="Generate complementary, analogous, or triadic colors from your active color. Apply them to effect channels for cohesive blade styling." />
+        <HelpTooltip about="Color Harmony" text="Generate complementary, analogous, or triadic colors from your active color. Apply them to effect channels for cohesive blade styling." />
       </h3>
       <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">
         {/* Harmony type buttons */}
@@ -776,7 +776,7 @@ function ColorHarmonySection({
                   onClick={() => setColor(activeChannel, hc)}
                   className="touch-target group relative"
                   aria-label={`Apply harmony color ${getSaberColorName(hc.r, hc.g, hc.b)} to ${activeChannel}`}
-                  title={`${getSaberColorName(hc.r, hc.g, hc.b)} — Rgb<${hc.r},${hc.g},${hc.b}>`}
+                  title={`${getSaberColorName(hc.r, hc.g, hc.b)}: Rgb<${hc.r},${hc.g},${hc.b}>`}
                 >
                   <span
                     className="block w-7 h-7 rounded border border-white/15 group-hover:border-accent transition-colors"

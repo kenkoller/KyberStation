@@ -12,7 +12,7 @@ import type { RGB, StyleContext } from '../../types.js';
 export class XenoRainbowStyle extends BaseStyle {
   readonly id = 'xeno-rainbow';
   readonly name = 'Xeno Rainbow';
-  readonly description = 'Smooth cycling rainbow gradient — ignores base color.';
+  readonly description = 'Smooth cycling rainbow gradient: ignores base color.';
 
   getColor(position: number, time: number, _context: StyleContext): RGB {
     // Hue cycles over position (full 360 across the blade) and scrolls

@@ -1,8 +1,8 @@
 {
   "baseColor": {
     "b": 255,
-    "g": 220,
-    "r": 220
+    "g": 70,
+    "r": 110
   },
   "blastColor": {
     "b": 255,
@@ -23,8 +23,27 @@
     "r": 200
   },
   "name": "SparkleBlade",
+  "reactions": [
+    {
+      "amount": 30,
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 255,
+        "r": 255
+      },
+      "do": "sparks",
+      "fadeMs": 1000,
+      "holdMs": 0,
+      "id": "glitter",
+      "place": "all",
+      "size": 30,
+      "strength": 100,
+      "when": "often"
+    }
+  ],
   "retraction": "shatter",
   "retractionMs": 500,
   "shimmer": 0.9,
-  "style": "crystalShatter"
+  "style": "stable"
 }

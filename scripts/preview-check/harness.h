@@ -11,7 +11,7 @@ float SaberBase::clash_strength_ = 8.0;
 
 struct Event {
   uint32_t at_ms;
-  enum Kind { ON, EFFECT, LOCKUP, SWING, ANGLE, TWIST } kind;
+  enum Kind { ON, SOUND, EFFECT, LOCKUP, SWING, ANGLE, TWIST, BATTERY, VARIATION } kind;
   float value;
 };
 struct Window { const char* name; uint32_t from_ms, to_ms; };
@@ -29,13 +29,15 @@ public:
     effects_[0].type = type;
     effects_[0].start_micros = micros_;
     effects_[0].location = location;
-    effects_[0].sound_length = 0.5;
+    effects_[0].sound_length = sound_length_;
     effects_[0].wavnum = 0;
     if (num_effects_ < 5) num_effects_++;
   }
 private:
   BladeEffect effects_[5] = {};
   size_t num_effects_ = 0;
+public:
+  float sound_length_ = 0.5;  // seconds, for the next effect
 };
 
 constexpr int kSegments = 16;
@@ -73,6 +75,7 @@ void RunTimeline(int id, StyleAllocator allocator, const Event* events, int num_
     on_ = false;
     SaberBase::SetLockup(SaberBase::LOCKUP_NONE);
     fusor = MockFuse();
+    battery_monitor.percent_ = 100;
     micros_ = step_ms * 1000;  // the preview's clock after its first frame
     TimelineBlade blade;
     blade.colors.resize(leds);
@@ -89,9 +92,12 @@ void RunTimeline(int id, StyleAllocator allocator, const Event* events, int num_
           case Event::ON:
             on_ = e.value > 0;
             blade.Trigger(on_ ? EFFECT_IGNITION : EFFECT_RETRACTION, 0);
+            blade.sound_length_ = 0.5;
             break;
+          case Event::SOUND: blade.sound_length_ = e.value; break;
           case Event::EFFECT:
             blade.Trigger((BladeEffectType)(int)e.value, 0.6);
+            blade.sound_length_ = 0.5;
             break;
           case Event::LOCKUP: {
             auto was = SaberBase::Lockup();
@@ -105,6 +111,8 @@ void RunTimeline(int id, StyleAllocator allocator, const Event* events, int num_
           case Event::SWING: fusor.swing_speed_ = e.value; break;
           case Event::ANGLE: fusor.angle1_ = e.value * M_PI / 2; break;
           case Event::TWIST: fusor.angle2_ = e.value * M_PI; break;
+          case Event::BATTERY: battery_monitor.percent_ = e.value * 100; break;
+          case Event::VARIATION: SaberBase::SetVariation((int)e.value); break;
         }
       }
       dynamic_mixer.Hum(SaberBase::Lockup() ? 6000 : 4000);  // a lockup sound is louder

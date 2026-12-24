@@ -177,27 +177,27 @@ describe('webusbStore — selectors', () => {
 describe('StatusBar.getStatusBarConnectionDisplay — six-state mapping', () => {
   it('idle → IDLE/alert/warn', () => {
     const d = getStatusBarConnectionDisplay('idle', null);
-    expect(d.text).toBe('IDLE');
+    expect(d.text).toBe('Not connected');
     expect(d.variant).toBe('alert');
     expect(d.colorClass).toContain('--status-warn');
   });
 
   it('connecting → CONNECTING…/alert/warn', () => {
     const d = getStatusBarConnectionDisplay('connecting', null);
-    expect(d.text).toBe('CONNECTING…');
+    expect(d.text).toBe('Connecting…');
     expect(d.variant).toBe('alert');
   });
 
   it('connected with deviceName → CONNECTED · <name>/success/ok', () => {
     const d = getStatusBarConnectionDisplay('connected', 'STM32 BOOTLOADER');
-    expect(d.text).toBe('CONNECTED · STM32 BOOTLOADER');
+    expect(d.text).toBe('Connected · STM32 BOOTLOADER');
     expect(d.variant).toBe('success');
     expect(d.colorClass).toContain('--status-ok');
   });
 
   it('connected without deviceName → CONNECTED only', () => {
     const d = getStatusBarConnectionDisplay('connected', null);
-    expect(d.text).toBe('CONNECTED');
+    expect(d.text).toBe('Connected');
     expect(d.variant).toBe('success');
   });
 
@@ -207,18 +207,18 @@ describe('StatusBar.getStatusBarConnectionDisplay — six-state mapping', () => 
       'A Very Very Long Device Name That Does Not Fit',
     );
     // Truncation budget is 24 chars; result should fit comfortably.
-    expect(d.text.startsWith('CONNECTED · ')).toBe(true);
+    expect(d.text.startsWith('Connected · ')).toBe(true);
     expect(d.text.endsWith('…')).toBe(true);
   });
 
   it('flashing/verifying → warn variant', () => {
-    expect(getStatusBarConnectionDisplay('flashing', null).text).toBe('FLASHING…');
-    expect(getStatusBarConnectionDisplay('verifying', null).text).toBe('VERIFYING…');
+    expect(getStatusBarConnectionDisplay('flashing', null).text).toBe('Flashing…');
+    expect(getStatusBarConnectionDisplay('verifying', null).text).toBe('Verifying…');
   });
 
   it('error → ERROR/error/error', () => {
     const d = getStatusBarConnectionDisplay('error', null);
-    expect(d.text).toBe('ERROR');
+    expect(d.text).toBe('Problem with the USB connection');
     expect(d.variant).toBe('error');
     expect(d.colorClass).toContain('--status-error');
   });

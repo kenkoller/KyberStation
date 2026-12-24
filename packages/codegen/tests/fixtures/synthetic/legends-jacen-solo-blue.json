@@ -1,17 +1,17 @@
 {
   "baseColor": {
-    "b": 255,
-    "g": 110,
-    "r": 30
+    "b": 60,
+    "g": 215,
+    "r": 20
   },
   "blastColor": {
-    "b": 255,
-    "g": 165,
-    "r": 110
+    "b": 110,
+    "g": 245,
+    "r": 100
   },
   "clashColor": {
-    "b": 255,
-    "g": 220,
+    "b": 195,
+    "g": 255,
     "r": 200
   },
   "dragColor": {
@@ -23,11 +23,11 @@
   "ignitionMs": 300,
   "ledCount": 144,
   "lockupColor": {
-    "b": 255,
-    "g": 180,
-    "r": 140
+    "b": 140,
+    "g": 240,
+    "r": 130
   },
-  "name": "JacenSoloJedi",
+  "name": "JacenSoloGreen",
   "retraction": "standard",
   "retractionMs": 360,
   "shimmer": 0.08,

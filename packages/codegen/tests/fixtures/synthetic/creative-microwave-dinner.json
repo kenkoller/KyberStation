@@ -14,6 +14,32 @@
     "g": 100,
     "r": 255
   },
+  "gradientStops": [
+    {
+      "color": {
+        "b": 0,
+        "g": 50,
+        "r": 255
+      },
+      "position": 0
+    },
+    {
+      "color": {
+        "b": 255,
+        "g": 80,
+        "r": 20
+      },
+      "position": 0.5
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 50,
+        "r": 255
+      },
+      "position": 1
+    }
+  ],
   "ignition": "stutter",
   "ignitionMs": 2000,
   "ledCount": 144,
@@ -26,5 +52,5 @@
   "retraction": "drain",
   "retractionMs": 1500,
   "shimmer": 0.35,
-  "style": "ember"
+  "style": "gradient"
 }

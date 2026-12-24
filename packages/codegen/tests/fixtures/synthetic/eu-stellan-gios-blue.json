@@ -32,6 +32,6 @@
   "retraction": "scroll",
   "retractionMs": 420,
   "shimmer": 0.06,
-  "style": "photon",
+  "style": "stable",
   "swingFxIntensity": 0.25
 }

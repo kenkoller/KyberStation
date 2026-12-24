@@ -7,7 +7,7 @@ import { loadChangelog } from '@/lib/marketing/changelogParser';
 export const metadata = pageMetadata({
   title: 'Changelog',
   description:
-    'Release notes for KyberStation — every version since v0.1.0, including v1.0 launch posture, modulation routing, and saber GIF infrastructure.',
+    'What changed in KyberStation, version by version.',
   path: '/changelog',
 });
 
@@ -37,8 +37,8 @@ export default function ChangelogPage() {
               Changelog
             </h1>
             <p className="font-sans text-[15px] md:text-base leading-relaxed text-text-secondary max-w-2xl mx-auto">
-              Every release of KyberStation, oldest version to most
-              recent. Mirrors the{' '}
+              Every release of KyberStation, newest
+              first. Mirrors the{' '}
               <a
                 href="https://github.com/kenkoller/KyberStation/blob/main/CHANGELOG.md"
                 target="_blank"
@@ -75,7 +75,7 @@ export default function ChangelogPage() {
               className="mb-12 md:mb-16 flex flex-wrap items-center gap-2"
             >
               <span
-                className="font-mono text-[10px] tracking-widest uppercase tabular-nums text-text-muted mr-2"
+                className="font-mono text-ui-xs tracking-widest uppercase tabular-nums text-text-muted mr-2"
                 aria-hidden="true"
               >
                 JUMP TO:
@@ -84,7 +84,7 @@ export default function ChangelogPage() {
                 <a
                   key={release.anchor}
                   href={`#${release.anchor}`}
-                  className="font-mono text-[12px] tracking-widest tabular-nums px-2 py-1 transition-colors hover:text-accent"
+                  className="font-mono text-ui-xs tracking-widest tabular-nums px-2 py-1 transition-colors hover:text-accent"
                   style={{
                     color: 'rgb(var(--text-secondary))',
                     border: '1px solid rgb(var(--border-subtle))',
@@ -108,7 +108,7 @@ export default function ChangelogPage() {
                   <h2 className="font-cinematic text-xl md:text-2xl tracking-[0.08em] font-semibold uppercase text-text-primary">
                     v{release.version}
                   </h2>
-                  <span className="font-mono text-[12px] tracking-widest tabular-nums text-text-muted">
+                  <span className="font-mono text-ui-xs tracking-widest tabular-nums text-text-muted">
                     {release.date}
                   </span>
                 </header>

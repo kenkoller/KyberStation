@@ -1,0 +1,77 @@
+{
+  "baseColor": {
+    "b": 0,
+    "g": 230,
+    "r": 60
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 140,
+    "g": 255,
+    "r": 220
+  },
+  "effectLookSettings": {
+    "stab": {
+      "length": 1400
+    }
+  },
+  "effectLooks": {
+    "stab": "lance"
+  },
+  "gradientEnd": {
+    "b": 0,
+    "g": 255,
+    "r": 170
+  },
+  "ignition": "stab",
+  "ignitionMs": 250,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 60,
+    "g": 255,
+    "r": 230
+  },
+  "name": "Stinger",
+  "reactions": [
+    {
+      "at": 50,
+      "color": {
+        "b": 30,
+        "g": 40,
+        "r": 0
+      },
+      "do": "fill",
+      "fadeMs": 5000,
+      "holdMs": 700,
+      "id": "empty",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "stab"
+    },
+    {
+      "at": 100,
+      "color": {
+        "b": 60,
+        "g": 255,
+        "r": 200
+      },
+      "do": "sparks",
+      "fadeMs": 1100,
+      "holdMs": 700,
+      "id": "drip",
+      "place": "spot",
+      "size": 45,
+      "strength": 100,
+      "when": "stab"
+    }
+  ],
+  "retraction": "drain",
+  "retractionMs": 600,
+  "shimmer": 0,
+  "style": "gradient"
+}

@@ -16,7 +16,7 @@
 // tests/synthetic.test.ts runs both entry points over every built-in preset
 // and requires zero errors and zero warnings.
 //
-// Template arity is NOT checked. The registry's `argTypes` are
+// Template arity is checked only for EXACT_ARITY. The registry's `argTypes` are
 // representative counts rather than min/max bounds — ProffieOS StyleFire
 // takes 2-8 args but is registered with 4, and Layers / Gradient / Stripes /
 // TrConcat are variadic — so an arity rule would reject valid code. The
@@ -54,6 +54,9 @@ const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
 /** A scope-qualified identifier, e.g. `SaberBase::LOCKUP_NORMAL`. */
 const QUALIFIED_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)+$/;
 const INTEGER_LITERAL = /^-?\d+$/;
+
+/** Templates ProffieOS 7.12 declares with exactly this many arguments. */
+const EXACT_ARITY: Readonly<Record<string, number>> = { Mult: 2, IsLessThan: 2, IsGreaterThan: 2, IsBetween: 3 };
 
 /** `EffectType` values from ProffieOS 7.x common/saber_base.h (`EFFECT_<X>`). */
 const PROFFIE_EFFECTS = [
@@ -290,6 +293,10 @@ function validateNode(
     error(`Template name "${name}" is not a C++ identifier`);
   } else if (!isKnownTemplate(name)) {
     warn(`Unknown template name: "${name}"`);
+  }
+  const exact = Object.hasOwn(EXACT_ARITY, name) ? EXACT_ARITY[name] : undefined;
+  if (exact !== undefined && args.length !== exact) {
+    error(`${name} takes ${exact} arguments, not ${args.length}`);
   }
 
   for (let i = 0; i < args.length; i++) {

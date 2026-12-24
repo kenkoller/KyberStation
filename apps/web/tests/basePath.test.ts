@@ -104,3 +104,18 @@ describe('GIF worker', () => {
     expect(worker.terminate).toHaveBeenCalled();
   });
 });
+
+it('links to our own pages use Link, which adds the path the site is published under', () => {
+  const root = path.resolve(__dirname, '..');
+  const files = ['app', 'components'].flatMap((dir) =>
+    readdirSync(path.join(root, dir), { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx')).map((f) => path.join(dir, f)));
+  const plain = files.flatMap((file) =>
+    [...readFileSync(path.join(root, file), 'utf8').matchAll(/<a\b[^>]*?href=\{?["'`](\/[^"'`]*)/g)].map((m) => `${file}: ${m[1]}`));
+  expect(files.length).toBeGreaterThan(100);
+  expect(plain).toEqual([]);
+});
+
+it('the footer adds it too', () => {
+  const footer = readFileSync(path.resolve(__dirname, '../components/marketing/MarketingFooter.tsx'), 'utf8');
+  expect(footer).toMatch(/<Link\s+href=\{link\.href\}/);
+});

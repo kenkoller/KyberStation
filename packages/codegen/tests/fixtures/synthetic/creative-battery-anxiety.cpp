@@ -9,6 +9,42 @@ StylePtr<
       >,
       3000
     >,
+    AlphaL<
+      Rgb<255,170,0>,
+      HoldPeakF<
+        IsLessThan<
+          BatteryLevel,
+          Int<19661>
+        >,
+        Int<0>,
+        Int<40960>
+      >
+    >,
+    AlphaL<
+      Rgb<255,10,0>,
+      HoldPeakF<
+        IsLessThan<
+          BatteryLevel,
+          Int<9830>
+        >,
+        Int<0>,
+        Int<40960>
+      >
+    >,
+    AlphaL<
+      Rgb<0,0,0>,
+      Mult<
+        HoldPeakF<
+          IsLessThan<
+            BatteryLevel,
+            Int<4915>
+          >,
+          Int<0>,
+          Int<109227>
+        >,
+        RandomF
+      >
+    >,
     BlastL<
       Rgb<255,0,0>
     >,

@@ -41,6 +41,7 @@ import { scoreFontForConfig, pairingLabel } from '@/lib/fontPairing';
 import { toast } from '@/lib/toastManager';
 import type { LibraryFontEntry } from '@kyberstation/sound';
 import { COMPLETENESS_COLORS, FORMAT_LABELS } from './audioCatalog';
+import { OptionList } from '@/components/shared/OptionList';
 
 // Unified row shape — either the imported (drag-drop) font, a library
 // scan entry, or a placeholder when no library is configured.
@@ -202,8 +203,7 @@ export function AudioColumnA(): JSX.Element {
       </div>
 
       {/* Scrollable list body. */}
-      <ul
-        role="listbox"
+      <OptionList
         aria-label="Sound font"
         aria-activedescendant={fontName ? `audio-font-row-${fontName}` : undefined}
         className="flex-1 min-h-0 overflow-y-auto"
@@ -212,8 +212,8 @@ export function AudioColumnA(): JSX.Element {
           <li className="px-3 py-4 text-ui-xs text-text-muted italic text-center">
             {libraryFonts.length === 0
               ? !libraryHandle
-                ? 'No fonts loaded. Open Column B to import a font folder or set a library directory.'
-                : 'No fonts in your library yet — refresh from Column B.'
+                ? 'No fonts yet. Under Sounds you can open one font, or pick the folder with all your fonts.'
+                : 'No fonts found in your library folder yet. Add some, then press Refresh.'
               : `No fonts match "${filter}"`}
           </li>
         )}
@@ -277,7 +277,7 @@ export function AudioColumnA(): JSX.Element {
                   style={{ background: comp.color }}
                   title={comp.label}
                 />
-                <span className="text-[8px] font-mono uppercase tracking-wider text-text-muted">
+                <span className="text-ui-xs font-mono uppercase tracking-wider text-text-muted">
                   {formatLabel}
                 </span>
               </div>
@@ -294,7 +294,7 @@ export function AudioColumnA(): JSX.Element {
                   {/* Source badge (LIB / USR) — colorblind-safe via the
                       typographic glyph, not a color-only signal. */}
                   <span
-                    className="shrink-0 text-[9px] font-mono uppercase tracking-wider px-1 py-0.5 rounded bg-bg-deep border border-border-subtle text-text-muted"
+                    className="shrink-0 text-ui-xs font-mono uppercase tracking-wider px-1 py-0.5 rounded bg-bg-deep border border-border-subtle text-text-muted"
                     title={sourceTooltip}
                   >
                     {sourceLabel}
@@ -303,13 +303,13 @@ export function AudioColumnA(): JSX.Element {
                 <div className="flex items-center gap-2 text-ui-xs text-text-muted">
                   <span className="tabular-nums">{fileCount} files</span>
                   {row.kind === 'library' && row.entry.hasSmoothSwing && (
-                    <span title="Has SmoothSwing audio pairs">SS</span>
+                    <span title="Its swings follow the speed of your swing (SmoothSwing)">smooth swings</span>
                   )}
                   {pair.tag !== 'neutral' && (
                     <span
-                      className="text-[9px] uppercase tracking-wider font-mono"
+                      className="text-ui-xs uppercase tracking-wider font-mono"
                       style={{ color: pair.color }}
-                      title={`Pairing score ${Math.round(score * 100)}%`}
+                      title="A guess from the font’s name and your blade’s color and style"
                     >
                       {pair.label}
                     </span>
@@ -325,7 +325,7 @@ export function AudioColumnA(): JSX.Element {
             </li>
           );
         })}
-      </ul>
+      </OptionList>
     </div>
   );
 }

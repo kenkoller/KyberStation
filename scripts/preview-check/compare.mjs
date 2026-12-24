@@ -1,49 +1,45 @@
 // Plays the timeline through Hardware Preview's evaluator and reports where it
 // differs from the native results.   node compare.mjs <work-dir>
+import './packages.mjs';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { registerHooks } from 'node:module';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
+import { readTimelines } from './timelines.mjs';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 
-// Packages import each other by name, which plain Node can't resolve here.
-registerHooks({
-  resolve(specifier, context, next) {
-    const [, name] = /^@kyberstation\/([\w-]+)$/.exec(specifier) ?? [];
-    return next(name ? new URL(`../../packages/${name}/dist/index.js`, import.meta.url).href : specifier, context);
-  },
-});
-
 const SEGMENTS = 16;
-const timeline = JSON.parse(readFileSync(new URL('./timeline.json', import.meta.url), 'utf8'));
-const windows = Object.entries(timeline.windows);
+const timelines = readTimelines();
 
 async function runPreview(styles) {
   const load = (p) => import(new URL(`../../packages/engine/dist/${p}`, import.meta.url));
   const [{ TemplateEvalBridge }, { LEDArray }] = await Promise.all(
     ['templateEval/TemplateEvalBridge.js', 'LEDArray.js'].map(load),
   );
-  const { leds: n, stepMs, events, runs } = timeline;
-  const end = Math.max(...windows.map(([, [, to]]) => to));
-  return styles.map(({ id, code }) => {
+  return styles.map(({ id, code, timeline }) => {
+    const { leds: n, stepMs, events, runs, windows, end, live } = timelines[timeline ?? 'main'];
     const stats = windows.map(() => ({ sum: new Float64Array(SEGMENTS * 3), total: 0, sq: 0, rough: 0, frames: 0 }));
     for (let run = 0; run < runs; run++) {
       const bridge = new TemplateEvalBridge();
       if (!bridge.setTemplate(code)) return { id, error: bridge.error };
+      if (live) bridge.liveTransitions = true;
       const leds = new LEDArray(n);
-      const state = { on: false, swing: 0, angle: 0, twist: 0, lockup: 'none' };
+      const state = { on: false, swing: 0, angle: 0, twist: 0, battery: 1, variation: 0, lockup: 'none' };
       const frame = (dt) =>
-        bridge.renderFrame(leds, dt, state.on, state.on ? 1 : 0, state.swing, state.angle, state.twist, 0.5, 1, 0);
+        bridge.renderFrame(leds, dt, state.on, state.on ? 1 : 0, state.swing, state.angle, state.twist, 0.5, state.battery, state.variation);
       frame(stepMs);
       let next = 0;
       for (let t = 0; t < end; t += stepMs) {
         for (; next < events.length && events[next].at <= t; next++) {
           const e = events[next];
-          if ('on' in e) state.on = e.on;
+          if ('on' in e) [state.on, bridge.onOffSoundMs] = [e.on, e.soundMs];
           if ('swing' in e) state.swing = e.swing;
           if ('angle' in e) state.angle = e.angle;
           if ('twist' in e) state.twist = e.twist;
-          if (e.effect) bridge.triggerEffect(e.effect, 0.6);
+          if ('battery' in e) state.battery = e.battery;
+          if ('variation' in e) state.variation = e.variation;
+          const ability = /^user(\d)$/.exec(e.effect)?.[1];
+          if (ability) bridge.triggerUserEffect(Number(ability));
+          else if (e.effect) bridge.triggerEffect(e.effect, 0.6, undefined, e.soundMs);
           if (e.lockup) {
             const engineName = { normal: 'lockup' };
             if (e.lockup === 'none') bridge.releaseEffect(engineName[state.lockup] ?? state.lockup);
@@ -93,6 +89,7 @@ if (!isMainThread) {
     w.once('message', ok); w.once('error', fail);
   })))).flat();
 
+  const order = Object.values(timelines).flatMap((t) => t.windows.map(([w]) => w));
   const rows = [];
   for (const { id, error, windows: mine } of preview) {
     const { name } = styles[id];
@@ -108,8 +105,9 @@ if (!isMainThread) {
         if (d > Math.max(...a.mean[at].map((v, k) => Math.abs(v - b.mean[at][k])))) at = i;
       });
       const show = (c) => c.map(Math.round).join(',');
+      const at3 = (m) => [1, 8, 14].map((i) => show(m[i])).join(' | ');
       rows.push({
-        name, window: w, diff,
+        name, window: w, diff, saber: at3(a.mean), preview: at3(b.mean), flickers: `${a.flicker.toFixed(0)}/${b.flicker.toFixed(0)}`,
         flicker: b.flicker - a.flicker, rough: b.rough - a.rough,
         note: `at ${Math.round(((at + 0.5) / SEGMENTS) * 100)}%: saber ${show(a.mean[at])} preview ${show(b.mean[at])}; flicker ${a.flicker.toFixed(0)}/${b.flicker.toFixed(0)} rough ${a.rough.toFixed(0)}/${b.rough.toFixed(0)}`,
       });
@@ -117,10 +115,23 @@ if (!isMainThread) {
   }
   rows.sort((x, y) => y.diff - x.diff);
   writeFileSync(join(dir, 'report.json'), JSON.stringify(rows, null, 1));
+  // Runtime verbs: the two sides are different styles on purpose, so show
+  // every window (hilt | middle | tip) instead of only the misses.
+  if (styles.some((s) => s.runtime)) {
+    for (const s of styles) {
+      console.log(`\n${s.name}\n  ${s.runtime}\n  ${s.note}`);
+      for (const r of rows.filter((r) => r.name === s.name && r.diff < 900).sort((x, y) => timelines.main.windows.findIndex(([w]) => w === x.window) - timelines.main.windows.findIndex(([w]) => w === y.window))) {
+        console.log(`  ${r.window.padEnd(11)} ${r.diff.toFixed(0).padStart(4)}  saber ${r.saber.padEnd(38)} preview ${r.preview.padEnd(38)} flicker ${r.flickers}`);
+      }
+    }
+    process.exit(0);
+  }
   const LIMIT = Number(process.env.LIMIT ?? 12);
-  for (const [w] of windows) {
+  const names = [...new Set(rows.map((r) => r.window))].filter((w) => w !== '-');
+  names.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  for (const w of names) {
     const mine = rows.filter((r) => r.window === w && r.diff < 900);
-    console.log(`${w.padEnd(12)} average ${(mine.reduce((s, r) => s + r.diff, 0) / mine.length).toFixed(1).padStart(5)}  over limit ${mine.filter((r) => r.diff > LIMIT).length}`);
+    console.log(`${w.padEnd(15)} average ${(mine.reduce((s, r) => s + r.diff, 0) / mine.length).toFixed(1).padStart(5)}  over limit ${mine.filter((r) => r.diff > LIMIT).length}`);
   }
   // One line per style: its worst window, then the others over the limit.
   const byStyle = Map.groupBy(rows.filter((r) => r.diff > LIMIT), (r) => r.name);

@@ -1,0 +1,171 @@
+{
+  "baseColor": {
+    "b": 10,
+    "g": 34,
+    "r": 70
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 70,
+    "g": 170,
+    "r": 255
+  },
+  "colorFlickerDepth": 35,
+  "colorFlickerRate": 35,
+  "gradientEnd": {
+    "b": 40,
+    "g": 110,
+    "r": 190
+  },
+  "ignition": "built",
+  "ignitionMs": 1500,
+  "ignitionSteps": [
+    {
+      "color": {
+        "b": 90,
+        "g": 190,
+        "r": 255
+      },
+      "from": "tip",
+      "id": "match",
+      "kind": "glow",
+      "length": 30,
+      "start": 0
+    },
+    {
+      "from": "tip",
+      "id": "light",
+      "kind": "wipe",
+      "length": 72,
+      "pace": "slower",
+      "start": 28
+    }
+  ],
+  "layers": [
+    {
+      "color": {
+        "b": 0,
+        "g": 8,
+        "r": 40
+      },
+      "from": 78,
+      "id": "wick",
+      "kind": "color",
+      "softness": 2,
+      "strength": 100,
+      "to": 100
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 90,
+        "r": 255
+      },
+      "from": 81,
+      "id": "flame",
+      "kind": "color",
+      "softness": 6,
+      "strength": 100,
+      "to": 100
+    },
+    {
+      "color": {
+        "b": 110,
+        "g": 215,
+        "r": 255
+      },
+      "from": 85,
+      "id": "core",
+      "kind": "color",
+      "softness": 7,
+      "strength": 100,
+      "to": 95
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 30,
+    "g": 150,
+    "r": 255
+  },
+  "name": "Candle Walk",
+  "reactions": [
+    {
+      "amount": 240,
+      "at": 95,
+      "color": {
+        "b": 0,
+        "g": 10,
+        "r": 60
+      },
+      "do": "flicker",
+      "fadeMs": 300,
+      "gradual": true,
+      "holdMs": 0,
+      "id": "flutter",
+      "place": "spot",
+      "size": 45,
+      "strength": 80,
+      "when": "swing"
+    },
+    {
+      "amount": 240,
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 255,
+        "r": 255
+      },
+      "do": "dark",
+      "fadeMs": 900,
+      "holdMs": 1200,
+      "id": "out",
+      "place": "all",
+      "size": 40,
+      "strength": 93,
+      "when": "swing"
+    },
+    {
+      "amount": 240,
+      "at": 100,
+      "color": {
+        "b": 90,
+        "g": 75,
+        "r": 70
+      },
+      "do": "color",
+      "fadeMs": 1300,
+      "holdMs": 500,
+      "id": "smoke",
+      "place": "spot",
+      "size": 32,
+      "strength": 70,
+      "when": "swing"
+    },
+    {
+      "amount": 240,
+      "at": 80,
+      "color": {
+        "b": 0,
+        "g": 30,
+        "r": 255
+      },
+      "do": "color",
+      "fadeMs": 700,
+      "holdMs": 1500,
+      "id": "ember",
+      "place": "spot",
+      "size": 6,
+      "strength": 100,
+      "when": "swing"
+    }
+  ],
+  "retraction": "smoulder",
+  "retractionMs": 1200,
+  "shimmer": 0,
+  "style": "gradient"
+}

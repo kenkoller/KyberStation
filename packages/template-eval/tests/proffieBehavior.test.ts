@@ -97,3 +97,42 @@ describe('named colors', () => {
     expect(first('DeepSkyBlue').getColor(0)).toEqual({ r: 0, g: 135, b: 255 });
   });
 });
+
+describe('StrobeF', () => {
+  it('counts in whole milliseconds: 15 times a second is 66 ms dark, not 66.7', () => {
+    const style = evaluateTemplateString('Strobe<Black,White,15,10>');
+    const effects = new EffectManager();
+    const starts: number[] = [];
+    for (let t = 0, lit = false; t <= 800; t++) {
+      style.run(state(t), effects);
+      const now = style.getColor(0).r > 0;
+      if (now && !lit) starts.push(t);
+      lit = now;
+    }
+    expect(starts.slice(0, 3)).toEqual([67, 143, 219]);
+    expect(starts.at(-1)).toBe(751);
+  });
+});
+
+describe('effect detectors', () => {
+  // The color after the delay counts hits: red for none, green for one.
+  const code = 'Layers<Black,TransitionEffectL<TrConcat<TrDelay<400>,Black,TrInstant,'
+    + 'ColorSelect<IncrementModuloF<EffectPulseF<EFFECT_CLASH>,Int<2>,Int<1>>,TrInstant,Red,Green>,TrDelay<9000>>,EFFECT_CLASH>>';
+
+  it('finds the hit that started a transition, even when they first run in the middle of it', () => {
+    const style = evaluateTemplateString(code);
+    const effects = new EffectManager();
+    style.run(state(0), effects);
+    effects.triggerEffectAt('EFFECT_CLASH', 10);
+    for (let ms = 10; ms <= 500; ms += 10) style.run(state(ms), effects);
+    expect(style.getColor(0)).toEqual({ r: 0, g: 255, b: 0 });
+  });
+
+  it('leave out hits from before the style was loaded', () => {
+    const style = evaluateTemplateString('Layers<Black,TransitionEffectL<TrConcat<TrInstant,Red,TrDelay<900>>,EFFECT_CLASH>>');
+    const effects = new EffectManager();
+    effects.triggerEffectAt('EFFECT_CLASH', 10);
+    for (let ms = 500; ms <= 600; ms += 10) style.run(state(ms), effects);
+    expect(style.getColor(0)).toEqual({ r: 0, g: 0, b: 0 });
+  });
+});

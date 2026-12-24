@@ -22,7 +22,7 @@ interface PageMetadataInput {
  */
 export function pageMetadata(input: PageMetadataInput): Metadata {
   const { title, description, path } = input;
-  const fullTitle = `${siteConfig.name} — ${title}`;
+  const fullTitle = `${siteConfig.name}: ${title}`;
   // Joined as strings: `new URL('/faq', base)` would drop the /KyberStation path.
   const canonical = `${siteConfig.url}${path}`;
   const ogImage = `${siteConfig.url}${siteConfig.ogImage}`;
@@ -42,7 +42,7 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
           url: ogImage,
           width: siteConfig.ogImageWidth,
           height: siteConfig.ogImageHeight,
-          alt: `${siteConfig.name} — ${siteConfig.tagline}`,
+          alt: `${siteConfig.name}: ${siteConfig.tagline}`,
         },
       ],
     },

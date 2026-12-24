@@ -1,133 +1,90 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
-import { useSaberProfileStore } from '@/stores/saberProfileStore';
-import { usePresetListStore } from '@/stores/presetListStore';
 import { useHistoryStore } from '@/stores/historyStore';
+import { useUserPresetStore } from '@/stores/userPresetStore';
 import { useWebusbStore, type WebUSBConnectionStatus } from '@/stores/webusbStore';
-import { StatusSignal, type StatusVariant } from '@/components/shared/StatusSignal';
+import type { StatusVariant } from '@/components/shared/StatusSignal';
 import { BoardPicker } from '@/components/shared/BoardPicker';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
-import { LATEST_VERSION } from '@/lib/version';
 import { resolveBattery } from '@/lib/batteryTypes';
+import { useStorageBudget } from '@/lib/storageBudget';
 
-// ─── Power constants (mirrors PowerDrawPanel) ─────────────────────────────────
-const MA_PER_CHANNEL = 20;      // mA per WS2812B channel at full brightness
-const BOARD_IDLE_MA = 50;       // Proffieboard quiescent draw
-const BOARD_MAX_MA = 5000;      // Proffieboard rated max (5 A)
+const MA_PER_CHANNEL = 20; // one color of one WS2812B LED at full brightness
+const BOARD_IDLE_MA = 50;
+const BOARD_MAX_MA = 5000; // our own careful limit; the maker names none
 
-// ─── Storage constants ────────────────────────────────────────────────────────
-/** Typical 16 GB SD card usable space in MB (FAT32 format overhead) */
-const CARD_USABLE_MB = 14_400;
-/** Rough average font footprint in MB (wav samples + config) */
-const MB_PER_FONT = 120;
-/** Minimum config overhead in MB */
-const CONFIG_OVERHEAD_MB = 2;
+const amps = (ma: number) => `${(ma / 1000).toFixed(1)} A`;
 
-/** Formats milliamps as "X.XA" */
-function formatAmps(ma: number): string {
-  return (ma / 1000).toFixed(1) + 'A';
-}
+const TONES = {
+  plain: 'text-text-secondary',
+  warn: 'text-[rgb(var(--status-warn))]',
+  error: 'text-[rgb(var(--status-error))]',
+  ok: 'text-[rgb(var(--status-ok))]',
+};
 
-/** Pads a non-negative integer with a leading zero when it's < 10. */
-function pad2(n: number): string {
-  return n < 10 ? `0${n}` : String(n);
-}
-
-/** Returns current UTC time as "HH:MM:SS" (no trailing "UTC" — label handles it). */
-function formatUtcNow(): string {
-  const d = new Date();
-  return `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())}`;
-}
-
-// ─── Segment primitives ─────────────────────────────────────────────────────
-//
-// Each PFD segment is a k/v pair: uppercase-mono label + separator + value.
-// Segments are separated by a hairline vertical rule to match the reference
-// `.status-bar` density. Values default to text-secondary so color accents
-// read clearly against the default muted field.
-
-interface SegmentProps {
-  label: string;
+export function StatusNote({ tone = 'plain', title, children }: {
+  tone?: keyof typeof TONES;
+  title?: string;
   children: React.ReactNode;
-  /** Optional class applied to the value span — e.g. color token overrides. */
-  valueClassName?: string;
-  /** Optional leading glyph/signal rendered before the label. */
-  leading?: React.ReactNode;
-  /** Hide on narrower viewports (<1440px) — only respected when StatusBar
-   *  mode is 'default'. In 'scroll' mode (mobile) every segment renders
-   *  since the strip is horizontally scrollable. */
-  wideOnly?: boolean;
-  /** Extra classes for the wrapper (e.g. to align a `StatusSignal`). */
-  className?: string;
-  /** Active StatusBar mode — propagated by the parent so wideOnly segments
-   *  stay visible on mobile-scroll. */
-  mode?: StatusBarMode;
-}
-
-function Segment({
-  label,
-  children,
-  valueClassName = 'text-text-secondary',
-  leading,
-  wideOnly = false,
-  className = '',
-  mode = 'default',
-}: SegmentProps) {
-  // wideOnly only hides on default mode. In scroll mode the strip is
-  // horizontally scrollable so every segment is visible.
-  const hideOnNarrow = wideOnly && mode === 'default';
+}) {
   return (
-    <span
-      className={[
-        'inline-flex items-center gap-1.5 text-ui-xs leading-none',
-        hideOnNarrow ? 'hidden wide:inline-flex' : '',
-        className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
-    >
-      {leading}
-      <span className="uppercase tracking-[0.08em] text-text-muted">{label}</span>
-      <span aria-hidden="true" className="text-text-muted/50">
-        ·
-      </span>
-      <span className={`tabular-nums ${valueClassName}`}>{children}</span>
+    <span className={`shrink-0 text-ui-sm ${TONES[tone]}`} title={title}>
+      {children}
     </span>
   );
 }
 
-function SegmentDivider({
-  wideOnly = false,
-  mode = 'default',
-}: {
-  wideOnly?: boolean;
-  mode?: StatusBarMode;
-}) {
-  const hideOnNarrow = wideOnly && mode === 'default';
-  return (
-    <span
-      aria-hidden="true"
-      className={[
-        'w-px h-3 bg-border-subtle shrink-0',
-        hideOnNarrow ? 'hidden wide:inline-block' : '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
-    />
-  );
+/** Estimated draw with every LED on, against the tighter of board and battery. */
+function usePower() {
+  const { r, g, b } = useBladeStore((s) => s.config.baseColor);
+  const ledCount = useBladeStore((s) => s.config.ledCount);
+  const brightness = useUIStore((s) => s.brightness);
+  const batteryId = useUIStore((s) => s.batteryId);
+  const customBattery = useUIStore((s) => s.customBattery);
+  const battery = resolveBattery(batteryId, customBattery).maxDischargeA * 1000;
+  const draw = ((r + g + b) / 255) * (brightness / 100) * MA_PER_CHANNEL * ledCount + BOARD_IDLE_MA;
+  return { draw, limit: Math.min(BOARD_MAX_MA, battery), limitedBy: battery < BOARD_MAX_MA ? 'battery' : 'board' };
 }
 
-/**
- * StatusBar render mode.
- *   - `default` — desktop / tablet workbench: fixed-width strip with
- *     wideOnly segments hidden on narrower viewports.
- *   - `scroll`  — mobile: horizontally scrollable strip with every
- *     segment present; right-edge mask hints at scroll affordance.
- */
-export type StatusBarMode = 'default' | 'scroll';
+/** The open design was changed and matches none of the saved blades. */
+function useUnsavedChanges(): boolean {
+  const changed = useHistoryStore((s) => s.past.length > 1);
+  const config = useBladeStore((s) => s.config);
+  const saved = useUserPresetStore((s) => s.presets);
+  return useMemo(() => {
+    if (!changed) return false;
+    const current = JSON.stringify(config);
+    return !saved.some((p) => JSON.stringify(p.config) === current);
+  }, [changed, config, saved]);
+}
+
+/** What the design is called, and anything about it that needs attention. */
+export function DesignStatus() {
+  const name = useBladeStore((s) => s.config.name);
+  const unsaved = useUnsavedChanges();
+  const { draw, limit, limitedBy } = usePower();
+  return (
+    <>
+      <span className="min-w-0 truncate text-ui-sm text-text-primary">{name || 'My blade'}</span>
+      {unsaved && (
+        <StatusNote title="This browser remembers the open design. Press Save to keep it under My blades.">
+          Not saved yet
+        </StatusNote>
+      )}
+      {draw > limit && (
+        <StatusNote
+          tone="warn"
+          title={`An estimate with every LED lit. Your ${limitedBy} allows ${amps(limit)}. A lower brightness or fewer LEDs brings it down.`}
+        >
+          Too much power: {amps(draw)} of {amps(limit)}
+        </StatusNote>
+      )}
+    </>
+  );
+}
 
 // ─── Connection-display helper ──────────────────────────────────────────────
 //
@@ -159,7 +116,7 @@ function getConnectionDisplay(
       return {
         status,
         variant: 'alert',
-        text: 'CONNECTING…',
+        text: 'Connecting…',
         colorClass: 'text-[rgb(var(--status-warn))]',
       };
     case 'connected': {
@@ -167,7 +124,7 @@ function getConnectionDisplay(
       return {
         status,
         variant: 'success',
-        text: `CONNECTED${suffix}`,
+        text: `Connected${suffix}`,
         colorClass: 'text-[rgb(var(--status-ok))]',
       };
     }
@@ -175,21 +132,21 @@ function getConnectionDisplay(
       return {
         status,
         variant: 'alert',
-        text: 'FLASHING…',
+        text: 'Flashing…',
         colorClass: 'text-[rgb(var(--status-warn))]',
       };
     case 'verifying':
       return {
         status,
         variant: 'alert',
-        text: 'VERIFYING…',
+        text: 'Verifying…',
         colorClass: 'text-[rgb(var(--status-warn))]',
       };
     case 'error':
       return {
         status,
         variant: 'error',
-        text: 'ERROR',
+        text: 'Problem with the USB connection',
         colorClass: 'text-[rgb(var(--status-error))]',
       };
     case 'idle':
@@ -197,7 +154,7 @@ function getConnectionDisplay(
       return {
         status,
         variant: 'alert',
-        text: 'IDLE',
+        text: 'Not connected',
         colorClass: 'text-[rgb(var(--status-warn))]',
       };
   }
@@ -208,385 +165,43 @@ export { getConnectionDisplay as getStatusBarConnectionDisplay };
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
+/** `scroll` is the phone version: taller, and wide content scrolls sideways. */
+export type StatusBarMode = 'default' | 'scroll';
+
 /**
- * StatusBar
- *
- * Horizontal PFD segment strip rendered at the bottom of the editor
- * workbench. Aligned with the §4 StatusBar spec in
- * `docs/UX_NORTH_STAR.md` and the reference shape at
- * `docs/design-reference/2026-04-19-claude-design/src/status-bar.jsx`.
- *
- * Segments (left → right):
- *   Power Draw · Profile · Conn · Page · Layers · Modified · Storage
- *   · Theme · Preset · UTC (wide-only) · Build
- *
- * Values are derived live from:
- *   - bladeStore (led count, color → power draw)
- *   - uiStore    (activeTab, canvasTheme, brightness)
- *   - saberProfileStore (active profile name)
- *   - presetListStore   (active preset index + name)
- *   - historyStore      (dirty flag synthesized from past.length)
- *
- * WebUSB connection is a placeholder — the live state is held inside
- * FlashPanel's local state machine. Tracked in POST_LAUNCH_BACKLOG.md.
+ * The bar under the phone and tablet editors. It names the design and the
+ * board; everything else shows up only when there is something to report.
  */
-interface StatusBarProps {
-  /** Render mode — see StatusBarMode JSDoc above. */
-  mode?: StatusBarMode;
-}
-
-export function StatusBar({ mode = 'default' }: StatusBarProps = {}) {
-  const config = useBladeStore((s) => s.config);
-  const brightness = useUIStore((s) => s.brightness);
-  const activeTab = useUIStore((s) => s.activeTab);
-  const canvasTheme = useUIStore((s) => s.canvasTheme);
-  const batteryId = useUIStore((s) => s.batteryId);
-  const customBattery = useUIStore((s) => s.customBattery);
-
-  // Resolve the selected battery so the PWR denominator can show the
-  // user's actual cell rating, not just the Proffieboard board-level cap.
-  // The board cap is still respected — the smaller of the two is the
-  // load-bearing limit for the safety status. battery is per-call cheap.
-  const battery = resolveBattery(batteryId, customBattery);
-  const batteryMaxMA = battery.maxDischargeA * 1000;
-
-  const activeProfileId = useSaberProfileStore((s) => s.activeProfileId);
-  const profiles = useSaberProfileStore((s) => s.profiles);
-
-  const presetEntries = usePresetListStore((s) => s.entries);
-  const activeEntryId = usePresetListStore((s) => s.activeEntryId);
-
-  // Subscribe to past.length rather than the full array so unrelated
-  // internal history churn doesn't re-render the bar.
-  const pastLength = useHistoryStore((s) => s.past.length);
-
-  const ledCount = config.ledCount ?? 132;
-  const baseColor = config.baseColor ?? { r: 0, g: 0, b: 255 };
-  const briScale = brightness / 100;
-
-  // ── Power draw estimate ──────────────────────────────────────────────────
-  // The denominator on the PWR readout is the SMALLER of:
-  //   - Proffieboard board-level cap (BOARD_MAX_MA = 5A)
-  //   - Battery's manufacturer-rated continuous discharge (×1000 → mA)
-  // Whichever is tighter is the actual safe limit. This makes the readout
-  // honest about which constraint will fail first. The proper warning
-  // (with the 90% margin) is in HardwarePanel; the StatusBar just needs
-  // a denominator that means something to the user.
-  const effectiveLimitMA = Math.min(BOARD_MAX_MA, batteryMaxMA);
-  const { colorMA, powerFraction } = useMemo(() => {
-    const rFrac = (baseColor.r / 255) * briScale;
-    const gFrac = (baseColor.g / 255) * briScale;
-    const bFrac = (baseColor.b / 255) * briScale;
-    const maPerLed = (rFrac + gFrac + bFrac) * MA_PER_CHANNEL;
-    const draw = ledCount * maPerLed + BOARD_IDLE_MA;
-    return {
-      colorMA: draw,
-      powerFraction: Math.min(draw / effectiveLimitMA, 1),
-    };
-  }, [ledCount, baseColor, briScale, effectiveLimitMA]);
-
-  // ── Storage budget estimate ──────────────────────────────────────────────
-  // Baseline: one font + config overhead. Identical math to the previous
-  // three-cluster StatusBar implementation; the PFD rewrite does not change
-  // the power/storage semantics.
-  const storagePct = useMemo(() => {
-    const usedMB = MB_PER_FONT + CONFIG_OVERHEAD_MB;
-    return Math.round((usedMB / CARD_USABLE_MB) * 100);
-  }, []);
-  const storageFraction = storagePct / 100;
-
-  // ── Profile / Preset derivations ─────────────────────────────────────────
-  const profileName = useMemo(() => {
-    const p = profiles.find((x) => x.id === activeProfileId);
-    return p?.name?.trim() || 'KYBER';
-  }, [profiles, activeProfileId]);
-
-  const activePresetInfo = useMemo(() => {
-    if (!activeEntryId) return null;
-    const idx = presetEntries.findIndex((e) => e.id === activeEntryId);
-    if (idx < 0) return null;
-    return { idx, name: presetEntries[idx].presetName };
-  }, [presetEntries, activeEntryId]);
-
-  // ── Dirty flag ───────────────────────────────────────────────────────────
-  // No explicit dirty field exists today; synthesize from the history stack.
-  // The first entry is the initial snapshot, so anything above 1 means the
-  // user has made at least one change in the current session. A proper
-  // savepoint-aware dirty flag is a future follow-up.
-  const isDirty = pastLength > 1;
-
-  // ── WebUSB connection (live from webusbStore) ───────────────────────────
-  // FlashPanel publishes its local state machine into `useWebusbStore` at
-  // every transition, so StatusBar can render the same status without
-  // having a direct reference into FlashPanel. Reload-safe — the store is
-  // pure-runtime; on page reload we fall back to 'idle'.
-  const webusbStatus = useWebusbStore((s) => s.status);
-  const webusbDeviceName = useWebusbStore((s) => s.deviceName);
-  const {
-    variant: connVariant,
-    text: connText,
-    colorClass: connColorClass,
-    status: connStatus,
-  } = getConnectionDisplay(webusbStatus, webusbDeviceName);
-
-  // ── Power / Storage color escalation ─────────────────────────────────────
-  const powerVariant: StatusVariant =
-    powerFraction >= 0.85 ? 'error' : powerFraction >= 0.6 ? 'alert' : 'success';
-  const powerColorClass =
-    powerFraction >= 0.85
-      ? 'text-[rgb(var(--status-error))]'
-      : powerFraction >= 0.6
-        ? 'text-[rgb(var(--status-warn))]'
-        : 'text-[rgb(var(--status-ok))]';
-
-  // Storage escalation per scope:
-  //   <60%  → magenta (nominal / data readout)
-  //   60–85% → amber
-  //   >85%  → red
-  const storageVariant: StatusVariant =
-    storageFraction >= 0.85
-      ? 'error'
-      : storageFraction >= 0.6
-        ? 'alert'
-        : 'modulation';
-  const storageColorStyle =
-    storageFraction >= 0.85
-      ? { color: 'rgb(var(--status-error))' }
-      : storageFraction >= 0.6
-        ? { color: 'rgb(var(--status-warn))' }
-        : { color: 'rgb(var(--status-magenta, 180 106 192))' };
-
-  // ── UTC clock (1 Hz) ─────────────────────────────────────────────────────
-  // A dedicated 1 Hz timer is cheaper than the global animation frame for
-  // a second-resolution field. Interval is cleared on unmount.
-  const [utcTime, setUtcTime] = useState<string>(() => formatUtcNow());
-  useEffect(() => {
-    const id = window.setInterval(() => setUtcTime(formatUtcNow()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  // ── Display helpers ──────────────────────────────────────────────────────
-  const activeTabDisplay = activeTab.toUpperCase();
-  const themeDisplay = canvasTheme.toUpperCase();
-
+export function StatusBar({ mode = 'default' }: { mode?: StatusBarMode } = {}) {
+  const { boardId, setBoardId } = useBoardProfile();
+  const status = useWebusbStore((s) => s.status);
+  const conn = getConnectionDisplay(status, useWebusbStore((s) => s.deviceName));
+  const { tier, usageFraction } = useStorageBudget();
+  const scroll = mode === 'scroll';
   return (
     <div
       role="status"
       aria-live="polite"
       aria-label="Status bar"
-      // Overall chrome:
-      //   shrink-0          — don't let flex parents compress the bar
-      //   px-3 py-1         — tight horizontal padding, 4px vertical
-      //   border-b          — hairline bottom rule separating from blade section
-      //                      (relocated from bottom-of-app to just-under-header
-      //                      on 2026-04-20 per Ken's walkthrough — StatusBar
-      //                      now replaces the decorative data ticker strip that
-      //                      used to sit here). The `<footer>` tag also flipped
-      //                      to `<div>` since the bar is no longer at the page
-      //                      footer semantically; role="status" + aria-live
-      //                      keep screen-reader announcements intact.
-      //   bg-bg-secondary   — slightly elevated from the canvas background
-      //   flex gap-2        — horizontal strip with breathing room
-      //   overflow-hidden   — never let content push the bar vertically
-      //   whitespace-nowrap — keep segments on one line
-      //   font-mono         — JetBrains Mono throughout per §4 StatusBar
-      className={[
-        'shrink-0 border-b border-border-subtle bg-bg-secondary text-text-muted flex items-center gap-2 whitespace-nowrap font-mono select-none',
-        mode === 'scroll'
-          ? 'mobile-statusbar-scroll px-3 py-1 overflow-x-auto overflow-y-hidden'
-          : 'px-3 py-1 overflow-hidden',
-      ].join(' ')}
-      style={
-        mode === 'scroll'
-          ? {
-              height: 'var(--statusbar-h, 36px)',
-              // Right-edge fade so users see the strip is scrollable.
-              WebkitMaskImage:
-                'linear-gradient(to right, black calc(100% - 24px), transparent)',
-              maskImage:
-                'linear-gradient(to right, black calc(100% - 24px), transparent)',
-            }
-          : { height: '1.5rem' /* 24px — matches reference grid-template-rows 22–24px */ }
-      }
+      className={`shrink-0 border-b border-border-subtle bg-bg-secondary flex items-center gap-4 whitespace-nowrap select-none px-3 ${
+        scroll ? 'mobile-statusbar-scroll overflow-x-auto overflow-y-hidden' : 'overflow-hidden'
+      }`}
+      style={{
+        height: scroll ? 'var(--statusbar-h, 36px)' : '2rem',
+        // The faded edge hints that there is more to scroll to.
+        maskImage: scroll ? 'linear-gradient(to right, black calc(100% - 24px), transparent)' : undefined,
+      }}
     >
-      {/* 1 — Power Draw ─────────────────────────────────────────────────────
-          KEEP: unique-to-our-app telemetry. PFD-styled as k/v pair. */}
-      <Segment
-        mode={mode}
-        label="PWR"
-        valueClassName={`${powerColorClass} tabular-nums`}
-        leading={
-          <StatusSignal
-            variant={powerVariant}
-            size="sm"
-            compact
-            label={`Power status: ${powerVariant}`}
-          />
-        }
-      >
-        <span aria-hidden="true" className="text-text-muted/60 mr-0.5">
-          ⚡
-        </span>
-        <span aria-label={`Power draw: ${formatAmps(colorMA)} of ${formatAmps(effectiveLimitMA)} (limited by ${batteryMaxMA <= BOARD_MAX_MA ? 'battery' : 'board'})`}>
-          {formatAmps(colorMA)}
-          <span className="text-text-muted/40"> / </span>
-          <span className="text-text-muted">{formatAmps(effectiveLimitMA)}</span>
-        </span>
-      </Segment>
-      <SegmentDivider mode={mode} />
-
-      {/* 2 — Profile ────────────────────────────────────────────────────── */}
-      <Segment mode={mode} label="Profile">{profileName}</Segment>
-      <SegmentDivider mode={mode} />
-
-      {/* 2.5 — Board (Modulation Routing v1.0 Preview) ──────────────────── */}
-      {/* Inline BoardPicker — shows the active board + opens the modal    */}
-      {/* selector. Gates every capability-sensitive feature downstream    */}
-      {/* (ROUTING pill visibility, Flash button enablement, etc.).         */}
-      <BoardSegment />
-      <SegmentDivider mode={mode} />
-
-      {/* 3 — Conn (WebUSB) — placeholder, see POST_LAUNCH_BACKLOG.md */}
-      <Segment
-        mode={mode}
-        label="Conn"
-        valueClassName={`${connColorClass} tabular-nums`}
-        leading={
-          <StatusSignal
-            variant={connVariant}
-            size="sm"
-            compact
-            label={`Connection status: ${connStatus}`}
-          />
-        }
-      >
-        {connText}
-      </Segment>
-      <SegmentDivider mode={mode} />
-
-      {/* 4 — Page (active tab) — amber accent per reference */}
-      <Segment mode={mode} label="Page" valueClassName="tabular-nums">
-        <span style={{ color: 'rgb(var(--status-warn))' }}>{activeTabDisplay}</span>
-      </Segment>
-      <SegmentDivider mode={mode} />
-
-      {/* 5 — Layers (LED count) */}
-      <Segment mode={mode} label="LEDs" valueClassName="tabular-nums text-text-secondary">
-        {ledCount}
-      </Segment>
-      <SegmentDivider mode={mode} />
-
-      {/* 6 — Modified (dirty flag) */}
-      <Segment
-        mode={mode}
-        label="Mod"
-        valueClassName={
-          isDirty
-            ? 'tabular-nums text-[rgb(var(--status-warn))]'
-            : 'tabular-nums text-text-muted'
-        }
-        leading={
-          <StatusSignal
-            variant={isDirty ? 'alert' : 'success'}
-            size="sm"
-            compact
-            label={isDirty ? 'Modified: unsaved' : 'Saved'}
-          />
-        }
-      >
-        {isDirty ? '● UNSAVED' : '✓ SAVED'}
-      </Segment>
-      <SegmentDivider mode={mode} />
-
-      {/* 7 — Storage (magenta / amber / red escalation) */}
-      <Segment
-        mode={mode}
-        label="Stor"
-        valueClassName="tabular-nums"
-        leading={
-          <StatusSignal
-            variant={storageVariant}
-            size="sm"
-            compact
-            label={`Storage: ${storagePct} percent used`}
-          />
-        }
-      >
-        <span style={storageColorStyle}>{storagePct}%</span>
-      </Segment>
-      <SegmentDivider mode={mode} />
-
-      {/* 8 — Theme */}
-      <Segment mode={mode} label="Theme" valueClassName="tabular-nums text-text-secondary">
-        {themeDisplay}
-      </Segment>
-      <SegmentDivider mode={mode} />
-
-      {/* 9 — Preset (index + name) — cyan-ish info tint when present */}
-      <Segment
-        mode={mode}
-        label="Preset"
-        valueClassName={
-          activePresetInfo
-            ? 'tabular-nums text-[rgb(var(--status-info))]'
-            : 'tabular-nums text-text-muted'
-        }
-      >
-        {activePresetInfo
-          ? `${pad2(activePresetInfo.idx + 1)} ${activePresetInfo.name.toUpperCase()}`
-          : '—'}
-      </Segment>
-
-      {/* ── Right-side spacer pushing UTC + Build to the right edge ──────
-          Skipped in scroll mode — flex-1 would push UTC/Build off the
-          visible viewport before the user can scroll to them. */}
-      {mode === 'default' && <span className="flex-1" />}
-
-      {/* 10 — UTC clock (wide-only on default; always-on in scroll mode) */}
-      <SegmentDivider wideOnly mode={mode} />
-      <Segment
-        mode={mode}
-        label="UTC"
-        valueClassName="tabular-nums text-text-secondary"
-        wideOnly
-      >
-        {utcTime}
-      </Segment>
-
-      {/* 11 — Build version (always visible; lives here per W3 scope.
-              The pre-existing version breadcrumb in WorkbenchLayout's
-              header is deliberately left untouched — that removal is
-              W4 (header trim). Duplicate display is intentional until
-              then.) */}
-      <SegmentDivider mode={mode} />
-      <Segment mode={mode} label="Build" valueClassName="tabular-nums text-text-secondary">
-        v{LATEST_VERSION}
-      </Segment>
-    </div>
-  );
-}
-
-// ─── BoardSegment — Modulation Routing v1.0 Preview ────────────────────────
-//
-// Renders the inline BoardPicker as a StatusBar segment. The picker itself
-// reads + writes through `useBoardProfile` (localStorage-backed with
-// cross-tab sync via CustomEvent), so every capability-sensitive
-// consumer reacts in lockstep.
-//
-// The picker's button already renders its own "BOARD · displayName" label
-// (BoardPicker.tsx:161), so we don't wrap it in a redundant outer "Board"
-// label here — that produced "Board  BOARD · Proffieboard V3.9" duplicates
-// in the rendered status bar (caught in 2026-05-02 mobile UX audit).
-
-function BoardSegment() {
-  const { boardId, setBoardId } = useBoardProfile();
-  return (
-    <div className="px-2 shrink-0" data-statusbar-board>
-      <BoardPicker
-        variant="inline"
-        selectedBoardId={boardId}
-        onSelect={setBoardId}
-      />
+      <DesignStatus />
+      {status !== 'idle' && <span className={`shrink-0 text-ui-sm ${conn.colorClass}`}>{conn.text}</span>}
+      {tier !== 'ok' && (
+        <StatusNote tone={tier === 'error' ? 'error' : 'warn'}>
+          SD card {Math.round(usageFraction * 100)}% full
+        </StatusNote>
+      )}
+      <div className="ml-auto shrink-0" data-statusbar-board>
+        <BoardPicker variant="inline" selectedBoardId={boardId} onSelect={setBoardId} />
+      </div>
     </div>
   );
 }

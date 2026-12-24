@@ -1,0 +1,62 @@
+{
+  "baseColor": {
+    "b": 90,
+    "g": 120,
+    "r": 0
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 30,
+    "g": 170,
+    "r": 255
+  },
+  "effectLookSettings": {
+    "clash": {
+      "length": 3600,
+      "pitch": 260
+    }
+  },
+  "effectLooks": {
+    "clash": "bell"
+  },
+  "gradientEnd": {
+    "b": 120,
+    "g": 90,
+    "r": 0
+  },
+  "ignition": "center",
+  "ignitionMs": 500,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 90,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Bell Tower",
+  "reactions": [
+    {
+      "at": 50,
+      "color": {
+        "b": 30,
+        "g": 170,
+        "r": 255
+      },
+      "do": "bell",
+      "fadeMs": 2800,
+      "holdMs": 500,
+      "id": "toll",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "ignite"
+    }
+  ],
+  "retraction": "center",
+  "retractionMs": 700,
+  "shimmer": 0,
+  "style": "gradient"
+}

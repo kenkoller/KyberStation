@@ -23,6 +23,8 @@
     "r": 200
   },
   "name": "RaveSaber",
+  "pulseMinBright": 0.3,
+  "pulseSpeed": 5,
   "retraction": "fadeout",
   "retractionMs": 400,
   "shimmer": 0.85,

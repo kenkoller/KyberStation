@@ -96,11 +96,15 @@ describe('addToQueue', () => {
       expect(name.length).toBeGreaterThan(0);
     });
 
-    it('capitalizes the style id', () => {
+    it('uses the name you gave the design', () => {
+      expect(generatePresetName(makeConfig({ name: 'My first blade' }))).toBe('My first blade');
+    });
+
+    it('uses the name of the style in the app', () => {
       const config = makeConfig({ style: 'crystalShatter' });
       const name = generatePresetName(config);
 
-      expect(name).toContain('CrystalShatter');
+      expect(name).toContain('Crystal Shatter');
     });
 
     it('falls back to "Custom" for empty style', () => {
@@ -157,6 +161,14 @@ describe('addToQueue', () => {
       expect(result.presetCount).toBe(3);
     });
 
+    it('gives the second design with the same name a number', () => {
+      useSaberProfileStore.getState().createProfile('Test Saber');
+      for (const style of ['stable', 'fire', 'pulse']) addConfigToQueue(makeConfig({ name: 'Yoda', style }));
+
+      const { entries } = useSaberProfileStore.getState().profiles[0].cardConfigs[0];
+      expect(entries.map((e) => e.presetName)).toEqual(['Yoda', 'Yoda 2', 'Yoda 3']);
+    });
+
     it('snapshots config without shared references', () => {
       useSaberProfileStore.getState().createProfile('Test Saber');
 
@@ -180,7 +192,7 @@ describe('addToQueue', () => {
       addToQueueWithToast(makeConfig());
 
       expect(mockToast.success).toHaveBeenCalledWith(
-        'Added to queue (1 presets)',
+        "On your saber's list, which now has 1 preset",
       );
     });
 
@@ -198,14 +210,14 @@ describe('addToQueue', () => {
       addToQueueWithToast(makeConfig());
 
       expect(mockToast.success).toHaveBeenCalledWith(
-        'Added to queue (21 presets)',
+        "On your saber's list, which now has 21 presets",
       );
 
       // Advance timers to fire the delayed warning
       vi.advanceTimersByTime(600);
 
       expect(mockToast.warning).toHaveBeenCalledWith(
-        'Queue is getting large — consider removing unused presets',
+        "The list is getting long. Remove presets you don't need under Saber Profiles",
       );
 
       vi.useRealTimers();
@@ -214,12 +226,12 @@ describe('addToQueue', () => {
 
   // ─── AddToQueueButton component ─
   describe('AddToQueueButton', () => {
-    it('renders a button with "Queue" label', () => {
+    it('says where the design goes', () => {
       const html = renderToStaticMarkup(createElement(AddToQueueButton));
 
-      expect(html).toContain('Queue');
+      expect(html).toContain('Add to saber');
       expect(html).toContain('button');
-      expect(html).toContain('Add current design to card queue');
+      expect(html).toContain('Put this design on the list of presets for your saber');
     });
   });
 });

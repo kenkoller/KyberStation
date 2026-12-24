@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { activeCard } from '@/lib/activeCard';
+import { useChassisPickerStore } from '@/stores/chassisPickerStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -31,21 +33,21 @@ export function SaberProfileSwitcher({
   const activeProfileId = useSaberProfileStore((s) => s.activeProfileId);
   const switchProfile = useSaberProfileStore((s) => s.switchProfile);
   const createProfile = useSaberProfileStore((s) => s.createProfile);
+  const askWhichSaber = useChassisPickerStore((s) => s.open);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState('');
-  const [newChassis, setNewChassis] = useState('');
 
   const active = profiles.find((p) => p.id === activeProfileId);
 
   const handleCreate = () => {
     if (!newName.trim()) return;
-    const profile = createProfile(newName.trim(), newChassis.trim());
+    const profile = createProfile(newName.trim());
     switchProfile(profile.id);
     setNewName('');
-    setNewChassis('');
     setShowCreate(false);
     setShowDropdown(false);
+    askWhichSaber('manual');
   };
 
   // Default variant empty-state: "+ Saber" button. Compact variant skips
@@ -55,7 +57,8 @@ export function SaberProfileSwitcher({
       <button
         onClick={() => setShowCreate(true)}
         className="text-ui-xs text-text-muted hover:text-accent transition-colors px-1.5 py-0.5 rounded border border-border-subtle hover:border-accent-border"
-        aria-label="Create saber profile"
+        aria-label="Add a saber"
+        title="Tell the app which saber you have. It keeps the hardware and the list of presets for you."
       >
         + Saber
       </button>
@@ -71,14 +74,15 @@ export function SaberProfileSwitcher({
       ? 'flex items-center gap-1.5 px-2 py-1 rounded-chrome border border-border-subtle text-ui-xs text-text-secondary hover:text-text-primary hover:border-border-light transition-colors font-mono uppercase tracking-[0.08em]'
       : 'flex items-center gap-1.5 px-2 py-1 rounded border border-border-subtle text-ui-xs text-text-secondary hover:text-text-primary hover:border-border-light transition-colors';
 
-  const activeDisplay = active?.name ?? 'No Profile';
+  const activeDisplay = active?.name ?? 'No saber yet';
 
   return (
     <div className="relative">
       <button
         onClick={() => setShowDropdown(!showDropdown)}
         className={triggerClasses}
-        aria-label="Switch saber profile"
+        aria-label={`Your sabers, now ${activeDisplay}`}
+        title="Switch to another of your sabers, or add one"
         aria-expanded={showDropdown}
         aria-haspopup="listbox"
       >
@@ -116,7 +120,7 @@ export function SaberProfileSwitcher({
           <div className="max-h-48 overflow-y-auto">
             {profiles.length === 0 && (
               <div className="px-3 py-2 text-ui-xs text-text-muted italic">
-                No profiles yet.
+                You haven’t added a saber yet.
               </div>
             )}
             {profiles.map((p) => (
@@ -137,7 +141,7 @@ export function SaberProfileSwitcher({
                     <span className="text-text-muted ml-1">({p.chassisType})</span>
                   )}
                 </span>
-                <span className="text-text-muted tabular-nums">{p.presetEntries.length}p</span>
+                <span className="text-text-muted">{activeCard(p)?.entries.length ?? 0} presets</span>
               </button>
             ))}
           </div>
@@ -148,7 +152,7 @@ export function SaberProfileSwitcher({
                 onClick={() => setShowCreate(true)}
                 className="w-full text-left px-3 py-2 text-ui-xs text-accent hover:bg-bg-surface transition-colors"
               >
-                + New Saber Profile
+                + Add a saber
               </button>
             ) : (
               <div className="p-3 space-y-2">
@@ -156,19 +160,10 @@ export function SaberProfileSwitcher({
                   type="text"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  placeholder="Saber name..."
+                  placeholder="A name for it"
                   className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary placeholder:text-text-muted"
                   aria-label="New saber name"
                   autoFocus
-                  onKeyDown={(e) => { if (e.key === 'Enter') handleCreate(); }}
-                />
-                <input
-                  type="text"
-                  value={newChassis}
-                  onChange={(e) => setNewChassis(e.target.value)}
-                  placeholder="Chassis (e.g., 89sabers Vader)"
-                  className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary placeholder:text-text-muted"
-                  aria-label="Chassis type"
                   onKeyDown={(e) => { if (e.key === 'Enter') handleCreate(); }}
                 />
                 <div className="flex gap-1.5">
@@ -176,10 +171,10 @@ export function SaberProfileSwitcher({
                     onClick={handleCreate}
                     className="flex-1 px-2 py-1.5 rounded text-ui-xs font-medium bg-accent-dim border border-accent-border text-accent hover:bg-accent/20 transition-colors"
                   >
-                    Create
+                    Next: which saber is it?
                   </button>
                   <button
-                    onClick={() => { setShowCreate(false); setNewName(''); setNewChassis(''); }}
+                    onClick={() => { setShowCreate(false); setNewName(''); }}
                     className="px-2 py-1.5 rounded text-ui-xs text-text-muted border border-border-subtle hover:text-text-primary transition-colors"
                   >
                     Cancel

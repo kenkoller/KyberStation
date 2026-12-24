@@ -13,7 +13,7 @@
 //     5. Section tabs            (32px)   — COLOR / STYLE / MOTION / FX / HW / ROUTE
 //
 //   SCROLLING content:
-//     - Inspector when on 'my-saber' (default home)
+//     - Inspector (Quick Controls) on the Quick tab
 //     - MainContent panel when on a tab section or any drawer-only section
 //
 //   STICKY bottom:
@@ -36,8 +36,7 @@
 
 import { useEffect, useState, useRef, type RefObject } from 'react';
 import type { BladeEngine } from '@kyberstation/engine';
-import { useUIStore, type SectionId } from '@/stores/uiStore';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useUIStore } from '@/stores/uiStore';
 import { BladeCanvas } from '@/components/editor/BladeCanvas';
 import { Inspector } from '@/components/editor/Inspector';
 import { MainContent } from '@/components/layout/MainContent';
@@ -45,6 +44,8 @@ import { PixelStripPanel } from '@/components/editor/PixelStripPanel';
 import { AccessibilityPanel } from '@/components/editor/AccessibilityPanel';
 import { FullscreenPreview, FullscreenButton } from '@/components/editor/FullscreenPreview';
 import { PauseButton } from '@/components/layout/PauseButton';
+import { CompactDesignBar } from '@/components/layout/CompactDesignBar';
+import { useNoTabBarGutter } from '@/hooks/useNoTabBarGutter';
 import { MobileSidebarDrawer } from '@/components/layout/MobileSidebarDrawer';
 import { MobileActionBar } from '@/components/layout/mobile/MobileActionBar';
 import { MobileSectionTabs } from '@/components/layout/mobile/MobileSectionTabs';
@@ -55,8 +56,6 @@ import { useInspectModeStore } from '@/stores/inspectModeStore';
 import { ColorRail } from '@/components/layout/mobile/ColorRail';
 import { ColorQuickControls } from '@/components/layout/mobile/QuickControls';
 import { playUISound } from '@/lib/uiSounds';
-
-const HOME_SECTION: SectionId = 'my-saber';
 
 interface MobileShellProps {
   showA11yPanel: boolean;
@@ -83,10 +82,9 @@ export function MobileShell({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const activeSection = useUIStore((s) => s.activeSection);
 
-  // 'my-saber' is the home section — its body is the Inspector (Quick
-  // Controls). Every other section renders its MainContent panel. The
-  // sticky chrome above is identical regardless of section.
-  const isHome = activeSection === HOME_SECTION;
+  // The Quick tab shows the Inspector (Quick Controls). Every section,
+  // Saber Profiles too, renders its MainContent panel.
+  const isHome = useUIStore((s) => s.mobileQuick);
 
   const hamburgerRef = useRef<HTMLButtonElement | null>(null);
 
@@ -216,35 +214,11 @@ export function MobileShell({
     };
   }, []);
 
-  // Neutralize the global MobileTabBar bottom padding from layout.tsx —
-  // the editor mobile shell uses its own status bar at the bottom, so
-  // the 56px gutter is wasted space here.
-  useEffect(() => {
-    const prev = document.body.style.paddingBottom;
-    document.body.style.paddingBottom = '0';
-    return () => {
-      document.body.style.paddingBottom = prev;
-    };
-  }, []);
-
-  // Auto-ignite the blade ~500ms after the engine mounts (carried from
-  // Phase 4.1). Without this the mobile editor opens with a retracted
-  // blade since the engine starts at extendProgress=0.
-  const autoIgnitedRef = useRef(false);
-  useEffect(() => {
-    if (autoIgnitedRef.current) return;
-    if (!engineRef.current) return;
-    useBladeStore.getState().setIsOn(false);
-    const timer = setTimeout(() => {
-      autoIgnitedRef.current = true;
-      toggleWithAudio();
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [engineRef, toggleWithAudio]);
+  useNoTabBarGutter();
 
   return (
     <div
-      className="h-[100dvh] flex flex-col bg-bg-primary text-text-primary font-mono overflow-hidden"
+      className="h-[100dvh] flex flex-col bg-bg-primary text-text-primary font-sans overflow-hidden"
       data-inspect-mode={isInspecting || undefined}
       onPointerDown={(e) => {
         // Tap-outside-blade-and-HUD exits Inspect mode. We let the
@@ -277,7 +251,8 @@ export function MobileShell({
             playUISound('tab-switch');
             setDrawerOpen(true);
           }}
-          aria-label="Open editor sections menu"
+          aria-label="All pages of the editor"
+          title="All pages of the editor"
           aria-expanded={drawerOpen}
           aria-haspopup="dialog"
           className="flex items-center gap-1.5 px-2 border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light transition-colors rounded-interactive"
@@ -293,7 +268,8 @@ export function MobileShell({
           </span>
         </button>
 
-        <h1 className="font-cinematic text-ui-xs sm:text-ui-sm font-bold tracking-[0.1em] sm:tracking-[0.15em] select-none min-w-0 overflow-hidden whitespace-nowrap">
+        {/* The buttons leave no room for the name on a narrow phone. */}
+        <h1 className="sr-only sm:not-sr-only font-cinematic sm:px-1 sm:text-ui-sm font-bold sm:tracking-[0.15em] select-none">
           <span className="text-white">KYBER</span>
           <span className="text-accent">STATION</span>
         </h1>
@@ -303,23 +279,28 @@ export function MobileShell({
           <button
             type="button"
             onClick={audio.toggleMute}
-            aria-label={audio.muted ? 'Unmute audio' : 'Mute audio'}
+            aria-label={audio.muted ? 'Turn the sound on' : 'Turn the sound off'}
+            title={audio.muted ? 'Turn the sound on' : 'Turn the sound off'}
             className={[
-              'flex items-center justify-center rounded-interactive border transition-colors text-[10px]',
+              'flex items-center justify-center rounded-interactive border transition-colors text-ui-xs',
               audio.muted
                 ? 'border-border-subtle text-text-muted'
                 : 'border-accent-border/40 text-accent bg-accent-dim/30',
             ].join(' ')}
             style={{ minHeight: 32, minWidth: 32 }}
           >
-            <span aria-hidden="true">{audio.muted ? 'OFF' : 'ON'}</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor" />
+              <path d={audio.muted ? 'M10.5 6l4 4M14.5 6l-4 4' : 'M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.5 6.5 0 0 1 0 9'} />
+            </svg>
           </button>
 
           {/* Accessibility */}
           <button
             type="button"
             onClick={() => setShowA11yPanel(true)}
-            aria-label="Accessibility settings"
+            aria-label="Easier to see and read"
+              title="Easier to see and read"
             className="flex items-center justify-center rounded-interactive border border-border-subtle text-text-muted hover:text-text-primary transition-colors text-ui-xs"
             style={{ minHeight: 32, minWidth: 32 }}
           >
@@ -338,7 +319,8 @@ export function MobileShell({
           <button
             type="button"
             onClick={toggleWithAudio}
-            aria-label={isOn ? 'Retract blade' : 'Ignite blade'}
+            aria-label={isOn ? 'Turn the blade off' : 'Turn the blade on'}
+            title={isOn ? 'Turn the blade off' : 'Turn the blade on'}
             className={[
               'px-3 rounded-interactive text-ui-xs font-bold uppercase tracking-wider transition-all border',
               isOn
@@ -351,6 +333,7 @@ export function MobileShell({
           </button>
         </div>
       </header>
+      <CompactDesignBar />
 
       {/* ── Slide-out Sidebar Drawer ────────────────────────────────── */}
       <MobileSidebarDrawer
@@ -416,7 +399,7 @@ export function MobileShell({
         className="w-full shrink-0 bg-bg-primary border-b border-border-subtle"
         style={{ height: 'var(--mobile-pixel-strip-h)' }}
         role="region"
-        aria-label="Pixel strip"
+        aria-label="The LEDs"
       >
         <PixelStripPanel engineRef={engineRef} />
       </div>
@@ -437,7 +420,7 @@ export function MobileShell({
 
       {/* ══ SCROLLING BODY ═══════════════════════════════════════════════ */}
 
-      {/* Body — Inspector on home, MainContent on every other section.
+      {/* Body: Inspector on the Quick tab, MainContent on every section.
           Single scroll region; sticky chrome above + status bar below
           stay anchored. */}
       <div

@@ -68,17 +68,16 @@ describe('Star Wars Visions presets (animated-series.ts)', () => {
     expect(am.config.shimmer).toBeGreaterThanOrEqual(karre.config.shimmer);
   });
 
-  it('Kara (Ninth Jedi) is yellow Jedi stable', () => {
+  it('Kara (Ninth Jedi) is green Jedi stable', () => {
     const kara = findById('animated-visions-kara')!;
     expect(kara.affiliation).toBe('jedi');
     expect(kara.config.style).toBe('stable');
-    // Yellow: r + g >> b
     const { r, g, b } = kara.config.baseColor;
-    expect(r).toBeGreaterThan(b);
+    expect(g).toBeGreaterThan(r);
     expect(g).toBeGreaterThan(b);
   });
 
-  it('Visions Jedi (F, Tajin Crosser, Lop, TingTing, Kara) are all stable + Jedi', () => {
+  it('Visions Jedi (F, Tajin Crosser, Lop, Mitaka, Kara) are all stable + Jedi', () => {
     const jediIds = [
       'animated-visions-f',
       'animated-visions-tajin-crosser',
@@ -93,24 +92,21 @@ describe('Star Wars Visions presets (animated-series.ts)', () => {
     }
   });
 
-  it('TingTing is purple (r + b > g)', () => {
-    const tingting = findById('animated-visions-tingting')!;
-    const { r, g, b } = tingting.config.baseColor;
-    expect(r).toBeGreaterThan(g);
+  it('Professor Mitaka (T0-B1) is blue; the id keeps its first name', () => {
+    const mitaka = findById('animated-visions-tingting')!;
+    expect(mitaka.name).toContain('Mitaka');
+    const { r, g, b } = mitaka.config.baseColor;
+    expect(b).toBeGreaterThan(r);
     expect(b).toBeGreaterThan(g);
   });
 
-  it('all Visions Jedi blue blades have b > r and b > g', () => {
-    const blueIds = [
-      'animated-visions-f',
-      'animated-visions-tajin-crosser',
-      'animated-visions-lop',
-    ];
-    for (const id of blueIds) {
-      const preset = findById(id)!;
-      const { r, g, b } = preset.config.baseColor;
-      expect(b, `${id} base.b`).toBeGreaterThan(r);
-      expect(b, `${id} base.b`).toBeGreaterThan(g);
+  it('F is golden yellow, Tajin Crosser and Lop are green', () => {
+    const f = findById('animated-visions-f')!.config.baseColor;
+    expect(Math.min(f.r, f.g)).toBeGreaterThan(f.b);
+    for (const id of ['animated-visions-tajin-crosser', 'animated-visions-lop']) {
+      const { r, g, b } = findById(id)!.config.baseColor;
+      expect(g, `${id} base.g`).toBeGreaterThan(r);
+      expect(g, `${id} base.g`).toBeGreaterThan(b);
     }
   });
 

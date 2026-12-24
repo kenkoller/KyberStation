@@ -2,12 +2,12 @@
  * Unified theme extended-property lookup.
  *
  * Covers all 30 themes (9 base + 12 extended locations + 9 factions).
- * For every theme this returns the four properties that useThemeApplier
- * needs to apply CSS classes and the --ambient-intensity variable:
+ * For every theme this returns the four properties behind
+ * the theme cards and the --ambient-intensity variable:
  *
  *   material:        'matte' | 'satin' | 'gloss'  → .material-{value}
  *   cornerStyle:     'rounded' | 'angular' | 'clipped' → .corner-{value}
- *   borderStyle:     'subtle' | 'lined' | 'glow'   → .border-{value} (on <html>)
+ *   borderStyle:     'subtle' | 'lined' | 'glow'   → .border-{value}
  *   ambientIntensity: 0-1 → --ambient-intensity CSS var
  *
  * The base 9 themes (from canvasThemes.ts) are given sensible fallbacks here;

@@ -1,6 +1,6 @@
 # Release plan
 
-**Written:** 2026-12-23 · **Status:** waiting for Ken's approval. Nothing under "The work, in order" starts before that.
+**Written:** 2026-12-23 · **Status:** approved 2026-12-23. Steps 1–10 are built; step 1 is live, the rest is on `feat/release-0.24`. Step 11 comes after the release. Step 12 is prepared as v0.24.0 and waits for Ken's go-ahead to merge and tag.
 
 **How this was checked:** the live site and a local build were used as a first-time visitor, a casual user and an advanced user, on a desktop, a laptop, a tablet and a phone size, with automated checks for text size, contrast and speed. Blade ideas were compiled and run against ProffieOS 7.12's own code. No saber was touched.
 

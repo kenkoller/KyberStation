@@ -32,6 +32,6 @@
   "retraction": "scroll",
   "retractionMs": 360,
   "shimmer": 0.15,
-  "style": "cinder",
+  "style": "stable",
   "swingFxIntensity": 0.4
 }

@@ -2,7 +2,15 @@
 
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
-import { sanitizeFontName } from '@/lib/fontNames';
+import { FONT_SETTINGS } from '@kyberstation/sound';
+import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
+import { activeCard } from '@/lib/activeCard';
+import { effectiveSettings } from '@/lib/fontFolderFiles';
+import { primaryFontFolder, sanitizeFontName } from '@/lib/fontNames';
+import { resolveProp } from '@/lib/propFiles';
+import { ALL_SABERS, setUpSaber, type SaberId } from '@/lib/saberPaths';
+import { useFontExtrasStore } from '@/stores/fontExtrasStore';
+import { useUIStore } from '@/stores/uiStore';
 import type { SaberProfile, CardPresetEntry } from '@/stores/saberProfileStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAudioFontStore } from '@/stores/audioFontStore';
@@ -10,11 +18,13 @@ import { estimateTotal, formatBytes, CARD_SIZES, BladeEngine } from '@kyberstati
 import type { BladeConfig, RGB } from '@kyberstation/engine';
 import { CARD_TEMPLATES } from '@kyberstation/presets';
 import type { CardTemplate } from '@kyberstation/presets';
+import { BoardClashNote } from '@/components/shared/BoardClashNote';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { downloadCardTemplate, readCardTemplateFile } from '@/lib/bladeConfigIO';
 import { playUISound } from '@/lib/uiSounds';
 import { toast } from '@/lib/toastManager';
 import { useModalDialog } from '@/hooks/useModalDialog';
+import { ignitionName, retractionName, styleOf } from '@/lib/designNames';
 
 // ─── Helpers ───
 
@@ -32,6 +42,12 @@ function getRepresentativeConfig(profile: SaberProfile, fallback: BladeConfig): 
   return fallback;
 }
 
+/** The font folder of the first preset on the profile's card. */
+function firstFontFolder(profile: SaberProfile): string | undefined {
+  const font = activeCard(profile)?.entries[0]?.fontName;
+  return font ? primaryFontFolder(font, 0) : undefined;
+}
+
 // ─── Mini-Blade Hero (co-located) ───
 
 /**
@@ -42,6 +58,7 @@ function getRepresentativeConfig(profile: SaberProfile, fallback: BladeConfig): 
  */
 const MINI_CANVAS_W = 36;
 const MINI_CANVAS_H = 540;
+const HERO_BLADE_H = 96;
 
 function ProfileHeroBlade({ config }: { config: BladeConfig }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -110,7 +127,7 @@ function ProfileHeroBlade({ config }: { config: BladeConfig }) {
   const accentCss = `rgb(${config.baseColor.r | 0},${config.baseColor.g | 0},${config.baseColor.b | 0})`;
 
   return (
-    <div className="relative shrink-0" aria-hidden="true" style={{ width: 96, height: 300 }}>
+    <div className="relative shrink-0" aria-hidden="true" style={{ width: 40, height: HERO_BLADE_H }}>
       <div
         className="absolute inset-0"
         style={{
@@ -126,7 +143,7 @@ function ProfileHeroBlade({ config }: { config: BladeConfig }) {
         className="relative block mx-auto rounded-full"
         style={{
           width: 4,
-          height: 300,
+          height: HERO_BLADE_H,
           filter: `drop-shadow(0 0 6px ${accentCss}) drop-shadow(0 0 16px ${accentCss})`,
         }}
       />
@@ -140,7 +157,7 @@ function SectionHeader({ label, help }: { label: string; help?: string }) {
   return (
     <h4 className="text-ui-xs text-text-muted uppercase tracking-wider mb-2 flex items-center gap-1 section-header">
       {label}
-      {help && <HelpTooltip text={help} />}
+      {help && <HelpTooltip about={label} text={help} />}
     </h4>
   );
 }
@@ -199,7 +216,7 @@ function ProfileTabStrip({
 /**
  * Inline-rename heading for the profile name. Click → input prefilled +
  * select-all-on-focus; Enter or blur saves; Escape cancels. Preserves
- * the JBM Bold ceremonial scale (`clamp(32px, 6.5vw, 64px)`) on both
+ * the JBM Bold ceremonial scale (`clamp(22px, 3vw, 36px)`) on both
  * the display + edit surfaces so width doesn't pop on swap.
  */
 function ProfileNameHeading({ profile }: { profile: SaberProfile }) {
@@ -245,7 +262,7 @@ function ProfileNameHeading({ profile }: { profile: SaberProfile }) {
         aria-label="Rename saber profile"
         maxLength={100}
         className="w-full font-mono font-bold text-text-primary leading-tight tracking-tight bg-bg-deep border border-accent-border rounded px-1 outline-none"
-        style={{ fontSize: 'clamp(32px, 6.5vw, 64px)', letterSpacing: '-0.02em' }}
+        style={{ fontSize: 'clamp(22px, 3vw, 36px)', letterSpacing: '-0.02em' }}
       />
     );
   }
@@ -254,10 +271,10 @@ function ProfileNameHeading({ profile }: { profile: SaberProfile }) {
     <button
       type="button"
       onClick={() => setEditing(true)}
-      title={`${profile.name} — click to rename`}
+      title={`${profile.name}: click to rename`}
       aria-label={`Rename ${profile.name}`}
       className="font-mono font-bold text-text-primary leading-tight tracking-tight break-words text-left w-full hover:text-accent transition-colors cursor-text bg-transparent border-0 p-0"
-      style={{ fontSize: 'clamp(32px, 6.5vw, 64px)', letterSpacing: '-0.02em' }}
+      style={{ fontSize: 'clamp(22px, 3vw, 36px)', letterSpacing: '-0.02em' }}
     >
       {profile.name}
     </button>
@@ -273,7 +290,7 @@ function ProfileHero({
 }) {
   // Use the profile name as-is; the JBM Bold ceremonial scale lives in the class
   return (
-    <div className="flex items-stretch gap-4 py-4">
+    <div className="flex items-stretch gap-4 py-1">
       {/* Mini live blade preview (left) */}
       <ProfileHeroBlade config={representativeConfig} />
 
@@ -345,13 +362,13 @@ function ProfileMetaBlock({ profile }: { profile: SaberProfile }) {
   };
 
   return (
-    <div className="space-y-3 mt-3 pt-3 border-t border-border-subtle/50">
+    <div className="space-y-3 pt-3">
       <div className="flex items-baseline justify-between gap-2 flex-wrap">
         <h5 className="text-ui-xs text-text-muted uppercase tracking-wider section-header">
-          Workbench Notes
+          Your notes
         </h5>
         <span className="text-ui-xs text-text-muted italic">
-          Private — only visible in your workbench
+          Private: they stay in this browser
         </span>
       </div>
 
@@ -376,7 +393,7 @@ function ProfileMetaBlock({ profile }: { profile: SaberProfile }) {
           onBlur={commitNotes}
           rows={2}
           maxLength={2000}
-          placeholder="Quick notes — bass speaker, crystal chamber wired, vendor info..."
+          placeholder="Bass speaker, crystal chamber, where you bought it..."
           className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary placeholder:text-text-muted resize-y"
         />
       </div>
@@ -402,7 +419,7 @@ function ProfileMetaBlock({ profile }: { profile: SaberProfile }) {
           onBlur={commitDescription}
           rows={4}
           maxLength={2000}
-          placeholder="Long-form description — character backstory, build details, custom font credits..."
+          placeholder="The story of this saber, how it was built, who made its fonts..."
           className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary placeholder:text-text-muted resize-y"
         />
       </div>
@@ -416,28 +433,30 @@ function BladeSpecsBlock({ profile, config }: { profile: SaberProfile; config: B
   const stripType = (config as BladeConfig & { stripType?: string }).stripType ?? 'single';
   return (
     <section className="space-y-1">
-      <SectionHeader label="Blade Specs" help="Hardware topology and timing for the blade itself: LED count, strip type, ignition and retraction durations, and base shimmer amount." />
+      <SectionHeader label="First preset" help="The first preset of the list above, in numbers." />
       <div>
         <DataRow label="LED Count" value={config.ledCount} />
         <DataRow label="Strip" value={stripType} mono={false} />
-        <DataRow label="Ignition" value={`${config.ignition} · ${config.ignitionMs}ms`} />
-        <DataRow label="Retraction" value={`${config.retraction} · ${config.retractionMs}ms`} />
+        <DataRow label="Ignition" value={`${ignitionName(config.ignition)}, ${config.ignitionMs} ms`} />
+        <DataRow label="Retraction" value={`${retractionName(config.retraction)}, ${config.retractionMs} ms`} />
         <DataRow label="Shimmer" value={(config.shimmer * 100).toFixed(0) + '%'} />
         <DataRow label="Board" value={profile.boardType} mono={false} />
       </div>
+      <BoardClashNote />
     </section>
   );
 }
 
 function ButtonMapBlock({ profile }: { profile: SaberProfile }) {
-  // Button map isn't in the profile model today — show a hint instead of faking data
+  const setActiveSection = useUIStore((s) => s.setActiveSection);
+  const { prop, header } = resolveProp({}, profile.hardwareProfileId ? hardwareProfileById(profile.hardwareProfileId) : undefined);
   return (
     <section className="space-y-1">
-      <SectionHeader label="Button Map" help="Prop-file button action mapping. Configure via the Proffie prop file reference." />
-      <div className="text-ui-xs text-text-muted italic py-2">
-        Button mapping lives in the prop-file reference panel.
-        {profile.boardType.includes('Proffie') ? ' Default: saber_fett263_buttons.h.' : ''}
-      </div>
+      <SectionHeader label="Button Map" help="What buttons and gestures do. On a Proffieboard the prop file decides that: this is the usual one for this saber, and the Buttons & Gestures page can pick another." />
+      {profile.boardType.includes('Proffie') && <DataRow label="Usual prop" value={prop?.label ?? header} mono={false} />}
+      <button type="button" onClick={() => setActiveSection('gesture-controls')} className="min-h-[24px] text-ui-xs underline text-accent">
+        See what the buttons do
+      </button>
     </section>
   );
 }
@@ -460,9 +479,9 @@ function EquippedStyleBlock({ config }: { config: BladeConfig }) {
   };
   return (
     <section className="space-y-1">
-      <SectionHeader label="Equipped Style" help="The style and colour palette bound to this profile's active preset." />
+      <SectionHeader label="Equipped Style" help="The style and colors of the design open right now." />
       <div>
-        <DataRow label="Style" value={config.style} mono={false} />
+        <DataRow label="Style" value={styleOf(config)} mono={false} />
         {config.name && <DataRow label="Preset" value={config.name} mono={false} />}
         <div className="mt-2 space-y-0">
           {swatch('Base', config.baseColor)}
@@ -479,36 +498,34 @@ function EquippedFontBlock({ profile }: { profile: SaberProfile }) {
   const fontName = useAudioFontStore((s) => s.fontName);
   const activeConfig = profile.cardConfigs.find((c) => c.id === profile.activeCardConfigId) ?? profile.cardConfigs[0];
   const firstPresetFont = activeConfig?.entries[0]?.fontName;
+  const fonts = new Set(activeConfig?.entries.map((e, i) => primaryFontFolder(e.fontName, i).toLowerCase())).size;
   return (
     <section className="space-y-1">
-      <SectionHeader label="Equipped Sound Font" help="The sound font directory loaded for preview. Individual presets can override this via the Card Preset composer." />
+      <SectionHeader label="Sound fonts" help="The font you hear in the preview, and the ones this saber’s presets use. Each preset has its own font, set in the preset list." />
       <div>
-        <DataRow label="Loaded" value={fontName ?? <span className="text-text-muted italic">none</span>} />
-        <DataRow label="First Preset" value={firstPresetFont ?? <span className="text-text-muted italic">n/a</span>} />
-        <DataRow
-          label="Mapped"
-          value={`${Object.keys(profile.fontAssignments).length} font${Object.keys(profile.fontAssignments).length !== 1 ? 's' : ''}`}
-        />
+        <DataRow label="In the preview" value={fontName ?? <span className="text-text-muted italic">none</span>} />
+        <DataRow label="First preset" value={firstPresetFont ?? <span className="text-text-muted italic">n/a</span>} />
+        <DataRow label="On the card" value={`${fonts} font${fonts === 1 ? '' : 's'}`} />
       </div>
     </section>
   );
 }
 
-function SmoothSwingBlock({ config }: { config: BladeConfig }) {
-  const c = config as BladeConfig & {
-    swingSharpness?: number;
-    swingThreshold?: number;
-    accentSwingSpeed?: number;
-    version?: string;
-  };
+function SmoothSwingBlock({ folder }: { folder: string | undefined }) {
+  const extras = useFontExtrasStore((s) => (folder ? s.fonts[folder.toLowerCase()] : undefined));
+  const settings = effectiveSettings(extras);
+  const shown = ['sensitivity', 'threshold', 'sharpness', 'volume'] as const;
   return (
     <section className="space-y-1">
-      <SectionHeader label="SmoothSwing" help="SmoothSwing V1/V2 crossfade parameters. Configure via the SmoothSwing panel." />
+      <SectionHeader label="Swing sound" help="How the first preset's font reacts to swings. Change it on the Audio page, under Swing and hum." />
       <div>
-        <DataRow label="Version" value={c.version ?? 'V2'} />
-        <DataRow label="Sharpness" value={c.swingSharpness ?? <span className="text-text-muted italic">default</span>} />
-        <DataRow label="Threshold" value={c.swingThreshold ?? <span className="text-text-muted italic">default</span>} />
-        <DataRow label="Accent Speed" value={c.accentSwingSpeed ?? <span className="text-text-muted italic">default</span>} />
+        {shown.map((id) => (
+          <DataRow
+            key={id}
+            label={FONT_SETTINGS[id].label}
+            value={extras?.tuned[id] === undefined && !extras?.own ? <span className="text-text-muted italic">from the font</span> : settings[id]}
+          />
+        ))}
       </div>
     </section>
   );
@@ -517,13 +534,11 @@ function SmoothSwingBlock({ config }: { config: BladeConfig }) {
 // ─── Character Sheet Actions ───
 
 function CharacterSheetActions({
-  profile,
   onCopyPresets,
   onDuplicate,
   onExport,
   onDelete,
 }: {
-  profile: SaberProfile;
   onCopyPresets: () => void;
   onDuplicate: () => void;
   onExport: () => void;
@@ -534,40 +549,28 @@ function CharacterSheetActions({
       <button
         onClick={onCopyPresets}
         className="px-2 py-1 rounded text-ui-xs border border-border-subtle text-text-muted hover:text-text-primary transition-colors"
-        aria-label={`Copy presets from ${profile.name}`}
+        title="Copy presets to another of your sabers"
       >
-        Copy Presets To...
+        Copy presets…
       </button>
       <button
         onClick={onDuplicate}
         className="px-2 py-1 rounded text-ui-xs border border-border-subtle text-text-muted hover:text-text-primary transition-colors"
-        aria-label={`Duplicate ${profile.name}`}
+        title="Make a second saber with the same settings and presets"
       >
         Duplicate
       </button>
       <button
         onClick={onExport}
         className="px-2 py-1 rounded text-ui-xs border border-border-subtle text-text-muted hover:text-text-primary transition-colors"
-        aria-label={`Export ${profile.name}`}
+        title="Save this saber as a file, as a backup or for another computer. This is not the file for your SD card."
       >
-        Export
+        Save as file
       </button>
       <button
         onClick={onDelete}
-        className="px-2 py-1 rounded text-ui-xs border transition-colors"
-        style={{
-          borderColor: 'rgb(var(--border-subtle))',
-          color: 'rgb(var(--status-error) / 0.7)',
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.color = 'rgb(var(--status-error))';
-          e.currentTarget.style.borderColor = 'rgb(var(--status-error) / 0.4)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.color = 'rgb(var(--status-error) / 0.7)';
-          e.currentTarget.style.borderColor = 'rgb(var(--border-subtle))';
-        }}
-        aria-label={`Delete ${profile.name}`}
+        className="px-2 py-1 rounded text-ui-xs border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light transition-colors"
+        title="Remove this saber and its presets from the app"
       >
         Delete
       </button>
@@ -656,7 +659,7 @@ function CardConfigSwitcher({
                   ? 'bg-accent-dim border-accent-border text-accent'
                   : 'border-border-subtle text-text-muted hover:text-text-secondary'
               }`}
-              title={`${cc.entries.length} presets. Double-click to rename.`}
+              title="Show this list and export it. Double-click to rename it."
             >
               {cc.name} ({cc.entries.length})
             </button>
@@ -664,20 +667,20 @@ function CardConfigSwitcher({
         </div>
       ))}
       <button
-        onClick={() => addCardConfig(profile.id, `Config ${profile.cardConfigs.length + 1}`)}
+        onClick={() => addCardConfig(profile.id, `List ${profile.cardConfigs.length + 1}`)}
         className="px-1.5 py-0.5 rounded text-ui-xs border border-border-subtle text-text-muted hover:text-accent hover:border-accent/40 transition-colors"
-        title="New card config"
+        title="A second list of presets for the same saber, for example one for a convention"
       >
-        +
+        + List
       </button>
       {profile.cardConfigs.length > 1 && profile.activeCardConfigId && (
         <>
           <button
             onClick={() => duplicateCardConfig(profile.id, profile.activeCardConfigId)}
             className="px-1.5 py-0.5 rounded text-ui-xs border border-border-subtle text-text-muted hover:text-text-secondary transition-colors"
-            title="Duplicate active config"
+            title="Make a copy of the list shown here"
           >
-            Dup
+            Copy list
           </button>
           <button
             onClick={() => deleteCardConfig(profile.id, profile.activeCardConfigId)}
@@ -691,9 +694,9 @@ function CardConfigSwitcher({
               e.currentTarget.style.color = '';
               e.currentTarget.style.borderColor = '';
             }}
-            title="Delete active config"
+            title="Delete the list shown here, with its presets"
           >
-            Del
+            Delete list
           </button>
         </>
       )}
@@ -782,7 +785,7 @@ function CardEntryRow({
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); setEditingName(true); }}
-            title={`${entry.presetName} — click to rename`}
+            title="Click to rename"
             aria-label={`Rename ${entry.presetName}`}
             className="text-ui-xs text-text-primary truncate cursor-text bg-transparent border-0 p-0 text-left w-full hover:text-accent transition-colors"
           >
@@ -800,13 +803,14 @@ function CardEntryRow({
             onClick={(e) => e.stopPropagation()}
           />
         ) : (
-          <div
-            className="text-ui-xs text-text-muted font-mono truncate cursor-text"
-            onDoubleClick={(e) => { e.stopPropagation(); setEditingFont(true); }}
-            title="Double-click to edit font"
+          <button
+            type="button"
+            className="block w-full text-left text-ui-xs text-text-muted font-mono truncate cursor-text hover:text-accent transition-colors"
+            onClick={(e) => { e.stopPropagation(); setEditingFont(true); }}
+            title="The folder on the SD card with the sounds for this preset. Click to change it."
           >
             {entry.fontName}/
-          </div>
+          </button>
         )}
       </div>
 
@@ -826,7 +830,7 @@ function CardEntryRow({
                 }
               : {
                   color: 'rgb(var(--text-muted))',
-                  borderColor: 'rgb(var(--border-subtle))',
+                  borderColor: 'var(--border-subtle)',
                 }
         }
       >
@@ -834,16 +838,31 @@ function CardEntryRow({
       </span>
 
       {/* Style */}
-      <span className="text-ui-xs text-text-muted shrink-0">{entry.config.style}</span>
+      <span className="text-ui-xs text-text-muted shrink-0">{styleOf(entry.config)}</span>
+
+      {totalCount > 1 && ([-1, 1] as const).map((step) => (
+        <button
+          key={step}
+          type="button"
+          disabled={index + step < 0 || index + step >= totalCount}
+          onClick={() => reorderCardEntries(profileId, configId, index, index + step)}
+          aria-label={`Move ${entry.presetName} ${step < 0 ? 'up' : 'down'}`}
+          title={`Move ${step < 0 ? 'up' : 'down'}. Key: Alt and an arrow`}
+          className="min-w-6 min-h-6 shrink-0 text-ui-sm text-text-muted hover:text-accent disabled:opacity-30"
+        >
+          <span aria-hidden="true">{step < 0 ? '↑' : '↓'}</span>
+        </button>
+      ))}
 
       {/* Remove */}
       <button
         onClick={() => removeCardEntry(profileId, configId, entry.id)}
-        className="text-text-muted text-ui-xs opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+        className="min-w-6 min-h-6 text-text-muted text-ui-sm shrink-0"
         style={{ ['--hover-color' as string]: 'rgb(var(--status-error))' }}
         onMouseEnter={(e) => { e.currentTarget.style.color = 'rgb(var(--status-error))'; }}
         onMouseLeave={(e) => { e.currentTarget.style.color = ''; }}
         aria-label={`Remove ${entry.presetName}`}
+        title="Take it off this list"
       >
         &times;
       </button>
@@ -898,10 +917,10 @@ function CardPresetComposer({ profile }: { profile: SaberProfile }) {
           config: entry.config,
         });
       }
-      toast.success(`Loaded ${entries.length} preset(s) from template`);
+      toast.success(`Added ${entries.length} preset${entries.length === 1 ? '' : 's'}`);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Invalid template file';
-      toast.error(`Template import failed: ${msg}`);
+      const msg = err instanceof Error ? err.message : 'This file is not a list of presets';
+      toast.error(`Nothing was added. ${msg}`);
     }
     e.target.value = '';
   };
@@ -919,7 +938,7 @@ function CardPresetComposer({ profile }: { profile: SaberProfile }) {
           onClick={handleAddCurrent}
           className="text-ui-xs px-2 py-0.5 rounded border border-accent-border/40 text-accent bg-accent-dim/20 hover:bg-accent-dim/40 transition-colors"
         >
-          + Add Current
+          + Add the open design
         </button>
         <select
           value=""
@@ -927,10 +946,10 @@ function CardPresetComposer({ profile }: { profile: SaberProfile }) {
             const t = CARD_TEMPLATES.find((t) => t.id === e.target.value);
             if (t) handleLoadBuiltinTemplate(t);
           }}
-          aria-label="Load starter template"
+          aria-label="Add a ready-made set of presets"
           className="text-ui-xs px-2 py-0.5 rounded border border-border-subtle bg-bg-deep text-text-muted hover:text-text-secondary transition-colors cursor-pointer"
         >
-          <option value="" disabled>Starter Templates</option>
+          <option value="" disabled>Add a ready-made set…</option>
           {CARD_TEMPLATES.map((t) => (
             <option key={t.id} value={t.id}>{t.name} ({t.entries.length})</option>
           ))}
@@ -939,15 +958,17 @@ function CardPresetComposer({ profile }: { profile: SaberProfile }) {
         <button
           onClick={handleExportTemplate}
           disabled={activeConfig.entries.length === 0}
+          title="Save this list as a file, to use it for another saber or share it"
           className="text-ui-xs px-2 py-0.5 rounded border border-border-subtle text-text-muted hover:text-text-secondary transition-colors disabled:opacity-40"
         >
-          Save Template
+          Save list
         </button>
         <button
           onClick={() => templateImportRef.current?.click()}
+          title="Add the presets from a list you saved as a file"
           className="text-ui-xs px-2 py-0.5 rounded border border-border-subtle text-text-muted hover:text-text-secondary transition-colors"
         >
-          Load Template
+          Load list
         </button>
         <input ref={templateImportRef} type="file" accept=".json" onChange={handleImportTemplate} className="hidden" />
         <span className="text-ui-xs text-text-muted w-full">
@@ -958,7 +979,7 @@ function CardPresetComposer({ profile }: { profile: SaberProfile }) {
       {/* Entry list */}
       {activeConfig.entries.length === 0 ? (
         <div className="text-ui-xs text-text-muted text-center py-4 border border-dashed border-border-subtle rounded">
-          No presets in this card config. Click &quot;+ Add Current&quot; to add from the editor.
+          No presets in this list yet. Add the design you have open, or press Add to saber at the bottom at any time.
         </div>
       ) : (
         <div className="space-y-1" role="listbox" aria-label="Card preset entries" aria-roledescription="reorderable list">
@@ -977,7 +998,7 @@ function CardPresetComposer({ profile }: { profile: SaberProfile }) {
 
       {activeConfig.entries.length > 0 && (
         <div className="text-ui-xs text-text-muted text-center">
-          Alt+&uarr;/&darr; to reorder &bull; Click name to rename &bull; Double-click font to edit &bull; Order = saber preset order
+          The saber plays them in this order. Click a name or a folder to change it.
         </div>
       )}
     </div>
@@ -986,7 +1007,8 @@ function CardPresetComposer({ profile }: { profile: SaberProfile }) {
 
 // ─── Main Component ───
 
-export function SaberProfileManager() {
+/** @param hasList The sabers are listed next to it, so it needs no switch of its own. */
+export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) {
   const profiles = useSaberProfileStore((s) => s.profiles);
   const activeProfileId = useSaberProfileStore((s) => s.activeProfileId);
   const switchProfile = useSaberProfileStore((s) => s.switchProfile);
@@ -1000,7 +1022,7 @@ export function SaberProfileManager() {
 
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState('');
-  const [newChassis, setNewChassis] = useState('');
+  const [newSaber, setNewSaber] = useState<SaberId>('unsure');
   const [newBoard, setNewBoard] = useState('Proffie V3');
   const [newCard, setNewCard] = useState('16GB');
   const [showCopyModal, setShowCopyModal] = useState<string | null>(null);
@@ -1009,12 +1031,14 @@ export function SaberProfileManager() {
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
 
+  const defaultName = `My Saber ${profiles.length + 1}`;
   const handleCreate = () => {
-    if (!newName.trim()) return;
-    createProfile(newName.trim(), newChassis.trim(), newBoard, newCard);
+    const { id } = createProfile(newName.trim() || defaultName, '', newBoard, newCard);
+    switchProfile(id);
+    setUpSaber(newSaber);
     playUISound('success');
     setNewName('');
-    setNewChassis('');
+    setNewSaber('unsure');
     setShowCreate(false);
   };
 
@@ -1035,7 +1059,7 @@ export function SaberProfileManager() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('Profile import failed: file too large (max 5 MB)');
+      toast.error('Nothing was added: the file is larger than 5 MB');
       e.target.value = '';
       return;
     }
@@ -1043,13 +1067,13 @@ export function SaberProfileManager() {
     reader.onload = () => {
       const result = importProfile(reader.result as string);
       if (!result) {
-        toast.error('Profile import failed: file is not a valid KyberStation saber profile');
+        toast.error('Nothing was added: this is not a saber saved with KyberStation');
       } else {
-        toast.success(`Imported profile "${file.name}"`);
+        toast.success(`Added “${result.name}”`);
       }
     };
     reader.onerror = () => {
-      toast.error('Profile import failed: could not read file');
+      toast.error('Nothing was added: the file could not be read');
     };
     reader.readAsText(file);
     e.target.value = '';
@@ -1079,29 +1103,25 @@ export function SaberProfileManager() {
 
   return (
     <div className="space-y-4">
-      {/* ── Panel header ── */}
-      <div className="flex items-center justify-between">
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1 section-header">
-          Saber Profiles
-          <HelpTooltip text="Manage multiple lightsabers. Each profile stores its own preset list, font assignments, and card settings. Copy presets between sabers or export/import entire profiles." />
-        </h3>
-        <div className="flex gap-1.5">
+      <input ref={importRef} type="file" accept=".json" onChange={handleImport} className="hidden" aria-hidden="true" />
+      {profiles.length > 0 && (
+        <div className="flex justify-end gap-1.5">
           <button
             onClick={() => importRef.current?.click()}
             className="px-2 py-1 rounded text-ui-xs border border-border-subtle text-text-muted hover:text-text-primary transition-colors"
-            aria-label="Import saber profile"
+            title="Add a saber from a file you saved here before"
           >
             Import
           </button>
-          <input ref={importRef} type="file" accept=".json" onChange={handleImport} className="hidden" aria-hidden="true" />
           <button
             onClick={() => setShowCreate(!showCreate)}
+            aria-expanded={showCreate}
             className="px-2 py-1 rounded text-ui-xs font-medium bg-accent-dim border border-accent-border text-accent hover:bg-accent/20 transition-colors"
           >
             + New Saber
           </button>
         </div>
-      </div>
+      )}
 
       {/* ── Create form ── */}
       {showCreate && (
@@ -1109,31 +1129,36 @@ export function SaberProfileManager() {
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label htmlFor="new-saber-name" className="text-ui-xs text-text-muted block mb-1">Name</label>
-              <input id="new-saber-name" type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g., Vader ANH" className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary placeholder:text-text-muted" autoFocus />
+              <input id="new-saber-name" type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={defaultName} className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary placeholder:text-text-muted" autoFocus />
             </div>
             <div>
-              <label htmlFor="new-saber-chassis" className="text-ui-xs text-text-muted block mb-1">Chassis</label>
-              <input id="new-saber-chassis" type="text" value={newChassis} onChange={(e) => setNewChassis(e.target.value)} placeholder="e.g., 89sabers Vader" className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary placeholder:text-text-muted" />
+              <label htmlFor="new-saber-model" className="text-ui-xs text-text-muted block mb-1">Which saber is it?</label>
+              <select id="new-saber-model" value={newSaber} onChange={(e) => setNewSaber(e.target.value as SaberId)} className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary">
+                {ALL_SABERS.map((s) => <option key={s.id} value={s.id}>{s.id === 'unsure' ? 'Not sure, or another one' : s.name}</option>)}
+              </select>
             </div>
+            {newSaber === 'unsure' && (
             <div>
               <label htmlFor="new-saber-board" className="text-ui-xs text-text-muted block mb-1">Board</label>
               <select id="new-saber-board" value={newBoard} onChange={(e) => setNewBoard(e.target.value)} className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary">
-                <optgroup label="Pro Tier — Full Customization">
+                <optgroup label="Proffie">
                   <option>Proffie V3</option>
                   <option>Proffie V2</option>
                   <option>Proffie Lite</option>
                   <option>Proffie Clone</option>
+                </optgroup>
+                <optgroup label="Notes only">
                   <option>CFX</option>
                   <option>GH V4</option>
                   <option>GH V3</option>
                 </optgroup>
-                <optgroup label="Mid Tier — Limited Customization">
+                <optgroup label="Xenopixel">
                   <option>Xenopixel V3</option>
                   <option>Xenopixel V2</option>
+                </optgroup>
+                <optgroup label="To design with only">
                   <option>Verso</option>
                   <option>DamienSaber</option>
-                </optgroup>
-                <optgroup label="Budget — Preset Colors Only">
                   <option>SN-Pixel V4</option>
                   <option>SN-Pixel V4 Pro</option>
                   <option>Asteria</option>
@@ -1143,6 +1168,7 @@ export function SaberProfileManager() {
                 </optgroup>
               </select>
             </div>
+            )}
             <div>
               <label htmlFor="new-saber-card" className="text-ui-xs text-text-muted block mb-1">SD Card</label>
               <select id="new-saber-card" value={newCard} onChange={(e) => setNewCard(e.target.value)} className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary">
@@ -1158,7 +1184,7 @@ export function SaberProfileManager() {
       )}
 
       {/* ── Profile tab strip (switcher for non-active profiles) ── */}
-      {profiles.length > 1 && (
+      {!hasList && profiles.length > 1 && (
         <ProfileTabStrip
           profiles={profiles}
           activeProfileId={activeProfileId}
@@ -1170,14 +1196,13 @@ export function SaberProfileManager() {
       {activeProfile && representativeConfig && (
         <div className="bg-bg-surface rounded-panel border border-border-subtle overflow-hidden">
           {/* Hero */}
-          <div className="px-4 pt-3 pb-2 border-b border-border-subtle/60">
+          <div className="px-4 pt-3 pb-3">
             <ProfileHero profile={activeProfile} representativeConfig={representativeConfig} />
             <div className="mt-2">
               <ProfileStorageBar profile={activeProfile} />
             </div>
             <div className="mt-3">
               <CharacterSheetActions
-                profile={activeProfile}
                 onCopyPresets={() => setShowCopyModal(activeProfile.id)}
                 onDuplicate={() => duplicateProfile(activeProfile.id)}
                 onExport={() => handleExport(activeProfile.id)}
@@ -1210,7 +1235,25 @@ export function SaberProfileManager() {
                 <button onClick={() => setDeleteConfirm(null)} className="px-2 py-0.5 rounded border border-border-subtle text-text-muted">Cancel</button>
               </div>
             )}
+          </div>
+        </div>
+      )}
 
+      {/* ── Card Preset Composer for active profile ── */}
+      {activeProfile && (
+        <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle">
+          <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1 section-header">
+            Presets
+            <HelpTooltip about="Presets" text="The designs on this saber. You can keep several lists; the one shown here is the one that is exported." />
+          </h4>
+          <CardPresetComposer profile={activeProfile} />
+        </div>
+      )}
+
+      {/* ── Its notes, and its first preset in numbers ── */}
+      {activeProfile && representativeConfig && (
+        <div className="bg-bg-surface rounded-panel border border-border-subtle overflow-hidden">
+          <div className="px-4 pb-2 border-b border-border-subtle/60">
             {/* Workbench-private notes + description (auto-save on blur) */}
             <ProfileMetaBlock profile={activeProfile} />
           </div>
@@ -1220,7 +1263,7 @@ export function SaberProfileManager() {
             <BladeSpecsBlock profile={activeProfile} config={representativeConfig} />
             <EquippedStyleBlock config={representativeConfig} />
             <EquippedFontBlock profile={activeProfile} />
-            <SmoothSwingBlock config={representativeConfig} />
+            <SmoothSwingBlock folder={firstFontFolder(activeProfile)} />
             <div className="md:col-span-2">
               <ButtonMapBlock profile={activeProfile} />
             </div>
@@ -1228,40 +1271,28 @@ export function SaberProfileManager() {
         </div>
       )}
 
-      {/* ── Empty state (preserved) ── */}
-      {profiles.length === 0 && (
-        <div className="rounded-panel border border-dashed border-border-subtle bg-bg-surface/50 p-5 text-center space-y-2">
-          <div
-            className="font-mono uppercase tracking-widest text-text-muted"
-            style={{ fontSize: 'clamp(11px, 1.4vw, 14px)' }}
-            aria-hidden="true"
-          >
-            ∅ · NO PROFILES
+      {profiles.length === 0 && !showCreate && (
+        <div className="mx-auto max-w-md space-y-3 rounded-panel border border-dashed border-border-subtle bg-bg-surface/50 p-5 text-center">
+          <p className="text-ui-sm text-text-primary font-medium">You haven&rsquo;t added a saber yet.</p>
+          <p className="text-ui-sm text-text-secondary leading-relaxed">
+            Add yours to collect the designs you want on it and export them together, with the right settings for its
+            board. Without one, you can still export the design you have open.
+          </p>
+          <div className="flex justify-center gap-2">
+            <button
+              onClick={() => setShowCreate(true)}
+              className="px-3 py-1.5 rounded text-ui-sm font-medium bg-accent-dim border border-accent-border text-accent hover:bg-accent/20 transition-colors"
+            >
+              Add your saber
+            </button>
+            <button
+              onClick={() => importRef.current?.click()}
+              title="Add a saber from a file you saved here before"
+              className="px-3 py-1.5 rounded text-ui-sm text-text-secondary border border-border-subtle hover:text-text-primary transition-colors"
+            >
+              Import
+            </button>
           </div>
-          <p className="text-ui-sm text-text-primary font-medium">
-            No saber profiles yet.
-          </p>
-          <p className="text-ui-xs text-text-muted max-w-sm mx-auto leading-relaxed">
-            A saber profile stores one physical lightsaber&rsquo;s hardware — board type, SD card, preset list, and card configs.
-            Create your first one to start building cards.
-          </p>
-          <button
-            onClick={() => setShowCreate(true)}
-            className="mt-2 px-3 py-1.5 rounded text-ui-xs font-medium bg-accent-dim border border-accent-border text-accent hover:bg-accent/20 transition-colors"
-          >
-            + Create First Saber
-          </button>
-        </div>
-      )}
-
-      {/* ── Card Preset Composer for active profile ── */}
-      {activeProfile && (
-        <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle">
-          <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1 section-header">
-            Card Presets
-            <HelpTooltip text="Compose the preset list for your SD card. Each card config is an independent set of presets. The active config is used for code generation and SD card export." />
-          </h4>
-          <CardPresetComposer profile={activeProfile} />
         </div>
       )}
 
@@ -1314,7 +1345,8 @@ function CopyPresetsModal({
   });
 
   const source = profiles.find((p) => p.id === sourceProfileId);
-  const hasPresets = Boolean(source && source.presetEntries.length > 0);
+  const entries = (source && activeCard(source)?.entries) ?? [];
+  const hasPresets = entries.length > 0;
 
   return (
     <div
@@ -1332,7 +1364,7 @@ function CopyPresetsModal({
         ) : (
           <>
             <div className="max-h-40 overflow-y-auto space-y-1">
-              {source.presetEntries.map((entry) => (
+              {entries.map((entry) => (
                 <label key={entry.id} className="flex items-center gap-2 text-ui-xs text-text-secondary cursor-pointer hover:bg-bg-surface rounded px-2 py-1">
                   <input type="checkbox" checked={selectedPresets.has(entry.id)} onChange={() => onTogglePreset(entry.id)} />
                   {entry.presetName}

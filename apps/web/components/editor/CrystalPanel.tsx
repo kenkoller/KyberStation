@@ -44,24 +44,11 @@ const THEME_OPTIONS: Array<{ id: string; label: string }> = [
 ];
 
 const GIF_VARIANT_OPTIONS: Array<{ id: GifVariant; label: string; tooltip: string }> = [
-  { id: 'idle', label: 'Idle', tooltip: 'Steady-state shimmer loop (~1s, ~1MB)' },
-  { id: 'ignition', label: 'Ignition cycle', tooltip: 'Full PREON → ON → RETRACT arc (~2.5s)' },
-  // Sprint 4 — effect-specific Tier 3 cuts. Short clips, 30 fps.
-  {
-    id: 'blast-deflect',
-    label: 'Blast deflect',
-    tooltip: 'Mid-blade blast deflection flash (~600ms)',
-  },
-  {
-    id: 'stab-tip-flash',
-    label: 'Stab tip flash',
-    tooltip: 'Tip-anchored stab flash (~500ms)',
-  },
-  {
-    id: 'swing-response',
-    label: 'Swing response',
-    tooltip: 'Sinusoidal swing-speed modulation showcase (~2s)',
-  },
+  { id: 'idle', label: 'Blade on', tooltip: 'The blade glows steadily, about a second, over and over.' },
+  { id: 'ignition', label: 'On and off', tooltip: 'The blade lights up, stays on and goes out. About two and a half seconds.' },
+  { id: 'blast-deflect', label: 'Blocked shot', tooltip: 'A blocked shot in the middle of the blade. Less than a second.' },
+  { id: 'stab-tip-flash', label: 'Stab', tooltip: 'A stab lights up the tip. Half a second.' },
+  { id: 'swing-response', label: 'Swing', tooltip: 'What the blade does during a swing. About two seconds.' },
 ];
 
 /** Slug a preset name into something filename-safe — falls back to the form id. */
@@ -159,7 +146,7 @@ export function CrystalPanel() {
     if (gifEncoding) return;
     setGifEncoding(true);
     try {
-      setLastAction('Encoding GIF… (1–3s)');
+      setLastAction('Making the GIF… (1–3s)');
       const blob = await renderCardGif({
         variant: gifVariant,
         config,
@@ -191,7 +178,7 @@ export function CrystalPanel() {
       toast.success('Glyph copied to clipboard');
       setLastAction('Glyph copied');
     } catch {
-      toast.error("Couldn't copy glyph — clipboard permission denied");
+      toast.error("Couldn't copy: the browser didn't allow it");
     }
   }, [glyph]);
 
@@ -202,7 +189,7 @@ export function CrystalPanel() {
       toast.success('Share link copied');
       setLastAction('Link copied');
     } catch {
-      toast.error("Couldn't copy share link — clipboard permission denied");
+      toast.error("Couldn't copy the link: the browser didn't allow it");
     }
   }, [glyph]);
 
@@ -239,10 +226,10 @@ export function CrystalPanel() {
 
       {/* Animation trigger row */}
       <div className="grid grid-cols-2 gap-1.5">
-        <ActionButton onClick={() => trigger('clash', 'Clash')} label="Clash" />
-        <ActionButton onClick={() => trigger('preset-saved', 'Saved')} label="Saved" />
-        <ActionButton onClick={() => trigger('first-discovery', 'Discovery')} label="Discovery" />
-        <ActionButton onClick={() => trigger('attune', 'Attune')} label="Attune" />
+        <ActionButton onClick={() => trigger('clash', 'Clash')} label="Clash" title="The crystal answers a hit" />
+        <ActionButton onClick={() => trigger('preset-saved', 'Saved')} label="Saved" title="What it does when you save a blade" />
+        <ActionButton onClick={() => trigger('first-discovery', 'Discovery')} label="Discovery" title="What it does the first time it appears" />
+        <ActionButton onClick={() => trigger('attune', 'Attune')} label="Attune" title="What it does when somebody's shared blade opens" />
       </div>
 
       {/* Share card layout + theme selectors */}
@@ -252,6 +239,7 @@ export function CrystalPanel() {
             Layout
           </span>
           <select
+            title="The size and shape of the share card"
             value={layoutId}
             onChange={(e) => setLayoutId(e.target.value)}
             className="py-1.5 px-2 text-ui-xs font-mono bg-bg-panel border border-border-subtle rounded hover:border-border-light focus:outline-none focus:border-accent"
@@ -268,6 +256,7 @@ export function CrystalPanel() {
             Theme
           </span>
           <select
+            title="The background and colors of the share card"
             value={themeId}
             onChange={(e) => setThemeId(e.target.value)}
             className="py-1.5 px-2 text-ui-xs font-mono bg-bg-panel border border-border-subtle rounded hover:border-border-light focus:outline-none focus:border-accent"
@@ -288,7 +277,7 @@ export function CrystalPanel() {
           onClick={saveSnapshot}
           className="py-1.5 text-ui-xs font-mono border border-border-subtle rounded bg-bg-panel hover:bg-bg-hover transition-colors"
         >
-          Save crystal PNG
+          Save a picture of the crystal
         </button>
         <button
           type="button"
@@ -305,11 +294,12 @@ export function CrystalPanel() {
           value={gifVariant}
           onChange={(e) => setGifVariant(e.target.value as GifVariant)}
           disabled={gifEncoding}
-          aria-label="Animation variant"
+          aria-label="What the GIF shows"
+          title={GIF_VARIANT_OPTIONS.find((o) => o.id === gifVariant)?.tooltip}
           className="py-1.5 px-2 text-ui-xs font-mono bg-bg-panel border border-border-subtle rounded hover:border-border-light focus:outline-none focus:border-accent disabled:opacity-60"
         >
           {GIF_VARIANT_OPTIONS.map((o) => (
-            <option key={o.id} value={o.id} title={o.tooltip}>
+            <option key={o.id} value={o.id}>
               {o.label}
             </option>
           ))}
@@ -322,11 +312,11 @@ export function CrystalPanel() {
           className="py-1.5 text-ui-xs font-mono border border-accent/40 rounded bg-accent/10 hover:bg-accent/20 transition-colors text-accent disabled:opacity-60 disabled:cursor-wait"
           title={
             gifEncoding
-              ? 'Encoding GIF — please wait'
+              ? 'Making the GIF, please wait'
               : 'Save an animated GIF of the share card'
           }
         >
-          {gifEncoding ? 'Encoding GIF…' : 'Save share GIF'}
+          {gifEncoding ? 'Making the GIF…' : 'Save share GIF'}
         </button>
       </div>
 
@@ -368,10 +358,11 @@ export function CrystalPanel() {
 
 // ─── Small sub-components ───
 
-function ActionButton({ onClick, label }: { onClick: () => void; label: string }) {
+function ActionButton({ onClick, label, title }: { onClick: () => void; label: string; title: string }) {
   return (
     <button
       type="button"
+      title={title}
       onClick={onClick}
       className="py-1 text-ui-xs font-mono border border-border-subtle rounded bg-bg-panel hover:bg-bg-hover transition-colors"
     >

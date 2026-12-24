@@ -23,6 +23,8 @@
     "r": 0
   },
   "name": "ComicSans",
+  "pulseMinBright": 0.4,
+  "pulseSpeed": 3,
   "retraction": "standard",
   "retractionMs": 800,
   "shimmer": 0.5,

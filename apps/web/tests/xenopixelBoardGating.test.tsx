@@ -84,16 +84,15 @@ describe('Xenopixel board-gated panel switching', () => {
   });
 
   describe('MainContent xenopixel routing', () => {
-    it('MainContent imports xenopixel connected components', async () => {
+    it('MainContent shows the xenopixel connected components', async () => {
       const { readFileSync } = await import('fs');
-      const source = readFileSync(
-        new URL('../components/layout/MainContent.tsx', import.meta.url),
-        'utf-8',
-      );
-      expect(source).toContain('XenoEffectPickerConnected');
-      expect(source).toContain('XenoIgnitionPickerConnected');
-      expect(source).toContain('XenoMotionPanelConnected');
-      expect(source).toContain('XenoSettingsPanelConnected');
+      const read = (file: string) => readFileSync(new URL(`../components/layout/${file}`, import.meta.url), 'utf-8');
+      const mainContent = read('MainContent.tsx');
+      const sections = read('lazySections.tsx');
+      for (const panel of ['XenoEffectPicker', 'XenoIgnitionPicker', 'XenoMotionPanel', 'XenoSettingsPanel']) {
+        expect(mainContent).toContain(`<${panel} />`);
+        expect(sections).toMatch(new RegExp(`const ${panel} = .*m\\.${panel}Connected`));
+      }
     });
 
     it('MainContent uses useBoardProfile to detect xenopixel', async () => {
@@ -273,7 +272,7 @@ describe('Xenopixel board-gated panel switching', () => {
           onSettingsChange: noop,
         }),
       );
-      expect(html).not.toContain('distortion');
+      expect(html).not.toContain('can distort');
     });
 
     it('shows volume warning above 90%', () => {
@@ -283,7 +282,7 @@ describe('Xenopixel board-gated panel switching', () => {
           onSettingsChange: noop,
         }),
       );
-      expect(html).toContain('distortion');
+      expect(html).toContain('can distort');
     });
   });
 

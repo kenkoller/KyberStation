@@ -9,7 +9,7 @@
 // Per "Claude Design Mobile handoff/HANDOFF.md" Q2 verdict:
 //   - 44 × 44px touch targets (Apple HIG floor)
 //   - 18px icons, JetBrains Mono 600 / 9px / 0.08em letter
-//   - Active fill: `rgba(var(--accent-warm) / 0.16)` for currently-firing
+//   - Active fill: `rgb(var(--accent-warm) / 0.16)` for currently-firing
 //   - Active letter: `rgb(var(--accent-warm))`
 //
 // Effect dispatch goes through `toggleOrTriggerEffect`, the canonical
@@ -20,6 +20,7 @@
 // pressing the matching keyboard shortcut.
 
 import { useState, useRef, useEffect } from 'react';
+import { effectHint } from '@/lib/keyboardShortcuts';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useActiveEffectsStore } from '@/stores/activeEffectsStore';
 import { toggleOrTriggerEffect, type EffectHandlers } from '@/lib/effectToggle';
@@ -178,12 +179,12 @@ export function MobileActionBar({
           height: 'var(--touch-target)',
           width: 'var(--touch-target)',
         }}
-        title={`${chip.label} (${chip.letter})`}
+        title={chip.id === 'ignite' ? (isOn ? 'Turn the blade off' : 'Turn the blade on') : effectHint(chip.id)}
       >
         <Icon d={chip.iconPath} size={18} />
         <span
           aria-hidden="true"
-          className="absolute right-1 bottom-0.5 font-mono text-[9px] font-semibold tracking-[0.08em] leading-none"
+          className="absolute right-1 bottom-0.5 font-mono text-ui-xs font-semibold tracking-[0.08em] leading-none"
         >
           {chip.letter}
         </span>
@@ -208,6 +209,7 @@ export function MobileActionBar({
           type="button"
           onClick={() => setOverflowOpen((v) => !v)}
           aria-label="More effects"
+          title="Lightning, drag, melt and force"
           aria-expanded={overflowOpen}
           aria-haspopup="menu"
           className={[

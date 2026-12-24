@@ -14,10 +14,12 @@
 
 import type { PresetEntry } from './types.js';
 import { buildPresetsArray } from './ConfigBuilder.js';
+import { addRequiredDefines } from './propDefines.js';
 
 /**
  * Splice a freshly-generated `Preset presets[] = { ... };` block into a
- * user-provided factory `config.h`, preserving everything else verbatim.
+ * user-provided factory `config.h`, preserving everything else verbatim
+ * (plus a prop define when a preset can't work without it).
  *
  * Throws if:
  *   - The factory config doesn't contain a `Preset presets[] = {...}`
@@ -46,7 +48,7 @@ export function splicePresetsIntoConfig(
   const closeBraceIdx = findMatchingClose(factoryConfig, openBraceIdx);
   if (closeBraceIdx === -1) {
     throw new Error(
-      'Unterminated `Preset presets[]` array — no matching `}` found',
+      'Unterminated `Preset presets[]` array: no matching `}` found',
     );
   }
 
@@ -62,11 +64,8 @@ export function splicePresetsIntoConfig(
   }
 
   const newBlock = buildPresetsArray(presets);
-  return (
-    factoryConfig.slice(0, startIdx) +
-    newBlock +
-    factoryConfig.slice(semiIdx + 1)
-  );
+  const spliced = factoryConfig.slice(0, startIdx) + newBlock + factoryConfig.slice(semiIdx + 1);
+  return addRequiredDefines(spliced, presets);
 }
 
 /**
@@ -93,12 +92,12 @@ export function validateFactoryConfig(factoryConfig: string): string[] {
   }
   if (!/Preset\s+presets\s*\[\s*\]\s*=\s*\{/.test(factoryConfig)) {
     errors.push(
-      'Missing `Preset presets[] = { ... }` array — KyberStation needs this to know where to splice.',
+      'Missing `Preset presets[] = { ... }` array. KyberStation needs it to know where your presets go.',
     );
   }
   if (!/BladeConfig\s+blades\s*\[\s*\]\s*=\s*\{/.test(factoryConfig)) {
     errors.push(
-      'Missing `BladeConfig blades[] = { ... }` array — this is your hardware topology.',
+      'Missing `BladeConfig blades[] = { ... }` array. It says how the blades of your saber are wired.',
     );
   }
   return errors;

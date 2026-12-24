@@ -12,7 +12,7 @@ import type { RGB, StyleContext } from '../../types.js';
 export class XenoCandyStyle extends BaseStyle {
   readonly id = 'xeno-candy';
   readonly name = 'Xeno Candy';
-  readonly description = 'Multi-color segments with slow pulsing — unique to Xenopixel.';
+  readonly description = 'Multi-color segments with slow pulsing: unique to Xenopixel.';
 
   getColor(position: number, time: number, context: StyleContext): RGB {
     const base = context.config.baseColor;

@@ -26,7 +26,13 @@
 // All math lives in `lib/powerDraw.ts` so it can be unit-tested
 // without React or the UI store.
 
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
+import { BLADE_DIAMETERS, DIFFUSION_TYPES, HILT_STYLES, SVG_HILT_STYLE_TO_ASSEMBLY } from '@/lib/blade/previewSaber';
+import { usePreviewSaberStore } from '@/stores/previewSaberStore';
+import { exportedBladeLeds, parseBladeLeds, usualBladeLeds } from '@/lib/bladeLeds';
+import { BoardClashNote } from '@/components/shared/BoardClashNote';
+import { useChassisPickerStore } from '@/stores/chassisPickerStore';
+import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { TOPOLOGY_PRESETS, type BladeConfig } from '@kyberstation/engine';
@@ -39,7 +45,6 @@ import {
   computePowerDraw,
   classifyHeadroom,
   headroomLabel,
-  BATTERY_PRESETS,
   BOARD_MAX_MA,
 } from '@/lib/powerDraw';
 import {
@@ -47,12 +52,11 @@ import {
   DEFAULT_CUSTOM_BATTERY,
   resolveBattery,
   exceedsBatteryMargin,
-  BATTERY_WARNING_THRESHOLD,
   type BatteryType,
 } from '@/lib/batteryTypes';
 import {
   BLADE_LENGTHS,
-  canonicalLedCountForInches,
+  bladeLedNote,
   inferBladeInches,
 } from '@/lib/bladeLengths';
 
@@ -65,11 +69,11 @@ import {
 // with no engine-side counterpart.
 
 const STRIP_TYPES = [
-  { id: 'single', label: '1 Strip', icon: '│', desc: 'Single neopixel strip' },
-  { id: 'dual-neo', label: '2 Strip', icon: '║', desc: 'Dual strip, brighter' },
-  { id: 'tri-neo', label: '3 Strip', icon: '┃┃┃', desc: 'Tri strip, even light' },
-  { id: 'quad-neo', label: '4 Strip', icon: '╬', desc: 'Quad strip, ultra-even' },
-  { id: 'penta-neo', label: '5 Strip', icon: '╬│', desc: 'Penta strip, maximum light' },
+  { id: 'single', label: '1 strip', icon: '│', desc: 'The usual kind' },
+  { id: 'dual-neo', label: '2 strips', icon: '║', desc: 'Brighter' },
+  { id: 'tri-neo', label: '3 strips', icon: '┃┃┃', desc: 'Even light all round' },
+  { id: 'quad-neo', label: '4 strips', icon: '╬', desc: 'Very even light' },
+  { id: 'penta-neo', label: '5 strips', icon: '╬│', desc: 'The most light' },
 ];
 
 // Topology BETA flag (2026-04-29): only single-blade is launch-shipped at
@@ -79,13 +83,53 @@ const STRIP_TYPES = [
 // users know they're using a preview surface.
 const TOPOLOGY_OPTIONS = [
   { id: 'single', label: 'Single Blade', icon: '╱', desc: 'Standard lightsaber', beta: false },
-  { id: 'staff', label: 'Staff', icon: '╲╱', desc: 'Double-ended saber staff', beta: true },
-  { id: 'crossguard', label: 'Crossguard', icon: '┼', desc: 'Main blade + quillons', beta: true },
+  { id: 'staff', label: 'Staff', icon: '╲╱', desc: 'A blade at each end', beta: true },
+  { id: 'crossguard', label: 'Crossguard', icon: '┼', desc: 'Main blade and two short ones', beta: true },
   { id: 'triple', label: 'Triple', icon: '╲│╱', desc: 'Three blades', beta: true },
-  { id: 'inquisitor', label: 'Inquisitor', icon: '◎', desc: 'Spinning double ring', beta: true },
+  { id: 'inquisitor', label: 'Inquisitor', icon: '◎', desc: 'Two blades on a spinning ring', beta: true },
 ];
 
 // ─── Component ───────────────────────────────────────────────────────
+
+/** How the saber itself is drawn. Only for looking at: nothing here is exported. */
+function PreviewSaber() {
+  const { hilt, tube, width, change } = usePreviewSaberStore();
+  const pick = (label: string, help: string, value: string | number, onChange: (value: string) => void, options: ReactNode) => (
+    <div>
+      <div className="text-ui-xs text-text-muted uppercase tracking-wider font-mono mb-1 flex items-center gap-1">
+        {label}
+        <HelpTooltip about={label} text={help} />
+      </div>
+      <select
+        aria-label={`${label} in the preview`}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="touch-target w-full bg-bg-deep border border-border-subtle rounded-interactive px-2 py-1.5 text-ui-sm text-text-primary focus:outline-none focus:border-accent-border"
+      >
+        {options}
+      </select>
+    </div>
+  );
+  const option = (o: { id: string; label: string }) => <option key={o.id} value={o.id}>{o.label}</option>;
+  return (
+    <div data-testid="preview-saber">
+      <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1">How it looks here</h4>
+      <p className="text-ui-xs text-text-muted mb-2">Only for the preview in Advanced. Your saber gets none of it.</p>
+      <div className="grid grid-cols-3 phone:grid-cols-1 gap-3">
+        {pick('Hilt', 'The hilt drawn next to the blade.', hilt, (v) => change({ hilt: v }), (
+          <>
+            <optgroup label="Simple shapes">{HILT_STYLES.filter((h) => !(h.id in SVG_HILT_STYLE_TO_ASSEMBLY)).map(option)}</optgroup>
+            <optgroup label="Drawn in detail">{HILT_STYLES.filter((h) => h.id in SVG_HILT_STYLE_TO_ASSEMBLY).map(option)}</optgroup>
+          </>
+        ))}
+        {pick('Tube', 'How much the blade tube spreads the light. In a clear tube you see each LED.', tube, (v) => change({ tube: v }), DIFFUSION_TYPES.map(option))}
+        {pick('Blade width', 'The outside width of the blade tube.', width, (v) => change({ width: Number(v) }), (
+          BLADE_DIAMETERS.map((d) => <option key={d.inches} value={d.inches}>{d.label}</option>)
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function HardwarePanel(): JSX.Element {
   const config = useBladeStore((s) => s.config);
@@ -95,8 +139,6 @@ export function HardwarePanel(): JSX.Element {
 
   const brightness = useUIStore((s) => s.brightness);
   const setBrightness = useUIStore((s) => s.setBrightness);
-  const batteryIdx = useUIStore((s) => s.batteryPresetIdx ?? 0);
-  const setBatteryIdx = useUIStore((s) => s.setBatteryPresetIdx);
   const batteryId = useUIStore((s) => s.batteryId);
   const setBatteryId = useUIStore((s) => s.setBatteryId);
   const customBattery = useUIStore((s) => s.customBattery);
@@ -107,22 +149,21 @@ export function HardwarePanel(): JSX.Element {
 
   const { boardId, setBoardId } = useBoardProfile();
 
+  const saber = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
+  const updateProfile = useSaberProfileStore((s) => s.updateProfile);
+  const openChassisPicker = useChassisPickerStore((s) => s.open);
+  const usualLeds = usualBladeLeds(saber);
+  const exportedLeds = exportedBladeLeds(saber);
+
   // ─── Derived state ───
   const stripType = (config.stripType as string) ?? 'single';
   const ledCount = config.ledCount ?? 132;
   const baseColor = config.baseColor ?? { r: 0, g: 0, b: 255 };
   const currentLength = inferBladeInches(ledCount);
 
-  // LED-count divergence warning: real-world Neopixel saber blades
-  // ship with vendor-canonical LED counts for each length (e.g. 36"
-  // = 144 LEDs from a 1m WS2812B strip). Manually setting an LED
-  // count outside that mapping is allowed (custom builds exist) but
-  // worth flagging so a user doesn't accidentally desync the
-  // simulator from their actual hardware. Non-blocking — the warning
-  // never gates the input.
-  const canonicalLedCount = canonicalLedCountForInches(currentLength);
-  const ledCountIsUnusual =
-    canonicalLedCount !== undefined && ledCount !== canonicalLedCount;
+  // Makers put 128 to 144 LEDs in a 36" blade, so a number that isn't in our
+  // table is normal. Only one that no single blade has is worth a remark.
+  const ledCountIsUnusual = topology.presetId === 'single' && (ledCount < 40 || ledCount > 160);
 
   const stats = useMemo(
     () =>
@@ -131,18 +172,24 @@ export function HardwarePanel(): JSX.Element {
         stripType,
         baseColor,
         brightnessPct: brightness,
-        batteryIdx,
+        batteryIdx: 0,
+        capacityMah: battery.capacityMah,
       }),
-    [ledCount, stripType, baseColor, brightness, batteryIdx],
+    [ledCount, stripType, baseColor, brightness, battery.capacityMah],
   );
 
   const headroomVariant = classifyHeadroom(stats);
   const headroomText = headroomLabel(stats);
 
   // ─── Handlers ───
+  /** The LEDs in the blade you own: for the preview, and for the saber's config.h. */
+  const setLeds = (n: number) => {
+    updateConfig({ ledCount: n });
+    if (saber && usualLeds !== undefined) updateProfile(saber.id, { bladeLeds: parseBladeLeds(n) });
+  };
   const handleLengthChange = (inches: number) => {
     const preset = BLADE_LENGTHS.find((b) => b.inches === inches);
-    if (preset) updateConfig({ ledCount: preset.ledCount });
+    if (preset) setLeds(preset.ledCount);
   };
 
   const handleTopologyChange = (topoId: string) => {
@@ -164,7 +211,7 @@ export function HardwarePanel(): JSX.Element {
   const handleLedOverride = (raw: string) => {
     const n = parseInt(raw, 10);
     if (Number.isFinite(n) && n > 0 && n <= 1024) {
-      updateConfig({ ledCount: n });
+      setLeds(n);
     }
   };
 
@@ -194,8 +241,8 @@ export function HardwarePanel(): JSX.Element {
       >
         Configuration
         <HelpTooltip
-          text="Physical hardware config — board, blade topology, length, strip count, LED override, brightness. Power draw flows from these inputs into the live readout below."
-          proffie="BladeConfig / WS281XBladePtr<>"
+          about="Configuration"
+          text="What your saber is made of. The board and the number of LEDs reach your files. The shape, the strips, the brightness and the battery are for the preview and the power estimate."
         />
       </h3>
 
@@ -209,18 +256,19 @@ export function HardwarePanel(): JSX.Element {
           onSelect={(id) => setBoardId(id)}
           variant="inline"
         />
+        <BoardClashNote className="mt-2" />
       </div>
 
       {/* Topology */}
       <div>
-        <label className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
-          Topology
+        <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+          Shape
           <HelpTooltip
-            text="Physical blade layout. Single = standard saber, Staff = double-ended, Crossguard = main blade + quillons (Kylo Ren style)."
-            proffie="BladeConfig blades[]"
+            about="Shape"
+            text="The shape of the saber in the preview. How many blades your saber really has, and how they are wired, comes from the saber you picked."
           />
-        </label>
-        <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Blade topology">
+        </h4>
+        <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Blade shape">
           {TOPOLOGY_OPTIONS.map((t) => (
             <button
               key={t.id}
@@ -242,7 +290,7 @@ export function HardwarePanel(): JSX.Element {
                     <span>{t.label}</span>
                     {t.beta && (
                       <span
-                        className="text-[8px] tracking-wider font-mono"
+                        className="text-ui-xs tracking-wider font-mono"
                         style={{ color: 'rgb(var(--status-magenta))' }}
                         aria-label="Beta feature"
                       >
@@ -260,13 +308,14 @@ export function HardwarePanel(): JSX.Element {
 
       {/* Blade Length */}
       <div>
-        <label className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+        <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
           Blade Length
           <HelpTooltip
-            text="Physical blade length in inches. LED count auto-adjusts at standard 3.6 LEDs/inch density."
+            about="Blade Length"
+            text="The length of the blade you own. It sets the number of LEDs, for the preview and for your saber's config.h."
             proffie="maxLedsPerStrip"
           />
-        </label>
+        </h4>
         <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle">
           <div className="space-y-1.5 mb-3" role="radiogroup" aria-label="Blade length">
             {BLADE_LENGTHS.map((b) => (
@@ -282,7 +331,7 @@ export function HardwarePanel(): JSX.Element {
                     : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
-                <span className="text-ui-sm w-20 text-left shrink-0">{b.label}</span>
+                <span className="text-ui-sm w-28 text-left shrink-0">{b.label}</span>
                 <div className="flex-1 h-2 bg-bg-deep rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all ${
@@ -291,27 +340,25 @@ export function HardwarePanel(): JSX.Element {
                     style={{ width: `${(b.inches / 40) * 100}%` }}
                   />
                 </div>
-                <span className="text-ui-xs text-text-muted tabular-nums w-10 text-right">
-                  {b.ledCount} LED
+                <span className="text-ui-xs text-text-muted tabular-nums w-16 shrink-0 text-right">
+                  {b.ledCount} LEDs
                 </span>
               </button>
             ))}
           </div>
-          <div className="text-ui-xs text-text-muted text-center">
-            {currentLength}" = {ledCount} LEDs
-          </div>
+          <p className="text-ui-xs text-text-muted" data-testid="hw-led-note">{bladeLedNote(currentLength)}</p>
         </div>
       </div>
 
       {/* Strip Configuration */}
       <div>
-        <label className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+        <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
           Strip Configuration
           <HelpTooltip
-            text="Number of neopixel LED strips inside the blade tube. More strips = brighter and more even illumination, but draw more power."
-            proffie="WS281XBladePtr<ledCount, bladePin, Color8::GRB, PowerPINS<...>>"
+            about="Strip Configuration"
+            text="How many LED strips sit side by side in the tube. This changes the glow in the preview and the power estimate. Your saber needs no setting for it: strips side by side all show the same."
           />
-        </label>
+        </h4>
         <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Strip configuration">
           {STRIP_TYPES.map((s) => (
             <button
@@ -339,16 +386,45 @@ export function HardwarePanel(): JSX.Element {
         </div>
       </div>
 
+      <p className="text-ui-xs text-text-secondary" data-testid="hw-exported-leds">
+        {exportedLeds !== undefined ? (
+          <>
+            config.h for {saber?.name}: <span className="font-mono">{exportedLeds}</span> LEDs.{' '}
+            {saber?.bladeLeds !== undefined && saber.bladeLeds !== usualLeds ? (
+              <button type="button" onClick={() => updateProfile(saber.id, { bladeLeds: undefined })} className="min-h-[24px] underline text-accent">
+                Use the maker&rsquo;s {usualLeds}
+              </button>
+            ) : (
+              'Pick a length or type a number to change it.'
+            )}
+            {ledCount !== exportedLeds && (
+              <>
+                {' '}This design is previewed with <span className="font-mono">{ledCount}</span>.{' '}
+                <button type="button" onClick={() => updateConfig({ ledCount: exportedLeds })} className="min-h-[24px] underline text-accent">
+                  Preview with {exportedLeds}
+                </button>
+              </>
+            )}
+          </>
+        ) : saber?.hardwareProfileId ? (
+          'Your pasted config.h sets the number of LEDs on the saber. Here it only changes the preview.'
+        ) : (
+          <>
+            <button type="button" onClick={() => openChassisPicker()} className="min-h-[24px] underline text-accent">
+              Pick your saber
+            </button>{' '}
+            to have the number of LEDs in its config.h.
+          </>
+        )}
+      </p>
+
       {/* LED count override + brightness, side-by-side */}
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label
-            htmlFor="hw-led-override"
-            className="text-ui-xs text-text-muted uppercase tracking-wider font-mono mb-1 flex items-center gap-1"
-          >
-            LEDs
-            <HelpTooltip text="Override the blade-length LED preset. Use for non-standard builds." proffie="maxLedsPerStrip" />
-          </label>
+          <div className="text-ui-xs text-text-muted uppercase tracking-wider font-mono mb-1 flex items-center gap-1">
+            <label htmlFor="hw-led-override">LEDs</label>
+            <HelpTooltip about="LEDs" text="The exact number, if none of the lengths fits your blade." proffie="maxLedsPerStrip" />
+          </div>
           <input
             id="hw-led-override"
             type="number"
@@ -366,7 +442,7 @@ export function HardwarePanel(): JSX.Element {
             aria-label="LED count override"
             data-testid="hw-led-override"
           />
-          {ledCountIsUnusual && canonicalLedCount !== undefined ? (
+          {ledCountIsUnusual ? (
             <div
               id="hw-led-override-warning"
               role="status"
@@ -374,20 +450,17 @@ export function HardwarePanel(): JSX.Element {
               data-testid="hw-led-override-warning"
               className="mt-1 text-ui-xs text-[rgb(var(--badge-creative))] leading-snug"
             >
-              {ledCount} LEDs is unusual for a {currentLength}&quot; blade
-              (typical: {canonicalLedCount}). Most Neopixel sabers ship with
-              the canonical count for their length.
+              {ledCount < 40
+                ? 'Very short for a blade: a 20" one has about 70 LEDs.'
+                : 'More than one blade has: a 40" one has about 147 LEDs.'}
             </div>
           ) : null}
         </div>
         <div>
-          <label
-            htmlFor="hw-brightness"
-            className="text-ui-xs text-text-muted uppercase tracking-wider font-mono mb-1 flex items-center gap-1"
-          >
-            Brightness
-            <HelpTooltip text="UI brightness scaling, 0–100%. Drives the live power draw readout below." />
-          </label>
+          <div className="text-ui-xs text-text-muted uppercase tracking-wider font-mono mb-1 flex items-center gap-1">
+            <label htmlFor="hw-brightness">Brightness</label>
+            <HelpTooltip about="Brightness" text="Brightness of the preview, and part of the power estimate below. It is not exported: your saber runs at full brightness." />
+          </div>
           <div className="flex items-center gap-2">
             <input
               id="hw-brightness"
@@ -407,6 +480,8 @@ export function HardwarePanel(): JSX.Element {
         </div>
       </div>
 
+      <PreviewSaber />
+
       {/* ─── Divider — POWER DRAW (live) ─── */}
       <div className="flex items-center gap-2 pt-2" aria-hidden="true">
         <span className="flex-1 h-px bg-border-subtle" />
@@ -425,7 +500,7 @@ export function HardwarePanel(): JSX.Element {
           value={drawAmps}
           max={budgetAmps}
           unit="A"
-          label="POWER"
+          label="THIS COLOR"
           tiers={{ warn: warnAmps, critical: criticalAmps }}
           glyphPairing
           size={120}
@@ -436,10 +511,10 @@ export function HardwarePanel(): JSX.Element {
             <span className="text-lg font-bold font-mono tabular-nums text-text-primary" data-testid="hw-peak-amps">
               {peakAmps.toFixed(1)} A
             </span>
-            <span className="text-ui-xs text-text-muted">peak</span>
+            <span className="text-ui-xs text-text-muted">with every LED white</span>
           </div>
           <div className="text-ui-xs text-text-muted">
-            <span className="tabular-nums">{budgetAmps.toFixed(1)} A</span> battery limit
+            <span className="tabular-nums">{budgetAmps.toFixed(1)} A</span> is what we count with for the board
           </div>
           <div data-testid="hw-headroom-signal">
             <StatusSignal variant={headroomVariant} size="sm" label={headroomText}>
@@ -452,25 +527,25 @@ export function HardwarePanel(): JSX.Element {
       {/* Per-LED breakdown — avg / peak / total LEDs / runtime */}
       <div className="grid grid-cols-2 gap-2">
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-          <div className="text-ui-xs text-text-muted">Peak (white)</div>
+          <div className="text-ui-xs text-text-muted">With every LED white</div>
           <div className="text-ui-sm font-mono tabular-nums text-text-secondary">
             {stats.peakMA.toLocaleString()} mA
           </div>
         </div>
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-          <div className="text-ui-xs text-text-muted">Avg (~60% duty)</div>
+          <div className="text-ui-xs text-text-muted">This color, on average</div>
           <div className="text-ui-sm font-mono tabular-nums text-text-secondary">
             {stats.avgMA.toLocaleString()} mA
           </div>
         </div>
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-          <div className="text-ui-xs text-text-muted">Total LEDs</div>
+          <div className="text-ui-xs text-text-muted">LEDs in all</div>
           <div className="text-ui-sm font-mono tabular-nums text-text-secondary">
             {stats.totalLEDs}
           </div>
         </div>
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-          <div className="text-ui-xs text-text-muted">Runtime Est.</div>
+          <div className="text-ui-xs text-text-muted">Running time, about</div>
           <div className="text-ui-sm font-mono tabular-nums text-text-secondary" data-testid="hw-runtime">
             {stats.runtimeMinutes >= 60
               ? `${Math.floor(stats.runtimeMinutes / 60)}h ${stats.runtimeMinutes % 60}m`
@@ -481,7 +556,7 @@ export function HardwarePanel(): JSX.Element {
 
       {/* Per-channel R/G/B breakdown — channel hex stays literal R/G/B identity */}
       <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle space-y-1.5">
-        <div className="text-ui-xs text-text-muted mb-1">Channel Breakdown</div>
+        <div className="text-ui-xs text-text-muted mb-1">Red, green and blue</div>
         {[
           { label: 'R', value: stats.rMA, color: '#ef4444' },
           { label: 'G', value: stats.gMA, color: '#22c55e' },
@@ -514,16 +589,13 @@ export function HardwarePanel(): JSX.Element {
 
       {/* ─── Battery (selector + spec readout + safety check) ─── */}
       <div data-testid="hw-battery-section">
-        <label
-          htmlFor="hw-battery-id"
-          className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1"
-        >
-          Battery
+        <div className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+          <label htmlFor="hw-battery-id">Battery</label>
           <HelpTooltip
-            text="The Li-ion cell in your saber chassis. Specs (capacity, max continuous discharge, voltage) come from manufacturer datasheets. The peak-draw warning fires when calculated peak amperage exceeds 90% of the cell's rated continuous discharge."
-            proffie="BATTERY_MONITOR_PIN — battery state monitoring"
+            about="Battery"
+            text="What powers your saber. Used for the running time and the warning below; nothing about it is exported. The warning comes when the blade could ask for more than 90% of what the battery can give without a break."
           />
-        </label>
+        </div>
         <select
           id="hw-battery-id"
           value={batteryId}
@@ -538,7 +610,7 @@ export function HardwarePanel(): JSX.Element {
               {b.label}
             </option>
           ))}
-          <option value="custom">Custom (specify mAh + max discharge)</option>
+          <option value="custom">Another battery (type its numbers)</option>
         </select>
 
         {/* Custom battery editor — only shown for the 'custom' selection. */}
@@ -627,8 +699,8 @@ export function HardwarePanel(): JSX.Element {
               </div>
             </div>
             <div className="text-ui-xs text-text-muted leading-snug">
-              Use values from your cell&apos;s manufacturer datasheet. The
-              max-discharge value drives the safety warning below.
+              The numbers are in the maker&apos;s data sheet. Max A is what it can give without a break; the
+              warning below goes by it.
             </div>
           </div>
         )}
@@ -640,7 +712,7 @@ export function HardwarePanel(): JSX.Element {
           data-testid="hw-battery-spec"
         >
           <div>
-            <div className="text-text-muted/60 uppercase tracking-wider font-mono mb-0.5">
+            <div className="text-text-muted uppercase tracking-wider font-mono mb-0.5">
               Capacity
             </div>
             <div className="text-text-secondary font-mono tabular-nums">
@@ -648,7 +720,7 @@ export function HardwarePanel(): JSX.Element {
             </div>
           </div>
           <div>
-            <div className="text-text-muted/60 uppercase tracking-wider font-mono mb-0.5">
+            <div className="text-text-muted uppercase tracking-wider font-mono mb-0.5">
               Max A
             </div>
             <div className="text-text-secondary font-mono tabular-nums">
@@ -656,7 +728,7 @@ export function HardwarePanel(): JSX.Element {
             </div>
           </div>
           <div>
-            <div className="text-text-muted/60 uppercase tracking-wider font-mono mb-0.5">
+            <div className="text-text-muted uppercase tracking-wider font-mono mb-0.5">
               Voltage
             </div>
             <div className="text-text-secondary font-mono tabular-nums">
@@ -665,7 +737,7 @@ export function HardwarePanel(): JSX.Element {
           </div>
         </div>
         {battery.notes && (
-          <div className="text-ui-xs text-text-muted/80 mt-1 leading-snug">
+          <div className="text-ui-xs text-text-muted mt-1 leading-snug">
             {battery.notes}
           </div>
         )}
@@ -684,40 +756,19 @@ export function HardwarePanel(): JSX.Element {
           >
             <span aria-hidden="true">⚠</span>
             <span>
-              Peak draw{' '}
+              At its brightest the blade asks for{' '}
               <span className="font-mono tabular-nums">
-                {peakAmps.toFixed(1)}A
-              </span>{' '}
-              approaches the {battery.label.split(' (')[0]} rated max{' '}
+                {peakAmps.toFixed(1)} A
+              </span>
+              . The {battery.label.split(' (')[0]} is made for up to{' '}
               <span className="font-mono tabular-nums">
-                {battery.maxDischargeA}A
-              </span>{' '}
-              ({batteryWarningPct}% of rating, threshold{' '}
-              {Math.round(BATTERY_WARNING_THRESHOLD * 100)}%). Consider a
-              higher-drain cell or reduce LED count / brightness.
+                {battery.maxDischargeA} A
+              </span>
+              , so that is {batteryWarningPct}% of it. Use a battery that can give more, or lower the
+              brightness.
             </span>
           </div>
         )}
-      </div>
-
-      {/* Legacy mAh-only runtime estimator (drives the runtime readout above). */}
-      <div className="flex items-center gap-2">
-        <label htmlFor="hw-battery-runtime" className="text-ui-xs text-text-muted shrink-0">
-          Runtime cell:
-        </label>
-        <select
-          id="hw-battery-runtime"
-          value={batteryIdx}
-          onChange={(e) => setBatteryIdx?.(Number(e.target.value))}
-          aria-label="Battery type for runtime estimation"
-          className="flex-1 bg-bg-deep border border-border-subtle rounded-interactive px-2 py-1 text-ui-xs text-text-secondary"
-        >
-          {BATTERY_PRESETS.map((bp, i) => (
-            <option key={i} value={i}>
-              {bp.label}
-            </option>
-          ))}
-        </select>
       </div>
 
       {/* Warnings */}
@@ -733,8 +784,8 @@ export function HardwarePanel(): JSX.Element {
         >
           <span aria-hidden="true">✕</span>
           <span>
-            Peak draw ({stats.peakMA.toLocaleString()} mA) exceeds Proffieboard 5A limit. Reduce
-            LED count, brightness, or use a lighter color.
+            All LEDs in full white would take {(stats.peakMA / 1000).toFixed(1)} A, more than the 5 A
+              we warn at. Lower the brightness, or keep long full-white flashes out of the design.
           </span>
         </div>
       )}
@@ -749,8 +800,7 @@ export function HardwarePanel(): JSX.Element {
         >
           <span aria-hidden="true">⚠</span>
           <span>
-            Estimated runtime under 30 minutes. Consider a higher capacity battery or lower
-            brightness.
+            This battery lasts less than about 30 minutes. A bigger one or less brightness helps.
           </span>
         </div>
       )}

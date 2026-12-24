@@ -231,7 +231,7 @@ function fillRect(buf: PixelBuffer, x: number, y: number, w: number, h: number):
 
 function renderBootScreen(buf: PixelBuffer, _t: number): void {
   drawTextCentered5x7(buf, 'KYBERSTATION', 5);
-  drawTextCentered3x5(buf, 'V1.0', 18);
+  drawTextCentered3x5(buf, 'READY', 18);
   // decorative line
   drawHLine(buf, 24, 103, 26);
 }
@@ -490,7 +490,7 @@ export function OLEDPreview() {
 
       {/* OLED module housing */}
       <div
-        className="relative rounded-lg border border-neutral-600 bg-neutral-900 p-2 shadow-lg"
+        className="relative max-w-full rounded-lg border border-neutral-600 bg-neutral-900 p-2 shadow-lg"
         style={{
           boxShadow: '0 0 8px rgba(0,0,0,0.8), inset 0 0 2px rgba(255,255,255,0.03)',
         }}
@@ -509,20 +509,21 @@ export function OLEDPreview() {
             height={dims.h * SCALE}
             style={{
               width: dims.w * SCALE,
-              height: dims.h * SCALE,
+              maxWidth: '100%',
+              height: 'auto',
               imageRendering: 'pixelated',
             }}
           />
         </div>
         {/* Module label */}
         <div className="mt-1.5 text-center">
-          <span className="text-[7px] text-neutral-600 tracking-widest uppercase font-mono">
+          <span className="text-ui-xs text-neutral-400 tracking-widest uppercase font-mono">
             SSD1306 {resolution}
           </span>
         </div>
       </div>
       <p className="text-ui-xs text-text-muted">
-        Simulated Proffieboard OLED output
+        Decoration only. A real screen shows the preset’s name and the pictures below; it has no moving blade or meters.
       </p>
     </div>
   );

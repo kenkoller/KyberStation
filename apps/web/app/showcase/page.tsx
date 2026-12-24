@@ -3,12 +3,13 @@ import { MarketingHeader } from '@/components/marketing/MarketingHeader';
 import { MarketingFooter } from '@/components/marketing/MarketingFooter';
 import { ScrollReveal } from '@/components/marketing/ScrollReveal';
 import { ShowcaseGrid } from '@/components/marketing/ShowcaseGrid';
+import { COUNTS } from '@/lib/marketing/counts';
 import { pageMetadata } from '@/lib/marketing/pageMetadata';
 
 export const metadata = pageMetadata({
   title: 'Showcase',
   description:
-    'A curated selection of saber designs from the KyberStation engine — canonical Jedi/Sith, style showcases, and cross-franchise builds. Click any card to open in the editor.',
+    'A curated selection of saber designs from the KyberStation engine: canonical Jedi/Sith, style showcases, and cross-franchise builds. Click any card to open in the editor.',
   path: '/showcase',
 });
 
@@ -36,14 +37,13 @@ export default function ShowcasePage() {
               Sabers worth a closer look
             </h1>
             <p className="font-sans text-[15px] md:text-base leading-relaxed text-text-secondary max-w-2xl mx-auto">
-              A hand-picked tour of the engine&apos;s range — canonical
+              A hand-picked tour of what it can do: well-known
               characters, dedicated style demos, and a few
               cross-franchise builds. Click any card to open the design
               in the editor and make it your own.
             </p>
             <p className="font-sans text-[13px] mt-4 text-text-muted">
-              For the full preset library (~300 entries with filters and
-              search), open the{' '}
+              For all {COUNTS.presets} presets, with filters and search, open the{' '}
               <Link
                 href="/gallery"
                 className="underline decoration-dotted underline-offset-2 hover:text-accent transition-colors"

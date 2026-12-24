@@ -1,8 +1,8 @@
 {
   "baseColor": {
-    "b": 255,
-    "g": 120,
-    "r": 30
+    "b": 60,
+    "g": 225,
+    "r": 20
   },
   "blastColor": {
     "b": 255,
@@ -10,16 +10,16 @@
     "r": 255
   },
   "clashColor": {
-    "b": 255,
-    "g": 235,
-    "r": 220
+    "b": 205,
+    "g": 255,
+    "r": 210
   },
   "ignition": "standard",
   "ignitionMs": 280,
   "ledCount": 144,
   "lockupColor": {
-    "b": 255,
-    "g": 200,
+    "b": 150,
+    "g": 245,
     "r": 140
   },
   "name": "Indara",

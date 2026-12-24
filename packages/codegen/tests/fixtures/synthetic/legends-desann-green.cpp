@@ -1,10 +1,10 @@
 StylePtr<
   Layers<
     StyleFire<
-      Rgb<30,230,80>,
+      Rgb<235,10,10>,
       Mix<
         Int<10000>,
-        Rgb<30,230,80>,
+        Rgb<235,10,10>,
         White
       >,
       0,
@@ -22,15 +22,15 @@ StylePtr<
       >
     >,
     BlastL<
-      Rgb<200,255,200>
+      Rgb<255,100,70>
     >,
     SimpleClashL<
-      Rgb<200,255,200>,
+      Rgb<255,205,170>,
       40
     >,
     LockupTrL<
       AudioFlickerL<
-        Rgb<130,250,130>
+        Rgb<255,85,50>
       >,
       TrInstant,
       TrFade<300>,

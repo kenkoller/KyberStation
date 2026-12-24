@@ -1,6 +1,8 @@
 // ─── ProffieOS OLED BMP Codec ───
 // Encodes/decodes 1-bit monochrome BMP files for SSD1306 OLED displays.
-// ProffieOS expects 1-bit BMP format with specific dimensions.
+// ProffieOS ignores the color table and lights the dots whose bit is 0
+// (display/monoframe.h), so files are written that way round, with a color
+// table that makes other programs show them the same.
 
 const BMP_HEADER_SIZE = 14;
 const DIB_HEADER_SIZE = 40; // BITMAPINFOHEADER
@@ -17,7 +19,7 @@ export interface BMPDecodeResult {
 
 /**
  * Encode a boolean pixel grid into a 1-bit monochrome BMP file.
- * ProffieOS OLED format: 1-bit BMP, monochrome palette.
+ * A film is its pictures stacked in one grid, the first on top.
  */
 export function encodeBMP(pixels: boolean[][], width: number, height: number): Uint8Array {
   // Row stride: each row is padded to 4-byte boundary
@@ -50,10 +52,8 @@ export function encodeBMP(pixels: boolean[][], width: number, height: number): U
   view.setUint32(50, 2, true);              // important colors
 
   // ─── Color Palette (8 bytes) ───
-  // Color 0: black (off pixels)
-  data[54] = 0; data[55] = 0; data[56] = 0; data[57] = 0;
-  // Color 1: white (on pixels)
-  data[58] = 0xFF; data[59] = 0xFF; data[60] = 0xFF; data[61] = 0;
+  // Color 0: white (lit). Color 1: black, left at 0.
+  data[54] = 0xFF; data[55] = 0xFF; data[56] = 0xFF;
 
   // ─── Pixel Data ───
   // BMP stores rows bottom-up
@@ -63,7 +63,7 @@ export function encodeBMP(pixels: boolean[][], width: number, height: number): U
 
     for (let x = 0; x < width; x++) {
       const pixelOn = y < pixels.length && x < pixels[y].length && pixels[y][x];
-      if (pixelOn) {
+      if (!pixelOn) {
         const byteIdx = Math.floor(x / 8);
         const bitIdx = 7 - (x % 8); // MSB first
         data[rowOffset + byteIdx] |= (1 << bitIdx);
@@ -99,10 +99,14 @@ export function decodeBMP(data: Uint8Array): BMPDecodeResult {
     throw new Error(`Invalid BMP: expected 1-bit, got ${bpp}-bit`);
   }
 
-  // Validate dimensions
-  if ((width !== 128) || (height !== 32 && height !== 64)) {
-    throw new Error(`Invalid BMP: expected 128x32 or 128x64, got ${width}x${height}`);
+  if (width !== 128 || height === 0 || height % 32 !== 0) {
+    throw new Error(`Invalid BMP: expected 128 wide and a multiple of 32 high, got ${width}x${height}`);
   }
+
+  // Lit is whichever color is the brighter one in the file's own table.
+  const palette = 14 + view.getUint32(14, true);
+  const brightness = (i: number) => data[palette + i * 4] + data[palette + i * 4 + 1] + data[palette + i * 4 + 2];
+  const litBit = brightness(1) > brightness(0);
 
   const rowBytes = Math.ceil(width / 8);
   const rowStride = Math.ceil(rowBytes / 4) * 4;
@@ -119,7 +123,7 @@ export function decodeBMP(data: Uint8Array): BMPDecodeResult {
       const byteIdx = Math.floor(x / 8);
       const bitIdx = 7 - (x % 8);
       if (rowOffset + byteIdx < data.length) {
-        pixels[y][x] = !!(data[rowOffset + byteIdx] & (1 << bitIdx));
+        pixels[y][x] = !!(data[rowOffset + byteIdx] & (1 << bitIdx)) === litBit;
       }
     }
   }

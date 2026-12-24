@@ -42,9 +42,14 @@ vi.mock('@/components/layout/MobileShell', () => ({
   ),
 }));
 
+vi.mock('@/components/simple/SimpleStage', () => ({ SimpleStage: () => null }));
+vi.mock('@/components/simple/LookThumb', () => ({ LookThumb: () => null }));
+
 import { AppShell } from '@/components/layout/AppShell';
+import { useEditorLevelStore } from '@/stores/editorLevelStore';
 
 beforeEach(() => {
+  useEditorLevelStore.setState({ level: 'advanced' });
   // jsdom has no matchMedia (used by the accessibility / theme appliers).
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
     matches: false,
@@ -69,19 +74,29 @@ beforeEach(() => {
 });
 
 describe('AppShell engine ownership', () => {
-  it('desktop: renders WorkbenchLayout without creating a second engine', () => {
+  it('desktop: renders WorkbenchLayout without creating a second engine', async () => {
     mocks.breakpoint = { isMobile: false, isTablet: false };
-    const { getByTestId } = render(<AppShell />);
-    expect(getByTestId('workbench')).toBeTruthy();
+    const { findByTestId } = render(<AppShell />);
+    expect(await findByTestId('workbench')).toBeTruthy();
     // WorkbenchLayout (stubbed here) owns the desktop engine; AppShell
     // itself must not call useBladeEngine.
     expect(mocks.useBladeEngine).not.toHaveBeenCalled();
   });
 
-  it('mobile: the compact shell owns the engine and passes it down', () => {
+  it('mobile: the compact shell owns the engine and passes it down', async () => {
     mocks.breakpoint = { isMobile: true, isTablet: false };
-    const { getByTestId } = render(<AppShell />);
+    const { findByTestId } = render(<AppShell />);
+    const shell = await findByTestId('mobile', {}, { timeout: 20_000 });
     expect(mocks.useBladeEngine).toHaveBeenCalled();
-    expect(getByTestId('mobile').getAttribute('data-has-engine')).toBe('yes');
+    expect(shell.getAttribute('data-has-engine')).toBe('yes');
+  }, 30_000);
+
+  it('simple: one engine, on every screen size, and no advanced editor', () => {
+    useEditorLevelStore.setState({ level: 'simple' });
+    mocks.breakpoint = { isMobile: false, isTablet: false };
+    const { getByRole, queryByTestId } = render(<AppShell />);
+    expect(getByRole('tab', { name: 'Pick a look' })).toBeTruthy();
+    expect(queryByTestId('workbench')).toBeNull();
+    expect(mocks.useBladeEngine).toHaveBeenCalled();
   });
 });

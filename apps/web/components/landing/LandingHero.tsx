@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { LandingBladeHero } from './LandingBladeHero';
+import { FilmSaber, OwnSaber } from './LandingBladeHero';
+import { HERO_BOTTOM, HERO_TOP } from './landingBlades';
 
 export function LandingHero() {
   // Flex column: top saber → nameplate group (title + subtitle + CTAs)
@@ -16,7 +17,7 @@ export function LandingHero() {
       />
 
       <div style={{ transform: 'translateY(-15px)' }}>
-        <LandingBladeHero which="top" />
+        <FilmSaber blades={HERO_TOP} />
       </div>
 
       <div className="relative z-10 w-full text-center px-6">
@@ -30,6 +31,9 @@ export function LandingHero() {
         >
           UNIVERSAL · SABER · STYLE · ENGINE
         </div>
+        <p className="mx-auto mb-7 max-w-xl text-balance text-base text-text-secondary">
+          Design a lightsaber blade, watch it move, and put it on your own saber. Free, in your browser.
+        </p>
 
         {/* CTAs — nested with the title so the nameplate reads as one
             block. Original standalone LandingCTAs section is gone. */}
@@ -64,7 +68,7 @@ export function LandingHero() {
       </div>
 
       <div style={{ transform: 'translateY(25px)' }}>
-        <LandingBladeHero which="bottom" />
+        <OwnSaber blades={HERO_BOTTOM} />
       </div>
     </section>
   );

@@ -91,14 +91,14 @@ describe('DfuSeFlasher.flash — error paths', () => {
   it('rejects an empty firmware binary', async () => {
     const { flasher } = await makeFlasher();
     await expect(flasher.flash({ firmware: new Uint8Array(0) })).rejects.toThrow(
-      /refusing to flash/,
+      /file is empty. Nothing was written/,
     );
   });
 
   it('rejects firmware that exceeds the 1 MiB safety cap', async () => {
     const { flasher } = await makeFlasher();
     const oversized = new Uint8Array(1024 * 1024 + 1);
-    await expect(flasher.flash({ firmware: oversized })).rejects.toThrow(/exceeds/);
+    await expect(flasher.flash({ firmware: oversized })).rejects.toThrow(/more than the 1048576 that fit/);
   });
 
   it('rejects firmware larger than the advertised flash region', async () => {
@@ -200,7 +200,7 @@ describe('DfuSeFlasher.flash — dry run mode', () => {
     expect(phases[phases.length - 1]).toBe('done');
   });
 
-  it('includes "DRY RUN" in progress messages so the UI can highlight it', async () => {
+  it('calls it a practice run in progress messages', async () => {
     const { flasher } = await makeFlasher();
     const messages: string[] = [];
     await flasher.flash({
@@ -210,7 +210,7 @@ describe('DfuSeFlasher.flash — dry run mode', () => {
         if (p.message) messages.push(p.message);
       },
     });
-    expect(messages.some((m) => m.includes('DRY RUN'))).toBe(true);
+    expect(messages.some((m) => m.includes('Practice run'))).toBe(true);
   });
 
   it('dry-run skips the verify phase (since nothing was written)', async () => {

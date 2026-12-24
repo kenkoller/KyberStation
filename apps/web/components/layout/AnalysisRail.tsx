@@ -23,6 +23,7 @@
 import { useState, useMemo } from 'react';
 import { useVisualizationStore } from '@/stores/visualizationStore';
 import { useUIStore } from '@/stores/uiStore';
+import { liveSwing } from '@/lib/liveSwing';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { LayerCanvas, computeLayerReadout } from '@/components/editor/VisualizationStack';
@@ -123,7 +124,7 @@ export function AnalysisRail({
   return (
     <aside
       role="complementary"
-      aria-label="Analysis layers"
+      aria-label="Graphs of the blade"
       className={`shrink-0 bg-bg-secondary/40 overflow-x-hidden overflow-y-auto ${className}`}
       style={{ ...style, width: resolvedWidth }}
     >
@@ -154,11 +155,11 @@ export function AnalysisRail({
             className="flex flex-col gap-1 p-2 text-ui-xs text-text-muted font-mono"
             aria-live="polite"
           >
-            <span className="uppercase tracking-[0.12em] text-text-muted/70">
+            <span className="uppercase tracking-[0.12em] text-text-muted">
               Analysis
             </span>
-            <span className="leading-snug text-text-muted/80">
-              No layers available.
+            <span className="leading-snug text-text-muted">
+              No graphs switched on.
             </span>
           </div>
         )
@@ -201,7 +202,7 @@ function AnalysisRailRow({
     <button
       type="button"
       onClick={() => onExpand(layer.id)}
-      aria-label={`${layer.label} — ${isExpanded ? 'currently expanded' : 'click to expand below pixel strip'}`}
+      aria-label={`${layer.label}: ${isExpanded ? 'shown large below the blade' : 'show it large below the blade'}`}
       aria-pressed={isExpanded}
       title={layer.description}
       className={`flex flex-col rounded-chrome text-left w-full overflow-hidden transition-colors ${
@@ -238,7 +239,8 @@ function AnalysisRailRow({
 
         {!icon && (
           <div className="flex items-center gap-1.5 shrink-0">
-            {showReadout && (
+            {/* Four channel values don't fit here; the open view lists them. */}
+            {showReadout && layer.id !== 'rgb-luma' && (
               <LayerReadout
                 layerId={layer.id}
                 pixels={pixels}
@@ -248,7 +250,7 @@ function AnalysisRailRow({
             )}
             <span
               aria-hidden="true"
-              className={`text-ui-xs transition-colors ${isExpanded ? 'text-accent' : 'text-text-muted/70'}`}
+              className={`text-ui-xs transition-colors ${isExpanded ? 'text-accent' : 'text-text-muted'}`}
             >
               ↗
             </span>
@@ -295,7 +297,6 @@ function LayerReadout({
   isPaused: boolean;
 }) {
   const brightness = useUIStore((s) => s.brightness);
-  const swing = useBladeStore((s) => s.motionSim.swing);
   const bladeState = useBladeStore((s) => s.bladeState);
   const rgbLumaChannels = useVisualizationStore((s) => s.rgbLumaChannels);
   const audioAnalyser = useAudioAnalyser();
@@ -306,7 +307,7 @@ function LayerReadout({
     () => {
       const next = computeLayerReadout(layerId, pixels, pixelCount, {
         brightness,
-        swingSpeed: swing / 100,
+        swingSpeed: liveSwing(),
         bladeState: bladeState as string,
         rgbLumaChannels,
         audioWaveform: layerId === 'audio-waveform' ? audioAnalyser.getLatest() : null,
@@ -319,7 +320,7 @@ function LayerReadout({
 
   if (!readout) return null;
   return (
-    <span className="text-ui-xs font-mono tabular-nums text-text-muted/80 truncate max-w-[96px]">
+    <span className="text-ui-xs font-mono tabular-nums text-text-muted truncate max-w-[96px]">
       {readout}
     </span>
   );

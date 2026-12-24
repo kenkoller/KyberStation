@@ -5,7 +5,7 @@ import { readDesigns, splicePresetsIntoConfig } from '@kyberstation/codegen';
 import { ALL_PROFILES } from '@kyberstation/hardware-profiles';
 import { ALL_PRESETS } from '@kyberstation/presets';
 import { buildChassisConfigFile, configPreset } from '@/lib/chassisConfig';
-import { extractPresets } from '@/lib/import/configShapeDetect';
+import { extractPresets, styleOnly } from '@/lib/import/configShapeDetect';
 import { savedDesignFor } from '@/lib/import/savedDesign';
 import { presetBladeConfig } from './presetRenderHarness';
 
@@ -14,7 +14,7 @@ const entries = configs.map((config, i) => configPreset(config, { fontName: `fon
 
 function reimport(configH: string) {
   const designs = readDesigns(configH);
-  return extractPresets(designs.code).map((p) => ({ name: p.displayLabel, design: savedDesignFor(designs, p.styleBlock) }));
+  return extractPresets(designs.code).map((p) => ({ name: p.displayLabel, code: p.styleBlock, design: savedDesignFor(designs, p.styleBlock) }));
 }
 
 describe('pasting an exported config.h back in', () => {
@@ -24,13 +24,27 @@ describe('pasting an exported config.h back in', () => {
       const file = buildChassisConfigFile({ hardwareProfileId }, entries)!;
       const back = reimport(file);
       expect(back.map((p) => p.name)).toEqual(entries.map((e) => e.presetName));
-      expect(back.map((p) => p.design)).toEqual(configs);
+      // A design written as code has no saved settings: the code is the design.
+      expect(back.map((p) => p.design)).toEqual(configs.map((c) => (c.importedRawCode ? null : c)));
+      const bare = (code: string) => code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '').replace(/\s+/g, '');
+      configs.forEach((c, i) => c.importedRawCode && expect(bare(back[i]!.code)).toContain(bare(c.importedRawCode)));
     },
   );
 
   it('works inside a factory config too', () => {
     const factory = '#ifdef CONFIG_PRESETS\nPreset presets[] = {\n  { "a", "b", StylePtr<Red>(), "c" },\n};\n#endif';
     expect(reimport(splicePresetsIntoConfig(factory, entries.slice(0, 3))).map((p) => p.design)).toEqual(configs.slice(0, 3));
+  });
+
+  it('keeps only the style of a config.h with one preset, so the next export is one config', () => {
+    const file = buildChassisConfigFile({ hardwareProfileId: 'stock-proffieboard-v3' }, entries.slice(0, 1))!;
+    const importedRawCode = styleOnly(readDesigns(file).code);
+    const again = buildChassisConfigFile({ hardwareProfileId: 'stock-proffieboard-v3' }, [
+      configPreset({ ...configs[0]!, importedRawCode }, { fontName: 'a', presetName: 'b' }),
+    ])!;
+    expect(again.match(/#ifdef CONFIG_TOP/g)).toHaveLength(1);
+    expect(again).toContain(importedRawCode.trim().split('\n')[0]);
+    expect(styleOnly('StylePtr<Red>()')).toBe('StylePtr<Red>()');
   });
 
   it('falls back to the code once it was edited', () => {

@@ -103,6 +103,7 @@ class MockIntersectionObserver {
 
 import { GalleryGridView } from '@/components/gallery/GalleryGridView';
 import { GalleryDetailModal } from '@/components/gallery/GalleryDetailModal';
+import { styleName } from '@/lib/designNames';
 
 beforeEach(() => {
   mockState.galleryView = 'grid';
@@ -113,9 +114,9 @@ beforeEach(() => {
 
 // ── (a) GalleryGridView render contract ───────────────────────────────
 
-describe('GalleryGridView — render contract', () => {
+describe('GalleryGridView, whole library — render contract', () => {
   it('renders a card per preset with the canonical id pattern', () => {
-    const markup = renderToStaticMarkup(createElement(GalleryGridView));
+    const markup = renderToStaticMarkup(createElement(GalleryGridView, { startWithAll: true }));
     expect(markup).toContain('data-testid="gallery-grid-view"');
     // Sanity: at least the first 10 presets surface their cards.
     for (const p of ALL_PRESETS.slice(0, 10)) {
@@ -127,7 +128,7 @@ describe('GalleryGridView — render contract', () => {
   });
 
   it('renders the filter toolbar with search input + filter groups', () => {
-    const markup = renderToStaticMarkup(createElement(GalleryGridView));
+    const markup = renderToStaticMarkup(createElement(GalleryGridView, { startWithAll: true }));
     expect(markup).toContain('data-testid="gallery-grid-filters"');
     expect(markup).toContain(`Search ${ALL_PRESETS.length} presets`);
     // 6 filter rows: era / faction / color / style / continuity (label
@@ -137,7 +138,7 @@ describe('GalleryGridView — render contract', () => {
   });
 
   it('renders the count + shuffle controls in the toolbar', () => {
-    const markup = renderToStaticMarkup(createElement(GalleryGridView));
+    const markup = renderToStaticMarkup(createElement(GalleryGridView, { startWithAll: true }));
     expect(markup).toContain('data-testid="gallery-grid-count"');
     expect(markup).toContain(`${ALL_PRESETS.length} / ${ALL_PRESETS.length}`);
     expect(markup).toContain('data-testid="gallery-grid-shuffle"');
@@ -145,7 +146,7 @@ describe('GalleryGridView — render contract', () => {
   });
 
   it('mounts each card with hover-to-tick performance attributes', () => {
-    const markup = renderToStaticMarkup(createElement(GalleryGridView));
+    const markup = renderToStaticMarkup(createElement(GalleryGridView, { startWithAll: true }));
     // Cards carry a data-preset-id for click-to-detail wiring.
     for (const p of ALL_PRESETS.slice(0, 5)) {
       expect(markup).toContain(`data-preset-id="${p.id}"`);
@@ -160,7 +161,7 @@ describe('GalleryGridView — render contract', () => {
     // state markup is reachable on shadow conditions. Fallback: confirm
     // the empty-state testid string exists in the source so a future
     // refactor doesn't silently delete it.
-    const markup = renderToStaticMarkup(createElement(GalleryGridView));
+    const markup = renderToStaticMarkup(createElement(GalleryGridView, { startWithAll: true }));
     // The component contains the conditional empty-state branch — assert
     // the test sees the populated-state path on default filters.
     expect(markup).toContain('data-testid="gallery-grid-list"');
@@ -183,7 +184,7 @@ describe('GalleryDetailModal — render contract', () => {
     expect(markup).toContain(`data-preset-id="${preset.id}"`);
     expect(markup).toContain(preset.name);
     expect(markup).toContain('data-testid="gallery-detail-open"');
-    expect(markup).toContain('Open in Workbench');
+    expect(markup).toContain('Open in the editor');
     expect(markup).toContain('data-testid="gallery-detail-cancel"');
     expect(markup).toContain('Cancel');
     expect(markup).toContain('data-testid="gallery-detail-close"');
@@ -212,7 +213,7 @@ describe('GalleryDetailModal — render contract', () => {
     expect(markup).toContain(`${preset.name} blade preview`);
   });
 
-  it('exposes the Kyber Code share button and explicit aria-modal=true', () => {
+  it('exposes the share button and explicit aria-modal=true', () => {
     const preset = ALL_PRESETS[0];
     const markup = renderToStaticMarkup(
       createElement(GalleryDetailModal, {
@@ -220,7 +221,7 @@ describe('GalleryDetailModal — render contract', () => {
         onClose: () => {},
       }),
     );
-    expect(markup).toContain('Kyber Code');
+    expect(markup).toContain('Copy a link to this preset');
     expect(markup).toContain('aria-modal="true"');
     expect(markup).toContain('role="dialog"');
   });
@@ -234,7 +235,7 @@ describe('GalleryDetailModal — render contract', () => {
       }),
     );
     // Style + ledCount land in the spec grid.
-    expect(markup).toContain(preset.config.style);
+    expect(markup).toContain(styleName(preset.config.style));
     expect(markup).toContain(`${preset.config.ledCount}`);
   });
 
@@ -247,7 +248,7 @@ describe('GalleryDetailModal — render contract', () => {
       }),
     );
     // The whole point of the modal is that mounting it does NOT load
-    // the preset — only clicking Open in Workbench should. SSR doesn't
+    // the preset — only clicking Open in the editor should. SSR doesn't
     // fire useEffect so loadPreset shouldn't be touched here.
     expect(mockState.loadPresetCalls).toBe(0);
     expect(mockState.routerPushCalls).toEqual([]);

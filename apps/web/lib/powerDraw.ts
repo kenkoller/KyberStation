@@ -72,6 +72,16 @@ export function isInHilt(stripType: string | undefined): boolean {
   return stripType?.includes('cree') ?? false;
 }
 
+/** What the LEDs of one frame draw, in mA. `pixels` is R, G, B for each LED of one strip. */
+export function ledMilliamps(pixels: ArrayLike<number>, stripType: string | undefined, brightnessPct = 100): number {
+  let sum = 0;
+  for (let i = 0; i < pixels.length; i++) sum += pixels[i]!;
+  const strips = getStripCount(stripType);
+  // In-hilt LEDs are a handful that show the blade's color, not a strip.
+  const perStrip = isInHilt(stripType) ? (sum * CHANNELS_PER_LED) / Math.max(1, pixels.length) : sum;
+  return (perStrip / 255) * MA_PER_CHANNEL * strips * (Math.max(0, Math.min(brightnessPct, 100)) / 100);
+}
+
 // ─── Stat shape ──────────────────────────────────────────────────────
 
 export interface PowerDrawStats {
@@ -104,8 +114,10 @@ export interface PowerDrawInput {
   baseColor: RGB;
   /** UI brightness, 0..100. */
   brightnessPct: number;
-  /** Index into BATTERY_PRESETS. */
+  /** Index into BATTERY_PRESETS. Only used without `capacityMah`. */
   batteryIdx: number;
+  /** What the chosen battery holds, in mAh. */
+  capacityMah?: number;
 }
 
 /**
@@ -135,7 +147,7 @@ export function computePowerDraw(input: PowerDrawInput): PowerDrawStats {
 
   // Battery runtime against the selected pack.
   const battery = BATTERY_PRESETS[batteryIdx] ?? BATTERY_PRESETS[0];
-  const usableCapacity = battery.capacity * BATTERY_DERATING;
+  const usableCapacity = (input.capacityMah ?? battery.capacity) * BATTERY_DERATING;
   const runtimeMinutes = avgMA > 0 ? (usableCapacity / avgMA) * 60 : 0;
 
   // Per-channel breakdowns.
@@ -186,5 +198,5 @@ export function headroomLabel(stats: PowerDrawStats): string {
   // Headroom-remaining is the user-friendly framing — "78% headroom"
   // reads better than "22% over budget" at a glance.
   const remaining = Math.max(0, 1 - stats.headroomFrac);
-  return `${Math.round(remaining * 100)}% headroom`;
+  return `${Math.round(remaining * 100)}% to spare`;
 }

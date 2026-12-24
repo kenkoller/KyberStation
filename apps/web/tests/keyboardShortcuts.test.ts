@@ -16,11 +16,11 @@ import {
 } from '../lib/keyboardShortcuts';
 
 describe('EFFECT_SHORTCUTS', () => {
-  it('exposes 16 effect shortcuts (12 one-shot + 4 sustained)', () => {
-    expect(EFFECT_SHORTCUTS).toHaveLength(16);
+  it('exposes 8 effect shortcuts (4 one-shot + 4 sustained)', () => {
+    expect(EFFECT_SHORTCUTS).toHaveLength(8);
     const oneShot = EFFECT_SHORTCUTS.filter((s) => !s.sustained);
     const sustained = EFFECT_SHORTCUTS.filter((s) => s.sustained);
-    expect(oneShot).toHaveLength(12);
+    expect(oneShot).toHaveLength(4);
     expect(sustained).toHaveLength(4);
   });
 

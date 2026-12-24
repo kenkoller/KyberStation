@@ -31,13 +31,13 @@ interface StateGridRow {
 const ROWS: readonly StateGridRow[] = [
   { id: 'off',        label: 'OFF',            state: BladeState.OFF },
   { id: 'preon',      label: 'PREON',          state: BladeState.PREON,      progress: 0.5 },
-  { id: 'igniting',   label: 'IGNITING 50%',   state: BladeState.IGNITING,   progress: 0.5 },
-  { id: 'on',         label: 'IDLE ON',        state: BladeState.ON },
+  { id: 'igniting',   label: 'LIGHTING UP',   state: BladeState.IGNITING,   progress: 0.5 },
+  { id: 'on',         label: 'ON',        state: BladeState.ON },
   { id: 'clash',      label: 'CLASH',          state: BladeState.ON, effect: 'clash' },
   { id: 'blast',      label: 'BLAST',          state: BladeState.ON, effect: 'blast' },
   { id: 'lockup',     label: 'LOCKUP',         state: BladeState.ON, effect: 'lockup' },
   { id: 'drag',       label: 'DRAG',           state: BladeState.ON, effect: 'drag' },
-  { id: 'retracting', label: 'RETRACTING 50%', state: BladeState.RETRACTING, progress: 0.5 },
+  { id: 'retracting', label: 'GOING OUT', state: BladeState.RETRACTING, progress: 0.5 },
 ] as const;
 
 interface StateGridProps {
@@ -184,7 +184,7 @@ function StateGridRowView({ label, frame, ledCount, bladeStartFrac, onClick }: S
           line up exactly with the main BLADE PREVIEW above. */}
       <span
         className="absolute top-1/2 -translate-y-1/2 left-2 font-mono uppercase text-text-secondary pointer-events-none"
-        style={{ fontSize: 9, letterSpacing: '0.08em' }}
+        style={{ fontSize: 12, letterSpacing: '0.08em' }}
       >
         {label}
       </span>

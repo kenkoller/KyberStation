@@ -1,5 +1,5 @@
 'use client';
-import { useState, useCallback, useMemo, useRef, type CSSProperties, type DragEvent } from 'react';
+import { useState, useCallback, useId, useMemo, useRef, type CSSProperties, type DragEvent } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import {
   useClickToRoute,
@@ -10,194 +10,17 @@ import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { canBoardModulate } from '@/lib/boardProfiles';
 import { BUILT_IN_MODULATORS, type SerializedBinding } from '@kyberstation/engine';
 import { ExpressionEditor } from './routing/ExpressionEditor';
-import { INTERACTIVE_STYLES } from './blade-style/styleCatalog';
+import { toast } from '@/lib/toastManager';
+import { sourceName, whyNoRoute } from '@/lib/routing';
+import { DIRECTION, PARAM_GROUPS, QUICK_ACCESS, type ColorParam, type Param, type ParamGroup, type SelectParam, type SliderParam } from '@/lib/quickSliders';
+import { HelpTooltip } from '@/components/shared/HelpTooltip';
+import { SLIDER_HELP, whatItNeeds } from '@/lib/sliderHelp';
+import type { BladeConfig as ExportConfig } from '@kyberstation/codegen';
 
 // Stable empty-array reference for the modulation bindings selector.
 // Without this, `?? []` returns a new reference every render and
 // triggers Zustand's "store rerender detected" loop. See dcd4dd4 note.
 const EMPTY_BINDINGS: readonly SerializedBinding[] = [];
-
-// ─── Parameter Definition Types ───
-
-interface SliderParam {
-  key: string;
-  label: string;
-  type: 'slider';
-  min: number;
-  max: number;
-  step: number;
-  default: number;
-  unit?: string;
-  description?: string;
-}
-
-interface ColorParam {
-  key: string;
-  label: string;
-  type: 'color';
-  description?: string;
-}
-
-interface SelectParam {
-  key: string;
-  label: string;
-  type: 'select';
-  options: Array<{ value: string; label: string }>;
-  default: string;
-  description?: string;
-}
-
-type Param = SliderParam | ColorParam | SelectParam;
-
-interface ParamGroup {
-  id: string;
-  label: string;
-  icon: string;
-  description: string;
-  quickAccess?: string[]; // keys of params to show in quick-access bank
-  params: Param[];
-}
-
-// ─── Quick-Access Parameters (always visible at top) ───
-
-const QUICK_ACCESS: SliderParam[] = [
-  { key: 'shimmer', label: 'Shimmer', type: 'slider', min: 0, max: 100, step: 1, default: 10, unit: '%' },
-  { key: 'noiseIntensity', label: 'Noise', type: 'slider', min: 0, max: 100, step: 1, default: 50, unit: '%' },
-  { key: 'motionSwingSensitivity', label: 'Swing FX', type: 'slider', min: 0, max: 100, step: 1, default: 50, unit: '%' },
-  { key: 'colorHueShiftSpeed', label: 'Hue Shift', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
-  { key: 'spatialWaveSpeed', label: 'Wave', type: 'slider', min: 0, max: 100, step: 1, default: 30, unit: '%' },
-  { key: 'emitterFlare', label: 'Emitter', type: 'slider', min: 0, max: 100, step: 1, default: 20, unit: '%' },
-];
-
-// ─── Parameter Groups (accordion sections) ───
-
-const PARAM_GROUPS: ParamGroup[] = [
-  {
-    id: 'noise',
-    label: 'Noise & Texture',
-    icon: '~',
-    description: 'Perlin noise patterns and organic textures',
-    params: [
-      { key: 'noiseScale', label: 'Scale', type: 'slider', min: 1, max: 100, step: 1, default: 30, description: 'Spatial scale of noise pattern' },
-      { key: 'noiseSpeed', label: 'Speed', type: 'slider', min: 0, max: 100, step: 1, default: 20, description: 'Animation speed' },
-      { key: 'noiseOctaves', label: 'Octaves', type: 'slider', min: 1, max: 6, step: 1, default: 2, description: 'Fractal detail layers' },
-      { key: 'noiseTurbulence', label: 'Turbulence', type: 'slider', min: 0, max: 100, step: 1, default: 0, description: 'Distortion amount' },
-      { key: 'noiseIntensity', label: 'Intensity', type: 'slider', min: 0, max: 100, step: 1, default: 50, description: 'How much noise affects the blade' },
-    ],
-  },
-  {
-    id: 'motion',
-    label: 'Motion Reactivity',
-    icon: '>>',
-    description: 'How the blade responds to movement',
-    params: [
-      { key: 'motionSwingSensitivity', label: 'Swing Sensitivity', type: 'slider', min: 0, max: 100, step: 1, default: 50 },
-      { key: 'motionAngleInfluence', label: 'Angle Influence', type: 'slider', min: 0, max: 100, step: 1, default: 30 },
-      { key: 'motionTwistResponse', label: 'Twist Response', type: 'slider', min: 0, max: 100, step: 1, default: 20 },
-      { key: 'motionSmoothing', label: 'Smoothing', type: 'slider', min: 0, max: 100, step: 1, default: 60 },
-      { key: 'motionSwingBrighten', label: 'Swing Brighten', type: 'slider', min: 0, max: 100, step: 1, default: 30 },
-      { key: 'motionSwingColorShift', label: 'Swing Color', type: 'color' },
-    ],
-  },
-  {
-    id: 'color',
-    label: 'Color Dynamics',
-    icon: '*',
-    description: 'Animated color shifts and flicker',
-    params: [
-      { key: 'colorHueShiftSpeed', label: 'Hue Shift Speed', type: 'slider', min: 0, max: 100, step: 1, default: 0, description: 'Rainbow cycling speed (0 = off)' },
-      { key: 'colorSaturationPulse', label: 'Saturation Pulse', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
-      { key: 'colorBrightnessWave', label: 'Brightness Wave', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
-      { key: 'colorFlickerRate', label: 'Flicker Rate', type: 'slider', min: 0, max: 100, step: 1, default: 0 },
-      { key: 'colorFlickerDepth', label: 'Flicker Depth', type: 'slider', min: 0, max: 100, step: 1, default: 30 },
-    ],
-  },
-  {
-    id: 'spatial',
-    label: 'Spatial Pattern',
-    icon: '|||',
-    description: 'Wave patterns and directional effects',
-    params: [
-      { key: 'spatialWaveFrequency', label: 'Wave Frequency', type: 'slider', min: 1, max: 20, step: 1, default: 3 },
-      { key: 'spatialWaveSpeed', label: 'Wave Speed', type: 'slider', min: 0, max: 100, step: 1, default: 30 },
-      { key: 'spatialDirection', label: 'Direction', type: 'select', default: 'hilt-to-tip', options: [
-        { value: 'hilt-to-tip', label: 'Hilt to Tip' },
-        { value: 'tip-to-hilt', label: 'Tip to Hilt' },
-        { value: 'center-out', label: 'Center Out' },
-        { value: 'edges-in', label: 'Edges In' },
-      ]},
-      { key: 'spatialSpread', label: 'Spread', type: 'slider', min: 0, max: 100, step: 1, default: 50 },
-      { key: 'spatialPhase', label: 'Phase', type: 'slider', min: 0, max: 360, step: 5, default: 0, unit: '\u00B0' },
-    ],
-  },
-  {
-    id: 'blend',
-    label: 'Blend & Layer',
-    icon: '///',
-    description: 'Layer blending and style mixing',
-    params: [
-      // 2026-04-29 (Hardware Fidelity tighten): the blendMode select
-      // previously offered 'normal' / 'add' / 'multiply' / 'screen' /
-      // 'overlay'. Only 'normal' round-trips to a ProffieOS template
-      // (Mix<> / AlphaL<>); the other 4 looked different in the
-      // visualizer than on real hardware. Surface dropped; the
-      // remaining 'normal' is the only valid value, so the explicit
-      // control is redundant and removed. See
-      // docs/HARDWARE_FIDELITY_PRINCIPLE.md.
-      { key: 'blendSecondaryStyle', label: 'Secondary Style', type: 'select', default: '', options: [
-        { value: '', label: 'None' },
-        { value: 'stable', label: 'Stable' },
-        { value: 'unstable', label: 'Unstable' },
-        { value: 'fire', label: 'Fire' },
-        { value: 'pulse', label: 'Pulse' },
-        { value: 'rotoscope', label: 'Rotoscope' },
-        { value: 'gradient', label: 'Gradient' },
-        { value: 'photon', label: 'Photon' },
-        { value: 'plasma', label: 'Plasma' },
-        { value: 'crystalShatter', label: 'Crystal Shatter' },
-        { value: 'aurora', label: 'Aurora' },
-        { value: 'cinder', label: 'Cinder' },
-        { value: 'prism', label: 'Prism' },
-        { value: 'dataStream', label: 'Data Stream' },
-        { value: 'gravity', label: 'Gravity' },
-        { value: 'ember', label: 'Ember' },
-        { value: 'automata', label: 'Automata' },
-        { value: 'helix', label: 'Helix' },
-        { value: 'candle', label: 'Candle' },
-        { value: 'shatter', label: 'Shatter' },
-        { value: 'neutron', label: 'Neutron' },
-        { value: 'torrent', label: 'Torrent' },
-        { value: 'moire', label: 'Moir\u00e9' },
-        { value: 'cascade', label: 'Cascade' },
-        { value: 'vortex', label: 'Vortex' },
-        { value: 'nebula', label: 'Nebula' },
-        { value: 'tidal', label: 'Tidal' },
-        { value: 'mirage', label: 'Mirage' },
-        ...INTERACTIVE_STYLES.map((s) => ({ value: s.id, label: s.label })),
-      ]},
-      { key: 'blendSecondaryAmount', label: 'Mix Amount', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
-      { key: 'blendMaskType', label: 'Mask', type: 'select', default: 'none', options: [
-        { value: 'none', label: 'None' },
-        { value: 'gradient', label: 'Gradient' },
-        { value: 'noise', label: 'Noise' },
-        { value: 'wave', label: 'Wave' },
-      ]},
-    ],
-  },
-  {
-    id: 'tip',
-    label: 'Tip & Emitter',
-    icon: '^',
-    description: 'Blade tip color and emitter glow',
-    params: [
-      { key: 'tipColor', label: 'Tip Color', type: 'color' },
-      { key: 'tipLength', label: 'Tip Length', type: 'slider', min: 0, max: 50, step: 1, default: 10, unit: '%', description: '% of blade' },
-      { key: 'tipFade', label: 'Tip Fade', type: 'slider', min: 0, max: 100, step: 1, default: 50, unit: '%' },
-      { key: 'emitterFlare', label: 'Emitter Flare', type: 'slider', min: 0, max: 100, step: 1, default: 20, unit: '%' },
-      { key: 'emitterFlareWidth', label: 'Flare Width', type: 'slider', min: 0, max: 50, step: 1, default: 5, unit: '%' },
-    ],
-  },
-];
 
 // ─── Helpers ───
 
@@ -214,11 +37,54 @@ function hexToRgb(hex: string): { r: number; g: number; b: number } {
 
 // ─── Param Controls ───
 
+/**
+ * Name and "?" of a slider. The name turns gray while the slider changes
+ * nothing, and the help then says what it needs.
+ */
+function ParamLabel({ param, htmlFor, title, onClick, tint }: {
+  param: Pick<Param, 'key' | 'label'>;
+  htmlFor: string;
+  title?: string;
+  onClick?: () => void;
+  tint?: string | null;
+}) {
+  const config = useBladeStore((s) => s.config);
+  const needs = useMemo(() => whatItNeeds(config as unknown as ExportConfig, param.key), [config, param.key]);
+  const help = SLIDER_HELP[param.key];
+  return (
+    <span className="flex w-36 shrink-0 items-center gap-1.5">
+      <label
+        htmlFor={htmlFor}
+        className={`min-w-0 cursor-pointer truncate text-ui-base transition-colors ${needs ? 'text-text-muted' : 'text-text-secondary'}`}
+        title={title}
+        onClick={onClick}
+        style={tint ? { color: tint, textShadow: `0 0 4px ${tint}` } : undefined}
+      >
+        {param.label}
+      </label>
+      <HelpTooltip about={param.label} text={needs ? `${help} ${needs}` : help} />
+    </span>
+  );
+}
+
+/** Under a list of sliders: what a gray name means, while there is one. */
+function GrayNote({ params }: { params: readonly Param[] }) {
+  const config = useBladeStore((s) => s.config);
+  const gray = params.filter((p) => whatItNeeds(config as unknown as ExportConfig, p.key) !== null);
+  if (gray.length === 0) return null;
+  return (
+    <p className="text-ui-xs text-text-muted">
+      {gray.length === 1 ? `${gray[0]!.label} is gray: it` : 'Sliders with a gray name'} {gray.length === 1 ? 'changes' : 'change'} nothing right now. The ? says why.
+    </p>
+  );
+}
+
 function SliderControl({ param, value, onChange }: { param: SliderParam; value: number; onChange: (v: number) => void }) {
+  // Some sliders are in Quick Controls and in a group, so the id can't come from the key.
+  const inputId = useId();
   // Scale: shimmer is 0-1 in config but 0-100 in UI
   const isShimmer = param.key === 'shimmer';
   const displayValue = isShimmer ? Math.round(value * 100) : value;
-  const inputId = `param-slider-${param.key}`;
   const boardId = useBoardProfile().boardId;
   const [showFx, setShowFx] = useState(false);
 
@@ -257,11 +123,14 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
   const bindings = useBladeStore((s) => s.config.modulation?.bindings ?? EMPTY_BINDINGS);
   const { onParameterClick, dragBind } = useClickToRoute();
 
+  /** Why the saber can't move this slider while it runs, or null. */
+  const noRoute = whyNoRoute(param.key);
+
   const armedColor = useMemo(() => {
-    if (!armedModulatorId) return null;
+    if (!armedModulatorId || noRoute) return null;
     const desc = BUILT_IN_MODULATORS.find((m) => (m.id as string) === armedModulatorId);
     return desc?.colorVar ?? null;
-  }, [armedModulatorId]);
+  }, [armedModulatorId, noRoute]);
 
   const hoverDrivenColor = useMemo(() => {
     if (armedModulatorId) return null;
@@ -283,10 +152,10 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
   }, [armedColor, hoverDrivenColor, bindings, param.key]);
 
   const handleLabelClick = useCallback(() => {
-    if (armedModulatorId) {
-      onParameterClick(param.key);
-    }
-  }, [armedModulatorId, onParameterClick, param.key]);
+    if (!armedModulatorId) return;
+    if (noRoute) toast.error(`${param.label} can’t take a route. ${noRoute}`);
+    else onParameterClick(param.key);
+  }, [armedModulatorId, noRoute, onParameterClick, param.key, param.label]);
 
   const effectiveLabelColor = armedColor ?? hoverDrivenColor;
 
@@ -333,8 +202,9 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
     dragDepthRef.current = 0;
     setDragModulatorId(null);
     if (!modulatorId) return;
-    dragBind(modulatorId, param.key);
-  }, [dragBind, param.key]);
+    if (noRoute) toast.error(`${param.label} can’t take a route. ${noRoute}`);
+    else dragBind(modulatorId, param.key);
+  }, [dragBind, noRoute, param.key, param.label]);
 
   const isDropTarget = dragModulatorId !== null;
 
@@ -354,7 +224,7 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
   if (isDropTarget) {
     composedStyle.outline = '2px dashed rgb(var(--status-magenta))';
     composedStyle.outlineOffset = 2;
-    composedStyle.background = 'rgba(var(--status-magenta), 0.08)';
+    composedStyle.background = 'rgb(var(--status-magenta) / 0.08)';
     composedStyle.borderRadius = 4;
   }
 
@@ -370,27 +240,19 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
       aria-dropeffect={isDropTarget ? 'link' : undefined}
       style={composedStyle}
     >
-      <label
+      <ParamLabel
+        param={param}
         htmlFor={inputId}
-        className="text-ui-base w-24 shrink-0 truncate transition-colors cursor-pointer"
         title={
           armedModulatorId
-            ? `Click to wire ${armedModulatorId} → ${param.label}`
-            : hoverDrivenColor
-              ? `${hoveredModulatorId} drives ${param.label}`
-              : param.description
+            ? (noRoute ?? `Click to let ${sourceName(armedModulatorId)} drive ${param.label}`)
+            : hoverDrivenColor && hoveredModulatorId
+              ? `${sourceName(hoveredModulatorId)} drives ${param.label}`
+              : undefined
         }
         onClick={armedModulatorId ? handleLabelClick : undefined}
-        style={
-          effectiveLabelColor
-            ? { color: effectiveLabelColor, textShadow: `0 0 4px ${effectiveLabelColor}` }
-            : undefined
-        }
-      >
-        <span className={effectiveLabelColor ? '' : 'text-text-secondary'}>
-          {param.label}
-        </span>
-      </label>
+        tint={effectiveLabelColor}
+      />
       <input
         id={inputId}
         type="range"
@@ -418,22 +280,23 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
         <button
           type="button"
           onClick={() => setShowFx((v) => !v)}
-          className="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono uppercase tracking-wider border transition-colors"
+          disabled={noRoute !== null}
+          className="shrink-0 h-6 px-1.5 rounded text-ui-xs font-mono border transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           style={
             showFx
               ? {
                   color: 'rgb(var(--status-magenta))',
-                  background: 'rgba(var(--status-magenta), 0.15)',
+                  background: 'rgb(var(--status-magenta) / 0.15)',
                   borderColor: 'rgb(var(--status-magenta))',
                 }
               : {
                   color: 'rgb(var(--text-muted))',
-                  borderColor: 'rgb(var(--border-subtle))',
+                  borderColor: 'var(--border-subtle)',
                 }
           }
-          title="Author a math-expression binding (v1.1)"
+          title={noRoute ?? 'Let a formula move this slider while the blade is on'}
           aria-pressed={showFx}
-          aria-label={`Open expression editor for ${param.label}`}
+          aria-label={`Formula for ${param.label}`}
         >
           fx
         </button>
@@ -452,10 +315,10 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
 
 function ColorControl({ param, value, onChange }: { param: ColorParam; value?: { r: number; g: number; b: number }; onChange: (v: { r: number; g: number; b: number }) => void }) {
   const color = value ?? { r: 255, g: 255, b: 255 };
-  const inputId = `param-color-${param.key}`;
+  const inputId = useId();
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor={inputId} className="text-ui-base text-text-secondary w-24 shrink-0">{param.label}</label>
+      <ParamLabel param={param} htmlFor={inputId} />
       <input
         id={inputId}
         type="color"
@@ -471,10 +334,10 @@ function ColorControl({ param, value, onChange }: { param: ColorParam; value?: {
 }
 
 function SelectControl({ param, value, onChange }: { param: SelectParam; value: string; onChange: (v: string) => void }) {
-  const inputId = `param-select-${param.key}`;
+  const inputId = useId();
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor={inputId} className="text-ui-base text-text-secondary w-24 shrink-0">{param.label}</label>
+      <ParamLabel param={param} htmlFor={inputId} />
       <select
         id={inputId}
         value={value ?? param.default}
@@ -510,7 +373,10 @@ function ParamGroupAccordion({ group, isOpen, onToggle }: { group: ParamGroup; i
   return (
     <div className="border border-border-subtle rounded-lg overflow-hidden">
       <button
-        onClick={onToggle}
+        onClick={(e) => {
+          onToggle();
+          if (!isOpen) showIt(e.currentTarget);
+        }}
         className="w-full flex items-center gap-2 px-3 py-2.5 bg-bg-surface hover:bg-bg-card transition-colors text-left"
         aria-expanded={isOpen}
         aria-controls={`param-group-${group.id}`}
@@ -518,7 +384,7 @@ function ParamGroupAccordion({ group, isOpen, onToggle }: { group: ParamGroup; i
         <span className="text-ui-sm text-text-muted font-mono w-6" aria-hidden="true">{group.icon}</span>
         <span className="text-ui-xs font-medium text-text-primary flex-1">{group.label}</span>
         {activeCount > 0 && (
-          <span className="text-ui-xs bg-accent-dim text-accent px-1.5 py-0.5 rounded-full border border-accent-border" aria-label={`${activeCount} active parameter${activeCount !== 1 ? 's' : ''}`}>
+          <span className="text-ui-xs bg-accent-dim text-accent px-1.5 py-0.5 rounded-full border border-accent-border" aria-label={`${activeCount} changed`} title={`${activeCount} changed`}>
             {activeCount}
           </span>
         )}
@@ -530,6 +396,7 @@ function ParamGroupAccordion({ group, isOpen, onToggle }: { group: ParamGroup; i
       {isOpen && (
         <div id={`param-group-${group.id}`} className="px-3 py-3 space-y-2.5 bg-bg-deep/50 border-t border-border-subtle">
           <p className="text-ui-xs text-text-muted mb-2">{group.description}</p>
+          <GrayNote params={group.params} />
           {group.params.map((param) => {
             const val = config[param.key as keyof typeof config];
             if (param.type === 'slider') {
@@ -586,6 +453,9 @@ function ParamGroupAccordion({ group, isOpen, onToggle }: { group: ParamGroup; i
   );
 }
 
+/** The panel is small, so what just opened would be out of sight. */
+const showIt = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'start' });
+
 // ─── Main Component ───
 
 export function ParameterBank() {
@@ -634,21 +504,15 @@ export function ParameterBank() {
             />
           );
         })}
-        {/* Pattern Direction — quick-access select */}
-        <div className="flex items-center gap-2">
-          <label htmlFor="quick-direction" className="text-ui-base text-text-secondary w-24 shrink-0 truncate">Direction</label>
-          <select
-            id="quick-direction"
-            value={(config.spatialDirection as string) ?? 'hilt-to-tip'}
-            onChange={(e) => updateConfig({ spatialDirection: e.target.value as 'hilt-to-tip' | 'tip-to-hilt' | 'center-out' | 'edges-in' })}
-            className="flex-1 bg-bg-deep border border-border-subtle rounded px-2 py-1 text-ui-base text-text-primary touch-target"
-          >
-            <option value="hilt-to-tip">Hilt → Tip</option>
-            <option value="tip-to-hilt">Tip → Hilt</option>
-            <option value="center-out">Center Out</option>
-            <option value="edges-in">Edges In</option>
-          </select>
-        </div>
+        {/* Only shapes Brightness Wave, so it comes with it. */}
+        {whatItNeeds(config as unknown as ExportConfig, DIRECTION.key) === null && (
+          <SelectControl
+            param={DIRECTION}
+            value={(config.spatialDirection as string) ?? DIRECTION.default}
+            onChange={(v) => updateConfig({ spatialDirection: v as typeof config.spatialDirection })}
+          />
+        )}
+        <GrayNote params={QUICK_ACCESS} />
       </div>
 
       {/* Show/Hide Advanced toggle — kept on its own line, no heading. */}
@@ -661,16 +525,16 @@ export function ParameterBank() {
           aria-expanded={showAdvanced}
           aria-controls="advanced-params-section"
         >
-          {showAdvanced ? 'Hide Advanced' : 'Show Advanced'}
+          {showAdvanced ? 'Fewer sliders' : 'More sliders'}
         </button>
       </div>
 
       {/* Advanced Parameter Groups (accordion) */}
       {showAdvanced && (
-        <div id="advanced-params-section">
+        <div id="advanced-params-section" className="scroll-mt-2" ref={showIt}>
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold">
-              Advanced Parameters
+              More sliders
             </h3>
             <div className="flex gap-2">
               <button
@@ -714,7 +578,7 @@ export function ParameterBank() {
             }}
             className="mt-3 text-ui-sm text-text-muted hover:text-red-400 transition-colors touch-target"
           >
-            Reset all advanced parameters
+            Reset all of these
           </button>
         </div>
       )}

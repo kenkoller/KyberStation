@@ -13,10 +13,10 @@ import type { RGB, StyleContext } from '../types.js';
  *
  * Math:
  *   per-LED weight = baseLevel + swingSpeed * (pos)^q
- * with `q ≈ 1.5` for satisfying tip-pooling.
+ * with `q` 1 (an even slope) unless the slider says otherwise.
  *
  * Configurable via:
- *   - `chargeExponent` (1..3, default 1.5) — sharpness of tip pooling
+ *   - `chargeExponent` (1..3, default 1) — sharpness of tip pooling
  *     (higher = more concentrated at tip).
  *   - `chargeBoost` (0..1, default 0.6) — peak brightness multiplier
  *     at full swing (1.6× baseColor at tip when swingSpeed=1).
@@ -31,7 +31,7 @@ export class BladeChargeStyle extends BaseStyle {
     const base = context.config.baseColor;
 
     const exponent =
-      (context.config.chargeExponent as number | undefined) ?? 1.5;
+      (context.config.chargeExponent as number | undefined) ?? 1;
     const boost =
       (context.config.chargeBoost as number | undefined) ?? 0.6;
 

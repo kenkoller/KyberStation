@@ -13,7 +13,8 @@
 // the engine.
 
 import { useActiveEffectsStore } from '@/stores/activeEffectsStore';
-import { SUSTAINED_EFFECT_IDS } from '@/lib/keyboardShortcuts';
+import { useBladeStore } from '@/stores/bladeStore';
+import { effectHint, SUSTAINED_EFFECT_IDS } from '@/lib/keyboardShortcuts';
 
 export interface EffectChipProps {
   type: string;
@@ -45,13 +46,18 @@ export function EffectChip({
     isSustained && s.active.has(type),
   );
 
-  const activeTitle = isSustained && isActive
-    ? `Release ${label} (press ${hotkey} or click)`
-    : `${label} effect (${hotkey})`;
+  const isOn = useBladeStore((s) => s.isOn);
+
+  const activeTitle = !isOn
+    ? `${label}: turn the blade on first. Key: Space`
+    : isSustained && isActive
+    ? `End ${label}. Key: ${hotkey}`
+    : effectHint(type);
 
   return (
     <button
       type="button"
+      disabled={!isOn}
       onClick={() =>
         onToggle(type, {
           triggerEffect: triggerHandler,
@@ -59,7 +65,7 @@ export function EffectChip({
         })
       }
       className={[
-        'px-2 py-1 rounded text-ui-xs font-medium border transition-colors',
+        'px-2 py-1 rounded text-ui-xs font-medium border transition-colors disabled:opacity-50 disabled:cursor-not-allowed',
         isActive
           ? 'border-accent-border text-accent bg-accent/15 shadow-[0_0_12px_0_rgb(var(--accent)/0.35)] ignite-btn-on'
           : 'border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light hover:bg-bg-secondary',
@@ -82,7 +88,7 @@ export function EffectChip({
       */}
       <span className="hidden xl:inline">{label}</span>
       <span className="xl:hidden">{hotkey}</span>
-      <kbd className="hidden xl:inline ml-1 text-ui-xs text-text-muted/50">{hotkey}</kbd>
+      <kbd className="hidden xl:inline ml-1 text-ui-xs text-text-muted">{hotkey}</kbd>
     </button>
   );
 }

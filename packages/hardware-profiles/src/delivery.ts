@@ -34,17 +34,17 @@ export function getDeliveryGuidance(profile: HardwareProfile): DeliveryGuidance 
   if (path === 'runtime-presets') {
     summary =
       customFirmware === 'fails'
-        ? 'Write presets to the SD card. Custom firmware has never booted on this chassis.'
+        ? 'Write presets to the SD card. Custom firmware has never started on this one.'
         : customFirmware === 'works'
-          ? 'Write presets to the SD card, no firmware flash needed. Custom firmware also works (bench-confirmed); back up first.'
-          : 'Write presets to the SD card — no firmware flash needed.';
+          ? 'Write presets to the SD card, no flashing needed. Custom firmware also works, tried on a real one. Back up first.'
+          : 'Write presets to the SD card. No flashing needed.';
   } else if (path === 'custom-paste') {
-    summary = 'Paste your factory config.h for full fidelity; this profile is a starting reference.';
+    summary = 'Paste the config.h your shop gave you, so everything fits your saber. Without it, this is only a starting point.';
   } else {
     summary =
       customFirmware === 'works'
-        ? 'Export config.h, compile, and flash (bench-confirmed).'
-        : 'Export config.h, compile, and flash. Not yet bench-confirmed — back up first.';
+        ? 'Export config.h, compile, and flash. Tried on a real one.'
+        : 'Export config.h, compile, and flash. Not yet confirmed on a real saber, so back up first.';
   }
 
   return {

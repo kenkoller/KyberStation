@@ -1,0 +1,83 @@
+{
+  "baseColor": {
+    "b": 14,
+    "g": 70,
+    "r": 150
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "dragColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "effectLookSettings": {
+    "drag": {
+      "reach": 90,
+      "speed": 90
+    }
+  },
+  "effectLooks": {
+    "drag": "flyingSparks"
+  },
+  "gradientEnd": {
+    "b": 20,
+    "g": 90,
+    "r": 190
+  },
+  "ignition": "standard",
+  "ignitionMs": 400,
+  "layers": [
+    {
+      "color": {
+        "b": 20,
+        "g": 0,
+        "r": 255
+      },
+      "from": 86,
+      "id": "head",
+      "kind": "color",
+      "softness": 4,
+      "strength": 100,
+      "to": 100
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 50,
+    "g": 170,
+    "r": 255
+  },
+  "name": "Struck Match",
+  "reactions": [
+    {
+      "at": 50,
+      "color": {
+        "b": 0,
+        "g": 70,
+        "r": 255
+      },
+      "do": "style",
+      "fadeMs": 3000,
+      "holdMs": 5000,
+      "id": "burning",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "style": "fire",
+      "when": "drag"
+    }
+  ],
+  "retraction": "smoulder",
+  "retractionMs": 1200,
+  "shimmer": 0,
+  "style": "gradient"
+}

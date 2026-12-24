@@ -6,7 +6,7 @@
 //
 // Coverage:
 //   1. Renders role="tablist" with the editor-sections aria-label.
-//   2. All 6 handoff tabs (COLOR/STYLE/MOTION/FX/HW/ROUTE) render.
+//   2. All 6 handoff tabs (COLOR/STYLE/MOTION/EFFECTS/HARDWARE/ROUTING) render.
 //   3. Each tab carries the correct data-section-id mapping to a
 //      live SectionId string.
 //   4. Each tab has role="tab" + aria-selected attribute.
@@ -40,9 +40,9 @@ describe('MobileSectionTabs', () => {
       'Color',
       'Style',
       'Motion',
-      'FX',
-      'HW',
-      'Route',
+      'Effects',
+      'Hardware',
+      'Routing',
     ]);
   });
 
@@ -68,12 +68,12 @@ describe('MobileSectionTabs', () => {
 
   it('renders each tab as a button with role="tab"', () => {
     const html = renderToStaticMarkup(createElement(MobileSectionTabs));
-    // Six tab role attributes (one per handoff tab).
+    // Quick, then one per handoff tab.
     const tabMatches = html.match(/role="tab"/g);
-    expect(tabMatches?.length).toBe(MOBILE_SECTION_TABS.length);
+    expect(tabMatches?.length).toBe(MOBILE_SECTION_TABS.length + 1);
     // Every tab is a real <button>.
     const buttons = html.match(/<button[^>]*role="tab"/g);
-    expect(buttons?.length).toBe(MOBILE_SECTION_TABS.length);
+    expect(buttons?.length).toBe(MOBILE_SECTION_TABS.length + 1);
   });
 
   it('marks aria-selected on every tab', () => {

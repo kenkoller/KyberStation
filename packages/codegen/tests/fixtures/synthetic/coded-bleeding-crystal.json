@@ -1,0 +1,32 @@
+{
+  "baseColor": {
+    "b": 255,
+    "g": 240,
+    "r": 230
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "ignition": "standard",
+  "ignitionMs": 350,
+  "importedRawCode": "StylePtr<\n  Layers<\n    Layers<\n      Mix<\n        ChangeSlowly<\n          IncrementWithReset<\n            EffectPulseF<EFFECT_CLASH>,\n            EffectPulseF<EFFECT_FORCE>,\n            Int<32768>,\n            Int<6554>\n          >,\n          Sum<\n            Int<20000>,\n            IntSelect<\n              Trigger<EFFECT_IGNITION, Int<0>, Int<250>, Int<0>>,\n              0,\n              0,\n              2000000000\n            >\n          >\n        >,\n        AudioFlicker<Rgb<230, 240, 255>, Rgb<150, 160, 180>>,\n        BrownNoiseFlicker<Rgb<255, 0, 0>, Rgb<120, 0, 0>, 200>\n      >,\n      TransitionEffectL<\n        TrConcat<\n          TrInstant,\n          AlphaL<Red, Bump<Int<19000>, Int<12000>>>,\n          TrFade<1200>\n        >,\n        EFFECT_CLASH\n      >,\n      TransitionEffectL<TrConcat<TrInstant, White, TrFade<1500>>, EFFECT_FORCE>\n    >,\n    BlastL<Rgb<255, 255, 255>>,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 200, 80>>,\n      TrInstant,\n      TrFade<300>,\n      SaberBase::LOCKUP_NORMAL\n    >,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 150, 0>>,\n      TrInstant,\n      TrFade<400>,\n      SaberBase::LOCKUP_DRAG\n    >,\n    LockupTrL<\n      Stripes<3000, -3500, Rgb<100, 100, 255>, White, Rgb<50, 50, 200>>,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_LIGHTNING_BLOCK\n    >,\n    LockupTrL<\n      AlphaL<\n        Mix<NoisySoundLevel, Rgb<255, 200, 0>, White>,\n        SmoothStep<Int<26000>, Int<4000>>\n      >,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_MELT\n    >,\n    InOutTrL<TrWipe<350>, TrWipeIn<500>>\n  >\n>()",
+  "importedSource": "KyberStation",
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Bleeding Crystal",
+  "retraction": "standard",
+  "retractionMs": 500,
+  "shimmer": 0,
+  "style": "stable"
+}

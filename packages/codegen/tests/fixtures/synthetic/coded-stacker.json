@@ -1,0 +1,32 @@
+{
+  "baseColor": {
+    "b": 80,
+    "g": 0,
+    "r": 255
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "ignition": "standard",
+  "ignitionMs": 300,
+  "importedRawCode": "StylePtr<\n  Layers<\n    Layers<\n      Rgb<6, 0, 20>,\n      AlphaL<\n        StripesX<\n          Int<2048>,\n          Int<0>,\n          Rgb<255, 0, 80>,\n          Rgb<255, 160, 0>,\n          Rgb<0, 220, 255>,\n          Rgb<80, 255, 0>\n        >,\n        SmoothStep<\n          IncrementModuloF<EffectPulseF<EFFECT_CLASH>, Int<32768>, Int<4096>>,\n          Int<-200>\n        >\n      >,\n      TransitionEffectL<\n        TrWaveX<White, Int<200>, Int<100>, Int<250>, Int<32768>>,\n        EFFECT_CLASH\n      >,\n      TransitionPulseL<\n        TrConcat<TrInstant, White, TrFade<700>>,\n        Mult<\n          EffectPulseF<EFFECT_CLASH>,\n          IsLessThan<\n            IncrementModuloF<EffectPulseF<EFFECT_CLASH>, Int<32768>, Int<4096>>,\n            Int<2000>\n          >\n        >\n      >\n    >,\n    BlastL<Rgb<255, 255, 255>>,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 200, 80>>,\n      TrInstant,\n      TrFade<300>,\n      SaberBase::LOCKUP_NORMAL\n    >,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 150, 0>>,\n      TrInstant,\n      TrFade<400>,\n      SaberBase::LOCKUP_DRAG\n    >,\n    LockupTrL<\n      Stripes<3000, -3500, Rgb<100, 100, 255>, White, Rgb<50, 50, 200>>,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_LIGHTNING_BLOCK\n    >,\n    LockupTrL<\n      AlphaL<\n        Mix<NoisySoundLevel, Rgb<255, 200, 0>, White>,\n        SmoothStep<Int<26000>, Int<4000>>\n      >,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_MELT\n    >,\n    InOutTrL<TrWipe<300>, TrWipeIn<400>>\n  >\n>()",
+  "importedSource": "KyberStation",
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Stacker",
+  "retraction": "standard",
+  "retractionMs": 400,
+  "shimmer": 0,
+  "style": "stable"
+}

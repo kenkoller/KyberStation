@@ -1,17 +1,7 @@
-// ─── Modulation Routing — v1.1 Core ──────────────────────
-//
-// This blade carries 3 live-modulation bindings in KyberStation's editor.
-// Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,
-// PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings
-// that don't fit a current template slot snapshot to a static value.
-//
-// Snapshotted to static values (source -> target * combinator * amount -> snapshot):
-//   ignition -> shimmer * replace * 100% -> 0
-//   retraction -> shimmer * add * 60% -> 0
-//   lockup -> shimmer * add * 70% -> 0
-//
-// See docs/MODULATION_ROUTING_ROADMAP.md for the v1.1+ ladder.
-// ───────────────────────────────────────────────────────────
+// Routing in this design:
+//   live: ignition -> shimmer, replace 100%
+//   live: retraction -> shimmer, add 60%
+//   live: lockup -> shimmer, add 70%
 
 StylePtr<
   Layers<
@@ -20,7 +10,66 @@ StylePtr<
       Rgb<255,200,50>,
       0,
       3,
-      FireConfig<100,2000,5>
+      FireConfig<100,2000,4>
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        ClampF<
+          HoldPeakF<
+            Sum<
+              ClampF<
+                HoldPeakF<
+                  Sum<
+                    Trigger<
+                      EFFECT_IGNITION,
+                      Int<520>,
+                      Int<0>,
+                      Int<500>
+                    >,
+                    Scale<
+                      Trigger<
+                        EFFECT_RETRACTION,
+                        Int<680>,
+                        Int<0>,
+                        Int<0>
+                      >,
+                      Int<0>,
+                      Int<19661>
+                    >
+                  >,
+                  Int<0>,
+                  Int<1000000000>
+                >,
+                0,
+                32768
+              >,
+              Scale<
+                HoldPeakF<
+                  Sum<
+                    LockupPulseF<SaberBase::LOCKUP_NORMAL>,
+                    LockupPulseF<SaberBase::LOCKUP_DRAG>,
+                    LockupPulseF<SaberBase::LOCKUP_LIGHTNING_BLOCK>,
+                    LockupPulseF<SaberBase::LOCKUP_MELT>
+                  >,
+                  Int<0>,
+                  Int<65536>
+                >,
+                Int<0>,
+                Int<22938>
+              >
+            >,
+            Int<0>,
+            Int<1000000000>
+          >,
+          0,
+          32768
+        >
+      >
     >,
     BlastL<
       Rgb<255,220,130>

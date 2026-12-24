@@ -39,7 +39,7 @@ export function SoundFontWarningModal() {
       aria-labelledby="sound-font-warning-title"
       aria-describedby="sound-font-warning-desc"
       className="fixed inset-0 z-[55] flex items-center justify-center"
-      style={{ background: 'rgba(var(--bg-deep), 0.92)' }}
+      style={{ background: 'rgb(var(--bg-deep) / 0.92)' }}
       onClick={(e) => {
         if (e.target === e.currentTarget) cancel();
       }}
@@ -65,7 +65,7 @@ export function SoundFontWarningModal() {
             marginBottom: '6px',
           }}
         >
-          ⚠ Missing sound font folders on card
+          ⚠ Some sound fonts are not on the card
         </h2>
         <p
           id="sound-font-warning-desc"
@@ -76,10 +76,9 @@ export function SoundFontWarningModal() {
             lineHeight: 1.5,
           }}
         >
-          The presets below reference font folders that aren't on the SD
-          card you just selected. ProffieOS will silently fall back to its
-          default font when these presets activate — your saber will
-          ignite but won't play the sounds you designed for.
+          These presets use sound fonts that aren&apos;t on the SD card you
+          picked. The saber will still light up, but it won&apos;t play the
+          sounds you chose for them.
         </p>
 
         <div
@@ -108,7 +107,7 @@ export function SoundFontWarningModal() {
                   className="uppercase tracking-[0.08em] shrink-0"
                   style={{
                     color: 'rgb(var(--status-warn))',
-                    fontSize: '0.7rem',
+                    fontSize: '0.75rem',
                     border: '1px solid rgb(var(--status-warn) / 0.4)',
                     padding: '1px 6px',
                     borderRadius: '2px',
@@ -121,7 +120,7 @@ export function SoundFontWarningModal() {
                 <span
                   style={{
                     color: 'rgb(var(--text-muted))',
-                    fontSize: '0.7rem',
+                    fontSize: '0.75rem',
                     paddingLeft: '4px',
                   }}
                 >
@@ -143,14 +142,12 @@ export function SoundFontWarningModal() {
           {available.length > 0 ? (
             <>
               Your card has these font folders: <span style={{ color: 'rgb(var(--text-secondary))' }}>{available.join(', ')}</span>.
-              Copy the missing folders onto the card before flashing, or
-              edit the affected presets to reference an existing folder.
+              Copy the missing folders to the card first, or give those presets a font that is on it.
             </>
           ) : (
             <>
-              The selected directory has no font folders at its root. This
-              card likely isn't a Proffieboard SD card, or hasn't been
-              initialized with sound font content yet.
+              The folder you picked has no font folders in it. Maybe it isn&rsquo;t the top folder of the card, or
+              the sounds were never put on it.
             </>
           )}
         </p>

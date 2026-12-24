@@ -1,27 +1,57 @@
-// ─── Modulation Routing — v1.1 Core ──────────────────────
-//
-// This blade carries 3 live-modulation bindings in KyberStation's editor.
-// Mappable bindings emit as LIVE ProffieOS templates (Scale<...>,
-// PulsingF<...>, etc.) so the flashed saber reacts in real time. Bindings
-// that don't fit a current template slot snapshot to a static value.
-//
-// Snapshotted to static values (source -> target * combinator * amount -> snapshot):
-//   sound -> colorHueShiftSpeed * replace * 100% -> 0  [no AST slot - deferred]
-//   (expression) -> colorHueShiftSpeed * add * 30% -> 0
-//   swing -> shimmer * replace * 70% -> 0  [no AST slot - deferred]
-//
-// See docs/MODULATION_ROUTING_ROADMAP.md for the v1.1+ ladder.
-// ───────────────────────────────────────────────────────────
+// Routing in this design:
+//   live: sound -> colorHueShiftSpeed, replace 100%
+//   live: sin(time * 0.0003) * 0.5 + 0.5 -> colorHueShiftSpeed, add 30%
+//   live: swing -> shimmer, replace 70%
 
 StylePtr<
   Layers<
-    Stripes<
-      5528,
-      111,
-      Rgb<123,216,134>,
-      Rgb<70,216,134>,
-      Rgb<54,216,173>,
-      Rgb<70,216,134>
+    RotateColorsX<
+      Saw<
+        Scale<
+          ClampF<
+            HoldPeakF<
+              Sum<
+                NoisySoundLevel,
+                Scale<
+                  PulsingF<
+                    Int<20944>
+                  >,
+                  Int<0>,
+                  Int<9830>
+                >
+              >,
+              Int<0>,
+              Int<1000000000>
+            >,
+            0,
+            32768
+          >,
+          Int<0>,
+          Int<30>
+        >
+      >,
+      Stripes<
+        5528,
+        111,
+        Rgb<123,216,134>,
+        Rgb<70,216,134>,
+        Rgb<54,216,173>,
+        Rgb<70,216,134>
+      >
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        Scale<
+          SwingSpeed<400>,
+          Int<0>,
+          Int<22938>
+        >
+      >
     >,
     BlastL<
       Rgb<240,250,255>

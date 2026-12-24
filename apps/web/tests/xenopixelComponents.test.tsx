@@ -69,6 +69,14 @@ const DEFAULT_GLOBAL_SETTINGS: XenoGlobalSettings = {
   forceEffect: 0,
 };
 
+/** The pressed card has the accent border, and no other card does. */
+function expectOnlyPressedCardLit(html: string) {
+  const cards = [...html.matchAll(/<button[^>]*>/g)].map((m) => m[0]);
+  const lit = cards.filter((c) => / border-accent[ "]/.test(c));
+  expect(lit).toHaveLength(1);
+  expect(lit[0]).toContain('aria-pressed="true"');
+}
+
 // ─── XenoEffectPicker ───────────────────────────────────────────────
 
 describe('XenoEffectPicker', () => {
@@ -119,9 +127,9 @@ describe('XenoEffectPicker', () => {
       createElement(XenoEffectPicker, { selectedEffect: 0, onSelectEffect: noop })
     );
 
-    expect(html).toContain('Flickering flame animation');
-    expect(html).toContain('Solid steady color');
-    expect(html).toContain('Fast strobe/flash');
+    expect(html).toContain('Flames');
+    expect(html).toContain('One steady color');
+    expect(html).toContain('Flashes fast');
   });
 
   it('highlights selected effect with accent border class', () => {
@@ -129,8 +137,7 @@ describe('XenoEffectPicker', () => {
       createElement(XenoEffectPicker, { selectedEffect: 2, onSelectEffect: noop })
     );
 
-    // The selected card should have the accent border style
-    expect(html).toContain('border-[rgb(var(--color-accent))]');
+    expectOnlyPressedCardLit(html);
   });
 });
 
@@ -284,7 +291,7 @@ describe('XenoSettingsPanel', () => {
       })
     );
 
-    expect(html).toContain('distortion');
+    expect(html).toContain('can distort');
     expect(html).toContain('role="alert"');
   });
 
@@ -296,7 +303,7 @@ describe('XenoSettingsPanel', () => {
       })
     );
 
-    expect(html).not.toContain('distortion');
+    expect(html).not.toContain('can distort');
   });
 
   it('renders all settings sections', () => {
@@ -337,7 +344,7 @@ describe('XenoSettingsPanel', () => {
       })
     );
 
-    expect(html).toContain('Pixel Count');
+    expect(html).toContain('Number of LEDs');
     expect(html).toContain('133');
   });
 
@@ -402,9 +409,9 @@ describe('XenoBlasterPicker', () => {
       createElement(XenoBlasterPicker, { selectedBlaster: 0, onSelectBlaster: noop })
     );
 
-    expect(html).toContain('Standard blaster deflection flash');
-    expect(html).toContain('Rapid multi-point blaster sparks');
-    expect(html).toContain('Wide blaster impact burst');
+    expect(html).toContain('A plain flash');
+    expect(html).toContain('Many quick sparks');
+    expect(html).toContain('One wide flash');
   });
 
   it('uses a 3-column grid', () => {
@@ -420,7 +427,7 @@ describe('XenoBlasterPicker', () => {
       createElement(XenoBlasterPicker, { selectedBlaster: 2, onSelectBlaster: noop })
     );
 
-    expect(html).toContain('border-[rgb(var(--color-accent))]');
+    expectOnlyPressedCardLit(html);
   });
 });
 
@@ -472,8 +479,8 @@ describe('XenoForcePicker', () => {
       createElement(XenoForcePicker, { selectedForce: 0, onSelectForce: noop })
     );
 
-    expect(html).toContain('Smooth Force push/pull light sweep');
-    expect(html).toContain('Intense Force lightning crackle');
+    expect(html).toContain('Light that sweeps along the blade');
+    expect(html).toContain('Crackling lightning');
   });
 
   it('uses a 2-column grid', () => {
@@ -489,7 +496,7 @@ describe('XenoForcePicker', () => {
       createElement(XenoForcePicker, { selectedForce: 0, onSelectForce: noop })
     );
 
-    expect(html).toContain('border-[rgb(var(--color-accent))]');
+    expectOnlyPressedCardLit(html);
   });
 });
 
@@ -503,7 +510,7 @@ describe('XenoConfigPreview', () => {
   it('renders section headings', () => {
     const html = renderToStaticMarkup(createElement(XenoConfigPreview));
 
-    expect(html).toContain('Config Preview');
+    expect(html).toContain('The files for your card');
     expect(html).toContain('fontconfig.ini');
     expect(html).toContain('set/config.ini');
   });
@@ -538,7 +545,7 @@ describe('XenoConfigPreview', () => {
   it('renders descriptive help text', () => {
     const html = renderToStaticMarkup(createElement(XenoConfigPreview));
 
-    expect(html).toContain('Live preview of the INI files');
+    expect(html).toContain('They change as you change your design');
   });
 
   it('respects custom fontNumber prop', () => {
@@ -573,12 +580,12 @@ describe('XenoImportPanel', () => {
     expect(textareaCount).toBe(2);
   });
 
-  it('renders the Parse Config button', () => {
+  it('renders the button that reads the files', () => {
     const html = renderToStaticMarkup(
       createElement(XenoImportPanel, { onApplyFont: noop })
     );
 
-    expect(html).toContain('Parse Config');
+    expect(html).toContain('Read the files');
   });
 
   it('renders the parse button as disabled by default (empty inputs)', () => {
@@ -611,6 +618,6 @@ describe('XenoImportPanel', () => {
       createElement(XenoImportPanel, { onApplyFont: noop })
     );
 
-    expect(html).toContain('Paste your Xenopixel SD card config files');
+    expect(html).toContain('Paste the config files from your Xenopixel SD card');
   });
 });

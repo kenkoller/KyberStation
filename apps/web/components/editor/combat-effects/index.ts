@@ -12,9 +12,10 @@ export {
   COMBAT_EFFECTS,
   COMBAT_EFFECT_GENERAL,
   COMBAT_EFFECT_GENERAL_ID,
-  DEFAULT_COMBAT_EFFECT_ID,
   getCombatEffect,
   isEffectRowId,
+  SWING_ROW,
+  SWING_ROW_ID,
 } from './effectCatalog';
 export type {
   CombatEffectCategory,

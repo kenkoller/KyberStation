@@ -11,7 +11,7 @@ import type { RGB, StyleContext } from '../../types.js';
 export class XenoSteadyStyle extends BaseStyle {
   readonly id = 'xeno-steady';
   readonly name = 'Xeno Steady';
-  readonly description = 'Solid blade color — default Xenopixel mode.';
+  readonly description = 'Solid blade color: default Xenopixel mode.';
 
   getColor(_position: number, _time: number, context: StyleContext): RGB {
     const base = context.config.baseColor;

@@ -11,20 +11,21 @@ export const NAV_LINKS: readonly NavLink[] = [
   { href: '/changelog', label: 'Changelog' },
   { href: '/community', label: 'Community' },
   { href: '/faq', label: 'FAQ' },
+  { href: '/docs', label: 'Docs' },
 ] as const;
 
 interface MarketingHeaderProps {
   /** Slug of the page that's currently active (e.g. "features"). */
-  active?: 'features' | 'showcase' | 'changelog' | 'community' | 'faq';
+  active?: 'features' | 'showcase' | 'changelog' | 'community' | 'faq' | 'docs';
 }
 
 /**
  * Shared header for marketing pages (`/features`, `/showcase`,
- * `/changelog`, `/community`, `/faq`). The landing route (`/`) renders
+ * `/changelog`, `/community`, `/faq`, `/docs`). The landing route (`/`) renders
  * its own inline hero instead.
  *
  * Visual language: matches the landing — Orbitron wordmark on the
- * left, four sub-route nav links + an "Open Editor" CTA on the right.
+ * left, the sub-route nav links + an "Open Editor" CTA on the right.
  * Mobile collapses the sub-route links into a horizontal scroll row
  * directly under the wordmark.
  */
@@ -34,7 +35,7 @@ export function MarketingHeader({ active }: MarketingHeaderProps) {
       className="relative border-b border-border-subtle"
       role="banner"
     >
-      <div className="max-w-6xl mx-auto px-6 md:px-8 py-4 md:py-5 flex flex-col md:flex-row gap-4 md:gap-6 md:items-center md:justify-between">
+      <div className="max-w-6xl mx-auto px-6 md:px-8 py-4 md:py-5 flex flex-col lg:flex-row gap-4 lg:gap-6 lg:items-center lg:justify-between">
         <Link
           href="/"
           aria-label="KyberStation home"
@@ -55,7 +56,7 @@ export function MarketingHeader({ active }: MarketingHeaderProps) {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? 'page' : undefined}
-                className="font-sans text-[13px] tracking-[0.12em] uppercase transition-colors"
+                className="inline-flex min-h-6 items-center font-sans text-[13px] tracking-[0.08em] uppercase transition-colors"
                 style={{
                   color: isActive
                     ? 'rgb(var(--accent))'

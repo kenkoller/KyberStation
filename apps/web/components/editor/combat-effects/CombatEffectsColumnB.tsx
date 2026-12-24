@@ -11,17 +11,21 @@
 //      inherited from the legacy EffectPanel's global concerns —
 //      previously homeless under the A/B layout.
 //
-//   2. Effect row (one of 21) — per-effect deep config:
+//   2. Effect row — what the blade does for that effect:
 //      - Header (label, description, sustained/one-shot pill, hotkey)
 //      - Trigger button (fires or toggles via props-injected handlers)
-//      - Per-effect parameter sliders (clash / blast / lockup / stab
-//        have customizations; others render a quiet "no parameters" hint)
+//      - The looks to choose from, with their sliders and color
+//      - Position, for the effects that store one
 //      - Filtered effect log (last few entries of the selected effect)
+//
+//   3. Swing row (`SWING_ROW_ID`): the looks for swings.
 
 import { useMemo, useCallback } from 'react';
+import { chosenLook, EFFECT_LOOKS, type LookEffect } from '@kyberstation/codegen';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useActiveEffectsStore } from '@/stores/activeEffectsStore';
 import { CollapsibleSection } from '@/components/shared/CollapsibleSection';
+import { GoTo } from '@/components/shared/GoTo';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { ScrubField } from '@/components/shared/ScrubField';
 import { toggleOrTriggerEffect } from '@/lib/effectToggle';
@@ -31,55 +35,26 @@ import {
   COMBAT_EFFECT_GENERAL_ID,
   getCombatEffect,
   isEffectRowId,
+  SWING_ROW,
+  SWING_ROW_ID,
   type CombatEffectRowId,
 } from './effectCatalog';
+import { LookColor, LookPicker } from './LookPicker';
 
-// ─── Per-effect parameter table ────────────────────────────────────────
-//
-// Mirrors the relevant blocks of legacy EffectPanel's "Effect Customization"
-// + "Spatial Effects" sections. Effects not listed here render the
-// "no additional parameters" hint — that's not a regression, the legacy
-// panel never showed customization for them either.
+// ─── Effects with a place of their own ─────────────────────────────────
 
-type ParamShape =
-  | { kind: 'percent'; key: string; label: string; defaultValue: number }
-  | { kind: 'count'; key: string; label: string; min: number; max: number; defaultValue: number };
-
-interface EffectConfigBlock {
-  /** Spatial position + radius pair (applies to lockup + blast). */
-  spatial?: { positionKey: string; radiusKey: string; defaultRadius: number };
-  /** Optional channel color override (clashColor / blastColor / lockupColor). */
-  colorKey?: 'clashColor' | 'blastColor' | 'lockupColor';
-  /** Effect-specific scrub fields. */
-  params?: ParamShape[];
-}
-
-const EFFECT_CONFIG: Record<string, EffectConfigBlock> = {
-  clash: {
-    colorKey: 'clashColor',
-    params: [
-      { kind: 'percent', key: 'clashLocation',  label: 'Location',  defaultValue: 50 },
-      { kind: 'percent', key: 'clashIntensity', label: 'Intensity', defaultValue: 75 },
-    ],
-  },
+const POSITIONS: Record<string, { positionKey: string; radiusKey: string; defaultRadius: number; unset: string; help: string }> = {
   blast: {
-    colorKey: 'blastColor',
-    spatial: { positionKey: 'blastPosition', radiusKey: 'blastRadius', defaultRadius: 0.5 },
-    params: [
-      { kind: 'count',   key: 'blastCount',  label: 'Count',  min: 1, max: 5, defaultValue: 1 },
-      { kind: 'percent', key: 'blastSpread', label: 'Spread', defaultValue: 50 },
-    ],
+    positionKey: 'blastPosition', radiusKey: 'blastRadius', defaultRadius: 0.5, unset: 'random',
+    help: 'Where shots land: 0% is the hilt, 100% the tip. Until you set it, every shot lands somewhere else.',
   },
   lockup: {
-    colorKey: 'lockupColor',
-    spatial: { positionKey: 'lockupPosition', radiusKey: 'lockupRadius', defaultRadius: 0.12 },
-  },
-  stab: {
-    params: [
-      { kind: 'percent', key: 'stabDepth', label: 'Depth', defaultValue: 80 },
-    ],
+    positionKey: 'lockupPosition', radiusKey: 'lockupRadius', defaultRadius: 0.12, unset: 'not set',
+    help: 'Where the other blade touches yours: 0% is the hilt, 100% the tip. Until you set it, the plain lockup covers the whole blade.',
   },
 };
+
+const isLookEffect = (id: string): id is LookEffect => id in EFFECT_LOOKS;
 
 // Default base for the dual-mode bezier curve (matches legacy panel).
 const DEFAULT_DUAL_THRESHOLD = 0.3;
@@ -124,6 +99,9 @@ export function CombatEffectsColumnB({
   if (selectedId === COMBAT_EFFECT_GENERAL_ID) {
     return <GeneralView />;
   }
+  if (selectedId === SWING_ROW_ID) {
+    return <SwingView />;
+  }
   if (!isEffectRowId(selectedId)) {
     // Defensive — shouldn't be reachable while ColumnA + AB wrapper
     // restrict selection to known ids, but keep the panel empty rather
@@ -163,7 +141,7 @@ function GeneralView(): JSX.Element {
             General
           </h3>
           <span className="text-ui-xs text-text-muted truncate">
-            Effect-wide settings — Preon flash, Dual-Mode Ignition, log
+            A flash before the ignition, two ignitions in one, and what you played
           </span>
         </div>
       </header>
@@ -176,7 +154,8 @@ function GeneralView(): JSX.Element {
           persistKey="CombatEffectsColumnB.preon"
           headerAccessory={
             <HelpTooltip
-              text="Preon plays a short colour flash BEFORE ignition — a charging-up moment that builds anticipation. Requires ProffieOS 7.x."
+              about="Preon"
+              text="A short flash of color before the blade lights up, like something charging. It happens at every ignition."
               proffie="TransitionEffectL<TrConcat<TrInstant, <color>, TrFade<ms>>, EFFECT_PREON>"
             />
           }
@@ -189,7 +168,7 @@ function GeneralView(): JSX.Element {
                 onChange={(e) => updateConfig({ preonEnabled: e.target.checked })}
                 className="accent-accent"
               />
-              Enable pre-ignition flash
+              Flash before the blade lights up
             </label>
 
             {preonEnabled && (
@@ -199,7 +178,7 @@ function GeneralView(): JSX.Element {
                     htmlFor="general-preon-color"
                     className="text-ui-xs text-text-secondary w-28 shrink-0"
                   >
-                    Flash colour
+                    Flash color
                   </label>
                   <input
                     id="general-preon-color"
@@ -209,13 +188,14 @@ function GeneralView(): JSX.Element {
                     className="w-8 h-6 rounded border border-border-subtle cursor-pointer bg-transparent p-0"
                   />
                   <span className="text-ui-xs text-text-muted">
-                    Falls back to base colour if unset
+                    The blade color until you pick one
                   </span>
                 </div>
 
                 <ScrubField
                   id="general-preon-ms"
-                  label="Duration"
+                  label="Flash time"
+                  help="How long the flash takes. The blade waits for it before it lights up."
                   min={50}
                   max={2000}
                   step={50}
@@ -236,7 +216,8 @@ function GeneralView(): JSX.Element {
           persistKey="CombatEffectsColumnB.dual-mode"
           headerAccessory={
             <HelpTooltip
-              text="When enabled, blade angle selects between two different ignition/retraction animations. Tilt up for one, tilt down for another."
+              about="Dual-Mode Ignition"
+              text="Two ignitions in one preset: point the blade up when you turn it on for one, down for the other. Retraction can do the same."
               proffie="TrSelect<BladeAngle<>, TrWipe<>, TrWipeIn<>>"
             />
           }
@@ -250,7 +231,7 @@ function GeneralView(): JSX.Element {
                 className="w-3 h-3 rounded border-border-subtle accent-accent"
               />
               <span className="text-ui-xs text-text-secondary">
-                Enable angle-based ignition switching
+                Another ignition when the blade points down
               </span>
             </label>
 
@@ -258,7 +239,8 @@ function GeneralView(): JSX.Element {
               <>
                 <ScrubField
                   id="general-dual-angle-threshold"
-                  label="Angle Threshold"
+                  label="Counts as up from"
+                  help="Where down ends and up begins. 0% is a level blade, 100% points straight up."
                   min={0}
                   max={100}
                   step={5}
@@ -275,7 +257,7 @@ function GeneralView(): JSX.Element {
                       htmlFor="general-dual-ignition-up"
                       className="text-ui-xs text-text-muted uppercase mb-1 block"
                     >
-                      Ignition Up
+                      Ignition, pointing up
                     </label>
                     <select
                       id="general-dual-ignition-up"
@@ -295,7 +277,7 @@ function GeneralView(): JSX.Element {
                       htmlFor="general-dual-ignition-down"
                       className="text-ui-xs text-text-muted uppercase mb-1 block"
                     >
-                      Ignition Down
+                      Ignition, pointing down
                     </label>
                     <select
                       id="general-dual-ignition-down"
@@ -315,7 +297,7 @@ function GeneralView(): JSX.Element {
                       htmlFor="general-dual-retraction-up"
                       className="text-ui-xs text-text-muted uppercase mb-1 block"
                     >
-                      Retraction Up
+                      Retraction, pointing up
                     </label>
                     <select
                       id="general-dual-retraction-up"
@@ -335,7 +317,7 @@ function GeneralView(): JSX.Element {
                       htmlFor="general-dual-retraction-down"
                       className="text-ui-xs text-text-muted uppercase mb-1 block"
                     >
-                      Retraction Down
+                      Retraction, pointing down
                     </label>
                     <select
                       id="general-dual-retraction-down"
@@ -358,17 +340,17 @@ function GeneralView(): JSX.Element {
 
         {/* Effect log — full, unfiltered */}
         <CollapsibleSection
-          title="Effect Log"
+          title="What you played"
           defaultOpen={false}
           persistKey="CombatEffectsColumnB.log"
           headerAccessory={
-            <HelpTooltip text="Chronological record of triggered effects during this session. Most recent first." />
+            <HelpTooltip about="What you played" text="Every effect you played on the preview since you opened the page, newest first." />
           }
         >
           <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle max-h-[250px] overflow-y-auto">
             {effectLog.length === 0 ? (
               <p className="text-ui-xs text-text-muted italic">
-                No effects triggered yet. Use keyboard shortcuts or the action bar.
+                Nothing yet. Press Clash or Blast above the blade.
               </p>
             ) : (
               <div className="space-y-1">
@@ -385,16 +367,30 @@ function GeneralView(): JSX.Element {
           </div>
         </CollapsibleSection>
 
-        {/* Pointer to ignition-retraction for related concerns. */}
-        <div
-          className="rounded-panel border border-border-subtle bg-bg-surface px-3 py-2 text-ui-xs text-text-muted"
-          aria-label="Related sections"
-        >
-          <p className="leading-relaxed">
-            Speed, easing curves, and custom-curve editing live in{' '}
-            <span className="text-text-secondary">Ignition &amp; Retraction</span>.
-          </p>
+        <p className="px-1 text-ui-sm text-text-secondary">
+          How fast and in what way the blade lights up is set in <GoTo section="ignition-retraction" />.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ─── Swing view ────────────────────────────────────────────────────────
+
+function SwingView(): JSX.Element {
+  return (
+    <div className="flex flex-col h-full" data-testid="combat-effects-column-b">
+      <header className="px-4 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
+        <div className="flex items-center gap-3 flex-wrap">
+          <h3 className="font-mono uppercase text-ui-sm tracking-[0.10em] text-text-primary">{SWING_ROW.label}</h3>
+          <span className="text-ui-xs text-text-muted">{SWING_ROW.desc}</span>
         </div>
+      </header>
+      <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
+        <LookPicker effect="swing" />
+        <p className="rounded-panel border border-border-subtle bg-bg-surface px-3 py-2 text-ui-xs text-text-secondary">
+          Swing brightness and swing color are in Quick Controls, and work together with a look.
+        </p>
       </div>
     </div>
   );
@@ -419,7 +415,9 @@ function EffectView({
   const isHeld = useActiveEffectsStore((s) => s.active.has(effectId));
 
   const effect = useMemo(() => getCombatEffect(effectId), [effectId]);
-  const block = EFFECT_CONFIG[effectId];
+  const spatial = POSITIONS[effectId];
+  const look = isLookEffect(effectId) ? effectId : null;
+  const chosen = look ? chosenLook(config, look) : null;
 
   const filteredLog = useMemo(() => {
     if (!effect) return [];
@@ -444,7 +442,7 @@ function EffectView({
   }
 
   const handlersConnected = !!(triggerEffect && releaseEffect);
-  const triggerLabel = effect.sustained ? (isHeld ? 'Release' : 'Hold') : 'Trigger';
+  const triggerLabel = effect.sustained ? (isHeld ? 'End' : 'Start') : 'Play';
 
   return (
     <div className="flex flex-col h-full" data-testid="combat-effects-column-b">
@@ -469,7 +467,7 @@ function EffectView({
           </h3>
           <span className="text-ui-xs text-text-muted truncate">{effect.desc}</span>
           <span className="text-ui-xs uppercase tracking-wider px-1.5 rounded text-text-muted border border-border-subtle">
-            {effect.sustained ? 'sustained' : 'one-shot'}
+            {effect.sustained ? 'until you let go' : 'plays once'}
           </span>
           {effect.shortcut && (
             <kbd
@@ -509,55 +507,52 @@ function EffectView({
           </button>
           {!handlersConnected && (
             <p className="mt-1 text-ui-xs text-text-muted italic">
-              Engine handlers not connected — trigger via keyboard or action bar above.
+              Use the keyboard or the buttons above the blade.
             </p>
           )}
         </div>
 
-        {/* Per-effect color override */}
-        {block?.colorKey && (
-          <CollapsibleSection
-            title="Color"
-            defaultOpen={true}
-            persistKey={`CombatEffectsColumnB.${effectId}.color`}
-            headerAccessory={<HelpTooltip text="Channel-specific color used by this effect." />}
-          >
+        {look && (
+          <CollapsibleSection title="Look" defaultOpen={true} persistKey={`CombatEffectsColumnB.${effectId}.look`}>
+            <LookPicker key={look} effect={look} triggerEffect={triggerEffect} releaseEffect={releaseEffect} />
+          </CollapsibleSection>
+        )}
+
+        {/* A chosen look has its color among its settings. The plain Force effect shows nothing. */}
+        {look && !chosen && look !== 'force' && (
+          <CollapsibleSection title="Color" defaultOpen={true} persistKey={`CombatEffectsColumnB.${effectId}.color`}>
             <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-              <div className="flex items-center gap-3">
-                <label
-                  htmlFor={`effect-color-${effectId}`}
-                  className="text-ui-xs text-text-secondary w-24 shrink-0"
-                >
-                  {effect.label} colour
-                </label>
-                <input
-                  id={`effect-color-${effectId}`}
-                  type="color"
-                  value={rgbToHex(
-                    (config[block.colorKey] as { r: number; g: number; b: number } | undefined) ?? {
-                      r: 255,
-                      g: 255,
-                      b: 255,
-                    },
-                  )}
-                  onChange={(e) =>
-                    updateConfig({ [block.colorKey as string]: hexToRgb(e.target.value) })
-                  }
-                  className="w-8 h-6 rounded border border-border-subtle cursor-pointer bg-transparent p-0"
-                />
-              </div>
+              <LookColor effect={look} />
             </div>
           </CollapsibleSection>
         )}
 
+        {effectId === 'clash' && (
+          <label className="flex items-start gap-2 min-h-6 bg-bg-surface rounded-panel p-2 border border-border-subtle cursor-pointer">
+            <input
+              type="checkbox"
+              checked={config.unstableKylo === true}
+              onChange={(e) => updateConfig({ unstableKylo: e.target.checked || undefined })}
+              className="w-4 h-4 mt-0.5 shrink-0 accent-accent"
+            />
+            <span>
+              <span className="block text-ui-sm text-text-primary">White-hot clashes</span>
+              <span className="block text-ui-xs text-text-secondary">
+                Every clash is a longer white flash, for an unstable blade like Kylo Ren&rsquo;s. It covers the clash
+                color and most of a chosen look. On the saber too.
+              </span>
+            </span>
+          </label>
+        )}
+
         {/* Spatial position — only for effects that store position on config. */}
-        {block?.spatial && (
+        {spatial && !chosen?.noPlace && (
           <CollapsibleSection
             title="Position"
             defaultOpen={true}
             persistKey={`CombatEffectsColumnB.${effectId}.spatial`}
             headerAccessory={
-              <HelpTooltip text="Where on the blade this effect happens. Easier to set by clicking the blade in Edit Mode; these sliders dial in exact values." />
+              <HelpTooltip about="Position" text={spatial.help} />
             }
           >
             <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">
@@ -568,33 +563,33 @@ function EffectView({
                 max={100}
                 step={1}
                 value={Math.round(
-                  ((config[block.spatial.positionKey] as number | undefined) ?? 0.5) * 100,
+                  ((config[spatial.positionKey] as number | undefined) ?? 0.5) * 100,
                 )}
                 onChange={(v) =>
                   updateConfig({
-                    [block.spatial!.positionKey]: v / 100,
-                    [block.spatial!.radiusKey]:
-                      (config[block.spatial!.radiusKey] as number | undefined) ??
-                      block.spatial!.defaultRadius,
+                    [spatial.positionKey]: v / 100,
+                    [spatial.radiusKey]:
+                      (config[spatial.radiusKey] as number | undefined) ??
+                      spatial.defaultRadius,
                   })
                 }
                 format={() =>
-                  typeof config[block.spatial!.positionKey] === 'number'
+                  typeof config[spatial.positionKey] === 'number'
                     ? `${Math.round(
-                        (config[block.spatial!.positionKey] as number) * 100,
+                        (config[spatial.positionKey] as number) * 100,
                       )}%`
-                    : '—'
+                    : spatial.unset
                 }
                 inlineAccessory={
                   <button
                     type="button"
                     onClick={() =>
                       updateConfig({
-                        [block.spatial!.positionKey]: undefined,
-                        [block.spatial!.radiusKey]: undefined,
+                        [spatial.positionKey]: undefined,
+                        [spatial.radiusKey]: undefined,
                       })
                     }
-                    title="Clear (use runtime default)"
+                    title="No fixed position any more"
                     aria-label={`Clear ${effect.label} position`}
                     className="text-ui-xs text-text-muted hover:text-text-primary px-1"
                   >
@@ -602,99 +597,40 @@ function EffectView({
                   </button>
                 }
               />
-              <ScrubField
-                id={`effect-${effectId}-rad`}
-                label="Radius"
-                min={2}
-                max={100}
-                step={1}
-                value={Math.round(
-                  ((config[block.spatial.radiusKey] as number | undefined) ??
-                    block.spatial.defaultRadius) * 100,
-                )}
-                onChange={(v) => updateConfig({ [block.spatial!.radiusKey]: v / 100 })}
-                unit="%"
-                disabled={typeof config[block.spatial.positionKey] !== 'number'}
-              />
+              {!chosen && (
+                <ScrubField
+                  id={`effect-${effectId}-rad`}
+                  label="Size"
+                  help="How much of the blade lights up around that place. Set a position first."
+                  min={2}
+                  max={100}
+                  step={1}
+                  value={Math.round(
+                    ((config[spatial.radiusKey] as number | undefined) ??
+                      spatial.defaultRadius) * 100,
+                  )}
+                  onChange={(v) => updateConfig({ [spatial.radiusKey]: v / 100 })}
+                  unit="%"
+                  disabled={typeof config[spatial.positionKey] !== 'number'}
+                />
+              )}
             </div>
           </CollapsibleSection>
-        )}
-
-        {/* Per-effect parameter sliders (if any). */}
-        {block?.params && block.params.length > 0 && (
-          <CollapsibleSection
-            title="Parameters"
-            defaultOpen={true}
-            persistKey={`CombatEffectsColumnB.${effectId}.params`}
-            headerAccessory={
-              <HelpTooltip text={`Fine-tune the ${effect.label.toLowerCase()} effect.`} />
-            }
-          >
-            <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">
-              {block.params.map((param) => {
-                const stored = config[param.key] as number | undefined;
-                const value = stored ?? param.defaultValue;
-                if (param.kind === 'count') {
-                  return (
-                    <ScrubField
-                      key={param.key}
-                      id={`effect-${effectId}-${param.key}`}
-                      label={param.label}
-                      min={param.min}
-                      max={param.max}
-                      step={1}
-                      value={value}
-                      onChange={(v) => updateConfig({ [param.key]: v })}
-                      readoutClassName="w-7"
-                    />
-                  );
-                }
-                return (
-                  <ScrubField
-                    key={param.key}
-                    id={`effect-${effectId}-${param.key}`}
-                    label={param.label}
-                    min={0}
-                    max={100}
-                    step={1}
-                    value={value}
-                    onChange={(v) => updateConfig({ [param.key]: v })}
-                    unit="%"
-                    readoutClassName="w-7"
-                  />
-                );
-              })}
-            </div>
-          </CollapsibleSection>
-        )}
-
-        {/* Quiet "no params" hint when nothing is tunable. Most exotic
-            effects fall here today — that's not a regression. */}
-        {!block && (
-          <div
-            className="rounded-panel border border-border-subtle bg-bg-surface px-3 py-2 text-ui-xs text-text-muted"
-            aria-label="No parameters"
-          >
-            <p className="leading-relaxed">
-              No tunable parameters for this effect. Trigger it from above
-              {effect.shortcut ? <> or with the <kbd className="text-text-secondary">{effect.shortcut}</kbd> shortcut</> : null}.
-            </p>
-          </div>
         )}
 
         {/* Filtered effect log — last 5 occurrences of this effect. */}
         <CollapsibleSection
-          title="Recent triggers"
+          title="Last times"
           defaultOpen={false}
           persistKey={`CombatEffectsColumnB.${effectId}.recent`}
           headerAccessory={
-            <HelpTooltip text="Last 5 times this specific effect fired in the current session." />
+            <HelpTooltip about="Last times" text="The last five times you played this effect on the preview." />
           }
         >
           <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle max-h-[180px] overflow-y-auto">
             {filteredLog.length === 0 ? (
               <p className="text-ui-xs text-text-muted italic">
-                Not triggered yet this session.
+                You haven’t played it yet.
               </p>
             ) : (
               <div className="space-y-1">

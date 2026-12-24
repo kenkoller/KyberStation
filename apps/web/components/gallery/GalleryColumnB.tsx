@@ -18,13 +18,16 @@ import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Preset } from '@kyberstation/presets';
 import type { BladeConfig } from '@kyberstation/engine';
+import { onThisSaber } from '@/lib/onThisSaber';
 import { useBladeStore } from '@/stores/bladeStore';
 import { editorShareUrl } from '@/lib/basePath';
 import { encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
 import { playUISound } from '@/lib/uiSounds';
 import { MiniSaber } from '@/components/shared/MiniSaber';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
-import { presetContinuity } from './galleryAB.types';
+import { ERA_NAMES, presetContinuity } from './galleryAB.types';
+import { SourceBadge } from './SourceBadge';
+import { ignitionName, retractionName, styleOf } from '@/lib/designNames';
 
 export interface GalleryColumnBProps {
   preset: Preset | null;
@@ -50,7 +53,7 @@ function GalleryColumnBEmpty(): JSX.Element {
           No preset selected
         </div>
         <p className="text-ui-sm text-text-secondary leading-relaxed">
-          Pick a preset from the list on the left to preview it here, or
+          Pick a preset from the list to preview it here, or
           adjust the filters to find something specific.
         </p>
       </div>
@@ -68,7 +71,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
   );
 
   const handleLoad = useCallback(() => {
-    loadPreset(preset.config as BladeConfig);
+    loadPreset(onThisSaber(preset.config as BladeConfig));
     playUISound('preset-loaded');
     router.push('/editor');
   }, [loadPreset, preset.config, router]);
@@ -89,7 +92,6 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
 
   const continuity = presetContinuity(preset);
   const isLegends = continuity === 'legends';
-  const screenAccurate = preset.screenAccurate ?? true;
   const { r, g, b } = preset.config.baseColor;
   const accentCss = `rgb(${r}, ${g}, ${b})`;
 
@@ -145,29 +147,12 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
               aria-label="Preset metadata badges"
             >
               <EraBadge era={preset.era} legends={isLegends} size="md">
-                {isLegends ? 'Legends' : eraLabel(preset.era)}
+                {isLegends ? 'Legends' : ERA_NAMES[preset.era]}
               </EraBadge>
               <FactionBadge faction={preset.affiliation} size="md">
                 {factionLabel(preset.affiliation)}
               </FactionBadge>
-              <span
-                className={[
-                  'inline-flex items-center gap-1 font-mono uppercase tracking-[0.08em] text-[10px]',
-                  screenAccurate
-                    ? 'text-accent'
-                    : 'text-text-muted',
-                ].join(' ')}
-                title={
-                  screenAccurate
-                    ? 'On-screen accurate — drawn from film/TV reference'
-                    : 'Creative interpretation — not on-screen accurate'
-                }
-              >
-                <span aria-hidden="true">
-                  {screenAccurate ? '✓' : '✦'}
-                </span>
-                {screenAccurate ? 'Canon-accurate' : 'Creative'}
-              </span>
+              <SourceBadge preset={preset} />
             </div>
           </div>
 
@@ -185,7 +170,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
                     ? 'border-red-700/50 text-red-400 bg-red-900/20'
                     : 'border-border-subtle text-text-muted hover:text-text-primary hover:border-border-light',
               ].join(' ')}
-              title="Copy a Kyber Code link to this preset"
+              title="Copy a link to this preset"
               aria-label="Copy share link"
             >
               {copyState === 'copied' ? (
@@ -201,7 +186,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
               ) : (
                 <>
                   <span aria-hidden="true">⧉</span>
-                  Kyber Code
+                  Share
                 </>
               )}
             </button>
@@ -212,7 +197,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
               data-testid="gallery-detail-load"
             >
               <span aria-hidden="true">▸</span>
-              Load preset
+              Open in the editor
             </button>
           </div>
         </header>
@@ -227,20 +212,20 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
         {/* Spec grid — config snapshot */}
         <section
           className="grid grid-cols-2 gap-x-6 gap-y-2 max-w-md"
-          aria-label="Configuration snapshot"
+          aria-label="The design in short"
         >
-          <SpecRow label="Style" value={preset.config.style} />
-          <SpecRow label="Tier" value={preset.tier} />
+          <SpecRow label="Style" value={styleOf(preset.config)} />
+          <SpecRow label="Detail" value={preset.tier === 'base' ? 'Simple' : 'Fully tuned'} />
           <SpecRow label="Source" value={continuityLabel(continuity)} />
           <SpecRow label="LEDs" value={String(preset.config.ledCount)} />
-          <SpecRow label="Ignition" value={preset.config.ignition} />
-          <SpecRow label="Retraction" value={preset.config.retraction} />
+          <SpecRow label="Ignition" value={ignitionName(preset.config.ignition)} />
+          <SpecRow label="Retraction" value={retractionName(preset.config.retraction)} />
           <SpecRow
-            label="Ignite"
+            label="Turns on in"
             value={`${preset.config.ignitionMs} ms`}
           />
           <SpecRow
-            label="Retract"
+            label="Turns off in"
             value={`${preset.config.retractionMs} ms`}
           />
           <SpecRow
@@ -248,7 +233,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
             value={`${Math.round(preset.config.shimmer * 100)}%`}
           />
           <SpecRow
-            label="Base"
+            label="Color"
             value={`rgb(${r}, ${g}, ${b})`}
             valueColor={accentCss}
           />
@@ -268,7 +253,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
             {preset.topologyNotes && (
               <div>
                 <span className="font-mono uppercase tracking-[0.08em] text-text-secondary mr-2">
-                  Topology
+                  Blades
                 </span>
                 {preset.topologyNotes}
               </div>
@@ -290,7 +275,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
             {preset.version && (
               <span>
                 <span className="font-mono uppercase tracking-[0.08em] mr-1.5">
-                  Ver
+                  Version
                 </span>
                 {preset.version}
               </span>
@@ -315,7 +300,7 @@ function SpecRow({
 }): JSX.Element {
   return (
     <div className="flex items-center justify-between gap-3 py-0.5 border-b border-border-subtle/30">
-      <span className="font-mono uppercase text-[10px] tracking-[0.10em] text-text-muted">
+      <span className="font-mono uppercase text-ui-xs tracking-[0.10em] text-text-muted">
         {label}
       </span>
       <span
@@ -327,21 +312,6 @@ function SpecRow({
       </span>
     </div>
   );
-}
-
-function eraLabel(era: Preset['era']): string {
-  switch (era) {
-    case 'prequel':
-      return 'Prequel';
-    case 'original-trilogy':
-      return 'OT';
-    case 'sequel':
-      return 'Sequel';
-    case 'animated':
-      return 'Animated';
-    case 'expanded-universe':
-      return 'EU';
-  }
 }
 
 function factionLabel(f: Preset['affiliation']): string {

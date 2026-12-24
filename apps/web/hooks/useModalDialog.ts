@@ -71,8 +71,9 @@ export function useModalDialog<T extends HTMLElement = HTMLDivElement>(
     // point at the primary action button even when it isn't first
     // in DOM order — e.g. onboarding has a Skip button rendered
     // above GET STARTED). Otherwise fall back to the first
-    // focusable element.
-    const autofocusTarget = dialog.querySelector<HTMLElement>('[data-autofocus]');
+    // focusable element. A disabled button can't take the focus, and
+    // without it Escape and Tab would go to the page behind.
+    const autofocusTarget = dialog.querySelector<HTMLElement>('[data-autofocus]:not([disabled])');
     (autofocusTarget ?? focusables[0])?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {

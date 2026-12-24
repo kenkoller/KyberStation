@@ -1,7 +1,6 @@
 'use client';
 import { useRef, useCallback, useEffect, useState, useMemo } from 'react';
-import type { BladeEngine, BladeConfig } from '@kyberstation/engine';
-import { TOPOLOGY_PRESETS } from '@kyberstation/engine';
+import type { BladeEngine } from '@kyberstation/engine';
 import { useAnimationFrame } from '@/hooks/useAnimationFrame';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -9,32 +8,20 @@ import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { getThemeById } from '@/lib/canvasThemes';
 import { playUISound } from '@/lib/uiSounds';
 import { AUTO_FIT_FILL } from '@/lib/bladeRenderMetrics';
-import { BLADE_LENGTHS as BLADE_LENGTH_OPTIONS, inferBladeInches } from '@/lib/bladeLengths';
+import { inferBladeInches } from '@/lib/bladeLengths';
+import { BLADE_DIAMETERS, DIFFUSION_TYPES, HILT_STYLES, SVG_HILT_STYLE_TO_ASSEMBLY } from '@/lib/blade/previewSaber';
+import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import { getStripCoreScale } from '@/lib/blade/stripConfiguration';
-// ─── Shared blade pipeline (Item K extraction, CLAUDE.md v0.14.0) ───
-// Helper math + rasterizer + bloom mip chain — formerly inline below,
-// now lifted into apps/web/lib/blade/* so BladeCanvas + bladeRenderHeadless
-// (animated GIFs / share cards) call the same source. The renderer-level
-// golden-hash test suite at apps/web/tests/rendererGoldenHash/ pins the
-// rendered output of the headless variant; the workbench's own bloom +
-// rim glow + motion blur + ambient wash + ignition flash live below
-// because they require per-frame state the headless pipeline doesn't
-// track.
+// The blade itself is drawn by `lib/blade/light.ts`, shared with thumbnails,
+// share cards and GIFs. What lives below needs per-frame state.
 import {
   clamp as sharedClamp,
   lerpToWhite as sharedLerpToWhite,
-  ledCoreWhiteAmountWorkbench,
   saturateRGB as sharedSaturateRGB,
 } from '@/lib/blade/colorMath';
-import {
-  getGlowProfileWorkbench,
-} from '@/lib/blade/glowProfile';
-import { rasterizeCapsule } from '@/lib/blade/rasterizer';
-import {
-  buildBloomMipDefs,
-  populateBloomMip,
-  compositeBloomMips,
-} from '@/lib/blade/bloom';
+import { BladeLight } from '@/lib/blade/light';
+import { TUBE_RADIUS } from '@/lib/blade/pipeline';
+import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { drawIgnitionFlash } from '@/lib/blade/ignitionFlash';
 import {
   applyMotionGhost,
@@ -43,7 +30,6 @@ import {
   MOTION_GHOST_SWING_THRESHOLD,
 } from '@/lib/blade/motionGhost';
 import {
-  sampleMip2Luma,
   ambientTintAlpha,
   paintAmbientTint,
 } from '@/lib/blade/ambientLumaCoupling';
@@ -52,7 +38,6 @@ import {
   drawCrossguardOverlay,
   drawTripleFanOverlay,
 } from '@/lib/blade/topologyOverlay';
-import type { LedBufferLike } from '@/lib/blade/types';
 import { HiltRenderer } from '@/components/hilt/HiltRenderer';
 import { BladeLayersDebugOverlay, type DebugLayerCapture } from './BladeLayersDebugOverlay';
 import { useMouseSwing } from '@/hooks/useMouseSwing';
@@ -81,10 +66,8 @@ const BLADE_LEN = 830;
 const BLADE_Y = DESIGN_H / 2;
 // Blade body height in design space. Sized to the BLADE itself (~1" real
 // neopixel diameter), not relative to the hilt graphic — the hilt is a
-// visual placeholder and can render at varying sizes. Reduced from 26 →
-// 24 in the 2026-04-27 rebalance — paired with the feathered α curve in
-// `rasterizeCapsuleToOffscreen` to give a clearly-defined bright tube +
-// soft fade into the bloom halo without the prior wide-plateau silhouette.
+// visual placeholder and can render at varying sizes. The lit tube is
+// `TUBE_RADIUS` × this on each side of the middle.
 const BLADE_CORE_H = 32;
 
 // W6 (2026-04-22): default auto-fit pan pulls the whole composition
@@ -133,121 +116,7 @@ const STRIP_TYPES: StripType[] = [
 ];
 
 // ─── Blade length options ───
-//
-// Decorate the canonical engine-derived options with the human-friendly
-// captions this configBar select used before the lift. Source of truth:
-// `lib/bladeLengths.ts` (which derives from `BLADE_LENGTH_PRESETS`).
-
-const BLADE_LENGTH_LABELS: Record<number, string> = {
-  20: 'Yoda (20")',
-  24: 'Short (24")',
-  28: 'Medium (28")',
-  32: 'Standard (32")',
-  36: 'Long (36")',
-  40: 'Extra Long (40")',
-};
-
-const BLADE_LENGTHS = BLADE_LENGTH_OPTIONS.map((b) => ({
-  label: BLADE_LENGTH_LABELS[b.inches] ?? b.label,
-  inches: b.inches,
-  ledCount: b.ledCount,
-}));
-
-// ─── Topology options (for the selector) ───
-
-// Topology BETA flag (2026-04-29): only single-blade is launch-shipped at
-// full fidelity. The other 7 options surface in this legacy `<select>`
-// — we suffix the visible label with " (BETA)" since `<option>` content
-// is plain-text only. See HardwarePanel.tsx for the rich-badge version.
-const TOPOLOGY_OPTIONS = [
-  { id: 'single', label: 'Single Blade' },
-  { id: 'staff', label: 'Double / Staff (BETA)' },
-  { id: 'crossguard', label: 'Crossguard (BETA)' },
-  { id: 'triple', label: 'Triple (BETA)' },
-  { id: 'quad-star', label: 'Quad Star (BETA)' },
-  { id: 'inquisitor', label: 'Inquisitor (BETA)' },
-  { id: 'split-blade', label: 'Split Blade (BETA)' },
-  { id: 'accent', label: 'Accent LEDs (BETA)' },
-];
-
-// ─── Hilt variations ───
-
-interface HiltStyle {
-  id: string;
-  label: string;
-  pommelW: number;
-  gripW: number;
-  shroudW: number;
-  emitterW: number;
-  hiltH: number;
-  shroudInset: number;
-  emitterFlare: number; // extra height on emitter
-  ribSpacing: number;
-  hasButton: boolean;
-  hasWindowPort: boolean;
-  metalTint: string; // slight color tint overlay
-}
-
-const HILT_STYLES: HiltStyle[] = [
-  { id: 'minimal', label: 'Minimal', pommelW: 10, gripW: 80, shroudW: 10, emitterW: 16, hiltH: 20, shroudInset: 1, emitterFlare: 1, ribSpacing: 10, hasButton: false, hasWindowPort: false, metalTint: '' },
-  { id: 'classic', label: 'Classic (ANH)', pommelW: 22, gripW: 110, shroudW: 24, emitterW: 38, hiltH: 28, shroudInset: 4, emitterFlare: 4, ribSpacing: 6, hasButton: true, hasWindowPort: false, metalTint: '' },
-  { id: 'graflex', label: 'Graflex (ESB)', pommelW: 18, gripW: 120, shroudW: 16, emitterW: 30, hiltH: 26, shroudInset: 2, emitterFlare: 2, ribSpacing: 4, hasButton: true, hasWindowPort: true, metalTint: '#c8b060' },
-  { id: 'thin-neck', label: 'Thin Neck (ROTJ)', pommelW: 20, gripW: 100, shroudW: 30, emitterW: 34, hiltH: 26, shroudInset: 7, emitterFlare: 6, ribSpacing: 5, hasButton: true, hasWindowPort: false, metalTint: '' },
-  { id: 'maul', label: 'Maul (Staff)', pommelW: 12, gripW: 140, shroudW: 10, emitterW: 22, hiltH: 22, shroudInset: 2, emitterFlare: 1, ribSpacing: 8, hasButton: false, hasWindowPort: false, metalTint: '#a03030' },
-  { id: 'dooku', label: 'Dooku (Curved)', pommelW: 28, gripW: 105, shroudW: 20, emitterW: 30, hiltH: 30, shroudInset: 3, emitterFlare: 3, ribSpacing: 7, hasButton: true, hasWindowPort: false, metalTint: '#806040' },
-  { id: 'kylo', label: 'Kylo (Crossguard)', pommelW: 16, gripW: 100, shroudW: 20, emitterW: 48, hiltH: 24, shroudInset: 3, emitterFlare: 8, ribSpacing: 5, hasButton: false, hasWindowPort: false, metalTint: '#404040' },
-  { id: 'ahsoka', label: 'Ahsoka (Fulcrum)', pommelW: 24, gripW: 90, shroudW: 28, emitterW: 42, hiltH: 24, shroudInset: 5, emitterFlare: 5, ribSpacing: 4, hasButton: true, hasWindowPort: false, metalTint: '#e0e0f0' },
-  { id: 'cal', label: 'Cal Kestis', pommelW: 20, gripW: 115, shroudW: 18, emitterW: 32, hiltH: 26, shroudInset: 3, emitterFlare: 3, ribSpacing: 6, hasButton: true, hasWindowPort: true, metalTint: '#c0a070' },
-  // Modular SVG assemblies — routed through HiltRenderer overlay instead of canvas primitives.
-  // Primitive values kept for the canvas-path fallback so the hilt toolbar geometry remains coherent
-  // if the SVG overlay ever misses (defensive — shouldn't happen in practice).
-  { id: 'graflex-svg', label: 'Graflex ✦', pommelW: 18, gripW: 120, shroudW: 16, emitterW: 30, hiltH: 26, shroudInset: 2, emitterFlare: 2, ribSpacing: 4, hasButton: true, hasWindowPort: true, metalTint: '' },
-  { id: 'mpp-svg', label: 'MPP ✦', pommelW: 16, gripW: 120, shroudW: 12, emitterW: 32, hiltH: 24, shroudInset: 2, emitterFlare: 2, ribSpacing: 4, hasButton: true, hasWindowPort: false, metalTint: '' },
-  { id: 'negotiator-svg', label: 'Negotiator ✦', pommelW: 20, gripW: 110, shroudW: 20, emitterW: 32, hiltH: 26, shroudInset: 3, emitterFlare: 3, ribSpacing: 5, hasButton: true, hasWindowPort: false, metalTint: '' },
-  { id: 'count-svg', label: 'Count ✦', pommelW: 24, gripW: 110, shroudW: 18, emitterW: 30, hiltH: 28, shroudInset: 3, emitterFlare: 3, ribSpacing: 6, hasButton: true, hasWindowPort: false, metalTint: '' },
-  { id: 'shoto-sage-svg', label: 'Shoto (Sage) ✦', pommelW: 12, gripW: 70, shroudW: 10, emitterW: 22, hiltH: 20, shroudInset: 2, emitterFlare: 1, ribSpacing: 5, hasButton: false, hasWindowPort: false, metalTint: '' },
-  { id: 'ren-vent-svg', label: 'Vented Crossguard ✦', pommelW: 14, gripW: 100, shroudW: 20, emitterW: 40, hiltH: 26, shroudInset: 3, emitterFlare: 6, ribSpacing: 5, hasButton: false, hasWindowPort: false, metalTint: '' },
-  { id: 'zabrak-staff-svg', label: 'Staff ✦', pommelW: 0, gripW: 180, shroudW: 0, emitterW: 24, hiltH: 22, shroudInset: 0, emitterFlare: 1, ribSpacing: 8, hasButton: false, hasWindowPort: false, metalTint: '' },
-  { id: 'fulcrum-pair-svg', label: 'Fulcrum ✦', pommelW: 18, gripW: 90, shroudW: 14, emitterW: 22, hiltH: 22, shroudInset: 3, emitterFlare: 2, ribSpacing: 5, hasButton: true, hasWindowPort: false, metalTint: '' },
-];
-
-/** Hilt style ids whose rendering is delegated to the modular SVG HiltRenderer overlay */
-const SVG_HILT_STYLE_TO_ASSEMBLY: Record<string, string> = {
-  'graflex-svg': 'graflex',
-  'mpp-svg': 'mpp',
-  'negotiator-svg': 'negotiator',
-  'count-svg': 'count',
-  'shoto-sage-svg': 'shoto-sage',
-  'ren-vent-svg': 'ren-vent',
-  'zabrak-staff-svg': 'zabrak-staff',
-  'fulcrum-pair-svg': 'fulcrum-pair',
-};
-
-// ─── Diffusion tube types ───
-
-interface DiffusionType {
-  id: string;
-  label: string;
-  description: string;
-  blurKernel: number;       // pixel blur applied to LED array (0 = none)
-  brightnessMultiplier: number; // 1.0 = full brightness
-  hotspotVisibility: number;    // 0 = invisible, 1 = fully visible LED dots
-}
-
-const DIFFUSION_TYPES: DiffusionType[] = [
-  { id: 'trans-white', label: 'Trans-White (No Diffusion)', description: 'Bright, LED hotspots visible', blurKernel: 0, brightnessMultiplier: 1.0, hotspotVisibility: 0.8 },
-  { id: 'light', label: 'Light Diffusion', description: 'Slight smoothing, LEDs faintly visible', blurKernel: 1.5, brightnessMultiplier: 0.95, hotspotVisibility: 0.3 },
-  { id: 'medium', label: 'Medium Diffusion', description: 'Smooth blending, no visible LEDs', blurKernel: 3.5, brightnessMultiplier: 0.85, hotspotVisibility: 0 },
-  { id: 'heavy', label: 'Heavy Diffusion', description: 'Very smooth, dimmest, most cinematic', blurKernel: 6.0, brightnessMultiplier: 0.75, hotspotVisibility: 0 },
-];
-
-// ─── Blade diameter options ───
-
-const BLADE_DIAMETERS = [
-  { label: '3/4" (Thin)', inches: 0.75, coreScale: 0.75 },
-  { label: '7/8" (Standard)', inches: 0.875, coreScale: 1.0 },
-  { label: '1" (Heavy/Dueling)', inches: 1.0, coreScale: 1.15 },
-];
+// Names and numbers come from `lib/bladeLengths.ts`, as everywhere else.
 
 // ─── In-hilt LED types (no per-pixel control) ───
 
@@ -267,14 +136,10 @@ const IN_HILT_LED_TYPES: InHiltLEDType[] = [
   { id: 'penta-cree', label: 'Penta-Star', description: '5 high-power LEDs', ledCount: 5, brightnessMultiplier: 1.0 },
 ];
 
-// ─── Per-color glow profiles + utility helpers ───
-//
-// Lifted into `apps/web/lib/blade/*` as part of the Item K module
-// extraction (CLAUDE.md v0.14.0 entry, "Still open"). Local aliases
-// preserve the historical names so the per-frame loops below read
-// the same as before.
+// ─── Utility helpers ───
 
-const getGlowProfile = getGlowProfileWorkbench;
+/** One strip in a medium-diffusion tube: the light the looks are tuned for. */
+const REFERENCE_BRIGHTNESS = 0.85 * 0.7;
 
 function rgbStr(r: number, g: number, b: number, a: number = 1): string {
   return `rgba(${r | 0},${g | 0},${b | 0},${a})`;
@@ -285,60 +150,7 @@ const clamp = sharedClamp;
 // Linear lerp from `channel` toward 255 by `t` ∈ [0,1]. Used by the
 // Angle View cross-section's hand-tuned core gradient (constants 0.5/0.6
 // are visual choices for that uniform tube-end view, not data-driven).
-// The blade-body path uses `ledCoreWhiteAmount` instead. The shared
-// helper does not clamp; the workbench's pre-extraction implementation
-// did, but every existing call site supplies inputs whose result is
-// already in [0, 255], so the clamp was dead-defensive code.
 const lerpToWhite = sharedLerpToWhite;
-
-// Per-LED data-driven white-core amount (workbench variant —
-// smoothstep + 1.25× exposure boost). The headless GIF / share-card
-// pipeline uses a luma-based formula that pre-dates the v0.14.0
-// rebalance — see `lib/blade/colorMath.ts` for both.
-const ledCoreWhiteAmount = ledCoreWhiteAmountWorkbench;
-
-// Capsule-shape blade rasterizer.
-//
-// Lifted into `apps/web/lib/blade/rasterizer.ts` as part of the Item K
-// module extraction (CLAUDE.md v0.14.0 entry, "Still open"). The
-// shared `rasterizeCapsule` accepts a pluggable `ledCoreWhiteAmount`
-// callback so the workbench (smoothstep + 1.25× boost variant) and
-// the headless pipeline (luma-based variant) can share one rasterizer.
-//
-// This thin local wrapper preserves the historical
-// `rasterizeCapsuleToOffscreen` name + signature so the per-frame loop
-// below reads identically to the v0.14.0 implementation. Same rationale
-// as the colorMath aliases above.
-function rasterizeCapsuleToOffscreen(
-  offCtx: CanvasRenderingContext2D,
-  leds: LedBufferLike,
-  bladeStartPx: number,
-  bladeLenPx: number,
-  bladeYPx: number,
-  coreH: number,
-  effectiveBri: number,
-  shimmer: number,
-  coreWhiteout: number,
-  cw: number,
-  ch: number,
-  hiltTuck: number = 0,
-): void {
-  rasterizeCapsule(
-    offCtx,
-    leds,
-    bladeStartPx,
-    bladeLenPx,
-    bladeYPx,
-    coreH,
-    effectiveBri,
-    shimmer,
-    coreWhiteout,
-    cw,
-    ch,
-    hiltTuck,
-    ledCoreWhiteAmount,
-  );
-}
 
 const saturateRGB = sharedSaturateRGB;
 
@@ -354,40 +166,13 @@ const VIEW_MODE_LABELS: Record<string, string> = {
 export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = false, renderMode = 'photorealistic', compact = false, panelMode = false }: BladeCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  // SHARP offscreen — the rasterizer writes the capsule here. Used as
-  // the visible body source (clipped to right of hilt). NO diffusion
-  // blur is applied — the body stays crisp so it reads as a clearly
-  // defined blade silhouette ending exactly at bladeStartPx + bladeLenPx.
+  // Scratch canvas for the Angle View.
   const offscreenRef = useRef<HTMLCanvasElement | null>(null);
-  // SOFT offscreen — sharp offscreen copied here with the diffusion
-  // blur filter applied (when diffusion.blurKernel > 0). Used as the
-  // bloom-mip source so the halo stays diffuse. Splitting "sharp body
-  // source" from "soft bloom source" lets us crank diffusion without
-  // softening the body silhouette (which would shorten the visible
-  // blade past the configured length and dilute the white-hot core).
-  const softOffscreenRef = useRef<HTMLCanvasElement | null>(null);
+  const bladeLightRef = useRef<BladeLight | null>(null);
 
-  // Phase 2 bloom: 3-mip downsampled bright-pass chain. Lazily
-  // allocated + reused across frames (HMR-safe since they're
-  // component-scoped refs, not module-level). Sized per frame to
-  // 1/2, 1/4, 1/8 of the main canvas device-pixel dims.
-  const bloomMipsRef = useRef<{
-    mip0: HTMLCanvasElement;
-    mip1: HTMLCanvasElement;
-    mip2: HTMLCanvasElement;
-  } | null>(null);
-
-  // Phase 3 motion blur: persistent ghost buffer matching mip0 dims
-  // that each frame composites the current bloom mip 0 at a swing-
-  // speed-driven alpha, then blits back to main. Gives the blade a
-  // "trailing streak" during fast swings. Gated on !reducedMotion.
+  // The halo of recent frames added up: the streak behind a fast swing.
   const motionGhostRef = useRef<HTMLCanvasElement | null>(null);
 
-  // Phase 4 ambient coupling: last-computed average bloom-mip-2
-  // luma, 0–1. Set each frame by drawBladePhotorealistic; read by
-  // the floor wash + hilt illumination + ambient tint passes so
-  // those scale proportionally to blade brightness.
-  const avgBloomLumRef = useRef<number>(0);
   const fpsFrames = useRef<number[]>([]);
   const sizeRef = useRef({ w: DESIGN_W, h: DESIGN_H, dpr: 1 });
 
@@ -414,16 +199,15 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
   // Compact strip mode: shorter design space with blade near top
   const layoutRef = useRef({
     designH: compact ? 240 : DESIGN_H,
-    bladeY: compact ? 60 : BLADE_Y,
-    stripY: compact ? 130 : STRIP_Y,
-    graphTopY: compact ? 148 : GRAPH_TOP_Y,
-    graphBotY: compact ? 230 : GRAPH_BOT_Y,
+    bladeY: compact ? 120 : BLADE_Y,
+    stripY: STRIP_Y,
+    graphTopY: GRAPH_TOP_Y,
+    graphBotY: GRAPH_BOT_Y,
   });
 
   const config = useBladeStore((s) => s.config);
   const topology = useBladeStore((s) => s.topology);
   const updateConfig = useBladeStore((s) => s.updateConfig);
-  const setTopology = useBladeStore((s) => s.setTopology);
   const viewMode = useUIStore((s) => s.viewMode);
   const brightness = useUIStore((s) => s.brightness);
   const canvasTheme = useUIStore((s) => s.canvasTheme);
@@ -432,6 +216,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
   const showHilt = useUIStore((s) => s.showHilt);
   const reducedMotion = useAccessibilityStore((s) => s.reducedMotion);
   const reduceBloom = useAccessibilityStore((s) => s.reduceBloom);
+  const look = useBladeLookStore((s) => s.look);
   const isPaused = useUIStore((s) => s.isPaused);
 
   // Mouse-driven swing simulation — horizontal velocity → swing speed,
@@ -446,7 +231,6 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
 
   // Strip type from store (persisted via BladeConfig)
   const stripType = config.stripType ?? 'single';
-  const setStripType = useCallback((v: string) => updateConfig({ stripType: v as BladeConfig['stripType'] }), [updateConfig]);
   // Blade length in inches — derived from `inferBladeInches` so it
   // shares the exact same piecewise ladder as `computeBladeRenderMetrics`
   // (which PixelStripPanel + VisualizationStack use). This prevents
@@ -456,10 +240,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
   // v0.14.0 Phase 1.5: showGrid lifted to uiStore so the BLADE PREVIEW
   // toolbar in CanvasLayout can toggle it alongside Pause/Hilt.
   const showGrid = useUIStore((s) => s.showGrid);
-  const toggleShowGrid = useUIStore((s) => s.toggleShowGrid);
-  const [hiltStyle, setHiltStyle] = useState<string>('minimal');
-  const [diffusionType, setDiffusionType] = useState<string>('medium');
-  const [bladeDiameter, setBladeDiameter] = useState<number>(0.875);
+  const { hilt: hiltStyle, tube: diffusionType, width: bladeDiameter } = usePreviewSaberStore();
 
   // ─── Render-layer debug capture (?debug=layers) ───
   // Lazy initializer reads the URL once on first client render — avoids
@@ -627,10 +408,6 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
         offscreenRef.current.width = w * dpr;
         offscreenRef.current.height = h * dpr;
       }
-      if (softOffscreenRef.current) {
-        softOffscreenRef.current.width = w * dpr;
-        softOffscreenRef.current.height = h * dpr;
-      }
     };
 
     // RAF-coalesce: during rapid ResizeHandle drags the observer fires at
@@ -713,18 +490,6 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       offscreenRef.current = c;
     }
     return offscreenRef.current;
-  }, []);
-
-  // ─── Soft offscreen canvas (lazy, matches main size) — bloom-source ───
-  const getSoftOffscreen = useCallback((): HTMLCanvasElement => {
-    const { w, h, dpr } = sizeRef.current;
-    if (!softOffscreenRef.current) {
-      const c = document.createElement('canvas');
-      c.width = w * dpr;
-      c.height = h * dpr;
-      softOffscreenRef.current = c;
-    }
-    return softOffscreenRef.current;
   }, []);
 
   // ─── Scale factors: maps design-space → actual canvas pixels ───
@@ -1041,8 +806,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
     const bladeLenPx = scaledBladeLenDS * scale;
     const bladeStartPx = getBladeStartPx();
     const bladeYPx = getBladeCenterY();
-    const baseCoreH = BLADE_CORE_H * scale * diameterConfig.coreScale * stripCoreScale;
-    const coreH = baseCoreH;
+    const coreH = BLADE_CORE_H * scale * diameterConfig.coreScale * stripCoreScale;
 
     const visibleLen = bladeLenPx * extendProgress;
 
@@ -1086,58 +850,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
     }
     if (activeCount > 0) { avgR /= activeCount; avgG /= activeCount; avgB /= activeCount; }
 
-    // Get glow profile based on average color
-    const glow = getGlowProfile(avgR, avgG, avgB);
-
-    // ── Boost saturation before bloom to prevent washout ──
-    const [satR, satG, satB] = saturateRGB(avgR, avgG, avgB, 0.25 * glow.colorSaturation);
-
-    // ── Draw LEDs onto offscreen buffer ──
-    const offscreen = getOffscreen();
-    const offCtx = offscreen.getContext('2d')!;
-    offCtx.clearRect(0, 0, cw, ch);
-
-    // ── Capsule rasterizer: single source of truth for the blade ──
-    // One per-pixel walker fills a capsule shape (rectangle + rounded
-    // ends) covering the FULL blade extent. Each pixel samples its
-    // LED color along the axis and gets Gaussian-α + data-driven
-    // white-core treatment from its radial offset. Replaces the
-    // v0.14.x stack of (per-LED rectangles) + (separate radial tip
-    // cap) + (parallel in-hilt branch). Capsule shape is fixed at the
-    // full configured blade length — retraction is rendered via the
-    // engine's per-LED brightness, not via geometry truncation, so the
-    // tube shape stays put while the lit portion shrinks.
-    // hiltTuck = coreH (= 2× radius) extends the capsule's left cap fully
-    // behind the hilt's right edge with margin. The cap is invisible on
-    // the visible canvas (hilt is drawn over Pass 12 below) but the bloom
-    // mips still sample it so the halo glows naturally into the hilt area.
-    const hiltTuck = coreH;
-    rasterizeCapsuleToOffscreen(
-      offCtx, leds,
-      bladeStartPx, bladeLenPx, bladeYPx, coreH,
-      effectiveBri, shimmer, glow.coreWhiteout,
-      cw, ch,
-      hiltTuck,
-    );
-    captureBufferAsLayer(offscreen, '01. Offscreen — capsule rasterizer', `Per-pixel capsule rasterized over the full blade extent. Each pixel samples its LED color (via axial position), applies Gaussian-α from radial offset, and lerps toward white-shifted plateau in the inner 16% of radius. Replaces the body+cap stack from earlier passes. Bloom mips sample THIS, AND it composites to the visible canvas as the body — one source of truth.`, cw, ch);
-
-    // ── Build SOFT offscreen as bloom-mip source ──
-    // Sharp offscreen (Pass 01) → soft offscreen via diffusion blur. The
-    // sharp offscreen stays untouched so the visible body composite below
-    // (Pass 12) reads a crisp blade silhouette ending exactly at tipX.
-    // The soft offscreen feeds the bloom mips below so the halo stays
-    // diffuse. When blurKernel = 0 (no diffusion), the soft buffer is
-    // just a copy of the sharp one — bloom still works correctly.
-    const softOffscreen = getSoftOffscreen();
-    const softCtx = softOffscreen.getContext('2d')!;
-    softCtx.clearRect(0, 0, cw, ch);
-    softCtx.save();
-    if (diffusion.blurKernel > 0) {
-      softCtx.filter = `blur(${diffusion.blurKernel * scale}px)`;
-    }
-    softCtx.drawImage(offscreen, 0, 0);
-    softCtx.restore();
-    captureBufferAsLayer(softOffscreen, '03. Soft offscreen — diffusion blur', `Sharp offscreen (Pass 01) copied into a separate soft buffer with the diffusion blur filter applied (kernel ${diffusion.blurKernel}px × scale). Bloom mips below sample from THIS soft copy, so the halo stays diffuse without softening the visible body. The sharp offscreen is preserved for the body composite (Pass 12).`, cw, ch);
+    const [satR, satG, satB] = saturateRGB(avgR, avgG, avgB, 0.25);
 
     // ── Draw hilt BEFORE bloom so glow overlaps it naturally ──
     // Gate bore glow on a meaningful extension threshold (5%) so the
@@ -1152,160 +865,51 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
     drawHilt(ctx, bladeColor, scale);
     captureDeltaAsLayer(ctx, '04. Hilt', 'Procedural metallic hilt drawn on the visible canvas (pommel, grip ribs, shroud, emitter). Drawn BEFORE the bloom so the halo can spill onto its metallic surface (additive `lighter` blend). The capsule body composite below is clipped to the right of the hilt edge so the body itself doesn\'t paint over the hilt.', cw, ch);
 
-    // ══════════════════════════════════════════════════
-    // ── PHASE 2 BLOOM PIPELINE ──
-    // Bright-pass (contrast+brightness threshold) → downsample to
-    // 3 mip levels (1/2, 1/4, 1/8) → blur each mip at its own
-    // resolution → composite all three back additively. Each blur
-    // kernel is small-pixel in its small buffer but gives a wide
-    // effective halo once upscaled, so the widest mip produces a
-    // smooth full-blade glow instead of the stacked-pass seam
-    // ridges the old 14-pass loop suffered from.
-    //
-    // Cost is ~1/8 the old loop's fragment work at DPR 2:
-    // 3 draws at downsampled sizes vs 14+ at full canvas res.
-    // ══════════════════════════════════════════════════
-
-    // bloomRadius is consumed inside `buildBloomMipDefs` below; kept
-    // out of the local scope after Item K extraction so the workbench
-    // and headless pipelines share one source of mip-blur math.
-    const bi = glow.bloomIntensity;
-
-    const bloomActive = activeCount > 0 && bi > 0;
-    if (bloomActive) {
-      // Lazy allocate mip chain. Canvases are resized in place each
-      // frame to match the 1/2, 1/4, 1/8 dims of the main canvas. The
-      // workbench keeps these around across frames; the headless
-      // pipeline allocates fresh per call. Both share `populateBloomMip`
-      // + `compositeBloomMips` from `lib/blade/bloom.ts`.
-      if (!bloomMipsRef.current) {
-        bloomMipsRef.current = {
-          mip0: document.createElement('canvas'),
-          mip1: document.createElement('canvas'),
-          mip2: document.createElement('canvas'),
-        };
-      }
-      const mips = bloomMipsRef.current;
-      const mipCanvases: HTMLCanvasElement[] = [mips.mip0, mips.mip1, mips.mip2];
-      // Single source of truth for mip dims + blur + alpha — shared
-      // with the headless pipeline so the visual envelope can never
-      // drift between editor + GIF / share-card output.
-      const mipDefs = buildBloomMipDefs(cw, ch, glow);
-
-      // Populate each mip: single drawImage with a chained CSS filter
-      // (bright-pass threshold + blur) does the work in one GPU pass.
-      // Bloom samples the SOFT offscreen (diffusion-blurred copy of
-      // the sharp capsule) so the halo stays diffuse without softening
-      // the visible body.
-      for (let i = 0; i < mipCanvases.length; i++) {
-        populateBloomMip(mipCanvases[i], softOffscreen, cw, ch, mipDefs[i]);
-      }
-
-      captureBufferAsLayer(mipCanvases[0], '05. Bloom mip 0 — raw (1/2 res)', `Bright-pass + ${mipDefs[0].blurPx.toFixed(1)}px blur in 1/2 res buffer. The TIGHTEST near-core glow source. Composited at α ${mipDefs[0].alpha}.`, cw, ch);
-      captureBufferAsLayer(mipCanvases[1], '06. Bloom mip 1 — raw (1/4 res)', `Bright-pass + ${mipDefs[1].blurPx.toFixed(1)}px blur in 1/4 res buffer. The MID body-wide halo source. Composited at α ${mipDefs[1].alpha}.`, cw, ch);
-      captureBufferAsLayer(mipCanvases[2], '07. Bloom mip 2 — raw (1/8 res)', `Bright-pass + ${mipDefs[2].blurPx.toFixed(1)}px blur in 1/8 res buffer. The WIDEST ambient wash source — also sampled below for avgBloomLum (drives floor wash, hilt wash, vignette opacity). Composited at α ${mipDefs[2].alpha}.`, cw, ch);
-
-      // Composite the three mips back onto the main canvas additively.
-      // Upscaled drawImage with bilinear smoothing + `lighter` gives
-      // a soft continuous halo that wraps the entire blade without
-      // visible ridges. shimmer adds the per-frame micro-variation
-      // the old pipeline relied on for "alive" look.
-      //
-      // Phase 3: reduceBloom (a11y) scales the mip alpha to 40% of
-      // the authored value so photosensitive users get a dimmer halo
-      // while still seeing the blade is lit. Does NOT disable bloom
-      // entirely — the halo is intrinsic to the "lightsaber" identity.
-      const bloomAlphaScale = reduceBloom ? 0.4 : 1;
-      compositeBloomMips(
-        ctx,
-        mipCanvases,
-        mipDefs,
-        cw,
-        ch,
-        bi,
-        shimmer,
-        bloomAlphaScale,
-        'lighter',
-        captureCollectorRef.current
-          ? (mIdx, def, appliedAlpha) => {
-              captureDeltaAsLayer(
-                ctx,
-                `${8 + mIdx}. Bloom mip ${mIdx} — composited (lighter blend, α=${appliedAlpha.toFixed(3)})`,
-                `Mip ${mIdx} (${def.w}×${def.h}) upscaled to canvas size and composited additively. Stacks on top of the previous bloom contribution.`,
-                cw,
-                ch,
-              );
-            }
-          : undefined,
-      );
-
-      // Phase 3 motion blur: persistent ghost buffer at mip 0 dims
-      // composites current mip 0 each frame with `(1 - swing * 0.3)`
-      // persistence. Module extracted to `lib/blade/motionGhost.ts` —
-      // see header there for the full lifecycle + composite math. The
-      // ref-managed persistent canvas stays here because it's React
-      // state; everything pixel-touching is in the module.
-      if (!reducedMotion) {
-        const swing = Math.max(0, Math.min(1, useBladeStore.getState().motionSim.swing / 100));
-        if (swing > MOTION_GHOST_SWING_THRESHOLD) {
-          const ghost = motionGhostRef.current ?? document.createElement('canvas');
-          if (!motionGhostRef.current) motionGhostRef.current = ghost;
-          const def0 = mipDefs[0];
-          const mip0Canvas = mipCanvases[0];
-          applyMotionGhost(ctx, {
-            swing,
-            mip0Canvas,
-            mip0Def: { w: def0.w, h: def0.h },
-            bloomAlphaScale,
-            cw,
-            ch,
-            ghost,
-          });
-          captureBufferAsLayer(ghost, '11a. Motion ghost — raw buffer', `Persistent mip-0-sized ghost buffer integrating mip 0 across frames with (1 - swing × 0.3) persistence. Current swing: ${(swing * 100).toFixed(1)}%. Empty when swing < 2%.`, cw, ch);
-          captureDeltaAsLayer(ctx, '11b. Motion ghost — composited trail', `Ghost buffer composited additively at α=${motionGhostCompositeAlpha(swing, bloomAlphaScale).toFixed(3)}. The blade trail you see at high swing speeds.`, cw, ch);
-        } else {
-          // Below the swing threshold — clear the ghost so the next
-          // swing starts from a clean buffer, not stale last-swing
-          // residual.
-          clearGhost(motionGhostRef.current);
-        }
-      }
+    // ── The blade itself: halo and tube, from the shared light model ──
+    // Strips and diffusion change how much light there is, so they scale it
+    // in linear light; one strip in a medium tube is the reference.
+    const lightGain = (diffusion.brightnessMultiplier * Math.min(stripBrightness, 2.0)) / REFERENCE_BRIGHTNESS;
+    const bloomAlphaScale = reduceBloom ? 0.4 : 1;
+    const light = bladeLightRef.current ?? (bladeLightRef.current = new BladeLight());
+    const drawn = light.draw(ctx, leds, {
+      look,
+      startX: bladeStartPx,
+      length: bladeLenPx,
+      centerY: bladeYPx,
+      radius: coreH * TUBE_RADIUS,
+      width: cw,
+      height: ch,
+      brightness: bri * lightGain ** (1 / 2.2) * shimmer,
+      diffusion: diffusion.blurKernel / 6,
+      haloScale: bloomAlphaScale,
+    });
+    if (drawn) {
+      captureBufferAsLayer(drawn.halo as HTMLCanvasElement, '05. Halo', 'The light around the blade, computed at low resolution from the LED colors and scaled up.', cw, ch);
+      captureBufferAsLayer(drawn.tube as HTMLCanvasElement, '06. Tube', 'The lit tube: LED colors spread along the blade by the diffusion, brightest along the middle.', cw, ch);
+      captureDeltaAsLayer(ctx, '07. Halo and tube on the canvas', 'Both parts drawn over the hilt and background.', cw, ch);
     }
 
-    // Pass 12: Composite the offscreen capsule onto the visible canvas as
-    // the blade body. The offscreen IS the body now — same shape that
-    // fed the bloom mips above. Drawn AFTER the bloom so the body's α-1.0
-    // plateau reads crisply over the soft additive halo. Replaces the
-    // v0.14.x per-LED redraw + separate tip cap (which had to be matched
-    // to the body's vertical Gaussian, and which never could quite agree
-    // with the offscreen + bloom mips because they were separate paths).
-    // Pass 12 body composite — ADDITIVE (`lighter`) blend.
-    //
-    // The body adds its brightness to the bloom underneath rather than
-    // replacing it. This is the physically-correct compositing model for
-    // emissive surfaces: real light from emitters adds to the ambient
-    // halo, it doesn't occlude it. With the prior normal-blend the body's
-    // α=1.0 plateau (inner 60% of radius) completely hid the bloom
-    // there, creating a visible "body sitting on top of halo" seam where
-    // the α-decay zone meets the surrounding bloom. Additive blend
-    // eliminates that seam — the body's white-hot center stays white
-    // (already at 255, can't go higher), the colored mid-region pops
-    // slightly more vividly, and the edge transition into halo is
-    // continuous because both pieces are summing rather than masking.
-    //
-    // Clipped to x ≥ bladeStartPx so the body doesn't add brightness on
-    // top of the hilt's metallic surface (the bloom already does that
-    // additively for the hilt-glow effect; doubling it via the body
-    // would over-bright the hilt edge). The capsule's leftward-extended
-    // cap region (in the hilt-tuck zone) is invisible thanks to the clip.
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(bladeStartPx, 0, cw - bladeStartPx, ch);
-    ctx.clip();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.drawImage(offscreen, 0, 0);
-    ctx.restore();
-    captureDeltaAsLayer(ctx, '12. Capsule body composited (additive) from offscreen', `The offscreen capsule (Pass 01) added on top of the bloom via 'lighter' blend, clipped to x ≥ bladeStartPx so it doesn't paint over the hilt. Body brightness ADDS to bloom rather than replacing it — natural HDR-style compositing, no visible seam between body silhouette and surrounding halo. Bloom mips above already sampled the full extended capsule, so halo on the hilt is preserved by the bloom's own additive composite (Passes 08/09/10).`, cw, ch);
+    // Swinging leaves a short trail of the halo behind.
+    if (drawn && !reducedMotion) {
+      const swing = Math.max(0, Math.min(1, useBladeStore.getState().motionSim.swing / 100));
+      if (swing > MOTION_GHOST_SWING_THRESHOLD) {
+        const ghost = motionGhostRef.current ?? document.createElement('canvas');
+        if (!motionGhostRef.current) motionGhostRef.current = ghost;
+        applyMotionGhost(ctx, {
+          swing,
+          mip0Canvas: drawn.halo,
+          mip0Def: { w: drawn.halo.width, h: drawn.halo.height },
+          bloomAlphaScale,
+          cw,
+          ch,
+          ghost,
+        });
+        captureBufferAsLayer(ghost, '11a. Motion ghost, raw buffer', `The halo added up over recent frames. Swing: ${(swing * 100).toFixed(1)}%.`, cw, ch);
+        captureDeltaAsLayer(ctx, '11b. Motion ghost, composited trail', `Trail drawn at α=${motionGhostCompositeAlpha(swing, bloomAlphaScale).toFixed(3)}.`, cw, ch);
+      } else {
+        clearGhost(motionGhostRef.current);
+      }
+    }
 
     // ── Ignition flash burst ──
     // Module extracted to `lib/blade/ignitionFlash.ts` — see header
@@ -1315,20 +919,12 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       bladeStartPx,
       bladeYPx,
       scale,
-      bloomRadius: glow.bloomRadius,
+      bloomRadius: 1.3,
       bladeColor: { r: satR, g: satG, b: satB },
     });
     captureDeltaAsLayer(ctx, '17. Ignition flash burst', `Bright white radial centered at the emitter, decaying quickly via ignitionFlashRef (current value: ${ignitionFlashRef.current.toFixed(3)}). Empty unless mid-ignition.`, cw, ch);
 
-    // ── Phase 4: ambient wash driven by mip 2 buffer luma ──
-    // Module extracted to `lib/blade/ambientLumaCoupling.ts` — the
-    // mip-2 green-channel sample + the α formulas live there. The
-    // ref publish-step stays here because it's React state read by
-    // the dormant Layer 18 / 20 paths in case they ever re-enable.
-    const avgBloomLum = bloomActive && bloomMipsRef.current
-      ? sampleMip2Luma(bloomMipsRef.current.mip2)
-      : 0;
-    avgBloomLumRef.current = avgBloomLum;
+    const avgBloomLum = drawn?.ambient ?? 0;
 
     // Layer 18 (Floor + ceiling wash) removed in v0.14.x pipeline cleanup.
     // The wash was a vertical gradient above + below the blade body that
@@ -1354,7 +950,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
     // directional wash. Keeps `bladeColor` available for any future
     // hilt-coupled effect without a stale `unused-var` warning.
     void bladeColor;
-  }, [brightness, drawHilt, getOffscreen, getSoftOffscreen, getScale, getBladeStartPx, getBladeCenterY, stripType, diffusionType, bladeDiameter, bladeLength, theme, reduceBloom, reducedMotion, captureBufferAsLayer, captureDeltaAsLayer]);
+  }, [brightness, drawHilt, getScale, getBladeStartPx, getBladeCenterY, stripType, diffusionType, bladeDiameter, bladeLength, look, reduceBloom, reducedMotion, captureBufferAsLayer, captureDeltaAsLayer]);
 
   // ─── Pixel Visualizer Mode ───
   // Shows individual LED pixels as distinct segments for debugging/tuning
@@ -2436,7 +2032,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
 
       // Draw blade + background in rotated space
       drawBackground(ctx);
-      captureDeltaAsLayer(ctx, '00. Background — theme fill + grid + rulers', 'Theme background color + (optional) measurement grid + edge rulers. The starting canvas before any blade pixels are drawn.', cw, ch);
+      captureDeltaAsLayer(ctx, '00. Background: theme fill + grid + rulers', 'Theme background color + (optional) measurement grid + edge rulers. The starting canvas before any blade pixels are drawn.', cw, ch);
       drawBladeView(ctx, engine);
 
       // Restore rotation and original dimensions
@@ -2500,7 +2096,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       // Blade runs left→right in this branch (hilt at design-space
       // BLADE_START, tip at BLADE_START+BLADE_LEN*bladeLength scale).
       // Vertical centre is `layoutRef.current.bladeY`, which already
-      // accounts for compact mode (60 vs 300). getScale() returns the
+      // accounts for compact mode (120 vs 300). getScale() returns the
       // DPR-adjusted design→screen scale. We compute screen-space
       // coordinates and stash them so pointerToBladePosition (which is
       // mode-agnostic) can project clicks onto the hilt→tip line.
@@ -2524,7 +2120,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       }
 
       drawBackground(ctx);
-      captureDeltaAsLayer(ctx, '00. Background — theme fill + grid + rulers', 'Theme background color + (optional) measurement grid + edge rulers. The starting canvas before any blade pixels are drawn.', cw, ch);
+      captureDeltaAsLayer(ctx, '00. Background: theme fill + grid + rulers', 'Theme background color + (optional) measurement grid + edge rulers. The starting canvas before any blade pixels are drawn.', cw, ch);
 
       switch (viewMode) {
         case 'blade': drawBladeView(ctx, engine); break;
@@ -2534,7 +2130,8 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       }
 
 
-      if (viewMode === 'blade' && !panelMode && !mobileFullscreen && analyzeMode) {
+      // Phone and tablet show the strip and graphs under the canvas instead.
+      if (viewMode === 'blade' && !panelMode && !mobileFullscreen && !compact && analyzeMode) {
         drawInlineStrip(ctx, engine);
         drawRGBGraph(ctx, engine);
       }
@@ -2642,136 +2239,8 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
     hoverPosRef.current = null;
   }, []);
 
-  // ─── Blade length change handler ───
-  const handleBladeLengthChange = useCallback((inches: number) => {
-    setBladeLength(inches);
-    const preset = BLADE_LENGTHS.find(b => b.inches === inches);
-    if (preset) {
-      updateConfig({ ledCount: preset.ledCount });
-    }
-  }, [updateConfig]);
-
-  // ─── Topology change handler ───
-  const handleTopologyChange = useCallback((topoId: string) => {
-    const topo = TOPOLOGY_PRESETS[topoId];
-    if (topo) {
-      setTopology(topo);
-      // Update LED count to match topology
-      updateConfig({ ledCount: topo.totalLEDs });
-    }
-  }, [setTopology, updateConfig]);
-
-  // ─── Config bar content (reusable for both layouts) ───
-  const configBar = (
-    <div className="flex flex-wrap items-center gap-2 desktop:gap-3 px-2 py-1.5 bg-bg-secondary/50 rounded-md border border-border-subtle text-ui-sm shrink-0">
-      {/* Topology */}
-      <label className="flex items-center gap-1">
-        <span className="text-text-muted">Type</span>
-        <select
-          value={topology.presetId}
-          onChange={(e) => handleTopologyChange(e.target.value)}
-          className="touch-target bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
-        >
-          {TOPOLOGY_OPTIONS.map((t) => (
-            <option key={t.id} value={t.id}>{t.label}</option>
-          ))}
-        </select>
-      </label>
-
-      {/* Hilt Style */}
-      <label className="flex items-center gap-1">
-        <span className="text-text-muted">Hilt</span>
-        <select
-          value={hiltStyle}
-          onChange={(e) => setHiltStyle(e.target.value)}
-          className="touch-target bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
-        >
-          {HILT_STYLES.map((h) => (
-            <option key={h.id} value={h.id}>{h.label}</option>
-          ))}
-        </select>
-      </label>
-
-      {/* Strip Type */}
-      <label className="flex items-center gap-1">
-        <span className="text-text-muted">Strip</span>
-        <select
-          value={stripType}
-          onChange={(e) => setStripType(e.target.value)}
-          className="touch-target bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
-        >
-          {STRIP_TYPES.map((s) => (
-            <option key={s.id} value={s.id}>{s.label}</option>
-          ))}
-        </select>
-      </label>
-
-      {/* Blade Length */}
-      <label className="flex items-center gap-1">
-        <span className="text-text-muted">Blade</span>
-        <select
-          value={bladeLength}
-          onChange={(e) => handleBladeLengthChange(Number(e.target.value))}
-          className="touch-target bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
-        >
-          {BLADE_LENGTHS.map((b) => (
-            <option key={b.inches} value={b.inches}>{b.label}</option>
-          ))}
-        </select>
-      </label>
-
-      {/* Blade Diameter */}
-      <label className="flex items-center gap-1">
-        <span className="text-text-muted">Dia</span>
-        <select
-          value={bladeDiameter}
-          onChange={(e) => setBladeDiameter(Number(e.target.value))}
-          className="touch-target bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
-        >
-          {BLADE_DIAMETERS.map((d) => (
-            <option key={d.inches} value={d.inches}>{d.label}</option>
-          ))}
-        </select>
-      </label>
-
-      {/* Diffusion Type */}
-      <label className="flex items-center gap-1">
-        <span className="text-text-muted">Tube</span>
-        <select
-          value={diffusionType}
-          onChange={(e) => setDiffusionType(e.target.value)}
-          className="touch-target bg-bg-deep border border-border-subtle rounded px-1.5 py-0.5 text-text-secondary text-ui-sm focus:outline-none focus:border-accent"
-        >
-          {DIFFUSION_TYPES.map((d) => (
-            <option key={d.id} value={d.id}>{d.label}</option>
-          ))}
-        </select>
-      </label>
-
-      {/* LED Count + Grid toggle */}
-      <span className="text-text-muted">{config.ledCount} LEDs</span>
-      <button
-        onClick={toggleShowGrid}
-        className={`touch-target px-1.5 py-0.5 rounded border text-ui-sm transition-colors ${
-          showGrid
-            ? 'border-accent/40 text-accent bg-accent-dim/30'
-            : 'border-border-subtle text-text-muted hover:text-text-secondary'
-        }`}
-        role="switch"
-        aria-checked={showGrid}
-        aria-label="Toggle grid overlay"
-      >
-        Grid
-      </button>
-    </div>
-  );
-
   return (
     <div className="flex flex-col h-full w-full gap-1.5">
-      {/* ── Blade Config Bar (tablet only — desktop uses CanvasToolbar + BladeHardwarePanel;
-             phone uses the Design tab's BladeHardwarePanel to reduce crunch) ── */}
-      {!mobileFullscreen && <div className="hidden tablet:block desktop:hidden">{configBar}</div>}
-
       {/* ── Canvas Container ── */}
       {/*
         Phase 1.5c: drop the 200px minHeight when in panelMode (inside
@@ -2800,7 +2269,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
           ref={canvasRef}
           className="blade-canvas absolute inset-0 w-full h-full"
           role="img"
-          aria-label="Blade style preview visualizer"
+          aria-label="Preview of your blade"
           onPointerDown={handleCanvasPointerDown}
           onPointerMove={(e) => {
             handleCanvasPointerMove(e);
@@ -2815,12 +2284,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
             cursor: editMode ? 'crosshair' : undefined,
           }}
         />
-        {/*
-          Modular SVG hilt overlay (v0.11.2 Stage 1).
-          Right edge approximates BLADE_START / DESIGN_W = 274 / 1200 ≈ 22.8%.
-          Pan/zoom-aware alignment is a Stage 3 refinement — this Phase-1
-          placement validates the SVG pipeline end-to-end.
-        */}
+        {/* The hilts drawn in detail. They end where the blade starts, and shrink to fit. */}
         {SVG_HILT_STYLE_TO_ASSEMBLY[hiltStyle] && showHilt && (
           <div
             className="absolute pointer-events-none flex items-center"
@@ -2828,9 +2292,8 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
               left: 0,
               top: 0,
               bottom: 0,
-              width: '22.8%',
+              width: `${bladeStartFrac / 10}%`,
               justifyContent: 'flex-end',
-              paddingRight: '2px',
             }}
             aria-hidden="true"
           >
@@ -2838,6 +2301,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
               assemblyId={SVG_HILT_STYLE_TO_ASSEMBLY[hiltStyle]}
               orientation="horizontal"
               longAxisSize={180}
+              className="max-w-full h-auto"
             />
           </div>
         )}

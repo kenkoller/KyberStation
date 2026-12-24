@@ -1,0 +1,53 @@
+{
+  "baseColor": {
+    "b": 200,
+    "g": 232,
+    "r": 255
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 160,
+    "r": 80
+  },
+  "blendSecondaryStyle": "prism",
+  "clashColor": {
+    "b": 200,
+    "g": 120,
+    "r": 255
+  },
+  "facets": 6,
+  "gradientEnd": {
+    "b": 200,
+    "g": 232,
+    "r": 255
+  },
+  "ignition": "center",
+  "ignitionMs": 450,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 40,
+    "g": 120,
+    "r": 255
+  },
+  "modulation": {
+    "bindings": [
+      {
+        "amount": 1,
+        "bypassed": false,
+        "combinator": "add",
+        "expression": null,
+        "id": "split",
+        "label": "Twist splits the light",
+        "source": "twist",
+        "target": "blendSecondaryAmount"
+      }
+    ],
+    "version": 1
+  },
+  "name": "Split Light",
+  "retraction": "center",
+  "retractionMs": 500,
+  "rotationSpeed": 0,
+  "shimmer": 0,
+  "style": "gradient"
+}

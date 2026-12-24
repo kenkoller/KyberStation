@@ -1,14 +1,22 @@
 StylePtr<
   Layers<
-    Mix<
-      SwingSpeed<300>,
-      StyleFire<
+    AudioFlicker<
+      Rgb<255,120,0>,
+      Mix<
+        Int<16384>,
         Rgb<255,120,0>,
-        Rgb<255,100,0>,
-        0,
-        2
-      >,
-      Rgb<255,120,0>
+        White
+      >
+    >,
+    AlphaL<
+      Black,
+      Scale<
+        BrownNoiseF<
+          Int<12000>
+        >,
+        Int<0>,
+        Int<4915>
+      >
     >,
     BlastL<
       Rgb<255,150,30>

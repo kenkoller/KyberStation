@@ -2,6 +2,7 @@
 // Pattern matching to reverse-engineer BladeConfig from a parsed AST.
 
 import { NAMED_COLORS } from '../namedColors.js';
+import type { CurvePoints, Easing } from '../pace.js';
 import type { StyleNode } from '../types.js';
 import { ignitionFromAST, retractionFromAST } from '../transitionMap.js';
 
@@ -71,6 +72,12 @@ export interface ReconstructedConfig {
   retraction?: string;
   ignitionMs?: number;
   retractionMs?: number;
+  /** How they get going, when it isn't even; see pace.ts. */
+  ignitionEasing?: Easing;
+  retractionEasing?: Easing;
+  /** The curve of 'custom-curve'. */
+  ignitionCurve?: CurvePoints;
+  retractionCurve?: CurvePoints;
   /** Spatial lockup centre 0..1 recovered from `ResponsiveLockupL<>` TOP/BOTTOM. */
   lockupPosition?: number;
   /** Spatial lockup size (radius) 0..1 recovered from `ResponsiveLockupL<>` SIZE. */
@@ -944,7 +951,7 @@ function gatherStructuralWarnings(ast: StyleNode): string[] {
   const hasColorChange = findNodes(ast, (n) => COLOR_CHANGE_WRAPPERS.has(n.name)).length > 0;
   if (hasColorChange) {
     warnings.push(
-      'Color change menu detected — KyberStation imports preserve the menu structure but only the default color is editable in the visualizer.',
+      'This code has a color change menu. It is kept, but only the first color can be edited here.',
     );
   }
 
@@ -952,7 +959,7 @@ function gatherStructuralWarnings(ast: StyleNode): string[] {
   const hasEffectSequence = findNodes(ast, (n) => n.name === 'EffectSequence').length > 0;
   if (hasEffectSequence) {
     warnings.push(
-      'EffectSequence layer detected — preserved on round-trip but not surfaced as separately-editable steps in the visualizer.',
+      "This code plays effects in turn (EffectSequence). They are kept, but can't be edited one by one here.",
     );
   }
 
@@ -962,7 +969,10 @@ function gatherStructuralWarnings(ast: StyleNode): string[] {
   const inOutNodes = findNodes(ast, (n) => n.name === 'InOutTrL');
   let foundXTransition = false;
   for (const inOut of inOutNodes) {
-    for (const child of inOut.args) {
+    for (const [i, child] of inOut.args.entries()) {
+      // A pace we know, over a time we know: nothing is lost.
+      const found = i === 0 ? ignitionFromAST(child) : retractionFromAST(child);
+      if (found && found.ms !== null && (found.easing || found.curve)) continue;
       if (
         (child.name.endsWith('X') && child.name.startsWith('Tr')) ||
         child.name === 'TrSparkX' ||
@@ -977,7 +987,7 @@ function gatherStructuralWarnings(ast: StyleNode): string[] {
   }
   if (foundXTransition) {
     warnings.push(
-      'Function-driven transitions (Tr*X) detected in ignition/retraction — KyberStation approximates these with a representative duration.',
+      'The ignition or retraction takes a time that changes while it runs (Tr*X). Here it is shown with one typical time.',
     );
   }
 
@@ -1249,6 +1259,7 @@ export function reconstructConfig(ast: StyleNode): ReconstructedConfig {
   let retraction: string | undefined = legacy.retraction;
   let ignitionMs: number | undefined = legacy.ignitionMs;
   let retractionMs: number | undefined = legacy.retractionMs;
+  const paces: Pick<ReconstructedConfig, 'ignitionEasing' | 'retractionEasing' | 'ignitionCurve' | 'retractionCurve'> = {};
 
   const inOutNodes = findNodes(ast, (n) => n.name === 'InOutTrL');
   if (inOutNodes.length > 0) {
@@ -1266,6 +1277,10 @@ export function reconstructConfig(ast: StyleNode): ReconstructedConfig {
       // resolve.
       ignition = ignLookup?.id ?? ignition;
       retraction = retLookup?.id ?? retraction;
+      if (ignLookup?.easing) paces.ignitionEasing = ignLookup.easing;
+      if (ignLookup?.curve) paces.ignitionCurve = ignLookup.curve;
+      if (retLookup?.easing) paces.retractionEasing = retLookup.easing;
+      if (retLookup?.curve) paces.retractionCurve = retLookup.curve;
 
       const ignMs =
         ignLookup?.ms ?? extractTransitionDuration(ignTr) ?? undefined;
@@ -1292,11 +1307,11 @@ export function reconstructConfig(ast: StyleNode): ReconstructedConfig {
   ].filter(Boolean).length;
 
   if (definedColorCount === 0) {
-    warnings.push('No colors found in style — using defaults');
+    warnings.push('No colors found in this style, so the usual ones are used');
     confidence *= 0.5;
   } else if (definedColorCount < 3) {
     warnings.push(
-      `Only ${definedColorCount} color(s) resolved from containers — some effect colors will use defaults`,
+      `Only ${definedColorCount} of the colors could be read. The rest are the usual ones`,
     );
   }
 
@@ -1316,6 +1331,7 @@ export function reconstructConfig(ast: StyleNode): ReconstructedConfig {
     retraction,
     ignitionMs,
     retractionMs,
+    ...paces,
     lockupPosition: spatialLockup.lockupPosition,
     lockupRadius: spatialLockup.lockupRadius,
     preonEnabled: preon.preonEnabled,

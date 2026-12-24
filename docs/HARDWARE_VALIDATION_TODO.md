@@ -1,5 +1,12 @@
 # Hardware validation TODO — v0.11.0 WebUSB flash
 
+> **Status 2026-12-23.** Firmware flashing works from the command line on both bench boards, the 89sabers V3.9 and V3.9-BT. The older notes below about a bricked board and a V3.9-BT that refuses custom firmware are wrong: every failed image was an `.iap` file without a boot block. **Flashing from the browser has not been tried again** since April 2026, so it stays experimental. What is still open:
+>
+> - The browser flash with a `ProffieOS.ino.dfu`, on either bench board
+> - A stock Proffieboard V3.9 or V2.2, by any way
+> - Windows and Linux
+> - Everything new since 2026-12-23: layers, reactions, phases, routing, built ignitions, the new effect looks, Live code
+
 **Status (2026-05-17 update)**: The 2026-04-20 Phases A + B + C green pass was done on the **non-BT 89sabers Proffieboard V3.9** that was subsequently bricked 2026-04-29 (Option Bytes incident) and retired 2026-05-01. That board's WebUSB validation result no longer represents a board we can re-test against.
 
 The replacement **89sabers V3.9-BT** (the BT-enabled variant, on bench 2026-05-14 onward) has its own validation profile: 8 custom-firmware flash attempts across 2 bench sessions (2026-05-15 and 2026-05-17) have **all failed** — `dfu-util` reports success but the chip never re-enumerates after `:leave`. Only full dual-bank restores from the factory backup at `backups/89sabers-v39bt-factory-2026-05-14/` produce a booting saber. Custom flash is currently **not a sanctioned workflow** for this chassis; see [`docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md`](research/PROFFIE_V39BT_FLASH_FEASIBILITY.md). The runtime-preset path (PR #325, `proffie_runtime` board mode) **is** validated on this chassis (2026-05-16 bench, 15 custom presets loaded end-to-end without flashing).

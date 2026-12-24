@@ -46,7 +46,7 @@ interface ErrorStateProps {
   /** Detailed message shown under the heading. Usually `err.message`. */
   message: string;
   /**
-   * Called when the user clicks Retry. If omitted, the button is hidden
+   * Called when the user presses the button. If omitted, the button is hidden
    * — useful for failures that are not retryable from inside the panel
    * (e.g. a missing browser API).
    */
@@ -66,10 +66,10 @@ interface ErrorStateProps {
 }
 
 const VARIANT_HEADINGS: Record<ErrorVariant, string> = {
-  'load-failed': 'Failed to Load',
-  'parse-failed': 'Could Not Parse',
-  'save-failed': 'Failed to Save',
-  'import-failed': 'Could Not Import',
+  'load-failed': 'Couldn’t load it',
+  'parse-failed': 'Couldn’t read it',
+  'save-failed': 'Couldn’t save it',
+  'import-failed': 'Couldn’t open it',
 };
 
 /**
@@ -174,7 +174,7 @@ export function ErrorState({
                     : 'text-ui-sm px-3 py-1',
                 ].join(' ')}
               >
-                Retry
+                Try again
               </button>
             </div>
           )}

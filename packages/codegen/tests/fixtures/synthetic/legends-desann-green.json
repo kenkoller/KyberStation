@@ -1,28 +1,28 @@
 {
   "baseColor": {
-    "b": 80,
-    "g": 230,
-    "r": 30
+    "b": 10,
+    "g": 10,
+    "r": 235
   },
   "blastColor": {
-    "b": 200,
-    "g": 255,
-    "r": 200
+    "b": 70,
+    "g": 100,
+    "r": 255
   },
   "clashColor": {
-    "b": 200,
-    "g": 255,
-    "r": 200
+    "b": 170,
+    "g": 205,
+    "r": 255
   },
   "ignition": "spark",
   "ignitionMs": 320,
   "ledCount": 144,
   "lockupColor": {
-    "b": 130,
-    "g": 250,
-    "r": 130
+    "b": 50,
+    "g": 85,
+    "r": 255
   },
-  "name": "Desann",
+  "name": "DesannRed",
   "noiseLevel": 0.08,
   "retraction": "fadeout",
   "retractionMs": 400,

@@ -42,7 +42,9 @@ export function MobileSidebarDrawer({ open, onClose }: MobileSidebarDrawerProps)
   // section. Sidebar.tsx writes activeSection through uiStore — listening
   // here keeps that side of the conversation closed-loop without
   // patching Sidebar's internals.
-  const activeSection = useUIStore((s) => s.activeSection);
+  // On the Quick tab, "quick" stands in for the section, so picking the
+  // section underneath counts as a change too.
+  const activeSection = useUIStore((s) => (s.mobileQuick ? 'quick' : s.activeSection));
   const lastSectionRef = useRef(activeSection);
   useEffect(() => {
     if (!open) {

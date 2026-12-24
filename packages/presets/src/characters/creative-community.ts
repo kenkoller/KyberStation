@@ -18,8 +18,8 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'jedi',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'The Jedi Temple Guard\'s rotating pike blade. Warm authoritative yellow with a solemn, steady pulse. Clash produces a blinding flash of golden white.',
-    hiltNotes: 'Double-bladed pike with masked guard hilt design.',
+    description: 'Warm yellow that brightens and settles every three seconds, after the pikes of the Jedi Temple Guard. It opens from the middle toward both ends. A clash flashes pale yellow.',
+    hiltNotes: 'The guards carry a pike with a blade at each end.',
     config: {
       name: 'TempleSentinel',
       baseColor: { r: 200, g: 180, b: 0 },
@@ -53,8 +53,8 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Dim purple-blue body modulated by unstable flicker — a creative variant for builders who want a "the blade fights you" feel without using the canonical Darksaber engine path. NOT a screen-accurate Mandalorian Darksaber; for that, use the Pre Vizsla / Sabine Wren / Din Djarin presets which use the dedicated `darksaber` style.',
-    hiltNotes: 'Angular crossguard hilt. Pairs well with BifurcateEffect on clash once effect-binding ships (v1.1).',
+    description: 'A dark gray-blue blade that never sits still, full of flicker and whitish glints. A clash flashes white. This is not the Darksaber from the series. For that, pick Pre Vizsla, Sabine Wren or Din Djarin.',
+    hiltNotes: 'Would suit an angular hilt with a crossguard.',
     config: {
       name: 'CracklingBlackBlade',
       baseColor: { r: 40, g: 40, b: 60 },
@@ -78,7 +78,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'sith',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'A Jedi crystal being corrupted by the dark side. Starts pure blue, slowly bleeds to crimson. Each clash accelerates the corruption. The fall made visible.',
+    description: 'A Jedi crystal on its way to the dark side. The blade is blue at the hilt and turns crimson toward the tip. A clash flashes dark red.',
     config: {
       name: 'KyberBleeding',
       baseColor: { r: 30, g: 80, b: 220 },
@@ -92,6 +92,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       retractionMs: 1500,
       shimmer: 0.3,
       ledCount: 144,
+      gradientEnd: { r: 200, g: 10, b: 10 },
     },
   },
   {
@@ -102,7 +103,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'jedi',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Red healing to brilliant white. The inverse of bleeding — a crystal redeemed through the Force. Clash reveals the white light breaking through.',
+    description: 'Red at the hilt, healing to white at the tip, like a crystal freed from the dark side. A white spark runs ahead as it lights, and a clash flashes white.',
     config: {
       name: 'CrystalPurification',
       baseColor: { r: 200, g: 30, b: 30 },
@@ -116,6 +117,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       retractionMs: 1200,
       shimmer: 0.2,
       ledCount: 144,
+      gradientEnd: { r: 255, g: 255, b: 255 },
     },
   },
   {
@@ -126,7 +128,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'sith',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Ancient dark-side forge blade. Deep arterial red with roiling plasma texture. Lockup summons violet Sith lightning. This blade was never meant to exist.',
+    description: 'Dark red plasma with restless patches and dark spots. A clash flashes violet, and a lockup flickers in dark violet.',
     config: {
       name: 'SithAlchemy',
       baseColor: { r: 100, g: 0, b: 0 },
@@ -150,7 +152,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'jedi',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'A youngling\'s shaky first ignition. High instability, nervous flicker, long hesitant startup. The blade sputters and wavers but holds. Everyone starts somewhere.',
+    description: 'A youngling\'s shaky first blade. It lights in jumps over a second and a half, and the blue never stops flickering. Everyone starts somewhere.',
     config: {
       name: 'FirstLightsaber',
       baseColor: { r: 50, g: 140, b: 255 },
@@ -174,14 +176,14 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Mandalorian-wielded blade with metallic silver-blue sheen. Prismatic light plays across the surface like beskar catching firelight. Clash sparks orange like forged metal.',
+    description: 'Silver-blue, with thin white bands gliding to the tip like light on polished beskar. A clash flashes amber, and a blaster bolt leaves an orange patch.',
     config: {
       name: 'BeskarReflection',
-      baseColor: { r: 160, g: 170, b: 180 },
+      baseColor: { r: 110, g: 130, b: 160 },
       clashColor: { r: 255, g: 200, b: 50 },
       lockupColor: { r: 200, g: 200, b: 210 },
       blastColor: { r: 255, g: 150, b: 0 },
-      style: 'prism',
+      style: 'crystalShatter',
       ignition: 'wipe',
       retraction: 'scroll',
       ignitionMs: 500,
@@ -203,7 +205,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Artisan bread from hilt to tip. Golden-brown crust gradient with a warm bready glow. Clash sends flour everywhere. Oui oui.',
+    description: 'Fresh bread from hilt to tip. Golden brown, a little paler toward the end, with a warm yellow flash when blades meet. Oui oui.',
     config: {
       name: 'BaguetteBlade',
       baseColor: { r: 180, g: 130, b: 50 },
@@ -227,20 +229,21 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Maximum RGB at all times. Fast rainbow cycle with clash triggering the Blue Screen of Death. Your FPS has not improved.',
+    description: 'A full rainbow that turns once every two seconds, because more colors must mean more frames. A clash flashes blue, like the screen nobody wants to see.',
     config: {
       name: 'RGBGamer',
       baseColor: { r: 0, g: 255, b: 0 },
       clashColor: { r: 0, g: 0, b: 255 },
       lockupColor: { r: 255, g: 0, b: 0 },
       blastColor: { r: 0, g: 120, b: 215 },
-      style: 'photon',
+      style: 'prism',
       ignition: 'standard',
       retraction: 'standard',
       ignitionMs: 200,
       retractionMs: 200,
       shimmer: 0.8,
       ledCount: 144,
+      rotationSpeed: 3,
     },
   },
   {
@@ -251,7 +254,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Starts full green. Slowly yellows, then reds, then flickers desperately. Retraction is a long, sad fadeout. Charge your saber, you fool.',
+    description: 'Green while the battery is full, amber below 60 percent and red below 30. Under 15 percent it starts to flicker. It takes three long seconds to fade out.',
     config: {
       name: 'BatteryAnxiety',
       baseColor: { r: 50, g: 200, b: 50 },
@@ -265,6 +268,11 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       retractionMs: 3000,
       shimmer: 0.1,
       ledCount: 144,
+      reactions: [
+        { id: 'low', when: 'battery', do: 'color', color: { r: 255, g: 170, b: 0 }, place: 'all', at: 50, size: 30, strength: 100, holdMs: 0, fadeMs: 800, amount: 60 },
+        { id: 'lower', when: 'battery', do: 'color', color: { r: 255, g: 10, b: 0 }, place: 'all', at: 50, size: 30, strength: 100, holdMs: 0, fadeMs: 800, amount: 30 },
+        { id: 'empty', when: 'battery', do: 'flicker', color: { r: 0, g: 0, b: 0 }, place: 'all', at: 50, size: 30, strength: 100, holdMs: 0, fadeMs: 300, amount: 15 },
+      ],
     },
   },
   {
@@ -275,7 +283,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Sound-reactive color explosions. The blade IS the dance floor. Clash drops the beat. Best paired with a Disco font.',
+    description: 'Hot pink, with bright bands running to the tip. The louder the saber gets, the more it turns violet. A clash flashes yellow, and a lockup flickers cyan.',
     config: {
       name: 'DiscoInferno',
       baseColor: { r: 255, g: 0, b: 128 },
@@ -289,6 +297,9 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       retractionMs: 500,
       shimmer: 0.9,
       ledCount: 144,
+      reactions: [
+        { id: 'beat', when: 'loud', do: 'color', color: { r: 70, g: 0, b: 255 }, place: 'all', at: 50, size: 30, strength: 100, holdMs: 0, fadeMs: 200, amount: 50, gradual: true },
+      ],
     },
   },
   {
@@ -299,7 +310,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Blacklight UV purple soaked in 0.85 shimmer, pulsing fast enough to feel the bassline through your wrist. Spark ignition fires like a strobe hit, clash whites out the dancefloor, and the blast snaps to cyan-green like a glowstick cracked open mid-swing. Bring water; you will need it.',
+    description: 'Blacklight violet that pulses about 100 times a minute. A clash flashes white, and a blaster bolt leaves a blue-green patch, like a cracked glow stick.',
     config: {
       name: 'RaveSaber',
       baseColor: { r: 120, g: 0, b: 255 },
@@ -313,6 +324,8 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       retractionMs: 400,
       shimmer: 0.85,
       ledCount: 144,
+      pulseMinBright: 0.3,
+      pulseSpeed: 5,
     },
   },
   {
@@ -323,7 +336,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Ignites pure white. First clash reveals pink, lockup reveals blue. Less property damage than the alternatives.',
+    description: 'Plain white until something touches it. A clash flashes pink, and a lockup flickers blue. Nothing burns down.',
     config: {
       name: 'GenderReveal',
       baseColor: { r: 240, g: 240, b: 240 },
@@ -347,7 +360,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Digital corruption made physical. Pixelated blocks, glitch artifacts, random color tearing. The blade renders incorrectly and that IS the point.',
+    description: 'Broken green pixels. Small bright and dim blocks change at random about eight times a second. A clash flashes red, a lockup flickers blue and a blaster bolt leaves a yellow patch.',
     config: {
       name: '404NotFound',
       baseColor: { r: 0, g: 200, b: 0 },
@@ -371,7 +384,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'A candy-cane gradient that scrolls cranberry red against pine green from hilt to tip. Lockup blooms tinsel gold; blast spits a sudden white burst like a flashbulb on the family photo. Tasteful enough for a kid\'s pageant, aggressive enough to threaten the inflatable yard Santa.',
+    description: 'Red and green stripes that drift slowly toward the hilt, like wrapping paper. A clash flashes green, a lockup flickers gold and a blaster bolt leaves a white patch.',
     config: {
       name: 'ChristmasClassic',
       baseColor: { r: 200, g: 0, b: 0 },
@@ -385,6 +398,13 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       retractionMs: 800,
       shimmer: 0.25,
       ledCount: 144,
+      gradientStops: [
+        { position: 0, color: { r: 200, g: 0, b: 0 } },
+        { position: 0.3333, color: { r: 0, g: 140, b: 20 } },
+        { position: 0.6667, color: { r: 200, g: 0, b: 0 } },
+        { position: 1, color: { r: 0, g: 140, b: 20 } },
+      ],
+      gradientSpeed: 1.5,
     },
   },
   {
@@ -395,7 +415,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Jack-o-lantern orange fire with purple clash and ghostly green blast. Slow fadeout like a candle dying. Boo.',
+    description: 'Jack-o\'-lantern fire, with orange flames climbing from the hilt. A clash flashes purple, and a blaster bolt leaves a ghostly green patch. Boo.',
     config: {
       name: 'SpookySeason',
       baseColor: { r: 200, g: 80, b: 0 },
@@ -418,20 +438,20 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
 
   {
     id: 'creative-energy-sword',
-    name: 'Energy Sword',
+    name: 'Alien Energy Sword',
     character: 'Covenant',
     era: 'expanded-universe',
     affiliation: 'other',
     tier: 'base',
     continuity: 'pop-culture',
-    description: 'Split cyan-blue plasma blade inspired by alien energy weapons. Center ignition blooms outward. Clean, alien, lethal.',
+    description: 'Blue plasma in the style of alien energy weapons. Bright and dark patches churn along the blade. A clash flashes pale cyan.',
     config: {
-      name: 'EnergySword',
+      name: 'AlienEnergySword',
       baseColor: { r: 0, g: 150, b: 255 },
       clashColor: { r: 200, g: 255, b: 255 },
       lockupColor: { r: 0, g: 200, b: 255 },
       blastColor: { r: 100, g: 220, b: 255 },
-      style: 'prism',
+      style: 'plasma',
       ignition: 'center',
       retraction: 'center',
       ignitionMs: 400,
@@ -448,7 +468,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Icy obsidian white-blue with fiery orange clash. Shatter retraction looks like glass breaking. Winter is handled.',
+    description: 'Icy pale blue with thin white bands gliding to the tip. A clash flashes fiery orange. Winter is handled.',
     config: {
       name: 'DragonGlass',
       baseColor: { r: 180, g: 220, b: 255 },
@@ -472,7 +492,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Warm amber filament glow like a vintage vacuum tube. Candle flicker captures old-tech filament warmth. Retro sci-fi pulp magazine aesthetic.',
+    description: 'Old technology that glows like a filament. Amber at the hilt, orange in the middle and dark red at the tip, with a gentle flicker. It lights in jumps, and a clash flashes amber.',
     config: {
       name: 'Protosaber',
       baseColor: { r: 200, g: 150, b: 50 },
@@ -496,7 +516,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Razor-sharp cyan with zero shimmer. Perfectly clean lines for that hard geometric digital aesthetic. The Grid demands precision.',
+    description: 'Clean cyan with no flicker at all, as even as a line on a grid. A clash flashes white, and a blaster bolt leaves an orange patch.',
     config: {
       name: 'GridRunner',
       baseColor: { r: 0, g: 255, b: 255 },
@@ -520,7 +540,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Cascading green dataStream packets fall downward through the blade in uneven katakana columns — the bottom of the 1999 monitor escaping into a saber. Scroll ignition loads the rain from emitter to tip; clash burns the column white-green before the code resumes; fadeout retraction lets the last few characters drip away. There is no spoon, but there is this saber.',
+    description: 'Dim green with bright drops of light running through it, each at its own speed. They run from hilt to tip, so point the blade down and it rains code. A clash flashes pale green.',
     config: {
       name: 'DigitalRain',
       baseColor: { r: 0, g: 180, b: 0 },
@@ -544,7 +564,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Hot pink fading to cyan at the tip. Cyberpunk neon in a rain-soaked alley. Clash inverts the gradient. Chrome and attitude.',
+    description: 'Hot pink at the hilt and cyan at the tip, like two neon signs on a wet street. A clash turns the whole blade cyan for a moment.',
     config: {
       name: 'NeonNoir',
       baseColor: { r: 255, g: 0, b: 100 },
@@ -558,6 +578,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       retractionMs: 600,
       shimmer: 0.35,
       ledCount: 144,
+      gradientEnd: { r: 0, g: 220, b: 255 },
     },
   },
   {
@@ -568,7 +589,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Deep violet-black plasma with chain lightning lockup. Dark fantasy energy blade for those who serve a darker power.',
+    description: 'Violet plasma with dark spots that move and change. A clash flashes bright purple, and a lockup flickers in dark violet.',
     config: {
       name: 'DarkEnergy',
       baseColor: { r: 80, g: 0, b: 120 },
@@ -592,7 +613,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'pop-culture',
-    description: 'A regal old-gold blade with the steady, almost ceremonial pulse of a sword raised skyward in 1983 Filmation cel animation. Clash flashes brushed silver like crossed steel; lockup deepens to molten gold while the blast pops to ivory-white. Hold it aloft and you can almost hear "By the power of Grayskull" cue up.',
+    description: 'Steady old gold with a slight flicker, like a sword raised high in a 1983 cartoon. A clash flashes silver, a lockup flickers gold and a blaster bolt leaves an ivory patch.',
     config: {
       name: 'PowerGrayskull',
       baseColor: { r: 220, g: 190, b: 50 },
@@ -616,7 +637,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'pop-culture',
-    description: 'A brushed-aluminum gray body with a single soft pink heart-light pulsing from the center, like the Companion Cube\'s glowing core trying very hard to be reassuring. Center ignition swells outward in time with the pulse; clash kicks the pink to neon as if the cube has noticed the incinerator. The cake is a lie but this style is real.',
+    description: 'Light gray with one pink heart glowing in the middle. The gray slowly swells and settles, as if the cube were breathing. Clashes and lockups are pink. The cake is still a lie.',
     config: {
       name: 'CompanionCube',
       baseColor: { r: 180, g: 180, b: 190 },
@@ -630,6 +651,9 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       retractionMs: 500,
       shimmer: 0.15,
       ledCount: 144,
+      layers: [
+        { id: 'heart', kind: 'color', color: { r: 255, g: 70, b: 140 }, from: 44, to: 56, softness: 3, strength: 100 },
+      ],
     },
   },
   {
@@ -640,7 +664,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Diamond-ore aqua broken into chunky crystalShatter segments so each LED reads as one voxel — a pickaxe-and-block-world blade rendered in 2010 nostalgia palette. Scroll ignition fills the blade column by column like a chunk loading in; shatter retraction breaks it apart into bright green particle drops on blast. Satisfying in a way that does not require explanation.',
+    description: 'The blue-green of a diamond, with thin white bands gliding to the tip. A clash flashes white, and a blaster bolt leaves a bright green patch. Made for a world of blocks.',
     config: {
       name: 'PixelMiner',
       baseColor: { r: 0, g: 200, b: 200 },
@@ -669,7 +693,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Shifting green-cyan-purple waves. Slow, mesmerizing aurora movement along the blade. Best viewed in the dark with awe.',
+    description: 'Broad bands of green and yellow-green that drift slowly along the blade, like northern lights on a quiet night. A clash flashes violet, and a blaster bolt leaves a blue patch.',
     config: {
       name: 'AuroraBorealis',
       baseColor: { r: 0, g: 180, b: 100 },
@@ -693,7 +717,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Black-red-orange with rising ember particles. The blade looks like cooled lava cracking to reveal molten fury beneath. Clash erupts in yellow fire.',
+    description: 'Glowing orange embers rise from the hilt over an almost black blade, like lava through cracked rock. A clash flashes golden yellow.',
     config: {
       name: 'MagmaCore',
       baseColor: { r: 180, g: 30, b: 0 },
@@ -717,7 +741,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Crushing deep-ocean blue with bioluminescent cyan pulses. Slow pulsing like something alive in the deep. Clash triggers a jellyfish flash.',
+    description: 'Deep blue water with cyan waves rolling to the tip, each with a pale crest. Swing it and they roll much faster. A clash flashes turquoise.',
     config: {
       name: 'Abyssal',
       baseColor: { r: 0, g: 20, b: 80 },
@@ -741,7 +765,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'White-purple with extreme instability creating constant crackling. High shimmer makes this blade feel like barely-contained electricity.',
+    description: 'Pale blue-white light that crackles and flickers without a pause. A lockup flickers violet.',
     config: {
       name: 'LightningStorm',
       baseColor: { r: 200, g: 200, b: 255 },
@@ -765,7 +789,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Icy pale blue with crystalline fracture patterns. Clash creates white flash like ice cracking. Shatter retraction breaks the frozen blade.',
+    description: 'Pale icy blue, with thin white bands gliding to the tip like light through a crack. A clash flashes white, and a lockup flickers deep blue.',
     config: {
       name: 'Permafrost',
       baseColor: { r: 150, g: 200, b: 255 },
@@ -789,7 +813,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Blinding yellow-white surge with orange corona. Solar prominence dynamics — rising inferno, not hearth flicker. Look directly at this blade and regret it.',
+    description: 'Golden stripes with dark gaps stream toward the hilt. Swing it and they get brighter and faster. A clash flashes orange.',
     config: {
       name: 'SolarFlare',
       baseColor: { r: 255, g: 220, b: 100 },
@@ -813,7 +837,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Deep purple-pink-cyan cosmic gradient with slow rotational drift. Extremely long ignition scroll like a nebula forming. Meditative.',
+    description: 'Slow clouds of purple, magenta and pink, with a few white sparks between them. It takes a second and a half to light. A blaster bolt leaves a cyan patch.',
     config: {
       name: 'Nebula',
       baseColor: { r: 120, g: 0, b: 180 },
@@ -842,7 +866,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Red base fading to blue at the tip. The community classic that never gets old. Clash inverts to blue, lockup blends to purple.',
+    description: 'Red at the hilt, blue at the tip. A clash flashes blue, and a lockup flickers purple.',
     config: {
       name: 'FireAndIce',
       baseColor: { r: 200, g: 0, b: 0 },
@@ -856,6 +880,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       retractionMs: 500,
       shimmer: 0.3,
       ledCount: 144,
+      gradientEnd: { r: 0, g: 60, b: 255 },
     },
   },
   {
@@ -866,7 +891,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Toxic radioactive green with heavy unstable flicker. The blade looks like it is actively dangerous to hold. It probably is.',
+    description: 'Toxic green that flickers hard and never settles. It looks dangerous to hold. A clash flashes pale green.',
     config: {
       name: 'Kryptonite',
       baseColor: { r: 0, g: 220, b: 50 },
@@ -890,7 +915,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Dim, translucent spectral blade. Barely visible, hauntingly beautiful. Clash triggers a bright spectral flash that fades fast. GhostEchoEffect on blast would transform this preset once effect-binding ships (v1.1).',
+    description: 'A dim blue blade, barely there, with quick ripples running through it. A clash lights it up in pale blue for a moment. It takes two seconds to fade away.',
     config: {
       name: 'Ghostblade',
       baseColor: { r: 30, g: 40, b: 60 },
@@ -914,20 +939,23 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Maximum prismatic shimmer on a white-lavender base. Pure crystalline glitter. Impractical, gorgeous, unapologetic.',
+    description: 'Lavender light that glitters along its whole length. Every two seconds a burst of white glints runs over it and fades.',
     config: {
       name: 'SparkleBlade',
-      baseColor: { r: 220, g: 220, b: 255 },
+      baseColor: { r: 110, g: 70, b: 255 },
       clashColor: { r: 255, g: 255, b: 255 },
       lockupColor: { r: 200, g: 200, b: 240 },
       blastColor: { r: 255, g: 200, b: 255 },
-      style: 'crystalShatter',
+      style: 'stable',
       ignition: 'spark',
       retraction: 'shatter',
       ignitionMs: 600,
       retractionMs: 500,
       shimmer: 0.9,
       ledCount: 144,
+      reactions: [
+        { id: 'glitter', when: 'often', do: 'sparks', color: { r: 255, g: 255, b: 255 }, place: 'all', at: 50, size: 30, strength: 100, holdMs: 0, fadeMs: 1000, amount: 30 },
+      ],
     },
   },
   {
@@ -938,7 +966,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'jedi',
     tier: 'base',
     continuity: 'creative',
-    description: 'Warm orange-gold fading to dusky purple at the tip. The Tatooine sky at dusk. Williams plays in your head automatically.',
+    description: 'Warm orange that turns to dusky purple toward the tip, like the evening sky over Tatooine. A clash flashes pale yellow.',
     config: {
       name: 'BinarySunset',
       baseColor: { r: 255, g: 150, b: 30 },
@@ -952,6 +980,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       retractionMs: 1500,
       shimmer: 0.1,
       ledCount: 144,
+      gradientEnd: { r: 90, g: 20, b: 110 },
     },
   },
   {
@@ -962,7 +991,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Near-black violet plasma that drinks light. The blade is a wound in space. Clash erupts in violent purple. For the edgelords, and they are right to love it.',
+    description: 'An almost black violet blade with paler patches moving inside it. A clash erupts in bright purple.',
     config: {
       name: 'VoidWalker',
       baseColor: { r: 20, g: 0, b: 40 },
@@ -986,7 +1015,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'base',
     continuity: 'creative',
-    description: 'Twelve prism facets rotate three times faster than the eye expects, splitting a cyan core into a full-spectrum smear that never sits still. Glitch ignition pops it into existence one shard at a time; shatter retraction tosses the spectrum apart like a kaleidoscope dropped on tile. Built for the wielder who wants every color at once and refuses to choose.',
+    description: 'Two full rainbows along the blade, turning once every two seconds. It lights in a fifth of a second. A clash flashes white.',
     config: {
       name: 'QuantumFlux',
       baseColor: { r: 0, g: 200, b: 220 },
@@ -1012,7 +1041,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Where creative-nebula sweeps soft cosmic clouds, the Core punches harder — deep purple plasma at 2.5x frequency snaps and flares like the volatile heart of a dying star instead of its outer veil. Spark ignition lights a single hotspot that propagates outward; clash flashes lavender; fadeout retraction lets the plasma collapse inward. Less meditation, more catastrophe.',
+    description: 'Violet plasma, restless and full of dark spots. It is the wild sister of the slow Nebula. A clash flashes lavender.',
     config: {
       name: 'NebulaCore',
       baseColor: { r: 100, g: 30, b: 180 },
@@ -1038,7 +1067,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'base',
     continuity: 'creative',
-    description: 'Pale phosphor green that holds steady, then drops out for a frame, then resumes — a photon style at low shimmer reading like a transmission almost-locked from another dimension. Glitch ignition stutters the blade into being one segment at a time, clash whites the whole thing out as if the carrier reasserts itself, and fadeout retraction lets the signal slip back into static. Tune the antenna; something is trying to talk.',
+    description: 'Pale green with bright bands running to the tip, like a weak signal from far away. Eight times a minute it drops out for a moment and comes back.',
     config: {
       name: 'GhostSignal',
       baseColor: { r: 120, g: 220, b: 160 },
@@ -1052,6 +1081,9 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       retractionMs: 600,
       shimmer: 0.12,
       ledCount: 144,
+      reactions: [
+        { id: 'dropout', when: 'often', do: 'dark', color: { r: 255, g: 255, b: 255 }, place: 'all', at: 50, size: 30, strength: 95, holdMs: 90, fadeMs: 120, amount: 8 },
+      ],
     },
   },
   {
@@ -1062,7 +1094,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Fire style at maximum heatSpread, sparkRate near saturation, painted in the same incandescent orange-yellow as a class-A detonator about to cook off. Spark ignition snaps it to life in 200ms; shatter retraction at 250ms feels less like turning off a saber and more like throwing the device before the timer hits zero. Hold this blade like it owes you an apology.',
+    description: 'Fire at full blast, amber and pale yellow from hilt to tip. It lights in a fifth of a second and goes out almost as fast, like the grenade it is named after.',
     config: {
       name: 'ThermalDetonator',
       baseColor: { r: 255, g: 180, b: 30 },
@@ -1089,22 +1121,26 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Where creative-tidal-force rolls a single cresting wavefront with motion, Tidal Wave is the ambient cousin — seven slow aurora bands of deep blue-teal drifting end-to-end on a 0.8x rotation, with no swing required. Scroll ignition fills the blade like the tide coming in; fadeout retraction is the long, hypnotic outwash. The blade you light when you do not actually want to fight anyone.',
+    description: 'Deep blue and teal flow into each other and drift slowly toward the hilt. It does not react to swings. It just keeps going, like the sea.',
     config: {
       name: 'TidalWave',
       baseColor: { r: 10, g: 60, b: 180 },
       clashColor: { r: 150, g: 200, b: 255 },
       lockupColor: { r: 100, g: 150, b: 220 },
       blastColor: { r: 200, g: 230, b: 255 },
-      style: 'aurora',
+      style: 'gradient',
       ignition: 'scroll',
       retraction: 'fadeout',
       ignitionMs: 500,
       retractionMs: 700,
       shimmer: 0.1,
       ledCount: 144,
-      waveCount: 7,
-      driftSpeed: 0.8,
+      gradientStops: [
+        { position: 0, color: { r: 0, g: 30, b: 170 } },
+        { position: 0.5, color: { r: 0, g: 140, b: 160 } },
+        { position: 1, color: { r: 0, g: 60, b: 220 } },
+      ],
+      gradientSpeed: 1,
     },
   },
   {
@@ -1115,7 +1151,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Deep arterial crimson at 0.6 pulseSpeed dipping to 10% brightness on each beat — a blade that breathes. Drip-up ignition fills the channel like blood pressuring into a chamber; clash spikes to bright pink as if the rhythm just skipped; fadeout retraction is the long flatline. Sit with it long enough and you will hear it.',
+    description: 'Deep red that beats once a second and goes almost dark between beats. A clash flashes light red.',
     config: {
       name: 'Heartbeat',
       baseColor: { r: 180, g: 10, b: 20 },
@@ -1129,7 +1165,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       retractionMs: 800,
       shimmer: 0.05,
       ledCount: 144,
-      pulseSpeed: 0.6,
+      pulseSpeed: 3,
       pulseMinBright: 0.1,
     },
   },
@@ -1141,14 +1177,14 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'jedi',
     tier: 'base',
     continuity: 'creative',
-    description: 'Cool white crystalShatter segments scintillate independently along the blade, each LED twinkling at its own random phase like a deep-field exposure of the Milky Way held in your hand. Wipe ignition draws the sky in one clean sweep from emitter to tip; shatter retraction lets the stars scatter back into the dark. Looks like you brought a planetarium to a duel.',
+    description: 'Points of cool white light on a dark blade. They drift and overlap slowly, like stars seen from a moving ship.',
     config: {
       name: 'Starfield',
       baseColor: { r: 220, g: 230, b: 255 },
       clashColor: { r: 255, g: 255, b: 255 },
       lockupColor: { r: 200, g: 210, b: 240 },
       blastColor: { r: 255, g: 255, b: 255 },
-      style: 'crystalShatter',
+      style: 'moire',
       ignition: 'wipe',
       retraction: 'shatter',
       ignitionMs: 350,
@@ -1165,7 +1201,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'base',
     continuity: 'creative',
-    description: 'Cinder style on a dark red-orange base, with brighter molten hotspots wandering up and down the blade like flow lines crawling across a cooling lava sheet. Stutter ignition catches in fits, the way a furnace fights to relight; fadeout retraction dims it to charcoal embers. Quieter cousin to creative-magma-core: less eruption, more slow burn.',
+    description: 'Orange flames climb the blade and leave dark gaps near the tip. Swing it and it calms into solid orange. A clash flashes warm yellow.',
     config: {
       name: 'MoltenCore',
       baseColor: { r: 200, g: 60, b: 10 },
@@ -1189,7 +1225,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'base',
     continuity: 'creative',
-    description: 'P1-phosphor green at saturation 100% running through the rotoscope style, so the blade ripples with that 1977-cathode-ray scanline jitter Lucasfilm hand-painted frame-by-frame. Scroll ignition is the screen warming up to operating voltage; scroll retraction collapses it to a horizontal line and then a single decaying dot. The original lightsaber look, cranked up.',
+    description: 'The bright green of an old computer screen. Every three seconds it grows a touch paler and back. It draws itself from the hilt and wipes itself away from the tip.',
     config: {
       name: 'RetroCRT',
       baseColor: { r: 30, g: 255, b: 50 },
@@ -1220,7 +1256,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Abyssal tidal currents flow through the blade like deep ocean water pushed by invisible forces. The retraction drains downward like a receding tide.',
+    description: 'Dark blue-green water with cyan waves rolling to the tip, faster when you swing. The whole blade fades in at once. When it goes off, it empties from the hilt to the tip.',
     config: {
       name: 'DeepCurrent',
       baseColor: { r: 0, g: 60, b: 90 },
@@ -1244,7 +1280,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Embers rise and swirl like a forest fire raging out of control. Ignition crackles to life like kindling catching, retraction evaporates into heat shimmer.',
+    description: 'Orange embers rise from the hilt over a dark blade, like a forest fire at night. A clash flashes yellow.',
     config: {
       name: 'Wildfire',
       baseColor: { r: 220, g: 80, b: 0 },
@@ -1268,7 +1304,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Cascading bands of glacial ice flow slowly down the blade. Fracture ignition cracks the ice open, dissolve retraction scatters it into powder snow.',
+    description: 'Three bands of pale ice slide down to the hilt, with near darkness between them. A clash flashes white.',
     config: {
       name: 'Glacier',
       baseColor: { r: 180, g: 220, b: 255 },
@@ -1292,7 +1328,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Heat haze and swirling sand in blade form. The mirage effect makes the edge shimmer like a desert horizon. Seismic ignition rumbles it to life.',
+    description: 'Sand-colored light with quick ripples running through it, like hot air over the desert. A clash flashes pale gold.',
     config: {
       name: 'Sandstorm',
       baseColor: { r: 200, g: 170, b: 100 },
@@ -1316,7 +1352,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Living light from the midnight zone. Deep indigo nebula clouds pulse with sudden cyan flashes like startled deep-sea creatures. Hauntingly alive.',
+    description: 'Slow purple clouds with a few white sparks. Every six seconds a spot lights up in cyan, each time somewhere new, like an animal in the deep sea.',
     config: {
       name: 'Bioluminescence',
       baseColor: { r: 10, g: 20, b: 80 },
@@ -1330,6 +1366,9 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       retractionMs: 1400,
       shimmer: 0.35,
       ledCount: 144,
+      reactions: [
+        { id: 'flash', when: 'often', do: 'color', color: { r: 0, g: 255, b: 220 }, place: 'new', at: 50, size: 22, strength: 100, holdMs: 0, fadeMs: 900, amount: 10 },
+      ],
     },
   },
   {
@@ -1340,7 +1379,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'The blade reacts to gravity like liquefied earth. Tilt it and the color pools and shifts. Seismic ignition shakes it awake, drain retraction lets it settle.',
+    description: 'Brown-orange light that flows to the lower end when you tilt the saber. Hold it level and the light gathers in the middle.',
     config: {
       name: 'Earthquake',
       baseColor: { r: 140, g: 50, b: 10 },
@@ -1367,7 +1406,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Traveling data packets stream through the blade like live network traffic. Hyperspace ignition boots the system, spaghettify retraction stretches the data into oblivion.',
+    description: 'Small packets of light run from hilt to tip through a dim green blade, each at its own speed. It lights behind a white front. A clash flashes pale green.',
     config: {
       name: 'Mainframe',
       baseColor: { r: 0, g: 200, b: 50 },
@@ -1391,7 +1430,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Cellular automata patterns evolve along the blade like synapses firing across a neural network. Flash-fill ignition lights up every node at once.',
+    description: 'Small cyan cells switch between bright and dim at random, about eight times a second. It starts with a short white flash.',
     config: {
       name: 'NeuralLink',
       baseColor: { r: 0, g: 200, b: 220 },
@@ -1415,7 +1454,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Twin energy helices spiral around each other like matter and antimatter streams in a warp reactor. Hyperspace ignition stretches them to lightspeed.',
+    description: 'Blue with wide, paler bands gliding toward the hilt. It lights behind a white front, and a clash flashes pale violet.',
     config: {
       name: 'WarpCore',
       baseColor: { r: 60, g: 40, b: 220 },
@@ -1439,7 +1478,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'A swirling vortex of gravitational collapse. Near-black blade with violent purple accretion disk energy. Spaghettify retraction is exactly what it sounds like.',
+    description: 'An almost black blade with thin gray and dark purple strands winding toward the hilt. A clash flashes bright purple.',
     config: {
       name: 'Singularity',
       baseColor: { r: 20, g: 0, b: 30 },
@@ -1463,7 +1502,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Magenta and cyan interference fringes ripple across the blade like entangled photon pairs. Pulse-wave ignition builds in quantum oscillations.',
+    description: 'Magenta dots on a dark blade, drifting and overlapping. Clashes flash cyan, and blaster bolts leave a cyan patch.',
     config: {
       name: 'QuantumEntangle',
       baseColor: { r: 200, g: 0, b: 200 },
@@ -1490,7 +1529,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Ancient dragon flame trapped in a blade. Deep red-gold fbm flicker with billowing gust events, like breath from a furnace the size of a cathedral.',
+    description: 'A dragon\'s fire, burning low. Amber at the hilt, orange in the middle and dark red at the tip, with a gentle flicker. A clash flashes golden yellow.',
     config: {
       name: 'Dragonfire',
       baseColor: { r: 180, g: 40, b: 0 },
@@ -1514,7 +1553,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Independent shards of ice crystal pulse and shift like a blade forged from a frozen waterfall. Fracture ignition cracks it into existence. Implode retraction crushes it to nothing.',
+    description: 'Icy blue, almost solid, with faint paler shards gliding to the tip. A clash flashes white. When it goes off, both ends close toward the middle.',
     config: {
       name: 'Frostbane',
       baseColor: { r: 160, g: 210, b: 255 },
@@ -1538,7 +1577,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'A single ethereal particle bounces endlessly through the blade, trailing pale purple afterimages. The weapon of a being not entirely present in this dimension.',
+    description: 'One pale purple light bounces between hilt and tip on a dark blade and leaves a short trail. Swing it and the light gets faster.',
     config: {
       name: 'AstralProjection',
       baseColor: { r: 140, g: 100, b: 200 },
@@ -1562,7 +1601,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Torrential flame energy surging upward like a phoenix reborn from ash. Flash-fill ignition erupts in blinding white before settling into orange-gold-red.',
+    description: 'It starts with a short white flash. Then orange stripes with dark gaps stream toward the hilt, brighter and faster when you swing. A clash flashes pale yellow.',
     config: {
       name: 'PhoenixRising',
       baseColor: { r: 240, g: 120, b: 0 },
@@ -1589,7 +1628,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Thin-film interference patterns create a constantly shifting rainbow across the blade surface. Like oil on water, captured in plasma. Unravel retraction peels the colors apart.',
+    description: 'Two fine patterns of purple light overlap on a dark blade, and the dots where they meet keep drifting. A clash flashes blue-green, and a lockup flickers orange.',
     config: {
       name: 'Interference',
       baseColor: { r: 200, g: 100, b: 255 },
@@ -1613,20 +1652,21 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Twin white-gold helices spiral endlessly. Hyperspace ignition winds them up, drain retraction lets the energy spiral down to stillness.',
+    description: 'White and gold strands wind toward the hilt without end. It lights behind a white front. When it goes off, it empties from the hilt to the tip.',
     config: {
       name: 'PerpetualMotion',
-      baseColor: { r: 255, g: 230, b: 180 },
+      baseColor: { r: 255, g: 245, b: 225 },
       clashColor: { r: 255, g: 255, b: 255 },
       lockupColor: { r: 220, g: 200, b: 150 },
       blastColor: { r: 255, g: 255, b: 220 },
-      style: 'helix',
+      style: 'vortex',
       ignition: 'hyperspace',
       retraction: 'drain',
       ignitionMs: 500,
       retractionMs: 900,
       shimmer: 0.3,
       ledCount: 144,
+      edgeColor: { r: 255, g: 170, b: 20 },
     },
   },
   {
@@ -1637,7 +1677,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Rule 30 cellular automaton evolves in real time along the blade. Green cells on black void. Emergent complexity from simple rules. Stephen Wolfram approves.',
+    description: 'Green cells switch between bright and dim at random, about eight times a second. No two moments look the same.',
     config: {
       name: 'Cellular',
       baseColor: { r: 0, g: 180, b: 30 },
@@ -1661,7 +1701,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'The point of no return. Near-black vortex with violent violet accents spiraling inward. Seismic ignition warps spacetime. Spaghettify retraction is the last thing you see.',
+    description: 'Almost black, with gray strands winding toward the hilt. Its color only comes out in a clash, as a flash of bright purple.',
     config: {
       name: 'EventHorizon',
       baseColor: { r: 10, g: 0, b: 15 },
@@ -1685,7 +1725,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Warm amber-orange fbm flicker like a crackling hearth on a winter night. Drip-up ignition slowly kindles, flicker-out retraction dies to embers. Comfort in blade form.',
+    description: 'A fireplace on a winter night. Amber at the hilt, orange in the middle and dark red at the tip, with a gentle flicker. It fades in slowly and goes out from tip to hilt.',
     config: {
       name: 'CozyFireplace',
       baseColor: { r: 220, g: 140, b: 40 },
@@ -1712,7 +1752,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Data packets stream up the blade like a progress bar that never quite finishes. Pulse-wave ignition loads in segments. Dissolve retraction: connection lost.',
+    description: 'Small packets of light run up a dim blue blade, like a download that never finishes. It lights in surges, a bit forward and a little back.',
     config: {
       name: 'LoadingScreen',
       baseColor: { r: 30, g: 100, b: 220 },
@@ -1736,7 +1776,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Bright white energy that pools toward gravity like liquid light. Tilt the hilt and watch the color slide. The most satisfying fidget toy disguised as a weapon.',
+    description: 'White light that flows to the lower end when you tilt the saber. Hold it level and the light gathers in the middle. Hard to put down.',
     config: {
       name: 'Graviton',
       baseColor: { r: 230, g: 230, b: 240 },
@@ -1760,7 +1800,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'A single bright white particle bounces endlessly, trailing stardust. Hyperspace ignition launches it at lightspeed. Evaporate retraction burns it up in the atmosphere.',
+    description: 'One bright white dot shoots back and forth between hilt and tip, with a short trail. Swing it and the dot flies faster.',
     config: {
       name: 'ShootingStar',
       baseColor: { r: 240, g: 240, b: 255 },
@@ -1784,20 +1824,21 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Cooled black crust shatters to reveal magma-red molten segments pulsing independently. Seismic ignition rumbles it apart. Drain retraction cools it from tip to hilt.',
+    description: 'Red and orange magma, with dark spots of crust that keep moving. A clash flashes amber.',
     config: {
       name: 'Tectonic',
       baseColor: { r: 200, g: 20, b: 0 },
       clashColor: { r: 255, g: 180, b: 0 },
       lockupColor: { r: 150, g: 10, b: 0 },
       blastColor: { r: 255, g: 100, b: 0 },
-      style: 'shatter',
+      style: 'plasma',
       ignition: 'seismic',
       retraction: 'drain',
       ignitionMs: 700,
       retractionMs: 1000,
       shimmer: 0.35,
       ledCount: 144,
+      edgeColor: { r: 255, g: 90, b: 0 },
     },
   },
   {
@@ -1808,7 +1849,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Blue-gray rain bands cascade down the blade in heavy sheets. Drip-up ignition fills it from the bottom like rising floodwater. Drain retraction lets it all flow out.',
+    description: 'Gray-blue bands of rain slide down to the hilt, with near darkness between them. When it goes off, it empties from the hilt to the tip.',
     config: {
       name: 'Monsoon',
       baseColor: { r: 80, g: 100, b: 140 },
@@ -1837,20 +1878,22 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Hot pink to cyan gradient on a slow aurora drift. It is always 1991 in the mall and the sun never sets. Retraction unravels like a VHS tape being eaten. Macintosh Plus plays in the distance.',
+    description: 'Hot pink and cyan drift slowly into each other. It is always 1991 at the mall. Lighting up takes almost two seconds, and fading out takes two more.',
     config: {
       name: 'Vaporwave',
       baseColor: { r: 255, g: 50, b: 150 },
       clashColor: { r: 0, g: 255, b: 255 },
       lockupColor: { r: 180, g: 0, b: 255 },
       blastColor: { r: 100, g: 255, b: 200 },
-      style: 'aurora',
+      style: 'gradient',
       ignition: 'scroll',
       retraction: 'unravel',
       ignitionMs: 1800,
       retractionMs: 2000,
       shimmer: 0.45,
       ledCount: 144,
+      gradientEnd: { r: 0, g: 220, b: 255 },
+      gradientSpeed: 0.8,
     },
   },
   {
@@ -1861,7 +1904,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Solid Windows blue. Completely stable. Absolutely nothing wrong. Then clash happens and it all goes to glitch-matrix hell. Retraction dissolves like corrupted memory being freed. Your saber has encountered an unexpected error.',
+    description: 'Solid Windows blue. Nothing is wrong. Then a clash flashes white, or a blaster bolt leaves a red patch. Shutting down takes three seconds.',
     config: {
       name: 'BSOD',
       baseColor: { r: 0, g: 120, b: 215 },
@@ -1885,7 +1928,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Takes 3 full seconds to ignite because it is connecting at 56 kilobits per second. Data packets crawl up the blade like AOL loading a JPEG in 1997. Clash produces the modem handshake screech in your soul. Worth the wait. Probably.',
+    description: 'It takes three full seconds to connect, in surges. After that, small packets of light run up a dim green blade. A clash flashes pale yellow.',
     config: {
       name: 'DialUp',
       baseColor: { r: 0, g: 160, b: 0 },
@@ -1909,7 +1952,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Hot pink base with maximum rainbow prism shimmer. The blade IS the rainbow trail. Hyperspace ignition launches it at meme speed. Evaporate retraction? Nyan Cat never stops. But your battery does.',
+    description: 'A full rainbow with a flicker in it, drifting along the blade like the trail of a certain flying cat. It lights in a fifth of a second. A clash flashes yellow.',
     config: {
       name: 'NyanSaber',
       baseColor: { r: 255, g: 100, b: 180 },
@@ -1933,7 +1976,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Blinding yellow-white overcharge aura with maximum shimmer and torrential energy. The blade screams. You scream. Everything screams. Flash-fill ignition is instantaneous because your power level demands it. Spaghettify retraction because this much energy tears spacetime.',
+    description: 'It powers up at once, with a white flash. Then yellow stripes stream toward the hilt, brighter and faster when you swing. A clash flashes white.',
     config: {
       name: 'Over9000',
       baseColor: { r: 255, g: 240, b: 0 },
@@ -1957,7 +2000,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Maximum green data stream going absolutely haywire. The Federal Reserve of lightsabers. Unlimited blade works. Crackle ignition because the economy is a series of controlled explosions. Dissolve retraction as the value evaporates.',
+    description: 'Money green, printed at full speed. Bright packets run up a dim green blade. A clash flashes yellow.',
     config: {
       name: 'SaberGoesBrrr',
       baseColor: { r: 0, g: 200, b: 0 },
@@ -1981,20 +2024,21 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Deep magenta helix spirals over a chrome-orange base. The Miami skyline at dusk if the skyline was made of pure energy. Clash goes full neon cyan. Drive down the coast, blade out the window, synthwave on the stereo.',
+    description: 'Orange and magenta strands wind toward the hilt with dark gaps between them, like a sunset over a neon city. A clash flashes cyan.',
     config: {
       name: 'SynthwaveSunset',
       baseColor: { r: 255, g: 80, b: 0 },
       clashColor: { r: 0, g: 255, b: 255 },
       lockupColor: { r: 200, g: 0, b: 180 },
       blastColor: { r: 255, g: 0, b: 200 },
-      style: 'helix',
+      style: 'vortex',
       ignition: 'wipe',
       retraction: 'flickerOut',
       ignitionMs: 500,
       retractionMs: 700,
       shimmer: 0.6,
       ledCount: 144,
+      edgeColor: { r: 255, g: 0, b: 150 },
     },
   },
   {
@@ -2005,7 +2049,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Green automata cells evolve and suddenly BREAK. Shatter fragments randomly reassemble. The simulation is failing. Glitch ignition stutters reality. Spaghettify retraction stretches the world like taffy. Did you just see that cat twice?',
+    description: 'Green cells switch between bright and dim at random, about eight times a second. A clash flashes red, and a blaster bolt leaves a white patch. Did you just see that cat twice?',
     config: {
       name: 'GlitchMatrix',
       baseColor: { r: 0, g: 220, b: 30 },
@@ -2029,7 +2073,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Warm amber candle flicker on low shimmer. Gentle, cozy, meditative. The blade equivalent of rain on a window while you study for Jedi exams. Drip-up ignition kindles slowly. Flicker-out retraction dies like the last ember. Looping forever.',
+    description: 'Quiet candlelight for a long evening of study. Amber at the hilt, dark red at the tip. It fades in over two seconds and takes even longer to go out.',
     config: {
       name: 'LoFiChill',
       baseColor: { r: 200, g: 130, b: 60 },
@@ -2053,20 +2097,22 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Every RGB trick at once. Vortex style because the colors must SPIN. Shimmer at absolute maximum. Hyperspace ignition because SPEED. Your FPS did not improve. Your electricity bill did. Razer would sponsor this.',
+    description: 'Four rainbows at once, making a full turn every second. Your frame rate did not improve. A clash flashes green, a lockup flickers blue and a blaster bolt leaves a yellow patch.',
     config: {
       name: 'MaxRGB',
       baseColor: { r: 255, g: 0, b: 0 },
       clashColor: { r: 0, g: 255, b: 0 },
       lockupColor: { r: 0, g: 0, b: 255 },
       blastColor: { r: 255, g: 255, b: 0 },
-      style: 'vortex',
+      style: 'prism',
       ignition: 'hyperspace',
       retraction: 'shatter',
       ignitionMs: 100,
       retractionMs: 150,
       shimmer: 1.0,
       ledCount: 144,
+      facets: 24,
+      rotationSpeed: 6,
     },
   },
   {
@@ -2077,7 +2123,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Near-black blade with barely visible dark gray pulse. Because your eyes are sensitive and you refuse to use light mode. Clash triggers a blinding white flash that ruins your night vision for 20 minutes. Just like accidentally opening Settings on your phone at 3 AM.',
+    description: 'Dark gray that slowly brightens and dims, for people who keep every app in dark mode. A clash flashes white, like opening a bright page at three in the morning.',
     config: {
       name: 'DarkMode',
       baseColor: { r: 30, g: 30, b: 40 },
@@ -2101,7 +2147,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'sith',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'You were told not to build this. Inverted colors, maximum instability, every parameter at an extreme. Fracture ignition because this saber was never meant to exist in one piece. Spaghettify retraction because nothing good comes from wielding this. You were warned.',
+    description: 'A very dark purple blade that flickers without rest. You were told not to build it. A clash flashes magenta, a lockup flickers red and a blaster bolt leaves a green patch.',
     config: {
       name: 'ForbiddenSaber',
       baseColor: { r: 40, g: 0, b: 40 },
@@ -2125,20 +2171,21 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Electric yellow moire interference patterns over a hot pink base. Corpo-grade cyberware energy. Glitch ignition because nothing in Night City works right the first time. Implode retraction for when you flatline. Wake up, samurai.',
+    description: 'Hot pink and yellow strands wind toward the hilt with dark gaps between them. A clash flashes yellow. Wake up, samurai.',
     config: {
       name: 'NightCityChrome',
       baseColor: { r: 255, g: 0, b: 80 },
       clashColor: { r: 255, g: 255, b: 0 },
       lockupColor: { r: 0, g: 255, b: 200 },
       blastColor: { r: 255, g: 100, b: 0 },
-      style: 'moire',
+      style: 'vortex',
       ignition: 'glitch',
       retraction: 'implode',
       ignitionMs: 300,
       retractionMs: 400,
       shimmer: 0.7,
       ledCount: 144,
+      edgeColor: { r: 255, g: 220, b: 0 },
     },
   },
   {
@@ -2149,7 +2196,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Aggressively cheerful yellow-orange with bouncy pulse. The most unprofessional lightsaber in the galaxy. Every graphic designer who sees this blade feels a disturbance in the Force. Pairs well with Papyrus.',
+    description: 'A cheerful yellow-orange that bounces once a second. A clash flashes pink, and a lockup flickers light blue. Pairs well with Papyrus.',
     config: {
       name: 'ComicSans',
       baseColor: { r: 255, g: 200, b: 0 },
@@ -2163,19 +2210,21 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       retractionMs: 800,
       shimmer: 0.5,
       ledCount: 144,
+      pulseMinBright: 0.4,
+      pulseSpeed: 3,
     },
   },
   {
     id: 'creative-dueling-banjos',
-    name: 'Dueling Banjos',
+    name: 'Festival Beacon',
     character: 'Festival Goer',
     era: 'expanded-universe',
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'UV purple nebula clouds with flash-fill white strobe clash. This is not a weapon, it is a personal dance floor beacon. Center ignition blooms outward like the bass drop. Evaporate retraction for when the DJ kills the music and the lights come on at 4 AM. Reality hurts.',
+    description: 'Purple and pink clouds with white sparks, made to be found by in a crowd. It opens from the middle in a quarter of a second. A clash flashes white.',
     config: {
-      name: 'DuelingBanjos',
+      name: 'FestivalBeacon',
       baseColor: { r: 100, g: 0, b: 255 },
       clashColor: { r: 255, g: 255, b: 255 },
       lockupColor: { r: 255, g: 0, b: 150 },
@@ -2197,20 +2246,25 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Starts frozen blue, gradually heats to scalding red-orange with ember particles rising like steam. But the middle stays cold. Stutter ignition because you had to press Start three times. Drain retraction because you gave up and ordered pizza.',
+    description: 'Hot orange at both ends and still frozen blue in the middle. It lights in jumps, as if you had to press Start three times. A clash flashes orange.',
     config: {
       name: 'MicrowaveDinner',
       baseColor: { r: 60, g: 100, b: 200 },
       clashColor: { r: 255, g: 100, b: 0 },
       lockupColor: { r: 200, g: 50, b: 0 },
       blastColor: { r: 255, g: 200, b: 0 },
-      style: 'ember',
+      style: 'gradient',
       ignition: 'stutter',
       retraction: 'drain',
       ignitionMs: 2000,
       retractionMs: 1500,
       shimmer: 0.35,
       ledCount: 144,
+      gradientStops: [
+        { position: 0, color: { r: 255, g: 50, b: 0 } },
+        { position: 0.5, color: { r: 20, g: 80, b: 255 } },
+        { position: 1, color: { r: 255, g: 50, b: 0 } },
+      ],
     },
   },
   {
@@ -2221,7 +2275,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Serene green-to-blue gradient. The most peaceful lightsaber ever made. Then clash triggers the critical error red and everything goes wrong. Stutter ignition plays the startup chime in your memory. Dissolve retraction is the shutdown animation you actually waited for.',
+    description: 'Green hills at the hilt, blue sky at the tip. A clash flashes error red. It starts up in jumps and takes two seconds to shut down.',
     config: {
       name: 'WindowsXPBliss',
       baseColor: { r: 50, g: 180, b: 50 },
@@ -2235,6 +2289,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       retractionMs: 2000,
       shimmer: 0.05,
       ledCount: 144,
+      gradientEnd: { r: 0, g: 100, b: 230 },
     },
   },
   {
@@ -2245,7 +2300,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'All styles, all colors, all at once. A prism of pure chaotic energy containing every possible blade configuration simultaneously. This is what it looks like when you open every door at the same time. Seismic ignition rips open the multiverse. Spaghettify retraction collapses it.',
+    description: 'Every color at once. Almost three rainbows race along the blade with a flicker on top. A clash flashes orange, a lockup flickers green and a blaster bolt leaves a pink patch.',
     config: {
       name: 'EverythingBagel',
       baseColor: { r: 128, g: 0, b: 255 },
@@ -2271,7 +2326,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'The coldest possible blade. Near-white ice blue cascade flows down at glacial speed. Zero shimmer. Zero warmth. Zero mercy. Summon ignition crystallizes from nothing. Implode retraction collapses to a single frozen point. The heat death of your lightsaber.',
+    description: 'Bands of pale ice slide down to the hilt, with near darkness between them. It takes two and a half seconds to light. When it goes off, both ends close toward the middle.',
     config: {
       name: 'AbsoluteZero',
       baseColor: { r: 200, g: 230, b: 255 },
@@ -2295,7 +2350,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'A star exploding in your hand. Blinding white torrent with maximum shimmer, 50ms flash-fill ignition that nukes your retinas, then violent orange-red-purple death throes. Spaghettify retraction tears the remnant apart into a nebula. Wear sunglasses. Not optional.',
+    description: 'A white flash, then white stripes with dark gaps streaming toward the hilt. A clash flashes orange, a lockup flickers red and a blaster bolt leaves a violet patch.',
     config: {
       name: 'Supernova',
       baseColor: { r: 255, g: 255, b: 240 },
@@ -2319,7 +2374,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
-    description: 'Unstable tidal surges in sickly yellow-green. The blade is fine. Everything is fine. The shimmer is your heartbeat and it will not slow down. Stutter ignition because you cannot commit. Flicker-out retraction because you eventually exhaust yourself. Very relatable. Too relatable.',
+    description: 'Sickly yellow-green with cyan waves that roll to the tip and race when you move. It lights in jumps, as if it could not decide. A clash flashes red.',
     config: {
       name: 'AnxietyCore',
       baseColor: { r: 180, g: 200, b: 0 },
@@ -2343,7 +2398,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Hot pink mirage shimmer because reality is optional at parties. Gold clash like confetti. Green lockup like laser pointers on the dance floor. Spark ignition shoots up like a roman candle. Shatter retraction explodes like a pinata. Happy birthday, you absolute legend.',
+    description: 'Hot pink with quick ripples. A clash flashes gold like confetti, a lockup flickers green and a blaster bolt leaves a blue patch. Happy birthday.',
     config: {
       name: 'PartyMode',
       baseColor: { r: 255, g: 20, b: 147 },
@@ -2367,7 +2422,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'other',
     tier: 'base',
     continuity: 'creative',
-    description: 'Slow gravity-driven blobs of orange-red energy that pool and stretch as you tilt the hilt. Pure 1970s vibes. The most relaxing weapon of mass destruction ever created. Drip-up ignition is the wax warming up. Drain retraction cools it back down. Far out, man.',
+    description: 'A blob of orange light that flows to the lower end as you tilt the saber. It takes two and a half seconds to warm up and three to cool down. A lockup flickers pink.',
     config: {
       name: 'LavaLamp',
       baseColor: { r: 255, g: 60, b: 0 },
@@ -2398,8 +2453,8 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     tier: 'detailed',
     continuity: 'creative',
     screenAccurate: false,
-    description: 'A speculative interpretation of what the Emperor\'s personal blade might look like if he ever drew it during the Original Trilogy. Intensely saturated red with cindery edge. Palpatine never wielded a saber on-screen in the OT — this is creative-community flavor, not canon.',
-    hiltNotes: 'Electrum-plated Phrik hilt with ornate carvings, carried concealed in his sleeves.',
+    description: 'What Palpatine\'s blade could have looked like in the original films, where he never draws one. Red flames with orange in them climb to the tip. Swing it and they calm into solid red.',
+    hiltNotes: 'In Episode III he hides an ornate hilt in his sleeve.',
     config: {
       name: 'PalpatineSpeculative',
       baseColor: { r: 255, g: 0, b: 0 },
@@ -2428,8 +2483,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     tier: 'detailed',
     continuity: 'creative',
     screenAccurate: false,
-    description: 'A spectral interpretation of Obi-Wan\'s blade as it might appear if manifested by his Force Ghost on Dagobah or Tatooine. Ethereal pale blue with a ghostly luminescence — gentle ignition from the center outward, fading back to nothing on retraction.',
-    hiltNotes: 'Spectral recreation of Obi-Wan\'s ROTS hilt, barely corporeal.',
+    description: 'Our own idea of a blade for Obi-Wan\'s ghost, who appears to Luke on Hoth and Dagobah. Pale blue, with soft bands running to the tip. It opens from the middle and fades away.',
     config: {
       name: 'ObiWanGhost',
       baseColor: { r: 120, g: 180, b: 255 },
@@ -2450,15 +2504,15 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
 
   {
     id: 'creative-morgan-elsbeth-nightsister',
-    name: 'Morgan Elsbeth (Nightsister — Speculative)',
+    name: 'Morgan Elsbeth (Nightsister, Speculative)',
     character: 'Morgan Elsbeth',
     era: 'expanded-universe',
     affiliation: 'other',
     tier: 'detailed',
     continuity: 'creative',
     screenAccurate: false,
-    description: 'A what-if lightsaber for Morgan Elsbeth, speculatively forged with Nightsister dark magick. In canon she wields the Beskar Sword (not a lightsaber) — this is a creative-community interpretation of what her blade might look like if she ever forged one. Flickering red ember aesthetic.',
-    hiltNotes: 'Curved hilt with Nightsister runes, blade emitter wrapped in red energy. Speculative design.',
+    description: 'Morgan Elsbeth fights with a beskar spear, not a lightsaber. This is our guess at a blade made with Nightsister magic. Orange embers rise from the hilt over a dark red blade.',
+    hiltNotes: 'Our own idea: a curved hilt with Nightsister runes.',
     config: {
       name: 'MorganElsbethNightsister',
       baseColor: { r: 220, g: 20, b: 20 },
@@ -2493,10 +2547,8 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'detailed',
     continuity: 'creative',
-    description:
-      'Cresting wavefronts of cyan and seafoam ride the blade in lockstep with motion — swing the saber and the tide rolls forward. Drip-up ignition mimics water rising through the channel; drain retraction lets it flow back to the hilt.',
-    hiltNotes:
-      'Polished chrome hilt with rippled grip texture, etched with breaking-wave glyphs.',
+    description: 'Blue water with cyan waves rolling to the tip, each with a pale crest. Swing it and the tide runs much faster. When it goes off, it empties from the hilt to the tip.',
+    hiltNotes: 'Would suit a polished chrome hilt with a rippled grip.',
     config: {
       name: 'TidalForce',
       baseColor: { r: 0, g: 130, b: 220 },
@@ -2522,10 +2574,8 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'sith',
     tier: 'detailed',
     continuity: 'creative',
-    description:
-      'A tempest of crimson energy churning around the blade core. Built from a corrupted kyber forced to spin perpetually inside a Sith holocron during attunement. Each swing feeds the storm.',
-    hiltNotes:
-      'Black phrik hilt with gold filigree, twisted grooves matching the vortex pattern.',
+    description: 'Red strands with dark gaps wind toward the hilt without a rest, like a storm over a Sith tomb. A clash flashes amber.',
+    hiltNotes: 'Would suit a black hilt with gold lines twisting around it.',
     config: {
       name: 'VortexKorriban',
       baseColor: { r: 200, g: 10, b: 30 },
@@ -2553,10 +2603,8 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'detailed',
     continuity: 'creative',
-    description:
-      'A pair of counter-rotating energy strands winding around the blade like the rungs of a luminous DNA ladder. The strands beat against each other when swung, producing a visible interference pattern.',
-    hiltNotes:
-      'Tuning-fork inspired hilt with twin parallel rails and a resonance chamber midshaft.',
+    description: 'Wide bands of blue and pale blue glide toward the hilt, like the two strands of a spiral. It lights in surges, a bit forward and a little back.',
+    hiltNotes: 'Would suit a slim hilt with two parallel rails, like a tuning fork.',
     config: {
       name: 'HelixResonance',
       baseColor: { r: 80, g: 200, b: 255 },
@@ -2582,10 +2630,8 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'detailed',
     continuity: 'creative',
-    description:
-      'A single particle of compressed light ricochets endlessly along the blade, leaving a fading trail. Tilt the hilt and the particle drifts with gravity. Swing fast and it accelerates, reflecting harder off the endpoints.',
-    hiltNotes:
-      'Bare brushed-titanium hilt with a single recessed activation toggle. The blade is the spectacle.',
+    description: 'One pale blue dot bounces between hilt and tip on a dark blade, with a short trail. Swing the saber and the dot gets faster.',
+    hiltNotes: 'Would suit a plain titanium hilt with a single button.',
     config: {
       name: 'NeutronDrift',
       baseColor: { r: 180, g: 220, b: 255 },
@@ -2611,10 +2657,8 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'detailed',
     continuity: 'creative',
-    description:
-      'Streams of starlight rush through the blade like a river of constellations. Each swing accelerates the flow, and the brighter knots of light cluster into traveling pulses you can almost recognize as stellar patterns.',
-    hiltNotes:
-      'Astrolabe-inspired hilt with engraved star charts and a sapphire activation crystal.',
+    description: 'Pale blue stripes stream toward the hilt with dark gaps between them. Swing it and they get brighter and faster. It starts with a short white flash.',
+    hiltNotes: 'Would suit a hilt engraved with star charts.',
     config: {
       name: 'TorrentOfStars',
       baseColor: { r: 150, g: 180, b: 255 },
@@ -2640,10 +2684,8 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'sith',
     tier: 'detailed',
     continuity: 'creative',
-    description:
-      'Deep violet-black energy that pools toward the lowest point of the blade as the hilt tilts. The kyber inside is said to be pinched from a collapsed star — light bends into it before escaping.',
-    hiltNotes:
-      'Heavy obsidian hilt with concentric ring inlays. Has noticeable mass; the wielder feels every swing.',
+    description: 'Violet light that flows to the lower end as you tilt the saber, as if something down there pulled it in. Hold it level and the light gathers in the middle.',
+    hiltNotes: 'Would suit a heavy black hilt with inlaid rings.',
     config: {
       name: 'GravityWell',
       baseColor: { r: 80, g: 30, b: 160 },
@@ -2671,10 +2713,8 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'detailed',
     continuity: 'creative',
-    description:
-      'A spiraling vortex of teal-white wind energy with a calm bright center — the eye of the storm follows the swing direction. Hold still and the cyclone settles; move and it howls.',
-    hiltNotes:
-      'Wind-carved aluminum hilt with vented cooling ports along the grip.',
+    description: 'Teal and pale strands wind toward the hilt, around a calm bright spot in the middle. That is the eye of the storm.',
+    hiltNotes: 'Would suit an aluminum hilt with vents along the grip.',
     config: {
       name: 'CycloneEye',
       baseColor: { r: 80, g: 220, b: 220 },
@@ -2689,6 +2729,9 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       shimmer: 0.22,
       ledCount: 144,
       swingFxIntensity: 0.65,
+      layers: [
+        { id: 'eye', kind: 'color', color: { r: 230, g: 255, b: 250 }, from: 42, to: 58, softness: 6, strength: 100 },
+      ],
     },
   },
 
@@ -2700,10 +2743,8 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     affiliation: 'neutral',
     tier: 'detailed',
     continuity: 'creative',
-    description:
-      'A weighty gold-amber blade where the energy hangs like syrup. Tilt the hilt and the light pools to the low end with deliberate momentum, swinging back like a metronome. A meditation tool for patient duelists.',
-    hiltNotes:
-      'Brass-finish hilt with a clockwork emitter ring that ticks softly during use.',
+    description: 'A pool of golden light that flows to the lower end as you tilt the saber. Rock it slowly and the light swings back and forth like a pendulum.',
+    hiltNotes: 'Would suit a brass hilt that looks like clockwork.',
     config: {
       name: 'PendulumBlade',
       baseColor: { r: 230, g: 160, b: 30 },
@@ -2739,10 +2780,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     tier: 'detailed',
     continuity: 'creative',
     screenAccurate: false,
-    description:
-      'A creative interpretation of Aayla Secura\'s blade tuned to a tidal-wave style — ocean foam crests rolling along the cyan-blue blade, mirroring her Twi\'lek grace. Canonically she wielded a stable blue blade; this what-if version animates the energy as flowing water that responds to swing.',
-    hiltNotes:
-      'Slim curved hilt with leather-wrap grip (per canon). Speculative kinetic-style interpretation.',
+    description: 'In the films Aayla Secura\'s blade is a steady blue. Ours moves like water, with cyan waves rolling to the tip, faster when you swing.',
     config: {
       name: 'AaylaTidal',
       baseColor: { r: 0, g: 130, b: 240 },
@@ -2769,10 +2807,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     tier: 'detailed',
     continuity: 'creative',
     screenAccurate: false,
-    description:
-      'A creative interpretation of Plo Koon\'s saber as a swirling vortex of azure energy — a nod to his Force-driven "Electric Judgment" technique. Canonically a stable blue blade; this version animates it as a controlled storm that intensifies with motion.',
-    hiltNotes:
-      'Squared-off Kel Dor hilt with broad pommel. Speculative kinetic-style interpretation.',
+    description: 'In the films Plo Koon\'s blade is a steady blue. Ours turns it into a storm of blue strands with dark gaps, winding toward the hilt.',
     config: {
       name: 'PloKoonVortex',
       baseColor: { r: 30, g: 80, b: 220 },
@@ -2799,10 +2834,8 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     tier: 'detailed',
     continuity: 'creative',
     screenAccurate: false,
-    description:
-      'A creative interpretation of Kit Fisto\'s emerald blade as a torrent of underwater light — streams of green energy rushing from hilt to tip, a nod to his Nautolan aquatic heritage. Canonically a stable green blade; this version animates it as living water.',
-    hiltNotes:
-      'Sealed-emitter Nautolan hilt designed for underwater duels. Speculative kinetic-style interpretation.',
+    description: 'In the films Kit Fisto\'s blade is a steady green. Ours flows like water. Green stripes stream toward the hilt, brighter and faster when you swing.',
+    hiltNotes: 'His own hilt is built to work underwater.',
     config: {
       name: 'KitFistoTorrent',
       baseColor: { r: 30, g: 220, b: 80 },
@@ -2829,10 +2862,8 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     tier: 'detailed',
     continuity: 'creative',
     screenAccurate: false,
-    description:
-      'A creative interpretation of Yoda\'s shoto blade as a double-helix of green Force energy — twin spirals winding together, evoking the eddies of midi-chlorian flow he describes to Luke. Canonically a stable green shoto; this version animates the blade as living current.',
-    hiltNotes:
-      'Compact shoto hilt sized for a Jedi Master less than a meter tall. Speculative kinetic-style interpretation.',
+    description: 'In the films Yoda\'s blade is a steady green. In ours, wide bands of green and pale green glide toward the hilt like the strands of a spiral.',
+    hiltNotes: 'A short hilt, made for a Jedi less than a meter tall.',
     config: {
       name: 'YodaHelix',
       baseColor: { r: 50, g: 230, b: 70 },
@@ -2859,10 +2890,8 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     tier: 'detailed',
     continuity: 'creative',
     screenAccurate: false,
-    description:
-      'A creative interpretation of Vader\'s blade as a swirling vortex of crimson rage — energy churning around the core, intensifying with each swing. Canonically a stable red blade with cinder edge; this what-if treats it as a contained tempest fed by the dark side.',
-    hiltNotes:
-      'Anakin\'s ROTS hilt rebuilt with a black Sith pyramid emitter shroud. Speculative kinetic-style interpretation.',
+    description: 'In the films Darth Vader\'s blade is a steady red. Ours is a storm of red strands with dark gaps, winding toward the hilt. A clash flashes amber.',
+    hiltNotes: 'Black and silver, with a slanted emitter.',
     config: {
       name: 'VaderVortex',
       baseColor: { r: 230, g: 20, b: 20 },
@@ -2883,17 +2912,15 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
 
   {
     id: 'creative-rey-tidal-yellow',
-    name: 'Rey (Skywalker — Tidal Halo)',
+    name: 'Rey (Skywalker, Tidal Halo)',
     character: 'Rey',
     era: 'sequel',
     affiliation: 'jedi',
     tier: 'detailed',
     continuity: 'creative',
     screenAccurate: false,
-    description:
-      'A creative interpretation of Rey\'s constructed yellow blade as a tidal wash — golden waves rolling along the staff, evoking the desert pilgrim\'s journey through sand and sea. Canonically a stable yellow ceremonial blade; this version animates it as flowing light.',
-    hiltNotes:
-      'Self-built quarterstaff-derived hilt with sand-worn wrap. Speculative kinetic-style interpretation.',
+    description: 'At the end of Episode IX Rey lights a steady yellow blade of her own. Ours adds cyan waves with pale crests that roll to the tip, faster when you swing.',
+    hiltNotes: 'She built it from a piece of her quarterstaff.',
     config: {
       name: 'ReyTidalYellow',
       baseColor: { r: 255, g: 200, b: 30 },
@@ -2920,17 +2947,15 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
     tier: 'detailed',
     continuity: 'creative',
     screenAccurate: false,
-    description:
-      'A creative interpretation of Ahsoka\'s twin white blades as a unified double-helix — the two streams winding around each other like the path of her exile and return. Canonically two stable white blades; this version animates the energy as twin spirals.',
-    hiltNotes:
-      'Twin shoto-and-saber hilts in reverse Shien grip. Speculative kinetic-style interpretation.',
+    description: 'Ahsoka\'s two white blades in one. A white strand and a pale blue one wind toward the hilt, with dark gaps between them.',
+    hiltNotes: 'She carries two hilts, a long one and a short one, often in a reverse grip.',
     config: {
       name: 'AhsokaHelix',
       baseColor: { r: 240, g: 240, b: 250 },
       clashColor: { r: 255, g: 255, b: 255 },
       lockupColor: { r: 220, g: 220, b: 240 },
       blastColor: { r: 255, g: 255, b: 255 },
-      style: 'helix',
+      style: 'vortex',
       ignition: 'spark',
       retraction: 'standard',
       ignitionMs: 320,
@@ -2938,6 +2963,7 @@ export const CREATIVE_COMMUNITY_PRESETS: Preset[] = [
       shimmer: 0.2,
       ledCount: 120,
       swingFxIntensity: 0.5,
+      edgeColor: { r: 150, g: 170, b: 255 },
     },
   },
 ];

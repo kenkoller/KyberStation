@@ -48,9 +48,10 @@ const PUBLIC_ROOT = resolve(__dirname, '..', 'public');
 // ─── Catalog augmentation ─────────────────────────────────────────────
 
 describe('transitionCatalogs — pickerGifPath augmentation', () => {
-  it('carries pickerGifPath on every ignition entry', () => {
-    expect(IGNITION_STYLES.length).toBe(19);
-    for (const style of IGNITION_STYLES) {
+  it('carries pickerGifPath on every ignition the engine draws itself', () => {
+    const drawn = IGNITION_STYLES.filter((s) => !s.ownCode);
+    expect(drawn).toHaveLength(19);
+    for (const style of drawn) {
       expect(style.pickerGifPath).toBeDefined();
       expect(style.pickerGifPath).toMatch(
         /^\/picker-gifs\/ignition\/[\w-]+\.gif$/,
@@ -58,9 +59,10 @@ describe('transitionCatalogs — pickerGifPath augmentation', () => {
     }
   });
 
-  it('carries pickerGifPath on every retraction entry', () => {
-    expect(RETRACTION_STYLES.length).toBe(13);
-    for (const style of RETRACTION_STYLES) {
+  it('carries pickerGifPath on every retraction the engine draws itself', () => {
+    const drawn = RETRACTION_STYLES.filter((s) => !s.ownCode);
+    expect(drawn).toHaveLength(13);
+    for (const style of drawn) {
       expect(style.pickerGifPath).toBeDefined();
       expect(style.pickerGifPath).toMatch(
         /^\/picker-gifs\/retraction\/[\w-]+\.gif$/,
@@ -69,10 +71,10 @@ describe('transitionCatalogs — pickerGifPath augmentation', () => {
   });
 
   it('embeds the entry id in its picker GIF path', () => {
-    for (const style of IGNITION_STYLES) {
+    for (const style of IGNITION_STYLES.filter((s) => s.pickerGifPath)) {
       expect(style.pickerGifPath).toBe(`/picker-gifs/ignition/${style.id}.gif`);
     }
-    for (const style of RETRACTION_STYLES) {
+    for (const style of RETRACTION_STYLES.filter((s) => s.pickerGifPath)) {
       expect(style.pickerGifPath).toBe(
         `/picker-gifs/retraction/${style.id}.gif`,
       );

@@ -1,12 +1,13 @@
 StylePtr<
   Layers<
-    Stripes<
-      5528,
-      111,
-      Rgb<198,122,131>,
-      Rgb<244,122,124>,
-      Rgb<244,122,70>,
-      Rgb<244,122,124>
+    Pulsing<
+      Rgb<255,195,30>,
+      Mix<
+        Int<8000>,
+        Rgb<255,195,30>,
+        White
+      >,
+      3000
     >,
     BlastL<
       Rgb<255,235,170>

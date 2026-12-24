@@ -6,26 +6,8 @@
 // AND the DesignPanel's old pill bar. One ID space, one selection store
 // entry (`uiStore.activeSection`).
 //
-// Layout (Setup → Design → Reactivity → Output, the order users actually
-// move through). Per docs/SIDEBAR_IA_AUDIT_2026-04-27.md §6.
-//
-//   GALLERY                       (top-level link to /gallery route)
-//   SETUP  ▾
-//     My Saber                    (NEW — promoted from OutputPanel accordion)
-//     Hardware
-//   DESIGN  ▾
-//     Blade Style
-//     Color
-//     Ignition & Retraction
-//     Combat Effects
-//     Layers                      (renamed from "Layer Compositor")
-//   REACTIVITY  ▾
-//     Routing                     (BETA, modulationGated — hidden on non-Proffie boards)
-//     Motion Simulation
-//     Gesture Controls
-//   OUTPUT  ▾
-//     Audio                       (demoted from top-level)
-//     Output                      (demoted from top-level)
+// Layout: Gallery on top, then what one blade is (Design), what it does when
+// you move (Reactivity), and what counts for the whole saber (Your saber).
 //
 // Click a section → renders the matching panel in MainContent.tsx via the
 // activeSection switch. Group headers toggle their own collapse state.
@@ -66,14 +48,6 @@ interface GroupDef {
 
 const GROUPS: GroupDef[] = [
   {
-    id: 'setup',
-    label: 'Setup',
-    sections: [
-      { id: 'my-saber', label: 'Saber Profiles' },
-      { id: 'hardware', label: 'Hardware' },
-    ],
-  },
-  {
     id: 'design',
     label: 'Design',
     sections: [
@@ -82,25 +56,29 @@ const GROUPS: GroupDef[] = [
       { id: 'ignition-retraction', label: 'Ignition & Retraction' },
       { id: 'combat-effects',      label: 'Combat Effects' },
       { id: 'layer-compositor',    label: 'Layers', proffieOnly: true },
-      { id: 'template-tree',      label: 'Template', proffieOnly: true, beta: true },
+      { id: 'phases',              label: 'Phases', proffieOnly: true },
+      { id: 'template-tree',      label: 'Live code', proffieOnly: true },
     ],
   },
   {
     id: 'reactivity',
     label: 'Reactivity',
     sections: [
-      { id: 'routing',           label: 'Routing', modulationGated: true, beta: true },
+      { id: 'reactions',         label: 'Reactions', proffieOnly: true },
+      { id: 'routing',           label: 'Routing', modulationGated: true },
       { id: 'motion-simulation', label: 'Motion Simulation', proffieOnly: true },
-      { id: 'gesture-controls',  label: 'Gesture Controls' },
     ],
   },
   {
-    id: 'output',
-    label: 'Output',
+    id: 'saber',
+    label: 'Your saber',
     sections: [
-      { id: 'audio',      label: 'Audio' },
-      { id: 'output',     label: 'Output' },
-      { id: 'my-crystal', label: 'Saber Card / Crystal', crystalGated: true },
+      { id: 'my-saber',         label: 'Saber Profiles' },
+      { id: 'hardware',         label: 'Hardware' },
+      { id: 'gesture-controls', label: 'Buttons & Gestures' },
+      { id: 'audio',            label: 'Audio' },
+      { id: 'output',           label: 'Export' },
+      { id: 'my-crystal',       label: 'Saber Card / Crystal', crystalGated: true },
     ],
   },
 ];
@@ -197,7 +175,7 @@ export function Sidebar({ className, style }: SidebarProps) {
                           {section.label}
                           {section.beta && (
                             <span
-                              className="ml-1.5 text-[8px] tracking-wider"
+                              className="ml-1.5 text-ui-xs tracking-wider"
                               style={{ color: 'rgb(var(--status-magenta))' }}
                             >
                               BETA

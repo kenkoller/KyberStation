@@ -89,6 +89,8 @@ export interface EffectEvent {
   startTimeMs: number;
   /** Random wave number for this effect instance. */
   wavnum: number;
+  /** How long the effect's sound lasts, in ms. Left out, a typical length. */
+  soundMs?: number;
 }
 
 /**
@@ -117,8 +119,8 @@ export interface EffectSystem {
   timeSinceEffect(type: EffectType, currentTimeMs: number): number;
   /** Current lockup type. */
   lockupType: LockupType;
-  /** Current clash impact force, 0-32768. */
-  clashImpact: number;
+  /** How hard the last clash was, in g. */
+  clashStrength: number;
 }
 
 // ─── Style Template Interface ───

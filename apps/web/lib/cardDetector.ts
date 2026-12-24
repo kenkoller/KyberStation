@@ -460,8 +460,19 @@ export async function ensureDirectory(
 export async function verifyFileContents(
   dirHandle: FileSystemDirectoryHandle,
   fileName: string,
-  expected: string,
+  expected: string | Uint8Array,
 ): Promise<boolean> {
-  const actual = await readFileText(dirHandle, fileName);
-  return actual === expected;
+  if (typeof expected !== 'string') {
+    const written = await readFileBytesIfExists(dirHandle, fileName);
+    return written !== null && bytesEqual(written, expected);
+  }
+  const folders = fileName.split('/');
+  const name = folders.pop()!;
+  let dir = dirHandle;
+  try {
+    for (const folder of folders) dir = await dir.getDirectoryHandle(folder);
+  } catch {
+    return false;
+  }
+  return (await readFileText(dir, name)) === expected;
 }

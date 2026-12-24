@@ -1,7 +1,8 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useModalDialog } from '@/hooks/useModalDialog';
+import { SaveDialog } from '@/components/simple/SaveDialog';
 import { useBladeStore } from '@/stores/bladeStore';
+import { openSavedPreset } from '@/stores/openPresetStore';
 import { usePresetListStore } from '@/stores/presetListStore';
 import { useUserPresetStore, type UserPreset } from '@/stores/userPresetStore';
 import { useAudioFontStore } from '@/stores/audioFontStore';
@@ -23,6 +24,7 @@ import type { Preset, Era, Affiliation } from '@kyberstation/presets';
 import { PanelSkeleton } from '@/components/shared/Skeleton';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { affiliationColor } from '@/lib/factionStyles';
+import { styleOf } from '@/lib/designNames';
 
 const ERA_OPTIONS: Array<{ id: Era | 'all'; label: string; count: number }> = [
   { id: 'all', label: 'All Eras', count: ALL_PRESETS.length },
@@ -40,21 +42,6 @@ const AFFILIATION_OPTIONS: Array<{ id: Affiliation | 'all'; label: string }> = [
   { id: 'neutral', label: 'Neutral' },
   { id: 'other', label: 'Other' },
 ];
-
-const STYLE_LABELS: Record<string, string> = {
-  stable: 'Stable',
-  unstable: 'Unstable',
-  fire: 'Fire',
-  pulse: 'Pulse',
-  rotoscope: 'Rotoscope',
-  gradient: 'Gradient',
-  photon: 'Photon',
-  plasma: 'Plasma',
-  crystalShatter: 'Crystal Shatter',
-  aurora: 'Aurora',
-  cinder: 'Cinder',
-  prism: 'Prism',
-};
 
 function rgbToHex(r: number, g: number, b: number): string {
   return (
@@ -150,12 +137,12 @@ function PresetCard({
 
         {/* Style + ignition */}
         <div className="text-ui-xs text-text-muted mt-0.5 truncate">
-          {STYLE_LABELS[preset.config.style] ?? preset.config.style} &middot;{' '}
+          {styleOf(preset.config)} &middot;{' '}
           {preset.config.ignitionMs}ms
         </div>
 
         {/* Identity subtitle — character + tier */}
-        <div className="text-ui-xs text-text-muted/70 font-mono mt-0.5 truncate">
+        <div className="text-ui-xs text-text-muted font-mono mt-0.5 truncate">
           {preset.character} <span className="opacity-40">·</span>{' '}
           <span className="uppercase tracking-wider">{preset.tier}</span>
         </div>
@@ -209,166 +196,6 @@ function formatRelativeDate(ts: number): string {
   return new Date(ts).toLocaleDateString();
 }
 
-// ─── Save Preset Modal ───
-
-function SavePresetModal({ onClose }: { onClose: () => void }) {
-  // Modal a11y: ESC-to-close, Tab focus trap, initial + restore focus.
-  const { dialogRef } = useModalDialog<HTMLDivElement>({
-    isOpen: true,
-    onClose,
-  });
-  const config = useBladeStore((s) => s.config);
-  const fontName = useAudioFontStore((s) => s.fontName);
-  const savePreset = useUserPresetStore((s) => s.savePreset);
-  const presets = useUserPresetStore((s) => s.presets);
-
-  const [name, setName] = useState(config.name ?? 'My Custom Preset');
-  const [description, setDescription] = useState('');
-  const [tagsInput, setTagsInput] = useState('');
-  const [fontAssociation, setFontAssociation] = useState(fontName ?? '');
-  const [saving, setSaving] = useState(false);
-
-  const existingPreset = presets.find((p) => p.name === name);
-
-  const handleSave = (overwrite: boolean) => {
-    setSaving(true);
-    const tags = tagsInput
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean);
-
-    if (overwrite && existingPreset) {
-      useUserPresetStore.getState().updatePreset(existingPreset.id, {
-        config: { ...config },
-        description: description || undefined,
-        tags,
-        fontAssociation: fontAssociation || undefined,
-        updatedAt: Date.now(),
-      });
-    } else {
-      savePreset(name, config, {
-        description: description || undefined,
-        tags,
-        fontAssociation: fontAssociation || undefined,
-      });
-    }
-    onClose();
-  };
-
-  return (
-    <div
-      ref={dialogRef}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="preset-browser-save-modal-title"
-    >
-      <div className="bg-bg-secondary border border-border-light rounded-lg shadow-xl w-full max-w-sm mx-4">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border-subtle">
-          <h3 id="preset-browser-save-modal-title" className="text-ui-base font-semibold text-text-primary">Save As Preset</h3>
-          <button
-            onClick={onClose}
-            className="w-7 h-7 flex items-center justify-center rounded text-text-muted hover:text-text-primary hover:bg-bg-surface transition-colors"
-            aria-label="Close"
-          >
-            &times;
-          </button>
-        </div>
-        <div className="p-4 space-y-3">
-          {/* Name */}
-          <div>
-            <label htmlFor="save-preset-name" className="text-ui-xs text-text-muted block mb-1">Name</label>
-            <input
-              id="save-preset-name"
-              data-autofocus
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full bg-bg-deep border border-border-subtle rounded px-2.5 py-1.5 text-ui-sm text-text-primary focus:outline-none focus:border-accent"
-            />
-            {existingPreset && (
-              <p className="text-ui-xs text-yellow-400 mt-0.5">A preset with this name exists.</p>
-            )}
-          </div>
-          {/* Description */}
-          <div>
-            <label htmlFor="save-preset-desc" className="text-ui-xs text-text-muted block mb-1">Description (optional)</label>
-            <textarea
-              id="save-preset-desc"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={2}
-              className="w-full bg-bg-deep border border-border-subtle rounded px-2.5 py-1.5 text-ui-sm text-text-primary focus:outline-none focus:border-accent resize-none"
-            />
-          </div>
-          {/* Tags */}
-          <div>
-            <label htmlFor="save-preset-tags" className="text-ui-xs text-text-muted block mb-1">Tags (comma-separated)</label>
-            <input
-              id="save-preset-tags"
-              type="text"
-              value={tagsInput}
-              onChange={(e) => setTagsInput(e.target.value)}
-              placeholder="dark side, dueling, favorite"
-              className="w-full bg-bg-deep border border-border-subtle rounded px-2.5 py-1.5 text-ui-sm text-text-primary placeholder:text-text-muted/50 focus:outline-none focus:border-accent"
-            />
-          </div>
-          {/* Font association */}
-          <div>
-            <label htmlFor="save-preset-font" className="text-ui-xs text-text-muted block mb-1">Font Association</label>
-            <input
-              id="save-preset-font"
-              type="text"
-              value={fontAssociation}
-              onChange={(e) => setFontAssociation(e.target.value)}
-              placeholder="e.g. KSith_Vader"
-              className="w-full bg-bg-deep border border-border-subtle rounded px-2.5 py-1.5 text-ui-sm text-text-primary placeholder:text-text-muted/50 focus:outline-none focus:border-accent"
-            />
-            {fontName && fontAssociation !== fontName && (
-              <button
-                onClick={() => setFontAssociation(fontName)}
-                className="text-ui-xs text-accent mt-0.5 hover:underline"
-              >
-                Use loaded font: {fontName}
-              </button>
-            )}
-          </div>
-          {/* Actions */}
-          <div className="flex gap-2 pt-1">
-            {existingPreset ? (
-              <>
-                <button
-                  onClick={() => handleSave(true)}
-                  disabled={!name.trim() || saving}
-                  className="flex-1 px-3 py-1.5 rounded text-ui-sm font-medium bg-yellow-900/30 border border-yellow-700/50 text-yellow-400 hover:bg-yellow-900/50 transition-colors disabled:opacity-40"
-                >
-                  Update Existing
-                </button>
-                <button
-                  onClick={() => handleSave(false)}
-                  disabled={!name.trim() || saving}
-                  className="flex-1 px-3 py-1.5 rounded text-ui-sm font-medium bg-accent-dim border border-accent-border text-accent hover:bg-accent/20 transition-colors disabled:opacity-40"
-                >
-                  Save as New
-                </button>
-              </>
-            ) : (
-              <button
-                onClick={() => handleSave(false)}
-                disabled={!name.trim() || saving}
-                className="flex-1 px-3 py-1.5 rounded text-ui-sm font-medium bg-accent-dim border border-accent-border text-accent hover:bg-accent/20 transition-colors disabled:opacity-40"
-              >
-                Save Preset
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // ─── User Preset Card ───
 
 function UserPresetCard({
@@ -418,7 +245,7 @@ function UserPresetCard({
               }}
             />
           )}
-          <span className="absolute top-0.5 left-1 text-ui-xs text-accent/80 font-bold uppercase bg-black/40 px-1 rounded">
+          <span className="absolute top-0.5 left-1 text-ui-xs text-accent font-bold uppercase bg-black/40 px-1 rounded">
             Custom
           </span>
         </div>
@@ -428,9 +255,9 @@ function UserPresetCard({
             {preset.name}
           </div>
           <div className="text-ui-xs text-text-muted mt-0.5 truncate">
-            {STYLE_LABELS[preset.config.style] ?? preset.config.style} &middot; {preset.config.ignitionMs}ms
+            {styleOf(preset.config)} &middot; {preset.config.ignitionMs}ms
             {preset.fontAssociation && (
-              <span className="ml-1 text-text-muted/70">&middot; {preset.fontAssociation}</span>
+              <span className="ml-1 text-text-muted">&middot; {preset.fontAssociation}</span>
             )}
           </div>
           {preset.tags.length > 0 && (
@@ -442,7 +269,7 @@ function UserPresetCard({
               ))}
             </div>
           )}
-          <div className="text-ui-xs text-text-muted/50 mt-1">{formatRelativeDate(preset.createdAt)}</div>
+          <div className="text-ui-xs text-text-muted mt-1">{formatRelativeDate(preset.createdAt)}</div>
         </div>
       </button>
 
@@ -450,7 +277,7 @@ function UserPresetCard({
       <div className="absolute top-0.5 right-0.5">
         <button
           onClick={(e) => { e.stopPropagation(); setShowMenu(!showMenu); }}
-          className="w-6 h-6 flex items-center justify-center rounded text-text-muted/60 hover:text-text-primary hover:bg-bg-deep/60 transition-colors text-ui-sm"
+          className="w-6 h-6 flex items-center justify-center rounded text-text-muted hover:text-text-primary hover:bg-bg-deep/60 transition-colors text-ui-sm"
           aria-label={`Actions for ${preset.name}`}
         >
           &hellip;
@@ -472,6 +299,7 @@ export function PresetBrowser() {
   const loadPreset = useBladeStore((s) => s.loadPreset);
   const config = useBladeStore((s) => s.config);
   const currentName = config.name;
+  const fontName = useAudioFontStore((s) => s.fontName);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [shareCopied, setShareCopied] = useState(false);
@@ -567,7 +395,7 @@ export function PresetBrowser() {
         const imported = await readConfigFromFile(file);
         loadPreset(imported);
       } catch (err) {
-        setImportError(err instanceof Error ? err.message : 'Failed to import config');
+        setImportError(err instanceof Error ? err.message : "Couldn't open that file");
       }
       if (fileInputRef.current) fileInputRef.current.value = '';
     },
@@ -619,7 +447,7 @@ export function PresetBrowser() {
         </button>
       </div>
 
-      {showSaveModal && <SavePresetModal onClose={() => setShowSaveModal(false)} />}
+      {showSaveModal && <SaveDialog onClose={() => setShowSaveModal(false)} fontAssociation={fontName ?? undefined} />}
 
       {/* ─── My Presets Tab ─── */}
       {activeTab === 'my-presets' && (
@@ -693,7 +521,7 @@ export function PresetBrowser() {
                   key={preset.id}
                   preset={preset}
                   isActive={currentName === preset.name}
-                  onSelect={() => loadPreset(preset.config)}
+                  onSelect={() => openSavedPreset(preset)}
                   onDelete={() => deletePreset(preset.id)}
                   onDuplicate={() => duplicatePreset(preset.id, `${preset.name} (Copy)`)}
                   onExport={() => downloadConfigAsFile(preset.config)}

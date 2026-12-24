@@ -1,0 +1,72 @@
+{
+  "baseColor": {
+    "b": 210,
+    "g": 0,
+    "r": 70
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 255,
+    "g": 20,
+    "r": 110
+  },
+  "ignition": "standard",
+  "ignitionMs": 300,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 170,
+    "g": 190,
+    "r": 255
+  },
+  "lockupPosition": 0.7,
+  "lockupRadius": 0.2,
+  "name": "Siphon",
+  "reactions": [
+    {
+      "at": 50,
+      "color": {
+        "b": 20,
+        "g": 0,
+        "r": 255
+      },
+      "do": "color",
+      "fadeMs": 8000,
+      "holdMs": 500,
+      "id": "stolen",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "lockup"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 20,
+        "g": 0,
+        "r": 255
+      },
+      "do": "style",
+      "fadeMs": 500,
+      "holdMs": 0,
+      "id": "stream",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "style": "cascade",
+      "when": "lockup"
+    }
+  ],
+  "retraction": "standard",
+  "retractionMs": 500,
+  "shimmer": 0,
+  "style": "gradient"
+}

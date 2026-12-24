@@ -48,8 +48,7 @@ vi.mock('@/lib/performanceTier', () => ({
   applyPerformanceTier: () => {},
 }));
 
-// layoutStore + accessibilityStore are real Zustand stores. Their
-// initial state is fine for static rendering — selectors return defaults.
+// uiStore + accessibilityStore are real Zustand stores. Their initial state is fine for static rendering — selectors return defaults.
 
 import { SettingsModal } from '@/components/layout/SettingsModal';
 
@@ -142,7 +141,7 @@ describe('SettingsModal — tab panels', () => {
 
 // ─── Section grouping (per docs/SIDEBAR_IA_AUDIT_2026-04-27.md §6) ───
 //
-// Appearance: Aurebesh Mode, Display, Row density
+// Appearance: Aurebesh, Display, Easier to see, Row density
 // Behavior:   Effect auto-release, Feedback
 // Advanced:   Layout
 // DELETED v0.15.0: Performance Bar (entire section gone),
@@ -174,10 +173,10 @@ function panelMarkup(markup: string, tabId: 'appearance' | 'behavior' | 'advance
 }
 
 describe('SettingsModal — Appearance tab sections', () => {
-  it('contains the Aurebesh Mode, Display, and Row density section toggles', () => {
+  it('contains the Aurebesh, Display, and Row density section toggles', () => {
     const markup = renderModal();
     const panel = panelMarkup(markup, 'appearance');
-    expect(panel).toContain('Aurebesh Mode');
+    expect(panel).toContain('Aurebesh');
     expect(panel).toContain('Display');
     expect(panel).toContain('Row density');
   });
@@ -213,7 +212,7 @@ describe('SettingsModal — Behavior tab sections', () => {
   it('does not contain Appearance- or Advanced-tab section labels', () => {
     const markup = renderModal();
     const panel = panelMarkup(markup, 'behavior');
-    expect(panel).not.toContain('Aurebesh Mode');
+    expect(panel).not.toContain('Aurebesh');
     expect(panel).not.toContain('Row density');
     expect(panel).not.toContain('Performance Tier');
     expect(panel).not.toContain('>Layout<');
@@ -236,7 +235,7 @@ describe('SettingsModal — Advanced tab sections', () => {
   it('does not contain Appearance- or Behavior-tab section labels', () => {
     const markup = renderModal();
     const panel = panelMarkup(markup, 'advanced');
-    expect(panel).not.toContain('Aurebesh Mode');
+    expect(panel).not.toContain('Aurebesh');
     expect(panel).not.toContain('Row density');
     expect(panel).not.toContain('Effect auto-release');
     expect(panel).not.toContain('Feedback');

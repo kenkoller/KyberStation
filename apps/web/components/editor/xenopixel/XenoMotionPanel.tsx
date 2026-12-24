@@ -25,14 +25,14 @@ export function XenoMotionPanel({ settings, onSettingsChange }: XenoMotionPanelP
 
   return (
     <div className="space-y-4">
-      <h3 className="text-sm font-medium text-[rgb(var(--text-primary))]">
+      <h3 className="text-sm font-medium text-text-primary">
         Motion Controls
       </h3>
 
       {/* Master toggle */}
       <ToggleRow
         label="Motion Control"
-        description="Enable gesture-based saber activation"
+        description="The main switch. Off, none of the movements below work."
         checked={settings.motionControl}
         onChange={(v) => update({ motionControl: v })}
       />
@@ -68,7 +68,7 @@ export function XenoMotionPanel({ settings, onSettingsChange }: XenoMotionPanelP
       {/* Twist Off */}
       <ToggleRow
         label="Twist Retraction"
-        description="Twist to power off"
+        description="Twist the saber to turn it off"
         checked={settings.twistOff}
         onChange={(v) => update({ twistOff: v })}
         disabled={!settings.motionControl}
@@ -118,13 +118,13 @@ interface ToggleRowProps {
 function ToggleRow({ label, description, checked, onChange, disabled }: ToggleRowProps) {
   const id = `xeno-toggle-${label.toLowerCase().replace(/\s+/g, '-')}`;
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] p-3">
+    <div className="flex items-center justify-between gap-3 rounded-lg border border-border-subtle p-3">
       <div className="min-w-0">
-        <label htmlFor={id} className="text-sm font-medium text-[rgb(var(--text-primary))]">
+        <label htmlFor={id} className="text-sm font-medium text-text-primary">
           {label}
         </label>
         {description && (
-          <div className="text-xs text-[rgb(var(--text-muted))]">{description}</div>
+          <div className="text-xs text-text-muted">{description}</div>
         )}
       </div>
       <input
@@ -134,7 +134,7 @@ function ToggleRow({ label, description, checked, onChange, disabled }: ToggleRo
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-4 w-4 accent-[rgb(var(--color-accent))]"
+        className="h-4 w-4 accent-[rgb(var(--accent))]"
       />
     </div>
   );
@@ -170,9 +170,9 @@ function GestureRow({
   const sliderDisabled = disabled || !toggleChecked;
 
   return (
-    <div className="rounded-lg border border-[var(--border-subtle)] p-3 space-y-2">
+    <div className="rounded-lg border border-border-subtle p-3 space-y-2">
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor={toggleId} className="text-sm font-medium text-[rgb(var(--text-primary))]">
+        <label htmlFor={toggleId} className="text-sm font-medium text-text-primary">
           {label}
         </label>
         <input
@@ -182,11 +182,11 @@ function GestureRow({
           checked={toggleChecked}
           disabled={disabled}
           onChange={(e) => onToggle(e.target.checked)}
-          className="h-4 w-4 accent-[rgb(var(--color-accent))]"
+          className="h-4 w-4 accent-[rgb(var(--accent))]"
         />
       </div>
       <div className="flex items-center gap-3">
-        <label htmlFor={sliderId} className="text-xs text-[rgb(var(--text-muted))] shrink-0">
+        <label htmlFor={sliderId} className="text-xs text-text-muted shrink-0">
           Sensitivity
         </label>
         <input
@@ -198,10 +198,10 @@ function GestureRow({
           value={sliderValue}
           disabled={sliderDisabled}
           onChange={(e) => onSlider(Number(e.target.value))}
-          className="h-1.5 w-full accent-[rgb(var(--color-accent))] disabled:opacity-40"
+          className="h-1.5 w-full accent-[rgb(var(--accent))] disabled:opacity-40"
           aria-label={`${label} sensitivity`}
         />
-        <span className="text-xs font-mono text-[rgb(var(--text-muted))] w-10 text-right tabular-nums">
+        <span className="text-xs font-mono text-text-muted w-10 text-right tabular-nums">
           {sliderValue}{unit}
         </span>
       </div>

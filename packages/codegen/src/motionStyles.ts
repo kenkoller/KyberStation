@@ -18,12 +18,26 @@ const TYPES: Readonly<Record<string, StyleNode['type']>> = {
   Layers: 'template',
   AlphaL: 'template',
   TransitionEffectL: 'template',
+  TransitionPulseL: 'template',
+  LockupTrL: 'template',
+  SparkleL: 'template',
+  AudioFlicker: 'color',
+  StripesX: 'color',
+  StyleFire: 'color',
+  Strobe: 'color',
+  ColorSelect: 'color',
+  TrConcat: 'transition',
+  TrDelay: 'transition',
+  TrDelayX: 'transition',
+  TrExtend: 'transition',
+  TrFade: 'transition',
   TrWaveX: 'transition',
+  TrWipe: 'transition',
 };
 
 /** A template: numbers become plain integers, strings are written as they are. */
-function t(name: string, ...args: Arg[]): StyleNode {
-  return { type: TYPES[name] ?? 'function', name, args: args.map(node) };
+export function t(name: string, ...args: Arg[]): StyleNode {
+  return { type: TYPES[name] ?? (/^Tr[A-Z]/.test(name) ? 'transition' : 'function'), name, args: args.map(node) };
 }
 
 function node(arg: Arg): StyleNode {
@@ -33,10 +47,10 @@ function node(arg: Arg): StyleNode {
   return { type: 'color', name: 'Rgb', args: [arg.r, arg.g, arg.b].map(node) };
 }
 
-const FULL = 32768;
+export const FULL = 32768;
 /** `Int<…>` from a fraction of the blade, brightness or turn. */
-const part = (x: number) => t('Int', x * FULL);
-const int = (x: number) => t('Int', x);
+export const part = (x: number) => t('Int', x * FULL);
+export const int = (x: number) => t('Int', x);
 
 const dim = (c: RGB, k: number): RGB => ({ r: Math.round(c.r * k), g: Math.round(c.g * k), b: Math.round(c.b * k) });
 const mix = (a: RGB, b: RGB, k: number): RGB => ({
@@ -64,7 +78,7 @@ const fillTo = (color: Arg, position: StyleNode, softness: number) =>
  * (functions/change_slowly.h), so it has to reach the target during ignition
  * instead of crawling there from an arbitrary number.
  */
-const follow = (target: StyleNode, speed: StyleNode) =>
+export const follow = (target: StyleNode, speed: StyleNode) =>
   t('ChangeSlowly', target, t('Sum', speed,
     t('IntSelect', t('Trigger', 'EFFECT_IGNITION', int(0), int(250), int(0)), 0, 0, 2000000000)));
 
@@ -128,6 +142,231 @@ export function heartbeat(base: RGB): StyleNode {
   const beat = crossing(t('Scale', effort, int(55), int(170)), -0.2, 1.75);
   return t('Layers', dim(base, 0.18), spot(base, beat, 0.5),
     spot(lighten(base, 0.5), t('Subtract', beat, part(0.42)), 0.3));
+}
+
+// ─── Hand-written blades ───
+//
+// Designed on a real saber first (2026-12-23), so the numbers are the ones
+// that felt right in the hand. Each takes the base color and, where the
+// blade has two, `gradientEnd` as the second.
+
+const rgb = (r: number, g: number, b: number): RGB => ({ r, g, b });
+const NORMAL_LOCKUP = 'SaberBase::LOCKUP_NORMAL';
+
+/** Turn the hue by `turns` of the color wheel, like the engine's `rotateHue`. */
+function turnHue(c: RGB, turns: number): RGB {
+  const max = Math.max(c.r, c.g, c.b);
+  const range = max - Math.min(c.r, c.g, c.b);
+  const sixth = max === c.r ? (c.g - c.b) / range : max === c.g ? 2 + (c.b - c.r) / range : 4 + (c.r - c.g) / range;
+  const channel = (n: number) => {
+    const k = (((n + sixth + turns * 6) % 6) + 6) % 6;
+    return Math.round(max - range * Math.max(0, Math.min(k, 4 - k, 1)));
+  };
+  return rgb(channel(5), channel(3), channel(1));
+}
+
+const hum = (color: RGB, low = 0.6) => t('AudioFlicker', color, dim(color, low));
+const pointsDown = () => t('IsLessThan', t('BladeAngle'), int(FULL / 2));
+const swingLevel = () => follow(t('SwingSpeed', 400), int(70000));
+
+/** One color when raised, another when lowered, with a white seam between them. */
+export function duality(high: RGB, low: RGB = rgb(255, 10, 0)): StyleNode {
+  const seam = t('Scale', follow(t('BladeAngle', 8000, 24000), int(60000)), int(36000), int(-3000));
+  return t('Layers', hum(high),
+    t('AlphaL', hum(low), t('SmoothStep', seam, int(-2500))),
+    t('AlphaL', 'White', t('Bump', seam, int(3000))));
+}
+
+/** Sand that takes six seconds to run to the low end. */
+export function hourglass(base: RGB): StyleNode {
+  const poured = follow(pointsDown(), int(5500));
+  const sand = () => t('BrownNoiseFlicker', base, lighten(base, 0.3), 60);
+  const grain = (perMinute: number) => t('AlphaL', lighten(base, 0.4), t('Mult',
+    t('Bump', t('Saw', int(perMinute),
+      t('Scale', pointsDown(), int(FULL), int(0)), t('Scale', pointsDown(), int(0), int(FULL))), int(1600)),
+    t('IsBetween', poured, int(500), int(32200))));
+  return t('Layers', rgb(0, 6, 34), grain(70), grain(97), grain(131),
+    t('AlphaL', sand(), t('SmoothStep', t('Scale', poured, int(20000), int(-1500)), int(-900))),
+    t('AlphaL', sand(), t('SmoothStep', t('Scale', poured, int(34300), int(12768)), int(900))));
+}
+
+/** The harder the hit, the higher it climbs: 3 g is the bottom, 13 g rings the bell. */
+export function highStriker(base: RGB): StyleNode {
+  const hit = t('ClashImpactF', 300, 1000);
+  const dark = dim(base, 0.03);
+  const show = (color: StyleNode, holdMs: number, fadeMs: number) => t('TransitionEffectL',
+    t('TrConcat', t('TrWipe', 350), color, t('TrDelay', holdMs), color, t('TrFade', fadeMs)), 'EFFECT_CLASH');
+  return t('Layers',
+    t('Stripes', 5000, -900, dim(base, 0.43), dim(base, 0.12), rgb(70, 30, 0)),
+    t('TransitionEffectL',
+      t('TrConcat', 'TrInstant', dark, t('TrDelay', 1500), dark, t('TrFade', 700)), 'EFFECT_CLASH'),
+    show(t('AlphaL', t('Gradient', rgb(0, 255, 30), rgb(255, 190, 0), rgb(255, 0, 0)),
+      t('SmoothStep', t('Sum', int(3500), hit), int(-900))), 1100, 700),
+    show(t('AlphaL', t('Strobe', 'White', rgb(255, 0, 0), 14, 30), t('IsGreaterThan', hit, int(30000))), 1100, 500));
+}
+
+/** Five swings fill the blade; a clash lets it all go. */
+export function kineticBattery(base: RGB, full: RGB = rgb(0, 255, 210)): StyleNode {
+  const level = follow(t('IncrementWithReset',
+    t('ThresholdPulseF', t('SwingSpeed', 300), int(FULL / 2)),
+    t('EffectPulseF', 'EFFECT_CLASH'), int(FULL), int(6554)), int(50000));
+  return t('Layers', dim(base, 0.09),
+    t('AlphaL', t('Mix', level, base, full), t('SmoothStep', level, int(-2500))),
+    t('AlphaL', t('BrownNoiseFlicker', full, 'White', 120), t('IsGreaterThan', level, int(32000))),
+    t('TransitionEffectL', t('TrWaveX', 'White', int(600), int(200), int(350), int(0)), 'EFFECT_CLASH'));
+}
+
+/** Where the clashes and the blasts burn, in turn. */
+const CLASH_SCARS = [0.6, 0.35, 0.8, 0.5, 0.7];
+const BLAST_SCARS = [0.42, 0.75, 0.55];
+
+/**
+ * Every hit leaves a burn that cools. The saber can't tell where it was hit,
+ * so each spot takes a turn; ProffieOS's own `EffectPosition` would move the
+ * old burns along with the new one.
+ */
+export function battleScars(base: RGB): StyleNode {
+  const burns = (event: string, spots: number[], hot: RGB, ember: RGB, width: number, coolMs: number) =>
+    spots.map((position, i) => t('TransitionPulseL',
+      t('TrConcat', 'TrInstant',
+        t('AlphaL', hot, t('Bump', part(position), int(width))), t('TrFade', 500),
+        t('AlphaL', ember, t('Bump', part(position), int(width + 1200))), t('TrFade', coolMs)),
+      t('Mult', t('EffectPulseF', event), t('IsBetween',
+        t('IncrementModuloF', t('EffectPulseF', event), int(spots.length), int(1)), int(i - 1), int(i + 1)))));
+  return t('Layers', hum(base, 0.55),
+    ...burns('EFFECT_CLASH', CLASH_SCARS, rgb(255, 230, 140), rgb(255, 70, 0), 4200, 7000),
+    ...burns('EFFECT_BLAST', BLAST_SCARS, rgb(160, 255, 255), rgb(0, 220, 120), 3000, 4000));
+}
+
+/** Its own lockup: the contact point glows in the lockup color, spreads and goes white hot. */
+export function meltdown(base: RGB, glow: RGB, contact = 0.55): StyleNode {
+  const at = part(contact);
+  return t('Layers', hum(base),
+    t('LockupTrL', t('AlphaL', t('BrownNoiseFlicker', glow, rgb(255, 190, 60), 200), t('Bump', at, int(16000))),
+      t('TrExtend', 2500, t('TrFade', 1500)), t('TrFade', 2500), NORMAL_LOCKUP),
+    t('LockupTrL', t('AlphaL', t('BrownNoiseFlicker', 'White', rgb(255, 210, 120), 120), t('Bump', at, int(30000))),
+      t('TrConcat', t('TrDelay', 2500), t('TrFade', 2000)), t('TrFade', 900), NORMAL_LOCKUP));
+}
+
+/** Breathes at rest; moving breaks the calm. */
+export function zen(calm: RGB, disturbed: RGB = rgb(0, 70, 255)): StyleNode {
+  const breath = t('SmoothStep', t('Sin', int(8), int(-6000), int(38000)), int(40000));
+  return t('Mix', follow(t('SwingSpeed', 150), int(14000)),
+    t('Mix', breath, dim(calm, 0.12), calm),
+    t('BrownNoiseFlicker', disturbed, lighten(disturbed, 0.6), 120));
+}
+
+/** Twisting stretches and slows the bands, like tuning a radio. */
+export function frequency(base: RGB, second: RGB = rgb(0, 90, 255)): StyleNode {
+  const twist = follow(t('TwistAngle'), int(50000));
+  const gap = dim(second, 0.2);
+  return t('StripesX', t('Scale', twist, int(3500), int(22000)), t('Scale', twist, int(-3000), int(-200)),
+    base, gap, second, gap);
+}
+
+/** A sharp swing throws a streak to the tip. */
+export function comet(base: RGB): StyleNode {
+  const flick = t('ThresholdPulseF', t('SwingSpeed', 400), int(FULL / 2), int(50));
+  const streak = (color: RGB, fadeMs: number, size: number, ms: number) =>
+    t('TransitionPulseL', t('TrWaveX', color, int(fadeMs), int(size), int(ms), int(0)), flick);
+  return t('Layers', rgb(3, 4, 30), t('SparkleL', rgb(90, 110, 255), 40, 700),
+    streak(base, 500, 350, 550), streak(rgb(255, 235, 200), 200, 110, 420));
+}
+
+/** Black with white ends; swinging makes it crackle. */
+export function livingDarksaber(crackle: RGB): StyleNode {
+  const end = (position: number, softness: number) => t('AlphaL', 'White', t('SmoothStep', int(position), int(softness)));
+  return t('Layers', rgb(4, 4, 6),
+    t('AlphaL', crackle, t('Mult', swingLevel(), t('Mult', t('BrownNoiseF', int(5000)), int(26000)))),
+    t('AlphaL', 'White', t('Mult', swingLevel(), t('SparkleF', 120, 1600))),
+    end(1800, -1600), end(31000, 1600));
+}
+
+/** Embers at rest; swinging feeds the fire. */
+export function dragonsBreath(base: RGB, hot: RGB = rgb(210, 255, 0)): StyleNode {
+  const swing = t('SwingSpeed', 350);
+  const breath = follow(swing, t('Scale', swing, int(12000), int(60000)));
+  const heat = t('FireConfig', 4, 2200, 4);
+  return t('Layers', t('BrownNoiseFlicker', dim(base, 0.1), dim(base, 0.29), 80),
+    t('AlphaL', t('StyleFire', base, hot, 0, 5, heat, heat, heat, heat),
+      t('SmoothStep', t('Scale', breath, int(1500), int(37000)), int(-9000))));
+}
+
+/** Almost invisible until it moves. */
+export function ghost(base: RGB): StyleNode {
+  return t('Layers',
+    t('Mix', swingLevel(), dim(base, 0.045), t('AudioFlicker', base, lighten(base, 0.47))),
+    t('AlphaL', lighten(base, 0.6), t('Mult', t('SparkleF', 25, 1100), t('InvertF', swingLevel()))));
+}
+
+/** Colored dots that draw rings in the air. The rainbow starts at the base color. */
+export function lightPainter(base: RGB): StyleNode {
+  const dots = [0, 0.111, 0.321, 0.562, 0.778].flatMap((turns): Arg[] => [turnHue(withHue(base), turns), 'Black']);
+  return t('StripesX', int(2000), int(0), ...dots);
+}
+
+// ─── Blades that answer to spells, tilt, combos and sound length ───
+//
+// Checked against ProffieOS's own code, but not yet tried on a saber.
+//
+// They avoid `TimeSinceEffect<EFFECT_…>` and `WavLen<EFFECT_…>`: ProffieOS
+// 7.12 makes a new effect detector for those on every call and never sets its
+// memory, so they can miss every effect. `Trigger<>`, and `WavLen<>` inside a
+// TransitionEffectL, keep one detector and are safe.
+
+/** Fett263 prop with FETT263_SPECIAL_ABILITIES: hold Aux and twist right or left. */
+const SPELL_ICE = 'EFFECT_USER3';
+const SPELL_FIRE = 'EFFECT_USER4';
+
+/** Twist right to freeze the blade for three seconds, left to set it on fire. The last spell wins. */
+export function twoSpells(base: RGB): StyleNode {
+  /** Climbs from the hilt, holds, and retreats; three seconds from the cast until it lets go. */
+  const spell = (event: string, color: StyleNode, wins: StyleNode) => t('AlphaL', color, t('Mult',
+    t('SmoothStep', t('Scale', t('Trigger', event, int(300), int(2700), int(600)), int(-3000), int(36000)), int(-5000)),
+    wins));
+  const burning = () => t('IncrementWithReset',
+    t('EffectPulseF', SPELL_FIRE), t('EffectPulseF', SPELL_ICE), int(FULL), int(FULL));
+  const heat = t('FireConfig', 4, 2200, 4);
+  return t('Layers', hum(base),
+    spell(SPELL_ICE, t('Layers',
+      t('Stripes', 6000, 0, rgb(60, 150, 255), rgb(170, 230, 255), rgb(90, 190, 255), rgb(20, 90, 200)),
+      t('SparkleL', 'White', 60, 900)), t('InvertF', burning())),
+    spell(SPELL_FIRE, t('Layers', rgb(70, 8, 0),
+      t('AlphaL', t('StyleFire', rgb(255, 50, 0), rgb(255, 180, 0), 0, 5, heat, heat, heat, heat), int(28000))), burning()));
+}
+
+/** Within about 22 degrees of straight down, the blade shows the battery. */
+export function fuelGauge(base: RGB): StyleNode {
+  const shown = follow(t('IsLessThan', t('BladeAngle'), int(4000)), int(100000));
+  const tick = (position: number) => t('AlphaL', 'Black', t('Bump', part(position), int(900)));
+  const meter = t('Layers', rgb(10, 10, 14),
+    t('AlphaL', t('Mix', 'BatteryLevel', rgb(255, 0, 0), rgb(255, 170, 0), rgb(0, 255, 30)),
+      t('SmoothStep', t('Scale', 'BatteryLevel', int(500), int(33300)), int(-900))),
+    tick(0.25), tick(0.5), tick(0.75));
+  return t('Layers', hum(base), t('AlphaL', meter, shown));
+}
+
+/** Steps above the base color; the fifth crackles white. */
+const COMBO_STEPS = 5;
+
+/** Each clash moves the hue up a step. Three seconds without one and it starts over. */
+export function combo(base: RGB): StyleNode {
+  const color = withHue(base);
+  const steps = Array.from({ length: COMBO_STEPS }, (_, i) => turnHue(color, i / 6));
+  const quiet = t('IsLessThan', t('Trigger', 'EFFECT_CLASH', int(0), int(3000), int(0)), int(1));
+  return t('ColorSelect',
+    t('IncrementWithReset', t('EffectPulseF', 'EFFECT_CLASH'), quiet, int(COMBO_STEPS), int(1)),
+    t('TrFade', 200),
+    ...steps.map((c) => hum(c, 0.75)),
+    t('BrownNoiseFlicker', turnHue(color, COMBO_STEPS / 6), 'White', 200));
+}
+
+/** Shimmers for as long as the clash sound lasts. */
+export function echo(base: RGB, shimmer: RGB = lighten(base, 0.35)): StyleNode {
+  const loudness = t('Scale', t('HoldPeakF', 'NoisySoundLevel', int(60), int(90000)), int(22000), int(FULL));
+  const ring = t('AlphaL', t('BrownNoiseFlicker', shimmer, 'White', 200), loudness);
+  return t('Layers', hum(dim(base, 0.6)),
+    t('TransitionEffectL', t('TrConcat', 'TrInstant', ring, t('TrDelayX', t('WavLen')), ring, t('TrFade', 150)), 'EFFECT_CLASH'));
 }
 
 // ─── Exports for existing engine styles ───

@@ -1,15 +1,15 @@
 StylePtr<
   Layers<
     Stripes<
-      3000,
-      -2000,
-      Rgb<220,230,255>,
-      Mix<
-        Sin<Int<60>>,
+      1408,
+      -19,
+      Stripes<
+        1508,
+        23,
         Rgb<220,230,255>,
-        White
+        Rgb<13,14,15>
       >,
-      Rgb<220,230,255>
+      Rgb<13,14,15>
     >,
     BlastL<
       Rgb<255,255,255>

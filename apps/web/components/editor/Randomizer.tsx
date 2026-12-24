@@ -3,11 +3,13 @@
 import { useState, useCallback, useRef } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import type { BladeConfig } from '@kyberstation/engine';
+import { BUILT } from '@kyberstation/codegen';
+import { onThisSaber } from '@/lib/onThisSaber';
 import { playUISound } from '@/lib/uiSounds';
 import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { MODULATION_RECIPES } from '@kyberstation/presets';
 import { MiniSaber } from '@/components/shared/MiniSaber';
-import { INTERACTIVE_STYLES } from './blade-style/styleCatalog';
+import { styleName } from '@/lib/designNames';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -20,16 +22,19 @@ const ALL_STYLES = [
   'shatter', 'neutron', 'torrent', 'moire', 'cascade', 'vortex',
   'nebula', 'tidal', 'mirage',
   'rollingStar', 'fury', 'kyberDial', 'soundMeter', 'storm', 'resonance', 'heartbeat',
+  'duality', 'hourglass', 'highStriker', 'kineticBattery', 'battleScars', 'meltdown', 'zen',
+  'frequency', 'comet', 'livingDarksaber', 'dragonsBreath', 'ghost', 'lightPainter',
+  'twoSpells', 'fuelGauge', 'combo', 'echo',
 ] as const;
 
 /**
  * Ignition IDs derived from the canonical transition catalog
- * (`lib/transitionCatalogs.ts`). Excludes `custom-curve` since it
- * requires user-defined Bezier data the randomizer can't generate.
+ * (`lib/transitionCatalogs.ts`). Excludes `custom-curve`
+ * and `built`: the user makes those.
  */
 const ALL_IGNITIONS = IGNITION_STYLES
   .map((s) => s.id)
-  .filter((id) => id !== 'custom-curve');
+  .filter((id) => id !== 'custom-curve' && id !== BUILT);
 
 /**
  * Retraction IDs derived from the canonical transition catalog.
@@ -37,7 +42,7 @@ const ALL_IGNITIONS = IGNITION_STYLES
  */
 const ALL_RETRACTIONS = RETRACTION_STYLES
   .map((s) => s.id)
-  .filter((id) => id !== 'custom-curve');
+  .filter((id) => id !== 'custom-curve' && id !== BUILT);
 
 /**
  * Bare-source modulation recipes suitable for randomization. Expression-
@@ -48,37 +53,6 @@ const ALL_RETRACTIONS = RETRACTION_STYLES
 const BARE_SOURCE_RECIPES = MODULATION_RECIPES.filter(
   (r) => r.bindings.every((b) => b.source !== null),
 );
-
-const STYLE_LABELS: Record<string, string> = {
-  stable: 'Stable',
-  unstable: 'Unstable',
-  fire: 'Fire',
-  pulse: 'Pulse',
-  rotoscope: 'Rotoscope',
-  gradient: 'Gradient',
-  photon: 'Photon',
-  plasma: 'Plasma',
-  crystalShatter: 'Crystal Shatter',
-  aurora: 'Aurora',
-  cinder: 'Cinder',
-  prism: 'Prism',
-  dataStream: 'Data Stream',
-  gravity: 'Gravity',
-  ember: 'Ember',
-  automata: 'Automata',
-  helix: 'Helix',
-  candle: 'Candle',
-  shatter: 'Shatter',
-  neutron: 'Neutron',
-  torrent: 'Torrent',
-  moire: 'Moire',
-  cascade: 'Cascade',
-  vortex: 'Vortex',
-  nebula: 'Nebula',
-  tidal: 'Tidal',
-  mirage: 'Mirage',
-  ...Object.fromEntries(INTERACTIVE_STYLES.map((s) => [s.id, s.label])),
-};
 
 // ---------------------------------------------------------------------------
 // Theme definitions
@@ -98,14 +72,14 @@ const THEMES: Record<string, ThemeDef> = {
     hueRanges: [[0, 30], [340, 360]],
     satRange: [70, 100],
     lightRange: [40, 55],
-    styles: ['unstable', 'fire', 'plasma', 'cinder', 'ember', 'candle', 'shatter', 'fury', 'heartbeat'],
+    styles: ['unstable', 'fire', 'plasma', 'cinder', 'ember', 'candle', 'shatter', 'fury', 'heartbeat', 'dragonsBreath', 'meltdown'],
   },
   jedi: {
     label: 'Jedi',
     hueRanges: [[190, 250], [100, 150]],
     satRange: [60, 100],
     lightRange: [45, 60],
-    styles: ['stable', 'rotoscope', 'gradient', 'pulse', 'helix', 'cascade', 'rollingStar', 'resonance'],
+    styles: ['stable', 'rotoscope', 'gradient', 'pulse', 'helix', 'cascade', 'rollingStar', 'resonance', 'zen', 'kineticBattery'],
   },
   darkSide: {
     label: 'Dark Side',
@@ -136,7 +110,7 @@ const THEMES: Record<string, ThemeDef> = {
     styles: ['prism', 'aurora', 'gradient', 'photon', 'nebula', 'vortex', 'mirage', 'rollingStar'],
   },
   random: {
-    label: 'Random',
+    label: 'Anything',
     hueRanges: [[0, 360]],
     satRange: [50, 100],
     lightRange: [35, 65],
@@ -151,11 +125,11 @@ const THEMES: Record<string, ThemeDef> = {
 type LockKey = 'colors' | 'style' | 'effects' | 'timing' | 'modulation';
 
 const LOCK_OPTIONS: { key: LockKey; label: string }[] = [
-  { key: 'colors', label: 'Lock Colors' },
-  { key: 'style', label: 'Lock Style' },
-  { key: 'effects', label: 'Lock Effects' },
-  { key: 'timing', label: 'Lock Timing' },
-  { key: 'modulation', label: 'Lock Routing' },
+  { key: 'colors', label: 'Colors' },
+  { key: 'style', label: 'Blade style' },
+  { key: 'effects', label: 'Effect colors' },
+  { key: 'timing', label: 'Ignition and retraction' },
+  { key: 'modulation', label: 'Routing' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -226,6 +200,10 @@ function randomColorFromTheme(theme: ThemeDef): { r: number; g: number; b: numbe
 /** Generate a full random BladeConfig for a given theme. */
 function generateConfig(theme: ThemeDef): BladeConfig {
   const style = pick(theme.styles);
+  const ignition = pick(ALL_IGNITIONS);
+  const retraction = pick(ALL_RETRACTIONS);
+  // Some need more time than a random speed gives them.
+  const goodMs = (list: typeof IGNITION_STYLES, id: string) => list.find((s) => s.id === id)?.goodMs;
   const config: BladeConfig = {
     name: 'Randomized',
     baseColor: randomColorFromTheme(theme),
@@ -233,15 +211,13 @@ function generateConfig(theme: ThemeDef): BladeConfig {
     lockupColor: randomColorFromTheme({ ...theme, lightRange: [55, 75] }),
     blastColor: randomColorFromTheme({ ...theme, lightRange: [70, 90] }),
     style,
-    ignition: pick(ALL_IGNITIONS),
-    retraction: pick(ALL_RETRACTIONS),
-    ignitionMs: randInt(200, 800),
-    retractionMs: randInt(200, 600),
+    ignition,
+    retraction,
+    ignitionMs: goodMs(IGNITION_STYLES, ignition) ?? randInt(200, 800),
+    retractionMs: goodMs(RETRACTION_STYLES, retraction) ?? randInt(200, 600),
     shimmer: Math.round(randRange(0, 0.6) * 100) / 100,
     clashDecay: randInt(150, 500),
-    // Placeholder ledCount — overridden by applyLocks() with the user's
-    // current saber's actual ledCount. Hardware properties don't get
-    // randomized; the user picked this in Saber Wizard / My Saber.
+    // A placeholder: onThisSaber() puts the saber's own number here.
     ledCount: 144,
   };
 
@@ -291,7 +267,7 @@ function applyLocks(
   current: BladeConfig,
   locks: Set<LockKey>,
 ): BladeConfig {
-  const merged = { ...generated, ledCount: current.ledCount };
+  const merged = onThisSaber(generated, current);
 
   if (locks.has('colors')) {
     merged.baseColor = current.baseColor;
@@ -381,7 +357,6 @@ export {
   ALL_IGNITIONS as __ALL_IGNITIONS,
   ALL_RETRACTIONS as __ALL_RETRACTIONS,
   ALL_STYLES as __ALL_STYLES,
-  STYLE_LABELS as __STYLE_LABELS,
   BARE_SOURCE_RECIPES as __BARE_SOURCE_RECIPES,
 };
 export {
@@ -433,7 +408,7 @@ function MiniPreviewCard({
       </div>
       {/* Style name */}
       <span className="text-ui-sm text-text-secondary truncate w-full text-center">
-        {STYLE_LABELS[config.style] ?? config.style}
+        {styleName(config.style)}
       </span>
       {/* Timing info */}
       <span className="text-ui-xs text-text-muted font-mono">
@@ -508,9 +483,9 @@ export function Randomizer() {
   const handleMutate = useCallback(() => {
     playUISound('button-click');
     pushHistory(config);
-    setConfig(mutateConfig(config));
+    setConfig(applyLocks(mutateConfig(config), config, locks));
     playUISound('success');
-  }, [config, pushHistory, setConfig]);
+  }, [config, locks, pushHistory, setConfig]);
 
   const handleGenerateBatch = useCallback(() => {
     const theme = THEMES[activeTheme] ?? THEMES.random;
@@ -559,7 +534,7 @@ export function Randomizer() {
       {/* Surprise Me */}
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
-          Style Generator
+          Try something random
         </h3>
         <div className="flex gap-2">
           <button
@@ -576,9 +551,9 @@ export function Randomizer() {
             className={`px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border ${
               history.length > 0
                 ? 'border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
-                : 'border-border-subtle/50 text-text-muted/50 cursor-not-allowed'
+                : 'border-border-subtle/50 text-text-muted cursor-not-allowed'
             }`}
-            title={history.length > 0 ? `Undo (${history.length} steps)` : 'No history'}
+            title={history.length > 0 ? 'Back to the design before' : 'Nothing to undo yet'}
           >
             Undo
           </button>
@@ -588,13 +563,14 @@ export function Randomizer() {
       {/* Theme Presets */}
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
-          Theme
+          Colors and styles from
         </h3>
         <div className="flex flex-wrap gap-1.5">
           {Object.entries(THEMES).map(([key, theme]) => (
             <button
               key={key}
               onClick={() => setActiveTheme(key)}
+              aria-pressed={activeTheme === key}
               className={`px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border ${
                 activeTheme === key
                   ? 'border-accent bg-accent-dim text-accent'
@@ -610,7 +586,7 @@ export function Randomizer() {
       {/* Constrained Randomizer Locks */}
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
-          Lock Parameters
+          Keep these as they are
         </h3>
         <div className="grid grid-cols-2 gap-2">
           {LOCK_OPTIONS.map(({ key, label }) => {
@@ -619,13 +595,14 @@ export function Randomizer() {
               <button
                 key={key}
                 onClick={() => toggleLock(key)}
+                aria-pressed={isLocked}
                 className={`flex items-center gap-2 px-3 py-2 rounded text-ui-xs transition-colors border ${
                   isLocked
                     ? 'border-accent/60 bg-accent-dim text-accent'
                     : 'border-border-subtle bg-bg-surface text-text-secondary hover:text-text-primary hover:border-border-light'
                 }`}
               >
-                <span className="text-ui-sm">{isLocked ? '\u{1F512}' : '\u{1F513}'}</span>
+                <span aria-hidden className="text-ui-sm">{isLocked ? '\u{1F512}' : '\u{1F513}'}</span>
                 <span className="font-medium">{label}</span>
               </button>
             );
@@ -636,29 +613,32 @@ export function Randomizer() {
       {/* Mutation Mode */}
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
-          Mutation Mode
+          Small changes
         </h3>
         <button
           onClick={handleMutate}
-          className="w-full px-3 py-2 rounded text-ui-xs font-medium transition-colors border border-border-subtle bg-bg-surface text-text-secondary hover:text-text-primary hover:border-border-light"
+          disabled={Boolean(config.importedRawCode)}
+          className="w-full disabled:opacity-40 disabled:cursor-not-allowed px-3 py-2 rounded text-ui-xs font-medium transition-colors border border-border-subtle bg-bg-surface text-text-secondary hover:text-text-primary hover:border-border-light"
         >
-          Nudge Current Config
+          Change this design a little
         </button>
         <p className="text-ui-sm text-text-muted mt-1.5">
-          Randomly tweaks 2-4 parameters by small amounts. Great for iterating.
+          {config.importedRawCode
+            ? 'This blade is written in code, so there is nothing here to change a little. Pick another preset or make a random design first.'
+            : 'Changes two to four things a little, such as a color or a time. Press it again and again until you like it.'}
         </p>
       </div>
 
       {/* Batch Preview */}
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
-          Batch Preview
+          Six to choose from
         </h3>
         <button
           onClick={handleGenerateBatch}
           className="w-full px-3 py-2 rounded text-ui-xs font-medium transition-colors border border-border-subtle bg-bg-surface text-text-secondary hover:text-text-primary hover:border-border-light mb-3"
         >
-          Generate 6 Variations
+          Show six random designs
         </button>
 
         {showBatch && batchConfigs.length > 0 && (
@@ -680,10 +660,10 @@ export function Randomizer() {
                 className={`flex-1 px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border ${
                   selectedBatchIdx !== null
                     ? 'border-accent bg-accent-dim text-accent hover:bg-accent/20'
-                    : 'border-border-subtle/50 text-text-muted/50 cursor-not-allowed'
+                    : 'border-border-subtle/50 text-text-muted cursor-not-allowed'
                 }`}
               >
-                Apply Selected
+                Use this one
               </button>
               <button
                 onClick={() => {
@@ -693,7 +673,7 @@ export function Randomizer() {
                 }}
                 className="px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
               >
-                Dismiss
+                Close
               </button>
             </div>
           </div>
@@ -725,7 +705,7 @@ export function useSurpriseMe() {
   const surprise = useCallback(() => {
     historyRef.current = [config, ...historyRef.current].slice(0, 30);
     const theme = THEMES.random;
-    setConfig(generateConfig(theme));
+    setConfig(onThisSaber(generateConfig(theme), config));
 
     // Apply random modulation bindings
     clearAllBindings();

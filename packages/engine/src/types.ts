@@ -26,6 +26,14 @@ export interface StyleContext {
   batteryLevel: number; // 0-1
   /** Clashes since the engine was reset. */
   clashCount?: number;
+  /** Blasts since the engine was reset. */
+  blastCount?: number;
+  /** How hard the last clash was, in g. */
+  clashStrength?: number;
+  /** Whether a lockup is being held. */
+  lockupHeld?: boolean;
+  /** The last special ability used, and how many there have been. */
+  ability?: { readonly id: UserAbility; readonly count: number };
   /**
    * Pre-ignition flash progress, 0..1. `0` outside the PREON state.
    * Smoothly counts up while PREON is active. The modulation sampler
@@ -83,10 +91,18 @@ export type EffectType =
   | 'unstableKylo'
   | 'change';
 
+/**
+ * The Fett263 prop's special abilities while the blade is on:
+ * 1 and 2 are hold Power and twist right or left, 3 and 4 the same with Aux.
+ */
+export type UserAbility = 1 | 2 | 3 | 4;
+
 export interface EffectParams {
   position?: number; // 0-1, where on the blade the effect occurs
   color?: RGB;
   duration?: number; // ms
+  /** How hard a clash hits, in g. Left out, each clash is a little different. */
+  strength?: number;
   segmentId?: string; // target segment for independent effect scoping
   /**
    * Simulated time (ms, on the engine's `update()` clock) at which the
@@ -375,6 +391,72 @@ export type RenderMode = 'proffie' | 'xenopixel' | 'template-eval';
 
 // ─── Blade Configuration ───
 
+/** A style or color stacked on the blade style. Same as in codegen's composition.ts. */
+export interface StyleLayer {
+  id: string;
+  name?: string;
+  hidden?: boolean;
+  kind: 'color' | 'style';
+  color: RGB;
+  style?: string;
+  strength: number;
+  from: number;
+  to: number;
+  softness: number;
+  moves?: 'none' | 'drift' | 'up' | 'down' | 'tilt' | 'twist' | 'swing' | 'sound';
+  speed?: number;
+}
+
+/** A step of your own ignition or retraction. Same as in codegen's ignitionBuilder.ts. */
+export interface IgnitionStep {
+  id: string;
+  kind: 'wipe' | 'fade' | 'slide' | 'flash' | 'fill' | 'wave' | 'glow' | 'sparks' | 'flicker' | 'pause';
+  start: number;
+  length: number;
+  from?: 'hilt' | 'tip' | 'center' | 'ends';
+  pace?: 'even' | 'faster' | 'slower';
+  to?: number;
+  color?: RGB;
+}
+
+/** "When this happens, do that." Same as in codegen's composition.ts. */
+export interface Reaction {
+  id: string;
+  off?: boolean;
+  when:
+    | 'clash' | 'hardClash' | 'clashes' | 'blast' | 'stab' | 'force' | 'ignite'
+    | 'swing' | 'still' | 'up' | 'down' | 'level' | 'twist'
+    | 'lockup' | 'drag' | 'melt' | 'lightning'
+    | 'loud' | 'on' | 'battery' | 'often' | 'random';
+  amount?: number;
+  gradual?: boolean;
+  while?: Reaction['when'];
+  whileAmount?: number;
+  do: 'color' | 'dark' | 'crackle' | 'sparks' | 'flicker' | 'wave' | 'fill' | 'style'
+    | 'crack' | 'rings' | 'shards' | 'bounce' | 'bell' | 'freeze' | 'implode' | 'drops';
+  color: RGB;
+  style?: string;
+  place: 'all' | 'spot' | 'new';
+  at: number;
+  size: number;
+  strength: number;
+  holdMs: number;
+  fadeMs: number;
+}
+
+/** One look of several in a preset. Same as in codegen's phases.ts. */
+export interface Phase {
+  id: string;
+  name?: string;
+  look: Record<string, unknown>;
+}
+
+export interface PhaseSwitch {
+  by: 'menu' | 'ability' | Reaction['when'];
+  amount?: number;
+  fadeMs?: number;
+}
+
 export interface BladeConfig {
   name?: string;
   baseColor: RGB;
@@ -490,15 +572,15 @@ export interface BladeConfig {
   noiseSpeed?: number;          // Animation speed (0-100, default 20)
   noiseOctaves?: number;        // Fractal detail layers (1-6, default 2)
   noiseTurbulence?: number;     // Distortion amount (0-100, default 0)
-  noiseIntensity?: number;      // How much noise affects the blade (0-100, default 50)
+  noiseIntensity?: number;      // How much noise affects the blade (0-100, default 0)
 
   // ── Motion Reactivity ──
   motionSwingSensitivity?: number;  // How much swing affects blade (0-100, default 50)
-  motionAngleInfluence?: number;    // How much tilt affects blade (0-100, default 30)
-  motionTwistResponse?: number;     // How much twist affects blade (0-100, default 20)
-  motionSmoothing?: number;         // Smoothing factor for motion input (0-100, default 60)
+  motionAngleInfluence?: number;    // How much tilt affects blade (0-100, default 0)
+  motionTwistResponse?: number;     // How much twist affects blade (0-100, default 0)
+  motionSmoothing?: number;         // Smoothing factor for motion input (0-100, default 0)
   motionSwingColorShift?: RGB;      // Color to shift toward on swing
-  motionSwingBrighten?: number;     // Brightness boost on swing (0-100, default 30)
+  motionSwingBrighten?: number;     // Extra light on swing (0-100, default 0)
 
   // ── Color Dynamics ──
   colorHueShiftSpeed?: number;      // Hue rotation speed (0-100, 0 = static)
@@ -527,15 +609,43 @@ export interface BladeConfig {
   blendSecondaryAmount?: number;    // Mix amount for secondary (0-100, default 0)
   blendMaskType?: 'none' | 'gradient' | 'noise' | 'wave'; // Mask pattern between layers
 
+  // ── Your own layers and reactions ──
+  // Exported by packages/codegen/src/composition.ts, which defines the fields.
+  layers?: StyleLayer[];
+  reactions?: Reaction[];
+
+  // ── Phases: several looks in one preset; see packages/codegen/src/phases.ts ──
+  phases?: Phase[];
+  /** The one this design holds. */
+  phase?: number;
+  phaseSwitch?: PhaseSwitch;
+
+  // ── Looks for the combat effects and swings ──
+  // Look ids and slider values per effect (clash, blast, stab, force, lockup,
+  // drag, melt, lightning, swing). packages/codegen/src/effectLooks.ts has the
+  // list; unset or unknown means the plain effect.
+  effectLooks?: Partial<Record<string, string>>;
+  effectLookSettings?: Partial<Record<string, Record<string, number>>>;
+  forceColor?: RGB;                 // Color of a Force look (default light blue)
+  swingLookColor?: RGB;             // Color of a swing look (default white)
+
+  // ── Your own ignition and retraction ──
+  // Used when `ignition` / `retraction` is 'built'. Times are % of
+  // ignitionMs / retractionMs. Exported by codegen's ignitionBuilder.ts.
+  ignitionSteps?: IgnitionStep[];
+  retractionSteps?: IgnitionStep[];
+  // Lengths that follow the sound font; see codegen's soundMatch.ts.
+  matchSound?: { ignition?: boolean; retraction?: boolean; blast?: boolean; clash?: boolean };
+
   // ── Tip & Emitter ──
   tipColor?: RGB;                   // Different color at blade tip
   tipLength?: number;               // How far tip color extends (0-50, % of blade, default 10)
   tipFade?: number;                 // Smoothness of tip transition (0-100, default 50)
-  emitterFlare?: number;            // Brightness boost at emitter end (0-100, default 20)
+  emitterFlare?: number;            // Brightness boost at emitter end (0-100, default 0)
   emitterFlareWidth?: number;       // Width of emitter flare (0-50, default 5)
 
   // ── Image Scroll (Light Painting) ──
-  imageData?: Uint8Array;           // RGB pixel data (3 bytes per pixel, row-major)
+  imageData?: ArrayLike<number>;    // RGB, 3 bytes per pixel, rows from hilt to tip
   imageWidth?: number;              // Image width in pixels (columns = scroll frames)
   imageHeight?: number;             // Image height in pixels (rows = blade LEDs)
   scrollSpeed?: number;             // Pixels per second (default 30)

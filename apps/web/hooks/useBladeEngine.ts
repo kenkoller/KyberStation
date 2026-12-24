@@ -2,11 +2,15 @@
 import { useRef, useEffect, useCallback } from 'react';
 import { BladeEngine } from '@kyberstation/engine';
 import type { EffectType } from '@kyberstation/engine';
+import { setSwingSource } from '@/lib/liveSwing';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
-import { PARAMETER_DESCRIPTORS } from '@/lib/parameterGroups';
+import { getModulatableParameters } from '@/lib/parameterGroups';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
+import { useAudioFontStore } from '@/stores/audioFontStore';
+import { soundLengths } from '@/lib/soundLengths';
 import { applyEngineRenderPlan, planEngineRender } from '@/lib/engineRenderMode';
+import { previewConfig } from '@/lib/liveCode';
 
 /**
  * Reconcile the editor's two animation-speed controls into ONE multiplier.
@@ -37,25 +41,26 @@ export function reconcileTimeScale(
 export function useBladeEngine() {
   const engineRef = useRef<BladeEngine | null>(null);
   const config = useBladeStore((s) => s.config);
+  const shown = previewConfig(config);
   const topology = useBladeStore((s) => s.topology);
   const motionSim = useBladeStore((s) => s.motionSim);
   const hardwarePreview = useUIStore((s) => s.hardwarePreview);
   const { boardId } = useBoardProfile();
+  const fontSounds = useAudioFontStore((s) => s.buffers);
 
   // Track previous ignition/retraction/style to detect changes
-  const prevIgnitionRef = useRef(config.ignition);
-  const prevRetractionRef = useRef(config.retraction);
+  const prevIgnitionRef = useRef(shown.ignition);
+  const prevRetractionRef = useRef(shown.retraction);
   const prevStyleRef = useRef(config.style);
 
   // Lazy init engine + push parameter clamp ranges for modulation routing.
-  // Without these, `applyBindings` falls back to permissive sanitization —
-  // which works, but NaN/∞ go to 0 or MAX_VALUE instead of the parameter's
-  // declared default/max. Done once at mount; ranges are static for v1.0.
+  // Only what the saber can move is in there, so the approximate preview
+  // leaves the same routes out as the export.
   useEffect(() => {
     if (!engineRef.current) {
       engineRef.current = new BladeEngine();
       const clampRanges = new Map<string, { min: number; max: number; default: number }>(
-        PARAMETER_DESCRIPTORS.map((p) => [
+        getModulatableParameters().map((p) => [
           p.path,
           { min: p.range.min, max: p.range.max, default: p.default },
         ]),
@@ -97,7 +102,7 @@ export function useBladeEngine() {
         if (!ui.animationPaused) {
           // Read the current config from the store (not from closure) so
           // live updates (e.g. colour changes) are picked up immediately.
-          engine.update(delta, useBladeStore.getState().config);
+          engine.update(delta, previewConfig(useBladeStore.getState().config));
         }
         if (engine.templateError !== ui.previewError) ui.setPreviewError(engine.templateError);
         // Mirror engine state into store. Zustand dedupes identical writes,
@@ -132,14 +137,12 @@ export function useBladeEngine() {
     applyEngineRenderPlan(engine, planEngineRender(config, { boardId, hardwarePreview }));
   }, [boardId, hardwarePreview, config]);
 
-  // Sync engine topology when store topology changes (e.g. preset load with different ledCount)
+  // Sync engine topology when store topology changes. Not by its number of LEDs:
+  // a crossguard can have as many as a single blade.
   useEffect(() => {
     const engine = engineRef.current;
     if (!engine) return;
-    const currentPixels = engine.getPixels();
-    if (currentPixels.length !== topology.totalLEDs * 3) {
-      engine.setTopology(topology);
-    }
+    if (engine.topology !== topology) engine.setTopology(topology);
   }, [topology]);
 
   // Sync motion simulation targets
@@ -149,36 +152,72 @@ export function useBladeEngine() {
     engine.motion.targetSwing = motionSim.swing / 100;
     engine.motion.targetAngle = (motionSim.angle - 50) / 50;
     engine.motion.targetTwist = (motionSim.twist - 50) / 50;
+    engine.batteryLevel = motionSim.battery / 100;
     engine.motion.autoSwing = motionSim.autoSwing;
     engine.motion.autoDuel = motionSim.autoDuel;
   }, [motionSim]);
+
+  // The graphs show the swing the engine is making
+  useEffect(() => {
+    setSwingSource(() => engineRef.current?.motion.swingSpeed ?? 0);
+    return () => setSwingSource(null);
+  }, []);
+
+  // Designs can last as long as the font's sounds
+  useEffect(() => {
+    if (engineRef.current) engineRef.current.soundLengths = soundLengths(fontSounds);
+  }, [fontSounds]);
+
+  // The Play buttons on the ignition page
+  useEffect(
+    () =>
+      useBladeStore.subscribe((state, before) => {
+        const engine = engineRef.current;
+        if (!engine || !state.replay || state.replay === before.replay) return;
+        const ignites = state.replay.what === 'ignition';
+        if (ignites) engine.replayIgnition(state.config);
+        else engine.replayRetraction();
+        state.setIsOn(ignites);
+      }),
+    [],
+  );
+
+  // Special abilities and color change used in the panels
+  useEffect(
+    () =>
+      useBladeStore.subscribe((state, before) => {
+        if (state.ability && state.ability !== before.ability) engineRef.current?.triggerUserEffect(state.ability.id);
+        if (state.colorChanges !== before.colorChanges) engineRef.current?.changeColor();
+      }),
+    [],
+  );
 
   // Auto-replay ignition when ignition or retraction style changes
   useEffect(() => {
     const engine = engineRef.current;
     if (!engine) return;
 
-    const ignitionChanged = config.ignition !== prevIgnitionRef.current;
-    const retractionChanged = config.retraction !== prevRetractionRef.current;
+    const ignitionChanged = shown.ignition !== prevIgnitionRef.current;
+    const retractionChanged = shown.retraction !== prevRetractionRef.current;
 
-    prevIgnitionRef.current = config.ignition;
-    prevRetractionRef.current = config.retraction;
+    prevIgnitionRef.current = shown.ignition;
+    prevRetractionRef.current = shown.retraction;
     prevStyleRef.current = config.style;
 
     // If ignition or retraction style changed while blade is on, replay ignition
     // so the user immediately sees the new animation
     if ((ignitionChanged || retractionChanged) && useBladeStore.getState().isOn) {
-      engine.replayIgnition(useBladeStore.getState().config);
+      engine.replayIgnition(previewConfig(useBladeStore.getState().config));
     }
 
     // Style changes are picked up automatically by renderSegment reading config.style,
     // no replay needed — the next frame will use the new style.
-  }, [config.ignition, config.retraction, config.style]);
+  }, [shown.ignition, shown.retraction, config.style]);
 
   const ignite = useCallback(() => {
     // Pass the current config so the engine can trigger the PREON
     // pre-state when config.preonEnabled is on.
-    engineRef.current?.ignite(useBladeStore.getState().config);
+    engineRef.current?.ignite(previewConfig(useBladeStore.getState().config));
     useBladeStore.getState().setIsOn(true);
     useBladeStore.getState().addEffectLog(`${new Date().toLocaleTimeString()}: IGNITION`);
   }, []);
@@ -194,10 +233,10 @@ export function useBladeEngine() {
     else ignite();
   }, [ignite, retract]);
 
-  const triggerEffect = useCallback((type: string) => {
+  const triggerEffect = useCallback((type: string, params?: { strength?: number }) => {
     const engine = engineRef.current;
     if (!engine) return;
-    engine.triggerEffect(type as EffectType);
+    engine.triggerEffect(type as EffectType, params);
     useBladeStore.getState().addEffectLog(`${new Date().toLocaleTimeString()}: ${type.toUpperCase()}`);
   }, []);
 

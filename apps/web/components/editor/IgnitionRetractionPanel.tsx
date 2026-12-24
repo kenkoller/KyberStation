@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { BUILT } from '@kyberstation/codegen';
 import { useBladeStore } from '@/stores/bladeStore';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { MiniGalleryPicker } from '@/components/shared/MiniGalleryPicker';
@@ -10,6 +11,9 @@ import {
   IGNITION_STYLES,
   RETRACTION_STYLES,
 } from '@/lib/transitionCatalogs';
+import { MatchSound } from './ignition-retraction/MatchSound';
+import { PlayButtons } from './ignition-retraction/PlayButtons';
+import { StepBuilder } from './ignition-retraction/StepBuilder';
 
 // ─── Ignition / Retraction focused panel ─────────────────────────────────────
 //
@@ -64,11 +68,13 @@ export function IgnitionRetractionPanel() {
 
   return (
     <div className="space-y-4">
+      <PlayButtons />
       {/* Ignition */}
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
           Ignition Style
           <HelpTooltip
+            about="Ignition Style"
             text="How the blade extends when activated. Controls the visual transition from off to on."
             proffie="InOutTrL<TrWipe<300>>"
           />
@@ -96,13 +102,14 @@ export function IgnitionRetractionPanel() {
             {(config.ignitionMs as number | undefined) ?? 300}ms
           </span>
         </div>
+        {config.ignition === BUILT && <StepBuilder direction="ignition" />}
       </div>
 
       {/* Retraction */}
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
           Retraction Style
-          <HelpTooltip text="How the blade retracts when deactivated." proffie="InOutTrL<TrWipe<500>>" />
+          <HelpTooltip about="Retraction Style" text="How the blade retracts when deactivated." proffie="InOutTrL<TrWipe<500>>" />
         </h3>
         <MiniGalleryPicker
           items={retractionItems}
@@ -127,7 +134,9 @@ export function IgnitionRetractionPanel() {
             {(config.retractionMs as number | undefined) ?? 500}ms
           </span>
         </div>
+        {config.retraction === BUILT && <StepBuilder direction="retraction" />}
       </div>
+      <MatchSound />
     </div>
   );
 }

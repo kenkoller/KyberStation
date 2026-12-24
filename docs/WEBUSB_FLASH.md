@@ -1,10 +1,11 @@
 # WebUSB Flash — technical reference
 
-KyberStation v0.11.0 ships a one-click firmware flash affordance that
-drives the Proffieboard's STM32 DFU bootloader straight from the
-browser — no Arduino IDE, no `arduino-cli`, no Zadig driver dance on
-Windows. This document explains how the pipeline works end-to-end, what
-can go wrong, and how to recover.
+KyberStation can write firmware you compiled yourself to a Proffieboard's
+STM32 DFU bootloader straight from the browser. This is experimental: it worked
+once on one 89sabers V3.9 in April 2026, later attempts had a problem finishing,
+and it has not been tried again since. `docs/FLASH_GUIDE.md` is the tested way.
+This document explains how the pipeline works end-to-end, what can go wrong, and
+how to recover.
 
 If you are a user looking for the *how do I use it* story, start with
 [`docs/PROFFIEOS_FLASHING_GUIDE.md`](./PROFFIEOS_FLASHING_GUIDE.md)
@@ -16,19 +17,17 @@ steps.
 ## High-level pipeline
 
 ```
-User clicks "Flash to Saber"
+User opens "Install from the browser"
             ▼
-DISCLAIMER (first time per session only)
+Three confirmations (kept until the tab closes)
             ▼
-Pick firmware variant
-  ├─ bundled:  apps/web/public/firmware/proffieos-7x-{variant}.bin
-  └─ custom:   user's own .bin (compiled in Arduino IDE themselves)
+Choose the ProffieOS.ino.dfu they compiled (a .iap is refused)
             ▼
 connectProffieboardDfu()
   ├─ navigator.usb.requestDevice({ filters: [STM32 VID/PID] })
   ├─ device.open()
   ├─ findDfuInterface → claimInterface
-  ├─ read DfuSe alternate strings (e.g. "@Internal Flash /0x08000000/512*0002Kg")
+  ├─ read DfuSe alternate strings (e.g. "@Internal Flash /0x08000000/256*0002Kg")
   └─ selectAlternate(flash-capable)
             ▼
 DfuSeFlasher.flash(firmware)
@@ -120,14 +119,14 @@ A DfuSe interface alternate's `interfaceName` string encodes the
 writable flash region. On a Proffieboard V3 (STM32L452RE):
 
 ```
-@Internal Flash  /0x08000000/512*0002Kg
+@Internal Flash  /0x08000000/256*0002Kg
 ```
 
 Parsed by
 [`parseDfuMemoryLayout`](../apps/web/lib/webusb/memoryLayout.ts):
 
 - `0x08000000` — start address
-- `512*0002K` — 512 sectors of 2 KiB each (1 MiB total)
+- `256*0002K` — 256 sectors of 2 KiB each (512 KiB total)
 - `g` — readable + erasable + writable
 
 ---
@@ -136,23 +135,25 @@ Parsed by
 
 | Browser         | OS          | WebUSB | Notes                          |
 |-----------------|-------------|--------|--------------------------------|
-| Chrome          | macOS       | ✅     | Chromium WebUSB reference path |
-| Chrome          | Windows     | ✅     | No Zadig needed for DFU VID    |
-| Chrome          | Linux       | ✅     | Needs udev rule (below)        |
-| Edge            | Win / Mac   | ✅     | Same engine as Chrome          |
-| Brave           | any         | ✅     | Same engine as Chrome          |
-| Arc             | macOS       | ✅     | Same engine as Chrome          |
+| Chrome          | macOS       | ✅     | Not tried with a board         |
+| Chrome          | Windows     | ✅     | Not tried with a board. The board may need the WinUSB driver |
+| Chrome          | Linux       | ✅     | Not tried with a board. Needs udev rule (below) |
+| Edge            | Win / Mac   | ✅     | Not tried with a board         |
+| Brave           | macOS       | ✅     | The only one used with a board (2026-04-20) |
+| Arc             | macOS       | ✅     | Not tried with a board         |
 | Safari          | macOS / iOS | ❌     | Apple does not ship WebUSB     |
 | Firefox         | any         | ❌     | Mozilla declined to implement  |
 
-### Validated hardware configurations
+The WebUSB column says whether the browser has the feature at all, not that we tested it.
 
-The flash flow relies on the STM32 DfuSe ROM bootloader, which is identical across all Proffieboard V3 / V3.9 / V3+OLED variants, and memory-layout-parameterised for V2. In principle one validated configuration gives moderate confidence across the whole family — but only *real* hardware catches state-machine edge cases (2026-04-20's session caught three real DFU-protocol bugs that 576 green mock tests had missed), and **vendor-customized variants have proven to behave very differently from stock at the boot-chain level** (see V3.9-BT row below).
+### What has been tried
+
+The flash flow relies on the STM32 DfuSe ROM bootloader, which is identical across all Proffieboard V3 / V3.9 / V3+OLED variants, and memory-layout-parameterised for V2. Even so, only *real* hardware catches state-machine edge cases: 2026-04-20's session caught three real DFU-protocol bugs that 576 green mock tests had missed.
 
 | Board | OS | Browser | Status | Last verified |
 |---|---|---|---|---|
-| Proffieboard V3.9 (89sabers **non-BT, retired**) | macOS 15 (Sonoma) | Brave | ✅ historical full pass: connect → dry-run → flash → verify → re-flash. **Board retired 2026-05-01** after the 2026-04-29 Option Bytes incident; result is no longer reproducible against current bench hardware. | 2026-04-20 |
-| Proffieboard V3.9-BT (89sabers, current bench) | macOS | any Chromium | 🟡 custom firmware works from the command line (2026-12-23); the in-browser flash has not been retested with a correct image. The May 2026 failures used files without a boot block. | 2026-12-23 |
+| Proffieboard V3.9 (89sabers non-BT) | macOS 15 (Sonoma) | Brave | 🟡 worked on one day: connect → dry-run → flash → verify → re-flash. The board works again since 2026-12-23, but the in-browser flash has not been retried on it. | 2026-04-20 |
+| Proffieboard V3.9-BT (89sabers, current bench) | macOS | any Chromium | 🟡 custom firmware works from the command line (2026-12-23); the in-browser flash has not been tried with a correct image. The May 2026 failures used files without a boot block. | 2026-12-23 |
 | Stock Proffieboard V3.9 (Fredrik direct) | any | any Chromium | 🟡 untested — would be the cleanest validation reference; no test board in hand | — |
 | Proffieboard V3.9 | Windows 10/11 | any Chromium | 🟡 untested (WinUSB driver path) | — |
 | Proffieboard V3.9 | Linux | Chrome / Brave | 🟡 untested (udev rule required) | — |
@@ -200,8 +201,8 @@ The ROM bootloader always honours the BOOT-pin DFU path — it cannot
 be overwritten by bad firmware, because it lives in a separate,
 write-protected region of the STM32.
 
-If retry still fails, the board is fine; the binary is suspect. Try
-the user-supplied `.bin` path or compile ProffieOS yourself locally.
+If retry still fails, the board is fine; the image is suspect.
+Compile again and choose `ProffieOS.ino.dfu`, or restore your backup.
 
 ---
 
@@ -216,7 +217,8 @@ surface as a "device disconnected" error or a raw `DOMException`
 (Chrome's WebUSB API's way of saying the pipe went away), but the
 flash itself has already succeeded. `DfuSeFlasher.waitForManifestComplete`
 catches *any* error during the post-manifest poll and treats it as
-success. Confirmed on Proffieboard V3.9 hardware 2026-04-20.
+success. Seen on a Proffieboard V3.9 on 2026-04-20. In other attempts the board
+stayed in DFU mode after the write, and the cause is not known.
 
 ### DFU state-machine transitions around UPLOAD verify
 
@@ -294,7 +296,7 @@ Exercised by:
 pnpm --filter @kyberstation/web test tests/webusb
 ```
 
-**43 tests** cover:
+The tests cover:
 
 - Memory-layout string parsing (multi-region, flag interpretation, malformed inputs)
 - DFU class requests (GET_STATUS, GET_STATE, CLR_STATUS, ABORT, DNLOAD, UPLOAD) + standard GET_DESCRIPTOR(0x21) for the functional descriptor

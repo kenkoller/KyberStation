@@ -1,3 +1,4 @@
+import { withSteps } from '@/lib/ignitionSteps';
 import { create } from 'zustand';
 import type {
   BladeConfig,
@@ -5,6 +6,7 @@ import type {
   BladeState,
   SerializedBinding,
   ModulationPayload,
+  UserAbility,
 } from '@kyberstation/engine';
 import { DEFAULT_TOPOLOGY } from '@kyberstation/engine';
 
@@ -46,9 +48,18 @@ export interface BladeStore {
     swing: number;
     angle: number;
     twist: number;
+    battery: number;
     autoSwing: boolean;
     autoDuel: boolean;
   };
+
+  /** The last special ability used (Fett263 prop), and how many there have been. */
+  ability: { id: UserAbility; count: number } | null;
+  /** How often the hilt's color change was used in the app. */
+  colorChanges: number;
+
+  /** The last ignition or retraction played for a look, and how many there have been. */
+  replay: { what: 'ignition' | 'retraction'; count: number } | null;
 
   // Effect log
   effectLog: string[];
@@ -64,6 +75,9 @@ export interface BladeStore {
   setIsOn: (on: boolean) => void;
   setFps: (fps: number) => void;
   setMotionSim: (partial: Partial<BladeStore['motionSim']>) => void;
+  castAbility: (id: UserAbility) => void;
+  changeColor: () => void;
+  playTransition: (what: 'ignition' | 'retraction') => void;
   addEffectLog: (entry: string) => void;
   setTopology: (topology: BladeTopology) => void;
   setActiveSegment: (segmentId: string) => void;
@@ -100,9 +114,23 @@ export function getPresetLoadCount(): number {
   return presetLoadCount;
 }
 
+/** The preview's blade, with its main part at this many LEDs. */
+function withLedCount(topology: BladeTopology, ledCount: number): BladeTopology {
+  if (!ledCount || ledCount === topology.totalLEDs) return topology;
+  return {
+    ...topology,
+    totalLEDs: ledCount,
+    segments: topology.segments.map((seg, i) => (i === 0 ? { ...seg, endLED: ledCount - 1 } : seg)),
+  };
+}
+
+/** A single blade is as long as the design says. Several blades keep their own layout. */
+const followDesign = (topology: BladeTopology, config: BladeConfig) =>
+  topology.segments.length === 1 ? withLedCount(topology, config.ledCount) : topology;
+
 export const useBladeStore = create<BladeStore>((set) => ({
   config: DEFAULT_CONFIG,
-  topology: DEFAULT_TOPOLOGY,
+  topology: withLedCount(DEFAULT_TOPOLOGY, DEFAULT_CONFIG.ledCount),
   activeSegmentId: 'main',
   // W1 (2026-04-22): saber default-on so the analysis rail panels
   // have a lit blade to visualise on first load — empty waveforms
@@ -115,15 +143,22 @@ export const useBladeStore = create<BladeStore>((set) => ({
     swing: 0,
     angle: 50,
     twist: 50,
+    battery: 100,
     autoSwing: false,
     autoDuel: false,
   },
+  ability: null,
+  colorChanges: 0,
+  replay: null,
   effectLog: [],
 
   updateConfig: (partial) =>
-    set((state) => ({ config: { ...state.config, ...partial } })),
+    set((state) => {
+      const config = { ...state.config, ...partial };
+      return { config, topology: followDesign(state.topology, config) };
+    }),
 
-  setConfig: (config) => set({ config }),
+  setConfig: (config) => set((state) => ({ config, topology: followDesign(state.topology, config) })),
 
   setStyle: (styleId) =>
     set((state) => ({ config: { ...state.config, style: styleId } })),
@@ -132,10 +167,10 @@ export const useBladeStore = create<BladeStore>((set) => ({
     set((state) => ({ config: { ...state.config, [key]: color } })),
 
   setIgnition: (id) =>
-    set((state) => ({ config: { ...state.config, ignition: id } })),
+    set((state) => ({ config: { ...state.config, ...withSteps('ignition', id, state.config), ignition: id } })),
 
   setRetraction: (id) =>
-    set((state) => ({ config: { ...state.config, retraction: id } })),
+    set((state) => ({ config: { ...state.config, ...withSteps('retraction', id, state.config), retraction: id } })),
 
   setBladeState: (bladeState) => set({ bladeState }),
 
@@ -145,6 +180,12 @@ export const useBladeStore = create<BladeStore>((set) => ({
 
   setMotionSim: (partial) =>
     set((state) => ({ motionSim: { ...state.motionSim, ...partial } })),
+
+  castAbility: (id) =>
+    set((state) => ({ ability: { id, count: (state.ability?.count ?? 0) + 1 } })),
+
+  changeColor: () => set((state) => ({ colorChanges: state.colorChanges + 1 })),
+  playTransition: (what) => set((state) => ({ replay: { what, count: (state.replay?.count ?? 0) + 1 } })),
 
   addEffectLog: (entry) =>
     set((state) => ({
@@ -157,22 +198,7 @@ export const useBladeStore = create<BladeStore>((set) => ({
 
   loadPreset: (config) => {
     presetLoadCount++;
-    set((state) => {
-      // If the preset's ledCount differs from the current topology, rebuild
-      // the topology so the engine's LEDArray matches the expected LED count.
-      if (config.ledCount && config.ledCount !== state.topology.totalLEDs) {
-        const newEndLED = config.ledCount - 1;
-        const updatedTopology: BladeTopology = {
-          ...state.topology,
-          totalLEDs: config.ledCount,
-          segments: state.topology.segments.map((seg, i) =>
-            i === 0 ? { ...seg, endLED: newEndLED } : seg,
-          ),
-        };
-        return { config, topology: updatedTopology };
-      }
-      return { config };
-    });
+    set((state) => ({ config, topology: withLedCount(state.topology, config.ledCount) }));
   },
 
   convertImportToNative: () =>

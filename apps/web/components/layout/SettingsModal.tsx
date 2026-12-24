@@ -1,43 +1,16 @@
 'use client';
 
+import { BladeLookSwitch } from '@/components/shared/BladeLookSwitch';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { playUISound } from '@/lib/uiSounds';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { useAurebesh } from '@/hooks/useAurebesh';
+import { useTickerStore } from '@/stores/tickerStore';
 import { type AurebeshMode, type AurebeshVariant } from '@/lib/aurebesh';
-import { useLayoutStore } from '@/stores/layoutStore';
 import { useAccessibilityStore, type DensityMode } from '@/stores/accessibilityStore';
 import { useUIStore } from '@/stores/uiStore';
+import { AccessibilityControls } from '@/components/editor/AccessibilityPanel';
 import { ThemePickerPanel } from '@/components/editor/ThemePickerPanel';
-
-// ─── Types ───────────────────────────────────────────────────────────────────
-
-const VISUALIZATION_LAYERS = [
-  { id: 'blade-body', label: 'Blade Body' },
-  { id: 'glow-core', label: 'Glow Core' },
-  { id: 'glow-outer', label: 'Glow Outer' },
-  { id: 'flicker', label: 'Flicker' },
-  { id: 'shimmer', label: 'Shimmer' },
-  { id: 'tip-glow', label: 'Tip Glow' },
-  { id: 'base-bleed', label: 'Base Bleed' },
-  { id: 'clash-flash', label: 'Clash Flash' },
-  { id: 'blast-ring', label: 'Blast Ring' },
-  { id: 'lockup-pulse', label: 'Lockup Pulse' },
-  { id: 'drag-trail', label: 'Drag Trail' },
-  { id: 'background', label: 'Background' },
-] as const;
-
-type LayerId = (typeof VISUALIZATION_LAYERS)[number]['id'];
-
-const DEFAULT_VISIBLE_LAYERS = new Set<LayerId>([
-  'blade-body',
-  'glow-core',
-  'glow-outer',
-  'flicker',
-  'shimmer',
-  'tip-glow',
-  'base-bleed',
-]);
 
 // ─── Tab definitions ─────────────────────────────────────────────────────────
 //
@@ -104,13 +77,13 @@ function ToggleSwitch({
       aria-checked={checked}
       aria-label={label}
       onClick={() => { playUISound(checked ? 'toggle-off' : 'toggle-on'); onChange(!checked); }}
-      className={`relative w-9 h-[18px] rounded-full transition-colors shrink-0 ${
+      className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${
         checked ? 'bg-accent' : 'bg-bg-deep border border-border-subtle'
       }`}
     >
       <span
-        className={`absolute top-0.5 left-0.5 w-[14px] h-[14px] rounded-full bg-white shadow transition-transform ${
-          checked ? 'translate-x-[18px]' : ''
+        className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+          checked ? 'translate-x-5' : ''
         }`}
       />
       <span className="sr-only">{checked ? 'On' : 'Off'}</span>
@@ -154,6 +127,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     theme: false,
     aurebesh: false,
     display: false,
+    seeing: false,
     density: false,
     // Behavior
     mouseSwing: false,
@@ -208,11 +182,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const effectAutoRelease = useAccessibilityStore((s) => s.effectAutoRelease);
   const setEffectAutoRelease = useAccessibilityStore((s) => s.setEffectAutoRelease);
 
-  // ── Reduce bloom (v0.14.0 Phase 3) — when on, scales blade halo alpha
-  //    to 40% for photosensitive users. Halo stays visible but subdued. ──
-  const reduceBloom = useAccessibilityStore((s) => s.reduceBloom);
-  const setReduceBloom = useAccessibilityStore((s) => s.setReduceBloom);
-
   // ── Mouse-driven swing — when on, mouse movement over the blade
   //    canvas drives swing speed (horizontal velocity) + blade angle
   //    (vertical position). Default ON for desktop. ──
@@ -228,55 +197,13 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const showCrystal = useAccessibilityStore((s) => s.showCrystal);
   const setShowCrystal = useAccessibilityStore((s) => s.setShowCrystal);
 
+  const showTicker = useTickerStore((s) => s.on);
+  const setShowTicker = useTickerStore((s) => s.setOn);
+
   // ── Aurebesh mode + variant — real hook: reads/writes localStorage and applies CSS classes to <html> ──
   const { mode: aurebeshMode, setMode: setAurebeshMode, variant: aurebeshVariant, setVariant: setAurebeshVariant } = useAurebesh();
 
-  // ── Layout presets — wired to layoutStore ──
-  const layoutSavedPresets = useLayoutStore((s) => s.savedPresets);
-  const layoutSavePreset = useLayoutStore((s) => s.savePreset);
-  const layoutLoadPreset = useLayoutStore((s) => s.loadPreset);
-  const layoutDeletePreset = useLayoutStore((s) => s.deletePreset);
-  const layoutResetToDefaults = useLayoutStore((s) => s.resetToDefaults);
-
-  const [newLayoutName, setNewLayoutName] = useState('');
-
-  const handleLoadLayoutPreset = useCallback(
-    (id: string) => {
-      layoutLoadPreset(id);
-    },
-    [layoutLoadPreset],
-  );
-
-  const handleDeleteLayoutPreset = useCallback(
-    (id: string) => {
-      layoutDeletePreset(id);
-    },
-    [layoutDeletePreset],
-  );
-
-  const handleSaveLayoutPreset = useCallback(() => {
-    const trimmed = newLayoutName.trim();
-    if (!trimmed) return;
-    layoutSavePreset(trimmed);
-    setNewLayoutName('');
-  }, [newLayoutName, layoutSavePreset]);
-
-  const handleResetLayout = useCallback(() => {
-    layoutResetToDefaults();
-  }, [layoutResetToDefaults]);
-
-  // ── Display ──
-  const [showFpsCounter, setShowFpsCounter] = useState(true);
-  const [visibleLayers, setVisibleLayers] = useState<Set<LayerId>>(new Set(DEFAULT_VISIBLE_LAYERS));
-
-  const toggleLayer = useCallback((id: LayerId) => {
-    setVisibleLayers((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, []);
+  const resetLayoutSizes = useUIStore((s) => s.resetLayoutSizes);
 
   // ── Sound on open ──
   useEffect(() => {
@@ -311,29 +238,29 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const renderAurebesh = (): ReactNode => (
     <section className="py-4">
       <SectionToggle
-        label="Aurebesh Mode"
+        label="Aurebesh"
         open={sections.aurebesh}
         onToggle={() => toggleSection('aurebesh')}
       />
       {sections.aurebesh && (
         <div className="mt-3 space-y-3">
           <p className="text-ui-xs text-text-muted">
-            Render UI text in the Star Wars Aurebesh script.
+            Show the app’s words in Aurebesh, the alphabet of Star Wars.
           </p>
 
           <div className="space-y-2">
             {(
               [
-                { value: 'off', label: 'Off', desc: 'Normal English text throughout' },
+                { value: 'off', label: 'Off', desc: 'Plain English everywhere' },
                 {
                   value: 'labels',
                   label: 'Labels',
-                  desc: 'UI labels and section headings in Aurebesh',
+                  desc: 'Only headings and labels',
                 },
                 {
                   value: 'full',
                   label: 'Full',
-                  desc: 'All interface text rendered in Aurebesh',
+                  desc: 'Every word. Hard to read; come back here to switch it off',
                 },
               ] as Array<{ value: AurebeshMode; label: string; desc: string }>
             ).map(({ value, label, desc }) => (
@@ -361,6 +288,16 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             ))}
           </div>
 
+          <label className="flex items-center gap-3 px-3 py-2 min-h-[44px] text-ui-sm text-text-secondary cursor-pointer">
+            <input
+              type="checkbox"
+              checked={showTicker}
+              onChange={(e) => setShowTicker(e.target.checked)}
+              className="accent-[rgb(var(--accent))]"
+            />
+            Scrolling Aurebesh strip at the bottom of the screen
+          </label>
+
           {/* Variant picker — which Aurebesh font-face to render. Always
               available (even when mode === 'off') so the user's preferred
               variant is also picked up by decorative .sw-aurebesh elements. */}
@@ -369,7 +306,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               htmlFor="aurebesh-variant"
               className="block text-ui-xs text-text-muted mb-1.5"
             >
-              Variant
+              Style of the letters
             </label>
             <select
               id="aurebesh-variant"
@@ -386,7 +323,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <option value="legends-tech">Legends Tech</option>
             </select>
             <p className="text-ui-xs text-text-muted mt-1.5">
-              Switches the Aurebesh font-face. Canon is the standard letterforms; Tech variants emphasize numerics and machine-readability; Legends variants use expanded-universe forms.
+              Canon is the usual one. Legends has the older letter shapes, and the Tech ones look more like a machine wrote them.
             </p>
           </div>
         </div>
@@ -403,97 +340,27 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       />
       {sections.display && (
         <div className="mt-3 space-y-4">
-          {/* FPS counter */}
-          <div className="flex items-center justify-between">
+          {/* Blade look */}
+          <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-ui-sm text-text-secondary">FPS Counter</p>
-              <p className="text-ui-xs text-text-muted">Show frame rate in the status bar</p>
-            </div>
-            <ToggleSwitch
-              id="display-fps"
-              checked={showFpsCounter}
-              onChange={setShowFpsCounter}
-              label="FPS counter visibility"
-            />
-          </div>
-
-          {/* Reduce bloom */}
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-ui-sm text-text-secondary">Reduce Bloom</p>
-              <p className="text-ui-xs text-text-muted">Dimmer blade halo for photosensitive viewing (glow scales to 40%)</p>
-            </div>
-            <ToggleSwitch
-              id="display-reduce-bloom"
-              checked={reduceBloom}
-              onChange={setReduceBloom}
-              label="Reduce blade bloom intensity"
-            />
-          </div>
-
-          {/* Visualization layer defaults */}
-          <div className="space-y-2">
-            <div>
-              <p className="text-ui-xs font-medium text-text-secondary uppercase tracking-wider">
-                Default Visualization Layers
-              </p>
-              <p className="text-ui-xs text-text-muted mt-0.5">
-                Which of the 12 compositing layers are visible when opening the editor
+              <p className="text-ui-sm text-text-secondary">Blade look</p>
+              <p className="text-ui-xs text-text-muted">
+                Rich color as you see it in a room, or the white core of a photo. Your export stays the same.
               </p>
             </div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-              {VISUALIZATION_LAYERS.map(({ id, label }) => (
-                <label
-                  key={id}
-                  className="flex items-center gap-2 cursor-pointer group"
-                >
-                  <input
-                    type="checkbox"
-                    checked={visibleLayers.has(id)}
-                    onChange={() => toggleLayer(id)}
-                    className="rounded accent-[rgb(var(--accent))]"
-                  />
-                  <span
-                    className={`text-ui-xs transition-colors ${
-                      visibleLayers.has(id)
-                        ? 'text-text-secondary group-hover:text-text-primary'
-                        : 'text-text-muted'
-                    }`}
-                  >
-                    {label}
-                  </span>
-                </label>
-              ))}
-            </div>
-
-            <div className="flex gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() =>
-                  setVisibleLayers(new Set(VISUALIZATION_LAYERS.map((l) => l.id)))
-                }
-                className="text-ui-xs text-text-muted hover:text-text-secondary transition-colors"
-              >
-                All on
-              </button>
-              <span className="text-text-muted text-ui-xs">·</span>
-              <button
-                type="button"
-                onClick={() => setVisibleLayers(new Set())}
-                className="text-ui-xs text-text-muted hover:text-text-secondary transition-colors"
-              >
-                All off
-              </button>
-              <span className="text-text-muted text-ui-xs">·</span>
-              <button
-                type="button"
-                onClick={() => setVisibleLayers(new Set(DEFAULT_VISIBLE_LAYERS))}
-                className="text-ui-xs text-text-muted hover:text-text-secondary transition-colors"
-              >
-                Reset defaults
-              </button>
-            </div>
+            <BladeLookSwitch />
           </div>
+        </div>
+      )}
+    </section>
+  );
+
+  const renderSeeing = (): ReactNode => (
+    <section className="py-4">
+      <SectionToggle label="Easier to see" open={sections.seeing} onToggle={() => toggleSection('seeing')} />
+      {sections.seeing && (
+        <div className="mt-3 space-y-6">
+          <AccessibilityControls />
         </div>
       )}
     </section>
@@ -509,9 +376,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       {sections.density && (
         <div className="mt-3 space-y-3">
           <p className="text-ui-xs text-text-muted">
-            Controls panel row height across the editor. Default matches
-            the current layout exactly — no shift when toggled today, and
-            components opt into the new rhythm gradually.
+            The height of the rows on the Layers and Reactions pages.
           </p>
 
           <div className="space-y-2">
@@ -519,18 +384,18 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               [
                 {
                   value: 'ssl',
-                  label: 'SSL (22px)',
-                  desc: 'Console-dense. Best for 27"+ displays and power users.',
+                  label: 'Compact',
+                  desc: 'More rows at once. Good on a large screen.',
                 },
                 {
                   value: 'ableton',
-                  label: 'Ableton (26px, default)',
-                  desc: 'Matches the shipped row rhythm. Balanced.',
+                  label: 'Normal',
+                  desc: 'The default.',
                 },
                 {
                   value: 'mutable',
-                  label: 'Mutable (32px)',
-                  desc: 'Airy. Easier to hit on touch or over long sessions.',
+                  label: 'Roomy',
+                  desc: 'Easier to hit with a finger.',
                 },
               ] as Array<{ value: DensityMode; label: string; desc: string }>
             ).map(({ value, label, desc }) => (
@@ -572,10 +437,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       {sections.mouseSwing && (
         <div className="mt-3 space-y-3">
           <p className="text-ui-xs text-text-muted">
-            When enabled, moving the mouse over the blade canvas drives the
-            swing simulation — horizontal velocity controls swing speed,
-            vertical position controls blade angle. Provides immediate visual
-            feedback for motion-reactive styles without the MotionSim sliders.
+            Move the mouse over the blade to swing it: sideways for speed, up
+            and down for the angle. Handy for styles that react to motion.
           </p>
 
           <div
@@ -613,9 +476,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       {sections.playbackSpeed && (
         <div className="mt-3 space-y-3">
           <p className="text-ui-xs text-text-muted">
-            Slow down blade animations to inspect fast transitions,
-            ignition arcs, and effect timing. Also available via the
-            speed button next to Pause.
+            Slow the preview down to look closely at an ignition or an
+            effect. The speed button next to Pause does the same.
           </p>
           <div className="flex items-center gap-2">
             {[1, 0.5, 0.25].map((speed) => (
@@ -648,11 +510,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       {sections.effects && (
         <div className="mt-3 space-y-3">
           <p className="text-ui-xs text-text-muted">
-            When enabled, sustained effects (Lockup, Drag, Melt, Lightning,
-            Force) automatically release after the configured duration —
-            useful for demos / showcases where manual release is awkward.
-            Default off; advanced users keep the explicit press-again-to-
-            release behavior.
+            Lockup, drag, melt, lightning and force normally stay on until
+            you press them again. Turn this on to have them end by themselves.
           </p>
 
           <label
@@ -676,7 +535,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 Enable auto-release
               </div>
               <div className="text-ui-xs text-text-muted mt-0.5">
-                Sustained effects release automatically after the timeout below.
+                These effects end by themselves after the time below.
               </div>
             </div>
           </label>
@@ -734,7 +593,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       {sections.feedback && (
         <div className="mt-3 space-y-3">
           <p className="text-ui-xs text-text-muted">
-            KyberStation is a hobby project and your feedback shapes what comes next. Every report and suggestion goes to GitHub Issues — no account needed to read, a free GitHub account is required to post.
+            KyberStation is a hobby project and your feedback shapes what comes next. Reports and suggestions go to GitHub Issues. Anyone can read them; to post you need a free GitHub account.
           </p>
 
           <div className="space-y-2">
@@ -762,7 +621,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <span className="text-lg leading-none mt-0.5" aria-hidden="true">💡</span>
               <div className="min-w-0">
                 <div className="text-ui-sm font-medium text-text-primary">Suggest a feature</div>
-                <div className="text-ui-xs text-text-muted mt-0.5">Something new you'd like to see added</div>
+                <div className="text-ui-xs text-text-muted mt-0.5">Something you'd like to see added</div>
               </div>
             </a>
 
@@ -781,7 +640,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             </a>
 
             <a
-              href="https://github.com/kenkoller/KyberStation/discussions"
+              href="https://github.com/kenkoller/KyberStation/issues/new"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary transition-colors"
@@ -789,8 +648,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             >
               <span className="text-lg leading-none mt-0.5" aria-hidden="true">💬</span>
               <div className="min-w-0">
-                <div className="text-ui-sm font-medium text-text-primary">Ask a question / start a discussion</div>
-                <div className="text-ui-xs text-text-muted mt-0.5">For anything that isn't a bug or concrete feature</div>
+                <div className="text-ui-sm font-medium text-text-primary">Ask a question</div>
+                <div className="text-ui-xs text-text-muted mt-0.5">For anything else</div>
               </div>
             </a>
           </div>
@@ -825,16 +684,16 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         <div className="mt-3 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-ui-sm text-text-secondary">Show Crystal panel (experimental)</p>
+              <p className="text-ui-sm text-text-secondary">Show the crystal page</p>
               <p className="text-ui-xs text-text-muted">
-                Adds a "Saber Card / Crystal" entry under OUTPUT. Three.js Kyber Crystal renderer + share-card export — preview quality.
+                Adds a page under Your saber with your design as a kyber crystal in 3D, and as a picture to share. Still rough.
               </p>
             </div>
             <ToggleSwitch
               id="experimental-show-crystal"
               checked={showCrystal}
               onChange={setShowCrystal}
-              label="Show Crystal panel"
+              label="Show the crystal page"
             />
           </div>
         </div>
@@ -855,79 +714,15 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-ui-sm text-text-secondary">Default layout</p>
-              <p className="text-ui-xs text-text-muted">Restore sidebar widths and panel positions</p>
+              <p className="text-ui-xs text-text-muted">Put all parts of the screen back to their normal size</p>
             </div>
             <button
               type="button"
-              onClick={handleResetLayout}
-              className="px-3 py-1.5 rounded border border-border-subtle text-ui-xs font-medium text-text-muted hover:text-text-primary hover:border-border-light transition-colors shrink-0"
+              onClick={resetLayoutSizes}
+              className="min-h-6 px-3 py-1.5 rounded border border-border-subtle text-ui-xs font-medium text-text-muted hover:text-text-primary hover:border-border-light transition-colors shrink-0"
             >
               Reset
             </button>
-          </div>
-
-          {/* Saved presets */}
-          {layoutSavedPresets.length > 0 && (
-            <div className="space-y-1.5">
-              <p className="text-ui-xs font-medium text-text-secondary uppercase tracking-wider">
-                Saved Layouts
-              </p>
-              <div className="space-y-1">
-                {layoutSavedPresets.map((preset) => (
-                  <div
-                    key={preset.id}
-                    className="flex items-center gap-2 px-3 py-2 rounded border border-border-subtle bg-bg-deep/50"
-                  >
-                    <span className="flex-1 text-ui-sm text-text-secondary truncate">
-                      {preset.name}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleLoadLayoutPreset(preset.id)}
-                      className="text-ui-xs text-accent hover:text-text-primary transition-colors px-1.5 py-0.5 rounded hover:bg-accent/10"
-                    >
-                      Load
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteLayoutPreset(preset.id)}
-                      className="text-ui-xs text-text-muted hover:text-red-400 transition-colors px-1.5 py-0.5 rounded hover:bg-red-900/20"
-                      aria-label={`Delete layout preset "${preset.name}"`}
-                    >
-                      &times;
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Save current */}
-          <div className="space-y-1.5">
-            <p className="text-ui-xs font-medium text-text-secondary uppercase tracking-wider">
-              Save Current Layout
-            </p>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={newLayoutName}
-                onChange={(e) => setNewLayoutName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleSaveLayoutPreset();
-                }}
-                placeholder="Layout name..."
-                maxLength={40}
-                className="flex-1 bg-bg-deep border border-border-subtle rounded px-3 py-1.5 text-ui-sm text-text-secondary placeholder:text-text-muted focus:outline-none focus:border-accent/50 transition-colors"
-              />
-              <button
-                type="button"
-                onClick={handleSaveLayoutPreset}
-                disabled={!newLayoutName.trim()}
-                className="px-3 py-1.5 rounded border border-accent/50 bg-accent/10 text-ui-xs font-medium text-accent hover:bg-accent/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                Save
-              </button>
-            </div>
           </div>
         </div>
       )}
@@ -952,7 +747,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         <div className="flex items-center justify-between px-5 py-4 border-b border-border-subtle shrink-0">
           <div>
             <h2 id="settings-modal-title" className="text-ui-lg font-semibold text-text-primary tracking-wide">Settings</h2>
-            <p className="text-ui-xs text-text-muted mt-0.5">KyberStation configuration</p>
           </div>
           <button
             type="button"
@@ -1010,7 +804,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
         {/* ── Scrollable body — one tabpanel per tab ── */}
         <div className="flex-1 overflow-y-auto px-5 py-4">
-          {/* Appearance: Theme → Aurebesh Mode → Display → Row density */}
+          {/* Appearance: Theme → Aurebesh Mode → Display → Easier to see → Row density */}
           <div
             role="tabpanel"
             id="settings-tabpanel-appearance"
@@ -1022,6 +816,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <div className="first:[&>section]:pt-0">{renderTheme()}</div>
             <div>{renderAurebesh()}</div>
             <div>{renderDisplay()}</div>
+            <div>{renderSeeing()}</div>
             <div>{renderDensity()}</div>
           </div>
 

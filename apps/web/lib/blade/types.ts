@@ -10,13 +10,10 @@
 //   • `LedBufferLike` — the random-access LED color reader interface.
 //     Both pipelines accept this; the engine's RGB byte-buffer is
 //     adapted via `ledBufferFrom()` in pipeline.ts.
-//   • `BaseGlowProfile` — the shared subset of `GlowProfile` fields
-//     that both consumers need. The workbench extends with `outerHue`
-//     for the Angle View only; that field never makes it into the
-//     bloom-loop math, so it stays in BladeCanvas.tsx as a workbench-
-//     specific extension.
 //   • `BladeRenderOptions` — render parameters shared across consumers
 //     (capsule geometry + clamp-bounding-box + theme composite mode).
+
+import type { BladeLook } from './light';
 
 /**
  * Random-access LED color reader. Both `drawWorkbenchBlade` (headless)
@@ -33,24 +30,6 @@ export interface LedBufferLike {
   getG(i: number): number;
   getB(i: number): number;
   count: number;
-}
-
-/**
- * Per-color tuning knobs for the capsule rasterizer + bloom chain.
- * Both workbench and headless pipelines use these four fields. The
- * workbench's full `GlowProfile` adds `outerHue` for the Angle View
- * cross-section pass; that's a workbench-only concern.
- */
-export interface BaseGlowProfile {
-  /** White-shift amount for the inner core plateau. 0.95 = mostly
-   *  white, 0.80 = small white pop. */
-  coreWhiteout: number;
-  /** Multiplier on the per-mip blur radii. */
-  bloomRadius: number;
-  /** Multiplier on the bloom composite alpha. */
-  bloomIntensity: number;
-  /** Saturation boost applied before bloom-pass to prevent washout. */
-  colorSaturation: number;
 }
 
 /**
@@ -84,12 +63,8 @@ export interface BladeRenderOptions {
    * jitter for the "alive" feel. Defaults to 1.0 (no shimmer).
    */
   shimmer?: number;
-  /**
-   * Hilt-tuck distance — capsule's left cap extends this far behind
-   * `bladeStartPx`. Bloom mips still sample the extended region so the
-   * halo bleeds onto the hilt naturally. Defaults to `coreH`.
-   */
-  hiltTuck?: number;
+  /** Defaults to `eye`. See `light.ts`. */
+  look?: BladeLook;
   /**
    * Disables the bloom + body-composite passes when set — used by
    * the a11y `reduceBloom` flag in the workbench. Defaults to false.

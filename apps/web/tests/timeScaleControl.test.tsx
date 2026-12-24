@@ -53,7 +53,7 @@ describe('TimeScaleControl', () => {
   it('compact button has correct title', () => {
     const ref = engineRef(mockEngine(1.0));
     const html = renderToStaticMarkup(createElement(TimeScaleControl, { engineRef: ref }));
-    expect(html).toContain('title="Playback speed"');
+    expect(html).toContain('title="Play the preview slower or faster.');
   });
 
   // ─── Expanded mode (non-default scale) ─

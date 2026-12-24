@@ -9,45 +9,43 @@
 // Selection happens in the Sidebar; this component just renders.
 
 import { useUIStore, type SectionId } from '@/stores/uiStore';
+import { SectionHeader } from './SectionHeader';
+import { SECTION_HELP } from '@/lib/sectionHelp';
+import { PhaseBar } from '@/components/editor/composition/PhaseBar';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
-import { StylePanel } from '@/components/editor/StylePanel';
-import { ColorPanel } from '@/components/editor/ColorPanel';
-import { IgnitionRetractionPanel } from '@/components/editor/IgnitionRetractionPanel';
-import { EffectPanel } from '@/components/editor/EffectPanel';
-import { GestureControlPanel } from '@/components/editor/GestureControlPanel';
-import { LayerStack } from '@/components/editor/LayerStack';
-import { MotionSimPanel } from '@/components/editor/MotionSimPanel';
-import { HardwarePanel } from '@/components/editor/HardwarePanel';
-import { CrystalPanel } from '@/components/editor/CrystalPanel';
-import { MySaberPanel } from '@/components/editor/MySaberPanel';
-import { RoutingPanel, RoutingAB } from '@/components/editor/routing';
-import { AudioPanel } from '@/components/editor/AudioPanel';
-import { OutputPanel } from '@/components/editor/OutputPanel';
-import { MainContentABLayout } from '@/components/layout/MainContentABLayout';
+import { DesignSourceBar } from '@/components/editor/live-code/DesignSourceBar';
 import {
-  BladeStyleColumnA,
-  BladeStyleColumnB,
-} from '@/components/editor/blade-style';
-import {
-  ColorColumnA,
-  ColorColumnB,
-} from '@/components/editor/color';
-import { IgnitionRetractionAB } from '@/components/editor/ignition-retraction';
-import { CombatEffectsAB } from '@/components/editor/combat-effects';
-import { MySaberAB } from '@/components/editor/my-saber';
-import { AudioAB } from '@/components/editor/audio';
-import { OutputAB } from '@/components/editor/output';
-import {
-  XenoEffectPickerConnected,
-  XenoIgnitionPickerConnected,
-  XenoBlasterPickerConnected,
-  XenoForcePickerConnected,
-  XenoMotionPanelConnected,
-  XenoSettingsPanelConnected,
-  XenoImportPanelConnected,
-} from '@/components/editor/xenopixel/connected';
-import { XenoConfigPreview } from '@/components/editor/xenopixel/XenoConfigPreview';
-import { TemplateTreePanel } from '@/components/editor/template-tree/TemplateTreePanel';
+  AudioAB,
+  AudioPanel,
+  BladeStyleAB,
+  ColorAB,
+  ColorPanel,
+  CombatEffectsAB,
+  CrystalPanel,
+  EffectPanel,
+  GestureControlPanel,
+  HardwarePanel,
+  IgnitionRetractionAB,
+  IgnitionRetractionPanel,
+  LayersPanel,
+  LiveCodePage,
+  MotionSimPanel,
+  MySaberAB,
+  MySaberPanel,
+  PhasesPanel,
+  OutputAB,
+  OutputPanel,
+  RoutingAB,
+  ReactionsPanel,
+  RoutingPanel,
+  StylePanel,
+  XenoCombatSection,
+  XenoEffectPicker,
+  XenoIgnitionPicker,
+  XenoMotionPanel,
+  XenoOutputSection,
+  XenoSettingsPanel,
+} from '@/components/layout/lazySections';
 
 interface MainContentProps {
   className?: string;
@@ -67,44 +65,20 @@ interface MainContentProps {
   releaseEffect?: (type: string) => void;
 }
 
-const SECTION_LABELS: Record<SectionId, string> = {
-  'my-saber':            'My Saber',
-  'hardware':            'Hardware',
-  'blade-style':         'Blade Style',
-  'color':               'Color',
-  'ignition-retraction': 'Ignition & Retraction',
-  'combat-effects':      'Combat Effects',
-  'layer-compositor':    'Layers',
-  'template-tree':       'Template',
-  'routing':             'Routing',
-  'motion-simulation':   'Motion Simulation',
-  'gesture-controls':    'Gesture Controls',
-  'audio':               'Audio',
-  'output':              'Output',
-  'my-crystal':          'My Crystal',
-};
-
-function renderLegacySection(activeSection: SectionId, isXenopixel: boolean): React.ReactNode {
+function renderLegacySection(
+  activeSection: SectionId,
+  isXenopixel: boolean,
+  effects: Pick<MainContentProps, 'triggerEffect' | 'releaseEffect'>,
+): React.ReactNode {
   // Xenopixel board swaps — simpler panels for the fixed-firmware board
   if (isXenopixel) {
     switch (activeSection) {
-      case 'blade-style':         return <XenoEffectPickerConnected />;
-      case 'ignition-retraction': return <XenoIgnitionPickerConnected />;
-      case 'combat-effects':      return (
-        <div className="space-y-6">
-          <XenoBlasterPickerConnected />
-          <XenoForcePickerConnected />
-        </div>
-      );
-      case 'gesture-controls':    return <XenoMotionPanelConnected />;
-      case 'hardware':            return <XenoSettingsPanelConnected />;
-      case 'output':              return (
-        <div className="space-y-6">
-          <OutputPanel />
-          <XenoConfigPreview />
-          <XenoImportPanelConnected />
-        </div>
-      );
+      case 'blade-style':         return <XenoEffectPicker />;
+      case 'ignition-retraction': return <XenoIgnitionPicker />;
+      case 'combat-effects':      return <XenoCombatSection />;
+      case 'gesture-controls':    return <XenoMotionPanel />;
+      case 'hardware':            return <XenoSettingsPanel />;
+      case 'output':              return <XenoOutputSection />;
       // Sections hidden via Sidebar.proffieOnly won't route here,
       // but fall through to the default Proffie panels for any
       // shared sections (color, audio, etc.)
@@ -117,9 +91,11 @@ function renderLegacySection(activeSection: SectionId, isXenopixel: boolean): Re
     case 'blade-style':         return <StylePanel />;
     case 'color':               return <ColorPanel />;
     case 'ignition-retraction': return <IgnitionRetractionPanel />;
-    case 'combat-effects':      return <EffectPanel />;
-    case 'layer-compositor':    return <LayerStack />;
-    case 'template-tree':       return <TemplateTreePanel />;
+    case 'combat-effects':      return <EffectPanel {...effects} />;
+    case 'layer-compositor':    return <LayersPanel />;
+    case 'phases':              return <PhasesPanel {...effects} />;
+    case 'reactions':           return <ReactionsPanel {...effects} />;
+    case 'template-tree':       return <LiveCodePage />;
     case 'routing':             return <RoutingPanel />;
     case 'motion-simulation':   return <MotionSimPanel />;
     case 'gesture-controls':    return <GestureControlPanel />;
@@ -139,15 +115,9 @@ export function MainContent({
   const useABLayout = useUIStore((s) => s.useABLayout);
   const { boardId } = useBoardProfile();
   const isXenopixel = boardId === 'xenopixel';
-  const label = SECTION_LABELS[activeSection];
+  const { label } = SECTION_HELP[activeSection];
 
-  // Sidebar A/B v2 — sections that consume the MainContentABLayout
-  // wrapper render their own section-internal chrome (Column A list /
-  // Column B header), so the outer panel-header is suppressed when A/B
-  // is active for the section. Phase 2 added `blade-style`; Phase 3
-  // adds `color` + `ignition-retraction`. Other sections still render
-  // the legacy single-panel shell with the SECTION_LABELS header above
-  // the body.
+  // Sections with a list on the left bring their own two columns.
   //
   // When the active board is Xenopixel, most A/B sections fall through
   // to the legacy path which renders the simpler Xenopixel panels.
@@ -156,21 +126,9 @@ export function MainContent({
   let abContent: React.ReactNode = null;
   if (useABLayout) {
     if (activeSection === 'blade-style' && !isXenopixel) {
-      abContent = (
-        <MainContentABLayout
-          columnA={<BladeStyleColumnA />}
-          columnB={<BladeStyleColumnB />}
-          resizeLabel="Style list width"
-        />
-      );
+      abContent = <BladeStyleAB />;
     } else if (activeSection === 'color') {
-      abContent = (
-        <MainContentABLayout
-          columnA={<ColorColumnA />}
-          columnB={<ColorColumnB />}
-          resizeLabel="Color preset list width"
-        />
-      );
+      abContent = <ColorAB />;
     } else if (activeSection === 'ignition-retraction' && !isXenopixel) {
       // The ignition-retraction wrapper owns its own MainContentABLayout
       // mount because it threads transient tab state into both columns.
@@ -215,6 +173,8 @@ export function MainContent({
     }
   }
 
+  const phaseBar = isXenopixel ? null : <PhaseBar />;
+
   if (abContent) {
     return (
       <main
@@ -226,6 +186,9 @@ export function MainContent({
         aria-label={label}
         style={style}
       >
+        <SectionHeader section={activeSection} isXenopixel={isXenopixel} />
+        <DesignSourceBar section={activeSection} />
+        {phaseBar}
         {abContent}
       </main>
     );
@@ -241,13 +204,11 @@ export function MainContent({
       aria-label={label}
       style={style}
     >
-      <header className="px-4 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
-        <h2 className="font-mono uppercase text-ui-xs tracking-[0.12em] text-text-secondary">
-          {label}
-        </h2>
-      </header>
+      <SectionHeader section={activeSection} isXenopixel={isXenopixel} />
+      <DesignSourceBar section={activeSection} />
+      {phaseBar}
       <div className="flex-1 min-h-0 overflow-y-auto p-3">
-        {renderLegacySection(activeSection, isXenopixel)}
+        {renderLegacySection(activeSection, isXenopixel, { triggerEffect, releaseEffect })}
       </div>
     </main>
   );

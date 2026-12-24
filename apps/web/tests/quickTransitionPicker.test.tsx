@@ -149,12 +149,12 @@ describe('QuickTransitionPicker — pure helpers', () => {
 // ─── Catalog shape ────────────────────────────────────────────────────
 
 describe('Quick{Ignition,Retraction} — catalogs', () => {
-  it('ignition catalog contains 19 entries (matches engine catalog)', () => {
-    expect(QUICK_IGNITION_STYLES.length).toBe(19);
+  it('ignition catalog contains 32 entries (matches engine catalog)', () => {
+    expect(QUICK_IGNITION_STYLES.length).toBe(32);
   });
 
-  it('retraction catalog contains 13 entries (matches engine catalog)', () => {
-    expect(QUICK_RETRACTION_STYLES.length).toBe(13);
+  it('retraction catalog contains 23 entries (matches engine catalog)', () => {
+    expect(QUICK_RETRACTION_STYLES.length).toBe(23);
   });
 
   it('ignition catalog includes the "standard" default', () => {
@@ -233,7 +233,7 @@ describe('QuickIgnitionPicker — rendered shape', () => {
   it('the trigger aria-label includes the current ignition label', () => {
     mockState.config = { ...DEFAULT_CONFIG, ignition: 'wipe' };
     const markup = htmlIgnition();
-    expect(markup).toMatch(/aria-label="Change ignition — current: Wipe"/);
+    expect(markup).toMatch(/aria-label="Change ignition, now Wipe"/);
   });
 
   it('falls back gracefully when ignition id is unknown (still renders)', () => {
@@ -281,7 +281,7 @@ describe('QuickRetractionPicker — rendered shape', () => {
   it('the trigger aria-label includes the current retraction label', () => {
     mockState.config = { ...DEFAULT_CONFIG, retraction: 'shatter' };
     const markup = htmlRetraction();
-    expect(markup).toMatch(/aria-label="Change retraction — current: Shatter"/);
+    expect(markup).toMatch(/aria-label="Change retraction, now Shatter"/);
   });
 });
 

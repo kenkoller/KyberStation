@@ -99,7 +99,7 @@ describe('ImportStatusBanner', () => {
     const html = renderToStaticMarkup(createElement(ImportStatusBanner));
     expect(html).toContain('data-testid="import-status-banner"');
     expect(html).toContain('Imported');
-    expect(html).toContain('Convert to Native');
+    expect(html).toContain('Use the controls');
   });
 
   it('shows the importedSource label when provided', () => {
@@ -188,10 +188,10 @@ describe('ImportStatusBanner', () => {
     expect(html).not.toContain('ago');
   });
 
-  it('Convert to Native button has accessibility label', () => {
+  it('Use the controls button has accessibility label', () => {
     stubState.config = { importedRawCode: 'StylePtr<Blue>()' };
     const html = renderToStaticMarkup(createElement(ImportStatusBanner));
-    expect(html).toContain('aria-label="Convert imported code to native');
+    expect(html).toContain('aria-label="Use the controls');
   });
 
   it('uses the warn-toned badge color tokens (not status-error or success)', () => {
@@ -348,7 +348,7 @@ describe('ImportStatusBanner', () => {
       ];
       const html = renderToStaticMarkup(createElement(ImportStatusBanner));
       expect(html).toContain(
-        'aria-label="Switch the visualizer to a different imported preset"',
+        'aria-label="Preset shown in the preview"',
       );
     });
 

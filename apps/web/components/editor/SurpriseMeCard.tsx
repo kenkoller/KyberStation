@@ -41,12 +41,12 @@ export function SurpriseMeCard({ onClick, cardKey }: SurpriseMeCardProps) {
       style={{
         width: '200px',
         borderColor: isHovered
-          ? 'rgb(var(--border-light))'
-          : 'rgb(var(--border-subtle))',
+          ? 'var(--border-light)'
+          : 'var(--border-subtle)',
         transition:
           'border-color 400ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 400ms cubic-bezier(0.4, 0, 0.2, 1)',
         boxShadow: isHovered
-          ? 'inset 0 0 0 1px rgb(var(--border-light)), 0 0 32px 0 rgba(255, 255, 255, 0.05)'
+          ? 'inset 0 0 0 1px var(--border-light), 0 0 32px 0 rgba(255, 255, 255, 0.05)'
           : 'none',
       }}
       onMouseEnter={() => setIsHovered(true)}

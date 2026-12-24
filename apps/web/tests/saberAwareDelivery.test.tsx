@@ -9,7 +9,7 @@
 //   1. `assignChassis` — sets the chassis, creating + activating a saber
 //      profile when none exists (the chassis picker used to dead-end with
 //      "create a profile, then come back").
-//   2. ChassisPicker + OnboardingFlow — both can assign a chassis on a
+//   2. ChassisPicker — can assign a chassis on a
 //      fresh install with zero profiles.
 //   3. FlashPanel — when the chassis is known to reject custom firmware,
 //      it warns on every
@@ -27,7 +27,6 @@ import { toast } from '@/components/layout/ToastContainer';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
 import { ChassisPicker } from '@/components/layout/ChassisPicker';
-import { OnboardingFlow } from '@/components/layout/OnboardingFlow';
 import { FlashPanel } from '@/components/editor/FlashPanel';
 
 const DISCLAIMER_ACK_KEY = 'kyberstation:webusb-disclaimer-ack';
@@ -90,14 +89,14 @@ describe('ChassisPicker', () => {
     render(createElement(ChassisPicker));
 
     fireEvent.click(screen.getByText('89SABERS · V3.9-BT'));
-    const save = screen.getByRole('button', { name: 'Save chassis' }) as HTMLButtonElement;
+    const save = screen.getByRole('button', { name: 'Use this saber' }) as HTMLButtonElement;
     expect(save.disabled).toBe(false);
     fireEvent.click(save);
 
     expect(activeProfile()?.hardwareProfileId).toBe('89sabers-v3.9-bt');
     expect(activeProfile()?.name).toBe('89sabers V3.9-BT');
     expect(toast).toHaveBeenCalledWith(
-      expect.stringMatching(/SD-card runtime presets/),
+      expect.stringMatching(/put your presets on its SD card/),
       'success',
     );
   });
@@ -107,43 +106,6 @@ describe('ChassisPicker', () => {
     render(createElement(ChassisPicker));
     expect(screen.getAllByText('SD CARD PRESETS').length).toBeGreaterThan(0);
     expect(screen.getByText(/Custom firmware also works/)).toBeTruthy();
-  });
-});
-
-describe('OnboardingFlow — YOUR SABER step', () => {
-  beforeEach(() => {
-    // jsdom has no matchMedia; the performance-tier auto-detect calls it.
-    window.matchMedia = ((query: string) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
-      dispatchEvent: () => false,
-    })) as unknown as typeof window.matchMedia;
-  });
-
-  it('assigns the picked chassis when the user leaves the step', () => {
-    render(createElement(OnboardingFlow, { onComplete: () => {} }));
-    fireEvent.click(screen.getByRole('button', { name: 'GET STARTED' }));
-
-    expect(screen.getByText('YOUR SABER')).toBeTruthy();
-    fireEvent.click(screen.getByText('89SABERS · V3.9-BT'));
-    fireEvent.click(screen.getByRole('button', { name: 'NEXT' }));
-
-    expect(activeProfile()?.hardwareProfileId).toBe('89sabers-v3.9-bt');
-    expect(screen.getByText('VISUAL QUALITY')).toBeTruthy();
-  });
-
-  it('"Just designing" leaves the install without a profile', () => {
-    render(createElement(OnboardingFlow, { onComplete: () => {} }));
-    fireEvent.click(screen.getByRole('button', { name: 'GET STARTED' }));
-    fireEvent.click(screen.getByRole('button', { name: 'NEXT' }));
-
-    expect(useSaberProfileStore.getState().profiles).toHaveLength(0);
-    expect(screen.getByText('VISUAL QUALITY')).toBeTruthy();
   });
 });
 
@@ -172,7 +134,7 @@ describe('FlashPanel chassis gate', () => {
   it('V3.9-BT: no chassis warning, Connect enabled', () => {
     withActiveChassis('89sabers-v3.9-bt');
     render(createElement(FlashPanel, {}));
-    expect(screen.queryByText(/Custom firmware hasn.t booted on your saber.s chassis yet/)).toBeNull();
+    expect(screen.queryByText(/Software you build yourself hasn.t started on your kind of saber yet/)).toBeNull();
     expect(connectButton().disabled).toBe(false);
   });
 
@@ -184,7 +146,7 @@ describe('FlashPanel chassis gate', () => {
     withFailingChassis();
     render(createElement(FlashPanel, { onOpenCardWriter: () => {} }));
 
-    expect(screen.getByRole('alert').textContent).toMatch(/Custom firmware hasn.t booted on your saber.s chassis yet/);
+    expect(screen.getByRole('alert').textContent).toMatch(/Software you build yourself hasn.t started on your kind of saber yet/);
     expect(connectButton().disabled).toBe(true);
 
     fireEvent.click(screen.getByRole('checkbox', { name: /Flash anyway/ }));
@@ -209,13 +171,13 @@ describe('FlashPanel chassis gate', () => {
   it('stock Proffieboard: no chassis warning, Connect enabled', () => {
     withActiveChassis('stock-proffieboard-v3');
     render(createElement(FlashPanel, {}));
-    expect(screen.queryByText(/Custom firmware hasn.t booted on your saber.s chassis yet/)).toBeNull();
+    expect(screen.queryByText(/Software you build yourself hasn.t started on your kind of saber yet/)).toBeNull();
     expect(connectButton().disabled).toBe(false);
   });
 
   it('no chassis assigned: no chassis warning', () => {
     withActiveChassis(undefined);
     render(createElement(FlashPanel, {}));
-    expect(screen.queryByText(/Custom firmware hasn.t booted on your saber.s chassis yet/)).toBeNull();
+    expect(screen.queryByText(/Software you build yourself hasn.t started on your kind of saber yet/)).toBeNull();
   });
 });

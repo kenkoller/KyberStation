@@ -1,24 +1,24 @@
-import Dexie, { type Table } from 'dexie';
 import type { FontManifest, SoundCategory } from '@kyberstation/sound';
 import type { BladeConfig } from '@kyberstation/engine';
+import type { KyberStationDB } from './fontDBSchema';
 
 // ─── Stored record types ───
 
-interface StoredFont {
+export interface StoredFont {
   name: string;
   manifest: FontManifest;
   /** category -> ArrayBuffer[] (raw audio data, re-decoded on load) */
   audioData: Record<string, ArrayBuffer[]>;
 }
 
-interface AppSetting {
+export interface AppSetting {
   key: string;
   value: string;
 }
 
 // ─── Font Library types ───
 
-interface StoredLibraryHandle {
+export interface StoredLibraryHandle {
   id: string;
   handle: FileSystemDirectoryHandle;
   displayName: string;
@@ -52,37 +52,19 @@ export interface UserPreset {
   thumbnail?: string;
 }
 
-// ─── Database definition ───
+// ─── Database, opened on first use ───
 
-class KyberStationDB extends Dexie {
-  fonts!: Table<StoredFont, string>;
-  settings!: Table<AppSetting, string>;
-  userPresets!: Table<UserPreset, string>;
-  libraryHandles!: Table<StoredLibraryHandle, string>;
-  libraryFonts!: Table<LibraryFontEntry, string>;
+let opening: Promise<KyberStationDB> | null = null;
 
-  constructor() {
-    super('kyberstation-fonts');
-    this.version(1).stores({
-      fonts: 'name',
-      settings: 'key',
-    });
-    this.version(2).stores({
-      fonts: 'name',
-      settings: 'key',
-      userPresets: 'id, name, createdAt, updatedAt',
-    });
-    this.version(3).stores({
-      fonts: 'name',
-      settings: 'key',
-      userPresets: 'id, name, createdAt, updatedAt',
-      libraryHandles: 'id',
-      libraryFonts: 'name',
-    });
-  }
+function openDB(): Promise<KyberStationDB> {
+  return (opening ??= import('./fontDBSchema').then(
+    (m) => new m.KyberStationDB(),
+    (error: unknown) => {
+      opening = null;
+      throw error;
+    },
+  ));
 }
-
-const db = new KyberStationDB();
 
 // ─── Public API ───
 
@@ -101,7 +83,7 @@ export async function saveFontToDB(
     manifest,
     audioData: Object.fromEntries(audioData),
   };
-  await db.fonts.put(record);
+  await (await openDB()).fonts.put(record);
   await setLastUsedFontName(name);
 }
 
@@ -112,7 +94,7 @@ export async function saveFontToDB(
 export async function loadFontFromDB(
   name: string,
 ): Promise<{ manifest: FontManifest; audioData: Map<string, ArrayBuffer[]> } | null> {
-  const record = await db.fonts.get(name);
+  const record = await (await openDB()).fonts.get(name);
   if (!record) return null;
   return {
     manifest: record.manifest,
@@ -122,51 +104,51 @@ export async function loadFontFromDB(
 
 /** List the names of all fonts stored in IndexedDB. */
 export async function getStoredFontNames(): Promise<string[]> {
-  const keys = await db.fonts.toCollection().primaryKeys();
+  const keys = await (await openDB()).fonts.toCollection().primaryKeys();
   return keys as string[];
 }
 
 /** Delete a stored font by name. */
 export async function deleteFontFromDB(name: string): Promise<void> {
-  await db.fonts.delete(name);
+  await (await openDB()).fonts.delete(name);
   // If this was the last-used font, clear that setting too
   const last = await getLastUsedFontName();
   if (last === name) {
-    await db.settings.delete('lastUsedFont');
+    await (await openDB()).settings.delete('lastUsedFont');
   }
 }
 
 /** Get the name of the most recently used font (or null). */
 export async function getLastUsedFontName(): Promise<string | null> {
-  const row = await db.settings.get('lastUsedFont');
+  const row = await (await openDB()).settings.get('lastUsedFont');
   return row?.value ?? null;
 }
 
 /** Record which font was last active. */
 export async function setLastUsedFontName(name: string): Promise<void> {
-  await db.settings.put({ key: 'lastUsedFont', value: name });
+  await (await openDB()).settings.put({ key: 'lastUsedFont', value: name });
 }
 
 // ─── User Preset persistence ───
 
 /** Save or update a user preset in IndexedDB. */
 export async function saveUserPresetToDB(preset: UserPreset): Promise<void> {
-  await db.userPresets.put(preset);
+  await (await openDB()).userPresets.put(preset);
 }
 
 /** Load all user presets from IndexedDB. */
 export async function getAllUserPresets(): Promise<UserPreset[]> {
-  return db.userPresets.toArray();
+  return (await openDB()).userPresets.toArray();
 }
 
 /** Delete a user preset by id. */
 export async function deleteUserPresetFromDB(id: string): Promise<void> {
-  await db.userPresets.delete(id);
+  await (await openDB()).userPresets.delete(id);
 }
 
 /** Bulk-put user presets (for import). */
 export async function bulkPutUserPresets(presets: UserPreset[]): Promise<void> {
-  await db.userPresets.bulkPut(presets);
+  await (await openDB()).userPresets.bulkPut(presets);
 }
 
 // ─── Font Library persistence ───
@@ -178,7 +160,7 @@ export async function saveLibraryHandle(
   handle: FileSystemDirectoryHandle,
   displayName: string,
 ): Promise<void> {
-  await db.libraryHandles.put({ id: LIBRARY_HANDLE_ID, handle, displayName });
+  await (await openDB()).libraryHandles.put({ id: LIBRARY_HANDLE_ID, handle, displayName });
 }
 
 /** Load the saved font library directory handle (or null). */
@@ -186,24 +168,24 @@ export async function loadLibraryHandle(): Promise<{
   handle: FileSystemDirectoryHandle;
   displayName: string;
 } | null> {
-  const record = await db.libraryHandles.get(LIBRARY_HANDLE_ID);
+  const record = await (await openDB()).libraryHandles.get(LIBRARY_HANDLE_ID);
   if (!record) return null;
   return { handle: record.handle, displayName: record.displayName };
 }
 
 /** Clear the saved font library handle. */
 export async function clearLibraryHandle(): Promise<void> {
-  await db.libraryHandles.delete(LIBRARY_HANDLE_ID);
-  await db.libraryFonts.clear();
+  await (await openDB()).libraryHandles.delete(LIBRARY_HANDLE_ID);
+  await (await openDB()).libraryFonts.clear();
 }
 
 /** Save scanned library font entries to IndexedDB cache. */
 export async function saveLibraryFonts(fonts: LibraryFontEntry[]): Promise<void> {
-  await db.libraryFonts.clear();
-  await db.libraryFonts.bulkPut(fonts);
+  await (await openDB()).libraryFonts.clear();
+  await (await openDB()).libraryFonts.bulkPut(fonts);
 }
 
 /** Load cached library font entries. */
 export async function loadLibraryFonts(): Promise<LibraryFontEntry[]> {
-  return db.libraryFonts.toArray();
+  return (await openDB()).libraryFonts.toArray();
 }

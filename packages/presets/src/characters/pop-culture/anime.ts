@@ -19,7 +19,7 @@ export const ANIME_PRESETS: Preset[] = [
   {
     id: 'pop-anime-tanjiro-nichirin',
     name: "Tanjiro's Nichirin",
-    character: 'Kamado Tanjiro',
+    character: 'Tanjiro Kamado',
     era: 'expanded-universe',
     continuity: 'pop-culture',
     affiliation: 'neutral',
@@ -27,9 +27,7 @@ export const ANIME_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The rare jet-black Nichirin — the mark of a Breathing Style practitioner whose path is unknown. Very dark body with a red spiritual edge. Darksaber approximation is the honest hardware representation: dim body, bright emitter/tip accents.",
-    hiltNotes:
-      'Plain katana tsuka with white-and-black braid; square iron tsuba. The color is the whole story.',
+      'Demon Slayer. The sword of Tanjiro turns black, which is very rare. Nearly black, with light at the hilt and the tip and red clashes.',
     config: {
       name: 'TanjiroNichirin',
       baseColor: { r: 5, g: 5, b: 5 },
@@ -52,7 +50,7 @@ export const ANIME_PRESETS: Preset[] = [
   {
     id: 'pop-anime-rengoku-nichirin',
     name: "Rengoku's Nichirin",
-    character: 'Rengoku Kyojuro',
+    character: 'Kyojuro Rengoku',
     era: 'expanded-universe',
     continuity: 'pop-culture',
     affiliation: 'jedi',
@@ -60,9 +58,7 @@ export const ANIME_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The Flame Hashira's blade. Bright flame-red and orange, alive with Breath of Flame energy. High fire intensity — set your heart ablaze.",
-    hiltNotes:
-      'Flame-patterned tsuba, red-and-white tsuka braid. Worn openly, carried proudly.',
+      'Demon Slayer. The sword of Kyojuro Rengoku, the Flame Hashira. A red-orange that burns like his fire.',
     config: {
       name: 'RengokuNichirin',
       baseColor: { r: 255, g: 100, b: 20 },
@@ -86,7 +82,7 @@ export const ANIME_PRESETS: Preset[] = [
   {
     id: 'pop-anime-zenitsu-nichirin',
     name: "Zenitsu's Nichirin",
-    character: 'Agatsuma Zenitsu',
+    character: 'Zenitsu Agatsuma',
     era: 'expanded-universe',
     continuity: 'pop-culture',
     affiliation: 'jedi',
@@ -94,9 +90,7 @@ export const ANIME_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The thunder-yellow Nichirin of a one-trick Breath of Thunder prodigy. High shimmer and unstable core read as Thunderclap and Flash crackling down the blade — fast enough to be mistaken for lightning.",
-    hiltNotes:
-      'Lightning-etched blade, plain yellow braid on the tsuka. Looks ordinary sheathed; terrifying drawn.',
+      'Demon Slayer. Zenitsu fights with the speed of lightning, and his yellow sword has a lightning pattern. A yellow that starts very quickly and flickers.',
     config: {
       name: 'ZenitsuNichirin',
       baseColor: { r: 255, g: 230, b: 40 },
@@ -119,7 +113,7 @@ export const ANIME_PRESETS: Preset[] = [
   {
     id: 'pop-anime-inosuke-nichirin',
     name: "Inosuke's Twin Nichirin",
-    character: 'Hashibira Inosuke',
+    character: 'Inosuke Hashibira',
     era: 'expanded-universe',
     continuity: 'pop-culture',
     affiliation: 'neutral',
@@ -127,9 +121,7 @@ export const ANIME_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Beast-Breathing dual blades chipped along the edges for extra bite. Indigo-grey with a wild, feral presence. Single-blade representation on Neopixel hardware — the real Inosuke carries two.",
-    hiltNotes:
-      "Twin chipped Nichirin blades, no ornamentation. Grip wrapped in tanned boar hide. Koshirae? Who needs one.",
+      'Demon Slayer. Inosuke fights with two swords and chipped their edges on purpose. A steady blue-gray.',
     config: {
       name: 'InosukeNichirin',
       baseColor: { r: 100, g: 110, b: 150 },
@@ -154,7 +146,7 @@ export const ANIME_PRESETS: Preset[] = [
   {
     id: 'pop-anime-tensa-zangetsu',
     name: 'Tensa Zangetsu (Ichigo Bankai)',
-    character: 'Kurosaki Ichigo',
+    character: 'Ichigo Kurosaki',
     era: 'expanded-universe',
     continuity: 'pop-culture',
     affiliation: 'neutral',
@@ -162,9 +154,7 @@ export const ANIME_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Ichigo's Bankai-compressed daitō. Jet-black blade with red spiritual pressure bleeding through the edge. Darksaber approximation for the black core; the red clash IS the Getsuga Tenshō.",
-    hiltNotes:
-      'Slim black daitō with a four-pointed black tsuba and a chain trailing from the pommel. Compressed from the massive cleaver shikai.',
+      'Bleach. When Ichigo releases the full power of his huge sword, it turns into a slim black one. Nearly black, with light at the hilt and the tip and red clashes.',
     config: {
       name: 'TensaZangetsu',
       baseColor: { r: 5, g: 5, b: 5 },
@@ -187,7 +177,7 @@ export const ANIME_PRESETS: Preset[] = [
   {
     id: 'pop-anime-hyorinmaru',
     name: 'Hyōrinmaru (Hitsugaya)',
-    character: 'Hitsugaya Toshiro',
+    character: 'Toshiro Hitsugaya',
     era: 'expanded-universe',
     continuity: 'pop-culture',
     affiliation: 'jedi',
@@ -195,9 +185,7 @@ export const ANIME_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The most powerful ice-type Zanpakutō in Soul Society. Pale ice-blue with crystalline frost scattering across the blade. Aurora halo for the Heavenly Guardian aura — cold enough to freeze the sky.",
-    hiltNotes:
-      'Teal-wrapped tsuka with a four-pointed star tsuba; chain and crescent-moon charm trailing from the pommel.',
+      'Bleach. The sword of Toshiro Hitsugaya, which commands ice. A light blue with other cool colors drifting through it.',
     config: {
       name: 'Hyorinmaru',
       baseColor: { r: 150, g: 220, b: 255 },
@@ -221,7 +209,7 @@ export const ANIME_PRESETS: Preset[] = [
   {
     id: 'pop-anime-tengen',
     name: 'Tengen Uzui (Sound Helix)',
-    character: 'Tengen Uzui (Demon Slayer)',
+    character: 'Tengen Uzui',
     era: 'expanded-universe',
     continuity: 'pop-culture',
     affiliation: 'neutral',
@@ -229,8 +217,7 @@ export const ANIME_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The Sound Hashira's twin Nichirin blades reimagined as a unified helix — counter-rotating golden strands that beat against each other like a percussive flourish. Flamboyant, festive, fast.",
-    hiltNotes: 'Twin gold-trimmed katana hilts joined at the pommel by a chain, bell tassels.',
+      'Demon Slayer. Inspired by Tengen Uzui, the Sound Hashira, who likes everything flashy. Golden stripes wind along the blade.',
     config: {
       name: 'TengenSoundHelix',
       baseColor: { r: 255, g: 200, b: 50 },
@@ -252,7 +239,7 @@ export const ANIME_PRESETS: Preset[] = [
   {
     id: 'pop-anime-aang-airbender',
     name: 'Aang (Avatar State)',
-    character: 'Aang (Avatar: The Last Airbender)',
+    character: 'Aang',
     era: 'expanded-universe',
     continuity: 'pop-culture',
     affiliation: 'jedi',
@@ -260,8 +247,7 @@ export const ANIME_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "The last airbender's bending given blade-form. A spiraling vortex of pale blue-white wind energy, intensifying in the Avatar State. Gentle while still — a hurricane when swung.",
-    hiltNotes: 'Lightweight bone hilt with a stylized arrow-tattoo motif and four-elements ring.',
+      'Avatar: The Last Airbender. Aang bends the air and does not fight with a sword, so this is our idea of one. Pale light turns around the blade like a whirlwind.',
     config: {
       name: 'AangAirVortex',
       baseColor: { r: 200, g: 235, b: 255 },
@@ -299,8 +285,7 @@ export const ANIME_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Water Hashira's deep blue Nichirin. Steady, flowing — the breathing style of one who never raises his voice. A composed cobalt blade that feels like it could cut a wave in two.",
-    hiltNotes: 'Plain dark-iron tsuba with subtle wave-pattern engraving; navy-and-white braided tsuka.',
+      'Demon Slayer. The blue sword of Giyu Tomioka, the Water Hashira. A deep, steady blue.',
     config: {
       name: 'GiyuNichirin',
       baseColor: { r: 30, g: 90, b: 220 },
@@ -332,11 +317,10 @@ export const ANIME_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Insect Hashira's tapered light-purple Nichirin, modified into a needle-stinger that injects wisteria poison instead of cutting. Pale violet with a soft shimmer suggesting toxicity beneath the gentle smile.",
-    hiltNotes: 'Slender hilt with butterfly-shaped tsuba; lavender braid on the tsuka. The blade is thinner than a standard katana.',
+      'Demon Slayer. Shinobu Kocho, the Insect Hashira, does not cut with her thin sword but stabs with poison. A steady lavender blue.',
     config: {
       name: 'ShinobuNichirin',
-      baseColor: { r: 200, g: 140, b: 235 },
+      baseColor: { r: 160, g: 140, b: 240 },
       clashColor: { r: 240, g: 220, b: 255 },
       lockupColor: { r: 220, g: 180, b: 250 },
       blastColor: { r: 250, g: 230, b: 255 },
@@ -365,8 +349,7 @@ export const ANIME_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Love Hashira's flexible whip-blade. Pale sakura-pink — soft only on first glance; the unique ribbon-thin construction means few besides Mitsuri can swing it. Delicate hue with a high swing-fx intensity to capture the looping, dancing strokes of Breath of Love.",
-    hiltNotes: 'Pink-and-white tsuka braid, heart-shaped tsuba motifs. The blade itself is paper-thin and ribbon-flexible — only her superhuman musculature lets it cut.',
+      'Demon Slayer. The pink sword of Mitsuri Kanroji, the Love Hashira, is so thin that it moves like a whip. A light, steady pink.',
     config: {
       name: 'MitsuriNichirin',
       baseColor: { r: 255, g: 170, b: 210 },
@@ -398,15 +381,14 @@ export const ANIME_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Serpent Hashira's pale-yellow wave-edged Nichirin. The blade slithers in narrow corridors where straighter cuts can\'t reach — Breath of the Serpent. Pale jade-yellow with a subtle restless shimmer mirroring his ever-coiled white snake Kaburamaru.",
-    hiltNotes: 'Wave-edged blade unique among Hashira nichirin; coiled-snake guard. White serpent traditionally drapes the wielder during fights.',
+      'Demon Slayer. The sword of Obanai Iguro, the Serpent Hashira, is bent in waves like a snake. A steady lavender.',
     config: {
       name: 'ObanaiNichirin',
-      baseColor: { r: 230, g: 230, b: 100 },
-      clashColor: { r: 255, g: 255, b: 200 },
-      lockupColor: { r: 240, g: 240, b: 140 },
-      blastColor: { r: 255, g: 250, b: 200 },
-      dragColor: { r: 200, g: 200, b: 60 },
+      baseColor: { r: 205, g: 160, b: 235 },
+      clashColor: { r: 240, g: 225, b: 255 },
+      lockupColor: { r: 220, g: 190, b: 250 },
+      blastColor: { r: 245, g: 235, b: 255 },
+      dragColor: { r: 170, g: 125, b: 205 },
       style: 'stable',
       ignition: 'standard',
       retraction: 'standard',
@@ -431,8 +413,7 @@ export const ANIME_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Sound Hashira's flashy nichirin. Twin enormous blades chained together at the pommels — Breath of Sound is loud, percussive, explosive. A bright silver-white blade with high shimmer for the gemstone-flash kinetics that define his showy style.",
-    hiltNotes: 'Two oversized cleavers linked by a chain; gold-accented hilts with gem inlays — his self-described "flashy" aesthetic on full display.',
+      'Demon Slayer. Tengen Uzui, the Sound Hashira, fights with two huge golden blades on a chain. Ours is a silver-white that flickers like the jewels he wears.',
     config: {
       name: 'TengenNichirin',
       baseColor: { r: 240, g: 240, b: 250 },
@@ -464,16 +445,15 @@ export const ANIME_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Mist Hashira's pale white-blue Nichirin. Breath of Mist conceals the blade\'s path until contact — a haunted, ethereal weapon for the youngest Hashira. Aurora style suits the diffuse halo this character\'s blade carries through every frame.",
-    hiltNotes: 'Standard Hashira blade with a clear diamond-shaped tsuba; pale blue tsuka braid.',
+      'Demon Slayer. The white sword of Muichiro Tokito, the Mist Hashira. A cool white that slowly swells.',
     config: {
       name: 'MuichiroNichirin',
-      baseColor: { r: 200, g: 230, b: 255 },
+      baseColor: { r: 225, g: 235, b: 255 },
       clashColor: { r: 240, g: 250, b: 255 },
       lockupColor: { r: 220, g: 240, b: 255 },
       blastColor: { r: 240, g: 250, b: 255 },
       dragColor: { r: 160, g: 200, b: 240 },
-      style: 'aurora',
+      style: 'rotoscope',
       ignition: 'summon',
       retraction: 'fadeout',
       ignitionMs: 380,
@@ -497,8 +477,7 @@ export const ANIME_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      "Wind Hashira's pale-green Nichirin with the most aggressive Hashira aura. Breath of the Wind is reckless, slashing, the saw-edged blade an extension of his rage. High shimmer + unstable style match the volatile temper of a man whose blood-vessels visibly burst as he swings.",
-    hiltNotes: 'Saw-edged blade unique among Hashira; dark hilt with worn green braid showing years of brutal use.',
+      'Demon Slayer. The green sword of Sanemi Shinazugawa, the Wind Hashira. A bright green that starts quickly and flickers.',
     config: {
       name: 'SanemiNichirin',
       baseColor: { r: 130, g: 240, b: 130 },

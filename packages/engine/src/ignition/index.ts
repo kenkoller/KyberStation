@@ -27,6 +27,9 @@ import { SpaghettifyRetraction } from './SpaghettifyRetraction.js';
 import { HyperspaceIgnition } from './HyperspaceIgnition.js';
 import { SummonIgnition } from './SummonIgnition.js';
 import { SeismicIgnition } from './SeismicIgnition.js';
+import { BuiltTransition } from './BuiltTransition.js';
+import { CodeTransition } from './CodeTransition.js';
+import { IGNITION_CODE, RETRACTION_CODE } from './transitionCode.js';
 
 export { BaseIgnition } from './BaseIgnition.js';
 export { StandardIgnition } from './StandardIgnition.js';
@@ -57,6 +60,7 @@ export { SpaghettifyRetraction } from './SpaghettifyRetraction.js';
 export { HyperspaceIgnition } from './HyperspaceIgnition.js';
 export { SummonIgnition } from './SummonIgnition.js';
 export { SeismicIgnition } from './SeismicIgnition.js';
+export { paceFor } from './pace.js';
 
 // ─── Xenopixel Ignition Registry ───
 export {
@@ -76,6 +80,15 @@ export {
   XenoBrokenIgnition,
 } from './xenopixel/index.js';
 
+/** Ignitions or retractions that exist only as ProffieOS code. */
+const asCode = (all: Readonly<Record<string, string>>, retracts: boolean): Record<string, () => IgnitionAnimation> =>
+  Object.fromEntries(Object.entries(all).map(([id, code]) => [id, () => new CodeTransition(id, code, retracts)]));
+
+/** Whether the preview should run the exported code instead of a mask. */
+export function runsAsCode(id: string, retracts: boolean): boolean {
+  return id === 'built' || id === 'custom-curve' || id in (retracts ? RETRACTION_CODE : IGNITION_CODE);
+}
+
 /** Registry mapping ignition style IDs to their constructors. */
 export const IGNITION_REGISTRY: Record<string, () => IgnitionAnimation> = {
   standard: () => new StandardIgnition(),
@@ -88,7 +101,7 @@ export const IGNITION_REGISTRY: Record<string, () => IgnitionAnimation> = {
   twist: () => new TwistIgnition(),
   swing: () => new SwingIgnition(),
   stab: () => new StabIgnition(),
-  'custom-curve': () => new CustomCurveIgnition(),
+  'custom-curve': () => new CustomCurveIgnition(false),
   crackle: () => new CrackleIgnition(),
   fracture: () => new FractureIgnition(),
   'flash-fill': () => new FlashFillIgnition(),
@@ -97,6 +110,8 @@ export const IGNITION_REGISTRY: Record<string, () => IgnitionAnimation> = {
   hyperspace: () => new HyperspaceIgnition(),
   summon: () => new SummonIgnition(),
   seismic: () => new SeismicIgnition(),
+  ...asCode(IGNITION_CODE, false),
+  built: () => new BuiltTransition(false),
 };
 
 /** Registry mapping retraction style IDs to their constructors. */
@@ -106,7 +121,7 @@ export const RETRACTION_REGISTRY: Record<string, () => IgnitionAnimation> = {
   center: () => new CenterIgnition(),
   fadeout: () => new FadeoutRetraction(),
   shatter: () => new ShatterRetraction(),
-  'custom-curve': () => new CustomCurveIgnition(),
+  'custom-curve': () => new CustomCurveIgnition(true),
   dissolve: () => new DissolveRetraction(),
   flickerOut: () => new FlickerOutRetraction(),
   unravel: () => new UnravelRetraction(),
@@ -114,6 +129,8 @@ export const RETRACTION_REGISTRY: Record<string, () => IgnitionAnimation> = {
   implode: () => new ImplodeRetraction(),
   evaporate: () => new EvaporateRetraction(),
   spaghettify: () => new SpaghettifyRetraction(),
+  ...asCode(RETRACTION_CODE, true),
+  built: () => new BuiltTransition(true),
 };
 
 /** Create a new ignition animation instance by ID. */

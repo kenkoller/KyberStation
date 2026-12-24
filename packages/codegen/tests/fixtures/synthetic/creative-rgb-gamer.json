@@ -25,6 +25,7 @@
   "name": "RGBGamer",
   "retraction": "standard",
   "retractionMs": 200,
+  "rotationSpeed": 3,
   "shimmer": 0.8,
-  "style": "photon"
+  "style": "prism"
 }

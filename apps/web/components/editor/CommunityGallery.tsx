@@ -180,7 +180,7 @@ export function CommunityGallery() {
 
       // Branch 3: hardcoded placeholder (final fallback)
       setGallery(PLACEHOLDER_STYLES);
-      setError(`Showing offline samples — ${fetchMessage}`);
+      setError(`Showing offline samples. ${fetchMessage}`);
       setLoading(false);
     }
   }, []);
@@ -220,7 +220,7 @@ export function CommunityGallery() {
     <div className="space-y-3">
       <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
         Community Gallery
-        <HelpTooltip text="Browse and load community-submitted blade styles. Fork any style to customize it in the editor. Submit your own via GitHub PR." />
+        <HelpTooltip about="Community Gallery" text="Blade designs from other people. Open one and change it as you like." />
       </h3>
 
       {/* Search + Filter */}
@@ -319,7 +319,6 @@ export function CommunityGallery() {
 
       <p className="text-ui-xs text-text-muted">
         {gallery.length} community style{gallery.length !== 1 ? 's' : ''} available.
-        Submit yours via GitHub PR to the kyberstation-community-styles repository.
       </p>
     </div>
   );

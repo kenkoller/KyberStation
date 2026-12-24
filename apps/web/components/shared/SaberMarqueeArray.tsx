@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { BladeConfig, RGB } from '@kyberstation/engine';
+import type { BladeConfig } from '@kyberstation/engine';
 import { MiniSaber } from '@/components/shared/MiniSaber';
 
 // ─── SaberMarqueeArray — shared horizontal-marquee primitive ─────────────
@@ -27,71 +27,6 @@ import { MiniSaber } from '@/components/shared/MiniSaber';
 // Differences between the two modes are expressed via the `variant` prop
 // on `<MarqueeCard>` so both sites share identical hover / halo / engine-
 // tick behavior.
-
-// ─── Hue-spread utilities (pure) ────────────────────────────────────────
-
-/**
- * Bucket a color into one of 7 slots (6 hue wheel sectors + 1 achromatic)
- * so the spread algorithm can walk them round-robin. Deterministic — no
- * hydration mismatch. Achromatic = d<25 OR near-white (both channels
- * saturated high).
- */
-export function hueBucket(rgb: RGB): number {
-  const { r, g, b } = rgb;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const d = max - min;
-  if (d < 25 || (max > 230 && min > 200)) return 6; // white / near-achromatic
-  let h = 0;
-  if (max === r) h = ((g - b) / d + (g < b ? 6 : 0));
-  else if (max === g) h = ((b - r) / d + 2);
-  else h = ((r - g) / d + 4);
-  return Math.floor(h) % 6; // 0..5
-}
-
-/**
- * Round-robin walk over hue buckets so adjacent items in the output rarely
- * share a color. Deterministic.
- */
-export function spreadByHue<T extends { config: BladeConfig }>(items: T[]): T[] {
-  const buckets: T[][] = [[], [], [], [], [], [], []];
-  for (const item of items) {
-    buckets[hueBucket(item.config.baseColor)].push(item);
-  }
-  const out: T[] = [];
-  let remaining = items.length;
-  let bi = 0;
-  while (remaining > 0) {
-    const bucket = buckets[bi];
-    if (bucket.length > 0) {
-      out.push(bucket.shift()!);
-      remaining--;
-    }
-    bi = (bi + 1) % buckets.length;
-  }
-  return out;
-}
-
-/**
- * Zip two hue-spread pools into a single pool that alternates between
- * them while preserving within-pool hue spread. Used on the landing page
- * to intermingle canonical characters with creative styles so both pools
- * appear evenly throughout each marquee row.
- */
-export function zipHueSpread<T extends { config: BladeConfig }>(
-  a: T[],
-  b: T[],
-): T[] {
-  const spreadA = spreadByHue(a);
-  const spreadB = spreadByHue(b);
-  const out: T[] = [];
-  const max = Math.max(spreadA.length, spreadB.length);
-  for (let i = 0; i < max; i++) {
-    if (i < spreadA.length) out.push(spreadA[i]);
-    if (i < spreadB.length) out.push(spreadB[i]);
-  }
-  return out;
-}
 
 // ─── MarqueeCard ────────────────────────────────────────────────────────
 //
@@ -130,6 +65,13 @@ export interface MarqueeCardProps {
   fps?: number;
   /** Per-card stable identifier for data-card-key. Default preset.label. */
   cardKey?: string;
+  /** Keep the blade still, for reduced motion. */
+  still?: boolean;
+  /** Play what the blade does; see MiniSaber. */
+  trick?: boolean;
+  trickDelayMs?: number;
+  /** A repeat that only fills the row: it can be clicked, but Tab and screen readers skip it. */
+  duplicate?: boolean;
 }
 
 /**
@@ -148,6 +90,10 @@ export const MarqueeCard = forwardRef<HTMLAnchorElement | HTMLButtonElement, Mar
       hiltId = 'graflex',
       fps = 30,
       cardKey,
+      still = false,
+      trick = false,
+      trickDelayMs = 0,
+      duplicate = false,
     },
     forwardedRef,
   ) {
@@ -195,7 +141,7 @@ export const MarqueeCard = forwardRef<HTMLAnchorElement | HTMLButtonElement, Mar
       // on top of the static 1px CSS border. Combined effect reads as a
       // 2px colored edge without toggling border width (which would
       // shift layout by a pixel and cause a twitch).
-      borderColor: isHovered ? `rgba(${r},${g},${b},0.85)` : 'rgb(var(--border-subtle))',
+      borderColor: isHovered ? `rgba(${r},${g},${b},0.85)` : 'var(--border-subtle)',
       transition:
         'border-color 800ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 800ms cubic-bezier(0.4, 0, 0.2, 1)',
       // Double-layer shadow on hover: inset 1px inner stroke (simulates
@@ -235,7 +181,9 @@ export const MarqueeCard = forwardRef<HTMLAnchorElement | HTMLButtonElement, Mar
               bladeThickness={5}
               hiltLength={72}
               controlledIgnited={true}
-              animated={inView}
+              animated={inView && !still}
+              trick={trick}
+              trickDelayMs={trickDelayMs}
               fps={fps}
             />
           ) : (
@@ -247,7 +195,7 @@ export const MarqueeCard = forwardRef<HTMLAnchorElement | HTMLButtonElement, Mar
           <div className="font-cinematic text-ui-base font-bold tracking-[0.06em] text-text-primary">
             {preset.label.toUpperCase()}
           </div>
-          <div className="text-ui-xs text-text-muted font-mono mt-0.5 truncate">
+          <div className="text-ui-sm text-text-muted mt-1 line-clamp-3 text-balance">
             {preset.subtitle}
           </div>
         </div>
@@ -259,6 +207,7 @@ export const MarqueeCard = forwardRef<HTMLAnchorElement | HTMLButtonElement, Mar
       onMouseLeave: () => setIsHovered(false),
       onFocus: () => setIsHovered(true),
       onBlur: () => setIsHovered(false),
+      ...(duplicate ? { tabIndex: -1, 'aria-hidden': true } : {}),
     };
 
     if (variant.kind === 'link') {
@@ -330,8 +279,8 @@ function MarqueeCardPlaceholder({ accentCss }: { accentCss: string }) {
 // One horizontal drift row. Duplicates its content once so
 // translateX(-50%) loops seamlessly. Does not pause on hover (per Ken's
 // 2026-04-20 feedback on the landing page — continuous drift reads as
-// "premium showcase"). Clicking still works; the Link / button absorbs
-// the mouse-down normally even while the row scrolls underneath.
+// "premium showcase"). It does pause while a card has the keyboard focus. Clicking
+// still works while the row moves.
 
 export interface MarqueeRowProps {
   /** The cards to render in this row. Passed straight through — caller
@@ -358,7 +307,7 @@ export function MarqueeRow({
   return (
     <div className={`relative w-full overflow-hidden ${className ?? ''}`}>
       <div
-        className="flex gap-4 will-change-transform"
+        className="flex gap-4 will-change-transform focus-within:![animation-play-state:paused]"
         style={{
           animation: `${animationName} ${durationS}s linear infinite`,
           width: 'max-content',

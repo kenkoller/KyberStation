@@ -123,14 +123,16 @@ if [ "$SP_OK" = "1" ] && [ "$RH_OK" = "1" ]; then
 else
     echo "  [WARN] Vector table does not look valid (SP not in SRAM, or reset handler"
     echo "         not in flash). If the saber fails to boot on next power cycle,"
-    echo "         this is the cause. Restore from bank1-pre.bin per FLASH_GUIDE §11."
+    echo "         this is the cause. Restore both banks per FLASH_GUIDE §12."
 fi
 
 echo
 echo "==> Backup complete: $(pwd)"
-echo "==> Next: keep this folder somewhere safe. If anything goes wrong, you"
-echo "    can restore Bank 1 with:"
+echo "==> Next: keep this folder somewhere safe. If anything goes wrong, put"
+echo "    both halves back, the second one first:"
+echo "      dfu-util -d 0x0483:0xdf11 -a 0 -s 0x08040000 \\"
+echo "        -D \"$(pwd)/bank2-pre.bin\""
 echo "      dfu-util -d 0x0483:0xdf11 -a 0 -s 0x08000000:leave \\"
 echo "        -D \"$(pwd)/bank1-pre.bin\""
 echo
-echo "    See docs/FLASH_GUIDE.md §11 for the full recovery procedure."
+echo "    See docs/FLASH_GUIDE.md §12 for the full recovery procedure."

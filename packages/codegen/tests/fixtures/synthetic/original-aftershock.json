@@ -1,0 +1,128 @@
+{
+  "baseColor": {
+    "b": 80,
+    "g": 130,
+    "r": 0
+  },
+  "blastColor": {
+    "b": 90,
+    "g": 190,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 60,
+    "g": 200,
+    "r": 255
+  },
+  "effectLookSettings": {
+    "clash": {
+      "length": 700,
+      "reach": 95
+    }
+  },
+  "effectLooks": {
+    "clash": "shockwave"
+  },
+  "gradientEnd": {
+    "b": 150,
+    "g": 70,
+    "r": 0
+  },
+  "ignition": "crackle",
+  "ignitionMs": 450,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 20,
+    "g": 130,
+    "r": 255
+  },
+  "name": "Aftershock",
+  "reactions": [
+    {
+      "at": 50,
+      "color": {
+        "b": 0,
+        "g": 90,
+        "r": 255
+      },
+      "do": "crackle",
+      "fadeMs": 700,
+      "holdMs": 3500,
+      "id": "third",
+      "place": "all",
+      "size": 40,
+      "strength": 75,
+      "when": "clash"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 80,
+        "g": 130,
+        "r": 0
+      },
+      "do": "style",
+      "fadeMs": 10,
+      "holdMs": 2900,
+      "id": "calm-again",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "style": "gradient",
+      "when": "clash"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 0,
+        "g": 130,
+        "r": 255
+      },
+      "do": "crackle",
+      "fadeMs": 600,
+      "holdMs": 1750,
+      "id": "second",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "clash"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 80,
+        "g": 130,
+        "r": 0
+      },
+      "do": "style",
+      "fadeMs": 10,
+      "holdMs": 1200,
+      "id": "calm",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "style": "gradient",
+      "when": "clash"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 40,
+        "g": 190,
+        "r": 255
+      },
+      "do": "crackle",
+      "fadeMs": 500,
+      "holdMs": 250,
+      "id": "first",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "clash"
+    }
+  ],
+  "retraction": "brownout",
+  "retractionMs": 900,
+  "shimmer": 0,
+  "style": "gradient"
+}

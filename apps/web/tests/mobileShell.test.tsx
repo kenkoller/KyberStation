@@ -12,7 +12,7 @@
 //
 //   SCROLLING body:
 //     - Analysis rail (rgb-luma LayerCanvas) at top
-//     - Inspector when activeSection='my-saber'
+//     - Inspector on the Quick tab
 //     - MainContent when activeSection is anything else
 //
 //   STICKY bottom:
@@ -33,6 +33,7 @@ import type { BladeEngine } from '@kyberstation/engine';
 
 const mockState = vi.hoisted(() => ({
   activeSection: 'my-saber' as string,
+  mobileQuick: false,
   ledCount: 144,
   isPaused: false,
   reducedMotion: false,
@@ -47,6 +48,8 @@ vi.mock('@/stores/uiStore', () => {
       setActiveSection: (s: string) => {
         mockState.activeSection = s;
       },
+      mobileQuick: mockState.mobileQuick,
+      setMobileQuick: () => {},
       isPaused: mockState.isPaused,
     })) as unknown as {
     (selector: (s: unknown) => unknown): unknown;
@@ -199,7 +202,7 @@ describe('MobileShell — Phase 4.2 layout shape', () => {
 
   it('hamburger button has aria-label + visible "Menu" label', () => {
     const html = renderShell();
-    expect(html).toContain('aria-label="Open editor sections menu"');
+    expect(html).toContain('aria-label="All pages of the editor"');
     expect(html).toContain('>Menu<');
   });
 
@@ -208,7 +211,7 @@ describe('MobileShell — Phase 4.2 layout shape', () => {
     // Phase 4.1's drilled-section bottom bar duplicated the hamburger
     // in the bottom chrome. Phase 4.2 retires the bottom bar; section
     // tabs replace it. Header is the single discoverable entry point.
-    const matches = html.match(/aria-label="Open editor sections menu"/g);
+    const matches = html.match(/aria-label="All pages of the editor"/g);
     expect(matches?.length).toBe(1);
   });
 
@@ -228,7 +231,7 @@ describe('MobileShell — Phase 4.2 layout shape', () => {
 
   it('pixel strip region uses --mobile-pixel-strip-h inline style', () => {
     const html = renderShell();
-    const m = html.match(/<div[^>]*aria-label="Pixel strip"[^>]*>/);
+    const m = html.match(/<div[^>]*aria-label="The LEDs"[^>]*>/);
     expect(m).toBeTruthy();
     expect(m![0]).toContain('style="height:var(--mobile-pixel-strip-h)"');
   });
@@ -264,7 +267,7 @@ describe('MobileShell — Phase 4.2 layout shape', () => {
   it('sticky chrome order is header → blade → pixel → action bar → section tabs', () => {
     const html = renderShell();
     const m = html.match(
-      /<header[\s\S]*?aria-label="Blade preview"[\s\S]*?aria-label="Pixel strip"[\s\S]*?role="toolbar"[\s\S]*?role="tablist"/,
+      /<header[\s\S]*?aria-label="Blade preview"[\s\S]*?aria-label="The LEDs"[\s\S]*?role="toolbar"[\s\S]*?role="tablist"/,
     );
     expect(m).toBeTruthy();
   });
@@ -287,9 +290,17 @@ describe('MobileShell — Phase 4.2 layout shape', () => {
     expect(html).not.toContain('data-layer-id="rgb-luma"');
   });
 
-  it('home (my-saber) view renders Inspector inside scroll body', () => {
+  it('Saber Profiles shows the profiles, not Quick Controls', () => {
     mockState.activeSection = 'my-saber';
     const html = renderShell();
+    expect(html).toContain('data-testid="mock-main-content"');
+    expect(html).not.toContain('data-testid="mock-inspector"');
+  });
+
+  it('the Quick tab renders Inspector inside scroll body', () => {
+    mockState.mobileQuick = true;
+    const html = renderShell();
+    mockState.mobileQuick = false;
     expect(html).toMatch(
       /<div id="mobile-section-content"[\s\S]*?data-testid="mock-inspector"/,
     );

@@ -1,0 +1,415 @@
+{
+  "baseColor": {
+    "b": 10,
+    "g": 60,
+    "r": 255
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 110,
+    "g": 8,
+    "r": 28
+  },
+  "ignition": "standard",
+  "ignitionMs": 700,
+  "layers": [
+    {
+      "color": {
+        "b": 0,
+        "g": 130,
+        "r": 255
+      },
+      "from": 0,
+      "id": "glow",
+      "kind": "color",
+      "moves": "tilt",
+      "softness": 0,
+      "speed": 12,
+      "strength": 85,
+      "to": 46
+    },
+    {
+      "color": {
+        "b": 150,
+        "g": 235,
+        "r": 255
+      },
+      "from": 0,
+      "id": "sun",
+      "kind": "color",
+      "moves": "tilt",
+      "softness": 0,
+      "speed": 12,
+      "strength": 100,
+      "to": 20
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 140,
+    "g": 220,
+    "r": 255
+  },
+  "modulation": {
+    "bindings": [
+      {
+        "amount": 1,
+        "bypassed": false,
+        "combinator": "add",
+        "expression": {
+          "ast": {
+            "kind": "binary",
+            "lhs": {
+              "args": [
+                {
+                  "id": "angle",
+                  "kind": "var"
+                },
+                {
+                  "kind": "literal",
+                  "value": 0
+                }
+              ],
+              "fn": "max",
+              "kind": "call"
+            },
+            "op": "*",
+            "rhs": {
+              "kind": "literal",
+              "value": -1
+            }
+          },
+          "source": "max(angle, 0) * -1"
+        },
+        "id": "sky-raised-r",
+        "label": "Sky, raised",
+        "source": null,
+        "target": "baseColor.r"
+      },
+      {
+        "amount": 1,
+        "bypassed": false,
+        "combinator": "add",
+        "expression": {
+          "ast": {
+            "kind": "binary",
+            "lhs": {
+              "args": [
+                {
+                  "id": "angle",
+                  "kind": "var"
+                },
+                {
+                  "kind": "literal",
+                  "value": 0
+                }
+              ],
+              "fn": "max",
+              "kind": "call"
+            },
+            "op": "*",
+            "rhs": {
+              "kind": "literal",
+              "value": 0.45
+            }
+          },
+          "source": "max(angle, 0) * 0.45"
+        },
+        "id": "sky-raised-g",
+        "label": "Sky, raised",
+        "source": null,
+        "target": "baseColor.g"
+      },
+      {
+        "amount": 1,
+        "bypassed": false,
+        "combinator": "add",
+        "expression": {
+          "ast": {
+            "kind": "binary",
+            "lhs": {
+              "args": [
+                {
+                  "id": "angle",
+                  "kind": "var"
+                },
+                {
+                  "kind": "literal",
+                  "value": 0
+                }
+              ],
+              "fn": "max",
+              "kind": "call"
+            },
+            "op": "*",
+            "rhs": {
+              "kind": "literal",
+              "value": 0.95
+            }
+          },
+          "source": "max(angle, 0) * 0.95"
+        },
+        "id": "sky-raised-b",
+        "label": "Sky, raised",
+        "source": null,
+        "target": "baseColor.b"
+      },
+      {
+        "amount": 1,
+        "bypassed": false,
+        "combinator": "add",
+        "expression": {
+          "ast": {
+            "kind": "binary",
+            "lhs": {
+              "args": [
+                {
+                  "kind": "binary",
+                  "lhs": {
+                    "id": "angle",
+                    "kind": "var"
+                  },
+                  "op": "*",
+                  "rhs": {
+                    "kind": "literal",
+                    "value": -1
+                  }
+                },
+                {
+                  "kind": "literal",
+                  "value": 0
+                }
+              ],
+              "fn": "max",
+              "kind": "call"
+            },
+            "op": "*",
+            "rhs": {
+              "kind": "literal",
+              "value": -0.98
+            }
+          },
+          "source": "max(angle * -1, 0) * -0.98"
+        },
+        "id": "sky-lowered-r",
+        "label": "Sky, lowered",
+        "source": null,
+        "target": "baseColor.r"
+      },
+      {
+        "amount": 1,
+        "bypassed": false,
+        "combinator": "add",
+        "expression": {
+          "ast": {
+            "kind": "binary",
+            "lhs": {
+              "args": [
+                {
+                  "kind": "binary",
+                  "lhs": {
+                    "id": "angle",
+                    "kind": "var"
+                  },
+                  "op": "*",
+                  "rhs": {
+                    "kind": "literal",
+                    "value": -1
+                  }
+                },
+                {
+                  "kind": "literal",
+                  "value": 0
+                }
+              ],
+              "fn": "max",
+              "kind": "call"
+            },
+            "op": "*",
+            "rhs": {
+              "kind": "literal",
+              "value": -0.22
+            }
+          },
+          "source": "max(angle * -1, 0) * -0.22"
+        },
+        "id": "sky-lowered-g",
+        "label": "Sky, lowered",
+        "source": null,
+        "target": "baseColor.g"
+      },
+      {
+        "amount": 1,
+        "bypassed": false,
+        "combinator": "add",
+        "expression": {
+          "ast": {
+            "kind": "binary",
+            "lhs": {
+              "args": [
+                {
+                  "kind": "binary",
+                  "lhs": {
+                    "id": "angle",
+                    "kind": "var"
+                  },
+                  "op": "*",
+                  "rhs": {
+                    "kind": "literal",
+                    "value": -1
+                  }
+                },
+                {
+                  "kind": "literal",
+                  "value": 0
+                }
+              ],
+              "fn": "max",
+              "kind": "call"
+            },
+            "op": "*",
+            "rhs": {
+              "kind": "literal",
+              "value": 0.06
+            }
+          },
+          "source": "max(angle * -1, 0) * 0.06"
+        },
+        "id": "sky-lowered-b",
+        "label": "Sky, lowered",
+        "source": null,
+        "target": "baseColor.b"
+      }
+    ],
+    "version": 1
+  },
+  "name": "Sundial",
+  "reactions": [
+    {
+      "at": 50,
+      "color": {
+        "b": 40,
+        "g": 4,
+        "r": 5
+      },
+      "do": "color",
+      "fadeMs": 600,
+      "gradual": true,
+      "holdMs": 0,
+      "id": "dusk",
+      "place": "all",
+      "size": 40,
+      "strength": 92,
+      "when": "down"
+    },
+    {
+      "at": 24,
+      "color": {
+        "b": 255,
+        "g": 235,
+        "r": 225
+      },
+      "do": "color",
+      "fadeMs": 700,
+      "holdMs": 0,
+      "id": "star-1",
+      "place": "spot",
+      "size": 5,
+      "strength": 60,
+      "when": "down"
+    },
+    {
+      "at": 39,
+      "color": {
+        "b": 255,
+        "g": 235,
+        "r": 225
+      },
+      "do": "color",
+      "fadeMs": 950,
+      "holdMs": 0,
+      "id": "star-2",
+      "place": "spot",
+      "size": 5,
+      "strength": 100,
+      "when": "down"
+    },
+    {
+      "at": 52,
+      "color": {
+        "b": 255,
+        "g": 235,
+        "r": 225
+      },
+      "do": "color",
+      "fadeMs": 1200,
+      "holdMs": 0,
+      "id": "star-3",
+      "place": "spot",
+      "size": 5,
+      "strength": 45,
+      "when": "down"
+    },
+    {
+      "at": 67,
+      "color": {
+        "b": 255,
+        "g": 235,
+        "r": 225
+      },
+      "do": "color",
+      "fadeMs": 1450,
+      "holdMs": 0,
+      "id": "star-4",
+      "place": "spot",
+      "size": 5,
+      "strength": 85,
+      "when": "down"
+    },
+    {
+      "at": 79,
+      "color": {
+        "b": 255,
+        "g": 235,
+        "r": 225
+      },
+      "do": "color",
+      "fadeMs": 1700,
+      "holdMs": 0,
+      "id": "star-5",
+      "place": "spot",
+      "size": 5,
+      "strength": 55,
+      "when": "down"
+    },
+    {
+      "at": 93,
+      "color": {
+        "b": 255,
+        "g": 235,
+        "r": 225
+      },
+      "do": "color",
+      "fadeMs": 1950,
+      "holdMs": 0,
+      "id": "star-6",
+      "place": "spot",
+      "size": 5,
+      "strength": 100,
+      "when": "down"
+    }
+  ],
+  "retraction": "fadeout",
+  "retractionMs": 900,
+  "shimmer": 0,
+  "style": "gradient"
+}

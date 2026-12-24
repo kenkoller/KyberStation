@@ -2,21 +2,25 @@
 
 // ─── Saber Wizard ───
 //
-// A guided 4-step flow for new users: hardware → archetype → colour → vibe.
+// A guided 4-step flow for new users: saber, kind, color, mood.
 // Combines into a fully-formed BladeConfig and loads it into the store.
 // Uses existing presets and theme tokens — zero new visual primitives.
 
 import { useState, useCallback } from 'react';
-import { useBladeStore } from '@/stores/bladeStore';
-import { useSaberProfileStore } from '@/stores/saberProfileStore';
+import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
+import { useSaberProfileStore, type SaberProfile } from '@/stores/saberProfileStore';
+import { onThisSaber } from '@/lib/onThisSaber';
 import { playUISound } from '@/lib/uiSounds';
 import { useModalDialog } from '@/hooks/useModalDialog';
+import { ignitionName } from '@/lib/designNames';
 import { inferBladeInches } from '@/lib/bladeRenderMetrics';
 import {
   BLADE_LENGTHS as CANONICAL_BLADE_LENGTHS,
+  bladeLedNote,
   type BladeLengthOption as CanonicalBladeLengthOption,
 } from '@/lib/bladeLengths';
-import { StatusSignal, type StatusVariant } from '@/components/shared/StatusSignal';
+import { usualBladeLeds } from '@/lib/bladeLeds';
+import { ALL_SABERS, describeWay, knownSaber, recommendedWay, setUpSaber, type SaberId } from '@/lib/saberPaths';
 import type { BladeConfig } from '@kyberstation/engine';
 
 interface SaberWizardProps {
@@ -44,115 +48,6 @@ export const BLADE_LENGTHS: BladeLengthOption[] = CANONICAL_BLADE_LENGTHS.map(
   }),
 );
 
-export type BoardId =
-  | 'proffie-v3'
-  | 'proffie-v2'
-  | 'cfx'
-  | 'gh-v4'
-  | 'gh-v3'
-  | 'xenopixel-v3'
-  | 'xenopixel-v2';
-
-/**
- * Hardware-compatibility tier for the wizard's board picker.
- *
- *   verified  — a KyberStation export has run on this exact kind of board.
- *               None yet: the confirmed sabers (89sabers V3.9 and V3.9-BT, 2026-12-23)
- *               are vendor builds, not a stock Proffie V3.
- *   untested  — KyberStation generates correct ProffieOS code for this board
- *               but real-hardware flash hasn't been confirmed yet. Community
- *               testing welcome.
- *   reference — board lives in a different firmware ecosystem entirely
- *               (CFX / GH / Xeno etc.); the editor + visualizer work but
- *               flash output won't run. Picked for documentation parity,
- *               not for export.
- */
-export type BoardCompatibility = 'verified' | 'untested' | 'reference';
-
-export interface BoardOption {
-  id: BoardId;
-  label: string;
-  // Persisted on SaberProfile.boardType. CodeOutput.tsx maps these strings
-  // back to proffieboard_v{2,3} when generating config.h headers.
-  storeValue: string;
-  compatibility: BoardCompatibility;
-  tagline: string;
-}
-
-export const BOARDS: BoardOption[] = [
-  {
-    id: 'proffie-v3',
-    label: 'Proffie V3',
-    storeValue: 'Proffie V3',
-    compatibility: 'untested',
-    tagline: 'Recommended. Confirmed on two 89sabers boards, not yet on a stock one.',
-  },
-  {
-    id: 'proffie-v2',
-    label: 'Proffie V2',
-    storeValue: 'Proffie V2',
-    compatibility: 'untested',
-    tagline: 'Code path ready, awaiting community hardware testing.',
-  },
-  {
-    id: 'cfx',
-    label: 'CFX',
-    storeValue: 'CFX',
-    compatibility: 'reference',
-    tagline: 'Editor + design reference. Configure your CFX via Plecter Studio.',
-  },
-  {
-    id: 'gh-v4',
-    label: 'GH V4',
-    storeValue: 'GH V4',
-    compatibility: 'reference',
-    tagline: 'Editor + design reference. Configure via your vendor companion app.',
-  },
-  {
-    id: 'gh-v3',
-    label: 'GH V3',
-    storeValue: 'GH V3',
-    compatibility: 'reference',
-    tagline: 'Editor + design reference. Configure via your vendor companion app.',
-  },
-  {
-    id: 'xenopixel-v3',
-    label: 'Xenopixel V3',
-    storeValue: 'Xenopixel V3',
-    compatibility: 'reference',
-    tagline: 'Editor + design reference. Xenopixel uses preloaded effect files.',
-  },
-  {
-    id: 'xenopixel-v2',
-    label: 'Xenopixel V2',
-    storeValue: 'Xenopixel V2',
-    compatibility: 'reference',
-    tagline: 'Editor + design reference. Xenopixel uses preloaded effect files.',
-  },
-];
-
-/** Per-tier visual + a11y metadata for the board chip. */
-const COMPAT_META: Record<
-  BoardCompatibility,
-  { variant: StatusVariant; label: string; description: string }
-> = {
-  verified: {
-    variant: 'success',
-    label: 'VERIFIED',
-    description: 'Hardware-validated — known working',
-  },
-  untested: {
-    variant: 'warning',
-    label: 'UNTESTED',
-    description: 'Code ready, hardware testing pending',
-  },
-  reference: {
-    variant: 'error',
-    label: 'REFERENCE',
-    description: 'Editor + reference only — flash unsupported',
-  },
-};
-
 // ─── Step 2: Archetype ───────────────────────────────────────────────
 
 type Archetype = 'jedi' | 'sith' | 'grey' | 'unstable' | 'exotic';
@@ -169,35 +64,35 @@ const ARCHETYPES: ArchetypeOption[] = [
   {
     id: 'jedi',
     label: 'Jedi',
-    tagline: 'Classic defender. Blue or green, steady and bright.',
+    tagline: 'Blue or green, steady and bright.',
     defaultColor: { r: 0, g: 140, b: 255 },
     defaultStyle: 'stable',
   },
   {
     id: 'sith',
     label: 'Sith',
-    tagline: 'Synthetic crystal. Deep red, aggressive energy.',
+    tagline: 'Deep red, steady and bright.',
     defaultColor: { r: 255, g: 0, b: 0 },
     defaultStyle: 'stable',
   },
   {
     id: 'grey',
     label: 'Grey Jedi',
-    tagline: 'Purple, yellow, or white. Between orthodox paths.',
+    tagline: 'Purple, yellow or white, steady and bright.',
     defaultColor: { r: 180, g: 0, b: 255 },
     defaultStyle: 'stable',
   },
   {
     id: 'unstable',
     label: 'Unstable',
-    tagline: 'Cracked crystal. Flickering, unpredictable flame.',
+    tagline: 'Red that flickers and sputters, like Kylo Ren’s.',
     defaultColor: { r: 255, g: 20, b: 0 },
     defaultStyle: 'unstable',
   },
   {
     id: 'exotic',
     label: 'Exotic',
-    tagline: 'Darksaber white, rainbow, or something else entirely.',
+    tagline: 'White, cyan, orange, magenta or rainbow, with a film look.',
     defaultColor: { r: 255, g: 255, b: 255 },
     defaultStyle: 'rotoscope',
   },
@@ -256,7 +151,7 @@ export const VIBES: VibeOption[] = [
   {
     id: 'classic',
     label: 'Classic',
-    desc: 'Movie-accurate standard ignition. Timeless.',
+    desc: 'Grows from the hilt, as in the films.',
     shimmer: 0.1,
     ignitionMs: 300,
     retractionMs: 800,
@@ -266,7 +161,7 @@ export const VIBES: VibeOption[] = [
   {
     id: 'aggressive',
     label: 'Aggressive',
-    desc: 'Fast hot-tempered ignition with spark tip.',
+    desc: 'Very fast, with a bright spark in front.',
     shimmer: 0.25,
     ignitionMs: 180,
     retractionMs: 450,
@@ -276,7 +171,7 @@ export const VIBES: VibeOption[] = [
   {
     id: 'mystical',
     label: 'Mystical',
-    desc: 'Slow centre-out ignition. Dramatic, deliberate.',
+    desc: 'Slow, from the middle to both ends.',
     shimmer: 0.15,
     ignitionMs: 600,
     retractionMs: 1200,
@@ -286,7 +181,7 @@ export const VIBES: VibeOption[] = [
   {
     id: 'glitchy',
     label: 'Glitchy',
-    desc: 'Damaged-crystal stutter. Breaks the rules.',
+    desc: 'Comes on in jerks, like a damaged saber.',
     shimmer: 0.35,
     ignitionMs: 500,
     retractionMs: 600,
@@ -303,7 +198,6 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
   const profiles = useSaberProfileStore((s) => s.profiles);
   const activeProfileId = useSaberProfileStore((s) => s.activeProfileId);
   const updateProfileFn = useSaberProfileStore((s) => s.updateProfile);
-  const createProfileFn = useSaberProfileStore((s) => s.createProfile);
 
   const activeProfile = profiles.find((p) => p.id === activeProfileId) ?? null;
 
@@ -317,18 +211,11 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
     const inches = inferBladeInches(ledCount);
     return BLADE_LENGTHS.find((b) => b.inches === inches) ?? BLADE_LENGTHS[4];
   })();
-  const initialBoardId: BoardId = (() => {
-    const stored = activeProfile?.boardType;
-    if (stored) {
-      const match = BOARDS.find((b) => b.storeValue === stored);
-      if (match) return match.id;
-    }
-    return 'proffie-v3';
-  })();
+  const initialSaber = knownSaber(activeProfile);
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [bladeLength, setBladeLength] = useState<BladeLengthOption>(initialBladeLength);
-  const [boardId, setBoardId] = useState<BoardId>(initialBoardId);
+  const [saber, setSaber] = useState<SaberId | null>(initialSaber);
   // Tracks whether the user explicitly Continued past the hardware step.
   // Skip leaves this false so apply() won't write ledCount or boardType.
   const [applyHardware, setApplyHardware] = useState(false);
@@ -339,12 +226,12 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
   const reset = useCallback(() => {
     setStep(1);
     setBladeLength(initialBladeLength);
-    setBoardId(initialBoardId);
+    setSaber(initialSaber);
     setApplyHardware(false);
     setArchetype(null);
     setColor(null);
     setVibe(null);
-  }, [initialBladeLength, initialBoardId]);
+  }, [initialBladeLength, initialSaber]);
 
   const close = useCallback(() => {
     reset();
@@ -360,10 +247,17 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
       ? { r: 255, g: 255, b: 255 }
       : { r: 255, g: 200, b: 80 };
 
+    // The same length as before keeps its own number: a 128 LED blade is a 36" one too.
+    const ledCount = inferBladeInches(currentConfig.ledCount) === bladeLength.inches
+      ? currentConfig.ledCount
+      : bladeLength.ledCount;
+
+    // A new blade: only what belongs to the saber itself stays. Layers, reactions,
+    // phases or code of the blade that was open would change this one.
     const next: BladeConfig = {
-      ...currentConfig,
+      ...onThisSaber(DEFAULT_CONFIG, currentConfig),
       name: 'Wizard Saber',
-      ...(applyHardware ? { ledCount: bladeLength.ledCount } : {}),
+      ...(applyHardware ? { ledCount } : {}),
       baseColor: color,
       clashColor,
       lockupColor: { r: 255, g: 200, b: 80 },
@@ -378,13 +272,11 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
     loadPreset(next);
 
     if (applyHardware) {
-      const board = BOARDS.find((b) => b.id === boardId);
-      if (board) {
-        if (activeProfile) {
-          updateProfileFn(activeProfile.id, { boardType: board.storeValue });
-        } else {
-          createProfileFn('My Saber', '', board.storeValue);
-        }
+      if (saber) setUpSaber(saber);
+      const profile = useSaberProfileStore.getState().getActiveProfile();
+      // As on the Hardware page: with a chassis, its config.h follows the blade you own.
+      if (profile && ledCount !== currentConfig.ledCount && usualBladeLeds(profile) !== undefined) {
+        updateProfileFn(profile.id, { bladeLeds: ledCount });
       }
     }
 
@@ -399,10 +291,8 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
     close,
     applyHardware,
     bladeLength,
-    boardId,
-    activeProfile,
+    saber,
     updateProfileFn,
-    createProfileFn,
   ]);
 
   // Modal a11y: ESC-to-close, focus trap, initial + restore focus.
@@ -422,7 +312,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
       aria-labelledby="saber-wizard-title"
       aria-describedby="saber-wizard-step-label"
       className="fixed inset-0 z-[50] flex items-center justify-center p-4"
-      style={{ background: 'rgba(var(--bg-deep), 0.85)' }}
+      style={{ background: 'rgb(var(--bg-deep) / 0.85)' }}
     >
       <div className="w-full max-w-2xl bg-bg-surface border border-border-light rounded-panel shadow-2xl">
         {/* Header */}
@@ -434,12 +324,12 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
             <p id="saber-wizard-step-label" className="text-ui-xs text-text-muted">
               Step {step} of 4 ·{' '}
               {step === 1
-                ? 'Hardware'
+                ? 'Your saber'
                 : step === 2
-                ? 'Archetype'
+                ? 'Kind'
                 : step === 3
-                ? 'Colour'
-                : 'Vibe'}
+                ? 'Color'
+                : 'Mood'}
             </p>
           </div>
           <button
@@ -461,7 +351,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
                 background:
                   s <= step
                     ? 'rgb(var(--accent))'
-                    : 'rgb(var(--border-subtle, 255 255 255 / 0.15))',
+                    : 'var(--border-subtle)',
               }}
             />
           ))}
@@ -472,9 +362,11 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
           {step === 1 && (
             <Step1Hardware
               bladeLength={bladeLength}
-              boardId={boardId}
+              saber={saber}
               onBladeLength={setBladeLength}
-              onBoard={setBoardId}
+              onSaber={setSaber}
+              profile={activeProfile}
+              config={currentConfig}
             />
           )}
 
@@ -550,6 +442,17 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
             >
               Create saber
             </button>
+          ) : (step === 2 ? archetype : color) ? (
+            // Something is picked already, so there is a way on without picking it again.
+            <button
+              onClick={() => {
+                setStep(step === 2 ? 3 : 4);
+                playUISound('button-click');
+              }}
+              className="touch-target px-4 py-1 rounded text-ui-sm font-medium bg-accent text-bg-deep"
+            >
+              Continue →
+            </button>
           ) : (
             <div />
           )}
@@ -561,92 +464,90 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
 
 // ─── Step components ─────────────────────────────────────────────────
 
+const pickClass = (selected: boolean) =>
+  `touch-target px-3 py-2 rounded-panel border text-ui-sm transition-colors ${
+    selected
+      ? 'bg-accent-dim border-accent text-accent'
+      : 'bg-bg-deep border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
+  }`;
+
 function Step1Hardware({
   bladeLength,
-  boardId,
+  saber,
   onBladeLength,
-  onBoard,
+  onSaber,
+  profile,
+  config,
 }: {
   bladeLength: BladeLengthOption;
-  boardId: BoardId;
+  saber: SaberId | null;
   onBladeLength: (b: BladeLengthOption) => void;
-  onBoard: (id: BoardId) => void;
+  onSaber: (id: SaberId) => void;
+  profile: SaberProfile | null;
+  config: BladeConfig;
 }) {
+  const info = saber && describeWay(recommendedWay(saber, profile), saber, profile, config);
+  const choices = knownSaber(profile) === 'mine' ? [{ id: 'mine' as const, name: profile!.name }, ...ALL_SABERS] : ALL_SABERS;
   return (
     <div className="space-y-5">
       <p className="text-ui-sm text-text-muted">
-        Tell us about your saber so the editor matches your hardware. Already
-        set up? Pick &ldquo;Skip for now&rdquo; — you can change this later in
-        Profile + Code panels.
+        So the preview and the files fit your saber. No saber yet, or not sure?
+        Press &ldquo;Skip for now&rdquo;. You can change this at any time.
       </p>
 
-      {/* Blade length */}
-      <div>
-        <div className="flex items-baseline justify-between mb-2">
-          <h3 className="text-ui-sm font-semibold text-text-primary">Blade length</h3>
-          <span className="text-ui-xs text-text-muted font-mono">
-            {bladeLength.ledCount} LEDs
-          </span>
+      <div role="group" aria-labelledby="wizard-saber">
+        <h3 id="wizard-saber" className="mb-2 text-ui-sm font-semibold text-text-primary">
+          Which saber do you have?
+        </h3>
+        <div className="flex flex-wrap gap-2">
+          {choices.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => onSaber(s.id)}
+              aria-pressed={s.id === saber}
+              {...((saber ? s.id === saber : i === 0) ? { 'data-autofocus': true } : {})}
+              className={pickClass(s.id === saber)}
+            >
+              {s.name}
+            </button>
+          ))}
         </div>
-        <div className="grid grid-cols-3 tablet:grid-cols-6 gap-2">
-          {BLADE_LENGTHS.map((b) => {
-            const isSelected = b.inches === bladeLength.inches;
-            return (
-              <button
-                key={b.inches}
-                onClick={() => onBladeLength(b)}
-                aria-pressed={isSelected}
-                aria-label={`${b.label} blade — ${b.ledCount} LEDs`}
-                {...(isSelected ? { 'data-autofocus': true } : {})}
-                className={`touch-target px-2 py-2 rounded-panel border text-ui-sm font-mono transition-colors ${
-                  isSelected
-                    ? 'bg-accent-dim border-accent text-accent'
-                    : 'bg-bg-deep border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
-                }`}
-              >
-                {b.label}
-              </button>
-            );
-          })}
-        </div>
+        {info && (
+          <p className="mt-3 text-ui-sm text-text-secondary" aria-live="polite">
+            {saber === 'unsure' ? (
+              info.about
+            ) : (
+              <>
+                How your blade gets there later: <b className="font-medium text-text-primary">{info.title}</b>. {info.tested?.text}
+              </>
+            )}
+          </p>
+        )}
       </div>
 
-      {/* Board */}
-      <div>
+      <div role="group" aria-labelledby="wizard-length">
         <div className="flex items-baseline justify-between mb-2">
-          <h3 className="text-ui-sm font-semibold text-text-primary">Board</h3>
-          <div className="flex items-center gap-3 text-ui-xs">
-            <StatusSignal variant="success" label="Verified — hardware-validated" compact />
-            <StatusSignal variant="warning" label="Untested — community testing pending" compact />
-            <StatusSignal variant="error" label="Reference only — flash unsupported" compact />
-          </div>
+          <h3 id="wizard-length" className="text-ui-sm font-semibold text-text-primary">
+            Blade length
+          </h3>
+          <span className="text-ui-xs text-text-muted font-mono">{bladeLength.ledCount} LEDs</span>
         </div>
-        <div className="grid grid-cols-1 tablet:grid-cols-2 gap-2">
-          {BOARDS.map((b) => {
-            const isSelected = b.id === boardId;
-            const meta = COMPAT_META[b.compatibility];
-            return (
-              <button
-                key={b.id}
-                onClick={() => onBoard(b.id)}
-                aria-pressed={isSelected}
-                className={`text-left p-2 rounded-panel border transition-colors ${
-                  isSelected
-                    ? 'bg-accent-dim border-accent text-accent'
-                    : 'bg-bg-deep border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-ui-base font-semibold">{b.label}</span>
-                  <StatusSignal variant={meta.variant} label={meta.description}>
-                    {meta.label}
-                  </StatusSignal>
-                </div>
-                <p className="text-ui-xs text-text-muted mt-0.5">{b.tagline}</p>
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap gap-2">
+          {BLADE_LENGTHS.map((b) => (
+            <button
+              key={b.inches}
+              type="button"
+              onClick={() => onBladeLength(b)}
+              aria-pressed={b.inches === bladeLength.inches}
+              aria-label={`${b.label} blade, ${b.ledCount} LEDs`}
+              className={pickClass(b.inches === bladeLength.inches)}
+            >
+              {b.label}
+            </button>
+          ))}
         </div>
+        <p className="mt-2 text-ui-xs text-text-muted">{bladeLedNote(bladeLength.inches)}</p>
       </div>
     </div>
   );
@@ -662,8 +563,8 @@ function Step2Archetype({
   return (
     <div className="space-y-2">
       <p className="text-ui-sm text-text-muted mb-3">
-        Pick the identity of your saber. This sets sensible defaults for colour
-        and style — you can fine-tune everything afterward.
+        Pick what kind of saber it is. That chooses a color and a blade style
+        to start from. You can change everything afterward.
       </p>
       <div className="grid grid-cols-1 tablet:grid-cols-2 gap-2">
         {ARCHETYPES.map((a, idx) => (
@@ -709,8 +610,8 @@ function Step3Color({
   return (
     <div className="space-y-2">
       <p className="text-ui-sm text-text-muted mb-3">
-        Pick a crystal colour. These are canon shades — you can tune them later
-        in the Colour panel.
+        Pick a color to start from.
+        You can change it later under Color.
       </p>
       <div className="grid grid-cols-2 tablet:grid-cols-3 gap-2">
         {swatches.map((s) => {
@@ -724,7 +625,7 @@ function Step3Color({
               key={s.id}
               onClick={() => onSelect(s.color)}
               aria-pressed={!!isSelected}
-              aria-label={`${s.label} — rgb(${s.color.r}, ${s.color.g}, ${s.color.b})`}
+              aria-label={s.label}
               className={`flex items-center gap-2 p-2 rounded-panel border transition-colors ${
                 isSelected
                   ? 'bg-accent-dim border-accent'
@@ -763,8 +664,9 @@ function Step4Vibe({
   return (
     <div className="space-y-2">
       <p className="text-ui-sm text-text-muted mb-3">
-        Pick a vibe. This applies ignition style, timing, and shimmer — the
-        feel of the saber.
+        Pick a mood. It sets how the blade lights up, how fast, and how much
+        it shimmers. The new blade takes the place of the one that is open.
+        Undo brings that one back.
       </p>
       <div className="grid grid-cols-1 tablet:grid-cols-2 gap-2">
         {VIBES.map((v) => (
@@ -772,7 +674,7 @@ function Step4Vibe({
             key={v.id}
             onClick={() => onSelect(v)}
             aria-pressed={selected?.id === v.id}
-            aria-label={`${v.label} — ${v.desc}`}
+            aria-label={`${v.label}: ${v.desc}`}
             className={`text-left p-3 rounded-panel border transition-colors ${
               selected?.id === v.id
                 ? 'bg-accent-dim border-accent text-accent'
@@ -781,8 +683,8 @@ function Step4Vibe({
           >
             <div className="text-ui-base font-semibold">{v.label}</div>
             <p className="text-ui-xs text-text-muted mt-1">{v.desc}</p>
-            <p className="text-ui-xs text-text-muted mt-2 font-mono">
-              {v.ignition} · {v.ignitionMs}ms · shimmer {Math.round(v.shimmer * 100)}%
+            <p className="text-ui-xs text-text-muted mt-2">
+              {ignitionName(v.ignition)}, {v.ignitionMs} ms, shimmer {Math.round(v.shimmer * 100)}%
             </p>
           </button>
         ))}

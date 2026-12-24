@@ -1,10 +1,10 @@
 StylePtr<
   Layers<
     StyleFire<
-      Rgb<255,190,30>,
+      Rgb<255,210,0>,
       Mix<
         Int<10000>,
-        Rgb<255,190,30>,
+        Rgb<255,210,0>,
         White
       >,
       0,

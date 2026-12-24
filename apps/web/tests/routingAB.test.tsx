@@ -71,7 +71,7 @@ const FIXTURE_BYPASSED_LOCKUP: SerializedBinding = {
 // without changes.
 
 describe('RoutingColumnA — empty state', () => {
-it('renders the "+ New Binding" button + RecipePicker + ModulatorPlateBar at the top', () => {
+it('renders the "New route" button + RecipePicker + ModulatorPlateBar at the top', () => {
     const html = renderToStaticMarkup(
       createElement(RoutingColumnA, {
         selectedBindingId: null,
@@ -80,9 +80,9 @@ it('renders the "+ New Binding" button + RecipePicker + ModulatorPlateBar at the
     );
     // Creation header surfaces.
     expect(html).toContain('routing-column-a-creation');
-    expect(html).toContain('+ New Binding');
+    expect(html).toContain('New route');
     // Modulators heading text — sentinel for ModulatorPlateBar mount.
-    expect(html).toContain('Modulators');
+    expect(html).toContain('Sources');
     // Recipe picker is mounted; its specific content depends on
     // available recipes but the section itself should be present.
     // We can't assert specific recipe names without coupling tightly,
@@ -97,18 +97,17 @@ it('renders the "+ New Binding" button + RecipePicker + ModulatorPlateBar at the
         onSelect: () => {},
       }),
     );
-    expect(html).toContain('No bindings yet');
-    expect(html).toContain('Click + New Binding above');
+    expect(html).toContain('No routes yet');
   });
 
-  it('marks the "+ New Binding" button as pressed when selectedBindingId is null', () => {
+  it('marks the "New route" button as pressed when selectedBindingId is null', () => {
     const html = renderToStaticMarkup(
       createElement(RoutingColumnA, {
         selectedBindingId: null,
         onSelect: () => {},
       }),
     );
-    expect(html).toMatch(/\+ New Binding[\s\S]{0,200}aria-pressed="true"|aria-pressed="true"[\s\S]{0,200}\+ New Binding/);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>New route/);
   });
 });
 
@@ -129,8 +128,7 @@ const TWO_BINDINGS = [FIXTURE_SWING_TO_SHIMMER, FIXTURE_EXPRESSION_BREATHING];
     // Modulator displayName is "Swing" — `uppercase` CSS transforms
     // display only, not the underlying text content asserted by SSR.
     expect(html).toContain('Swing');
-    // Expression bindings show "fx" instead of a modulator name
-    expect(html).toContain('fx');
+    expect(html).toContain('Formula');
     // Amount % readouts (60% for swing fixture, 100% for expression)
     expect(html).toContain('60%');
     expect(html).toContain('100%');
@@ -164,8 +162,8 @@ const TWO_BINDINGS = [FIXTURE_SWING_TO_SHIMMER, FIXTURE_EXPRESSION_BREATHING];
         bindings: TWO_BINDINGS,
       }),
     );
-    expect(html).toContain('Toggle bypass');
-    expect(html).toContain('Remove binding');
+    expect(html).toContain('Route on');
+    expect(html).toContain('Remove route');
   });
 
   it('shows a struck-through amount + bypassed marker on bypassed rows', () => {
@@ -183,7 +181,7 @@ const TWO_BINDINGS = [FIXTURE_SWING_TO_SHIMMER, FIXTURE_EXPRESSION_BREATHING];
 });
 
 describe('RoutingColumnB — no selection', () => {
-it('renders the "New Binding" header + AddBindingForm + creation-paths hint', () => {
+it('renders the "New route" header + AddBindingForm + creation-paths hint', () => {
     const html = renderToStaticMarkup(
       createElement(RoutingColumnB, {
         selectedBindingId: null,
@@ -191,12 +189,9 @@ it('renders the "New Binding" header + AddBindingForm + creation-paths hint', ()
       }),
     );
     expect(html).toContain('routing-column-b-empty');
-    expect(html).toContain('New Binding');
+    expect(html).toContain('New route');
     // AddBindingForm sentinel — its labelled aria header
-    expect(html).toContain('Create modulation binding');
-    // Creation-paths hint mentions Recipe Picker and Modulator plates
-    expect(html).toContain('Recipe Picker');
-    expect(html).toContain('Modulator plates');
+    expect(html).toContain('aria-label="New route"');
   });
 
   it('shows the stale-id banner when selectedBindingId is set but no matching binding exists', () => {
@@ -207,7 +202,7 @@ it('renders the "New Binding" header + AddBindingForm + creation-paths hint', ()
       }),
     );
     expect(html).toContain('routing-column-b-empty');
-    expect(html).toContain('That binding was just removed');
+    expect(html).toContain('That route is gone.');
     expect(html).toContain('Dismiss');
   });
 });
@@ -241,25 +236,25 @@ it('renders source dropdown (editable) + target dropdown + combinator + amount s
         bindings: [FIXTURE_SWING_TO_SHIMMER],
       }),
     );
-    expect(html).toContain('Bypass (A/B test)');
-    expect(html).toContain('× Remove');
+    expect(html).toContain('Turn off');
+    expect(html).toContain('Remove');
   });
 
-  it('renders the live-viz placeholder banner', () => {
-    const html = renderToStaticMarkup(
-      createElement(RoutingColumnB, {
-        selectedBindingId: FIXTURE_SWING_TO_SHIMMER.id,
-        onClearSelection: () => {},
-        bindings: [FIXTURE_SWING_TO_SHIMMER],
-      }),
-    );
-    expect(html).toContain('Live signal viz');
-    expect(html).toContain('v1.2');
+  it('says so when a route doesn’t reach the saber', () => {
+    const old = { ...FIXTURE_SWING_TO_SHIMMER, target: 'ignitionMs' };
+    for (const html of [
+      renderToStaticMarkup(createElement(RoutingColumnA, { selectedBindingId: null, onSelect: () => {}, bindings: [old] })),
+      renderToStaticMarkup(
+        createElement(RoutingColumnB, { selectedBindingId: old.id, onClearSelection: () => {}, bindings: [old] }),
+      ),
+    ]) {
+      expect(html).toContain('Not on the saber: Ignition and retraction settings are fixed');
+    }
   });
 });
 
 describe('RoutingColumnB — editing an expression binding', () => {
-it('shows the expression source code + Edit Expression button instead of a source dropdown', () => {
+it('shows the expression source code + Edit formula button instead of a source dropdown', () => {
     const html = renderToStaticMarkup(
       createElement(RoutingColumnB, {
         selectedBindingId: FIXTURE_EXPRESSION_BREATHING.id,
@@ -272,10 +267,7 @@ it('shows the expression source code + Edit Expression button instead of a sourc
     expect(html).not.toContain('id="binding-edit-source"');
     // The expression source string is shown verbatim
     expect(html).toContain('sin(time * 0.001) * 0.5 + 0.5');
-    // The fx · expression label
-    expect(html).toContain('fx · expression');
-    // Edit Expression button is visible
-    expect(html).toContain('Edit Expression');
+    expect(html).toContain('Edit formula');
   });
 
   it('still renders editable target / combinator / amount for expression bindings', () => {
@@ -293,7 +285,7 @@ it('shows the expression source code + Edit Expression button instead of a sourc
 });
 
 describe('RoutingColumnB — editing a bypassed binding', () => {
-it('shows the "bypassed" header pill and "Unbypass" action', () => {
+it('offers to turn it back on', () => {
     const html = renderToStaticMarkup(
       createElement(RoutingColumnB, {
         selectedBindingId: FIXTURE_BYPASSED_LOCKUP.id,
@@ -301,7 +293,6 @@ it('shows the "bypassed" header pill and "Unbypass" action', () => {
         bindings: [FIXTURE_BYPASSED_LOCKUP],
       }),
     );
-    expect(html).toContain('bypassed');
-    expect(html).toContain('Unbypass');
+    expect(html).toContain('Turn on');
   });
 });

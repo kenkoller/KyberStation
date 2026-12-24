@@ -6,9 +6,19 @@
 # plays the same timeline (clash, lockup, swing, …) through both, and lists
 # where the colors differ. Needs built packages (pnpm build) and clang++.
 #
+# run.sh verb [name]   compares something else: what the saber draws from a
+# runtime preset (each verb's own template in styles/style_parser.h, filled
+# with the design's arguments) with what the editor shows for that design.
+# The two are different styles on purpose, so every window is listed.
+#
 #   PROFFIEOS_REF / PROFFIEOS_SRC / WORK_DIR   as in ../compile-check/run.sh
 #   JOBS     compilers to run at once   (default 4)
 #   SHARDS   parts to split styles into (default 8)
+#   RUNS     times to play each timeline; more tells chance from a real difference
+#   MIXED    how many random mixtures of everything to include (default 24)
+#   CASES    a JSON file with your own designs, `{ "name": { …design… } }`, shown as `case name`
+#
+# filter: part of a name, `=name` for exactly one, `a|b` for either.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -24,7 +34,7 @@ if [ ! -d "$WORK/ProffieOS" ]; then
 fi
 
 rm -f "$OUT"/shard-* "$OUT"/native-*
-node "$HERE/generate.mjs" "$OUT" "$SHARDS" "${1:-}"
+PROFFIEOS_DIR="$WORK/ProffieOS" node "$HERE/generate.mjs" "$OUT" "$SHARDS" "${1:-}"
 
 # ProffieOS's test file starts with stand-ins for the hardware. Use that part,
 # with audio that varies like a hum instead of a constant.
@@ -33,7 +43,7 @@ import re, sys
 os_dir, here, out = sys.argv[1:]
 s = open(f'{os_dir}/styles/tests.cpp').read()
 s = s[:s.index('struct TestResult')]
-s = s.replace('struct MockDynamicMixer {', '''struct MockBattery { int battery_percent() { return 100; } float battery() { return 4.2; } };
+s = s.replace('struct MockDynamicMixer {', '''struct MockBattery { float percent_ = 100; float battery_percent() { return percent_; } float battery() { return 4.2; } };
 static MockBattery battery_monitor;
 #define VOLUME 1000
 const int maxLedsPerStrip = 144;
@@ -59,7 +69,9 @@ build() {
     local i="$1"
     cat "$OUT/prelude.h" "$OUT/shard-$i.inc" > "$OUT/shard-$i.cpp"
     # Delayed parsing: ProffieOS 7.12 has one unused template (Rgba16) that never compiles.
-    "${CXX:-clang++}" -O1 -std=c++17 -w -fdelayed-template-parsing -ftemplate-depth=2000 -fbracket-depth=2000 -I "$WORK/ProffieOS/styles" \
+    # Zeroed variables: WavLen<EFFECT_X> compares an effect's time with memory it never set. On
+    # the board that holds an address, so it always sees the effect; here it held the last answer.
+    "${CXX:-clang++}" -O1 -std=c++17 -w -fdelayed-template-parsing -ftrivial-auto-var-init=zero -ftemplate-depth=2000 -fbracket-depth=2000 -I "$WORK/ProffieOS/styles" \
         -o "$OUT/shard-$i" "$OUT/shard-$i.cpp" 2> "$OUT/shard-$i.log" || { echo "part $i did not compile:"; grep -m8 'error' "$OUT/shard-$i.log" | cut -c1-400; return 1; }
     "$OUT/shard-$i" > "$OUT/native-$i.jsonl" 2> "$OUT/shard-$i.err" || { echo "part $i stopped early:"; tail -n 2 "$OUT/shard-$i.err"; return 1; }
 }

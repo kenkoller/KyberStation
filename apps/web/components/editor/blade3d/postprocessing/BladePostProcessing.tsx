@@ -33,8 +33,6 @@ import {
   EffectComposer,
   EffectPass,
   RenderPass,
-  ToneMappingEffect,
-  ToneMappingMode,
 } from 'postprocessing';
 import * as THREE from 'three';
 import type { BladeEngine } from '@kyberstation/engine';
@@ -92,7 +90,7 @@ export interface PostProcessingConfig {
   motionBlur: { enabled: boolean };
 }
 
-export const BASE_BLOOM_INTENSITY = 1.8;
+export const BASE_BLOOM_INTENSITY = 0.8;
 export const BASE_DIFFUSION_INTENSITY = 0.5;
 
 export function resolvePostProcessingConfig(
@@ -172,7 +170,7 @@ function BladeComposer({
     const bloom = createBladeBloom(0);
     const diffusion = new PolycarbonateDiffusionEffect();
     const motionBlur = new BladeMotionBlurEffect();
-    // Half floats keep emissive values above 1.0, which bloom feeds on.
+    // Half floats keep dark, wide halos free of visible steps.
     const composer = new EffectComposer(gl, {
       frameBufferType: THREE.HalfFloatType,
       multisampling: 4,
@@ -182,14 +180,7 @@ function BladeComposer({
     // own pass to see the result of the one before.
     composer.addPass(new EffectPass(camera, bloom));
     composer.addPass(new EffectPass(camera, diffusion));
-    // three only tone-maps when drawing straight to the screen.
-    composer.addPass(
-      new EffectPass(
-        camera,
-        motionBlur,
-        new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }),
-      ),
-    );
+    composer.addPass(new EffectPass(camera, motionBlur));
     return { composer, bloom, diffusion, motionBlur };
   }, [gl, scene, camera]);
 

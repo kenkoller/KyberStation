@@ -78,7 +78,7 @@ Verify each board profile produces accurate, board-appropriate output and that s
 ### 2.1 Proffieboard V3 (default)
 - [ ] StatusBar BOARD segment shows "Proffieboard V3"
 - [ ] OUTPUT panel emits C++ `StylePtr<...>` templates
-- [ ] All 40 styles selectable in Style picker
+- [ ] All 57 styles selectable in Style picker
 - [ ] All 22 effects triggerable
 - [ ] LED count default 144
 - [ ] Volume default 1500

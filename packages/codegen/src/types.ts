@@ -14,6 +14,11 @@ export interface StyleNode {
   type: StyleNodeType;
   name: string;
   args: StyleNode[];
+  /**
+   * In Edit Mode: which color argument this layer's color becomes, or null to
+   * leave its colors alone. Left out, the layer's effect decides.
+   */
+  editRole?: 'clashColor' | 'blastColor' | null;
 }
 
 export interface ColorNode extends StyleNode {
@@ -86,7 +91,10 @@ export interface ConfigOptions {
   clashThresholdG: number;
   maxClashStrength: number;
   maxLedsPerStrip?: number;
+  /** Defines for the prop file, whichever one it is. */
   fett263Defines?: string[];
+  /** Comments to put above them, such as what was left out and why. */
+  propNotes?: string[];
   presets: PresetEntry[];
   bladeConfig: BladeHardwareConfig[];
   /**
@@ -116,6 +124,8 @@ export interface PresetEntry {
   presetName: string;
   /** The design behind the style, from `designComment`. */
   design?: string;
+  /** Prop defines the style can't work without, from `requiredPropDefines`. */
+  propDefines?: string[];
 }
 
 export interface BladeHardwareConfig {

@@ -26,7 +26,7 @@ export function LandingBetaNotice() {
             }}
           >
             <span aria-hidden="true">▲</span>
-            <span>BETA · v1.0</span>
+            <span>BETA</span>
           </div>
           <h2
             id="beta-heading"
@@ -49,7 +49,7 @@ export function LandingBetaNotice() {
               First public release
             </h3>
             <p className="font-sans text-[14px] leading-relaxed text-text-secondary mb-4">
-              KyberStation is a hobby project — the first public programming
+              KyberStation is a hobby project: the first public programming
               project from one developer in the saber community. Expect rough
               edges. Things will break.
             </p>
@@ -64,8 +64,8 @@ export function LandingBetaNotice() {
               >
                 GitHub
               </a>
-              . Outside pull requests aren&apos;t accepted yet — that policy
-              gets revisited 30 days post-launch.
+              . Outside pull requests aren&apos;t accepted yet. That may
+              change later.
             </p>
           </article>
 
@@ -110,8 +110,8 @@ export function LandingBetaNotice() {
                   Web-based flashing is{' '}
                   <strong className="text-text-primary font-semibold">
                     EXPERIMENTAL
-                  </strong>{' '}
-                  — it has a known problem finishing on real boards and hasn&apos;t
+                  </strong>
+                  : it has a known problem finishing on real boards and hasn&apos;t
                   been confirmed on a saber.
                 </span>
               </li>
@@ -127,8 +127,8 @@ export function LandingBetaNotice() {
                   <strong className="text-text-primary font-semibold">
                     Always back up your firmware
                   </strong>{' '}
-                  before flashing anything new. Turns &ldquo;bricked
-                  saber&rdquo; into &ldquo;30-second recovery.&rdquo;
+                  before flashing anything new. It is the only sure way back to
+                  the software your saber came with.
                 </span>
               </li>
             </ul>
@@ -136,7 +136,7 @@ export function LandingBetaNotice() {
               href={FLASH_GUIDE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 inline-flex items-center font-mono text-xs tracking-widest hover:text-text-primary transition-colors"
+              className="mt-5 inline-flex min-h-6 items-center font-mono text-xs tracking-widest hover:text-text-primary transition-colors"
               style={{ color: 'rgb(var(--badge-creative))' }}
             >
               READ THE FLASH GUIDE →
@@ -156,13 +156,12 @@ export function LandingBetaNotice() {
           }}
         >
           <h3 className="font-sans text-[13px] tracking-[0.16em] font-semibold uppercase mb-4 text-text-primary">
-            Hardware reality — what actually transfers to your saber
+            What reaches your saber
           </h3>
           <p className="font-sans text-[14px] leading-relaxed text-text-secondary mb-4">
-            KyberStation&apos;s editor models more than any single export
-            path delivers. The in-app deliverability panel calls out exactly
-            what transfers vs what doesn&apos;t for your chassis + export
-            path before you click Export. The short version:
+            The preview can show more than some sabers can do. Before you
+            export, the editor tells you what your saber will get and what
+            it won&apos;t. The short version:
           </p>
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 text-text-secondary text-[14px] leading-relaxed">
             <li className="flex gap-2">
@@ -170,7 +169,7 @@ export function LandingBetaNotice() {
                 ✓
               </span>
               <span>
-                <strong className="text-text-primary font-semibold">Proffieboard V3 compile + flash</strong> — most knobs transfer (every style exports, a few as close matches; modulation bindings partial). Confirmed on the 89sabers V3.9 and V3.9-BT, one board of each; other boards are untested. Back up first.
+                <strong className="text-text-primary font-semibold">Your own firmware on a Proffieboard</strong>: almost everything arrives. Every style exports, a few as close matches. Confirmed on the 89sabers V3.9 and V3.9-BT, one board of each; other boards are untested. The newest features, such as layers, reactions, phases and routing, have not been tried on a saber yet. Back up first.
               </span>
             </li>
             <li className="flex gap-2">
@@ -178,7 +177,7 @@ export function LandingBetaNotice() {
                 ✓
               </span>
               <span>
-                <strong className="text-text-primary font-semibold">ProffieOS Runtime Presets</strong> — names, fonts, tracks, order always transfer. Custom colors and timing work too, confirmed on the 89sabers V3.9-BT.
+                <strong className="text-text-primary font-semibold">Presets on the SD card</strong>: names, fonts, tracks and order always arrive. Colors and timing do too, for the simpler styles; how a blade moves and reacts is left out. Confirmed on the 89sabers V3.9-BT.
               </span>
             </li>
             <li className="flex gap-2">
@@ -186,7 +185,7 @@ export function LandingBetaNotice() {
                 ⚠
               </span>
               <span>
-                <strong className="text-text-primary font-semibold">Xenopixel V3</strong> — real SD-card config, but only 8 of ~25 firmware effects + 12 of ~50 ignitions; clash/lockup/blast don&apos;t transfer (firmware limit, not us).
+                <strong className="text-text-primary font-semibold">Xenopixel V3</strong>: files for the SD card, with the closest of its 8 light effects and 12 ignition styles. Clash, lockup and blast colors stay as they are on your saber. We haven&apos;t tried the files on a real one.
               </span>
             </li>
             <li className="flex gap-2">
@@ -194,7 +193,7 @@ export function LandingBetaNotice() {
                 📋
               </span>
               <span>
-                <strong className="text-text-primary font-semibold">CFX / Golden Harvest</strong> — design-reference notes only. KyberStation doesn&apos;t write flashable firmware for these — use the ZIP as a guide for the vendor app.
+                <strong className="text-text-primary font-semibold">CFX and Golden Harvest</strong>: notes only. Nothing we write goes on these boards. Use the ZIP as a guide while you set the saber up in its own app.
               </span>
             </li>
           </ul>

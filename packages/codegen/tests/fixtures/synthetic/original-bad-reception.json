@@ -1,0 +1,157 @@
+{
+  "baseColor": {
+    "b": 255,
+    "g": 190,
+    "r": 150
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "generationSpeed": 24,
+  "gradientStops": [
+    {
+      "color": {
+        "b": 255,
+        "g": 0,
+        "r": 0
+      },
+      "position": 0
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 0,
+        "r": 255
+      },
+      "position": 0.125
+    },
+    {
+      "color": {
+        "b": 200,
+        "g": 0,
+        "r": 255
+      },
+      "position": 0.25
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 230,
+        "r": 0
+      },
+      "position": 0.375
+    },
+    {
+      "color": {
+        "b": 255,
+        "g": 200,
+        "r": 0
+      },
+      "position": 0.5
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 190,
+        "r": 255
+      },
+      "position": 0.625
+    },
+    {
+      "color": {
+        "b": 255,
+        "g": 0,
+        "r": 0
+      },
+      "position": 0.75
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 0,
+        "r": 255
+      },
+      "position": 0.875
+    },
+    {
+      "color": {
+        "b": 200,
+        "g": 0,
+        "r": 255
+      },
+      "position": 1
+    }
+  ],
+  "ignition": "glitch",
+  "ignitionMs": 500,
+  "layers": [
+    {
+      "color": {
+        "b": 255,
+        "g": 0,
+        "r": 50
+      },
+      "from": 0,
+      "id": "glow",
+      "kind": "color",
+      "softness": 1,
+      "strength": 28,
+      "to": 100
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 255,
+    "g": 160,
+    "r": 120
+  },
+  "name": "Bad Reception",
+  "reactions": [
+    {
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 255,
+        "r": 255
+      },
+      "do": "style",
+      "fadeMs": 200,
+      "gradual": true,
+      "holdMs": 0,
+      "id": "tuning",
+      "place": "all",
+      "size": 40,
+      "strength": 80,
+      "style": "gradient",
+      "when": "up"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 255,
+        "r": 255
+      },
+      "do": "style",
+      "fadeMs": 200,
+      "holdMs": 0,
+      "id": "clear",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "style": "gradient",
+      "when": "up"
+    }
+  ],
+  "retraction": "tube-tv",
+  "retractionMs": 1100,
+  "shimmer": 0,
+  "style": "automata"
+}

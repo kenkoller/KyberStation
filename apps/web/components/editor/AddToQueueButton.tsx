@@ -29,11 +29,10 @@ export function AddToQueueButton() {
           ? 'bg-green-900/30 border-green-700/50 text-green-400'
           : 'border-accent-border/50 text-accent bg-accent-dim/20 hover:border-accent hover:bg-accent-dim/40'
       }`}
-      title="Add current design to card queue"
-      aria-label="Add current design to card queue"
+      title="Put this design on the list of presets for your saber. Export then takes the whole list."
     >
       <span aria-hidden="true">{showAdded ? '✓' : '⊕'}</span>
-      <span>{showAdded ? 'Added' : 'Queue'}</span>
+      <span>{showAdded ? 'Added' : 'Add to saber'}</span>
     </button>
   );
 }

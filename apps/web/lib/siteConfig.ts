@@ -16,7 +16,7 @@ export const siteConfig = {
   name: 'KyberStation',
   tagline: 'Universal Saber Style Engine',
   description:
-    'A visual editor for lightsaber blade styles. Design, simulate, and export Proffieboard-compatible ProffieOS code without trial-and-error compiles.',
+    'A visual editor for lightsaber blade styles. See a blade move before you build it, then export ProffieOS code for a Proffieboard. A free hobby project.',
   /**
    * Social preview image. 1200×630 OG hero rendered by
    * `scripts/generate-og-hero.mjs` — runs offline using node-canvas.

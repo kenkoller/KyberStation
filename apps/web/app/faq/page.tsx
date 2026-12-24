@@ -7,7 +7,7 @@ import { pageMetadata } from '@/lib/marketing/pageMetadata';
 export const metadata = pageMetadata({
   title: 'FAQ',
   description:
-    'Frequently asked questions about KyberStation — what it is, hardware compatibility, sharing designs, sound fonts, recovery, and offline use.',
+    'Questions and answers about KyberStation: what it is, which sabers it works with, sharing designs, sound fonts, getting a saber back, and working offline.',
   path: '/faq',
 });
 
@@ -37,10 +37,11 @@ const FAQ: FAQEntry[] = [
           drops into your Proffieboard config.
         </p>
         <p>
-          Think of it like a DAW for sabers — but for v1.0 we ship the
-          design half. The flash half (web-based programming) is
-          experimental; the canonical workflow is{' '}
-          <code>arduino-cli</code> + <code>dfu-util</code>.
+          Think of it as a music studio for sabers. Designing works fully
+          in the browser. Putting your own firmware on a saber from the
+          browser is experimental: the way that has worked is{' '}
+          <code>arduino-cli</code> and <code>dfu-util</code>. Some sabers
+          need neither, only a file on the SD card.
         </p>
       </>
     ),
@@ -51,11 +52,11 @@ const FAQ: FAQEntry[] = [
     answer: (
       <>
         <p>
-          To <em>design</em>: no. KyberStation runs in any modern
-          desktop browser.
+          To <em>design</em>: no. KyberStation runs in the browser. We
+          test it in Chrome and Brave.
         </p>
         <p>
-          To <em>flash</em> a real saber: yes — you&apos;ll need{' '}
+          To put your own firmware on a saber: yes. You&apos;ll need{' '}
           <code>arduino-cli</code>, the Proffieboard board manager, and
           <code> dfu-util</code>. Full setup is documented in the{' '}
           <a
@@ -92,11 +93,10 @@ const FAQ: FAQEntry[] = [
           KyberStation generates.
         </p>
         <p>
-          You don&apos;t need one to use the editor — the visualizer
-          and codegen all work without hardware. But the generated
-          config only flashes onto Proffieboards (V2 or V3.9).
-          KyberStation is unaffiliated with the Proffieboard project;
-          we just emit valid templates for it.
+          You don&apos;t need one to use the editor: designing, the
+          preview and the exports all work without a saber. But the
+          config.h only runs on a Proffieboard (V2 or V3). KyberStation is
+          not part of the Proffieboard project; it writes code for it.
         </p>
       </>
     ),
@@ -107,17 +107,15 @@ const FAQ: FAQEntry[] = [
     answer: (
       <>
         <p>
-          The browser-based flasher (WebUSB + DFU) works fine on stock
-          boards, but vendor-customized Proffieboards (89sabers, KR
-          Sabers, Saberbay, Vader&apos;s Vault, etc.) sometimes ship
-          with non-standard Option Bytes or custom bootloaders that
-          break the WebUSB manifest phase.
+          Because nobody has confirmed it on a real saber yet. Our tests
+          use a simulated board, and it has a known problem finishing on
+          real ones.
         </p>
         <p>
-          For v1.0 we kept the WebUSB path behind a 3-checkbox
-          disclaimer (responsibility / firmware backup / recovery
-          procedure) and recommend <code>dfu-util</code> as the
-          reliable path. The{' '}
+          It asks you to confirm three things before it starts, a
+          backup among them. We recommend <code>dfu-util</code>{' '}
+          instead: that way has worked on two real sabers, an 89sabers
+          V3.9 and a V3.9-BT. The{' '}
           <a
             href={FLASH_GUIDE_URL}
             target="_blank"
@@ -126,7 +124,7 @@ const FAQ: FAQEntry[] = [
           >
             Flash Guide
           </a>{' '}
-          walks through the safe workflow start to finish.
+          shows every step.
         </p>
       </>
     ),
@@ -137,15 +135,15 @@ const FAQ: FAQEntry[] = [
     answer: (
       <>
         <p>
-          Safari on macOS works for design and codegen. Some bloom
-          effects render slightly differently than on Chromium-based
-          browsers; that&apos;s tracked as a known issue.
+          Probably, but we haven&apos;t checked. We test in Chrome and Brave.
+          Designing and exporting don&apos;t need anything special, so
+          Safari and Firefox should work too. If something looks wrong
+          there, please tell us.
         </p>
         <p>
-          On iOS — partially. The editor renders, but Apple&apos;s
-          policy disallows USB I/O on iOS browsers, so flashing won&apos;t
-          work. Mobile Safari is best used as a read-only preview
-          surface or for the Kyber Code share-link receiving end.
+          Phones and tablets get a smaller editor to design, save and
+          share blades. Copying to an SD card or installing from the
+          browser needs Chrome or Edge on a computer.
         </p>
       </>
     ),
@@ -162,10 +160,9 @@ const FAQ: FAQEntry[] = [
           project, the Proffieboard project, or any saber vendor.
         </p>
         <p>
-          ProffieOS template reference material is GPL-3.0 and ships as
-          an aggregate work under those terms. KyberStation source is
-          MIT-licensed. &ldquo;Lightsaber&rdquo; is a registered
-          trademark of Lucasfilm Ltd.
+          KyberStation source is MIT-licensed. ProffieOS is a separate
+          project under the GPL-3.0, and so is firmware you build with it.
+          &ldquo;Lightsaber&rdquo; is a registered trademark of Lucasfilm Ltd.
         </p>
       </>
     ),
@@ -177,10 +174,9 @@ const FAQ: FAQEntry[] = [
       <>
         <p>
           In your browser. KyberStation has no backend, no login, and
-          no analytics. Saved presets, profiles, and card queues
-          persist in IndexedDB. Layout and theme preferences live in{' '}
-          <code>localStorage</code>. Sound fonts you import stay on
-          your machine.
+          no analytics. Your blades, sabers and settings are kept by
+          the browser on this device, so clearing the site data deletes
+          them. Sound fonts you import stay on your machine.
         </p>
         <p>
           The only network calls the app makes are static asset loads
@@ -197,15 +193,14 @@ const FAQ: FAQEntry[] = [
     answer: (
       <>
         <p>
-          Yes — every design encodes as a <em>Kyber Code</em>: a short
-          base58 fragment that round-trips your full BladeConfig. Click
-          the share button in the editor header and the URL pattern{' '}
-          <code>?s=&lt;glyph&gt;</code> gets copied to your clipboard.
-          Recipients open it and load your exact design.
+          Yes. Every design fits in a <em>Kyber Code</em>, a piece of text
+          at the end of a link. Press Share at the top of the editor
+          and the link is on your clipboard. Whoever opens it sees your
+          exact design.
         </p>
         <p>
-          Typical glyphs are ~18&ndash;130 characters. The same payload
-          can render as a 3D Kyber Crystal in the My Crystal panel.
+          Most codes are a few hundred characters long. Nothing is
+          uploaded: the design itself is in the link.
         </p>
       </>
     ),
@@ -218,8 +213,9 @@ const FAQ: FAQEntry[] = [
         <p>
           KyberStation auto-detects the standard Proffie and CFX font
           folder layouts. Use the file picker in the AUDIO section to
-          point the app at your local font library; events get
-          recognized across 12 modern Proffie sound categories.
+          point the app at your local font library. It recognizes hums,
+          swings, clashes, blasts, lockups and the other usual sounds by
+          their file names.
         </p>
         <p>
           The SmoothSwing engine simulates V1 + V2 hum/swing crossfades
@@ -246,16 +242,14 @@ const FAQ: FAQEntry[] = [
           >
             Flash Guide
           </a>
-          , recovery is a 30-second{' '}
-          <code>dfu-util --download backup.bin</code> away. Hold BOOT
-          → tap RESET → release BOOT to enter DFU mode, then re-flash.
+          , you can put it back. The guide&apos;s recovery section has
+          the exact commands.
         </p>
         <p>
           If you didn&apos;t back up first: the recovery path depends
-          on your specific board. For most stock boards, re-flashing a
-          standard ProffieOS image will recover them. Vendor-customized
-          boards may need an ST-Link adapter and STM32CubeProgrammer.
-          The Flash Guide&apos;s recovery section covers both paths.
+          on your board. If the computer still finds it in DFU mode, you
+          can put new software on it. Ask the shop for the software or
+          the <code>config.h</code> your saber came with.
         </p>
       </>
     ),
@@ -268,8 +262,9 @@ const FAQ: FAQEntry[] = [
         <p>
           Not from a cold start: opening KyberStation needs a connection.
           Once the editor has loaded, designing, previewing and generating
-          code all happen on your device, so losing the connection
-          won&apos;t interrupt you as long as you keep the tab open.
+          code all happen on your device. If the connection drops, what is
+          already open keeps working. A part you haven&apos;t opened yet
+          may ask you to try again.
         </p>
       </>
     ),
@@ -293,9 +288,8 @@ const FAQ: FAQEntry[] = [
           dedicated templates.
         </p>
         <p>
-          For v1.0 we don&apos;t accept outside pull requests yet —
-          that policy gets revisited 30 days post-launch. Issues and
-          feedback are very welcome in the meantime.
+          Outside pull requests aren&apos;t accepted yet. Issues and
+          feedback are very welcome.
         </p>
       </>
     ),
@@ -307,9 +301,8 @@ const FAQ: FAQEntry[] = [
       <>
         <p>
           Yes. MIT-licensed source, no ads, no paywalls, no telemetry,
-          no &ldquo;pro tier.&rdquo; Use it, fork it, mod it; the only
-          ask is that you respect the GPL-3.0 boundary on the bundled
-          ProffieOS reference material.
+          no &ldquo;pro tier.&rdquo; Use it, fork it, mod it. Firmware
+          you build with ProffieOS falls under its license, the GPL-3.0.
         </p>
       </>
     ),
@@ -340,9 +333,9 @@ export default function FAQPage() {
               FAQ
             </h1>
             <p className="font-sans text-[15px] md:text-base leading-relaxed text-text-secondary max-w-2xl mx-auto">
-              Common questions about scope, hardware compatibility,
-              sharing, and recovery. Click any question to expand it;
-              each entry has a stable URL anchor for deep-linking.
+              Common questions about what this is, which sabers it works
+              with, sharing, and getting a saber back. Click a question to
+              open it.
             </p>
           </ScrollReveal>
         </div>
@@ -376,7 +369,7 @@ export default function FAQPage() {
                 {entry.answer}
                 <a
                   href={`#${entry.slug}`}
-                  className="inline-flex items-center font-mono text-[11px] tracking-widest text-text-muted hover:text-accent transition-colors mt-2"
+                  className="inline-flex min-h-6 items-center font-mono text-ui-xs tracking-widest text-text-muted hover:text-accent transition-colors mt-2"
                 >
                   # PERMALINK
                 </a>
@@ -394,7 +387,7 @@ export default function FAQPage() {
             >
               Open an issue on GitHub
             </a>{' '}
-            — or jump straight to the{' '}
+            or go straight to the{' '}
             <Link
               href="/editor"
               className="underline decoration-dotted underline-offset-2 hover:text-accent transition-colors"

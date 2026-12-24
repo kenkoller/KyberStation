@@ -8,8 +8,9 @@ import type { RGB, StyleContext } from '../types.js';
  * scrolls through columns over time, creating the full image in a
  * long-exposure photo.
  *
- * Image data is stored in config as a flat Uint8Array (R,G,B per pixel,
+ * Image data is stored in config as a flat list (R,G,B per pixel,
  * row-major order). Rows map to LED positions, columns map to scroll frames.
+ * The saber gets it as `packages/codegen/src/imageScroll.ts` writes it.
  */
 export class ImageScrollStyle extends BaseStyle {
   readonly id = 'imageScroll';
@@ -18,7 +19,7 @@ export class ImageScrollStyle extends BaseStyle {
 
   getColor(position: number, time: number, context: StyleContext): RGB {
     const { config } = context;
-    const imageData = config.imageData as Uint8Array | undefined;
+    const imageData = config.imageData;
     const imageWidth = (config.imageWidth as number) ?? 0;
     const imageHeight = (config.imageHeight as number) ?? 0;
 
@@ -33,7 +34,7 @@ export class ImageScrollStyle extends BaseStyle {
 
     // Calculate scroll offset (which column we're on)
     const totalColumns = imageWidth;
-    const elapsedColumns = (time * speed) / 1000; // time is in ms, speed in px/sec
+    const elapsedColumns = Math.floor((time * speed) / 1000); // time is in ms, speed in columns/sec
     let column: number;
 
     switch (repeatMode) {
@@ -72,14 +73,10 @@ export class ImageScrollStyle extends BaseStyle {
 
     // Sample pixel from image data (row-major, 3 bytes per pixel)
     const pixelIndex = (row * imageWidth + col) * 3;
-    if (pixelIndex + 2 >= imageData.length) {
-      return { r: 0, g: 0, b: 0 };
-    }
-
     return {
-      r: imageData[pixelIndex],
-      g: imageData[pixelIndex + 1],
-      b: imageData[pixelIndex + 2],
+      r: imageData[pixelIndex] ?? 0,
+      g: imageData[pixelIndex + 1] ?? 0,
+      b: imageData[pixelIndex + 2] ?? 0,
     };
   }
 

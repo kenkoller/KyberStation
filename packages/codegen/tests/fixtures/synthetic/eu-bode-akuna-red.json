@@ -33,6 +33,6 @@
   "retraction": "fadeout",
   "retractionMs": 340,
   "shimmer": 0.14,
-  "style": "plasma",
+  "style": "stable",
   "swingFxIntensity": 0.35
 }

@@ -15,6 +15,31 @@ StylePtr<
         1200
       >
     >,
+    AlphaL<
+      Black,
+      Mult<
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              ThresholdPulseF<
+                Saw<
+                  Int<8>
+                >,
+                Int<16384>
+              >,
+              0,
+              0,
+              57344
+            >,
+            Int<0>,
+            Int<273067>
+          >,
+          0,
+          32768
+        >,
+        Int<31130>
+      >
+    >,
     BlastL<
       Rgb<255,255,255>
     >,

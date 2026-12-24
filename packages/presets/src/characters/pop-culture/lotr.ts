@@ -28,8 +28,7 @@ export const LOTR_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'Gandalf\'s sword — "Foe-hammer" — forged in the ancient wars of Gondolin. Pale ice-blue blade that glows brighter near orcs. Stable at rest with a subtle pulse suggesting the Elvish enchantment still stirring in the steel.',
-    hiltNotes: 'Elvish design with inscribed runes along the grip; ornate cruciform pommel.',
+      'Gandalf\'s sword was made by the Elves of Gondolin and found in a troll cave. In the books it glows when orcs are near. A pale blue that slowly pulses.',
     config: {
       name: 'Glamdring',
       baseColor: { r: 180, g: 220, b: 255 },
@@ -60,8 +59,7 @@ export const LOTR_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'A hobbit-scale Elvish shortblade found in the troll-hoard and carried from Hobbiton to Mount Doom. Crisper, cooler cyan than Glamdring — the smaller kyber burns sharper. Shorter blade (72 LEDs) reflects the hobbit scale.',
-    hiltNotes: 'Small Elven-forged dagger, leaf-shaped blade, silver fittings.',
+      'The Elven dagger that Bilbo finds in a troll cave and later gives to Frodo. It glows blue when orcs are near. A light blue that slowly pulses.',
     config: {
       name: 'Sting',
       baseColor: { r: 150, g: 210, b: 255 },
@@ -92,16 +90,14 @@ export const LOTR_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'Flame of the West — Narsil reforged by the Elves of Rivendell for Isildur\'s heir. Silver-white core with warm flame-licked edges, the halo of a king\'s blade. Aurora style evokes the living light said to burn in its steel.',
-    hiltNotes:
-      'Reforged Númenórean longsword, Elvish runes along the fuller, gold-chased hilt and sun-ray pommel.',
+      'Aragorn\'s sword, the Flame of the West. The Elves of Rivendell forge it again from the pieces of Narsil. A warm white that slowly swells.',
     config: {
       name: 'Anduril',
       baseColor: { r: 240, g: 230, b: 200 },
       clashColor: { r: 255, g: 200, b: 120 },
       lockupColor: { r: 255, g: 220, b: 160 },
       blastColor: { r: 255, g: 255, b: 255 },
-      style: 'aurora',
+      style: 'rotoscope',
       ignition: 'flash-fill',
       retraction: 'standard',
       ignitionMs: 500,
@@ -125,8 +121,7 @@ export const LOTR_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The Sword That Was Broken — Narsil as it lay in Rivendell after cutting the One Ring from Sauron\'s hand, its blade shattered into fragments. Dim silver with intermittent flicker; unstable style + elevated shimmer conveys a blade whose song is nearly gone. Reduced LED count (64) represents the broken length.',
-    hiltNotes: 'Shattered remnant, handle + partial blade intact. Heirloom of Gondor.',
+      'Elendil\'s sword breaks when he falls in the fight against Sauron. Isildur cuts the One Ring from Sauron\'s hand with what is left. A dim, flickering gray.',
     config: {
       name: 'NarsilBroken',
       baseColor: { r: 180, g: 180, b: 190 },
@@ -157,8 +152,7 @@ export const LOTR_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The Goblin-cleaver, twin to Glamdring — forged in Gondolin, found in the troll-hoard, carried by the King Under the Mountain. Pale blue-green Elven blade, slightly cooler than Glamdring in its green undertone.',
-    hiltNotes: 'Elven-forged longsword, curved guard, blue leather-wrapped grip.',
+      'The Goblin-cleaver, found in the same troll cave as Glamdring and carried by Thorin Oakenshield. A pale blue-green that slowly pulses.',
     config: {
       name: 'Orcrist',
       baseColor: { r: 160, g: 230, b: 220 },
@@ -189,8 +183,7 @@ export const LOTR_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'Iron of Death — Anglachel reforged for Túrin, a sentient sword of meteoric iron that spoke before its wielder\'s suicide. Jet-black body with a crimson edge-glow, approximated via the Darksaber near-black base with red clash/lockup colors. A cursed weapon rendered honestly on WS2812B: the "black" body is {r:5,g:5,b:5} per the Hardware Fidelity principle.',
-    hiltNotes: 'Black meteoric-iron longsword, Eöl-forged. Edge catches what little light finds it.',
+      'The black sword of Túrin, forged from the iron of a fallen star. Before his death it speaks to him. Nearly black, with light at the hilt and the tip and red clashes.',
     config: {
       name: 'Gurthang',
       baseColor: { r: 5, g: 5, b: 5 },
@@ -221,9 +214,7 @@ export const LOTR_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The cursed dagger of the Nazgûl — its fragments work inward through the flesh toward the heart, drawing the wounded into the wraith-world. Sickly purple-green with aggressive unstable flicker and high shimmer. The broken-tip behavior is only suggested; full fragment-snapping is a post-launch engine feature.',
-    hiltNotes:
-      'Ringwraith dagger, jagged black blade, runes that weep pale fume. Breaks off in the wound.',
+      'The cursed knife that wounds Frodo on Weathertop. A splinter of it stays in the wound and moves toward his heart. A flickering purple with sickly green clashes.',
     config: {
       name: 'MorgulBlade',
       baseColor: { r: 120, g: 50, b: 180 },
@@ -254,9 +245,7 @@ export const LOTR_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The ancestral sword of the Kings of Rohan, drawn from its sheath when Théoden was freed from Saruman\'s spell. Warm Rohan gold-yellow, the color of sun on thatch and harvest stubble. Stable — a king\'s blade, not a storm\'s.',
-    hiltNotes:
-      'Rohirric longsword, knot-worked horsehead pommel, green-and-gold scabbard with bound runes.',
+      'The sword of King Théoden of Rohan, which he takes up again when he is free of Saruman\'s spell. The warm gold is our own pick.',
     config: {
       name: 'Herugrim',
       baseColor: { r: 255, g: 210, b: 100 },
@@ -287,9 +276,7 @@ export const LOTR_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'The Red Ring — one of the Three, given to Gandalf by Círdan at the Grey Havens. It inspires resistance against tyranny and weariness. Ember-red with a warm, slow pulse suggesting banked coals that never quite go cold.',
-    hiltNotes:
-      'Ring of power, gold band set with a red ruby. Worn rather than wielded — here interpreted as a blade carrying the ring\'s heart-fire.',
+      'One of the three rings of the Elves, set with a red stone. Gandalf wears it to give others courage. A red-orange that burns like a fire.',
     config: {
       name: 'Narya',
       baseColor: { r: 255, g: 80, b: 30 },
@@ -320,9 +307,7 @@ export const LOTR_PRESETS: Preset[] = [
     screenAccurate: false,
     author: 'KyberStation',
     description:
-      'Ash nazg durbatulûk — "One Ring to rule them all." The Black Speech inscription burns out in fire-runes when the Ring is cast into flame. Dark body with an inner crimson fire-glow, unstable rhythm representing the Ring\'s malice. Gradient base→fire approximates the inscription reveal.',
-    hiltNotes:
-      'A gold ring with no gem. Its fire is invisible in hand; heat renders the Elvish-script curse visible.',
+      'Sauron\'s ring looks plain until fire makes the writing on it glow. The blade is dark at the hilt and turns to fiery orange at the tip.',
     config: {
       name: 'OneRing',
       baseColor: { r: 20, g: 8, b: 5 },

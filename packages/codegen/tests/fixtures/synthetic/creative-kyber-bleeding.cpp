@@ -2,7 +2,7 @@ StylePtr<
   Layers<
     Gradient<
       Rgb<30,80,220>,
-      Rgb<120,150,234>
+      Rgb<200,10,10>
     >,
     AlphaL<
       Black,

@@ -1,13 +1,18 @@
 'use client';
 import { useMemo, useCallback, useState, useRef } from 'react';
 import { editorShareUrl } from '@/lib/basePath';
-import { buildChassisConfigFile, configPreset } from '@/lib/chassisConfig';
+import { buildChassisConfigFile, configPreset, propOptions, saberChoices } from '@/lib/chassisConfig';
+import { DEFAULT_VOLUME } from '@/lib/saberVolume';
+import { propChoice, resolveProp } from '@/lib/propFiles';
+import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
 import { DEFAULT_TAP_THRESHOLD } from '@/lib/tapSensitivity';
+import { SaberVolume } from './output/SaberVolume';
 import { TapSensitivity } from './output/TapSensitivity';
+import { useQueuedDesigns } from '@/hooks/useQueuedDesigns';
+import { resolveExportFont } from '@/lib/fontNames';
 import { playUISound } from '@/lib/uiSounds';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
-import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import {
   generateStyleCode,
@@ -37,10 +42,13 @@ import {
   detectConfigShape,
   extractFirstStylePtr,
   extractPresets,
+  styleOnly,
   type ConfigShape,
 } from '@/lib/import/configShapeDetect';
+import { honestConfidence } from '@/lib/import/importCoverage';
 import { savedDesignFor } from '@/lib/import/savedDesign';
 import { useUserPresetStore } from '@/stores/userPresetStore';
+import { ignitionName, retractionName, styleName } from '@/lib/designNames';
 
 /**
  * Map a `ReconstructedConfig` (output of `reconstructConfig`) into a full
@@ -56,7 +64,7 @@ import { useUserPresetStore } from '@/stores/userPresetStore';
  * detects these and re-emits `rawCode` verbatim instead of regenerating
  * from BladeConfig — the only way a Fett263 OS7 import can survive the
  * round-trip without losing templates KyberStation's reconstructor
- * doesn't recognize. The "Convert to Native" button in the OUTPUT
+ * doesn't recognize. The "Use the controls" button in the OUTPUT
  * panel's import banner strips these fields when the user is ready to
  * trade fidelity for full editability.
  */
@@ -82,6 +90,10 @@ export function applyReconstructedConfig(
     retraction: cppResult.retraction ?? 'standard',
     ignitionMs: cppResult.ignitionMs ?? 300,
     retractionMs: cppResult.retractionMs ?? 800,
+    ignitionEasing: cppResult.ignitionEasing,
+    retractionEasing: cppResult.retractionEasing,
+    ignitionCurve: cppResult.ignitionCurve,
+    retractionCurve: cppResult.retractionCurve,
     // Spatial effects (Edit Mode).
     lockupPosition: cppResult.lockupPosition,
     lockupRadius: cppResult.lockupRadius,
@@ -97,7 +109,7 @@ export function applyReconstructedConfig(
     preonEnabled: cppResult.preonEnabled,
     preonColor: cppResult.preonColor,
     preonMs: cppResult.preonMs,
-    shimmer: 0,
+    shimmer: cppResult.shimmer ?? 0,
     ledCount: ledCount || 144,
     // Sprint 5C plumbing (2026-05-03): surface alternate-phase colors +
     // detected effect ids on the BladeConfig so ImportStatusBanner can
@@ -239,11 +251,16 @@ const BOARDS_WITH_CODEGEN = new Set([
  */
 const ENGINE_ONLY_STYLE_IDS = new Set<string>(ENGINE_ONLY_STYLE_IDS_LIST);
 
+const NO_PRESETS: ReturnType<typeof useQueuedDesigns> = [];
+
 export function CodeOutput() {
   const config = useBladeStore((s) => s.config);
   const loadPreset = useBladeStore((s) => s.loadPreset);
   const savePreset = useUserPresetStore((s) => s.savePreset);
-  const presetListEntries = usePresetListStore((s) => s.entries);
+  const queue = useQueuedDesigns();
+  /** Show only the open design, although there are presets for a whole file. */
+  const [onlyOpen, setOnlyOpen] = useState(false);
+  const presetListEntries = onlyOpen ? NO_PRESETS : queue;
   const activeProfile = useSaberProfileStore((s) => s.getActiveProfile());
   const profileBoard = activeProfile?.boardType ?? 'Proffie V3';
   const proffieBoardType = PROFFIE_BOARD_MAP[profileBoard] ?? 'proffieboard_v3';
@@ -260,7 +277,6 @@ export function CodeOutput() {
   const editMode = useUIStore((s) => s.editMode);
   const setEditMode = useUIStore((s) => s.setEditMode);
   const setRecentImportBatch = useUIStore((s) => s.setRecentImportBatch);
-  const [volume, setVolume] = useState(1500);
   const [showCppImport, setShowCppImport] = useState(false);
   const [cppInput, setCppInput] = useState('');
   const [cppResult, setCppResult] = useState<ReconstructedConfig | null>(null);
@@ -272,9 +288,6 @@ export function CodeOutput() {
 
   const isMultiPreset = presetListEntries.length > 0;
 
-  // Merge gesture defines from config with base Fett263 defines
-  const gestureDefines = (config.gestureDefines as string[] | undefined) ?? [];
-
   const hardwareProfileId = activeProfile?.hardwareProfileId;
   const customPasteConfig = activeProfile?.customPasteConfig;
   const tapThresholdG = activeProfile?.tapThresholdG;
@@ -283,12 +296,12 @@ export function CodeOutput() {
     try {
       if (presetListEntries.length > 0) {
         // Generate full config.h with all presets from the list
-        const presets = presetListEntries.map(({ config: design, fontName, presetName }) =>
-          configPreset(design, { fontName, presetName }, editMode),
+        const presets = presetListEntries.map(({ config: design, fontName, presetName }, i) =>
+          configPreset(design, { fontName: resolveExportFont(fontName, i).configName, presetName }, editMode),
         );
 
         const chassisConfig = buildChassisConfigFile(
-          { hardwareProfileId, customPasteConfig, editMode, gestureDefines, tapThresholdG },
+          { ...saberChoices(activeProfile), editMode, ...propChoice(config) },
           presets,
         );
         if (chassisConfig !== null) return chassisConfig;
@@ -297,23 +310,17 @@ export function CodeOutput() {
         // pre-v0.17 hardcoded defaults so users who haven't yet picked
         // a chassis still see a config in the panel (export-time guard
         // in `handleDownload` blocks actual download until they pick).
-        const baseDefines = [
-          'MOTION_TIMEOUT 60 * 15 * 1000',
-        ];
-        if (editMode) {
-          baseDefines.push('FETT263_EDIT_MODE_MENU');
-        }
-        const allDefines = [...baseDefines, ...gestureDefines];
+        const prop = propOptions({ ...propChoice(config), screen: activeProfile?.hasScreen }, undefined, editMode);
 
         return buildConfigFile({
           boardType: proffieBoardType,
           numBlades: 1,
           numButtons: 2,
-          volume,
+          volume: activeProfile?.volume ?? DEFAULT_VOLUME,
           clashThresholdG: tapThresholdG ?? DEFAULT_TAP_THRESHOLD,
           maxClashStrength: 200,
-          propFile: (config.propFile as string | undefined) ?? 'saber_fett263_buttons.h',
-          fett263Defines: allDefines,
+          ...prop,
+          fett263Defines: ['MOTION_TIMEOUT 60 * 15 * 1000', ...(prop.fett263Defines ?? [])],
           presets,
           bladeConfig: [
             {
@@ -330,9 +337,17 @@ export function CodeOutput() {
       const design = designComment(config, styleCode);
       return design ? `${styleCode}\n\n${design}\n` : styleCode;
     } catch {
-      return '// Error generating code — check your configuration';
+      return '// This design could not be turned into code. Undo your last change.';
     }
-  }, [config, presetListEntries, editMode, gestureDefines, volume, proffieBoardType, hardwareProfileId, customPasteConfig, tapThresholdG]);
+  }, [config, presetListEntries, editMode, proffieBoardType, activeProfile, tapThresholdG]);
+
+  const exportedProp = useMemo(
+    () => resolveProp(propChoice(config), hardwareProfileId ? hardwareProfileById(hardwareProfileId) : undefined),
+    [config, hardwareProfileId],
+  );
+  const hasEditMode = hardwareProfileId === CUSTOM_PASTE_PROFILE_ID || exportedProp.prop?.id === 'fett263';
+  const ownDefines =
+    hardwareProfileId === CUSTOM_PASTE_PROFILE_ID ? [] : exportedProp.defines.filter((d) => !exportedProp.setup.includes(d));
 
   const lines = useMemo(() => code.split('\n'), [code]);
 
@@ -501,10 +516,19 @@ export function CodeOutput() {
       {/* Helper text for non-technical users */}
       <div className="mb-3 px-3 py-2.5 bg-bg-surface rounded-lg border border-border-subtle">
         <p className="text-ui-xs text-text-secondary leading-relaxed">
-          This is the generated configuration code for your {isProffie ? 'Proffieboard' : profileBoard}.
-          <span className="text-text-muted"> You don&apos;t need to understand C++ &mdash; KyberStation
-          writes this automatically from your design choices. Use the Card Writer panel to export
-          everything to your SD card, or download the .h file below if you prefer manual setup.</span>
+          {isMultiPreset ? (
+            <>
+              This is <span className="font-mono">config.h</span>, the settings file a Proffie saber&apos;s software
+              is built from: your presets, how the saber is wired and how it reacts. KyberStation writes it for
+              you. It changes nothing on the saber until you build the software with it.
+            </>
+          ) : (
+            <>
+              This is the code for one blade, to paste into a <span className="font-mono">config.h</span> you
+              already have. That is the settings file a Proffie saber&apos;s software is built from. For a complete
+              file, use “Put it on my saber”.
+            </>
+          )}
         </p>
       </div>
 
@@ -514,8 +538,8 @@ export function CodeOutput() {
 
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
-          {isMultiPreset ? `Full Config (${presetListEntries.length} presets)` : `Generated ${isProffie ? 'ProffieOS' : profileBoard} Code`}
-          <HelpTooltip text="AST-validated ProffieOS C++ code generated from your current configuration. Copy and paste into your config.h presets[] array, or download as a .h file. Multi-preset mode generates a complete config.h ready to flash." proffie="StylePtr<Layers<...>>" />
+          {isMultiPreset ? `Full file (${presetListEntries.length} presets)` : `Generated ${isProffie ? 'ProffieOS' : profileBoard} Code`}
+          <HelpTooltip about="the code" text="ProffieOS code made from your design. With presets on your saber's list, this is a complete config.h. Without, it is one style to paste into the presets[] part of your own config.h." proffie="StylePtr<Layers<...>>" />
         </h3>
         <div className="flex gap-2">
           <button
@@ -524,7 +548,7 @@ export function CodeOutput() {
             className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border
               bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
           >
-            Download .h
+            {isMultiPreset ? 'Download config.h' : 'Download this style'}
           </button>
           <button
             onClick={handleCopy}
@@ -549,6 +573,29 @@ export function CodeOutput() {
         </div>
       </div>
 
+      {queue.length > 0 && (
+        <div className="flex gap-1 mb-2" role="group" aria-label="What to show">
+          {[
+            { label: 'Whole config.h', only: false },
+            { label: 'Only the open design', only: true },
+          ].map(({ label, only }) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={onlyOpen === only}
+              onClick={() => setOnlyOpen(only)}
+              className={`min-h-[24px] px-2 py-1 rounded text-ui-xs border ${
+                onlyOpen === only
+                  ? 'bg-accent-dim border-accent-border text-accent'
+                  : 'bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="bg-black/40 rounded-panel border border-border-subtle overflow-hidden">
         <pre className="p-4 text-ui-base font-mono leading-[1.7] overflow-x-auto whitespace-pre max-h-[400px] overflow-y-auto">
           {lines.map((line, i) => (
@@ -564,37 +611,18 @@ export function CodeOutput() {
 
       <p className="text-ui-xs text-text-muted mt-2">
         {!hasCodegen ? (
-          `${profileBoard} does not support custom code generation. KyberStation can preview styles, and produces flashable code for Proffie boards. CFX, Golden Harvest, and Xenopixel get a design-reference export only — see ZIP README for usage.`
+          `KyberStation can't make files for ${profileBoard} yet. You can still design, save and share.`
         ) : isMultiPreset ? (
-          `Complete config for ${profileBoard} with ${presetListEntries.length} preset(s) in order.${isProffie ? ' Ready to flash with ProffieOS 7.x.' : ' Design-reference only — not flashable firmware. See ZIP README for usage.'}`
+          `Complete config for ${profileBoard} with ${presetListEntries.length === 1 ? '1 preset' : `${presetListEntries.length} presets, in order`}.${isProffie ? ' Build it with ProffieOS 7.x.' : ' This code is for Proffieboards; your saber cannot read it.'}`
         ) : (
-          `Generated for ${profileBoard}.${isProffie ? ' Paste into your config.h presets[] array. AST-validated with balanced angle brackets.' : ' Design reference, not flashable firmware. ZIP export includes a README explaining how to apply these values to your board.'}`
+          `Generated for ${profileBoard}.${isProffie ? ' Paste it into the presets[] part of your config.h.' : ' This code is for Proffieboards; your saber cannot read it.'}`
         )}
       </p>
 
       {/* Volume Control — only relevant when generating a full config */}
       {isMultiPreset && (
         <div className="mt-4 pt-4 border-t border-border-subtle">
-          <div className="flex items-center gap-3">
-            <label htmlFor="volume-slider" className="text-ui-sm font-medium text-text-secondary shrink-0 flex items-center gap-1">
-              Volume
-              <HelpTooltip text="Master volume written into config.h. ProffieOS range is 0–3000. Default 1500 is safe for most speakers; lower if your speaker distorts, raise only if you've confirmed your speaker can handle it." proffie="VOLUME" />
-            </label>
-            <input
-              id="volume-slider"
-              type="range"
-              min={500}
-              max={3000}
-              step={50}
-              value={volume}
-              onChange={(e) => setVolume(Number(e.target.value))}
-              className="flex-1"
-            />
-            <span className="text-ui-sm font-mono text-text-muted w-12 text-right tabular-nums">{volume}</span>
-          </div>
-          <p className="text-ui-xs text-text-muted mt-1">
-            Outputs <code className="font-mono">#define VOLUME {volume}</code> in CONFIG_TOP. Range 500–3000.
-          </p>
+          <SaberVolume id="volume-code" />
           <div className="mt-4">
             <TapSensitivity id="tap-force-code" />
           </div>
@@ -612,26 +640,26 @@ export function CodeOutput() {
                 onChange={(e) => setEditMode(e.target.checked)}
                 className="w-3 h-3 rounded border-border-subtle accent-accent"
               />
-              <span className="text-ui-sm font-medium text-text-secondary flex items-center gap-1">
-                Fett263 Edit Mode
-                <HelpTooltip text="Wraps color values in RgbArg<>/IntArg<> so you can change colors directly on the saber without re-uploading config. Requires Fett263 prop file. See also: Gesture Control Panel for button mapping." proffie="FETT263_EDIT_MODE_MENU" />
-              </span>
+              <span className="text-ui-sm font-medium text-text-secondary">Fett263 Edit Mode</span>
             </label>
+            <HelpTooltip about="Fett263 Edit Mode" text="Lets you change colors on the saber itself with its buttons, without building the software again. Needs the Fett263 button controls." proffie="FETT263_EDIT_MODE_MENU" />
           </div>
           {editMode && (
             <span className="text-ui-xs text-accent">
-              RgbArg / IntArg wrappers active
+              On
             </span>
           )}
         </div>
         <p className="text-ui-xs text-text-muted mt-1">
-          {editMode
-            ? 'Colors wrapped in RgbArg<> for on-saber editing without re-uploading config. Requires Fett263 prop file.'
-            : 'Enable to wrap colors in RgbArg<>/IntArg<> for on-saber color editing with Fett263 Edit Mode.'}
+          {editMode && !hasEditMode
+            ? 'Your prop file has no Edit Mode. Choose Fett263 in Buttons & Gestures to use this.'
+            : editMode
+            ? 'You can change colors on the saber itself. Needs the Fett263 button controls.'
+            : 'Turn on to change colors on the saber itself, using its buttons.'}
         </p>
-        {gestureDefines.length > 0 && (
+        {ownDefines.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1">
-            {gestureDefines.map((d) => (
+            {ownDefines.map((d) => (
               <span
                 key={d}
                 className="text-ui-xs font-mono text-accent bg-accent-dim px-1.5 py-0.5 rounded"
@@ -646,8 +674,8 @@ export function CodeOutput() {
       {/* Import / Export / Share */}
       <div className="mt-4 pt-4 border-t border-border-subtle">
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3 flex items-center gap-1">
-          Import / Export / Share
-          <HelpTooltip text="Export your config as a .kyberstation.json file for backup, share via URL (Kyber Code), or generate a QR code. Import loads a previously exported config or one shared by another user." />
+          Save, open and share
+          <HelpTooltip about="Save, open and share" text="A file is a backup of this design, or something to send. A share link or QR code holds the whole design too: whoever opens it gets a copy to change. Nothing is uploaded." />
         </h3>
         <div className="flex flex-wrap gap-2">
           <button
@@ -655,14 +683,14 @@ export function CodeOutput() {
             className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border
               bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
           >
-            Export Config
+            Save as file
           </button>
           <button
             onClick={() => fileInputRef.current?.click()}
             className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border
               bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
           >
-            Import Config
+            Open a file
           </button>
           <button
             onClick={handleShareLink}
@@ -681,14 +709,14 @@ export function CodeOutput() {
                 : undefined
             }
           >
-            {shareCopied ? 'Link Copied!' : 'Share Link'}
+            {shareCopied ? 'Link copied' : 'Copy share link'}
           </button>
           <button
             onClick={handleShowQR}
             className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border
               bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
           >
-            QR Code
+            QR code
           </button>
         </div>
         <input
@@ -719,12 +747,12 @@ export function CodeOutput() {
             <div className="flex items-start gap-3">
               <img
                 src={qrDataUrl}
-                alt="QR Code for blade preset"
+                alt="QR code of this design"
                 className="w-32 h-32 rounded"
               />
               <div className="flex-1 min-w-0">
                 <p className="text-ui-base text-text-secondary mb-2">
-                  Scan to load this preset on another device
+                  Scan this with your phone to open the design there
                 </p>
                 <div className="flex gap-2">
                   <button
@@ -747,24 +775,20 @@ export function CodeOutput() {
           </div>
         )}
 
-        <p className="text-ui-xs text-text-muted mt-2">
-          Export saves your config as a .kyberstation.json file. Share Link copies a URL that
-          anyone can open to load your exact configuration. QR Code generates a scannable image.
-        </p>
       </div>
 
       {/* C++ Style Import */}
       <div className="mt-4 pt-4 border-t border-border-subtle">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
-            Import C++ Style
-            <HelpTooltip text="Paste existing ProffieOS C++ style code to reverse-engineer it into KyberStation. The parser extracts colors, style type, ignition, and retraction settings. Confidence score indicates how complete the reconstruction is." proffie="StylePtr<...>" />
+            Import ProffieOS code
+            <HelpTooltip about="Import ProffieOS code" text="Paste a ProffieOS style you already have, from your own config.h or from a library. KyberStation reads its colors, style and ignition, and says how much of it it understood. Code it cannot read still plays, just as written." proffie="StylePtr<...>" />
           </h3>
           <button
             onClick={() => setShowCppImport(!showCppImport)}
             className="touch-target px-2 py-1 rounded text-ui-sm font-medium border border-border-subtle text-text-muted hover:text-text-primary transition-colors"
           >
-            {showCppImport ? 'Close' : 'Paste C++'}
+            {showCppImport ? 'Close' : 'Paste code'}
           </button>
         </div>
 
@@ -781,8 +805,8 @@ export function CodeOutput() {
                 setCppResult(null);
                 setCppDesign(null);
               }}
-              placeholder="Paste ProffieOS C++ style code here, e.g. StylePtr<Layers<AudioFlicker<Rgb<0,0,255>,...>>>() — or paste your entire config.h file"
-              aria-label="ProffieOS C++ style code input"
+              placeholder="Paste a style here, such as StylePtr<Layers<AudioFlicker<Rgb<0,0,255>,...>>>(), or your whole config.h"
+              aria-label="ProffieOS code to read"
               className="w-full h-24 bg-black/40 rounded border border-border-subtle p-2 text-ui-base font-mono text-text-secondary placeholder:text-text-muted resize-y"
             />
             <div className="flex gap-2">
@@ -809,14 +833,15 @@ export function CodeOutput() {
                     result.warnings?.map((w) => w.message) ?? [],
                   );
                   if (result.ast) {
-                    setCppResult(reconstructConfig(result.ast));
+                    const found = reconstructConfig(result.ast);
+                    setCppResult(honestConfidence(found, codeForParser, applyReconstructedConfig(found, config.ledCount)));
                   } else {
                     setCppResult(null);
                   }
                 }}
                 className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium border bg-accent-dim border-accent-border text-accent hover:bg-accent/20 transition-colors"
               >
-                Parse
+                Read the code
               </button>
               {cppResult && (
                 <button
@@ -847,7 +872,7 @@ export function CodeOutput() {
                         const presetName =
                           preset.displayLabel ?? preset.fontName ?? `Imported preset ${idx + 1}`;
                         const sourceLabel = preset.fontName
-                          ? `Pasted ProffieOS C++ — ${preset.fontName}`
+                          ? `Pasted ProffieOS C++: ${preset.fontName}`
                           : 'Pasted ProffieOS C++';
                         const presetConfig = savedDesignFor(designs, preset.styleBlock) ?? applyReconstructedConfig(
                           reconstructed,
@@ -885,7 +910,7 @@ export function CodeOutput() {
                             cppResult,
                             config.ledCount || 144,
                             designs.code,
-                            'Pasted ProffieOS C++ — full config',
+                            'Pasted ProffieOS C++: full config',
                           ),
                         );
                       }
@@ -897,7 +922,7 @@ export function CodeOutput() {
                         cppDesign ?? applyReconstructedConfig(
                           cppResult,
                           config.ledCount || 144,
-                          designs.code,
+                          styleOnly(designs.code),
                           'Pasted ProffieOS C++',
                         ),
                       );
@@ -961,9 +986,10 @@ export function CodeOutput() {
                     </>
                   ) : (
                     <>
-                      The full file (including <code>#ifdef</code>{' '}
-                      blocks and <code>#define</code> directives) is
-                      preserved verbatim on export.
+                      Its blade style is kept exactly as it is. The rest of
+                      the file isn&apos;t: to keep your own hardware
+                      settings, paste the file under <strong>Export</strong>,
+                      where you choose your saber.
                     </>
                   )}
                 </div>
@@ -1054,7 +1080,7 @@ export function CodeOutput() {
             {cppResult && !cppDesign && (
               <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-ui-sm text-text-secondary font-medium">Parse Result</span>
+                  <span className="text-ui-sm text-text-secondary font-medium">What we found</span>
                   {(() => {
                     const statusVar =
                       cppResult.confidence >= 0.7
@@ -1075,13 +1101,19 @@ export function CodeOutput() {
                           : cppResult.confidence >= 0.4
                             ? 'Medium'
                             : 'Low'}
-                        : {Math.round(cppResult.confidence * 100)}% confidence
+                        : {Math.round(cppResult.confidence * 100)}% recognized
                       </span>
                     );
                   })()}
                 </div>
+                {cppResult.confidence < 0.7 && (
+                  <p className="text-ui-sm text-text-secondary">
+                    We don&rsquo;t know this style well, so the name below is only the closest match. Your code is kept
+                    and exported as it is.
+                  </p>
+                )}
                 <div className="text-ui-sm text-text-muted space-y-0.5">
-                  <div>Style: <span className="text-text-secondary">{cppResult.style}</span></div>
+                  <div>Style: <span className="text-text-secondary">{cppResult.style && styleName(cppResult.style)}</span></div>
                   {cppResult.baseColor && (
                     <div className="flex items-center gap-1">
                       Base:
@@ -1094,8 +1126,8 @@ export function CodeOutput() {
                       </span>
                     </div>
                   )}
-                  <div>Ignition: <span className="text-text-secondary">{cppResult.ignition} ({cppResult.ignitionMs}ms)</span></div>
-                  <div>Retraction: <span className="text-text-secondary">{cppResult.retraction} ({cppResult.retractionMs}ms)</span></div>
+                  <div>Ignition: <span className="text-text-secondary">{cppResult.ignition && ignitionName(cppResult.ignition)}, {cppResult.ignitionMs} ms</span></div>
+                  <div>Retraction: <span className="text-text-secondary">{cppResult.retraction && retractionName(cppResult.retraction)}, {cppResult.retractionMs} ms</span></div>
                 </div>
                 {cppResult.warnings.length > 0 && (
                   <div

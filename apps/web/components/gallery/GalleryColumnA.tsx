@@ -24,7 +24,7 @@ import type { Preset } from '@kyberstation/presets';
 import { ALL_PRESETS } from '@kyberstation/presets';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
 import { useUserPresetStore, type UserPreset } from '@/stores/userPresetStore';
-import { useBladeStore } from '@/stores/bladeStore';
+import { openSavedPreset } from '@/stores/openPresetStore';
 import { toast } from '@/lib/toastManager';
 import {
   type GalleryFilters,
@@ -34,7 +34,13 @@ import {
   type StyleFilter,
   type ContinuityFilter,
   presetContinuity,
+  COLOR_OPTIONS,
+  ERA_OPTIONS,
+  FACTION_OPTIONS,
+  SOURCE_OPTIONS,
+  STYLE_OPTIONS,
 } from './galleryAB.types';
+import { OptionList } from '@/components/shared/OptionList';
 
 export interface GalleryColumnAProps {
   filters: GalleryFilters;
@@ -59,7 +65,6 @@ export function GalleryColumnA({
   const isLoadingPresets = useUserPresetStore((s) => s.isLoading);
   const hydratePresets = useUserPresetStore((s) => s.hydrate);
   const deletePreset = useUserPresetStore((s) => s.deletePreset);
-  const loadPreset = useBladeStore((s) => s.loadPreset);
 
   // Hydrate user presets from IndexedDB on mount
   useEffect(() => {
@@ -68,10 +73,10 @@ export function GalleryColumnA({
 
   const handleLoadUserPreset = useCallback(
     (preset: UserPreset) => {
-      loadPreset(preset.config);
+      openSavedPreset(preset);
       toast.success(`Loaded "${preset.name}"`);
     },
-    [loadPreset],
+    [],
   );
 
   const handleDeleteUserPreset = useCallback(
@@ -130,78 +135,42 @@ export function GalleryColumnA({
           value={filters.search}
           onChange={(e) => update('search', e.target.value)}
           placeholder={`Search ${ALL_PRESETS.length} presets…`}
-          className="w-full bg-bg-surface border border-border-subtle rounded px-2 py-1 text-ui-xs font-mono placeholder:text-text-muted/60 focus:border-accent-border outline-none"
+          className="w-full bg-bg-surface border border-border-subtle rounded px-2 py-1 text-ui-xs font-mono placeholder:text-text-muted focus:border-accent-border outline-none"
           aria-label="Search presets"
         />
 
         <FilterRow<EraFilter>
           label="Era"
           value={filters.era}
-          options={[
-            { id: 'all', label: 'All' },
-            { id: 'prequel', label: 'PT' },
-            { id: 'original-trilogy', label: 'OT' },
-            { id: 'sequel', label: 'ST' },
-            { id: 'animated', label: 'Anim' },
-            { id: 'expanded-universe', label: 'EU' },
-          ]}
+          options={ERA_OPTIONS}
           onChange={(v) => update('era', v)}
         />
 
         <FilterRow<FactionFilter>
           label="Side"
           value={filters.faction}
-          options={[
-            { id: 'all', label: 'All' },
-            { id: 'jedi', label: 'Jedi' },
-            { id: 'sith', label: 'Sith' },
-            { id: 'neutral', label: 'Grey' },
-            { id: 'other', label: 'Other' },
-          ]}
+          options={FACTION_OPTIONS}
           onChange={(v) => update('faction', v)}
         />
 
         <FilterRow<ColorFilter>
           label="Color"
           value={filters.colorFamily}
-          options={[
-            { id: 'all', label: 'All' },
-            { id: 'blue', label: 'Blue' },
-            { id: 'green', label: 'Green' },
-            { id: 'red', label: 'Red' },
-            { id: 'purple', label: 'Purple' },
-            { id: 'yellow', label: 'Yellow' },
-            { id: 'white', label: 'White' },
-          ]}
+          options={COLOR_OPTIONS}
           onChange={(v) => update('colorFamily', v)}
         />
 
         <FilterRow<StyleFilter>
           label="Style"
           value={filters.styleFamily}
-          options={[
-            { id: 'all', label: 'All' },
-            { id: 'steady', label: 'Steady' },
-            { id: 'animated', label: 'Anim' },
-            { id: 'particle', label: 'Particle' },
-            { id: 'color', label: 'Color' },
-            { id: 'kinetic', label: 'Kinetic' },
-          ]}
+          options={STYLE_OPTIONS}
           onChange={(v) => update('styleFamily', v)}
         />
 
         <FilterRow<ContinuityFilter>
           label="Source"
           value={filters.continuity}
-          options={[
-            { id: 'all', label: 'All' },
-            { id: 'canon', label: 'Canon' },
-            { id: 'legends', label: 'Legends' },
-            { id: 'creative', label: 'Creative' },
-            { id: 'pop-culture', label: 'Pop' },
-            { id: 'mythology', label: 'Myth' },
-            { id: 'showcase', label: '✦ Showcase' },
-          ]}
+          options={SOURCE_OPTIONS}
           onChange={(v) => update('continuity', v)}
         />
 
@@ -209,7 +178,7 @@ export function GalleryColumnA({
             + showcase entries, leaving canon + legends + creative variants. */}
         <label
           className="flex items-center gap-2 px-1 py-0.5 cursor-pointer text-ui-xs font-mono uppercase tracking-[0.08em] text-text-muted hover:text-text-primary select-none"
-          title="Hide all non-Star-Wars entries (pop-culture tributes, real-world mythology, KyberStation showcase tech demos)"
+          title="Hide designs from other films, games and myths, and our own"
         >
           <input
             type="checkbox"
@@ -244,8 +213,8 @@ export function GalleryColumnA({
               ].join(' ')}
               title={
                 filters.shuffleSeed !== null
-                  ? 'Re-shuffle (click again for a new order)'
-                  : 'Shuffle preset order'
+                  ? 'Another random order'
+                  : 'Random order'
               }
               aria-pressed={filters.shuffleSeed !== null}
             >
@@ -257,7 +226,7 @@ export function GalleryColumnA({
                 type="button"
                 onClick={() => update('shuffleSeed', null)}
                 className="px-2 py-0.5 rounded text-ui-xs font-mono uppercase text-text-muted hover:text-text-primary border border-border-subtle hover:border-border-light transition-colors"
-                title="Restore default order"
+                title="Back to the usual order"
               >
                 Reset
               </button>
@@ -274,10 +243,10 @@ export function GalleryColumnA({
           data-testid="my-presets-section"
         >
           <div className="px-3 py-2 flex items-center justify-between bg-bg-deep/30">
-            <span className="font-mono uppercase text-[10px] text-text-muted tracking-[0.10em]">
+            <span className="font-mono uppercase text-ui-xs text-text-muted tracking-[0.10em]">
               My Presets
             </span>
-            <span className="text-[10px] font-mono text-text-muted tabular-nums">
+            <span className="text-ui-xs font-mono text-text-muted tabular-nums">
               {isLoadingPresets ? '...' : userPresets.length}
             </span>
           </div>
@@ -288,7 +257,7 @@ export function GalleryColumnA({
           ) : userPresets.length === 0 ? (
             <div className="px-3 py-4 text-center" data-testid="my-presets-empty">
               <span className="text-ui-xs text-text-muted leading-relaxed">
-                No saved presets yet. Use the Save button in the action bar to save your current design.
+                No saved presets yet. In the editor, press Save above the blade to keep a design here.
               </span>
             </div>
           ) : (
@@ -315,12 +284,11 @@ export function GalleryColumnA({
               No presets match
             </span>
             <span className="text-ui-xs text-text-muted leading-relaxed max-w-[240px]">
-              Try clearing a filter or adjusting your search query.
+              Take away a filter or try another word.
             </span>
           </div>
         ) : (
-          <ul
-            role="listbox"
+          <OptionList
             aria-label="Preset library"
             aria-activedescendant={
               selectedId ? `gallery-row-${selectedId}` : undefined
@@ -335,7 +303,7 @@ export function GalleryColumnA({
                 onSelect={() => onSelect(preset.id)}
               />
             ))}
-          </ul>
+          </OptionList>
         )}
       </div>
     </div>
@@ -369,7 +337,7 @@ function FilterRow<T extends string>({
       {/* w-14 (56px) gives 5–6 char labels ("COLOR" / "STYLE" / "SOURCE") room
           to breathe — w-10 (40px) was too tight for the 0.10em letter-spacing
           and label text bled into the first toggle pill (Bug fix 2026-04-30). */}
-      <span className="font-mono uppercase text-[9px] text-text-muted tracking-[0.10em] w-14 shrink-0">
+      <span className="font-mono uppercase text-ui-xs text-text-muted tracking-[0.10em] w-14 shrink-0">
         {label}
       </span>
       {options.map((opt) => {
@@ -381,7 +349,7 @@ function FilterRow<T extends string>({
             onClick={() => onChange(opt.id)}
             aria-pressed={active}
             className={[
-              'px-1.5 py-0.5 rounded text-[10px] font-mono uppercase tracking-[0.06em]',
+              'px-1.5 min-h-6 rounded text-ui-xs',
               'border transition-colors',
               active
                 ? 'border-accent-border text-accent bg-accent-dim/30'
@@ -446,7 +414,7 @@ function PresetRow({
           {preset.name}
         </div>
         <div
-          className="text-[10px] text-text-muted truncate"
+          className="text-ui-xs text-text-muted truncate"
           title={preset.character}
         >
           {preset.character}
@@ -520,7 +488,7 @@ function UserPresetRow({
         aria-label={`Delete "${preset.name}"`}
         data-testid={`delete-user-preset-${preset.id}`}
       >
-        <span aria-hidden="true" className="text-[10px]">
+        <span aria-hidden="true" className="text-ui-xs">
           x
         </span>
       </button>

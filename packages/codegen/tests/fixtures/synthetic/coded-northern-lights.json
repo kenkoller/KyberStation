@@ -1,0 +1,32 @@
+{
+  "baseColor": {
+    "b": 90,
+    "g": 255,
+    "r": 0
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "ignition": "standard",
+  "ignitionMs": 1500,
+  "importedRawCode": "StylePtr<\n  Layers<\n    Mix<\n      SlowNoise<Int<800>>,\n      StripesX<\n        Int<9000>,\n        Int<-250>,\n        Rgb<0, 255, 90>,\n        Rgb<0, 40, 30>,\n        Rgb<0, 200, 160>,\n        Rgb<0, 25, 40>\n      >,\n      StripesX<\n        Int<14000>,\n        Int<180>,\n        Rgb<120, 0, 255>,\n        Rgb<10, 0, 50>,\n        Rgb<0, 120, 255>,\n        Rgb<20, 0, 60>\n      >\n    >,\n    BlastL<Rgb<255, 255, 255>>,\n    SimpleClashL<Rgb<255, 255, 255>, 40>,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 200, 80>>,\n      TrInstant,\n      TrFade<300>,\n      SaberBase::LOCKUP_NORMAL\n    >,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 150, 0>>,\n      TrInstant,\n      TrFade<400>,\n      SaberBase::LOCKUP_DRAG\n    >,\n    LockupTrL<\n      Stripes<3000, -3500, Rgb<100, 100, 255>, White, Rgb<50, 50, 200>>,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_LIGHTNING_BLOCK\n    >,\n    LockupTrL<\n      AlphaL<\n        Mix<NoisySoundLevel, Rgb<255, 200, 0>, White>,\n        SmoothStep<Int<26000>, Int<4000>>\n      >,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_MELT\n    >,\n    InOutTrL<TrWipe<1500>, TrFade<1500>>\n  >\n>()",
+  "importedSource": "KyberStation",
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Northern Lights",
+  "retraction": "fadeout",
+  "retractionMs": 1500,
+  "shimmer": 0,
+  "style": "stable"
+}

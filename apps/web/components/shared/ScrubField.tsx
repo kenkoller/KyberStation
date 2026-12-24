@@ -2,6 +2,7 @@
 
 import { useId, type ReactNode } from 'react';
 import { useDragToScrub } from '@/hooks/useDragToScrub';
+import { HelpTooltip } from './HelpTooltip';
 
 export interface ScrubFieldProps {
   /** Visible label text. Becomes the scrub affordance. */
@@ -25,8 +26,10 @@ export interface ScrubFieldProps {
   unit?: string;
   /** Optional aria-label applied to the range input. */
   ariaLabel?: string;
-  /** Optional title attribute on the outer row for tooltips. */
-  title?: string;
+  /** What the slider does on the blade. Shown behind a "?" next to the label. */
+  help?: string;
+  /** The ProffieOS template behind it, shown with the help. */
+  proffie?: string;
   /** Disabled state — passes through to the range input and the hook. */
   disabled?: boolean;
   /**
@@ -74,7 +77,8 @@ export function ScrubField({
   format,
   unit,
   ariaLabel,
-  title,
+  help,
+  proffie,
   disabled = false,
   className = 'gap-3',
   labelClassName = 'w-28',
@@ -100,27 +104,21 @@ export function ScrubField({
   });
 
   const formatted = format ? format(value) : String(value);
+  const name = ariaLabel ?? (typeof label === 'string' ? label : undefined);
 
   return (
-    <div
-      className={`flex items-center ${className}`}
-      title={title}
-    >
-      <label
-        htmlFor={id}
-        title={
-          disabled
-            ? undefined
-            : 'Drag to scrub (Shift 10×, Alt 0.1×). Click input to type.'
-        }
-        {...pointerHandlers}
-        className={`text-ui-xs text-text-secondary shrink-0 select-none touch-none ${
-          disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-ew-resize'
-        } ${labelClassName}`}
-        style={{ touchAction: disabled ? undefined : 'none' }}
-      >
-        {label}
-      </label>
+    <div className={`flex items-center ${className}`}>
+      <span className={`flex shrink-0 items-center gap-1 text-ui-xs text-text-secondary ${labelClassName}`}>
+        {/* Dragging the label changes the value too (Shift 10 times faster, Alt finer). */}
+        <label
+          htmlFor={id}
+          {...pointerHandlers}
+          className={`min-w-0 select-none touch-none ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-ew-resize'}`}
+        >
+          {label}
+        </label>
+        {help && <HelpTooltip about={name ?? 'this slider'} text={help} proffie={proffie} />}
+      </span>
       <input
         id={id}
         type="range"
@@ -129,9 +127,9 @@ export function ScrubField({
         step={step}
         value={value}
         disabled={disabled}
-        aria-label={ariaLabel ?? (typeof label === 'string' ? label : undefined)}
+        aria-label={name}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="flex-1 disabled:opacity-40"
+        className="flex-1 min-w-0 disabled:opacity-40"
       />
       {inlineAccessory}
       <span

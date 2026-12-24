@@ -20,6 +20,7 @@
 // picker falls back to the 100×60 scaled-down render.
 
 import type { ReactNode } from 'react';
+import { filmStrip } from './filmStrip';
 
 export interface IgnitionThumbnailEntry {
   /** 100×60 SVG. Authoritative shape source. */
@@ -107,7 +108,7 @@ export const IGNITION_THUMBNAILS: Record<string, IgnitionThumbnailEntry> = {
     thumbnail: (
       <Svg>
         <defs>
-          <linearGradient id="ign-scroll-grad" x1="0" x2="1" y1="0" y2="0">
+          <linearGradient id="ign-scroll-grad" gradientUnits="userSpaceOnUse" x1="8" x2="92" y1="0" y2="0">
             <stop offset="0" stopColor={ACCENT} />
             <stop offset="1" stopColor={ACCENT_FAINT} />
           </linearGradient>
@@ -118,7 +119,7 @@ export const IGNITION_THUMBNAILS: Record<string, IgnitionThumbnailEntry> = {
     compactThumbnail: (
       <CompactSvg>
         <defs>
-          <linearGradient id="ign-scroll-grad-c" x1="0" x2="1" y1="0" y2="0">
+          <linearGradient id="ign-scroll-grad-c" gradientUnits="userSpaceOnUse" x1="3" x2="21" y1="0" y2="0">
             <stop offset="0" stopColor={ACCENT} />
             <stop offset="1" stopColor={ACCENT_FAINT} />
           </linearGradient>
@@ -174,7 +175,7 @@ export const IGNITION_THUMBNAILS: Record<string, IgnitionThumbnailEntry> = {
     thumbnail: (
       <Svg>
         <defs>
-          <linearGradient id="ign-wipe-grad" x1="0" x2="1" y1="0" y2="0">
+          <linearGradient id="ign-wipe-grad" gradientUnits="userSpaceOnUse" x1="8" x2="92" y1="0" y2="0">
             <stop offset="0" stopColor={ACCENT} stopOpacity="1" />
             <stop offset="0.55" stopColor={ACCENT} stopOpacity="1" />
             <stop offset="0.75" stopColor={ACCENT} stopOpacity="0.3" />
@@ -187,7 +188,7 @@ export const IGNITION_THUMBNAILS: Record<string, IgnitionThumbnailEntry> = {
     compactThumbnail: (
       <CompactSvg>
         <defs>
-          <linearGradient id="ign-wipe-grad-c" x1="0" x2="1" y1="0" y2="0">
+          <linearGradient id="ign-wipe-grad-c" gradientUnits="userSpaceOnUse" x1="3" x2="21" y1="0" y2="0">
             <stop offset="0" stopColor={ACCENT} stopOpacity="1" />
             <stop offset="0.6" stopColor={ACCENT} stopOpacity="1" />
             <stop offset="1" stopColor={ACCENT} stopOpacity="0" />
@@ -438,5 +439,5 @@ export const IGNITION_THUMBNAILS: Record<string, IgnitionThumbnailEntry> = {
 
 /** Resolve an ignition id to its thumbnail + label, falling back to the default. */
 export function getIgnitionThumbnail(id: string): IgnitionThumbnailEntry {
-  return IGNITION_THUMBNAILS[id] ?? DEFAULT_IGNITION_THUMBNAIL;
+  return IGNITION_THUMBNAILS[id] ?? filmStrip(id, 'ignition') ?? DEFAULT_IGNITION_THUMBNAIL;
 }

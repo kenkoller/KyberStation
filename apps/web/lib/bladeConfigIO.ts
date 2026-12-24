@@ -1,6 +1,7 @@
 import type { BladeConfig, RGB } from '@kyberstation/engine';
 import type { UserPreset } from '@/lib/fontDB';
 import type { CardConfig } from '@/stores/saberProfileStore';
+import { LATEST_VERSION } from '@/lib/version';
 
 const SCHEMA_ID = 'kyberstation-config';
 const SCHEMA_VERSION = 1;
@@ -56,6 +57,16 @@ export function validateBladeConfig(obj: unknown): obj is BladeConfig {
   // Optional name
   if (c.name !== undefined && typeof c.name !== 'string') return false;
 
+  // Every phase has to be a whole design too
+  if (c.phases !== undefined) {
+    if (!Array.isArray(c.phases)) return false;
+    for (const phase of c.phases as unknown[]) {
+      const look = (phase as { look?: unknown } | null)?.look;
+      if (typeof look !== 'object' || look === null) return false;
+      if (!validateBladeConfig({ ...c, ...look, phases: undefined })) return false;
+    }
+  }
+
   return true;
 }
 
@@ -67,7 +78,7 @@ export function serializeConfig(config: BladeConfig): string {
     version: SCHEMA_VERSION,
     config,
     exportedAt: new Date().toISOString(),
-    exportedFrom: 'KyberStation v0.1.0',
+    exportedFrom: `KyberStation v${LATEST_VERSION}`,
   };
   return JSON.stringify(file, null, 2);
 }
@@ -96,7 +107,7 @@ export function deserializeConfig(json: string): BladeConfig {
   }
 
   if (!validateBladeConfig(config)) {
-    throw new Error('Invalid blade configuration — missing or malformed fields');
+    throw new Error('Invalid blade configuration: missing or malformed fields');
   }
 
   return config;
@@ -156,12 +167,46 @@ export function serializeCollection(presets: UserPreset[]): string {
     version: COLLECTION_VERSION,
     presets,
     exportedAt: new Date().toISOString(),
-    exportedFrom: 'KyberStation v0.1.0',
+    exportedFrom: `KyberStation v${LATEST_VERSION}`,
   };
   return JSON.stringify(file, null, 2);
 }
 
-export function deserializeCollection(json: string): UserPreset[] {
+const MAX_COLLECTION_FILE_SIZE = 50 * 1024 * 1024; // 50 MB: each preset carries a picture
+const MAX_IMPORTED_LEDS = 1000;
+
+const text = (value: unknown, max: number): string | undefined =>
+  typeof value === 'string' && value.trim() ? value.trim().slice(0, max) : undefined;
+const when = (value: unknown): number =>
+  typeof value === 'number' && value > 0 && value <= Date.now() ? value : Date.now();
+
+/** Keep only what we understand of one preset, or null when it can't be used. */
+function readPreset(value: unknown): UserPreset | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const p = value as Record<string, unknown>;
+  const name = text(p.name, 200);
+  if (!name || !validateBladeConfig(p.config) || p.config.ledCount > MAX_IMPORTED_LEDS) return null;
+  const tags = Array.isArray(p.tags) ? p.tags : [];
+  return {
+    id: text(p.id, 100) ?? '',
+    name,
+    description: text(p.description, 2000),
+    tags: tags.flatMap((t) => text(t, 60) ?? []).slice(0, 50),
+    config: p.config,
+    fontAssociation: text(p.fontAssociation, 200),
+    sourcePresetId: text(p.sourcePresetId, 200),
+    createdAt: when(p.createdAt),
+    updatedAt: when(p.updatedAt),
+    // A picture made by us, never an address that would be fetched.
+    thumbnail:
+      typeof p.thumbnail === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(p.thumbnail)
+        ? p.thumbnail
+        : undefined,
+  };
+}
+
+/** Read an exported file. `skipped` counts the entries that were damaged. */
+export function parseCollection(json: string): { presets: UserPreset[]; skipped: number } {
   let parsed: unknown;
   try {
     parsed = JSON.parse(json);
@@ -179,14 +224,8 @@ export function deserializeCollection(json: string): UserPreset[] {
     throw new Error('Not a valid KyberStation collection file');
   }
 
-  // Validate each preset has at least name and config
-  const presets = (file.presets as unknown[]).filter((p): p is UserPreset => {
-    if (typeof p !== 'object' || p === null) return false;
-    const obj = p as Record<string, unknown>;
-    return typeof obj.name === 'string' && validateBladeConfig(obj.config);
-  });
-
-  return presets;
+  const presets = (file.presets as unknown[]).flatMap((p) => readPreset(p) ?? []);
+  return { presets, skipped: file.presets.length - presets.length };
 }
 
 export function downloadCollection(presets: UserPreset[], filename?: string): void {
@@ -200,17 +239,16 @@ export function downloadCollection(presets: UserPreset[], filename?: string): vo
   URL.revokeObjectURL(url);
 }
 
-export function readCollectionFile(file: File): Promise<UserPreset[]> {
+export function readCollectionFile(file: File): Promise<{ presets: UserPreset[]; skipped: number }> {
   return new Promise((resolve, reject) => {
-    if (file.size > MAX_CONFIG_FILE_SIZE) {
-      reject(new Error(`File too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Max 5 MB.`));
+    if (file.size > MAX_COLLECTION_FILE_SIZE) {
+      reject(new Error(`File too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Max 50 MB.`));
       return;
     }
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const presets = deserializeCollection(reader.result as string);
-        resolve(presets);
+        resolve(parseCollection(reader.result as string));
       } catch (err) {
         reject(err instanceof Error ? err : new Error(String(err)));
       }
@@ -251,7 +289,7 @@ export function serializeCardTemplate(cardConfig: CardConfig): string {
       source: e.source,
     })),
     exportedAt: new Date().toISOString(),
-    exportedFrom: 'KyberStation v0.1.0',
+    exportedFrom: `KyberStation v${LATEST_VERSION}`,
   };
   return JSON.stringify(file, null, 2);
 }

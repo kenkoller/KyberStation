@@ -1,0 +1,32 @@
+{
+  "baseColor": {
+    "b": 110,
+    "g": 80,
+    "r": 60
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "ignition": "standard",
+  "ignitionMs": 400,
+  "importedRawCode": "StylePtr<\n  Layers<\n    Layers<\n      AudioFlicker<Rgb<60, 80, 110>, Rgb<35, 50, 75>>,\n      TransitionEffectL<\n        TrConcat<\n          TrInstant,\n          White,\n          TrFade<2500>,\n          Rgb<255, 200, 40>,\n          TrFade<5000>,\n          Rgb<255, 60, 0>,\n          TrFade<6000>,\n          Rgb<120, 10, 0>,\n          TrFade<6000>\n        >,\n        EFFECT_IGNITION\n      >,\n      TransitionEffectL<\n        TrConcat<\n          TrInstant,\n          Rgb<255, 200, 40>,\n          TrFade<3000>,\n          Rgb<255, 60, 0>,\n          TrFade<4000>,\n          Rgb<120, 10, 0>,\n          TrFade<4000>\n        >,\n        EFFECT_CLASH\n      >,\n      TransitionEffectL<\n        TrConcat<\n          TrInstant,\n          AlphaL<Rgb<255, 220, 120>, SparkleF<800, 4000>>,\n          TrFade<700>\n        >,\n        EFFECT_CLASH\n      >\n    >,\n    BlastL<Rgb<255, 255, 255>>,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 200, 80>>,\n      TrInstant,\n      TrFade<300>,\n      SaberBase::LOCKUP_NORMAL\n    >,\n    LockupTrL<\n      AudioFlickerL<Rgb<255, 150, 0>>,\n      TrInstant,\n      TrFade<400>,\n      SaberBase::LOCKUP_DRAG\n    >,\n    LockupTrL<\n      Stripes<3000, -3500, Rgb<100, 100, 255>, White, Rgb<50, 50, 200>>,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_LIGHTNING_BLOCK\n    >,\n    LockupTrL<\n      AlphaL<\n        Mix<NoisySoundLevel, Rgb<255, 200, 0>, White>,\n        SmoothStep<Int<26000>, Int<4000>>\n      >,\n      TrInstant,\n      TrFade<500>,\n      SaberBase::LOCKUP_MELT\n    >,\n    InOutTrL<TrWipe<400>, TrFade<900>>\n  >\n>()",
+  "importedSource": "KyberStation",
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Tempered Steel",
+  "retraction": "fadeout",
+  "retractionMs": 900,
+  "shimmer": 0,
+  "style": "stable"
+}

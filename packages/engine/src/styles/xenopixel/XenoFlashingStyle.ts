@@ -11,7 +11,7 @@ import type { RGB, StyleContext } from '../../types.js';
 export class XenoFlashingStyle extends BaseStyle {
   readonly id = 'xeno-flashing';
   readonly name = 'Xeno Flashing';
-  readonly description = 'Fast strobe — alternates between full and near-off brightness.';
+  readonly description = 'Fast strobe: alternates between full and near-off brightness.';
 
   /** Flash frequency in Hz. */
   private static readonly FREQ_HZ = 4.5;

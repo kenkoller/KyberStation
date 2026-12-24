@@ -9,26 +9,39 @@
 import type { BladeConfig } from '@kyberstation/engine';
 import { didProfilesPersist, useSaberProfileStore, type CardPresetEntry } from '@/stores/saberProfileStore';
 import { getSaberColorName } from '@/lib/namingMath';
+import { styleName } from '@/lib/designNames';
 import { sanitizeFontName } from '@/lib/fontNames';
 import { toast } from '@/lib/toastManager';
 
 /** Maximum queue size before we warn the user. */
 const QUEUE_WARNING_THRESHOLD = 20;
 
-/** Generate a human-readable preset name from the current config. */
+/** What a design is called on the list: its own name, or its color and style when it has none. */
 export function generatePresetName(config: BladeConfig): string {
-  const colorName = getSaberColorName(
-    config.baseColor.r,
-    config.baseColor.g,
-    config.baseColor.b,
-  );
+  const own = config.name?.trim();
+  if (own) return own;
+  const { r, g, b } = config.baseColor;
+  return `${getSaberColorName(r, g, b)} ${config.style ? styleName(config.style) : 'Custom'}`;
+}
 
-  // Capitalize the style id for display (e.g. "stable" -> "Stable")
-  const styleName = config.style
-    ? config.style.charAt(0).toUpperCase() + config.style.slice(1)
-    : 'Custom';
+/** The same name twice on a list would leave you guessing, so the second gets a number. */
+function freeName(name: string, taken: readonly string[]): string {
+  let free = name;
+  for (let n = 2; taken.includes(free); n++) free = `${name} ${n}`;
+  return free;
+}
 
-  return `${colorName} ${styleName}`;
+const inOrder = (value: unknown): unknown =>
+  Array.isArray(value)
+    ? value.map(inOrder)
+    : value !== null && typeof value === 'object'
+      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => [k, inOrder(v)]))
+      : value;
+
+/** Whether two designs look the same. The name and the length of the blade don't count. */
+export function sameDesign(a: BladeConfig, b: BladeConfig): boolean {
+  const look = ({ name: _name, ledCount: _leds, ...rest }: BladeConfig) => JSON.stringify(inOrder(rest));
+  return look(a) === look(b);
 }
 
 export interface AddToQueueResult {
@@ -67,7 +80,7 @@ export function addConfigToQueue(config: BladeConfig): AddToQueueResult {
     return { success: false, presetCount: 0, profileName: profile.name, createdProfile, persisted: false };
   }
 
-  const presetName = generatePresetName(config);
+  const presetName = freeName(generatePresetName(config), cardConfig.entries.map((e) => e.presetName));
 
   // Build the entry (id + order are set by addCardEntry)
   const entry: Omit<CardPresetEntry, 'id' | 'order'> = {
@@ -98,20 +111,20 @@ export function addToQueueWithToast(config: BladeConfig): AddToQueueResult {
   const result = addConfigToQueue(config);
 
   if (!result.success) {
-    toast.error('Could not add to queue');
+    toast.error("Couldn't add this design to your saber's list");
     return result;
   }
 
   // The store has already reported a failed save; don't claim success on top.
   if (!result.persisted) return result;
 
-  toast.success(`Added to queue (${result.presetCount} presets)`);
+  toast.success(`On your saber's list, which now has ${result.presetCount} ${result.presetCount === 1 ? 'preset' : 'presets'}`);
 
   if (result.presetCount > QUEUE_WARNING_THRESHOLD) {
     // Delayed warning so it appears after the success toast
     setTimeout(() => {
       toast.warning(
-        'Queue is getting large — consider removing unused presets',
+        "The list is getting long. Remove presets you don't need under Saber Profiles",
       );
     }, 500);
   }

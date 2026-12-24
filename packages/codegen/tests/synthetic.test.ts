@@ -43,6 +43,7 @@ import { ALL_PRESETS } from '@kyberstation/presets';
 import type { Preset } from '@kyberstation/presets';
 import {
   buildConfigFile,
+  describeRoutes,
   generateStyleCode,
   validateAST,
   validateStyleCode,
@@ -114,6 +115,15 @@ const BASE_COLOR_NOT_RECOVERABLE: Readonly<Record<string, string>> = {
   nebula: 'not emitted: only mixed into the gas colors',
   neutron: 'not first: base dimmed to 4% is read first',
   torrent: 'not first: the first Stripes colour is a darkened copy of base',
+  hourglass: 'not first: the empty glass is read first',
+  highStriker: 'not emitted: only darkened copies',
+  kineticBattery: 'not first: base dimmed to 9% is read first',
+  zen: 'not first: base dimmed to 12% is read first',
+  comet: 'not first: the night sky is read first',
+  livingDarksaber: 'not first: the black core is read first',
+  dragonsBreath: 'not first: the embers, 10% of base, are read first',
+  ghost: 'not first: base dimmed to 4.5% is read first',
+  echo: 'not first: base dimmed to 60% is read first',
 };
 
 // ─── IDs ───
@@ -162,6 +172,23 @@ const STYLE_RECONSTRUCTED_AS: Readonly<Record<string, Reconstruction>> = {
   gravity: { as: 'stable', why: 'Layers<Rgb<…>, spot> core' },
   moire: { as: 'photon', why: 'Stripes core with non-photon timing; the Stripes fallback is photon' },
   neutron: { as: 'stable', why: 'Layers<Rgb<…>, spots…> core' },
+  duality: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
+  battleScars: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
+  meltdown: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
+  hourglass: { as: 'stable', why: 'Layers<Rgb<…>, …> core' },
+  kineticBattery: { as: 'stable', why: 'Layers<Rgb<…>, …> core' },
+  comet: { as: 'stable', why: 'Layers<Rgb<…>, …> core' },
+  livingDarksaber: { as: 'stable', why: 'Layers<Rgb<…>, …> core' },
+  dragonsBreath: { as: 'stable', why: 'Layers<BrownNoiseFlicker<…>, …> core' },
+  highStriker: { as: 'photon', why: 'Layers<Stripes<…>, …> core; the Stripes fallback is photon' },
+  zen: { as: 'custom', why: 'Mix<ChangeSlowly<…>, …> core matches no heuristic' },
+  ghost: { as: 'custom', why: 'Layers<Mix<…>, …> core matches no heuristic' },
+  frequency: { as: 'custom', why: 'StripesX core matches no heuristic' },
+  lightPainter: { as: 'custom', why: 'StripesX core matches no heuristic' },
+  twoSpells: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
+  fuelGauge: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
+  echo: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
+  combo: { as: 'stable', why: 'AudioFlicker colors detect as stable' },
 };
 
 /** Ignition IDs that come back unchanged. */
@@ -176,6 +203,17 @@ const IGNITIONS_THAT_ROUND_TRIP: ReadonlySet<string> = new Set([
   'pulse-wave',
   'crackle',
   'hyperspace',
+  'gravity',
+  'fulcrum',
+  'whip-crack',
+  'spring',
+  'collision',
+  'fuse',
+  'count-in',
+  'misfire',
+  'overpressure',
+  'slingshot',
+  'light-printer',
 ]);
 
 /**
@@ -200,6 +238,13 @@ const RETRACTIONS_THAT_ROUND_TRIP: ReadonlySet<string> = new Set([
   'flickerOut',
   'spaghettify',
   'drain',
+  'last-gasp',
+  'smoulder',
+  'tape-measure',
+  'tube-tv',
+  'brownout',
+  'flick-off',
+  'sever',
 ]);
 
 /** Retraction IDs whose emission is shared with (or falls back to) another ID. */
@@ -230,9 +275,28 @@ function expectedReconstruction(field: IdField, id: string): Reconstruction {
   );
 }
 
+/**
+ * An ignition or retraction made of steps has no name in the code, and comes
+ * back as whatever its first transition looks like. The design comment
+ * restores it.
+ */
+const BUILT = 'built';
+
+/** The color a chosen effect look draws with. It isn't where the plain effect has it, so it doesn't come back. */
+const LOOK_DRAWS: Readonly<Record<string, string>> = {
+  blastColor: 'blast', clashColor: 'clash', lockupColor: 'lockup', dragColor: 'drag', lightningColor: 'lightning', meltColor: 'melt',
+};
+const drawnByLook = (config: BladeConfig, field: string) => Boolean(config.effectLooks?.[LOOK_DRAWS[field]!]);
+
 /** The user's own gradient stops replace baseColor / gradientEnd in the code. */
 function hasGradientStops(config: BladeConfig): boolean {
   return config.style === 'gradient' && Array.isArray(config.gradientStops);
+}
+
+/** Four stops that go there and back (a, b, c, b) look like the aurora's bands. */
+function scrollsLikeAurora(config: BladeConfig): boolean {
+  const stops = (config.gradientStops ?? []) as Array<{ color: unknown }>;
+  return stops.length === 4 && JSON.stringify(stops[1]!.color) === JSON.stringify(stops[3]!.color);
 }
 
 /** …so baseColor only comes back where the first stop happens to equal it. */
@@ -257,6 +321,9 @@ function stableJson(config: BladeConfig): string {
   };
   return JSON.stringify(sort(config), null, 2) + '\n';
 }
+
+const hasRoutedColor = (config: BladeConfig) =>
+  describeRoutes(config).some((route) => route.live && /^(baseColor\.|colorHueShiftSpeed$)/.test(route.target));
 
 describe('synthetic fixtures — full preset round-trip', () => {
   if (SHOULD_WRITE && !existsSync(FIXTURE_DIR)) {
@@ -296,12 +363,16 @@ describe('synthetic fixtures — full preset round-trip', () => {
         }
 
         for (const field of EFFECT_COLOUR_FIELDS) {
+          if (drawnByLook(config, field)) {
+            expect(reconstructed![field], `${preset.id}.${field} now round-trips: take it out of LOOK_DRAWS`).toBeUndefined();
+            continue;
+          }
           expect(reconstructed![field], `${preset.id}.${field}`).toEqual(config[field]);
         }
 
         for (const field of OPTIONAL_COLOUR_FIELDS) {
           const expected = (config as Record<string, unknown>)[field];
-          if (expected === undefined) continue;
+          if (expected === undefined || drawnByLook(config, field)) continue;
           expect(
             reconstructed![field],
             `${preset.id}.${field} was set in source but did not round-trip`,
@@ -312,7 +383,7 @@ describe('synthetic fixtures — full preset round-trip', () => {
       it('round-trips ms values within tolerance', () => {
         for (const field of ['ignitionMs', 'retractionMs'] as const) {
           const expected = config[field];
-          if (expected === undefined) continue;
+          if (expected === undefined || config[field === 'ignitionMs' ? 'ignition' : 'retraction'] === BUILT) continue;
           const actual = result.reconstructedConfig?.[field];
           expect(actual).toBeDefined();
           expect(
@@ -326,10 +397,18 @@ describe('synthetic fixtures — full preset round-trip', () => {
         expect(reconstructed, `${preset.id}: reconstruction failed`).not.toBeNull();
         for (const field of Object.keys(ID_TABLES) as IdField[]) {
           const id = String(config[field]);
+          if (field !== 'style' && id === BUILT) {
+            expect(reconstructed![field], `${preset.id}.${field}: built ones now round-trip, so check them`).not.toBe(BUILT);
+            continue;
+          }
           const expected =
-            field === 'style' && hasGradientStops(config)
-              ? { as: 'painted', why: '3+ stop Gradients detect as painted' }
-              : expectedReconstruction(field, id);
+            field === 'style' && (hasRoutedColor(config) || config.blendSecondaryStyle !== undefined)
+              ? { as: 'custom', why: 'a routed color or a second style wraps the whole style; the design comment restores it' }
+              : field === 'style' && config.style === 'gradient' && config.gradientSpeed
+                ? { as: scrollsLikeAurora(config) ? 'aurora' : 'photon', why: 'a gradient that moves is Stripes; the design comment restores it' }
+              : field === 'style' && hasGradientStops(config)
+                ? { as: 'painted', why: '3+ stop Gradients detect as painted' }
+                : expectedReconstruction(field, id);
           expect(
             reconstructed![field],
             `${preset.id}.${field}: "${id}" should reconstruct as ${JSON.stringify(expected.as)} (${expected.why})`,

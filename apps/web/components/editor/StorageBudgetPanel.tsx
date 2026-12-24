@@ -72,25 +72,25 @@ export function StorageBudgetPanel() {
 
   return (
     <div className="space-y-3">
-      <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
-        SD Card Budget
-        <HelpTooltip text="Estimated SD card usage based on your preset list, sound fonts, and extras. Actual sizes vary by font quality and file format. See also: Sound Font panel Library tab for per-font file sizes, and Card Writer for SD card export." />
+      <h3 className="text-ui-base font-semibold text-text-primary flex items-center gap-1">
+        SD card
+        <HelpTooltip about="SD card space" text="About how much room your presets, their sound fonts and your music take. Fonts you opened from your folder count with their real size, the others with a typical one." />
       </h3>
 
       {/* Card Size Selector */}
-      <div className="flex items-center gap-2">
-        <span className="text-ui-sm text-text-muted">Card Size:</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-ui-sm text-text-muted">Card size</span>
         <select
           value={cardSize}
           onChange={(e) => setCardSize(e.target.value)}
           aria-label="SD card size"
-          className="bg-bg-deep border border-border-subtle rounded px-2 py-1 text-ui-sm text-text-secondary"
+          className="bg-bg-deep border border-border-subtle rounded px-2 py-1 min-h-[28px] text-ui-sm text-text-secondary"
         >
           {Object.keys(CARD_SIZES).map((size) => (
             <option key={size} value={size}>{size}</option>
           ))}
         </select>
-        <span className="text-ui-sm text-text-muted">Music Tracks:</span>
+        <span className="text-ui-sm text-text-muted">Music tracks</span>
         <input
           type="number"
           min={0}
@@ -98,7 +98,7 @@ export function StorageBudgetPanel() {
           value={musicTracks}
           onChange={(e) => setMusicTracks(Number(e.target.value))}
           aria-label="Number of music tracks"
-          className="w-12 bg-bg-deep border border-border-subtle rounded px-1.5 py-1 text-ui-sm text-text-secondary text-center"
+          className="w-14 min-h-[28px] bg-bg-deep border border-border-subtle rounded px-1.5 py-1 text-ui-sm text-text-secondary text-center"
         />
       </div>
 
@@ -110,7 +110,7 @@ export function StorageBudgetPanel() {
           value={budget.usagePercent}
           max={100}
           unit="%"
-          label="FLASH"
+          label="CARD"
           tiers={{ warn: WARN_THRESHOLD, critical: CRITICAL_THRESHOLD }}
           glyphPairing
           size={120}

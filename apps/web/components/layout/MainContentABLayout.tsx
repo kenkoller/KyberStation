@@ -59,7 +59,7 @@ export interface MainContentABLayoutProps {
 export function MainContentABLayout({
   columnA,
   columnB,
-  resizeLabel = 'Column A width',
+  resizeLabel = 'List width',
 }: MainContentABLayoutProps): JSX.Element {
   const columnAWidth = useUIStore((s) => s.columnAWidth);
   const setColumnAWidth = useUIStore((s) => s.setColumnAWidth);
@@ -70,7 +70,7 @@ export function MainContentABLayout({
   // MainContent for unmigrated sections.
   if (columnA == null) {
     return (
-      <div data-mainab-layout="single" className="flex-1 min-w-0">
+      <div data-mainab-layout="single" className="flex-1 min-h-0 min-w-0">
         {columnB}
       </div>
     );
@@ -84,7 +84,7 @@ export function MainContentABLayout({
   // into 280px and gave Column B only 95px on a 380px viewport).
   if (isMobile) {
     return (
-      <div data-mainab-layout="mobile-stacked" className="flex flex-col flex-1 min-w-0 h-full">
+      <div data-mainab-layout="mobile-stacked" className="flex flex-col flex-1 min-h-0 min-w-0">
         <aside
           data-mainab-column="a"
           aria-label="Section list"
@@ -106,7 +106,7 @@ export function MainContentABLayout({
   const limits = REGION_LIMITS.columnAWidth;
 
   return (
-    <div data-mainab-layout="split" className="flex flex-1 min-w-0 h-full">
+    <div data-mainab-layout="split" className="flex flex-1 min-h-0 min-w-0">
       <aside
         data-mainab-column="a"
         aria-label="Section list"

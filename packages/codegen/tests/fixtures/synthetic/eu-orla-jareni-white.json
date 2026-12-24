@@ -28,6 +28,6 @@
   "retractionMs": 400,
   "rotationSpeed": 1,
   "shimmer": 0.08,
-  "style": "prism",
+  "style": "stable",
   "swingFxIntensity": 0.2
 }

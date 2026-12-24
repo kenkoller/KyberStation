@@ -19,8 +19,9 @@ export const ORIGINAL_TRILOGY_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'A New Hope — the Graflex inherited from Anakin. Bright ice-blue blade with a slightly warmer white core, as seen on the original Tatooine ignition.',
-    hiltNotes: 'Graflex 3-cell flash handle with thin-neck emitter, clamp card, and D-ring.',
+      'A New Hope. The lightsaber of Luke\'s father, handed over by Obi-Wan on Tatooine. A bright blue blade with a soft, slow swell in the light.',
+    hiltNotes:
+      'The film prop was made from an old Graflex camera flash handle, with black grips and a D-ring.',
     config: {
       name: 'LukeANH',
       baseColor: { r: 0, g: 135, b: 255 },
@@ -50,8 +51,8 @@ export const ORIGINAL_TRILOGY_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Empire Strikes Back — same Graflex saber, but color-graded slightly cooler and more saturated in Cloud City scenes.',
-    hiltNotes: 'Graflex, same hilt as ANH. Lost on Cloud City along with hand.',
+      'The Empire Strikes Back. The same lightsaber as before, in a slightly deeper blue. Luke loses it together with his hand in the duel at Cloud City.',
+    hiltNotes: 'The same kind of Graflex camera flash handle as in A New Hope.',
     config: {
       name: 'LukeESB',
       baseColor: { r: 0, g: 120, b: 255 },
@@ -81,9 +82,8 @@ export const ORIGINAL_TRILOGY_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Return of the Jedi — Luke\'s self-constructed saber. Vivid green blade, the first green lightsaber shown on screen.',
-    hiltNotes:
-      'Custom hilt built by Luke on Tatooine. Thin black cylinder with ridged grip and single control box.',
+      'Return of the Jedi. The lightsaber Luke built himself, and the first green blade seen in the films.',
+    hiltNotes: 'Modeled on Obi-Wan\'s hilt, with a thin neck, a ribbed grip and a control box.',
     config: {
       name: 'LukeROTJ',
       baseColor: { r: 0, g: 220, b: 40 },
@@ -115,9 +115,9 @@ export const ORIGINAL_TRILOGY_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Deep crimson blade with a menacing, slightly pulsing core. Slightly darker red than typical Sith blades, emphasizing the oppressive weight of the Empire.',
+      'The deep red blade of Darth Vader. The light swells slowly, and clashes and lockups glow orange.',
     hiltNotes:
-      'MPP (Micro Precision Products) flash unit. Thick black body, shroud clamp, red activation switch.',
+      'The film prop was made from an MPP camera flash handle, with a black shroud and black grips.',
     config: {
       name: 'Vader',
       baseColor: { r: 230, g: 10, b: 10 },
@@ -149,9 +149,9 @@ export const ORIGINAL_TRILOGY_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'A New Hope — an aged Jedi\'s blade reignited after years in exile. Slightly warmer blue than Luke\'s, with a gentle flicker suggesting the kyber crystal\'s long dormancy.',
+      'A New Hope. The blade Obi-Wan draws in the Mos Eisley cantina and against Vader on the Death Star. A little lighter than Luke\'s blue.',
     hiltNotes:
-      'Obi-Wan\'s ANH hilt: balance-pipe grenade body, booster-lever activation, black grip rings.',
+      'The film prop was put together from found parts, among them a grenade, a piece of a jet engine and a sink knob.',
     config: {
       name: 'ObiWanANH',
       baseColor: { r: 0, g: 155, b: 255 },
@@ -183,9 +183,8 @@ export const ORIGINAL_TRILOGY_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Leia\'s saber as shown in the TROS flashback training scene set during the OT era. A rich royal blue blade, slightly deeper than Luke\'s.',
-    hiltNotes:
-      'Elegant rounded hilt with metallic finish, designed by Leia herself. Features a kyber crystal from Ilum.',
+      'The deep blue blade Leia used when she trained with Luke after the Battle of Endor. We see it in a flashback in The Rise of Skywalker.',
+    hiltNotes: 'A slim hilt in silver and gold tones.',
     config: {
       name: 'LeiaOT',
       baseColor: { r: 0, g: 100, b: 255 },
@@ -215,8 +214,7 @@ export const ORIGINAL_TRILOGY_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Vader\'s blade as seen in the Carbon Freezing Chamber on Cloud City. The pink-red color grading of the ESB duel gives the blade a distinctive warmer hue.',
-    hiltNotes: 'Same MPP hilt as ANH. The ESB prop has a slightly different clamp configuration.',
+      'The Empire Strikes Back. Vader\'s blade from the duel with Luke in the carbon freezing chamber on Cloud City. A touch pinker than our other Vader blade.',
     config: {
       name: 'VaderESB',
       baseColor: { r: 230, g: 20, b: 30 },

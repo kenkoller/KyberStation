@@ -1,4 +1,4 @@
-import { buildConfigFile, designComment, generateStyleCode, splicePresetsIntoConfig } from '@kyberstation/codegen';
+import { buildConfigFile, designComment, generateStyleCode, requiredPropDefines, splicePresetsIntoConfig } from '@kyberstation/codegen';
 import type { ConfigOptions, PresetEntry } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import {
@@ -6,17 +6,42 @@ import {
   padPresetStyles,
   profileToConfigOptions,
 } from '@kyberstation/hardware-profiles';
-import { setTapThresholdInConfig } from './tapSensitivity';
+import type { SaberProfile } from '@/stores/saberProfileStore';
+import { boardClash } from './boardMatch';
+import { resolveProp, type PropChoice } from './propFiles';
+import { setDefineInConfig, setTapThresholdInConfig } from './tapSensitivity';
 
 const CUSTOM_PASTE_PROFILE_ID = 'custom-paste';
+const EDIT_MODE = 'FETT263_EDIT_MODE_MENU';
+const SCREEN = 'ENABLE_SSD1306';
 
-export interface ChassisConfigSource {
+export interface ChassisConfigSource extends PropChoice {
   hardwareProfileId?: string;
   customPasteConfig?: string;
   editMode?: boolean;
-  gestureDefines?: string[];
   /** The user's tap sensitivity; leave unset for the chassis's own value. */
   tapThresholdG?: number;
+  /** The saber's loudness (VOLUME); leave unset for the chassis's own value. */
+  volume?: number;
+  /** The hilt has a 128 by 32 screen. */
+  screen?: boolean;
+  /** LEDs in the main blade; leave unset for the chassis's own number. */
+  bladeLeds?: number;
+  /** The board the saber is down as, to say so when the chassis has another one. */
+  boardType?: string;
+}
+
+/** The saved choices of a saber that end up in config.h. */
+export function saberChoices(saber: SaberProfile | null | undefined): ChassisConfigSource {
+  return {
+    hardwareProfileId: saber?.hardwareProfileId,
+    customPasteConfig: saber?.customPasteConfig,
+    tapThresholdG: saber?.tapThresholdG,
+    volume: saber?.volume,
+    screen: saber?.hasScreen,
+    bladeLeds: saber?.bladeLeds,
+    boardType: saber?.boardType,
+  };
 }
 
 /** A preset for config.h, with its design alongside so it can be pasted back in. */
@@ -26,7 +51,7 @@ export function configPreset(
   editMode?: boolean,
 ): PresetEntry {
   const styleCode = generateStyleCode(config, { comments: false, editMode });
-  return { ...names, styleCodes: [styleCode], design: designComment(config, styleCode) };
+  return { ...names, styleCodes: [styleCode], design: designComment(config, styleCode), propDefines: requiredPropDefines(config) };
 }
 
 /**
@@ -40,7 +65,7 @@ export function buildChassisConfigFile(
   source: ChassisConfigSource,
   presets: PresetEntry[],
 ): string | null {
-  const { hardwareProfileId, customPasteConfig, editMode, gestureDefines = [], tapThresholdG } = source;
+  const { hardwareProfileId, customPasteConfig, editMode, tapThresholdG } = source;
 
   // Custom-paste passthrough: splice in KyberStation's presets[] only and
   // preserve everything else verbatim (CONFIG_TOP, BladeConfig, prop
@@ -48,10 +73,10 @@ export function buildChassisConfigFile(
   // chassis we don't yet profile.
   if (hardwareProfileId === CUSTOM_PASTE_PROFILE_ID && customPasteConfig?.trim()) {
     const numBlades = Number(/^[ \t]*#define[ \t]+NUM_BLADES[ \t]+(\d+)/m.exec(customPasteConfig)?.[1] ?? 1);
-    const pasted =
-      tapThresholdG === undefined
-        ? customPasteConfig
-        : setTapThresholdInConfig(customPasteConfig, tapThresholdG);
+    let pasted = customPasteConfig;
+    if (tapThresholdG !== undefined) pasted = setTapThresholdInConfig(pasted, tapThresholdG);
+    if (source.volume !== undefined) pasted = setDefineInConfig(pasted, 'VOLUME', source.volume);
+    if (source.screen && !/^[ \t]*#(define|include).*SSD1306/im.test(pasted)) pasted = setDefineInConfig(pasted, SCREEN);
     return splicePresetsIntoConfig(pasted, padPresetStyles(presets, numBlades));
   }
 
@@ -61,13 +86,27 @@ export function buildChassisConfigFile(
   const profile = hardwareProfileId ? hardwareProfileById(hardwareProfileId) : undefined;
   if (!profile) return null;
 
-  const options: ConfigOptions = profileToConfigOptions(profile, presets);
+  const [main, ...others] = profile.blades;
+  const hardware =
+    source.bladeLeds !== undefined && main ? { ...profile, blades: [{ ...main, ledCount: source.bladeLeds }, ...others] } : profile;
+  const options: ConfigOptions = profileToConfigOptions(hardware, presets);
   if (tapThresholdG !== undefined) options.clashThresholdG = tapThresholdG;
-  const defines = [...(options.fett263Defines ?? [])];
-  if (editMode && !defines.includes('FETT263_EDIT_MODE_MENU')) {
-    defines.push('FETT263_EDIT_MODE_MENU');
-  }
-  defines.push(...gestureDefines);
-  if (defines.length > 0) options.fett263Defines = defines;
-  return buildConfigFile(options);
+  if (source.volume !== undefined) options.volume = source.volume;
+  const file = buildConfigFile({ ...options, ...propOptions(source, profile, editMode) });
+  const clash = boardClash(source.boardType, hardwareProfileId);
+  return clash ? `// CHECK YOUR BOARD FIRST. ${clash.text}\n\n${file}` : file;
+}
+
+/** The prop part of `ConfigOptions`: which file, its defines, and what was left out. */
+export function propOptions(
+  choice: PropChoice & { screen?: boolean },
+  profile?: Parameters<typeof resolveProp>[1],
+  editMode?: boolean,
+): Pick<ConfigOptions, 'propFile' | 'fett263Defines' | 'propNotes'> {
+  const { prop, header, defines, notes } = resolveProp(choice, profile);
+  const propDefines = [...defines];
+  // Edit Mode is a menu of the Fett263 prop; no other prop has it.
+  if (editMode && prop?.id === 'fett263' && !propDefines.includes(EDIT_MODE)) propDefines.push(EDIT_MODE);
+  if (choice.screen && !propDefines.includes(SCREEN)) propDefines.push(SCREEN);
+  return { propFile: header, fett263Defines: propDefines.length > 0 ? propDefines : undefined, propNotes: notes };
 }

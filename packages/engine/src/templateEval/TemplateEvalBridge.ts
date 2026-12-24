@@ -18,7 +18,7 @@ import type {
 } from '@kyberstation/template-eval';
 import { ColorChangeTemplate, InOutTrLTemplate } from '@kyberstation/template-eval';
 import type { LEDArray } from '../LEDArray.js';
-import type { EffectType as EngineEffectType } from '../types.js';
+import type { EffectType as EngineEffectType, UserAbility } from '../types.js';
 
 // ─── Engine effect → ProffieOS event mapping ───
 //
@@ -97,10 +97,14 @@ export class TemplateEvalBridge {
   private effects = new EffectManager();
   private currentTemplateStr = '';
   private elapsedMs = 0;
-  private hasInOutTrL = false;
+  private inOut: InOutTrLTemplate | null = null;
+  /** See `liveTransitions`. */
+  private live = false;
   /** Effects since the last frame. They start with the next one. */
-  private pending: { type: TemplateEffectType; location?: number }[] = [];
+  private pending: { type: TemplateEffectType; location?: number; soundMs?: number }[] = [];
   private wasOn = false;
+  /** Length of the sound of the next ignition or retraction, when known. */
+  onOffSoundMs: number | undefined;
   /** A template that didn't build or broke while running, and why. */
   private failed: { code: string; message: string } | null = null;
 
@@ -116,7 +120,9 @@ export class TemplateEvalBridge {
     try {
       this.template = evaluateTemplateString(templateStr);
       this.currentTemplateStr = templateStr;
-      this.hasInOutTrL = findTemplate(this.template, (n) => n instanceof InOutTrLTemplate) !== null;
+      this.inOut = findTemplate(this.template, (n) => n instanceof InOutTrLTemplate) as InOutTrLTemplate | null;
+      // The blade may be on already: a changed design doesn't ignite again.
+      this.inOut?.settle(this.wasOn);
       this.failed = null;
       return true;
     } catch (error) {
@@ -134,7 +140,7 @@ export class TemplateEvalBridge {
     this.failed = { code, message: error instanceof Error ? error.message : String(error) };
     this.template = null;
     this.currentTemplateStr = '';
-    this.hasInOutTrL = false;
+    this.inOut = null;
   }
 
   /**
@@ -145,15 +151,48 @@ export class TemplateEvalBridge {
    * for it: it scales the evaluated buffer by the configured ignition /
    * retraction class's mask, the same mask the parameter engine draws.
    * Templates without InOutTrL (`InOutHelperL`, `StyleNormalPtr`, or no
-   * on/off wrapper at all) own their on/off behaviour and are not masked.
+   * on/off wrapper at all) own their on/off behaviour and are not masked,
+   * and neither is one whose InOutTrL runs its own code (`liveTransitions`).
    */
   get delegatesIgnitionMask(): boolean {
-    return this.template !== null && this.hasInOutTrL;
+    return this.inOut !== null && !this.live;
+  }
+
+  /**
+   * Run the ignition and retraction code itself instead of a mask. Set it
+   * before the frame in which the blade is switched on or off.
+   */
+  set liveTransitions(live: boolean) {
+    this.live = live;
+  }
+
+  /** With `liveTransitions`: an ignition or retraction is under way. */
+  get transitioning(): boolean {
+    return this.live && (this.inOut?.running ?? false);
+  }
+
+  /** Whether the template has an InOutTrL that could run live. */
+  get canRunTransitions(): boolean {
+    return this.inOut !== null;
+  }
+
+  /** Forget that the blade was on, so that it ignites once more. */
+  switchOff(): void {
+    this.wasOn = false;
+    this.inOut?.settle(false);
+  }
+
+  /** As if the blade had been lit for a while, so that it can retract. */
+  switchOn(): void {
+    this.wasOn = true;
+    this.inOut?.settle(true);
   }
 
   /**
    * Run one frame of the template evaluator and write results into the LED buffer.
    * Returns false when the template broke; see `error`.
+   *
+   * `variation` is ProffieOS's own number: the steps of the color change.
    *
    * `_extendProgress` is intentionally unused: the ignition / retraction
    * mask is applied by the engine after evaluation (see
@@ -178,12 +217,15 @@ export class TemplateEvalBridge {
     }
 
     this.elapsedMs += deltaMs;
+    if (this.inOut) this.inOut.live = this.live;
     if (isOn !== this.wasOn) {
-      this.effects.triggerEffectAt(isOn ? 'EFFECT_IGNITION' : 'EFFECT_RETRACTION', this.elapsedMs);
+      const effect = isOn ? 'EFFECT_IGNITION' : 'EFFECT_RETRACTION';
+      this.effects.triggerEffectAt(effect, this.elapsedMs, 0, this.onOffSoundMs);
+      this.inOut?.switchTo(isOn);
       this.wasOn = isOn;
     }
-    for (const { type, location } of this.pending) {
-      this.effects.triggerEffectAt(type, this.elapsedMs, location);
+    for (const { type, location, soundMs } of this.pending) {
+      this.effects.triggerEffectAt(type, this.elapsedMs, location, soundMs);
     }
     this.pending = [];
 
@@ -196,8 +238,8 @@ export class TemplateEvalBridge {
       bladeAngle: Math.round(((bladeAngle + 1) / 2) * PROFFIE_MAX),
       twistAngle: Math.round(((twistAngle + 1) / 2) * PROFFIE_MAX),
       soundLevel: Math.round(soundLevel * PROFFIE_MAX),
-      batteryLevel: Math.round(batteryLevel * PROFFIE_MAX),
-      variation: Math.round(variation * PROFFIE_MAX),
+      batteryLevel: Math.floor(batteryLevel * PROFFIE_MAX),
+      variation,
     };
 
     // Imported code can use shapes the interpreter doesn't know. That must
@@ -219,16 +261,19 @@ export class TemplateEvalBridge {
    * Forward an engine effect to the template-eval effect system, the way
    * ProffieOS would raise it. Effects with no ProffieOS equivalent are
    * ignored (see `ENGINE_EFFECT_TO_TEMPLATE`).
+   *
+   * `strength` is in g; `soundMs` is how long the effect's sound lasts.
    */
-  triggerEffect(type: EngineEffectType, position?: number): void {
+  triggerEffect(type: EngineEffectType, position?: number, strength?: number, soundMs?: number): void {
     const binding = ENGINE_EFFECT_TO_TEMPLATE[type];
     if (!binding) return;
+    if (type === 'clash' && strength !== undefined) this.effects.clashStrength = strength;
     const location = position !== undefined
       ? Math.round(position * PROFFIE_MAX)
       : undefined;
 
     if (binding.kind === 'event') {
-      this.pending.push({ type: binding.event, location });
+      this.pending.push({ type: binding.event, location, soundMs });
       return;
     }
 
@@ -239,6 +284,11 @@ export class TemplateEvalBridge {
     if (current !== 'LOCKUP_NONE') this.endLockup(current);
     this.effects.lockupType = binding.lockupType;
     this.pending.push({ type: binding.begin, location });
+  }
+
+  /** One of the Fett263 prop's special abilities (EFFECT_USER1 and up). */
+  triggerUserEffect(ability: UserAbility): void {
+    this.pending.push({ type: `EFFECT_USER${ability}`, location: 0 });
   }
 
   /**
@@ -270,7 +320,7 @@ export class TemplateEvalBridge {
   reset(): void {
     this.template = null;
     this.currentTemplateStr = '';
-    this.hasInOutTrL = false;
+    this.inOut = null;
     this.failed = null;
     this.effects.clear();
     this.pending = [];

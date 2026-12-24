@@ -80,9 +80,9 @@ const aurebeshLegendsTech = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://kenkoller.github.io/KyberStation'),
-  title: 'KyberStation — Lightsaber Style Editor',
+  title: 'KyberStation: Lightsaber Style Editor',
   description:
-    'Universal Saber Style Engine — Design, preview, and export lightsaber blade styles',
+    'Design lightsaber blades, see them move, and put them on your saber',
   manifest: withBasePath('/manifest.json'),
   // Favicon + apple-touch-icon provided via Next's file-based convention:
   // apps/web/app/icon.svg + apps/web/app/apple-icon.svg.

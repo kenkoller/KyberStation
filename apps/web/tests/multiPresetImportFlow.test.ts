@@ -102,7 +102,7 @@ describe('multi-preset import flow — Sprint 5D MVP', () => {
       expect(parsed.ast).not.toBeNull();
       const reconstructed = reconstructConfig(parsed.ast!);
       const sourceLabel = preset.fontName
-        ? `Pasted ProffieOS C++ — ${preset.fontName}`
+        ? `Pasted ProffieOS C++: ${preset.fontName}`
         : 'Pasted ProffieOS C++';
       return applyReconstructedConfig(reconstructed, 144, preset.styleBlock, sourceLabel);
     });
@@ -114,9 +114,9 @@ describe('multi-preset import flow — Sprint 5D MVP', () => {
     expect(savedConfigs[2].importedRawCode).toContain('Rgb<128,0,255>');
 
     // Each has the source label with the font name
-    expect(savedConfigs[0].importedSource).toBe('Pasted ProffieOS C++ — ObiWanANH');
-    expect(savedConfigs[1].importedSource).toBe('Pasted ProffieOS C++ — DarthMaul');
-    expect(savedConfigs[2].importedSource).toBe('Pasted ProffieOS C++ — Mace');
+    expect(savedConfigs[0].importedSource).toBe('Pasted ProffieOS C++: ObiWanANH');
+    expect(savedConfigs[1].importedSource).toBe('Pasted ProffieOS C++: DarthMaul');
+    expect(savedConfigs[2].importedSource).toBe('Pasted ProffieOS C++: Mace');
 
     // Each has importedAt set
     savedConfigs.forEach((cfg) => {

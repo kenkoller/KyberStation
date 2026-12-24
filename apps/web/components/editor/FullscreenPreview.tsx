@@ -5,7 +5,7 @@ import type { BladeEngine } from '@kyberstation/engine';
 import { useUIStore } from '@/stores/uiStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { BladeCanvas } from '@/components/editor/BladeCanvas';
-import { useDeviceMotion } from '@/hooks/useDeviceMotion';
+import { HiltModeButton } from '@/components/hilt/HiltMode';
 import type { ChoreographerState } from '@/lib/crystal/cameraChoreographer';
 
 // Dynamic import — keeps Three.js out of the SSR bundle (scene only mounts
@@ -24,8 +24,8 @@ const EFFECTS = [
   { type: 'clash',     label: 'Clash',  key: 'C', shortKey: 'C' },
   { type: 'blast',     label: 'Blast',  key: 'B', shortKey: 'B' },
   { type: 'stab',      label: 'Stab',   key: 'S', shortKey: 'S' },
-  { type: 'lockup',    label: 'Lock',   key: 'L', shortKey: 'L' },
-  { type: 'lightning', label: 'Ltng',   key: 'N', shortKey: 'N' },
+  { type: 'lockup',    label: 'Lockup',   key: 'L', shortKey: 'L' },
+  { type: 'lightning', label: 'Lightning',   key: 'N', shortKey: 'N' },
   { type: 'drag',      label: 'Drag',   key: 'D', shortKey: 'D' },
   { type: 'melt',      label: 'Melt',   key: 'M', shortKey: 'M' },
   { type: 'force',     label: 'Force',  key: 'F', shortKey: 'F' },
@@ -49,8 +49,6 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
   const setOrientation = useUIStore((s) => s.setFullscreenOrientation);
   const isPaused = useUIStore((s) => s.isPaused);
   const isOn = useBladeStore((s) => s.isOn);
-  const motionSim = useBladeStore((s) => s.motionSim);
-  const setMotionSim = useBladeStore((s) => s.setMotionSim);
   const topology = useBladeStore((s) => s.topology);
 
   // ─── Crystal reveal state ──────────────────────────────────────────
@@ -69,11 +67,6 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
   const [overlayVisible, setOverlayVisible] = useState(true);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Device motion
-  const [motionEnabled, setMotionEnabled] = useState(false);
-  const prevMotionSimRef = useRef<typeof motionSim | null>(null);
-  const { motionData, permissionState, requestPermission, stopListening, isSupported } = useDeviceMotion();
-
   const resetHideTimer = useCallback(() => {
     setOverlayVisible(true);
     if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
@@ -88,54 +81,6 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
       if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
     };
   }, [isFullscreen, resetHideTimer]);
-
-  // Feed live device motion into motionSim store
-  useEffect(() => {
-    if (!motionEnabled || !motionData.isActive) return;
-    // Map MotionData (-1..1 / 0..1) → motionSim (0..100 for angle/twist, 0..100 for swing)
-    setMotionSim({
-      swing: Math.round(motionData.swingSpeed * 100),
-      angle: Math.round((motionData.bladeAngle + 1) * 50),   // -1..1 → 0..100
-      twist: Math.round((motionData.twistAngle + 1) * 50),   // -1..1 → 0..100
-    });
-  }, [motionEnabled, motionData, setMotionSim]);
-
-  // Save/restore motionSim values around motion-enabled sessions
-  const handleToggleMotion = useCallback(async () => {
-    if (motionEnabled) {
-      // Disable: stop listening and restore previous values
-      stopListening();
-      setMotionEnabled(false);
-      if (prevMotionSimRef.current) {
-        setMotionSim(prevMotionSimRef.current);
-        prevMotionSimRef.current = null;
-      }
-    } else {
-      // Enable: save current values, request permission, start
-      prevMotionSimRef.current = { ...motionSim };
-      if (permissionState === 'granted') {
-        setMotionEnabled(true);
-      } else {
-        await requestPermission();
-        // requestPermission calls startListening internally on success
-        if (permissionState !== 'denied') {
-          setMotionEnabled(true);
-        }
-      }
-    }
-  }, [motionEnabled, motionSim, permissionState, requestPermission, stopListening, setMotionSim]);
-
-  // When fullscreen closes, disable motion and restore
-  useEffect(() => {
-    if (!isFullscreen && motionEnabled) {
-      stopListening();
-      setMotionEnabled(false);
-      if (prevMotionSimRef.current) {
-        setMotionSim(prevMotionSimRef.current);
-        prevMotionSimRef.current = null;
-      }
-    }
-  }, [isFullscreen, motionEnabled, stopListening, setMotionSim]);
 
   // When fullscreen closes, snap the crystal reveal back to idle
   useEffect(() => {
@@ -241,7 +186,7 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
 
         <div className="flex items-center gap-3 flex-wrap justify-center">
           {/* Effect trigger buttons */}
-          <div className="flex items-center gap-1 bg-black/70 backdrop-blur-sm border border-cyan-900/50 rounded-lg px-2 py-1.5 shadow-lg shadow-black/60">
+          <div className="flex flex-wrap items-center justify-center gap-1 bg-black/70 backdrop-blur-sm border border-cyan-900/50 rounded-lg px-2 py-1.5 shadow-lg shadow-black/60">
             {EFFECTS.map((ef, i) => (
               <button
                 key={ef.type}
@@ -250,7 +195,7 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
                 title={`${ef.label} (${ef.shortKey})`}
                 aria-label={`Trigger ${ef.label} effect`}
                 className={[
-                  'relative w-10 h-8 rounded text-[10px] font-bold tracking-wider',
+                  'relative min-w-10 h-8 px-1.5 rounded text-ui-xs font-bold tracking-wider',
                   'border transition-all duration-100 active:scale-90',
                   i > 0 && i % 3 === 0 ? 'ml-1.5' : '',
                   isOn
@@ -269,44 +214,10 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
           {/* Divider */}
           <span className="w-px h-8 bg-cyan-900/50" />
 
-          {/* Device motion toggle — only shown if supported */}
-          {isSupported && (
-            <button
-              onClick={handleToggleMotion}
-              title={
-                permissionState === 'denied'
-                  ? 'Motion permission denied'
-                  : motionEnabled
-                    ? 'Disable motion sensors'
-                    : 'Use device motion sensors (iOS requires permission)'
-              }
-              aria-label={motionEnabled ? 'Disable motion sensors' : 'Enable motion sensors'}
-              aria-pressed={motionEnabled}
-              className={[
-                'h-8 px-2.5 flex items-center gap-1.5 rounded border transition-all duration-100 active:scale-90 text-[10px] font-bold tracking-wider',
-                permissionState === 'denied'
-                  ? 'border-red-800/50 bg-red-950/40 text-red-600 cursor-not-allowed'
-                  : motionEnabled && motionData.isActive
-                    ? 'border-green-500/70 bg-green-900/50 text-green-300 shadow-[0_0_8px_rgba(34,197,94,0.35)]'
-                    : 'border-cyan-700/50 bg-cyan-950/60 text-cyan-300 hover:bg-cyan-800/60 hover:border-cyan-400/70 hover:text-cyan-100',
-              ].join(' ')}
-            >
-              {motionEnabled && motionData.isActive ? (
-                <>
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                  MOTION
-                </>
-              ) : (
-                <>
-                  <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.6">
-                    <rect x="5" y="2" width="6" height="12" rx="2" />
-                    <circle cx="8" cy="12.5" r="0.8" fill="currentColor" />
-                  </svg>
-                  {permissionState === 'denied' ? 'DENIED' : 'MOTION'}
-                </>
-              )}
-            </button>
-          )}
+          {/* On a phone: hold it like the saber */}
+          <HiltModeButton className="h-8 px-2.5 rounded border border-cyan-700/50 bg-cyan-950/60 text-ui-xs font-bold tracking-wider text-cyan-300">
+            Use as hilt
+          </HiltModeButton>
 
           {/* Crystal reveal toggle — only shown when ACCENT_TOPOLOGY is active */}
           {hasCrystalChamber && (
@@ -326,7 +237,7 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
                 }
                 aria-pressed={revealActive}
                 className={[
-                  'h-8 px-2.5 flex items-center gap-1.5 rounded border transition-all duration-100 active:scale-90 text-[10px] font-bold tracking-wider',
+                  'h-8 px-2.5 flex items-center gap-1.5 rounded border transition-all duration-100 active:scale-90 text-ui-xs font-bold tracking-wider',
                   revealBusy
                     ? 'border-cyan-900/30 bg-black/40 text-cyan-900 cursor-not-allowed'
                     : revealActive
@@ -351,7 +262,7 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
           <button
             onClick={() => setOrientation(isVertical ? 'horizontal' : 'vertical')}
             title={`Switch to ${isVertical ? 'horizontal' : 'vertical'} (O)`}
-            aria-label="Toggle blade orientation"
+            aria-label="Turn the blade upright or flat"
             className="w-9 h-8 flex items-center justify-center rounded border border-cyan-700/50 bg-cyan-950/60 text-cyan-300 hover:bg-cyan-800/60 hover:border-cyan-400/70 hover:text-cyan-100 hover:shadow-[0_0_8px_rgba(34,211,238,0.4)] transition-all duration-100 active:scale-90 text-xs font-mono"
           >
             {isVertical ? (
@@ -374,8 +285,8 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
           {/* Exit fullscreen */}
           <button
             onClick={toggleFullscreen}
-            title="Exit fullscreen (Esc)"
-            aria-label="Exit fullscreen preview"
+            title="Leave fullscreen. Key: Esc"
+            aria-label="Leave fullscreen"
             className="w-9 h-8 flex items-center justify-center rounded border border-red-800/60 bg-red-950/50 text-red-400 hover:bg-red-900/60 hover:border-red-500/70 hover:text-red-200 hover:shadow-[0_0_8px_rgba(239,68,68,0.4)] transition-all duration-100 active:scale-90"
           >
             <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -386,9 +297,8 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
         </div>
 
         {/* Keyboard hint */}
-        <p className="text-cyan-900 text-[10px] font-mono tracking-widest mt-0.5 select-none">
-          ESC · EXIT &nbsp;|&nbsp; O · ROTATE &nbsp;|&nbsp; C B S L N D M F · EFFECTS
-          {isSupported && <>&nbsp;|&nbsp; MOTION · TILT TO SWING</>}
+        <p className="text-cyan-300 text-ui-xs mt-0.5 select-none [@media(pointer:coarse)]:hidden">
+          Keys: Esc leaves, O turns the blade, C B S L N D M F set off the effects
         </p>
       </div>
     </div>
@@ -405,8 +315,8 @@ export function FullscreenButton({ className }: { className?: string }) {
   return (
     <button
       onClick={toggleFullscreen}
-      title={isFullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen blade preview'}
-      aria-label={isFullscreen ? 'Exit fullscreen preview' : 'Enter fullscreen blade preview'}
+      title={isFullscreen ? 'Leave fullscreen. Key: Esc' : 'Fullscreen blade preview'}
+      aria-label={isFullscreen ? 'Leave fullscreen' : 'Show the blade fullscreen'}
       className={[
         'flex items-center justify-center rounded border transition-all duration-100 active:scale-90',
         isFullscreen

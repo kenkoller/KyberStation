@@ -170,7 +170,7 @@ function PresetListRow({
       </button>
 
       {/* Drag handle */}
-      <span className="text-text-muted/40 cursor-grab text-ui-sm shrink-0 select-none" aria-label="Drag to reorder" role="img">
+      <span className="text-text-muted cursor-grab text-ui-sm shrink-0 select-none" aria-label="Drag to reorder" role="img">
         &#8801;
       </span>
     </div>

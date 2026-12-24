@@ -36,7 +36,9 @@ export type SectionId =
   | 'ignition-retraction'
   | 'combat-effects'
   | 'layer-compositor'
+  | 'phases'
   // REACTIVITY — how does it respond?
+  | 'reactions'
   | 'routing'
   | 'motion-simulation'
   | 'gesture-controls'
@@ -50,11 +52,7 @@ export type SectionId =
   // so persisted state from earlier sessions stays valid).
   | 'my-crystal';
 
-export type SidebarGroupId =
-  | 'setup'
-  | 'design'
-  | 'reactivity'
-  | 'output';
+export type SidebarGroupId = 'design' | 'reactivity' | 'saber';
 
 export interface UIStore {
   viewMode: ViewMode;
@@ -64,6 +62,8 @@ export interface UIStore {
   showHUD: boolean;
   canvasTheme: string;
   showEffectComparison: boolean;
+  /** The row picked on the Combat Effects page: an effect, 'swing' or '__general__'. */
+  combatEffect: string;
   /** Which color channel is actively being edited in ColorPanel */
   activeColorChannel: string;
   /** Analyze mode shows pixel strip + RGB graph; clean mode hides them for cinematic view */
@@ -119,6 +119,8 @@ export interface UIStore {
   tabOrder: string[];
   /** Fullscreen preview mode — blade takes over entire viewport */
   isFullscreen: boolean;
+  /** The phone itself is the hilt (`HiltMode`). */
+  hiltMode: boolean;
   /** Orientation of the blade in fullscreen preview */
   fullscreenOrientation: FullscreenOrientation;
   /**
@@ -206,11 +208,7 @@ export interface UIStore {
 
   /**
    * Which AnalysisRail layer is "expanded" below the pixel strip.
-   * Defaults to `rgb-luma` on first load so the vertically-stacked
-   * blade preview / pixel strip / detail graph reads like the prior
-   * layout. `null` collapses the slot entirely, giving that vertical
-   * space back to the blade. Post-OV11 (2026-04-21): replaces the
-   * former AnalysisExpandOverlay full-screen portal.
+   * `null` (the default) closes the slot and gives its height to the blade.
    */
   expandedAnalysisLayerId: VisualizationLayerId | null;
 
@@ -220,7 +218,7 @@ export interface UIStore {
   // localStorage (kyberstation-ui-layout).
   /** AnalysisRail column width in CSS pixels. Default 200. */
   analysisRailWidth: number;
-  /** Inspector column width in CSS pixels. Default 400. */
+  /** Inspector column width in CSS pixels. */
   inspectorWidth: number;
   /** Section 2 (blade + viz row) height in CSS pixels. Default 320. */
   section2Height: number;
@@ -248,7 +246,7 @@ export interface UIStore {
   /** Per-group collapse state for the sidebar. Default: all expanded. */
   sidebarGroupCollapsed: Record<SidebarGroupId, boolean>;
 
-  /** W2: Pixel strip panel height in CSS pixels. Draggable 24-300 (Phase 1.5g bumped from 120). Default 36. */
+  /** W2: Pixel strip panel height in CSS pixels. See REGION_LIMITS. */
   pixelStripHeight: number;
   /** W2: ExpandedAnalysisSlot height in CSS pixels. Draggable 40-400 (Phase 1.5i bumped from 240). Default 110. */
   expandedSlotHeight: number;
@@ -298,6 +296,7 @@ export interface UIStore {
   toggleHUD: () => void;
   setCanvasTheme: (theme: string) => void;
   toggleEffectComparison: () => void;
+  setCombatEffect: (combatEffect: string) => void;
   setActiveColorChannel: (channel: string) => void;
   toggleAnalyzeMode: () => void;
   setVerticalPanelWidths: (widths: { blade: number; strip: number; graph: number }) => void;
@@ -318,6 +317,7 @@ export interface UIStore {
   setLayoutMode: (mode: LayoutMode) => void;
   setTabOrder: (order: string[]) => void;
   toggleFullscreen: () => void;
+  setHiltMode: (open: boolean) => void;
   setFullscreenOrientation: (o: FullscreenOrientation) => void;
   setEditMode: (on: boolean) => void;
   toggleEditMode: () => void;
@@ -345,11 +345,16 @@ export interface UIStore {
   setPixelStripHeight: (h: number) => void;
   setExpandedSlotHeight: (h: number) => void;
   setBladeStartFrac: (n: number) => void;
+  /** Every dragged panel edge back to its default. */
+  resetLayoutSizes: () => void;
   setPinnedEffects: (effects: string[]) => void;
   togglePinnedEffect: (effect: string) => void;
 
   // ── Left-rail overhaul setters ──
   setActiveSection: (section: SectionId) => void;
+  /** Phones: the Quick tab lies over the open section. Opening a section leaves it. */
+  mobileQuick: boolean;
+  setMobileQuick: (open: boolean) => void;
   toggleSidebarGroup: (group: SidebarGroupId) => void;
 
   // ── Gallery view setter ──
@@ -365,9 +370,10 @@ export interface UIStore {
 
 export const REGION_LIMITS = {
   analysisRailWidth: { min: 140, max: 320, default: 200 },
-  inspectorWidth:    { min: 280, max: 520, default: 400 },
+  inspectorWidth:    { min: 280, max: 520, default: 340 },
   section2Height:    { min: 220, max: 520, default: 320 },
-  pixelStripHeight:  { min: 24, max: 300, default: 36 },
+  // Its title row takes 32; less than 48 would hide the LEDs.
+  pixelStripHeight:  { min: 48, max: 300, default: 60 },
   expandedSlotHeight:{ min: 40, max: 400, default: 110 },
   /**
    * Sidebar A/B v2 Phase 1: width of Column A inside MainContentABLayout.
@@ -467,9 +473,9 @@ const VALID_SECTION_IDS: ReadonlyArray<SectionId> = [
   // SETUP
   'my-saber', 'hardware',
   // DESIGN
-  'blade-style', 'color', 'ignition-retraction', 'combat-effects', 'layer-compositor',
+  'blade-style', 'color', 'ignition-retraction', 'combat-effects', 'layer-compositor', 'phases',
   // REACTIVITY
-  'routing', 'motion-simulation', 'gesture-controls',
+  'reactions', 'routing', 'motion-simulation', 'gesture-controls',
   // TEMPLATE
   'template-tree',
   // OUTPUT
@@ -479,10 +485,9 @@ const VALID_SECTION_IDS: ReadonlyArray<SectionId> = [
 ];
 
 const DEFAULT_SIDEBAR_COLLAPSE: Record<SidebarGroupId, boolean> = {
-  setup: false,
   design: false,
   reactivity: false,
-  output: false,
+  saber: false,
 };
 
 function loadActiveSection(): SectionId {
@@ -509,12 +514,8 @@ function loadSidebarCollapse(): Record<SidebarGroupId, boolean> {
     const raw = localStorage.getItem(SIDEBAR_COLLAPSE_STORAGE_KEY);
     if (!raw) return { ...DEFAULT_SIDEBAR_COLLAPSE };
     const parsed = JSON.parse(raw) as Partial<Record<string, unknown>>;
-    // Filter to only the current group taxonomy; ignore stale keys
-    // (`appearance` / `behavior` / `advanced` / `routing` / `audio`) from
-    // the pre-2026-04-27 sidebar IA. This prevents persisted state from
-    // older sessions silently injecting unknown keys after the SETUP /
-    // DESIGN / REACTIVITY / OUTPUT regrouping.
-    const valid: SidebarGroupId[] = ['setup', 'design', 'reactivity', 'output'];
+    // Only the groups there are now; older versions stored others.
+    const valid: SidebarGroupId[] = ['design', 'reactivity', 'saber'];
     const result: Record<SidebarGroupId, boolean> = { ...DEFAULT_SIDEBAR_COLLAPSE };
     for (const key of valid) {
       const v = parsed?.[key];
@@ -668,6 +669,7 @@ export const useUIStore = create<UIStore>((set) => ({
   showHUD: true,
   canvasTheme: 'deep-space',
   showEffectComparison: false,
+  combatEffect: 'clash',
   activeColorChannel: 'baseColor',
   analyzeMode: true,
   verticalPanelWidths: { blade: 0.50, strip: 0.12, graph: 0.38 },
@@ -689,6 +691,7 @@ export const useUIStore = create<UIStore>((set) => ({
   layoutMode: 'sidebar',
   tabOrder: [],
   isFullscreen: false,
+  hiltMode: false,
   fullscreenOrientation: 'horizontal',
   editMode: false,
   editTarget: 'lockup',
@@ -699,7 +702,7 @@ export const useUIStore = create<UIStore>((set) => ({
   bladeView3D: false,
   hardwarePreview: true,
   previewError: null,
-  expandedAnalysisLayerId: 'rgb-luma',
+  expandedAnalysisLayerId: null,
   analysisRailWidth: clampRegion(
     'analysisRailWidth',
     storedLayout.analysisRailWidth ?? REGION_LIMITS.analysisRailWidth.default,
@@ -754,6 +757,7 @@ export const useUIStore = create<UIStore>((set) => ({
   toggleHUD: () => set((state) => ({ showHUD: !state.showHUD })),
   setCanvasTheme: (canvasTheme) => set({ canvasTheme }),
   toggleEffectComparison: () => set((state) => ({ showEffectComparison: !state.showEffectComparison })),
+  setCombatEffect: (combatEffect) => set({ combatEffect }),
   setActiveColorChannel: (activeColorChannel) => set({ activeColorChannel }),
   toggleAnalyzeMode: () => set((state) => ({ analyzeMode: !state.analyzeMode })),
   setVerticalPanelWidths: (verticalPanelWidths) => set({ verticalPanelWidths }),
@@ -805,6 +809,8 @@ export const useUIStore = create<UIStore>((set) => ({
   })),
   setLayoutMode: (layoutMode) => set({ layoutMode }),
   setTabOrder: (tabOrder) => set({ tabOrder }),
+  setHiltMode: (hiltMode) => set(hiltMode ? { hiltMode, isFullscreen: false } : { hiltMode }),
+
   toggleFullscreen: () => set((state) => ({ isFullscreen: !state.isFullscreen })),
   setFullscreenOrientation: (fullscreenOrientation) => set({ fullscreenOrientation }),
   setEditMode: (editMode) => set({ editMode }),
@@ -874,6 +880,14 @@ export const useUIStore = create<UIStore>((set) => ({
       savePersistedLayout({ ...snapshotLayout(s), useABLayout });
       return { useABLayout };
     }),
+  resetLayoutSizes: () =>
+    set((s) => {
+      const sizes = Object.fromEntries(
+        Object.entries(REGION_LIMITS).map(([key, limits]) => [key, limits.default]),
+      ) as Record<keyof typeof REGION_LIMITS, number>;
+      savePersistedLayout({ ...snapshotLayout(s), ...sizes });
+      return sizes;
+    }),
   setPinnedEffects: (effects) => {
     savePinnedEffects(effects);
     set({ pinnedEffects: effects });
@@ -891,8 +905,10 @@ export const useUIStore = create<UIStore>((set) => ({
   // ── Left-rail overhaul setters ──
   setActiveSection: (section) => {
     saveActiveSection(section);
-    set({ activeSection: section });
+    set({ activeSection: section, mobileQuick: false });
   },
+  mobileQuick: false,
+  setMobileQuick: (mobileQuick) => set({ mobileQuick }),
   toggleSidebarGroup: (group) => {
     set((s) => {
       const next = { ...s.sidebarGroupCollapsed, [group]: !s.sidebarGroupCollapsed[group] };

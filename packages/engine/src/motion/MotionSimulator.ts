@@ -35,8 +35,10 @@ export class MotionSimulator {
   private autoDuelTimer: number = 0;
   private autoDuelCallback: ((effect: string) => void) | null = null;
 
-  // ─── Smoothing rates (fraction per frame at 60fps, adjusted by delta) ───
+  // ─── Smoothing rates (share of the way to the target in 16 ms) ───
   private static readonly SWING_SMOOTHING = 0.08;
+  /** A hand stops a swing faster than it starts one. */
+  private static readonly SWING_STOP_SMOOTHING = 0.16;
   private static readonly ANGLE_SMOOTHING = 0.05;
   private static readonly TWIST_SMOOTHING = 0.05;
 
@@ -63,13 +65,12 @@ export class MotionSimulator {
    * Call once per frame from the engine update loop.
    */
   update(deltaMs: number): void {
-    // Smooth current values toward targets using exponential decay.
-    // The smoothing factors are calibrated for ~16ms frames; we don't
-    // need to adjust for variable delta since the visual difference
-    // is negligible and the cost of Math.pow isn't worth it here.
-    this.swingSpeed += (this.targetSwing - this.swingSpeed) * MotionSimulator.SWING_SMOOTHING;
-    this.bladeAngle += (this.targetAngle - this.bladeAngle) * MotionSimulator.ANGLE_SMOOTHING;
-    this.twistAngle += (this.targetTwist - this.twistAngle) * MotionSimulator.TWIST_SMOOTHING;
+    // Smooth current values toward targets, equally fast on 60 and 120 Hz screens.
+    const share = (per16ms: number) => 1 - Math.pow(1 - per16ms, deltaMs / 16);
+    const swingRate = this.targetSwing < this.swingSpeed ? MotionSimulator.SWING_STOP_SMOOTHING : MotionSimulator.SWING_SMOOTHING;
+    this.swingSpeed += (this.targetSwing - this.swingSpeed) * share(swingRate);
+    this.bladeAngle += (this.targetAngle - this.bladeAngle) * share(MotionSimulator.ANGLE_SMOOTHING);
+    this.twistAngle += (this.targetTwist - this.twistAngle) * share(MotionSimulator.TWIST_SMOOTHING);
 
     // Auto-swing: sinusoidal oscillation for demo/preview
     if (this.autoSwing) {

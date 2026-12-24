@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 const REPO_URL = 'https://github.com/kenkoller/KyberStation';
 const ISSUES_URL = 'https://github.com/kenkoller/KyberStation/issues';
 const FLASH_GUIDE_URL =
@@ -29,8 +31,8 @@ export const PRIMARY_LINKS: readonly FooterLink[] = [
 /**
  * Shared marketing footer. Used by both the landing page and the
  * marketing sub-routes (`/features`, `/showcase`, `/changelog`,
- * `/community`, `/faq`). Tone matches `docs/LAUNCH_PLAN.md` — humble,
- * clear about the GPL-3.0 ProffieOS aggregate-work boundary, and
+ * `/community`, `/faq`, `/docs`). Tone matches `docs/LAUNCH_PLAN.md` — humble,
+ * clear that ProffieOS is a separate GPL-3.0 project, and
  * explicit that nothing here is affiliated with Lucasfilm.
  */
 export function MarketingFooter() {
@@ -48,20 +50,20 @@ export function MarketingFooter() {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-text-secondary transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-text-secondary transition-colors"
                 >
                   {link.label}
                 </a>
               ) : (
-                <a
+                <Link
                   href={link.href}
-                  className="hover:text-text-secondary transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-text-secondary transition-colors"
                 >
                   {link.label}
-                </a>
+                </Link>
               )}
               {index < PRIMARY_LINKS.length - 1 && (
-                <span aria-hidden="true" className="text-text-muted/50">
+                <span aria-hidden="true" className="text-text-muted">
                   ·
                 </span>
               )}
@@ -69,10 +71,10 @@ export function MarketingFooter() {
           ))}
         </div>
 
-        <p className="text-[13px] max-w-2xl mx-auto leading-relaxed text-text-secondary/80">
-          KyberStation source is MIT-licensed. ProffieOS template reference
-          material is GPL-3.0 and is distributed as an aggregate work under the
-          terms of that license.
+        <p className="text-[13px] max-w-2xl mx-auto leading-relaxed text-text-secondary">
+          KyberStation source is MIT-licensed. ProffieOS, the firmware it writes
+          code for, is GPL-3.0 and not part of this app. Firmware you build with
+          the two falls under the GPL-3.0.
         </p>
 
         <p className="text-[13px] max-w-2xl mx-auto leading-relaxed">

@@ -313,7 +313,7 @@ describe('Pattern 9 — TrSparkX / TrWipeSparkTipX / TrCenterWipeX X-suffix tran
     expect(result.ignition).toBe('spark');
     // Friendly warning should fire about the X-suffix shape requiring approximation.
     expect(
-      result.warnings.some((w) => w.toLowerCase().includes('function-driven')),
+      result.warnings.some((w) => w.includes('(Tr*X)')),
     ).toBe(true);
   });
 

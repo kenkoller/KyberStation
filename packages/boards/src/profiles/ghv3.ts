@@ -5,10 +5,10 @@ const GH_EFFECTS_V3: BoardProfile['supportedEffects'] = [
   { kyberstationEffect: 'lockup', boardEffectName: 'lockup', configParam: 'lockup_color', notes: 'Lockup with configurable color and flicker' },
   { kyberstationEffect: 'blast', boardEffectName: 'blast', configParam: 'blast_color', notes: 'Blast deflection with configurable color' },
   { kyberstationEffect: 'drag', boardEffectName: 'drag', configParam: 'drag_color', notes: 'Drag effect with tip color override' },
-  { kyberstationEffect: 'melt', boardEffectName: null, notes: 'Melt not supported on GHv3' },
+  { kyberstationEffect: 'melt', boardEffectName: 'melt', notes: 'Melt mode, with its own sounds' },
   { kyberstationEffect: 'lightning', boardEffectName: null, notes: 'Lightning block not supported on GHv3' },
   { kyberstationEffect: 'stab', boardEffectName: 'stab', configParam: 'stab_color', notes: 'Basic stab flash effect' },
-  { kyberstationEffect: 'force', boardEffectName: null, notes: 'Force effect not supported on GHv3' },
+  { kyberstationEffect: 'force', boardEffectName: 'force', notes: 'Force push, with its own sounds' },
 ];
 
 const GH_EFFECTS_V4: BoardProfile['supportedEffects'] = [
@@ -50,7 +50,7 @@ const GH_TERMINOLOGY: BoardProfile['terminology'] = {
 export const GHV3_PROFILE: BoardProfile = {
   id: 'ghv3',
   name: 'Golden Harvest V3',
-  manufacturer: 'Sabertrio / Golden Harvest',
+  manufacturer: 'SaberTec',
   versions: ['3.0', '3.1'],
   capabilities: {
     neopixelSupport: true,
@@ -97,7 +97,7 @@ export const GHV3_PROFILE: BoardProfile = {
     hideFeatures: ['layer-compositor', 'oled-preview', 'edit-mode', 'sub-blade'],
     disableFeatures: ['custom-ignition-code', 'custom-transition-code', 'layer-compositing', 'audio-reactive'],
     showWarnings: [
-      'Golden Harvest V3 uses its own style system — custom layer compositing is not available.',
+      "Golden Harvest V3 uses its own style system. Your own layers can't be used on it.",
       'Effect customization is limited to color and parameter adjustments.',
     ],
   },
@@ -106,7 +106,7 @@ export const GHV3_PROFILE: BoardProfile = {
 export const GHV4_PROFILE: BoardProfile = {
   id: 'ghv4',
   name: 'Golden Harvest V4',
-  manufacturer: 'Sabertrio / Golden Harvest',
+  manufacturer: 'SaberTec',
   versions: ['4.0'],
   capabilities: {
     neopixelSupport: true,
@@ -140,7 +140,7 @@ export const GHV4_PROFILE: BoardProfile = {
     layerCompositing: false,
     transitionCustomization: false,
   },
-  configFormat: 'json',
+  configFormat: 'txt-multifile',
   supportedEffects: GH_EFFECTS_V4,
   supportedStyles: GH_STYLES,
   ledConfig: {
@@ -153,7 +153,7 @@ export const GHV4_PROFILE: BoardProfile = {
     hideFeatures: ['layer-compositor', 'sub-blade'],
     disableFeatures: ['custom-ignition-code', 'custom-transition-code', 'layer-compositing'],
     showWarnings: [
-      'Golden Harvest V4 uses JSON-based configuration — custom code generation is not available.',
+      "Golden Harvest V4 is set up with text files on its SD card. KyberStation can't write files for it.",
       'Effect customization is limited to color and parameter adjustments.',
     ],
   },

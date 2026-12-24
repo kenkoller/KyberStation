@@ -24,7 +24,7 @@
   },
   "name": "Heartbeat",
   "pulseMinBright": 0.1,
-  "pulseSpeed": 0.6,
+  "pulseSpeed": 3,
   "retraction": "fadeout",
   "retractionMs": 800,
   "shimmer": 0.05,

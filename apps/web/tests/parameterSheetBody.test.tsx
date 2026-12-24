@@ -7,7 +7,7 @@
 //   1. Headline value display rendering with `formatDisplay`.
 //   2. Range readouts at min + max.
 //   3. Slider input with min/max/step/value.
-//   4. Modulation v1.1 placeholder section is rendered.
+//   4. The hint about the Routing page is there.
 //   5. Color category propagates to the fill style.
 //   6. Optional `extra` slot mounts after modulation.
 
@@ -54,11 +54,10 @@ describe('ParameterSheetBody', () => {
     expect(html).toMatch(/Max.*100.*%/s);
   });
 
-  it('renders the v1.1 Modulation placeholder section', () => {
+  it('says where to connect a slider to a swing or a sound', () => {
     const html = render();
     expect(html).toContain('data-parameter-sheet-modulation');
-    expect(html).toContain('Modulation');
-    expect(html).toContain('v1.1');
+    expect(html).toContain('Routing page');
   });
 
   it('color category drives the fill / thumb / glow color', () => {
@@ -79,9 +78,9 @@ describe('ParameterSheetBody', () => {
     );
   });
 
-  it('aria-label on the input is generic ("Edit parameter value")', () => {
+  it('aria-label on the input is short', () => {
     const html = render();
-    expect(html).toContain('aria-label="Edit parameter value"');
+    expect(html).toContain('aria-label="Value"');
   });
 
   it('headline uses tabular-nums for stable numeric width', () => {

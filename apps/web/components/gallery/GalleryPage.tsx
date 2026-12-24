@@ -18,10 +18,10 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ShiftLightRail } from '@/components/layout/ShiftLightRail';
-import { AppPerfStrip } from '@/components/layout/AppPerfStrip';
+import ToastContainer from '@/components/shared/ToastContainer';
 import { DataTicker } from '@/components/hud/DataTicker';
-import { useUIStore, type ActiveTab, type GalleryView } from '@/stores/uiStore';
+import { useTickerStore } from '@/stores/tickerStore';
+import { useUIStore, type GalleryView } from '@/stores/uiStore';
 import { playUISound } from '@/lib/uiSounds';
 import { GalleryAB } from './GalleryAB';
 import { GalleryGridView } from './GalleryGridView';
@@ -29,6 +29,7 @@ import { GalleryGridView } from './GalleryGridView';
 export function GalleryPage() {
   const galleryView = useUIStore((s) => s.galleryView);
 
+  const showTicker = useTickerStore((s) => s.on);
   return (
     <div className="flex flex-col h-screen bg-bg-primary text-text-primary overflow-hidden">
       <GalleryHeader />
@@ -40,21 +41,20 @@ export function GalleryPage() {
         <h1 className="sr-only">Preset gallery</h1>
         {galleryView === 'grid' ? <GalleryGridView /> : <GalleryAB />}
       </main>
-
-      {/* Footer chrome — same as /editor for visual continuity. */}
-      <ShiftLightRail engineRef={{ current: null }} />
-      <AppPerfStrip />
-      <div
-        className="shrink-0 border-t border-border-subtle bg-bg-deep/60 overflow-hidden"
-        style={{ height: 12 }}
-        aria-hidden="true"
-      >
-        <DataTicker
-          data={GALLERY_TICKER_MESSAGES}
-          speed={60}
-          className="h-full flex items-center pointer-events-none"
-        />
-      </div>
+      <ToastContainer />
+      {showTicker && (
+        <div
+          className="shrink-0 border-t border-border-subtle bg-bg-deep/60 overflow-hidden"
+          style={{ height: 12 }}
+          aria-hidden="true"
+        >
+          <DataTicker
+            data={GALLERY_TICKER_MESSAGES}
+            speed={60}
+            className="h-full flex items-center pointer-events-none"
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -94,25 +94,22 @@ function GalleryHeader() {
   const galleryView = useUIStore((s) => s.galleryView);
   const setGalleryView = useUIStore((s) => s.setGalleryView);
 
-  // Helper for the Design / Audio / Output entries: set the target tab
-  // in the ui store, then route-push to /editor so the editor mounts
-  // with the correct active tab. `playUISound` mirrors the click
-  // feedback in WorkbenchLayout's header nav.
-  const goEditor = (tab: ActiveTab) => () => {
+  // Back to whichever editor they use, Simple or Advanced.
+  const goEditor = () => {
     playUISound('tab-switch');
-    setActiveTab(tab);
+    setActiveTab('design');
     router.push('/editor');
   };
 
   return (
-    <header className="flex items-center justify-between px-6 py-3 bg-bg-secondary/60 border-b border-border-subtle shrink-0">
+    <header className="flex items-center justify-between px-3 tablet:px-6 desktop:px-6 py-3 bg-bg-secondary/60 border-b border-border-subtle shrink-0">
       <div className="flex items-center gap-8">
-        <Link href="/" className="font-orbitron uppercase text-text-primary tracking-[0.18em] text-ui-base">
+        <Link href="/" className="font-orbitron uppercase inline-flex min-h-6 items-center text-text-primary tracking-[0.18em] text-ui-base">
           KYBER<span className="text-accent">STATION</span>
         </Link>
-        <nav className="flex items-center gap-1" aria-label="Top-level navigation">
-          <button type="button" onClick={goEditor('design')} className={headerNavLinkClass(false)}>
-            Design
+        <nav className="phone:hidden flex items-center gap-1" aria-label="Top-level navigation">
+          <button type="button" onClick={goEditor} className={headerNavLinkClass(false)}>
+            Editor
           </button>
           <Link
             href="/gallery"
@@ -125,7 +122,7 @@ function GalleryHeader() {
       </div>
       <div className="flex items-center gap-4">
         <GalleryViewToggle current={galleryView} onChange={setGalleryView} />
-        <div className="font-mono uppercase text-ui-xs text-text-muted tracking-[0.12em]">
+        <div className="phone:hidden font-mono uppercase text-ui-xs text-text-muted tracking-[0.12em]">
           Preset Library
         </div>
       </div>
@@ -164,7 +161,7 @@ function GalleryViewToggle({
         onClick={() => onChange('list')}
         label="List"
         testId="gallery-view-toggle-list"
-        title="Show presets as a list with hero detail panel"
+        title="A list, with the chosen design shown large"
       />
     </div>
   );

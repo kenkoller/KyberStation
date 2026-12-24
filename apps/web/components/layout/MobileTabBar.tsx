@@ -40,7 +40,7 @@ function MobileTabBarInner() {
     { href: '/m',       label: 'Saber',   icon: '✦', match: () => pathname === '/m' },
     { href: '/editor',  label: 'Editor',  icon: '⚒', match: () => pathname === '/editor' },
     { href: '/gallery', label: 'Gallery', icon: '◩', match: () => pathname === '/gallery' },
-    { href: '/docs',    label: 'Docs',    icon: '?', match: () => pathname === '/docs' },
+    { href: '/docs',    label: 'Docs',    icon: '?', match: () => pathname === '/docs' || pathname.startsWith('/docs/') },
   ] as const;
 
   return (
@@ -71,7 +71,7 @@ function MobileTabBarInner() {
                 }`}
               >
                 <span className="font-mono text-base leading-none" aria-hidden="true">{tab.icon}</span>
-                <span className="font-sans text-[10px] tracking-wider uppercase leading-none">{tab.label}</span>
+                <span className="font-sans text-ui-xs tracking-wider uppercase leading-none">{tab.label}</span>
                 {active && (
                   <span
                     aria-hidden="true"

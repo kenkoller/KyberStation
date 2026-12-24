@@ -53,7 +53,7 @@ describe('Backspace', () => {
     act(() => useTimelineStore.getState().addEvent('clash', 1));
     const before = useTimelineStore.getState().events.length;
     const { container } = render(<TimelinePanel />);
-    fireEvent.mouseDown(container.querySelector('[data-event="true"]')!);
+    fireEvent.pointerDown(container.querySelector('[data-event="true"]')!);
     fireEvent.keyDown(container.querySelector('#timeline-duration')!, { key: 'Backspace' });
     expect(useTimelineStore.getState().events).toHaveLength(before);
     // Proves the event really was selected.

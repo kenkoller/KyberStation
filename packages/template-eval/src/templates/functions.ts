@@ -121,7 +121,7 @@ const strobe = frameFn([null, null], () => {
   let on = false;
   let start = 0;
   return ({ now }, frequency, ms) => {
-    const gap = 1000 / Math.max(1, frequency);
+    const gap = Math.floor(1000 / Math.max(1, frequency)); // whole milliseconds, as in ProffieOS
     const timeout = on ? ms : gap;
     if (now - start > timeout) {
       start += timeout;
@@ -268,12 +268,15 @@ const ramp: Factory = () => perLed([], ({ n }) => (led) => at(led, n));
 
 // ─── Following another value ───
 
+/** How far a value gets in one frame. ProffieOS counts in whole numbers and drops the rest. */
+const stepOf = (delta: number, speed: number) => Math.trunc((Math.min(delta, 1000) * speed) / 1000);
+
 const changeSlowly = frameFn([null, null], () => {
   // ProffieOS leaves the first value unset. Start where it is heading.
   let x: number | null = null;
   return ({ delta }, target, speed) => {
     x ??= target;
-    const step = (Math.min(delta, 1000) * speed) / 1000;
+    const step = stepOf(delta, speed);
     x = Math.abs(target - x) < step ? target : x + Math.sign(target - x) * step;
     return x;
   };
@@ -283,7 +286,7 @@ const holdPeak = frameFn([null, null, null], () => {
   let x = 0;
   let peakAt = 0;
   return ({ now, delta }, value, hold, speed) => {
-    if (now - peakAt > hold) x -= (Math.min(delta, 1000) * speed) / 1000;
+    if (now - peakAt > hold) x -= stepOf(delta, speed);
     if (value > x) [x, peakAt] = [value, now];
     return x;
   };
@@ -401,6 +404,20 @@ const timeSinceEffect: Factory = (args) => {
   });
 };
 
+/** Used when the sound's length isn't known. */
+const TYPICAL_SOUND_MS = 500;
+
+/** WavLen<Effect>: milliseconds, keeps the last sound's length. */
+const wavLen: Factory = (args) => {
+  const find = eventOf(args);
+  let length = 0;
+  return single([], ({ effects }) => {
+    const event = find(effects);
+    if (event) length = event.soundMs ?? TYPICAL_SOUND_MS;
+    return length;
+  });
+};
+
 /** Trigger<Effect, FadeInMs, SustainMs, FadeOutMs, DelayMs> */
 const trigger = effectFn(0, 'EFFECT_CLASH', (type, args) => {
   const [fadeIn, sustain, fadeOut, delay] = [1, 2, 3, 4].map((i) => arg(args, i, 0));
@@ -417,6 +434,10 @@ const trigger = effectFn(0, 'EFFECT_CLASH', (type, args) => {
     return t < v(fadeOut) ? MAX - (t * MAX) / v(fadeOut) : 0;
   });
 });
+
+/** ClashImpactF<Min, Range>: how hard the last clash was, both in 1/100 g. */
+const clashImpact = frameFn([200, 1600], () => ({ effects }, min, range) =>
+  clamp(((effects.clashStrength * 100 - min) * MAX) / Math.max(1, range), 0, MAX));
 
 // ─── Counting ───
 
@@ -505,7 +526,8 @@ const intArg: Factory = (args) => args[1] ?? constant(0);
 
 const isLessThan = pure([null, null], (a, b) => (a < b ? MAX : 0));
 const isGreaterThan = pure([null, null], (a, b) => (a > b ? MAX : 0));
-const scale = pure([null, 0, MAX], (x, a, b) => (x * (b - a)) / MAX + a);
+/** Whole numbers, as on the saber: it decides how fast a slow `Saw` turns. */
+const scale = pure([null, 0, MAX], (x, a, b) => Math.floor((Math.floor(x) * (b - a)) / MAX) + a);
 
 export const FUNCTIONS: Record<string, Factory> = {
   Int: intValue, IntArg: intArg,
@@ -514,7 +536,7 @@ export const FUNCTIONS: Record<string, Factory> = {
   Sum: variadic((a, b) => a + b),
   Subtract: variadic((a, b) => a - b),
   Mult: mult,
-  Divide: variadic((a, b) => (b === 0 ? 0 : a / b)),
+  Divide: variadic((a, b) => (b === 0 ? 0 : Math.trunc(a / b))),
   Percentage: pure([null, null], (x, percent) => (x * percent) / 100),
   ModF: pure([null, null], mod),
   ClampF: pure([null, 0, MAX], clamp), ClampFX: pure([null, 0, MAX], clamp),
@@ -561,10 +583,8 @@ export const FUNCTIONS: Record<string, Factory> = {
   EffectRandomF: effectRandom, EffectPosition: effectPosition,
   TimeSinceEffect: timeSinceEffect,
   Trigger: trigger, TriggerX: trigger,
-  // The engine has no clash strength or sound lengths; these are typical.
-  ClashImpactF: frameFn([200, 1600], () => (_f, min, max) => clamp(((800 - min) * MAX) / max, 0, MAX)),
-  ClashImpactFX: frameFn([200, 1600], () => (_f, min, max) => clamp(((800 - min) * MAX) / max, 0, MAX)),
-  WavLen: fixed(500), WavNum: fixed(0),
+  ClashImpactF: clashImpact, ClashImpactFX: clashImpact,
+  WavLen: wavLen, WavNum: fixed(0),
   IgnitionTime: (a) => constant(int(a, 0, 300)), RetractionTime: (a) => constant(int(a, 0, 500)),
 
   IncrementWithReset: increment,

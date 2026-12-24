@@ -59,10 +59,10 @@ function CatalogEntryRow({
       className="w-full flex items-start gap-2 px-2 py-1.5 text-left rounded hover:bg-accent/10 transition-colors group"
       title={`Insert ${entry.signature}\n${entry.description}`}
     >
-      <span className="text-[11px] font-mono font-semibold text-accent shrink-0 pt-px">
+      <span className="text-ui-xs font-mono font-semibold text-accent shrink-0 pt-px">
         {entry.name}
       </span>
-      <span className="text-[10px] text-text-muted truncate opacity-70 group-hover:opacity-100">
+      <span className="text-ui-xs text-text-muted truncate opacity-70 group-hover:opacity-100">
         {entry.description}
       </span>
     </button>
@@ -84,13 +84,13 @@ function ExampleCard({
       className="w-full text-left p-2 rounded border border-border-subtle hover:border-accent/40 hover:bg-accent/5 transition-colors group"
       title={`Load: ${example.templateString}`}
     >
-      <div className="text-[11px] font-semibold text-text-primary group-hover:text-accent">
+      <div className="text-ui-xs font-semibold text-text-primary group-hover:text-accent">
         {example.name}
       </div>
-      <div className="text-[10px] text-text-muted mt-0.5">
+      <div className="text-ui-xs text-text-muted mt-0.5">
         {example.description}
       </div>
-      <pre className="text-[9px] font-mono text-text-muted/60 mt-1 truncate">
+      <pre className="text-ui-xs font-mono text-text-muted mt-1 truncate">
         {example.templateString}
       </pre>
     </button>
@@ -123,7 +123,7 @@ export function TemplateInsertionPalette({
       <div className="flex items-center border-b border-border-subtle">
         <button
           onClick={() => setActiveTab('catalog')}
-          className={`flex-1 px-3 py-1.5 text-[10px] font-medium transition-colors ${
+          className={`flex-1 px-3 py-1.5 text-ui-xs font-medium transition-colors ${
             activeTab === 'catalog'
               ? 'text-accent border-b-2 border-accent'
               : 'text-text-muted hover:text-text-primary'
@@ -133,7 +133,7 @@ export function TemplateInsertionPalette({
         </button>
         <button
           onClick={() => setActiveTab('examples')}
-          className={`flex-1 px-3 py-1.5 text-[10px] font-medium transition-colors ${
+          className={`flex-1 px-3 py-1.5 text-ui-xs font-medium transition-colors ${
             activeTab === 'examples'
               ? 'text-accent border-b-2 border-accent'
               : 'text-text-muted hover:text-text-primary'
@@ -153,7 +153,7 @@ export function TemplateInsertionPalette({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search templates..."
-              className="w-full px-2 py-1 text-[11px] bg-bg-deep/40 border border-border-subtle rounded placeholder:text-text-muted/40 focus:outline-none focus:border-accent/40"
+              className="w-full px-2 py-1 text-ui-xs bg-bg-deep/40 border border-border-subtle rounded placeholder:text-text-muted focus:outline-none focus:border-accent/40"
             />
           </div>
 
@@ -161,7 +161,7 @@ export function TemplateInsertionPalette({
           {searchResults !== null ? (
             <div className="px-1 py-1">
               {searchResults.length === 0 ? (
-                <div className="px-2 py-3 text-[10px] text-text-muted text-center">
+                <div className="px-2 py-3 text-ui-xs text-text-muted text-center">
                   No templates match &ldquo;{searchQuery}&rdquo;
                 </div>
               ) : (
@@ -186,14 +186,14 @@ export function TemplateInsertionPalette({
                   <div key={cat}>
                     <button
                       onClick={() => handleCategoryToggle(cat)}
-                      className="w-full flex items-center gap-2 px-3 py-1.5 text-[10px] hover:bg-accent/5 transition-colors"
+                      className="w-full flex items-center gap-2 px-3 py-1.5 text-ui-xs hover:bg-accent/5 transition-colors"
                     >
                       <span className={`transition-transform ${isExpanded ? 'rotate-90' : ''}`}>
                         {'▶'}
                       </span>
                       <span className="opacity-60">{CATEGORY_GLYPHS[cat]}</span>
                       <span className="font-medium text-text-primary">{CATEGORY_LABELS[cat]}</span>
-                      <span className="text-text-muted/50 ml-auto">{entries.length}</span>
+                      <span className="text-text-muted ml-auto">{entries.length}</span>
                     </button>
                     {isExpanded && (
                       <div className="pl-2 pr-1 pb-1">

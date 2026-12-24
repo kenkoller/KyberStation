@@ -20,8 +20,10 @@
 // Quick Controls surface is the 80% path for new / non-power users.
 
 import { useRef } from 'react';
+import { useBladeStore } from '@/stores/bladeStore';
 import { ParameterBank } from './ParameterBank';
 import { useSurpriseMe } from './Randomizer';
+import { DesignSourceBar } from './live-code/DesignSourceBar';
 import { QuickColorChips } from './quick/QuickColorChips';
 import { QuickIgnitionPicker } from './quick/QuickIgnitionPicker';
 import { QuickRetractionPicker } from './quick/QuickRetractionPicker';
@@ -35,6 +37,7 @@ interface InspectorProps {
 
 export function Inspector({ className, style }: InspectorProps) {
   const rootRef = useRef<HTMLElement | null>(null);
+  const driven = useBladeStore((s) => Boolean(s.config.importedRawCode));
 
   return (
     <aside
@@ -58,6 +61,8 @@ export function Inspector({ className, style }: InspectorProps) {
         </h2>
       </div>
 
+      <DesignSourceBar />
+
       {/* Body — scrolls independently if content exceeds canvas-row
           height. Density refactor (2026-04-29): tightened gap from
           `gap-4` → `gap-3` and let ParameterBank flow inline (no card
@@ -67,10 +72,15 @@ export function Inspector({ className, style }: InspectorProps) {
           tightens to `p-2 gap-2` for the smaller viewport (PR A1). */}
       <div className="flex-1 min-h-0 overflow-y-auto p-3 phone:p-2 flex flex-col gap-3 phone:gap-2">
         <ActionRow />
-        <QuickColorChips />
-        <QuickIgnitionPicker />
-        <QuickRetractionPicker />
-        <ParameterBank />
+        {/* While code drives the blade none of these would do anything; the bar above says what to do. */}
+        {!driven && (
+          <>
+            <QuickColorChips />
+            <QuickIgnitionPicker />
+            <QuickRetractionPicker />
+            <ParameterBank />
+          </>
+        )}
       </div>
     </aside>
   );
@@ -86,6 +96,7 @@ function ActionRow() {
     <div className="flex items-center gap-2">
       <button
         onClick={surprise}
+        title="Make a new random blade. Undo brings the last one back."
         className="relative flex-1 px-4 py-2 rounded-lg text-ui-sm font-semibold transition-all border border-accent/50 bg-accent/10 text-accent hover:bg-accent/20 hover:border-accent active:scale-[0.97] font-cinematic overflow-hidden group"
       >
         <span className="absolute inset-0 rounded-lg bg-accent/5 animate-pulse pointer-events-none" />
@@ -97,9 +108,9 @@ function ActionRow() {
         className={`px-3 py-2 rounded-lg text-ui-xs font-medium transition-colors border ${
           canUndo
             ? 'border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
-            : 'border-border-subtle/50 text-text-muted/50 cursor-not-allowed'
+            : 'border-border-subtle/50 text-text-muted cursor-not-allowed'
         }`}
-        title={canUndo ? 'Undo last Surprise Me' : 'No history'}
+        title={canUndo ? 'Bring back the blade from before Surprise Me' : 'Nothing to undo yet'}
       >
         Undo
       </button>

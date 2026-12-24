@@ -48,11 +48,11 @@ export function GradientEditorBody({ editor }: GradientEditorBodyProps) {
               onChange={(e) => handleStopColorChange(i, e.target.value)}
               onClick={(e) => handleStopColorClick(i, e)}
               aria-label={`Color for gradient stop ${i + 1}`}
-              className={`w-5 h-5 rounded cursor-pointer border-2 bg-transparent ${
+              className={`w-6 h-6 rounded cursor-pointer border-2 bg-transparent ${
                 selectedIndex === i ? 'border-accent' : 'border-border-subtle'
               }`}
-              style={{ width: '20px', height: '20px' }}
-              title={`Stop ${i + 1} — drag to reposition`}
+              style={{ width: '24px', height: '24px' }}
+              title={`Stop ${i + 1}: drag to reposition`}
             />
           </div>
         ))}
@@ -63,7 +63,7 @@ export function GradientEditorBody({ editor }: GradientEditorBodyProps) {
         ref={barRef}
         onClick={handleBarClick}
         role="application"
-        aria-label="Gradient bar — click to add color stops"
+        aria-label="Gradient bar: click to add color stops"
         className={`h-6 rounded border border-border-subtle ${
           draggingIndex !== null ? 'cursor-grabbing' : 'cursor-crosshair'
         }`}

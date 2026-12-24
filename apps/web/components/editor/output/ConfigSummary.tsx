@@ -13,6 +13,7 @@
 // 7.x" line. No store writes — pure presentation over `bladeStore`.
 
 import { useBladeStore } from '@/stores/bladeStore';
+import { ignitionName, retractionName, styleName } from '@/lib/designNames';
 
 function rgbToHex(r: number, g: number, b: number): string {
   return (
@@ -44,17 +45,17 @@ export function ConfigSummary(): JSX.Element {
       data-testid="output-config-summary"
     >
       <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2">
-        Configuration Summary
+        Your design in short
       </h4>
       <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-ui-sm">
         <div className="flex justify-between">
           <span className="text-text-muted">Style</span>
-          <span className="text-text-secondary font-medium">{config.style}</span>
+          <span className="text-text-secondary font-medium">{styleName(config.style)}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-text-muted">Topology</span>
+          <span className="text-text-muted">Shape</span>
           <span className="text-text-secondary font-medium">
-            {topology.presetId}
+            {topology.presetId === 'single' ? 'One blade' : <span className="capitalize">{topology.presetId}</span>}
           </span>
         </div>
         <div className="flex justify-between items-center">
@@ -80,13 +81,13 @@ export function ConfigSummary(): JSX.Element {
         <div className="flex justify-between">
           <span className="text-text-muted">Ignition</span>
           <span className="text-text-secondary">
-            {config.ignition} ({config.ignitionMs}ms)
+            {ignitionName(config.ignition)}, {config.ignitionMs} ms
           </span>
         </div>
         <div className="flex justify-between">
           <span className="text-text-muted">Retraction</span>
           <span className="text-text-secondary">
-            {config.retraction} ({config.retractionMs}ms)
+            {retractionName(config.retraction)}, {config.retractionMs} ms
           </span>
         </div>
         <div className="flex justify-between">
