@@ -126,7 +126,7 @@ export default function AdvancedGuidePage() {
         </p>
         <GuidePicture
           src="/guides/advanced/editor.webp"
-          alt="The Advanced editor with the Duality blade open: the blade and its color graph at the top, the list of sections on the left, the list of styles in the middle and the style's settings on the right."
+          alt="The Advanced editor with the Duality blade open: the blade and its row of LEDs at the top, the list of sections on the left, the list of styles in the middle and the style's settings on the right."
           width={2560}
           height={2000}
         />
@@ -257,9 +257,9 @@ export default function AdvancedGuidePage() {
         <Code label="The Fury style, shortened">{FURY}</Code>
         <GuidePicture
           src="/guides/advanced/fury.webp"
-          alt="Fury in the preview at a slow swing: the third of the blade nearest the hilt glows orange, the rest is still blue. The graph below shows red falling and blue rising along the blade."
+          alt="Fury in the preview at a slow swing: the third of the blade nearest the hilt glows orange, the rest is still blue."
           width={1344}
-          height={448}
+          height={380}
           caption="Fury at a slow swing. The Motion Simulation page has sliders for swing, angle and twist."
         />
         <p>
@@ -375,7 +375,7 @@ export default function AdvancedGuidePage() {
           src="/guides/advanced/output.webp"
           alt="The Export page asks What do you have? 89sabers V3.9 is chosen. Below, it recommends building new software, says it was tested on one real 89sabers V3.9, and lists the steps."
           width={1980}
-          height={1070}
+          height={1020}
         />
         <p>
           Some settings travel in the sound font&apos;s folder and need no flashing: how the swings sound (

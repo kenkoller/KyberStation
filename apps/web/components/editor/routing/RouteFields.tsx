@@ -71,12 +71,18 @@ export function SourceField({ id, value, onChange }: { id: string; value: string
   );
 }
 
+/** By itself Shimmer only works on some styles. A route adds it to any of them. */
+const targetSays = (path: string) =>
+  path === 'shimmer'
+    ? 'Small, uneven changes in brightness, so the blade looks alive. In a route it works on every style.'
+    : SLIDER_HELP[path as SliderKey] ?? 'What the source moves.';
+
 export function TargetField({ id, value, onChange }: { id: string; value: string; onChange: (path: string) => void }) {
   const parameters = getModulatableParameters();
   const config = useBladeStore((s) => s.config);
   const needs = whyNoRoute(value) ?? whatRouteNeeds(config as unknown as ExportConfig, value);
   return (
-    <Field id={id} label="Slider" hint={needs ?? SLIDER_HELP[value as SliderKey] ?? 'What the source moves.'}>
+    <Field id={id} label="Slider" hint={needs ?? targetSays(value)}>
       <select id={id} aria-describedby={`${id}-hint`} value={value} onChange={(e) => onChange(e.target.value)} className={SELECT}>
         {!parameters.some((p) => p.path === value) && <option value={value}>{value}</option>}
         {parameters.map((p) => (

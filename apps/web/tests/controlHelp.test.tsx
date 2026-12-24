@@ -177,6 +177,18 @@ describe('what the help says', () => {
     expect(wrong).toEqual([]);
   }, 60_000);
 
+  it('is right that a route brings Shimmer to every style', () => {
+    const modulation = {
+      version: 1,
+      bindings: [{ id: 'a', source: 'swing', expression: null, target: 'shimmer', combinator: 'add', amount: 0.6 }],
+    };
+    const without = styles.filter((style) => {
+      const config = { ...DEFAULT_CONFIG, style };
+      return generateStyleCode({ ...config, modulation } as never) === generateStyleCode(config as never);
+    });
+    expect(without).toEqual([]);
+  });
+
   it('covers the slider of every trigger', () => {
     const unexplained = REACTION_TRIGGERS.filter((t) => t.amount && !(t.id in AMOUNT_HELP)).map((t) => t.id);
     expect(unexplained).toEqual([]);
