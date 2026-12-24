@@ -70,7 +70,7 @@
 .all:hover { border-color: var(--border-light); }
 /* Always in sight, however far the shelves go on. */
 @media (min-width: 761px) {
-  .more { position: sticky; right: -24px; flex: none; margin-right: -24px; padding: 0 24px 0 20px; background: rgb(var(--bg-secondary)); box-shadow: -18px 0 18px -6px rgb(var(--bg-secondary)); }
+  .more { position: sticky; right: -24px; flex: none; align-self: stretch; margin-right: -24px; padding: 0 24px 0 20px; background: rgb(var(--bg-secondary)); box-shadow: -18px 0 18px -6px rgb(var(--bg-secondary)); }
 }
 
 .group { max-width: 760px; }

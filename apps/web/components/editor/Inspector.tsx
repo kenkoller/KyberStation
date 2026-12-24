@@ -20,6 +20,7 @@
 // Quick Controls surface is the 80% path for new / non-power users.
 
 import { useRef } from 'react';
+import { useBladeStore } from '@/stores/bladeStore';
 import { ParameterBank } from './ParameterBank';
 import { useSurpriseMe } from './Randomizer';
 import { DesignSourceBar } from './live-code/DesignSourceBar';
@@ -36,6 +37,7 @@ interface InspectorProps {
 
 export function Inspector({ className, style }: InspectorProps) {
   const rootRef = useRef<HTMLElement | null>(null);
+  const driven = useBladeStore((s) => Boolean(s.config.importedRawCode));
 
   return (
     <aside
@@ -70,10 +72,15 @@ export function Inspector({ className, style }: InspectorProps) {
           tightens to `p-2 gap-2` for the smaller viewport (PR A1). */}
       <div className="flex-1 min-h-0 overflow-y-auto p-3 phone:p-2 flex flex-col gap-3 phone:gap-2">
         <ActionRow />
-        <QuickColorChips />
-        <QuickIgnitionPicker />
-        <QuickRetractionPicker />
-        <ParameterBank />
+        {/* While code drives the blade none of these would do anything; the bar above says what to do. */}
+        {!driven && (
+          <>
+            <QuickColorChips />
+            <QuickIgnitionPicker />
+            <QuickRetractionPicker />
+            <ParameterBank />
+          </>
+        )}
       </div>
     </aside>
   );
