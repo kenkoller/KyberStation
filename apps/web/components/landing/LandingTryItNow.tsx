@@ -43,11 +43,7 @@ export function LandingTryItNow() {
       />
 
       <div className="relative z-10 max-w-4xl mx-auto px-6 md:px-8 flex flex-col items-center gap-8 md:gap-10 text-center">
-        <div
-          className="w-full overflow-hidden"
-          aria-hidden="true"
-          style={{ maxWidth: '720px' }}
-        >
+        <div className="w-full" aria-hidden="true">
           <MiniSaber
             config={TRY_IT_CONFIG}
             hiltId="graflex"
@@ -60,7 +56,7 @@ export function LandingTryItNow() {
           />
         </div>
 
-        <div className="max-w-2xl">
+        <div className="relative max-w-2xl">
           <h2
             id="try-it-heading"
             className="font-sans text-2xl md:text-4xl tracking-[0.08em] font-semibold uppercase text-text-primary mb-4"

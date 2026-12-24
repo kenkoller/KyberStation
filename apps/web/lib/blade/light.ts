@@ -11,13 +11,16 @@
 // cyan and orange ones yellow.)
 //
 //   tube  the LED color, spread a little along the blade by the plastic,
-//         brightest along the middle.
-//   halo  the same light blurred by three Gaussians. A line of light blurred
-//         by a Gaussian splits into a sideways and a lengthwise part, so
-//         three short 1D blurs give the exact 2D result. No canvas filters,
-//         which Safari doesn't support.
+//         brightest along the middle, narrowing to the chosen tip.
+//   halo  the same light blurred by a few Gaussians, each about twice as wide
+//         and a third as strong as the one before. Together they fade the way
+//         glare does around a bright line: fast at first, then slowly, with no
+//         visible end. A line of light blurred by a Gaussian splits into a
+//         sideways and a lengthwise part, so short 1D blurs give the exact 2D
+//         result. No canvas filters, which Safari doesn't support.
 
 import { SRGB_TO_LINEAR_LUT } from './colorSpace';
+import { bladeTip, type BladeShape, type TipId } from './previewSaber';
 import type { LedBufferLike } from './types';
 
 /** `eye`: as seen in a room, rich color. `camera`: the white core of film. */
@@ -44,12 +47,12 @@ export const BLADE_LOOKS: Readonly<Record<BladeLook, LookSettings>> = {
   eye: {
     edge: 0.8, core: 1.7, coreWidth: 0.38,
     whiteFrom: 0.9, whiteFull: 2.9, whiteMax: 0.24,
-    halo: [[1.4, 0.3], [3.2, 0.055], [8, 0.007]],
+    halo: [[1.3, 0.3], [2.7, 0.085], [5.6, 0.024], [11.5, 0.0066], [23, 0.0017]],
   },
   camera: {
     edge: 0.75, core: 4.6, coreWidth: 0.42,
     whiteFrom: 0.8, whiteFull: 3.4, whiteMax: 1,
-    halo: [[1.5, 0.5], [3.6, 0.1], [9, 0.014]],
+    halo: [[1.4, 0.5], [2.9, 0.15], [6, 0.044], [12.5, 0.0125], [25, 0.0034]],
   },
 };
 
@@ -83,6 +86,25 @@ export function showLight(look: BladeLook, r: number, g: number, b: number): [nu
   return [encode(r * k + white), encode(g * k + white), encode(b * k + white)];
 }
 
+/**
+ * The blade's outline `beyond` px past where its tip starts: the upper and the
+ * lower edge, in tube radii from the middle. Null past the end.
+ */
+export function tipEdges(beyond: number, radius: number, tip: TipId | undefined, shape: BladeShape | undefined): [number, number] | null {
+  if (beyond <= 0) return [-1, 1];
+  const { length, profile } = bladeTip(tip);
+  const t = beyond / tipLength(radius, tip, shape);
+  if (t >= 1) return null;
+  // A sword is cut off at a slant: one edge runs on to the point.
+  if (shape === 'sword') return [2 * t - 1, 1];
+  return length > 0 ? [-profile(t), profile(t)] : null;
+}
+
+/** From where the blade starts to narrow to its end, in px. */
+export function tipLength(radius: number, tip: TipId | undefined, shape: BladeShape | undefined): number {
+  return shape === 'sword' ? radius * 3.2 : bladeTip(tip).length * radius * 2;
+}
+
 type AnyCanvas = HTMLCanvasElement | OffscreenCanvas;
 type AnyCtx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
@@ -100,6 +122,8 @@ export interface BladeLightOptions {
   centerY: number;
   /** Radius of the tube. */
   radius: number;
+  tip?: TipId;
+  shape?: BladeShape;
   /** The area that may be drawn on, from 0,0. */
   width: number;
   height: number;
@@ -212,11 +236,16 @@ export class BladeLight {
     const image = ctx.createImageData(w, h);
     const data = image.data;
     const last = colors.length / 3 - 1;
-    const tipAxis = startX + length - radius;
-    const profile = Float32Array.from({ length: 257 }, (_, i) => tubeLight(look, i / 256));
+    const tipStart = startX + length - tipLength(radius, o.tip, o.shape);
+    // A flat blade is lit evenly from side to side, a tube brightest in the middle.
+    const spread = o.shape === 'sword' ? 0.45 : 1;
+    const profile = Float32Array.from({ length: 257 }, (_, i) => tubeLight(look, (i / 256) * spread));
+    const edgesAt = (px: number) => tipEdges(px - tipStart, radius, o.tip, o.shape);
 
     for (let x = 0; x < w; x++) {
       const px = x0 + x + 0.5;
+      const edges = edgesAt(px);
+      if (!edges) continue;
       const f = Math.min(1, Math.max(0, (px - startX) / length)) * last;
       const i = Math.min(last, f | 0) * 3;
       const j = Math.min(last * 3, i + 3);
@@ -226,13 +255,25 @@ export class BladeLight {
       const b = colors[i + 2]! + (colors[j + 2]! - colors[i + 2]!) * t;
       const lit = Math.min(1, Math.max(r, g, b) * 60);
       if (lit < 0.004) continue;
-      const dx = Math.max(0, px - tipAxis);
+      const top = edges[0] * radius;
+      const bottom = edges[1] * radius;
+      const middle = (top + bottom) / 2;
+      const half = Math.max(0.25, (bottom - top) / 2);
+      // The tip glows as a whole: its bright middle doesn't shrink to a needle.
+      const glow = half + (radius - half) * 0.75;
+      // Where the outline runs steeply, a pixel's distance to it is shorter
+      // than straight up or down; without this the tip gets a jagged end.
+      const before = edgesAt(px - 1) ?? edges;
+      const steepTop = 1 / Math.hypot(1, (edges[0] - before[0]) * radius);
+      const steepBottom = 1 / Math.hypot(1, (edges[1] - before[1]) * radius);
+      // The tip is a solid piece at the end of the strip: a little dimmer.
+      const dim = px <= tipStart ? 1 : 0.72 + 0.28 * (half / radius);
       for (let y = 0; y < h; y++) {
         const dy = y0 + y + 0.5 - centerY;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        const cover = radius - dist + 0.5;
+        const cover = Math.min((dy - top) * steepTop, (bottom - dy) * steepBottom) + 0.5;
         if (cover <= 0) continue;
-        const p = profile[Math.min(256, (dist / radius) * 256) | 0]!;
+        const nr = Math.min(1, Math.abs(dy - middle) / glow);
+        const p = profile[(nr * 256) | 0]! * dim;
         const [sr, sg, sb] = showLight(look, r * p, g * p, b * p);
         const k = (y * w + x) * 4;
         data[k] = sr;

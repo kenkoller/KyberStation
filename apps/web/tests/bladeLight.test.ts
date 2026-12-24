@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { BladeLight, showLight, tubeLight, type BladeLook } from '@/lib/blade/light';
+import { BladeLight, showLight, tipEdges, tipLength, tubeLight, type BladeLook } from '@/lib/blade/light';
+import { BLADE_TIPS } from '@/lib/blade/previewSaber';
+import { drawShell } from '@/lib/blade/shell';
 import { ledBufferFrom } from '@/lib/blade/ledBuffer';
 import { createTestCanvas, installCanvasGlobals } from './rendererGoldenHash/setup';
 
@@ -50,6 +52,43 @@ describe('blade light', () => {
     expect(at(100, 60)[0]).toBeGreaterThan(200);
     // Past the lit half there is only halo, never tube.
     expect(at(300, 60)[0]).toBeLessThan(60);
+  });
+
+  it('has a glow without a visible end: always weaker further out, never cut off', () => {
+    const { at } = draw(strip(100, () => [30, 60, 255]), 'eye');
+    const across = Array.from({ length: 50 }, (_, i) => at(200, 60 + 9 + i)[2]!);
+    for (let i = 1; i < across.length; i++) expect(across[i]!).toBeLessThanOrEqual(across[i - 1]!);
+    // No step big enough to see, right up to the edge of the canvas.
+    for (let i = 4; i < across.length; i++) expect(across[i - 1]! - across[i]!).toBeLessThan(26);
+    expect(across.at(-1)).toBeGreaterThan(0);
+  });
+
+  it.each(BLADE_TIPS.map((t) => t.id))('a %s tip ends where the blade ends', (tip) => {
+    const { at } = draw(strip(100, () => [255, 0, 0]), 'eye', { tip });
+    expect(at(330, 60)[0]).toBeGreaterThan(200);
+    expect(at(354, 60)[0]).toBeLessThan(200);
+  });
+
+  it('a tip narrows, and a sword is cut at a slant', () => {
+    // [from, to] across the blade, as shares of its half width.
+    expect(tipEdges(0, 8, 'parabolic', 'round')).toEqual([-1, 1]);
+    const near = tipEdges(tipLength(8, 'parabolic', 'round') * 0.9, 8, 'parabolic', 'round')!;
+    expect(near[1]).toBeLessThan(0.4);
+    expect(near[0]).toBeCloseTo(-near[1]);
+    const slant = tipEdges(tipLength(8, undefined, 'sword') * 0.5, 8, undefined, 'sword')!;
+    expect(slant).toEqual([0, 1]);
+    expect(tipEdges(1000, 8, 'parabolic', 'round')).toBeNull();
+  });
+
+  it('draws the plastic tube only where the blade is', () => {
+    const canvas = createTestCanvas(W, H);
+    const ctx = canvas.getContext('2d') as unknown as CanvasRenderingContext2D;
+    drawShell(ctx, { startX: 50, length: 300, centerY: 60, radius: 8 });
+    const alpha = (x: number, y: number) => ctx.getImageData(x, y, 1, 1).data[3]!;
+    expect(alpha(200, 54)).toBeGreaterThan(10);
+    expect(alpha(200, 80)).toBe(0);
+    expect(alpha(40, 60)).toBe(0);
+    expect(alpha(360, 60)).toBe(0);
   });
 
   it('shows the order of colors along the blade', () => {

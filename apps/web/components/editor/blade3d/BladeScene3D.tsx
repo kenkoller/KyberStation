@@ -27,7 +27,7 @@ import * as THREE from 'three';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useBladeStore } from '../../../stores/bladeStore';
 import { useMouseSwing } from '../../../hooks/useMouseSwing';
-import { createFullBladeGeometry } from './BladeGeometry';
+import { createBladeGeometry, INCH_3D } from './BladeGeometry';
 import {
   createBladeMaterial,
   getLedTextureFromMaterial,
@@ -37,6 +37,8 @@ import {
 import { createHiltGeometry3D, createHiltMaterial } from './HiltGeometry3D';
 import { BladePostProcessing } from './postprocessing';
 import { useBladeLookStore } from '../../../stores/bladeLookStore';
+import { bladeWidth } from '../../../lib/blade/previewSaber';
+import { usePreviewSaberStore } from '../../../stores/previewSaberStore';
 import { useAccessibilityStore } from '../../../stores/accessibilityStore';
 import { useBreakpoint } from '../../../hooks/useBreakpoint';
 
@@ -197,10 +199,11 @@ interface BladeMeshProps {
 function BladeMesh({ engineRef, ledCount, bladeLength }: BladeMeshProps) {
   const emitterColorRef = useRef(new THREE.Color(0, 0, 0));
 
+  const { width, tip, shape } = usePreviewSaberStore();
   // One mesh for tube and tip, so there is no seam between them
   const bladeGeo = useMemo(
-    () => createFullBladeGeometry({ ledCount, length: bladeLength, radialSegments: 32 }),
-    [ledCount, bladeLength],
+    () => createBladeGeometry({ ledCount, length: bladeLength, radius: (bladeWidth({ width, shape }) / 2) * INCH_3D, tip, shape, radialSegments: 32 }),
+    [ledCount, bladeLength, width, tip, shape],
   );
 
   // Create materials
@@ -265,7 +268,7 @@ function Reflections() {
   );
 }
 
-const HILT_LENGTH = 0.16;
+const HILT_LENGTH = 11 * INCH_3D;
 /** Narrow, like a long lens, so the near end doesn't look fatter. */
 const CAMERA_FOV = 12;
 

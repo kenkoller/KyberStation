@@ -41,7 +41,7 @@ export interface MiniSaberProps {
   hiltPosition?: 'start' | 'end';
   /** Blade length along its long axis, in CSS pixels. */
   bladeLength?: number;
-  /** Blade thickness (core), in CSS pixels. The halo extends beyond. */
+  /** Blade thickness, in CSS pixels. Left out, it matches the hilt's size. */
   bladeThickness?: number;
   /** Hilt length along its long axis, in CSS pixels. */
   hiltLength?: number;
@@ -92,7 +92,10 @@ export interface MiniSaberProps {
 }
 
 /** Room around the blade for its halo, in blade thicknesses. */
-const HALO_MARGIN = 5;
+const HALO_MARGIN = 9;
+
+/** A 7/8" blade in an 11" hilt. */
+const THICKNESS_PER_HILT = 0.875 / 11;
 
 /**
  * A small saber: line-art hilt plus a live blade. It draws with the same
@@ -108,8 +111,8 @@ export function MiniSaber({
   orientation = 'vertical',
   hiltPosition = 'start',
   bladeLength = 600,
-  bladeThickness = 8,
   hiltLength = 120,
+  bladeThickness = Math.max(3, Math.round(hiltLength * THICKNESS_PER_HILT * 2) / 2),
   dwellMs = 5400,
   initialDelayMs = 0,
   cycle = true,

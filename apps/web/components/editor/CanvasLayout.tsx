@@ -149,7 +149,7 @@ export function CanvasLayout({
     <div ref={containerRef} className="relative flex flex-col h-full w-full gap-0 overflow-hidden border-x border-border-subtle">
       {/* ── Blade Panel — full width, horizontal ── */}
       {showBladePanel && (
-        <div className="flex flex-col overflow-hidden relative grow shrink-0">
+        <div className={`flex flex-col overflow-hidden relative shrink-0 ${showStateGrid ? '' : 'grow'}`}>
           {/*
             Phase 1.5l: row order swapped. Action bar (IGNITE + effects)
             is now the TOP row — it's the highest-frequency interaction
@@ -225,7 +225,7 @@ export function CanvasLayout({
           </PanelHeader>
           <PreviewErrorNotice />
           {/* The blade keeps at least this height; in a small window the graphs below give way. */}
-          <div className="h-0 grow min-h-24 overflow-hidden">
+          <div className={`h-0 grow overflow-hidden ${showStateGrid ? 'min-h-[72px]' : 'min-h-24'}`}>
             {/* `compact` selects the 240-tall design-space layout (bladeY=60)
                 which is sized for small panel renders. */}
             {bladeView ?? (
@@ -252,14 +252,8 @@ export function CanvasLayout({
       )}
 
       {/*
-        Phase 1.5x (2026-04-24): when ALL STATES is on, the pixel
-        strip + ExpandedSlotResizeHandle + Expanded Analysis Slot
-        are replaced by a 9-row StateGrid that aligns Point A →
-        Point B with the BLADE PREVIEW canvas above. BLADE PREVIEW
-        itself stays visible (it's flex-1 above this conditional)
-        so the user can keep editing the blade while comparing
-        across states. Otherwise, the normal pixel strip + slot
-        stack renders.
+        With "All states" on, nine small blades take the place of the LED
+        strip and the graphs. The big blade stays, but gives them the room.
       */}
       {showStateGrid ? (
         <div className="flex-1 min-h-0">

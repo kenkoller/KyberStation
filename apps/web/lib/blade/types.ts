@@ -14,6 +14,7 @@
 //     (capsule geometry + clamp-bounding-box + theme composite mode).
 
 import type { BladeLook } from './light';
+import type { BladeShape, TipId } from './previewSaber';
 
 /**
  * Random-access LED color reader. Both `drawWorkbenchBlade` (headless)
@@ -65,6 +66,9 @@ export interface BladeRenderOptions {
   shimmer?: number;
   /** Defaults to `eye`. See `light.ts`. */
   look?: BladeLook;
+  /** Both default to the usual blade. See `previewSaber.ts`. */
+  tip?: TipId;
+  shape?: BladeShape;
   /**
    * Disables the bloom + body-composite passes when set — used by
    * the a11y `reduceBloom` flag in the workbench. Defaults to false.
