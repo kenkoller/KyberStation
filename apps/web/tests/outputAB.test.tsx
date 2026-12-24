@@ -28,7 +28,7 @@ const mockState = vi.hoisted(() => ({
 
 // ── Store mocks ────────────────────────────────────────────────────────
 
-vi.mock('@/stores/bladeStore', () => {
+vi.mock('@/stores/bladeStore', async (importOriginal) => {
   const useBladeStore = ((selector: (s: unknown) => unknown) =>
     selector({
       config: mockState.bladeConfig,
@@ -41,7 +41,7 @@ vi.mock('@/stores/bladeStore', () => {
     config: mockState.bladeConfig,
     topology: mockState.bladeTopology,
   });
-  return { useBladeStore };
+  return { ...(await importOriginal<typeof import('@/stores/bladeStore')>()), useBladeStore };
 });
 
 vi.mock('@/stores/uiStore', () => {
