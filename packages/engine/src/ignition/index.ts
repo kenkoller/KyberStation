@@ -60,6 +60,7 @@ export { SpaghettifyRetraction } from './SpaghettifyRetraction.js';
 export { HyperspaceIgnition } from './HyperspaceIgnition.js';
 export { SummonIgnition } from './SummonIgnition.js';
 export { SeismicIgnition } from './SeismicIgnition.js';
+export { paceFor } from './pace.js';
 
 // ─── Xenopixel Ignition Registry ───
 export {
@@ -85,7 +86,7 @@ const asCode = (all: Readonly<Record<string, string>>, retracts: boolean): Recor
 
 /** Whether the preview should run the exported code instead of a mask. */
 export function runsAsCode(id: string, retracts: boolean): boolean {
-  return id === 'built' || id in (retracts ? RETRACTION_CODE : IGNITION_CODE);
+  return id === 'built' || id === 'custom-curve' || id in (retracts ? RETRACTION_CODE : IGNITION_CODE);
 }
 
 /** Registry mapping ignition style IDs to their constructors. */
@@ -100,7 +101,7 @@ export const IGNITION_REGISTRY: Record<string, () => IgnitionAnimation> = {
   twist: () => new TwistIgnition(),
   swing: () => new SwingIgnition(),
   stab: () => new StabIgnition(),
-  'custom-curve': () => new CustomCurveIgnition(),
+  'custom-curve': () => new CustomCurveIgnition(false),
   crackle: () => new CrackleIgnition(),
   fracture: () => new FractureIgnition(),
   'flash-fill': () => new FlashFillIgnition(),
@@ -120,7 +121,7 @@ export const RETRACTION_REGISTRY: Record<string, () => IgnitionAnimation> = {
   center: () => new CenterIgnition(),
   fadeout: () => new FadeoutRetraction(),
   shatter: () => new ShatterRetraction(),
-  'custom-curve': () => new CustomCurveIgnition(),
+  'custom-curve': () => new CustomCurveIgnition(true),
   dissolve: () => new DissolveRetraction(),
   flickerOut: () => new FlickerOutRetraction(),
   unravel: () => new UnravelRetraction(),

@@ -19,7 +19,7 @@
 //     callers always get a structured response. Future PRs flesh those
 //     out fully.
 
-import { chosenLook, describeRoutes, hasFineTuning, LOOK_EFFECTS, type BladeConfig as ExportConfig } from '@kyberstation/codegen';
+import { chosenLook, describeRoutes, hasFineTuning, LOOK_EFFECTS, paceOf, type BladeConfig as ExportConfig } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import {
   mapBladeConfigToRuntimeStyle,
@@ -73,6 +73,7 @@ export type DesignKnob =
   | 'reactions'
   | 'phases'
   | 'matchSound'
+  | 'pace'
   | 'preon'
   | 'dualMode'
   | 'effectPlacement'
@@ -157,18 +158,20 @@ function colorEquals(
  * `tests/deadControls.test.ts` keeps this list true in both directions: a
  * control that changes no code has to be here, and one that does must not be.
  */
-export const PREVIEW_ONLY_SETTINGS: Readonly<Record<string, { label: string; unset?: unknown }>> = {
-  ignitionEasing: { label: 'ignition easing', unset: { type: 'preset', name: 'linear' } },
-  retractionEasing: { label: 'retraction easing', unset: { type: 'preset', name: 'linear' } },
-  ignitionCurve: { label: 'ignition curve' },
-  retractionCurve: { label: 'retraction curve' },
-};
+export const PREVIEW_ONLY_SETTINGS: Readonly<Record<string, { label: string; unset?: unknown }>> = {};
 
 /** Names of the settings in this design that stay behind on every saber. */
 export function previewOnlySettings(config: BladeConfig): string[] {
   return Object.entries(PREVIEW_ONLY_SETTINGS)
     .filter(([key, { unset }]) => config[key] !== undefined && JSON.stringify(config[key]) !== JSON.stringify(unset))
     .map(([, { label }]) => label);
+}
+
+/** Whether an ignition or retraction that can play has a pace that isn't even. */
+function hasPace(config: ExportConfig): boolean {
+  const ids = (own: string, up?: string, down?: string) => (config.dualModeIgnition ? [up ?? own, down ?? own] : [own]);
+  return ids(config.ignition, config.ignitionUp, config.ignitionDown).some((id) => paceOf(config, 'ignition', id) !== null)
+    || ids(config.retraction, config.retractionUp, config.retractionDown).some((id) => paceOf(config, 'retraction', id) !== null);
 }
 
 const PLACED_EFFECTS = ['lockupPosition', 'blastPosition', 'dragPosition', 'meltPosition', 'stabPosition'] as const;
@@ -207,6 +210,7 @@ export function customizedKnobs(config: BladeConfig): Set<DesignKnob> {
   if (config.reactions?.some((r) => !r.off)) customized.add('reactions');
   if ((config.phases?.length ?? 0) > 1) customized.add('phases');
   if (Object.values(readSoundMatch(config as unknown as ExportConfig)).some(Boolean)) customized.add('matchSound');
+  if (hasPace(config as unknown as ExportConfig)) customized.add('pace');
   if (config.preonEnabled) customized.add('preon');
   if (config.dualModeIgnition) customized.add('dualMode');
   if (PLACED_EFFECTS.some((key) => config[key] !== undefined)) customized.add('effectPlacement');
@@ -333,6 +337,10 @@ const PROFFIE_RUNTIME_PHASE_A_TABLE: KnobTable = {
   matchSound: {
     capability: 'dropped-silently',
     reason: 'SD card presets have no setting for lasting as long as the sound. It needs new software on the saber.',
+  },
+  pace: {
+    capability: 'dropped-silently',
+    reason: 'SD card presets have no setting for how an ignition or retraction gets going. It needs new software on the saber.',
   },
   ...RUNTIME_NEEDS_SOFTWARE,
   modulation: {
@@ -515,6 +523,10 @@ function buildProffieRuntimeCustomTable(config: BladeConfig): KnobTable {
       capability: 'dropped-silently',
       reason: 'SD card presets have no setting for lasting as long as the sound. It needs new software on the saber.',
     },
+    pace: {
+      capability: 'dropped-silently',
+      reason: 'SD card presets have no setting for how an ignition or retraction gets going. It needs new software on the saber.',
+    },
     ...RUNTIME_NEEDS_SOFTWARE,
     modulation: {
       capability: 'dropped-silently',
@@ -573,6 +585,7 @@ const PROFFIE_COMPILE_FLASH_TABLE: KnobTable = {
   reactions: { capability: 'deliverable', reason: 'Your reactions are built into the style.' },
   phases: { capability: 'deliverable', reason: 'All phases are built into the style.' },
   matchSound: { capability: 'deliverable', reason: 'The saber reads the length of its own sounds.' },
+  pace: { capability: 'deliverable', reason: 'How the blade gets going is built into the style.' },
   preon: { capability: 'deliverable', reason: 'Your preon is built into the style.' },
   dualMode: { capability: 'deliverable', reason: 'The saber picks the animation by how you hold it.' },
   effectPlacement: { capability: 'deliverable', reason: 'The effects land where you put them.' },
@@ -612,6 +625,7 @@ const XENOPIXEL_TABLE: KnobTable = {
   reactions: { capability: 'dropped-silently', reason: 'Xenopixel has its own fixed reactions.' },
   phases: { capability: 'dropped-silently', reason: 'Xenopixel shows one look per preset, so only the phase you are editing counts.' },
   matchSound: { capability: 'dropped-silently', reason: 'Xenopixel uses the times you set.' },
+  pace: { capability: 'dropped-silently', reason: 'Xenopixel animations have their own pace.' },
   preon: { capability: 'dropped-silently', reason: 'Xenopixel has no preon you can set.' },
   dualMode: { capability: 'dropped-silently', reason: 'Xenopixel has one ignition per preset.' },
   effectPlacement: { capability: 'dropped-silently', reason: 'Xenopixel decides where on the blade an effect lands.' },
@@ -693,6 +707,7 @@ const ALL_KNOBS: DesignKnob[] = [
   'reactions',
   'phases',
   'matchSound',
+  'pace',
   'preon',
   'dualMode',
   'effectPlacement',
@@ -804,6 +819,7 @@ const KNOB_LABELS: Record<DesignKnob, string> = {
   reactions: 'reactions',
   phases: 'phases',
   matchSound: 'sound matching',
+  pace: 'pace',
   preon: 'preon',
   dualMode: 'second ignition',
   effectPlacement: 'effect positions',

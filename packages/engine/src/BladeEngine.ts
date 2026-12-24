@@ -5,7 +5,6 @@ import type {
   BladeStyle,
   BladeTopology,
   BlendMode,
-  EasingFunction,
   EffectContext,
   EffectParams,
   EffectType,
@@ -21,10 +20,9 @@ import type {
 import { BladeState, DEFAULT_TOPOLOGY } from './types.js';
 import { LEDArray, lerpColor, scaleColor, clampColor } from './LEDArray.js';
 import { MotionSimulator } from './motion/MotionSimulator.js';
-import { createEasingFunction } from './easing.js';
 import { createStyle, XENO_STYLE_REGISTRY } from './styles/index.js';
 import { createEffect } from './effects/index.js';
-import { createIgnition, createRetraction, runsAsCode } from './ignition/index.js';
+import { createIgnition, createRetraction, paceFor, runsAsCode } from './ignition/index.js';
 import { XENO_IGNITION_REGISTRY } from './ignition/xenopixel/index.js';
 import {
   sampleModulators,
@@ -195,8 +193,6 @@ export class BladeEngine {
   private effectPool: Map<string, BladeEffect> = new Map();
   private ignitionCache: Map<string, IgnitionAnimation> = new Map();
   private retractionCache: Map<string, IgnitionAnimation> = new Map();
-  private ignitionEasing: EasingFunction | null = null;
-  private retractionEasing: EasingFunction | null = null;
 
   // ─── Segment ignition delays ───
   private segmentDelayProgress: Map<string, number> = new Map();
@@ -674,10 +670,7 @@ export class BladeEngine {
     // (a) Update motion simulator
     this.motion.update(scaledDelta);
 
-    // (b) Update easing functions if config has changed
-    this.updateEasings(config);
-
-    // (b.5) Preon phase — pre-ignition colour flash. Progress through the
+    // (b) Preon phase — pre-ignition colour flash. Progress through the
     //       preon duration, then transition to IGNITING so the normal
     //       extend-progress pipeline takes over.
     if (this._state === BladeState.PREON) {
@@ -944,25 +937,6 @@ export class BladeEngine {
     this._oneShotPulses.clear();
   }
 
-  // ─── Private: Easing ───
-
-  private updateEasings(config: BladeConfig): void {
-    // Cache easing functions; rebuild only when config changes.
-    // For simplicity we rebuild each frame — createEasingFunction is cheap
-    // for presets (just a lookup). A config-diff check can be added later
-    // if profiling shows this as a bottleneck.
-    if (config.ignitionEasing) {
-      this.ignitionEasing = createEasingFunction(config.ignitionEasing);
-    } else {
-      this.ignitionEasing = null;
-    }
-    if (config.retractionEasing) {
-      this.retractionEasing = createEasingFunction(config.retractionEasing);
-    } else {
-      this.retractionEasing = null;
-    }
-  }
-
   // ─── Private: Extend progress ───
 
   /** How long this ignition or retraction takes. */
@@ -997,7 +971,9 @@ export class BladeEngine {
     this._live = this._renderMode === 'template-eval'
       && Boolean(this._previewTemplateCode || config.importedRawCode)
       && this._topology.segments.length === 1
-      && runsAsCode(this._state === BladeState.RETRACTING ? retractionId : ignitionId, this._state === BladeState.RETRACTING);
+      && (this._state === BladeState.RETRACTING
+        ? runsAsCode(retractionId, true) || paceFor(retractionId, config.retractionEasing) !== null
+        : runsAsCode(ignitionId, false) || paceFor(ignitionId, config.ignitionEasing) !== null);
   }
 
   private updateExtendProgress(deltaMs: number, config: BladeConfig): void {
@@ -1072,18 +1048,9 @@ export class BladeEngine {
     const ignition = this.getIgnition(ignitionId);
     const retraction = this.getRetraction(retractionId);
 
-    // Configure custom curve ignition with control points from config
-    if (ignitionId === 'custom-curve' && config.ignitionCurve && 'setControlPoints' in ignition) {
-      (ignition as { setControlPoints(p: [number, number, number, number]): void }).setControlPoints(config.ignitionCurve);
-    }
-    if (retractionId === 'custom-curve' && config.retractionCurve && 'setControlPoints' in retraction) {
-      (retraction as { setControlPoints(p: [number, number, number, number]): void }).setControlPoints(config.retractionCurve);
-    }
-
-    return {
-      animation: this._state === BladeState.RETRACTING ? retraction : ignition,
-      progress: this.applyEasing(segmentProgress),
-    };
+    return this._state === BladeState.RETRACTING
+      ? { animation: retraction, progress: this.atPace(segmentProgress, retractionId, config) }
+      : { animation: ignition, progress: this.atPace(segmentProgress, ignitionId, config) };
   }
 
   /**
@@ -1239,21 +1206,14 @@ export class BladeEngine {
     return this._extendProgress;
   }
 
-  /**
-   * Apply easing to the extend progress if configured.
-   */
-  private applyEasing(progress: number): number {
-    if (this._state === BladeState.IGNITING || this._state === BladeState.ON) {
-      return this.ignitionEasing ? this.ignitionEasing(progress) : progress;
-    }
+  /** Progress at the pace of this ignition or retraction. */
+  private atPace(progress: number, id: string, config: BladeConfig): number {
     if (this._state === BladeState.RETRACTING) {
-      // For retraction, progress goes 1→0. The easing expects 0→1 input,
-      // so we invert, apply, and invert back.
-      if (this.retractionEasing) {
-        return 1 - this.retractionEasing(1 - progress);
-      }
+      // Progress goes 1→0 here; a pace wants how much is done.
+      const pace = paceFor(id, config.retractionEasing);
+      return pace ? 1 - pace(1 - progress) : progress;
     }
-    return progress;
+    return paceFor(id, config.ignitionEasing)?.(progress) ?? progress;
   }
 
   /**

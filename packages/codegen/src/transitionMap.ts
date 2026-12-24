@@ -8,6 +8,7 @@
 //
 // Unknown ids fall through to the standard wipe.
 
+import { atPace, findPace, type CurvePoints, type Easing, type Pace, type PaceShape } from './pace.js';
 import { recognize, SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS, type SignatureTransition } from './signatureTransitions.js';
 import type { StyleNode } from './types.js';
 
@@ -204,6 +205,12 @@ export interface TransitionMapping {
    * the inverse lookup skips them and the canonical ID is recovered.
    */
   preferForInverse?: boolean;
+  /**
+   * Set when it can run at another pace (`pace.ts`): where its light goes, or
+   * 'time' when only its time can be bent, so it can't bounce. The others
+   * have a pace of their own.
+   */
+  pace?: PaceShape | 'time';
 }
 
 // ─── Canonical Mappings ───
@@ -244,6 +251,7 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   {
     id: 'standard',
     kind: 'ignition',
+    pace: 'hilt',
     buildAST: (ms) => tr('TrWipe', intNode(ms)),
     matches: (n) => isAnyWipe(n) && !isSwingWipe(n),
     extractMs: (n) => extractInt(n.args[0]),
@@ -252,6 +260,7 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   {
     id: 'standard',
     kind: 'retraction',
+    pace: 'hilt',
     buildAST: (ms) => tr('TrWipeIn', intNode(ms)),
     matches: isWipeIn,
     extractMs: (n) => extractInt(n.args[0]),
@@ -260,6 +269,7 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   {
     id: 'scroll',
     kind: 'ignition',
+    pace: 'hilt',
     buildAST: (ms) => tr('TrWipe', intNode(ms)),
     matches: isWipe,
     extractMs: (n) => extractInt(n.args[0]),
@@ -270,6 +280,7 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   {
     id: 'scroll',
     kind: 'retraction',
+    pace: 'hilt',
     buildAST: (ms) => tr('TrWipeIn', intNode(ms)),
     // Exports before 2026-09 emitted TrWipe for scroll retraction; keep
     // importing that shape as 'scroll'. New exports import as 'standard'.
@@ -280,6 +291,7 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   {
     id: 'wipe',
     kind: 'ignition',
+    pace: 'hilt',
     buildAST: (ms) => tr('TrWipe', intNode(ms)),
     matches: isWipe,
     extractMs: (n) => extractInt(n.args[0]),
@@ -288,6 +300,7 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   {
     id: 'spark',
     kind: 'ignition',
+    pace: 'time',
     buildAST: (ms) => tr('TrWipeSparkTip', raw('White'), intNode(ms)),
     matches: (n) =>
       n.name === 'TrWipeSparkTip' || n.name === 'TrWipeSparkTipX',
@@ -297,6 +310,7 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   {
     id: 'center',
     kind: 'ignition',
+    pace: 'center',
     buildAST: (ms) => tr('TrCenterWipe', intNode(ms)),
     matches: (n) => isCenterWipe(n) || isCenterWipeIn(n),
     extractMs: (n) => extractInt(n.args[0]),
@@ -305,6 +319,7 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   {
     id: 'center',
     kind: 'retraction',
+    pace: 'center',
     buildAST: (ms) => tr('TrCenterWipeIn', intNode(ms)),
     matches: isCenterWipeIn,
     extractMs: (n) => extractInt(n.args[0]),
@@ -313,6 +328,7 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   {
     id: 'fadeout',
     kind: 'retraction',
+    pace: 'whole',
     buildAST: (ms) => tr('TrFade', intNode(ms)),
     matches: (n) => n.name === 'TrFade' || n.name === 'TrFadeX',
     extractMs: (n) => extractInt(n.args[0]),
@@ -321,6 +337,7 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   {
     id: 'shatter',
     kind: 'retraction',
+    pace: 'whole',
     buildAST: (ms) => tr('TrFade', intNode(ms)),
     matches: (n) => n.name === 'TrFade' || n.name === 'TrFadeX',
     extractMs: (n) => extractInt(n.args[0]),
@@ -341,6 +358,7 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   {
     id: 'glitch',
     kind: 'ignition',
+    pace: 'time',
     buildAST: (ms) =>
       tr('TrConcat', tr('TrWipe', intNode(ms)), withDropouts(0.03), raw('TrInstant')),
     matches: (n) =>
@@ -355,6 +373,7 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   {
     id: 'stab',
     kind: 'ignition',
+    pace: 'center',
     buildAST: (ms) => tr('TrCenterWipe', intNode(ms)),
     // `center` also emits TrCenterWipe<ms>, so this entry has
     // preferForInverse: false — the inverse picks 'center' as canonical.
@@ -391,6 +410,7 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   {
     id: 'implode',
     kind: 'retraction',
+    pace: 'center',
     buildAST: (ms) => tr('TrCenterWipeIn', intNode(ms)),
     matches: (n) =>
       n.name === 'TrCenterWipeIn' || n.name === 'TrCenterWipeInX',
@@ -407,6 +427,7 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   {
     id: 'swing',
     kind: 'ignition',
+    pace: 'time',
     buildAST: (ms) =>
       tr(
         'TrWipeX',
@@ -492,18 +513,23 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   // TrRadialExpand, TrDissolveRandom, etc.).
 
   { id: 'twist',      kind: 'ignition',
+    pace: 'hilt',
     buildAST: (ms) => tr('TrWipe', intNode(ms)),
     matches: () => false, extractMs: () => null, preferForInverse: false },
   { id: 'fracture',   kind: 'ignition',
+    pace: 'hilt',
     buildAST: (ms) => tr('TrWipe', intNode(ms)),
     matches: () => false, extractMs: () => null, preferForInverse: false },
   { id: 'drip-up',    kind: 'ignition',
+    pace: 'whole',
     buildAST: (ms) => tr('TrFade', intNode(ms)),
     matches: () => false, extractMs: () => null, preferForInverse: false },
   { id: 'summon',     kind: 'ignition',
+    pace: 'hilt',
     buildAST: (ms) => tr('TrWipe', intNode(ms)),
     matches: () => false, extractMs: () => null, preferForInverse: false },
   { id: 'seismic',    kind: 'ignition',
+    pace: 'hilt',
     buildAST: (ms) => tr('TrWipe', intNode(ms)),
     matches: () => false, extractMs: () => null, preferForInverse: false },
 
@@ -529,6 +555,7 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
   // drain: hilt → tip, the hilt goes dark first (DrainRetraction). A bare
   // TrWipe would import as 'scroll', which is what old exports meant by it.
   { id: 'drain',      kind: 'retraction',
+    pace: 'hilt first',
     buildAST: (ms) =>
       tr('TrConcat', tr('TrWipe', intNode(ms)), raw('Black'), raw('TrInstant')),
     matches: (n) => isConcatOf(n, 'TrWipe', 'Black', 'TrInstant'),
@@ -537,6 +564,7 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
 
   // spaghettify: no color needed before the TrInstant, the fade is over.
   { id: 'spaghettify', kind: 'retraction',
+    pace: 'whole',
     buildAST: (ms) =>
       tr('TrConcat', tr('TrFade', intNode(Math.round((ms * 90) / 100))), raw('TrInstant')),
     matches: (n) =>
@@ -548,64 +576,100 @@ export const TRANSITION_MAPPINGS: TransitionMapping[] = [
     },
     preferForInverse: true },
 
+  // custom-curve: the standard wipe, at the pace the user draws.
+  { id: 'custom-curve', kind: 'ignition',
+    pace: 'hilt',
+    buildAST: (ms) => tr('TrWipe', intNode(ms)),
+    matches: () => false, extractMs: () => null, preferForInverse: false },
+  { id: 'custom-curve', kind: 'retraction',
+    pace: 'hilt',
+    buildAST: (ms) => tr('TrWipeIn', intNode(ms)),
+    matches: () => false, extractMs: () => null, preferForInverse: false },
+
   { id: 'dissolve',   kind: 'retraction',
+    pace: 'whole',
     buildAST: (ms) => tr('TrFade', intNode(ms)),
     matches: () => false, extractMs: () => null, preferForInverse: false },
   { id: 'unravel',    kind: 'retraction',
+    pace: 'whole',
     buildAST: (ms) => tr('TrFade', intNode(ms)),
     matches: () => false, extractMs: () => null, preferForInverse: false },
   { id: 'evaporate',  kind: 'retraction',
+    pace: 'whole',
     buildAST: (ms) => tr('TrFade', intNode(ms)),
     matches: () => false, extractMs: () => null, preferForInverse: false },
 ];
 
 // ─── Public API ───
 
-/** Forward: Config.ignition string → AST transition node. */
-export function ignitionFromID(id: string, ms: number): StyleNode {
-  const entry = TRANSITION_MAPPINGS.find(
-    (m) => m.id === id && (m.kind === 'ignition' || m.kind === 'both'),
-  );
-  // Fallback: unknown ID falls through to `standard` ignition (TrWipe<ms>).
-  return entry ? entry.buildAST(ms) : tr('TrWipe', intNode(ms));
+type Direction = 'ignition' | 'retraction';
+export const CUSTOM_CURVE = 'custom-curve';
+
+const entryOf = (id: string, kind: Direction) =>
+  TRANSITION_MAPPINGS.find((m) => m.id === id && (m.kind === kind || m.kind === 'both'));
+
+/** Whether an ignition or retraction can run at another pace, and bounce. */
+export function takesPace(id: string, kind: Direction): { any: boolean; bounce: boolean } {
+  const pace = entryOf(id, kind)?.pace;
+  return { any: pace !== undefined && id !== CUSTOM_CURVE, bounce: pace !== undefined && pace !== 'time' && id !== CUSTOM_CURVE };
 }
+
+function fromID(id: string, kind: Direction, ms: number, pace: Pace | null): StyleNode {
+  // Unknown ids fall through to `standard`.
+  const entry = entryOf(id, kind) ?? entryOf('standard', kind)!;
+  const even = entry.buildAST(ms);
+  if (!pace || !entry.pace) return even;
+  const effect = kind === 'ignition' ? 'EFFECT_IGNITION' : 'EFFECT_RETRACTION';
+  return atPace(even, pace, entry.pace === 'time' ? null : entry.pace, effect, ms);
+}
+
+/** Forward: Config.ignition string → AST transition node. */
+export const ignitionFromID = (id: string, ms: number, pace: Pace | null = null): StyleNode => fromID(id, 'ignition', ms, pace);
 
 /** Forward: Config.retraction string → AST transition node. */
-export function retractionFromID(id: string, ms: number): StyleNode {
-  const entry = TRANSITION_MAPPINGS.find(
-    (m) => m.id === id && (m.kind === 'retraction' || m.kind === 'both'),
-  );
-  return entry ? entry.buildAST(ms) : tr('TrWipeIn', intNode(ms));
+export const retractionFromID = (id: string, ms: number, pace: Pace | null = null): StyleNode => fromID(id, 'retraction', ms, pace);
+
+export interface FoundTransition {
+  id: string;
+  ms: number | null;
+  /** Only when it isn't even. */
+  easing?: Easing;
+  /** For 'custom-curve'. */
+  curve?: CurvePoints;
+}
+
+const SIGNATURES = new Set([...SIGNATURE_IGNITIONS, ...SIGNATURE_RETRACTIONS].map((s) => s.id));
+
+function fromAST(node: StyleNode, kind: Direction): FoundTransition | null {
+  const find = (n: StyleNode) =>
+    TRANSITION_MAPPINGS.find((m) => (m.kind === kind || m.kind === 'both') && m.preferForInverse !== false && m.matches(n));
+  const entry = find(node);
+  const plain = entry ? { id: entry.id, ms: entry.extractMs(node) } : null;
+  if (entry && SIGNATURES.has(entry.id)) return plain;
+  const found = findPace(node, kind === 'ignition' ? 'EFFECT_IGNITION' : 'EFFECT_RETRACTION');
+  if (!found) return plain;
+
+  const { even, name, curve } = found;
+  // The first of its shape stands for all: they export the same code.
+  const id = typeof even === 'string'
+    ? TRANSITION_MAPPINGS.find((m) => m.kind === kind && m.pace === even)!.id
+    : find(even)?.id;
+  if (!id) return plain;
+  // Some have a time that isn't all in the part that is bent.
+  const ms = typeof even === 'string' ? found.ms : find(even)!.extractMs(even) ?? found.ms;
+  if (name) return { id, ms, easing: { type: 'preset', name } };
+  if (id === 'standard') return { id: CUSTOM_CURVE, ms, curve };
+  return { id, ms, easing: { type: 'cubic-bezier', controlPoints: curve! } };
 }
 
 /**
- * Inverse: AST transition node → { id, ms } for ignition.
+ * Inverse: AST transition node → { id, ms, pace } for ignition.
  * Returns null if no mapping matches.
  */
-export function ignitionFromAST(
-  node: StyleNode,
-): { id: string; ms: number | null } | null {
-  const entry = TRANSITION_MAPPINGS.filter(
-    (m) =>
-      (m.kind === 'ignition' || m.kind === 'both') &&
-      m.preferForInverse !== false,
-  ).find((m) => m.matches(node));
-  if (!entry) return null;
-  return { id: entry.id, ms: entry.extractMs(node) };
-}
+export const ignitionFromAST = (node: StyleNode): FoundTransition | null => fromAST(node, 'ignition');
 
 /**
- * Inverse: AST transition node → { id, ms } for retraction.
+ * Inverse: AST transition node → { id, ms, pace } for retraction.
  * Returns null if no mapping matches.
  */
-export function retractionFromAST(
-  node: StyleNode,
-): { id: string; ms: number | null } | null {
-  const entry = TRANSITION_MAPPINGS.filter(
-    (m) =>
-      (m.kind === 'retraction' || m.kind === 'both') &&
-      m.preferForInverse !== false,
-  ).find((m) => m.matches(node));
-  if (!entry) return null;
-  return { id: entry.id, ms: entry.extractMs(node) };
-}
+export const retractionFromAST = (node: StyleNode): FoundTransition | null => fromAST(node, 'retraction');

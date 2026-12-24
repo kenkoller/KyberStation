@@ -25,7 +25,7 @@ export type {
   TemplateDefinition,
 } from './types.js';
 
-export { buildAST, DEFAULT_DRAG_COLOR, DEFAULT_LIGHTNING_COLOR, DEFAULT_MELT_COLOR } from './ASTBuilder.js';
+export { buildAST, DEFAULT_DRAG_COLOR, DEFAULT_LIGHTNING_COLOR, DEFAULT_MELT_COLOR, paceOf } from './ASTBuilder.js';
 // BladeConfig / RGB are mirrored here from @kyberstation/engine (canonical source).
 // A compile-time structural-identity test (tests/typeIdentity.test.ts) guarantees
 // they stay assignment-compatible with the engine's definitions; if you add a
@@ -44,6 +44,8 @@ export type { LayerMovement, Reaction, ReactionAction, ReactionTrigger, StyleLay
 export { BUILT, buildSteps, IGNITION_STEPS, MAX_STEPS, readSteps, SHORTEST_STEP } from './ignitionBuilder.js';
 export type { IgnitionStep, StepInfo, StepKind, StepPace, StepPlace } from './ignitionBuilder.js';
 export { SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS } from './signatureTransitions.js';
+export { DEFAULT_CURVE, OLDER_PACES, PACES, paceAt } from './pace.js';
+export type { CurvePoints, Easing, Pace } from './pace.js';
 export { readSoundMatch, stretchToSound, SHORTEST_SOUND_MS } from './soundMatch.js';
 export type { SoundMatch } from './soundMatch.js';
 export { buildConfigFile, buildPresetsArray } from './ConfigBuilder.js';
@@ -156,13 +158,15 @@ export type {
 // ─── Transition Map (Phase 2) ───
 
 export {
+  CUSTOM_CURVE,
   TRANSITION_MAPPINGS,
+  takesPace,
   ignitionFromID,
   retractionFromID,
   ignitionFromAST,
   retractionFromAST,
 } from './transitionMap.js';
-export type { TransitionMapping, TransitionKind } from './transitionMap.js';
+export type { FoundTransition, TransitionMapping, TransitionKind } from './transitionMap.js';
 
 // ─── Convenience ───
 

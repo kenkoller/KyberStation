@@ -60,9 +60,10 @@ build_one() {
         --fqbn "proffieboard:stm32l4:$board,usb=$USB" \
         --build-path "$dir/out" "$dir/ProffieOS" > "$dir/log" 2>&1; then
         echo "PASS $name — $(grep -m1 'Sketch uses' "$dir/log" || true)"
-    elif grep -q 'will not fit in region' "$dir/log" && ! grep 'error:' "$dir/log" | grep -qv 'collect2: error: ld returned'; then
+    elif grep -qE 'will not fit in region|text section exceeds available space' "$dir/log" && ! grep 'error:' "$dir/log" | grep -qv 'collect2: error: ld returned'; then
         # A quarter of the gallery is more than any saber holds. Everything
-        # compiled; only the final link ran out of flash.
+        # compiled; only the final link, or the size check after it, ran out
+        # of flash.
         echo "PASS $name — compiles (too large to link, expected for bulk configs)"
     else
         echo "FAIL $name"

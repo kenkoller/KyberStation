@@ -142,7 +142,12 @@ export default function AdvancedGuidePage() {
           it, such as a wipe, a wave, sparks or a pause, and drag them until it feels right. Steps that light the blade
           become the transitions of <code>InOutTrL</code>. Flashes and sparks become layers above it. On the same page
           you can make the ignition last as long as its sound: the code then reads <code>WavLen</code>, and falls back
-          to your time when the font has no such sound. None of this has been tried on a saber yet.
+          to your time when the font has no such sound.
+        </p>
+        <p>
+          <strong>Pace</strong> sets how an ignition gets going: starts slow, starts fast, bounces first. In the code
+          it bends the time of the transition with <code>BendTimePowX</code>. Ignitions made of several parts keep the
+          pace they have. None of this has been tried on a saber yet.
         </p>
         <p>
           <strong>Layers</strong> adds your own right above the style: a color or a second style, with its own place,

@@ -59,8 +59,10 @@ export interface Move {
   to: number;
 }
 
-/** The blade lit from the hilt to an end that moves. */
-export function movingEnd(effect: 'EFFECT_IGNITION' | 'EFFECT_RETRACTION', from: number, moves: readonly Move[]): StyleNode {
+export type OnOffEffect = 'EFFECT_IGNITION' | 'EFFECT_RETRACTION';
+
+/** A place that starts at `from` and makes these moves, as 0 to 32768. */
+export function travel(effect: OnOffEffect, from: number, moves: readonly Move[]): StyleNode {
   let last = from;
   const ramps = moves.flatMap(({ at, takes, to }) => {
     const change = Math.round((to - last) * FULL);
@@ -71,5 +73,9 @@ export function movingEnd(effect: 'EFFECT_IGNITION' | 'EFFECT_RETRACTION', from:
     return [t('Scale', ramp, int(0), int(change))];
   });
   const start = int(from * FULL);
-  return litTo(ramps.length === 0 ? start : t('Sum', start, ...ramps));
+  return ramps.length === 0 ? start : t('Sum', start, ...ramps);
 }
+
+/** The blade lit from the hilt to an end that moves. */
+export const movingEnd = (effect: OnOffEffect, from: number, moves: readonly Move[]): StyleNode =>
+  litTo(travel(effect, from, moves));
