@@ -11,6 +11,7 @@ import { bladeBody, milkyTube, tubeReach } from '@/lib/blade/previewSaber';
 import { inchesAside, turnedTo } from '@/lib/blade/saberLayout';
 import { drawShell } from '@/lib/blade/shell';
 import { HILT_INCHES, MAX_BLADE_INCHES } from '@/lib/bladeRenderMetrics';
+import { crystalGlow } from '@/lib/ledColor';
 import { glowSpots, sharpness, useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -20,6 +21,29 @@ import styles from './SimpleEditor.module.css';
 const BACKGROUND = '#050508';
 /** Narrower than this, the blade gets most of the width. */
 const PHONE = 640;
+
+/** Gives the middle of a blade the color of its LEDs, averaged over short pieces. */
+function tintMiddle(
+  ctx: CanvasRenderingContext2D,
+  leds: ReturnType<BladeEngine['bladeLeds']>,
+  { startX, centerY, length, radius }: { startX: number; centerY: number; length: number; radius: number },
+) {
+  const pieces = Math.min(24, leds.count);
+  ctx.globalCompositeOperation = 'multiply';
+  for (let i = 0; i < pieces; i++) {
+    const from = Math.floor((i * leds.count) / pieces);
+    const to = Math.floor(((i + 1) * leds.count) / pieces);
+    const sum = { r: 0, g: 0, b: 0 };
+    for (let led = from; led < to; led++) {
+      sum.r += leds.getR(led);
+      sum.g += leds.getG(led);
+      sum.b += leds.getB(led);
+    }
+    if (sum.r + sum.g + sum.b === 0) continue;
+    ctx.fillStyle = crystalGlow(sum).color;
+    ctx.fillRect(startX + (i * length) / pieces, centerY - radius, length / pieces, radius * 2);
+  }
+}
 
 /** The big blade. Dragging it swings it, for the picture and the sound alike. */
 export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef: RefObject<BladeEngine | null> }) {
@@ -105,6 +129,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         scene.rotate(((v.tilt + Math.sin(v.time / 90) * v.sway) * Math.PI) / 180);
         scene.translate(-startX, -centerY);
         if (hilt) scene.drawImage(hilt, startX - hiltLength, centerY - hiltHeight / 2, hiltLength, hiltHeight);
+        const mirrored: (() => void)[] = [];
         blades.forEach((blade, i) => {
           if (blade.segment >= engine.topology.segments.length) return;
           const turned = turnedTo(blade.heading, w, h);
@@ -114,7 +139,15 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
           scene.save();
           scene.transform(...turned.matrix);
           if (showTube) drawShell(scene, { ...body, milky: milkyTube(tube) });
-          (b.lights[i] ??= new BladeLight()).draw(scene, engine.bladeLeds(blade.segment), {
+          const leds = engine.bladeLeds(blade.segment);
+          const place = scene.getTransform();
+          mirrored.push(() => {
+            small.save();
+            small.transform(place.a, place.b, place.c, place.d, place.e, place.f);
+            tintMiddle(small, leds, body);
+            small.restore();
+          });
+          (b.lights[i] ??= new BladeLight()).draw(scene, leds, {
             ...body, look, reach: tubeReach(tube), back: flat && engine.backEdge, showCover: showTube, width: turned.width, height: turned.height, haloScale: reduceBloom ? 0.4 : 1, haloSpots: glowSpots(),
           });
           scene.restore();
@@ -124,7 +157,11 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         // The floor's reflection: a small copy, flipped. Scaling it back up blurs it. A side blade stays above the floor.
         const lowest = centerY + inchesAside(blades) * inch;
         const floor = Math.max(h * 0.74, lowest);
-        small.drawImage(b.scene, 0, 0, b.small.width, b.small.height);
+        small.setTransform(b.small.width / w, 0, 0, b.small.height / h, 0, 0);
+        small.globalCompositeOperation = 'source-over';
+        small.drawImage(b.scene, 0, 0, w, h);
+        // On camera the middle is white because it is too bright. Its weaker mirror image isn't, so it has the color of the LEDs.
+        if (look === 'camera') mirrored.forEach((tint) => tint());
         ctx.save();
         ctx.beginPath();
         ctx.rect(0, floor, w, h - floor);
