@@ -46,8 +46,8 @@ export default function HowToPage() {
           <div className="mt-4">
             <GuideNote>
               <p>
-                <strong>Your saber needs new firmware for this</strong>, except for the swing sounds. Presets on the SD
-                card can’t hold it. Phases, reactions, layers, routes, the looks of effects and your own ignitions are
+                <strong>Your saber needs new firmware for this.</strong> Only the swing sounds work without it. Presets
+                on the SD card can’t hold the rest. Phases, reactions, layers, routes, the looks of effects and your own ignitions are
                 new: we check them against ProffieOS on a computer, but nobody has tried them on a real saber yet.
               </p>
             </GuideNote>

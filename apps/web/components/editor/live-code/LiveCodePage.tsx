@@ -35,8 +35,8 @@ export function LiveCodePage() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-1" role="group" aria-label="Show the code as">
-        {([['text', 'Text'], ['tree', 'Parts']] as const).map(([id, label]) => (
-          <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}
+        {([['text', 'Text', 'The code itself, to read and type in'], ['tree', 'Parts', 'The same code as a list of parts you can open, move and change']] as const).map(([id, label, title]) => (
+          <button key={id} type="button" title={title} aria-pressed={view === id} onClick={() => setView(id)}
             className={`min-h-[28px] px-3 rounded text-ui-sm border transition-colors ${view === id ? 'border-accent text-accent bg-accent-dim' : 'border-border-subtle text-text-secondary hover:text-text-primary'}`}>
             {label}
           </button>
@@ -117,7 +117,7 @@ function CodeText() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <select aria-label="Insert" value="" onChange={(e) => insert(e.target.value)} className={FIELD}>
+        <select aria-label="Insert" title="Puts a ready piece of code where the cursor is" value="" onChange={(e) => insert(e.target.value)} className={FIELD}>
           <option value="">Insert…</option>
           {GROUPS.map((group) => (
             <optgroup key={group} label={group}>
