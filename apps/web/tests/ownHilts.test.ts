@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // The hilts the user builds: changing them, keeping them, and taking them along with a saber.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { USUAL_SABER } from '@/lib/blade/previewSaber';
 import { composeHilt, getAssembly, getPart, hiltSize, type HiltDesign } from '@/lib/hilts';
 import { MAX_PIECES, addPart, alternatives, movePart, readHiltDesign, removePart, surpriseHilt } from '@/lib/hilts/build';
 
@@ -115,7 +116,7 @@ describe('the user’s hilts', () => {
     app.preview().change({ hilt: id });
     expect(app.resolveHilt(app.preview().hilt).displayName).toBe('Purple');
     app.hilts().remove(id);
-    expect(app.resolveHilt(app.preview().hilt).id).toBe('minimal');
+    expect(app.resolveHilt(app.preview().hilt).id).toBe(USUAL_SABER.hilt);
     expect(app.resolveHilt('graflex').id).toBe('flash-handle');
     expect(app.resolveHilt('graflex-svg').id).toBe('graflex');
     expect(app.resolveHilt('windu').id).toBe('windu');
@@ -136,7 +137,7 @@ describe('a saber saved as a file', () => {
     localStorage.clear();
     const app = await reload();
     const saber = app.sabers().importProfile(file)!;
-    expect(app.resolveHilt(saber.preview!.hilt)).toMatchObject({ displayName: 'Purple', parts: getAssembly('windu')!.parts });
+    expect(app.resolveHilt(saber.preview!.hilt!)).toMatchObject({ displayName: 'Purple', parts: getAssembly('windu')!.parts });
   });
 
   it('doesn’t double the hilt when it is still here, and never overwrites a changed one', async () => {
@@ -146,7 +147,7 @@ describe('a saber saved as a file', () => {
     app.hilts().change(app.hilts().hilts[0]!.id, { finish: 'gold' });
     const saber = app.sabers().importProfile(file)!;
     expect(app.hilts().hilts.map((h) => h.finish)).toEqual(['gold', 'steel']);
-    expect(app.resolveHilt(saber.preview!.hilt)).toMatchObject({ finish: 'steel', displayName: 'Purple 2' });
+    expect(app.resolveHilt(saber.preview!.hilt!)).toMatchObject({ finish: 'steel', displayName: 'Purple 2' });
   });
 
   it('comes in without a damaged hilt', async () => {
@@ -156,8 +157,19 @@ describe('a saber saved as a file', () => {
     const saber = app.sabers().importProfile(JSON.stringify({ ...JSON.parse(file), ownHilt: { id: 'mine-x', parts: 7 } }))!;
     expect(saber.name).toBe('Mace');
     expect(app.hilts().hilts).toEqual([]);
-    expect(app.resolveHilt(saber.preview!.hilt).id).toBe('minimal');
+    expect(app.resolveHilt(saber.preview!.hilt!).id).toBe(USUAL_SABER.hilt);
   });
+});
+
+it('puts a hilt together at random that has one blade and no arms', () => {
+  let seed = 1;
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  for (let i = 0; i < 300; i++) {
+    const { parts } = surpriseHilt(random);
+    const all = parts.map((p) => getPart(p.partId)!);
+    expect(all.flatMap((p) => p.fittings).some((f) => f.kind === 'guard')).toBe(false);
+    expect(all.some((p) => p.sections.at(-1)!.open), parts.at(-1)!.partId).toBe(false);
+  }
 });
 
 it('has parts in every place of every built-in hilt that the builder can change', () => {

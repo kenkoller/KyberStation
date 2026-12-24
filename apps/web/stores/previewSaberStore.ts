@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { readPreviewSaber, type PreviewSaber } from '@/lib/blade/previewSaber';
+import { readPreviewSaber, savedPreviewSaber, type PreviewSaber } from '@/lib/blade/previewSaber';
 import { useSaberProfileStore } from './saberProfileStore';
 
 // The hilt and blade tube in the preview. They belong to the saber that is in
@@ -24,7 +24,7 @@ export const usePreviewSaberStore = create<PreviewSaber & { change: (part: Parti
   ...readPreviewSaber(saberInUse()?.preview ?? lastUsed()),
   change: (part) => {
     set(part);
-    const now = readPreviewSaber(get());
+    const now = savedPreviewSaber(get());
     try {
       localStorage.setItem(KEY, JSON.stringify(now));
     } catch {

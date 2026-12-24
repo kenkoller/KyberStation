@@ -7,11 +7,15 @@ import { resolveHilt } from '@/lib/hilts/choices';
 import { useBladeStore } from '@/stores/bladeStore';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 
-/** The usual hilt gives way to one the saber's blades fit on. A hilt the user picked stays. */
+/**
+ * The usual hilt gives way to one the saber's blades fit on. A hilt the user
+ * picked stays. Minimal was the usual one until 0.25, and was saved without
+ * anybody picking it.
+ */
 const HILT_FOR: Record<string, string> = { staff: 'zabrak-staff', crossguard: 'ren-vent' };
 
 export const hiltIdFor = (picked: string, topology: BladeTopology): string =>
-  picked === USUAL_SABER.hilt ? HILT_FOR[topology.presetId] ?? picked : picked;
+  picked === USUAL_SABER.hilt || picked === 'minimal' ? HILT_FOR[topology.presetId] ?? picked : picked;
 
 /** Everything on a saber and where it is, in inches from the point where the main blade starts. */
 export function saberPicture(topology: BladeTopology, inches: number, hilt: HiltDesign, showHilt = true) {
