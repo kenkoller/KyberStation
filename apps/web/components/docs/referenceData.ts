@@ -390,7 +390,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         items: [
           ...EDITOR_SHORTCUTS.filter((s) => /^⌘[1-4]$/.test(s.key)).map((s) => ({ keys: s.key, name: s.label, text: 'Opens this part.' })),
           { keys: '⌘5', name: 'All States', text: 'Shows the blade in all its states at once: off, turning on, a clash and so on.' },
-          { keys: '⌘K', name: 'Command palette', text: 'Finds any command by name.' },
+          { keys: '⌘K', name: 'Find anything', text: 'Finds any page, effect or theme by name.' },
           { keys: '?', name: 'Shortcut list', text: 'F1 opens it too.' },
           { keys: 'O', name: 'Turn the blade', text: 'Upright or flat, in fullscreen.' },
           { keys: 'Esc', name: 'Close', text: 'Leaves fullscreen or closes a window.' },

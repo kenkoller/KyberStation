@@ -166,7 +166,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   // affordance was deferred to a follow-up that adds a small button on
   // AppPerfStrip itself.
 
-  // ── Theme — all 30 themes; the command palette lists only the base nine. ──
+  // ── Theme — the same picker as the Theme button in the header. ──
   const canvasTheme = useUIStore((s) => s.canvasTheme);
   const setCanvasTheme = useUIStore((s) => s.setCanvasTheme);
 

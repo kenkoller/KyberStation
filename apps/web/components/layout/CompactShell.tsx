@@ -27,6 +27,7 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { MainContent } from '@/components/layout/MainContent';
 import { preloadSections } from '@/components/layout/lazySections';
 import { MobileShell } from '@/components/layout/MobileShell';
+import { ThemeButton } from '@/components/shared/ThemeButton';
 import { CompactDesignBar } from '@/components/layout/CompactDesignBar';
 import { SaberWizard } from '@/components/shared/lazyParts';
 import { useOpened } from '@/components/shared/lazyPart';
@@ -87,6 +88,7 @@ function TabletShell({
           >
             {audio.muted ? 'Sound off' : 'Sound on'}
           </button>
+          <ThemeButton className="touch-target px-2 py-1 rounded text-ui-sm font-medium border border-border-subtle text-text-muted hover:text-text-secondary transition-colors" />
           {/* Accessibility settings */}
           <button
             onClick={() => setShowA11yPanel(true)}

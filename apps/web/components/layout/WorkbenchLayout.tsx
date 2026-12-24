@@ -24,7 +24,9 @@ import { usePresetListSync } from '@/hooks/usePresetListSync';
 import { useWizardLink } from '@/hooks/useWizardLink';
 import { ShareButton } from '@/components/layout/ShareButton';
 import { UndoRedoButtons } from '@/components/layout/UndoRedoButtons';
-import { HeaderButton } from '@/components/layout/HeaderButton';
+import { HeaderButton, headerButtonClasses } from '@/components/layout/HeaderButton';
+import { FindBox } from '@/components/shared/FindBox';
+import { ThemeButton } from '@/components/shared/ThemeButton';
 // W11: StatusBar retired — all its segments folded into AppPerfStrip.
 import { SaveDialog } from '@/components/simple/SaveDialog';
 import { preloadSections } from '@/components/layout/lazySections';
@@ -58,7 +60,7 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { MainContent } from '@/components/layout/MainContent';
 import { useCommandPalette, useRegisterCommands } from '@/hooks/useCommandPalette';
 import { sectionCommands } from '@/lib/sectionCommands';
-import { useCommandStore, type Command } from '@/stores/commandStore';
+import type { Command } from '@/stores/commandStore';
 import { withBasePath } from '@/lib/basePath';
 import { CANVAS_THEMES } from '@/lib/canvasThemes';
 import { EXTENDED_LOCATION_THEMES, EXTENDED_FACTION_THEMES } from '@/lib/extendedThemes';
@@ -506,7 +508,7 @@ export function WorkbenchLayout() {
       // mirror these.
       {
         id: 'nav:gallery',
-        group: 'NAVIGATE',
+        group: 'Pages',
         title: 'Go to Gallery',
         subtitle: 'Ready-made blades to start from',
         kbd: kbdFor('1'),
@@ -519,15 +521,15 @@ export function WorkbenchLayout() {
       // palette doesn't need to re-render on every parameter tweak.
       {
         id: 'edit:save-preset',
-        group: 'EDIT',
+        group: 'Your design',
         title: 'Save this design',
-        subtitle: 'Keep it in this browser, under My Presets',
+        subtitle: 'Keep it in this browser, under My blades',
         icon: '⭐',
         run: handleSavePreset,
       },
       {
         id: 'edit:add-to-queue',
-        group: 'EDIT',
+        group: 'Your design',
         title: 'Add this design to my saber',
         subtitle: 'Add it to the list of presets for your saber',
         icon: '📌',
@@ -535,7 +537,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'edit:surprise-me',
-        group: 'EDIT',
+        group: 'Your design',
         title: 'Surprise me',
         subtitle: 'A new blade by chance. Undo brings yours back',
         icon: '✨',
@@ -546,7 +548,7 @@ export function WorkbenchLayout() {
       // animation") so the palette stays predictable as state flips.
       {
         id: 'toggle:pause',
-        group: 'TOGGLE',
+        group: 'Screen',
         title: 'Pause or go on',
         subtitle: 'Freeze the picture of the blade',
         kbd: 'Esc',
@@ -555,7 +557,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'toggle:reduce-bloom',
-        group: 'TOGGLE',
+        group: 'Screen',
         title: reduceBloom ? 'Full glow' : 'Less glow',
         subtitle: 'How strongly the blade shines on screen',
         icon: '·',
@@ -563,7 +565,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'toggle:reduce-motion',
-        group: 'TOGGLE',
+        group: 'Screen',
         title: reducedMotion ? 'All motion on screen' : 'Less motion on screen',
         subtitle: 'Fewer moving things in the app',
         icon: '·',
@@ -572,7 +574,7 @@ export function WorkbenchLayout() {
       // ── EFFECTS ──────────────────────────────────────────────────
       {
         id: 'audition:ignite',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Turn the blade on or off',
         kbd: 'Space',
         icon: '▶',
@@ -580,7 +582,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:clash',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Clash',
         kbd: 'C',
         icon: '▶',
@@ -588,7 +590,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:blast',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Blast',
         kbd: 'B',
         icon: '▶',
@@ -596,7 +598,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:lockup',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Lockup',
         kbd: 'L',
         icon: '▶',
@@ -604,7 +606,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:stab',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Stab',
         kbd: 'S',
         icon: '▶',
@@ -614,7 +616,7 @@ export function WorkbenchLayout() {
       // EFFECT_SHORTCUTS_BY_CODE in `lib/keyboardShortcuts.ts`.
       {
         id: 'audition:lightning',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Lightning',
         kbd: 'N',
         icon: '▶',
@@ -622,7 +624,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:drag',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Drag',
         kbd: 'D',
         icon: '▶',
@@ -630,7 +632,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:melt',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Melt',
         kbd: 'M',
         icon: '▶',
@@ -638,7 +640,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:force',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Force',
         kbd: 'F',
         icon: '▶',
@@ -647,7 +649,7 @@ export function WorkbenchLayout() {
       // ── VIEW ──────────────────────────────────────────────────────
       {
         id: 'view:toggle-fx-compare',
-        group: 'VIEW',
+        group: 'View and help',
         title: 'Effects side by side',
         subtitle: 'Show or hide a strip for every effect of this design',
         icon: '·',
@@ -655,7 +657,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'view:mute-audio',
-        group: 'VIEW',
+        group: 'View and help',
         title: 'Sound on or off',
         subtitle: 'The saber and the buttons',
         icon: '·',
@@ -663,14 +665,14 @@ export function WorkbenchLayout() {
       },
       {
         id: 'view:settings',
-        group: 'VIEW',
+        group: 'View and help',
         title: 'Open Settings',
         icon: '·',
         run: () => setShowSettings(true),
       },
       {
         id: 'view:help',
-        group: 'VIEW',
+        group: 'View and help',
         title: 'Keyboard shortcuts',
         kbd: '?',
         icon: '·',
@@ -678,7 +680,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'view:docs',
-        group: 'VIEW',
+        group: 'View and help',
         title: 'Guides and reference',
         subtitle: 'Opens in a new tab',
         icon: '·',
@@ -687,7 +689,7 @@ export function WorkbenchLayout() {
       // ── WIZARD ────────────────────────────────────────────────────
       {
         id: 'wizard:open',
-        group: 'WIZARD',
+        group: 'A new blade',
         title: 'Open Saber Wizard',
         subtitle: 'Four steps: saber, character, color, feel',
         icon: '✦',
@@ -709,7 +711,7 @@ export function WorkbenchLayout() {
     for (const t of themeEntries) {
       out.push({
         id: `theme:${t.id}`,
-        group: 'THEME',
+        group: 'Themes',
         title: `Theme: ${t.label}`,
         icon: '◆',
         run: () => setCanvasTheme(t.id),
@@ -801,7 +803,7 @@ export function WorkbenchLayout() {
         {/* Right cluster: FPS, controls, ignite.
             Wave 4 trim: the "FX Compare" toggle moved to the ⌘K palette
             (its keybinding + toggle logic remain wired below). */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 wide:gap-2">
           <ShareButton />
 
           {/* PauseButton removed from header (W4 2026-04-22) — it now
@@ -828,17 +830,7 @@ export function WorkbenchLayout() {
             Docs
           </Link>
 
-          {/* ⌘K Command palette chip — reference `title-strip .cmd-hint`.
-              Hidden on tablet; the palette hotkey still works at every
-              width via useCommandPalette. */}
-          <HeaderButton
-            onClick={() => useCommandStore.getState().open()}
-            className="hidden desktop:inline-flex gap-1.5 font-mono bg-bg-deep/40 tracking-wider"
-            title={`Type a few letters to find any page, effect or theme. Key: ${kbdFor('K')}`}
-            aria-label="Open command palette"
-          >
-            Command <kbd className="font-mono text-text-muted">{kbdFor('K')}</kbd>
-          </HeaderButton>
+          <FindBox className="hidden desktop:inline-flex w-36 wide:w-52" />
 
           <HeaderButton
             onClick={() => setShowWizard(true)}
@@ -854,6 +846,8 @@ export function WorkbenchLayout() {
             <span aria-hidden="true">✦</span>
             <span className="hidden tablet:inline desktop:inline">Wizard</span>
           </HeaderButton>
+
+          <ThemeButton className={headerButtonClasses()} />
 
           <HeaderButton
             onClick={openShortcutsHelp}

@@ -9,6 +9,7 @@ import { preloadAdvanced } from '@/components/layout/lazyShells';
 import { EditorLevelSwitch } from '@/components/shared/EditorLevelSwitch';
 import { useOpened } from '@/components/shared/lazyPart';
 import { SaberPanel, SaberWizard } from '@/components/shared/lazyParts';
+import { ThemeButton } from '@/components/shared/ThemeButton';
 import type { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useBladeControls } from '@/hooks/useBladeControls';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
@@ -123,6 +124,9 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
       <header className={styles.header}>
         <h1 className={styles.mark}>KyberStation</h1>
         <span className={styles.name}>{name}</span>
+        <div className={styles.tools}>
+          <ThemeButton />
+        </div>
         <button type="button" className={styles.undo} disabled={!canUndo} onClick={undo}>
           Undo
         </button>

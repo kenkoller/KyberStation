@@ -44,6 +44,7 @@ import { PixelStripPanel } from '@/components/editor/PixelStripPanel';
 import { AccessibilityPanel } from '@/components/editor/AccessibilityPanel';
 import { FullscreenPreview, FullscreenButton } from '@/components/editor/FullscreenPreview';
 import { PauseButton } from '@/components/layout/PauseButton';
+import { ThemeButton } from '@/components/shared/ThemeButton';
 import { CompactDesignBar } from '@/components/layout/CompactDesignBar';
 import { useNoTabBarGutter } from '@/hooks/useNoTabBarGutter';
 import { MobileSidebarDrawer } from '@/components/layout/MobileSidebarDrawer';
@@ -267,6 +268,11 @@ export function MobileShell({
             Menu
           </span>
         </button>
+
+        <ThemeButton
+          iconOnly
+          className="ml-1 mr-auto flex h-8 w-8 items-center justify-center rounded-interactive border border-border-subtle text-text-muted hover:text-text-primary"
+        />
 
         {/* The buttons leave no room for the name on a narrow phone. */}
         <h1 className="sr-only sm:not-sr-only font-cinematic sm:px-1 sm:text-ui-sm font-bold sm:tracking-[0.15em] select-none">
