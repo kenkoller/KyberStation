@@ -1,5 +1,7 @@
 # Hilt Library Stage 2 — Parallel Artist-Agent Briefing
 
+> Out of date: this is how the first hilt drawings were made. Hilts are now built from turned sections, see [HILT_PART_SPEC.md](HILT_PART_SPEC.md).
+
 **Branch origin:** `feat/hilt-library`
 **Prerequisite:** Stage 1 merged (adds types, composer, renderer,
 catalog, Graflex reference assembly).
