@@ -32,10 +32,13 @@ type Generate = (config: BladeConfig, options?: EmitOptions & BuildOptions) => s
 
 /**
  * The design as the code for one blade with `leds` LEDs. A side blade is short
- * already, so only the main blade and its twin use part of their length.
+ * already, so only the main blade and its twin use part of their length. A
+ * crystal and other small lights take the main blade's code as it is, because
+ * the same code twice takes no extra space on the board.
  */
 export function bladeStyle(generate: Generate, config: BladeConfig, use: BladeUse, leds: number, options?: EmitOptions & BuildOptions): string {
-  const design: BladeConfig = { ...config, ledCount: leds };
+  const design: BladeConfig = { ...config };
+  if (use === 'main' || use === 'second' || use === 'side') design.ledCount = leds;
   if (use === 'main') return generate(design, options);
   if (use === 'crystal') {
     const own = crystalStyle(config);
