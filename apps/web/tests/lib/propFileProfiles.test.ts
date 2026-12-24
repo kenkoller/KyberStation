@@ -1,185 +1,98 @@
-// ─── propFileProfiles.ts — regression tests ──────────────────────────
-//
-// Pins the 4 Friday v1.0 prop file profiles and the invariant that
-// Fett263 is the most capable — ROUTING tab and Button Routing sub-tab
-// (v1.1) both gate on this assumption.
+// ─── What each prop file can send to a style, and how ───
 
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import type { PropFileEvent } from '@kyberstation/engine';
+import { ROUTE_EVENTS } from '@kyberstation/codegen';
+import { getDefineEntry } from '../../lib/propDefineCatalog';
+import { PROP_FILE_PROFILES, propEvents } from '../../lib/propFileProfiles';
+import { PROP_FILES, type PropFileId } from '../../lib/propFiles';
 
-import {
-  PROP_FILE_PROFILES,
-  DEFAULT_PROP_FILE_ID,
-  getPropFileProfile,
-  getPropFilesForBoard,
-} from '../../lib/propFileProfiles';
+/** What a row of the button table says when it raises the effect of an event. */
+const IN_TABLE: Partial<Record<PropFileEvent, RegExp>> = {
+  click: /^Blast\b/,
+  'double-click': /^Blast\b/,
+  'triple-click': /^Blast\b/,
+  'long-press': /^Force\b/,
+  hold: /^Lockup\b/,
+  'click-and-hold': /^Lightning block\b/,
+  'held-plus-other-click': /^Lightning block\b/,
+  stab: /^Stab effect\b/,
+  thrust: /^Stab effect\b/,
+};
+const PROPS = PROP_FILES.map((p) => [p.id, p] as const);
+const ids = (id: PropFileId, ...defines: string[]) => propEvents(id, defines).map((e) => e.id);
+const how = (id: PropFileId, event: PropFileEvent, ...defines: string[]) =>
+  propEvents(id, defines).find((e) => e.id === event)?.how;
 
-describe('PROP_FILE_PROFILES registry', () => {
-  it('has exactly 4 profiles', () => {
-    expect(PROP_FILE_PROFILES.length).toBe(4);
-  });
+describe.each(PROPS)('%s', (id, prop) => {
+  const switches = Object.keys(PROP_FILE_PROFILES[id].switches ?? {});
 
-  it('includes all expected prop file IDs', () => {
-    const ids = PROP_FILE_PROFILES.map((p) => p.id);
-    expect(ids).toContain('fett263');
-    expect(ids).toContain('sa22c');
-    expect(ids).toContain('bc-button-controls');
-    expect(ids).toContain('default-fett');
-  });
-
-  it('has unique IDs', () => {
-    const ids = PROP_FILE_PROFILES.map((p) => p.id);
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-
-  it('default prop file is Fett263', () => {
-    expect(DEFAULT_PROP_FILE_ID).toBe('fett263');
-    expect(getPropFileProfile(DEFAULT_PROP_FILE_ID)).toBeDefined();
-  });
-
-  it('every profile has at least one compatible board', () => {
-    for (const p of PROP_FILE_PROFILES) {
-      expect(
-        p.compatibleBoards.length,
-        `${p.id} has zero compatible boards`,
-      ).toBeGreaterThan(0);
-    }
-  });
-
-  it('every profile has at least one button event', () => {
-    for (const p of PROP_FILE_PROFILES) {
-      expect(
-        p.buttonEvents.length,
-        `${p.id} has zero button events`,
-      ).toBeGreaterThan(0);
-    }
-  });
-});
-
-describe('Fett263 is the most capable prop file', () => {
-  const fett = getPropFileProfile('fett263')!;
-
-  it('has the broadest button event vocabulary', () => {
-    for (const other of PROP_FILE_PROFILES) {
-      if (other.id === 'fett263') continue;
-      expect(
-        fett.buttonEvents.length,
-        `Fett263 should have >= buttons than ${other.id}`,
-      ).toBeGreaterThanOrEqual(other.buttonEvents.length);
-    }
-  });
-
-  it('has the broadest gesture event vocabulary', () => {
-    for (const other of PROP_FILE_PROFILES) {
-      if (other.id === 'fett263') continue;
-      expect(
-        fett.gestureEvents.length,
-        `Fett263 should have >= gestures than ${other.id}`,
-      ).toBeGreaterThanOrEqual(other.gestureEvents.length);
-    }
-  });
-
-  it('supports all orthogonal feature dimensions', () => {
-    expect(fett.supportsColorChange).toBe(true);
-    expect(fett.supportsMultiBlast).toBe(true);
-    expect(fett.supportsForceEffects).toBe(true);
-  });
-
-  it('supports the full 7-button event vocabulary', () => {
-    expect(fett.buttonEvents).toContain('click');
-    expect(fett.buttonEvents).toContain('long-press');
-    expect(fett.buttonEvents).toContain('hold');
-    expect(fett.buttonEvents).toContain('double-click');
-    expect(fett.buttonEvents).toContain('triple-click');
-    expect(fett.buttonEvents).toContain('click-and-hold');
-    expect(fett.buttonEvents).toContain('held-plus-other-click');
-  });
-
-  it('is compatible with the full Proffie board family', () => {
-    expect(fett.compatibleBoards).toContain('proffie-v2.2');
-    expect(fett.compatibleBoards).toContain('proffie-v3.9');
-    expect(fett.compatibleBoards).toContain('golden-harvest-v3');
-  });
-});
-
-describe('Default (Fett) is the narrowest prop file', () => {
-  const dflt = getPropFileProfile('default-fett')!;
-
-  it('has no force effects + no multi-blast + no color change', () => {
-    expect(dflt.supportsColorChange).toBe(false);
-    expect(dflt.supportsMultiBlast).toBe(false);
-    expect(dflt.supportsForceEffects).toBe(false);
-  });
-
-  it('has a narrower button vocab than Fett263', () => {
-    const fett = getPropFileProfile('fett263')!;
-    expect(dflt.buttonEvents.length).toBeLessThan(fett.buttonEvents.length);
-  });
-
-  it('has a narrower gesture vocab than Fett263', () => {
-    const fett = getPropFileProfile('fett263')!;
-    expect(dflt.gestureEvents.length).toBeLessThan(fett.gestureEvents.length);
-  });
-});
-
-describe('getPropFileProfile', () => {
-  it('returns the profile for a known ID', () => {
-    expect(getPropFileProfile('fett263')?.id).toBe('fett263');
-  });
-
-  it('returns undefined for an unknown ID', () => {
-    expect(getPropFileProfile('not-a-prop')).toBeUndefined();
-    expect(getPropFileProfile('')).toBeUndefined();
-  });
-});
-
-describe('getPropFilesForBoard', () => {
-  it('returns all 4 props for Proffie V3.9', () => {
-    const v39Props = getPropFilesForBoard('proffie-v3.9').map((p) => p.id);
-    expect(v39Props).toContain('fett263');
-    expect(v39Props).toContain('sa22c');
-    expect(v39Props).toContain('bc-button-controls');
-    expect(v39Props).toContain('default-fett');
-  });
-
-  it('returns no prop files for a preview-only board (CFX / Xenopixel / Verso)', () => {
-    expect(getPropFilesForBoard('cfx')).toEqual([]);
-    expect(getPropFilesForBoard('xenopixel')).toEqual([]);
-    expect(getPropFilesForBoard('verso')).toEqual([]);
-  });
-
-  it('V2.2 gets Fett263 + BC + Default but not SA22C (V3-only)', () => {
-    const v22Props = getPropFilesForBoard('proffie-v2.2').map((p) => p.id);
-    expect(v22Props).toContain('fett263');
-    expect(v22Props).toContain('bc-button-controls');
-    expect(v22Props).toContain('default-fett');
-    expect(v22Props).not.toContain('sa22c');
-  });
-});
-
-describe('button-event ordering — canonical vocabulary', () => {
-  it('uses only the approved ButtonEvent union values', () => {
-    const valid = new Set([
-      'click',
-      'long-press',
-      'hold',
-      'double-click',
-      'triple-click',
-      'click-and-hold',
-      'held-plus-other-click',
-    ]);
-    for (const p of PROP_FILE_PROFILES) {
-      for (const e of p.buttonEvents) {
-        expect(valid.has(e), `${p.id} button event ${e}`).toBe(true);
+  it('says the same as the table of what the buttons do', () => {
+    const offered = propEvents(id);
+    for (const [event, effect] of Object.entries(IN_TABLE)) {
+      const rows = prop.actions[2].filter(([, , on]) => effect.test(on));
+      const same = offered.filter((e) => ROUTE_EVENTS[e.id] === ROUTE_EVENTS[event]);
+      expect(same, `${event}: ${rows.length} rows in the table`).toHaveLength(rows.length > 0 ? 1 : 0);
+      for (const e of same) {
+        expect(rows.some(([input]) => e.how.startsWith(input)) || /^Click \w+ (twice|three times)/.test(e.how), e.how).toBe(true);
       }
     }
   });
 
-  it('uses only the approved GestureEvent union values', () => {
-    const valid = new Set(['swing', 'stab', 'thrust', 'twist', 'shake']);
-    for (const p of PROP_FILE_PROFILES) {
-      for (const e of p.gestureEvents) {
-        expect(valid.has(e), `${p.id} gesture event ${e}`).toBe(true);
-      }
+  it('offers each signal once, whatever the switches', () => {
+    for (const defines of [[], switches, ...switches.map((name) => [name])]) {
+      const signals = propEvents(id, defines).map((e) => ROUTE_EVENTS[e.id]);
+      expect(signals).not.toContain(undefined);
+      expect(new Set(signals).size, defines.join()).toBe(signals.length);
     }
+  });
+
+  it('always has the motions a style reads by itself', () => {
+    expect(ids(id, ...switches)).toEqual(expect.arrayContaining(['swing', 'twist', 'shake']));
+  });
+
+  it('only follows switches this prop has, and each one changes something', () => {
+    for (const name of switches) {
+      expect(prop.defines, name).toContain(getDefineEntry(name));
+      expect(propEvents(id, [name]), name).not.toEqual(propEvents(id));
+    }
+  });
+
+  it('is written in plain sentences', () => {
+    for (const defines of [[], ...switches.map((name) => [name])]) {
+      for (const e of propEvents(id, defines)) expect(e.how).toMatch(/^[A-Z][^—]*\.$/);
+    }
+  });
+});
+
+describe('what differs between props', () => {
+  it('Caiwyn has no Force, and its button switches take the lightning block', () => {
+    expect(ids('caiwyn')).not.toContain('long-press');
+    expect(ids('caiwyn')).toContain('click-and-hold');
+    expect(ids('caiwyn', 'CAIWYN_BUTTON_CLASH')).not.toContain('click-and-hold');
+    expect(ids('caiwyn', 'CAIWYN_BUTTON_LOCKUP')).not.toContain('click-and-hold');
+    expect(how('caiwyn', 'hold', 'CAIWYN_BUTTON_LOCKUP')).toMatch(/^Press power/);
+  });
+
+  it('Shtok makes Force with a click, and warns that a twist turns it off', () => {
+    expect(how('shtok', 'long-press')).toBe('Click power.');
+    expect(how('shtok', 'twist')).toMatch(/turns the blade off, unless/);
+  });
+
+  it('a stab melts with BC, so its stab effect comes from a thrust', () => {
+    expect(ids('bc')).toContain('thrust');
+    expect(ids('bc')).not.toContain('stab');
+    expect(ids('fett263')).toContain('stab');
+    expect(ids('fett263', 'FETT263_USE_BC_MELT_STAB')).toContain('thrust');
+    expect(ids('fett263', 'FETT263_BATTLE_MODE_ALWAYS_ON')).not.toContain('stab');
+  });
+
+  it('SA22C and BC count fast clicks as one block', () => {
+    for (const id of ['sa22c', 'bc'] as const) expect(how(id, 'double-click')).toMatch(/Faster clicks count as one/);
+    for (const id of ['fett263', 'shtok', 'caiwyn', 'default'] as const) expect(how(id, 'double-click')).toMatch(/within a second/);
+  });
+
+  it('reads the name of a switch that has a value', () => {
+    expect(propEvents('fett263', ['FETT263_SWING_ON_SPEED 400', 'FETT263_HOLD_BUTTON_LOCKUP']).find((e) => e.id === 'hold')!.how).toMatch(/^Keep holding AUX/);
   });
 });

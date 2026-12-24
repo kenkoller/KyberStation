@@ -2,140 +2,43 @@
 
 // ─── Routes from button presses and gestures ───
 //
-// One row per event of the prop file. Styles on the saber see effects, not
-// buttons, so each row says which signal really sets it off (`ROUTE_EVENTS`
-// in codegen).
+// One row for everything the chosen prop file can send to a style. Styles on
+// the saber see effects, not buttons, so a row is named after the signal
+// (`ROUTE_EVENTS` in codegen) and says how to set it off with this prop
+// (`propFileProfiles.ts`).
 
 import { useMemo, useState } from 'react';
-import { type SerializedBinding } from '@kyberstation/engine';
-import { useBladeStore } from '@/stores/bladeStore';
-import {
-  type PropFileProfile,
-  type ButtonEvent,
-  type GestureEvent,
-} from '@/lib/propFileProfiles';
-import { MODULATOR_DRAG_MIME_TYPE } from '@/hooks/useClickToRoute';
+import { type PropFileEvent, type SerializedBinding } from '@kyberstation/engine';
 import { ROUTE_EVENTS } from '@kyberstation/codegen';
+import { useBladeStore } from '@/stores/bladeStore';
+import { propEvents, type PropEvent } from '@/lib/propFileProfiles';
+import type { PropFile } from '@/lib/propFiles';
+import { MODULATOR_DRAG_MIME_TYPE } from '@/hooks/useClickToRoute';
 import { getParameter } from '@/lib/parameterGroups';
-import { driverName, newBindingId } from '@/lib/routing';
+import { driverName, newBindingId, sourceKeyOf } from '@/lib/routing';
 
-// ─── Event metadata ───────────────────────────────────────────────────
-//
-// Human-readable labels + one-line descriptions for every prop-file
-// event the UI surfaces. Kept here rather than in propFileProfiles so
-// that registry stays vocabulary-only (no UI copy mixed in).
-
-interface PropFileEventMeta {
-  readonly id: string;
-  readonly label: string;
-  readonly description: string;
-  readonly category: 'button' | 'gesture';
-  /**
-   * Default modulator id to pair with this event when the user drops a
-   * plate that doesn't match any category-specific id. Used as the
-   * source for the binding's continuous decay envelope. The 8
-   * aux/gesture modulator IDs here mirror the registry in
-   * `packages/engine/src/modulation/registry.ts`.
-   */
-  readonly defaultSourceId: string;
-}
-
-const BUTTON_EVENT_META: Record<ButtonEvent, PropFileEventMeta> = {
-  'click': {
-    id: 'click',
-    label: 'Click',
-    description: ROUTE_EVENTS['click']!.says,
-    category: 'button',
-    defaultSourceId: 'aux-click',
-  },
-  'long-press': {
-    id: 'long-press',
-    label: 'Long Press',
-    description: ROUTE_EVENTS['long-press']!.says,
-    category: 'button',
-    defaultSourceId: 'aux-hold',
-  },
-  'hold': {
-    id: 'hold',
-    label: 'Hold',
-    description: ROUTE_EVENTS['hold']!.says,
-    category: 'button',
-    defaultSourceId: 'aux-hold',
-  },
-  'double-click': {
-    id: 'double-click',
-    label: 'Double-Click',
-    description: ROUTE_EVENTS['double-click']!.says,
-    category: 'button',
-    defaultSourceId: 'aux-double-click',
-  },
-  'triple-click': {
-    id: 'triple-click',
-    label: 'Triple-Click',
-    description: ROUTE_EVENTS['triple-click']!.says,
-    category: 'button',
-    defaultSourceId: 'aux-double-click',
-  },
-  'click-and-hold': {
-    id: 'click-and-hold',
-    label: 'Click + Hold',
-    description: ROUTE_EVENTS['click-and-hold']!.says,
-    category: 'button',
-    defaultSourceId: 'aux-hold',
-  },
-  'held-plus-other-click': {
-    id: 'held-plus-other-click',
-    label: 'Held + Other Click',
-    description: ROUTE_EVENTS['held-plus-other-click']!.says,
-    category: 'button',
-    defaultSourceId: 'aux-hold',
-  },
+/** The source each event is saved with. The preview plays that one. */
+const EVENT_SOURCE_IDS: Readonly<Record<PropFileEvent, string>> = {
+  click: 'aux-click',
+  'double-click': 'aux-double-click',
+  'triple-click': 'aux-double-click',
+  'long-press': 'aux-hold',
+  hold: 'aux-hold',
+  'click-and-hold': 'aux-hold',
+  'held-plus-other-click': 'aux-hold',
+  swing: 'gesture-swing',
+  stab: 'gesture-stab',
+  thrust: 'gesture-stab',
+  twist: 'gesture-twist',
+  shake: 'gesture-shake',
 };
 
-const GESTURE_EVENT_META: Record<GestureEvent, PropFileEventMeta> = {
-  'swing': {
-    id: 'swing',
-    label: 'Swing',
-    description: ROUTE_EVENTS['swing']!.says,
-    category: 'gesture',
-    defaultSourceId: 'gesture-swing',
-  },
-  'stab': {
-    id: 'stab',
-    label: 'Stab',
-    description: ROUTE_EVENTS['stab']!.says,
-    category: 'gesture',
-    defaultSourceId: 'gesture-stab',
-  },
-  'thrust': {
-    id: 'thrust',
-    label: 'Thrust',
-    description: ROUTE_EVENTS['thrust']!.says,
-    category: 'gesture',
-    defaultSourceId: 'gesture-stab',
-  },
-  'twist': {
-    id: 'twist',
-    label: 'Twist',
-    description: ROUTE_EVENTS['twist']!.says,
-    category: 'gesture',
-    defaultSourceId: 'gesture-twist',
-  },
-  'shake': {
-    id: 'shake',
-    label: 'Shake',
-    description: ROUTE_EVENTS['shake']!.says,
-    category: 'gesture',
-    defaultSourceId: 'gesture-shake',
-  },
-};
+const nameOf = (event: PropFileEvent) => ROUTE_EVENTS[event]!.name;
+/** Several events are one signal on the saber, so routes are matched by that. */
+const signalOf = (event: PropFileEvent) => sourceKeyOf({ source: EVENT_SOURCE_IDS[event], triggerEvent: event });
+const ALL_SIGNALS = new Set((Object.keys(EVENT_SOURCE_IDS) as PropFileEvent[]).map(signalOf));
 
-// ─── Valid source modulators for triggerEvent bindings ────────────────
-//
-// The engine validates that when `triggerEvent` is set, the binding's
-// source must be one of the 8 aux/gesture event modulators. The drop
-// handler enforces this UI-side too — drops carrying a non-event source
-// id silently fall back to the event's `defaultSourceId`.
+/** What can be dropped on a row. Anything else becomes the row's own source. */
 const VALID_EVENT_SOURCE_IDS: readonly string[] = [
   'aux-click',
   'aux-hold',
@@ -156,48 +59,33 @@ const DEFAULT_TARGET = 'shimmer';
 const DEFAULT_AMOUNT = 0.5;
 
 interface ButtonRoutingSubTabProps {
-  /** The currently-active prop-file profile. */
-  profile: PropFileProfile;
+  prop: PropFile;
+  /** The prop's switches in config.h; some change what a button does. */
+  defines: readonly string[];
 }
 
-export function ButtonRoutingSubTab({ profile }: ButtonRoutingSubTabProps) {
+export function ButtonRoutingSubTab({ prop, defines }: ButtonRoutingSubTabProps) {
   const bindings = useBladeStore(
     (s) => s.config.modulation?.bindings ?? EMPTY_BINDINGS,
   );
   const addBinding = useBladeStore((s) => s.addBinding);
   const removeBinding = useBladeStore((s) => s.removeBinding);
 
-  // Build the ordered event roster from the profile. Buttons first,
-  // gestures second — mirrors ModulatorPlateBar's BUTTON-then-GESTURE
-  // ordering so users see a parallel mental model in both surfaces.
-  const eventRows = useMemo<readonly PropFileEventMeta[]>(() => {
-    const rows: PropFileEventMeta[] = [];
-    for (const ev of profile.buttonEvents) {
-      rows.push(BUTTON_EVENT_META[ev]);
-    }
-    for (const ev of profile.gestureEvents) {
-      rows.push(GESTURE_EVENT_META[ev]);
-    }
-    return rows;
-  }, [profile.buttonEvents, profile.gestureEvents]);
+  const events = propEvents(prop.id, defines);
 
-  // Bindings keyed by triggerEvent — used to render routed-event chips.
-  // A given event may have multiple bindings (e.g. one for shimmer, one
-  // for blast color); we surface them all.
-  const bindingsByEvent = useMemo(() => {
+  const routesBySignal = useMemo(() => {
     const map = new Map<string, SerializedBinding[]>();
     for (const b of bindings) {
-      if (b.triggerEvent === undefined) continue;
-      const list = map.get(b.triggerEvent) ?? [];
-      list.push(b);
-      map.set(b.triggerEvent, list);
+      const signal = sourceKeyOf(b);
+      if (ALL_SIGNALS.has(signal)) map.set(signal, [...(map.get(signal) ?? []), b]);
     }
     return map;
   }, [bindings]);
 
-  const totalRoutedEvents = bindingsByEvent.size;
+  // Made with another prop, or before a switch was set.
+  const silent = [...routesBySignal].filter(([signal]) => !events.some((event) => signalOf(event.id) === signal));
 
-  const addRoute = (event: PropFileEventMeta, source: string) => {
+  const addRoute = (event: PropEvent, source: string) => {
     addBinding({
       id: newBindingId(),
       source,
@@ -207,16 +95,16 @@ export function ButtonRoutingSubTab({ profile }: ButtonRoutingSubTabProps) {
       amount: DEFAULT_AMOUNT,
       triggerEvent: event.id,
       bypassed: false,
-      label: `${event.label} → Shimmer`,
+      label: `${nameOf(event.id)} → Shimmer`,
     });
   };
 
-  const onDropForEvent = (event: PropFileEventMeta) => (e: React.DragEvent) => {
+  const onDropForEvent = (event: PropEvent) => (e: React.DragEvent) => {
     e.preventDefault();
     const dragged = e.dataTransfer.getData(MODULATOR_DRAG_MIME_TYPE);
     if (!dragged) return;
     // The row says when it fires, so only an event source fits it.
-    addRoute(event, VALID_EVENT_SOURCE_IDS.includes(dragged) ? dragged : event.defaultSourceId);
+    addRoute(event, VALID_EVENT_SOURCE_IDS.includes(dragged) ? dragged : EVENT_SOURCE_IDS[event.id]);
   };
 
   const onDragOver = (e: React.DragEvent) => {
@@ -234,16 +122,16 @@ export function ButtonRoutingSubTab({ profile }: ButtonRoutingSubTabProps) {
           </h3>
           <p className="text-ui-xs text-text-muted leading-snug">
             Pick an event to drive Shimmer, then choose another slider on the
-            Routing page. Each row says what sets it off on the saber with{' '}
-            {profile.displayName}.
+            Routing page. Each row says how to set it off with the {prop.label}{' '}
+            prop file, two buttons and the blade on.
           </p>
         </div>
         <span className="text-ui-xs text-text-muted shrink-0" aria-live="polite">
-          {totalRoutedEvents} routed
+          {routesBySignal.size} routed
         </span>
       </header>
 
-      {totalRoutedEvents === 0 && (
+      {routesBySignal.size === 0 && (
         <div
           role="status"
           className="text-ui-xs text-text-muted italic px-2 py-1.5 border border-dashed border-border-subtle/60 rounded bg-bg-surface/30"
@@ -254,20 +142,30 @@ export function ButtonRoutingSubTab({ profile }: ButtonRoutingSubTabProps) {
       )}
 
       <ul role="list" className="space-y-1">
-        {eventRows.map((event) => {
-          const routed = bindingsByEvent.get(event.id) ?? [];
-          return (
-            <EventRow
-              key={`${event.category}-${event.id}`}
-              event={event}
-              routed={routed}
-              onAdd={() => addRoute(event, event.defaultSourceId)}
-              onDrop={onDropForEvent(event)}
-              onDragOver={onDragOver}
-              onRemoveBinding={(bindingId) => removeBinding(bindingId)}
-            />
-          );
-        })}
+        {events.map((event) => (
+          <EventRow
+            key={event.id}
+            testId={`event-row-${event.id}`}
+            category={event.category}
+            name={nameOf(event.id)}
+            description={event.how}
+            routed={routesBySignal.get(signalOf(event.id)) ?? []}
+            onAdd={() => addRoute(event, EVENT_SOURCE_IDS[event.id])}
+            onDrop={onDropForEvent(event)}
+            onDragOver={onDragOver}
+            onRemoveBinding={removeBinding}
+          />
+        ))}
+        {silent.map(([signal, routed]) => (
+          <EventRow
+            key={signal}
+            testId="event-row-silent"
+            name={driverName(routed[0]!)}
+            description={`The ${prop.label} prop file, with the switches you set, never sends this. The route does nothing on the saber.`}
+            routed={routed}
+            onRemoveBinding={removeBinding}
+          />
+        ))}
       </ul>
     </div>
   );
@@ -276,16 +174,23 @@ export function ButtonRoutingSubTab({ profile }: ButtonRoutingSubTabProps) {
 // ── Individual event row ────────────────────────────────────────────
 
 interface EventRowProps {
-  event: PropFileEventMeta;
+  testId: string;
+  /** Unset for a signal this prop doesn't send. */
+  category?: PropEvent['category'];
+  name: string;
+  description: string;
   routed: readonly SerializedBinding[];
-  onAdd: () => void;
-  onDrop: (e: React.DragEvent) => void;
-  onDragOver: (e: React.DragEvent) => void;
+  onAdd?: () => void;
+  onDrop?: (e: React.DragEvent) => void;
+  onDragOver?: (e: React.DragEvent) => void;
   onRemoveBinding: (bindingId: string) => void;
 }
 
 function EventRow({
-  event,
+  testId,
+  category,
+  name,
+  description,
   routed,
   onAdd,
   onDrop,
@@ -297,88 +202,86 @@ function EventRow({
 
   return (
     <li
-      data-testid={`event-row-${event.id}`}
-      data-event-category={event.category}
+      data-testid={testId}
+      data-event-category={category}
       onDragEnter={(e) => {
-        if (!e.dataTransfer.types.includes(MODULATOR_DRAG_MIME_TYPE)) return;
+        if (!onDrop || !e.dataTransfer.types.includes(MODULATOR_DRAG_MIME_TYPE)) return;
         setIsDragOver(true);
       }}
       onDragLeave={() => setIsDragOver(false)}
       onDragOver={onDragOver}
       onDrop={(e) => {
         setIsDragOver(false);
-        onDrop(e);
+        onDrop?.(e);
       }}
       className={[
-        'grid gap-2 items-center px-2 py-1.5 rounded border transition-colors',
+        'flex gap-2 items-center px-2 py-1.5 rounded border transition-colors',
         hasRouting ? 'bg-bg-surface' : 'bg-bg-surface/40',
         isDragOver
           ? 'border-accent bg-accent-dim/40'
-          : 'border-border-subtle',
+          : onAdd ? 'border-border-subtle' : 'border-[rgb(var(--status-warn))]',
       ].join(' ')}
-      style={{
-        gridTemplateColumns: 'minmax(120px, 180px) 1fr auto',
-      }}
     >
-      {/* Event label + description */}
-      <div className="min-w-0 space-y-0.5">
-        <div className="flex items-center gap-1.5">
-          <span
-            className="text-ui-xs px-1 py-0 rounded bg-bg-deep border border-border-subtle text-text-muted shrink-0"
-            aria-hidden="true"
-          >
-            {event.category === 'button' ? 'Button' : 'Gesture'}
-          </span>
-          <span className="text-ui-sm font-semibold text-text-primary truncate">
-            {event.label}
+      <div className="flex-1 min-w-0 space-y-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {category && (
+            <span
+              className="text-ui-xs px-1 py-0 rounded bg-bg-deep border border-border-subtle text-text-muted shrink-0"
+              aria-hidden="true"
+            >
+              {category === 'button' ? 'Button' : 'Gesture'}
+            </span>
+          )}
+          <span className="text-ui-sm font-semibold text-text-primary">
+            {name}
           </span>
         </div>
         <p className="text-ui-xs text-text-muted leading-snug">
-          {event.description}
+          {description}
         </p>
-      </div>
-
-      {/* Drop zone / routed chips */}
-      <div className="min-w-0 flex flex-wrap items-center gap-1">
-        {hasRouting ? (
-          routed.map((b) => (
-            <span
-              key={b.id}
-              data-testid={`event-binding-chip-${b.id}`}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-border-subtle bg-bg-deep text-ui-xs"
-              title={`${driverName(b)} → ${getParameter(b.target)?.displayName ?? b.target} (${Math.round((b.amount ?? 0) * 100)}%)`}
-            >
-              <span className="text-text-secondary">{driverName(b)}</span>
-              <span className="text-text-muted" aria-hidden="true">→</span>
-              <span className="text-accent">{getParameter(b.target)?.displayName ?? b.target}</span>
-              <button
-                type="button"
-                onClick={() => onRemoveBinding(b.id)}
-                className="w-6 h-6 text-text-muted hover:text-red-400 transition-colors"
-                aria-label={`Remove the route to ${getParameter(b.target)?.displayName ?? b.target} on ${event.label}`}
-                title="Remove this route"
-              >
-                ×
-              </button>
-            </span>
-          ))
-        ) : (
-          isDragOver && <span className="text-ui-xs text-accent">Drop to add a route</span>
+        {isDragOver && <p className="text-ui-xs text-accent">Drop to add a route</p>}
+        {hasRouting && (
+          <div className="flex flex-wrap items-center gap-1">
+            {routed.map((b) => {
+              const target = getParameter(b.target)?.displayName ?? b.target;
+              return (
+                <span
+                  key={b.id}
+                  data-testid={`event-binding-chip-${b.id}`}
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-border-subtle bg-bg-deep text-ui-xs"
+                  title={`${driverName(b)} → ${target} (${Math.round((b.amount ?? 0) * 100)}%)`}
+                >
+                  <span className="text-text-secondary">{driverName(b)}</span>
+                  <span className="text-text-muted" aria-hidden="true">→</span>
+                  <span className="text-accent">{target}</span>
+                  <button
+                    type="button"
+                    onClick={() => onRemoveBinding(b.id)}
+                    className="w-6 h-6 text-text-muted hover:text-red-400 transition-colors"
+                    aria-label={`Remove the route to ${target} on ${name}`}
+                    title="Remove this route"
+                  >
+                    ×
+                  </button>
+                </span>
+              );
+            })}
+          </div>
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={onAdd}
-        className="shrink-0 min-h-[24px] px-2 rounded border border-border-subtle text-ui-xs text-text-secondary hover:text-text-primary hover:border-accent transition-colors"
-        aria-label={`Add a route for ${event.label}`}
-      >
-        Add route
-      </button>
+      {onAdd && (
+        <button
+          type="button"
+          onClick={onAdd}
+          className="shrink-0 min-h-[24px] px-2 rounded border border-border-subtle text-ui-xs text-text-secondary hover:text-text-primary hover:border-accent transition-colors"
+          aria-label={`Add a route for ${name}`}
+        >
+          Add route
+        </button>
+      )}
     </li>
   );
 }
 
-// ─── Re-export for tests + parent ────────────────────────────────────
-
-export { BUTTON_EVENT_META, GESTURE_EVENT_META, VALID_EVENT_SOURCE_IDS };
+export { EVENT_SOURCE_IDS, VALID_EVENT_SOURCE_IDS };
