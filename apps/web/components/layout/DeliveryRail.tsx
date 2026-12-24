@@ -1,26 +1,9 @@
 'use client';
 
-/**
- * DeliveryRail — persistent 50px bottom bar surfacing the ship-now
- * affordances on every tab.
- *
- * Spec: `docs/UI_OVERHAUL_v2_PROPOSAL.md` §7.
- *
- * Segments (left → right):
- *   [🗡 PROFILE ▾]  [EXPORT ▸]  [FLASH ▸]
- *   plus the card's free space and the USB connection, when they matter
- *
- * Mounts between the PerformanceBar (section 5b) and the DataTicker
- * (section 6) in WorkbenchLayout. Always visible regardless of tab —
- * per the proposal §7 "the core message is 'you can ship this at any
- * time'". PerformanceBar tab-gating (§13 / OV5) happens above; this
- * rail stays put.
- *
- * Responsive:
- *   - Desktop: full labels.
- *   - Tablet: glyphs + short labels, storage collapses to tier dot + %.
- *   - Mobile: icon-only.
- */
+// ─── The left end of the bottom bar: your saber, and the ways to put a blade on it ───
+//
+// It stays on every page. The card's free space and the USB connection show
+// when they matter.
 
 import { useState } from 'react';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
@@ -106,7 +89,7 @@ function StorageSegment({ compact }: { compact: boolean }) {
         }}
       />
       <span
-        className="font-mono uppercase tracking-[0.08em] text-text-muted text-ui-xs shrink-0"
+        className="text-text-muted text-ui-xs shrink-0"
       >
         SD card
       </span>
@@ -166,7 +149,7 @@ function ActionSegment({
       onClick={onClick}
       aria-label={ariaLabel}
       title={title}
-      className="flex items-center gap-1.5 px-3 h-8 rounded-chrome font-mono uppercase tracking-[0.08em] text-ui-xs transition-colors shrink-0"
+      className="flex items-center gap-1.5 px-3 h-8 rounded-chrome text-ui-xs transition-colors shrink-0"
       style={{
         color: textColor,
         border: `1px solid ${borderColor}`,
@@ -262,7 +245,7 @@ function ConnSegment({ compact }: { compact: boolean }) {
           boxShadow: `0 0 6px ${color.replace(' / 1)', ' / 0.6)')}`,
         }}
       />
-      <span className="font-mono uppercase tracking-[0.08em] text-text-muted text-ui-xs shrink-0">
+      <span className="text-text-muted text-ui-xs shrink-0">
         Saber
       </span>
       <span
@@ -278,14 +261,6 @@ function ConnSegment({ compact }: { compact: boolean }) {
 
 // ─── Main DeliveryRail ───────────────────────────────────────────────────────
 
-/**
- * Persistent bottom rail. Mounted once in WorkbenchLayout section 5c,
- * between PerformanceBar (5b) and DataTicker (6). Rail height = 50px.
- *
- * The modals live inside this component's state so the rail is
- * self-contained — WorkbenchLayout doesn't need to know which modal is
- * open. Both modals portal-mount to document.body.
- */
 export function DeliveryRail() {
   const [exportOpen, setExportOpen] = useState(false);
   const [flashOpen, setFlashOpen] = useState(false);
@@ -304,12 +279,8 @@ export function DeliveryRail() {
       <section
         role="region"
         aria-label="Delivery rail"
-        className="shrink-0 border-t border-border-subtle bg-bg-secondary/60 flex items-center"
-        style={{ height: 50 }}
+        className="flex h-full shrink-0 items-center"
       >
-        {/* PROFILE — left-most. Wraps SaberProfileSwitcher in compact mode
-            so the dropdown opens upward (dropdown would otherwise collide
-            with the rail's own 50px height). */}
         <SegmentWrapper ariaLabel="Active saber profile">
           <SaberProfileSwitcher variant="compact" glyph="🗡" />
           <AddToQueueButton />
@@ -345,9 +316,6 @@ export function DeliveryRail() {
             accent="warn"
           />
         </div>
-
-        {/* Flex spacer — pushes CONN to the right. */}
-        <div className="flex-1" />
 
         {/* Shown while a saber is connected. */}
         <ConnSegment compact={compact} />

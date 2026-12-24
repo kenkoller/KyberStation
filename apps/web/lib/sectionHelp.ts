@@ -51,6 +51,12 @@ export const SECTION_HELP: Record<SectionId, SectionHelp> = {
     about: 'What the blade does when it is hit, blocks a shot, locks with another blade, or you swing it.',
     guide: '/docs/how-to#clash',
   },
+  'fine-tuning': {
+    label: 'Fine tuning',
+    about: 'Sliders that add something to any style: noise, a wave, a tip in another color, a second style. At rest they add nothing.',
+    guide: '/docs#parameters',
+    untried: true,
+  },
   'layer-compositor': {
     label: 'Layers',
     about: 'Stack colors and other styles on your blade. The top of the list covers what is below it. Clashes and other effects always stay on top.',

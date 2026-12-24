@@ -91,7 +91,7 @@ export function NewSaberCard({ onClick, cardKey }: NewSaberCardProps) {
           ✦
         </div>
         <div
-          className="mt-4 text-ui-xs font-mono tracking-[0.2em] uppercase"
+          className="mt-4 text-ui-xs"
           style={{ color: 'rgb(var(--accent))' }}
         >
           Guided Build

@@ -22,6 +22,7 @@ import {
   CombatEffectsAB,
   CrystalPanel,
   EffectPanel,
+  FineTuningPage,
   GestureControlPanel,
   HardwarePanel,
   HiltPage,
@@ -63,6 +64,8 @@ interface MainContentProps {
    */
   triggerEffect?: (type: string) => void;
   releaseEffect?: (type: string) => void;
+  /** False when the strip above the page already says that code drives the blade. */
+  sourceBar?: boolean;
 }
 
 function renderLegacySection(
@@ -93,6 +96,7 @@ function renderLegacySection(
     case 'color':               return <ColorPanel />;
     case 'ignition-retraction': return <IgnitionRetractionPanel />;
     case 'combat-effects':      return <EffectPanel {...effects} />;
+    case 'fine-tuning':         return <FineTuningPage />;
     case 'layer-compositor':    return <LayersPanel />;
     case 'phases':              return <PhasesPanel {...effects} />;
     case 'reactions':           return <ReactionsPanel {...effects} />;
@@ -111,6 +115,7 @@ export function MainContent({
   style,
   triggerEffect,
   releaseEffect,
+  sourceBar = true,
 }: MainContentProps) {
   const activeSection = useUIStore((s) => s.activeSection);
   const useABLayout = useUIStore((s) => s.useABLayout);
@@ -188,7 +193,7 @@ export function MainContent({
         style={style}
       >
         <SectionHeader section={activeSection} isXenopixel={isXenopixel} />
-        <DesignSourceBar section={activeSection} />
+        {sourceBar && <DesignSourceBar section={activeSection} />}
         {phaseBar}
         {abContent}
       </main>
@@ -206,7 +211,7 @@ export function MainContent({
       style={style}
     >
       <SectionHeader section={activeSection} isXenopixel={isXenopixel} />
-      <DesignSourceBar section={activeSection} />
+      {sourceBar && <DesignSourceBar section={activeSection} />}
       {phaseBar}
       <div className="flex-1 min-h-0 overflow-y-auto p-3">
         {renderLegacySection(activeSection, isXenopixel, { triggerEffect, releaseEffect })}

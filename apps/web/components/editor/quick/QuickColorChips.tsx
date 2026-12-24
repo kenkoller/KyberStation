@@ -1,18 +1,7 @@
-// ─── QuickColorChips — canonical saber-color chip row ───
+// ─── The usual saber colors, one press each ───
 //
-// v0.14.0 Quick Controls expansion (PR 3a): a single-row of 8 canonical
-// saber-color chips + a 9th "Custom..." affordance, mounted at the top
-// of the Inspector's Quick Controls area.
-//
-// Clicking a chip writes the color into whichever channel is currently
-// active in the Inspector (read from `uiStore.activeColorChannel`) via
-// `bladeStore.setColor`. The Custom... chip jumps to the deep Color
-// sidebar section (PR 5b) so users who want HSL / hex / harmony / preset
-// access don't have to hunt for it — one click takes them to the full
-// editor for the same active channel.
-//
-// Canonical color values below are locked to film/hobbyist standards;
-// do not drift them without coordinating with the preset library.
+// A press colors the part that is picked (`uiStore.activeColorChannel`). The
+// values are the community's usual ones; keep them equal to the presets'.
 
 'use client';
 
@@ -84,9 +73,22 @@ function colorsMatch(
   );
 }
 
+const HUES = [[15, 'Red'], [42, 'Orange'], [68, 'Yellow'], [165, 'Green'], [198, 'Cyan'], [252, 'Blue'], [292, 'Purple'], [345, 'Pink'], [361, 'Red']] as const;
+
+/** A color in a word, such as "Blue". */
+export function colorNameOf({ r, g, b }: { r: number; g: number; b: number }): string {
+  const most = Math.max(r, g, b);
+  const range = most - Math.min(r, g, b);
+  if (most < 12) return 'Black';
+  if (range < most * 0.15) return 'White';
+  const hue = most === r ? ((g - b) / range + 6) % 6 : most === g ? (b - r) / range + 2 : (r - g) / range + 4;
+  return HUES.find(([end]) => hue * 60 < end)![1];
+}
+
 // ─── Component ───
 
-export function QuickColorChips() {
+/** `custom` adds the button to the Color page. */
+export function QuickColorChips({ custom = true }: { custom?: boolean }) {
   const config = useBladeStore((s) => s.config);
   const setColor = useBladeStore((s) => s.setColor);
   const activeChannel = useUIStore((s) => s.activeColorChannel);
@@ -119,7 +121,7 @@ export function QuickColorChips() {
   return (
     <div data-testid="quick-color-chips" className="space-y-1.5">
       {/* Channel readout label */}
-      <div className="text-ui-xs font-mono tracking-widest text-text-muted uppercase">
+      <div className="text-ui-xs text-text-muted first-letter:uppercase">
         <span data-testid="channel-readout">{channelLabel}</span> color
       </div>
 
@@ -147,13 +149,7 @@ export function QuickColorChips() {
           );
         })}
 
-        {/*
-          Custom... chip — jumps to the deep Color sidebar section
-          (PR 5b). The HSL sliders, hex field, color-harmony presets,
-          and gradient editor all live there. We don't open a separate
-          popover because the deep panel already does the job and
-          there's no benefit to maintaining two custom-color surfaces.
-        */}
+        {custom && (
         <button
           type="button"
           data-testid="quick-color-chip-custom"
@@ -164,6 +160,7 @@ export function QuickColorChips() {
         >
           <span aria-hidden="true">⊕</span>
         </button>
+        )}
       </div>
     </div>
   );

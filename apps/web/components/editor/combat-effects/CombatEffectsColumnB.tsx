@@ -137,7 +137,7 @@ function GeneralView(): JSX.Element {
     <div className="flex flex-col h-full" data-testid="combat-effects-column-b">
       <header className="px-4 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
         <div className="flex items-baseline gap-3">
-          <h3 className="font-mono uppercase text-ui-sm tracking-[0.10em] text-text-primary">
+          <h3 className="text-ui-sm text-text-primary">
             General
           </h3>
           <span className="text-ui-xs text-text-muted truncate">
@@ -255,7 +255,7 @@ function GeneralView(): JSX.Element {
                   <div>
                     <label
                       htmlFor="general-dual-ignition-up"
-                      className="text-ui-xs text-text-muted uppercase mb-1 block"
+                      className="text-ui-xs text-text-muted mb-1 block"
                     >
                       Ignition, pointing up
                     </label>
@@ -275,7 +275,7 @@ function GeneralView(): JSX.Element {
                   <div>
                     <label
                       htmlFor="general-dual-ignition-down"
-                      className="text-ui-xs text-text-muted uppercase mb-1 block"
+                      className="text-ui-xs text-text-muted mb-1 block"
                     >
                       Ignition, pointing down
                     </label>
@@ -295,7 +295,7 @@ function GeneralView(): JSX.Element {
                   <div>
                     <label
                       htmlFor="general-dual-retraction-up"
-                      className="text-ui-xs text-text-muted uppercase mb-1 block"
+                      className="text-ui-xs text-text-muted mb-1 block"
                     >
                       Retraction, pointing up
                     </label>
@@ -315,7 +315,7 @@ function GeneralView(): JSX.Element {
                   <div>
                     <label
                       htmlFor="general-dual-retraction-down"
-                      className="text-ui-xs text-text-muted uppercase mb-1 block"
+                      className="text-ui-xs text-text-muted mb-1 block"
                     >
                       Retraction, pointing down
                     </label>
@@ -382,14 +382,14 @@ function SwingView(): JSX.Element {
     <div className="flex flex-col h-full" data-testid="combat-effects-column-b">
       <header className="px-4 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
         <div className="flex items-center gap-3 flex-wrap">
-          <h3 className="font-mono uppercase text-ui-sm tracking-[0.10em] text-text-primary">{SWING_ROW.label}</h3>
+          <h3 className="text-ui-sm text-text-primary">{SWING_ROW.label}</h3>
           <span className="text-ui-xs text-text-muted">{SWING_ROW.desc}</span>
         </div>
       </header>
       <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
         <LookPicker effect="swing" />
         <p className="rounded-panel border border-border-subtle bg-bg-surface px-3 py-2 text-ui-xs text-text-secondary">
-          Swing brightness and swing color are in Quick Controls, and work together with a look.
+          Swing brightness and swing color are under <GoTo section="fine-tuning" />, and work together with a look.
         </p>
       </div>
     </div>
@@ -462,11 +462,11 @@ function EffectView({
           >
             {effect.glyph}
           </span>
-          <h3 className="font-mono uppercase text-ui-sm tracking-[0.10em] text-text-primary">
+          <h3 className="text-ui-sm text-text-primary">
             {effect.label}
           </h3>
           <span className="text-ui-xs text-text-muted truncate">{effect.desc}</span>
-          <span className="text-ui-xs uppercase tracking-wider px-1.5 rounded text-text-muted border border-border-subtle">
+          <span className="text-ui-xs px-1.5 rounded text-text-muted border border-border-subtle">
             {effect.sustained ? 'until you let go' : 'plays once'}
           </span>
           {effect.shortcut && (

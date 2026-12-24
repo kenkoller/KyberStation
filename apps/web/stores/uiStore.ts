@@ -36,6 +36,7 @@ export type SectionId =
   | 'color'
   | 'ignition-retraction'
   | 'combat-effects'
+  | 'fine-tuning'
   | 'layer-compositor'
   | 'phases'
   // REACTIVITY — how does it respond?
@@ -133,7 +134,7 @@ export interface UIStore {
   /**
    * Reciprocal hover identity — the parameter path (e.g. `shimmer`,
    * `noiseIntensity`, `baseColor.r`) the user is currently hovering on
-   * a ParameterBank row. Modulator plates read this + the binding list
+   * a slider's row. Modulator plates read this + the binding list
    * to subtly accent themselves when they drive the hovered parameter,
    * closing the loop on the v1.0 "what drives this slider?" affordance.
    *
@@ -198,8 +199,6 @@ export interface UIStore {
   // localStorage (kyberstation-ui-layout).
   /** AnalysisRail column width in CSS pixels. Default 200. */
   analysisRailWidth: number;
-  /** Inspector column width in CSS pixels. */
-  inspectorWidth: number;
   /** Section 2 (blade + viz row) height in CSS pixels. Default 320. */
   section2Height: number;
   // ── Sidebar A/B v2 (Phase 1 — feature-flagged) ──
@@ -314,7 +313,6 @@ export interface UIStore {
 
   // ── OV11 setters ──
   setAnalysisRailWidth: (w: number) => void;
-  setInspectorWidth: (w: number) => void;
   setSection2Height: (h: number) => void;
   setColumnAWidth: (w: number) => void;
   setUseABLayout: (enabled: boolean) => void;
@@ -346,7 +344,6 @@ export interface UIStore {
 
 export const REGION_LIMITS = {
   analysisRailWidth: { min: 140, max: 320, default: 200 },
-  inspectorWidth:    { min: 280, max: 520, default: 340 },
   section2Height:    { min: 220, max: 900, default: 320 },
   // Its title row takes 32; less than 48 would hide the LEDs.
   pixelStripHeight:  { min: 48, max: 300, default: 60 },
@@ -376,7 +373,6 @@ const OV11_STORAGE_KEY = 'kyberstation-ui-layout';
 
 interface PersistedLayout {
   analysisRailWidth: number;
-  inspectorWidth: number;
   section2Height: number;
   pixelStripHeight: number;
   expandedSlotHeight: number;
@@ -449,7 +445,7 @@ const VALID_SECTION_IDS: ReadonlyArray<SectionId> = [
   // SETUP
   'my-saber', 'hardware', 'hilt',
   // DESIGN
-  'blade-style', 'color', 'ignition-retraction', 'combat-effects', 'layer-compositor', 'phases',
+  'blade-style', 'color', 'ignition-retraction', 'combat-effects', 'fine-tuning', 'layer-compositor', 'phases',
   // REACTIVITY
   'reactions', 'routing', 'motion-simulation', 'gesture-controls',
   // TEMPLATE
@@ -624,10 +620,6 @@ export const useUIStore = create<UIStore>((set) => ({
     'analysisRailWidth',
     storedLayout.analysisRailWidth ?? REGION_LIMITS.analysisRailWidth.default,
   ),
-  inspectorWidth: clampRegion(
-    'inspectorWidth',
-    storedLayout.inspectorWidth ?? REGION_LIMITS.inspectorWidth.default,
-  ),
   section2Height: clampRegion(
     'section2Height',
     storedLayout.section2Height ?? REGION_LIMITS.section2Height.default,
@@ -744,12 +736,6 @@ export const useUIStore = create<UIStore>((set) => ({
       savePersistedLayout({ ...snapshotLayout(s), analysisRailWidth });
       return { analysisRailWidth };
     }),
-  setInspectorWidth: (w) =>
-    set((s) => {
-      const inspectorWidth = clampRegion('inspectorWidth', w);
-      savePersistedLayout({ ...snapshotLayout(s), inspectorWidth });
-      return { inspectorWidth };
-    }),
   setSection2Height: (h) =>
     set((s) => {
       const section2Height = clampRegion('section2Height', h);
@@ -833,7 +819,6 @@ export const useUIStore = create<UIStore>((set) => ({
 function snapshotLayout(s: UIStore): PersistedLayout {
   return {
     analysisRailWidth: s.analysisRailWidth,
-    inspectorWidth: s.inspectorWidth,
     section2Height: s.section2Height,
     pixelStripHeight: s.pixelStripHeight,
     expandedSlotHeight: s.expandedSlotHeight,

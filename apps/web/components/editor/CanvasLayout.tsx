@@ -78,16 +78,11 @@ export function CanvasLayout({
 }: CanvasLayoutProps) {
   const showBladePanel = useUIStore((s) => s.showBladePanel);
   const showPixelPanel = useUIStore((s) => s.showPixelPanel);
-  const showHilt = useUIStore((s) => s.showHilt);
-  const showGrid = useUIStore((s) => s.showGrid);
   const { startFrac: bladeStartFrac, blades } = useSaberPicture();
   // Side blades need this much height, as a share of the panel's width. The LED strip gives way.
   const aside = 2 * inchesAside(blades) * inchPx(1, bladeStartFrac);
   const setBladeStartFrac = useUIStore((s) => s.setBladeStartFrac);
-  const toggleBladePanel = useUIStore((s) => s.toggleBladePanel);
   const togglePixelPanel = useUIStore((s) => s.togglePixelPanel);
-  const toggleShowHilt = useUIStore((s) => s.toggleShowHilt);
-  const toggleShowGrid = useUIStore((s) => s.toggleShowGrid);
   const isOn = useBladeStore((s) => s.isOn);
 
   // Phase 1.5d: handlers plumbed from WorkbenchLayout. When any of the
@@ -150,95 +145,52 @@ export function CanvasLayout({
 
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const visiblePanels = [showBladePanel, showPixelPanel].filter(Boolean).length;
-
   return (
     <div ref={containerRef} className="relative flex flex-col h-full w-full gap-0 overflow-hidden border-x border-border-subtle">
+      {/* What people do most, so it stays when the blade below is hidden. */}
+      {canMountActionBar && (
+        <div
+          className="relative z-30 shrink-0 flex items-center gap-1.5 px-2 py-1 min-h-9 border-b border-border-subtle bg-bg-secondary flex-wrap"
+          role="toolbar"
+          aria-label="Blade actions and effects"
+        >
+          <button
+            onClick={onToggleBlade}
+            className={`px-3 py-1 rounded text-ui-xs font-semibold transition-all border ${
+              isOn
+                ? 'bg-red-900/30 border-red-700/50 text-red-400 hover:bg-red-900/50 ignite-btn-on'
+                : 'bg-accent-dim border-accent-border text-accent hover:bg-accent/20 ignite-btn-off'
+            }`}
+            title={isOn ? 'Turn the blade off. Key: Space' : 'Turn the blade on. Key: Space'}
+          >
+            {isOn ? 'Retract' : 'Ignite'}
+          </button>
+          <PauseButton speed={false} />
+          <PlayAllButton
+            engineRef={engineRef}
+            toggle={onToggleBlade!}
+            trigger={onTriggerEffect!}
+            release={onReleaseEffect!}
+            className="touch-target rounded border border-border-light bg-bg-surface px-2 py-1 text-ui-xs font-medium text-text-primary transition-colors hover:border-accent-border data-[on=true]:border-accent-border data-[on=true]:text-accent"
+          />
+          <VariantCycler engineRef={engineRef} />
+          <TimeScaleControl engineRef={engineRef} />
+          <span className="w-px h-5 bg-border-subtle mx-1" aria-hidden="true" />
+          <PinnedEffectChips
+            onToggle={toggleOrTriggerEffect}
+            triggerHandler={onTriggerEffect!}
+            releaseHandler={onReleaseEffect!}
+          />
+          <EffectsPinDropdown />
+          <span className="flex-1" />
+          {viewControls}
+          <SavePresetButton />
+        </div>
+      )}
+
       {/* ── Blade Panel — full width, horizontal ── */}
       {showBladePanel && (
         <div className={`flex flex-col overflow-hidden relative shrink-0 ${showStateGrid ? '' : 'grow'}`}>
-          {/*
-            Phase 1.5l: row order swapped. Action bar (IGNITE + effects)
-            is now the TOP row — it's the highest-frequency interaction
-            so it belongs at the top edge of the panel where the cursor
-            naturally lands. The title/toggles row sits BELOW the action
-            bar, still above the blade canvas.
-          */}
-          {canMountActionBar && (
-            <div
-              className="relative z-30 shrink-0 flex items-center gap-1.5 px-2 min-h-8 border-b border-border-subtle bg-bg-secondary flex-wrap"
-              role="toolbar"
-              aria-label="Blade actions and effects"
-            >
-              <button
-                onClick={onToggleBlade}
-                className={`px-3 py-1 rounded text-ui-xs font-bold uppercase tracking-wider transition-all border ${
-                  isOn
-                    ? 'bg-red-900/30 border-red-700/50 text-red-400 hover:bg-red-900/50 ignite-btn-on'
-                    : 'bg-accent-dim border-accent-border text-accent hover:bg-accent/20 ignite-btn-off'
-                }`}
-                title={isOn ? 'Turn the blade off. Key: Space' : 'Turn the blade on. Key: Space'}
-              >
-                {isOn ? 'Retract' : 'Ignite'}
-              </button>
-              <PauseButton speed={false} />
-              <PlayAllButton
-                engineRef={engineRef}
-                toggle={onToggleBlade!}
-                trigger={onTriggerEffect!}
-                release={onReleaseEffect!}
-                className="touch-target rounded border border-border-light bg-bg-surface px-2 py-1 text-ui-xs font-medium text-text-primary transition-colors hover:border-accent-border data-[on=true]:border-accent-border data-[on=true]:text-accent"
-              />
-              <VariantCycler engineRef={engineRef} />
-              <TimeScaleControl engineRef={engineRef} />
-              <span className="w-px h-5 bg-border-subtle mx-1" aria-hidden="true" />
-              <PinnedEffectChips
-                onToggle={toggleOrTriggerEffect}
-                triggerHandler={onTriggerEffect!}
-                releaseHandler={onReleaseEffect!}
-              />
-              <EffectsPinDropdown />
-              <span className="w-px h-5 bg-border-subtle mx-1" aria-hidden="true" />
-              <SavePresetButton />
-            </div>
-          )}
-          <PanelHeader
-            title="Blade"
-            onToggle={toggleBladePanel}
-          >
-            <button
-              onClick={toggleShowHilt}
-              className={`text-ui-xs px-1.5 py-0.5 rounded transition-colors ${
-                showHilt
-                  ? 'text-accent bg-accent/10'
-                  : 'text-text-muted hover:text-text-primary'
-              }`}
-              aria-label={showHilt ? 'Hide hilt' : 'Show hilt'}
-              data-help="show-hilt"
-              title={showHilt ? 'Hide the hilt' : 'Show the hilt'}
-            >
-              Hilt
-            </button>
-            <button
-              onClick={toggleShowGrid}
-              className={`text-ui-xs px-1.5 py-0.5 rounded transition-colors ${
-                showGrid
-                  ? 'text-accent bg-accent/10'
-                  : 'text-text-muted hover:text-text-primary'
-              }`}
-              aria-label={showGrid ? 'Hide the ruler' : 'Show the ruler'}
-              data-help="show-ruler"
-              title={showGrid ? 'Hide the ruler' : 'Show a ruler in inches behind the blade'}
-            >
-              Ruler
-            </button>
-            {viewControls && (
-              <>
-                <span className="w-px h-4 bg-border-subtle mx-0.5" aria-hidden="true" />
-                {viewControls}
-              </>
-            )}
-          </PanelHeader>
           <PreviewErrorNotice />
           {/* The blade keeps at least this height; in a small window the graphs below give way. */}
           <div className="flex grow flex-col [container-type:inline-size]">
@@ -341,21 +293,6 @@ export function CanvasLayout({
         />
       )}
 
-      {/* Show hidden panels indicator when panels are hidden */}
-      {visiblePanels < 2 && (
-        <div className="absolute bottom-2 right-2 flex gap-1 z-10">
-          {!showBladePanel && (
-            <button onClick={toggleBladePanel} className="text-ui-xs bg-bg-deep/80 border border-border-subtle rounded px-1.5 py-0.5 text-text-muted hover:text-accent transition-colors">
-              + Blade
-            </button>
-          )}
-          {!showPixelPanel && (
-            <button onClick={togglePixelPanel} className="text-ui-xs bg-bg-deep/80 border border-border-subtle rounded px-1.5 py-0.5 text-text-muted hover:text-accent transition-colors">
-              + LEDs
-            </button>
-          )}
-        </div>
-      )}
     </div>
   );
 }
@@ -392,7 +329,7 @@ function PixelStripHeader({
   return (
     <div className="flex items-center justify-between px-2 h-8 bg-bg-secondary/80 border-b border-border-subtle shrink-0 gap-2">
       <div className="flex items-center gap-2 min-w-0">
-        <span className="text-ui-xs text-text-muted uppercase tracking-wider font-medium select-none shrink-0">
+        <span className="text-ui-xs text-text-muted font-medium select-none shrink-0">
           LEDs
         </span>
         {readout && (
@@ -407,46 +344,6 @@ function PixelStripHeader({
         aria-label="Hide the LEDs"
         data-help="hide-part"
         title="Hide the LEDs"
-      >
-        ✕
-      </button>
-    </div>
-  );
-}
-
-function PanelHeader({
-  title,
-  onToggle,
-  children,
-}: {
-  title: string;
-  onToggle: () => void;
-  children?: React.ReactNode;
-}) {
-  // Phase 1.5e: title + accessory buttons sit on the LEFT (right after
-  // the title) instead of far-right. This clears the panel's top-right
-  // corner for the absolute-positioned State/2D-3D/Fullscreen overlay
-  // in WorkbenchLayout (moved DOWN to top-11 in 1.5e so it no longer
-  // competes with this row for horizontal space).
-  //
-  // The buttons wrap onto a second line when the panel is narrow. They used to
-  // scroll sideways without a scrollbar, which hid HW at 1280 px.
-  return (
-    <div className="relative z-30 flex items-center justify-between px-2 py-0.5 min-h-8 bg-bg-secondary border-b border-border-subtle shrink-0 gap-2">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
-        <span className="text-ui-xs text-text-muted uppercase tracking-wider font-medium select-none shrink-0">
-          {title}
-        </span>
-        <div className="flex flex-wrap items-center gap-1 whitespace-nowrap [&_button]:min-h-6 [&_button]:min-w-6">
-          {children}
-        </div>
-      </div>
-      <button
-        onClick={onToggle}
-        className="text-ui-xs text-text-muted hover:text-text-primary transition-colors px-1 shrink-0"
-        aria-label={`Hide ${title} panel`}
-        data-help="hide-part"
-        title={`Hide ${title}`}
       >
         ✕
       </button>
@@ -622,7 +519,7 @@ function ExpandedAnalysisSlot({
             className="inline-block w-1.5 h-1.5 rounded-full shrink-0"
             style={{ backgroundColor: layer.color }}
           />
-          <span className="text-ui-xs font-mono uppercase tracking-[0.08em] text-text-muted shrink-0">
+          <span className="text-ui-xs text-text-muted shrink-0">
             {layer.label}
           </span>
           {/* RGB+L channel chips relocated from the AnalysisRail row

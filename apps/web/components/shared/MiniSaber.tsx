@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { BladeEngine } from '@kyberstation/engine';
 import type { BladeConfig } from '@kyberstation/engine';
 import { HiltRenderer } from '@/components/hilt/HiltRenderer';
+import type { HiltDesign } from '@/lib/hilts';
 import { BladeLight } from '@/lib/blade/light';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
 import { playTrick, strikePose, trickFor } from '@/lib/blade/trick';
@@ -22,7 +23,9 @@ export interface MiniSaberProps {
   /** Blade config (passed to BladeEngine). */
   config: BladeConfig;
   /** Hilt assembly id (e.g. "graflex", "mpp", "ren-vent"). */
-  hiltId: string;
+  hiltId?: string;
+  /** Any other hilt, such as one the user built. Wins over `hiltId`. */
+  hilt?: HiltDesign;
   /** vertical = hilt at bottom, blade rising up. horizontal = hilt at left,
    *  blade extending right. Default vertical. */
   orientation?: 'vertical' | 'horizontal';
@@ -108,6 +111,7 @@ const THICKNESS_PER_HILT = 0.875 / 11;
 export function MiniSaber({
   config,
   hiltId,
+  hilt,
   orientation = 'vertical',
   hiltPosition = 'start',
   bladeLength = 600,
@@ -354,6 +358,7 @@ export function MiniSaber({
       >
         <HiltRenderer
           assemblyId={hiltId}
+          assembly={hilt}
           orientation={orientation}
           longAxisSize={hiltLength}
           accentOverride={NEUTRAL_HILT_ACCENT}

@@ -104,7 +104,7 @@ function TabletShell({
           <button
             onClick={toggleWithAudio}
             data-help="ignite"
-            className={`px-5 py-2 rounded-md text-ui-xs font-bold uppercase tracking-wider transition-all border ${
+            className={`px-5 py-2 rounded-md text-ui-xs font-bold transition-all border ${
               isOn
                 ? 'bg-red-900/30 border-red-700/50 text-red-400 hover:bg-red-900/50 ignite-btn-on'
                 : 'bg-accent-dim border-accent-border text-accent hover:bg-accent/20 ignite-btn-off'

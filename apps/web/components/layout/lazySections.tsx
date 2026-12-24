@@ -101,6 +101,7 @@ export const IgnitionRetractionPanel = lazyPart(
 export const EffectPanel = lazyPart(() => import('@/components/editor/EffectPanel').then((m) => m.EffectPanel), {
   name,
 });
+export const FineTuningPage = lazyPart(() => import('@/components/editor/tuning/FineTuningPage').then((m) => m.FineTuningPage), { name });
 export const RoutingPanel = lazyPart(() => import('@/components/editor/routing').then((m) => m.RoutingPanel), { name });
 export const OutputPanel = lazyPart(() => import('@/components/editor/OutputPanel').then((m) => m.OutputPanel), {
   name,

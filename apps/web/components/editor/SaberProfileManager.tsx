@@ -154,7 +154,7 @@ function ProfileHeroBlade({ config }: { config: BladeConfig }) {
 
 function SectionHeader({ label, help }: { label: string; help?: string }) {
   return (
-    <h4 className="text-ui-xs text-text-muted uppercase tracking-wider mb-2 flex items-center gap-1 section-header">
+    <h4 className="text-ui-xs text-text-muted mb-2 flex items-center gap-1 section-header">
       {label}
       {help && <HelpTooltip about={label} text={help} />}
     </h4>
@@ -363,7 +363,7 @@ function ProfileMetaBlock({ profile }: { profile: SaberProfile }) {
   return (
     <div className="space-y-3 pt-3">
       <div className="flex items-baseline justify-between gap-2 flex-wrap">
-        <h5 className="text-ui-xs text-text-muted uppercase tracking-wider section-header">
+        <h5 className="text-ui-xs text-text-muted section-header">
           Your notes
         </h5>
         <span className="text-ui-xs text-text-muted italic">
@@ -594,7 +594,7 @@ function ProfileStorageBar({ profile }: { profile: SaberProfile }) {
   return (
     <div className="space-y-1">
       <div className="flex items-baseline justify-between">
-        <span className="text-ui-xs text-text-muted uppercase tracking-wider">SD Card</span>
+        <span className="text-ui-xs text-text-muted">SD Card</span>
         <span className="text-ui-xs font-mono tabular-nums text-text-primary">
           {formatBytes(budget.totalBytes)} / {profile.cardSize}
         </span>
@@ -1240,7 +1240,7 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
       {/* ── Card Preset Composer for active profile ── */}
       {activeProfile && (
         <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle">
-          <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1 section-header">
+          <h4 className="text-ui-sm text-accent font-semibold mb-2 flex items-center gap-1 section-header">
             Presets
             <HelpTooltip about="Presets" text="The designs on this saber. You can keep several lists; the one shown here is the one that is exported." />
           </h4>

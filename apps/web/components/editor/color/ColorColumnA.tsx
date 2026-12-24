@@ -161,7 +161,7 @@ export function ColorColumnA(): JSX.Element {
               {/* Category badge */}
               <span
                 className={[
-                  'shrink-0 text-ui-xs uppercase tracking-wider px-1.5 py-0.5 rounded font-mono',
+                  'shrink-0 text-ui-xs px-1.5 py-0.5 rounded ',
                   preset.category === 'jedi'
                     ? 'text-text-muted'
                     : preset.category === 'sith'

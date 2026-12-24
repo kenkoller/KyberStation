@@ -1,6 +1,5 @@
 'use client';
 
-import { BladeLookSwitch } from '@/components/shared/BladeLookSwitch';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAnimationFrame } from '@/hooks/useAnimationFrame';
 import { useBladeEngine } from '@/hooks/useBladeEngine';
@@ -29,7 +28,6 @@ import { HeaderButton, headerButtonClasses } from '@/components/layout/HeaderBut
 import { FindBox } from '@/components/shared/FindBox';
 import { HelpSwitch } from '@/components/shared/HelpSwitch';
 import { ThemeButton } from '@/components/shared/ThemeButton';
-// W11: StatusBar retired — all its segments folded into AppPerfStrip.
 import { SaveDialog } from '@/components/simple/SaveDialog';
 import { preloadSections } from '@/components/layout/lazySections';
 import { KeyboardShortcutsModal } from '@/components/layout/KeyboardShortcutsModal';
@@ -53,9 +51,11 @@ import { CornerBrackets } from '@/components/hud/CornerBrackets';
 import { CanvasSkeleton } from '@/components/shared/Skeleton';
 import { CommandPalette } from '@/components/shared/CommandPalette';
 import { DeliveryRail } from '@/components/layout/DeliveryRail';
-import { AppPerfStrip } from '@/components/layout/AppPerfStrip';
+import { EditorStatus } from '@/components/layout/EditorStatus';
+import { DesignTitle } from '@/components/layout/StatusBar';
 import { RightRail } from '@/components/layout/RightRail';
-import { Inspector } from '@/components/editor/Inspector';
+import { DesignStrip } from '@/components/editor/quick/DesignStrip';
+import { ViewMenu } from '@/components/layout/ViewMenu';
 import { ResizeHandle } from '@/components/shared/ResizeHandle';
 import { REGION_LIMITS } from '@/stores/uiStore';
 import { Sidebar } from '@/components/layout/Sidebar';
@@ -115,68 +115,13 @@ const HUD_TICKER_MESSAGES = [
   'DIFFUSION KERNEL',
 ];
 
-// ─── Tab Definitions ───
-
-// OV6 (2026-04-21): 5 → 4 tabs. Gallery → Design → Audio → Output.
-// Dynamics was absorbed into Design. See UI_OVERHAUL_v2_PROPOSAL §1.
-// W7 (2026-04-22): GALLERY promoted out of the editor tab bar and up
-// to a top-level route (/gallery).
-// 2026-04-22 (post-W7): Design / Audio / Output were further promoted
-// out of the editor tab bar up to the header nav alongside Gallery.
-// The editor no longer has any inner tab bar — a single top-level
-// [Gallery] [Design] [Audio] [Output] row in the header is the only
-// mode switch. `ActiveTab` still includes 'gallery' as a legacy value
-// — the deep-link handler in app/editor/page.tsx resolves
-// `?tab=gallery` to a full-route redirect rather than a tab switch.
-
-// Canonical digit → tab mapping for the header-level nav lives in
-// `TAB_BY_DIGIT` in `useKeyboardShortcuts.ts` now — that's the single
-// consumer (⌘1–⌘4). After the header promotion the digits line up with
-// the visible 4-link order: ⌘1 → Gallery (route), ⌘2 → Design,
-// ⌘3 → Audio, ⌘4 → Output. ⌘5 stays reserved for OV8's STATE-mode
-// takeover toggle (proposal §12b.4). No local mirror is needed any
-// more because the header links are hand-wired rather than rendered
-// from a table.
-
-// Left-rail overhaul (v0.14.0 PR 2): TabContent removed. Section
-// routing now lives in `components/layout/MainContent.tsx`, driven by
-// `uiStore.activeSection` instead of `activeTab`.
-
-// ─── Effect Chip ──────────────────────────────────────────────────────────
-//
-// Action-bar chip for a single effect trigger. Subscribes to the
-// activeEffectsStore so sustained effects (Lockup et al.) show a
-// visible "held" state — accent glow + pulse animation — when the
-// effect is currently running. Clicking an active chip releases it
-// (parity with the keyboard toggle behavior). One-shot effects
-// (Clash / Blast / Stab) never show the held state — they fire once
-// and decay naturally in the engine, no tracking needed.
-
-// EffectChip extracted to apps/web/components/editor/EffectChip.tsx
-// (W4 2026-04-22) so the EffectsPinDropdown can re-use it.
-
-// ─── Main Component ───
+const viewButton = (on: boolean) =>
+  `min-h-6 px-2.5 text-ui-xs font-medium transition-colors ${on ? 'bg-accent-dim text-accent' : 'text-text-muted hover:text-text-secondary'}`;
 
 /**
- * WorkbenchLayout — desktop editor layout for KyberStation.
- *
- * Structure (top to bottom):
- *  1. Header bar — logo, 4-link top-level nav (Gallery / Design /
- *     Audio / Output), undo/redo, FPS, share, settings
- *  2. Status bar — live telemetry (profile / conn / theme / build / …)
- *  3. Blade + visualization stack — horizontal blade canvas + analysis
- *  4. Multi-column panel content — fills remaining space, scrollable
- *  5. Effect comparison strips — collapsible
- *  6. PerformanceBar + DeliveryRail + ticker chrome
- *
- * As of 2026-04-22 (post-W7) there is no inner tab bar — Design /
- * Audio / Output live in the header nav alongside Gallery (which is a
- * separate /gallery route). Tab switches flip `activeTab` in uiStore;
- * the multi-column panel region (TabColumnContent) reads the store
- * and renders the appropriate set of panels.
- *
- * Designed for desktop only. AppShell can render this for the desktop breakpoint
- * while keeping mobile/tablet layouts separate.
+ * Advanced on a computer. The menu is on the left at full height. Beside it are
+ * the blade with its graphs, what the blade is made of (`DesignStrip`) and the
+ * open page. The bar at the bottom has the saber and the ways to it.
  */
 export function WorkbenchLayout() {
   const { engineRef, toggle, triggerEffect, releaseEffect } = useBladeEngine();
@@ -215,17 +160,14 @@ export function WorkbenchLayout() {
   // BLADE PREVIEW stays visible. The 2D/3D toggle restored in Phase 2A
   // of the Visualizer Upgrade Plan (3D blade renderer via R3F).
   const showStateGrid = useUIStore((s) => s.showStateGrid);
-  const toggleStateGrid = useUIStore((s) => s.toggleStateGrid);
   const bladeView3D = useUIStore((s) => s.bladeView3D);
   const toggleBladeView3D = useUIStore((s) => s.toggleBladeView3D);
 
   // OV11: drag-to-resize slices. Each region has min/max/default in
   // REGION_LIMITS and a dedicated setter that persists to localStorage.
   const analysisRailWidth = useUIStore((s) => s.analysisRailWidth);
-  const inspectorWidth = useUIStore((s) => s.inspectorWidth);
   const section2Height = useUIStore((s) => s.section2Height);
   const setAnalysisRailWidth = useUIStore((s) => s.setAnalysisRailWidth);
-  const setInspectorWidth = useUIStore((s) => s.setInspectorWidth);
   const setSection2Height = useUIStore((s) => s.setSection2Height);
 
   // Phase 1.5d: action-bar-local `isOn` moved into CanvasLayout
@@ -257,8 +199,7 @@ export function WorkbenchLayout() {
   // EDIT-group commands — Save Preset (window.prompt for v1, matches
   // SavePresetButton), Add to Queue (uses the same toast pipeline as
   // AddToQueueButton), Surprise Me (delegates to the standalone
-  // useSurpriseMe hook, which is what the Inspector + Gallery cards
-  // already call).
+  // useSurpriseMe hook, which the strip under the blade uses too).
   const { surprise: surpriseMe } = useSurpriseMe();
 
   // Build the HUD ticker content by interleaving the static lore pool
@@ -272,69 +213,33 @@ export function WorkbenchLayout() {
   // entries flush at the end. Result: live data is spread through the
   // loop rather than clumped in one spot.
   // View controls for CanvasLayout's BLADE PREVIEW header.
-  const viewControlsNode = useMemo(
-    () => (
-      <>
-        <div className="flex rounded overflow-hidden border border-border-subtle">
-          <button
-            onClick={() => showStateGrid && toggleStateGrid()}
-            className={`px-2 py-0.5 text-ui-xs font-medium font-mono uppercase tracking-[0.08em] transition-colors ${
-              !showStateGrid
-                ? 'bg-accent-dim text-accent border-r border-accent-border/40'
-                : 'bg-transparent text-text-muted hover:text-text-secondary border-r border-border-subtle'
-            }`}
-            title="One blade, as large as fits"
-            aria-pressed={!showStateGrid}
-          >
-            Single
-          </button>
-          <button
-            onClick={() => !showStateGrid && toggleStateGrid()}
-            className={`px-2 py-0.5 text-ui-xs font-medium font-mono uppercase tracking-[0.08em] transition-colors ${
-              showStateGrid
-                ? 'bg-accent-dim text-accent'
-                : 'bg-transparent text-text-muted hover:text-text-secondary'
-            }`}
-            title={`The blade in all its states at once: off, lighting up, hit and so on. Key: ${kbdFor('5')}`}
-            aria-pressed={showStateGrid}
-          >
-            All states
-          </button>
-        </div>
-        {/* Phase 2A: 2D/3D blade view toggle */}
-        <div className="flex rounded overflow-hidden border border-border-subtle">
-          <button
-            onClick={() => bladeView3D && toggleBladeView3D()}
-            className={`px-2 py-0.5 text-ui-xs font-medium font-mono uppercase tracking-[0.08em] transition-colors ${
-              !bladeView3D
-                ? 'bg-accent-dim text-accent border-r border-accent-border/40'
-                : 'bg-transparent text-text-muted hover:text-text-secondary border-r border-border-subtle'
-            }`}
-            title="The blade from the side"
-            aria-pressed={!bladeView3D}
-          >
-            2D
-          </button>
-          <button
-            onClick={() => !bladeView3D && toggleBladeView3D()}
-            onPointerEnter={BladeScene3D.preload}
-            onFocus={BladeScene3D.preload}
-            className={`px-2 py-0.5 text-ui-xs font-medium font-mono uppercase tracking-[0.08em] transition-colors ${
-              bladeView3D
-                ? 'bg-accent-dim text-accent'
-                : 'bg-transparent text-text-muted hover:text-text-secondary'
-            }`}
-            title="The whole saber in 3D. Drag the saber to swing it, drag beside it to look around, click the blade to hit it there."
-            aria-pressed={bladeView3D}
-          >
-            3D
-          </button>
-        </div>
-        <BladeLookSwitch />
-        <FullscreenButton className="w-5 h-5" />
-      </>
-    ),
-    [showStateGrid, toggleStateGrid, bladeView3D, toggleBladeView3D, kbdFor],
+  const viewControls = (
+    <>
+      <div role="group" aria-label="Flat or in 3D" className="flex overflow-hidden rounded border border-border-subtle">
+        <button
+          type="button"
+          onClick={() => bladeView3D && toggleBladeView3D()}
+          className={viewButton(!bladeView3D)}
+          title="The blade from the side"
+          aria-pressed={!bladeView3D}
+        >
+          2D
+        </button>
+        <button
+          type="button"
+          onClick={() => !bladeView3D && toggleBladeView3D()}
+          onPointerEnter={BladeScene3D.preload}
+          onFocus={BladeScene3D.preload}
+          className={viewButton(bladeView3D)}
+          title="The whole saber in 3D. Drag the saber to swing it, drag beside it to look around, click the blade to hit it there."
+          aria-pressed={bladeView3D}
+        >
+          3D
+        </button>
+      </div>
+      <ViewMenu className="touch-target rounded border border-border-light bg-bg-surface px-2 py-1 text-ui-xs font-medium text-text-primary transition-colors hover:border-accent-border aria-expanded:border-accent-border" />
+      <FullscreenButton className="h-6 w-6" />
+    </>
   );
 
   const showTicker = useTickerStore((s) => s.on);
@@ -756,9 +661,6 @@ export function WorkbenchLayout() {
   // ─── Render ───
   return (
     <div className="h-screen flex flex-col bg-bg-deep text-text-primary font-sans overflow-hidden">
-      {/* ════════════════════════════════════════════════════
-       * 1. HEADER BAR
-       * ════════════════════════════════════════════════════ */}
       <header className="relative flex items-center justify-between px-4 py-1.5 border-b border-border-subtle bg-bg-secondary shrink-0">
         {/* Left cluster: logo + project name.
             Wave 4 trim: the "Universal Saber Style Engine" subtitle and the
@@ -777,6 +679,7 @@ export function WorkbenchLayout() {
               Audio / Output. ⌘K palette NAVIGATE commands route via
               `setActiveSection`. */}
 
+          <DesignTitle />
           <UndoRedoButtons />
         </div>
 
@@ -862,37 +765,10 @@ export function WorkbenchLayout() {
         </div>
       </header>
 
-      {/* W11 (2026-04-22): StatusBar retired. Every segment it
-          carried (PWR / PROFILE / CONN / LEDs / MOD / STOR / THEME /
-          PRESET / UTC / BUILD) moved into the consolidated
-          AppPerfStrip at the bottom of the app (section 5e).
-          Single source of truth for all live-status readouts. */}
-
-      {/* ════════════════════════════════════════════════════
-       * 2. BLADE + ANALYSIS STACK — always visible
-       *
-       * OV5 (2026-04-21): section 2 was restructured from the
-       * pre-existing vertical arrangement (section 2 blade + section
-       * 2b analysis stack below) to a horizontal flex row:
-       *
-       *   [AnalysisRail]  [Blade canvas]
-       *     ^ line-graph                           ^ pixel-shaped
-       *       layers                                 layers + pixel strip +
-       *                                              RGB graphs stay with
-       *                                              the canvas via
-       *                                              CanvasLayout (OV2)
-       *
-       * Section 2b was eliminated entirely — the 9 line-graph layers
-       * (luminance, power-draw, hue, saturation, channel-r/g/b,
-       * swing-response, transition-progress) now render in the
-       * AnalysisRail on the left, while the pixel-shaped layers
-       * (blade, pixel-strip, effect-overlay) stay with the blade
-       * preview. storage-budget (scalar) moved to the Delivery
-       * rail's STORAGE segment (see section 5c / OV4).
-       *
-       * Total vertical footprint reclaimed: ~max-h-400px of section
-       * 2b is freed for the multi-column panel region (section 4).
-       * ════════════════════════════════════════════════════ */}
+      {/* The menu keeps the left edge; the blade, what it is made of, and the open page share the rest. */}
+      <div className="flex min-h-0 flex-1">
+      <Sidebar className="w-[208px]" />
+      <div className="flex min-w-0 flex-1 flex-col">
       <section
         className="shrink-0 bg-bg-primary flex overflow-hidden"
         style={{
@@ -903,51 +779,7 @@ export function WorkbenchLayout() {
         role="region"
         aria-label="Your blade"
       >
-        {/* W2 swap (2026-04-22): LEFT is now the Inspector, RIGHT is
-            the AnalysisRail. The inspector is the heavier edit surface
-            and belongs with the rest of the left-hand chrome (header /
-            status bar); the waveform rail reads more like a monitoring
-            surface and sits across from the hilt tip.
-
-            LEFT — Inspector (always visible post left-rail overhaul).
-            Width user-draggable via the handle to its right. */}
-        <Inspector
-          className="h-full"
-          style={{ width: inspectorWidth }}
-        />
-
-        {/* OV11 — Inspector ↔ blade resize handle. */}
-        <ResizeHandle
-          orientation="horizontal"
-          value={inspectorWidth}
-          min={REGION_LIMITS.inspectorWidth.min}
-          max={REGION_LIMITS.inspectorWidth.max}
-          defaultValue={REGION_LIMITS.inspectorWidth.default}
-          onChange={setInspectorWidth}
-          ariaLabel="Resize inspector"
-        />
-
-        {/* Blade canvas area — horizontal, fills remaining width.
-            OV8: when showStateGrid is on and we're on Design, the
-            single blade preview is replaced by the 9-state grid. Other
-            tabs always show the single canvas regardless of the toggle
-            (STATE mode is a Design-tab concern). */}
         <CornerBrackets className="flex-1 min-w-0" size={16} thickness={1} pulse={true}>
-          {/*
-            Phase 1.5q: wrapper padding trimmed from `p-1` (4px all sides)
-            to `px-1` only. Removes the top + bottom gap so the
-            CanvasLayout's left + right `border-x` borders extend the
-            full section2 height.
-
-            Phase 1.5t (2026-04-24): horizontal inset dropped too.
-            With ResizeHandle now a 0-width wrapper, the canvas column
-            butts directly against Inspector / RightRail; keeping
-            `px-1` produced a 4px dark stripe (section bg) between the
-            Inspector edge and CanvasLayout's `border-l`. Letting the
-            CornerBrackets sit flush with the column edges is fine —
-            the corner decorations are subtle accent-25% L-shapes and
-            read as part of the canvas column boundary.
-          */}
           <div className="h-full relative">
             {!engineReady ? (
               <CanvasSkeleton className="h-full" />
@@ -959,7 +791,7 @@ export function WorkbenchLayout() {
                 onToggleBlade={toggleWithAudio}
                 onTriggerEffect={triggerEffectWithAudio}
                 onReleaseEffect={releaseEffectWithAudio}
-                viewControls={viewControlsNode}
+                viewControls={viewControls}
                 bladeView={bladeView3D ? (
                   <BladeScene3D
                     engineRef={engineRef}
@@ -1008,10 +840,7 @@ export function WorkbenchLayout() {
           </div>
         </CornerBrackets>
 
-        {/* W2 swap — RIGHT side: blade ↔ AnalysisRail resize handle.
-            `invert` because the rail now sits to the right of the
-            handle, so dragging right shrinks the rail (= grows the
-            blade area). */}
+        {/* `invert`: the rail is to the right of the handle, so dragging right makes it smaller. */}
         <ResizeHandle
           orientation="horizontal"
           value={analysisRailWidth}
@@ -1023,10 +852,7 @@ export function WorkbenchLayout() {
           ariaLabel="Resize analysis rail"
         />
 
-        {/* RIGHT — W6 (2026-04-22): RightRail wraps the STATE tab
-            (ex-Inspector, click-to-audition) and ANALYSIS tab (the
-            existing rail with RGB + Luma / Power / Hue / etc.). Width
-            still clamped via `analysisRailWidth` / REGION_LIMITS. */}
+        {/* The states of the blade, and graphs of its light. */}
         <RightRail
           pixels={pixels}
           pixelCount={ledCount}
@@ -1055,20 +881,7 @@ export function WorkbenchLayout() {
         ariaLabel="Resize blade preview height"
       />
 
-      {/* ════════════════════════════════════════════════════
-       * 2b. PIXEL-SHAPED VISUALIZATION STACK
-       *
-       * OV5 (2026-04-21): this block was previously the home of all
-       * 12 non-blade layers. The 9 line-graph-shaped layers moved to
-       * AnalysisRail (above, inside section 2), storage-budget moved
-       * to the Delivery rail (section 5c), leaving only pixel-shaped
-       * layers (effect-overlay today) that need to align with the
-       * blade canvas width. When no pixel-shaped layer is visible —
-       * the default — `VisualizationStack` returns null and this
-       * container collapses to zero height. Kept as a named region so
-       * future pixel-shaped layers register without reintroducing the
-       * old heavyweight stack.
-       * ════════════════════════════════════════════════════ */}
+      {/* Graphs as wide as the blade; nothing here until someone turns one on. */}
       <div
         className="shrink-0 overflow-y-auto max-h-[200px] border-b border-border-subtle bg-bg-primary"
         role="region"
@@ -1080,38 +893,12 @@ export function WorkbenchLayout() {
         />
       </div>
 
-      {/* Phase 1.5d (v0.14.0): action bar moved into CanvasLayout's
-          BLADE PREVIEW toolbar — IGNITE/Retract + Pause + effect chips
-          now sit directly above the blade they control. */}
+      <DesignStrip />
 
-      {/* 2026-04-22 (post-W7): the internal editor tab bar was retired.
-          Design / Audio / Output moved up to the header nav alongside
-          Gallery, so a single [Gallery][Design][Audio][Output] row in
-          the header is now the only mode switch. `TAB_BY_DIGIT` in
-          useKeyboardShortcuts.ts still drives ⌘1–⌘4; palette NAVIGATE
-          commands surface the same four destinations. */}
-
-      {/* ════════════════════════════════════════════════════
-       * 4. PANEL CONTENT — fills remaining space
-       *
-       * Left-rail overhaul (v0.14.0): when `useNewLayout` is on, the
-       * legacy multi-column TabContent + DesignPanel pills are replaced
-       * by a `[Sidebar | MainContent]` split. Sidebar owns navigation
-       * (replaces top tabs + DesignPanel pills); MainContent renders the
-       * one panel matching the active section. Old TabContent path stays
-       * intact for the dual-mount window so the flag can be flipped /
-       * unflipped without breakage.
-       * ════════════════════════════════════════════════════ */}
-      <div
-        className="flex-1 min-h-0 flex overflow-hidden bg-bg-deep"
-        role="region"
-        aria-label="Section navigation and content"
-      >
-        <Sidebar style={{ width: 280 }} />
-        <MainContent
-          triggerEffect={triggerEffectWithAudio}
-          releaseEffect={releaseEffectWithAudio}
-        />
+      <div className="flex min-h-0 flex-1 overflow-hidden bg-bg-deep">
+        <MainContent sourceBar={false} triggerEffect={triggerEffectWithAudio} releaseEffect={releaseEffectWithAudio} />
+      </div>
+      </div>
       </div>
 
       {/* ════════════════════════════════════════════════════
@@ -1127,38 +914,10 @@ export function WorkbenchLayout() {
         </section>
       )}
 
-      {/* PerformanceBar removed in left-rail overhaul (v0.14.0 PR 2).
-          The Inspector's TUNE tab + the new sidebar cover the live-tune
-          surfaces it used to expose. */}
-
-      {/* ════════════════════════════════════════════════════
-       * 5c. DELIVERY RAIL — persistent 50px bottom bar
-       *
-       * Added 2026-04-21 in Lane C (OV4). Surfaces PROFILE · STORAGE ·
-       * EXPORT · FLASH · CONN on every tab so "ship this" is always one
-       * click away regardless of context. EXPORT + FLASH open modal
-       * wrappers around the existing CardWriter / FlashPanel panels
-       * (see `CardWriterModal.tsx`, `FlashPanelModal.tsx`). STORAGE +
-       * CONN are passive readouts; PROFILE is a dropdown sharing
-       * `SaberProfileSwitcher` with the tablet header (variant='compact').
-       *
-       * Always visible — the rail's ship-now message is universal.
-       * It sits between the bottom chrome and DataTicker
-       * (6) so the header/canvas/panels always see the same footer
-       * shape regardless of which tabs or chrome toggles are active.
-       * ════════════════════════════════════════════════════ */}
-      <DeliveryRail />
-
-      {/* ════════════════════════════════════════════════════
-       * 5e. APP PERF STRIP — W3 app-side FPS + GFX toggle
-       *
-       * FPS readout + three-tier graphics-quality segmented control
-       * (HIGH / MEDIUM / LOW). Hover reveals frame-ms, canvas count,
-       * largest canvas, and prioritized hints on what might be
-       * slowing things down. GFX choice feeds useAnimationFrame so
-       * every RAF in the app honors the cap immediately.
-       * ════════════════════════════════════════════════════ */}
-      <AppPerfStrip />
+      <footer className="flex h-11 shrink-0 items-center border-t border-border-subtle bg-bg-secondary">
+        <DeliveryRail />
+        <EditorStatus />
+      </footer>
 
       {/* ════════════════════════════════════════════════════
        * 6. HUD DATA TICKER — ambient bottom chrome

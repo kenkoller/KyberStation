@@ -158,8 +158,8 @@ const inCode = (list: readonly TransitionStyle[], kind: 'ignition' | 'retraction
   return `${names[0]} to ${names.at(-1)}`;
 };
 
-/** Quick Controls, group by group, with the texts behind their "?". */
-const sliderParts = [{ label: 'Always there', description: undefined, params: QUICK_ACCESS }, ...PARAM_GROUPS].map((group) => ({
+/** The sliders, group by group, with the texts behind their "?". */
+const sliderParts = [{ label: 'The ones you reach first', description: undefined, params: QUICK_ACCESS }, ...PARAM_GROUPS].map((group) => ({
   title: group.label,
   text: group.description ? [group.description] : undefined,
   items: group.params.map((p) => ({ name: p.label, text: SLIDER_HELP[p.key] })),
@@ -239,7 +239,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         id: 'workbench-layout',
         title: 'Advanced',
         text: [
-          'On a computer, Quick Controls are to the left of the blade and the numbers to the right of it. The list below opens every other part. On a tablet or phone, the button at the top left opens that list.',
+          'On a computer, the list on the left opens every part. The row under the blade says what your blade is made of now, and each part of it opens to change it. Right of the blade are its states and graphs. On a tablet or phone, the button at the top left opens the list.',
         ],
         items: [
           { name: 'Design', text: 'Style, color, ignition, effects, layers, phases, and Live code to write a blade yourself.' },
@@ -373,9 +373,9 @@ export const REFERENCE: readonly ReferenceSection[] = [
   },
   {
     id: 'parameters',
-    title: 'Sliders in Quick Controls',
+    title: 'Fine tuning',
     parts: [
-      { text: ['They are in Advanced, next to the blade. On a phone, open Quick. More sliders shows them all. They work with every style, in the preview and on the saber, unless it says otherwise. SD card presets leave them out, because they need new software on the saber. Most have not been tried on a real one yet.', 'A slider with a gray name changes nothing right now. The ? next to it says what it needs. The fx button lets your saber move the slider with a formula.'] },
+      { text: ['They are in Advanced, on the Fine tuning page. The six you reach first are also in the row under the blade, and on a phone under Quick. They work with every style, in the preview and on the saber, unless it says otherwise. SD card presets leave them out, because they need new software on the saber. Most have not been tried on a real one yet.', 'A slider with a gray name changes nothing right now. The ? next to it says what it needs. The fx button lets your saber move the slider with a formula.'] },
       ...sliderParts,
       {
         title: 'A style’s own sliders',
@@ -735,7 +735,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       },
       {
         title: 'Graphics',
-        text: ['High, medium or low, in the bar at the bottom of Advanced. Lower is faster on an old computer. Your design stays the same.'],
+        text: ['High, medium or low, under View, above the blade in Advanced. Lower is faster on an old computer. Your design stays the same.'],
       },
     ],
   },
@@ -746,7 +746,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       { title: 'I hear nothing', text: ['KyberStation comes without sounds. Press Sound off at the top or next to the blade, and choose the folder of a sound font from your computer. Browsers also wait for your first click before they play sound.', 'If only one effect is silent, the font has no file for it. Audio shows every sound of the font and what plays it.'] },
       { title: 'The blade doesn’t move', text: ['Check that Pause is off and that the blade is on. If it still stands still, reload the page.'] },
       { title: 'An effect key does nothing', text: ['The blade must be on, and Pause off. Keys also do nothing while you type in a text field.'], links: [{ label: 'All keys', href: '#shortcuts' }] },
-      { title: 'A slider does nothing', text: ['Look at its name. If it is gray, the slider needs something else first, and the ? next to it says what. If your own code drives the blade, press Use the controls in the bar at the top of the page.'], links: [{ label: 'What each slider does', href: '#parameters' }] },
+      { title: 'A slider does nothing', text: ['Look at its name. If it is gray, the slider needs something else first, and the ? next to it says what. If your own code drives the blade, press Use the controls, under the blade.'], links: [{ label: 'What each slider does', href: '#parameters' }] },
       { title: 'The ignition looks simpler on my saber', text: ['ProffieOS can’t draw all of the older ones. Pick one of the newer ones, or build your own.'], links: [{ label: 'Which ones are simpler', href: '#ignition' }] },
       { title: 'The colors look different on my saber', text: ['A screen and a blade never match exactly. The tube, the LEDs and the light in the room all change the color. If the colors look pale, try Color Boost on the SD card page.'] },
       { title: 'The blade is too short, or the tip is dark', text: ['The number of LEDs is not the same as in your blade. Change it under Your saber, Hardware.'] },
@@ -755,7 +755,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       { title: 'The firmware doesn’t compile', text: ['Use the whole config.h, and ProffieOS 7.x. If you copied one style into your own file, check that the commas around it are right. If a file straight from KyberStation fails, please report it with the error.'] },
       { title: 'The saber doesn’t start after flashing', text: ['Check that you flashed the .dfu file, not the .iap. If you did, put your backup back. The Flash Guide shows how.'], links: [{ label: 'Update mode (DFU), step by step', href: guideHref('update-mode') }, { label: 'Flash Guide', href: FLASH_GUIDE_URL }] },
       { title: 'The sound stutters on my saber', text: ['Try another SD card first. A slow card was the cause on one of our test sabers.'] },
-      { title: 'The editor is slow', text: ['In Advanced, set the graphics to low in the bar at the bottom. The Simple editor also draws less.'] },
+      { title: 'The editor is slow', text: ['In Advanced, open View above the blade and set the graphics to low. The Simple editor also draws less.'] },
     ],
   },
   {

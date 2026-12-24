@@ -1,7 +1,7 @@
-// ─── The sliders of Quick Controls ───
+// ─── The sliders of Fine tuning ───
 //
-// Read by ParameterBank and by the reference on /docs. What each one does is
-// in sliderHelp.ts.
+// Read by the page, the few under the blade, and the reference on /docs. What
+// each one does is in sliderHelp.ts.
 
 import { INTERACTIVE_STYLES } from '@/components/editor/blade-style/styleCatalog';
 import type { SliderKey } from './sliderHelp';
@@ -41,7 +41,7 @@ export interface ParamGroup {
   params: Param[];
 }
 
-// ─── Quick-Access Parameters (always visible at top) ───
+// ─── The ones people reach for most: under the blade, and in Quick on a phone ───
 
 export const QUICK_ACCESS: SliderParam[] = [
   { key: 'shimmer', label: 'Shimmer', type: 'slider', min: 0, max: 100, step: 1, default: 10, unit: '%' },
@@ -52,7 +52,7 @@ export const QUICK_ACCESS: SliderParam[] = [
   { key: 'emitterFlare', label: 'Emitter Flare', type: 'slider', min: 0, max: 100, step: 1, default: 0, unit: '%' },
 ];
 
-// ─── Parameter Groups (accordion sections) ───
+// ─── All of them, in groups ───
 
 export const DIRECTION: SelectParam = { key: 'spatialDirection', label: 'Direction', type: 'select', default: 'hilt-to-tip', options: [
   { value: 'hilt-to-tip', label: 'Hilt to Tip' },
@@ -176,3 +176,18 @@ export const PARAM_GROUPS: ParamGroup[] = [
     ],
   },
 ];
+
+/** Shimmer comes first among the colors on the page. */
+export const TUNING_GROUPS: readonly ParamGroup[] = PARAM_GROUPS.map((group) =>
+  group.id === 'color' ? { ...group, params: [QUICK_ACCESS[0]!, ...group.params] } : group,
+);
+
+const atRest = (param: Param, value: unknown) => value === undefined || (param.type !== 'color' && value === param.default);
+
+/** How many of these a design moved. Shimmer belongs to every design, so it doesn't count. */
+export const changedParams = (params: readonly Param[], config: object): number =>
+  params.filter((p) => p.key !== 'shimmer' && !atRest(p, (config as Record<string, unknown>)[p.key])).length;
+
+/** The settings that put these back. */
+export const resetParams = (params: readonly Param[]): Record<string, unknown> =>
+  Object.fromEntries(params.map((p) => [p.key, p.type === 'color' ? undefined : p.key === 'shimmer' ? (p.default as number) / 100 : p.default]));

@@ -24,7 +24,7 @@ export function AddToQueueButton() {
   return (
     <button
       onClick={handleClick}
-      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-ui-xs font-mono uppercase tracking-wider transition-all border ${
+      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-ui-xs transition-all border ${
         showAdded
           ? 'bg-green-900/30 border-green-700/50 text-green-400'
           : 'border-accent-border/50 text-accent bg-accent-dim/20 hover:border-accent hover:bg-accent-dim/40'

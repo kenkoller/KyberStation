@@ -13,7 +13,7 @@
 //     5. Section tabs            (32px)   — COLOR / STYLE / MOTION / FX / HW / ROUTE
 //
 //   SCROLLING content:
-//     - Inspector (Quick Controls) on the Quick tab
+//     - QuickPanel on the Quick tab
 //     - MainContent panel when on a tab section or any drawer-only section
 //
 //   STICKY bottom:
@@ -38,7 +38,7 @@ import { useEffect, useState, useRef, type RefObject } from 'react';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useUIStore } from '@/stores/uiStore';
 import { BladeCanvas } from '@/components/editor/BladeCanvas';
-import { Inspector } from '@/components/editor/Inspector';
+import { QuickPanel } from '@/components/editor/quick/QuickPanel';
 import { MainContent } from '@/components/layout/MainContent';
 import { PixelStripPanel } from '@/components/editor/PixelStripPanel';
 import { AccessibilityPanel } from '@/components/editor/AccessibilityPanel';
@@ -83,7 +83,7 @@ export function MobileShell({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const activeSection = useUIStore((s) => s.activeSection);
 
-  // The Quick tab shows the Inspector (Quick Controls). Every section,
+  // The Quick tab shows QuickPanel. Every section,
   // Saber Profiles too, renders its MainContent panel.
   const isHome = useUIStore((s) => s.mobileQuick);
 
@@ -264,7 +264,7 @@ export function MobileShell({
             <span className="block w-4 h-[2px] bg-current" />
             <span className="block w-4 h-[2px] bg-current" />
           </span>
-          <span className="text-ui-xs font-medium tracking-wider uppercase sr-only sm:not-sr-only">
+          <span className="text-ui-xs font-medium sr-only sm:not-sr-only">
             Menu
           </span>
         </button>
@@ -330,7 +330,7 @@ export function MobileShell({
             title={isOn ? 'Turn the blade off' : 'Turn the blade on'}
             data-help="ignite"
             className={[
-              'px-3 rounded-interactive text-ui-xs font-bold uppercase tracking-wider transition-all border',
+              'px-3 rounded-interactive text-ui-xs font-bold transition-all border',
               isOn
                 ? 'bg-red-900/30 border-red-700/50 text-red-400 ignite-btn-on'
                 : 'bg-accent-dim border-accent-border text-accent ignite-btn-off',
@@ -431,7 +431,7 @@ export function MobileShell({
 
       {/* ══ SCROLLING BODY ═══════════════════════════════════════════════ */}
 
-      {/* Body: Inspector on the Quick tab, MainContent on every section.
+      {/* Body: QuickPanel on the Quick tab, MainContent on every section.
           Single scroll region; sticky chrome above + status bar below
           stay anchored. */}
       <div
@@ -448,10 +448,7 @@ export function MobileShell({
             unaffected — desktop users still get the full 9-layer
             visualization stack. */}
         {isHome ? (
-          <Inspector
-            className="flex-1 min-h-0 w-full"
-            style={{ width: '100%' }}
-          />
+          <QuickPanel className="flex-1 min-h-0 w-full" />
         ) : (
           <>
             {/* ── Phase 4.3 quick-controls header ───────────────────

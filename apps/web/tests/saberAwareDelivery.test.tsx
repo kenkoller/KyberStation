@@ -87,7 +87,7 @@ describe('ChassisPicker', () => {
     useChassisPickerStore.getState().open('manual');
     render(createElement(ChassisPicker));
 
-    fireEvent.click(screen.getByText('89SABERS · V3.9-BT'));
+    fireEvent.click(screen.getByText('89sabers · V3.9-BT'));
     const save = screen.getByRole('button', { name: 'Use this saber' }) as HTMLButtonElement;
     expect(save.disabled).toBe(false);
     fireEvent.click(save);

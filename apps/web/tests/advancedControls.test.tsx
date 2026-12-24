@@ -78,13 +78,13 @@ describe('Settings on a computer', () => {
   });
 
   it('resets the panel sizes the editor really uses', () => {
-    useUIStore.getState().setInspectorWidth(500);
+    useUIStore.getState().setAnalysisRailWidth(300);
     render(<SettingsModal isOpen onClose={() => {}} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Advanced' }));
     press('Layout');
     press('Reset');
-    expect(useUIStore.getState().inspectorWidth).toBe(REGION_LIMITS.inspectorWidth.default);
-    expect(JSON.parse(localStorage.getItem('kyberstation-ui-layout')!).inspectorWidth).toBe(REGION_LIMITS.inspectorWidth.default);
+    expect(useUIStore.getState().analysisRailWidth).toBe(REGION_LIMITS.analysisRailWidth.default);
+    expect(JSON.parse(localStorage.getItem('kyberstation-ui-layout')!).analysisRailWidth).toBe(REGION_LIMITS.analysisRailWidth.default);
   });
 
   it('no longer shows switches that did nothing', () => {

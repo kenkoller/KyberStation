@@ -110,7 +110,7 @@ export function StorageBudgetPanel() {
           value={budget.usagePercent}
           max={100}
           unit="%"
-          label="CARD"
+          label="Card"
           tiers={{ warn: WARN_THRESHOLD, critical: CRITICAL_THRESHOLD }}
           glyphPairing
           size={120}

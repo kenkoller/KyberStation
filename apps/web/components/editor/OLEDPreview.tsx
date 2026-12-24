@@ -517,7 +517,7 @@ export function OLEDPreview() {
         </div>
         {/* Module label */}
         <div className="mt-1.5 text-center">
-          <span className="text-ui-xs text-neutral-400 tracking-widest uppercase font-mono">
+          <span className="text-ui-xs text-neutral-400">
             SSD1306 {resolution}
           </span>
         </div>

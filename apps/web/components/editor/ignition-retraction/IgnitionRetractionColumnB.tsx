@@ -65,10 +65,10 @@ export function IgnitionRetractionColumnB({
       {/* Sticky header — animation name + description. */}
       <header className="px-4 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
         <div className="flex items-baseline gap-3">
-          <span className="font-mono uppercase text-ui-xs tracking-[0.10em] text-text-muted">
+          <span className="text-ui-xs text-text-muted">
             {isIgnition ? 'Ignition' : 'Retraction'}
           </span>
-          <h3 className="font-mono uppercase text-ui-sm tracking-[0.10em] text-text-primary">
+          <h3 className="text-ui-sm text-text-primary">
             {activeStyle?.label ?? activeStyleId}
           </h3>
           {activeStyle && (

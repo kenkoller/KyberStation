@@ -104,7 +104,7 @@ export function SoundFontWarningModal() {
                   {entry.presetName}
                 </span>
                 <span
-                  className="uppercase tracking-[0.08em] shrink-0"
+                  className="shrink-0"
                   style={{
                     color: 'rgb(var(--status-warn))',
                     fontSize: '0.75rem',

@@ -50,7 +50,7 @@ export interface MiniGalleryItem {
   thumbnail: ReactNode;
   /**
    * Optional 24×24 SVG variant for compact-trigger surfaces (the
-   * Inspector's QuickIgnitionPicker / QuickRetractionPicker render
+   * QuickIgnitionPicker / QuickRetractionPicker render
    * the active item at native 24×24 — without this, they scale the
    * 100×60 `thumbnail` down by `transform: scale(0.24)`, which can
    * read fuzzy on hairline strokes). T1.2 (2026-04-29) — see
@@ -363,7 +363,7 @@ export function MiniGalleryPicker({
                 }}
               />
               <span
-                className={`text-ui-xs font-mono uppercase tracking-[0.08em] truncate ${
+                className={`text-ui-xs truncate ${
                   isActive ? 'font-medium' : ''
                 }`}
               >
@@ -404,7 +404,7 @@ export function MiniGalleryPicker({
             {/* Label sits on top of the stretched thumbnail — tight
                 left-aligned pill so the blade visual still reads behind it. */}
             <div
-              className={`absolute top-1/2 left-2 -translate-y-1/2 px-2 py-0.5 rounded-chrome text-ui-xs font-mono uppercase tracking-[0.08em] pointer-events-none ${
+              className={`absolute top-1/2 left-2 -translate-y-1/2 px-2 py-0.5 rounded-chrome text-ui-xs pointer-events-none ${
                 isActive
                   ? 'text-accent bg-bg-deep/60'
                   : 'text-text-primary bg-bg-deep/55 group-hover:text-accent'

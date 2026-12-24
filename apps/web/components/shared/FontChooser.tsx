@@ -112,7 +112,7 @@ export function FontChooser({ onOpened }: { onOpened?: () => void }) {
         </button>
       </div>
       <p className="text-ui-xs text-text-secondary">
-        <span className="hidden tablet:inline">You can also drop the folder here. </span>The files stay on this device.
+        <span className="hidden tablet:inline desktop:inline">You can also drop the folder here. </span>The files stay on this device.
       </p>
       <p role="alert" className="text-ui-sm text-text-primary empty:hidden">{problem}</p>
       <input

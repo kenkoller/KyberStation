@@ -70,26 +70,26 @@ interface FactionOption {
 }
 
 const SOURCE_OPTIONS: SourceOption[] = [
-  { id: 'all', label: 'ALL' },
-  { id: 'canonical', label: 'CANONICAL' },
-  { id: 'creative', label: 'CREATIVE' },
-  { id: 'my-presets', label: 'MY PRESETS' },
-  { id: 'community', label: 'COMMUNITY' },
+  { id: 'all', label: 'All' },
+  { id: 'canonical', label: 'Canonical' },
+  { id: 'creative', label: 'Creative' },
+  { id: 'my-presets', label: 'My presets' },
+  { id: 'community', label: 'Community' },
 ];
 
 const ERA_OPTIONS: EraOption[] = [
-  { id: 'prequel', label: 'PREQUEL' },
-  { id: 'original-trilogy', label: 'OT' },
-  { id: 'sequel', label: 'SEQUEL' },
-  { id: 'animated', label: 'ANIMATED' },
-  { id: 'legends', label: 'LEGENDS' },
+  { id: 'prequel', label: 'Prequel' },
+  { id: 'original-trilogy', label: 'Original trilogy' },
+  { id: 'sequel', label: 'Sequel' },
+  { id: 'animated', label: 'Animated' },
+  { id: 'legends', label: 'Legends' },
 ];
 
 const FACTION_OPTIONS: FactionOption[] = [
-  { id: 'jedi', label: 'JEDI' },
-  { id: 'sith', label: 'SITH' },
-  { id: 'neutral', label: 'GREY' },
-  { id: 'other', label: 'OTHER' },
+  { id: 'jedi', label: 'Jedi' },
+  { id: 'sith', label: 'Sith' },
+  { id: 'neutral', label: 'Gray' },
+  { id: 'other', label: 'Other' },
 ];
 
 // Top-row / bottom-row marquee durations. Landing page uses 280/340 for
@@ -373,7 +373,7 @@ function FilterChip({
     <button
       type="button"
       onClick={onClick}
-      className={`px-3 py-1 rounded text-ui-xs font-semibold font-mono tracking-[0.1em] uppercase transition-colors border whitespace-nowrap ${
+      className={`px-3 py-1 rounded text-ui-xs font-semibold transition-colors border whitespace-nowrap ${
         active
           ? 'bg-accent-dim border-accent-border text-accent'
           : 'bg-bg-primary border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light'

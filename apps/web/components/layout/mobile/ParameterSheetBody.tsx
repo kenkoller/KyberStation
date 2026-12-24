@@ -71,7 +71,7 @@ export function ParameterSheetBody({
       >
         <label
           htmlFor={inputId}
-          className="text-ui-xs font-mono uppercase tracking-[0.12em] text-text-secondary"
+          className="text-ui-xs text-text-secondary"
         >
           Value
         </label>
@@ -135,7 +135,7 @@ export function ParameterSheetBody({
       </div>
 
       {/* ── Range readouts ──────────────────────────────────── */}
-      <div className="flex items-center justify-between text-ui-xs font-mono uppercase tracking-[0.1em] text-text-muted">
+      <div className="flex items-center justify-between text-ui-xs text-text-muted">
         <span>
           Min ·{' '}
           <span className="text-text-secondary">
@@ -158,7 +158,7 @@ export function ParameterSheetBody({
         data-parameter-sheet-modulation
       >
         <div className="flex items-center justify-between mb-2">
-          <span className="text-ui-xs font-mono uppercase tracking-[0.12em] text-text-secondary">
+          <span className="text-ui-xs text-text-secondary">
             Routing
           </span>
         </div>

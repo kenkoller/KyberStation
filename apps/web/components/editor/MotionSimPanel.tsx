@@ -11,7 +11,7 @@ export function MotionSimPanel() {
     <div className="space-y-2">
       {/* Motion sliders */}
       <div>
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
+        <h3 className="text-ui-sm text-accent font-semibold mb-1.5 flex items-center gap-1">
           How you move it
           <HelpTooltip about="How you move it" text="These sliders stand in for the motion sensor in your saber. Styles, layers, reactions and routes that follow motion answer right away. Nothing here is exported." proffie="SwingSpeed<>, BladeAngle<>, TwistAngle<>" />
         </h3>
@@ -83,7 +83,7 @@ export function MotionSimPanel() {
 
       {/* Auto modes */}
       <div>
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
+        <h3 className="text-ui-sm text-accent font-semibold mb-1.5 flex items-center gap-1">
           By itself
           <HelpTooltip about="By itself" text="The blade moves or fights by itself, so you can watch. Only the preview does this." />
         </h3>
@@ -141,7 +141,7 @@ export function MotionSimPanel() {
 
       {/* ProffieOS mapping info */}
       <div>
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5">
+        <h3 className="text-ui-sm text-accent font-semibold mb-1.5">
           On the saber
         </h3>
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">

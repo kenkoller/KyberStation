@@ -75,7 +75,7 @@ export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindings
         <RecipePicker onLoaded={onSelect} />
       </div>
       <div className="px-3 py-2 border-t border-border-subtle">
-        <h4 className="text-ui-xs text-text-muted mb-1.5">Or pick one of these, then a slider</h4>
+        <h4 className="text-ui-xs text-text-muted mb-1.5">Sources to drag onto a slider</h4>
         <ModulatorPlateBar />
       </div>
     </div>

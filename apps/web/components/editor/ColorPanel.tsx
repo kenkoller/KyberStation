@@ -308,7 +308,7 @@ export function ColorPanel() {
     <div className="space-y-2">
       {/* ── Channel selector ── */}
       <div>
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
+        <h3 className="text-ui-sm text-accent font-semibold mb-1.5 flex items-center gap-1">
           Channel
           <HelpTooltip about="Channel" text="Pick the color to edit. Base is the blade itself, Clash flashes when blades hit, Lockup glows while they press together, Blast marks a blocked shot. Only Base can be a gradient." proffie="Rgb<r,g,b> / RgbArg<>" />
         </h3>
@@ -408,7 +408,7 @@ export function ColorPanel() {
 
       {/* ── HSL sliders ── */}
       <div>
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
+        <h3 className="text-ui-sm text-accent font-semibold mb-1.5 flex items-center gap-1">
           HSL Adjustment
           <HelpTooltip about="HSL Adjustment" text="Hue picks the color, saturation how strong it is, lightness how bright. ProffieOS stores red, green and blue; this is the easier way to choose." proffie="RotateColorsX<Int<hue>, Rgb<...>>" />
         </h3>
@@ -496,7 +496,7 @@ export function ColorPanel() {
         className="pt-2 border-t border-border-subtle"
         aria-hidden={!showGradient}
       >
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 font-mono flex items-center gap-1">
+        <h3 className="text-ui-sm text-accent font-semibold mb-1.5 flex items-center gap-1">
           ─── Gradient (base channel only) ───
         </h3>
       </div>
@@ -504,7 +504,7 @@ export function ColorPanel() {
 
       {/* ── RGB sliders ── */}
       <div>
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
+        <h3 className="text-ui-sm text-accent font-semibold mb-1.5 flex items-center gap-1">
           RGB Values
           <HelpTooltip about="RGB Values" text="Direct red/green/blue channel values (0-255). These map directly to ProffieOS Rgb<> template arguments. Tip: pure blue (0,0,255) draws less power than white (255,255,255)." proffie="Rgb<r,g,b>" />
         </h3>
@@ -545,7 +545,7 @@ export function ColorPanel() {
 
       {/* ── Canon saber color presets ── */}
       <div>
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
+        <h3 className="text-ui-sm text-accent font-semibold mb-1.5 flex items-center gap-1">
           Canon Presets
           <HelpTooltip about="Canon Presets" text="Colors matched to the films and shows. Click one to use it for the color picked above." />
         </h3>
@@ -595,7 +595,7 @@ export function ColorPanel() {
       {/* ── Auto-suggest ── */}
       {effectiveChannel === 'baseColor' && (
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-          <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
+          <h3 className="text-ui-sm text-accent font-semibold mb-1.5 flex items-center gap-1">
             Auto-Suggest
             <HelpTooltip about="Auto-Suggest" text="Generates complementary clash and lockup colors based on your base color. Blue blades get warm orange clashes, green blades get white/yellow, etc." />
           </h3>
@@ -734,7 +734,7 @@ function ColorHarmonySection({
 
   return (
     <div>
-      <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
+      <h3 className="text-ui-sm text-accent font-semibold mb-1.5 flex items-center gap-1">
         Color Harmony
         <HelpTooltip about="Color Harmony" text="Generate complementary, analogous, or triadic colors from your active color. Apply them to effect channels for cohesive blade styling." />
       </h3>

@@ -525,7 +525,7 @@ export function Randomizer() {
     <div className="space-y-5" data-help="randomizer">
       {/* Surprise Me */}
       <div>
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
+        <h3 className="text-ui-sm text-accent font-semibold mb-3">
           Try something random
         </h3>
         <div className="flex gap-2">
@@ -554,7 +554,7 @@ export function Randomizer() {
 
       {/* Theme Presets */}
       <div>
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
+        <h3 className="text-ui-sm text-accent font-semibold mb-3">
           Colors and styles from
         </h3>
         <div className="flex flex-wrap gap-1.5" data-help="random-theme">
@@ -577,7 +577,7 @@ export function Randomizer() {
 
       {/* Constrained Randomizer Locks */}
       <div>
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
+        <h3 className="text-ui-sm text-accent font-semibold mb-3">
           Keep these as they are
         </h3>
         <div className="grid grid-cols-2 gap-2" data-help="random-keep">
@@ -604,7 +604,7 @@ export function Randomizer() {
 
       {/* Mutation Mode */}
       <div>
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
+        <h3 className="text-ui-sm text-accent font-semibold mb-3">
           Small changes
         </h3>
         <button
@@ -624,7 +624,7 @@ export function Randomizer() {
 
       {/* Batch Preview */}
       <div>
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
+        <h3 className="text-ui-sm text-accent font-semibold mb-3">
           Six to choose from
         </h3>
         <button

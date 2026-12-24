@@ -17,9 +17,7 @@
 //      restricted to style + adjacent params.
 //
 // What's deliberately NOT here (per the Phase 2 prompt):
-//   - ParameterBank — stays in Inspector → TUNE tab. Collapsing it into
-//     Column B is a v1.x change that requires removing it from Inspector
-//     simultaneously; Phase 2 keeps the simpler version.
+//   - The sliders for any style: they are on the Fine tuning page.
 //   - The 4 ColorPickerRows + the 2 conditional ones — color editing now
 //     lives in the Color sidebar section (Block 1 already extracted it).
 //   - The Hardware (brightness/LED count) collapsible — that lives in
@@ -92,7 +90,7 @@ export function BladeStyleColumnB(): JSX.Element {
           Mirrors the existing MainContent panel-header style for consistency. */}
       <header className="px-4 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
         <div className="flex items-baseline gap-3">
-          <h3 className="font-mono uppercase text-ui-sm tracking-[0.10em] text-text-primary">
+          <h3 className="text-ui-sm text-text-primary">
             {activeStyle?.label ?? activeStyleId}
           </h3>
           {activeStyle && (
@@ -178,10 +176,10 @@ export function BladeStyleColumnB(): JSX.Element {
 
         <p className="text-ui-sm text-text-secondary">
           Every style takes its color from <GoTo section="color" />. Sliders that work on any style, such as shimmer, noise
-          and a tip color, are in Quick Controls.
+          and a tip color, are under <GoTo section="fine-tuning" />.
         </p>
 
-        {/* Closed at first: Surprise Me itself is always in Quick Controls. */}
+        {/* Closed at first: Surprise Me itself is always under the blade. */}
         <CollapsibleSection
           title="Random designs"
           defaultOpen={false}

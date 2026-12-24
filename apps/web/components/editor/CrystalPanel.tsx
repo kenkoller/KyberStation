@@ -235,7 +235,7 @@ export function CrystalPanel() {
       {/* Share card layout + theme selectors */}
       <div className="grid grid-cols-2 gap-1.5">
         <label className="flex flex-col gap-1">
-          <span className="text-ui-xs font-mono text-text-muted uppercase tracking-wider">
+          <span className="text-ui-xs text-text-muted">
             Layout
           </span>
           <select
@@ -252,7 +252,7 @@ export function CrystalPanel() {
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-ui-xs font-mono text-text-muted uppercase tracking-wider">
+          <span className="text-ui-xs text-text-muted">
             Theme
           </span>
           <select

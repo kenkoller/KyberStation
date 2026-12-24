@@ -932,7 +932,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       `}</style>
       {/* Target Board Selector */}
       <div className="mb-4">
-        <label htmlFor="card-writer-board" className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
+        <label htmlFor="card-writer-board" className="block text-ui-sm text-text-muted mb-1.5">
           Target Board
         </label>
         <select
@@ -992,7 +992,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
           DISABLE_BASIC_PARSER_STYLES. */}
       {boardId === 'proffie_runtime' && (
         <div className="mb-4">
-          <label className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
+          <label className="block text-ui-sm text-text-muted mb-1.5">
             Blade Styles
           </label>
           <div className="bg-bg-surface rounded-panel border border-border-subtle p-2 space-y-1.5">
@@ -1044,7 +1044,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
 
       {/* Preset Selector */}
       <div className="mb-4">
-        <label className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
+        <label className="block text-ui-sm text-text-muted mb-1.5">
           Presets to Include
         </label>
         {resolvedEntries ? (
@@ -1130,7 +1130,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       <div className="mb-4">
         <span
           id="color-boost-label"
-          className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5"
+          className="block text-ui-sm text-text-muted mb-1.5"
         >
           Color Boost
         </span>
@@ -1170,7 +1170,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       {/* Output Files Preview — runtime path emits presets.ini + an
           identical presets.tmp (never one without the other) */}
       <div className="mb-4">
-        <label className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
+        <label className="block text-ui-sm text-text-muted mb-1.5">
           {boardId === 'proffie_runtime' ? 'Files' : 'Files and sound folders'}
         </label>
         <div className="bg-black/30 rounded border border-border-subtle p-3">
@@ -1237,7 +1237,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
 
       {/* Output Method */}
       <div className="mb-4">
-        <label className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
+        <label className="block text-ui-sm text-text-muted mb-1.5">
           How
         </label>
         <div className="flex gap-2">
@@ -1327,7 +1327,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       {/* Config Summary */}
       {configSummary.presetCount > 0 && (
         <div className="mb-4 bg-bg-surface rounded-panel border border-border-subtle p-3">
-          <h4 className="text-ui-xs text-text-muted uppercase tracking-wider mb-2">
+          <h4 className="text-ui-xs text-text-muted mb-2">
             Summary
           </h4>
           <div className="space-y-1 text-ui-xs">
@@ -1484,7 +1484,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       {/* Existing Presets on Card (shown after detection) */}
       {existingPresets.length > 0 && phase !== 'idle' && (
         <div className="mt-3 bg-bg-surface rounded-panel border border-border-subtle p-3">
-          <h4 className="text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
+          <h4 className="text-ui-sm text-text-muted mb-1.5">
             Existing Presets on Card
           </h4>
           <div className="space-y-0.5">
@@ -1692,7 +1692,7 @@ function CommitCeremonyStrip({
 }) {
   return (
     <div className="mt-3 bg-bg-surface rounded-panel border border-border-subtle px-3 py-2.5">
-      <div className="text-ui-xs uppercase tracking-widest text-text-muted mb-2">
+      <div className="text-ui-xs text-text-muted mb-2">
         Progress
       </div>
       <div className="flex items-center gap-1">
@@ -1748,7 +1748,7 @@ function CommitCeremonyStrip({
                 >
                   {glyph}
                 </span>
-                <span className="text-ui-xs font-mono uppercase tracking-wider truncate">
+                <span className="text-ui-xs truncate">
                   {stage.label}
                 </span>
               </div>
@@ -1873,14 +1873,14 @@ function DeliverabilityPanel({ presets, boardId, runtimeUseAdvancedVerb }: Deliv
 
   return (
     <div className="mb-4">
-      <label className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
+      <label className="block text-ui-sm text-text-muted mb-1.5">
         What reaches your saber
       </label>
       <div className="bg-black/30 rounded border border-border-subtle p-3 space-y-2">
         {/* Will-transfer column */}
         {transfers.length > 0 && (
           <div>
-            <p className="text-ui-xs uppercase tracking-wider mb-1" style={{ color: 'rgb(var(--status-ok))' }}>
+            <p className="text-ui-xs mb-1" style={{ color: 'rgb(var(--status-ok))' }}>
               ✓ Carries over
             </p>
             <div className="flex flex-wrap gap-1">
@@ -1905,7 +1905,7 @@ function DeliverabilityPanel({ presets, boardId, runtimeUseAdvancedVerb }: Deliv
         {doesntTransfer.length > 0 && (
           <div>
             <p
-              className="text-ui-xs uppercase tracking-wider mb-1"
+              className="text-ui-xs mb-1"
               style={{
                 color:
                   aggregated.overall === 'design-only'
@@ -1945,7 +1945,7 @@ function DeliverabilityPanel({ presets, boardId, runtimeUseAdvancedVerb }: Deliv
         {/* Partial / lossy column */}
         {partial.length > 0 && (
           <div>
-            <p className="text-ui-xs uppercase tracking-wider mb-1" style={{ color: 'rgb(var(--accent-warm))' }}>
+            <p className="text-ui-xs mb-1" style={{ color: 'rgb(var(--accent-warm))' }}>
               ⚠ Partly
             </p>
             <div className="flex flex-wrap gap-1">

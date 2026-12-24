@@ -218,7 +218,7 @@ export function CommunityGallery() {
 
   return (
     <div className="space-y-3">
-      <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
+      <h3 className="text-ui-sm text-accent font-semibold flex items-center gap-1">
         Community Gallery
         <HelpTooltip about="Community Gallery" text="Blade designs from other people. Open one and change it as you like." />
       </h3>

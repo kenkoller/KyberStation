@@ -4,8 +4,7 @@
 // to this module the catalogs were duplicated inline across three sites:
 //
 //   components/editor/IgnitionRetractionPanel.tsx    (deep-tuning panel)
-//   components/editor/quick/QuickIgnitionPicker.tsx  (Inspector sidebar)
-//   components/editor/quick/QuickRetractionPicker.tsx (Inspector sidebar)
+//   components/editor/quick/transitionItems.tsx (the strip and the Quick tab)
 //
 // The duplication was flagged during PR 3 as a drift risk — if either list
 // gained or renamed an entry without the others, the two surfaces would

@@ -71,7 +71,7 @@ export function SaberProfileSwitcher({
   // row, same create form — the only difference is the trigger shape.
   const triggerClasses =
     variant === 'compact'
-      ? 'flex items-center gap-1.5 px-2 py-1 rounded-chrome border border-border-subtle text-ui-xs text-text-secondary hover:text-text-primary hover:border-border-light transition-colors font-mono uppercase tracking-[0.08em]'
+      ? 'flex items-center gap-1.5 px-2 py-1 rounded-chrome border border-border-subtle text-ui-xs text-text-secondary hover:text-text-primary hover:border-border-light transition-colors '
       : 'flex items-center gap-1.5 px-2 py-1 rounded border border-border-subtle text-ui-xs text-text-secondary hover:text-text-primary hover:border-border-light transition-colors';
 
   const activeDisplay = active?.name ?? 'No saber yet';

@@ -234,7 +234,7 @@ export function DraggablePanel({
           className="flex items-center justify-between flex-1 min-w-0 group"
         >
           <div className="min-w-0">
-            <h3 className="text-ui-sm uppercase tracking-wider text-text-muted font-bold truncate">
+            <h3 className="text-ui-sm text-text-muted font-bold truncate">
               {label}
             </h3>
             {description && !isCollapsed && (

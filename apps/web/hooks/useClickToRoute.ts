@@ -91,7 +91,7 @@ export interface UseClickToRouteReturn {
    * One-shot binding creation for drag-and-drop drops. Bypasses the
    * arm/click sequence — given the modulator id from the drag payload
    * and the target path under the cursor, atomically arms the source
-   * and creates the binding. Used by drop handlers in ParameterBank.
+   * and creates the binding. Used by the drop handlers in `ParamControl`.
    *
    * Returns the same `BindingCreateResult` shape as `onParameterClick`,
    * with the same gating semantics (modulatable + board-permits checks
@@ -259,7 +259,7 @@ export function useClickToRoute(
 
   // ── Drag-to-route: one-shot bind from a drop event ───────────────────
   //
-  // Wave 5 (v1.1 Core). Used by ParameterBank's slider-row onDrop
+  // Wave 5 (v1.1 Core). Used by `ParamControl`'s slider-row onDrop
   // handler. Skips the "arm then click" two-step entirely: the drop
   // event already carries the source modulator id in dataTransfer, so
   // we go straight from `(modulatorId, targetPath)` to a binding,

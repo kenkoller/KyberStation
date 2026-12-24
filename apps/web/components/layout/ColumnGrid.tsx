@@ -459,7 +459,7 @@ export function ColumnGrid({
         {/* Column label — only shown when count > 1 */}
         {count > 1 && (
           <div
-            className="text-ui-xs text-text-muted uppercase tracking-widest px-1 pb-1 select-none"
+            className="text-ui-xs text-text-muted px-1 pb-1 select-none"
             aria-hidden
           >
             {colLabels[colIdx] ?? `Col ${colIdx + 1}`}

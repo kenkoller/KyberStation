@@ -54,6 +54,7 @@ const GROUPS: GroupDef[] = [
       { id: 'color',               label: 'Color' },
       { id: 'ignition-retraction', label: 'Ignition & Retraction' },
       { id: 'combat-effects',      label: 'Combat Effects' },
+      { id: 'fine-tuning',         label: 'Fine tuning', proffieOnly: true },
       { id: 'layer-compositor',    label: 'Layers', proffieOnly: true },
       { id: 'phases',              label: 'Phases', proffieOnly: true },
       { id: 'template-tree',      label: 'Live code', proffieOnly: true },
@@ -133,7 +134,7 @@ export function Sidebar({ className, style }: SidebarProps) {
       <Link
         href="/gallery"
         data-help="gallery"
-        className="px-3 py-2 font-mono uppercase text-ui-xs tracking-[0.12em] text-text-muted hover:text-text-secondary hover:bg-bg-deep/30 border-b border-border-subtle transition-colors"
+        className="px-3 py-2 text-ui-xs text-text-muted hover:text-text-secondary hover:bg-bg-deep/30 border-b border-border-subtle transition-colors"
       >
         My blades and gallery →
       </Link>
@@ -149,7 +150,7 @@ export function Sidebar({ className, style }: SidebarProps) {
                 onClick={() => toggleSidebarGroup(group.id)}
                 aria-expanded={!collapsed}
                 data-help="page-group"
-                className="w-full flex items-center justify-between px-3 py-1.5 font-mono uppercase text-ui-xs tracking-[0.12em] text-text-secondary hover:text-text-primary hover:bg-bg-deep/30 transition-colors"
+                className="w-full flex items-center justify-between px-3 py-1.5 text-ui-xs text-text-secondary hover:text-text-primary hover:bg-bg-deep/30 transition-colors"
               >
                 <span>{group.label}</span>
                 <span className="text-text-muted text-ui-xs">

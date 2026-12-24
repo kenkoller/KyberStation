@@ -179,9 +179,9 @@ describe('QuickIgnitionPicker — rendered shape', () => {
     expect(markup).toContain('Center Out');
   });
 
-  it('renders the IGNITION section label', () => {
+  it('is called Ignition', () => {
     const markup = htmlIgnition();
-    expect(markup).toContain('>IGNITION<');
+    expect(markup).toContain('>Ignition<');
   });
 
   it('renders the current ignitionMs value in the numeric input', () => {
@@ -238,9 +238,9 @@ describe('QuickRetractionPicker — rendered shape', () => {
     expect(markup).toContain('Fade Out');
   });
 
-  it('renders the RETRACTION section label', () => {
+  it('is called Retraction', () => {
     const markup = htmlRetraction();
-    expect(markup).toContain('>RETRACTION<');
+    expect(markup).toContain('>Retraction<');
   });
 
   it('renders the current retractionMs value in the numeric input', () => {

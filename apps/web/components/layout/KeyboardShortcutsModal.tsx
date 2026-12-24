@@ -46,7 +46,7 @@ function ShortcutGroup({
   return (
     <section className="space-y-1.5">
       <div>
-        <p className="text-ui-xs font-medium text-text-secondary uppercase tracking-wider">
+        <p className="text-ui-xs font-medium text-text-secondary">
           {title}
         </p>
         {subtitle && (

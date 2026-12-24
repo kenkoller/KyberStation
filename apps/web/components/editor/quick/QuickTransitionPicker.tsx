@@ -2,7 +2,7 @@
 
 // ─── QuickTransitionPicker — shared internal for QuickIgnition/Retraction ──
 //
-// Compact control for the Inspector sidebar. Renders as:
+// Compact control for the phone's Quick tab. Renders as:
 //
 //   LABEL
 //   [▦]  Current Name
@@ -14,10 +14,7 @@
 // selector, the ms field, and the onSelect / onChangeMs handlers. This
 // helper consumes all of those as props so each wrapper stays thin.
 //
-// The picker is an INLINE expansion (not a portal popover). The Inspector
-// sidebar is narrow enough that the MGP's 3-col card grid fits directly
-// below the row without overlap concerns, and inline reveal keeps the
-// control self-contained so it scrolls with the rest of the Inspector.
+// The picker opens in place, below the row, so it scrolls with the page.
 //
 // Keyboard: Escape collapses the expanded picker. Selecting an item
 // auto-collapses. Focus returns to the trigger button on close.
@@ -37,7 +34,7 @@ import {
 } from '@/components/shared/MiniGalleryPicker';
 
 export interface QuickTransitionPickerProps {
-  /** Visible section heading — usually 'IGNITION' or 'RETRACTION'. */
+  /** The heading: Ignition or Retraction. */
   label: string;
   /** Catalog of MGP items (id, label, thumbnail, description). */
   items: MiniGalleryItem[];
@@ -119,7 +116,7 @@ export function QuickTransitionPicker({
 
   return (
     <div data-testid="quick-transition-picker" data-transition-label={label}>
-      <h3 className="font-mono uppercase text-ui-xs tracking-[0.12em] text-text-secondary mb-1">
+      <h3 className="mb-1 text-ui-xs font-semibold text-text-secondary">
         {label}
       </h3>
       <div className="flex items-center gap-2 h-8">
@@ -176,7 +173,7 @@ export function QuickTransitionPicker({
         </span>
       </div>
       <TimeField
-        name={`${label[0]}${label.slice(1).toLowerCase()} time`}
+        name={`${label} time`}
         ms={ms}
         onChange={onChangeMs}
         onDone={onShow}

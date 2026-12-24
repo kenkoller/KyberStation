@@ -173,7 +173,7 @@ export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO, canEd
 
   return (
     <section aria-labelledby="deck-editor-title" className="mb-4">
-      <h4 id="deck-editor-title" className="text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
+      <h4 id="deck-editor-title" className="text-ui-sm text-text-muted mb-1.5">
         Edit the deck on your card
       </h4>
       <div className="bg-bg-surface rounded-panel border border-border-subtle p-3 space-y-3">

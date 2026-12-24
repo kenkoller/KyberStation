@@ -125,7 +125,7 @@ export function ColorRail({ onOpenMore }: ColorRailProps = {}) {
           onOpenMore?.();
         }}
         aria-label="Open full color picker"
-        className="shrink-0 px-3 rounded-interactive border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light text-ui-xs font-mono uppercase tracking-[0.1em] bg-bg-surface"
+        className="shrink-0 px-3 rounded-interactive border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light text-ui-xs bg-bg-surface"
         style={{ height: 32 }}
         data-color-rail-more
       >

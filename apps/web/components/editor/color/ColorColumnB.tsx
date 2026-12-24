@@ -336,8 +336,8 @@ export function ColorColumnB(): JSX.Element {
       {/* Sticky header — channel name + current hex. */}
       <header className="px-4 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
         <div className="flex items-baseline gap-3">
-          <h3 className="font-mono uppercase text-ui-sm tracking-[0.10em] text-text-primary">
-            {channelLabel.toUpperCase()}
+          <h3 className="text-ui-sm text-text-primary">
+            {channelLabel}
           </h3>
           <span className="text-ui-xs text-text-muted font-mono">{currentHex}</span>
           <span className="text-ui-xs text-text-muted">{channelDescription}</span>
@@ -416,7 +416,7 @@ export function ColorColumnB(): JSX.Element {
 
         {/* HSL sliders */}
         <div>
-          <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
+          <h3 className="text-ui-sm text-accent font-semibold mb-1.5 flex items-center gap-1">
             Hue, saturation, lightness
             <HelpTooltip
               about="Hue, saturation, lightness"
@@ -509,7 +509,7 @@ export function ColorColumnB(): JSX.Element {
 
         {/* RGB sliders */}
         <div>
-          <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
+          <h3 className="text-ui-sm text-accent font-semibold mb-1.5 flex items-center gap-1">
             Red, green, blue
             <HelpTooltip
               about="Red, green, blue"
@@ -549,7 +549,7 @@ export function ColorColumnB(): JSX.Element {
 
         {/* Color Harmony */}
         <div>
-          <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
+          <h3 className="text-ui-sm text-accent font-semibold mb-1.5 flex items-center gap-1">
             Color Harmony
             <HelpTooltip about="Color Harmony" text="Colors that go well with the one you are editing, picked by their place on the color wheel. Click one to use it, or give them to clash, lockup and blast all at once." />
           </h3>
@@ -608,7 +608,7 @@ export function ColorColumnB(): JSX.Element {
         {/* Auto-Suggest — Base channel only. */}
         {isBaseChannel && (
           <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-            <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
+            <h3 className="text-ui-sm text-accent font-semibold mb-1.5 flex items-center gap-1">
               Colors that stand out
               <HelpTooltip about="Colors that stand out" text="A flash in nearly the same color as the blade is hard to see. These two are picked to show up against yours." />
             </h3>
@@ -657,7 +657,7 @@ export function ColorColumnB(): JSX.Element {
             `bladeStore`, so consumers just mount the panel. */}
         {isBaseChannel && (
           <div>
-            <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
+            <h3 className="text-ui-sm text-accent font-semibold mb-1.5 flex items-center gap-1">
               Gradient
               <HelpTooltip about="Gradient" text="Several colors along the blade, from hilt to tip. Click the bar to add one, drag to move it, and press Delete to take it out. Only the style Gradient shows them." />
             </h3>

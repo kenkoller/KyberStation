@@ -67,7 +67,7 @@ describe('where it is chosen and where the file is taken', () => {
     useChassisPickerStore.setState({ isOpen: true });
     render(<ChassisPicker />);
     expect(screen.queryByRole('alert')).toBeNull();
-    press(/89SABERS · V3\.9(?!-BT)/);
+    press(/89sabers · V3\.9(?!-BT)/);
     expect(screen.getByRole('alert').textContent).toMatch(/down as a Proffie V2.*has a Proffieboard V3/);
     press('It has a V3. Save');
     expect(saber()).toMatchObject({ boardType: 'Proffie V3', hardwareProfileId: V3 });

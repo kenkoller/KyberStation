@@ -317,7 +317,7 @@ function ParameterSheetContent({
         >
           <h2
             id={titleId.current}
-            className="font-mono text-text-primary uppercase tracking-[0.08em] text-ui-xs font-semibold"
+            className="text-text-primary text-ui-xs font-semibold"
           >
             {title}
           </h2>
@@ -351,14 +351,14 @@ function ParameterSheetContent({
                 type="button"
                 onClick={onReset}
                 disabled={!onReset}
-                className="flex-1 flex items-center justify-center rounded-interactive border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light transition-colors text-ui-xs uppercase tracking-wider font-medium disabled:opacity-50"
+                className="flex-1 flex items-center justify-center rounded-interactive border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light transition-colors text-ui-xs font-medium disabled:opacity-50"
               >
                 Reset
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 flex items-center justify-center rounded-interactive border border-accent-border bg-accent-dim text-accent hover:bg-accent-dim/70 transition-colors text-ui-xs uppercase tracking-wider font-bold"
+                className="flex-1 flex items-center justify-center rounded-interactive border border-accent-border bg-accent-dim text-accent hover:bg-accent-dim/70 transition-colors text-ui-xs font-bold"
               >
                 Done
               </button>

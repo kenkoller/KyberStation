@@ -305,7 +305,7 @@ export function TimelinePanel() {
     <div className="space-y-3">
       {/* Header: title + view toggle + duration */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
+        <h3 className="text-ui-sm text-accent font-semibold flex items-center gap-1">
           Effect Sequencer
           <HelpTooltip about="Effect Sequencer" text="Play a fight on the preview: place clashes, blasts and lockups in time and press Play. Click the track to add an event, drag to move it, and pull its right edge to hold it longer." />
         </h3>
@@ -687,7 +687,7 @@ export function TimelinePanel() {
           aria-label="Effect to add"
           onMouseDown={(e) => e.stopPropagation()}
         >
-          <div className="px-3 py-1 text-ui-xs text-text-muted uppercase tracking-wider">
+          <div className="px-3 py-1 text-ui-xs text-text-muted">
             Add at {addMenuPos.time.toFixed(2)}s
           </div>
           {ALL_EVENT_TYPES.map((type, i) => (
@@ -734,7 +734,7 @@ export function TimelinePanel() {
             <div className="grid grid-cols-1 desktop:grid-cols-2 gap-3">
               {/* Duration */}
               <div>
-                <div className="text-ui-xs text-text-muted uppercase tracking-wider mb-1 flex items-center gap-1">
+                <div className="text-ui-xs text-text-muted mb-1 flex items-center gap-1">
                   <label htmlFor={`event-duration-${evt.id}`}>Duration</label>
                   <HelpTooltip about="Duration" text="How long lockup, lightning, drag and melt are held. The other events run by themselves, for as long as the design says." position="bottom" />
                 </div>
@@ -1101,7 +1101,7 @@ function CueListView({
   };
 
   const HEAD_CELL =
-    'px-2 py-1 text-left text-ui-xs text-text-muted uppercase tracking-wider font-semibold cursor-pointer hover:text-text-secondary select-none whitespace-nowrap';
+    'px-2 py-1 text-left text-ui-xs text-text-muted font-semibold cursor-pointer hover:text-text-secondary select-none whitespace-nowrap';
   const BODY_CELL = 'px-2 py-1 text-ui-sm text-text-primary';
   const NUMERIC_CELL = `${BODY_CELL} font-mono tabular-nums whitespace-nowrap`;
 

@@ -24,7 +24,7 @@ import { StepBuilder } from './ignition-retraction/StepBuilder';
 // static SVG thumbnails (lib/ignitionThumbnails.tsx + retractionThumbnails.tsx).
 //
 // PR 5a (2026-04-24): the 19-ignition + 13-retraction tables moved to
-// `lib/transitionCatalogs.ts` so the Inspector's QuickIgnition /
+// `lib/transitionCatalogs.ts` so the QuickIgnition /
 // QuickRetraction pickers and this deep-tuning panel share one source.
 
 export function IgnitionRetractionPanel() {
@@ -71,7 +71,7 @@ export function IgnitionRetractionPanel() {
       <PlayButtons />
       {/* Ignition */}
       <div>
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+        <h3 className="text-ui-sm text-accent font-semibold mb-2 flex items-center gap-1">
           Ignition Style
           <HelpTooltip
             about="Ignition Style"
@@ -107,7 +107,7 @@ export function IgnitionRetractionPanel() {
 
       {/* Retraction */}
       <div>
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+        <h3 className="text-ui-sm text-accent font-semibold mb-2 flex items-center gap-1">
           Retraction Style
           <HelpTooltip about="Retraction Style" text="How the blade retracts when deactivated." proffie="InOutTrL<TrWipe<500>>" />
         </h3>

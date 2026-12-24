@@ -100,7 +100,7 @@ export function PresetDetail({
               aria-label={preset.name}
             />
           </h3>
-          <span className={`text-ui-sm font-bold uppercase tracking-wider inline-flex items-center gap-1 ${getEraCssClass(preset.era)}`}>
+          <span className={`text-ui-sm font-bold inline-flex items-center gap-1 ${getEraCssClass(preset.era)}`}>
             <span aria-hidden="true" style={{ fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace" }}>
               {eraGlyph(preset.era)}
             </span>
@@ -113,7 +113,7 @@ export function PresetDetail({
             <span aria-hidden="true" style={{ fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace" }}>
               {factionGlyph(preset.affiliation)}
             </span>
-            {preset.affiliation.toUpperCase()}
+            {preset.affiliation[0].toUpperCase() + preset.affiliation.slice(1)}
           </span>
           {preset.screenAccurate && (
             <span
@@ -200,7 +200,7 @@ export function PresetDetail({
       {preset.tier === 'detailed' && (
         <div className="mt-2 pt-2 border-t border-border-subtle">
           <span className="text-ui-xs font-medium text-text-secondary">Extended Parameters</span>
-          <div className="grid grid-cols-2 tablet:grid-cols-3 gap-x-3 gap-y-1 mt-1 text-ui-xs text-text-muted">
+          <div className="grid grid-cols-2 tablet:grid-cols-3 desktop:grid-cols-3 gap-x-3 gap-y-1 mt-1 text-ui-xs text-text-muted">
             {typeof preset.config.shimmer === 'number' && preset.config.shimmer > 0 && (
               <div><span className="text-text-secondary">Shimmer:</span> {preset.config.shimmer}</div>
             )}

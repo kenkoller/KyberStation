@@ -300,7 +300,7 @@ export function SheetContent({
               fontSize: 14,
               fontWeight: 600,
               letterSpacing: '0.08em',
-              textTransform: 'uppercase',
+              textTransform: '',
               color: 'rgb(var(--text-primary))',
             }}
           >

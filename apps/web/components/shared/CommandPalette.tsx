@@ -345,7 +345,7 @@ function CommandRows({
               fontSize: 12.5,
               color: 'rgb(var(--text-muted))',
               letterSpacing: '0.14em',
-              textTransform: 'uppercase',
+              textTransform: '',
             }}
           >
             {g.group}

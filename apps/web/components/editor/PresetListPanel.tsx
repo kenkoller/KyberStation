@@ -232,7 +232,7 @@ export function PresetListPanel() {
     <div className="bg-bg-surface rounded-panel border border-border-subtle p-3">
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
-        <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold">
+        <h4 className="text-ui-sm text-accent font-semibold">
           Saber Preset List
           {entries.length > 0 && (
             <span className="ml-1 text-text-muted">({entries.length})</span>

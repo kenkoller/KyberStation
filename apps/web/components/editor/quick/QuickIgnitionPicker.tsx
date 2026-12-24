@@ -1,22 +1,12 @@
 'use client';
 
-// ─── QuickIgnitionPicker — compact row wrapper for the Inspector ──────────
-//
-// Thin wrapper around QuickTransitionPicker. Consumes the canonical
-// ignition catalog from `lib/transitionCatalogs.ts` — shared with
-// IgnitionRetractionPanel.tsx so the Inspector's quick picker and the
-// deep-tuning panel can never disagree about which ignitions exist.
-//
-// Store wiring: reads config.ignition + config.ignitionMs, writes via
-// setIgnition + updateConfig. The MGP item list is memoised per render;
-// the catalog itself lives at module scope in the shared lib.
+// The ignition on the phone's Quick tab: its picture, its name and its time.
 
-import { useMemo } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
-import { getIgnitionThumbnail } from '@/lib/ignitionThumbnails';
 import { IGNITION_STYLES } from '@/lib/transitionCatalogs';
 import { showTransition } from '@/lib/showTransition';
 import { QuickTransitionPicker } from './QuickTransitionPicker';
+import { IGNITION_ITEMS } from './transitionItems';
 
 // Back-compat alias: test files imported `QUICK_IGNITION_STYLES` as a named
 // export before the catalog was extracted. Re-export the canonical list
@@ -28,30 +18,12 @@ export function QuickIgnitionPicker() {
   const setIgnition = useBladeStore((s) => s.setIgnition);
   const updateConfig = useBladeStore((s) => s.updateConfig);
 
-  const items = useMemo(
-    () =>
-      IGNITION_STYLES.map((style) => {
-        const entry = getIgnitionThumbnail(style.id);
-        return {
-          id: style.id,
-          label: style.label,
-          thumbnail: entry.thumbnail,
-          // T1.2 (2026-04-29): pass through optional crisper 24×24
-          // variant when the registry author shipped one. The trigger
-          // box renders this directly; absent → fallback scale-down.
-          compactThumbnail: entry.compactThumbnail,
-          description: style.onSaber ? `${style.desc}. On the saber: ${style.onSaber}` : style.desc,
-        };
-      }),
-    [],
-  );
-
   const ms = (config.ignitionMs as number | undefined) ?? 300;
 
   return (
     <QuickTransitionPicker
-      label="IGNITION"
-      items={items}
+      label="Ignition"
+      items={IGNITION_ITEMS}
       activeId={config.ignition}
       onSelect={setIgnition}
       ms={ms}

@@ -11,7 +11,7 @@
 //     min={140} max={320} defaultValue={200}
 //     onChange={setAnalysisRailWidth}
 //     invert={false}              // true when the dragged region is to
-//                                 // the right of the handle (Inspector)
+//                                 // the right of the handle (a rail)
 //   />
 //
 // The handle is 4px wide in the drag axis with a 6px hit-slop. Visible
@@ -43,8 +43,8 @@ export interface ResizeHandleProps {
   /**
    * When true, positive pointer motion *shrinks* the value. Use this
    * for regions that live on the trailing side of the handle — e.g.
-   * the Inspector on the right: dragging right grows the blade area,
-   * which is the same as shrinking the Inspector.
+   * a rail on the right: dragging right grows the blade area,
+   * which is the same as shrinking the rail.
    */
   invert?: boolean;
   /** Optional label for screen readers + title tooltip. */

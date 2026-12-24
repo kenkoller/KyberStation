@@ -9,10 +9,10 @@ import { useUIStore } from '@/stores/uiStore';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { canBoardModulate } from '@/lib/boardProfiles';
 import { BUILT_IN_MODULATORS, type SerializedBinding } from '@kyberstation/engine';
-import { ExpressionEditor } from './routing/ExpressionEditor';
+import { ExpressionEditor } from '../routing/ExpressionEditor';
 import { toast } from '@/lib/toastManager';
 import { sourceName, whyNoRoute } from '@/lib/routing';
-import { DIRECTION, PARAM_GROUPS, QUICK_ACCESS, type ColorParam, type Param, type ParamGroup, type SelectParam, type SliderParam } from '@/lib/quickSliders';
+import type { ColorParam, Param, SelectParam, SliderParam } from '@/lib/quickSliders';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { SLIDER_HELP, whatItNeeds } from '@/lib/sliderHelp';
 import type { BladeConfig as ExportConfig } from '@kyberstation/codegen';
@@ -68,7 +68,7 @@ function ParamLabel({ param, htmlFor, title, onClick, tint }: {
 }
 
 /** Under a list of sliders: what a gray name means, while there is one. */
-function GrayNote({ params }: { params: readonly Param[] }) {
+export function GrayNote({ params }: { params: readonly Param[] }) {
   const config = useBladeStore((s) => s.config);
   const gray = params.filter((p) => whatItNeeds(config as unknown as ExportConfig, p.key) !== null);
   if (gray.length === 0) return null;
@@ -80,7 +80,7 @@ function GrayNote({ params }: { params: readonly Param[] }) {
 }
 
 function SliderControl({ param, value, onChange }: { param: SliderParam; value: number; onChange: (v: number) => void }) {
-  // Some sliders are in Quick Controls and in a group, so the id can't come from the key.
+  // Some sliders are on the screen twice, so the id can't come from the key.
   const inputId = useId();
   // Scale: shimmer is 0-1 in config but 0-100 in UI
   const isShimmer = param.key === 'shimmer';
@@ -352,241 +352,12 @@ function SelectControl({ param, value, onChange }: { param: SelectParam; value: 
   );
 }
 
-// ─── Accordion Group ───
-
-function ParamGroupAccordion({ group, isOpen, onToggle }: { group: ParamGroup; isOpen: boolean; onToggle: () => void }) {
-  const config = useBladeStore((s) => s.config);
+/** One setting: a slider, a color or a list, as its entry in quickSliders.ts says. */
+export function ParamControl({ param }: { param: Param }) {
+  const value = useBladeStore((s) => (s.config as Record<string, unknown>)[param.key]);
   const updateConfig = useBladeStore((s) => s.updateConfig);
-
-  // Count how many params in this group are non-default
-  const activeCount = useMemo(() => {
-    let count = 0;
-    for (const p of group.params) {
-      const val = config[p.key as keyof typeof config];
-      if (p.type === 'slider' && val !== undefined && val !== (p as SliderParam).default) count++;
-      if (p.type === 'select' && val !== undefined && val !== (p as SelectParam).default) count++;
-      if (p.type === 'color' && val !== undefined) count++;
-    }
-    return count;
-  }, [config, group.params]);
-
-  return (
-    <div className="border border-border-subtle rounded-lg overflow-hidden">
-      <button
-        onClick={(e) => {
-          onToggle();
-          if (!isOpen) showIt(e.currentTarget);
-        }}
-        className="w-full flex items-center gap-2 px-3 py-2.5 bg-bg-surface hover:bg-bg-card transition-colors text-left"
-        aria-expanded={isOpen}
-        aria-controls={`param-group-${group.id}`}
-        title={group.description}
-      >
-        <span className="text-ui-sm text-text-muted font-mono w-6" aria-hidden="true">{group.icon}</span>
-        <span className="text-ui-xs font-medium text-text-primary flex-1">{group.label}</span>
-        {activeCount > 0 && (
-          <span className="text-ui-xs bg-accent-dim text-accent px-1.5 py-0.5 rounded-full border border-accent-border" aria-label={`${activeCount} changed`} title={`${activeCount} changed`}>
-            {activeCount}
-          </span>
-        )}
-        <span className={`text-text-muted text-ui-xs transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true">
-          ▾
-        </span>
-      </button>
-
-      {isOpen && (
-        <div id={`param-group-${group.id}`} className="px-3 py-3 space-y-2.5 bg-bg-deep/50 border-t border-border-subtle">
-          <p className="text-ui-xs text-text-muted mb-2">{group.description}</p>
-          <GrayNote params={group.params} />
-          {group.params.map((param) => {
-            const val = config[param.key as keyof typeof config];
-            if (param.type === 'slider') {
-              return (
-                <SliderControl
-                  key={param.key}
-                  param={param}
-                  value={(val as number) ?? param.default}
-                  onChange={(v) => updateConfig({ [param.key]: v })}
-                />
-              );
-            }
-            if (param.type === 'color') {
-              return (
-                <ColorControl
-                  key={param.key}
-                  param={param}
-                  value={val as { r: number; g: number; b: number } | undefined}
-                  onChange={(v) => updateConfig({ [param.key]: v })}
-                />
-              );
-            }
-            if (param.type === 'select') {
-              return (
-                <SelectControl
-                  key={param.key}
-                  param={param}
-                  value={(val as string) ?? param.default}
-                  onChange={(v) => updateConfig({ [param.key]: v })}
-                />
-              );
-            }
-            return null;
-          })}
-
-          {/* Reset group button */}
-          <button
-            onClick={() => {
-              const reset: Record<string, unknown> = {};
-              for (const p of group.params) {
-                if (p.type === 'slider') reset[p.key] = (p as SliderParam).default;
-                else if (p.type === 'select') reset[p.key] = (p as SelectParam).default;
-                else if (p.type === 'color') reset[p.key] = undefined;
-              }
-              updateConfig(reset);
-            }}
-            className="text-ui-sm text-text-muted hover:text-red-400 transition-colors mt-1 touch-target"
-          >
-            Reset group
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** The panel is small, so what just opened would be out of sight. */
-const showIt = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'start' });
-
-// ─── Main Component ───
-
-export function ParameterBank() {
-  const config = useBladeStore((s) => s.config);
-  const updateConfig = useBladeStore((s) => s.updateConfig);
-  const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
-  const [showAdvanced, setShowAdvanced] = useState(false);
-
-  const toggleGroup = useCallback((id: string) => {
-    setOpenGroups((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, []);
-
-  // Expand all / collapse all
-  const expandAll = useCallback(() => {
-    setOpenGroups(new Set(PARAM_GROUPS.map((g) => g.id)));
-  }, []);
-
-  const collapseAll = useCallback(() => {
-    setOpenGroups(new Set());
-  }, []);
-
-  return (
-    <div className="space-y-3">
-      {/* Quick-Access Slider Bank — density refactor (2026-04-29):
-          dropped the framing card border + "QUICK PARAMETERS" heading
-          so the rows flow inline with the COLOR · BASE / IGNITION /
-          RETRACTION sections above. The "Show/Hide Advanced" toggle
-          stays as the one piece of chrome the section needs.
-
-          Sliders + Direction select still own their own gap-via-space-y
-          rhythm so they read as a coherent group. */}
-      <div className="space-y-2">
-        {QUICK_ACCESS.map((param) => {
-          const val = config[param.key as keyof typeof config];
-          return (
-            <SliderControl
-              key={param.key}
-              param={param}
-              value={(val as number) ?? param.default}
-              onChange={(v) => updateConfig({ [param.key]: v })}
-            />
-          );
-        })}
-        {/* Only shapes Brightness Wave, so it comes with it. */}
-        {whatItNeeds(config as unknown as ExportConfig, DIRECTION.key) === null && (
-          <SelectControl
-            param={DIRECTION}
-            value={(config.spatialDirection as string) ?? DIRECTION.default}
-            onChange={(v) => updateConfig({ spatialDirection: v as typeof config.spatialDirection })}
-          />
-        )}
-        <GrayNote params={QUICK_ACCESS} />
-      </div>
-
-      {/* Show/Hide Advanced toggle — kept on its own line, no heading. */}
-      <div className="flex items-center justify-end">
-        <button
-          onClick={() => setShowAdvanced(!showAdvanced)}
-          className={`text-ui-sm font-medium transition-colors touch-target ${
-            showAdvanced ? 'text-accent' : 'text-text-muted hover:text-text-secondary'
-          }`}
-          aria-expanded={showAdvanced}
-          aria-controls="advanced-params-section"
-          data-help="more-sliders"
-        >
-          {showAdvanced ? 'Fewer sliders' : 'More sliders'}
-        </button>
-      </div>
-
-      {/* Advanced Parameter Groups (accordion) */}
-      {showAdvanced && (
-        <div id="advanced-params-section" className="scroll-mt-2" ref={showIt}>
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold">
-              More sliders
-            </h3>
-            <div className="flex gap-2">
-              <button
-                onClick={expandAll}
-                data-help="expand-all"
-                className="text-ui-xs text-text-muted hover:text-text-secondary transition-colors touch-target"
-              >
-                Expand all
-              </button>
-              <button
-                onClick={collapseAll}
-                data-help="collapse-all"
-                className="text-ui-xs text-text-muted hover:text-text-secondary transition-colors touch-target"
-              >
-                Collapse all
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            {PARAM_GROUPS.map((group) => (
-              <ParamGroupAccordion
-                key={group.id}
-                group={group}
-                isOpen={openGroups.has(group.id)}
-                onToggle={() => toggleGroup(group.id)}
-              />
-            ))}
-          </div>
-
-          {/* Reset ALL advanced params */}
-          <button
-            onClick={() => {
-              const reset: Record<string, unknown> = {};
-              for (const group of PARAM_GROUPS) {
-                for (const p of group.params) {
-                  if (p.type === 'slider') reset[p.key] = (p as SliderParam).default;
-                  else if (p.type === 'select') reset[p.key] = (p as SelectParam).default;
-                  else if (p.type === 'color') reset[p.key] = undefined;
-                }
-              }
-              updateConfig(reset);
-            }}
-            data-help="reset-sliders"
-            className="mt-3 text-ui-sm text-text-muted hover:text-red-400 transition-colors touch-target"
-          >
-            Reset all of these
-          </button>
-        </div>
-      )}
-    </div>
-  );
+  const onChange = (next: unknown) => updateConfig({ [param.key]: next });
+  if (param.type === 'slider') return <SliderControl param={param} value={(value as number) ?? param.default} onChange={onChange} />;
+  if (param.type === 'color') return <ColorControl param={param} value={value as { r: number; g: number; b: number } | undefined} onChange={onChange} />;
+  return <SelectControl param={param} value={(value as string) ?? param.default} onChange={onChange} />;
 }

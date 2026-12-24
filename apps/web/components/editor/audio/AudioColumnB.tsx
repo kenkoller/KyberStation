@@ -118,7 +118,7 @@ export function AudioColumnB(): JSX.Element {
       {/* Sticky header — loaded font name + clear + pairing badge. */}
       <header className="px-4 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
         <div className="flex items-baseline gap-3">
-          <h3 className="font-mono uppercase text-ui-sm tracking-[0.10em] text-text-primary">
+          <h3 className="text-ui-sm text-text-primary">
             {fontName ? fontName : 'No font loaded'}
           </h3>
           {fontName && manifest && (
@@ -131,7 +131,7 @@ export function AudioColumnB(): JSX.Element {
           )}
           {fontName && pairing.tag !== 'neutral' && (
             <span
-              className="ml-auto text-ui-xs uppercase tracking-wider font-mono px-1.5 py-0.5 rounded shrink-0"
+              className="ml-auto text-ui-xs px-1.5 py-0.5 rounded shrink-0"
               style={{
                 color: pairing.color,
                 background: pairing.color
@@ -207,7 +207,7 @@ export function AudioColumnB(): JSX.Element {
                 }}
               >
                 <h4
-                  className="text-ui-sm uppercase tracking-widest font-semibold mb-1"
+                  className="text-ui-sm font-semibold mb-1"
                   style={{ color: 'rgb(var(--status-warn))' }}
                 >
                   Warnings
@@ -251,7 +251,7 @@ export function AudioColumnB(): JSX.Element {
           <div className="space-y-4">
             {/* EQ section. */}
             <div>
-              <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+              <h4 className="text-ui-sm text-accent font-semibold mb-2 flex items-center gap-1">
                 Equalizer
                 <HelpTooltip about="Equalizer" text="Bass, middle and treble of what you hear here. The saber plays the sound files as they are, so this changes nothing on it." />
               </h4>
@@ -288,7 +288,7 @@ export function AudioColumnB(): JSX.Element {
 
             {/* Effects section. */}
             <div>
-              <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+              <h4 className="text-ui-sm text-accent font-semibold mb-2 flex items-center gap-1">
                 Effects
                 <HelpTooltip about="Effects" text="Try the font with distortion, echo or reverb. For listening here only: the saber plays the sound files as they are." />
               </h4>
@@ -326,7 +326,7 @@ export function AudioColumnB(): JSX.Element {
 
             {/* Master section. */}
             <div>
-              <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+              <h4 className="text-ui-sm text-accent font-semibold mb-2 flex items-center gap-1">
                 Master
                 <HelpTooltip
                   about="Master"
@@ -372,7 +372,7 @@ export function AudioColumnB(): JSX.Element {
         {/* ── Effect chain presets ───────────────────────────────── */}
         {activeSubTab === 'presets' && (
           <div className="space-y-3">
-            <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+            <h4 className="text-ui-sm text-accent font-semibold mb-2 flex items-center gap-1">
               Effect sets
               <HelpTooltip about="Effect sets" text="Settings for the equalizer and the effects together. One click sets all of them, and you can adjust each one after. For listening here only." />
             </h4>
@@ -401,7 +401,7 @@ export function AudioColumnB(): JSX.Element {
 
             {/* Active effects summary. */}
             <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle">
-              <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2">
+              <h4 className="text-ui-sm text-accent font-semibold mb-2">
                 What is changed now
               </h4>
               <div className="flex flex-wrap gap-1.5">

@@ -43,7 +43,7 @@ function SectionToggle({
     <button
       type="button"
       onClick={onToggle}
-      className="w-full flex items-center justify-between px-0 py-1.5 text-ui-sm font-semibold text-text-primary uppercase tracking-wider hover:text-accent transition-colors group"
+      className="w-full flex items-center justify-between px-0 py-1.5 text-ui-sm font-semibold text-text-primary hover:text-accent transition-colors group"
       aria-expanded={open}
       data-help="settings-fold"
     >
@@ -749,7 +749,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   onClick={() => setActiveTab(tab.id)}
                   onKeyDown={(e) => handleTabKeyDown(e, tab.id)}
                   className={[
-                    'px-4 py-2 rounded-lg font-mono uppercase text-ui-xs tracking-[0.12em] border transition-colors',
+                    'px-4 py-2 rounded-lg text-ui-xs border transition-colors',
                     active
                       ? 'text-accent bg-accent-dim/30 border-accent-border/60'
                       : 'text-text-muted hover:text-text-secondary border-border-subtle/60 hover:border-border-light',

@@ -246,7 +246,7 @@ export function EffectPanel(effects: EffectHandlers) {
               />
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="dual-ignition-up" className="text-ui-xs text-text-muted uppercase mb-1 block">Ignition Up</label>
+                  <label htmlFor="dual-ignition-up" className="text-ui-xs text-text-muted mb-1 block">Ignition Up</label>
                   <select
                     id="dual-ignition-up"
                     value={config.ignitionUp ?? config.ignition}
@@ -259,7 +259,7 @@ export function EffectPanel(effects: EffectHandlers) {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="dual-ignition-down" className="text-ui-xs text-text-muted uppercase mb-1 block">Ignition Down</label>
+                  <label htmlFor="dual-ignition-down" className="text-ui-xs text-text-muted mb-1 block">Ignition Down</label>
                   <select
                     id="dual-ignition-down"
                     value={config.ignitionDown ?? config.ignition}
@@ -272,7 +272,7 @@ export function EffectPanel(effects: EffectHandlers) {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="dual-retraction-up" className="text-ui-xs text-text-muted uppercase mb-1 block">Retraction Up</label>
+                  <label htmlFor="dual-retraction-up" className="text-ui-xs text-text-muted mb-1 block">Retraction Up</label>
                   <select
                     id="dual-retraction-up"
                     value={config.retractionUp ?? config.retraction}
@@ -285,7 +285,7 @@ export function EffectPanel(effects: EffectHandlers) {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="dual-retraction-down" className="text-ui-xs text-text-muted uppercase mb-1 block">Retraction Down</label>
+                  <label htmlFor="dual-retraction-down" className="text-ui-xs text-text-muted mb-1 block">Retraction Down</label>
                   <select
                     id="dual-retraction-down"
                     value={config.retractionDown ?? config.retraction}
@@ -334,7 +334,7 @@ export function EffectPanel(effects: EffectHandlers) {
 
       {/* Keyboard shortcuts */}
       <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-        <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5">
+        <h4 className="text-ui-sm text-accent font-semibold mb-1.5">
           Keyboard Shortcuts
         </h4>
         <div className="grid grid-cols-2 gap-1 text-ui-sm">

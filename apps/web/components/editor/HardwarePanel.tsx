@@ -30,6 +30,8 @@ const STRIPS = [
   [1, '1 strip'], [2, '2 strips (most blades)'], [3, '3 strips'], [4, '4 strips'], [5, '5 strips'],
 ] as const;
 
+const column = 'flex min-w-0 flex-col gap-3';
+
 /** Which number of LEDs reaches the saber, when it isn't the one in the preview. */
 function ExportedLeds() {
   const saber = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
@@ -91,34 +93,40 @@ export function HardwarePanel(): JSX.Element {
   const strips = saber?.blade?.strips ?? getStripCount(stripType);
 
   return (
-    <div className="space-y-6" data-testid="hardware-panel">
+    <div className="space-y-3" data-testid="hardware-panel">
       <FitsYourSaber />
 
-      <Part title="Board" testId="hw-section-config" help="The board inside your saber. It decides which files you can make for it.">
-        <BoardPicker selectedBoardId={boardId} onSelect={pickBoard} variant="inline" />
-        <BoardClashNote className="mt-2" />
-      </Part>
+      <div className="grid items-start gap-3 [@media(min-width:1000px)]:grid-cols-2 [@media(min-width:1360px)]:grid-cols-3">
+        <div className={column}>
+          <Part title="Board" testId="hw-section-config" help="The board inside your saber. It decides which files you can make for it.">
+            <BoardPicker selectedBoardId={boardId} onSelect={pickBoard} variant="inline" />
+            <BoardClashNote className="mt-2" />
+          </Part>
+          <LayoutPart />
+          <CrystalPart />
+          <LookPart />
+        </div>
 
-      <LayoutPart />
+        <div className={column}>
+          <Part title="Blade" testId="hw-blade" help="The blade you own. Its LEDs go into config.h; the rest is for the preview and the power estimate.">
+            <BladePicker blade={saber?.blade} leds={ledCount} onPick={pickBlade} />
+            <PickOne label="LED strips side by side" value={strips} note={saber?.blade?.model && !saber.blade.strips ? 'The shop doesn’t say, so check it. Most blades have 2.' : undefined} onPick={(n) => pickBlade({ blade: { ...saber?.blade, strips: Number(n) } })}
+              help="Strips side by side in the tube all show the same, so your saber needs no setting for it. It changes the glow in the preview and the power estimate.">
+              {STRIPS.map(([n, label]) => <option key={n} value={n}>{label}</option>)}
+            </PickOne>
+            <ExportedLeds />
+            <LitPart />
+          </Part>
+        </div>
 
-      <Part title="Blade" testId="hw-blade" help="The blade you own. Its LEDs go into config.h; the rest is for the preview and the power estimate.">
-        <BladePicker blade={saber?.blade} leds={ledCount} onPick={pickBlade} />
-        <PickOne label="LED strips side by side" value={strips} note={saber?.blade?.model && !saber.blade.strips ? 'The shop doesn’t say, so check it. Most blades have 2.' : undefined} onPick={(n) => pickBlade({ blade: { ...saber?.blade, strips: Number(n) } })}
-          help="Strips side by side in the tube all show the same, so your saber needs no setting for it. It changes the glow in the preview and the power estimate.">
-          {STRIPS.map(([n, label]) => <option key={n} value={n}>{label}</option>)}
-        </PickOne>
-        <ExportedLeds />
-        <LitPart />
-      </Part>
-
-      <CrystalPart />
-
-      <Part title="Battery" testId="hw-battery-section" help="What powers your saber. It is saved with your saber and used by every estimate in the app. Nothing about it is exported.">
-        <BatteryPicker battery={saber ? saber.battery : oldBattery()} onPick={(battery) => changeSaber({ battery })} />
-      </Part>
-
-      <PowerPart />
-      <LookPart />
+        {/* On a middling screen these two go side by side below the others. */}
+        <div className="grid min-w-0 items-start gap-3 [@media(min-width:1000px)_and_(max-width:1359.98px)]:col-span-2 [@media(min-width:1000px)_and_(max-width:1359.98px)]:grid-cols-2">
+          <Part title="Battery" testId="hw-battery-section" help="What powers your saber. It is saved with your saber and used by every estimate in the app. Nothing about it is exported.">
+            <BatteryPicker battery={saber ? saber.battery : oldBattery()} onPick={(battery) => changeSaber({ battery })} />
+          </Part>
+          <PowerPart />
+        </div>
+      </div>
     </div>
   );
 }

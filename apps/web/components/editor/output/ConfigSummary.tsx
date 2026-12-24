@@ -48,7 +48,7 @@ export function ConfigSummary(): JSX.Element {
       className="bg-bg-surface rounded-panel border border-border-subtle p-3"
       data-testid="output-config-summary"
     >
-      <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2">
+      <h4 className="text-ui-sm text-accent font-semibold mb-2">
         Your design in short
       </h4>
       <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-ui-sm">

@@ -415,14 +415,14 @@ export function CodeOutput() {
       <div className="mb-3 px-3 py-3 bg-black/40 rounded-panel border border-border-subtle">
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
           <div className="min-w-0 flex-1">
-            <div className="text-ui-xs uppercase tracking-widest text-text-muted font-mono">
+            <div className="text-ui-xs text-text-muted">
               Generated
             </div>
             {/* filenameReveal() — re-mounts on identifier change to replay CSS stagger. */}
             <FilenameReveal
               key={styleIdentifier}
               text={styleIdentifier}
-              className="block font-mono font-bold uppercase truncate leading-none tracking-tight text-accent"
+              className="block font-bold truncate leading-none tracking-tight text-accent"
               style={{ fontSize: 'clamp(20px, 3.2vw, 34px)', marginTop: '4px' }}
               title={styleIdentifier}
             />
@@ -460,7 +460,7 @@ export function CodeOutput() {
       <ImportStatusBanner />
 
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
+        <h3 className="text-ui-sm text-accent font-semibold flex items-center gap-1">
           {isMultiPreset ? `Full file (${presetListEntries.length} presets)` : `Generated ${isProffie ? 'ProffieOS' : profileBoard} Code`}
           <HelpTooltip about="the code" text="ProffieOS code made from your design. With presets on your saber's list, this is a complete config.h. Without, it is one style to paste into the presets[] part of your own config.h." proffie="StylePtr<Layers<...>>" />
         </h3>
@@ -595,14 +595,14 @@ export function CodeOutput() {
       </div>
 
       <div className="mt-4 pt-4 border-t border-border-subtle">
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">Share this blade</h3>
+        <h3 className="text-ui-sm text-accent font-semibold mb-3">Share this blade</h3>
         <ShareBlade />
       </div>
 
       {/* C++ Style Import */}
       <div className="mt-4 pt-4 border-t border-border-subtle">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
+          <h3 className="text-ui-sm text-accent font-semibold flex items-center gap-1">
             Import ProffieOS code
             <HelpTooltip about="Import ProffieOS code" text="Paste a ProffieOS style you already have, from your own config.h or from a library. KyberStation reads its colors, style and ignition, and says how much of it it understood. Code it cannot read still plays, just as written." proffie="StylePtr<...>" />
           </h3>

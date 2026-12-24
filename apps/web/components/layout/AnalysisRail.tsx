@@ -156,7 +156,7 @@ export function AnalysisRail({
             className="flex flex-col gap-1 p-2 text-ui-xs text-text-muted font-mono"
             aria-live="polite"
           >
-            <span className="uppercase tracking-[0.12em] text-text-muted">
+            <span className="text-text-muted">
               Analysis
             </span>
             <span className="leading-snug text-text-muted">
@@ -231,7 +231,7 @@ function AnalysisRailRow({
           />
           {!icon && (
             <span
-              className="text-ui-xs font-mono uppercase tracking-[0.08em] text-text-secondary truncate"
+              className="text-ui-xs text-text-secondary truncate"
             >
               {labelText}
             </span>

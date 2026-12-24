@@ -42,7 +42,7 @@ const PROVENANCE_COLOR: Record<HardwareProfile['source'], string> = {
 function ProvenanceBadge({ source }: { source: HardwareProfile['source'] }) {
   return (
     <span
-      className="text-ui-xs font-mono uppercase tracking-[0.12em]"
+      className="text-ui-xs"
       style={{
         color: PROVENANCE_COLOR[source],
         border: `1px solid ${PROVENANCE_COLOR[source]}`,
@@ -59,7 +59,7 @@ function DeliveryBadge({ label, warn }: { label: string; warn: boolean }) {
   const color = warn ? 'rgb(var(--status-warn))' : 'rgb(var(--accent))';
   return (
     <span
-      className="text-ui-xs font-mono uppercase tracking-[0.12em]"
+      className="text-ui-xs"
       style={{ color, border: `1px solid ${color}`, padding: '2px 6px', borderRadius: '2px' }}
     >
       {label}
@@ -107,7 +107,7 @@ function ProfileCard({
             letterSpacing: '0.08em',
           }}
         >
-          {profile.vendor.toUpperCase()} · {profile.model}
+          {profile.vendor} · {profile.model}
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           <DeliveryBadge label={delivery.badge} warn={delivery.flashKnownToFail} />

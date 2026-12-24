@@ -54,14 +54,19 @@ function useUnsavedChanges(): boolean {
   }, [changed, config, saved]);
 }
 
-/** What the design is called, whether it fits the saber, and anything that needs attention. */
-export function DesignStatus() {
+/** What the open design is called. */
+export function DesignTitle() {
   const name = useBladeStore((s) => s.config.name);
+  return <span className="min-w-0 max-w-[280px] truncate text-ui-sm text-text-primary" title={name || undefined}>{name || 'My blade'}</span>;
+}
+
+/** What the design is called, whether it fits the saber, and anything that needs attention. */
+export function DesignStatus({ named = true }: { named?: boolean }) {
   const unsaved = useUnsavedChanges();
   const { draw, limit, limitedBy } = usePower();
   return (
     <>
-      <span className="min-w-0 truncate text-ui-sm text-text-primary">{name || 'My blade'}</span>
+      {named && <DesignTitle />}
       <FitsYourSaber short />
       {unsaved && (
         <StatusNote title="This browser remembers the open design. Press Save to keep it under My blades.">

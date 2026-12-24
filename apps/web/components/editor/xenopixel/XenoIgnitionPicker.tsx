@@ -15,7 +15,7 @@ export function XenoIgnitionPicker({ selectedIgnition, onSelectIgnition }: XenoI
     <div className="space-y-4">
       {/* Blade Modes (IDs 0-4) */}
       <div>
-        <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-text-muted">
+        <h4 className="mb-2 text-xs font-medium text-text-muted">
           Blade Modes
         </h4>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -33,7 +33,7 @@ export function XenoIgnitionPicker({ selectedIgnition, onSelectIgnition }: XenoI
 
       {/* Special Preon Ignitions (IDs 5-11) */}
       <div>
-        <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-text-muted">
+        <h4 className="mb-2 text-xs font-medium text-text-muted">
           Special Preon Ignitions
         </h4>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

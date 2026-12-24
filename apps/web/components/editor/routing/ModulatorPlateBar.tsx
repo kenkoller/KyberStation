@@ -20,7 +20,7 @@
 //     1. User drags a plate (HTML5 drag-and-drop)
 //     2. dragstart writes the modulator id under the
 //        MODULATOR_DRAG_MIME_TYPE key on the dataTransfer
-//     3. ParameterBank slider rows accept the drop and create the
+//     3. Slider rows (`ParamControl`) accept the drop and create the
 //        binding via useClickToRoute().dragBind(...)
 //     4. The armed-plate state is NOT touched during drag — the two
 //        flows are deliberately independent. Browsers separate
@@ -181,7 +181,7 @@ function ModulatorPlate({ descriptor, armed, onClick }: ModulatorPlateProps) {
   const setHoveredModulator = useUIStore((s) => s.setHoveredModulator);
 
   // Reciprocal hover (Wave 2): when the user hovers a parameter row in
-  // ParameterBank, every plate that drives that param subtly accents
+  // `ParamControl`, every plate that drives that param subtly accents
   // itself. Symmetric with the existing plate→params direction.
   const hoveredParameterPath = useUIStore((s) => s.hoveredParameterPath);
   const bindings = useBladeStore((s) => s.config.modulation?.bindings ?? EMPTY_BINDINGS);
@@ -211,7 +211,7 @@ function ModulatorPlate({ descriptor, armed, onClick }: ModulatorPlateProps) {
       onBlur={() => setHoveredModulator(null)}
       // ── Wave 5 drag-to-route ──
       // Plate is a drag source. The drop target (slider rows in
-      // ParameterBank) reads the modulator id under the specific
+      // `ParamControl`) reads the modulator id under the specific
       // MIME type and calls `useClickToRoute().dragBind(...)`.
       // We don't set a custom drag image — the default browser
       // drag image (the plate ghosted under the cursor) is good

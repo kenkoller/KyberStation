@@ -11,7 +11,7 @@
 //   - `DEFAULT_IGNITION_THUMBNAIL` fallback for unregistered ids
 //
 // Optional `compactThumbnail` (2026-04-29 — T1.2 MGP crispness)
-// supplies an author-optimised 24×24 version for the Inspector's
+// supplies an author-optimised 24×24 version for the Quick tab's
 // QuickIgnitionPicker trigger box. When present, the picker renders
 // it directly at the trigger's natural size instead of scaling the
 // 100×60 thumbnail down by 0.24× via CSS `transform: scale()`.

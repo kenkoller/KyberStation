@@ -47,7 +47,7 @@ export function PowerPart() {
           value={stats.colorMA / 1000}
           max={BOARD_AMPS}
           unit="A"
-          label="THIS COLOR"
+          label="This color"
           tiers={{ warn: BOARD_AMPS * HEADROOM_THRESHOLDS.warn, critical: BOARD_AMPS * HEADROOM_THRESHOLDS.critical }}
           glyphPairing
           size={120}

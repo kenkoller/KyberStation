@@ -140,8 +140,7 @@ export default function HowToPage() {
         </ol>
         <p>
           The top of the list covers what is below it. Clashes and other effects always stay on top. To mix a second
-          style through the whole blade, use <strong>Blend &amp; Layer</strong> under <strong>More sliders</strong>, in
-          Quick Controls.
+          style through the whole blade, use <strong>Blend &amp; Layer</strong> on the <strong>Fine tuning</strong> page.
         </p>
       </GuideSection>
 
@@ -149,8 +148,8 @@ export default function HowToPage() {
         <p>There are three ways, from simple to free:</p>
         <ul>
           <li>
-            <strong>A tip in another color.</strong> In Quick Controls, next to the blade, press{' '}
-            <strong>More sliders</strong> and open <strong>Tip &amp; Emitter</strong>. Pick a <strong>Tip Color</strong>,
+            <strong>A tip in another color.</strong> Open <strong>Fine tuning</strong>, under Design, and find{' '}
+            <strong>Tip &amp; Emitter</strong>. Pick a <strong>Tip Color</strong>,
             then set how long and how soft it is.
           </li>
           <li>

@@ -221,7 +221,7 @@ export function CollapsibleSection({
           >
             {'\u25BE'}{/* ▾ */}
           </span>
-          <span className="text-ui-xs text-text-muted uppercase tracking-wider flex-1">
+          <span className="text-ui-xs text-text-muted flex-1">
             {title}
           </span>
         </button>

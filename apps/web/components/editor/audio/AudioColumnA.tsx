@@ -245,7 +245,7 @@ export function AudioColumnA(): JSX.Element {
                   style={{ background: comp.color }}
                   title={comp.label}
                 />
-                <span className="text-ui-xs font-mono uppercase tracking-wider text-text-muted">
+                <span className="text-ui-xs text-text-muted">
                   {formatLabel}
                 </span>
               </div>
@@ -262,7 +262,7 @@ export function AudioColumnA(): JSX.Element {
                   {/* Source badge (LIB / USR) — colorblind-safe via the
                       typographic glyph, not a color-only signal. */}
                   <span
-                    className="shrink-0 text-ui-xs font-mono uppercase tracking-wider px-1 py-0.5 rounded bg-bg-deep border border-border-subtle text-text-muted"
+                    className="shrink-0 text-ui-xs px-1 py-0.5 rounded bg-bg-deep border border-border-subtle text-text-muted"
                     title={sourceTooltip}
                   >
                     {sourceLabel}
@@ -275,7 +275,7 @@ export function AudioColumnA(): JSX.Element {
                   )}
                   {pair.tag !== 'neutral' && (
                     <span
-                      className="text-ui-xs uppercase tracking-wider font-mono"
+                      className="text-ui-xs"
                       style={{ color: pair.color }}
                       title="A guess from the font’s name and your blade’s color and style"
                     >

@@ -320,7 +320,7 @@ export function RadialGauge({
               fontWeight: 500,
               letterSpacing: '0.05em',
               fill: 'rgb(var(--text-muted))',
-              textTransform: 'uppercase',
+              textTransform: '',
             }}
           >
             {label}

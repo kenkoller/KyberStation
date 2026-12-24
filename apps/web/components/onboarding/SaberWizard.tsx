@@ -4,9 +4,8 @@
 //
 // A guided 4-step flow for new users: saber, kind, color, mood.
 // Combines into a fully-formed BladeConfig and loads it into the store.
-// Uses existing presets and theme tokens — zero new visual primitives.
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { useSaberProfileStore, type SaberProfile } from '@/stores/saberProfileStore';
 import { onThisSaber } from '@/lib/onThisSaber';
@@ -22,6 +21,8 @@ import { oldBattery, type SaberBattery } from '@/lib/batteryTypes';
 import { stripTypeOf, type BladeChoice } from '@/lib/bladeCatalogue';
 import { changeSaber } from '@/lib/changeSaber';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
+import { MiniSaber } from '@/components/shared/MiniSaber';
+import { useHilt } from '@/lib/hilts/choices';
 import { ALL_SABERS, describeWay, knownBladeLeds, knownSaber, recommendedWay, setUpSaber, type SaberId } from '@/lib/saberPaths';
 import type { BladeConfig } from '@kyberstation/engine';
 
@@ -235,34 +236,32 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
     onClose();
   }, [reset, onClose]);
 
-  const apply = useCallback(() => {
-    if (!archetype || !color || !vibe) return;
-    const archetypeOpt = ARCHETYPES.find((a) => a.id === archetype);
-    if (!archetypeOpt) return;
-
-    const clashColor = isHotColor(color)
-      ? { r: 255, g: 255, b: 255 }
-      : { r: 255, g: 200, b: 80 };
-
-    // A new blade: only what belongs to the saber itself stays. Layers, reactions,
-    // phases or code of the blade that was open would change this one.
+  // A new blade: only what belongs to the saber itself stays. Layers, reactions,
+  // phases or code of the blade that was open would change this one.
+  const next = useMemo((): BladeConfig => {
+    const base = color ?? DEFAULT_CONFIG.baseColor;
     const leds = blade?.leds ?? knownBladeLeds(saber, activeProfile);
-    const next: BladeConfig = {
+    const { ignition, retraction, ignitionMs, retractionMs, shimmer } = vibe ?? VIBES[0]!;
+    return {
       ...onThisSaber(DEFAULT_CONFIG, currentConfig),
       name: 'Wizard Saber',
       ...(applyHardware && leds && { ledCount: leds }),
       ...(applyHardware && blade?.blade.strips && { stripType: stripTypeOf(blade.blade.strips) }),
-      baseColor: color,
-      clashColor,
+      baseColor: base,
+      clashColor: isHotColor(base) ? { r: 255, g: 255, b: 255 } : { r: 255, g: 200, b: 80 },
       lockupColor: { r: 255, g: 200, b: 80 },
       blastColor: { r: 255, g: 255, b: 255 },
-      style: archetype === 'exotic' && vibe.id === 'classic' ? 'rotoscope' : archetypeOpt.defaultStyle,
-      ignition: vibe.ignition,
-      retraction: vibe.retraction,
-      ignitionMs: vibe.ignitionMs,
-      retractionMs: vibe.retractionMs,
-      shimmer: vibe.shimmer,
+      style: ARCHETYPES.find((a) => a.id === archetype)?.defaultStyle ?? 'stable',
+      ignition,
+      retraction,
+      ignitionMs,
+      retractionMs,
+      shimmer,
     };
+  }, [archetype, color, vibe, blade, saber, applyHardware, activeProfile, currentConfig]);
+
+  const apply = useCallback(() => {
+    if (!archetype || !color || !vibe) return;
     loadPreset(next);
 
     if (applyHardware) {
@@ -273,19 +272,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
       if (battery) changeSaber({ battery });
     }
     close();
-  }, [
-    archetype,
-    color,
-    vibe,
-    currentConfig,
-    loadPreset,
-    close,
-    activeProfile,
-    applyHardware,
-    blade,
-    battery,
-    saber,
-  ]);
+  }, [archetype, color, vibe, next, loadPreset, close, applyHardware, blade, battery, saber]);
 
   // Modal a11y: ESC-to-close, focus trap, initial + restore focus.
   // Hook is always called (rules-of-hooks); it no-ops when `open` is false.
@@ -306,7 +293,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
       className="fixed inset-0 z-[50] flex items-center justify-center p-4"
       style={{ background: 'rgb(var(--bg-deep) / 0.85)' }}
     >
-      <div className="w-full max-w-2xl bg-bg-surface border border-border-light rounded-panel shadow-2xl">
+      <div className="flex max-h-full w-full max-w-[960px] flex-col bg-bg-surface border border-border-light rounded-panel shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-border-subtle">
           <div>
@@ -349,8 +336,10 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
           ))}
         </div>
 
+        {step > 1 && <BladeSoFar key={vibe?.id} config={next} />}
+
         {/* Content */}
-        <div className="p-4 min-h-[280px] max-h-[65vh] overflow-y-auto" data-help="wizard-step">
+        <div className="min-h-[200px] flex-1 overflow-y-auto p-4" data-help="wizard-step">
           {step === 1 && (
             <Step1Hardware
               blade={blade}
@@ -452,6 +441,16 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
 
 // ─── Step components ─────────────────────────────────────────────────
 
+/** The blade as it is picked so far, lighting up and going out. */
+function BladeSoFar({ config }: { config: BladeConfig }) {
+  const hilt = useHilt(usePreviewSaberStore((s) => s.hilt));
+  return (
+    <div className="mx-4 mt-3 hidden h-[96px] shrink-0 items-center justify-center overflow-hidden rounded-panel border border-border-subtle bg-black tablet:flex desktop:flex">
+      <MiniSaber config={config} hilt={hilt} orientation="horizontal" bladeLength={470} hiltLength={140} dwellMs={3200} ariaLabel="Your blade so far" />
+    </div>
+  );
+}
+
 const pickClass = (selected: boolean) =>
   `touch-target px-3 py-2 rounded-panel border text-ui-sm transition-colors ${
     selected
@@ -481,12 +480,14 @@ function Step1Hardware({
   const info = saber && describeWay(recommendedWay(saber, profile), saber, profile, config);
   const choices = knownSaber(profile) === 'mine' ? [{ id: 'mine' as const, name: profile!.name }, ...ALL_SABERS] : ALL_SABERS;
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <p className="text-ui-sm text-text-muted">
         So the preview and the files fit your saber. No saber yet, or not sure?
         Press &ldquo;Skip for now&rdquo;. You can change this at any time.
       </p>
 
+      <div className="grid items-start gap-6 desktop:grid-cols-2">
+      <div className="space-y-5">
       <div role="group" aria-labelledby="wizard-saber">
         <h3 id="wizard-saber" className="mb-2 text-ui-sm font-semibold text-text-primary">
           Which saber do you have?
@@ -518,19 +519,21 @@ function Step1Hardware({
         )}
       </div>
 
-      <div role="group" aria-labelledby="wizard-blade">
-        <h3 id="wizard-blade" className="mb-2 text-ui-sm font-semibold text-text-primary">
-          Which blade is in it?
-        </h3>
-        <BladePicker blade={blade ? blade.blade : profile?.blade} leds={blade?.leds ?? knownBladeLeds(saber, profile) ?? config.ledCount} onPick={onBlade} />
-      </div>
-
       <details>
         <summary className="min-h-[28px] cursor-pointer text-ui-sm font-semibold text-text-primary">Which battery? (for the running time)</summary>
         <div className="mt-2">
           <BatteryPicker battery={battery ?? (profile ? profile.battery : oldBattery())} onPick={onBattery} />
         </div>
       </details>
+      </div>
+
+      <div role="group" aria-labelledby="wizard-blade">
+        <h3 id="wizard-blade" className="mb-2 text-ui-sm font-semibold text-text-primary">
+          Which blade is in it?
+        </h3>
+        <BladePicker blade={blade ? blade.blade : profile?.blade} leds={blade?.leds ?? knownBladeLeds(saber, profile) ?? config.ledCount} onPick={onBlade} />
+      </div>
+      </div>
 
       <p className="text-ui-xs text-text-muted">
         A staff, a crossguard or a crystal chamber that lights up? Set those up afterward: in Advanced, under Your saber, open Hardware.
@@ -552,7 +555,7 @@ function Step2Archetype({
         Pick what kind of saber it is. That chooses a color and a blade style
         to start from. You can change everything afterward.
       </p>
-      <div className="grid grid-cols-1 tablet:grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-3 gap-2">
         {ARCHETYPES.map((a, idx) => (
           <button
             key={a.id}
@@ -599,7 +602,7 @@ function Step3Color({
         Pick a color to start from.
         You can change it later under Color.
       </p>
-      <div className="grid grid-cols-2 tablet:grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 tablet:grid-cols-3 desktop:grid-cols-5 gap-2">
         {swatches.map((s) => {
           const isSelected =
             selected &&
@@ -654,7 +657,7 @@ function Step4Vibe({
         it shimmers. The new blade takes the place of the one that is open.
         Undo brings that one back.
       </p>
-      <div className="grid grid-cols-1 tablet:grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-4 gap-2">
         {VIBES.map((v) => (
           <button
             key={v.id}

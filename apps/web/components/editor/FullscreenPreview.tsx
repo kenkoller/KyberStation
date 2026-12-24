@@ -161,7 +161,7 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
 
       {/* ── Paused indicator ─────────────────────────────────────── */}
       {isPaused && (
-        <div className="absolute top-6 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded border border-amber-500/60 bg-black/70 text-amber-400 text-xs font-mono tracking-widest uppercase pointer-events-none">
+        <div className="absolute top-6 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded border border-amber-500/60 bg-black/70 text-amber-400 text-xs pointer-events-none">
           Paused
         </div>
       )}
