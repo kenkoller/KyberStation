@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 // The hilt, tube and width of the saber in the preview: chosen on the Hardware
 // page on every screen, remembered, and never part of a design.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { HardwarePanel } from '@/components/editor/HardwarePanel';
+import { readPreviewSaber } from '@/lib/blade/previewSaber';
 import { useBladeStore } from '@/stores/bladeStore';
 
 afterEach(cleanup);
@@ -28,6 +29,46 @@ it('falls back to the usual ones when the saved choice is gone', async () => {
   vi.resetModules();
   const { usePreviewSaberStore } = await import('@/stores/previewSaberStore');
   expect(usePreviewSaberStore.getState()).toMatchObject({ hilt: 'minimal', tube: 'medium', width: 0.75 });
+});
+
+it('a flat blade gets an outline and a cover, which stay out of the design', async () => {
+  localStorage.clear();
+  const before = JSON.stringify(useBladeStore.getState().config);
+  render(<HardwarePanel />);
+  expect(screen.queryByRole('group', { name: 'Cover on the blade' })).toBeNull();
+  fireEvent.change(screen.getByLabelText('Shape of the tube'), { target: { value: 'sword' } });
+  // A round tube's settings make no sense here.
+  expect(screen.queryByLabelText('Tip')).toBeNull();
+  expect(screen.queryByLabelText('How much of the width is covered')).toBeNull();
+  const press = (group: string, name: RegExp) => fireEvent.click(within(screen.getByRole('group', { name: group })).getByRole('button', { name }));
+  press('Outline of the blade', /katana/);
+  press('Cover on the blade', /^Covered back/);
+  press('Color of the cover', /Silver/);
+  fireEvent.change(screen.getByLabelText('How much of the width is covered'), { target: { value: '50' } });
+  expect(JSON.stringify(useBladeStore.getState().config)).toBe(before);
+
+  vi.resetModules();
+  const { usePreviewSaberStore } = await import('@/stores/previewSaberStore');
+  expect(usePreviewSaberStore.getState()).toMatchObject({ shape: 'sword', outline: 'curved', cover: 'back', coverAmount: 0.5, coverColor: 'silver' });
+});
+
+it('another cover starts at its usual size', () => {
+  render(<HardwarePanel />);
+  fireEvent.change(screen.getByLabelText('Shape of the tube'), { target: { value: 'sword' } });
+  const cover = screen.getByRole('group', { name: 'Cover on the blade' });
+  fireEvent.click(within(cover).getByRole('button', { name: /^Covered near the hilt/ }));
+  expect(screen.getByLabelText<HTMLInputElement>('How far up the blade it goes').value).toBe('15');
+  fireEvent.click(within(cover).getByRole('button', { name: /^Covered middle/ }));
+  expect(screen.getByLabelText<HTMLInputElement>('How much of the width is covered').value).toBe('80');
+});
+
+it('covers that are no longer offered fall back, and a size stays within its cover', () => {
+  expect(readPreviewSaber({ shape: 'sword', outline: 'zigzag', cover: 'gone', coverAmount: 'big', coverColor: 7 }))
+    .toMatchObject({ shape: 'sword', outline: 'slant', cover: 'none', coverColor: 'black' });
+  expect(readPreviewSaber({ cover: 'base', coverAmount: 3 }).coverAmount).toBe(0.5);
+  expect(readPreviewSaber({ cover: 'base', coverAmount: Number.NaN }).coverAmount).toBe(0.15);
+  // Sabers saved before there were covers.
+  expect(readPreviewSaber({ shape: 'sword' })).toMatchObject({ outline: 'slant', cover: 'none' });
 });
 
 it('belongs to the saber in use, and comes back with it', async () => {

@@ -4,6 +4,7 @@
 // doubt are in docs/research/BLADES_ON_THE_MARKET.md. A blade is offered with
 // its number of LEDs only when a shop names that number.
 
+import { pickCover, type FlatBlade } from '@/lib/blade/flatBlade';
 import type { PreviewSaber, TipId } from '@/lib/blade/previewSaber';
 
 export const CATALOGUE_READ = '2026-12-24';
@@ -26,6 +27,8 @@ export interface CatalogueBlade {
   strips?: 1 | 2 | 3 | 4;
   tip?: TipId;
   shape?: 'sword';
+  /** How a flat blade looks on the shop's photos. Without it the shop shows no cover. */
+  flat?: Partial<FlatBlade>;
   source: string;
   /** We opened the page ourselves. Otherwise the numbers are what a search shows for it. */
   opened: boolean;
@@ -59,8 +62,8 @@ export const BLADES_WITHOUT_LEDS: readonly CatalogueBlade[] = [
   { id: 'selecta', name: 'Selecta Sabers blade for NeoPixel', lengths: lengths(28, 32, 36), widths: [1], tip: 'bullet', opened: true, source: 'https://selectasabers.com/products/blade-for-pixel' },
   { id: 'txq', name: 'TXQ Neopixel Blade', lengths: lengths(32, 36), widths: [1, 0.875], opened: false, source: `${CCS}txq-neopixel-blade` },
   { id: 'vaders-vault', name: 'Vader’s Vault Pixel Blade', lengths: lengths(30, 32, 34, 36), widths: [1, 0.875], tip: 'parabolic', opened: true, source: 'https://vadersvault.com/1-pixel-blade' },
-  { id: 'sabermach-flat', name: 'SaberMach DS Pixel Flat Blade', lengths: lengths(27), widths: [1], strips: 2, shape: 'sword', opened: true, source: 'https://www.sabermach.com/product/ds-pixel-flat-blade-custom-made-to-order/' },
-  { id: 'artsabers-dark', name: 'Artsabers Darksaber blade', lengths: lengths(36), widths: [], shape: 'sword', opened: true, source: 'https://artsabers.com/?p=85006' },
+  { id: 'sabermach-flat', name: 'SaberMach DS Pixel Flat Blade', lengths: lengths(27), widths: [1], strips: 2, shape: 'sword', flat: { outline: 'slant', ...pickCover('edge'), coverColor: 'black' }, opened: true, source: 'https://www.sabermach.com/product/ds-pixel-flat-blade-custom-made-to-order/' },
+  { id: 'artsabers-dark', name: 'Artsabers Darksaber blade', lengths: lengths(36), widths: [], shape: 'sword', flat: { outline: 'slant', ...pickCover('lightning'), coverColor: 'black' }, opened: true, source: 'https://artsabers.com/?p=85006' },
   { id: 'nsabers-flat', name: 'NSabers and SuperNeox flat blade', lengths: lengths(31.7), widths: [], shape: 'sword', opened: false, source: 'https://nsabers.com/products/flat-blade' },
 ];
 
@@ -97,7 +100,7 @@ export function readSaberBlade(saved: unknown): SaberBlade | undefined {
 export interface BladeChoice {
   blade: SaberBlade;
   leds?: number;
-  look?: Partial<Pick<PreviewSaber, 'width' | 'tip' | 'shape'>>;
+  look?: Partial<Pick<PreviewSaber, 'width' | 'tip' | 'shape' | keyof FlatBlade>>;
 }
 
 /** A blade from the catalogue at one of its lengths. What its shop doesn't say stays as it was. */
@@ -110,6 +113,7 @@ export function chooseBlade(model: CatalogueBlade, length: CatalogueLength, now:
       ...(model.widths.length > 0 && { width: model.widths.includes(now.width) ? now.width : model.widths[0] }),
       ...(model.tip && { tip: model.tip }),
       shape: model.shape ?? 'round',
+      ...(model.shape && (model.flat ?? pickCover('none'))),
     },
   };
 }

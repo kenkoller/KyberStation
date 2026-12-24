@@ -124,7 +124,10 @@ describe('the estimates', () => {
     expect(lights).toEqual({ mainStrips: 2, otherStrips: 1, crystalLeds: 4 });
     expect(allLeds(topologyOf(ALL_OF_IT.layout, 132), lights)).toBe(132 * 2 + 26 * 2 + 4);
     expect(allLeds(topologyOf(ALL_OF_IT.layout, 132), lights, 0.5)).toBe(66 * 2 + 26 * 2 + 4);
-    expect(lightsOf({ layout: { shape: 'folded' }, blade: { strips: 1 } }, {}).mainStrips).toBe(2);
+    // Both edges of a folded strip are the main blade.
+    const folded = topologyOf({ shape: 'folded' }, 132);
+    expect(allLeds(folded, lightsOf({ layout: { shape: 'folded' }, blade: { strips: 1 } }, {}))).toBe(264);
+    expect(allLeds(folded, lightsOf({ layout: { shape: 'folded' }, blade: { strips: 1 } }, {}), 0.5)).toBe(132);
     expect(allLeds(topologyOf({ shape: 'staff' }, 100), lightsOf({ layout: { shape: 'staff' }, blade: { strips: 2 } }, {}))).toBe(400);
   });
 
@@ -169,7 +172,14 @@ describe('the blades shops sell', () => {
     expect(useBladeStore.getState().config.ledCount).toBe(before);
     expect(active().bladeLeds).toBeUndefined();
     expect(screen.getByTestId('hw-blade-source').textContent).toContain('We found no number of LEDs');
-    expect(usePreviewSaberStore.getState().shape).toBe('sword');
+    // The cover in the shop's photos comes with it.
+    expect(usePreviewSaberStore.getState()).toMatchObject({ shape: 'sword', outline: 'slant', cover: 'edge', coverColor: 'black' });
+    fireEvent.change(screen.getByLabelText('Which blade'), { target: { value: 'nsabers-flat' } });
+    expect(usePreviewSaberStore.getState()).toMatchObject({ shape: 'sword', cover: 'none' });
+  });
+
+  it('only a flat one has a cover', () => {
+    for (const blade of CATALOGUE) expect(Boolean(blade.flat) && blade.shape !== 'sword', blade.id).toBe(false);
   });
 
   it('keep what the shop leaves out', () => {
