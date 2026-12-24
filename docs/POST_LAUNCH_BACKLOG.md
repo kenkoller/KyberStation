@@ -35,6 +35,7 @@ Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-12.m
 | **Smooth swing fonts with `lswing`/`hswing`** | S | Their settings live in `font_config.txt`, which we don't write. |
 | **Colors in phases, Force and swing looks** | S | They can't be changed in Edit Mode on the saber. |
 | **Remove what nothing uses** | S | `PresetGallery`, `GalleryMarquee`, `CommunityGallery`, `CanvasToolbar`, `EasingCurvePreview`, `ColumnGrid`, `useResponsiveColumns`. |
+| **The crystal close-up in full screen** | M | `CrystalRevealScene` flies into the hilt, but only for a blade layout the app never offers, so nobody has seen it. Show it for sabers with a crystal chamber, with the real hilt from `blade3d/HiltGeometry3D.ts`, or remove it with `HiltMesh`, `HiltSelector` and `cameraChoreographer`. |
 | **Decisions for Ken** | — | Is 5 A the right power limit (the maker names none)? Keep `OLEDPreview`, and the board profiles only Xenopixel uses? Jedi and Sith badges on pop culture presets? Is "Universal Saber Style Engine" too much? Four showcase names end in symbols. |
 | **Closer matches for older ignitions and retractions** | S–M | Some are simpler on the saber than in the preview. The reference in the app lists which. |
 | **Darksaber as a card preset** | S | White covers about half the blade, by comparison with ProffieOS's code; not seen on a saber. Its verb has three color stops, so the choice is this or a plain dark blade. Needs Ken's pick. |

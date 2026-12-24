@@ -74,6 +74,7 @@ export {
   nodesAt,
   parameterAt,
   placeAt,
+  unreliableForms,
 } from './liveCode/check.js';
 export type { CheckedCode, CodeKind, CodeNode, CodeParameter, CodeProblem, CodeTemplate } from './liveCode/check.js';
 export { formatCode } from './liveCode/format.js';
