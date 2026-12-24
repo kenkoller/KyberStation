@@ -3,7 +3,8 @@ import { useCallback, useRef, useState } from 'react';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useUIStore, REGION_LIMITS } from '@/stores/uiStore';
 import { useSaberPicture } from '@/hooks/useSaberPicture';
-import { ledMilliamps } from '@/lib/powerDraw';
+import { inchesAside, inchPx } from '@/lib/blade/saberLayout';
+import { liveAmps } from '@/lib/livePower';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { liveSwing } from '@/lib/liveSwing';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -77,7 +78,9 @@ export function CanvasLayout({
   const showPixelPanel = useUIStore((s) => s.showPixelPanel);
   const showHilt = useUIStore((s) => s.showHilt);
   const showGrid = useUIStore((s) => s.showGrid);
-  const { startFrac: bladeStartFrac } = useSaberPicture();
+  const { startFrac: bladeStartFrac, blades } = useSaberPicture();
+  // Side blades need this much height, as a share of the panel's width. The LED strip gives way.
+  const aside = 2 * inchesAside(blades) * inchPx(1, bladeStartFrac);
   const setBladeStartFrac = useUIStore((s) => s.setBladeStartFrac);
   const toggleBladePanel = useUIStore((s) => s.toggleBladePanel);
   const togglePixelPanel = useUIStore((s) => s.togglePixelPanel);
@@ -229,10 +232,11 @@ export function CanvasLayout({
           </PanelHeader>
           <PreviewErrorNotice />
           {/* The blade keeps at least this height; in a small window the graphs below give way. */}
-          <div data-help="blade" className={`h-0 grow overflow-hidden ${showStateGrid ? 'min-h-[72px]' : 'min-h-24'}`}>
-            {bladeView ?? (
-              <BladeCanvas engineRef={engineRef} />
-            )}
+          <div className="flex grow flex-col [container-type:inline-size]">
+            <div data-help="blade" className={`h-0 grow overflow-hidden ${showStateGrid ? 'min-h-[72px]' : 'min-h-24'}`}
+              style={aside > 0 && !showStateGrid && !bladeView ? { minHeight: `calc(${(aside * 100).toFixed(2)}cqw + 28px)` } : undefined}>
+              {bladeView ?? <BladeCanvas engineRef={engineRef} />}
+            </div>
           </div>
         </div>
       )}
@@ -269,7 +273,7 @@ export function CanvasLayout({
               stats (total amperage + avg luma). */}
           {showPixelPanel && (
             <div
-              className="flex flex-col min-h-0 overflow-hidden relative shrink-0"
+              className={`flex flex-col overflow-hidden relative ${aside > 0 ? 'min-h-16 shrink' : 'min-h-0 shrink-0'}`}
               style={{ height: pixelStripHeight }}
             >
               <PixelStripHeader pixels={pixels} isPaused={isPausedForStats} togglePixelPanel={togglePixelPanel} />
@@ -359,7 +363,6 @@ function PixelStripHeader({
   togglePixelPanel: () => void;
 }) {
   const brightness = useUIStore((s) => s.brightness);
-  const stripType = useBladeStore((s) => s.config.stripType);
   const [readout, setReadout] = useState<string>('');
 
   useAnimationFrame(
@@ -370,8 +373,7 @@ function PixelStripHeader({
       }
       let light = 0;
       for (let i = 0; i < pixels.length; i += 3) light += 0.299 * pixels[i]! + 0.587 * pixels[i + 1]! + 0.114 * pixels[i + 2]!;
-      const amps = ledMilliamps(pixels, stripType, brightness) / 1000;
-      const next = `${amps.toFixed(2)} A · ${Math.round((light / (pixels.length / 3) / 255) * brightness)}%`;
+      const next = `${(liveAmps() ?? 0).toFixed(2)} A · ${Math.round((light / (pixels.length / 3) / 255) * brightness)}%`;
       setReadout((prev) => (prev === next ? prev : next));
     },
     { enabled: !isPaused, maxFps: 10 },
@@ -384,7 +386,7 @@ function PixelStripHeader({
           LEDs
         </span>
         {readout && (
-          <span className="text-ui-xs font-mono tabular-nums text-[rgba(255,170,0,0.75)] truncate" title="Power the LEDs draw right now, and how bright they are on average. Both are estimates.">
+          <span className="text-ui-xs font-mono tabular-nums text-[rgba(255,170,0,0.75)] truncate" title="Power all LEDs of your saber draw right now, and how bright they are on average. Both are estimates.">
             {readout}
           </span>
         )}

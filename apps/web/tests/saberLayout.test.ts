@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { saberTopology } from '@kyberstation/engine';
-import { bladeStartFor, inchPx, inchesBehind, placeBlades, turnedTo, type Heading } from '@/lib/blade/saberLayout';
+import { bladeStartFor, inchPx, inchesAside, inchesBehind, placeBlades, turnedTo, type Heading } from '@/lib/blade/saberLayout';
 import { AUTO_FIT_FILL, computeBladeRenderMetrics } from '@/lib/bladeRenderMetrics';
 import { inferBladeInches } from '@/lib/bladeLengths';
 import { allAssemblies, hiltSize, type HiltSize } from '@/lib/hilts';
@@ -28,6 +28,11 @@ describe('where the blades of a saber are', () => {
     const [, up, down] = placeBlades(guard, 36, { ...HILT, guard: { at: 2, reach: 1.5 } });
     expect(up).toEqual({ segment: 1, heading: 'up', x: -2, y: -1.5, length: 6 });
     expect(down).toEqual({ segment: 2, heading: 'down', x: -2, y: 1.5, length: 6 });
+  });
+
+  it('knows how far side blades stick out', () => {
+    expect(inchesAside(placeBlades(guard, 36, { ...HILT, guard: { at: 2, reach: 1.5 } }))).toBe(7.5);
+    expect(inchesAside(placeBlades(staff, 36, HILT))).toBe(0);
   });
 
   it('puts side blades on the hilt itself when it has no arms', () => {

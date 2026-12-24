@@ -4,6 +4,7 @@ import { useRef, useEffect, useCallback } from 'react';
 import { useVisualizationStore } from '@/stores/visualizationStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useSaberPicture } from '@/hooks/useSaberPicture';
+import { liveAmps, saberLedCount } from '@/lib/livePower';
 import { liveSwing } from '@/lib/liveSwing';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
@@ -160,16 +161,8 @@ export function computeLayerReadout(
       return parts.length > 0 ? parts.join(' · ') : null;
     }
     case 'power-draw': {
-      if (!pixels) return null;
-      const briScale = (ctx.brightness ?? 100) / 100;
-      let totalMa = 0;
-      for (let i = 0; i < leds; i++) {
-        const r = (pixels[i * 3] ?? 0) * briScale;
-        const g = (pixels[i * 3 + 1] ?? 0) * briScale;
-        const b = (pixels[i * 3 + 2] ?? 0) * briScale;
-        totalMa += ((r + g + b) / 255) * MA_PER_CHANNEL;
-      }
-      return `${(totalMa / 1000).toFixed(2)}A`;
+      const amps = liveAmps();
+      return amps === null ? null : `${amps.toFixed(2)} A`;
     }
     case 'hue': {
       if (!pixels) return null;
@@ -401,13 +394,13 @@ function renderPowerDrawLayer(
   }
   drawWaveform(ctx, values, cw, ch, 0, maxMaPerPixel, '#ffaa00', dpr, leds);
 
-  // 5A limit line
+  // Where 5 A is reached if every LED of the saber were this bright.
   const padY = 3 * dpr;
   const { gx, gw } = computeGraphBounds(cw, dpr, leds);
   const gy = padY;
   const gh = ch - padY * 2;
   if (gw > 0 && gh > 0) {
-    const safePerPixel = leds > 0 ? BOARD_MAX_MA / leds : maxMaPerPixel;
+    const safePerPixel = leds > 0 ? BOARD_MAX_MA / saberLedCount() : maxMaPerPixel;
     const limitNorm = Math.min(safePerPixel / maxMaPerPixel, 1);
     const limitY = gy + gh - limitNorm * gh;
     ctx.save();

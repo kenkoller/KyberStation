@@ -54,8 +54,8 @@ export function HiltPage() {
 
       {hasChamber && (
         <p className="text-ui-sm text-text-secondary">
-          The hilt is a picture. Only the light of a crystal chamber can go to your saber, and it has settings of its own. Here the
-          crystal glows in its own color, or in the color of your blade.
+          The hilt is a picture. Only the light of a crystal chamber can go to your saber: you set it up on the Hardware page. Here
+          the crystal glows in its own color, or in the color of your blade.
         </p>
       )}
 

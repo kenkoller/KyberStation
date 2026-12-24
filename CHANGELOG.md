@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Use part of the blade.** A short blade on a long tube, in the preview and on the saber.
 - **A look of its own for a crystal chamber**, lit in the hilt you see and exported to the saber.
 - **A line that says whether the open design fits your saber.**
+- What it costs counts extra blades, a crystal chamber and part of a blade, from 23 more measured builds.
 - **A Hilt page** with ready hilts and a builder: parts, finishes and colors, saved under a name.
 - **Show the empty tube** when the blade is off. Off at first.
 
@@ -29,6 +30,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Blades have the tip you pick, a rounded parabola at first instead of a half circle.
 - The glow fades out evenly to nothing, and follows the blade while it lights up and goes out. It is the same on the home page, in the gallery, in 3D and on share cards.
 - The 3D view, the Simple view, share cards and GIFs show your own hilt and all blades.
+- Every power number counts all strips, all blades and the crystal.
+
+#### Removed
+
+- The triple and inquisitor shapes. They were only a picture, nothing could export them.
 
 ### The editors
 

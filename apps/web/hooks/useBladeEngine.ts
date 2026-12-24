@@ -2,6 +2,7 @@
 import { useRef, useEffect, useCallback } from 'react';
 import { BladeEngine } from '@kyberstation/engine';
 import type { EffectType } from '@kyberstation/engine';
+import { setPowerSource } from '@/lib/livePower';
 import { setSwingSource } from '@/lib/liveSwing';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -163,10 +164,14 @@ export function useBladeEngine() {
     engine.motion.autoDuel = motionSim.autoDuel;
   }, [motionSim]);
 
-  // The graphs show the swing the engine is making
+  // The graphs show the swing the engine is making, and what its LEDs draw
   useEffect(() => {
     setSwingSource(() => engineRef.current?.motion.swingSpeed ?? 0);
-    return () => setSwingSource(null);
+    setPowerSource(() => engineRef.current);
+    return () => {
+      setSwingSource(null);
+      setPowerSource(null);
+    };
   }, []);
 
   // Designs can last as long as the font's sounds
