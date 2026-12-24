@@ -34,7 +34,7 @@
     { "at": 43600, "effect": "clash" },
     { "at": 44200, "effect": "clash" },
     { "at": 48000, "effect": "clash", "soundMs": 2000 },
-    { "at": 53000, "effect": "force" }
+    { "at": 61000, "effect": "force" }
   ],
   "windows": {
     "steady": [2000, 5000],
@@ -68,7 +68,7 @@
     "3 s later": [47600, 48000],
     "2 s sound": [48300, 49900],
     "sound over": [50300, 50800],
-    "force": [53000, 53400],
-    "force after": [53500, 55000]
+    "force": [61000, 61400],
+    "force after": [61500, 63000]
   }
 }
