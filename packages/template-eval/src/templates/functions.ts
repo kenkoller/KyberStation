@@ -121,7 +121,7 @@ const strobe = frameFn([null, null], () => {
   let on = false;
   let start = 0;
   return ({ now }, frequency, ms) => {
-    const gap = 1000 / Math.max(1, frequency);
+    const gap = Math.floor(1000 / Math.max(1, frequency)); // whole milliseconds, as in ProffieOS
     const timeout = on ? ms : gap;
     if (now - start > timeout) {
       start += timeout;

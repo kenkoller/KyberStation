@@ -97,3 +97,19 @@ describe('named colors', () => {
     expect(first('DeepSkyBlue').getColor(0)).toEqual({ r: 0, g: 135, b: 255 });
   });
 });
+
+describe('StrobeF', () => {
+  it('counts in whole milliseconds: 15 times a second is 66 ms dark, not 66.7', () => {
+    const style = evaluateTemplateString('Strobe<Black,White,15,10>');
+    const effects = new EffectManager();
+    const starts: number[] = [];
+    for (let t = 0, lit = false; t <= 800; t++) {
+      style.run(state(t), effects);
+      const now = style.getColor(0).r > 0;
+      if (now && !lit) starts.push(t);
+      lit = now;
+    }
+    expect(starts.slice(0, 3)).toEqual([67, 143, 219]);
+    expect(starts.at(-1)).toBe(751);
+  });
+});

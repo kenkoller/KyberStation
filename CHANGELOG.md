@@ -12,8 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Live code, and what a design costs (2026-12-23)
 
 - **Live code:** write or paste ProffieOS style code and watch the blade follow. Mistakes are marked in place, names complete as you type, and Save, share and every export use your code. It replaces the beta Template page, which is now its Parts view.
-- **What it costs:** see how much firmware space your design or preset list takes, and how long the battery lasts, before you build. Layers, reactions and routes show their own share. Space is estimated from 452 measured builds. Battery time is a calculation that has not been compared with a saber.
+- **What it costs:** see how much firmware space your design or preset list takes, and how long the battery lasts, before you build. Layers, reactions and routes show their own share. Space is estimated from 527 measured builds. Battery time is a calculation that has not been compared with a saber.
 - The design pages now say when imported or your own code drives the blade, and how to go back to the controls.
+- **Fixed:** a strobe in the preview flashes at the same moments as on the saber.
 
 ### Ignitions at your pace (2026-12-23)
 
