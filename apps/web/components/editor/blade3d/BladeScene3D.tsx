@@ -27,12 +27,12 @@ import * as THREE from 'three';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useBladeStore } from '../../../stores/bladeStore';
 import { useMouseSwing } from '../../../hooks/useMouseSwing';
-import { createBladeGeometry, createBladeTipGeometry } from './BladeGeometry';
+import { createFullBladeGeometry } from './BladeGeometry';
 import {
   createBladeMaterial,
-  updateLedTexture,
   getLedTextureFromMaterial,
   setBladeMaterialLook,
+  showPixels,
 } from './BladeMaterial';
 import { createHiltGeometry3D, createHiltMaterial } from './HiltGeometry3D';
 import { BladePostProcessing } from './postprocessing';
@@ -195,17 +195,11 @@ interface BladeMeshProps {
 }
 
 function BladeMesh({ engineRef, ledCount, bladeLength }: BladeMeshProps) {
-  const bladeRef = useRef<THREE.Mesh>(null);
   const emitterColorRef = useRef(new THREE.Color(0, 0, 0));
 
-  // Create geometries
+  // One mesh for tube and tip, so there is no seam between them
   const bladeGeo = useMemo(
-    () => createBladeGeometry({ ledCount, length: bladeLength, radialSegments: 32, cappedTip: false }),
-    [ledCount, bladeLength],
-  );
-
-  const tipGeo = useMemo(
-    () => createBladeTipGeometry({ ledCount, length: bladeLength, radialSegments: 32, radius: 0.018 }),
+    () => createFullBladeGeometry({ ledCount, length: bladeLength, radialSegments: 32 }),
     [ledCount, bladeLength],
   );
 
@@ -223,10 +217,7 @@ function BladeMesh({ engineRef, ledCount, bladeLength }: BladeMeshProps) {
     if (!engine) return;
 
     const pixels = engine.getPixels();
-
-    // Update blade material
-    const bladeTexture = getLedTextureFromMaterial(bladeMat);
-    updateLedTexture(bladeTexture, pixels, ledCount);
+    showPixels(bladeMat, pixels);
 
     // Update emitter color from the first few LEDs
     if (pixels.length >= 3) {
@@ -242,18 +233,18 @@ function BladeMesh({ engineRef, ledCount, bladeLength }: BladeMeshProps) {
   useEffect(() => {
     return () => {
       bladeGeo.dispose();
-      tipGeo.dispose();
+    };
+  }, [bladeGeo]);
+  useEffect(() => {
+    return () => {
+      getLedTextureFromMaterial(bladeMat).dispose();
       bladeMat.dispose();
     };
-  }, [bladeGeo, tipGeo, bladeMat]);
+  }, [bladeMat]);
 
   return (
     <group>
-      {/* Core blade */}
-      <mesh ref={bladeRef} geometry={bladeGeo} material={bladeMat} />
-
-      {/* Blade tip */}
-      <mesh geometry={tipGeo} material={bladeMat} />
+      <mesh geometry={bladeGeo} material={bladeMat} />
 
       {/* Emitter point light */}
       <EmitterGlow color={emitterColorRef.current} intensity={0.5} />

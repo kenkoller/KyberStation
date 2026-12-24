@@ -8,6 +8,7 @@ import {
   updateLedTexture,
   createBladeMaterial,
   getLedTextureFromMaterial,
+  showPixels,
 } from '../../components/editor/blade3d/BladeMaterial';
 import { BLADE_LOOKS } from '@/lib/blade/light';
 import * as THREE from 'three';
@@ -164,6 +165,31 @@ describe('BladeMaterial', () => {
         expect(data[i]).toBe(0);
       }
       tex.dispose();
+    });
+  });
+
+  describe('showPixels', () => {
+    it('follows the length of the strip, not the LED count of the design', () => {
+      // The default design says 144 LEDs while the engine runs 132.
+      const mat = createBladeMaterial({ ledCount: 144 });
+      showPixels(mat, new Uint8Array(132 * 3).fill(200));
+
+      const tex = getLedTextureFromMaterial(mat);
+      expect(tex.image.width).toBe(132);
+      expect(mat.uniforms.uLedCount.value).toBe(132);
+      const data = tex.image.data as Uint8Array;
+      for (let i = 0; i < 132; i++) expect(data[i * 4]).toBe(200);
+      tex.dispose();
+      mat.dispose();
+    });
+
+    it('keeps the same texture while the length stays the same', () => {
+      const mat = createBladeMaterial({ ledCount: 4 });
+      const before = getLedTextureFromMaterial(mat);
+      showPixels(mat, new Uint8Array(4 * 3).fill(9));
+      expect(getLedTextureFromMaterial(mat)).toBe(before);
+      before.dispose();
+      mat.dispose();
     });
   });
 

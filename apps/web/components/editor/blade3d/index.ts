@@ -30,6 +30,7 @@ export {
   createLedTexture,
   updateLedTexture,
   getLedTextureFromMaterial,
+  showPixels,
 } from './BladeMaterial';
 export type { BladeMaterialOptions } from './BladeMaterial';
 

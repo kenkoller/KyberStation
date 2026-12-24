@@ -1,12 +1,12 @@
 // ─── BladeGeometry ──────────────────────────────────────────────────
 //
-// Creates a segmented CylinderGeometry for the blade mesh.
-// Each LED maps to one ring of vertices, allowing per-LED emissive
-// coloring via a custom shader material.
+// The blade's shape: a tube with a round tip, standing on the Y axis with
+// the hilt end at 0. As in the 2D view (`paintTube` in lib/blade/light.ts),
+// the round tip is part of the blade's length, not added to it.
 //
-// The geometry uses a UV layout where U encodes the LED index
-// (0 = hilt end, 1 = tip) so the shader can look up the correct
-// LED color per fragment.
+// UV.y is the height as a share of the blade's length, on the tube and on
+// the tip alike. The shader looks up LED colors with it and a click finds
+// its LED with it, so every point has to agree.
 
 import * as THREE from 'three';
 
@@ -19,7 +19,7 @@ export interface BladeGeometryOptions {
   length?: number;
   /** Radial segments (cross-section smoothness). Default: 16 */
   radialSegments?: number;
-  /** Whether to add a hemisphere cap at the tip. Default: true */
+  /** Whether the blade ends in a round tip. Default: true */
   cappedTip?: boolean;
 }
 
@@ -31,68 +31,42 @@ const DEFAULTS: Required<BladeGeometryOptions> = {
   cappedTip: true,
 };
 
+/** UV.y = the height as a share of the blade's length. */
+function mapHeightToV(geometry: THREE.BufferGeometry, length: number): void {
+  const pos = geometry.getAttribute('position');
+  const uv = geometry.getAttribute('uv');
+  for (let i = 0; i < pos.count; i++) {
+    uv.setY(i, Math.min(1, Math.max(0, pos.getY(i) / length)));
+  }
+}
+
 /**
- * Create a segmented cylinder geometry for the blade.
- *
- * The cylinder is oriented along the Y-axis (tip at +Y, hilt at 0).
- * Each heightSegment corresponds to one LED, so the shader can read
- * the UV.y coordinate to determine which LED color to apply.
- *
- * UV mapping:
- *   - U: angle around circumference (0..1)
- *   - V: LED position along blade (0 = hilt, 1 = tip)
+ * The tube, open at both ends. With a round tip it stops one radius short of
+ * the blade's length, where the tip takes over.
  */
 export function createBladeGeometry(options?: BladeGeometryOptions): THREE.CylinderGeometry {
-  const opts = { ...DEFAULTS, ...options };
-  const { ledCount, radius, length, radialSegments, cappedTip } = opts;
+  const { ledCount, radius, length, radialSegments, cappedTip } = { ...DEFAULTS, ...options };
+  const tube = cappedTip ? length - radius : length;
 
-  // One height segment per LED for accurate per-LED coloring
-  const geometry = new THREE.CylinderGeometry(
-    radius,           // radiusTop
-    radius,           // radiusBottom (uniform cylinder)
-    length,           // height
-    radialSegments,   // radialSegments
-    ledCount,         // heightSegments = LED count
-    !cappedTip,       // openEnded (closed if capped)
-  );
-
-  // Center the blade so Y=0 is the hilt end, Y=length is the tip
-  geometry.translate(0, length / 2, 0);
+  const geometry = new THREE.CylinderGeometry(radius, radius, tube, radialSegments, ledCount, true);
+  geometry.translate(0, tube / 2, 0);
+  mapHeightToV(geometry, length);
 
   return geometry;
 }
 
-/**
- * Create a hemisphere cap geometry for the blade tip.
- * Positioned at the top of the blade (Y = length).
- */
+/** The round tip: half a sphere whose top is the end of the blade. */
 export function createBladeTipGeometry(options?: BladeGeometryOptions): THREE.SphereGeometry {
-  const opts = { ...DEFAULTS, ...options };
-  const { radius, radialSegments } = opts;
+  const { radius, length, radialSegments } = { ...DEFAULTS, ...options };
 
-  // Half-sphere for the tip
-  const tipGeo = new THREE.SphereGeometry(
-    radius,
-    radialSegments,
-    8,              // heightSegments
-    0,              // phiStart
-    Math.PI * 2,   // phiLength
-    0,              // thetaStart (top hemisphere)
-    Math.PI / 2,   // thetaLength (half sphere)
-  );
+  const geometry = new THREE.SphereGeometry(radius, radialSegments, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+  geometry.translate(0, length - radius, 0);
+  mapHeightToV(geometry, length);
 
-  // Rotate so the flat side faces down (toward blade)
-  tipGeo.rotateX(Math.PI);
-  // Position at blade tip
-  tipGeo.translate(0, opts.length, 0);
-
-  return tipGeo;
+  return geometry;
 }
 
-/**
- * Create the full blade mesh geometry (cylinder + optional tip cap).
- * Returns a merged BufferGeometry.
- */
+/** The whole blade as one mesh: the tube, and the round tip if it has one. */
 export function createFullBladeGeometry(options?: BladeGeometryOptions): THREE.BufferGeometry {
   const opts = { ...DEFAULTS, ...options };
 

@@ -166,6 +166,24 @@ export function updateLedTexture(
 }
 
 /**
+ * Show the engine's pixels on the blade. The strip's own length counts, as in
+ * the 2D view: `config.ledCount` can differ from it, and reading past the end
+ * of the strip would leave the last stretch of the blade dark.
+ */
+export function showPixels(material: THREE.ShaderMaterial, pixels: Uint8Array): void {
+  const count = Math.floor(pixels.length / 3);
+  if (count < 1) return;
+  let texture = getLedTextureFromMaterial(material);
+  if (texture.image.width !== count) {
+    texture.dispose();
+    texture = createLedTexture(count);
+    material.uniforms.uLedTexture.value = texture;
+    material.uniforms.uLedCount.value = count;
+  }
+  updateLedTexture(texture, pixels, count);
+}
+
+/**
  * Create the custom ShaderMaterial for the blade.
  */
 export function createBladeMaterial(options?: BladeMaterialOptions): THREE.ShaderMaterial {
