@@ -293,8 +293,13 @@ export default function AdvancedGuidePage() {
       <GuideSection id="export" title="Export and compile">
         <ol>
           <li>
-            For more than one preset, open each design and press <strong>Queue</strong>. Without a queue, the file holds
-            the open design only.
+            For more than one preset, open each design and press <strong>Queue</strong>. The queue is the list on{' '}
+            <strong>Saber Profiles</strong>, where you can change its order. Without a queue, the file holds the open
+            design only.
+          </li>
+          <li>
+            On <strong>Hardware</strong>, check the number of LEDs. It starts at the maker&apos;s number for your saber,
+            and is saved with that saber.
           </li>
           <li>
             Open <strong>Output</strong>, then <strong>Put it on my saber</strong>, and choose your saber.
@@ -319,8 +324,15 @@ export default function AdvancedGuidePage() {
           height={1070}
         />
         <p>
-          If you only want one style for a config you maintain yourself, copy it from the <strong>config.h</strong>{' '}
-          page. With more than one blade in <code>NUM_BLADES</code>, each preset needs a style for each blade.
+          Some settings travel in the sound font&apos;s folder and need no flashing: how the swings sound (
+          <strong>Audio</strong>, <strong>Swing and hum</strong>) and the pictures for a screen in the hilt (
+          <strong>Output</strong>, <strong>Small screen</strong>). They come with the ZIP and with{' '}
+          <strong>Write to Card</strong>. The screen itself has to be turned on in <code>config.h</code> once. We have
+          not tried it on a real screen.
+        </p>
+        <p>
+          If you only want one style for a config you maintain yourself, press <strong>Only the open design</strong> on
+          the <strong>config.h</strong> page and copy it. With more than one blade in <code>NUM_BLADES</code>, each preset needs a style for each blade.
         </p>
       </GuideSection>
 

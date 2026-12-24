@@ -208,7 +208,8 @@ export default function OnYourSaberGuide() {
       <GuideSection id="sounds" title="Sounds">
         <p>
           A <strong>sound font</strong> is a folder with all the sounds for one saber: the hum, the swings, the clashes.
-          KyberStation doesn’t put sounds on your saber. What you hear in the editor is only a preview.
+          KyberStation doesn’t put sounds on your saber. What you hear in the editor is only a preview, with one exception:
+          the swing settings in Advanced, see below.
         </p>
         <ul>
           <li>
@@ -219,6 +220,12 @@ export default function OnYourSaberGuide() {
           <li>
             <strong>With new firmware:</strong> the app tells you the folder name it expects. Put your sounds in a folder
             with exactly that name, at the top level of the card.
+          </li>
+          <li>
+            <strong>How the swings sound:</strong> in Advanced, open <strong>Audio</strong>, then{' '}
+            <strong>Swing and hum</strong>. Pick Smooth, Snappy or Heavy, or set it yourself. This works with the
+            software already on your saber: two small text files go into the font’s folder, and the sounds stay as they
+            are.
           </li>
         </ul>
       </GuideSection>
