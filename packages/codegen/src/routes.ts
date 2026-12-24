@@ -249,7 +249,7 @@ export const ROUTE_EVENTS: Readonly<Record<string, RouteSource>> = {
   click: BLAST,
   'double-click': TWO_BLASTS,
   'triple-click': { name: '3 blocks in a row', says: 'Three blaster blocks, each within a second of the last.', driver: () => blastsInARow(3) },
-  'long-press': { name: 'Force', says: 'The Force effect, a long click with the usual controls.', driver: () => trigger('EFFECT_FORCE', 100, 300, 400) },
+  'long-press': { name: 'Force', says: 'The Force effect. Gesture Controls shows how your buttons set it off.', driver: () => trigger('EFFECT_FORCE', 100, 300, 400) },
   hold: HOLD,
   'click-and-hold': LIGHTNING,
   'held-plus-other-click': LIGHTNING,

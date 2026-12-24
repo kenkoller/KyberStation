@@ -979,7 +979,8 @@ export function WorkbenchLayout() {
     useBladeStore.getState().setIsOn(false);
     const timer = setTimeout(() => {
       autoIgnitedRef.current = true;
-      toggleWithAudio();
+      // Someone quicker than this has lit it already.
+      if (!useBladeStore.getState().isOn) toggleWithAudio();
     }, 500);
     return () => clearTimeout(timer);
   }, [engineReady, toggleWithAudio]);

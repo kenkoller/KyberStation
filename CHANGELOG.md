@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Buttons and the 3D view (2026-12-23)
+
+#### Added
+
+- The Routing tab of Gesture Controls works with the Shtok and Caiwyn props. Every prop lists only the events it really sends, and how to set them off.
+
+#### Fixed
+
+- The lists of what the buttons do had mistakes for Fett263, SA22C, BC and Shtok.
+- A route edited on the Routing page no longer disappears from Gesture Controls, and a route your prop never sets off says so.
+- The tip of the blade no longer looks detached in the 3D view, and the last LEDs show.
+- Clicking Ignite right after Advanced opened turned the blade off again.
+- The modulation bench script builds a blade that really changes color with a swing.
+
 ### Your phone as the hilt (2026-12-23)
 
 #### Added

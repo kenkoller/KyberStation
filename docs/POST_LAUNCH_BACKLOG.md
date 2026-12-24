@@ -164,7 +164,7 @@ Multi-day work or architecturally heavier items.
 
 ## Prop File Editor (tiered roadmap)
 
-Triggered by Reddit user feedback (2026-05-08): user has a custom Proffieboard control scheme with countdown beep cycling for font/ignition/blade-style switching and asked if KyberStation can configure that. Three tiers, each independently shippable. Existing infrastructure: `PropFileProfile` registry at `apps/web/lib/propFileProfiles.ts` (4 prop files with full event vocabularies), 8 aux/gesture modulators in `packages/engine/src/modulation/registry.ts`, `ModulatorPlateBar` already renders Button + Gesture categories.
+Triggered by Reddit user feedback (2026-05-08): user has a custom Proffieboard control scheme with countdown beep cycling for font/ignition/blade-style switching and asked if KyberStation can configure that. Three tiers, each independently shippable. Existing infrastructure: `PropFileProfile` registry at `apps/web/lib/propFileProfiles.ts` (6 prop files, each with the events it really sends), 8 aux/gesture modulators in `packages/engine/src/modulation/registry.ts`, `ModulatorPlateBar` already renders Button + Gesture categories.
 
 | Item | Scope | Notes |
 |---|---|---|
