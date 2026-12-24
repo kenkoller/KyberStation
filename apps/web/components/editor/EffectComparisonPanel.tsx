@@ -12,6 +12,7 @@ import { useSeen } from '@/hooks/useSeen';
 import { EffectStrip, stillOf, type StripDesign } from '@/lib/blade/effectStrip';
 import { getThemeById } from '@/lib/canvasThemes';
 import { colorOf } from '@/lib/effectLooks';
+import { useEditedBlade } from '@/lib/blades';
 import { planEngineRender } from '@/lib/engineRenderMode';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -100,7 +101,7 @@ const Strip = memo(function Strip({ effect, design, background, playAll, frozen,
 });
 
 export function EffectComparisonPanel() {
-  const config = useBladeStore((s) => s.config);
+  const config = useEditedBlade();
   const topology = useBladeStore((s) => s.topology);
   const { boardId } = useBoardProfile();
   const { stripBg } = getThemeById(useUIStore((s) => s.canvasTheme));

@@ -114,6 +114,9 @@ const followed = (whole: BladeConfig): Look => {
   return lookIn(color ? { ...whole, baseColor: color } : whole);
 };
 
+/** Whether two designs look the same on one blade, whatever they are called and whichever saber they are for. */
+export const sameLook = (a: BladeConfig, b: BladeConfig): boolean => same(lookIn(a), lookIn(b));
+
 /** The blade the design's own fields belong to right now. */
 export function editedBlade(config: BladeConfig): number {
   const { editing, main } = config.otherBlades ?? {};
@@ -206,6 +209,11 @@ export function withBladeStart<T extends BladeConfig>(config: T, blade: number, 
     own[blade - 1] = { ...own[blade - 1], start };
     return withOwn(whole, own);
   });
+}
+
+/** The color of the blades that follow the main one. Undefined gives them the main blade's. */
+export function withOthersColor<T extends BladeConfig>(config: T, count: number, color: RGB | undefined): T {
+  return change(config, count, (whole) => withOwn({ ...whole, otherBlades: { ...whole.otherBlades, color } }, ownIn(whole)));
 }
 
 /** The looks a saber with this many other blades gets, each as a design of its own. The main blade's is first. */

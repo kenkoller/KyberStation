@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 import { addToQueueWithToast } from '@/lib/addToQueue';
 
 /**
@@ -11,7 +11,7 @@ import { addToQueueWithToast } from '@/lib/addToQueue';
  */
 export function AddToQueueButton() {
   const [showAdded, setShowAdded] = useState(false);
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
 
   const handleClick = useCallback(() => {
     const result = addToQueueWithToast(config);

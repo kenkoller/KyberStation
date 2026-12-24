@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { readCrystal, readLayout } from '@/lib/saberSetup';
 import { OWN_HILT, readPreviewSaber, type PreviewSaber } from '@/lib/blade/previewSaber';
 import type { PresetListEntry } from './presetListStore';
+import { wholeDesign } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import type { CrystalSetup, SaberLayout } from '@kyberstation/hardware-profiles';
 import { forgetOldBattery, oldBattery, readBattery, type SaberBattery } from '@/lib/batteryTypes';
@@ -672,7 +673,7 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
             const order = c.entries.length;
             return {
               ...c,
-              entries: [...c.entries, { ...entry, id: entryId, order }],
+              entries: [...c.entries, { ...entry, config: wholeDesign(entry.config), id: entryId, order }],
               updatedAt: new Date().toISOString(),
             };
           }),
@@ -716,7 +717,7 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
             return {
               ...c,
               entries: c.entries.map((e) =>
-                e.id === entryId ? { ...e, ...updates } : e,
+                e.id === entryId ? { ...e, ...updates, config: wholeDesign(updates.config ?? e.config) } : e,
               ),
               updatedAt: new Date().toISOString(),
             };

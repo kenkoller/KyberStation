@@ -17,6 +17,7 @@
 // Encodes a DELTA against CANONICAL_DEFAULT_CONFIG so typical glyphs
 // stay short (~25 base58 chars for the default, <80 for max-complexity).
 
+import { wholeDesign } from '@kyberstation/codegen';
 import type { BladeConfig, RGB } from '@kyberstation/engine';
 import { isCanonicalPresetConfig } from '@kyberstation/presets';
 import { Packr, Unpackr } from 'msgpackr';
@@ -454,7 +455,7 @@ export function encodeGlyphFromConfig(
     payloadVersion: KYBER_GLYPH_VERSION,
     visualVersion: VISUAL_SYSTEM_VERSION,
     saberType: opts?.saberType ?? 'single',
-    blades: opts?.blades ?? [config],
+    blades: opts?.blades ?? [wholeDesign(config)],
     hiltModel: opts?.hiltModel ?? null,
     soundFontRef: opts?.soundFontRef ?? null,
     oledBitmapRef: opts?.oledBitmapRef ?? null,

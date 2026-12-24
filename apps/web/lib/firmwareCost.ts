@@ -3,23 +3,24 @@
 // The numbers come from packages/codegen/src/flashCost.ts; this says what they
 // are for: this design, its parts, and the whole saber.
 
-import { bladeStyleCode, flashBase, flashCostOfStyles, flashLimit, flashMargin } from '@kyberstation/codegen';
-import { byId as hardwareProfileById, saberBlades, STOCK_PROFFIEBOARD_V3, type SaberBlade, type SaberSetup } from '@kyberstation/hardware-profiles';
+import { bladeStyleCode, flashBase, flashCostOfStyles, flashLimit, flashMargin, looksOf } from '@kyberstation/codegen';
+import { byId as hardwareProfileById, otherBladeNumbers, saberBlades, separateBlades, STOCK_PROFFIEBOARD_V3, type SaberBlade, type SaberSetup } from '@kyberstation/hardware-profiles';
 import type { BladeConfig, SerializedBinding } from '@kyberstation/engine';
 import { propOptions } from './chassisConfig';
 import { propChoice, resolveProp } from './propFiles';
 
 type OneBlade = Pick<SaberBlade, 'use' | 'leds'>;
+const MAIN_ONLY: readonly OneBlade[] = [{ use: 'main', leds: 0 }];
 
 const codes = new WeakMap<BladeConfig, Map<string, string>>();
-function codeOf(config: BladeConfig, { use, leds }: OneBlade, editMode: boolean): string {
+function codeOf(config: BladeConfig, { use, leds }: OneBlade, number: number, editMode: boolean): string {
   const known = codes.get(config) ?? new Map<string, string>();
   codes.set(config, known);
-  const key = `${use} ${leds} ${editMode}`;
+  const key = `${use} ${number} ${leds} ${editMode}`;
   let code = known.get(key);
   if (code === undefined) {
     try {
-      code = bladeStyleCode(config, use, leds, { comments: false, editMode });
+      code = bladeStyleCode(config, use, leds, { comments: false, editMode }, number);
     } catch {
       code = '';
     }
@@ -29,12 +30,16 @@ function codeOf(config: BladeConfig, { use, leds }: OneBlade, editMode: boolean)
 }
 
 /** Bytes these designs add to the firmware together. A saber with more blades has a style for each. */
-export const costOfDesigns = (designs: readonly BladeConfig[], editMode = false, blades?: readonly OneBlade[]): number =>
-  flashCostOfStyles(designs.flatMap((d) => (blades ?? [{ use: 'main' as const, leds: d.ledCount }]).map((b) => codeOf(d, b, editMode))));
+export function costOfDesigns(designs: readonly BladeConfig[], editMode = false, blades: readonly OneBlade[] = MAIN_ONLY): number {
+  const numbers = otherBladeNumbers(blades);
+  return flashCostOfStyles(designs.flatMap((d) => blades.map((b, i) => codeOf(d, { ...b, leds: b.leds || d.ledCount }, numbers[i]!, editMode))));
+}
 
-/** Bytes something in a design adds: the design as it is, less the design without it. */
-export const costOfPart = (design: BladeConfig, without: BladeConfig, editMode = false): number =>
-  costOfDesigns([design], editMode) - costOfDesigns([without], editMode);
+const alone = (look: BladeConfig): BladeConfig => (look.otherBlades ? { ...look, otherBlades: undefined } : look);
+
+/** Bytes something in the look of one blade adds: the look as it is, less the look without it. */
+export const costOfPart = (look: BladeConfig, without: BladeConfig, editMode = false): number =>
+  costOfDesigns([alone(look)], editMode) - costOfDesigns([alone(without)], editMode);
 
 export const withoutLayer = (c: BladeConfig, id: string): BladeConfig => ({ ...c, layers: c.layers?.filter((l) => l.id !== id) });
 export const withoutReaction = (c: BladeConfig, id: string): BladeConfig => ({ ...c, reactions: c.reactions?.filter((r) => r.id !== id) });
@@ -93,7 +98,8 @@ export function firmwareSpace(designs: readonly BladeConfig[], current: BladeCon
   const base = flashBase({ profileId: profile?.id, propId: prop?.id, defines, boardV2 }) + added * ADDED_BLADE;
   const limit = flashLimit(boardV2);
   const styles = costOfDesigns(designs, editMode, blades);
-  const margin = flashMargin(styles, designs.some((d) => d.importedRawCode)) + added * ADDED_BLADE_MARGIN;
+  const others = separateBlades(chassis.setup?.layout);
+  const margin = flashMargin(styles, designs.some((d) => looksOf(d, others).some((look) => look.importedRawCode))) + added * ADDED_BLADE_MARGIN;
   const total = base + styles;
   return {
     base, styles, margin, limit,

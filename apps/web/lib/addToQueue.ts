@@ -6,6 +6,7 @@
  * which presets go on the card. This function snapshots the current
  * bladeStore config and adds it as a new card entry.
  */
+import { wholeDesign } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import { didProfilesPersist, useSaberProfileStore, type CardPresetEntry } from '@/stores/saberProfileStore';
 import { getSaberColorName } from '@/lib/namingMath';
@@ -59,7 +60,8 @@ export interface AddToQueueResult {
  *
  * Returns metadata about the operation for the caller to show feedback.
  */
-export function addConfigToQueue(config: BladeConfig): AddToQueueResult {
+export function addConfigToQueue(design: BladeConfig): AddToQueueResult {
+  const config = wholeDesign(design);
   const store = useSaberProfileStore.getState();
 
   let createdProfile = false;

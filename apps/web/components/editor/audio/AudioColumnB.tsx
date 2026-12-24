@@ -4,7 +4,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { useAudioFontStore } from '@/stores/audioFontStore';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 import { useAudioMixerStore } from '@/stores/audioMixerStore';
 import type { MixerValues } from '@/stores/audioMixerStore';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
@@ -41,7 +41,7 @@ export function AudioColumnB(): JSX.Element {
   const applyPreset = useAudioMixerStore((s) => s.applyPreset);
 
   // Pairing score for the loaded font + active preset config.
-  const bladeConfig = useBladeStore((s) => s.config);
+  const bladeConfig = useWholeDesign();
   const pairingScore = useMemo(() => {
     if (!fontName) return 0;
     return scoreFontForConfig(fontName, {

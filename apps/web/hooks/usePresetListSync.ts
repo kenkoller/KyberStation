@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useWholeDesign } from '@/lib/blades';
 import { getPresetLoadCount, useBladeStore } from '@/stores/bladeStore';
 import { usePresetListStore } from '@/stores/presetListStore';
 
@@ -11,7 +12,7 @@ let loadCountAtActivation = -1;
  * - When the user edits the active config, changes are debounced back to the list entry.
  */
 export function usePresetListSync() {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const activeEntryId = usePresetListStore((s) => s.activeEntryId);
   const updateEntryConfig = usePresetListStore((s) => s.updateEntryConfig);
   const setActiveEntry = usePresetListStore((s) => s.setActiveEntry);

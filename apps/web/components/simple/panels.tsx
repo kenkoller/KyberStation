@@ -3,15 +3,16 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import type { BladeConfig } from '@kyberstation/engine';
-import { chosenLook, EFFECT_LOOKS, type LookEffect } from '@kyberstation/codegen';
+import { chosenLook, editedBlade, EFFECT_LOOKS, type LookEffect } from '@kyberstation/codegen';
 import { ALL_PRESETS } from '@kyberstation/presets';
 import { DEFAULT_FILTERS, type GalleryFilters } from '@/components/gallery/galleryAB.types';
+import { onThisBlade } from '@/lib/blades';
 import { colorOf, withLook } from '@/lib/effectLooks';
 import { secondColor } from '@/lib/secondColor';
 import { showTransition } from '@/lib/showTransition';
-import { changesBlade, nameAfterEdit, openLook, swingReaction, withSwingReaction, type SwingReaction } from '@/lib/simple/design';
+import { changesBlade, nameAfterEdit, openLook, showsLook, swingReaction, withSwingReaction, type SwingReaction } from '@/lib/simple/design';
 import {
-  CLASH_CHOICES, IGNITIONS, RETRACTIONS, RETRACTION_SPEEDS, SHELVES, SHIMMERS, SPEEDS, SWING_CHOICES, type Look, type ReactionChoice,
+  CLASH_CHOICES, IGNITIONS, RETRACTIONS, RETRACTION_SPEEDS, SHELVES, SHIMMERS, SPEEDS, SWING_CHOICES, type ReactionChoice,
 } from '@/lib/simple/looks';
 import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -45,12 +46,13 @@ interface LookPanelProps {
 export function LookPanel({ replay, gallery, onGallery }: LookPanelProps) {
   const config = useBladeStore((s) => s.config);
   const mine = useUserPresetStore((s) => s.presets);
-  const current = useMemo(() => JSON.stringify(config), [config]);
-  const isOpen = (look: Pick<Look, 'config'>) => JSON.stringify(openLook(look, config)) === current;
+  const isOpen = useMemo(() => showsLook(config), [config]);
   const pick = useCallback(
     (design: BladeConfig) => {
-      const { config: open, loadPreset } = useBladeStore.getState();
-      loadPreset(openLook({ config: design }, open));
+      const { config: open, loadPreset, setConfig } = useBladeStore.getState();
+      const next = onThisBlade(openLook({ config: design }, open), open);
+      if (editedBlade(open) > 0) setConfig(next);
+      else loadPreset(next);
       replay();
     },
     [replay],
@@ -88,7 +90,8 @@ export function LookPanel({ replay, gallery, onGallery }: LookPanelProps) {
             {mine.map((p) => (
               <Card key={p.id} name={p.name} config={p.config} selected={isOpen(p)} onPick={(design) => {
                 pick(design);
-                linkOpenPreset(p.id);
+                // On another blade it is only a part of the design.
+                if (editedBlade(config) === 0) linkOpenPreset(p.id);
               }} />
             ))}
           </div>

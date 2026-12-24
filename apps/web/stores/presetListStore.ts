@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { wholeDesign } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import { sanitizeFontName } from '@/lib/fontNames';
 import { reportSaveFailure } from '@/lib/persistFailure';
@@ -69,7 +70,7 @@ export const usePresetListStore = create<PresetListStore>((set, get) => ({
       entry.fontName || sanitizeFontName(entry.presetName),
       existingFonts,
     );
-    const newEntry: PresetListEntry = { ...entry, id, fontName };
+    const newEntry: PresetListEntry = { ...entry, config: wholeDesign(entry.config), id, fontName };
     set((state) => {
       const entries = [...state.entries, newEntry];
       saveToStorage(entries, state.activeEntryId);
@@ -116,7 +117,7 @@ export const usePresetListStore = create<PresetListStore>((set, get) => ({
   updateEntryConfig: (id, config) =>
     set((state) => {
       const entries = state.entries.map((e) =>
-        e.id === id ? { ...e, config } : e,
+        e.id === id ? { ...e, config: wholeDesign(config) } : e,
       );
       saveToStorage(entries, state.activeEntryId);
       return { entries };

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useHistoryStore } from '@/stores/historyStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
@@ -45,7 +46,7 @@ function usePower() {
 /** The open design was changed and matches none of the saved blades. */
 function useUnsavedChanges(): boolean {
   const changed = useHistoryStore((s) => s.past.length > 1);
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const saved = useUserPresetStore((s) => s.presets);
   return useMemo(() => {
     if (!changed) return false;

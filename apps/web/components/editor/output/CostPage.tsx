@@ -16,6 +16,7 @@ import { phaseTabs, removePhase } from '@/lib/phases';
 import { driverName } from '@/lib/routing';
 import { queuedDesigns } from '@/lib/saberPaths';
 import { setupOf } from '@/lib/saberSetup';
+import { useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
@@ -64,7 +65,7 @@ function Rows({ label, rows }: { label: string; rows: Array<{ name: string; valu
 }
 
 function FirmwareSpace() {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const presetList = usePresetListStore((s) => s.entries);
   const editMode = useUIStore((s) => s.editMode);
   const profile = useSaberProfileStore((s) => s.getActiveProfile());
@@ -154,7 +155,7 @@ const hours = (h: number) => (h < 1 ? `${Math.round(h * 60)} minutes` : `${h.toF
 const amps = (ma: number) => `${(ma / 1000).toFixed(1)} A`;
 
 function Battery() {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const topology = useBladeStore((s) => s.topology);
   const chosen = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId)?.battery);
   const { battery, lights } = useSaberPower();

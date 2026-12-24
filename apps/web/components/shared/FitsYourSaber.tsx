@@ -5,7 +5,7 @@ import type { BladeConfig } from '@kyberstation/engine';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { fitsYourSaber, type Fit } from '@/lib/fitsYourSaber';
 import { queuedDesigns } from '@/lib/saberPaths';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
 import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
@@ -20,7 +20,7 @@ const SIGNS: Readonly<Record<Fit['verdict'], { sign: string; color: string }>> =
 
 /** Whether a design fits the saber in use. Without a design, the open one. */
 export function useFit(design?: BladeConfig): Fit {
-  const open = useBladeStore((s) => s.config);
+  const open = useWholeDesign();
   // A slider that moves shouldn't wait for this.
   const config = useDeferredValue(design ?? open);
   const saber = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));

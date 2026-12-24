@@ -83,6 +83,15 @@ const HELP_TOPICS = {
   'which-saber': { text: 'Pick the saber you have. Each kind gets a blade in another way, and this decides what we suggest.' },
   'phase-to-edit': { text: 'This design has several looks. Pick the one you want to change. The other settings on this page then belong to it.' },
 
+  'blade-to-edit': { text: 'Your saber has several blades. Pick the one you want to change. The other settings on this page then belong to it.' },
+  'blade-look': { name: 'Look of this blade', text: 'Where this blade gets its look: from the main blade, from one of your blades, from the gallery, or from another blade of this saber.' },
+  'blade-same': { name: 'Same as the main blade', text: 'This blade gives up its own look and follows the main blade again. Undo brings its look back.' },
+  'blade-own': { name: 'Own look, from the main blade', text: 'Gives this blade a copy of the main blade’s look. From then on, changes to the main blade leave it alone.' },
+  'blade-pick': { name: 'Pick another look', text: 'Gives this blade the look of one of your own blades or one from the gallery. The other blades stay as they are.' },
+  'blade-swap': { text: 'The two blades trade looks. When each of them lights up stays the same.' },
+  'blade-both': { name: 'Use it on both side blades', text: 'The other side blade gets the same look and lights up at the same time.' },
+  'blade-edit': { name: 'Edit', text: 'Goes to the Blade Style page to change this blade. The bar on top of the page says which blade you are editing.' },
+
   // ─── Sharing and saving ───
   'share-link': { name: 'Copy link', text: 'Puts a link in your clipboard, to paste into a message. Whoever opens it gets a copy of your blade. The link doesn’t follow later changes.' },
   'share-send': { name: 'Send link', text: 'Sends the link through an app on this device, such as your messages or mail.' },

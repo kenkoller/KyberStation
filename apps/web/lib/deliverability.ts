@@ -19,7 +19,7 @@
 //     callers always get a structured response. Future PRs flesh those
 //     out fully.
 
-import { chosenLook, describeRoutes, hasFineTuning, litPartOf, LOOK_EFFECTS, paceOf, type BladeConfig as ExportConfig } from '@kyberstation/codegen';
+import { chosenLook, describeRoutes, hasFineTuning, litPartOf, LOOK_EFFECTS, paceOf, wholeDesign, type BladeConfig as ExportConfig } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import {
   mapBladeConfigToRuntimeStyle,
@@ -184,7 +184,8 @@ const PLACED_EFFECTS = ['lockupPosition', 'blastPosition', 'dragPosition', 'melt
  * the user has changed from the default baseline. Exposed so callers
  * (and tests) can ask "is this preset substantively customized at all?"
  */
-export function customizedKnobs(config: BladeConfig): Set<DesignKnob> {
+export function customizedKnobs(design: BladeConfig): Set<DesignKnob> {
+  const config = wholeDesign(design);
   const customized = new Set<DesignKnob>();
   if (!colorEquals(config.baseColor, DEFAULT_BASELINE.baseColor)) {
     customized.add('baseColor');
@@ -220,8 +221,8 @@ export function customizedKnobs(config: BladeConfig): Set<DesignKnob> {
   const { propFileId, gestureDefines } = config as PropChoice;
   if (propFileId || gestureDefines?.length) customized.add('propFile');
   if (litPartOf(config) < 1) customized.add('litPart');
-  const { color, delayMs, afterMain } = config.otherBlades ?? {};
-  if (color || delayMs || afterMain) customized.add('otherBlades');
+  const { color, delayMs, afterMain, own } = config.otherBlades ?? {};
+  if (color || delayMs || afterMain || own) customized.add('otherBlades');
   if (config.crystal && config.crystal.look !== 'blade') customized.add('crystal');
   if (previewOnlySettings(config).length > 0) customized.add('previewOnly');
   // Modulation: any non-empty bindings array counts as customized.
@@ -264,7 +265,7 @@ const RUNTIME_NEEDS_SOFTWARE: KnobTable = {
   },
   otherBlades: {
     capability: 'dropped-silently',
-    reason: 'An SD card preset has no settings for a second blade or side blades. They need new software on the saber.',
+    reason: 'An SD card preset describes one blade. The looks of a second blade or side blades need new software on the saber.',
   },
   crystal: {
     capability: 'dropped-silently',
@@ -609,7 +610,7 @@ const PROFFIE_COMPILE_FLASH_TABLE: KnobTable = {
   dualMode: { capability: 'deliverable', reason: 'The saber picks the animation by how you hold it.' },
   effectPlacement: { capability: 'deliverable', reason: 'The effects land where you put them.' },
   litPart: { capability: 'deliverable', reason: 'The design stays inside the part of the blade you picked.' },
-  otherBlades: { capability: 'deliverable', reason: 'The other blades get a style of their own, on a saber that has them.' },
+  otherBlades: { capability: 'deliverable', reason: 'Each of the other blades gets its own look, on a saber that is wired for it.' },
   crystal: { capability: 'deliverable', reason: 'The crystal chamber gets a style of its own, on a saber that has one.' },
   propFile: { capability: 'deliverable', reason: 'Your prop file and its switches go into config.h.' },
   previewOnly: NOT_USED,
@@ -652,7 +653,7 @@ const XENOPIXEL_TABLE: KnobTable = {
   dualMode: { capability: 'dropped-silently', reason: 'Xenopixel has one ignition per preset.' },
   effectPlacement: { capability: 'dropped-silently', reason: 'Xenopixel decides where on the blade an effect lands.' },
   litPart: { capability: 'dropped-silently', reason: 'Xenopixel always lights the whole blade.' },
-  otherBlades: { capability: 'dropped-silently', reason: 'Xenopixel presets describe one blade.' },
+  otherBlades: { capability: 'dropped-silently', reason: 'Xenopixel presets describe one blade, so the look of the others stays behind.' },
   crystal: { capability: 'dropped-silently', reason: 'Xenopixel presets have no setting for a crystal chamber.' },
   propFile: { capability: 'dropped-silently', reason: 'Xenopixel has its own buttons. Its gestures are on the Buttons & Gestures page.' },
   previewOnly: NOT_USED,
@@ -777,7 +778,8 @@ export function knobsInUse(report: DeliverabilityReport, configs: readonly Blade
 const withoutUnused = (knobs: KnobDeliverability[]) =>
   knobs.filter((k) => k.knob !== 'previewOnly' || k.capability !== 'deliverable');
 
-function everyKnob(config: BladeConfig, target: BoardId, ctx?: DeliverabilityContext): DeliverabilityReport {
+function everyKnob(design: BladeConfig, target: BoardId, ctx?: DeliverabilityContext): DeliverabilityReport {
+  const config = wholeDesign(design);
   const table: KnobTable = { ...getKnobTable(target, config, ctx) };
   if (target !== 'cfx' && target !== 'golden_harvest') table.previewOnly = leftInEditor(config);
   // A blade written in code is that code: only firmware can carry it.

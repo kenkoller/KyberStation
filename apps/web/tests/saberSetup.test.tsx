@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // A saved saber holds its blade, its other blades, its crystal and its battery.
 // All of it comes along in config.h, in every estimate, and in a saved file.
+import { bladeStart } from '@kyberstation/codegen';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HardwarePanel } from '@/components/editor/HardwarePanel';
@@ -113,7 +114,13 @@ describe('config.h', () => {
 
 it('refuses a design with nonsense in the new settings', () => {
   expect(validateBladeConfig({ ...DEFAULT_CONFIG, litPart: 0.5, crystal: { look: 'steady' }, otherBlades: { delayMs: 100 } })).toBe(true);
-  for (const wrong of [{ litPart: 'half' }, { litPart: 7 }, { crystal: 'red' }, { crystal: { look: 'steady', color: 'red' } }, { otherBlades: { color: {} } }]) {
+  const own = [{ look: { ...DEFAULT_CONFIG, style: 'fire' }, start: { delayMs: 100 } }, null];
+  expect(validateBladeConfig({ ...DEFAULT_CONFIG, otherBlades: { own } })).toBe(true);
+  const nonsense = [{ own: 'fire' }, { own: [{ look: { style: 5 } }] }, { own: [{ start: { delayMs: 'soon' } }] }, { own: [null, null, null] }];
+  for (const wrong of [
+    { litPart: 'half' }, { litPart: 7 }, { crystal: 'red' }, { crystal: { look: 'steady', color: 'red' } }, { otherBlades: { color: {} } },
+    ...nonsense.map((otherBlades) => ({ otherBlades })),
+  ]) {
     expect(validateBladeConfig({ ...DEFAULT_CONFIG, ...wrong }), JSON.stringify(wrong)).toBe(false);
   }
 });
@@ -189,8 +196,8 @@ describe('the Hardware page', () => {
     expect(screen.getByTestId('hw-layout-problems').textContent).toContain('how many LEDs each side blade has');
     fireEvent.change(screen.getByTestId('hw-other-leds'), { target: { value: '26' } });
     expect(screen.queryByTestId('hw-layout-problems')).toBeNull();
-    fireEvent.change(screen.getByLabelText('Lights up'), { target: { value: 'after' } });
-    expect(useBladeStore.getState().config.otherBlades).toMatchObject({ afterMain: true });
+    fireEvent.change(within(screen.getByRole('region', { name: 'Side blade 2' })).getByLabelText('Lights up'), { target: { value: 'after' } });
+    expect([1, 2].map((blade) => bladeStart(useBladeStore.getState().config, blade))).toEqual([{}, { afterMain: true }]);
     // The same data wire twice can't work.
     fireEvent.change(screen.getAllByLabelText('Data wire')[0]!, { target: { value: 'bladePin' } });
     expect(screen.getByTestId('hw-layout-problems').textContent).toContain('Data 1 has two things on it');

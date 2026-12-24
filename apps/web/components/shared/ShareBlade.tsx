@@ -6,7 +6,7 @@ import { downloadQR, generateQRDataUrl } from '@/lib/qrCode';
 import { openBladeFile } from '@/lib/sentBlade';
 import { copyShareLink, preloadShareLink, shareLink, ShareLinkLoadError, ShareLinkTooLongError } from '@/lib/shareLink';
 import { toast } from '@/lib/toastManager';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 
 const BUTTON =
   'min-h-[36px] rounded-interactive border border-border-light px-3 text-ui-sm text-text-primary transition-colors hover:bg-bg-surface';
@@ -24,7 +24,7 @@ function sayWhy(error: unknown): void {
 
 /** Send the open blade as a link, a QR code or a file, and open one someone sent. */
 export function ShareBlade({ onOpened }: { onOpened?: () => void }) {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const [qr, setQr] = useState<string | null>(null);
   const [canSend, setCanSend] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);

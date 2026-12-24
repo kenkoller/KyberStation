@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import type { BladeConfig } from '@kyberstation/engine';
+import { theWholeDesign } from '@/lib/blades';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { linkOpenPreset, useOpenPresetStore } from '@/stores/openPresetStore';
 
@@ -30,11 +31,10 @@ export function readWorkingDesign(): BladeConfig | null {
  * design and then go there: a full page load on the way would lose it.
  */
 export function saveWorkingDesign(): void {
-  const { config } = useBladeStore.getState();
   try {
     // Cleared first: if the design below doesn't fit, no stale link is left.
     localStorage.removeItem(WORKING_PRESET_KEY);
-    localStorage.setItem(WORKING_DESIGN_KEY, JSON.stringify(config));
+    localStorage.setItem(WORKING_DESIGN_KEY, JSON.stringify(theWholeDesign()));
     const { id } = useOpenPresetStore.getState();
     if (id) localStorage.setItem(WORKING_PRESET_KEY, id);
   } catch {

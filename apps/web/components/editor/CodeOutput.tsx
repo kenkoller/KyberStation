@@ -9,6 +9,7 @@ import { SaberVolume } from './output/SaberVolume';
 import { TapSensitivity } from './output/TapSensitivity';
 import { useQueuedDesigns } from '@/hooks/useQueuedDesigns';
 import { resolveExportFont } from '@/lib/fontNames';
+import { useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
@@ -253,7 +254,7 @@ const ENGINE_ONLY_STYLE_IDS = new Set<string>(ENGINE_ONLY_STYLE_IDS_LIST);
 const NO_PRESETS: ReturnType<typeof useQueuedDesigns> = [];
 
 export function CodeOutput() {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const loadPreset = useBladeStore((s) => s.loadPreset);
   const savePreset = useUserPresetStore((s) => s.savePreset);
   const queue = useQueuedDesigns();

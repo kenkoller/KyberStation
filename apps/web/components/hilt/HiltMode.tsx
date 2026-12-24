@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { phaseTrigger } from '@kyberstation/codegen';
+import { phaseTrigger, wholeDesign } from '@kyberstation/codegen';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useAnimationFrame } from '@/hooks/useAnimationFrame';
 import { useModalDialog } from '@/hooks/useModalDialog';
@@ -40,7 +40,7 @@ function OpenHilt({ engineRef, toggle, trigger, release, audio }: HiltModeProps)
   const { dialogRef } = useModalDialog<HTMLDivElement>({ isOpen: true, onClose: close });
   const [stage, setStage] = useState<Stage>('intro');
   const isOn = useBladeStore((s) => s.isOn);
-  const phases = useBladeStore((s) => phaseTrigger(s.config) === 'menu');
+  const phases = useBladeStore((s) => phaseTrigger(wholeDesign(s.config)) === 'menu');
   const listening = stage === 'waiting' || stage === 'live';
 
   const start = async () => setStage((await askForSensors()) ? 'waiting' : 'denied');

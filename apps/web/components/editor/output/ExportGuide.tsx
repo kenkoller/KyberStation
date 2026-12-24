@@ -6,6 +6,7 @@
 
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
+import { separateBlades } from '@kyberstation/hardware-profiles';
 import { guideHref } from '@/components/guides/guides';
 import { BoardClashNote, useBoardClash } from '@/components/shared/BoardClashNote';
 import { OpenDesignNote } from './OpenDesignNote';
@@ -28,7 +29,7 @@ import {
   type SaberId,
 } from '@/lib/saberPaths';
 import { toast } from '@/lib/toastManager';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
 import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
@@ -55,7 +56,7 @@ function saberFromBoard(boardId: string): SaberId | null {
 }
 
 export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProps) {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const profile = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
   const presetList = usePresetListStore((s) => s.entries);
   const editMode = useUIStore((s) => s.editMode);
@@ -86,6 +87,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
           propChoice(config),
           saber === 'mine' ? profile?.hardwareProfileId : saber === 'shop-proffieboard' ? 'custom-paste' : saber ?? undefined,
           designs.map((d) => d.config),
+          saber === 'mine' ? separateBlades(profile?.layout) : 0,
         )
       : [];
 

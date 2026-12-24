@@ -1,8 +1,9 @@
 'use client';
 import { useState } from 'react';
-import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
+import { byId as hardwareProfileById, separateBlades } from '@kyberstation/hardware-profiles';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { PROP_FILES, propChoice, propWarnings, resolveProp, type PropFile } from '@/lib/propFiles';
+import { useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
@@ -67,7 +68,7 @@ function ButtonMap({ prop }: { prop: PropFile }) {
 type SubTabId = 'defines' | 'routing';
 
 export function GestureControlPanel() {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const updateConfig = useBladeStore((s) => s.updateConfig);
   const saber = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
   const queue = usePresetListStore((s) => s.entries);
@@ -80,7 +81,7 @@ export function GestureControlPanel() {
   const pasted = profileId === 'custom-paste';
   const card = saber?.cardConfigs.find((c) => c.id === saber.activeCardConfigId) ?? saber?.cardConfigs[0];
   const designs = [config, ...queue.map((e) => e.config), ...(card?.entries ?? []).map((e) => e.config)];
-  const warnings = propWarnings(choice, profileId, designs);
+  const warnings = propWarnings(choice, profileId, designs, separateBlades(saber?.layout));
 
   // Nobody told us what a maker's own prop sends.
   const routingAvailable = prop !== undefined;

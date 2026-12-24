@@ -16,12 +16,18 @@ import { DEFAULT_CONFIG } from '@/stores/bladeStore';
 type MakeDesign = (c: typeof codegen, styles: string[], base: BladeConfig, seed: number) => Partial<BladeConfig>;
 let designs: BladeConfig[] = [];
 
+const { name: _name, ledCount: _leds, ...LOOK } = DEFAULT_CONFIG;
+
 /** Fields the random designs don't use. */
 const EVERYTHING: Partial<BladeConfig> = {
   name: 'Everything ⚛',
   litPart: 0.6,
   crystal: { look: 'heartbeat', color: { r: 1, g: 2, b: 3 }, always: true },
-  otherBlades: { color: { r: 9, g: 8, b: 7 }, delayMs: 250 },
+  otherBlades: {
+    color: { r: 9, g: 8, b: 7 },
+    delayMs: 250,
+    own: [{ look: { ...LOOK, style: 'fire', ignitionMs: 900, layers: [{ id: 'l', kind: 'color', color: { r: 1, g: 1, b: 255 }, from: 0, to: 30 }] as unknown[] }, start: { afterMain: true } }, null],
+  },
   stripType: 'dual-neo',
   propFileId: 'sa22c',
   gestureDefines: ['FETT263_TWIST_ON'],
@@ -41,8 +47,8 @@ beforeAll(async () => {
 /** Same settings, and so the same blade. */
 function same(design: BladeConfig, back: BladeConfig) {
   expect(back).toEqual(design);
-  const code = (c: BladeConfig) => codegen.generateStyleCode(c, { comments: false });
-  expect(code(back)).toBe(code(design));
+  const code = (c: BladeConfig) => [0, 1, 2].map((blade) => codegen.bladeStyleCode(c, blade > 0 ? 'side' : 'main', 40, { comments: false }, blade));
+  expect(code(back)).toEqual(code(design));
 }
 
 describe('a whole design comes back', () => {

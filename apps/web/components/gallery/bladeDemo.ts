@@ -2,7 +2,8 @@ import { BladeState, type BladeConfig, type BladeEngine, type EffectType } from 
 import { COMBAT_EFFECTS, SWING_ROW } from '@/components/editor/combat-effects/effectCatalog';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
 import { playTrick, strikePose, trickFor, type Trick } from '@/lib/blade/trick';
-import { designCode, previewConfig } from '@/lib/liveCode';
+import { playedConfig } from '@/lib/engineRenderMode';
+import { designCode } from '@/lib/liveCode';
 
 /** One button: something you can do to a lit blade. */
 export interface DemoAction {
@@ -94,7 +95,7 @@ export class BladeDemo {
   private readonly pressed = new Map<string, { action: DemoAction; ms: number | null; letGo: boolean }>();
 
   constructor(readonly engine: BladeEngine, design: BladeConfig, { showsOff = true } = {}) {
-    this.config = previewConfig(design);
+    this.config = playedConfig(design);
     applyDesign(engine, design);
     lightUp(engine, design);
     strikePose(engine, design);

@@ -8,7 +8,7 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 import { editorShareUrl } from '@/lib/basePath';
 import { selectForm, CRYSTAL_FORMS } from '@/lib/crystal';
 import type { CrystalHandle, AnimationTrigger } from '@/lib/crystal';
@@ -76,7 +76,7 @@ function CrystalLoadingShell() {
 }
 
 export function CrystalPanel() {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const handleRef = useRef<CrystalHandle | null>(null);
   const [lastAction, setLastAction] = useState<string | null>(null);
   const [layoutId, setLayoutId] = useState<string>('default');

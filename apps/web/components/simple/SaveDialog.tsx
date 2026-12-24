@@ -8,6 +8,7 @@ import { remindToBackUp } from '@/lib/backup';
 import { bladeThumbnail } from '@/lib/blade/picture';
 import { toast } from '@/lib/toastManager';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
+import { theWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { linkOpenPreset, useOpenPresetStore } from '@/stores/openPresetStore';
 import { uniqueName, useUserPresetStore } from '@/stores/userPresetStore';
@@ -30,7 +31,7 @@ export function SaveDialog({ onClose, onSaved, fontAssociation }: SaveDialogProp
   const close = useCallback(() => latestClose.current(), []);
   const { dialogRef } = useModalDialog<HTMLDivElement>({ isOpen: true, onClose: close });
 
-  const [config] = useState(() => useBladeStore.getState().config);
+  const [config] = useState(() => theWholeDesign());
   const saved = useUserPresetStore((s) => s.presets);
   const openId = useOpenPresetStore((s) => s.id);
   const open = saved.find((p) => p.id === openId);

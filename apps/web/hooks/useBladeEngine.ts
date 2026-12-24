@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useEffect, useCallback } from 'react';
+import { editedBlade } from '@kyberstation/codegen';
 import { BladeEngine } from '@kyberstation/engine';
 import type { EffectType } from '@kyberstation/engine';
 import { setPowerSource } from '@/lib/livePower';
@@ -11,7 +12,7 @@ import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import { showTransition } from '@/lib/showTransition';
 import { soundLengths } from '@/lib/soundLengths';
-import { applyEngineRenderPlan, planEngineRender } from '@/lib/engineRenderMode';
+import { applyEngineRenderPlan, planEngineRender, playedConfig } from '@/lib/engineRenderMode';
 import { previewConfig } from '@/lib/liveCode';
 import { useSaberShape } from '@/hooks/useSaberShape';
 
@@ -56,6 +57,8 @@ export function useBladeEngine() {
   const prevIgnitionRef = useRef(shown.ignition);
   const prevRetractionRef = useRef(shown.retraction);
   const prevStyleRef = useRef(config.style);
+  const blade = editedBlade(config);
+  const prevBladeRef = useRef(blade);
 
   // Lazy init engine + push parameter clamp ranges for modulation routing.
   // Only what the saber can move is in there, so the approximate preview
@@ -72,7 +75,7 @@ export function useBladeEngine() {
       engineRef.current.setParameterClampRanges(clampRanges);
       // The store starts with the blade on, so light it.
       const { isOn, config: first } = useBladeStore.getState();
-      if (isOn) engineRef.current.ignite(previewConfig(first));
+      if (isOn) engineRef.current.ignite(playedConfig(first));
     }
   }, []);
 
@@ -109,7 +112,7 @@ export function useBladeEngine() {
         if (!ui.animationPaused) {
           // Read the current config from the store (not from closure) so
           // live updates (e.g. colour changes) are picked up immediately.
-          engine.update(delta, previewConfig(useBladeStore.getState().config));
+          engine.update(delta, playedConfig(useBladeStore.getState().config));
         }
         if (engine.templateError !== ui.previewError) ui.setPreviewError(engine.templateError);
         // Mirror engine state into store. Zustand dedupes identical writes,
@@ -186,7 +189,7 @@ export function useBladeEngine() {
         const engine = engineRef.current;
         if (!engine || !state.replay || state.replay === before.replay) return;
         const ignites = state.replay.what === 'ignition';
-        if (ignites) engine.replayIgnition(state.config);
+        if (ignites) engine.replayIgnition(playedConfig(state.config));
         else engine.replayRetraction();
         state.setIsOn(ignites);
       }),
@@ -214,20 +217,23 @@ export function useBladeEngine() {
     prevIgnitionRef.current = shown.ignition;
     prevRetractionRef.current = shown.retraction;
     prevStyleRef.current = config.style;
+    // Another blade's settings are not a change.
+    const sameBlade = prevBladeRef.current === blade;
+    prevBladeRef.current = blade;
 
     // Show the new one at once while the blade is on.
-    if (!useBladeStore.getState().isOn) return;
-    if (ignitionChanged) engine.replayIgnition(previewConfig(useBladeStore.getState().config));
+    if (!sameBlade || !useBladeStore.getState().isOn) return;
+    if (ignitionChanged) engine.replayIgnition(playedConfig(useBladeStore.getState().config));
     else if (retractionChanged) showTransition('retraction');
 
     // Style changes are picked up automatically by renderSegment reading config.style,
     // no replay needed — the next frame will use the new style.
-  }, [shown.ignition, shown.retraction, config.style]);
+  }, [shown.ignition, shown.retraction, config.style, blade]);
 
   const ignite = useCallback(() => {
     // Pass the current config so the engine can trigger the PREON
     // pre-state when config.preonEnabled is on.
-    engineRef.current?.ignite(previewConfig(useBladeStore.getState().config));
+    engineRef.current?.ignite(playedConfig(useBladeStore.getState().config));
     useBladeStore.getState().setIsOn(true);
     useBladeStore.getState().addEffectLog(`${new Date().toLocaleTimeString()}: IGNITION`);
   }, []);

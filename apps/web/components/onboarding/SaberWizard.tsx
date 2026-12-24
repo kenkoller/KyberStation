@@ -7,6 +7,7 @@
 // Uses existing presets and theme tokens — zero new visual primitives.
 
 import { useState, useCallback } from 'react';
+import { useWholeDesign } from '@/lib/blades';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { useSaberProfileStore, type SaberProfile } from '@/stores/saberProfileStore';
 import { onThisSaber } from '@/lib/onThisSaber';
@@ -196,7 +197,7 @@ export const VIBES: VibeOption[] = [
 
 export function SaberWizard({ open, onClose }: SaberWizardProps) {
   const loadPreset = useBladeStore((s) => s.loadPreset);
-  const currentConfig = useBladeStore((s) => s.config);
+  const currentConfig = useWholeDesign();
   const profiles = useSaberProfileStore((s) => s.profiles);
   const activeProfileId = useSaberProfileStore((s) => s.activeProfileId);
 

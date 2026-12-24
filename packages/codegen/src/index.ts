@@ -52,7 +52,7 @@ export type { CrystalLook } from './crystal.js';
 export { LONGEST_DELAY_MS, otherBladesDelay } from './bladeStyles.js';
 export type { BladeUse } from './bladeStyles.js';
 export {
-  bladeStart, designOfBlade, editBlade, editedBlade, looksOf, ownLook, shareLook, swapLooks, wholeDesign, withBladeStart, withLook,
+  bladeStart, designOfBlade, editBlade, editedBlade, looksOf, ownLook, sameLook, shareLook, swapLooks, wholeDesign, withBladeStart, withLook, withOthersColor,
 } from './bladeLooks.js';
 export type { BladeLook, BladeStart, OtherBlades } from './bladeLooks.js';
 export { readSoundMatch, stretchToSound, SHORTEST_SOUND_MS } from './soundMatch.js';

@@ -11,6 +11,7 @@
 import { useUIStore, type SectionId } from '@/stores/uiStore';
 import { SectionHeader } from './SectionHeader';
 import { SECTION_HELP } from '@/lib/sectionHelp';
+import { BladeBar } from '@/components/editor/composition/BladeBar';
 import { PhaseBar } from '@/components/editor/composition/PhaseBar';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { DesignSourceBar } from '@/components/editor/live-code/DesignSourceBar';
@@ -46,6 +47,11 @@ import {
   XenoOutputSection,
   XenoSettingsPanel,
 } from '@/components/layout/lazySections';
+
+/** Pages whose controls belong to one blade. */
+const BLADE_SECTIONS: readonly SectionId[] = [
+  'blade-style', 'color', 'ignition-retraction', 'combat-effects', 'layer-compositor', 'phases', 'reactions', 'routing', 'template-tree',
+];
 
 interface MainContentProps {
   className?: string;
@@ -174,7 +180,7 @@ export function MainContent({
     }
   }
 
-  const phaseBar = isXenopixel ? null : <PhaseBar />;
+  const phaseBar = isXenopixel ? null : <>{BLADE_SECTIONS.includes(activeSection) && <BladeBar />}<PhaseBar /></>;
 
   if (abContent) {
     return (

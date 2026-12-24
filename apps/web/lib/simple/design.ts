@@ -1,5 +1,5 @@
 import type { BladeConfig, RGB } from '@kyberstation/engine';
-import { generateStyleCode } from '@kyberstation/codegen';
+import { generateStyleCode, sameLook } from '@kyberstation/codegen';
 import { onThisSaber } from '@/lib/onThisSaber';
 import { DEFAULT_CONFIG } from '@/stores/bladeStore';
 import { COLORS, SHELVES, type Look } from './looks';
@@ -10,6 +10,15 @@ export const sameColor = (a: RGB | undefined, b: RGB | undefined): boolean =>
 /** The design a look opens as. */
 export function openLook(look: Pick<Look, 'config'>, current: BladeConfig): BladeConfig {
   return onThisSaber(look.config, current);
+}
+
+/** Tells whether a look is the one on the blade being edited. */
+export function showsLook(open: BladeConfig): (look: Pick<Look, 'config'>) => boolean {
+  const { name, baseColor, style, otherBlades } = open;
+  const whole = JSON.stringify(open);
+  // With looks on other blades around it, only this blade's part can be the same.
+  if (!otherBlades?.own) return (look) => look.config.name === name && JSON.stringify(openLook(look, open)) === whole;
+  return (look) => look.config.style === style && sameColor(look.config.baseColor, baseColor) && sameLook(look.config, open);
 }
 
 const LOOK_NAMES = new Set([DEFAULT_CONFIG.name, ...SHELVES.flatMap((s) => s.looks.map((l) => l.name))]);

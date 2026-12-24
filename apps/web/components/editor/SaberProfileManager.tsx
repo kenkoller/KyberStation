@@ -12,7 +12,7 @@ import { ALL_SABERS, setUpSaber, type SaberId } from '@/lib/saberPaths';
 import { useFontExtrasStore } from '@/stores/fontExtrasStore';
 import { useUIStore } from '@/stores/uiStore';
 import type { SaberProfile, CardPresetEntry } from '@/stores/saberProfileStore';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import { estimateTotal, formatBytes, CARD_SIZES, BladeEngine } from '@kyberstation/engine';
 import type { BladeConfig, RGB } from '@kyberstation/engine';
@@ -873,7 +873,7 @@ function CardEntryRow({
 
 function CardPresetComposer({ profile }: { profile: SaberProfile }) {
   const addCardEntry = useSaberProfileStore((s) => s.addCardEntry);
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const templateImportRef = useRef<HTMLInputElement>(null);
 
   const activeConfig = profile.cardConfigs.find((c) => c.id === profile.activeCardConfigId) ?? profile.cardConfigs[0];
@@ -1017,7 +1017,7 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
   const exportProfile = useSaberProfileStore((s) => s.exportProfile);
   const importProfile = useSaberProfileStore((s) => s.importProfile);
   const copyPresetsToProfile = useSaberProfileStore((s) => s.copyPresetsToProfile);
-  const fallbackConfig = useBladeStore((s) => s.config);
+  const fallbackConfig = useWholeDesign();
 
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState('');

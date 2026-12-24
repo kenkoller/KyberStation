@@ -76,6 +76,7 @@ export function topologyOf(layout: SaberLayout | undefined, mainLeds: number): B
     mainLeds,
     otherLeds: layout.otherLeds ?? (layout.shape === 'crossguard' ? SIDE_LEDS_SHOWN : mainLeds),
     copies: wiringOf(layout) === 'copies',
+    shared: wiringOf(layout) === 'shared',
   });
 }
 
