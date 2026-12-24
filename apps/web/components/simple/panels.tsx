@@ -121,7 +121,7 @@ export function ColorPanel() {
       )}
       {second && (
         <Group title="Second color">
-          <ColorPick value={second.color} onPick={(gradientEnd) => edit({ gradientEnd })} />
+          <ColorPick value={second.color} onPick={(color) => edit({ [second.key]: color })} />
           <p className={styles.note}>{second.when}.</p>
         </Group>
       )}

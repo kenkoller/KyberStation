@@ -88,7 +88,7 @@ export function colorChannels(config: BladeConfig): ReadonlyArray<ColorChannel &
   const of = (ch: ColorChannel) => ({ ...ch, color: (config[ch.key] as RGB | undefined) ?? { r: 128, g: 128, b: 128 } });
   const [blade, ...rest] = COLOR_CHANNELS.map(of);
   const second = secondColor(config);
-  return [blade!, ...(second ? [{ key: 'gradientEnd', label: 'Second', description: second.when, color: second.color }] : []), ...rest];
+  return [blade!, ...(second ? [{ key: second.key, label: 'Second', description: second.when, color: second.color }] : []), ...rest];
 }
 
 // ─── Active-match epsilon ──────────────────────────────────────────────
