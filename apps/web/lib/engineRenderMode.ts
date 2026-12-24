@@ -73,7 +73,7 @@ const generatePreviewCode: StyleCodeGenerator = (config) =>
 
 /** What the blades besides the main one run, as config.h has it. */
 function otherTemplates(config: BladeConfig, topology: BladeTopology | undefined): Partial<EngineRenderPlan> {
-  const other = topology?.segments[1];
+  const other = topology?.segments.slice(1).find((s) => s.role !== 'main-blade');
   const options = { comments: false, preview: true };
   const own = crystalLookOf(config).look !== 'blade';
   // They only differ from the main blade in a few cases; leave the work out otherwise.

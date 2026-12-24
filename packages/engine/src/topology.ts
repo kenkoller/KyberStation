@@ -1,7 +1,7 @@
-import { CROSSGUARD_TOPOLOGY, DEFAULT_TOPOLOGY, STAFF_TOPOLOGY, type BladeTopology } from './types.js';
+import { CROSSGUARD_TOPOLOGY, DEFAULT_TOPOLOGY, FOLDED_TOPOLOGY, STAFF_TOPOLOGY, type BladeTopology } from './types.js';
 
 /** The shapes a saber can really have; see hardware-profiles' layout.ts. */
-const SHAPES = { single: DEFAULT_TOPOLOGY, staff: STAFF_TOPOLOGY, crossguard: CROSSGUARD_TOPOLOGY };
+const SHAPES = { single: DEFAULT_TOPOLOGY, folded: FOLDED_TOPOLOGY, staff: STAFF_TOPOLOGY, crossguard: CROSSGUARD_TOPOLOGY };
 export type TopologyShape = keyof typeof SHAPES;
 
 export interface SaberTopologyOptions {
@@ -24,7 +24,7 @@ export function saberTopology(shape: TopologyShape, { mainLeds, otherLeds = main
   return { ...preset, totalLEDs: next, segments };
 }
 
-/** The same saber with another number of LEDs in its main blade. A second blade that was as long stays as long. */
+/** The same saber with another number of LEDs in its main blade. Its back edge follows, and so does a second blade that was as long. */
 export function withMainLeds(topology: BladeTopology, mainLeds: number): BladeTopology {
   const [main, ...others] = topology.segments;
   const before = main!.endLED - main!.startLED + 1;
@@ -33,7 +33,7 @@ export function withMainLeds(topology: BladeTopology, mainLeds: number): BladeTo
   const moved = others.map((segment) => {
     const leds = segment.endLED - segment.startLED + 1;
     const startLED = next;
-    next += segment.role === 'secondary-blade' && leds === before ? mainLeds : leds;
+    next += segment.role === 'main-blade' || (segment.role === 'secondary-blade' && leds === before) ? mainLeds : leds;
     return { ...segment, startLED, endLED: next - 1 };
   });
   return { ...topology, totalLEDs: next, segments: [{ ...main!, startLED: 0, endLED: mainLeds - 1 }, ...moved] };

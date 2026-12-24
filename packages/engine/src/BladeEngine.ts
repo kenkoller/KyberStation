@@ -917,6 +917,16 @@ export class BladeEngine {
     return blade;
   }
 
+  /** The LEDs along the back of a flat blade that has a strip up one edge and down the other. */
+  get backEdge(): LEDArray | undefined {
+    return this._topology.segments[1]?.role === 'main-blade' ? this.bladeLeds(1) : undefined;
+  }
+
+  /** Both edges of a folded strip are the main blade. */
+  private isMain(segment: BladeSegment): boolean {
+    return segment === this._topology.segments[0] || segment.role === 'main-blade';
+  }
+
   /** One frame of a style, drawn on all of `leds`. */
   private runTemplate(bridge: TemplateEvalBridge, leds: LEDArray, deltaMs: number): boolean {
     return bridge.renderFrame(
@@ -1269,7 +1279,7 @@ export class BladeEngine {
       : 0;
 
     const part = this._renderMode === 'xenopixel' ? 1 : litPartOfSegment(config, segment);
-    const othersColor = segment === this._topology.segments[0] ? undefined : config.otherBlades?.color;
+    const othersColor = this.isMain(segment) ? undefined : config.otherBlades?.color;
     if (othersColor) {
       config = { ...config, baseColor: othersColor };
       styleContext = { ...styleContext, config };
@@ -1344,7 +1354,7 @@ export class BladeEngine {
    * go back in together.
    */
   private getSegmentExtendProgress(segment: BladeSegment, config: BladeConfig): number {
-    const delay = segment === this._topology.segments[0] ? 0 : otherBladesDelay(config) || segment.ignitionDelay;
+    const delay = this.isMain(segment) ? 0 : otherBladesDelay(config) || segment.ignitionDelay;
     if (delay <= 0) return this._extendProgress;
     const own = Math.max(0, Math.min(1, (this._sinceIgnition - delay) / this.turningMs(config, 'ignition')));
     return this._state === BladeState.RETRACTING ? Math.min(own, this._extendProgress) : own;

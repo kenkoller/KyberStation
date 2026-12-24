@@ -307,6 +307,7 @@ export interface PhysicalLayout {
 
 export type TopologyPresetId =
   | 'single'
+  | 'folded'
   | 'staff'
   | 'crossguard'
   | 'triple'
@@ -768,6 +769,17 @@ export const DEFAULT_TOPOLOGY: BladeTopology = {
   },
   segments: [
     makeSegment({ id: 'main', name: 'Main Blade', startLED: 0, endLED: 131, role: 'main-blade', effectScoping: 'mirror-main' }),
+  ],
+};
+
+/** One flat blade with a strip up one edge and back down the other. Each edge runs the style by itself, as in config.h. */
+export const FOLDED_TOPOLOGY: BladeTopology = {
+  ...DEFAULT_TOPOLOGY,
+  presetId: 'folded',
+  totalLEDs: 264,
+  segments: [
+    makeSegment({ id: 'main', name: 'Main Blade', startLED: 0, endLED: 131 }),
+    makeSegment({ id: 'back', name: 'Back Edge', startLED: 132, endLED: 263 }),
   ],
 };
 
