@@ -6,7 +6,7 @@ In **Advanced**, open **Reactivity → Routing** and press one under **Ready-mad
 |---|---|---|
 | **Reactive Shimmer** | Swing → Shimmer, add 60% | The faster you swing, the more the blade shimmers |
 | **Raise to Glow** | Angle → Emitter Flare, add 50% | Raise the blade and the glow at the hilt grows |
-| **Clash-Flash White** | Clash → red, green and blue, add 100% | Each clash turns the whole blade white for half a second |
+| **Clash-Flash White** | Clash → red, green and blue, add 100% | Each clash makes the whole blade paler for half a second. The harder the hit, the closer to white |
 | **Sound-Reactive Music Saber** | Sound → blue, add 80% | The louder the saber gets, the more blue goes into the color |
 | **Sound-Driven Hue** | Sound → Hue Shift Speed, add 80% | The louder the saber gets, the faster the color changes |
 | **Twist-Drives-Hue** | Twist → Hue Shift Speed, add 100% | Turn the hilt to run through the colors |
