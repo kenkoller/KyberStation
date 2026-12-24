@@ -15,20 +15,6 @@ export const cut = (h: number, r: number, c: Cut, more: More = {}): Section => (
 /** The same sections a number of times. */
 export const times = (n: number, ...sections: Section[]): Section[] => Array.from({ length: n }, () => sections).flat();
 
-const n = (v: number) => String(Math.round(v * 100) / 100);
-
-function outline(sections: Section[], height: number): string {
-  let y = 0;
-  const side = sections.flatMap((s) => {
-    const from = y;
-    y += s.h;
-    return [[s.r, from], [s.r2 ?? s.r, y]] as Array<[number, number]>;
-  });
-  const right = side.map(([r, at]) => `L ${n(24 + r)} ${n(at)}`).join(' ').replace('L', 'M');
-  const left = side.reverse().map(([r, at]) => `L ${n(24 - r)} ${n(at)}`).join(' ');
-  return height > 0 ? `${right} ${left} Z` : '';
-}
-
 export function part(
   type: PartType,
   id: string,
@@ -39,8 +25,8 @@ export function part(
 ): HiltPart {
   const height = sections.reduce((sum, s) => sum + s.h, 0);
   const [top, bottom] = Array.isArray(width) ? width : [width, width];
-  return {
-    id, displayName, type, top, bottom, sections, fittings, height,
-    svg: { viewBox: `0 0 48 ${n(height)}`, width: 48, height, bodyPath: outline(sections, height) },
-  };
+  return { id, displayName, type, family: '', top, bottom, sections, fittings, height };
 }
+
+/** Parts that look alike, under one heading in the builder. */
+export const family = (name: string, ...parts: HiltPart[]): HiltPart[] => parts.map((p) => ({ ...p, family: name }));

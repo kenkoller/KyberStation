@@ -57,6 +57,22 @@ describe('composeHilt', () => {
   });
 });
 
+it('keeps a pipe on its grip, and prongs as long as they are, when the hilt gets longer', () => {
+  const { placements } = composeHilt({ ...design('crown-emitter', 'piped-grip', 'plain-pommel'), length: 13 })!;
+  const [crown, grip] = [placements[0]!.part, placements[1]!.part];
+  const before = getPart('piped-grip')!;
+  expect(grip.height).toBeGreaterThan(before.height + 10);
+  for (const [i, f] of grip.fittings.entries()) {
+    const was = before.fittings[i]!;
+    if (f.kind !== 'pipe' || was.kind !== 'pipe') throw new Error(f.kind);
+    expect(f.h).toBeGreaterThan(was.h + 10);
+    // Still starts and ends between the plain tubes.
+    expect(f.at).toBeGreaterThan(6);
+    expect(f.at + f.h).toBeLessThan(grip.height - 6);
+  }
+  expect(crown.fittings).toEqual(getPart('crown-emitter')!.fittings);
+});
+
 it('hiltSize follows the width that was asked for', () => {
   const base = getAssembly('classic')!;
   const wide = hiltSize({ ...base, width: 1.5 })!;

@@ -4,6 +4,8 @@
  * upright hilt, which is the top of one that lies down.
  */
 
+import { facetEdges } from './forms';
+
 export type FinishId =
   | 'steel' | 'brushed' | 'gunmetal' | 'black' | 'brass' | 'copper' | 'gold' | 'white' | 'weathered';
 
@@ -105,3 +107,24 @@ export function shade(color: string, tone: number): string {
 
 export const shadeStops = (color: string, sheen: Sheen): Array<[at: number, color: string]> =>
   CURVES[sheen].map(([at, tone]) => [at, shade(color, tone)]);
+
+/** The same metal with flat sides: each has about one shade, from where it faces. */
+export function facetStops(color: string, sheen: Sheen, count: number): Array<[at: number, color: string]> {
+  const curve = CURVES[sheen];
+  const tone = (at: number) => {
+    const i = Math.max(1, curve.findIndex(([x]) => x >= at));
+    const [[x0, t0], [x1, t1]] = [curve[i - 1]!, curve[i]!];
+    return t0 + ((t1 - t0) * (at - x0)) / (x1 - x0);
+  };
+  const edges = facetEdges(count);
+  const [wide, step] = [edges.at(-1)!, Math.PI / count];
+  return edges.slice(1).flatMap((to, i) => {
+    const from = edges[i]!;
+    const faces = (Math.asin(from) + Math.asin(to)) / 2;
+    // What a flat side mirrors is the middle of what a round one would there.
+    const near = [-0.5, 0, 0.5].map((k) => tone((1 + Math.sin(faces + k * step)) / 2));
+    const middle = near.reduce((sum, t) => sum + t, 0) / near.length - 0.24 * Math.sin(faces);
+    const at = (x: number) => (1 + x / wide) / 2;
+    return [[at(from), shade(color, Math.min(0.9, middle + 0.1))], [at(to), shade(color, Math.max(-0.9, middle - 0.08))]] as Array<[number, string]>;
+  });
+}

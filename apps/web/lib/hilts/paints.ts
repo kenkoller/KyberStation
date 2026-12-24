@@ -2,9 +2,11 @@
 
 export type Stop = readonly [at: number, color: string, opacity?: number];
 
+export type PatternKind = 'lines' | 'grain' | 'weave';
+
 export interface Paint {
-  /** Across the hilt, along it, like a dome, or fine lines round the hilt. */
-  kind: 'across' | 'along' | 'dome' | 'lines';
+  /** Across the hilt, along it, like a dome, or a pattern that repeats: fine lines round the hilt, wood, carbon fiber. */
+  kind: 'across' | 'along' | 'dome' | PatternKind;
   stops: ReadonlyArray<Stop>;
 }
 
@@ -22,6 +24,8 @@ const OVERLAYS = {
   dome: { kind: 'dome', stops: [[0, '#fff', 0.8], [0.22, '#fff', 0.28], [0.5, '#fff', 0], [0.78, '#000', 0.28], [1, '#000', 0.62]] },
   plate: { kind: 'along', stops: [[0, '#fff', 0.42], [0.12, '#fff', 0.16], [0.55, '#000', 0.04], [1, '#000', 0.34]] },
   brushed: { kind: 'lines', stops: [] },
+  wood: { kind: 'grain', stops: [] },
+  carbon: { kind: 'weave', stops: [] },
 } satisfies Record<string, Paint>;
 
 export type OverlayName = keyof typeof OVERLAYS;

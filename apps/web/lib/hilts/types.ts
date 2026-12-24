@@ -34,8 +34,8 @@ export type Surface = 'body' | 'bright' | 'dark' | 'accent' | 'wrap';
 export type Cut =
   /** Thin lines turned into the metal. */
   | { kind: 'rings'; every: number }
-  /** Ribs with real gaps between them, seen in the outline too. */
-  | { kind: 'ribs'; every: number; depth: number }
+  /** Ribs with real gaps between them, seen in the outline too. `share` is how much of each step is rib. */
+  | { kind: 'ribs'; every: number; depth: number; share?: number }
   | { kind: 'knurl' }
   /** Grooves along the hilt. */
   | { kind: 'flutes'; count: number }
@@ -45,9 +45,26 @@ export type Cut =
   | { kind: 'strap'; every: number }
   /** Two straps that cross and leave diamonds. */
   | { kind: 'cross'; every: number }
-  /** Openings along the hilt, one or more rows of them. */
-  | { kind: 'slots'; count: number; rows?: number; width?: number }
-  | { kind: 'holes'; count: number; rows: number; size: number };
+  /** Openings along the hilt, one or more rows of them. `lean` in degrees; `core` is what shows inside. */
+  | { kind: 'slots'; count: number; rows?: number; width?: number; lean?: number; core?: Surface }
+  | { kind: 'holes'; count: number; rows: number; size: number; core?: Surface }
+  /** Flat sides, one of them facing you. `r` goes to the corners. */
+  | { kind: 'facets'; count: number }
+  /** Grooves that wind round the hilt; each goes all the way round in `lead`. */
+  | { kind: 'spiral'; count: number; lead: number }
+  /** Lines cut in a zigzag round the hilt, with `count` points. */
+  | { kind: 'zigzag'; count: number; every: number }
+  /** Leather rings pressed together. */
+  | { kind: 'stack'; every: number }
+  /** Small round studs that stick out. */
+  | { kind: 'studs'; count: number; rows: number; size: number }
+  /** Bars along the hilt with space between them, and a thinner core inside. */
+  | { kind: 'bars'; count: number; width: number; core: number }
+  /** Cut off at an angle, with the blade holder showing. Only for the blade end. */
+  | { kind: 'slant' }
+  /** What it is made of: the grain of wood, or woven carbon fiber. */
+  | { kind: 'wood' }
+  | { kind: 'carbon' };
 
 export interface Section {
   /** Length along the hilt. */
@@ -64,6 +81,8 @@ export interface Section {
   grow?: true;
   /** Degrees the hilt turns along this section. */
   bend?: number;
+  /** A blade comes out of its far end too. The first section of a hilt is always open. */
+  open?: true;
 }
 
 /** Something on the outside. `at` counts from the top of the part. */
@@ -78,26 +97,40 @@ export type Fitting =
   | { kind: 'knob'; at: number; side: -1 | 1 }
   /** The ring a belt hook goes through. */
   | { kind: 'loop'; at: number; side: -1 | 1 }
-  /** Short arms to both sides. */
-  | { kind: 'guard'; at: number; r: number; reach: number }
+  /** Short arms to both sides. `r2` is half their width at the end, when it differs. */
+  | { kind: 'guard'; at: number; r: number; r2?: number; reach: number }
   /** Teeth or fins that stick out at both sides. */
   | { kind: 'fins'; at: number; h: number; out: number; on?: Surface }
   /** An opening with the crystal behind it. */
-  | { kind: 'window'; at: number; h: number; w: number; style: WindowStyle };
+  | { kind: 'window'; at: number; h: number; w: number; style: WindowStyle }
+  /** Prongs round the hilt. They start `out` off the surface and close in on their points at `at`. */
+  | { kind: 'claws'; at: number; h: number; count: number; out: number; on?: Surface; down?: true }
+  /** A small lever switch at the side. */
+  | { kind: 'toggle'; at: number; side: -1 | 1 }
+  /** A knob to turn, seen from above. */
+  | { kind: 'dial'; at: number; size: number; on?: Surface }
+  /** A small screen. */
+  | { kind: 'screen'; at: number; w: number; h: number; color: string }
+  /** Indicator lights in a row, `gap` apart. */
+  | { kind: 'lights'; at: number; count: number; gap: number; color: string }
+  /** A chain along the side, from `at` to `at + h`. */
+  | { kind: 'chain'; at: number; h: number; side: -1 | 1 }
+  /** A thin pipe along the outside. */
+  | { kind: 'pipe'; at: number; h: number; angle: number; on?: Surface };
 
 export interface HiltPart {
   /** Stable machine id. Never changes once shipped: saved hilts use it. */
   id: string;
   displayName: string;
   type: PartType;
+  /** Where the builder lists it, among the parts of its type. */
+  family: string;
   top: InterfaceDiameter;
   bottom: InterfaceDiameter;
   sections: Section[];
   fittings: Fitting[];
   /** Length of all sections together. */
   height: number;
-  /** The outline as one path, 48 units wide with the middle at 24. The 3D view turns it into a solid. */
-  svg: { viewBox: string; width: number; height: number; bodyPath: string };
 }
 
 export interface AssemblyPart {
