@@ -1,6 +1,6 @@
 # Flashing Your Saber — KyberStation FLASH_GUIDE
 
-> **KyberStation is a design tool first.** This guide walks you through compiling and flashing a KyberStation-generated config to a Proffieboard using the `dfu-util` command-line workflow. The in-browser WebUSB FlashPanel is **experimental** — see [§10](#10-the-webusb-flashpanel-is-experimental) below.
+> **KyberStation is a design tool first.** This guide walks you through compiling and flashing a KyberStation-generated config to a Proffieboard using the `dfu-util` command-line workflow. Installing from the browser is possible too; see [§10](#10-installing-from-the-browser) for what is known about it.
 
 > **Audience:** Proffieboard owners on macOS, Linux, or Windows (WSL or MSYS2). You'll spend ~10 minutes the first time you set this up. After that, every reflash is two commands.
 
@@ -59,7 +59,7 @@ If the new firmware doesn't boot, jump to [§12 Recovery](#12-recovery--restorin
 7. [⚠ Mandatory: back up your existing firmware](#7--mandatory-back-up-your-existing-firmware)
 8. [Flash](#8-flash)
 9. [If the flash fails — capture boot logs](#9-if-the-flash-fails--capture-boot-logs)
-10. [The WebUSB FlashPanel is experimental](#10-the-webusb-flashpanel-is-experimental)
+10. [Installing from the browser](#10-installing-from-the-browser)
 11. [Vendor-customized boards (89sabers, KR, Saberbay, etc.)](#11-vendor-customized-boards)
 12. [Recovery — restoring from backup](#12-recovery--restoring-from-backup)
 13. [Troubleshooting](#13-troubleshooting)
@@ -189,31 +189,43 @@ If compile fails: that's a code/config issue, not a flash issue. Most likely you
 
 You need the saber's STM32 chip to come up as `0483:df11` (the STMicro DFU bootloader) before `dfu-util` can talk to it.
 
-There are two ways in. Try them in order:
+The [illustrated guide](https://kenkoller.github.io/KyberStation/docs/update-mode) shows the two buttons on a drawing of the board and lists what can go wrong. In short:
 
-### Method A — Vendor button combo (recommended for assembled sabers)
+**Before you switch:** if the saber's SD card shows up as a drive on your computer, eject it. Otherwise the files on it can get damaged.
 
-The button combo varies by saber vendor. We have only used the 89sabers one; the others are what we were told, so ask your vendor if they don't work:
+### Method A: a command (for a saber that still starts)
 
-| Vendor | Combo |
-|---|---|
-| 89sabers | Hold **POWER + AUX** while plugging in USB |
-| Saberbay | Hold **POWER + AUX** while plugging in USB |
-| KR Sabers | Hold **POWER + AUX** while plugging in USB |
-| Goth-3 / Vader's Vault | Hold **AUX** while plugging in USB |
-| DIY / bare board | See Method B |
+ProffieOS restarts into DFU mode when it gets the word `RebootDFU` over USB. On a Mac:
 
-**If your saber has a battery installed:** unplug USB, hold the combo, then plug USB back in. Some vendors require you to also have the board powered down first; if the combo doesn't trigger DFU, fully shut the saber down (long-press POWER) and try again.
+```bash
+scripts/hardware-test/proffie-serial.sh RebootDFU
+```
 
-### Method B — On-board buttons (DIY or bare-board access)
+Anywhere else, type `RebootDFU` in Arduino's Serial Monitor (115200 baud, with a new line at the end). We use this on both of our bench boards.
 
-The Proffieboard has two buttons labeled **BOOT** (SW1) and **RESET** (SW2). The reliable sequence on a powered board is:
+### Method B: the BOOT and RESET buttons on the board
 
-1. Hold **BOOT**.
-2. Tap **RESET** (release immediately).
-3. Release **BOOT**.
+This works on every Proffieboard, also when its software no longer starts. They are two tiny push buttons next to each other, on the same side of the board as the USB connector and at the end away from it. **The names aren't printed on the board.** With the buttons facing you:
 
-If the board is fully powered off (no battery, no USB), the older "unplug, hold BOOT, replug" works too — but on a battery-powered live board the BOOT0 pin doesn't get resampled unless you reset, so use the BOOT-then-RESET sequence above.
+| USB connector points | BOOT is | RESET is |
+|---|---|---|
+| up | right | left |
+| down | left | right |
+| left | top | bottom |
+| right | bottom | top |
+
+1. Plug USB in.
+2. Hold **BOOT**.
+3. Press **RESET** and let it go. BOOT is still down.
+4. Let go of **BOOT**.
+
+If the saber plays its start sound, BOOT was let go too early. Do it again. Use something that isn't metal: bare metal sits right next to the buttons.
+
+With all power off (no battery, no USB), holding BOOT while you plug USB in works too. With a battery connected it doesn't, because the board is already running.
+
+### The buttons on the handle
+
+Earlier versions of this guide said to hold **POWER + AUX** while plugging in USB. We noted that working on one 89sabers V3.9-BT in May 2026. Nothing in ProffieOS does it, and we have no evidence for any other saber, so don't count on it.
 
 ### Verify
 
@@ -229,7 +241,7 @@ Found DFU: [0483:df11] ver=2200, devnum=18, cfg=1, intf=0,
   serial="3068386F3034"
 ```
 
-That's the STMicro ROM bootloader, ready to accept a DFU upload. If you don't see it, the button combo didn't take — try again.
+That's the STMicro ROM bootloader, ready to accept a DFU upload. If you don't see it, try again, then try another USB cable: many only charge.
 
 ---
 
@@ -375,7 +387,7 @@ If your user can't open the device without `sudo`, you're missing the udev rule 
 ### What to capture
 
 1. **Open the serial terminal first** (so it's already listening when the chip starts).
-2. **Reset the board** — either by tapping the **RESET** (SW2) on-board button, by power-cycling (unplug USB + remove battery + replug), or by issuing `reboot` over the same serial terminal if the saber is alive enough to accept the command. The point is to force a fresh boot with your terminal already attached.
+2. **Reset the board** — either by tapping the **RESET** (SW2) on-board button, by power-cycling (unplug USB + remove battery + replug), or by sending `reset` over the same serial terminal if the saber is alive enough to accept the command. The point is to force a fresh boot with your terminal already attached.
 3. **Capture at least the first ~5 seconds of output.** ProffieOS's init runs through prop registration, board configuration, blade configuration, font scan, and battery telemetry in that span; whichever step the crash happens at will be visible.
 4. **If the chip falls back to DFU mid-boot** (you see the saber's LED stay dark and `dfu-util -l` shows `0483:df11`), capture whatever output appeared before the fallback. Even one or two lines is useful.
 
@@ -404,13 +416,15 @@ Once the log is captured: detach `screen`, enter DFU mode again, and follow [§1
 
 ---
 
-## 10. The WebUSB FlashPanel is experimental
+## 10. Installing from the browser
 
-KyberStation's in-browser FlashPanel (the FLASH button on the bottom Delivery rail) is **experimental**. The protocol is implemented and verified against a comprehensive mock test suite, but on real hardware the manifest phase has a known bug that can leave the chip stuck in DFU mode after a successful write.
+The editor can write a `ProffieOS.ino.dfu` you built to the board, in Chrome or Edge (**Export**, **Install from the browser**).
 
-**Use the `dfu-util` workflow above.** It worked on our two bench boards, it has the backup step, and you can go back.
+- **What we know:** on 2026-04-20 it wrote our firmware to an 89sabers V3.9 twice, and the blade lit up after unplugging and plugging in again.
+- **The "problem finishing":** on 2026-04-29 the saber stayed dark after a write that reported success. That file was a `.iap`, which has no boot block, and it failed the same way with `dfu-util` (see [§11](#11-vendor-customized-boards)). The panel refuses such files now.
+- **What is new and untested on a saber:** it saves a backup before it writes, it can switch a working saber to DFU mode, and it restarts the saber with the same requests as `dfu-util ... :leave`.
 
-We haven't found the cause of the manifest-phase problem yet, and haven't tried the panel on a board since we corrected the firmware file. If you want to experiment with it anyway: the panel itself has a disclaimer + acknowledgement step, and you can always recover via this guide.
+The `dfu-util` steps in this guide have worked on both of our bench boards, so they are still the way we recommend. If the browser leaves your saber dark, [§12](#12-recovery--restoring-from-backup) brings it back.
 
 ---
 
@@ -541,7 +555,7 @@ Yes. Open `~/ProffieOS/ProffieOS.ino` in Arduino IDE, select **Tools → Board �
 
 ### "Why not let KyberStation flash directly from the browser?"
 
-We do — there's a WebUSB FlashPanel inside the editor. But on real hardware it has a known problem finishing, so it's labeled experimental and we recommend the dfu-util workflow. See [§10](#10-the-webusb-flashpanel-is-experimental).
+It can. It worked on one saber in April 2026, and it has been improved since but not tried again. The `dfu-util` steps have worked on both of our boards. See [§10](#10-installing-from-the-browser).
 
 ### "Do I really have to back up every time?"
 
@@ -564,7 +578,7 @@ You can design with any of them in mind, but **flashing is only for Proffieboard
 ## See also
 
 - [`docs/HARDWARE_COMPATIBILITY.md`](HARDWARE_COMPATIBILITY.md) — public compatibility matrix: which vendor chassis have been tested, by which path, and what's known to work or not. Check before flashing a vendor saber for the first time.
-- [`docs/WEBUSB_FLASH.md`](WEBUSB_FLASH.md) — protocol details for the (experimental) in-browser flasher.
+- [`docs/WEBUSB_FLASH.md`](WEBUSB_FLASH.md) — protocol details for the in-browser flasher.
 - [Fredrik Hubbe's Proffieboard docs](https://fredrik.hubbe.net/lightsaber/v3/) — upstream hardware documentation.
 - [Crucible forum](https://crucible.hubbe.net/) — the saber community's canonical Q&A archive.
 

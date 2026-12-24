@@ -465,4 +465,16 @@ describe('SubBlades of one strip', () => {
     expect(output).toContain('SubBlade(72, 143, NULL),');
     expect(output).toContain('SubBlade(0, 9, WS281XBladePtr<144, blade2Pin');
   });
+
+  it('runs a part back toward the hilt', () => {
+    const output = buildConfigFile(makeOptions({ numBlades: 2, bladeConfig: [sub('bladePin', 0, 71), { ...sub('bladePin', 72, 143), reverse: true }] }));
+    expect(output).toContain('SubBladeReverse(72, 143, NULL),');
+  });
+
+  it('shares a power pad and lets the crystal go dark only when asked', () => {
+    expect(buildConfigFile(makeOptions())).not.toMatch(/SHARED_POWER_PINS|IDLE_OFF_TIME/);
+    const output = buildConfigFile(makeOptions({ sharedPowerPins: true, idleOffMs: 600000 }));
+    expect(output).toMatch(/^#define SHARED_POWER_PINS$/m);
+    expect(output).toMatch(/^#define IDLE_OFF_TIME 600000$/m);
+  });
 });

@@ -245,6 +245,8 @@ AlphaL<
   },
 ];
 
+const DEMO_HILTS = ['graflex', 'ren-vent', 'mpp', 'negotiator'];
+
 export default function FeaturesPage() {
   return (
     <main id="main-content" className="min-h-screen flex flex-col">
@@ -297,14 +299,14 @@ export default function FeaturesPage() {
                 </h2>
               </div>
             </div>
-            <div className="flex flex-wrap items-end justify-center md:justify-start gap-x-8 gap-y-6">
+            <div className="flex flex-wrap items-end justify-center md:justify-start gap-x-6 gap-y-10 pt-4">
               {DEMO_BLADES.map((blade, i) => (
                 <LiveBladePreview
                   key={blade.label}
                   config={blade.config}
                   label={blade.label}
-                  width={180}
-                  height={44}
+                  hiltId={DEMO_HILTS[i]}
+                  width={184}
                   cycleLitMs={2600 + i * 400}
                 />
               ))}

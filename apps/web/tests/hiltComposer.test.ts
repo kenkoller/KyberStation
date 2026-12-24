@@ -1,181 +1,66 @@
 import { describe, expect, it } from 'vitest';
+import { LENGTH_LIMITS, UNITS_PER_INCH, composeHilt, getAssembly, getPart, hiltSize, naturalLength } from '@/lib/hilts';
+import type { HiltDesign } from '@/lib/hilts';
 
-import {
-  OVERLAP_UNITS,
-  composeOrThrow,
-  resolveAssembly,
-} from '@/lib/hilts/composer';
-import type { HiltAssembly, HiltPart } from '@/lib/hilts/types';
+const design = (...ids: string[]): HiltDesign => ({ parts: ids.map((partId) => ({ partId })) });
+const kinds = (d: HiltDesign) => composeHilt(d)!.placements.map((p) => p.part.type);
 
-function makePart(
-  id: string,
-  type: HiltPart['type'],
-  height: number,
-  diameter: HiltPart['topConnector']['diameter'] = 'standard',
-): HiltPart {
-  return {
-    id,
-    displayName: id,
-    type,
-    svg: {
-      viewBox: `0 0 48 ${height}`,
-      width: 48,
-      height,
-      bodyPath: `M 9 0 L 39 0 L 39 ${height} L 9 ${height} Z`,
-      detailPath: '',
-    },
-    topConnector: { diameter, cx: 24, cy: 0 },
-    bottomConnector: { diameter, cx: 24, cy: height },
-  };
-}
-
-describe('resolveAssembly', () => {
-  it('stacks parts top-to-bottom with overlap', () => {
-    const catalog = {
-      a: makePart('a', 'emitter', 40),
-      b: makePart('b', 'grip', 80),
-      c: makePart('c', 'pommel', 20),
-    };
-    const assembly: HiltAssembly = {
-      id: 'test',
-      displayName: 'Test',
-      archetype: 'single-classic',
-      parts: [{ partId: 'a' }, { partId: 'b' }, { partId: 'c' }],
-    };
-
-    const { hilt, errors, warnings } = resolveAssembly(assembly, catalog);
-
-    expect(errors).toHaveLength(0);
-    expect(warnings).toHaveLength(0);
-    expect(hilt).not.toBeNull();
-    expect(hilt!.placements).toHaveLength(3);
-    expect(hilt!.placements[0].y).toBe(0);
-    expect(hilt!.placements[1].y).toBe(40 - OVERLAP_UNITS);
-    expect(hilt!.placements[2].y).toBe(40 - OVERLAP_UNITS + 80 - OVERLAP_UNITS);
-    // Total height = sum of parts - 2 × overlap between 3 parts + final OVERLAP_UNITS add-back
-    expect(hilt!.totalHeight).toBe(40 + 80 + 20 - 2 * OVERLAP_UNITS);
+describe('composeHilt', () => {
+  it('puts the parts on top of each other, without gaps', () => {
+    const { placements, totalHeight } = composeHilt(design('flat-top', 'plain-switch', 'plain-pommel'))!;
+    let y = 0;
+    for (const p of placements) {
+      expect(p.y).toBeCloseTo(y);
+      y += p.part.height;
+    }
+    expect(totalHeight).toBeCloseTo(y);
   });
 
-  it('reports missing part error', () => {
-    const catalog = { a: makePart('a', 'emitter', 40) };
-    const assembly: HiltAssembly = {
-      id: 'broken',
-      displayName: 'Broken',
-      archetype: 'single-classic',
-      parts: [{ partId: 'a' }, { partId: 'missing' }],
-    };
-
-    const { hilt, errors } = resolveAssembly(assembly, catalog);
-
-    expect(hilt).toBeNull();
-    expect(errors).toHaveLength(1);
-    expect(errors[0].kind).toBe('missing-part');
-    expect(errors[0].partId).toBe('missing');
+  it('leaves out parts that are gone, and gives nothing when none are left', () => {
+    expect(kinds(design('flat-top', 'not-a-part', 'plain-pommel'))).toEqual(['emitter', 'pommel']);
+    expect(composeHilt(design('not-a-part'))).toBeNull();
+    expect(composeHilt({ parts: [] })).toBeNull();
   });
 
-  it('reports diameter mismatch in strict mode', () => {
-    const catalog = {
-      a: makePart('a', 'emitter', 40, 'standard'),
-      b: makePart('b', 'grip', 80, 'narrow'),
-    };
-    const assembly: HiltAssembly = {
-      id: 'mismatch',
-      displayName: 'Mismatch',
-      archetype: 'single-classic',
-      parts: [{ partId: 'a' }, { partId: 'b' }],
-    };
-
-    const { hilt, errors } = resolveAssembly(assembly, catalog, 'strict');
-
-    expect(hilt).toBeNull();
-    expect(errors).toHaveLength(1);
-    expect(errors[0].kind).toBe('diameter-mismatch');
-    expect(errors[0].expectedDiameter).toBe('standard');
-    expect(errors[0].actualDiameter).toBe('narrow');
+  it('puts an adapter between parts of different width, with both widths on it', () => {
+    const mixed = composeHilt(design('flat-top', 'sage-switch', 'plain-grip', 'plain-pommel'))!;
+    expect(mixed.placements.map((p) => p.part.type)).toEqual(['emitter', 'adapter', 'switch', 'adapter', 'grip', 'pommel']);
+    for (const [i, p] of mixed.placements.entries()) {
+      const next = mixed.placements[i + 1];
+      if (next) expect(p.part.bottom).toBe(next.part.top);
+    }
   });
 
-  it('downgrades diameter mismatch to warning in permissive mode', () => {
-    const catalog = {
-      a: makePart('a', 'emitter', 40, 'standard'),
-      b: makePart('b', 'grip', 80, 'wide'),
-    };
-    const assembly: HiltAssembly = {
-      id: 'loose',
-      displayName: 'Loose',
-      archetype: 'single-classic',
-      parts: [{ partId: 'a' }, { partId: 'b' }],
-    };
-
-    const { hilt, errors, warnings } = resolveAssembly(
-      assembly,
-      catalog,
-      'permissive',
-    );
-
-    expect(errors).toHaveLength(0);
-    expect(warnings).toHaveLength(1);
-    expect(hilt).not.toBeNull();
-    expect(hilt!.placements).toHaveLength(2);
+  it('makes the grip longer or shorter and leaves the other parts alone', () => {
+    const base = getAssembly('graflex')!;
+    const long = composeHilt({ ...base, length: 12 })!;
+    expect(long.totalHeight / UNITS_PER_INCH).toBeCloseTo(12);
+    const of = (id: string) => long.placements.find((p) => p.part.id === id)!.part.height;
+    expect(of('graflex-emitter')).toBeCloseTo(getPart('graflex-emitter')!.height);
+    expect(of('t-tracks-grip')).toBeGreaterThan(getPart('t-tracks-grip')!.height);
   });
 
-  it('rejects an empty assembly', () => {
-    const catalog = { a: makePart('a', 'emitter', 40) };
-    const assembly: HiltAssembly = {
-      id: 'empty',
-      displayName: 'Empty',
-      archetype: 'single-classic',
-      parts: [],
-    };
-
-    const { hilt, errors } = resolveAssembly(assembly, catalog);
-    expect(hilt).toBeNull();
-    expect(errors).toHaveLength(1);
-    expect(errors[0].kind).toBe('no-parts');
+  it('keeps to the lengths real hilts have, also without a grip', () => {
+    for (const parts of [design('flat-top', 'plain-pommel'), getAssembly('zabrak-staff')!]) {
+      expect(composeHilt({ ...parts, length: 99 })!.totalHeight / UNITS_PER_INCH).toBeCloseTo(LENGTH_LIMITS.max);
+      expect(composeHilt({ ...parts, length: 1 })!.totalHeight / UNITS_PER_INCH).toBeCloseTo(LENGTH_LIMITS.min);
+    }
+    expect(naturalLength(design('flat-top', 'plain-pommel'))).toBeLessThan(4);
   });
 
-  it('tracks emitter Y at the top of the first part', () => {
-    const catalog = {
-      a: makePart('a', 'emitter', 40),
-      b: makePart('b', 'grip', 80),
-    };
-    const assembly: HiltAssembly = {
-      id: 'emitter-check',
-      displayName: 'Emitter Check',
-      archetype: 'single-classic',
-      parts: [{ partId: 'a' }, { partId: 'b' }],
-    };
-
-    const { hilt } = resolveAssembly(assembly, catalog);
-    expect(hilt!.emitterY).toBe(0);
+  it('keeps buttons and windows on their part when it changes size', () => {
+    const { placements } = composeHilt({ ...design('flat-top', 'covertec-grip', 'plain-pommel'), length: 13 })!;
+    const grip = placements[1]!.part;
+    const before = getPart('covertec-grip')!;
+    // The knob sits on the plain part below the ribs; only the ribs grow.
+    expect(grip.height - grip.fittings[0]!.at).toBeCloseTo(before.height - before.fittings[0]!.at);
   });
+});
 
-  it('surfaces the widest part as total width', () => {
-    const narrow = makePart('narrow', 'emitter', 40);
-    const wide: HiltPart = {
-      ...makePart('wide', 'grip', 80),
-      svg: { ...makePart('wide', 'grip', 80).svg, width: 60 },
-    };
-    const catalog = { narrow, wide };
-    const assembly: HiltAssembly = {
-      id: 'width-check',
-      displayName: 'Width Check',
-      archetype: 'single-classic',
-      parts: [{ partId: 'narrow' }, { partId: 'wide' }],
-    };
-
-    const { hilt } = resolveAssembly(assembly, catalog);
-    expect(hilt!.totalWidth).toBe(60);
-  });
-
-  it('composeOrThrow throws on broken assembly', () => {
-    const catalog = { a: makePart('a', 'emitter', 40) };
-    const assembly: HiltAssembly = {
-      id: 'broken',
-      displayName: 'Broken',
-      archetype: 'single-classic',
-      parts: [{ partId: 'missing' }],
-    };
-
-    expect(() => composeOrThrow(assembly, catalog)).toThrow(/missing/);
-  });
+it('hiltSize follows the width that was asked for', () => {
+  const base = getAssembly('classic')!;
+  const wide = hiltSize({ ...base, width: 1.5 })!;
+  expect(wide.emitter / hiltSize(base)!.emitter).toBeCloseTo(1.5 / 1.25);
+  expect(hiltSize(getAssembly('kylo')!)!.guard).toEqual({ at: expect.closeTo(2.85, 1), reach: 2 });
+  expect(hiltSize({ parts: [] })).toBeNull();
 });

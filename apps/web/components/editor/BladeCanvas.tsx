@@ -6,12 +6,10 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { getThemeById } from '@/lib/canvasThemes';
-import { playUISound } from '@/lib/uiSounds';
-import { AUTO_FIT_FILL } from '@/lib/bladeRenderMetrics';
+import { AUTO_FIT_FILL, hiltWidthPercent } from '@/lib/bladeRenderMetrics';
 import { inferBladeInches } from '@/lib/bladeLengths';
-import { BLADE_DIAMETERS, DIFFUSION_TYPES, HILT_STYLES, SVG_HILT_STYLE_TO_ASSEMBLY } from '@/lib/blade/previewSaber';
+import { bladeWidth, DIFFUSION_TYPES, HILT_STYLES, milkyTube, SVG_HILT_STYLE_TO_ASSEMBLY } from '@/lib/blade/previewSaber';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
-import { getStripCoreScale } from '@/lib/blade/stripConfiguration';
 // The blade itself is drawn by `lib/blade/light.ts`, shared with thumbnails,
 // share cards and GIFs. What lives below needs per-frame state.
 import {
@@ -20,7 +18,7 @@ import {
   saturateRGB as sharedSaturateRGB,
 } from '@/lib/blade/colorMath';
 import { BladeLight } from '@/lib/blade/light';
-import { TUBE_RADIUS } from '@/lib/blade/pipeline';
+import { drawShell } from '@/lib/blade/shell';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { drawIgnitionFlash } from '@/lib/blade/ignitionFlash';
 import {
@@ -64,12 +62,8 @@ const DESIGN_H = 600;
 const BLADE_START = 274; // hilt area ends here
 const BLADE_LEN = 830;
 const BLADE_Y = DESIGN_H / 2;
-// Blade body height in design space. Sized to the BLADE itself (~1" real
-// neopixel diameter), not relative to the hilt graphic — the hilt is a
-// visual placeholder and can render at varying sizes. The lit tube is
-// `TUBE_RADIUS` × this on each side of the middle.
-const BLADE_CORE_H = 32;
-
+// Everything is drawn on one scale, in inches, so a 7/8" blade looks right in
+// a 1 3/8" hilt whatever the size of the window.
 // W6 (2026-04-22): default auto-fit pan pulls the whole composition
 // left so the hilt's left half slips off the left edge. Imported from
 // `apps/web/lib/bladeRenderMetrics.ts` — single source of truth shared
@@ -83,6 +77,8 @@ const GRAPH_BOT_Y = 575;   // RGB graph bottom (padding from canvas edge)
 
 // Reference: max blade inches that fills BLADE_LEN design-space
 const MAX_BLADE_INCHES = 40;
+/** One inch in design space. */
+const INCH = BLADE_LEN / MAX_BLADE_INCHES;
 // Hilt palette
 const METAL_DARK = '#2a2a32';
 const METAL_SPEC = '#6a6a78';
@@ -176,26 +172,6 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
   const fpsFrames = useRef<number[]>([]);
   const sizeRef = useRef({ w: DESIGN_W, h: DESIGN_H, dpr: 1 });
 
-  /**
-   * Edit Mode hit-test geometry — updated each render frame so the click
-   * handler doesn't need to re-derive the blade's screen-space position
-   * (which would require duplicating the rotation / scaling logic).
-   * Null when the blade hasn't been rendered yet or the mode isn't supported.
-   */
-  const bladeHitRef = useRef<{
-    mode: 'vertical' | 'horizontal';
-    /** In canvas device-pixel coords. */
-    hiltX: number;
-    hiltY: number;
-    tipX: number;
-    tipY: number;
-    /** Perpendicular half-thickness tolerance in canvas px. */
-    thicknessTolerance: number;
-  } | null>(null);
-
-  /** Pointer hover position (canvas DPR coords) during Edit Mode — drives the ghost caret. */
-  const hoverPosRef = useRef<number | null>(null); // 0..1 along the blade, or null
-
   // Compact strip mode: shorter design space with blade near top
   const layoutRef = useRef({
     designH: compact ? 240 : DESIGN_H,
@@ -207,7 +183,6 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
 
   const config = useBladeStore((s) => s.config);
   const topology = useBladeStore((s) => s.topology);
-  const updateConfig = useBladeStore((s) => s.updateConfig);
   const viewMode = useUIStore((s) => s.viewMode);
   const brightness = useUIStore((s) => s.brightness);
   const canvasTheme = useUIStore((s) => s.canvasTheme);
@@ -226,7 +201,6 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
   // MotionSimPanel sliders (which write via bladeStore → useEffect sync).
   const mouseSwing = useMouseSwing(engineRef);
   const pauseScope = useUIStore((s) => s.pauseScope);
-  const editMode = useUIStore((s) => s.editMode);
   const theme = useMemo(() => getThemeById(canvasTheme), [canvasTheme]);
 
   // Strip type from store (persisted via BladeConfig)
@@ -240,7 +214,9 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
   // v0.14.0 Phase 1.5: showGrid lifted to uiStore so the BLADE PREVIEW
   // toolbar in CanvasLayout can toggle it alongside Pause/Hilt.
   const showGrid = useUIStore((s) => s.showGrid);
-  const { hilt: hiltStyle, tube: diffusionType, width: bladeDiameter } = usePreviewSaberStore();
+  const { hilt: hiltStyle, tube: diffusionType, width: bladeDiameter, tip, shape, showTube } = usePreviewSaberStore();
+  /** Half the blade's width, in design space. */
+  const bladeHalf = (bladeWidth({ width: bladeDiameter, shape }) / 2) * INCH;
 
   // ─── Render-layer debug capture (?debug=layers) ───
   // Lazy initializer reads the URL once on first client render — avoids
@@ -599,12 +575,12 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
         const fontSize = Math.max(8, Math.min(11, scale * 8));
         ctx.font = `${fontSize}px monospace`;
         ctx.fillStyle = isMajor ? theme.gridLabelColor : theme.gridLabelColor;
-        ctx.fillText(`${inch}"`, x, bladeCenterY + (BLADE_CORE_H * scale) / 2 + 6 * scale);
+        ctx.fillText(`${inch}"`, x, bladeCenterY + bladeHalf * scale + 6 * scale);
       }
     }
 
     // Horizontal guide lines at blade center area
-    const guideOffsets = [0, -BLADE_CORE_H / 2, BLADE_CORE_H / 2];
+    const guideOffsets = [0, -bladeHalf, bladeHalf];
     for (const offset of guideOffsets) {
       const y = bladeCenterY + offset * scale;
       ctx.strokeStyle = offset === 0 ? 'rgba(255, 255, 255, 0.03)' : 'rgba(255, 255, 255, 0.02)';
@@ -646,7 +622,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       ctx.lineTo(x, rulerH * 0.3);
       ctx.stroke();
     }
-  }, [showGrid, bladeLength, getScale, getBladeStartPx, getBladeCenterY, theme]);
+  }, [showGrid, bladeLength, bladeHalf, getScale, getBladeStartPx, getBladeCenterY, theme]);
 
   // ─── Draw metallic hilt (uses selected hilt style) ───
   const drawHilt = useCallback((ctx: CanvasRenderingContext2D, bladeColor: { r: number; g: number; b: number } | null, scale: number) => {
@@ -798,15 +774,16 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
     const isInHilt = IN_HILT_TYPES.includes(stripType);
     const currentStrip = STRIP_TYPES.find(s => s.id === stripType) ?? STRIP_TYPES[0];
     const diffusion = DIFFUSION_TYPES.find(d => d.id === diffusionType) ?? DIFFUSION_TYPES[2];
-    const diameterConfig = BLADE_DIAMETERS.find(d => d.inches === bladeDiameter) ?? BLADE_DIAMETERS[1];
-    const stripCoreScale = getStripCoreScale(stripType);
 
     // Scale blade length proportionally to inches (shorter blades = shorter visual)
     const scaledBladeLenDS = BLADE_LEN * (bladeLength / MAX_BLADE_INCHES);
     const bladeLenPx = scaledBladeLenDS * scale;
     const bladeStartPx = getBladeStartPx();
     const bladeYPx = getBladeCenterY();
-    const coreH = BLADE_CORE_H * scale * diameterConfig.coreScale * stripCoreScale;
+    const body = { startX: bladeStartPx, length: bladeLenPx, centerY: bladeYPx, radius: bladeHalf * scale, tip, shape };
+    const drawEmptyTube = () => {
+      if (showTube) drawShell(ctx, { ...body, milky: milkyTube(diffusionType) });
+    };
 
     const visibleLen = bladeLenPx * extendProgress;
 
@@ -830,6 +807,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
 
     if (visibleLen <= 0) {
       drawHilt(ctx, null, scale);
+      drawEmptyTube();
       return;
     }
 
@@ -865,6 +843,8 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
     drawHilt(ctx, bladeColor, scale);
     captureDeltaAsLayer(ctx, '04. Hilt', 'Procedural metallic hilt drawn on the visible canvas (pommel, grip ribs, shroud, emitter). Drawn BEFORE the bloom so the halo can spill onto its metallic surface (additive `lighter` blend). The capsule body composite below is clipped to the right of the hilt edge so the body itself doesn\'t paint over the hilt.', cw, ch);
 
+    drawEmptyTube();
+
     // ── The blade itself: halo and tube, from the shared light model ──
     // Strips and diffusion change how much light there is, so they scale it
     // in linear light; one strip in a medium tube is the reference.
@@ -872,11 +852,8 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
     const bloomAlphaScale = reduceBloom ? 0.4 : 1;
     const light = bladeLightRef.current ?? (bladeLightRef.current = new BladeLight());
     const drawn = light.draw(ctx, leds, {
+      ...body,
       look,
-      startX: bladeStartPx,
-      length: bladeLenPx,
-      centerY: bladeYPx,
-      radius: coreH * TUBE_RADIUS,
       width: cw,
       height: ch,
       brightness: bri * lightGain ** (1 / 2.2) * shimmer,
@@ -950,7 +927,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
     // directional wash. Keeps `bladeColor` available for any future
     // hilt-coupled effect without a stale `unused-var` warning.
     void bladeColor;
-  }, [brightness, drawHilt, getScale, getBladeStartPx, getBladeCenterY, stripType, diffusionType, bladeDiameter, bladeLength, look, reduceBloom, reducedMotion, captureBufferAsLayer, captureDeltaAsLayer]);
+  }, [brightness, drawHilt, getScale, getBladeStartPx, getBladeCenterY, stripType, diffusionType, bladeHalf, tip, shape, showTube, bladeLength, look, reduceBloom, reducedMotion, captureBufferAsLayer, captureDeltaAsLayer]);
 
   // ─── Pixel Visualizer Mode ───
   // Shows individual LED pixels as distinct segments for debugging/tuning
@@ -965,7 +942,6 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
     const ledCount = leds.count;
     const currentStrip = STRIP_TYPES.find(s => s.id === stripType) ?? STRIP_TYPES[0];
     const isInHilt = currentStrip.ledsPerInch === 0;
-    const stripCoreScale = getStripCoreScale(stripType);
 
     // Background (uses theme)
     ctx.fillStyle = theme.bgColor;
@@ -976,7 +952,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
     const scaledBladeLenDS = BLADE_LEN * (bladeLength / MAX_BLADE_INCHES);
     const bladeLenPx = scaledBladeLenDS * scale;
     const bladeYPx = getBladeCenterY();
-    const bladeH = BLADE_CORE_H * scale * stripCoreScale;
+    const bladeH = bladeHalf * scale;
     const pixelGap = 1 * scale; // gap between LED pixels
 
     // Draw hilt (simplified)
@@ -1092,7 +1068,7 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
         ctx.fillText(ch.label, margin - 4 * scale, y + barH / 2 + 3 * scale);
       });
     }
-  }, [brightness, drawHilt, getScale, getBladeStartPx, getBladeCenterY, stripType, bladeLength]);
+  }, [brightness, drawHilt, getScale, getBladeStartPx, getBladeCenterY, stripType, bladeHalf, bladeLength]);
 
   // ─── View modes ───
 
@@ -1519,124 +1495,6 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
     ctx.fillText(label, cw - 12 * scale, ch - 10 * scale);
   }, [getScale]);
 
-  // ─── Edit Mode overlay ───
-  // Drawn last in the vertical-mode render pipeline when uiStore.editMode is
-  // on. Shows a caret on the blade at the current config.lockupPosition plus a
-  // ghost caret tracking the pointer during hover. Both are drawn in canvas
-  // device-pixel coords using the geometry captured in bladeHitRef during
-  // render (we can't reverse-engineer the rotation transform after the fact).
-  const drawEditModeOverlay = useCallback(
-    (ctx: CanvasRenderingContext2D, hit: typeof bladeHitRef.current) => {
-      if (!hit) return;
-      const { dpr } = sizeRef.current;
-      const cfg = useBladeStore.getState().config;
-
-      const markerOffset = 16 * dpr; // distance to the side of the blade
-      // Position a caret at `position` (0..1 along blade) with a given opacity.
-      const drawCaret = (
-        position: number,
-        opacity: number,
-        showLabel: boolean,
-      ) => {
-        const t = Math.max(0, Math.min(1, position));
-        const x = hit.hiltX + (hit.tipX - hit.hiltX) * t;
-        const y = hit.hiltY + (hit.tipY - hit.hiltY) * t;
-
-        // Caret glyph — small triangle pointing at the blade, drawn next to it.
-        const side = hit.thicknessTolerance * 0.35 + markerOffset;
-        ctx.save();
-        ctx.globalAlpha = opacity;
-        ctx.fillStyle = 'rgba(0, 200, 255, 1)';
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-        ctx.lineWidth = 1 * dpr;
-        ctx.beginPath();
-        ctx.moveTo(x + side, y);
-        ctx.lineTo(x + side + 8 * dpr, y - 5 * dpr);
-        ctx.lineTo(x + side + 8 * dpr, y + 5 * dpr);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        if (showLabel) {
-          ctx.globalAlpha = opacity;
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-          ctx.font = `${10 * dpr}px monospace`;
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          const pct = Math.round(t * 100);
-          ctx.fillText(`${pct}%`, x + side + 12 * dpr, y);
-        }
-        ctx.restore();
-      };
-
-      // Blast position marker (if set) — a subtle secondary caret without
-      // radius brackets (blast has no radius). Drawn under the blade,
-      // slightly lower than the lockup caret so they don't overlap.
-      if (typeof cfg.blastPosition === 'number') {
-        const t = cfg.blastPosition;
-        const x = hit.hiltX + (hit.tipX - hit.hiltX) * t;
-        const y = hit.hiltY + (hit.tipY - hit.hiltY) * t;
-        const side = hit.thicknessTolerance * 0.35 + markerOffset + 16 * dpr;
-
-        ctx.save();
-        ctx.fillStyle = 'rgba(255, 180, 90, 0.95)';
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.lineWidth = 1 * dpr;
-        ctx.beginPath();
-        ctx.moveTo(x + side, y);
-        ctx.lineTo(x + side + 6 * dpr, y - 4 * dpr);
-        ctx.lineTo(x + side + 6 * dpr, y + 4 * dpr);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-        ctx.font = `${9 * dpr}px monospace`;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(`blast ${Math.round(t * 100)}%`, x + side + 10 * dpr, y);
-        ctx.restore();
-      }
-
-      // Radius bracket at the committed lockup position.
-      if (typeof cfg.lockupPosition === 'number') {
-        const r = cfg.lockupRadius ?? 0.12;
-        const t = cfg.lockupPosition;
-        const t0 = Math.max(0, t - r / 2);
-        const t1 = Math.min(1, t + r / 2);
-        const x0 = hit.hiltX + (hit.tipX - hit.hiltX) * t0;
-        const y0 = hit.hiltY + (hit.tipY - hit.hiltY) * t0;
-        const x1 = hit.hiltX + (hit.tipX - hit.hiltX) * t1;
-        const y1 = hit.hiltY + (hit.tipY - hit.hiltY) * t1;
-        const side = hit.thicknessTolerance * 0.35 + markerOffset;
-
-        ctx.save();
-        ctx.strokeStyle = 'rgba(0, 200, 255, 0.55)';
-        ctx.lineWidth = 2 * dpr;
-        ctx.beginPath();
-        ctx.moveTo(x0 + side, y0);
-        ctx.lineTo(x1 + side, y1);
-        ctx.stroke();
-        // End caps
-        ctx.beginPath();
-        ctx.moveTo(x0 + side - 3 * dpr, y0);
-        ctx.lineTo(x0 + side + 3 * dpr, y0);
-        ctx.moveTo(x1 + side - 3 * dpr, y1);
-        ctx.lineTo(x1 + side + 3 * dpr, y1);
-        ctx.stroke();
-        ctx.restore();
-
-        drawCaret(t, 1, true);
-      }
-
-      // Ghost caret tracking the pointer.
-      const hover = hoverPosRef.current;
-      if (typeof hover === 'number' && hover !== cfg.lockupPosition) {
-        drawCaret(hover, 0.45, false);
-      }
-    },
-    [],
-  );
-
   // ─── Inline Pixel Strip (always visible, docked to bottom area) ───
   const drawInlineStrip = useCallback((ctx: CanvasRenderingContext2D, engine: BladeEngine) => {
     const pixels = engine.getPixels();
@@ -2004,23 +1862,6 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       const hiltScreenY = ch - (BLADE_START + panX) * rScale + verticalBias;
       const tipScreenY = ch - (BLADE_START + panX + scaledBladeLenDS) * rScale + verticalBias;
 
-      // Capture blade geometry for Edit Mode hit-testing.
-      // In vertical mode the blade's screen X is roughly the left half of
-      // `bladeEndX`; we center it on `centerOffsetY + BLADE_CORE_H*scale/2`
-      // offset from the rotation frame's origin. After the rotation+translate
-      // transform, the blade's screen-space centre X is centerOffsetY (the
-      // horizontal axis of the pre-rotation space becomes vertical post-rotation
-      // — and vice versa). What matters for click-to-LED is the Y span.
-      const bladeScreenX = centerOffsetY + (layoutRef.current.bladeY * baseScale);
-      bladeHitRef.current = {
-        mode: 'vertical',
-        hiltX: bladeScreenX,
-        hiltY: hiltScreenY,
-        tipX: bladeScreenX,
-        tipY: tipScreenY,
-        thicknessTolerance: Math.max(24 * dpr, 40 * baseScale),
-      };
-
       // Apply rotation transform
       const savedSize = { ...sizeRef.current };
       ctx.save();
@@ -2079,45 +1920,12 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
         }
       }
 
-      // ── Edit Mode overlay (drawn last so it sits on top of the blade) ──
-      const editModeOn = useUIStore.getState().editMode;
-      if (editModeOn) {
-        drawEditModeOverlay(ctx, bladeHitRef.current);
-      }
-
       if (!mobileFullscreen) drawViewLabel(ctx, viewMode);
 
     } else {
       // ══════════════════════════════════════════════════
       // ── HORIZONTAL / OTHER VIEW MODES ──
       // ══════════════════════════════════════════════════
-
-      // ── Capture blade geometry for Edit Mode (horizontal + compact) ──
-      // Blade runs left→right in this branch (hilt at design-space
-      // BLADE_START, tip at BLADE_START+BLADE_LEN*bladeLength scale).
-      // Vertical centre is `layoutRef.current.bladeY`, which already
-      // accounts for compact mode (120 vs 300). getScale() returns the
-      // DPR-adjusted design→screen scale. We compute screen-space
-      // coordinates and stash them so pointerToBladePosition (which is
-      // mode-agnostic) can project clicks onto the hilt→tip line.
-      if (viewMode === 'blade') {
-        const scale = getScale();
-        const bladeYScreen = getBladeCenterY();
-        const hiltXScreen = getBladeStartPx();
-        const scaledBladeLenDS = BLADE_LEN * (bladeLength / MAX_BLADE_INCHES);
-        const tipXScreen = hiltXScreen + scaledBladeLenDS * scale;
-        bladeHitRef.current = {
-          mode: 'horizontal',
-          hiltX: hiltXScreen,
-          hiltY: bladeYScreen,
-          tipX: tipXScreen,
-          tipY: bladeYScreen,
-          thicknessTolerance: Math.max(24 * dpr, 40 * scale),
-        };
-      } else {
-        // Non-blade view modes (angle/strip/cross) don't support Edit Mode.
-        bladeHitRef.current = null;
-      }
 
       drawBackground(ctx);
       captureDeltaAsLayer(ctx, '00. Background: theme fill + grid + rulers', 'Theme background color + (optional) measurement grid + edge rulers. The starting canvas before any blade pixels are drawn.', cw, ch);
@@ -2134,12 +1942,6 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
       if (viewMode === 'blade' && !panelMode && !mobileFullscreen && !compact && analyzeMode) {
         drawInlineStrip(ctx, engine);
         drawRGBGraph(ctx, engine);
-      }
-
-      // Edit Mode caret + radius bracket overlay (blade view only).
-      const editModeOn = useUIStore.getState().editMode;
-      if (editModeOn && viewMode === 'blade') {
-        drawEditModeOverlay(ctx, bladeHitRef.current);
       }
 
       if (!mobileFullscreen) drawViewLabel(ctx, viewMode);
@@ -2162,82 +1964,6 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
     // partial-scope pause so the realistic saber keeps rendering.
     enabled: !isPaused || pauseScope === 'partial',
   });
-
-  // ─── Edit Mode click / hover handlers ───
-  /**
-   * Map a pointer event to a 0..1 blade position using the geometry the
-   * render loop captured in `bladeHitRef`. Returns null if:
-   *   - Edit Mode is off
-   *   - blade geometry hasn't been rendered yet
-   *   - the pointer is outside the blade's thickness tolerance band
-   */
-  const pointerToBladePosition = useCallback(
-    (e: React.PointerEvent<HTMLCanvasElement>): number | null => {
-      const canvas = canvasRef.current;
-      const hit = bladeHitRef.current;
-      if (!canvas || !hit) return null;
-
-      const rect = canvas.getBoundingClientRect();
-      const dpr = sizeRef.current.dpr;
-      // Screen → canvas DPR space (same space bladeHitRef is recorded in).
-      const px = (e.clientX - rect.left) * (canvas.width / rect.width);
-      const py = (e.clientY - rect.top) * (canvas.height / rect.height);
-
-      // Project (px, py) onto the line from (hiltX,hiltY) → (tipX,tipY).
-      const dx = hit.tipX - hit.hiltX;
-      const dy = hit.tipY - hit.hiltY;
-      const lenSq = dx * dx + dy * dy;
-      if (lenSq < 1) return null;
-      const t = ((px - hit.hiltX) * dx + (py - hit.hiltY) * dy) / lenSq;
-      // Distance from the line (perpendicular tolerance).
-      const projX = hit.hiltX + dx * t;
-      const projY = hit.hiltY + dy * t;
-      const perpDist = Math.hypot(px - projX, py - projY);
-      if (perpDist > hit.thicknessTolerance) return null;
-      // Clamp t into [0, 1]; anything strictly outside is a miss.
-      if (t < -0.02 || t > 1.02) return null;
-      return Math.max(0, Math.min(1, t));
-      // Intentionally ignore dpr here — we're comparing canvas-px to canvas-px.
-      void dpr;
-    },
-    [],
-  );
-
-  const handleCanvasPointerDown = useCallback(
-    (e: React.PointerEvent<HTMLCanvasElement>) => {
-      const ui = useUIStore.getState();
-      if (!ui.editMode) return;
-      const pos = pointerToBladePosition(e);
-      if (pos === null) return;
-
-      if (ui.editTarget === 'blast') {
-        updateConfig({ blastPosition: pos });
-      } else {
-        const prev = useBladeStore.getState().config.lockupRadius;
-        updateConfig({
-          lockupPosition: pos,
-          lockupRadius: prev ?? 0.12,
-        });
-      }
-      playUISound('button-click');
-    },
-    [pointerToBladePosition, updateConfig],
-  );
-
-  const handleCanvasPointerMove = useCallback(
-    (e: React.PointerEvent<HTMLCanvasElement>) => {
-      if (!useUIStore.getState().editMode) {
-        hoverPosRef.current = null;
-        return;
-      }
-      hoverPosRef.current = pointerToBladePosition(e);
-    },
-    [pointerToBladePosition],
-  );
-
-  const handleCanvasPointerLeave = useCallback(() => {
-    hoverPosRef.current = null;
-  }, []);
 
   return (
     <div className="flex flex-col h-full w-full gap-1.5">
@@ -2270,38 +1996,22 @@ export function BladeCanvas({ engineRef, vertical = true, mobileFullscreen = fal
           className="blade-canvas absolute inset-0 w-full h-full"
           role="img"
           aria-label="Preview of your blade"
-          onPointerDown={handleCanvasPointerDown}
-          onPointerMove={(e) => {
-            handleCanvasPointerMove(e);
-            mouseSwing.handlePointerMove(e);
-          }}
+          onPointerMove={mouseSwing.handlePointerMove}
           onPointerEnter={mouseSwing.handlePointerEnter}
-          onPointerLeave={() => {
-            handleCanvasPointerLeave();
-            mouseSwing.handlePointerLeave();
-          }}
-          style={{
-            cursor: editMode ? 'crosshair' : undefined,
-          }}
+          onPointerLeave={mouseSwing.handlePointerLeave}
         />
         {/* The hilts drawn in detail. They end where the blade starts, and shrink to fit. */}
         {SVG_HILT_STYLE_TO_ASSEMBLY[hiltStyle] && showHilt && (
           <div
-            className="absolute pointer-events-none flex items-center"
-            style={{
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: `${bladeStartFrac / 10}%`,
-              justifyContent: 'flex-end',
-            }}
+            className="absolute inset-y-0 pointer-events-none flex items-center"
+            style={{ right: `${100 - bladeStartFrac / 10}%`, width: `${hiltWidthPercent(bladeStartFrac)}%` }}
             aria-hidden="true"
           >
             <HiltRenderer
               assemblyId={SVG_HILT_STYLE_TO_ASSEMBLY[hiltStyle]}
               orientation="horizontal"
-              longAxisSize={180}
-              className="max-w-full h-auto"
+              longAxisSize={600}
+              className="w-full h-auto"
             />
           </div>
         )}

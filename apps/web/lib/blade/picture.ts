@@ -23,7 +23,7 @@ export function drawBladePicture(config: BladeConfig, look: BladeLook): HTMLCanv
       startX: 26,
       length: 268,
       centerY: PICTURE_HEIGHT / 2,
-      radius: 6,
+      radius: 4,
       width: PICTURE_WIDTH,
       height: PICTURE_HEIGHT,
       fadeAtEdges: true,

@@ -12,6 +12,7 @@
 //   4. Build LatheGeometry from the stacked profile
 
 import * as THREE from 'three';
+import { INCH_3D } from './BladeGeometry';
 import type { ComposedHilt } from '../../../lib/hilts/types';
 
 // ─── Constants ─
@@ -165,12 +166,12 @@ export function buildHiltProfile(composedHilt: ComposedHilt): ProfilePoint[] {
 /**
  * Build a simple cylindrical hilt profile for use when no assembly is loaded.
  *
- * @param heightScene - Height in scene units (default: 0.16)
- * @param radiusScene - Radius in scene units (default: 0.022)
+ * @param heightScene - Height in scene units (default: 11 inches)
+ * @param radiusScene - Radius in scene units (default: a 1 3/8" grip)
  */
 export function buildDefaultHiltProfile(
-  heightScene = 0.16,
-  radiusScene = 0.022,
+  heightScene = 11 * INCH_3D,
+  radiusScene = 0.6875 * INCH_3D,
 ): ProfilePoint[] {
   // A simple hilt with slight taper: wider at pommel, narrow at emitter
   const emitterRadius = radiusScene * 0.9;

@@ -19,6 +19,7 @@
 //   card/drawFooter.ts     — bottom band with repo link + date
 //   card/canvasUtils.ts    — shared drawing helpers
 
+import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import { captureSequence } from '@kyberstation/engine';
 import { createQrSurface } from '@/lib/crystal/qrSurface';
 import { DEFAULT_LAYOUT } from './card/cardLayout';
@@ -367,6 +368,7 @@ function drawWorkbenchBladeOntoCard(
   const bladeYPx = layout.heroY + layout.heroH / 2;
   const coreH = layout.bladeThickness;
 
+  const { tip, shape } = usePreviewSaberStore.getState();
   drawWorkbenchBlade(
     ctx as CanvasRenderingContext2D,
     ledBufferFrom(ledBuffer),
@@ -375,6 +377,7 @@ function drawWorkbenchBladeOntoCard(
       bladeLenPx,
       bladeYPx,
       coreH,
+      tip, shape,
       cw: layout.width,
       ch: layout.height,
       // Theme declares the composite — keeps GIF + PNG visually

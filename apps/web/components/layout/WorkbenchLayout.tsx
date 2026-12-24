@@ -78,6 +78,9 @@ import { useRouter } from 'next/navigation';
 // Proffie-specific technical shorthand, and a few ambient flavor
 // lines. Expanding the pool also makes the seamless loop less
 // repetitive to the eye (longer content → loop period stretches).
+/** Room for the blade and nine rows under it. */
+const ALL_STATES_HEIGHT = 330;
+
 const HUD_TICKER_MESSAGES = [
   'SYSTEMS NOMINAL',
   'BLADE CALIBRATED',
@@ -912,7 +915,11 @@ export function WorkbenchLayout() {
        * ════════════════════════════════════════════════════ */}
       <section
         className="shrink-0 bg-bg-primary flex overflow-hidden"
-        style={{ height: section2Height }}
+        style={{
+          // Never so tall that the panels below are out of reach, and with
+          // "All states" on, never too low for all nine.
+          height: `min(${showStateGrid ? Math.max(section2Height, ALL_STATES_HEIGHT) : section2Height}px, calc(100vh - 220px))`,
+        }}
         role="region"
         aria-label="Your blade"
       >

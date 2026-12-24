@@ -68,6 +68,13 @@ export const AUTO_FIT_LEFT_PULL_DS = 0;
 import { inferBladeInches } from './bladeLengths';
 export { inferBladeInches };
 
+/** A usual hilt, in inches. It has to fit between the left edge and the blade. */
+export const HILT_INCHES = 11;
+
+/** How wide the hilt is, in percent of the canvas, on the same scale as the blade. */
+export const hiltWidthPercent = (bladeStartFrac: number, inches = HILT_INCHES): number =>
+  Math.min(bladeStartFrac / 10, ((AUTO_FIT_FILL * 100 - bladeStartFrac / 10) / MAX_BLADE_INCHES) * inches);
+
 export interface BladeRenderMetrics {
   /** Pixel X where the blade (not the hilt) begins within the container. */
   bladeLeftPx: number;
@@ -107,7 +114,7 @@ export interface ComputeBladeMetricsInput {
  * `uiStore.ts`. Kept here (not imported from the store) so this module
  * stays store-agnostic for headless vitest + non-browser callers.
  */
-const DEFAULT_BLADE_START_FRAC = 180;
+const DEFAULT_BLADE_START_FRAC = 210;
 
 /**
  * Compute the blade's visible pixel rect within a given container width.

@@ -1,8 +1,8 @@
 # Hardware validation TODO — v0.11.0 WebUSB flash
 
-> **Status 2026-12-23.** Firmware flashing works from the command line on both bench boards, the 89sabers V3.9 and V3.9-BT. The older notes below about a bricked board and a V3.9-BT that refuses custom firmware are wrong: every failed image was an `.iap` file without a boot block. **Flashing from the browser has not been tried again** since April 2026, so it stays experimental. What is still open:
+> **Status 2026-12-23.** Firmware flashing works from the command line on both bench boards, the 89sabers V3.9 and V3.9-BT. The older notes below about a bricked board and a V3.9-BT that refuses custom firmware are wrong: every failed image was an `.iap` file without a boot block. **Flashing from the browser worked on 2026-04-20 (Phase C below) and has not been tried since.** The failure of 2026-04-29 was the same wrong file. What is still open:
 >
-> - The browser flash with a `ProffieOS.ino.dfu`, on either bench board
+> - The browser install as rebuilt on 2026-12-24, with a `ProffieOS.ino.dfu`, on the blackboard: switch to update mode, save a backup (compare it with one from `dfu-util`), write, and see if the saber restarts by itself
 > - A stock Proffieboard V3.9 or V2.2, by any way
 > - Windows and Linux
 > - Everything new since 2026-12-23: layers, reactions, phases, routing, built ignitions, the new effect looks, Live code

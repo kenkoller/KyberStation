@@ -27,9 +27,9 @@ The [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and 
 
 > Think "DAW for lightsabers", if GarageBand let you design blade animations instead of music tracks.
 
-> **Still a beta.** KyberStation is a **design tool first**: visual editor + simulator + ProffieOS code generator. To flash a generated config to a real Proffieboard, use the documented `dfu-util` workflow in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md). You can also install from the browser; the Flash section below says what we have tried.
+> **Still a beta.** KyberStation is a **design tool first**: visual editor + simulator + ProffieOS code generator. To flash a generated config to a real Proffieboard, use the documented `dfu-util` workflow in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md). It can also install from the browser; the Flash section below says how far that has been tested.
 
-**Docs:** [Your first blade](https://kenkoller.github.io/KyberStation/docs/first-blade) · [Put it on your saber](https://kenkoller.github.io/KyberStation/docs/on-your-saber) · [Go further](https://kenkoller.github.io/KyberStation/docs/advanced) · [Reference](https://kenkoller.github.io/KyberStation/docs) · [Routing](docs/user-guide/README.md) · [Flash Guide](docs/FLASH_GUIDE.md) · [Hardware compatibility](docs/HARDWARE_COMPATIBILITY.md) · [Changelog](CHANGELOG.md)
+**Docs:** [Your first blade](https://kenkoller.github.io/KyberStation/docs/first-blade) · [Put it on your saber](https://kenkoller.github.io/KyberStation/docs/on-your-saber) · [Update mode (DFU)](https://kenkoller.github.io/KyberStation/docs/update-mode) · [Go further](https://kenkoller.github.io/KyberStation/docs/advanced) · [Reference](https://kenkoller.github.io/KyberStation/docs) · [Routing](docs/user-guide/README.md) · [Flash Guide](docs/FLASH_GUIDE.md) · [Hardware compatibility](docs/HARDWARE_COMPATIBILITY.md) · [Changelog](CHANGELOG.md)
 
 ## Features
 
@@ -88,10 +88,11 @@ New in 0.24. It is compiled for a real board and compared with ProffieOS's own r
 
 Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, Saberbay), and recovery procedure live in [FLASH_GUIDE.md](docs/FLASH_GUIDE.md). For per-chassis compatibility status (which vendor sabers are bench-confirmed vs TBD vs known-not-working under each delivery path), see the public [hardware compatibility matrix](docs/HARDWARE_COMPATIBILITY.md). **89sabers V3.9-BT owners:** see [`docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md`](docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md) — custom firmware works on this chassis since 2026-12-23 (one board tested; the 11 earlier failures came from our own flashing recipe, see [FLASH_GUIDE §11](docs/FLASH_GUIDE.md#11-vendor-customized-boards)). The runtime-preset Card Writer is easier, keeps the factory firmware, and stays the recommended workflow.
 
-**Installing from the browser (experimental):**
-- The app can also write firmware you compiled to the board over USB, in Chrome, Edge or Brave.
-- It is tested against a simulated board. On real boards it has had a problem finishing, which can leave the board waiting in DFU mode, and we haven't tried it again since.
-- It asks you to confirm three things first, among them that you have a backup. **Treat it as an experiment and use the steps above.**
+**Installing from the browser:**
+- The app can also write firmware you compiled to the board over USB, in Chrome or Edge. It saves a backup of the saber first.
+- It worked on one of our sabers, an 89sabers V3.9, on 2026-04-20. It has been improved since, and that version hasn't been tried on a saber yet. The steps above have worked on both of our boards.
+
+**Do I need DFU mode?** Only for new firmware, never for the SD card. A saber that works can be switched by Arduino, by the app or by a command. The two small buttons on the board are for when it doesn't answer: [the guide](https://kenkoller.github.io/KyberStation/docs/update-mode) shows them.
 
 **Help us improve hardware coverage.** If you flash your saber and hit anything unexpected, please file a [hardware report](https://github.com/kenkoller/KyberStation/issues/new?template=hardware_report.md) with your saber vendor, board variant, OS, and what happened.
 

@@ -15,6 +15,8 @@ export function drawWorkbenchBlade(
 ): void {
   new BladeLight().draw(ctx, leds, {
     look: options.look,
+    tip: options.tip,
+    shape: options.shape,
     startX: options.bladeStartPx,
     length: options.bladeLenPx,
     centerY: options.bladeYPx,

@@ -8,7 +8,7 @@ import {
 import { BLADE_LENGTH_PRESETS } from '@kyberstation/engine';
 import { BLADE_STYLES, INTERACTIVE_STYLES } from '@/components/editor/blade-style/styleCatalog';
 import { COMBAT_EFFECTS } from '@/components/editor/combat-effects/effectCatalog';
-import { FLASH_GUIDE_URL, ISSUES_URL } from '@/components/guides/guides';
+import { FLASH_GUIDE_URL, ISSUES_URL, guideHref } from '@/components/guides/guides';
 import { CANVAS_THEMES } from '@/lib/canvasThemes';
 import { ALL_EXTENDED_THEMES } from '@/lib/extendedThemes';
 import { BLADE_CONTROL_SHORTCUTS, EDITOR_SHORTCUTS, EFFECT_SHORTCUTS } from '@/lib/keyboardShortcuts';
@@ -596,9 +596,13 @@ export const REFERENCE: readonly ReferenceSection[] = [
         text: [
           'Read your current firmware from the board and keep the file before you flash. It is your way back.',
           'Flash the file that ends in .dfu. The .iap file next to it doesn’t start the saber.',
-          'Install from the browser is an experiment. Nobody has confirmed it on a real saber, so use the steps in the Flash Guide.',
+          'The board takes in new firmware in update mode (DFU mode). Arduino switches a working saber by itself. For a saber that doesn’t start, press the two small buttons on the board.',
+          'Install from the browser worked on one of our sabers in April 2026. The improved version hasn’t been tried on a saber yet. The commands in the Flash Guide have worked on both of ours.',
         ],
-        links: [{ label: 'Flash Guide', href: FLASH_GUIDE_URL }],
+        links: [
+          { label: 'Update mode (DFU), step by step', href: guideHref('update-mode') },
+          { label: 'Flash Guide', href: FLASH_GUIDE_URL },
+        ],
       },
     ],
   },
@@ -688,7 +692,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       { title: 'My blades are gone', text: ['They are kept in one browser on one device. A private window, another browser or cleared site data starts empty. If you made a backup, bring it back with Import in the gallery.'] },
       { title: 'I can’t open my SD card', text: ['Only Chrome and Edge on a computer can write to a card. In Brave, first turn on brave://flags/#file-system-access-api. Choose the card itself, not a folder on it.'] },
       { title: 'The firmware doesn’t compile', text: ['Use the whole config.h, and ProffieOS 7.x. If you copied one style into your own file, check that the commas around it are right. If a file straight from KyberStation fails, please report it with the error.'] },
-      { title: 'The saber doesn’t start after flashing', text: ['Check that you flashed the .dfu file, not the .iap. If you did, put your backup back. The Flash Guide shows how.'], links: [{ label: 'Flash Guide', href: FLASH_GUIDE_URL }] },
+      { title: 'The saber doesn’t start after flashing', text: ['Check that you flashed the .dfu file, not the .iap. If you did, put your backup back. The Flash Guide shows how.'], links: [{ label: 'Update mode (DFU), step by step', href: guideHref('update-mode') }, { label: 'Flash Guide', href: FLASH_GUIDE_URL }] },
       { title: 'The sound stutters on my saber', text: ['Try another SD card first. A slow card was the cause on one of our test sabers.'] },
       { title: 'The editor is slow', text: ['In Advanced, set the graphics to low in the bar at the bottom. The Simple editor also draws less.'] },
     ],

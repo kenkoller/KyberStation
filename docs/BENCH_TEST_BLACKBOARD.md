@@ -35,7 +35,7 @@ cd /Users/KK/Development/KyberStation/backups/bench-blackboard-2026-12-22
 
 ## 1. Enter DFU mode
 
-Unplug USB, hold **POWER + AUX**, and plug USB in. Then check:
+With the saber plugged in and running: `scripts/hardware-test/proffie-serial.sh RebootDFU`. If it doesn't answer, hold BOOT on the board, press and release RESET, then release BOOT. Then check:
 
 ```bash
 dfu-util -l
