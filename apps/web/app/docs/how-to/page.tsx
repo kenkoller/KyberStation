@@ -369,7 +369,8 @@ export default function HowToPage() {
         </p>
         <ol>
           <li>
-            Open <strong>Hilt</strong>, under Your saber. Pick the hilt that comes closest to yours, and press{' '}
+            Open <strong>Hilt</strong>, under Your saber. The buttons above the pictures show one kind of hilt, such as curved
+            ones. Pick the hilt that comes closest to yours, and press{' '}
             <strong>Change this hilt</strong>. You get a copy to work on.
           </li>
           <li>
@@ -379,6 +380,9 @@ export default function HowToPage() {
           <li>
             Choose the metal, the colors and the size on the right. <strong>Add a crystal chamber</strong> puts in a
             window with a crystal that glows.
+          </li>
+          <li>
+            Press <strong>3D</strong> to see it from every side. Drag it to turn it, or use the arrow keys.
           </li>
           <li>Give it a name. It is saved as you go.</li>
         </ol>
