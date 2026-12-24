@@ -1,0 +1,68 @@
+{
+  "baseColor": {
+    "b": 230,
+    "g": 215,
+    "r": 205
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "generationSpeed": 24,
+  "ignition": "glitch",
+  "ignitionMs": 500,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 255,
+    "g": 160,
+    "r": 120
+  },
+  "name": "Bad Reception",
+  "reactions": [
+    {
+      "at": 50,
+      "color": {
+        "b": 0,
+        "g": 0,
+        "r": 255
+      },
+      "do": "style",
+      "fadeMs": 200,
+      "gradual": true,
+      "holdMs": 0,
+      "id": "tuning",
+      "place": "all",
+      "size": 40,
+      "strength": 70,
+      "style": "lightPainter",
+      "when": "up"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 0,
+        "g": 0,
+        "r": 255
+      },
+      "do": "style",
+      "fadeMs": 200,
+      "holdMs": 0,
+      "id": "clear",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "style": "lightPainter",
+      "when": "up"
+    }
+  ],
+  "retraction": "flickerOut",
+  "retractionMs": 500,
+  "shimmer": 0,
+  "style": "automata"
+}

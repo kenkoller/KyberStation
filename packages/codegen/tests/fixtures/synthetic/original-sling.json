@@ -1,0 +1,82 @@
+{
+  "baseColor": {
+    "b": 44,
+    "g": 0,
+    "r": 26
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 90,
+    "g": 180,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 20,
+    "g": 0,
+    "r": 40
+  },
+  "ignition": "standard",
+  "ignitionMs": 300,
+  "layers": [
+    {
+      "color": {
+        "b": 0,
+        "g": 40,
+        "r": 255
+      },
+      "from": 0,
+      "id": "trail",
+      "kind": "color",
+      "moves": "swing",
+      "softness": 0,
+      "speed": 12,
+      "strength": 75,
+      "to": 50
+    },
+    {
+      "color": {
+        "b": 70,
+        "g": 200,
+        "r": 255
+      },
+      "from": 0,
+      "id": "ball",
+      "kind": "color",
+      "moves": "swing",
+      "softness": 0,
+      "speed": 12,
+      "strength": 100,
+      "to": 20
+    },
+    {
+      "color": {
+        "b": 255,
+        "g": 255,
+        "r": 255
+      },
+      "from": 0,
+      "id": "core",
+      "kind": "color",
+      "moves": "swing",
+      "softness": 0,
+      "speed": 12,
+      "strength": 100,
+      "to": 9
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 40,
+    "g": 150,
+    "r": 255
+  },
+  "name": "Sling",
+  "retraction": "standard",
+  "retractionMs": 400,
+  "shimmer": 0,
+  "style": "gradient"
+}

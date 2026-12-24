@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Original presets (2026-12-23)
+
+#### Added
+
+- 24 original blades with one idea each, such as a fuse that burns down and explodes, an eye that looks where you point it, and ice that creeps in when you stop moving. They have their own shelf in the gallery. None has been tried on a saber yet.
+- Five of them tell a story over a fight or a game: Mended, Hit Points, Death of a Star, Six Shots and Statues.
+
+#### Fixed
+
+- "It has been on for a while" in Reactions could miss the ignition on the saber and never happen.
+
 ### Buttons and the 3D view (2026-12-23)
 
 #### Added

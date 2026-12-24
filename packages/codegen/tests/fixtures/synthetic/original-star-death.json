@@ -1,0 +1,218 @@
+{
+  "baseColor": {
+    "b": 255,
+    "g": 70,
+    "r": 20
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "colorBrightnessWave": 25,
+  "gradientEnd": {
+    "b": 255,
+    "g": 130,
+    "r": 60
+  },
+  "ignition": "pulse-wave",
+  "ignitionMs": 600,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Death of a Star",
+  "phase": 0,
+  "phaseSwitch": {
+    "amount": 3,
+    "by": "clashes",
+    "fadeMs": 700
+  },
+  "phases": [
+    {
+      "id": "young",
+      "look": {
+        "baseColor": {
+          "b": 255,
+          "g": 70,
+          "r": 20
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "colorBrightnessWave": 25,
+        "gradientEnd": {
+          "b": 255,
+          "g": 130,
+          "r": 60
+        },
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "Young"
+    },
+    {
+      "id": "swollen",
+      "look": {
+        "baseColor": {
+          "b": 0,
+          "g": 30,
+          "r": 255
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "flickerMinBright": 0.45,
+        "flickerRate": 0.2,
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "shimmer": 0,
+        "style": "sithFlicker"
+      },
+      "name": "Swollen"
+    },
+    {
+      "id": "exploded",
+      "look": {
+        "baseColor": {
+          "b": 160,
+          "g": 60,
+          "r": 255
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "reactions": [
+          {
+            "amount": 3,
+            "at": 50,
+            "color": {
+              "b": 40,
+              "g": 150,
+              "r": 255
+            },
+            "do": "color",
+            "fadeMs": 3500,
+            "holdMs": 900,
+            "id": "glow",
+            "place": "all",
+            "size": 40,
+            "strength": 100,
+            "when": "clashes"
+          },
+          {
+            "amount": 3,
+            "at": 50,
+            "color": {
+              "b": 255,
+              "g": 200,
+              "r": 120
+            },
+            "do": "wave",
+            "fadeMs": 1600,
+            "holdMs": 1400,
+            "id": "front",
+            "place": "spot",
+            "size": 60,
+            "strength": 100,
+            "when": "clashes"
+          },
+          {
+            "amount": 3,
+            "at": 50,
+            "color": {
+              "b": 255,
+              "g": 255,
+              "r": 255
+            },
+            "do": "color",
+            "fadeMs": 900,
+            "holdMs": 500,
+            "id": "blast",
+            "place": "all",
+            "size": 40,
+            "strength": 100,
+            "when": "clashes"
+          }
+        ],
+        "shimmer": 0,
+        "style": "nebula"
+      },
+      "name": "Exploded"
+    },
+    {
+      "id": "remnant",
+      "look": {
+        "baseColor": {
+          "b": 255,
+          "g": 160,
+          "r": 130
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "neutronSpeed": 2.4,
+        "shimmer": 0,
+        "style": "neutron"
+      },
+      "name": "Remnant"
+    }
+  ],
+  "retraction": "fadeout",
+  "retractionMs": 900,
+  "shimmer": 0,
+  "style": "gradient"
+}

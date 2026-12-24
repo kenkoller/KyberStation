@@ -357,8 +357,8 @@ describe('synthetic fixtures — full preset round-trip', () => {
         for (const field of Object.keys(ID_TABLES) as IdField[]) {
           const id = String(config[field]);
           const expected =
-            field === 'style' && hasRoutedColor(config)
-              ? { as: 'custom', why: 'routed color wraps the whole style; the design comment restores it' }
+            field === 'style' && (hasRoutedColor(config) || config.blendSecondaryStyle !== undefined)
+              ? { as: 'custom', why: 'a routed color or a second style wraps the whole style; the design comment restores it' }
               : field === 'style' && hasGradientStops(config)
                 ? { as: 'painted', why: '3+ stop Gradients detect as painted' }
                 : expectedReconstruction(field, id);

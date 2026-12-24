@@ -1,0 +1,144 @@
+{
+  "baseColor": {
+    "b": 130,
+    "g": 30,
+    "r": 0
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 230,
+    "r": 120
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 190,
+    "r": 90
+  },
+  "gradientEnd": {
+    "b": 220,
+    "g": 190,
+    "r": 0
+  },
+  "ignition": "standard",
+  "ignitionMs": 900,
+  "layers": [
+    {
+      "color": {
+        "b": 20,
+        "g": 5,
+        "r": 3
+      },
+      "from": 50,
+      "id": "cave",
+      "kind": "color",
+      "softness": 1,
+      "strength": 100,
+      "to": 100
+    },
+    {
+      "color": {
+        "b": 255,
+        "g": 220,
+        "r": 140
+      },
+      "from": 0,
+      "id": "drop",
+      "kind": "color",
+      "moves": "down",
+      "softness": 0,
+      "speed": 8,
+      "strength": 100,
+      "to": 7
+    },
+    {
+      "color": {
+        "b": 130,
+        "g": 30,
+        "r": 0
+      },
+      "from": 0,
+      "id": "pool",
+      "kind": "style",
+      "softness": 1,
+      "strength": 100,
+      "style": "gradient",
+      "to": 50
+    },
+    {
+      "color": {
+        "b": 230,
+        "g": 210,
+        "r": 0
+      },
+      "from": 48,
+      "id": "surface",
+      "kind": "color",
+      "softness": 2,
+      "strength": 70,
+      "to": 50
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 255,
+    "g": 220,
+    "r": 120
+  },
+  "name": "Water Clock",
+  "reactions": [
+    {
+      "amount": 8,
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 235,
+        "r": 150
+      },
+      "do": "wave",
+      "fadeMs": 1500,
+      "holdMs": 2600,
+      "id": "ring",
+      "place": "spot",
+      "size": 30,
+      "strength": 100,
+      "when": "often"
+    },
+    {
+      "amount": 8,
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 255,
+        "r": 255
+      },
+      "do": "color",
+      "fadeMs": 450,
+      "holdMs": 60,
+      "id": "splash",
+      "place": "spot",
+      "size": 14,
+      "strength": 100,
+      "when": "often"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 235,
+        "r": 150
+      },
+      "do": "wave",
+      "fadeMs": 900,
+      "holdMs": 1300,
+      "id": "hit",
+      "place": "new",
+      "size": 30,
+      "strength": 100,
+      "when": "clash"
+    }
+  ],
+  "retraction": "drain",
+  "retractionMs": 900,
+  "shimmer": 0,
+  "style": "gradient"
+}

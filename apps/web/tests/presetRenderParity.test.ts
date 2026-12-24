@@ -30,7 +30,7 @@
 // allowlist states its premise and the suite verifies that premise still
 // holds, so entries cannot silently rot.
 //
-// Runtime: one sweep in beforeAll (~4–5 s locally for 472 presets); the
+// Runtime: one sweep in beforeAll (~4–5 s locally for 500 presets); the
 // individual invariant tests only read the recorded measurements and list
 // every offending preset in their failure message.
 
@@ -136,6 +136,7 @@ const LOCKUP_FRAMES = 20;
 const RELEASE_FRAMES = 40; // 800 ms: a 300 ms fade, then hotter lockup flames leave the blade
 const SLOW_RELEASE = ['ember', 'cinder', 'meltdown']; // flames that drift, and a blade that cools for 2.5 s
 const SLOW_RELEASE_FRAMES = 160;
+const SIPHON_RELEASE_FRAMES = 440; // it keeps the stolen color for 8.5 s
 const MAX_FRAMES = 500; // guard against a state machine that never settles
 
 interface Measurement {
@@ -260,7 +261,9 @@ function measure(preset: Preset, presetIndex: number, rng: SeededRandom): Measur
     m.lockupChangedLeds = Math.max(m.lockupChangedLeds, changedLeds(ref.getPixels(), lock.getPixels()));
   }
   lock.releaseEffect('lockup');
-  for (let i = SLOW_RELEASE.includes(config.style) ? SLOW_RELEASE_FRAMES : RELEASE_FRAMES; i > 0; i--) stepBoth();
+  const releaseFrames = preset.id === 'original-siphon' ? SIPHON_RELEASE_FRAMES
+    : SLOW_RELEASE.includes(config.style) ? SLOW_RELEASE_FRAMES : RELEASE_FRAMES;
+  for (let i = 0; i < releaseFrames; i++) stepBoth();
   m.lockupResidue = absDiff(ref.getPixels(), lock.getPixels());
 
   // ── Retraction (reference engine only) ──

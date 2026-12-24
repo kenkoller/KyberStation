@@ -1,0 +1,170 @@
+{
+  "baseColor": {
+    "b": 22,
+    "g": 52,
+    "r": 2
+  },
+  "blastColor": {
+    "b": 30,
+    "g": 255,
+    "r": 190
+  },
+  "clashColor": {
+    "b": 60,
+    "g": 170,
+    "r": 120
+  },
+  "gradientEnd": {
+    "b": 66,
+    "g": 22,
+    "r": 6
+  },
+  "ignition": "standard",
+  "ignitionMs": 1200,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 40,
+    "g": 220,
+    "r": 160
+  },
+  "name": "Fireflies",
+  "reactions": [
+    {
+      "amount": 13,
+      "at": 50,
+      "color": {
+        "b": 30,
+        "g": 255,
+        "r": 190
+      },
+      "do": "color",
+      "fadeMs": 1500,
+      "holdMs": 250,
+      "id": "one",
+      "place": "new",
+      "size": 9,
+      "strength": 100,
+      "when": "often",
+      "while": "still",
+      "whileAmount": 1
+    },
+    {
+      "amount": 17,
+      "at": 27,
+      "color": {
+        "b": 30,
+        "g": 255,
+        "r": 190
+      },
+      "do": "color",
+      "fadeMs": 1500,
+      "holdMs": 250,
+      "id": "two",
+      "place": "spot",
+      "size": 9,
+      "strength": 100,
+      "when": "often",
+      "while": "still",
+      "whileAmount": 1
+    },
+    {
+      "amount": 11,
+      "at": 81,
+      "color": {
+        "b": 30,
+        "g": 255,
+        "r": 190
+      },
+      "do": "color",
+      "fadeMs": 1500,
+      "holdMs": 250,
+      "id": "three",
+      "place": "spot",
+      "size": 9,
+      "strength": 100,
+      "when": "often",
+      "while": "still",
+      "whileAmount": 1
+    },
+    {
+      "amount": 19,
+      "at": 50,
+      "color": {
+        "b": 30,
+        "g": 255,
+        "r": 190
+      },
+      "do": "color",
+      "fadeMs": 1500,
+      "holdMs": 250,
+      "id": "four",
+      "place": "new",
+      "size": 9,
+      "strength": 100,
+      "when": "often",
+      "while": "still",
+      "whileAmount": 8
+    },
+    {
+      "amount": 14,
+      "at": 46,
+      "color": {
+        "b": 30,
+        "g": 255,
+        "r": 190
+      },
+      "do": "color",
+      "fadeMs": 1500,
+      "holdMs": 250,
+      "id": "five",
+      "place": "spot",
+      "size": 9,
+      "strength": 100,
+      "when": "often",
+      "while": "still",
+      "whileAmount": 8
+    },
+    {
+      "amount": 16,
+      "at": 66,
+      "color": {
+        "b": 30,
+        "g": 255,
+        "r": 190
+      },
+      "do": "color",
+      "fadeMs": 1500,
+      "holdMs": 250,
+      "id": "six",
+      "place": "spot",
+      "size": 9,
+      "strength": 100,
+      "when": "often",
+      "while": "still",
+      "whileAmount": 8
+    },
+    {
+      "amount": 12,
+      "at": 12,
+      "color": {
+        "b": 30,
+        "g": 255,
+        "r": 190
+      },
+      "do": "color",
+      "fadeMs": 1500,
+      "holdMs": 250,
+      "id": "seven",
+      "place": "spot",
+      "size": 9,
+      "strength": 100,
+      "when": "often",
+      "while": "still",
+      "whileAmount": 8
+    }
+  ],
+  "retraction": "fadeout",
+  "retractionMs": 1200,
+  "shimmer": 0,
+  "style": "gradient"
+}

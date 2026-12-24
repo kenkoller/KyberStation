@@ -1,0 +1,113 @@
+{
+  "baseColor": {
+    "b": 255,
+    "g": 205,
+    "r": 150
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 255,
+    "g": 245,
+    "r": 225
+  },
+  "ignition": "crackle",
+  "ignitionMs": 500,
+  "layers": [
+    {
+      "color": {
+        "b": 230,
+        "g": 150,
+        "r": 90
+      },
+      "from": 22,
+      "id": "crack-1",
+      "kind": "color",
+      "softness": 1.5,
+      "strength": 70,
+      "to": 24
+    },
+    {
+      "color": {
+        "b": 230,
+        "g": 150,
+        "r": 90
+      },
+      "from": 47,
+      "id": "crack-2",
+      "kind": "color",
+      "softness": 1,
+      "strength": 80,
+      "to": 48
+    },
+    {
+      "color": {
+        "b": 230,
+        "g": 150,
+        "r": 90
+      },
+      "from": 71,
+      "id": "crack-3",
+      "kind": "color",
+      "softness": 1.5,
+      "strength": 60,
+      "to": 74
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 255,
+    "g": 235,
+    "r": 190
+  },
+  "name": "Thin Ice",
+  "reactions": [
+    {
+      "amount": 330,
+      "at": 50,
+      "color": {
+        "b": 150,
+        "g": 45,
+        "r": 0
+      },
+      "do": "fill",
+      "fadeMs": 8000,
+      "gradual": true,
+      "holdMs": 0,
+      "id": "water",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "swing"
+    },
+    {
+      "amount": 330,
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 250,
+        "r": 230
+      },
+      "do": "sparks",
+      "fadeMs": 700,
+      "holdMs": 60,
+      "id": "shards",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "swing"
+    }
+  ],
+  "retraction": "fadeout",
+  "retractionMs": 800,
+  "shimmer": 0,
+  "style": "gradient"
+}

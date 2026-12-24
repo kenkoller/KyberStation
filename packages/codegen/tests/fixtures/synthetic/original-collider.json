@@ -1,0 +1,154 @@
+{
+  "baseColor": {
+    "b": 26,
+    "g": 4,
+    "r": 14
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 210,
+    "r": 0
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 180,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 26,
+    "g": 4,
+    "r": 14
+  },
+  "ignition": "center",
+  "ignitionMs": 300,
+  "layers": [
+    {
+      "color": {
+        "b": 255,
+        "g": 210,
+        "r": 0
+      },
+      "from": 0,
+      "id": "from-hilt",
+      "kind": "color",
+      "moves": "up",
+      "softness": 0,
+      "speed": 15,
+      "strength": 100,
+      "to": 12
+    },
+    {
+      "color": {
+        "b": 130,
+        "g": 0,
+        "r": 255
+      },
+      "from": 0,
+      "id": "from-tip",
+      "kind": "color",
+      "moves": "down",
+      "softness": 0,
+      "speed": 15,
+      "strength": 100,
+      "to": 12
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 255,
+    "g": 120,
+    "r": 255
+  },
+  "name": "Collider",
+  "reactions": [
+    {
+      "amount": 15,
+      "at": 50,
+      "color": {
+        "b": 26,
+        "g": 4,
+        "r": 14
+      },
+      "do": "color",
+      "fadeMs": 20,
+      "holdMs": 1950,
+      "id": "gone",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "often"
+    },
+    {
+      "amount": 15,
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 40,
+        "r": 150
+      },
+      "do": "color",
+      "fadeMs": 1500,
+      "holdMs": 60,
+      "id": "heat",
+      "place": "spot",
+      "size": 90,
+      "strength": 100,
+      "when": "often"
+    },
+    {
+      "amount": 15,
+      "at": 50,
+      "color": {
+        "b": 160,
+        "g": 210,
+        "r": 255
+      },
+      "do": "sparks",
+      "fadeMs": 1000,
+      "holdMs": 150,
+      "id": "shards",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "often"
+    },
+    {
+      "amount": 15,
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 255,
+        "r": 255
+      },
+      "do": "wave",
+      "fadeMs": 500,
+      "holdMs": 600,
+      "id": "shock",
+      "place": "spot",
+      "size": 45,
+      "strength": 100,
+      "when": "often"
+    },
+    {
+      "amount": 15,
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 255,
+        "r": 255
+      },
+      "do": "color",
+      "fadeMs": 350,
+      "holdMs": 50,
+      "id": "smash",
+      "place": "spot",
+      "size": 55,
+      "strength": 100,
+      "when": "often"
+    }
+  ],
+  "retraction": "center",
+  "retractionMs": 240,
+  "shimmer": 0,
+  "style": "gradient"
+}

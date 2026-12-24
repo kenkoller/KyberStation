@@ -1,0 +1,101 @@
+{
+  "baseColor": {
+    "b": 60,
+    "g": 165,
+    "r": 255
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 170,
+    "g": 230,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 105,
+    "g": 200,
+    "r": 255
+  },
+  "ignition": "stutter",
+  "ignitionMs": 500,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 200,
+    "g": 240,
+    "r": 255
+  },
+  "name": "Old Bulb",
+  "reactions": [
+    {
+      "at": 50,
+      "color": {
+        "b": 0,
+        "g": 5,
+        "r": 90
+      },
+      "do": "color",
+      "fadeMs": 9000,
+      "holdMs": 900,
+      "id": "warming",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "ignite"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 0,
+        "g": 5,
+        "r": 90
+      },
+      "do": "color",
+      "fadeMs": 4500,
+      "holdMs": 700,
+      "id": "cooled",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "clash"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 130,
+        "g": 210,
+        "r": 255
+      },
+      "do": "flicker",
+      "fadeMs": 250,
+      "holdMs": 450,
+      "id": "loose",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "clash"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 255,
+        "r": 255
+      },
+      "do": "dark",
+      "fadeMs": 60,
+      "holdMs": 160,
+      "id": "cut",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "clash"
+    }
+  ],
+  "retraction": "fadeout",
+  "retractionMs": 1300,
+  "shimmer": 0,
+  "style": "gradient"
+}

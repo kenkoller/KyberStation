@@ -7,7 +7,7 @@ export interface DeliveryLabel {
 }
 
 /** What makes a blade itself. Lose one of these and it is a different blade. */
-const CHARACTER: ReadonlySet<DesignKnob> = new Set<DesignKnob>(['style', 'swingReaction', 'modulation']);
+const CHARACTER: ReadonlySet<DesignKnob> = new Set<DesignKnob>(['style', 'swingReaction', 'modulation', 'layers', 'reactions', 'phases']);
 
 const cache = new WeakMap<BladeConfig, DeliveryLabel>();
 

@@ -20,6 +20,20 @@ const SHELF_IDS = [
     ],
   },
   {
+    title: 'One idea each',
+    about: 'Original blades. Read what sets them off, then try it.',
+    ids: [
+      'original-thin-ice',
+      'original-short-fuse',
+      'original-watcher',
+      'original-siphon',
+      'original-sundial',
+      'original-mended',
+      'original-collider',
+      'original-fireflies',
+    ],
+  },
+  {
     title: 'Favorites from the films',
     about: 'The blades everyone knows.',
     ids: [

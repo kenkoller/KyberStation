@@ -1,0 +1,119 @@
+{
+  "baseColor": {
+    "b": 10,
+    "g": 80,
+    "r": 60
+  },
+  "blastColor": {
+    "b": 90,
+    "g": 190,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 10,
+    "g": 45,
+    "r": 130
+  },
+  "ignition": "crackle",
+  "ignitionMs": 450,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 20,
+    "g": 130,
+    "r": 255
+  },
+  "name": "Aftershock",
+  "reactions": [
+    {
+      "at": 50,
+      "color": {
+        "b": 0,
+        "g": 110,
+        "r": 255
+      },
+      "do": "crackle",
+      "fadeMs": 500,
+      "holdMs": 3400,
+      "id": "third",
+      "place": "all",
+      "size": 40,
+      "strength": 55,
+      "when": "clash"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 10,
+        "g": 80,
+        "r": 60
+      },
+      "do": "style",
+      "fadeMs": 10,
+      "holdMs": 2900,
+      "id": "calm-again",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "style": "gradient",
+      "when": "clash"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 20,
+        "g": 150,
+        "r": 255
+      },
+      "do": "crackle",
+      "fadeMs": 450,
+      "holdMs": 1650,
+      "id": "second",
+      "place": "all",
+      "size": 40,
+      "strength": 80,
+      "when": "clash"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 10,
+        "g": 80,
+        "r": 60
+      },
+      "do": "style",
+      "fadeMs": 10,
+      "holdMs": 1200,
+      "id": "calm",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "style": "gradient",
+      "when": "clash"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 140,
+        "g": 225,
+        "r": 255
+      },
+      "do": "crackle",
+      "fadeMs": 450,
+      "holdMs": 200,
+      "id": "first",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "clash"
+    }
+  ],
+  "retraction": "standard",
+  "retractionMs": 500,
+  "shimmer": 0,
+  "style": "gradient"
+}

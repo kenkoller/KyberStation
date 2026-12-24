@@ -1,0 +1,468 @@
+{
+  "baseColor": {
+    "b": 150,
+    "g": 40,
+    "r": 10
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 220,
+    "g": 90,
+    "r": 40
+  },
+  "ignition": "standard",
+  "ignitionMs": 350,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Mended",
+  "phase": 0,
+  "phaseSwitch": {
+    "by": "clash",
+    "fadeMs": 80
+  },
+  "phases": [
+    {
+      "id": "whole",
+      "look": {
+        "baseColor": {
+          "b": 150,
+          "g": 40,
+          "r": 10
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "gradientEnd": {
+          "b": 220,
+          "g": 90,
+          "r": 40
+        },
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "Whole"
+    },
+    {
+      "id": "1-mended",
+      "look": {
+        "baseColor": {
+          "b": 150,
+          "g": 40,
+          "r": 10
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "gradientEnd": {
+          "b": 220,
+          "g": 90,
+          "r": 40
+        },
+        "layers": [
+          {
+            "color": {
+              "b": 10,
+              "g": 150,
+              "r": 255
+            },
+            "from": 60.4,
+            "id": "seam-0",
+            "kind": "color",
+            "softness": 1.5,
+            "strength": 100,
+            "to": 63.6
+          }
+        ],
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "reactions": [
+          {
+            "at": 62,
+            "color": {
+              "b": 170,
+              "g": 235,
+              "r": 255
+            },
+            "do": "color",
+            "fadeMs": 1300,
+            "holdMs": 150,
+            "id": "molten",
+            "place": "spot",
+            "size": 22,
+            "strength": 100,
+            "when": "clash"
+          }
+        ],
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "1 mended"
+    },
+    {
+      "id": "2-mended",
+      "look": {
+        "baseColor": {
+          "b": 150,
+          "g": 40,
+          "r": 10
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "gradientEnd": {
+          "b": 220,
+          "g": 90,
+          "r": 40
+        },
+        "layers": [
+          {
+            "color": {
+              "b": 10,
+              "g": 150,
+              "r": 255
+            },
+            "from": 60.4,
+            "id": "seam-0",
+            "kind": "color",
+            "softness": 1.5,
+            "strength": 100,
+            "to": 63.6
+          },
+          {
+            "color": {
+              "b": 10,
+              "g": 150,
+              "r": 255
+            },
+            "from": 25.4,
+            "id": "seam-1",
+            "kind": "color",
+            "softness": 1.5,
+            "strength": 100,
+            "to": 28.6
+          }
+        ],
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "reactions": [
+          {
+            "at": 27,
+            "color": {
+              "b": 170,
+              "g": 235,
+              "r": 255
+            },
+            "do": "color",
+            "fadeMs": 1300,
+            "holdMs": 150,
+            "id": "molten",
+            "place": "spot",
+            "size": 22,
+            "strength": 100,
+            "when": "clash"
+          }
+        ],
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "2 mended"
+    },
+    {
+      "id": "3-mended",
+      "look": {
+        "baseColor": {
+          "b": 150,
+          "g": 40,
+          "r": 10
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "gradientEnd": {
+          "b": 220,
+          "g": 90,
+          "r": 40
+        },
+        "layers": [
+          {
+            "color": {
+              "b": 10,
+              "g": 150,
+              "r": 255
+            },
+            "from": 60.4,
+            "id": "seam-0",
+            "kind": "color",
+            "softness": 1.5,
+            "strength": 100,
+            "to": 63.6
+          },
+          {
+            "color": {
+              "b": 10,
+              "g": 150,
+              "r": 255
+            },
+            "from": 25.4,
+            "id": "seam-1",
+            "kind": "color",
+            "softness": 1.5,
+            "strength": 100,
+            "to": 28.6
+          },
+          {
+            "color": {
+              "b": 10,
+              "g": 150,
+              "r": 255
+            },
+            "from": 79.4,
+            "id": "seam-2",
+            "kind": "color",
+            "softness": 1.5,
+            "strength": 100,
+            "to": 82.6
+          }
+        ],
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "reactions": [
+          {
+            "at": 81,
+            "color": {
+              "b": 170,
+              "g": 235,
+              "r": 255
+            },
+            "do": "color",
+            "fadeMs": 1300,
+            "holdMs": 150,
+            "id": "molten",
+            "place": "spot",
+            "size": 22,
+            "strength": 100,
+            "when": "clash"
+          }
+        ],
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "3 mended"
+    },
+    {
+      "id": "4-mended",
+      "look": {
+        "baseColor": {
+          "b": 150,
+          "g": 40,
+          "r": 10
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "gradientEnd": {
+          "b": 220,
+          "g": 90,
+          "r": 40
+        },
+        "layers": [
+          {
+            "color": {
+              "b": 10,
+              "g": 150,
+              "r": 255
+            },
+            "from": 60.4,
+            "id": "seam-0",
+            "kind": "color",
+            "softness": 1.5,
+            "strength": 100,
+            "to": 63.6
+          },
+          {
+            "color": {
+              "b": 10,
+              "g": 150,
+              "r": 255
+            },
+            "from": 25.4,
+            "id": "seam-1",
+            "kind": "color",
+            "softness": 1.5,
+            "strength": 100,
+            "to": 28.6
+          },
+          {
+            "color": {
+              "b": 10,
+              "g": 150,
+              "r": 255
+            },
+            "from": 79.4,
+            "id": "seam-2",
+            "kind": "color",
+            "softness": 1.5,
+            "strength": 100,
+            "to": 82.6
+          },
+          {
+            "color": {
+              "b": 10,
+              "g": 150,
+              "r": 255
+            },
+            "from": 42.4,
+            "id": "seam-3",
+            "kind": "color",
+            "softness": 1.5,
+            "strength": 100,
+            "to": 45.6
+          }
+        ],
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "reactions": [
+          {
+            "at": 44,
+            "color": {
+              "b": 170,
+              "g": 235,
+              "r": 255
+            },
+            "do": "color",
+            "fadeMs": 1300,
+            "holdMs": 150,
+            "id": "molten",
+            "place": "spot",
+            "size": 22,
+            "strength": 100,
+            "when": "clash"
+          }
+        ],
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "4 mended"
+    },
+    {
+      "id": "gold",
+      "look": {
+        "baseColor": {
+          "b": 10,
+          "g": 150,
+          "r": 255
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "gradientEnd": {
+          "b": 50,
+          "g": 185,
+          "r": 255
+        },
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "reactions": [
+          {
+            "at": 50,
+            "color": {
+              "b": 220,
+              "g": 250,
+              "r": 255
+            },
+            "do": "wave",
+            "fadeMs": 700,
+            "holdMs": 700,
+            "id": "pour",
+            "place": "spot",
+            "size": 60,
+            "strength": 100,
+            "when": "clash"
+          }
+        ],
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "Gold"
+    }
+  ],
+  "retraction": "standard",
+  "retractionMs": 500,
+  "shimmer": 0,
+  "style": "gradient"
+}

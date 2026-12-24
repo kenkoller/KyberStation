@@ -1,0 +1,206 @@
+{
+  "baseColor": {
+    "b": 20,
+    "g": 8,
+    "r": 5
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 20,
+    "g": 8,
+    "r": 5
+  },
+  "ignition": "stutter",
+  "ignitionMs": 500,
+  "layers": [
+    {
+      "color": {
+        "b": 40,
+        "g": 220,
+        "r": 0
+      },
+      "from": 4,
+      "id": "lamp-1",
+      "kind": "color",
+      "softness": 2,
+      "strength": 16,
+      "to": 16
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 230,
+        "r": 120
+      },
+      "from": 24,
+      "id": "lamp-2",
+      "kind": "color",
+      "softness": 2,
+      "strength": 16,
+      "to": 36
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 190,
+        "r": 255
+      },
+      "from": 44,
+      "id": "lamp-3",
+      "kind": "color",
+      "softness": 2,
+      "strength": 16,
+      "to": 56
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 80,
+        "r": 255
+      },
+      "from": 64,
+      "id": "lamp-4",
+      "kind": "color",
+      "softness": 2,
+      "strength": 16,
+      "to": 76
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 0,
+        "r": 255
+      },
+      "from": 84,
+      "id": "lamp-5",
+      "kind": "color",
+      "softness": 2,
+      "strength": 16,
+      "to": 96
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "name": "Speed Trap",
+  "reactions": [
+    {
+      "amount": 120,
+      "at": 10,
+      "color": {
+        "b": 40,
+        "g": 220,
+        "r": 0
+      },
+      "do": "color",
+      "fadeMs": 500,
+      "holdMs": 1200,
+      "id": "speed-1",
+      "place": "spot",
+      "size": 25,
+      "strength": 100,
+      "when": "swing"
+    },
+    {
+      "amount": 230,
+      "at": 30,
+      "color": {
+        "b": 0,
+        "g": 230,
+        "r": 120
+      },
+      "do": "color",
+      "fadeMs": 500,
+      "holdMs": 1200,
+      "id": "speed-2",
+      "place": "spot",
+      "size": 25,
+      "strength": 100,
+      "when": "swing"
+    },
+    {
+      "amount": 340,
+      "at": 50,
+      "color": {
+        "b": 0,
+        "g": 190,
+        "r": 255
+      },
+      "do": "color",
+      "fadeMs": 500,
+      "holdMs": 1200,
+      "id": "speed-3",
+      "place": "spot",
+      "size": 25,
+      "strength": 100,
+      "when": "swing"
+    },
+    {
+      "amount": 460,
+      "at": 70,
+      "color": {
+        "b": 0,
+        "g": 80,
+        "r": 255
+      },
+      "do": "color",
+      "fadeMs": 500,
+      "holdMs": 1200,
+      "id": "speed-4",
+      "place": "spot",
+      "size": 25,
+      "strength": 100,
+      "when": "swing"
+    },
+    {
+      "amount": 720,
+      "at": 90,
+      "color": {
+        "b": 0,
+        "g": 0,
+        "r": 255
+      },
+      "do": "color",
+      "fadeMs": 500,
+      "holdMs": 1200,
+      "id": "speed-5",
+      "place": "spot",
+      "size": 25,
+      "strength": 100,
+      "when": "swing"
+    },
+    {
+      "amount": 720,
+      "at": 100,
+      "color": {
+        "b": 255,
+        "g": 255,
+        "r": 255
+      },
+      "do": "wave",
+      "fadeMs": 700,
+      "holdMs": 700,
+      "id": "record",
+      "place": "spot",
+      "size": 40,
+      "strength": 100,
+      "when": "swing"
+    }
+  ],
+  "retraction": "standard",
+  "retractionMs": 400,
+  "shimmer": 0,
+  "style": "gradient"
+}

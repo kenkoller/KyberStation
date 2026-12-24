@@ -66,6 +66,7 @@ describe('the shelves', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'Yours',
       'Interactive',
+      'One idea each',
       'Favorites from the films',
       'Unusual',
       'New',

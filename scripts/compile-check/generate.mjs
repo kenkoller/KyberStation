@@ -196,7 +196,7 @@ for (const preset of presetsPkg.ALL_PRESETS) {
   if (!unique.has(e.styleCodes[0])) unique.set(e.styleCodes[0], e);
 }
 const gallery = [...unique.values()];
-const PARTS = 3;
+const PARTS = 4;
 for (let part = 0; part < PARTS; part++) {
   files[`gallery-${part + 1}`] = stockConfig(gallery.filter((_, i) => i % PARTS === part));
 }

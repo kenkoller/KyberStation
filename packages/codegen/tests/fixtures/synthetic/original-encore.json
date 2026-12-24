@@ -1,0 +1,152 @@
+{
+  "baseColor": {
+    "b": 20,
+    "g": 0,
+    "r": 150
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 30,
+    "g": 0,
+    "r": 205
+  },
+  "ignition": "center",
+  "ignitionMs": 900,
+  "layers": [
+    {
+      "color": {
+        "b": 20,
+        "g": 160,
+        "r": 255
+      },
+      "from": 0,
+      "id": "hem",
+      "kind": "color",
+      "softness": 2,
+      "strength": 100,
+      "to": 5
+    },
+    {
+      "color": {
+        "b": 20,
+        "g": 160,
+        "r": 255
+      },
+      "from": 95,
+      "id": "rail",
+      "kind": "color",
+      "softness": 2,
+      "strength": 100,
+      "to": 100
+    },
+    {
+      "color": {
+        "b": 90,
+        "g": 130,
+        "r": 255
+      },
+      "from": 0,
+      "id": "spotlight",
+      "kind": "color",
+      "moves": "drift",
+      "softness": 0,
+      "speed": 6,
+      "strength": 45,
+      "to": 34
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 190,
+    "r": 255
+  },
+  "name": "Encore",
+  "reactions": [
+    {
+      "amount": 1,
+      "at": 50,
+      "color": {
+        "b": 24,
+        "g": 6,
+        "r": 16
+      },
+      "do": "color",
+      "fadeMs": 2600,
+      "holdMs": 1700,
+      "id": "lights-out",
+      "place": "all",
+      "size": 40,
+      "strength": 96,
+      "when": "still",
+      "while": "down"
+    },
+    {
+      "amount": 1,
+      "at": 50,
+      "color": {
+        "b": 130,
+        "g": 0,
+        "r": 255
+      },
+      "do": "sparks",
+      "fadeMs": 2500,
+      "holdMs": 1500,
+      "id": "pink",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "still",
+      "while": "down"
+    },
+    {
+      "amount": 1,
+      "at": 50,
+      "color": {
+        "b": 0,
+        "g": 200,
+        "r": 255
+      },
+      "do": "sparks",
+      "fadeMs": 2500,
+      "holdMs": 1500,
+      "id": "yellow",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "still",
+      "while": "down"
+    },
+    {
+      "amount": 1,
+      "at": 50,
+      "color": {
+        "b": 255,
+        "g": 130,
+        "r": 0
+      },
+      "do": "sparks",
+      "fadeMs": 2500,
+      "holdMs": 1500,
+      "id": "blue",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "still",
+      "while": "down"
+    }
+  ],
+  "retraction": "center",
+  "retractionMs": 900,
+  "shimmer": 0,
+  "style": "gradient"
+}

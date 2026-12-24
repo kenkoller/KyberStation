@@ -1,0 +1,147 @@
+{
+  "baseColor": {
+    "b": 40,
+    "g": 190,
+    "r": 0
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 0,
+    "g": 255,
+    "r": 30
+  },
+  "ignition": "standard",
+  "ignitionMs": 300,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "motionSwingBrighten": 55,
+  "name": "Statues",
+  "phase": 0,
+  "phaseSwitch": {
+    "amount": 2,
+    "by": "random",
+    "fadeMs": 120
+  },
+  "phases": [
+    {
+      "id": "move",
+      "look": {
+        "baseColor": {
+          "b": 40,
+          "g": 190,
+          "r": 0
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "gradientEnd": {
+          "b": 0,
+          "g": 255,
+          "r": 30
+        },
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "motionSwingBrighten": 55,
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "Move"
+    },
+    {
+      "id": "freeze",
+      "look": {
+        "baseColor": {
+          "b": 0,
+          "g": 0,
+          "r": 200
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "gradientEnd": {
+          "b": 0,
+          "g": 0,
+          "r": 200
+        },
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "reactions": [
+          {
+            "amount": 130,
+            "at": 50,
+            "color": {
+              "b": 0,
+              "g": 150,
+              "r": 255
+            },
+            "do": "color",
+            "fadeMs": 300,
+            "holdMs": 900,
+            "id": "alarm",
+            "place": "all",
+            "size": 40,
+            "strength": 100,
+            "when": "swing"
+          },
+          {
+            "amount": 130,
+            "at": 50,
+            "color": {
+              "b": 255,
+              "g": 255,
+              "r": 255
+            },
+            "do": "flicker",
+            "fadeMs": 300,
+            "holdMs": 900,
+            "id": "strobe",
+            "place": "all",
+            "size": 40,
+            "strength": 100,
+            "when": "swing"
+          }
+        ],
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "Freeze"
+    }
+  ],
+  "retraction": "standard",
+  "retractionMs": 400,
+  "shimmer": 0,
+  "style": "gradient"
+}

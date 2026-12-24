@@ -231,7 +231,9 @@ function stateOf(when: ReactionTrigger, amount: number): StyleNode {
     case 'level': return t('IsBetween', t('BladeAngle'), part(0.4), part(0.6));
     case 'twist': return greater(t('TwistAngle', 1), part(0.7));
     case 'loud': return greater(t('NoisySoundLevelCompat'), part(amount / 100));
-    case 'on': return greater(t('TimeSinceEffect', 'EFFECT_IGNITION'), int(amount * 1000));
+    // Not `TimeSinceEffect<EFFECT_IGNITION>`: ProffieOS 7.12 makes a new detector
+    // for it on every call and can miss the ignition. This stays full for an hour.
+    case 'on': return t('Trigger', 'EFFECT_IGNITION', int(1), int(3_600_000), int(1), int(amount * 1000));
     case 'battery': return t('IsLessThan', t('BatteryLevel'), part(amount / 100));
     default: return t('LockupPulseF', LOCKUPS[when] ?? 'SaberBase::LOCKUP_NORMAL');
   }

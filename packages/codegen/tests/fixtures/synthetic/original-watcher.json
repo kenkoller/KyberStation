@@ -1,0 +1,176 @@
+{
+  "baseColor": {
+    "b": 135,
+    "g": 150,
+    "r": 165
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 60,
+    "g": 60,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 135,
+    "g": 150,
+    "r": 165
+  },
+  "ignition": "center",
+  "ignitionMs": 500,
+  "layers": [
+    {
+      "color": {
+        "b": 60,
+        "g": 190,
+        "r": 0
+      },
+      "from": 0,
+      "id": "iris",
+      "kind": "color",
+      "moves": "tilt",
+      "softness": 0,
+      "speed": 12,
+      "strength": 100,
+      "to": 34
+    },
+    {
+      "color": {
+        "b": 60,
+        "g": 190,
+        "r": 0
+      },
+      "from": 0,
+      "id": "iris-center",
+      "kind": "color",
+      "moves": "tilt",
+      "softness": 0,
+      "speed": 12,
+      "strength": 100,
+      "to": 26
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 0,
+        "r": 0
+      },
+      "from": 0,
+      "id": "pupil",
+      "kind": "color",
+      "moves": "tilt",
+      "softness": 0,
+      "speed": 12,
+      "strength": 100,
+      "to": 13
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 0,
+        "r": 0
+      },
+      "from": 0,
+      "id": "pupil-center",
+      "kind": "color",
+      "moves": "tilt",
+      "softness": 0,
+      "speed": 12,
+      "strength": 100,
+      "to": 9
+    },
+    {
+      "color": {
+        "b": 52,
+        "g": 0,
+        "r": 40
+      },
+      "from": 0,
+      "id": "lower-lid",
+      "kind": "color",
+      "softness": 6,
+      "strength": 100,
+      "to": 16
+    },
+    {
+      "color": {
+        "b": 52,
+        "g": 0,
+        "r": 40
+      },
+      "from": 84,
+      "id": "upper-lid",
+      "kind": "color",
+      "softness": 6,
+      "strength": 100,
+      "to": 100
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 40,
+    "g": 40,
+    "r": 255
+  },
+  "name": "Watcher",
+  "reactions": [
+    {
+      "amount": 3,
+      "at": 50,
+      "color": {
+        "b": 52,
+        "g": 0,
+        "r": 40
+      },
+      "do": "color",
+      "fadeMs": 110,
+      "holdMs": 90,
+      "id": "blink",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "random"
+    },
+    {
+      "amount": 3,
+      "at": 50,
+      "color": {
+        "b": 52,
+        "g": 0,
+        "r": 40
+      },
+      "do": "color",
+      "fadeMs": 500,
+      "holdMs": 0,
+      "id": "asleep",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "still",
+      "while": "down"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 52,
+        "g": 0,
+        "r": 40
+      },
+      "do": "color",
+      "fadeMs": 300,
+      "holdMs": 900,
+      "id": "shut",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "clash"
+    }
+  ],
+  "retraction": "center",
+  "retractionMs": 400,
+  "shimmer": 0,
+  "style": "gradient"
+}

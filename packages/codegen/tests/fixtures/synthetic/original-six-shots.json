@@ -1,0 +1,635 @@
+{
+  "baseColor": {
+    "b": 40,
+    "g": 22,
+    "r": 16
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 52,
+    "g": 30,
+    "r": 24
+  },
+  "ignition": "standard",
+  "ignitionMs": 250,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Six Shots",
+  "phase": 0,
+  "phaseSwitch": {
+    "by": "blast",
+    "fadeMs": 40
+  },
+  "phases": [
+    {
+      "id": "empty",
+      "look": {
+        "baseColor": {
+          "b": 40,
+          "g": 22,
+          "r": 16
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "gradientEnd": {
+          "b": 52,
+          "g": 30,
+          "r": 24
+        },
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "reactions": [
+          {
+            "at": 50,
+            "color": {
+              "b": 0,
+              "g": 60,
+              "r": 255
+            },
+            "do": "color",
+            "fadeMs": 1600,
+            "holdMs": 150,
+            "id": "smoke",
+            "place": "all",
+            "size": 40,
+            "strength": 100,
+            "when": "blast"
+          },
+          {
+            "at": 50,
+            "color": {
+              "b": 90,
+              "g": 210,
+              "r": 255
+            },
+            "do": "crackle",
+            "fadeMs": 900,
+            "holdMs": 350,
+            "id": "fire",
+            "place": "all",
+            "size": 40,
+            "strength": 100,
+            "when": "blast"
+          },
+          {
+            "at": 0,
+            "color": {
+              "b": 255,
+              "g": 255,
+              "r": 255
+            },
+            "do": "wave",
+            "fadeMs": 400,
+            "holdMs": 180,
+            "id": "shot",
+            "place": "spot",
+            "size": 90,
+            "strength": 100,
+            "when": "blast"
+          }
+        ],
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "Empty"
+    },
+    {
+      "id": "1-loaded",
+      "look": {
+        "baseColor": {
+          "b": 40,
+          "g": 22,
+          "r": 16
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "gradientEnd": {
+          "b": 52,
+          "g": 30,
+          "r": 24
+        },
+        "layers": [
+          {
+            "color": {
+              "b": 10,
+              "g": 130,
+              "r": 255
+            },
+            "from": 11,
+            "id": "round-0",
+            "kind": "color",
+            "softness": 2,
+            "strength": 100,
+            "to": 21
+          }
+        ],
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "reactions": [
+          {
+            "at": 16,
+            "color": {
+              "b": 255,
+              "g": 255,
+              "r": 255
+            },
+            "do": "color",
+            "fadeMs": 350,
+            "holdMs": 60,
+            "id": "click",
+            "place": "spot",
+            "size": 24,
+            "strength": 100,
+            "when": "blast"
+          }
+        ],
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "1 loaded"
+    },
+    {
+      "id": "2-loaded",
+      "look": {
+        "baseColor": {
+          "b": 40,
+          "g": 22,
+          "r": 16
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "gradientEnd": {
+          "b": 52,
+          "g": 30,
+          "r": 24
+        },
+        "layers": [
+          {
+            "color": {
+              "b": 10,
+              "g": 130,
+              "r": 255
+            },
+            "from": 11,
+            "id": "round-0",
+            "kind": "color",
+            "softness": 2,
+            "strength": 100,
+            "to": 21
+          },
+          {
+            "color": {
+              "b": 10,
+              "g": 130,
+              "r": 255
+            },
+            "from": 28,
+            "id": "round-1",
+            "kind": "color",
+            "softness": 2,
+            "strength": 100,
+            "to": 38
+          }
+        ],
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "reactions": [
+          {
+            "at": 33,
+            "color": {
+              "b": 255,
+              "g": 255,
+              "r": 255
+            },
+            "do": "color",
+            "fadeMs": 350,
+            "holdMs": 60,
+            "id": "click",
+            "place": "spot",
+            "size": 24,
+            "strength": 100,
+            "when": "blast"
+          }
+        ],
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "2 loaded"
+    },
+    {
+      "id": "3-loaded",
+      "look": {
+        "baseColor": {
+          "b": 40,
+          "g": 22,
+          "r": 16
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "gradientEnd": {
+          "b": 52,
+          "g": 30,
+          "r": 24
+        },
+        "layers": [
+          {
+            "color": {
+              "b": 10,
+              "g": 130,
+              "r": 255
+            },
+            "from": 11,
+            "id": "round-0",
+            "kind": "color",
+            "softness": 2,
+            "strength": 100,
+            "to": 21
+          },
+          {
+            "color": {
+              "b": 10,
+              "g": 130,
+              "r": 255
+            },
+            "from": 28,
+            "id": "round-1",
+            "kind": "color",
+            "softness": 2,
+            "strength": 100,
+            "to": 38
+          },
+          {
+            "color": {
+              "b": 10,
+              "g": 130,
+              "r": 255
+            },
+            "from": 45,
+            "id": "round-2",
+            "kind": "color",
+            "softness": 2,
+            "strength": 100,
+            "to": 55
+          }
+        ],
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "reactions": [
+          {
+            "at": 50,
+            "color": {
+              "b": 255,
+              "g": 255,
+              "r": 255
+            },
+            "do": "color",
+            "fadeMs": 350,
+            "holdMs": 60,
+            "id": "click",
+            "place": "spot",
+            "size": 24,
+            "strength": 100,
+            "when": "blast"
+          }
+        ],
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "3 loaded"
+    },
+    {
+      "id": "4-loaded",
+      "look": {
+        "baseColor": {
+          "b": 40,
+          "g": 22,
+          "r": 16
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "gradientEnd": {
+          "b": 52,
+          "g": 30,
+          "r": 24
+        },
+        "layers": [
+          {
+            "color": {
+              "b": 10,
+              "g": 130,
+              "r": 255
+            },
+            "from": 11,
+            "id": "round-0",
+            "kind": "color",
+            "softness": 2,
+            "strength": 100,
+            "to": 21
+          },
+          {
+            "color": {
+              "b": 10,
+              "g": 130,
+              "r": 255
+            },
+            "from": 28,
+            "id": "round-1",
+            "kind": "color",
+            "softness": 2,
+            "strength": 100,
+            "to": 38
+          },
+          {
+            "color": {
+              "b": 10,
+              "g": 130,
+              "r": 255
+            },
+            "from": 45,
+            "id": "round-2",
+            "kind": "color",
+            "softness": 2,
+            "strength": 100,
+            "to": 55
+          },
+          {
+            "color": {
+              "b": 10,
+              "g": 130,
+              "r": 255
+            },
+            "from": 62,
+            "id": "round-3",
+            "kind": "color",
+            "softness": 2,
+            "strength": 100,
+            "to": 72
+          }
+        ],
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "reactions": [
+          {
+            "at": 67,
+            "color": {
+              "b": 255,
+              "g": 255,
+              "r": 255
+            },
+            "do": "color",
+            "fadeMs": 350,
+            "holdMs": 60,
+            "id": "click",
+            "place": "spot",
+            "size": 24,
+            "strength": 100,
+            "when": "blast"
+          }
+        ],
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "4 loaded"
+    },
+    {
+      "id": "5-loaded",
+      "look": {
+        "baseColor": {
+          "b": 40,
+          "g": 22,
+          "r": 16
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "gradientEnd": {
+          "b": 52,
+          "g": 30,
+          "r": 24
+        },
+        "layers": [
+          {
+            "color": {
+              "b": 10,
+              "g": 130,
+              "r": 255
+            },
+            "from": 11,
+            "id": "round-0",
+            "kind": "color",
+            "softness": 2,
+            "strength": 100,
+            "to": 21
+          },
+          {
+            "color": {
+              "b": 10,
+              "g": 130,
+              "r": 255
+            },
+            "from": 28,
+            "id": "round-1",
+            "kind": "color",
+            "softness": 2,
+            "strength": 100,
+            "to": 38
+          },
+          {
+            "color": {
+              "b": 10,
+              "g": 130,
+              "r": 255
+            },
+            "from": 45,
+            "id": "round-2",
+            "kind": "color",
+            "softness": 2,
+            "strength": 100,
+            "to": 55
+          },
+          {
+            "color": {
+              "b": 10,
+              "g": 130,
+              "r": 255
+            },
+            "from": 62,
+            "id": "round-3",
+            "kind": "color",
+            "softness": 2,
+            "strength": 100,
+            "to": 72
+          },
+          {
+            "color": {
+              "b": 10,
+              "g": 130,
+              "r": 255
+            },
+            "from": 79,
+            "id": "round-4",
+            "kind": "color",
+            "softness": 2,
+            "strength": 100,
+            "to": 89
+          }
+        ],
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "reactions": [
+          {
+            "at": 84,
+            "color": {
+              "b": 255,
+              "g": 255,
+              "r": 255
+            },
+            "do": "color",
+            "fadeMs": 350,
+            "holdMs": 60,
+            "id": "click",
+            "place": "spot",
+            "size": 24,
+            "strength": 100,
+            "when": "blast"
+          }
+        ],
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "5 loaded"
+    }
+  ],
+  "reactions": [
+    {
+      "at": 50,
+      "color": {
+        "b": 0,
+        "g": 60,
+        "r": 255
+      },
+      "do": "color",
+      "fadeMs": 1600,
+      "holdMs": 150,
+      "id": "smoke",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "blast"
+    },
+    {
+      "at": 50,
+      "color": {
+        "b": 90,
+        "g": 210,
+        "r": 255
+      },
+      "do": "crackle",
+      "fadeMs": 900,
+      "holdMs": 350,
+      "id": "fire",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "blast"
+    },
+    {
+      "at": 0,
+      "color": {
+        "b": 255,
+        "g": 255,
+        "r": 255
+      },
+      "do": "wave",
+      "fadeMs": 400,
+      "holdMs": 180,
+      "id": "shot",
+      "place": "spot",
+      "size": 90,
+      "strength": 100,
+      "when": "blast"
+    }
+  ],
+  "retraction": "standard",
+  "retractionMs": 400,
+  "shimmer": 0,
+  "style": "gradient"
+}

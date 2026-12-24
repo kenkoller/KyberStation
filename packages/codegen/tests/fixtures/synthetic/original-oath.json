@@ -1,0 +1,91 @@
+{
+  "baseColor": {
+    "b": 130,
+    "g": 75,
+    "r": 50
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 200,
+    "g": 140,
+    "r": 110
+  },
+  "ignition": "standard",
+  "ignitionMs": 500,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 190,
+    "g": 240,
+    "r": 255
+  },
+  "name": "Oath",
+  "reactions": [
+    {
+      "amount": 2,
+      "at": 50,
+      "color": {
+        "b": 0,
+        "g": 140,
+        "r": 255
+      },
+      "do": "color",
+      "fadeMs": 3000,
+      "holdMs": 20000,
+      "id": "gold",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "still",
+      "while": "up"
+    },
+    {
+      "amount": 2,
+      "at": 50,
+      "color": {
+        "b": 170,
+        "g": 240,
+        "r": 255
+      },
+      "do": "sparks",
+      "fadeMs": 2000,
+      "holdMs": 20000,
+      "id": "glint",
+      "place": "all",
+      "size": 40,
+      "strength": 45,
+      "when": "still",
+      "while": "up"
+    },
+    {
+      "amount": 2,
+      "at": 0,
+      "color": {
+        "b": 255,
+        "g": 255,
+        "r": 255
+      },
+      "do": "wave",
+      "fadeMs": 1400,
+      "holdMs": 1200,
+      "id": "sworn",
+      "place": "spot",
+      "size": 70,
+      "strength": 100,
+      "when": "still",
+      "while": "up"
+    }
+  ],
+  "retraction": "standard",
+  "retractionMs": 700,
+  "shimmer": 0,
+  "style": "gradient"
+}

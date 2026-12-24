@@ -1,7 +1,9 @@
-import type { BladeConfig, BladeEngine } from '@kyberstation/engine';
+import type { BladeConfig, BladeEngine, ModulationPayload } from '@kyberstation/engine';
 
 /** What a hand would do to show off a blade. */
-export type Trick = 'tilt' | 'swing' | 'twist' | 'still' | 'clash' | 'charge' | 'lockup' | 'combo' | 'spells' | 'gauge';
+export type Trick =
+  | 'tilt' | 'raise' | 'lower' | 'swing' | 'twist' | 'still' | 'clash' | 'charge' | 'lockup' | 'combo' | 'spells' | 'gauge'
+  | 'blast' | 'stab' | 'force';
 
 /** The input each style reads; see the styles in packages/engine/src/styles. */
 const TRICKS: Readonly<Record<string, Trick>> = {
@@ -34,9 +36,37 @@ const TRICKS: Readonly<Record<string, Trick>> = {
   torrent: 'swing',
 };
 
+/** What sets off a phase, a reaction, a moving layer or a route. */
+const SET_OFF_BY: Readonly<Record<string, Trick>> = {
+  up: 'raise',
+  down: 'lower',
+  level: 'lower',
+  angle: 'tilt',
+  tilt: 'tilt',
+  twist: 'twist',
+  swing: 'swing',
+  still: 'still',
+  clash: 'clash',
+  hardClash: 'clash',
+  clashes: 'combo',
+  blast: 'blast',
+  stab: 'stab',
+  force: 'force',
+  lockup: 'lockup',
+};
+
 /** Null for blades that react to nothing. Light Painter is one: its dots only draw rings when the saber itself moves. */
 export function trickFor(config: BladeConfig): Trick | null {
-  return TRICKS[config.style] ?? null;
+  const shown = (config.reactions ?? []).filter((r) => !r.off);
+  const causes = [
+    (config.phases?.length ?? 0) > 1 ? config.phaseSwitch?.by : null,
+    ...(config.layers ?? []).map((l) => (l.hidden ? null : l.moves)),
+    ...shown.map((r) => r.while),
+    ...shown.map((r) => r.when),
+    ...((config.modulation as ModulationPayload | undefined)?.bindings ?? []).map((b) => (b.bypassed ? null : b.source)),
+    config.motionSwingBrighten || config.motionSwingColorShift ? 'swing' : null,
+  ];
+  return TRICKS[config.style] ?? causes.map((c) => SET_OFF_BY[c ?? '']).find(Boolean) ?? null;
 }
 
 const wave = (ms: number, period: number) => Math.sin((ms / period) * Math.PI * 2);
@@ -51,6 +81,18 @@ export function playTrick(engine: BladeEngine, trick: Trick, ms: number, dt: num
     case 'tilt':
       // Down first: sand and stars have somewhere to go.
       motion.targetAngle = -wave(ms, 7000);
+      break;
+    case 'raise':
+    case 'lower':
+      // Long enough at both ends for what only happens after a while.
+      motion.targetAngle = Math.max(-1, Math.min(1, (trick === 'raise' ? 2.5 : -2.5) * wave(ms, 10000)));
+      break;
+    case 'blast':
+      if (due(200, 1000)) engine.triggerEffect('blast', { position: [0.65, 0.35, 0.8][Math.floor(ms / 1000) % 3] });
+      break;
+    case 'stab':
+    case 'force':
+      if (due(200, 8000)) engine.triggerEffect(trick);
       break;
     case 'twist':
       motion.targetTwist = wave(ms, 5000);

@@ -36,6 +36,13 @@ describe('card tricks', () => {
     expect(difference(config)).toBeGreaterThan(1.5);
   });
 
+  // Collider and Water Clock move by themselves.
+  const originals = ALL_PRESETS.filter((p) => p.id.startsWith('original-') && !['original-collider', 'original-water-clock'].includes(p.id));
+  it.each(originals.map((p) => [p.name, p.config as BladeConfig] as const))('%s shows its idea', (_, config) => {
+    expect(trickFor(config)).not.toBeNull();
+    expect(difference(config)).toBeGreaterThan(1.5);
+  });
+
   it('leaves blades that react to nothing alone', () => {
     expect(trickFor(ALL_PRESETS.find((p) => p.id === 'ot-vader')!.config as BladeConfig)).toBeNull();
   });
@@ -64,6 +71,12 @@ describe('deliveryLabel', () => {
 
   it('every interactive blade needs firmware', () => {
     for (const p of INTERACTIVE_PRESETS) expect(label(p.id), p.id).toBe('Needs firmware');
+  });
+
+  it('so does every blade made of layers, reactions or phases', () => {
+    const made = ALL_PRESETS.filter((p) => p.config.layers || p.config.reactions || p.config.phases);
+    expect(made.length).toBeGreaterThan(20);
+    for (const p of made) expect(label(p.id), p.id).toBe('Needs firmware');
   });
 
   it('plain film blades fit on an SD card', () => {
