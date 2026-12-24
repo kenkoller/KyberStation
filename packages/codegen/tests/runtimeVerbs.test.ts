@@ -438,7 +438,7 @@ describe('mapBladeConfigToRuntimeStyle — representative gallery presets', () =
     ['st-kylo-ren', 'unstable', 'faithful'],
     ['ot-luke-anh', 'advanced', 'approximate'], // rotoscope
     ['animated-din-djarin-darksaber', 'advanced', 'approximate'],
-    ['eu-orla-jareni-white', 'rainbow', 'faithful'], // prism
+    ['legends-proxy-prism', 'rainbow', 'faithful'], // prism
     ['eu-shin-hati-orange', 'fire', 'faithful'],
     ['animated-grogu', 'cycle', 'approximate'], // pulse
     ['creative-aurora-borealis', 'cycle', 'approximate'],
