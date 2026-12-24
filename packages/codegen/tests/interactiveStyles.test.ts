@@ -353,7 +353,8 @@ describe('comet', () => {
 describe('livingDarksaber, dragonsBreath and ghost', () => {
   it.each(['livingDarksaber', 'dragonsBreath', 'ghost'])('%s: dark at rest, alive when swung, alike in both', (style) => {
     const rest = play(style, 3000, () => ({}), 1500);
-    const swung = play(style, 5000, (t) => ({ swing: t > 1000 ? 0.8 : 0 }), 1500);
+    // They flicker at random: over 1.5 s two equal blades can still be 25 apart, over 4 s 15.
+    const swung = play(style, 7500, (t) => ({ swing: t > 1000 ? 0.8 : 0 }), 4000);
     for (const side of ['preview', 'saber'] as const) {
       expect(total(meanOf(rest[side], 0.15, 0.85))).toBeLessThan(110);
       expect(total(meanOf(swung[side], 0.15, 0.85))).toBeGreaterThan(total(meanOf(rest[side], 0.15, 0.85)) * 2);
