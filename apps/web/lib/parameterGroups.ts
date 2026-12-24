@@ -151,7 +151,7 @@ const PARAMETER_DESCRIPTORS_ALL: ReadonlyArray<Omit<ParameterDescriptor, 'isModu
   // ── Noise parameters (ranges from types.ts comments) ─────────────────
   { path: 'noiseScale', displayName: 'Noise Scale', group: 'style', range: { min: 1, max: 100 }, default: 30, unit: '' },
   { path: 'noiseSpeed', displayName: 'Noise Speed', group: 'style', range: { min: 0, max: 100 }, default: 20, unit: '' },
-  { path: 'noiseOctaves', displayName: 'Noise Octaves', group: 'style', range: { min: 1, max: 6 }, default: 2, unit: '' },
+  { path: 'noiseOctaves', displayName: 'Noise Detail', group: 'style', range: { min: 1, max: 6 }, default: 2, unit: '' },
   { path: 'noiseTurbulence', displayName: 'Noise Turbulence', group: 'style', range: { min: 0, max: 100 }, default: 0, unit: '' },
   { path: 'noiseIntensity', displayName: 'Noise Intensity', group: 'style', range: { min: 0, max: 100 }, default: 0, unit: '' },
 
@@ -176,7 +176,7 @@ const PARAMETER_DESCRIPTORS_ALL: ReadonlyArray<Omit<ParameterDescriptor, 'isModu
   { path: 'spatialPhase', displayName: 'Wave Phase', group: 'style', range: { min: 0, max: 360 }, default: 0, unit: '°' },
 
   // ── Blend secondary amount ───────────────────────────────────────────
-  { path: 'blendSecondaryAmount', displayName: 'Secondary Blend', group: 'style', range: { min: 0, max: 100 }, default: 0, unit: '' },
+  { path: 'blendSecondaryAmount', displayName: 'Mix Amount', group: 'style', range: { min: 0, max: 100 }, default: 0, unit: '' },
 
   // ── Tip / emitter ────────────────────────────────────────────────────
   { path: 'tipLength', displayName: 'Tip Length', group: 'other', range: { min: 0, max: 50 }, default: 10, unit: '' },

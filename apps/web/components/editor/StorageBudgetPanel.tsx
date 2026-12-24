@@ -74,7 +74,7 @@ export function StorageBudgetPanel() {
     <div className="space-y-3">
       <h3 className="text-ui-base font-semibold text-text-primary flex items-center gap-1">
         SD card
-        <HelpTooltip text="Estimated SD card usage based on your preset list, sound fonts, and extras. Actual sizes vary by font quality and file format. See also: Sound Font panel Library tab for per-font file sizes, and Card Writer for SD card export." />
+        <HelpTooltip about="SD card space" text="About how much room your presets, their sound fonts and your music take. Fonts you opened from your folder count with their real size, the others with a typical one." />
       </h3>
 
       {/* Card Size Selector */}

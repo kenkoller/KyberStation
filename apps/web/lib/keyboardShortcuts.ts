@@ -23,6 +23,16 @@ export interface EffectShortcut {
   label: string;
   /** Sustained effects toggle on/off per keypress; one-shots fire once. */
   sustained: boolean;
+  /** What happens to the saber, for a hint: "Clash: something hits the blade". */
+  says: string;
+}
+
+/** The hint on a button that plays an effect. */
+export function effectHint(effect: string): string {
+  const shortcut = EFFECT_SHORTCUTS.find((s) => s.effect === effect);
+  if (!shortcut) return '';
+  const { label, says, key, sustained } = shortcut;
+  return `${label}: ${says}.${sustained ? ' It lasts until you press again.' : ''} Key: ${key}`;
 }
 
 /**
@@ -31,15 +41,15 @@ export interface EffectShortcut {
  */
 export const EFFECT_SHORTCUTS: readonly EffectShortcut[] = [
   // ── One-shot effects ──
-  { key: 'C', code: 'KeyC', effect: 'clash',        label: 'Clash',      sustained: false },
-  { key: 'B', code: 'KeyB', effect: 'blast',        label: 'Blast',      sustained: false },
-  { key: 'S', code: 'KeyS', effect: 'stab',         label: 'Stab',       sustained: false },
-  { key: 'F', code: 'KeyF', effect: 'force',        label: 'Force',      sustained: false },
+  { key: 'C', code: 'KeyC', effect: 'clash',        label: 'Clash',      sustained: false, says: 'something hits the blade' },
+  { key: 'B', code: 'KeyB', effect: 'blast',        label: 'Blast',      sustained: false, says: 'you block a blaster shot' },
+  { key: 'S', code: 'KeyS', effect: 'stab',         label: 'Stab',       sustained: false, says: 'you stab with the tip' },
+  { key: 'F', code: 'KeyF', effect: 'force',        label: 'Force',      sustained: false, says: 'you use the Force' },
   // ── Sustained effects (toggle on/off) ──
-  { key: 'L', code: 'KeyL', effect: 'lockup',       label: 'Lockup',     sustained: true  },
-  { key: 'D', code: 'KeyD', effect: 'drag',         label: 'Drag',       sustained: true  },
-  { key: 'M', code: 'KeyM', effect: 'melt',         label: 'Melt',       sustained: true  },
-  { key: 'N', code: 'KeyN', effect: 'lightning',    label: 'Lightning',  sustained: true  },
+  { key: 'L', code: 'KeyL', effect: 'lockup',       label: 'Lockup',     sustained: true, says: 'two blades are pressed together' },
+  { key: 'D', code: 'KeyD', effect: 'drag',         label: 'Drag',       sustained: true, says: 'the tip drags over the ground' },
+  { key: 'M', code: 'KeyM', effect: 'melt',         label: 'Melt',       sustained: true, says: 'the tip melts through a door' },
+  { key: 'N', code: 'KeyN', effect: 'lightning',    label: 'Lightning',  sustained: true, says: 'you block lightning' },
 ] as const;
 
 /**
@@ -67,9 +77,9 @@ export interface BladeControlShortcut {
 }
 
 export const BLADE_CONTROL_SHORTCUTS: readonly BladeControlShortcut[] = [
-  { key: 'Space', label: 'Ignite / Retract', description: 'Toggle the blade on or off' },
-  { key: '[',     label: 'Slower',           description: 'Decrease playback speed (0.25x / 0.5x / 1x / 2x)' },
-  { key: ']',     label: 'Faster',           description: 'Increase playback speed (0.25x / 0.5x / 1x / 2x)' },
+  { key: 'Space', label: 'Ignite / Retract', description: 'Turn the blade on or off' },
+  { key: '[',     label: 'Slower',           description: 'Play the preview slower: 2×, 1×, ½×, ¼×' },
+  { key: ']',     label: 'Faster',           description: 'Play the preview faster: ¼×, ½×, 1×, 2×' },
 ] as const;
 
 /**
@@ -78,18 +88,18 @@ export const BLADE_CONTROL_SHORTCUTS: readonly BladeControlShortcut[] = [
  * the event handlers live in their own feature hooks.
  */
 export const EDITOR_SHORTCUTS: readonly BladeControlShortcut[] = [
-  { key: '?',     label: 'Keyboard shortcuts',   description: 'Show this help overlay' },
-  { key: 'F1',    label: 'Keyboard shortcuts',   description: 'Alternate help shortcut' },
+  { key: '?',     label: 'Keyboard shortcuts',   description: 'Show this list' },
+  { key: 'F1',    label: 'Keyboard shortcuts',   description: 'The same list' },
   { key: 'Esc',   label: 'Exit fullscreen / close modal' },
   // Left-rail overhaul (v0.14.0 PR 4): digit nav aliases added. Cmd-1
   // routes to /gallery; Cmd-2/3/4 flip uiStore.activeSection via the
   // sidebar; Cmd-5 toggles the 9-state All States takeover.
-  { key: '\u23181',        label: 'Gallery',          description: 'Open the /gallery route' },
-  { key: '\u23182',        label: 'Blade Style',      description: 'Jump to the Blade Style section' },
-  { key: '\u23183',        label: 'Audio',            description: 'Jump to the Audio section' },
-  { key: '\u23184',        label: 'Output',           description: 'Jump to the Output section' },
-  { key: '\u23185',        label: 'All States',       description: 'Toggle the 9-state blade takeover' },
-  { key: '\u2318K',        label: 'Command palette',  description: 'Open the command palette overlay' },
+  { key: '\u23181',        label: 'Gallery',          description: 'Ready-made blades to start from' },
+  { key: '\u23182',        label: 'Blade Style',      description: 'Open the Blade Style page' },
+  { key: '\u23183',        label: 'Audio',            description: 'Open the Audio page' },
+  { key: '\u23184',        label: 'Output',           description: 'Open the Output page' },
+  { key: '\u23185',        label: 'All states',       description: 'Show the blade in all its states at once: off, lighting up, hit and so on' },
+  { key: '\u2318K',        label: 'Command palette',  description: 'Type a few letters to find any page, effect or theme' },
   { key: '\u2318Z',        label: 'Undo' },
   { key: '\u2318\u21E7Z',  label: 'Redo' },
 ] as const;

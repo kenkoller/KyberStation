@@ -220,7 +220,7 @@ export function CommunityGallery() {
     <div className="space-y-3">
       <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
         Community Gallery
-        <HelpTooltip text="Browse and load community-submitted blade styles. Fork any style to customize it in the editor. Submit your own via GitHub PR." />
+        <HelpTooltip about="Community Gallery" text="Browse and load community-submitted blade styles. Fork any style to customize it in the editor. Submit your own via GitHub PR." />
       </h3>
 
       {/* Search + Filter */}

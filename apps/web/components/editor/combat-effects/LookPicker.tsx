@@ -9,6 +9,7 @@ import type { BladeConfig } from '@kyberstation/engine';
 import { ScrubField } from '@/components/shared/ScrubField';
 import { useLookTryout, type EffectHandlers } from '@/hooks/useLookTryout';
 import { colorOf, LOOK_COLORS, withLook, withLookSetting } from '@/lib/effectLooks';
+import { lookHelp } from '@/lib/lookHelp';
 import { useBladeStore } from '@/stores/bladeStore';
 import { Button, PickColor } from '../composition/parts';
 
@@ -32,6 +33,7 @@ function LookSettings({ effect }: { effect: LookEffect }) {
         <ScrubField
           key={slider.id}
           label={slider.label}
+          help={lookHelp(slider)}
           min={slider.min}
           max={slider.max}
           step={slider.unit === 'ms' ? 10 : 1}

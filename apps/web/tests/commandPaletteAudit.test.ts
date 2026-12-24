@@ -33,6 +33,8 @@ import {
   selectGroupedFilteredCommands,
   type Command,
 } from '../stores/commandStore';
+import { sectionCommands } from '../lib/sectionCommands';
+import { SECTION_HELP } from '../lib/sectionHelp';
 
 // ─── Mirror of the WorkbenchLayout audit command set ────────────────────────
 //
@@ -65,49 +67,35 @@ interface MockEnv {
 }
 
 function buildAuditedCommands(env: MockEnv): Command[] {
-  const goToSection = (section: string) => () => {
+  const goToSection = (section: string) => {
     env.router.push('/editor');
     env.setActiveSection(section);
   };
   const out: Command[] = [
     // NAVIGATE
     { id: 'nav:gallery',             group: 'NAVIGATE', title: 'Go to Gallery',              icon: '⚒', run: () => env.router.push('/gallery') },
-    { id: 'nav:blade-style',         group: 'NAVIGATE', title: 'Go to Blade Style',          icon: '⚒', run: goToSection('blade-style') },
-    { id: 'nav:color',               group: 'NAVIGATE', title: 'Go to Color',                icon: '⚒', run: goToSection('color') },
-    { id: 'nav:ignition-retraction', group: 'NAVIGATE', title: 'Go to Ignition & Retraction',icon: '⚒', run: goToSection('ignition-retraction') },
-    { id: 'nav:combat-effects',      group: 'NAVIGATE', title: 'Go to Combat Effects',       icon: '⚒', run: goToSection('combat-effects') },
-    { id: 'nav:layer-compositor',    group: 'NAVIGATE', title: 'Go to Layers',               icon: '⚒', run: goToSection('layer-compositor') },
-    { id: 'nav:phases',              group: 'NAVIGATE', title: 'Go to Phases',               icon: '⚒', run: goToSection('phases') },
-    { id: 'nav:reactions',           group: 'NAVIGATE', title: 'Go to Reactions',            icon: '⚒', run: goToSection('reactions') },
-    { id: 'nav:routing',             group: 'NAVIGATE', title: 'Go to Routing',              icon: '⚒', run: goToSection('routing') },
-    { id: 'nav:motion-simulation',   group: 'NAVIGATE', title: 'Go to Motion Simulation',    icon: '⚒', run: goToSection('motion-simulation') },
-    { id: 'nav:gesture-controls',    group: 'NAVIGATE', title: 'Go to Gesture Controls',     icon: '⚒', run: goToSection('gesture-controls') },
-    { id: 'nav:my-saber',            group: 'NAVIGATE', title: 'Go to Saber Profiles',       icon: '⚒', run: goToSection('my-saber') },
-    { id: 'nav:hardware',            group: 'NAVIGATE', title: 'Go to Hardware',             icon: '⚒', run: goToSection('hardware') },
-    { id: 'nav:my-crystal',          group: 'NAVIGATE', title: 'Go to My Crystal',           icon: '⚒', run: goToSection('my-crystal') },
-    { id: 'nav:audio',               group: 'NAVIGATE', title: 'Go to Audio',                icon: '⚒', run: goToSection('audio') },
-    { id: 'nav:output',              group: 'NAVIGATE', title: 'Go to Output',               icon: '⚒', run: goToSection('output') },
+    ...sectionCommands(goToSection, (key) => key),
 
-    // AUDITION (subset for the audit smoke test)
-    { id: 'audition:ignite', group: 'AUDITION', title: 'Ignite / Retract blade', icon: '▶', run: env.toggleWithAudio },
-    { id: 'audition:clash',  group: 'AUDITION', title: 'Trigger Clash',           icon: '▶', run: () => env.handleEffectCommand('clash') },
-    { id: 'audition:lockup', group: 'AUDITION', title: 'Hold Lockup',             icon: '▶', run: () => env.handleEffectCommand('lockup') },
+    // EFFECTS (subset for the audit smoke test)
+    { id: 'audition:ignite', group: 'EFFECTS', title: 'Turn the blade on or off', icon: '▶', run: env.toggleWithAudio },
+    { id: 'audition:clash',  group: 'EFFECTS', title: 'Clash',           icon: '▶', run: () => env.handleEffectCommand('clash') },
+    { id: 'audition:lockup', group: 'EFFECTS', title: 'Lockup',             icon: '▶', run: () => env.handleEffectCommand('lockup') },
 
     // EDIT
-    { id: 'edit:save-preset',  group: 'EDIT', title: 'Save current as preset', icon: '⭐', run: env.handleSavePreset },
+    { id: 'edit:save-preset',  group: 'EDIT', title: 'Save this design', icon: '⭐', run: env.handleSavePreset },
     { id: 'edit:add-to-queue', group: 'EDIT', title: 'Add to queue',           icon: '📌', run: env.handleAddToQueue },
     { id: 'edit:surprise-me',  group: 'EDIT', title: 'Surprise me',            icon: '✨', run: env.handleSurpriseMe },
 
     // TOGGLE
-    { id: 'toggle:pause',          group: 'TOGGLE', title: 'Toggle pause',                                                          icon: '⏸', run: () => env.togglePause('full') },
-    { id: 'toggle:reduce-bloom',   group: 'TOGGLE', title: env.reduceBloom ? 'Disable Reduce Bloom' : 'Enable Reduce Bloom',         icon: '·', run: () => env.setReduceBloom(!env.reduceBloom) },
-    { id: 'toggle:reduce-motion',  group: 'TOGGLE', title: env.reducedMotion ? 'Disable Reduced Motion' : 'Enable Reduced Motion',  icon: '·', run: () => env.setReducedMotion(!env.reducedMotion) },
+    { id: 'toggle:pause',          group: 'TOGGLE', title: 'Pause or go on',                                                          icon: '⏸', run: () => env.togglePause('full') },
+    { id: 'toggle:reduce-bloom',   group: 'TOGGLE', title: env.reduceBloom ? 'Full glow' : 'Less glow',         icon: '·', run: () => env.setReduceBloom(!env.reduceBloom) },
+    { id: 'toggle:reduce-motion',  group: 'TOGGLE', title: env.reducedMotion ? 'All motion on screen' : 'Less motion on screen',  icon: '·', run: () => env.setReducedMotion(!env.reducedMotion) },
 
     // VIEW
     { id: 'view:toggle-fx-compare', group: 'VIEW', title: 'Effects side by side', icon: '·', run: env.toggleEffectComparison },
-    { id: 'view:mute-audio',        group: 'VIEW', title: 'Toggle audio mute',           icon: '·', run: env.toggleSoundMute },
+    { id: 'view:mute-audio',        group: 'VIEW', title: 'Sound on or off',           icon: '·', run: env.toggleSoundMute },
     { id: 'view:settings',          group: 'VIEW', title: 'Open Settings',               icon: '·', run: () => env.setShowSettings(true) },
-    { id: 'view:help',              group: 'VIEW', title: 'Keyboard shortcuts help',     icon: '·', run: env.openShortcutsHelp },
+    { id: 'view:help',              group: 'VIEW', title: 'Keyboard shortcuts',     icon: '·', run: env.openShortcutsHelp },
 
     // WIZARD
     { id: 'wizard:open', group: 'WIZARD', title: 'Open Saber Wizard', icon: '✦', run: () => env.setShowWizard(true) },
@@ -148,24 +136,7 @@ function resetStore() {
 
 // ─── Audit assertions ───────────────────────────────────────────────────────
 
-const EXPECTED_NAV_IDS = [
-  'nav:gallery',
-  'nav:blade-style',
-  'nav:color',
-  'nav:ignition-retraction',
-  'nav:combat-effects',
-  'nav:layer-compositor',
-  'nav:phases',
-  'nav:reactions',
-  'nav:routing',
-  'nav:motion-simulation',
-  'nav:gesture-controls',
-  'nav:my-saber',
-  'nav:hardware',
-  'nav:my-crystal',
-  'nav:audio',
-  'nav:output',
-];
+const EXPECTED_NAV_IDS = ['nav:gallery', ...Object.keys(SECTION_HELP).map((section) => `nav:${section}`)];
 
 const EXPECTED_EDIT_IDS = [
   'edit:save-preset',
@@ -294,13 +265,13 @@ describe('command palette — every command runs without throwing', () => {
     onEnv.reduceBloom = true;
     const onCmds = buildAuditedCommands(onEnv);
     const onCmd = onCmds.find((c) => c.id === 'toggle:reduce-bloom');
-    expect(onCmd?.title).toBe('Disable Reduce Bloom');
+    expect(onCmd?.title).toBe('Full glow');
 
     const offEnv = makeMockEnv();
     offEnv.reduceBloom = false;
     const offCmds = buildAuditedCommands(offEnv);
     const offCmd = offCmds.find((c) => c.id === 'toggle:reduce-bloom');
-    expect(offCmd?.title).toBe('Enable Reduce Bloom');
+    expect(offCmd?.title).toBe('Less glow');
   });
 });
 
@@ -319,7 +290,7 @@ describe('command palette — store registration round-trip', () => {
     });
     const groupNames = groups.map((g) => g.group).sort();
     // 5 distinct groups in the audited surface.
-    expect(groupNames).toEqual(['AUDITION', 'EDIT', 'NAVIGATE', 'TOGGLE', 'VIEW', 'WIZARD'].sort());
+    expect(groupNames).toEqual(['EFFECTS', 'EDIT', 'NAVIGATE', 'TOGGLE', 'VIEW', 'WIZARD'].sort());
   });
 
   it('typing "save" surfaces the EDIT.save-preset command', () => {

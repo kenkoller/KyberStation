@@ -47,21 +47,18 @@ export const QUICK_COLORS: ReadonlyArray<QuickColorChip> = [
 
 // ─── Channel → label mapping ───
 //
-// The readout above the chips shows `COLOR · ${channelLabel}` where
-// channelLabel is the short 'BASE' / 'CLASH' / 'LOCKUP' / 'BLAST' form
-// used elsewhere in the codebase (matches `COLOR_CHANNELS` in
-// ColorPanel.tsx). Legacy / unknown channel IDs fall back to 'BASE' so
-// the chips remain usable on stale-state reloads.
+// The row's name: "blade color", "clash color" and so on. An unknown channel is
+// called the blade's, so the chips remain usable on stale-state reloads.
 
 const CHANNEL_LABELS: Readonly<Record<string, string>> = {
-  baseColor: 'BASE',
-  clashColor: 'CLASH',
-  lockupColor: 'LOCKUP',
-  blastColor: 'BLAST',
+  baseColor: 'blade',
+  clashColor: 'clash',
+  lockupColor: 'lockup',
+  blastColor: 'blast',
 };
 
 function channelLabelOf(channel: string): string {
-  return CHANNEL_LABELS[channel] ?? 'BASE';
+  return CHANNEL_LABELS[channel] ?? 'blade';
 }
 
 // ─── Active-match epsilon ───
@@ -123,10 +120,7 @@ export function QuickColorChips() {
     <div data-testid="quick-color-chips" className="space-y-1.5">
       {/* Channel readout label */}
       <div className="text-ui-xs font-mono tracking-widest text-text-muted uppercase">
-        <span>COLOR · </span>
-        <span data-testid="channel-readout" className="text-text-secondary">
-          {channelLabel}
-        </span>
+        <span data-testid="channel-readout">{channelLabel}</span> color
       </div>
 
       {/* Chip row — 8 canonical + 1 Custom */}
@@ -138,7 +132,7 @@ export function QuickColorChips() {
               key={chip.id}
               type="button"
               onClick={() => handleChipClick(chip)}
-              aria-label={`Set ${channelLabel.toLowerCase()} to ${chip.name}`}
+              aria-label={`Set ${channelLabel} color to ${chip.name}`}
               aria-pressed={active}
               title={chip.name}
               className={`w-6 h-6 rounded-full border transition-colors shrink-0 ${

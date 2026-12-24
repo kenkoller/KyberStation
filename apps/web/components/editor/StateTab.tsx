@@ -44,15 +44,15 @@ interface StateRowDef {
 }
 
 const STATE_ROWS: readonly StateRowDef[] = [
-  { id: 'off',        label: 'OFF',            hint: 'All dark',              state: BladeState.OFF },
-  { id: 'preon',      label: 'PREON',          hint: 'Flash tint at 50%',     state: BladeState.PREON,      progress: 0.5 },
-  { id: 'igniting',   label: 'IGNITING 50%',   hint: 'Half-extended frame',   state: BladeState.IGNITING,   progress: 0.5 },
-  { id: 'on',         label: 'IDLE ON',        hint: 'Steady full blade',     state: BladeState.ON },
-  { id: 'clash',      label: 'CLASH',          hint: 'White flash held',      state: BladeState.ON,         effect: 'clash' },
-  { id: 'blast',      label: 'BLAST',          hint: 'Blast mark held',       state: BladeState.ON,         effect: 'blast' },
-  { id: 'lockup',     label: 'LOCKUP',         hint: 'Flicker bump held',     state: BladeState.ON,         effect: 'lockup' },
-  { id: 'drag',       label: 'DRAG',           hint: 'Tip bleed held',        state: BladeState.ON,         effect: 'drag' },
-  { id: 'retracting', label: 'RETRACTING 50%', hint: 'Half-retracted frame',  state: BladeState.RETRACTING, progress: 0.5 },
+  { id: 'off',        label: 'OFF',            hint: 'The blade is dark',              state: BladeState.OFF },
+  { id: 'preon',      label: 'PREON',          hint: 'The glow before the ignition, if your design has one',     state: BladeState.PREON,      progress: 0.5 },
+  { id: 'igniting',   label: 'LIGHTING UP',    hint: 'Halfway through the ignition',   state: BladeState.IGNITING,   progress: 0.5 },
+  { id: 'on',         label: 'ON',             hint: 'Nothing happens to it',     state: BladeState.ON },
+  { id: 'clash',      label: 'CLASH',          hint: 'Something hits the blade',      state: BladeState.ON,         effect: 'clash' },
+  { id: 'blast',      label: 'BLAST',          hint: 'You block a blaster shot',       state: BladeState.ON,         effect: 'blast' },
+  { id: 'lockup',     label: 'LOCKUP',         hint: 'Two blades are pressed together',     state: BladeState.ON,         effect: 'lockup' },
+  { id: 'drag',       label: 'DRAG',           hint: 'The tip drags over the ground',        state: BladeState.ON,         effect: 'drag' },
+  { id: 'retracting', label: 'GOING OUT',      hint: 'Halfway through the retraction',  state: BladeState.RETRACTING, progress: 0.5 },
 ] as const;
 
 /** Auto-cycle interval for sustained state effects. */
@@ -291,10 +291,9 @@ export function StateTab({
   return (
     <div className="p-2 space-y-1">
       <div
-        className="font-mono uppercase text-text-muted px-1"
-        style={{ fontSize: 12, letterSpacing: '0.1em', lineHeight: '12px' }}
+        className="px-1 pb-1 text-ui-xs text-text-secondary"
       >
-        Click to audition · effects loop every 1.2s
+        Click a state to hold the blade in it. Click it again to let go.
       </div>
       <div className="space-y-0.5">
         {STATE_ROWS.map((row, i) => {
@@ -316,7 +315,7 @@ export function StateTab({
         })}
       </div>
       <p className="text-ui-xs text-text-muted pt-1 px-1">
-        {ledCount} LEDs · Click active row to release.
+        Each line shows your {ledCount} LEDs, from hilt to tip.
       </p>
     </div>
   );
@@ -407,7 +406,7 @@ function StateRow({
           tabIndex={0}
           aria-label={loopEnabled ? `Disable ${row.label} loop` : `Enable ${row.label} loop`}
           aria-pressed={!!loopEnabled}
-          title={loopEnabled ? 'Looping: click to stop' : 'Loop this transition'}
+          title={loopEnabled ? 'Stop playing it again and again' : 'Play it again and again'}
           onClick={(e) => {
             e.stopPropagation();
             onToggleLoop();

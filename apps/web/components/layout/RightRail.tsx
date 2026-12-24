@@ -62,7 +62,7 @@ export function RightRail({
       <div
         className="flex items-center h-8 border-b border-border-subtle bg-bg-deep/40 shrink-0"
         role="tablist"
-        aria-label="Right rail tabs"
+        aria-label="Beside the blade"
       >
         {(['state', 'analysis'] as const).map((id) => {
           const active = activeTab === id;
@@ -72,6 +72,7 @@ export function RightRail({
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(id)}
+              title={id === 'state' ? 'The blade in each of its states, such as lighting up or being hit' : 'Graphs of the light along the blade'}
               className={[
                 'flex-1 min-w-0 px-2 h-full font-mono uppercase text-ui-xs transition-colors whitespace-nowrap',
                 'tracking-[0.1em]',

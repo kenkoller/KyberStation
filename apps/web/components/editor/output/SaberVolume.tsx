@@ -18,13 +18,14 @@ export function SaberVolume({ id }: { id: string }) {
   return (
     <div>
       <div className="flex items-center gap-3">
-        <label htmlFor={id} className="text-ui-sm font-medium text-text-secondary shrink-0 flex items-center gap-1">
-          Volume
+        <div className="text-ui-sm font-medium text-text-secondary shrink-0 flex items-center gap-1">
+          <label htmlFor={id}>Volume</label>
           <HelpTooltip
+            about="Volume"
             text="How loud the whole saber is. Lower it if the speaker distorts. Go above the default only if you know your speaker can take it."
             proffie="VOLUME"
           />
-        </label>
+        </div>
         <input
           id={id}
           type="range"

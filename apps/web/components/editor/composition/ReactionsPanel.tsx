@@ -2,9 +2,10 @@
 import { useState } from 'react';
 import { MAX_REACTIONS, REACTION_ACTIONS, REACTION_TRIGGERS } from '@kyberstation/codegen';
 import type { Reaction } from '@kyberstation/engine';
-import { CONDITIONS, STARTERS, infoOf, newId, newReaction, sentence } from '@/lib/composition';
+import { AMOUNT_HELP, CONDITIONS, STARTERS, infoOf, newId, newReaction, sentence } from '@/lib/composition';
 import { withoutReaction } from '@/lib/firmwareCost';
 import { useBladeStore } from '@/stores/bladeStore';
+import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { CostBadge } from '../output/CostBadge';
 import { Button, ItemRow, Pick, PickColor, PickStyle, Slide, changeItem, moveItem } from './parts';
 import { useTryout, type EffectHandlers } from './useTryout';
@@ -28,31 +29,35 @@ function Settings({ r, change }: { r: Reaction; change: (c: Partial<Reaction>) =
   };
   return (
     <>
-      <Pick label="When" value={r.when} options={REACTION_TRIGGERS} onPick={(id) => change({ when: id, amount: undefined, gradual: undefined })} />
-      {when.amount && <Slide {...when.amount} value={r.amount ?? when.amount.default} onChange={(amount) => change({ amount })} />}
+      <Pick label="When" help="What sets it off. Your saber feels hits, swings and how you hold it, and knows which effect you started with a button." value={r.when} options={REACTION_TRIGGERS} onPick={(id) => change({ when: id, amount: undefined, gradual: undefined })} />
+      {when.amount && <Slide {...when.amount} help={AMOUNT_HELP[r.when] ?? null} value={r.amount ?? when.amount.default} onChange={(amount) => change({ amount })} />}
       {when.gradual && !wave && !look && (
-        <label className="flex min-h-[24px] items-center gap-2 pl-[124px] text-ui-sm text-text-primary">
-          <input type="checkbox" checked={r.gradual ?? false} onChange={(e) => change({ gradual: e.target.checked })} />
-          The more, the stronger
-        </label>
+        <div className="flex items-center gap-1.5 pl-[140px] sm:pl-[156px]">
+          <label className="flex min-h-[24px] items-center gap-2 text-ui-sm text-text-primary">
+            <input type="checkbox" checked={r.gradual ?? false} onChange={(e) => change({ gradual: e.target.checked })} />
+            The more, the stronger
+          </label>
+          <HelpTooltip about="The more, the stronger" text="On: it grows with the cause, so a faster swing gives a stronger effect. Off: it always comes at full strength." />
+        </div>
       )}
-      <Pick label="Only while" value={r.while ?? ALWAYS}
+      <Pick label="Only while" help="A second condition. For example: the blade is hit, but only while you point it up." value={r.while ?? ALWAYS}
         options={[{ id: ALWAYS, label: '(always)' }, ...CONDITIONS.filter((c) => c.id !== r.when)]}
         onPick={(id) => change({ while: id === ALWAYS ? undefined : (id as Reaction['when']), whileAmount: undefined })} />
-      {gate?.amount && <Slide {...gate.amount} value={r.whileAmount ?? gate.amount.default} onChange={(whileAmount) => change({ whileAmount })} />}
-      <Pick label="Then" value={r.do} options={REACTION_ACTIONS} onPick={pickAction} />
+      {gate?.amount && <Slide {...gate.amount} help={AMOUNT_HELP[gate.id] ?? null} value={r.whileAmount ?? gate.amount.default} onChange={(whileAmount) => change({ whileAmount })} />}
+      <Pick label="Then" help={null} value={r.do} options={REACTION_ACTIONS} onPick={pickAction} />
       {r.do === 'style' && <PickStyle value={r.style ?? 'aurora'} onPick={(style) => change({ style })} />}
       {action.color && <PickColor value={r.color} onPick={(color) => change({ color })} />}
-      {action.place && <Pick label="Where" value={r.place} options={wave ? [{ id: 'all', label: 'From the hilt' }, ...PLACES.slice(1)] : look ? PLACES.slice(1) : PLACES} onPick={(place) => change({ place })} />}
-      {action.place && r.place === 'spot' && <Slide label="Place" value={r.at} onChange={(at) => change({ at })} />}
-      {action.place && !action.oneSize && (wave || r.place !== 'all') && <Slide label="Size" min={5} value={r.size} onChange={(size) => change({ size })} />}
-      {action.strength && <Slide label="Strength" value={r.strength} onChange={(strength) => change({ strength })} />}
+      {action.place && <Pick label="Where" help={null} value={r.place} options={wave ? [{ id: 'all', label: 'From the hilt' }, ...PLACES.slice(1)] : look ? PLACES.slice(1) : PLACES} onPick={(place) => change({ place })} />}
+      {action.place && r.place === 'spot' && <Slide label="Place" help="0% is the hilt, 100% is the tip." value={r.at} onChange={(at) => change({ at })} />}
+      {action.place && !action.oneSize && (wave || r.place !== 'all') && <Slide label="Size" help={wave ? 'How long the wave is.' : 'How much of the blade it covers.'} min={5} value={r.size} onChange={(size) => change({ size })} />}
+      {action.strength && <Slide label="Strength" help="How much of it you see. Lower it to let your blade shine through." value={r.strength} onChange={(strength) => change({ strength })} />}
       {look ? (
-        <Slide label="Length" unit=" ms" min={100} max={8000} step={50} value={r.holdMs + r.fadeMs} onChange={(ms) => change({ holdMs: 0, fadeMs: ms })} />
+        <Slide label="Length" help="How long it plays, from start to end." unit=" ms" min={100} max={8000} step={50} value={r.holdMs + r.fadeMs} onChange={(ms) => change({ holdMs: 0, fadeMs: ms })} />
       ) : (
         <>
-          <Slide label={wave ? 'Travel time' : 'Stays'} unit=" ms" min={wave ? 50 : 0} max={5000} step={50} value={r.holdMs} onChange={(holdMs) => change({ holdMs })} />
-          <Slide label="Fades over" unit=" ms" min={50} max={5000} step={50} value={r.fadeMs} onChange={(fadeMs) => change({ fadeMs })} />
+          <Slide label={wave ? 'Travel time' : 'Stays'}
+            help={wave ? 'How long the wave needs to run along the blade.' : 'How long it stays once the cause is over. After that it fades.'} unit=" ms" min={wave ? 50 : 0} max={5000} step={50} value={r.holdMs} onChange={(holdMs) => change({ holdMs })} />
+          <Slide label="Fades over" help={null} unit=" ms" min={50} max={5000} step={50} value={r.fadeMs} onChange={(fadeMs) => change({ fadeMs })} />
         </>
       )}
     </>
@@ -70,9 +75,6 @@ export function ReactionsPanel(props: EffectHandlers) {
 
   return (
     <div className="space-y-3">
-      <p className="text-ui-sm text-text-secondary">
-        Decide what your blade does, and when. It works on top of any style, and the saber does the same as the preview.
-      </p>
       <Button onClick={() => add([newReaction()])} disabled={room < 1}>Add a reaction</Button>
       {room < 1 && <p className="text-ui-sm text-text-secondary">{MAX_REACTIONS} reactions is the most a design can hold.</p>}
       <ul className="space-y-1.5" aria-label="Reactions">

@@ -51,8 +51,8 @@ describe('OptionList', () => {
 
 describe('HelpTooltip', () => {
   it('each button is described by its own text', () => {
-    render(<><HelpTooltip text="About the hum" /><HelpTooltip text="About the swing" /></>);
-    const described = screen.getAllByRole('button', { name: 'Help' }).map((b) => document.getElementById(b.getAttribute('aria-describedby')!)?.textContent);
+    render(<><HelpTooltip about="Hum" text="About the hum" /><HelpTooltip about="Swing" text="About the swing" /></>);
+    const described = screen.getAllByRole('button', { name: /^Help: / }).map((b) => document.getElementById(b.getAttribute('aria-describedby')!)?.textContent);
     expect(described).toEqual(['About the hum', 'About the swing']);
   });
 });

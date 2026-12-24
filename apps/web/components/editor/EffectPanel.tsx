@@ -39,7 +39,7 @@ export function EffectPanel(effects: EffectHandlers) {
     <div className="space-y-2">
       <CollapsibleSection title="Looks" defaultOpen={true} persistKey="EffectPanel.looks">
         <div className="space-y-2">
-          <Pick label="Effect" value={lookFor} options={LOOK_NAMES} onPick={setLookFor} />
+          <Pick label="Effect" help={null} value={lookFor} options={LOOK_NAMES} onPick={setLookFor} />
           <LookPicker key={lookFor} effect={lookFor} {...effects} />
         </div>
       </CollapsibleSection>
@@ -51,6 +51,7 @@ export function EffectPanel(effects: EffectHandlers) {
         persistKey="EffectPanel.spatial"
         headerAccessory={
           <HelpTooltip
+            about="Spatial Effects"
             text="Positions for lockup and blast effects along the blade. Easier to set by clicking the blade in Edit Mode; these sliders let you dial in exact values."
           />
         }
@@ -139,6 +140,7 @@ export function EffectPanel(effects: EffectHandlers) {
         persistKey="EffectPanel.preon"
         headerAccessory={
           <HelpTooltip
+            about="Preon"
             text="A short flash of color before the blade lights up, like something charging. Needs ProffieOS 7."
             proffie="TransitionEffectL<TrConcat<TrInstant, <color>, TrFade<ms>>, EFFECT_PREON>"
           />
@@ -217,7 +219,7 @@ export function EffectPanel(effects: EffectHandlers) {
         defaultOpen={false}
         persistKey="EffectPanel.dual-mode"
         headerAccessory={
-          <HelpTooltip text="When enabled, blade angle selects between two different ignition/retraction animations. Tilt up for one, tilt down for another. See also: Motion Simulation panel to test angle values." proffie="TrSelect<BladeAngle<>, TrWipe<>, TrWipeIn<>>" />
+          <HelpTooltip about="Dual-Mode Ignition" text="When enabled, blade angle selects between two different ignition/retraction animations. Tilt up for one, tilt down for another. See also: Motion Simulation panel to test angle values." proffie="TrSelect<BladeAngle<>, TrWipe<>, TrWipeIn<>>" />
         }
       >
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">
@@ -307,7 +309,7 @@ export function EffectPanel(effects: EffectHandlers) {
         defaultOpen={false}
         persistKey="EffectPanel.effect-log"
         headerAccessory={
-          <HelpTooltip text="Chronological record of triggered effects during this session. Use keyboard shortcuts or toolbar buttons to trigger effects." />
+          <HelpTooltip about="Effect Log" text="Chronological record of triggered effects during this session. Use keyboard shortcuts or toolbar buttons to trigger effects." />
         }
       >
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle max-h-[250px] overflow-y-auto">

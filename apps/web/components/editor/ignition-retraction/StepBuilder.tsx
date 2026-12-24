@@ -91,12 +91,13 @@ function Settings({ step, change, ms, retracts }: { step: FullStep; change: (c: 
   const toPercent = (value: number) => (value / ms) * 100;
   return (
     <>
-      <Pick label="What" value={step.kind} options={IGNITION_STEPS} onPick={(kind) => change({ kind })} />
-      <Slide label="Starts at" unit=" ms" max={ms} step={10} value={toMs(step.start)} onChange={(v) => change(moved(step, toPercent(v)))} />
-      <Slide label="Takes" unit=" ms" max={ms} step={10} value={toMs(step.length)} onChange={(v) => change(takes(step, toPercent(v)))} />
-      {info.from && <Pick label="Where" value={step.from} options={PLACES} onPick={(from) => change({ from })} />}
-      {info.pace && <Pick label="Pace" value={step.pace} options={PACES} onPick={(pace) => change({ pace })} />}
-      {info.to && <Slide label={retracts ? 'Pulls back to' : 'Reaches'} value={step.to} onChange={(to) => change({ to })} />}
+      <Pick label="What" help={`Wipe, Fade and Slide ${retracts ? 'put the blade out' : 'light the blade'}. The others only decorate it, so you need at least one of those three.`} value={step.kind} options={IGNITION_STEPS} onPick={(kind) => change({ kind })} />
+      <Slide label="Starts at" help={`When this step begins, counted from the moment you turn the blade ${retracts ? 'off' : 'on'}.`} unit=" ms" max={ms} step={10} value={toMs(step.start)} onChange={(v) => change(moved(step, toPercent(v)))} />
+      <Slide label="Takes" help="How long this step lasts. It can't last longer than the time you set at the top of the page." unit=" ms" max={ms} step={10} value={toMs(step.length)} onChange={(v) => change(takes(step, toPercent(v)))} />
+      {info.from && <Pick label="Where" help={null} value={step.from} options={PLACES} onPick={(from) => change({ from })} />}
+      {info.pace && <Pick label="Pace" help="Even keeps one speed. Faster and faster starts slowly, slower and slower brakes toward the end." value={step.pace} options={PACES} onPick={(pace) => change({ pace })} />}
+      {info.to && <Slide label={retracts ? 'Pulls back to' : 'Reaches'}
+        help={`How far the light ${retracts ? 'pulls back' : 'gets'} in this step. 0% is the hilt, 100% is the tip. A later step can take it further.`} value={step.to} onChange={(to) => change({ to })} />}
       {info.color && <PickColor value={step.color} onPick={(color) => change({ color })} />}
     </>
   );
@@ -200,7 +201,7 @@ export function StepBuilder({ direction }: { direction: Direction }) {
           )}
         </div>
       </div>
-      <p className="text-ui-xs text-text-secondary">The preview runs the code your saber gets. It has not been tried on a saber yet.</p>
+      <p className="text-ui-xs text-text-secondary">The preview runs the code your saber gets. Your own steps have not been tried on a real saber yet.</p>
     </section>
   );
 }

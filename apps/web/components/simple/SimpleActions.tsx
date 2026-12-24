@@ -94,7 +94,8 @@ export const SimpleActions = memo(function SimpleActions({ toggle, trigger, rele
       </button>
       <button
         type="button"
-        title="Keep it pressed"
+        title="Two blades pressed together. Keep the button down for as long as it should last."
+        data-own-press
         onPointerDown={hold}
         onPointerUp={letGo}
         onPointerLeave={letGo}

@@ -15,7 +15,8 @@
 //   - Pace (`Pace.tsx`), with the handles of 'custom-curve'
 
 import { useBladeStore } from '@/stores/bladeStore';
-import { HelpTooltip } from '@/components/shared/HelpTooltip';
+import { GoTo } from '@/components/shared/GoTo';
+import { ScrubField } from '@/components/shared/ScrubField';
 import {
   IGNITION_STYLES,
   RETRACTION_STYLES,
@@ -83,39 +84,25 @@ export function IgnitionRetractionColumnB({
         <PlayButtons />
 
         {/* Speed slider — depends on the active tab. */}
-        <div>
-          <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
-            {isIgnition ? 'Ignition Speed' : 'Retraction Speed'}
-            <HelpTooltip
-              text={
-                isIgnition
-                  ? 'How long the blade takes to extend on ignite. Lower = snappier; higher = more cinematic.'
-                  : 'How long the blade takes to retract on power-off. Lower = snappier; higher = lingering.'
-              }
-              proffie={isIgnition ? 'InOutTrL<TrWipe<300>>' : 'InOutTrL<TrWipe<500>>'}
-            />
-          </h4>
-          <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-            <div className="flex items-center gap-2">
-              <span className="text-ui-xs text-text-muted w-24 shrink-0">
-                {isIgnition ? 'Speed' : 'Speed'}
-              </span>
-              <input
-                type="range"
-                min={speedMin}
-                max={speedMax}
-                step={50}
-                value={currentSpeed}
-                onChange={(e) => updateConfig({ [speedKey]: Number(e.target.value) })}
-                aria-label={`${isIgnition ? 'Ignition' : 'Retraction'} speed in milliseconds`}
-                className="flex-1"
-              />
-              <span className="text-ui-xs text-text-muted font-mono w-14 text-right">
-                {currentSpeed}ms
-              </span>
-            </div>
-            <TimeHint style={activeStyle} ms={currentSpeed} onUse={(ms) => updateConfig({ [speedKey]: ms })} />
-          </div>
+        <div className="rounded-panel border border-border-subtle bg-bg-surface p-3">
+          <ScrubField
+            label={isIgnition ? 'Ignition time' : 'Retraction time'}
+            help={
+              isIgnition
+                ? 'How long the blade takes to light up. 300 ms is quick. Ignitions with a lot going on need a second or more to show.'
+                : 'How long the blade takes to go out. 500 ms is quick, a second or more feels heavy.'
+            }
+            proffie={isIgnition ? 'InOutTrL<TrWipe<300>, …>' : 'InOutTrL<…, TrWipeIn<500>>'}
+            min={speedMin}
+            max={speedMax}
+            step={50}
+            value={currentSpeed}
+            unit=" ms"
+            onChange={(ms) => updateConfig({ [speedKey]: ms })}
+            labelClassName="w-32 sm:w-36 text-ui-sm text-text-secondary"
+            readoutClassName="w-20 text-right"
+          />
+          <TimeHint style={activeStyle} ms={currentSpeed} onUse={(ms) => updateConfig({ [speedKey]: ms })} />
         </div>
 
         {activeStyleId === BUILT && <StepBuilder key={activeTab} direction={activeTab} />}
@@ -124,21 +111,10 @@ export function IgnitionRetractionColumnB({
 
         <MatchSound />
 
-        {/* Pointer to where related controls live. Mirrors the
-            BladeStyleColumnB pattern — one info card so users don't
-            search for missing controls. */}
-        <div
-          className="rounded-panel border border-border-subtle bg-bg-surface px-3 py-2 text-ui-xs text-text-muted"
-          aria-label="Related sections"
-        >
-          <p className="leading-relaxed">
-            Effect-specific options (Preon, Dual-Mode Ignition, spatial
-            placement) live in{' '}
-            <span className="text-text-secondary">Combat Effects</span>.
-            For wider blade-style timing, see{' '}
-            <span className="text-text-secondary">Blade Style</span>.
-          </p>
-        </div>
+        <p className="text-ui-sm text-text-secondary">
+          On <GoTo section="combat-effects" /> you can add a glow before the ignition (Preon), and use another ignition when
+          you hold the blade up or down (Dual-Mode Ignition).
+        </p>
       </div>
     </div>
   );

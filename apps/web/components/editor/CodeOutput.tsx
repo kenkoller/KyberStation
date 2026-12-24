@@ -539,7 +539,7 @@ export function CodeOutput() {
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
           {isMultiPreset ? `Full file (${presetListEntries.length} presets)` : `Generated ${isProffie ? 'ProffieOS' : profileBoard} Code`}
-          <HelpTooltip text="ProffieOS code made from your design. With presets on your saber's list, this is a complete config.h. Without, it is one style to paste into the presets[] part of your own config.h." proffie="StylePtr<Layers<...>>" />
+          <HelpTooltip about="the code" text="ProffieOS code made from your design. With presets on your saber's list, this is a complete config.h. Without, it is one style to paste into the presets[] part of your own config.h." proffie="StylePtr<Layers<...>>" />
         </h3>
         <div className="flex gap-2">
           <button
@@ -640,11 +640,9 @@ export function CodeOutput() {
                 onChange={(e) => setEditMode(e.target.checked)}
                 className="w-3 h-3 rounded border-border-subtle accent-accent"
               />
-              <span className="text-ui-sm font-medium text-text-secondary flex items-center gap-1">
-                Fett263 Edit Mode
-                <HelpTooltip text="Lets you change colors on the saber itself with its buttons, without building the software again. Needs the Fett263 button controls." proffie="FETT263_EDIT_MODE_MENU" />
-              </span>
+              <span className="text-ui-sm font-medium text-text-secondary">Fett263 Edit Mode</span>
             </label>
+            <HelpTooltip about="Fett263 Edit Mode" text="Lets you change colors on the saber itself with its buttons, without building the software again. Needs the Fett263 button controls." proffie="FETT263_EDIT_MODE_MENU" />
           </div>
           {editMode && (
             <span className="text-ui-xs text-accent">
@@ -677,7 +675,7 @@ export function CodeOutput() {
       <div className="mt-4 pt-4 border-t border-border-subtle">
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3 flex items-center gap-1">
           Import / Export / Share
-          <HelpTooltip text="Export your config as a .kyberstation.json file for backup, share with a link, or generate a QR code. Import loads a previously exported config or one shared by another user." />
+          <HelpTooltip about="Import, export and share" text="Export saves this design as a file, as a backup or to send to somebody. A share link or QR code holds the whole design. Import opens a file made here." />
         </h3>
         <div className="flex flex-wrap gap-2">
           <button
@@ -788,7 +786,7 @@ export function CodeOutput() {
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
             Import C++ Style
-            <HelpTooltip text="Paste existing ProffieOS C++ style code to reverse-engineer it into KyberStation. The parser extracts colors, style type, ignition, and retraction settings. Confidence score indicates how complete the reconstruction is." proffie="StylePtr<...>" />
+            <HelpTooltip about="Import C++ Style" text="Paste a ProffieOS style you already have, from your own config.h or from a library. KyberStation reads its colors, style and ignition, and says how much of it it understood. Code it cannot read still plays, just as written." proffie="StylePtr<...>" />
           </h3>
           <button
             onClick={() => setShowCppImport(!showCppImport)}

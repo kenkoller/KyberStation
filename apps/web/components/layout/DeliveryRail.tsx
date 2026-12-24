@@ -92,7 +92,7 @@ function StorageSegment({ compact }: { compact: boolean }) {
 
   // Title reads the full context even when the label is compact — screen
   // readers + tooltip hover both get the full story.
-  const title = `SD storage: ${usedLabel} of ${capLabel} used (${percentLabel}) · tier ${tier}`;
+  const title = `Your sounds and settings take about ${usedLabel} of the ${capLabel} on the SD card (${percentLabel})`;
 
   return (
     <SegmentWrapper ariaLabel="Storage usage">
@@ -130,6 +130,7 @@ interface ActionSegmentProps {
   glyph: string;
   onClick: () => void;
   ariaLabel: string;
+  title: string;
   compact: boolean;
   /** Visual accent — EXPORT uses accent, FLASH uses status-warn (danger). */
   accent?: 'accent' | 'warn';
@@ -141,6 +142,7 @@ function ActionSegment({
   glyph,
   onClick,
   ariaLabel,
+  title,
   compact,
   accent = 'accent',
 }: ActionSegmentProps) {
@@ -162,6 +164,7 @@ function ActionSegment({
       type="button"
       onClick={onClick}
       aria-label={ariaLabel}
+      title={title}
       className="flex items-center gap-1.5 px-3 h-8 rounded-chrome font-mono uppercase tracking-[0.08em] text-ui-xs transition-colors shrink-0"
       style={{
         color: textColor,
@@ -321,6 +324,7 @@ export function DeliveryRail() {
             glyph="⬇"
             onClick={() => setExportOpen(true)}
             ariaLabel="Export: put it on my saber"
+            title="Choose which saber you have, and see how your design gets onto it"
             compact={compact}
             accent="accent"
           />
@@ -333,7 +337,8 @@ export function DeliveryRail() {
             shortLabel="FLS"
             glyph="⚡"
             onClick={() => setFlashOpen(true)}
-            ariaLabel="Open flash to saber"
+            ariaLabel="Flash: write new software to a Proffieboard"
+            title="Write new software to a Proffieboard over USB, from this browser. Nobody has confirmed this way on a real saber yet."
             compact={compact}
             accent="warn"
           />

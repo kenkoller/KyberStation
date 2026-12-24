@@ -10,7 +10,12 @@ const TIME_SCALE_LABELS: Record<number, string> = {
   0.25: '¼×',
 };
 
-export function PauseButton() {
+interface PauseButtonProps {
+  /** The speed next to it. Leave out where another control for it is in sight. */
+  speed?: boolean;
+}
+
+export function PauseButton({ speed = true }: PauseButtonProps) {
   const isPaused = useUIStore((s) => s.isPaused);
   const pauseScope = useUIStore((s) => s.pauseScope);
   const timeScale = useUIStore((s) => s.timeScale);
@@ -40,8 +45,8 @@ export function PauseButton() {
       : 'Paused'
     : 'Pause';
   const titleText = isPaused
-    ? 'Resume animations'
-    : 'Pause all animations (shift-click: keep blade alive)';
+    ? 'Go on'
+    : 'Freeze the picture. With Shift, everything stops except the blade.';
 
   const speedLabel = TIME_SCALE_LABELS[timeScale] ?? `${timeScale}×`;
   const isSlowed = timeScale < 1;
@@ -54,7 +59,7 @@ export function PauseButton() {
         aria-pressed={isPaused}
         title={titleText}
         className={[
-          'px-2 py-1 rounded-l text-ui-xs font-medium border transition-colors',
+          `px-2 py-1 ${speed ? 'rounded-l' : 'rounded'} text-ui-xs font-medium border transition-colors`,
           'touch-target',
           isPaused
             ? pauseScope === 'partial'
@@ -70,11 +75,11 @@ export function PauseButton() {
         <span className="hidden sm:inline">{activeLabel}</span>
       </button>
       {/* No room in the phone header; Settings > Behavior has speed too. */}
-      <span className="hidden sm:inline-flex">
+      {speed && <span className="hidden sm:inline-flex">
         <button
           onClick={handleSpeedClick}
           aria-label={`Playback speed: ${speedLabel}. Click to cycle.`}
-          title="Cycle playback speed: 1× → ½× → ¼×"
+          title="Slow motion: 1×, ½×, ¼×. Only the preview slows down."
           className={[
             'px-1.5 py-1 rounded-r text-ui-xs font-mono font-medium border border-l-0 transition-colors',
             'touch-target',
@@ -85,7 +90,7 @@ export function PauseButton() {
         >
           {speedLabel}
         </button>
-      </span>
+      </span>}
     </span>
   );
 }

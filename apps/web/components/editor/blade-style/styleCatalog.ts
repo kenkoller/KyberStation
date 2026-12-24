@@ -97,49 +97,51 @@ export interface StyleParamDef {
   max: number;
   step: number;
   defaultValue: number;
+  /** What it does on the blade, shown behind the "?". */
+  help: string;
 }
 
 export const STYLE_PARAMS: Record<string, StyleParamDef[]> = {
   fire: [
-    { key: 'fireSize',   label: 'Flame Height', min: 0, max: 1, step: 0.1,  defaultValue: 0.5 },
-    { key: 'sparkRate',  label: 'Sparks',       min: 0, max: 1, step: 0.05, defaultValue: 0.3 },
+    { key: 'fireSize',   label: 'Flame Height', min: 0, max: 1, step: 0.1,  defaultValue: 0.5, help: 'How far the flames reach toward the tip.' },
+    { key: 'sparkRate',  label: 'Sparks',       min: 0, max: 1, step: 0.05, defaultValue: 0.3, help: 'How much extra heat shoots up at random. Low is a calm fire, high a wild one.' },
     // The saber moves flames a whole number of LEDs at a time: five speeds.
-    { key: 'heatSpread', label: 'Flame Speed',  min: 0, max: 1, step: 0.25, defaultValue: 0.5 },
+    { key: 'heatSpread', label: 'Flame Speed',  min: 0, max: 1, step: 0.25, defaultValue: 0.5, help: 'How fast the flames run up the blade. The saber knows five speeds, so the slider moves in steps.' },
   ],
   aurora: [
-    { key: 'waveCount',  label: 'Wave Count',  min: 1, max: 8, step: 1,   defaultValue: 3 },
-    { key: 'driftSpeed', label: 'Drift Speed', min: 0, max: 2, step: 0.1, defaultValue: 0.5 },
+    { key: 'waveCount',  label: 'Wave Count',  min: 1, max: 8, step: 1,   defaultValue: 3, help: 'How many waves of light are on the blade at once.' },
+    { key: 'driftSpeed', label: 'Drift Speed', min: 0, max: 2, step: 0.1, defaultValue: 0.5, help: 'How fast the waves drift along the blade.' },
   ],
   plasma: [
-    { key: 'phaseSpeed', label: 'Flow Speed', min: 0.2, max: 3, step: 0.2, defaultValue: 1 },
+    { key: 'phaseSpeed', label: 'Flow Speed', min: 0.2, max: 3, step: 0.2, defaultValue: 1, help: 'How fast the arcs run along the blade.' },
   ],
   prism: [
-    { key: 'facets',         label: 'Facets',         min: 2, max: 12, step: 1,   defaultValue: 6 },
-    { key: 'rotationSpeed',  label: 'Rotation Speed', min: 0, max: 5,  step: 0.1, defaultValue: 1 },
+    { key: 'facets',         label: 'Facets',         min: 2, max: 12, step: 1,   defaultValue: 6, help: 'How often the rainbow repeats along the blade: once at 6, twice at 12.' },
+    { key: 'rotationSpeed',  label: 'Rotation Speed', min: 0, max: 5,  step: 0.1, defaultValue: 1, help: 'How fast the colors travel along the blade.' },
   ],
   gradient: [
-    { key: 'gradientSpeed', label: 'Scroll Speed', min: 0, max: 3, step: 0.1, defaultValue: 0 },
+    { key: 'gradientSpeed', label: 'Scroll Speed', min: 0, max: 3, step: 0.1, defaultValue: 0, help: 'How fast the colors scroll along the blade. At 0 they stand still.' },
   ],
   pulse: [
-    { key: 'pulseSpeed',     label: 'Pulse Speed',     min: 0.5, max: 5, step: 0.1,  defaultValue: 1 },
-    { key: 'pulseMinBright', label: 'Min Brightness',  min: 0,   max: 1, step: 0.05, defaultValue: 1 },
+    { key: 'pulseSpeed',     label: 'Pulse Speed',     min: 0.5, max: 5, step: 0.1,  defaultValue: 1, help: 'How fast it pulses. At 1 a pulse takes three seconds, at 3 one second.' },
+    { key: 'pulseMinBright', label: 'Lowest light',  min: 0,   max: 1, step: 0.05, defaultValue: 1, help: 'How bright the blade stays between two pulses. At 1 it never gets darker than your color.' },
   ],
   unstable: [
-    { key: 'flicker', label: 'Flicker Intensity', min: 0, max: 1, step: 0.05, defaultValue: 0.5 },
+    { key: 'flicker', label: 'Flicker Intensity', min: 0, max: 1, step: 0.05, defaultValue: 0.5, help: 'How much the blade flares and crackles. Low is a nervous blade, high looks like a cracked crystal.' },
   ],
   painted: [],
   imageScroll: [],
   sithFlicker: [
-    { key: 'flickerRate',      label: 'Flicker Rate (Hz)', min: 3, max: 8, step: 0.5,  defaultValue: 5 },
-    { key: 'flickerMinBright', label: 'Min Brightness',    min: 0, max: 0.3, step: 0.01, defaultValue: 0.1 },
+    { key: 'flickerRate',      label: 'Flickers a second', min: 3, max: 8, step: 0.5,  defaultValue: 5, help: 'Low is a slow, heavy flicker, high a nervous one.' },
+    { key: 'flickerMinBright', label: 'Lowest light',    min: 0, max: 0.3, step: 0.01, defaultValue: 0.1, help: 'How dark each flicker gets. At 0 the light goes out completely.' },
   ],
   bladeCharge: [
-    { key: 'chargeExponent', label: 'Tip Pooling',  min: 1,   max: 3, step: 0.1,  defaultValue: 1 },
-    { key: 'chargeBoost',    label: 'Charge Boost', min: 0.1, max: 1, step: 0.05, defaultValue: 0.6 },
+    { key: 'chargeExponent', label: 'Tip Pooling',  min: 1,   max: 3, step: 0.1,  defaultValue: 1, help: 'How close to the tip the light gathers in a swing. At 1 it rises evenly from the hilt.' },
+    { key: 'chargeBoost',    label: 'Charge Boost', min: 0.1, max: 1, step: 0.05, defaultValue: 0.6, help: 'How much brighter the tip gets in a swing, and how much darker the hilt.' },
   ],
   tempoLock: [
-    { key: 'tempoBpm',   label: 'BPM',         min: 60, max: 180, step: 1,   defaultValue: 120 },
-    { key: 'tempoDepth', label: 'Pulse Depth', min: 0,  max: 1,   step: 0.05, defaultValue: 0.5 },
+    { key: 'tempoBpm',   label: 'Beats a minute',         min: 60, max: 180, step: 1,   defaultValue: 120, help: 'How fast it pulses. Set it to the music you perform to.' },
+    { key: 'tempoDepth', label: 'Pulse Depth', min: 0,  max: 1,   step: 0.05, defaultValue: 0.5, help: 'How dark the blade gets between two beats. At 0 it doesn’t pulse.' },
   ],
 };
 

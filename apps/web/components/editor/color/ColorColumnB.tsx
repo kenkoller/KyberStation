@@ -36,6 +36,7 @@ import {
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
+import { Button } from '../composition/parts';
 import {
   rgbToHsl as engineRgbToHsl,
   getHarmonyColors,
@@ -170,9 +171,8 @@ function ScrubLabel({
   return (
     <label
       htmlFor={htmlFor}
-      title="Drag to scrub (Shift 10×, Alt 0.1×). Click input to type."
       {...pointerHandlers}
-      className={`font-mono cursor-ew-resize select-none touch-none ${className}`}
+      className={`cursor-ew-resize select-none touch-none ${className}`}
       style={{ touchAction: 'none' }}
     >
       {text}
@@ -183,11 +183,11 @@ function ScrubLabel({
 // ─── Harmony types (mirrors ColorPanel) ───
 
 const HARMONY_TYPES: Array<{ id: HarmonyType; label: string; description: string }> = [
-  { id: 'complementary',       label: 'Comp',   description: 'Opposite on the color wheel' },
-  { id: 'analogous',           label: 'Analog', description: 'Adjacent hues' },
-  { id: 'triadic',             label: 'Triad',  description: 'Three evenly spaced hues' },
-  { id: 'split-complementary', label: 'Split',  description: 'Two colors adjacent to the complement' },
-  { id: 'tetradic',            label: 'Tetra',  description: 'Four evenly spaced hues' },
+  { id: 'complementary',       label: 'Opposite', description: 'The color across the wheel. The strongest contrast.' },
+  { id: 'analogous',           label: 'Neighbors', description: 'The colors right next to it. Calm, little contrast.' },
+  { id: 'triadic',             label: 'Three', description: 'Three colors spread evenly around the wheel.' },
+  { id: 'split-complementary', label: 'Split', description: 'The two colors beside the opposite one. A softer contrast.' },
+  { id: 'tetradic',            label: 'Four', description: 'Four colors spread evenly around the wheel.' },
 ];
 
 const EFFECT_CHANNELS = [
@@ -204,6 +204,7 @@ const EFFECT_CHANNELS = [
 export function ColorColumnB(): JSX.Element {
   const config = useBladeStore((s) => s.config);
   const setColor = useBladeStore((s) => s.setColor);
+  const updateConfig = useBladeStore((s) => s.updateConfig);
   const activeChannel = useUIStore((s) => s.activeColorChannel);
 
   const [hexInput, setHexInput] = useState('');
@@ -355,24 +356,24 @@ export function ColorColumnB(): JSX.Element {
         <div className="flex items-center gap-2 bg-bg-surface rounded-panel p-2 border border-border-subtle">
           <div
             className="flex flex-col gap-0.5 shrink-0"
-            title="Top: picker (sRGB). Bottom: as-on-blade (Neopixel + polycarbonate diffusion approximation)."
+            title="Top: the color on your screen. Bottom: about how it looks on a real blade, where LEDs shine through the tube."
           >
             <div
               className="w-14 h-7 rounded-t-sm border border-white/10"
               style={{ backgroundColor: rgbToHex(activeColor.r, activeColor.g, activeColor.b) }}
-              aria-label="Pick a color"
+              aria-label="The color on your screen"
             />
             <div
               className="w-14 h-7 rounded-b-sm border border-white/10"
               style={{
                 backgroundColor: neopixelRgbToHex(srgbToNeopixelPreview(activeColor)),
               }}
-              aria-label="As-on-blade preview (Neopixel approximation)"
+              aria-label="About how it looks on a real blade"
             />
-            <div className="text-ui-xs text-text-muted leading-tight font-mono text-center">
-              sRGB
+            <div className="text-ui-xs text-text-muted leading-tight text-center">
+              screen
               <br />
-              on-blade
+              blade
             </div>
           </div>
           <div className="flex-1 space-y-1">
@@ -384,7 +385,7 @@ export function ColorColumnB(): JSX.Element {
                   const rgb = hexToRgb(e.target.value);
                   setColor(effectiveChannel, rgb);
                 }}
-                aria-label={`Pick color for ${effectiveChannel}`}
+                aria-label={`Color picker: ${channelLabel}`}
                 className="touch-target w-6 h-6 rounded cursor-pointer border border-border-subtle bg-transparent"
               />
               <input
@@ -404,7 +405,8 @@ export function ColorColumnB(): JSX.Element {
                 }}
                 maxLength={7}
                 spellCheck={false}
-                aria-label={`Hex color for ${effectiveChannel}`}
+                aria-label={`Color code: ${channelLabel}`}
+                title="The color as a web code, like #FF0000. Paste one here."
                 className="w-20 min-h-6 px-1.5 py-0.5 rounded text-ui-xs font-mono bg-bg-deep border border-border-subtle text-text-secondary focus:border-accent focus:text-accent focus:outline-none transition-colors"
               />
             </div>
@@ -414,18 +416,16 @@ export function ColorColumnB(): JSX.Element {
             <div className="text-ui-sm text-text-muted font-mono">
               Rgb&lt;{activeColor.r},{activeColor.g},{activeColor.b}&gt;
             </div>
-            <div className="text-ui-sm text-text-muted font-mono">
-              HSL({Math.round(hsl.h)}, {Math.round(hsl.s)}%, {Math.round(hsl.l)}%)
-            </div>
           </div>
         </div>
 
         {/* HSL sliders */}
         <div>
           <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
-            HSL Adjustment
+            Hue, saturation, lightness
             <HelpTooltip
-              text="Hue picks the color, saturation how strong it is, lightness how bright. ProffieOS stores red, green and blue; this is the easier way to choose."
+              about="Hue, saturation, lightness"
+              text="Hue picks the color, saturation how strong it is, lightness how bright. Usually easier than mixing red, green and blue. On a blade, strong colors look best: a pale one soon looks white."
               proffie="RotateColorsX<Int<hue>, Rgb<...>>"
             />
           </h3>
@@ -434,13 +434,13 @@ export function ColorColumnB(): JSX.Element {
             <div className="flex items-center gap-2">
               <ScrubLabel
                 htmlFor="cb-hsl-hue"
-                text="H"
+                text="Hue"
                 value={hsl.h}
                 min={0}
                 max={360}
                 step={1}
                 onScrub={(v) => handleHSLChange('h', Math.round(v))}
-                className="text-ui-sm text-text-secondary w-6"
+                className="text-ui-sm text-text-secondary w-20"
               />
               <input
                 id="cb-hsl-hue"
@@ -463,13 +463,13 @@ export function ColorColumnB(): JSX.Element {
             <div className="flex items-center gap-2">
               <ScrubLabel
                 htmlFor="cb-hsl-saturation"
-                text="S"
+                text="Saturation"
                 value={hsl.s}
                 min={0}
                 max={100}
                 step={0.5}
                 onScrub={(v) => handleHSLChange('s', Math.round(v))}
-                className="text-ui-sm text-text-secondary w-6"
+                className="text-ui-sm text-text-secondary w-20"
               />
               <input
                 id="cb-hsl-saturation"
@@ -488,13 +488,13 @@ export function ColorColumnB(): JSX.Element {
             <div className="flex items-center gap-2">
               <ScrubLabel
                 htmlFor="cb-hsl-lightness"
-                text="L"
+                text="Lightness"
                 value={hsl.l}
                 min={0}
                 max={100}
                 step={0.5}
                 onScrub={(v) => handleHSLChange('l', Math.round(v))}
-                className="text-ui-sm text-text-secondary w-6"
+                className="text-ui-sm text-text-secondary w-20"
               />
               <input
                 id="cb-hsl-lightness"
@@ -515,9 +515,10 @@ export function ColorColumnB(): JSX.Element {
         {/* RGB sliders */}
         <div>
           <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
-            RGB Values
+            Red, green, blue
             <HelpTooltip
-              text="Direct red/green/blue channel values (0-255). These map directly to ProffieOS Rgb<> template arguments."
+              about="Red, green, blue"
+              text="How bright each of the three small lights in every LED is, from 0 to 255. This is what goes into your saber. White uses all three, so it draws the most power."
               proffie="Rgb<r,g,b>"
             />
           </h3>
@@ -526,13 +527,13 @@ export function ColorColumnB(): JSX.Element {
               <div key={ch} className="flex items-center gap-2">
                 <ScrubLabel
                   htmlFor={`cb-rgb-${ch}`}
-                  text={ch.toUpperCase()}
+                  text={{ r: 'Red', g: 'Green', b: 'Blue' }[ch]}
                   value={activeColor[ch]}
                   min={0}
                   max={255}
                   step={1}
                   onScrub={(v) => handleRGBChange(ch, Math.round(v))}
-                  className="text-ui-sm text-text-secondary w-6"
+                  className="text-ui-sm text-text-secondary w-20"
                 />
                 <input
                   id={`cb-rgb-${ch}`}
@@ -555,7 +556,7 @@ export function ColorColumnB(): JSX.Element {
         <div>
           <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
             Color Harmony
-            <HelpTooltip text="Generate complementary, analogous, or triadic colors from your active color. Apply them to effect channels for cohesive blade styling." />
+            <HelpTooltip about="Color Harmony" text="Colors that go well with the one you are editing, picked by their place on the color wheel. Click one to use it, or give them to clash, lockup and blast all at once." />
           </h3>
           <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">
             <div className="flex flex-wrap gap-1">
@@ -577,15 +578,15 @@ export function ColorColumnB(): JSX.Element {
             <div className="flex items-start gap-3">
               <canvas ref={wheelRef} width={100} height={100} className="shrink-0 rounded" />
               <div className="flex-1 space-y-2">
-                <div className="text-ui-xs text-text-muted">Generated colors:</div>
+                <div className="text-ui-xs text-text-muted">Click one to use it:</div>
                 <div className="flex flex-wrap gap-1.5">
                   {harmonyColors.map((hc, i) => (
                     <button
                       key={i}
                       onClick={() => setColor(effectiveChannel, hc)}
                       className="touch-target group relative"
-                      aria-label={`Apply harmony color ${getSaberColorName(hc.r, hc.g, hc.b)} to ${effectiveChannel}`}
-                      title={`${getSaberColorName(hc.r, hc.g, hc.b)}: Rgb<${hc.r},${hc.g},${hc.b}>`}
+                      aria-label={`Use ${getSaberColorName(hc.r, hc.g, hc.b)} for ${channelLabel}`}
+                      title={getSaberColorName(hc.r, hc.g, hc.b)}
                     >
                       <span
                         className="block w-7 h-7 rounded border border-white/15 group-hover:border-accent transition-colors"
@@ -598,9 +599,9 @@ export function ColorColumnB(): JSX.Element {
                   <button
                     onClick={applyHarmonyToEffects}
                     className="touch-target text-ui-xs px-2 py-1 rounded border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border/40 transition-colors"
-                    title="Auto-assign harmony colors to clash, lockup, blast, etc."
+                    title="Gives these colors to clash, lockup, blast and so on, in this order. Undo brings yours back."
                   >
-                    Apply to effects
+                    Use for the effects
                   </button>
                 )}
               </div>
@@ -612,12 +613,9 @@ export function ColorColumnB(): JSX.Element {
         {isBaseChannel && (
           <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
             <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
-              Auto-Suggest
-              <HelpTooltip text="Generates complementary clash and lockup colors based on your base color." />
+              Colors that stand out
+              <HelpTooltip about="Colors that stand out" text="A flash in nearly the same color as the blade is hard to see. These two are picked to show up against yours." />
             </h3>
-            <p className="text-ui-sm text-text-muted mb-2">
-              Click to apply complementary colors for effects:
-            </p>
             <div className="flex gap-2">
               <button
                 onClick={() => {
@@ -634,7 +632,7 @@ export function ColorColumnB(): JSX.Element {
                     ),
                   }}
                 />
-                Clash
+                Use for clashes
               </button>
               <button
                 onClick={() => {
@@ -651,7 +649,7 @@ export function ColorColumnB(): JSX.Element {
                     ),
                   }}
                 />
-                Lockup
+                Use for lockups
               </button>
             </div>
           </div>
@@ -665,9 +663,16 @@ export function ColorColumnB(): JSX.Element {
           <div>
             <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
               Gradient
-              <HelpTooltip text="Multi-stop gradient applied to the Base channel. Click the bar to add stops, drag to reposition, select + Delete to remove." />
+              <HelpTooltip about="Gradient" text="Several colors along the blade, from hilt to tip. Click the bar to add one, drag to move it, and press Delete to take it out. Only the style Gradient shows them." />
             </h3>
-            <GradientEditorPanel persistKey="ColorColumnB.gradient" />
+            {config.style === 'gradient' ? (
+              <GradientEditorPanel persistKey="ColorColumnB.gradient" />
+            ) : (
+              <div className="flex flex-wrap items-center gap-2 text-ui-sm text-text-secondary">
+                <span>Your blade style shows one color. The style Gradient fades between several.</span>
+                <Button onClick={() => updateConfig({ style: 'gradient' })}>Use Gradient</Button>
+              </div>
+            )}
           </div>
         )}
       </div>

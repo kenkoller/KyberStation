@@ -202,6 +202,7 @@ export function HardwarePanel(): JSX.Element {
       >
         Configuration
         <HelpTooltip
+          about="Configuration"
           text="What your saber is made of. The board and the number of LEDs reach your files. The shape, the strips, the brightness and the battery are for the preview and the power estimate."
         />
       </h3>
@@ -221,12 +222,13 @@ export function HardwarePanel(): JSX.Element {
 
       {/* Topology */}
       <div>
-        <label className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+        <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
           Shape
           <HelpTooltip
+            about="Shape"
             text="The shape of the saber in the preview. How many blades your saber really has, and how they are wired, comes from the saber you picked."
           />
-        </label>
+        </h4>
         <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Blade shape">
           {TOPOLOGY_OPTIONS.map((t) => (
             <button
@@ -267,13 +269,14 @@ export function HardwarePanel(): JSX.Element {
 
       {/* Blade Length */}
       <div>
-        <label className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+        <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
           Blade Length
           <HelpTooltip
+            about="Blade Length"
             text="The length of the blade you own. It sets the number of LEDs, for the preview and for your saber's config.h."
             proffie="maxLedsPerStrip"
           />
-        </label>
+        </h4>
         <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle">
           <div className="space-y-1.5 mb-3" role="radiogroup" aria-label="Blade length">
             {BLADE_LENGTHS.map((b) => (
@@ -310,12 +313,13 @@ export function HardwarePanel(): JSX.Element {
 
       {/* Strip Configuration */}
       <div>
-        <label className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+        <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
           Strip Configuration
           <HelpTooltip
+            about="Strip Configuration"
             text="How many LED strips sit side by side in the tube. This changes the glow in the preview and the power estimate. Your saber needs no setting for it: strips side by side all show the same."
           />
-        </label>
+        </h4>
         <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Strip configuration">
           {STRIP_TYPES.map((s) => (
             <button
@@ -378,13 +382,10 @@ export function HardwarePanel(): JSX.Element {
       {/* LED count override + brightness, side-by-side */}
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label
-            htmlFor="hw-led-override"
-            className="text-ui-xs text-text-muted uppercase tracking-wider font-mono mb-1 flex items-center gap-1"
-          >
-            LEDs
-            <HelpTooltip text="The exact number, if none of the lengths fits your blade." proffie="maxLedsPerStrip" />
-          </label>
+          <div className="text-ui-xs text-text-muted uppercase tracking-wider font-mono mb-1 flex items-center gap-1">
+            <label htmlFor="hw-led-override">LEDs</label>
+            <HelpTooltip about="LEDs" text="The exact number, if none of the lengths fits your blade." proffie="maxLedsPerStrip" />
+          </div>
           <input
             id="hw-led-override"
             type="number"
@@ -417,13 +418,10 @@ export function HardwarePanel(): JSX.Element {
           ) : null}
         </div>
         <div>
-          <label
-            htmlFor="hw-brightness"
-            className="text-ui-xs text-text-muted uppercase tracking-wider font-mono mb-1 flex items-center gap-1"
-          >
-            Brightness
-            <HelpTooltip text="Brightness of the preview, and part of the power estimate below. It is not exported: your saber runs at full brightness." />
-          </label>
+          <div className="text-ui-xs text-text-muted uppercase tracking-wider font-mono mb-1 flex items-center gap-1">
+            <label htmlFor="hw-brightness">Brightness</label>
+            <HelpTooltip about="Brightness" text="Brightness of the preview, and part of the power estimate below. It is not exported: your saber runs at full brightness." />
+          </div>
           <div className="flex items-center gap-2">
             <input
               id="hw-brightness"
@@ -550,15 +548,13 @@ export function HardwarePanel(): JSX.Element {
 
       {/* ─── Battery (selector + spec readout + safety check) ─── */}
       <div data-testid="hw-battery-section">
-        <label
-          htmlFor="hw-battery-id"
-          className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1"
-        >
-          Battery
+        <div className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
+          <label htmlFor="hw-battery-id">Battery</label>
           <HelpTooltip
-            text="For the estimate and the warning here only; nothing about the battery is exported. Specs (capacity, max continuous discharge, voltage) come from manufacturer datasheets. The peak-draw warning fires when calculated peak amperage exceeds 90% of the cell's rated continuous discharge."
+            about="Battery"
+            text="What powers your saber. Used for the running time and the warning below; nothing about it is exported. The warning comes when the blade could ask for more than 90% of what the battery can give without a break."
           />
-        </label>
+        </div>
         <select
           id="hw-battery-id"
           value={batteryId}

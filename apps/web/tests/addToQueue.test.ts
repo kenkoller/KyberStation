@@ -219,7 +219,7 @@ describe('addToQueue', () => {
 
       expect(html).toContain('Queue');
       expect(html).toContain('button');
-      expect(html).toContain('Add current design to card queue');
+      expect(html).toContain('Add this design to the list of presets for your saber');
     });
   });
 });

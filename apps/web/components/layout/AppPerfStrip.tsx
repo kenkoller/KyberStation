@@ -63,22 +63,22 @@ function ChassisSegment() {
   if (!activeProfile) {
     label = 'None yet';
     valueColor = undefined;
-    title = 'Create a saber profile to assign a chassis';
+    title = 'Click to say which saber you have, so the export fits it';
   } else if (hardwareProfileId === 'custom-paste') {
     const hasPaste = !!customPasteConfig && customPasteConfig.trim().length > 0;
     label = hasPaste ? 'Own config.h' : 'Own config.h, empty';
     valueColor = hasPaste ? undefined : 'rgb(var(--status-warn))';
     title = hasPaste
-      ? 'Your own config.h: click to change or replace it'
-      : 'No config.h pasted yet: click to paste the one your saber came with';
+      ? 'You pasted the config.h of your saber. Click to change it.'
+      : 'You chose to use your own config.h but have not pasted it yet. Click to do that.';
   } else if (!hwProfile) {
     label = 'Not set';
     valueColor = 'rgb(var(--status-warn))';
-    title = 'Click to pick your chassis hardware';
+    title = 'Click to say which saber this is, so the export fits it';
   } else {
     label = `${hwProfile.vendor} ${hwProfile.model}`;
     valueColor = undefined;
-    title = `Chassis: ${hwProfile.vendor} ${hwProfile.model}: click to change`;
+    title = `Your saber is a ${hwProfile.vendor} ${hwProfile.model}. Click to change it.`;
   }
 
   return (
@@ -153,7 +153,7 @@ export function AppPerfStrip() {
         onMouseLeave={() => setHovered(false)}
       >
         <span className="text-ui-sm text-text-muted">Graphics</span>
-        <div role="group" aria-label="Graphics quality" className="flex rounded-interactive border border-border-subtle overflow-hidden">
+        <div role="group" aria-label="Graphics quality" title="Lower is easier on your computer. It only changes this screen, not your saber." className="flex rounded-interactive border border-border-subtle overflow-hidden">
           {(['high', 'medium', 'low'] as const).map((q) => (
             <button
               key={q}
@@ -177,13 +177,13 @@ export function AppPerfStrip() {
           className="absolute right-3 bottom-full mb-1 z-30 rounded-chrome border border-border-light bg-bg-secondary shadow-lg text-ui-sm p-3 whitespace-normal min-w-[280px] max-w-[360px]"
           role="tooltip"
         >
-          <div className="uppercase tracking-[0.14em] text-text-muted mb-1">App Performance</div>
-          <Row label="FPS" value={String(fps)} color={fpsColor} />
-          <Row label="Frame time" value={`${metrics.frameMs.toFixed(1)} ms`} />
-          <Row label="Canvases" value={String(metrics.canvasCount)} />
+          <div className="uppercase tracking-[0.14em] text-text-muted mb-1">How the preview runs</div>
+          <Row label="Pictures a second" value={String(fps)} color={fpsColor} />
+          <Row label="Time for each" value={`${metrics.frameMs.toFixed(1)} ms`} />
+          <Row label="Views being drawn" value={String(metrics.canvasCount)} />
           <Row label="Largest picture" value={`${(metrics.hotCanvasArea / 1000).toFixed(0)}k px²`} />
-          <Row label="GFX quality" value={graphicsQuality.toUpperCase()} color="rgb(var(--accent))" />
-          <div className="mt-2 pt-2 border-t border-border-subtle text-text-muted uppercase tracking-[0.12em]">Hints</div>
+          <Row label="Graphics" value={graphicsQuality} color="rgb(var(--accent))" />
+          <div className="mt-2 pt-2 border-t border-border-subtle text-text-muted uppercase tracking-[0.12em]">Tips</div>
           <ul className="mt-1 text-text-secondary space-y-1">
             {hints.map((h, i) => <li key={i}>· {h}</li>)}
           </ul>

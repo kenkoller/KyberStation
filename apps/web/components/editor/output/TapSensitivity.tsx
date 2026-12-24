@@ -28,16 +28,14 @@ export function TapSensitivity({ id }: { id: string }) {
   return (
     <div>
       <div className="flex items-center gap-3">
-        <label
-          htmlFor={id}
-          className="text-ui-sm font-medium text-text-secondary shrink-0 flex items-center gap-1"
-        >
-          Tap force
+        <div className="text-ui-sm font-medium text-text-secondary shrink-0 flex items-center gap-1">
+          <label htmlFor={id}>Tap force</label>
           <HelpTooltip
+            about="Tap force"
             text="How hard a hit has to be, in G, before the saber reacts with a clash. Lower it if light taps are missed. Raise it if swings set off clashes."
             proffie="CLASH_THRESHOLD_G"
           />
-        </label>
+        </div>
         <input
           id={id}
           type="range"

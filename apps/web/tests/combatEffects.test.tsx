@@ -187,10 +187,10 @@ describe('CombatEffectsColumnB — GENERAL view', () => {
     );
     expect(html).toContain('General');
     expect(html).toContain('Preon');
-    expect(html).toContain('Enable pre-ignition flash');
+    expect(html).toContain('Flash before the blade lights up');
     expect(html).toContain('Dual-Mode Ignition');
     // Shouldn't show the per-effect Trigger button.
-    expect(html).not.toContain('Trigger Clash');
+    expect(html).not.toContain('Play Clash');
   });
 });
 
@@ -207,7 +207,7 @@ describe('CombatEffectsColumnB — per-effect view', () => {
     );
     // Header + trigger.
     expect(html).toContain('Clash');
-    expect(html).toContain('Trigger Clash');
+    expect(html).toContain('Play Clash');
     expect(html).toContain('Color');
     for (const look of EFFECT_LOOKS.clash) expect(html).toContain(look.about);
   });
@@ -221,11 +221,11 @@ describe('CombatEffectsColumnB — per-effect view', () => {
         releaseEffect: () => {},
       }),
     );
-    expect(idle).toContain('Hold Lockup');
-    expect(idle).not.toContain('Release Lockup');
+    expect(idle).toContain('Start Lockup');
+    expect(idle).not.toContain('End Lockup');
   });
 
-  // Note: the "Release Lockup" branch (sustained-and-currently-held) is
+  // Note: the "End Lockup" branch (sustained-and-currently-held) is
   // not asserted via SSR because Zustand's react binding pins
   // useSyncExternalStore's server snapshot to `api.getInitialState()`
   // (see node_modules/zustand/react.js), so a pre-seed via `setState`
@@ -233,7 +233,7 @@ describe('CombatEffectsColumnB — per-effect view', () => {
   // logic itself is one ternary in CombatEffectsColumnB; runtime
   // browser walkthrough validates the held-state rendering.
 
-  it('renders the "Trigger" label for one-shot effects regardless of held state', () => {
+  it('renders the "Play" label for one-shot effects regardless of held state', () => {
     const html = renderToStaticMarkup(
       createElement(CombatEffectsColumnB, {
         selectedId: 'clash',
@@ -241,7 +241,7 @@ describe('CombatEffectsColumnB — per-effect view', () => {
         releaseEffect: () => {},
       }),
     );
-    expect(html).toContain('Trigger Clash');
+    expect(html).toContain('Play Clash');
     expect(html).not.toContain('Hold Clash');
     expect(html).not.toContain('Release Clash');
   });
@@ -253,8 +253,8 @@ describe('CombatEffectsColumnB — per-effect view', () => {
       }),
     );
     // React renders attributes BEFORE children, so the order in the
-    // serialized button is `disabled=""` ... then `Trigger Clash`.
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>[\s\S]*?Trigger Clash/);
+    // serialized button is `disabled=""` ... then `Play Clash`.
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>[\s\S]*?Play Clash/);
     expect(html).toContain('Use the keyboard or the buttons above the blade.');
   });
 
@@ -267,6 +267,6 @@ describe('CombatEffectsColumnB — per-effect view', () => {
       }),
     );
     expect(html).toContain('Position');
-    expect(html).toContain('Radius');
+    expect(html).toContain('How much of the blade lights up around that place');
   });
 });

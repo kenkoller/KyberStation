@@ -13,7 +13,7 @@ export function MotionSimPanel() {
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
           Motion Parameters
-          <HelpTooltip text="These sliders stand in for the motion sensor in your saber. Styles, layers and reactions that follow motion answer right away." proffie="SwingSpeed<>, BladeAngle<>, TwistAngle<>" />
+          <HelpTooltip about="Motion Parameters" text="These sliders stand in for the motion sensor in your saber. Styles, layers, reactions and routes that follow motion answer right away. Nothing here is exported." proffie="SwingSpeed<>, BladeAngle<>, TwistAngle<>" />
         </h3>
 
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">
@@ -21,15 +21,17 @@ export function MotionSimPanel() {
           <div>
             <ScrubField
               id="motion-swing"
-              label={<>Swing Speed <HelpTooltip text="How fast the saber is being swung, from still to a full swing." proffie="SwingSpeed<>" position="right" /></>}
+              label="Swing Speed"
+              help="How fast the saber is being swung. Styles that follow a swing light up here without you moving anything."
+              proffie="SwingSpeed<>"
               min={0} max={100}
               value={motionSim.swing}
               onChange={(v) => setMotionSim({ swing: v })}
               unit="%"
-              labelClassName="w-24 flex items-center gap-1"
+              labelClassName="w-28"
               readoutClassName="w-10"
             />
-            <div className="flex justify-between text-ui-xs text-text-muted mt-1 ml-[108px]">
+            <div className="flex justify-between text-ui-xs text-text-muted mt-1 ml-[124px]">
               <span>Still</span>
               <span>Full Swing</span>
             </div>
@@ -39,15 +41,17 @@ export function MotionSimPanel() {
           <div>
             <ScrubField
               id="motion-angle"
-              label={<>Blade Angle <HelpTooltip text="Where the blade points, from straight down to straight up. Some styles follow it, and so does the ignition that depends on the angle." proffie="BladeAngle<>" position="right" /></>}
+              label="Blade Angle"
+              help="Where the blade points, from straight down to straight up. Some styles follow it, and so does an ignition that depends on the angle."
+              proffie="BladeAngle<>"
               min={0} max={100}
               value={motionSim.angle}
               onChange={(v) => setMotionSim({ angle: v })}
               format={(v) => `${v - 50 > 0 ? '+' : ''}${v - 50}`}
-              labelClassName="w-24 flex items-center gap-1"
+              labelClassName="w-28"
               readoutClassName="w-10"
             />
-            <div className="flex justify-between text-ui-xs text-text-muted mt-1 ml-[108px]">
+            <div className="flex justify-between text-ui-xs text-text-muted mt-1 ml-[124px]">
               <span>Down</span>
               <span>Level</span>
               <span>Up</span>
@@ -58,15 +62,17 @@ export function MotionSimPanel() {
           <div>
             <ScrubField
               id="motion-twist"
-              label={<>Twist <HelpTooltip text="How far the hilt is turned around its own length. Styles that follow a twist answer to it." proffie="TwistAngle<>" position="right" /></>}
+              label="Twist"
+              help="How far the hilt is rolled in your hand, like a screwdriver. Styles that follow a twist answer to it."
+              proffie="TwistAngle<>"
               min={0} max={100}
               value={motionSim.twist}
               onChange={(v) => setMotionSim({ twist: v })}
               format={(v) => `${v - 50 > 0 ? '+' : ''}${v - 50}`}
-              labelClassName="w-24 flex items-center gap-1"
+              labelClassName="w-28"
               readoutClassName="w-10"
             />
-            <div className="flex justify-between text-ui-xs text-text-muted mt-1 ml-[108px]">
+            <div className="flex justify-between text-ui-xs text-text-muted mt-1 ml-[124px]">
               <span>Turned left</span>
               <span>Middle</span>
               <span>Turned right</span>
@@ -79,7 +85,7 @@ export function MotionSimPanel() {
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
           Auto Modes
-          <HelpTooltip text="The blade moves or fights by itself, so you can watch." />
+          <HelpTooltip about="Auto Modes" text="The blade moves or fights by itself, so you can watch. Only the preview does this." />
         </h3>
 
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">

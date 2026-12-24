@@ -74,10 +74,10 @@ export interface ColorChannel {
 }
 
 export const COLOR_CHANNELS: ReadonlyArray<ColorChannel> = [
-  { key: 'baseColor',   label: 'Base',   description: 'Primary blade color' },
-  { key: 'clashColor',  label: 'Clash',  description: 'Flash on impact' },
-  { key: 'lockupColor', label: 'Lockup', description: 'Sustained blade lock' },
-  { key: 'blastColor',  label: 'Blast',  description: 'Blaster deflection' },
+  { key: 'baseColor',   label: 'Blade',  description: 'The blade itself' },
+  { key: 'clashColor',  label: 'Clash',  description: 'The flash when something hits the blade' },
+  { key: 'lockupColor', label: 'Lockup', description: 'Where two blades are locked together' },
+  { key: 'blastColor',  label: 'Blast',  description: 'The spot where you block a blaster shot' },
 ];
 
 // ─── Active-match epsilon ──────────────────────────────────────────────

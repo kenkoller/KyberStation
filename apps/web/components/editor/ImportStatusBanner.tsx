@@ -152,7 +152,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
                style={{ color: 'rgb(var(--badge-creative))' }}>
             <span aria-hidden="true">↓</span>
             <span>{importedSource === LIVE_CODE ? 'Your code' : 'Imported'}</span>
-            <HelpTooltip text="This blade runs its own ProffieOS code, exactly as written. The controls (colors, ignition and so on) don't change it until you click 'Convert to Native'. To change the code itself, open Live code." />
+            <HelpTooltip about="code instead of controls" text="This blade runs its own ProffieOS code, exactly as written. The controls (colors, ignition and so on) don't change it until you click 'Convert to Native'. To change the code itself, open Live code." />
           </div>
           <div className="mt-1 text-ui-sm text-text-primary">
             From <span className="font-mono">{sourceLabel}</span>

@@ -74,6 +74,7 @@ export function IgnitionRetractionPanel() {
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
           Ignition Style
           <HelpTooltip
+            about="Ignition Style"
             text="How the blade extends when activated. Controls the visual transition from off to on."
             proffie="InOutTrL<TrWipe<300>>"
           />
@@ -108,7 +109,7 @@ export function IgnitionRetractionPanel() {
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
           Retraction Style
-          <HelpTooltip text="How the blade retracts when deactivated." proffie="InOutTrL<TrWipe<500>>" />
+          <HelpTooltip about="Retraction Style" text="How the blade retracts when deactivated." proffie="InOutTrL<TrWipe<500>>" />
         </h3>
         <MiniGalleryPicker
           items={retractionItems}

@@ -143,7 +143,7 @@ describe('QuickColorChips — render contract', () => {
   it('renders an aria-label button for every canonical color', () => {
     const markup = html();
     for (const chip of QUICK_COLORS) {
-      expect(markup).toContain(`aria-label="Set base to ${chip.name}"`);
+      expect(markup).toContain(`aria-label="Set blade color to ${chip.name}"`);
     }
   });
 
@@ -171,11 +171,11 @@ describe('QuickColorChips — active-chip aria-pressed', () => {
     };
     const markup = html();
     expect(markup).toMatch(
-      /aria-label="Set base to Blue"[^>]*aria-pressed="true"/,
+      /aria-label="Set blade color to Blue"[^>]*aria-pressed="true"/,
     );
     // Red chip, by contrast, is not pressed.
     expect(markup).toMatch(
-      /aria-label="Set base to Red"[^>]*aria-pressed="false"/,
+      /aria-label="Set blade color to Red"[^>]*aria-pressed="false"/,
     );
   });
 
@@ -187,7 +187,7 @@ describe('QuickColorChips — active-chip aria-pressed', () => {
     };
     const markup = html();
     expect(markup).toMatch(
-      /aria-label="Set base to Red"[^>]*aria-pressed="true"/,
+      /aria-label="Set blade color to Red"[^>]*aria-pressed="true"/,
     );
   });
 
@@ -201,7 +201,7 @@ describe('QuickColorChips — active-chip aria-pressed', () => {
     };
     const markup = html();
     expect(markup).toMatch(
-      /aria-label="Set base to Blue"[^>]*aria-pressed="true"/,
+      /aria-label="Set blade color to Blue"[^>]*aria-pressed="true"/,
     );
   });
 
@@ -213,7 +213,7 @@ describe('QuickColorChips — active-chip aria-pressed', () => {
     };
     const markup = html();
     expect(markup).toMatch(
-      /aria-label="Set base to Blue"[^>]*aria-pressed="false"/,
+      /aria-label="Set blade color to Blue"[^>]*aria-pressed="false"/,
     );
   });
 
@@ -225,7 +225,7 @@ describe('QuickColorChips — active-chip aria-pressed', () => {
     };
     const markup = html();
     expect(markup).toMatch(
-      /aria-label="Set clash to Red"[^>]*aria-pressed="true"/,
+      /aria-label="Set clash color to Red"[^>]*aria-pressed="true"/,
     );
   });
 
@@ -321,51 +321,51 @@ describe('QuickColorChips — Custom chip jumps to Color section', () => {
 // ─── (d) Channel readout label ─────────────────────────────────────
 
 describe('QuickColorChips — channel readout', () => {
-  it('renders COLOR · BASE when activeColorChannel is baseColor', () => {
+  it('names the row after the blade color when activeColorChannel is baseColor', () => {
     mockState.activeColorChannel = 'baseColor';
     const markup = html();
-    expect(markup).toContain('COLOR · ');
+    expect(markup).toContain('</span> color');
     expect(markup).toMatch(
-      /data-testid="channel-readout"[^>]*>BASE</,
+      /data-testid="channel-readout"[^>]*>blade</,
     );
   });
 
-  it('renders COLOR · CLASH when activeColorChannel is clashColor', () => {
+  it('names the row after the clash color when activeColorChannel is clashColor', () => {
     mockState.activeColorChannel = 'clashColor';
     const markup = html();
     expect(markup).toMatch(
-      /data-testid="channel-readout"[^>]*>CLASH</,
+      /data-testid="channel-readout"[^>]*>clash</,
     );
   });
 
-  it('renders COLOR · LOCKUP when activeColorChannel is lockupColor', () => {
+  it('names the row after the lockup color when activeColorChannel is lockupColor', () => {
     mockState.activeColorChannel = 'lockupColor';
     const markup = html();
     expect(markup).toMatch(
-      /data-testid="channel-readout"[^>]*>LOCKUP</,
+      /data-testid="channel-readout"[^>]*>lockup</,
     );
   });
 
-  it('renders COLOR · BLAST when activeColorChannel is blastColor', () => {
+  it('names the row after the blast color when activeColorChannel is blastColor', () => {
     mockState.activeColorChannel = 'blastColor';
     const markup = html();
     expect(markup).toMatch(
-      /data-testid="channel-readout"[^>]*>BLAST</,
+      /data-testid="channel-readout"[^>]*>blast</,
     );
   });
 
-  it('falls back to BASE on legacy / unknown channel IDs', () => {
+  it('falls back to the blade on legacy / unknown channel IDs', () => {
     mockState.activeColorChannel = 'dragColor';
     const markup = html();
     expect(markup).toMatch(
-      /data-testid="channel-readout"[^>]*>BASE</,
+      /data-testid="channel-readout"[^>]*>blade</,
     );
   });
 
   it('aria-labels also track active channel (lowercase form)', () => {
     mockState.activeColorChannel = 'lockupColor';
     const markup = html();
-    expect(markup).toContain('aria-label="Set lockup to Blue"');
-    expect(markup).toContain('aria-label="Set lockup to Red"');
+    expect(markup).toContain('aria-label="Set lockup color to Blue"');
+    expect(markup).toContain('aria-label="Set lockup color to Red"');
   });
 });

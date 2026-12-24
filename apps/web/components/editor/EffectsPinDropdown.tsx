@@ -123,7 +123,7 @@ export function EffectsPinDropdown() {
         aria-expanded={open}
         aria-label="Choose the effect buttons"
         className="px-2 py-1 text-ui-xs font-mono uppercase tracking-[0.08em] rounded border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border transition-colors"
-        title="Pin or unpin effects shown in the action bar"
+        title="The other effects, and which ones get a button here"
       >
         + More ▾
       </button>

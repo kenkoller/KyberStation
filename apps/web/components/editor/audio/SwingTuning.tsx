@@ -70,7 +70,7 @@ function SettingRow({ id, value, own, onChange, disabled }: { id: FontSettingId;
     <div className="flex flex-wrap items-center gap-x-2 min-h-[24px]">
       <span className="w-44 phone:w-full shrink-0 text-ui-xs text-text-secondary flex items-center gap-1">
         <label htmlFor={`font-${id}`}>{label}</label>
-        <HelpTooltip text={help} proffie={`${key} in ${file}`} />
+        <HelpTooltip about={label} text={help} proffie={`${key} in ${file}`} />
       </span>
       <input
         id={`font-${id}`}

@@ -202,7 +202,7 @@ function FontLibraryTab({ onLoadFont }: { onLoadFont: (fontName: string) => void
         <div className="border-2 border-dashed border-border-subtle rounded-panel p-6 text-center">
           <div className="text-ui-sm text-text-muted mb-3 flex items-center justify-center gap-1">
             Point KyberStation at your local sound font collection to browse and load fonts instantly.
-            <HelpTooltip text="Select the top-level folder containing your sound font subfolders. KyberStation scans each subfolder for audio files, detects formats (Proffie/CFX), and shows completeness. Your folder choice is remembered across sessions." />
+            <HelpTooltip about="your font folder" text="Select the top-level folder containing your sound font subfolders. KyberStation scans each subfolder for audio files, detects formats (Proffie/CFX), and shows completeness. Your folder choice is remembered across sessions." />
           </div>
           <button
             onClick={handlePickDirectory}
@@ -574,7 +574,7 @@ export function SoundFontPanel() {
             {section.label}
           </button>
         ))}
-        <HelpTooltip text="Import individual fonts via drag-and-drop, or set a Library folder to browse your entire collection. Use EQ/Effects to shape audio in real-time." />
+        <HelpTooltip about="Sounds" text="Import individual fonts via drag-and-drop, or set a Library folder to browse your entire collection. Use EQ/Effects to shape audio in real-time." />
       </div>
 
       {activeSection === 'swing' && <SwingTuning />}
@@ -737,7 +737,7 @@ export function SoundFontPanel() {
           <div>
             <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
               Sound Events
-              <HelpTooltip text="Preview individual sound files from the loaded font. Each event corresponds to a saber action. Grayed-out events have no audio files in this font." />
+              <HelpTooltip about="Sound Events" text="What the saber plays, and when. Press one to hear it from the open font. The gray ones have no sound file in this font." />
             </h4>
             <div className="grid grid-cols-2 gap-1.5">
               {SOUND_EVENTS.map((event) => {
@@ -784,7 +784,7 @@ export function SoundFontPanel() {
           <div>
             <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
               Equalizer
-              <HelpTooltip text="Three-band EQ to shape the font's tone. Boost bass for a deeper hum, cut treble for a warmer sound. These are preview-only and do not affect the actual saber." />
+              <HelpTooltip about="Equalizer" text="Bass, middle and treble of what you hear here. The saber plays the sound files as they are, so this changes nothing on it." />
             </h4>
             <div className="space-y-2 bg-bg-surface rounded-panel p-3 border border-border-subtle">
               {MIXER_CONTROLS.filter(c => c.category === 'eq').map((ctrl) => (
@@ -812,7 +812,7 @@ export function SoundFontPanel() {
           <div>
             <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
               Effects
-              <HelpTooltip text="Audio effects applied to the font preview. Distortion adds grit (great for unstable blades), Reverb adds space, Bitcrusher creates lo-fi character. Use Effect Presets tab for quick combos." />
+              <HelpTooltip about="Effects" text="Try the font with distortion, echo or reverb. For listening here only: the saber plays the sound files as they are." />
             </h4>
             <div className="space-y-2 bg-bg-surface rounded-panel p-3 border border-border-subtle">
               {MIXER_CONTROLS.filter(c => c.category === 'effects').map((ctrl) => (
@@ -840,7 +840,7 @@ export function SoundFontPanel() {
           <div>
             <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
               Master
-              <HelpTooltip text="How loud the preview is. The saber's own volume is on the SD card and code pages." />
+              <HelpTooltip about="Master" text="How loud the preview is. The saber's own volume is on the SD card and code pages." />
             </h4>
             <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle">
               {MIXER_CONTROLS.filter(c => c.category === 'master').map((ctrl) => (
@@ -883,7 +883,7 @@ export function SoundFontPanel() {
         <div className="space-y-3">
           <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
             Effect Chain Presets
-            <HelpTooltip text="One-click audio effect combos for common saber sounds. Each preset sets multiple EQ and effects sliders at once. Switch to the EQ/Effects tab to fine-tune after applying." />
+            <HelpTooltip about="Effect sets" text="Ready-made mixes of the equalizer and the effects. One click sets all of them, and you can adjust each one after. For listening here only." />
           </h4>
           <div className="grid grid-cols-1 gap-2">
             {EFFECT_PRESETS.map((preset) => {
