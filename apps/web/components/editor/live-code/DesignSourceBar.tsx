@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/editor/composition/parts';
+import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useLiveCodeStore } from '@/stores/liveCodeStore';
 import { useUIStore, type SectionId } from '@/stores/uiStore';
@@ -15,6 +16,8 @@ export function DesignSourceBar({ section }: { section?: SectionId }) {
   const driven = useBladeStore((s) => Boolean(s.config.importedRawCode));
   const own = useBladeStore((s) => s.config.importedSource?.endsWith(LIVE_CODE));
   const useControls = useLiveCodeStore((s) => s.useControls);
+  // The page is only there for boards that run ProffieOS code.
+  const proffie = useBoardProfile().boardId.startsWith('proffie');
   const setActiveSection = useUIStore((s) => s.setActiveSection);
   if (!driven || (section && !DESIGN_SECTIONS.includes(section))) return null;
   return (
@@ -22,7 +25,7 @@ export function DesignSourceBar({ section }: { section?: SectionId }) {
       <span className="flex-1 basis-60">
         {own ? 'Your own code' : 'Imported code'} drives this blade. The controls here don’t change it.
       </span>
-      <Button onClick={() => setActiveSection('template-tree')}>Open Live code</Button>
+      {proffie && <Button onClick={() => setActiveSection('template-tree')}>Open Live code</Button>}
       <Button onClick={useControls} title="The code is set aside. Live code can bring it back, and so does Undo.">Use the controls</Button>
     </div>
   );

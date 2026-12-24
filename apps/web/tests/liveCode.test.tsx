@@ -94,6 +94,7 @@ describe('the page', () => {
 
   it('completes names from the keyboard', () => {
     render(<LiveCodePage />);
+    type('Layers<Red,', 11);
     type('Layers<Red,Simple', 17);
     expect(screen.getByRole('listbox').textContent).toContain('SimpleClashL');
     fireEvent.keyDown(field(), { key: 'Enter' });

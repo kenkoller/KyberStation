@@ -70,6 +70,8 @@ export function filledIn(name: string): { text: string; select: [number, number]
   const template = codeTemplate(name);
   if (!template || template.takes.length === 0) return { text: name, select: [name.length, name.length] };
   const needed = template.takes.filter((p) => !p.optional);
+  // Its color is what a layer is about, even where ProffieOS has one of its own.
+  if (needed.length === 0 && template.takes[0]?.kind === 'color') needed.push(template.takes[0]);
   const values = needed.map((p) => FIRST[p.kind]);
   if (name === 'Rgb' || name === 'Rgb16') values.fill(name === 'Rgb' ? '255' : '65535');
   const text = `${name}<${values.join(', ')}>`;
