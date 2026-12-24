@@ -5,10 +5,14 @@ import type { BladeEngine } from '@kyberstation/engine';
 import { HiltRenderer } from '@/components/hilt/HiltRenderer';
 import { useAnimationFrame } from '@/hooks/useAnimationFrame';
 import { BladeLight } from '@/lib/blade/light';
+import { bladeWidth, milkyTube } from '@/lib/blade/previewSaber';
+import { drawShell } from '@/lib/blade/shell';
+import { HILT_INCHES, inferBladeInches, MAX_BLADE_INCHES } from '@/lib/bladeRenderMetrics';
 import { getAssembly } from '@/lib/hilts';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { useBladeStore } from '@/stores/bladeStore';
+import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import styles from './SimpleEditor.module.css';
 
 const BACKGROUND = '#050508';
@@ -84,10 +88,13 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         v.tilt += (-targetAngle * (phone ? 14 : 8) - v.tilt) * ease(150);
         v.sway += ((reducedMotion ? 0 : swingSpeed * 5) - v.sway) * ease(75);
 
-        const hiltLength = w * (phone ? 0.2 : 0.19);
-        const left = w * (phone ? 0.02 : 0.06);
+        // One scale for hilt and blade: the longest blade just fits.
+        const inch = (w * (phone ? 0.93 : 0.86)) / (HILT_INCHES + MAX_BLADE_INCHES);
+        const { width, tip, shape, showTube, tube } = usePreviewSaberStore.getState();
+        const hiltLength = HILT_INCHES * inch;
+        const length = inferBladeInches(engine.leds.count) * inch;
+        const left = (w - hiltLength - length) / 2;
         const startX = left + hiltLength;
-        const length = w - startX - w * (phone ? 0.05 : 0.08);
         const hilt = hiltRef.current;
         const hiltHeight = hilt?.naturalWidth ? (hiltLength * hilt.naturalHeight) / hilt.naturalWidth : hiltLength * 0.18;
         const centerY = h * (phone ? 0.5 : 0.46);
@@ -99,12 +106,11 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         scene.rotate(((v.tilt + Math.sin(v.time / 90) * v.sway) * Math.PI) / 180);
         scene.translate(-startX, -centerY);
         if (hilt) scene.drawImage(hilt, left, centerY - hiltHeight / 2, hiltLength, hiltHeight);
+        const body = { startX, length, centerY, radius: (bladeWidth({ width, shape }) / 2) * inch, tip, shape };
+        if (showTube) drawShell(scene, { ...body, milky: milkyTube(tube) });
         b.light.draw(scene, engine.leds, {
+          ...body,
           look,
-          startX,
-          length,
-          centerY,
-          radius: Math.max(3 * dpr, hiltHeight * 0.24),
           width: w,
           height: h,
           haloScale: reduceBloom ? 0.4 : 1,

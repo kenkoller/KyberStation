@@ -19,11 +19,13 @@ import {
   inferBladeInches,
   computeBladeRenderMetrics,
   AUTO_FIT_FILL,
+  hiltWidthPercent,
+  HILT_INCHES,
 } from '../lib/bladeRenderMetrics';
 
 // Phase 1.5f: DEFAULT_BLADE_START_FRAC in bladeRenderMetrics.ts mirrors
 // REGION_LIMITS.bladeStartFrac.default in uiStore. Kept in sync by hand.
-const DEFAULT_BLADE_START_FRAC = 180;
+const DEFAULT_BLADE_START_FRAC = 210;
 
 // ─── inferBladeInches ────────────────────────────────────────────────────────
 
@@ -150,7 +152,7 @@ describe('computeBladeRenderMetrics', () => {
     // anchor to the same X.
     const cw = 1000;
     const m = computeBladeRenderMetrics({ containerWidthPx: cw, ledCount: 144 });
-    // Default bladeStartFrac = 180 → 0.18 → 180 px at cw=1000.
+    // Default bladeStartFrac = 210 → 0.21 → 210 px at cw=1000.
     expect(m.bladeLeftPx).toBeCloseTo(cw * (DEFAULT_BLADE_START_FRAC / 1000), 10);
   });
 
@@ -174,6 +176,14 @@ describe('computeBladeRenderMetrics', () => {
     // 40" blade width = (cw * AUTO_FIT_FILL - bladeLeftPx) * (40/40).
     const expected40Width = cw * AUTO_FIT_FILL - m180.bladeLeftPx;
     expect(m180.bladeWidthPx).toBeCloseTo(expected40Width, 5);
+  });
+
+  it('a usual hilt fits in front of the blade, on the same scale', () => {
+    const cw = 1000;
+    const m = computeBladeRenderMetrics({ containerWidthPx: cw, ledCount: 144 });
+    const hilt = (hiltWidthPercent(DEFAULT_BLADE_START_FRAC) / 100) * cw;
+    expect(hilt).toBeLessThan(m.bladeLeftPx);
+    expect(hilt / HILT_INCHES).toBeCloseTo(m.bladeWidthPx / m.bladeInches, 6);
   });
 
   it('never returns NaN values for edge inputs', () => {

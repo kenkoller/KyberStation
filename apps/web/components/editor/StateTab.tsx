@@ -46,13 +46,13 @@ interface StateRowDef {
 const STATE_ROWS: readonly StateRowDef[] = [
   { id: 'off',        label: 'OFF',            hint: 'The blade is dark',              state: BladeState.OFF },
   { id: 'preon',      label: 'PREON',          hint: 'The glow before the ignition, if your design has one',     state: BladeState.PREON,      progress: 0.5 },
-  { id: 'igniting',   label: 'LIGHTING UP',    hint: 'Halfway through the ignition',   state: BladeState.IGNITING,   progress: 0.5 },
+  { id: 'igniting',   label: 'IGNITION',       hint: 'Halfway through the ignition',   state: BladeState.IGNITING,   progress: 0.5 },
   { id: 'on',         label: 'ON',             hint: 'Nothing happens to it',     state: BladeState.ON },
   { id: 'clash',      label: 'CLASH',          hint: 'Something hits the blade',      state: BladeState.ON,         effect: 'clash' },
   { id: 'blast',      label: 'BLAST',          hint: 'You block a blaster shot',       state: BladeState.ON,         effect: 'blast' },
   { id: 'lockup',     label: 'LOCKUP',         hint: 'Two blades are pressed together',     state: BladeState.ON,         effect: 'lockup' },
   { id: 'drag',       label: 'DRAG',           hint: 'The tip drags over the ground',        state: BladeState.ON,         effect: 'drag' },
-  { id: 'retracting', label: 'GOING OUT',      hint: 'Halfway through the retraction',  state: BladeState.RETRACTING, progress: 0.5 },
+  { id: 'retracting', label: 'RETRACTION',     hint: 'Halfway through the retraction',  state: BladeState.RETRACTING, progress: 0.5 },
 ] as const;
 
 /** Auto-cycle interval for sustained state effects. */

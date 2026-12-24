@@ -75,10 +75,14 @@ export const DIFFUSION_TYPES: DiffusionType[] = [
 // ─── Blade diameter options ───
 
 export const BLADE_DIAMETERS = [
-  { label: '3/4" (thin)', inches: 0.75, coreScale: 0.75 },
-  { label: '7/8" (usual)', inches: 0.875, coreScale: 1.0 },
-  { label: '1" (for dueling)', inches: 1.0, coreScale: 1.15 },
+  { label: '3/4" (thin)', inches: 0.75 },
+  { label: '7/8" (usual)', inches: 0.875 },
+  { label: '1" (for dueling)', inches: 1.0 },
 ];
+
+/** How milky a tube is, 0 (clear) to 1. */
+export const milkyTube = (id: string): number =>
+  Math.min(1, (DIFFUSION_TYPES.find((d) => d.id === id)?.blurKernel ?? 3.5) / 6);
 
 // ─── Tips ───
 
@@ -94,7 +98,9 @@ export interface BladeTip {
 }
 
 export const BLADE_TIPS: readonly BladeTip[] = [
-  { id: 'parabolic', label: 'Parabolic (usual)', length: 1.1, profile: (t) => Math.sqrt(1 - t) },
+  // A finished 35 3/8" blade is sold with a 34 1/2" tube, which leaves 7/8".
+  // The other lengths are ours: shops don't publish them.
+  { id: 'parabolic', label: 'Parabolic (usual)', length: 0.95, profile: (t) => Math.sqrt(1 - t) },
   { id: 'bullet', label: 'Bullet', length: 1.5, profile: (t) => Math.sqrt(1 - t * t) },
   { id: 'round', label: 'Round', length: 0.5, profile: (t) => Math.sqrt(1 - t * t) },
   { id: 'pointed', label: 'Pointed', length: 1.9, profile: (t) => 1 - t },
@@ -112,6 +118,13 @@ export const BLADE_SHAPES: ReadonlyArray<{ id: BladeShape; label: string }> = [
   { id: 'round', label: 'Round tube' },
   { id: 'sword', label: 'Flat, like a sword' },
 ];
+
+/** A flat blade is much wider than a tube: 1.5 to 1.7 inches on the ones sold. */
+const SWORD_WIDTH = 1.5;
+
+/** How wide the blade is seen from the side, in inches. */
+export const bladeWidth = ({ width, shape }: Pick<PreviewSaber, 'width' | 'shape'>): number =>
+  shape === 'sword' ? SWORD_WIDTH : width;
 
 // ─── All of it together ───
 

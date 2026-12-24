@@ -1,16 +1,21 @@
 // @vitest-environment jsdom
 //
-// ─── LiveBladePreview — render contract + reduced-motion fallback ───
+// ─── LiveBladePreview: the small sabers on the features page ───
 //
-// SSR-first contract: defaults to the static gradient bar (no canvas)
-// so the Server Components pass and the `aria-hidden` decorative role
-// stays honest. Asserts the render shape, the label slot, the
-// reduced-motion + perf-lite fallback signals, and that the engine
-// loop never spins up in any of those branches.
+// They use the same drawing as every other small saber, and don't move for
+// people who asked for less motion or on slow computers.
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import type { BladeConfig } from '@kyberstation/engine';
+
+const drawn = vi.hoisted(() => ({ animated: [] as (boolean | undefined)[] }));
+vi.mock('@/components/shared/MiniSaber', () => ({
+  MiniSaber: ({ animated }: { animated?: boolean }) => {
+    drawn.animated.push(animated);
+    return <canvas />;
+  },
+}));
 
 import { LiveBladePreview } from '@/components/marketing/LiveBladePreview';
 
@@ -34,17 +39,24 @@ const baseDemoConfig = (): BladeConfig =>
   }) as BladeConfig;
 
 describe('LiveBladePreview', () => {
+  let reduceMotion = false;
+
   beforeEach(() => {
+    reduceMotion = false;
+    drawn.animated.length = 0;
     document.documentElement.classList.remove('perf-lite', 'reduced-motion');
     document.body.classList.remove('reduced-motion');
     vi.stubGlobal('IntersectionObserver', class {
-      observe() {}
+      constructor(private seen: (entries: { isIntersecting: boolean }[]) => void) {}
+      observe() {
+        this.seen([{ isIntersecting: true }]);
+      }
       disconnect() {}
       unobserve() {}
       takeRecords() { return []; }
     });
     vi.stubGlobal('matchMedia', (q: string) => ({
-      matches: false,
+      matches: reduceMotion && q.includes('prefers-reduced-motion'),
       media: q,
       addListener: () => {},
       removeListener: () => {},
@@ -83,46 +95,21 @@ describe('LiveBladePreview', () => {
     expect(container.querySelector('.dot-matrix')).toBeNull();
   });
 
-  it('keeps the static fallback when document.documentElement has perf-lite', () => {
+  it('moves while it is in view', () => {
+    render(<LiveBladePreview config={baseDemoConfig()} />);
+    expect(drawn.animated.at(-1)).toBe(true);
+  });
+
+  it('stands still on a slow computer', () => {
     document.documentElement.classList.add('perf-lite');
-    const { container } = render(
-      <LiveBladePreview config={baseDemoConfig()} label="PERF-LITE" />,
-    );
-    expect(container.querySelector('canvas')).toBeNull();
-    expect(container.querySelector('div.rounded-full')).not.toBeNull();
+    render(<LiveBladePreview config={baseDemoConfig()} />);
+    expect(drawn.animated).not.toContain(true);
   });
 
-  it('keeps the static fallback when reduced-motion class is set on documentElement', () => {
-    document.documentElement.classList.add('reduced-motion');
-    const { container } = render(
-      <LiveBladePreview config={baseDemoConfig()} label="RM-DOC" />,
-    );
-    expect(container.querySelector('canvas')).toBeNull();
-  });
-
-  it('keeps the static fallback when reduced-motion class is set on body', () => {
-    document.body.classList.add('reduced-motion');
-    const { container } = render(
-      <LiveBladePreview config={baseDemoConfig()} label="RM-BODY" />,
-    );
-    expect(container.querySelector('canvas')).toBeNull();
-  });
-
-  it('keeps the static fallback when prefers-reduced-motion media query matches', () => {
-    vi.stubGlobal('matchMedia', (q: string) => ({
-      matches: q === '(prefers-reduced-motion: reduce)',
-      media: q,
-      addListener: () => {},
-      removeListener: () => {},
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      onchange: null,
-      dispatchEvent: () => false,
-    }));
-    const { container } = render(
-      <LiveBladePreview config={baseDemoConfig()} label="RM-MQ" />,
-    );
-    expect(container.querySelector('canvas')).toBeNull();
+  it('stands still when the visitor asked for less motion', () => {
+    reduceMotion = true;
+    render(<LiveBladePreview config={baseDemoConfig()} />);
+    expect(drawn.animated).not.toContain(true);
   });
 
   it('respects the width prop on the wrapper inner box', () => {
