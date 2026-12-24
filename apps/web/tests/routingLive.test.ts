@@ -14,7 +14,8 @@ import { MODULATION_RECIPES } from '@kyberstation/presets';
 import { DEFAULT_CONFIG } from '../stores/bladeStore';
 import { planEngineRender } from '../lib/engineRenderMode';
 import { getModulatableParameters } from '../lib/parameterGroups';
-import { PROP_FILE_PROFILES } from '../lib/propFileProfiles';
+import { propEvents } from '../lib/propFileProfiles';
+import { PROP_FILES } from '../lib/propFiles';
 import { COMBINE_MODES, SOURCE_GROUPS, fromSourceKey, sourceKeyOf, sourceName, sourceSays } from '../lib/routing';
 
 const route = (fields: Partial<SerializedBinding>): SerializedBinding => ({
@@ -51,12 +52,12 @@ describe('sources', () => {
   });
 
   it('knows every event of every prop file, and keeps it through the dropdown', () => {
-    for (const profile of PROP_FILE_PROFILES) {
-      for (const event of [...profile.buttonEvents, ...profile.gestureEvents]) {
+    for (const prop of PROP_FILES) {
+      for (const { id: event } of propEvents(prop.id)) {
         const saved = route({ source: 'aux-click', triggerEvent: event });
         const picked = fromSourceKey(sourceKeyOf(saved));
         const again = picked.triggerEvent ? ROUTE_EVENTS[picked.triggerEvent] : ROUTE_SOURCES[picked.source];
-        expect(again, `${profile.id} ${event}`).toBe(ROUTE_EVENTS[event]);
+        expect(again, `${prop.id} ${event}`).toBe(ROUTE_EVENTS[event]);
       }
     }
   });

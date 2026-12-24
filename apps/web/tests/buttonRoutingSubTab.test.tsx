@@ -6,16 +6,16 @@
 //      ROUTING) with ARIA-correct role/aria-selected attributes.
 //   2. DEFINES is the default tab and the prop-file editor still renders
 //      under it (regression for #305 Level 1).
-//   3. When the active prop file has button or gesture events, the
-//      ROUTING tab is enabled.
-//   4. ROUTING is disabled / hidden when the active prop file has no
-//      event vocabulary (e.g. `shtok` has no profile registry entry).
-//   5. ButtonRoutingSubTab renders one row per prop-file event.
+//   3. The ROUTING tab is enabled for every prop file of ProffieOS.
+//      (`gestureControlPanel.test.tsx` covers a maker's own prop.)
+//   4. ButtonRoutingSubTab renders one row per prop-file event.
+//   5. A route is shown on the row of its signal, and a route this prop
+//      never sets off says so.
 //   6. Drop a button-plate onto an event row → `addBinding` is called
 //      with `triggerEvent` set + a valid aux/gesture source.
 //   7. A non-event drop falls back to the event's default source rather
 //      than producing an invalid triggerEvent binding.
-//   8. Empty state appears when zero `triggerEvent` bindings exist.
+//   8. Empty state appears when no route waits for an event.
 //   9. Existing routed-event bindings render as chips on the matching
 //      event row, with a remove button.
 //
@@ -135,14 +135,11 @@ vi.mock('@/lib/parameterGroups', () => ({
 import { GestureControlPanel } from '@/components/editor/GestureControlPanel';
 import {
   ButtonRoutingSubTab,
-  BUTTON_EVENT_META,
-  GESTURE_EVENT_META,
+  EVENT_SOURCE_IDS,
   VALID_EVENT_SOURCE_IDS,
 } from '@/components/editor/routing/ButtonRoutingSubTab';
-import {
-  getPropFileProfile,
-  type PropFileProfile,
-} from '@/lib/propFileProfiles';
+import { propEvents } from '@/lib/propFileProfiles';
+import { getPropFile, type PropFileId } from '@/lib/propFiles';
 import { MODULATOR_DRAG_MIME_TYPE } from '@/hooks/useClickToRoute';
 
 // ── Helpers ───────────────────────────────────────────────────────────
@@ -151,14 +148,13 @@ function renderPanel(): string {
   return renderToStaticMarkup(createElement(GestureControlPanel));
 }
 
-function renderSubTab(profile: PropFileProfile): string {
+function renderSubTab(id: PropFileId = 'fett263', defines: string[] = []): string {
   return renderToStaticMarkup(
-    createElement(ButtonRoutingSubTab, { profile }),
+    createElement(ButtonRoutingSubTab, { prop: getPropFile(id)!, defines }),
   );
 }
 
-const FETT263_PROFILE = getPropFileProfile('fett263') as PropFileProfile;
-const BC_PROFILE = getPropFileProfile('bc-button-controls') as PropFileProfile;
+const rowsIn = (html: string) => [...html.matchAll(/data-testid="event-row-([a-z-]+)"/g)].map((m) => m[1]);
 
 beforeEach(() => {
   setBoardId('proffieboard-v3');
@@ -209,18 +205,11 @@ describe('GestureControlPanel — tab strip', () => {
     );
   });
 
-  it('disables the ROUTING tab for a prop file with no registry profile (shtok)', () => {
-    setPropFileId('shtok');
-    const html = renderPanel();
-    expect(html).toMatch(
-      /id="gesture-subtab-routing"[^>]*disabled/,
-    );
-  });
-
-  it('shows a tooltip explaining why ROUTING is disabled', () => {
-    setPropFileId('shtok');
-    const html = renderPanel();
-    expect(html).toMatch(/Shtok[^"]*doesn&#x27;t expose button or gesture events/);
+  it('enables the ROUTING tab for every prop file that comes with ProffieOS', () => {
+    for (const id of ['fett263', 'sa22c', 'bc', 'shtok', 'caiwyn', 'default']) {
+      setPropFileId(id);
+      expect(renderPanel(), id).toMatch(/id="gesture-subtab-routing"(?![^>]*disabled)/);
+    }
   });
 });
 
@@ -265,29 +254,30 @@ describe('GestureControlPanel — DEFINES tab regression', () => {
 // ─── ButtonRoutingSubTab — row rendering ─────────────────────────────
 
 describe('ButtonRoutingSubTab — event row rendering', () => {
-  it('renders a row per prop-file event in the active profile', () => {
-    const html = renderSubTab(FETT263_PROFILE);
-    // Fett263 has 7 button events + 5 gesture events = 12 rows
-    for (const ev of FETT263_PROFILE.buttonEvents) {
-      expect(html).toContain(`data-testid="event-row-${ev}"`);
-    }
-    for (const ev of FETT263_PROFILE.gestureEvents) {
-      expect(html).toContain(`data-testid="event-row-${ev}"`);
+  it('renders a row for each event of the prop, and says how to do it', () => {
+    for (const id of ['fett263', 'bc', 'shtok', 'caiwyn'] as const) {
+      const html = renderSubTab(id);
+      expect(rowsIn(html)).toEqual(propEvents(id).map((e) => e.id));
+      for (const e of propEvents(id)) expect(html).toContain(e.how);
     }
   });
 
-  it('flags button events with BTN and gesture events with GES', () => {
-    const html = renderSubTab(FETT263_PROFILE);
-    // Buttons carry data-event-category="button"
-    const btnMatches = html.match(/data-event-category="button"/g) || [];
-    expect(btnMatches.length).toBe(FETT263_PROFILE.buttonEvents.length);
-    const gesMatches = html.match(/data-event-category="gesture"/g) || [];
-    expect(gesMatches.length).toBe(FETT263_PROFILE.gestureEvents.length);
+  it('follows the switches', () => {
+    expect(rowsIn(renderSubTab('caiwyn', ['CAIWYN_BUTTON_CLASH']))).not.toContain('click-and-hold');
+  });
+
+  it('flags button events and gesture events', () => {
+    const html = renderSubTab();
+    for (const category of ['button', 'gesture']) {
+      expect(html.match(new RegExp(`data-event-category="${category}"`, 'g'))).toHaveLength(
+        propEvents('fett263').filter((e) => e.category === category).length,
+      );
+    }
   });
 
   it('shows the empty state when no triggerEvent bindings exist', () => {
     setBindings([]);
-    const html = renderSubTab(FETT263_PROFILE);
+    const html = renderSubTab();
     expect(html).toContain('data-testid="button-routing-empty-state"');
     expect(html).toContain('No routes yet');
     expect(html).toContain('0 routed');
@@ -295,22 +285,8 @@ describe('ButtonRoutingSubTab — event row rendering', () => {
 
   it('has a button on every row, for when no source can be dragged there', () => {
     setBindings([]);
-    const html = renderSubTab(FETT263_PROFILE);
-    const rows = [...FETT263_PROFILE.buttonEvents, ...FETT263_PROFILE.gestureEvents];
-    expect(html.match(/aria-label="Add a route for /g)).toHaveLength(rows.length);
-  });
-
-  it('renders narrower profiles cleanly (BC = 4 button + 2 gesture)', () => {
-    const html = renderSubTab(BC_PROFILE);
-    // BC's vocabulary
-    for (const ev of BC_PROFILE.buttonEvents) {
-      expect(html).toContain(`data-testid="event-row-${ev}"`);
-    }
-    for (const ev of BC_PROFILE.gestureEvents) {
-      expect(html).toContain(`data-testid="event-row-${ev}"`);
-    }
-    // Fett263's `triple-click` is NOT in BC's vocabulary
-    expect(html).not.toContain('data-testid="event-row-triple-click"');
+    const html = renderSubTab();
+    expect(html.match(/aria-label="Add a route for /g)).toHaveLength(rowsIn(html).length);
   });
 });
 
@@ -329,7 +305,7 @@ describe('ButtonRoutingSubTab — routed binding chips', () => {
         triggerEvent: 'double-click',
       },
     ]);
-    const html = renderSubTab(FETT263_PROFILE);
+    const html = renderSubTab();
     expect(html).toContain('data-testid="event-binding-chip-b-1"');
     expect(html).toContain('1 routed');
     // Empty state must NOT be visible when at least one binding is routed
@@ -357,12 +333,29 @@ describe('ButtonRoutingSubTab — routed binding chips', () => {
         triggerEvent: 'click',
       },
     ]);
-    const html = renderSubTab(FETT263_PROFILE);
+    const html = renderSubTab();
     expect(html).toContain('data-testid="event-binding-chip-b-1"');
     expect(html).toContain('data-testid="event-binding-chip-b-2"');
     // The routed counter on the row should say 2×
     // Total routed events = 1 (both share the same event)
     expect(html).toContain('1 routed');
+  });
+
+  it('shows a route on the row of its signal, whatever event it was saved with', () => {
+    // Made with BC, where the stab effect comes from a thrust.
+    setBindings([{ id: 'b-1', source: 'gesture-stab', expression: null, target: 'shimmer', combinator: 'add', amount: 0.5, triggerEvent: 'thrust' }]);
+    expect(renderSubTab()).toMatch(/event-row-stab"(?:(?!<\/li>).)*event-binding-chip-b-1/s);
+    // Picked on the Routing page, which saves the source alone.
+    setBindings([{ id: 'b-2', source: 'aux-click', expression: null, target: 'shimmer', combinator: 'add', amount: 0.5 }]);
+    expect(renderSubTab()).toMatch(/event-row-click"(?:(?!<\/li>).)*event-binding-chip-b-2/s);
+  });
+
+  it('says so when this prop never sends what a route waits for', () => {
+    setBindings([{ id: 'b-1', source: 'aux-hold', expression: null, target: 'shimmer', combinator: 'add', amount: 0.5, triggerEvent: 'long-press' }]);
+    expect(rowsIn(renderSubTab())).not.toContain('silent');
+    const html = renderSubTab('caiwyn');
+    expect(html).toMatch(/event-row-silent"(?:(?!<\/li>).)*Force(?:(?!<\/li>).)*does nothing on the saber(?:(?!<\/li>).)*event-binding-chip-b-1/s);
+    expect(html).toContain('aria-label="Remove the route to shimmer on Force"');
   });
 
   it('ignores bindings without triggerEvent set (regression)', () => {
@@ -376,7 +369,7 @@ describe('ButtonRoutingSubTab — routed binding chips', () => {
         amount: 0.5,
       },
     ]);
-    const html = renderSubTab(FETT263_PROFILE);
+    const html = renderSubTab();
     // No chip for the legacy bare-source binding
     expect(html).not.toContain('data-testid="event-binding-chip-b-no-trig"');
     expect(html).toContain('data-testid="button-routing-empty-state"');
@@ -401,16 +394,8 @@ describe('ButtonRoutingSubTab — drop creates binding with triggerEvent', () =>
     ]);
   });
 
-  it('every button event metadata entry uses an aux-* default source', () => {
-    for (const ev of Object.values(BUTTON_EVENT_META)) {
-      expect(ev.defaultSourceId.startsWith('aux-')).toBe(true);
-    }
-  });
-
-  it('every gesture event metadata entry uses a gesture-* default source', () => {
-    for (const ev of Object.values(GESTURE_EVENT_META)) {
-      expect(ev.defaultSourceId.startsWith('gesture-')).toBe(true);
-    }
+  it('saves every event with a source the engine accepts for it', () => {
+    for (const source of Object.values(EVENT_SOURCE_IDS)) expect(VALID_EVENT_SOURCE_IDS).toContain(source);
   });
 
   it('drop with a valid aux source calls addBinding with that source + triggerEvent', () => {
@@ -444,7 +429,7 @@ describe('ButtonRoutingSubTab — drop integration', () => {
     //
     //   const source = VALID_EVENT_SOURCE_IDS.includes(draggedSourceId)
     //     ? draggedSourceId
-    //     : event.defaultSourceId;
+    //     : EVENT_SOURCE_IDS[event.id];
     //
     // and the binding is {source, triggerEvent: event.id, ...}.
     //
@@ -459,7 +444,7 @@ describe('ButtonRoutingSubTab — drop integration', () => {
 
     // The event default for double-click is aux-double-click — that's
     // what the fallback would use. The engine validator accepts it.
-    expect(BUTTON_EVENT_META['double-click'].defaultSourceId).toBe(
+    expect(EVENT_SOURCE_IDS['double-click']).toBe(
       'aux-double-click',
     );
   });
@@ -469,11 +454,8 @@ describe('ButtonRoutingSubTab — drop integration', () => {
     // preserve data-testid + element shape. Verify every event row is
     // an <li> with the right test id so the handler binds correctly
     // when hydrated client-side.
-    const html = renderSubTab(FETT263_PROFILE);
-    for (const ev of [
-      ...FETT263_PROFILE.buttonEvents,
-      ...FETT263_PROFILE.gestureEvents,
-    ]) {
+    const html = renderSubTab();
+    for (const { id: ev } of propEvents('fett263')) {
       const rowMatch = html.match(
         new RegExp(`<li[^>]*data-testid="event-row-${ev}"`),
       );
@@ -511,12 +493,12 @@ describe('ButtonRoutingSubTab — drop handler invocation (jsdom-free)', () => {
 
 describe('ButtonRoutingSubTab — header copy', () => {
   it('mentions the active prop file display name', () => {
-    const html = renderSubTab(FETT263_PROFILE);
-    expect(html).toContain(FETT263_PROFILE.displayName);
+    const html = renderSubTab();
+    expect(html).toMatch(/with the Fett263\s+prop file/);
   });
 
   it('renders the heading', () => {
-    const html = renderSubTab(FETT263_PROFILE);
+    const html = renderSubTab();
     expect(html).toContain('Button and gesture routes');
   });
 });

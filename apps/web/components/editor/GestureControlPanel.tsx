@@ -2,22 +2,12 @@
 import { useState } from 'react';
 import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
-import { getPropFileProfile } from '@/lib/propFileProfiles';
-import { PROP_FILES, propChoice, propWarnings, resolveProp, type PropFile, type PropFileId } from '@/lib/propFiles';
+import { PROP_FILES, propChoice, propWarnings, resolveProp, type PropFile } from '@/lib/propFiles';
 import { useBladeStore } from '@/stores/bladeStore';
 import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { PropDefinesEditor } from './PropDefinesEditor';
 import { ButtonRoutingSubTab } from './routing/ButtonRoutingSubTab';
-
-// The Routing tab has its own list of props, with other ids. A prop without an
-// entry there has no routing.
-const PROFILE_ID_BY_PROP_FILE_ID: Partial<Record<PropFileId, string>> = {
-  fett263: 'fett263',
-  sa22c: 'sa22c',
-  bc: 'bc-button-controls',
-  default: 'default-fett',
-};
 
 function ButtonMap({ prop }: { prop: PropFile }) {
   const [picked, setPicked] = useState<1 | 2>(2);
@@ -67,7 +57,7 @@ function ButtonMap({ prop }: { prop: PropFile }) {
       </table>
       <p className="text-ui-xs text-text-secondary mt-2 px-2">
         {buttons === 1 && 'KyberStation exports two buttons for every saber it knows. '}
-        A hit is a clash and a stab is the tip pushed into something; both work without buttons.
+        A hit without holding a button is a clash. A stab is the tip pushed into something.
         {prop.defines.length > 0 && ' The switches below can change this list.'}
       </p>
     </section>
@@ -87,17 +77,13 @@ export function GestureControlPanel() {
   const choice = propChoice(config);
   const { prop, header, defines, setup, notes } = resolveProp(choice, profile);
   const usual = resolveProp({}, profile);
-  const propLabel = prop?.label ?? 'The saber\u2019s own prop';
   const pasted = profileId === 'custom-paste';
   const card = saber?.cardConfigs.find((c) => c.id === saber.activeCardConfigId) ?? saber?.cardConfigs[0];
   const designs = [config, ...queue.map((e) => e.config), ...(card?.entries ?? []).map((e) => e.config)];
   const warnings = propWarnings(choice, profileId, designs);
 
-  // The Routing tab needs a prop its own registry knows.
-  const registryId = prop && PROFILE_ID_BY_PROP_FILE_ID[prop.id];
-  const routingProfile = registryId ? getPropFileProfile(registryId) : undefined;
-  const routingAvailable =
-    routingProfile !== undefined && (routingProfile.buttonEvents.length > 0 || routingProfile.gestureEvents.length > 0);
+  // Nobody told us what a maker's own prop sends.
+  const routingAvailable = prop !== undefined;
 
   const [chosenTab, setSubTab] = useState<SubTabId>('defines');
   const subTab = routingAvailable ? chosenTab : 'defines';
@@ -185,8 +171,8 @@ export function GestureControlPanel() {
           }`}
           title={
             routingAvailable
-              ? 'Wire button + gesture events to modulation bindings'
-              : `${propLabel} doesn't expose button or gesture events for routing.`
+              ? 'Let a button or a gesture move a slider'
+              : 'We don\u2019t know what the buttons of this prop do, so there is nothing to choose here.'
           }
         >
           Routing
@@ -219,9 +205,9 @@ export function GestureControlPanel() {
         </div>
       )}
 
-      {subTab === 'routing' && routingProfile && (
+      {subTab === 'routing' && prop && (
         <div role="tabpanel" id="gesture-subtab-routing-panel" aria-labelledby="gesture-subtab-routing">
-          <ButtonRoutingSubTab profile={routingProfile} />
+          <ButtonRoutingSubTab prop={prop} defines={defines} />
         </div>
       )}
     </div>
