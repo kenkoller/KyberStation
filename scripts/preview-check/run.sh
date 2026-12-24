@@ -59,7 +59,9 @@ build() {
     local i="$1"
     cat "$OUT/prelude.h" "$OUT/shard-$i.inc" > "$OUT/shard-$i.cpp"
     # Delayed parsing: ProffieOS 7.12 has one unused template (Rgba16) that never compiles.
-    "${CXX:-clang++}" -O1 -std=c++17 -w -fdelayed-template-parsing -ftemplate-depth=2000 -fbracket-depth=2000 -I "$WORK/ProffieOS/styles" \
+    # Zeroed variables: WavLen<EFFECT_X> compares an effect's time with memory it never set. On
+    # the board that holds an address, so it always sees the effect; here it held the last answer.
+    "${CXX:-clang++}" -O1 -std=c++17 -w -fdelayed-template-parsing -ftrivial-auto-var-init=zero -ftemplate-depth=2000 -fbracket-depth=2000 -I "$WORK/ProffieOS/styles" \
         -o "$OUT/shard-$i" "$OUT/shard-$i.cpp" 2> "$OUT/shard-$i.log" || { echo "part $i did not compile:"; grep -m8 'error' "$OUT/shard-$i.log" | cut -c1-400; return 1; }
     "$OUT/shard-$i" > "$OUT/native-$i.jsonl" 2> "$OUT/shard-$i.err" || { echo "part $i stopped early:"; tail -n 2 "$OUT/shard-$i.err"; return 1; }
 }

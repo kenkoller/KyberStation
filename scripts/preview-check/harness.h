@@ -92,6 +92,7 @@ void RunTimeline(int id, StyleAllocator allocator, const Event* events, int num_
           case Event::ON:
             on_ = e.value > 0;
             blade.Trigger(on_ ? EFFECT_IGNITION : EFFECT_RETRACTION, 0);
+            blade.sound_length_ = 0.5;
             break;
           case Event::SOUND: blade.sound_length_ = e.value; break;
           case Event::EFFECT:

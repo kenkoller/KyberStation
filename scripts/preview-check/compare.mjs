@@ -1,35 +1,27 @@
 // Plays the timeline through Hardware Preview's evaluator and reports where it
 // differs from the native results.   node compare.mjs <work-dir>
+import './packages.mjs';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { registerHooks } from 'node:module';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
+import { readTimelines } from './timelines.mjs';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 
-// Packages import each other by name, which plain Node can't resolve here.
-registerHooks({
-  resolve(specifier, context, next) {
-    const [, name] = /^@kyberstation\/([\w-]+)$/.exec(specifier) ?? [];
-    return next(name ? new URL(`../../packages/${name}/dist/index.js`, import.meta.url).href : specifier, context);
-  },
-});
-
 const SEGMENTS = 16;
-const timeline = JSON.parse(readFileSync(new URL('./timeline.json', import.meta.url), 'utf8'));
-const windows = Object.entries(timeline.windows);
+const timelines = readTimelines();
 
 async function runPreview(styles) {
   const load = (p) => import(new URL(`../../packages/engine/dist/${p}`, import.meta.url));
   const [{ TemplateEvalBridge }, { LEDArray }] = await Promise.all(
     ['templateEval/TemplateEvalBridge.js', 'LEDArray.js'].map(load),
   );
-  const { leds: n, stepMs, events, runs } = timeline;
-  const end = Math.max(...windows.map(([, [, to]]) => to));
-  return styles.map(({ id, code }) => {
+  return styles.map(({ id, code, timeline }) => {
+    const { leds: n, stepMs, events, runs, windows, end, live } = timelines[timeline ?? 'main'];
     const stats = windows.map(() => ({ sum: new Float64Array(SEGMENTS * 3), total: 0, sq: 0, rough: 0, frames: 0 }));
     for (let run = 0; run < runs; run++) {
       const bridge = new TemplateEvalBridge();
       if (!bridge.setTemplate(code)) return { id, error: bridge.error };
+      if (live) bridge.liveTransitions = true;
       const leds = new LEDArray(n);
       const state = { on: false, swing: 0, angle: 0, twist: 0, battery: 1, lockup: 'none' };
       const frame = (dt) =>
@@ -39,7 +31,7 @@ async function runPreview(styles) {
       for (let t = 0; t < end; t += stepMs) {
         for (; next < events.length && events[next].at <= t; next++) {
           const e = events[next];
-          if ('on' in e) state.on = e.on;
+          if ('on' in e) [state.on, bridge.onOffSoundMs] = [e.on, e.soundMs];
           if ('swing' in e) state.swing = e.swing;
           if ('angle' in e) state.angle = e.angle;
           if ('twist' in e) state.twist = e.twist;
@@ -96,6 +88,7 @@ if (!isMainThread) {
     w.once('message', ok); w.once('error', fail);
   })))).flat();
 
+  const order = Object.values(timelines).flatMap((t) => t.windows.map(([w]) => w));
   const rows = [];
   for (const { id, error, windows: mine } of preview) {
     const { name } = styles[id];
@@ -121,7 +114,9 @@ if (!isMainThread) {
   rows.sort((x, y) => y.diff - x.diff);
   writeFileSync(join(dir, 'report.json'), JSON.stringify(rows, null, 1));
   const LIMIT = Number(process.env.LIMIT ?? 12);
-  for (const [w] of windows) {
+  const names = [...new Set(rows.map((r) => r.window))].filter((w) => w !== '-');
+  names.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  for (const w of names) {
     const mine = rows.filter((r) => r.window === w && r.diff < 900);
     console.log(`${w.padEnd(15)} average ${(mine.reduce((s, r) => s + r.diff, 0) / mine.length).toFixed(1).padStart(5)}  over limit ${mine.filter((r) => r.diff > LIMIT).length}`);
   }

@@ -6,6 +6,7 @@
 // Needs built packages (pnpm build). Imports dist/
 // by path because workspace packages aren't linked for plain Node.
 import { COMPOSITION_CASES } from '../composition-cases.mjs';
+import { ignitionCases } from '../ignition-cases.mjs';
 import { STYLE_SLIDER_CASES } from '../style-slider-cases.mjs';
 import { routeCases } from '../route-cases.mjs';
 import { TUNING_CASES } from '../tuning-cases.mjs';
@@ -144,6 +145,8 @@ const live = styles.map((style) =>
 const routes = Object.entries(routeCases(codegen, presetsPkg.MODULATION_RECIPES))
   .map(([name, extra]) => entry(`route ${name}`, { ...BASE, ...extra }));
 
+const turning = Object.entries(ignitionCases(codegen)).map(([name, extra]) => entry(`turning ${name}`, { ...BASE, ...extra }));
+
 // The template tree's Argify and Expand buttons. Argify runs on what the app
 // exports for each style.
 const [{ argifyTemplate, expandTemplate }, { styleToString }, { parseTemplateString }] = await Promise.all(
@@ -181,8 +184,11 @@ for (const shorthand of [
 const files = {
   matrix: stockConfig(matrix),
   routes: stockConfig(routes),
+  ignitions: stockConfig(turning),
   'edit-mode': stockConfig(live),
   'edit-mode-routes': stockConfig(routes.map(argify)),
+  'edit-mode-ignitions': stockConfig(Object.entries(ignitionCases(codegen))
+    .map(([name, extra]) => entry(`edit ${name}`, { ...BASE, ...extra }, { editMode: true }))),
 };
 
 // Gallery presets, deduplicated by generated code, split so each fits one build.
