@@ -20,8 +20,8 @@
     "g": 130,
     "r": 60
   },
-  "ignition": "pulse-wave",
-  "ignitionMs": 600,
+  "ignition": "overpressure",
+  "ignitionMs": 1100,
   "ledCount": 144,
   "lockupColor": {
     "b": 80,
@@ -211,8 +211,8 @@
       "name": "Remnant"
     }
   ],
-  "retraction": "fadeout",
-  "retractionMs": 900,
+  "retraction": "tube-tv",
+  "retractionMs": 1400,
   "shimmer": 0,
   "style": "gradient"
 }

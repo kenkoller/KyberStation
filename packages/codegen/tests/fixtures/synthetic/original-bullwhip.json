@@ -1,0 +1,49 @@
+{
+  "baseColor": {
+    "b": 60,
+    "g": 0,
+    "r": 130
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 90,
+    "g": 200,
+    "r": 255
+  },
+  "effectLookSettings": {
+    "swing": {
+      "length": 900,
+      "speed": 320
+    }
+  },
+  "effectLooks": {
+    "swing": "whip"
+  },
+  "gradientEnd": {
+    "b": 0,
+    "g": 30,
+    "r": 230
+  },
+  "ignition": "whip-crack",
+  "ignitionMs": 600,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 60,
+    "g": 170,
+    "r": 255
+  },
+  "name": "Bullwhip",
+  "retraction": "tape-measure",
+  "retractionMs": 700,
+  "shimmer": 0,
+  "style": "gradient",
+  "swingLookColor": {
+    "b": 30,
+    "g": 170,
+    "r": 255
+  }
+}

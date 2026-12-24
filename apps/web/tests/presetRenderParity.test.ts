@@ -92,6 +92,17 @@ const LIT_FRACTION: Readonly<Record<string, number>> = {
  */
 const CANDLE_DRIFT_PER_LED = 6;
 const CANDLE_FLARE = 1.25;
+/** Transitions with a light of their own, which can outshine the blade halfway. */
+const TRANSITION_GLOW: Readonly<Record<string, number>> = {
+  collision: 1.1, // the two halves meet in a flash
+  smoulder: 1.35, // the blade burns down to embers
+  sever: 1.15, // the cut ends glow
+};
+/**
+ * Collider's sparks meet every four seconds, and Statues changes color at
+ * random. Two of them drift apart, and one can flash while it turns off.
+ */
+const CHANGES_BY_ITSELF: ReadonlySet<string> = new Set(['original-collider', 'original-statues']);
 /** Share of pure-white LEDs that counts as a white-out. */
 const WHITE_OUT_FRACTION = 0.9;
 /** Brightness (vs. steady ON) above which a mid-transition frame looks "fully lit". */
@@ -397,7 +408,7 @@ describe(`preset render gate â€” ${ALL_PRESETS.length} presets through codegen â
       // Both must look fully lit: a pulsing style can be brighter with half
       // its LEDs on than it is, lit end to end, at the bottom of a pulse.
       const fullyLit = Math.min(m.midIgnitionRatio, m.midIgnitionLitRatio ?? 1);
-      return fullyLit >= MID_TRANSITION_MAX_RATIO
+      return fullyLit >= MID_TRANSITION_MAX_RATIO * (TRANSITION_GLOW[m.config.ignition] ?? 1)
         ? `mid-ignition brightness ${fmt(m.midIgnitionRatio)}Ã— ON (ignition '${m.config.ignition}')`
         : null;
     });
@@ -419,7 +430,7 @@ describe(`preset render gate â€” ${ALL_PRESETS.length} presets through codegen â
     const hueFollowsSound = (m: Measurement) =>
       (m.config.modulation as ModulationPayload | undefined)?.bindings.some((b) => b.source === 'sound' && b.target === 'colorHueShiftSpeed') ?? false;
     const bad = offenders((m) =>
-      !hueFollowsSound(m) && m.lockupResidue > (m.config.style === 'candle' ? (m.on?.count ?? 0) * CANDLE_DRIFT_PER_LED : 0) ? `lockup residue ${m.lockupResidue} after ${RELEASE_FRAMES * DT} ms` : null,
+      !hueFollowsSound(m) && !CHANGES_BY_ITSELF.has(m.preset.id) && m.lockupResidue > (m.config.style === 'candle' ? (m.on?.count ?? 0) * CANDLE_DRIFT_PER_LED : 0) ? `lockup residue ${m.lockupResidue} after ${RELEASE_FRAMES * DT} ms` : null,
     );
     expect(bad, bad.join('\n')).toEqual([]);
   });
@@ -428,8 +439,8 @@ describe(`preset render gate â€” ${ALL_PRESETS.length} presets through codegen â
     const bad = offenders((m) => {
       if (!m.reachedOff) return 'never reached OFF';
       if (m.offBrightness !== 0) return `OFF blade not dark (brightness ${m.offBrightness})`;
-      if (SPARSE_PARTICLE_PRESETS.has(m.preset.id)) return null;
-      const flare = m.config.style === 'candle' ? CANDLE_FLARE : 1;
+      if (SPARSE_PARTICLE_PRESETS.has(m.preset.id) || CHANGES_BY_ITSELF.has(m.preset.id)) return null;
+      const flare = Math.max(m.config.style === 'candle' ? CANDLE_FLARE : 1, TRANSITION_GLOW[m.config.retraction] ?? 1);
       if (m.midRetractionRatio === null || m.midRetractionRatio >= MID_TRANSITION_MAX_RATIO * flare) {
         return `mid-retraction brightness ${fmt(m.midRetractionRatio)}Ã— ON (retraction '${m.config.retraction}')`;
       }

@@ -1,7 +1,7 @@
 {
   "baseColor": {
-    "b": 40,
-    "g": 190,
+    "b": 30,
+    "g": 170,
     "r": 0
   },
   "blastColor": {
@@ -16,11 +16,28 @@
   },
   "gradientEnd": {
     "b": 0,
-    "g": 255,
-    "r": 30
+    "g": 230,
+    "r": 20
   },
   "ignition": "standard",
   "ignitionMs": 300,
+  "layers": [
+    {
+      "color": {
+        "b": 60,
+        "g": 255,
+        "r": 190
+      },
+      "from": 0,
+      "id": "go",
+      "kind": "color",
+      "moves": "up",
+      "softness": 0,
+      "speed": 45,
+      "strength": 100,
+      "to": 30
+    }
+  ],
   "ledCount": 144,
   "lockupColor": {
     "b": 80,
@@ -31,7 +48,7 @@
   "name": "Statues",
   "phase": 0,
   "phaseSwitch": {
-    "amount": 2,
+    "amount": 8,
     "by": "random",
     "fadeMs": 120
   },
@@ -40,8 +57,8 @@
       "id": "move",
       "look": {
         "baseColor": {
-          "b": 40,
-          "g": 190,
+          "b": 30,
+          "g": 170,
           "r": 0
         },
         "blastColor": {
@@ -56,9 +73,26 @@
         },
         "gradientEnd": {
           "b": 0,
-          "g": 255,
-          "r": 30
+          "g": 230,
+          "r": 20
         },
+        "layers": [
+          {
+            "color": {
+              "b": 60,
+              "g": 255,
+              "r": 190
+            },
+            "from": 0,
+            "id": "go",
+            "kind": "color",
+            "moves": "up",
+            "softness": 0,
+            "speed": 45,
+            "strength": 100,
+            "to": 30
+          }
+        ],
         "lockupColor": {
           "b": 80,
           "g": 200,
@@ -76,7 +110,7 @@
         "baseColor": {
           "b": 0,
           "g": 0,
-          "r": 200
+          "r": 190
         },
         "blastColor": {
           "b": 255,
@@ -91,8 +125,25 @@
         "gradientEnd": {
           "b": 0,
           "g": 0,
-          "r": 200
+          "r": 190
         },
+        "layers": [
+          {
+            "color": {
+              "b": 60,
+              "g": 120,
+              "r": 255
+            },
+            "from": 0,
+            "id": "searchlight",
+            "kind": "color",
+            "moves": "drift",
+            "softness": 0,
+            "speed": 30,
+            "strength": 100,
+            "to": 34
+          }
+        ],
         "lockupColor": {
           "b": 80,
           "g": 200,

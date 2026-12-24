@@ -1,0 +1,168 @@
+{
+  "baseColor": {
+    "b": 210,
+    "g": 40,
+    "r": 0
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 225,
+    "r": 180
+  },
+  "gradientEnd": {
+    "b": 210,
+    "g": 40,
+    "r": 0
+  },
+  "ignition": "light-printer",
+  "ignitionMs": 2100,
+  "layers": [
+    {
+      "color": {
+        "b": 255,
+        "g": 200,
+        "r": 120
+      },
+      "from": 11.9,
+      "id": "line-1",
+      "kind": "color",
+      "softness": 0.8,
+      "strength": 70,
+      "to": 13.1
+    },
+    {
+      "color": {
+        "b": 255,
+        "g": 200,
+        "r": 120
+      },
+      "from": 36.9,
+      "id": "line-2",
+      "kind": "color",
+      "softness": 0.8,
+      "strength": 70,
+      "to": 38.1
+    },
+    {
+      "color": {
+        "b": 255,
+        "g": 200,
+        "r": 120
+      },
+      "from": 61.9,
+      "id": "line-3",
+      "kind": "color",
+      "softness": 0.8,
+      "strength": 70,
+      "to": 63.1
+    },
+    {
+      "color": {
+        "b": 255,
+        "g": 200,
+        "r": 120
+      },
+      "from": 86.9,
+      "id": "line-4",
+      "kind": "color",
+      "softness": 0.8,
+      "strength": 70,
+      "to": 88.1
+    },
+    {
+      "color": {
+        "b": 255,
+        "g": 245,
+        "r": 225
+      },
+      "from": 23.8,
+      "id": "mark-1",
+      "kind": "color",
+      "softness": 0.8,
+      "strength": 100,
+      "to": 26.2
+    },
+    {
+      "color": {
+        "b": 255,
+        "g": 245,
+        "r": 225
+      },
+      "from": 48.8,
+      "id": "mark-2",
+      "kind": "color",
+      "softness": 0.8,
+      "strength": 100,
+      "to": 51.2
+    },
+    {
+      "color": {
+        "b": 255,
+        "g": 245,
+        "r": 225
+      },
+      "from": 73.8,
+      "id": "mark-3",
+      "kind": "color",
+      "softness": 0.8,
+      "strength": 100,
+      "to": 76.2
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 255,
+    "g": 235,
+    "r": 200
+  },
+  "name": "Blueprint",
+  "reactions": [
+    {
+      "at": 50,
+      "color": {
+        "b": 130,
+        "g": 24,
+        "r": 0
+      },
+      "do": "fill",
+      "fadeMs": 2400,
+      "holdMs": 500,
+      "id": "wiped",
+      "place": "all",
+      "size": 40,
+      "strength": 100,
+      "when": "clash"
+    }
+  ],
+  "retraction": "built",
+  "retractionMs": 900,
+  "retractionSteps": [
+    {
+      "color": {
+        "b": 255,
+        "g": 255,
+        "r": 255
+      },
+      "from": "tip",
+      "id": "rub",
+      "kind": "wave",
+      "length": 60,
+      "start": 0
+    },
+    {
+      "from": "tip",
+      "id": "out",
+      "kind": "wipe",
+      "length": 80,
+      "pace": "slower",
+      "start": 20
+    }
+  ],
+  "shimmer": 0,
+  "style": "gradient"
+}

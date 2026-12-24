@@ -14,6 +14,14 @@
     "g": 255,
     "r": 220
   },
+  "effectLookSettings": {
+    "stab": {
+      "length": 1400
+    }
+  },
+  "effectLooks": {
+    "stab": "lance"
+  },
   "gradientEnd": {
     "b": 0,
     "g": 255,
@@ -32,9 +40,9 @@
     {
       "at": 50,
       "color": {
-        "b": 10,
-        "g": 24,
-        "r": 8
+        "b": 30,
+        "g": 40,
+        "r": 0
       },
       "do": "fill",
       "fadeMs": 5000,
@@ -46,22 +54,6 @@
       "when": "stab"
     },
     {
-      "at": 0,
-      "color": {
-        "b": 120,
-        "g": 255,
-        "r": 230
-      },
-      "do": "wave",
-      "fadeMs": 500,
-      "holdMs": 260,
-      "id": "squirt",
-      "place": "spot",
-      "size": 60,
-      "strength": 100,
-      "when": "stab"
-    },
-    {
       "at": 100,
       "color": {
         "b": 60,
@@ -69,8 +61,8 @@
         "r": 200
       },
       "do": "sparks",
-      "fadeMs": 900,
-      "holdMs": 500,
+      "fadeMs": 1100,
+      "holdMs": 700,
       "id": "drip",
       "place": "spot",
       "size": 45,

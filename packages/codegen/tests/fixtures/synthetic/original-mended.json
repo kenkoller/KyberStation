@@ -114,16 +114,16 @@
           {
             "at": 62,
             "color": {
-              "b": 170,
-              "g": 235,
+              "b": 30,
+              "g": 170,
               "r": 255
             },
-            "do": "color",
-            "fadeMs": 1300,
-            "holdMs": 150,
-            "id": "molten",
+            "do": "crack",
+            "fadeMs": 1700,
+            "holdMs": 0,
+            "id": "crack",
             "place": "spot",
-            "size": 22,
+            "size": 45,
             "strength": 100,
             "when": "clash"
           }
@@ -193,16 +193,16 @@
           {
             "at": 27,
             "color": {
-              "b": 170,
-              "g": 235,
+              "b": 30,
+              "g": 170,
               "r": 255
             },
-            "do": "color",
-            "fadeMs": 1300,
-            "holdMs": 150,
-            "id": "molten",
+            "do": "crack",
+            "fadeMs": 1700,
+            "holdMs": 0,
+            "id": "crack",
             "place": "spot",
-            "size": 22,
+            "size": 45,
             "strength": 100,
             "when": "clash"
           }
@@ -285,16 +285,16 @@
           {
             "at": 81,
             "color": {
-              "b": 170,
-              "g": 235,
+              "b": 30,
+              "g": 170,
               "r": 255
             },
-            "do": "color",
-            "fadeMs": 1300,
-            "holdMs": 150,
-            "id": "molten",
+            "do": "crack",
+            "fadeMs": 1700,
+            "holdMs": 0,
+            "id": "crack",
             "place": "spot",
-            "size": 22,
+            "size": 45,
             "strength": 100,
             "when": "clash"
           }
@@ -390,16 +390,16 @@
           {
             "at": 44,
             "color": {
-              "b": 170,
-              "g": 235,
+              "b": 30,
+              "g": 170,
               "r": 255
             },
-            "do": "color",
-            "fadeMs": 1300,
-            "holdMs": 150,
-            "id": "molten",
+            "do": "crack",
+            "fadeMs": 1700,
+            "holdMs": 0,
+            "id": "crack",
             "place": "spot",
-            "size": 22,
+            "size": 45,
             "strength": 100,
             "when": "clash"
           }

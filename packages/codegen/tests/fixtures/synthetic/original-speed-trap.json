@@ -1,8 +1,8 @@
 {
   "baseColor": {
-    "b": 20,
-    "g": 8,
-    "r": 5
+    "b": 56,
+    "g": 6,
+    "r": 6
   },
   "blastColor": {
     "b": 255,
@@ -15,9 +15,9 @@
     "r": 255
   },
   "gradientEnd": {
-    "b": 20,
-    "g": 8,
-    "r": 5
+    "b": 56,
+    "g": 6,
+    "r": 6
   },
   "ignition": "stutter",
   "ignitionMs": 500,
@@ -32,7 +32,7 @@
       "id": "lamp-1",
       "kind": "color",
       "softness": 2,
-      "strength": 16,
+      "strength": 30,
       "to": 16
     },
     {
@@ -45,7 +45,7 @@
       "id": "lamp-2",
       "kind": "color",
       "softness": 2,
-      "strength": 16,
+      "strength": 30,
       "to": 36
     },
     {
@@ -58,7 +58,7 @@
       "id": "lamp-3",
       "kind": "color",
       "softness": 2,
-      "strength": 16,
+      "strength": 30,
       "to": 56
     },
     {
@@ -71,7 +71,7 @@
       "id": "lamp-4",
       "kind": "color",
       "softness": 2,
-      "strength": 16,
+      "strength": 30,
       "to": 76
     },
     {
@@ -84,7 +84,7 @@
       "id": "lamp-5",
       "kind": "color",
       "softness": 2,
-      "strength": 16,
+      "strength": 30,
       "to": 96
     }
   ],

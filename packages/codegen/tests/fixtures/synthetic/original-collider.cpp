@@ -1,8 +1,8 @@
 StylePtr<
   Layers<
     Gradient<
-      Rgb<14,4,26>,
-      Rgb<14,4,26>
+      Rgb<30,4,80>,
+      Rgb<30,4,80>
     >,
     AlphaL<
       Rgb<0,210,255>,
@@ -27,7 +27,7 @@ StylePtr<
       >
     >,
     AlphaL<
-      Rgb<14,4,26>,
+      Rgb<30,4,80>,
       HoldPeakF<
         ThresholdPulseF<
           Saw<
@@ -160,7 +160,51 @@ StylePtr<
       SaberBase::LOCKUP_MELT
     >,
     InOutTrL<
-      TrCenterWipe<300>,
+      TrConcat<
+        TrJoin<
+          TrCenterWipeInX<Int<350>>,
+          TrWaveX<
+            White,
+            BendTimePowX<
+              Int<350>,
+              Int<294912>
+            >,
+            Int<280>,
+            Int<700>,
+            Int<0>
+          >,
+          TrWaveX<
+            White,
+            BendTimePowX<
+              Int<350>,
+              Int<294912>
+            >,
+            Int<280>,
+            Int<700>,
+            Int<32768>
+          >
+        >,
+        AlphaL<
+          Black,
+          Int<0>
+        >,
+        TrJoin<
+          TrWaveX<
+            White,
+            Int<140>,
+            Int<40>,
+            Int<1000000>,
+            Int<16384>
+          >,
+          TrWaveX<
+            White,
+            Int<350>,
+            Int<90>,
+            Int<525>,
+            Int<16384>
+          >
+        >
+      >,
       TrCenterWipeIn<240>
     >
   >

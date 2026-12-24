@@ -164,8 +164,23 @@ StylePtr<
       SaberBase::LOCKUP_MELT
     >,
     InOutTrL<
-      TrWipe<800>,
-      TrFade<700>
+      TrConcat<
+        TrDelayX<Int<420>>,
+        TrWipeInX<BendTimePowInvX<Int<1080>,Int<72090>>>
+      >,
+      TrConcat<
+        TrFadeX<Int<336>>,
+        BrownNoiseFlicker<
+          Black,
+          Rgb<255,72,0>,
+          60
+        >,
+        TrWipeInX<BendTimePowX<Int<864>,Int<55706>>>
+      >
+    >,
+    TransitionEffectL<
+      TrConcat<TrWaveX<Rgb<255,190,90>,ReverseTimeX<Int<450>>,Int<110>,Int<1000000>,Int<32768>>>,
+      EFFECT_IGNITION
     >
   >
 >()
