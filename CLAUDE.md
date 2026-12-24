@@ -332,15 +332,17 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 
 ---
 
-## Current State (2026-12-22 — deep-dive sprint)
+## Current State (2026-12-23 — release 0.24 being prepared)
 
 **Release work: [`docs/RELEASE_PLAN.md`](docs/RELEASE_PLAN.md) (approved; its Status line says what is done).** Then [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md) (plan and decisions waiting on Ken) and [`docs/archive/SESSION_LEARNINGS_2026-12-22.md`](docs/archive/SESSION_LEARNINGS_2026-12-22.md). Treat this section as a snapshot and re-verify against the code before relying on it.
 
-**Releases** (detail in CHANGELOG.md). Latest tag is **v0.23.1** (2026-05-17). `main` carries two untagged sprints, September and December 2026 — see CHANGELOG `[Unreleased]`.
+**Releases** (detail in CHANGELOG.md). Latest tag is **v0.23.1** (2026-05-17). `main` carries two untagged sprints, September and December 2026. Everything after them (Layers, Reactions, Routing, Phases, ignition builder, looks, Live code, costs) is on `feat/release-0.24`, not live — see CHANGELOG `[Unreleased]`. None of it has been tried on a saber yet.
 
 **How the pieces fit now:**
 - **ProffieOS source is the reference, not our interpreter.** Codegen and template-eval once shared the same misreadings, so previews and tests agreed while the saber didn't. Check a template against ProffieOS, then run `scripts/compile-check/run.sh` (real ARM toolchain, ProffieOS 7.12; also a CI job). With a local clone: `PROFFIEOS_SRC=<repo> WORK_DIR=<dir> JOBS=2`.
 - **Two editors, one design:** `editorLevelStore` picks Simple (`components/simple/`, the default for new visitors) or Advanced (`WorkbenchLayout` / `CompactShell`). `AppShell` mounts one of them, so one engine runs. Simple may only offer what reaches the exported code; `tests/simpleEditor.test.tsx` checks its looks, ignitions, speeds and swing reactions.
+- **Words on screen:** plain ones, no em dashes, no names from our code. `apps/web/tests/uiCopy.test.ts` checks. Lists use `components/shared/OptionList.tsx` (one Tab stop, arrow keys). Guide pictures come from `scripts/guide-pictures.mjs`.
+- **Board and chassis** can contradict each other (a V2 saber with a V3 chassis); `lib/boardMatch.ts` decides, and config.h is held back until it is settled.
 - **Readability floor:** no text under 12 px (`text-ui-xs` is the smallest size), 4.5:1 contrast (`lib/readableOn.ts` lifts every theme's grays), clickable things at least 24 px. Labels use Inter; `font-mono` is for numbers and code. Status bars report only what needs attention.
 - **Render mode** is decided in `apps/web/lib/engineRenderMode.ts`. Hardware Preview (template-eval running the generated code) is on by default. The older ignitions and retractions are drawn from the engine's masks at an even pace; the newer, built and paced ones run as code (`runsAsCode`). Desktop runs one `BladeEngine` (`WorkbenchLayout`); `CompactShell` owns it on tablet and mobile.
 - **Blade drawing:** `apps/web/lib/blade/light.ts` is the only light model (looks `eye` and `camera`), used by BladeCanvas, MiniSaber, share cards and GIFs; `blade3d/BladeMaterial.ts` repeats its steps in a shader. It may change how light glows, never which LEDs are lit or their color.
@@ -367,11 +369,11 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 
 **Hardware delivery status:**
 - **Cause of every failed custom flash:** we wrote `ProffieOS.ino.iap`, which has no boot block, to `0x08000000`. Use the `.dfu` via `scripts/hardware-test/prepare-image.sh` / `safe-flash.sh`. **Confirmed on both bench boards 2026-12-23.** Older notes about a vendor lock, BFB2, or bank-by-bank flashing are wrong.
-- **V3.9-BT** ("gray board", 89sabers, bench saber): custom firmware works (2026-12-23, 11 presets in the hilt). Its card also holds a 20-preset runtime deck for the factory firmware. The factory firmware accepts all eight runtime verbs (2026-05-17); nobody has compared each with its preview. Recovery: `scripts/hardware-test/restore-factory.sh`.
+- **V3.9-BT** ("gray board", 89sabers, bench saber): custom firmware works (2026-12-23; it runs the approved 30-design deck). The feature test deck for the new functions is ready in `backups/gray-features-2026-12-23` of the main checkout. Its card also holds a 20-preset runtime deck for the factory firmware. The factory firmware accepts all eight runtime verbs (2026-05-17); nobody has compared each with its preview. Recovery: `scripts/hardware-test/restore-factory.sh`.
 - **V3.9 non-BT** ("blackboard"): works. Runs KyberStation firmware as of 2026-12-23 (11 presets, all seven motion styles, tried with a blade). Its audio dropouts came from its SD card (3 of 24 light-ups; 0 of 24 with the gray board's card, same firmware). `proffie-serial.sh RebootDFU` enters DFU without buttons.
 - **Stock Hubbe boards:** untested. The first `config.h` confirmed on a saber was the blackboard's.
 
-**Tests:** 10,353 on 2026-12-23, all green (web 4,143 · codegen 3,968 · engine 1,347 · template-eval 280 · boards 278 · presets 135 · hardware-profiles 127 · sound 75). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 496 presets, 57 blade styles, 22 effects, 30 themes.
+**Tests:** 11,576 on 2026-12-23, all green (web 4,440 · codegen 4,559 · engine 1,425 · presets 375 · template-eval 285 · boards 278 · hardware-profiles 127 · sound 87). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 510 presets, 57 blade styles, 30 themes. The engine has 22 effects; the app offers the 9 a saber can play.
 
 **Open, in priority order** (full list: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): compare each runtime verb with its preview; web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
 
