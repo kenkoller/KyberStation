@@ -27,7 +27,8 @@ sliders. Also not covered: the "phone as a hilt" mode, which is newer than this 
 | Queue, and the preset list of a saber | "Used for code generation and SD card export" | n/a | card yes, `config.h` page no | `CodeOutput.tsx:255`, `lib/saberPaths.ts:286` | The page now shows the whole `config.h` for the list, with a switch for only the open design. |
 | Copy Presets to another saber | Copies presets | n/a | no: it read a list nothing fills | `SaberProfileManager.tsx:1081`, `stores/saberProfileStore.ts` | Copies between the lists the exports use. |
 | Number of presets in the saber menu, "Mapped" fonts | Counts | always 0 | n/a | `SaberProfileSwitcher.tsx:4`, `SaberProfileManager.tsx:503` | Count the real list. |
-| Blade length and LED count | "Match your saber" | yes | no: `config.h` always had the maker's number | `lib/chassisConfig.ts:87`, `HardwarePanel.tsx:353` | Saved with the saber and written to `config.h`. The page shows the number that is exported and can go back to the maker's. |
+| Blade length and LED count | "Match your saber" | in part, see the next row | no: `config.h` always had the maker's number | `lib/chassisConfig.ts:87`, `HardwarePanel.tsx:353` | Saved with the saber and written to `config.h`. The page shows the number that is exported and can go back to the maker's. |
+| The same two controls, in the preview | A longer or shorter blade | the number of LEDs never changed; a new design said 144 and drew 132 | see above | `stores/bladeStore.ts` (`withLedCount`), `hooks/useBladeEngine.ts` | The preview has the design's number. Shapes with several blades keep their layout. The engine now also follows a new shape with as many LEDs as the old one (Crossguard and Accent both have 144). |
 | Volume | Loudness of the saber | n/a | no | `output/SaberVolume.tsx:37`, `lib/chassisConfig.ts:74` | Saved with the saber, written as `VOLUME`. |
 | Swing settings of a saber profile | Sensitivity and so on | no | no | `audio/SwingTuning.tsx`, `lib/fontFolderFiles.ts` | Replaced by "Swing and hum" on the Audio page, which writes `smoothsw.ini` and `config.ini`. |
 | Screen pictures (OLED editor) | Pictures for a screen in the hilt | drawing only | no: inverted, wrong names, lost when leaving, not exported | `OLEDEditor.tsx:399`, `lib/screenImages.ts:9`, ProffieOS `display/ssd1306.h:728-752` | Rewritten and real, for 128 by 32 screens. `ENABLE_SSD1306` goes into `config.h`. |
@@ -62,7 +63,7 @@ sliders. Also not covered: the "phone as a hilt" mode, which is newer than this 
 | Motion simulation, auto swing, auto duel | It stands in for your hands. | `MotionSimPanel.tsx:145` |
 | Effect comparison | Drawn with the engine's own effects, not the saber's code. | `EffectComparisonPanel.tsx:356` |
 | Shape (staff, crossguard and so on) | The blades in `config.h` come from the chassis profile. | `HardwarePanel.tsx:211` |
-| Strips, brightness, battery | Glow and power estimate. Brightness had a wrong ProffieOS name next to it; removed. | `HardwarePanel.tsx:424`, `:558` |
+| Strips, brightness, battery | Glow and power estimate. Brightness had a wrong ProffieOS name next to it; removed. | `HardwarePanel.tsx:432`, `:566` |
 | The moving screen above the picture editor (`OLEDPreview`) | An invented screen with meters and a moving blade. ProffieOS shows a name and pictures. | `OLEDPreview.tsx:525` |
 | Color variants in the bar above the blade | Plays the saber's color change button. The choice is not saved. | `VariantCycler.tsx` |
 
