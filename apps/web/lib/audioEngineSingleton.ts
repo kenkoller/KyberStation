@@ -21,17 +21,21 @@ import {
   soundsFor,
   type FontManifest,
   type FontSound,
+  placesFor,
   type SoundPart,
 } from '@kyberstation/sound';
 
-import { settingsOf, useFontExtrasStore } from '@/stores/fontExtrasStore';
+import { fontExtrasOf, settingsOf, useFontExtrasStore } from '@/stores/fontExtrasStore';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import { useAudioMixerStore } from '@/stores/audioMixerStore';
 import { useAudioMuteStore } from '@/stores/audioMuteStore';
 import { useAudioPlaybackStore } from '@/stores/audioPlaybackStore';
 import { useAudioAnalyserStore } from '@/stores/audioAnalyserStore';
 import { useUIStore } from '@/stores/uiStore';
-import { saveFontToDB, loadFontFromDB, getLastUsedFontName } from '@/lib/fontDB';
+import {
+  saveFontToDB, loadFontFromDB, getLastUsedFontName, savePickedSound, loadPickedSound, deletePickedSound,
+} from '@/lib/fontDB';
+import { forTheBoard, withPicks } from '@/lib/soundPicks';
 import {
   DEFAULT_ANALYSER_FFT_SIZE,
   DEFAULT_ANALYSER_SMOOTHING,
@@ -399,6 +403,62 @@ export function updateSwing(speed: number): void {
   useAudioPlaybackStore.getState().setSwingSpeed(speed);
 }
 
+/** The font with the sounds the user picked for it. */
+async function asPicked(font: string, own: readonly FontSound[]): Promise<readonly FontSound[]> {
+  const picks = Object.entries(fontExtrasOf(font)?.sounds ?? {}) as Array<[SoundPart, { places: string[] }]>;
+  if (picks.length === 0) return own;
+  const picked = [];
+  for (const [part, { places }] of picks) {
+    const data = await loadPickedSound(font, part).catch(() => null);
+    const buffer = data && (await engineNodes!.ctx.decodeAudioData(data.slice(0)).catch(() => null));
+    if (buffer) picked.push({ places, buffer });
+    // The browser has cleared the file, so the font's own sound is what the saber gets.
+    else useFontExtrasStore.getState().setSound(font, part, null);
+  }
+  return withPicks(own, picked);
+}
+
+async function playAsPicked(font: string): Promise<void> {
+  const { fontName, manifest, ownSounds, warnings, setFont } = useAudioFontStore.getState();
+  if (fontName !== font || !manifest) return;
+  const sounds = await asPicked(font, ownSounds);
+  if (useAudioFontStore.getState().fontName === font) setFont(font, manifest, sounds, warnings, ownSounds);
+}
+
+/** The file of one of the font's own sounds, as it was opened. */
+async function fileOfOwn(font: string, { file }: FontSound): Promise<ArrayBuffer | undefined> {
+  const stored = await loadFontFromDB(font);
+  const alike = stored?.manifest.files.filter((f) => f.category === file.category) ?? [];
+  return stored?.audioData.get(file.category)?.[alike.findIndex((f) => f.path === file.path)];
+}
+
+/** Plays another sound for `part`: one of the font's own, or a file. False when it can't be read. */
+export async function pickSound(part: SoundPart, sound: FontSound | File): Promise<boolean> {
+  const { fontName: font, ownSounds } = useAudioFontStore.getState();
+  if (!font || !ensureAudioEngineInit()) return false;
+  try {
+    const raw = sound instanceof File ? await sound.arrayBuffer() : await fileOfOwn(font, sound);
+    if (!raw) return false;
+    await savePickedSound(font, part, await forTheBoard(raw));
+    const name = sound instanceof File ? sound.name : sound.file.name;
+    const places = placesFor(ownSounds.map((s) => s.file), part);
+    useFontExtrasStore.getState().setSound(font, part, { label: name.replace(/\.[a-z0-9]+$/i, ''), places });
+    await playAsPicked(font);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Back to the font's own sound. */
+export async function unpickSound(part: SoundPart): Promise<void> {
+  const font = useAudioFontStore.getState().fontName;
+  if (!font) return;
+  useFontExtrasStore.getState().setSound(font, part, null);
+  await playAsPicked(font);
+  await deletePickedSound(font, part).catch(() => undefined);
+}
+
 /** Opens a font from its files, and keeps it in this browser for the next visit. */
 export async function loadFont(files: FileList | File[]): Promise<FontManifest | null> {
   if (!ensureAudioEngineInit()) return null;
@@ -416,7 +476,7 @@ export async function loadFont(files: FileList | File[]): Promise<FontManifest |
     const { sounds, warnings } = await decodeFont(files, manifest, engineNodes!.ctx, (loaded, total) =>
       setLoadProgress(loaded / total),
     );
-    setFont(name, manifest, sounds, [...manifest.warnings, ...warnings]);
+    setFont(name, manifest, await asPicked(name, sounds), [...manifest.warnings, ...warnings], sounds);
 
     const all = Array.from(files);
     const raw = new Map<string, ArrayBuffer[]>();
@@ -481,9 +541,10 @@ export function restoreLastFont(): Promise<void> {
         if (buffer) sounds.push({ file, buffer });
       }
       sounds.sort((a, b) => a.file.path.localeCompare(b.file.path, 'en', { numeric: true }));
+      const played = await asPicked(lastName, sounds);
       // Someone may have opened another font meanwhile.
       if (useAudioFontStore.getState().fontName) return;
-      useAudioFontStore.getState().setFont(lastName, stored.manifest, sounds, []);
+      useAudioFontStore.getState().setFont(lastName, stored.manifest, played, [], sounds);
     } catch {
       // Best-effort — IDB read failures shouldn't break the app.
     }

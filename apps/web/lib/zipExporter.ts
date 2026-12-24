@@ -112,6 +112,8 @@ export interface MultiExportOptions {
   fontExtras?: readonly FontExtras[];
   /** Reads a file from the card (direct write), so what it says is kept. */
   readFromCard?: (path: string) => Promise<Uint8Array | null>;
+  /** The files in a font's folder on the card, as paths inside it. */
+  listOnCard?: (folder: string) => Promise<string[]>;
   runtimeInstallTime?: string;
   runtimeNumBlades?: 1 | 2 | 3 | 4;
   runtimeUseAdvancedVerb?: boolean;
@@ -782,6 +784,7 @@ export async function exportMultiPresetZip(options: MultiExportOptions): Promise
     foldersOnCard,
     fontExtras = [],
     readFromCard,
+    listOnCard,
     runtimeInstallTime,
     runtimeNumBlades,
     runtimeUseAdvancedVerb,
@@ -790,7 +793,7 @@ export async function exportMultiPresetZip(options: MultiExportOptions): Promise
 
   if (boardId === 'proffie' || boardId === 'proffie_runtime') {
     const usedFolders = presets.map((p, i) => primaryFontFolder(p.fontName, i));
-    for (const file of await fontFolderFiles(fontExtras, { foldersOnCard, usedFolders, readFromCard })) {
+    for (const file of await fontFolderFiles(fontExtras, { foldersOnCard, usedFolders, readFromCard, listOnCard })) {
       zip.file(file.path, file.content);
     }
   }

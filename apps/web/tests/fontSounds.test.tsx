@@ -9,17 +9,27 @@ import { FontChooser } from '@/components/shared/FontChooser';
 import { FontSounds, sortSounds } from '@/components/editor/audio/FontSounds';
 import { SOUND_EVENTS } from '@/components/editor/audio/audioCatalog';
 import { useSoundSwitch } from '@/hooks/useSoundSwitch';
+import { forTheBoard } from '@/lib/soundPicks';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import { useAudioMuteStore } from '@/stores/audioMuteStore';
+import { useFontExtrasStore } from '@/stores/fontExtrasStore';
 import { openFont, recordingContext, soundFont, wav, type Played } from './helpers/soundFont';
 
-const db = vi.hoisted(() => ({ saved: null as { manifest: unknown; audioData: unknown } | null }));
+const db = vi.hoisted(() => ({
+  saved: null as { manifest: unknown; audioData: unknown } | null,
+  picked: new Map<string, ArrayBuffer>(),
+}));
 vi.mock('@/lib/fontDB', async (original) => ({
   ...(await original<object>()),
   saveFontToDB: async (_name: string, manifest: unknown, audioData: unknown) => void (db.saved = { manifest, audioData }),
   loadFontFromDB: async () => db.saved,
   getLastUsedFontName: async () => (db.saved ? 'Test' : null),
+  savePickedSound: async (font: string, part: string, data: ArrayBuffer) => void db.picked.set(`${font}/${part}`, data),
+  loadPickedSound: async (font: string, part: string) => db.picked.get(`${font}/${part}`) ?? null,
+  deletePickedSound: async (font: string, part: string) => void db.picked.delete(`${font}/${part}`),
 }));
+
+vi.mock('@/lib/soundPicks', async (original) => ({ ...(await original<object>()), forTheBoard: vi.fn() }));
 
 const FULL = {
   'out1.wav': 1, 'in1.wav': 1, 'pstoff.wav': 1, 'hum.wav': 2, 'clsh1.wav': 1, 'blst1.wav': 1, 'force1.wav': 1, 'stab1.wav': 1,
@@ -221,5 +231,86 @@ describe('the list of sounds', () => {
     expect(files()).toEqual(['bgnlock.wav', 'lockup.wav']);
     fireEvent.click(screen.getByRole('button', { name: 'End Lockup' }));
     expect(files().at(-1)).toBe('endlock.wav');
+  });
+});
+
+describe('a sound of your choice for an effect', () => {
+  // The file says which one it is, and so does what is decoded from it.
+  const tone = (name: string) => {
+    const bytes = new TextEncoder().encode(name).buffer as ArrayBuffer;
+    return Object.defineProperties(new File(['x'], name.split('/').pop()!), {
+      webkitRelativePath: { value: name },
+      arrayBuffer: { value: async () => bytes },
+    });
+  };
+  const open = () => audio.loadFont(['Test/hum.wav', 'Test/clsh1.wav', 'Test/clsh2.wav', 'Test/blst1.wav'].map(tone));
+  const clash = () => within(screen.getByRole('region', { name: 'Clash' }));
+  const picks = () => useFontExtrasStore.getState().fonts.test?.sounds;
+
+  beforeEach(() => {
+    db.picked.clear();
+    useFontExtrasStore.setState({ fonts: {} });
+    const Recording = recordingContext(played);
+    class Decoding extends Recording {
+      decodeAudioData = async (data: ArrayBuffer) =>
+        ({ duration: 1, name: new TextDecoder().decode(data).split('/').pop() }) as unknown as AudioBuffer;
+    }
+    audio.__setAudioContextFactoryForTesting(Decoding);
+    vi.mocked(forTheBoard).mockImplementation(async (data) => data);
+  });
+
+  it('plays in place of all the font has, and the font’s own come back', async () => {
+    await open();
+    render(<FontSounds onSwings={() => {}} />);
+    fireEvent.click(clash().getByRole('button', { name: 'Use another sound for Clash' }));
+    fireEvent.change(clash().getByLabelText('Sound for Clash'), { target: { value: 'Test/blst1.wav' } });
+    expect(await clash().findByText(/Your choice/)).toBeTruthy();
+    expect(picks()).toEqual({ clash: { label: 'blst1', places: ['clsh1.wav', 'clsh2.wav'] } });
+    expect(clash().getByRole('button', { name: 'Play blst1' })).toBeTruthy();
+    for (let i = 0; i < 6; i++) audio.playEffect('clash');
+    expect(new Set(files())).toEqual(new Set(['blst1.wav']));
+
+    played.length = 0;
+    fireEvent.click(clash().getByRole('button', { name: 'Use the font\'s own sound for Clash' }));
+    await waitFor(() => expect(clash().queryByText(/Your choice/)).toBeNull());
+    await waitFor(() => expect(clash().getByRole('button', { name: 'Play clsh2.wav' })).toBeTruthy());
+    for (let i = 0; i < 20; i++) audio.playEffect('clash');
+    expect(new Set(files())).toEqual(new Set(['clsh1.wav', 'clsh2.wav']));
+    expect(db.picked.size).toBe(0);
+  });
+
+  it('can be a file, also for an effect the font has nothing for', async () => {
+    await open();
+    expect(await audio.pickSound('force', tone('Boom.mp3'))).toBe(true);
+    expect(picks()).toEqual({ force: { label: 'Boom', places: ['force01.wav'] } });
+    audio.playEffect('force');
+    expect(files()).toEqual(['Boom.mp3']);
+  });
+
+  it('is still there on the next visit, unless the browser has lost the file', async () => {
+    await open();
+    await audio.pickSound('clash', tone('Boom.wav'));
+    const visit = async () => {
+      audio.__resetAudioEngineForTesting();
+      useAudioFontStore.getState().clearFont();
+      played.length = 0;
+      await audio.restoreLastFont();
+      audio.playEffect('clash');
+      return files()[0];
+    };
+    expect(await visit()).toBe('Boom.wav');
+    db.picked.clear();
+    expect(await visit()).toMatch(/^clsh/);
+    expect(picks()).toEqual({});
+  });
+
+  it('says so when a file can’t be read, and keeps the font’s own', async () => {
+    await open();
+    vi.mocked(forTheBoard).mockRejectedValue(new Error('not a sound'));
+    render(<FontSounds onSwings={() => {}} />);
+    fireEvent.click(clash().getByRole('button', { name: 'Use another sound for Clash' }));
+    fireEvent.change(clash().getByLabelText('File for Clash'), { target: { files: [tone('notes.txt')] } });
+    expect((await clash().findByRole('alert')).textContent).toContain('can\'t be read');
+    expect(picks()).toBeUndefined();
   });
 });

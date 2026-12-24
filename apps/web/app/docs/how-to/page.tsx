@@ -19,6 +19,7 @@ const CONTENTS = [
   { id: 'match-sound', title: 'Make the ignition as long as its sound' },
   { id: 'routing', title: 'Let tilt or sound move a slider' },
   { id: 'swings', title: 'Change how the swings sound' },
+  { id: 'own-sounds', title: 'Use another sound for an effect' },
   { id: 'buttons', title: 'Choose what the buttons do' },
   { id: 'phone', title: 'Swing my phone like a saber' },
   { id: 'sabers', title: 'Keep my sabers apart' },
@@ -47,7 +48,7 @@ export default function HowToPage() {
           <div className="mt-4">
             <GuideNote>
               <p>
-                <strong>Your saber needs new firmware for this.</strong> Only the swing sounds work without it. Presets
+                <strong>Your saber needs new firmware for this.</strong> Only the sounds work without it. Presets
                 on the SD card can’t hold the rest. Phases, reactions, layers, routes, the looks of effects and your own ignitions are
                 new: we check them against ProffieOS on a computer, but nobody has tried them on a real saber yet.
               </p>
@@ -278,6 +279,27 @@ export default function HowToPage() {
         <p>
           Your presets have to use this font, so the files know where to go. The page tells you when none does.
         </p>
+      </GuideSection>
+
+      <GuideSection id="own-sounds" title="Use another sound for an effect">
+        <p>This one works with the software already on your Proffie saber too.</p>
+        <ol>
+          <li>
+            Open <strong>Audio</strong>, under Your saber. On the tab <strong>Sounds</strong>, open the folder of the sound font
+            that is on your saber.
+          </li>
+          <li>
+            Find the effect, such as <strong>Clash</strong>, and press <strong>Use another sound</strong>. Pick one of the
+            font’s other sounds, or a file on your computer.
+          </li>
+          <li>
+            Press <strong>Hear it</strong>.
+          </li>
+          <li>
+            Write it to the card: open <strong>Export</strong>, then <strong>SD card and files</strong>. The files it replaces
+            are first copied to a backup folder on the card.
+          </li>
+        </ol>
       </GuideSection>
 
       <GuideSection id="buttons" title="Choose what the buttons do">

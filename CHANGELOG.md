@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **26 more ways to light up and go out**, 13 each, such as Stone Drop, Red Hot, Last Embers and Burn Down. All of them take a pace.
 - **The gallery inside the Simple editor**, and a list of retractions beside the ignitions.
 - **Sliders for the ignition and retraction time** in Quick controls.
+- **Another sound for an effect:** pick one of the font's other sounds or a file, hear it, and write it to the card. The files it replaces are backed up.
 - **Help mode:** point at a control to read what it does.
 - **Themes and a search box** in the header of both editors. The search box used to be called "Command ⌘K".
 - Live code says when a form can miss its effect on a saber.
@@ -66,7 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **A guide to update mode (DFU)**: when you need it, a drawing of the two buttons, what can go wrong and the way back.
 - **Installing from the browser** makes a backup first, can switch a working saber to update mode, and refuses files without a boot block. This version has not been tried on a saber.
-- **Buttons on every gallery card** to try ignition, retraction, clash and the other effects.
+- **Buttons on every opened gallery blade** to try ignition, retraction, clash and the other effects.
 
 #### Changed
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseFileList } from '../src/FontParser';
 import { FontPlayer } from '../src/FontPlayer';
-import { placeSound, soundsFor, splitFonts, type SoundPart } from '../src/soundNames';
+import { insideFont, placesFor, placeSound, soundsFor, splitFonts, type SoundPart } from '../src/soundNames';
 
 const file = (path: string) => {
   const made = new File([], path.split('/').pop()!);
@@ -10,6 +10,42 @@ const file = (path: string) => {
 };
 const font = (...paths: string[]) => parseFileList(paths.map(file)).files.map((f) => ({ file: f }));
 const playing = (paths: string[], part: SoundPart) => soundsFor(font(...paths), part)?.sounds.map((s) => s.file.name);
+
+describe('where a picked sound goes', () => {
+  const places = (paths: string[], part: SoundPart) => placesFor(font(...paths).map((s) => s.file), part);
+
+  it('over every file the saber could play for it', () => {
+    expect(places(['V/hum.wav', 'V/clsh1.wav', 'V/clsh2.wav', 'V/blst1.wav'], 'clash')).toEqual(['clsh1.wav', 'clsh2.wav']);
+    expect(places(['V/clsh/001.wav', 'V/clsh/002.wav'], 'clash')).toEqual(['clsh/001.wav', 'clsh/002.wav']);
+    expect(places(['V/alt000/hum/hum1.wav', 'V/alt001/hum/hum1.wav'], 'hum')).toEqual(['alt000/hum/hum1.wav', 'alt001/hum/hum1.wav']);
+    expect(places(['V/poweroff1.wav', 'V/pwroff1.wav'], 'in')).toEqual(['poweroff1.wav', 'pwroff1.wav']);
+    expect(places(['clash1.wav'], 'clash')).toEqual(['clash1.wav']);
+  });
+
+  it('into a file of its own when there is none, or only a borrowed one', () => {
+    expect(places(['V/hum.wav'], 'blast')).toEqual(['blst01.wav']);
+    expect(places(['V/clsh1.wav'], 'stab')).toEqual(['stab01.wav']);
+    expect(places(['V/lockup.wav'], 'drag')).toEqual(['drag01.wav']);
+    expect(places(['V/clsh1.wav'], 'lockup')).toEqual(['lock01.wav']);
+  });
+
+  it.each<SoundPart>([
+    'preon', 'out', 'hum', 'in', 'pstoff', 'swing', 'slsh', 'clash', 'blast', 'stab', 'force', 'lockup', 'drag', 'melt', 'lb',
+  ])('and the saber then plays it for %s, and nothing else', (part) => {
+    for (const has of [['V/hum.wav'], ['V/clsh1.wav', 'V/clsh2.wav', 'V/lockup1.wav', 'V/lock1.wav']]) {
+      const own = font(...has);
+      const put = places(has, part).map((path) => `V/${path}`);
+      const after = font(...new Set([...has, ...put]));
+      expect(soundsFor(after, part)!.sounds.map((s) => s.file.path).sort()).toEqual([...put].sort());
+      expect(own.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('knows a path inside the font', () => {
+    expect(insideFont('Fonts/Vader/clsh/001.wav')).toBe('clsh/001.wav');
+    expect(insideFont('clsh1.wav')).toBe('clsh1.wav');
+  });
+});
 
 describe('the name ProffieOS reads a file under', () => {
   it.each([

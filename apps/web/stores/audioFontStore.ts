@@ -21,8 +21,11 @@ interface AudioFontState {
   /** The parsed manifest with file metadata */
   manifest: FontManifest | null;
 
-  /** Its sounds, by name */
+  /** Its sounds as the saber will have them, by name */
   sounds: readonly FontSound[];
+
+  /** Its sounds as the font came, without the ones the user picked */
+  ownSounds: readonly FontSound[];
 
   /** Loading state: 0 = idle, 0..1 = loading progress, 1 = done */
   loadProgress: number;
@@ -56,6 +59,7 @@ interface AudioFontState {
     manifest: FontManifest,
     sounds: readonly FontSound[],
     warnings: string[],
+    ownSounds?: readonly FontSound[],
   ) => void;
 
   /** Update loading progress (0..1) */
@@ -92,6 +96,7 @@ export const useAudioFontStore = create<AudioFontState>((set, get) => ({
   fontName: null,
   manifest: null,
   sounds: [],
+  ownSounds: [],
   loadProgress: 0,
   isLoading: false,
   warnings: [],
@@ -103,8 +108,8 @@ export const useAudioFontStore = create<AudioFontState>((set, get) => ({
   isScanning: false,
   scanProgress: { scanned: 0, currentName: '' },
 
-  setFont: (fontName, manifest, sounds, warnings) =>
-    set({ fontName, manifest, sounds, warnings, loadProgress: 1, isLoading: false }),
+  setFont: (fontName, manifest, sounds, warnings, ownSounds = sounds) =>
+    set({ fontName, manifest, sounds, ownSounds, warnings, loadProgress: 1, isLoading: false }),
 
   setLoadProgress: (progress) => set({ loadProgress: progress }),
 
@@ -115,6 +120,7 @@ export const useAudioFontStore = create<AudioFontState>((set, get) => ({
       fontName: null,
       manifest: null,
       sounds: [],
+      ownSounds: [],
       loadProgress: 0,
       isLoading: false,
       warnings: [],

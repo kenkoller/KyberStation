@@ -179,7 +179,7 @@ const HELP_TOPICS = {
   'hilt-pick': { text: 'Puts this hilt on the saber in the preview. It is a picture only, and nothing on your real saber changes.' },
 
   // Sound and export
-  'audio-sounds': { name: 'Sounds', text: 'The sound font you opened, with all its sounds grouped by what they are for. Press one to hear it.' },
+  'audio-sounds': { name: 'Sounds', text: 'The sound font you opened, with all its sounds grouped by what they are for. Press one to hear it, or give an effect another sound.' },
   'audio-swing': { name: 'Swing and hum', text: 'How loud the hum is and how the swings sound. These settings go to your saber.' },
   'audio-effects': { name: 'Effects (preview)', text: 'Changes the sound you hear here, such as an echo. It doesn’t go to your saber.' },
   'audio-sets': { name: 'Effect sets (preview)', text: 'Ready-made sets of sound effects for the sound you hear here. They don’t go to your saber.' },

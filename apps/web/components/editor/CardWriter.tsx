@@ -7,7 +7,7 @@ import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
 import { saberChoices, type ChassisConfigSource } from '@/lib/chassisConfig';
 import { BoardClashNote } from '@/components/shared/BoardClashNote';
-import { CONFIG_FILES } from '@/lib/fontFolderFiles';
+import { CONFIG_FILES, hasExtras } from '@/lib/fontFolderFiles';
 import { useFontExtrasStore } from '@/stores/fontExtrasStore';
 import { SaberVolume } from './output/SaberVolume';
 import { TapSensitivity } from './output/TapSensitivity';
@@ -28,6 +28,7 @@ import {
   listExistingPresets,
   backupFilesBeforeWrite,
   readFileBytesIfExists,
+  listFolderOnCard,
   verifyFileContents,
   type DetectedBoard,
   type ExistingPreset,
@@ -183,7 +184,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
   const fontsWithExtras = useFontExtrasStore((s) => s.fonts);
   /** Fonts whose settings or screen pictures were changed here. */
   const fontExtras = useMemo(
-    () => Object.values(fontsWithExtras).filter((f) => Object.keys(f.tuned).length > 0 || Object.keys(f.images ?? {}).length > 0),
+    () => Object.values(fontsWithExtras).filter(hasExtras),
     [fontsWithExtras],
   );
   const activeProfileId = useSaberProfileStore((s) => s.activeProfileId);
@@ -346,10 +347,10 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
               type: 'info',
               text:
                 outputMethod === 'card'
-                  ? `Your sound settings and screen pictures for ${names} go into those font folders if they are on the card. Everything else in the folders stays.`
-                  : `The ZIP has your sound settings and screen pictures for ${names}. Copy them into those font folders.`,
+                  ? `The sounds you picked, your sound settings and screen pictures for ${names} go into those font folders if they are on the card. Everything else in the folders stays.`
+                  : `The ZIP has the sounds you picked, your sound settings and screen pictures for ${names}. Copy them into those font folders.`,
             }
-          : { type: 'warning', text: `Your sound settings and screen pictures for ${names} are for ProffieOS. They are not in this export.` },
+          : { type: 'warning', text: `The sounds you picked, your sound settings and screen pictures for ${names} are for ProffieOS. They are not in this export.` },
       );
     }
 
@@ -652,6 +653,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         foldersOnCard,
         fontExtras,
         readFromCard: (path) => readFileBytesIfExists(dirHandle, path),
+        listOnCard: (folder) => listFolderOnCard(dirHandle, folder),
         runtimeInstallTime: runtimeInstallTimeToUse,
         runtimeNumBlades,
         runtimeUseAdvancedVerb:
@@ -757,10 +759,10 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         }
       }
 
-      // Sound settings and screen pictures in the font folders.
+      // Sounds, sound settings and screen pictures in the font folders.
       if (boardId === 'proffie' || boardId === 'proffie_runtime') {
         const inFonts = Object.values(zip.files).filter(
-          (entry) => !entry.dir && (CONFIG_FILES.some((f) => entry.name.endsWith(`/${f}`)) || entry.name.endsWith('.bmp')),
+          (entry) => !entry.dir && (CONFIG_FILES.some((f) => entry.name.endsWith(`/${f}`)) || /\.(bmp|wav)$/i.test(entry.name)),
         );
         for (const entry of inFonts) {
           const verified = await verifyFileContents(dirHandle, entry.name, await entry.async('uint8array'));

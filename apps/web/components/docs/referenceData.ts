@@ -564,7 +564,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
     id: 'sounds',
     title: 'Sounds',
     parts: [
-      { text: ['In Advanced, under Your saber, Audio. KyberStation never changes your sound files. Only the Swing and hum tab reaches your saber: settings that ProffieOS reads from the font’s folder. The tabs with (preview) in their name are to listen here.'] },
+      { text: ['In Advanced, under Your saber, Audio. Two things here can go to your saber, through its SD card: a sound you picked for an effect, and the settings under Swing and hum. The tabs with (preview) in their name are to listen here. The font on your computer stays as it is.'] },
       {
         id: 'font-library',
         title: 'Sound fonts',
@@ -572,6 +572,19 @@ export const REFERENCE: readonly ReferenceSection[] = [
           { name: 'One font', text: 'Drop its folder on the Sounds tab, or click there to choose it. This works in every browser on a computer.' },
           { name: 'Your whole collection', text: 'Press Choose my font folder on the Sounds tab. You then see every font, and which sounds are missing. This needs Chrome or Edge. In Brave, first turn on brave://flags/#file-system-access-api.' },
           { name: 'Privacy', text: 'The sounds stay on your computer.' },
+        ],
+      },
+      {
+        id: 'own-sounds',
+        title: 'Another sound for an effect',
+        text: [
+          'On the Sounds tab, press Use another sound under an effect. Pick a sound of the same font, or a file on your computer. You hear it at once, and so does the preview.',
+          'ProffieOS goes by file names. Write to Card therefore puts your sound over every file the font has for that effect, and keeps a copy of those files on the card first. A font that has none gets a new file. The font’s folder must already be on the card. No flashing is needed.',
+          'To go back, press Use the font’s own, and copy the old files on the card out of the kyberstation_backup folder.',
+        ],
+        items: [
+          { name: 'Which files', text: 'Anything your browser can play. A file your board can’t play as it is, such as an MP3, is turned into one it can.' },
+          { name: 'Smooth swings', text: 'They come in pairs that belong together, so you can’t replace them here.' },
         ],
       },
       {

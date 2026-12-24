@@ -40,5 +40,5 @@ export type { FontConfigFile, FontSetting, FontSettingId, FontSettings } from '.
 
 export { parseFileList, extractFontName, decodeFont, fileOf, scanDirectoryHandle, loadFontFromDirectoryHandle, readFontConfigFiles } from './FontParser.js';
 export type { LibraryFontEntry } from './FontParser.js';
-export { placeSound, soundsFor, splitFonts } from './soundNames.js';
+export { insideFont, placesFor, placeSound, soundsFor, splitFonts } from './soundNames.js';
 export type { FontSound, SoundPart } from './soundNames.js';

@@ -100,6 +100,32 @@ export function soundsFor<T extends { file: SoundFile }>(
   return null;
 }
 
+/** Where a file is inside the folder of its font. */
+export function insideFont(path: string): string {
+  const { font } = placeSound(path);
+  return font === '' ? path : path.slice(font.length + 1);
+}
+
+/** Only the first name is their own. With the others they borrow another effect's sounds. */
+const BORROWS: ReadonlySet<SoundPart> = new Set<SoundPart>([
+  'stab', 'endlock', 'bgndrag', 'drag', 'enddrag', 'bgnmelt', 'melt', 'endmelt', 'bgnlb', 'lb', 'endlb',
+]);
+
+/** The name a new file gets, where it isn't the first of `PARTS`: these play over the hum. */
+const NEW_NAME: Partial<Record<SoundPart, string>> = { hum: 'hum', lockup: 'lock' };
+
+/**
+ * Where to put one sound so the saber plays it for `part`: over every file
+ * the font has for that, because the saber picks any of them. A font that has
+ * none, or borrows another effect's, gets a file of its own.
+ */
+export function placesFor(files: readonly SoundFile[], part: SoundPart): string[] {
+  const plays = soundsFor(files.map((file) => ({ file })), part);
+  return plays && (plays.name === PARTS[part][0] || !BORROWS.has(part))
+    ? plays.sounds.map(({ file }) => insideFont(file.path))
+    : [`${NEW_NAME[part] ?? PARTS[part][0]}01.wav`];
+}
+
 /**
  * The fonts in a folder someone picked: one, or a whole collection. The paths
  * of their files then start with the name of the font.
