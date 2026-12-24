@@ -283,24 +283,44 @@ export function audioSample(state: BladeState, effects: EffectSystem): number {
 
 // ─── Effects ───
 
-/** Effects some layer of the style being built takes care of. */
-let handled = new Set<string>();
+/** What the layers of one style share. */
+interface StyleScope {
+  /** Effects some layer takes care of. */
+  handled: Set<string>;
+  /** When the style was loaded, once it has run. */
+  loadedAt: number | null;
+}
+
+const newScope = (): StyleScope => ({ handled: new Set(), loadedAt: null });
+let scope = newScope();
+
+/** When the style was loaded: its first frame, or the clock starting over. */
+function loadTime(style: StyleScope, state: BladeState): number {
+  if (style.loadedAt === null || state.timeMs < style.loadedAt) style.loadedAt = state.timeMs - state.deltaMsF;
+  return style.loadedAt;
+}
 
 /** Runs `build` for one style, so its layers know about each other. */
-export function buildStyle<T>(build: () => T): T {
-  const outer = handled;
-  handled = new Set();
+export function buildStyle(build: () => StyleTemplate): StyleTemplate {
+  const outer = scope;
+  const mine = scope = newScope();
   try {
-    return build();
+    const style = build();
+    const run = style.run.bind(style);
+    style.run = (state, effects) => {
+      loadTime(mine, state);
+      run(state, effects);
+    };
+    return style;
   } finally {
-    handled = outer;
+    scope = outer;
   }
 }
 
 /** Marks an effect or lockup type as handled; returns the style's full set. */
 export function handles(type?: string): ReadonlySet<string> {
-  if (type) handled.add(type);
-  return handled;
+  if (type) scope.handled.add(type);
+  return scope.handled;
 }
 
 /** The event that set off the layer now running (for EffectPosition etc.). */
@@ -323,7 +343,7 @@ export function withEffect(event: EffectEvent | null, run: () => void): void {
 /** Reports each event of one type once. */
 export class EffectDetector {
   private seen: EffectEvent | null = null;
-  private started = false;
+  private readonly style = scope;
   private readonly styleHandles: ReadonlySet<string>;
 
   constructor(private readonly type: EffectType) {
@@ -339,13 +359,14 @@ export class EffectDetector {
   }
 
   detect(state: BladeState, effects: EffectSystem): EffectEvent | null {
+    const loadedAt = loadTime(this.style, state);
     const event = this.find(effects);
-    // A style that was just loaded must not replay an old event.
-    const stale = !this.started && !!event && event.startTimeMs < state.timeMs - state.deltaMsF;
-    this.started = true;
     if (!event || event === this.seen) return null;
     this.seen = event;
-    return stale ? null : event;
+    // A style that was just loaded must not replay an old event. A detector
+    // that first runs later, inside a transition, still finds the one that
+    // started it. ProffieOS forgets events after seven seconds.
+    return event.startTimeMs < loadedAt || state.timeMs - event.startTimeMs > 7000 ? null : event;
   }
 }
 
