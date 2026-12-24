@@ -6,7 +6,6 @@ import {
   PHASE_TRIGGERS, PLAIN_LOOKS, REACTION_ACTIONS, REACTION_TRIGGERS, SHORTEST_SOUND_MS, takesPace, type LookEffect, type StepKind,
 } from '@kyberstation/codegen';
 import { BLADE_LENGTH_PRESETS } from '@kyberstation/engine';
-import { ALL_PRESETS } from '@kyberstation/presets';
 import { BLADE_STYLES, INTERACTIVE_STYLES } from '@/components/editor/blade-style/styleCatalog';
 import { COMBAT_EFFECTS } from '@/components/editor/combat-effects/effectCatalog';
 import { FLASH_GUIDE_URL, ISSUES_URL } from '@/components/guides/guides';
@@ -459,7 +458,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       {
         title: 'Gallery',
         text: [
-          `The gallery has ${ALL_PRESETS.length} ready-made blades. It opens on shelves, with your own saved blades and favorites first. See all shows everything, with search and filters.`,
+          'Ready-made blades to open and change. Your own saved blades and favorites come first, then a few featured ones, and below them the whole library. Search and filters are at the top. Click a blade to try its effects before you open it.',
         ],
       },
       {
