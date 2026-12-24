@@ -25,6 +25,7 @@ import { playUISound } from '@/lib/uiSounds';
 import { MiniSaber } from '@/components/shared/MiniSaber';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
 import { ERA_NAMES, presetContinuity } from './galleryAB.types';
+import { SourceBadge } from './SourceBadge';
 import { ignitionName, retractionName, styleOf } from '@/lib/designNames';
 
 export interface GalleryColumnBProps {
@@ -51,7 +52,7 @@ function GalleryColumnBEmpty(): JSX.Element {
           No preset selected
         </div>
         <p className="text-ui-sm text-text-secondary leading-relaxed">
-          Pick a preset from the list on the left to preview it here, or
+          Pick a preset from the list to preview it here, or
           adjust the filters to find something specific.
         </p>
       </div>
@@ -90,7 +91,6 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
 
   const continuity = presetContinuity(preset);
   const isLegends = continuity === 'legends';
-  const screenAccurate = preset.screenAccurate ?? true;
   const { r, g, b } = preset.config.baseColor;
   const accentCss = `rgb(${r}, ${g}, ${b})`;
 
@@ -151,24 +151,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
               <FactionBadge faction={preset.affiliation} size="md">
                 {factionLabel(preset.affiliation)}
               </FactionBadge>
-              <span
-                className={[
-                  'inline-flex items-center gap-1 font-mono uppercase tracking-[0.08em] text-ui-xs',
-                  screenAccurate
-                    ? 'text-accent'
-                    : 'text-text-muted',
-                ].join(' ')}
-                title={
-                  screenAccurate
-                    ? 'As seen on screen, matched to the films and shows'
-                    : 'A free interpretation, not as seen on screen'
-                }
-              >
-                <span aria-hidden="true">
-                  {screenAccurate ? '✓' : '✦'}
-                </span>
-                {screenAccurate ? 'Canon-accurate' : 'Creative'}
-              </span>
+              <SourceBadge preset={preset} />
             </div>
           </div>
 
@@ -213,7 +196,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
               data-testid="gallery-detail-load"
             >
               <span aria-hidden="true">▸</span>
-              Load preset
+              Open in the editor
             </button>
           </div>
         </header>
@@ -231,17 +214,17 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
           aria-label="The design in short"
         >
           <SpecRow label="Style" value={styleOf(preset.config)} />
-          <SpecRow label="Tier" value={preset.tier} />
+          <SpecRow label="Detail" value={preset.tier === 'base' ? 'Simple' : 'Fully tuned'} />
           <SpecRow label="Source" value={continuityLabel(continuity)} />
           <SpecRow label="LEDs" value={String(preset.config.ledCount)} />
           <SpecRow label="Ignition" value={ignitionName(preset.config.ignition)} />
           <SpecRow label="Retraction" value={retractionName(preset.config.retraction)} />
           <SpecRow
-            label="Ignite"
+            label="Turns on in"
             value={`${preset.config.ignitionMs} ms`}
           />
           <SpecRow
-            label="Retract"
+            label="Turns off in"
             value={`${preset.config.retractionMs} ms`}
           />
           <SpecRow
@@ -249,7 +232,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
             value={`${Math.round(preset.config.shimmer * 100)}%`}
           />
           <SpecRow
-            label="Base"
+            label="Color"
             value={`rgb(${r}, ${g}, ${b})`}
             valueColor={accentCss}
           />
@@ -291,7 +274,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
             {preset.version && (
               <span>
                 <span className="font-mono uppercase tracking-[0.08em] mr-1.5">
-                  Ver
+                  Version
                 </span>
                 {preset.version}
               </span>

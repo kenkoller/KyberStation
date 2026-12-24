@@ -1,24 +1,42 @@
 # Ignitions and retractions
 
-An ignition is how the blade turns on, a retraction how it turns off. There are 32 ignitions and 23 retractions, and you can mix any two.
+The ignition is how the blade turns on, the retraction how it goes out. Choose both in **Advanced**, under **Design → Ignition & Retraction**. In **Simple** there is a shorter list under **Ignition**.
 
-The full list, with one line about each and a note where the saber shows something simpler, is on the website: [Ignition and retraction](https://kenkoller.github.io/KyberStation/docs#ignition). It is made from the app itself, so it is always current.
+The [reference](https://kenkoller.github.io/KyberStation/docs#ignition) lists all of them with a line about each.
 
-You pick them in **Advanced**, under **Design → Ignition & Retraction**. **Simple** has a shorter choice under **Ignition**.
+## Which one?
 
-## Where to start
+| You want | Try |
+|---|---|
+| The blade from the films | Standard |
+| A quick, bright start | Spark, or a shorter time |
+| An unstable or damaged saber | Crackle, Stutter, Misfire |
+| Something slow and grand | Fuse, Count In, Overpressure |
+| It to depend on how you hold the hilt | Gravity (up or down), Fulcrum (twist), Whip Crack (swing) |
+| Your own | Build Your Own: put steps on a timeline |
 
-- **First saber?** Standard. It grows from hilt to tip at an even speed.
-- **Energetic?** Spark, or Swing, which fills faster when you swing.
-- **Unstable?** Crackle or Fracture.
-- **Slow and solemn?** Wipe, with a pace that starts slowly.
-- **One that follows how you hold the saber?** Twist, Gravity, Fulcrum or Whip Crack.
-- **Your own?** Build Your Own puts steps on a timeline.
+These start with the ignite button like any other. Moving the hilt only changes how they look.
 
-Your ignition button still starts them. The ones that follow your hand only change their shape.
+## Some look simpler on the saber
 
-## What has been tried
+A few of the older ones are richer on the screen than in the exported code. The page says so when you pick one.
 
-The newer ones (from Gravity on), Build Your Own, the paces and "As long as the sound" are compared with ProffieOS on a computer. None of them has been tried on a saber yet.
+| Ignition | On the saber |
+|---|---|
+| Wipe, Twist, Fracture, Summon, Seismic | A plain wipe, like Standard |
+| Stab | The same as Center Out |
+| Drip Up | A plain fade |
 
-They need new software on the saber. SD card presets keep their own ignition.
+| Retraction | On the saber |
+|---|---|
+| Shatter, Dissolve, Unravel, Evaporate | A plain fade, like Fade Out |
+| Spaghettify | A plain fade that snaps off at the end |
+| Implode | The same as Center In |
+
+## How long, and how it gets going
+
+- The time next to the ignition sets how long it takes, in thousandths of a second.
+- **As long as the sound** stretches the light to fit the sound the saber plays.
+- **Pace** makes it start slow, start fast or bounce first.
+
+SD card presets come with an ignition of their own, so yours is left out. It needs firmware, see [Put it on your saber](https://kenkoller.github.io/KyberStation/docs/on-your-saber). The ignitions from Gravity on in the list, the timeline, the pace and the sound matching are new, and nobody has tried them on a real saber yet.

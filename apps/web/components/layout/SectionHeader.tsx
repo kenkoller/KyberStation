@@ -9,9 +9,9 @@ export function SectionHeader({ section, isXenopixel }: { section: SectionId; is
   const { label, about, guide, untried } = SECTION_HELP[section];
   const own = isXenopixel ? XENOPIXEL_ABOUT[section] : undefined;
   return (
-    <header className="flex shrink-0 items-baseline gap-x-3 border-b border-border-subtle bg-bg-deep/50 px-4 py-1.5">
+    <header className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-3 border-b border-border-subtle bg-bg-deep/50 px-4 py-1.5">
       <h2 className="shrink-0 text-ui-sm font-semibold text-text-primary">{label}</h2>
-      <p className="min-w-0 flex-1 text-ui-xs text-text-secondary">
+      <p className="order-last w-full min-w-0 text-ui-xs text-text-secondary md:order-none md:w-auto md:flex-1">
         {own ?? about}
         {untried && ' New, and not tried on a real saber yet.'}
       </p>

@@ -33,6 +33,7 @@ const SETUP = `
   let held = null;
   window.requestAnimationFrame = (f) => (held ? held.push(f) : raf(f));
   window.freeze = () => { held = []; };
+  window.field = (label) => [...document.querySelectorAll('select, input')].find((e) => e.getClientRects().length && ((e.getAttribute('aria-label') ?? '') + [...(e.labels ?? [])].map((l) => l.textContent).join(' ')).trim().startsWith(label));
   window.press = (text, within = document) => {
     const all = [...within.querySelectorAll('button, [role=option], [role=tab], a')].filter((e) => e.getClientRects().length);
     const said = (e) => (e.getAttribute('aria-label') ?? e.textContent).trim();
@@ -55,6 +56,8 @@ const inAdvanced = async (p, name, section) => {
 };
 /** A style someone might have at home, for the page about importing. */
 const IMPORTED = 'StylePtr<Layers<AudioFlicker<Rgb<0,60,255>,Rgb<0,36,153>>,SimpleClashL<White>,InOutTrL<TrWipe<300>,TrWipeIn<500>>>>()';
+/** The open page of Advanced, with its name at the top. */
+const PAGE = 'main:has(> header h2)';
 const WORK_AREA = '[aria-label="Section list"]';
 const belowHeader = (height) => (p) => p.part('main', { height });
 
@@ -120,6 +123,26 @@ const PICTURES = {
     run: async (p) => { await p.press('Put it on my saber'); await sleep(400); await look(p, '89sabers V3.9-BT'); await look(p, 'Open the SD card'); },
     keep: (p) => p.part('[role=dialog]', { height: 387 }),
   },
+  'how-to/phases': {
+    ...simple(1231, 1100),
+    run: async (p) => {
+      await inAdvanced(p, 'Mace Windu', 'Phases');
+      await look(p, 'Add a second phase');
+      await p.choose('Next phase when', 'it has been hit a few times');
+      await p.set('Every', 5);
+    },
+    keep: (p) => p.part(PAGE, { height: 400 }),
+  },
+  'how-to/reaction': {
+    ...simple(1231, 1200),
+    run: async (p) => { await inAdvanced(p, 'Mace Windu', 'Reactions'); await look(p, 'Third strike'); },
+    keep: (p) => p.part(PAGE, { height: 500 }),
+  },
+  'how-to/ignition': {
+    ...simple(1231, 1200),
+    run: async (p) => { await inAdvanced(p, 'Mace Windu', 'Ignition & Retraction'); await look(p, 'Build Your Own'); },
+    keep: (p) => p.part(PAGE, { height: 500 }),
+  },
   'advanced/editor': {
     ...simple(1280, 1000),
     run: async (p) => { await inAdvanced(p, 'Duality', 'Blade Style'); await look(p, 'Duality'); },
@@ -144,11 +167,11 @@ const PICTURES = {
     run: async (p) => {
       await inAdvanced(p, 'Duality', 'Output');
       await look(p, 'config.h');
-      await p.press('Paste C++');
+      await p.press('Paste code');
       await sleep(500);
       await p.type('textarea', IMPORTED);
       await sleep(300);
-      await p.press('Parse');
+      await p.press('Read the code');
       await sleep(800);
       await look(p, 'Apply to Editor');
       await p.js(`document.querySelector('[aria-label^="Import status"], [data-testid^="import-status"]')?.scrollIntoView({ block: 'center' })`);
@@ -194,6 +217,9 @@ async function openPage(picture) {
     /** Presses, then holds the blade still after this many drawn frames. */
     pressAndFreeze: (text, frames) => js(`press(${JSON.stringify(text)}); new Promise((done) => { let n = ${frames}; const next = () => (n-- ? requestAnimationFrame(next) : (freeze(), done())); next(); })`),
     slide: (id, value) => js(`(() => { const e = document.getElementById('${id}'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, ${value}); e.dispatchEvent(new Event('input', { bubbles: true })); })()`),
+    /** An option of a list, by the words next to the list and in it. */
+    choose: (label, option) => js(`(() => { const e = field(${JSON.stringify(label)}); e.value = [...e.options].find((o) => o.text === ${JSON.stringify(option)}).value; e.dispatchEvent(new Event('change', { bubbles: true })); })()`),
+    set: (label, value) => js(`(() => { const e = field(${JSON.stringify(label)}); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, ${value}); e.dispatchEvent(new Event('input', { bubbles: true })); })()`),
     type: async (selector, text) => {
       await js(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); e.focus(); e.select?.(); })()`);
       await send('Input.insertText', { text });

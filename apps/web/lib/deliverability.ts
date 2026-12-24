@@ -733,6 +733,18 @@ export function getDeliverability(
   return { ...report, knobs: withoutUnused(report.knobs) };
 }
 
+/** Things a design can do without. Not worth a word when it has none. */
+const EXTRAS: ReadonlySet<DesignKnob> = new Set<DesignKnob>([
+  'swingReaction', 'effectLooks', 'fineTuning', 'layers', 'reactions', 'phases', 'matchSound', 'pace', 'preon',
+  'dualMode', 'effectPlacement', 'propFile', 'modulation',
+]);
+
+/** The part of a report that is about what these designs really use. */
+export function knobsInUse(report: DeliverabilityReport, configs: readonly BladeConfig[]): KnobDeliverability[] {
+  const used = new Set(configs.flatMap((c) => [...customizedKnobs(c)]));
+  return report.knobs.filter(({ knob }) => !EXTRAS.has(knob) || used.has(knob));
+}
+
 /** Preview-only settings are bad news or no news: never list them as carried over. */
 const withoutUnused = (knobs: KnobDeliverability[]) =>
   knobs.filter((k) => k.knob !== 'previewOnly' || k.capability !== 'deliverable');

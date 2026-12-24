@@ -89,7 +89,8 @@ describe('SaberWizard BOARDS', () => {
     expect(v2?.compatibility).toBe('untested');
   });
 
-  it('boards we write nothing for are reference-only', () => {
+  it('Xenopixel V3 gets SD card files, untested; the other non-Proffie boards are for looking only', () => {
+    expect(BOARDS.find((b) => b.id === 'xenopixel-v3')?.compatibility).toBe('untested');
     for (const id of ['cfx', 'gh-v4', 'gh-v3', 'xenopixel-v2'] as const) {
       const b = BOARDS.find((board) => board.id === id);
       expect(b?.compatibility).toBe('reference');
@@ -108,7 +109,7 @@ describe('SaberWizard BOARDS', () => {
     expect(xv2?.storeValue).toBe('Xenopixel V2');
     // We write SD card files for the V3 only, and nobody has tried them.
     expect(xv3?.compatibility).toBe('untested');
-    expect(xv3?.tagline).toContain('Nobody has tried them');
+    expect(xv3?.tagline).toContain('Not tried on a real one');
     expect(xv2?.tagline).toContain('for a Xenopixel V3');
   });
 

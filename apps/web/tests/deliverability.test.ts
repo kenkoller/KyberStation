@@ -12,6 +12,7 @@ import {
   getBundleDeliverability,
   getRuntimeFidelityBadge,
   humanizeKnob,
+  knobsInUse,
 } from '@/lib/deliverability';
 import { generateStyleCode } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
@@ -408,5 +409,22 @@ describe('humanizeKnob', () => {
     expect(humanizeKnob('baseColor')).toBe('base color');
     expect(humanizeKnob('ignitionMs')).toBe('ignition timing');
     expect(humanizeKnob('modulation')).toBe('routing');
+  });
+});
+
+describe('knobsInUse', () => {
+  const plain = defaultConfig();
+
+  it('leaves out features no preset has', () => {
+    const names = knobsInUse(getBundleDeliverability([plain], 'proffie_runtime'), [plain]).map((k) => k.knob);
+    expect(names).toContain('baseColor');
+    expect(names).not.toContain('phases');
+    expect(names).not.toContain('modulation');
+  });
+
+  it('keeps a feature as soon as one preset has it', () => {
+    const swings = { ...plain, motionSwingBrighten: 0.5 } as BladeConfig;
+    const names = knobsInUse(getBundleDeliverability([plain, swings], 'proffie_runtime'), [plain, swings]).map((k) => k.knob);
+    expect(names).toContain('swingReaction');
   });
 });

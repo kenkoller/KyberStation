@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Guide, GuideNote, GuidePicture, GuideSection } from '@/components/guides/Guide';
 import { FLASH_GUIDE_URL, ISSUES_URL } from '@/components/guides/guides';
@@ -115,8 +116,13 @@ export default function AdvancedGuidePage() {
         <p>
           Press <strong>Advanced</strong> at the top right. It is the same design as in Simple, with more controls. The
           list on the left goes from setup, to design, to how the blade reacts, to output. The blade stays at the top.
-          Keep the <strong>HW</strong> button above it on: the preview then runs the generated ProffieOS code, so you
-          see what you export.
+          Keep the <strong>As on saber</strong> button above it on: the preview then runs the generated ProffieOS code, so
+          you see what you export. Only some of the older ignitions are drawn our own way. Their page says which ones look
+          simpler on the saber.
+        </p>
+        <p>
+          <strong>Guide</strong>, at the top right of each page, opens the explanation of that page. For steps instead of
+          background, see <Link href="/docs/how-to">How do I…?</Link>
         </p>
         <GuidePicture
           src="/guides/advanced/editor.webp"
@@ -171,7 +177,8 @@ export default function AdvancedGuidePage() {
           itself, so what you see in the preview is what it does.
         </p>
         <p>
-          To try it, choose Stable, open Routing and press <strong>Reactive Shimmer</strong>. It adds this layer:
+          To try it, choose Stable, open Routing and press <strong>Reactive Shimmer</strong>, under{' '}
+          <strong>Ready-made routes</strong>. It adds this layer:
         </p>
         <Code label="The shimmer layer with swing routed to it">{ROUTED}</Code>
         <p>
@@ -181,7 +188,7 @@ export default function AdvancedGuidePage() {
         </p>
         <GuidePicture
           src="/guides/advanced/routing.webp"
-          alt="The Routing page: eleven recipes on the left, with Reactive Shimmer first, and a form on the right with a source, a slider, how to combine them and an amount."
+          alt="The Routing page: ready-made routes on the left, with Reactive Shimmer first, and a form on the right with a source, a slider, how to combine them and an amount."
           width={1904}
           height={930}
         />
@@ -295,11 +302,11 @@ export default function AdvancedGuidePage() {
         <ol>
           <li>
             Open <strong>Output</strong>, then <strong>config.h</strong>, and scroll down to{' '}
-            <strong>Import C++ Style</strong>.
+            <strong>Import ProffieOS code</strong>.
           </li>
           <li>
-            Press <strong>Paste C++</strong> and paste one style, or a whole <code>config.h</code>. Press{' '}
-            <strong>Parse</strong>.
+            Press <strong>Paste code</strong> and paste one style, or a whole <code>config.h</code>. Press{' '}
+            <strong>Read the code</strong>.
           </li>
           <li>
             Press <strong>Apply to Editor</strong>. With several presets, the button says how many it will import, and
@@ -459,7 +466,8 @@ export default function AdvancedGuidePage() {
         </ul>
         <p>
           Two habits help. Make changes in KyberStation for as long as it can do what you want, and edit by hand last.
-          And save a copy of the design before you edit, with <strong>Save</strong> or <strong>Export Config</strong>.
+          And save a copy of the design before you edit, with <strong>Save</strong> above the blade, or with{' '}
+          <strong>Save as file</strong> on the <strong>config.h</strong> page.
         </p>
         <p>
           If the exported code does not compile, or the saber shows something else than the preview, please{' '}

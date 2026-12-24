@@ -48,6 +48,7 @@ import { useSoundFontWarningStore } from '@/stores/soundFontWarningStore';
 import {
   getDeliverability,
   getBundleDeliverability,
+  knobsInUse,
   getRuntimeFidelityBadge,
   customizedKnobs,
   humanizeKnob,
@@ -63,6 +64,7 @@ import { generateStyleCode } from '@kyberstation/codegen';
 import { playUISound } from '@/lib/uiSounds';
 import { useCommitCeremony, phaseToStage } from '@/hooks/useCommitCeremony';
 import { DeckEditor } from './DeckEditor';
+import { OpenDesignNote } from './output/OpenDesignNote';
 import { propChoice } from '@/lib/propFiles';
 import { styleName, styleOf } from '@/lib/designNames';
 
@@ -1076,6 +1078,9 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
             <p className="text-ui-xs text-accent mt-1 px-2">
               {resolvedEntries.length === 1 ? '1 preset' : `${resolvedEntries.length} presets, in this order,`} from {activeProfileId ? 'your saber’s list' : 'your list'}
             </p>
+            <div className="px-2">
+              <OpenDesignNote list={resolvedEntries} />
+            </div>
             {runtimeFidelityTally && (
               <p className="text-ui-xs text-text-muted px-2">
                 {runtimeFidelityTally}. Point at a label for details
@@ -1860,11 +1865,12 @@ function DeliverabilityPanel({ presets, boardId, runtimeUseAdvancedVerb }: Deliv
     [presets, boardId, runtimeUseAdvancedVerb],
   );
 
-  const transfers = aggregated.knobs.filter((k) => k.capability === 'deliverable');
-  const doesntTransfer = aggregated.knobs.filter(
+  const inUse = useMemo(() => knobsInUse(aggregated, presets.map((p) => p.config)), [aggregated, presets]);
+  const transfers = inUse.filter((k) => k.capability === 'deliverable');
+  const doesntTransfer = inUse.filter(
     (k) => k.capability === 'dropped-silently' || k.capability === 'design-reference',
   );
-  const partial = aggregated.knobs.filter(
+  const partial = inUse.filter(
     (k) => k.capability === 'partial' || k.capability === 'unknown',
   );
 
