@@ -14,6 +14,7 @@ vi.mock('@/components/shared/MiniSaber', () => ({
 }));
 
 import { GalleryGridView } from '@/components/gallery/GalleryGridView';
+import { SourceBadge } from '@/components/gallery/SourceBadge';
 import { GALLERY_SHELVES } from '@/lib/galleryShelves';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
@@ -157,5 +158,23 @@ describe('filters', () => {
     fireEvent.click(button('Filters'));
     fireEvent.click(button('Original trilogy'));
     expect(button('Filters (1)').getAttribute('aria-expanded')).toBe('true');
+  });
+});
+
+describe('the badge on a design', () => {
+  const badge = (preset: (typeof ALL_PRESETS)[number]) => {
+    cleanup();
+    render(<SourceBadge preset={preset} />);
+    return document.body.textContent!.replace(/^\W/, '');
+  };
+
+  it('only says "as on screen" when the design is marked so', () => {
+    const marked = ALL_PRESETS.filter((p) => p.screenAccurate === true).length;
+    expect(ALL_PRESETS.filter((p) => badge(p) === 'As on screen')).toHaveLength(marked);
+    expect(marked).toBeGreaterThan(0);
+    // Not marked either way, so it claims nothing.
+    const unmarked = ALL_PRESETS.find((p) => p.screenAccurate === undefined && (p.continuity ?? 'canon') === 'canon');
+    if (unmarked) expect(badge(unmarked)).toBe('');
+    expect(badge(ALL_PRESETS.find((p) => p.name === 'Baguette Blade')!)).toBe('Own version');
   });
 });
