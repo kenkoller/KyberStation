@@ -532,8 +532,8 @@ export function WorkbenchLayout() {
       {
         id: 'edit:add-to-queue',
         group: 'EDIT',
-        title: 'Add to queue',
-        subtitle: 'Add this design to the presets of your saber',
+        title: 'Queue this design',
+        subtitle: 'Add it to the list of presets for your saber',
         icon: '📌',
         run: handleAddToQueue,
       },

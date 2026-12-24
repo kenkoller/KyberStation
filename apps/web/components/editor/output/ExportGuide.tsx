@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { guideHref } from '@/components/guides/guides';
 import { BoardClashNote, useBoardClash } from '@/components/shared/BoardClashNote';
+import { OpenDesignNote } from './OpenDesignNote';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import {
   ALL_SABERS,
@@ -214,6 +215,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
               {way === 'software' && ' This replaces the presets now on the saber.'}
             </p>
           )}
+          {(way === 'software' || way === 'xenopixel' || way === 'notes') && queued && <OpenDesignNote list={queued} />}
           {buttonWarnings.map((text) => (
             <p key={text} role="note" className="mt-2 text-ui-base text-text-primary">
               <span aria-hidden="true">⚠</span> {text}
