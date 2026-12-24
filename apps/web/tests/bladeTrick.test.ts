@@ -43,13 +43,26 @@ describe('card tricks', () => {
     expect(difference(config)).toBeGreaterThan(1.5);
   });
 
+  it('shows an effect look when a blade does nothing else', () => {
+    const plain = { ...(ALL_PRESETS.find((p) => p.id === 'ot-vader')!.config as BladeConfig) };
+    expect(trickFor({ ...plain, effectLooks: { drag: 'embers' } })).toBe('drag');
+    expect(trickFor({ ...plain, effectLooks: { lockup: 'heat' } })).toBe('lockup');
+    // These two need more than their effect.
+    expect(trickFor({ ...plain, effectLooks: { lockup: 'struggle' } })).toBe('struggle');
+    expect(trickFor({ ...plain, effectLooks: { swing: 'whip' } })).toBe('stopShort');
+    expect(trickFor({ ...plain, effectLooks: { clash: 'bell' }, motionSwingBrighten: 50 })).toBe('swing');
+  });
+
   it('leaves blades that react to nothing alone', () => {
     expect(trickFor(ALL_PRESETS.find((p) => p.id === 'ot-vader')!.config as BladeConfig)).toBeNull();
   });
 });
 
 describe('still pictures', () => {
-  it.each(['interactive-kinetic-battery', 'interactive-battle-scars', 'interactive-comet', 'interactive-ghost'])('%s shows more than a blade at rest', (id) => {
+  it.each([
+    'interactive-kinetic-battery', 'interactive-battle-scars', 'interactive-comet', 'interactive-ghost',
+    'original-bullwhip', 'original-return-to-sender',
+  ])('%s shows more than a blade at rest', (id) => {
     const config = ALL_PRESETS.find((p) => p.id === id)!.config as BladeConfig;
     // Flicker is random and would hide the difference.
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
@@ -63,6 +76,33 @@ describe('still pictures', () => {
       return engine.leds.buffer.reduce((sum, v, i) => sum + Math.max(0, v - before[i]), 0);
     };
     expect(brighter(true)).toBeGreaterThan(brighter(false) + 1500);
+  });
+});
+
+describe('still pictures of the originals', () => {
+  const pictureOf = (id: string, seed: number) => {
+    const config = ALL_PRESETS.find((p) => p.id === id)!.config as BladeConfig;
+    let n = seed;
+    vi.spyOn(Math, 'random').mockImplementation(() => (n = (n * 48271) % 2147483647) / 2147483647);
+    const engine = new BladeEngine();
+    applyDesign(engine, config);
+    lightUp(engine, config);
+    strikePose(engine, config);
+    return Array.from({ length: engine.leds.count }, (_, i) => [0, 1, 2].map((c) => engine.leds.buffer[i * 3 + c]!));
+  };
+
+  it('Watcher has its eye open, whatever the dice say', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      // The white of the eye is the only part with this much green in it.
+      expect(pictureOf('original-watcher', seed).filter(([r, g, b]) => g! > 60 && r! > 60 && b! > 60).length, `seed ${seed}`).toBeGreaterThan(40);
+    }
+  });
+
+  it('no original is mostly dark in its picture', () => {
+    for (const { id } of ALL_PRESETS.filter((p) => p.id.startsWith('original-'))) {
+      const leds = pictureOf(id, 7);
+      expect(leds.filter((led) => Math.max(...led) > 30).length / leds.length, id).toBeGreaterThan(0.6);
+    }
   });
 });
 
