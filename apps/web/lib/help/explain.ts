@@ -4,6 +4,7 @@
 // here. The words come from the control itself: a topic it names with
 // `data-help`, the "?" next to it, its hint, or the topic of the group it is in.
 
+import { about } from '../about';
 import { helpTopic, topicByName, type HelpTopic } from './topics';
 
 export interface Explanation {
@@ -86,6 +87,9 @@ export function explain(el: Element): Explanation | null {
   const own = topicOf(el);
   if (own) return { anchor: el, name: own.name ?? name, text: own.text };
 
+  const choice = about(el.closest('[data-about]')?.getAttribute('data-about'));
+  if (choice) return { anchor: el, name: name || choice.name, text: [choice.text, choice.note].filter(Boolean).join(' ') };
+
   const described = textOfIds(el, 'aria-describedby');
   if (described) return { anchor: el, name, text: described, proffie: el.getAttribute('data-proffie') ?? undefined };
 
@@ -101,8 +105,8 @@ export function explain(el: Element): Explanation | null {
 
   // One of several: what the whole list is for.
   const list = el.matches('[role="radio"], [role="option"], input[type="radio"]') ? el.closest('[role="radiogroup"], [role="listbox"], fieldset') : null;
-  const about = list && !list.hasAttribute('data-help') ? explain(list) : null;
-  if (about) return { ...about, anchor: el, name };
+  const aboutList = list && !list.hasAttribute('data-help') ? explain(list) : null;
+  if (aboutList) return { ...aboutList, anchor: el, name };
 
   const known = topicByName(name) ?? (el.matches('a[href*="/docs"]') ? helpTopic('guide') : undefined);
   if (known) return { anchor: el, name, text: known.text };

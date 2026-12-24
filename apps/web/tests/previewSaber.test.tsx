@@ -18,7 +18,7 @@ it('is remembered and leaves the design alone', async () => {
   fireEvent.change(screen.getByLabelText('Tube'), { target: { value: 'trans-white' } });
   fireEvent.change(screen.getByLabelText('Blade width'), { target: { value: '1' } });
   fireEvent.change(screen.getByLabelText('Tip'), { target: { value: 'bullet' } });
-  fireEvent.click(screen.getByLabelText('Show the plastic tube while the blade is off'));
+  fireEvent.click(screen.getByLabelText('Plastic tube when the blade is off'));
   expect(JSON.stringify(useBladeStore.getState().config)).toBe(before);
 
   vi.resetModules();

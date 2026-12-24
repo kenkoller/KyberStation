@@ -7,6 +7,7 @@ import { guideHref } from '@/components/guides/guides';
 import { PreviewErrorNotice } from '@/components/editor/PreviewErrorNotice';
 import type { GalleryFilters } from '@/components/gallery/galleryAB.types';
 import { preloadAdvanced } from '@/components/layout/lazyShells';
+import { ViewMenu } from '@/components/layout/ViewMenu';
 import { EditorLevelSwitch } from '@/components/shared/EditorLevelSwitch';
 import { useOpened } from '@/components/shared/lazyPart';
 import { SaberPanel, SaberWizard, ShareDialog } from '@/components/shared/lazyParts';
@@ -28,7 +29,6 @@ import { PRESET_CODE } from '@/lib/liveCode';
 import { advancedParts } from '@/lib/simple/design';
 import { whenIdle } from '@/lib/whenIdle';
 import { StageNotice } from '@/components/shared/StageNotice';
-import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { theWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
@@ -71,8 +71,6 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
   useEffect(() => whenIdle(ShareDialog.preload), []);
 
   const config = useBladeStore((s) => s.config);
-  const look = useBladeLookStore((s) => s.look);
-  const setLook = useBladeLookStore((s) => s.setLook);
   const setLevel = useEditorLevelStore((s) => s.setLevel);
   const swing = useDemoMotion(toggle);
 
@@ -156,13 +154,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
           <button type="button" aria-pressed={sound.on} title={sound.title} onClick={sound.press}>
             {sound.label}
           </button>
-          <button
-            type="button"
-            title="Changes how the blade is drawn here, never the blade itself"
-            onClick={() => setLook(look === 'eye' ? 'camera' : 'eye')}
-          >
-            {look === 'eye' ? 'To the eye' : 'On camera'}
-          </button>
+          <ViewMenu simple className={styles.viewMenu} />
           <Link href={guideHref('first-blade')} target="_blank" data-help="guide">
             Guide
           </Link>

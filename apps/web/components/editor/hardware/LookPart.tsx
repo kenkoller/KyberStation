@@ -41,7 +41,7 @@ export function LookPart() {
         </PickOne>
       </div>
       {shape === 'sword' && <FlatBladePart />}
-      <Tick help="show-tube" label="Show the plastic tube while the blade is off" checked={showTube} onChange={(on) => change({ showTube: on })} />
+      <Tick help="show-tube" label="Plastic tube when the blade is off" checked={showTube} onChange={(on) => change({ showTube: on })} />
     </Part>
   );
 }

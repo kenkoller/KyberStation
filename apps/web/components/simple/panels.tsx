@@ -6,6 +6,7 @@ import type { BladeConfig } from '@kyberstation/engine';
 import { chosenLook, editedBlade, EFFECT_LOOKS, type LookEffect } from '@kyberstation/codegen';
 import { ALL_PRESETS } from '@kyberstation/presets';
 import { DEFAULT_FILTERS, type GalleryFilters } from '@/components/gallery/galleryAB.types';
+import { aboutKey } from '@/lib/about';
 import { onThisBlade } from '@/lib/blades';
 import { surpriseMe } from '@/lib/surprise';
 import { colorOf, withLook } from '@/lib/effectLooks';
@@ -205,7 +206,7 @@ export function IgnitionPanel({ replay }: { replay: () => void }) {
       <div className={styles.half}>
         <Group title="How it turns on" help="turn-on">
           {withPicked(IGNITIONS, IGNITION_STYLES, ignition).map(({ id, name, about }) => (
-            <Choice key={id} name={name} about={about} selected={ignition === id} onPick={() => pickIgnition(id)} />
+            <Choice key={id} name={name} about={about} more={aboutKey('ignition', id)} selected={ignition === id} onPick={() => pickIgnition(id)} />
           ))}
         </Group>
         <Group title="Speed when it turns on" help="turn-on-speed">
@@ -225,7 +226,7 @@ export function IgnitionPanel({ replay }: { replay: () => void }) {
       <div className={styles.half}>
         <Group title="How it turns off" help="turn-off">
           {withPicked(RETRACTIONS, RETRACTION_STYLES, retraction).map(({ id, name, about }) => (
-            <Choice key={id} name={name} about={about} selected={retraction === id} onPick={() => pickRetraction(id)} />
+            <Choice key={id} name={name} about={about} more={aboutKey('retraction', id)} selected={retraction === id} onPick={() => pickRetraction(id)} />
           ))}
         </Group>
         <Group title="Speed when it turns off" help="turn-off-speed">

@@ -6,6 +6,7 @@ import { Popover } from '@/components/shared/Popover';
 import { Tick } from '@/components/editor/hardware/parts';
 import { useAccessibilityStore, type GraphicsQuality } from '@/stores/accessibilityStore';
 import { drawnPictures } from '@/lib/drawnPictures';
+import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import { useUIStore } from '@/stores/uiStore';
 
 const heading = 'text-ui-xs font-semibold text-text-muted';
@@ -68,8 +69,19 @@ function Graphics() {
   );
 }
 
+/** The plastic tube, seen when the light doesn't hide it. */
+function Tube() {
+  const showTube = usePreviewSaberStore((s) => s.showTube);
+  const change = usePreviewSaberStore((s) => s.change);
+  return <Tick label="Plastic tube when the blade is off" checked={showTube} onChange={(on) => change({ showTube: on })} help="show-tube" />;
+}
+
 /** What the blade area shows and how. Nothing here changes the design. */
-export function ViewMenu({ className }: { className: string }) {
+export function ViewMenu({ className, simple }: {
+  className: string;
+  /** Without the parts that only Advanced has. */
+  simple?: boolean;
+}) {
   const s = useUIStore();
   return (
     <Popover label="View" button={<>View <span aria-hidden="true">▾</span></>} title="What to show here, and how" help="view" width={320} className={className}>
@@ -78,11 +90,16 @@ export function ViewMenu({ className }: { className: string }) {
           <BladeLookSwitch />
         </Part>
         <Part title="Show">
-          <Tick label="Hilt" checked={s.showHilt} onChange={s.toggleShowHilt} help="show-hilt" />
-          <Tick label="Ruler in inches" checked={s.showGrid} onChange={s.toggleShowGrid} help="show-ruler" />
-          <Tick label="Blade" checked={s.showBladePanel} onChange={s.toggleBladePanel} help="hide-part" />
-          <Tick label="LEDs, one by one" checked={s.showPixelPanel} onChange={s.togglePixelPanel} help="hide-part" />
-          <Tick label="All states at once" checked={s.showStateGrid} onChange={s.toggleStateGrid} help="all-states" />
+          <Tube />
+          {!simple && (
+            <>
+              <Tick label="Hilt" checked={s.showHilt} onChange={s.toggleShowHilt} help="show-hilt" />
+              <Tick label="Ruler in inches" checked={s.showGrid} onChange={s.toggleShowGrid} help="show-ruler" />
+              <Tick label="Blade" checked={s.showBladePanel} onChange={s.toggleBladePanel} help="hide-part" />
+              <Tick label="LEDs, one by one" checked={s.showPixelPanel} onChange={s.togglePixelPanel} help="hide-part" />
+              <Tick label="All states at once" checked={s.showStateGrid} onChange={s.toggleStateGrid} help="all-states" />
+            </>
+          )}
         </Part>
         <Graphics />
       </div>

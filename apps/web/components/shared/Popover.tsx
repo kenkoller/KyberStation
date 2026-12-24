@@ -12,12 +12,14 @@ const EDGE = 12;
  * A button and the small window it opens. The window goes where there is more
  * room, stays inside the screen, and closes on Escape or a press elsewhere.
  */
-export function Popover({ label, button, className, title, help, width = 340, wrapperClassName = '', children }: {
+export function Popover({ label, button, className, title, about, help, width = 340, wrapperClassName = '', children }: {
   /** What the window is called for a screen reader. */
   label: string;
   button: ReactNode;
   className: string;
   title?: string;
+  /** What is picked now, as a key of lib/about.ts. Shown instead of the title. */
+  about?: string;
   help?: string;
   width?: number;
   wrapperClassName?: string;
@@ -71,7 +73,7 @@ export function Popover({ label, button, className, title, help, width = 340, wr
         trigger.current?.focus();
       }}
     >
-      <button ref={trigger} type="button" aria-haspopup="dialog" aria-expanded={open} title={title} data-help={help} onClick={press} className={className}>
+      <button ref={trigger} type="button" aria-haspopup="dialog" aria-expanded={open} title={about ? undefined : title} data-about={about} data-help={help} onClick={press} className={className}>
         {button}
       </button>
       {open && (

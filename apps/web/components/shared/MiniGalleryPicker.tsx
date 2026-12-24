@@ -59,6 +59,8 @@ export interface MiniGalleryItem {
   compactThumbnail?: ReactNode;
   /** Optional hover tooltip / description text. */
   description?: string;
+  /** What it stands for in lib/about.ts, shown instead of the description. */
+  about?: string;
   /**
    * Optional path to an animated GIF preview. When present, hovering
    * the item swaps the static SVG `thumbnail` for the GIF. When the
@@ -341,7 +343,8 @@ export function MiniGalleryPicker({
               tabIndex={0}
               aria-pressed={isActive}
               aria-label={item.label}
-              title={item.description ?? item.label}
+              title={item.about ? undefined : item.description ?? item.label}
+              data-about={item.about}
               onClick={() => onSelect(item.id)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
               className={`group relative cursor-pointer outline-none focus-visible:bg-bg-surface/80 flex items-center px-3 transition-colors ${
@@ -382,7 +385,8 @@ export function MiniGalleryPicker({
             tabIndex={0}
             aria-pressed={isActive}
             aria-label={item.label}
-            title={item.description ?? item.label}
+            title={item.about ? undefined : item.description ?? item.label}
+              data-about={item.about}
             onClick={() => onSelect(item.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             onMouseEnter={() => setHoverIdx(idx)}
@@ -423,7 +427,8 @@ export function MiniGalleryPicker({
             tabIndex={0}
             aria-pressed={isActive}
             aria-label={item.label}
-            title={item.description ?? item.label}
+            title={item.about ? undefined : item.description ?? item.label}
+              data-about={item.about}
             onClick={() => onSelect(item.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             onMouseEnter={() => setHoverIdx(idx)}

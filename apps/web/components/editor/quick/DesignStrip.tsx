@@ -17,6 +17,7 @@ import { Popover } from '@/components/shared/Popover';
 import { TimeField } from '@/components/shared/TimeField';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { ignitionName, retractionName, styleName } from '@/lib/designNames';
+import { aboutKey } from '@/lib/about';
 import { changedParams, PARAM_GROUPS } from '@/lib/quickSliders';
 import { secondColor } from '@/lib/secondColor';
 import { showTransition } from '@/lib/showTransition';
@@ -128,7 +129,7 @@ function ColorPart() {
 function StylePart() {
   const style = useBladeStore((s) => s.config.style);
   return (
-    <Popover label="Blade style" help="page:blade-style" title="Change the style" width={600} className={part} button={<Now name="Style" value={styleName(style)} />}>
+    <Popover label="Blade style" help="page:blade-style" title="Change the style" about={aboutKey('style', style)} width={600} className={part} button={<Now name="Style" value={styleName(style)} />}>
       {(close) => (
         <div className="space-y-2">
           <PageLink section="blade-style" close={close}>What each style does, and its sliders</PageLink>
@@ -151,7 +152,7 @@ function TransitionPart({ kind }: { kind: 'ignition' | 'retraction' }) {
   const pick = useBladeStore((s) => (kind === 'ignition' ? s.setIgnition : s.setRetraction));
   const updateConfig = useBladeStore((s) => s.updateConfig);
   return (
-    <Popover label={name} help={`quick-${kind}`} title={`Change the ${kind}`} width={600} className={part} button={<Now name={name} value={`${nameOf(id)}, ${ms} ms`} />}>
+    <Popover label={name} help={`quick-${kind}`} title={`Change the ${kind}`} about={aboutKey(kind, id)} width={600} className={part} button={<Now name={name} value={`${nameOf(id)}, ${ms} ms`} />}>
       {(close) => (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">

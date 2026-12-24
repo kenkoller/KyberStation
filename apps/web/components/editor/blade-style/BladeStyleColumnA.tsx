@@ -23,6 +23,7 @@
 
 import { useMemo, useState } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
+import { aboutKey } from '@/lib/about';
 import { getStyleThumbnail } from '@/lib/styleThumbnails';
 import { BLADE_STYLES } from './styleCatalog';
 import { OptionList } from '@/components/shared/OptionList';
@@ -87,6 +88,7 @@ export function BladeStyleColumnA(): JSX.Element {
               id={`blade-style-row-${style.id}`}
               role="option"
               aria-selected={isActive}
+              data-about={aboutKey('style', style.id)}
               tabIndex={0}
               onClick={() => handleSelect(style.id)}
               onKeyDown={(e) => {

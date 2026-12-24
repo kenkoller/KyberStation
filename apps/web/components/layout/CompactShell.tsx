@@ -28,6 +28,7 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { MainContent } from '@/components/layout/MainContent';
 import { preloadSections } from '@/components/layout/lazySections';
 import { MobileShell } from '@/components/layout/MobileShell';
+import { SettingsIcon } from '@/components/shared/SettingsIcon';
 import { ThemeButton } from '@/components/shared/ThemeButton';
 import { CompactDesignBar } from '@/components/layout/CompactDesignBar';
 import { SaberWizard } from '@/components/shared/lazyParts';
@@ -94,7 +95,7 @@ function TabletShell({
             title="Easier to see and read"
             data-help="seeing"
           >
-            {'⚙'}
+            <SettingsIcon />
           </button>
           {/* Fullscreen — accessible in tablet header */}
           <FullscreenButton className="touch-target w-8 h-8" />

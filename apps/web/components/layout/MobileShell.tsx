@@ -45,6 +45,7 @@ import { AccessibilityPanel } from '@/components/editor/AccessibilityPanel';
 import { FullscreenPreview, FullscreenButton } from '@/components/editor/FullscreenPreview';
 import { StageNotice } from '@/components/shared/StageNotice';
 import { PauseButton } from '@/components/layout/PauseButton';
+import { SettingsIcon } from '@/components/shared/SettingsIcon';
 import { ThemeButton } from '@/components/shared/ThemeButton';
 import { CompactDesignBar } from '@/components/layout/CompactDesignBar';
 import { useNoTabBarGutter } from '@/hooks/useNoTabBarGutter';
@@ -311,7 +312,7 @@ export function MobileShell({
             className="flex items-center justify-center rounded-interactive border border-border-subtle text-text-muted hover:text-text-primary transition-colors text-ui-xs"
             style={{ minHeight: 32, minWidth: 32 }}
           >
-            {'⚙'}
+            <SettingsIcon />
           </button>
 
           {/* Fullscreen */}

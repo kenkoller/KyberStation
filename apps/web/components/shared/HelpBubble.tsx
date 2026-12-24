@@ -61,6 +61,8 @@ interface HelpBubbleProps {
   /** What to do next, under the words. */
   note?: string;
   side?: HelpSide;
+  /** The mouse goes through it, to what is under it. */
+  seeThrough?: boolean;
   onClose: () => void;
   onPointerEnter?: () => void;
   onPointerLeave?: () => void;
@@ -71,7 +73,7 @@ interface HelpBubbleProps {
  * scrolls, and closes with Escape or a press somewhere else. Screen readers get
  * the text from the control itself, so the bubble is hidden from them.
  */
-export function HelpBubble({ anchor, name, text, proffie, note, side = 'top', onClose, onPointerEnter, onPointerLeave }: HelpBubbleProps) {
+export function HelpBubble({ anchor, name, text, proffie, note, side = 'top', seeThrough, onClose, onPointerEnter, onPointerLeave }: HelpBubbleProps) {
   const bubble = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ top: number; left: number } | null>(null);
 
@@ -95,10 +97,11 @@ export function HelpBubble({ anchor, name, text, proffie, note, side = 'top', on
       const target = e.target as Node;
       if (!bubble.current?.contains(target) && !anchor.contains(target)) onClose();
     };
-    // Before anything else hears it: Escape closes the bubble, not the dialog under it.
+    // Before anything else hears it: Escape closes the bubble, not the dialog
+    // under it. One that only shows while you point is not worth a key of its own.
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      e.stopPropagation();
+      if (!seeThrough) e.stopPropagation();
       onClose();
     };
     document.addEventListener('pointerdown', onDown, true);
@@ -111,7 +114,7 @@ export function HelpBubble({ anchor, name, text, proffie, note, side = 'top', on
       window.removeEventListener('scroll', place, true);
       window.removeEventListener('resize', place);
     };
-  }, [anchor, onClose, place]);
+  }, [anchor, onClose, place, seeThrough]);
 
   return createPortal(
     <div
@@ -122,7 +125,7 @@ export function HelpBubble({ anchor, name, text, proffie, note, side = 'top', on
       onPointerLeave={onPointerLeave}
       // Above every dialog.
       style={{ position: 'fixed', top: at?.top ?? 0, left: at?.left ?? 0, zIndex: 110, visibility: at ? 'visible' : 'hidden' }}
-      className="w-64 max-w-[calc(100vw-16px)] rounded-lg border border-border-light bg-bg-card p-2.5 text-left font-sans normal-case tracking-normal shadow-xl"
+      className={`${seeThrough ? 'pointer-events-none ' : ''}w-64 max-w-[calc(100vw-16px)] rounded-lg border border-border-light bg-bg-card p-2.5 text-left font-sans normal-case tracking-normal shadow-xl`}
     >
       {name && <p className="mb-0.5 text-ui-sm font-semibold text-text-primary">{name}</p>}
       <p className="text-ui-sm font-normal leading-relaxed text-text-primary">{text}</p>

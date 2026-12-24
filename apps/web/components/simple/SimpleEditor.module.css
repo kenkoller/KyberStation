@@ -24,7 +24,7 @@
 .name { flex: 1; min-width: 0; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tools, .undo { display: flex; }
 .header > button, .tools button, .undo > button, .steps { min-height: 44px; padding: 0 14px; border-radius: 8px; }
-.steps { padding: 0 8px; }
+.steps { display: inline-flex; align-items: center; margin-left: -10px; padding: 0 8px; }
 .header > button:hover:not(:disabled), .tools button:hover, .undo > button:hover:not(:disabled), .steps:hover { background: rgb(var(--bg-surface)); }
 .header > .save { background: var(--text); color: rgb(var(--bg-primary)); font-weight: 600; }
 .header > .save:hover:not(:disabled) { background: #fff; }
@@ -41,11 +41,11 @@
 .newHere button:hover { color: var(--text); }
 .tools [aria-pressed='true'] { color: var(--blade); }
 .view { position: absolute; right: 14px; top: 6px; display: flex; color: var(--soft); font-size: 15px; }
-.view button, .view a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; }
+.view > button, .viewMenu, .view a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; }
 /* Below the words and buttons in the corners. */
 .notice { top: 58px; }
 .hilt { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 22px; color: var(--text); background: rgb(var(--bg-deep) / 0.7); white-space: nowrap; }
-.view button:hover, .view a:hover { color: var(--text); }
+.view > button:hover, .viewMenu:hover, .viewMenu[aria-expanded='true'], .view a:hover { color: var(--text); }
 
 .actions { display: flex; justify-content: safe center; gap: 8px; padding: 10px 16px; background: var(--stage); overflow-x: auto; scrollbar-width: none; }
 .actions button { flex: none; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 22px; background: rgb(var(--bg-secondary)); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
@@ -164,7 +164,7 @@
   .hint b { display: block; }
   .notice { top: auto; bottom: 8px; }
   .view { right: 2px; top: 0; font-size: 14px; }
-  .view button { padding: 0 9px; }
+  .view > button, .viewMenu { padding: 0 9px; }
   .actions { justify-content: flex-start; padding: 10px 12px; }
   .tabs { grid-row: 5; gap: 0; padding: 0 0 env(safe-area-inset-bottom); }
   .tabs button { flex: 1; min-width: 0; padding: 0 2px; font-size: 14px; border-bottom: 0; border-top: 3px solid transparent; }

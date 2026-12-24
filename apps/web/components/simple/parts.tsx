@@ -39,13 +39,15 @@ export function Group({ title, help, children }: { title: string; help: HelpTopi
 interface ChoiceProps {
   name: string;
   about?: string;
+  /** Its key in lib/about.ts, to say more when you point at it. */
+  more?: string;
   selected: boolean;
   onPick: () => void;
 }
 
-export function Choice({ name, about, selected, onPick }: ChoiceProps) {
+export function Choice({ name, about, more, selected, onPick }: ChoiceProps) {
   return (
-    <button type="button" className={styles.choice} aria-pressed={selected} onClick={onPick}>
+    <button type="button" className={styles.choice} aria-pressed={selected} data-about={more} data-about-name={more && name} onClick={onPick}>
       <b>{name}</b>
       {about && <span>{about}</span>}
     </button>

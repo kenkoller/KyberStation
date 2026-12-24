@@ -29,6 +29,7 @@ import {
   RETRACTION_STYLES,
   type TransitionStyle,
 } from '@/lib/transitionCatalogs';
+import { aboutKey } from '@/lib/about';
 import type { IgnitionRetractionTab } from './tabState';
 import { OptionList } from '@/components/shared/OptionList';
 
@@ -146,6 +147,7 @@ export function IgnitionRetractionColumnA({
               id={`ir-row-${activeTab}-${style.id}`}
               role="option"
               aria-selected={isActive}
+              data-about={aboutKey(activeTab, style.id)}
               tabIndex={0}
               onClick={() => handleSelect(style.id)}
               onKeyDown={(e) => {
