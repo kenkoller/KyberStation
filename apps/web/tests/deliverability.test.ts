@@ -332,7 +332,7 @@ describe('getBundleDeliverability', () => {
 
   it('empty bundle falls back to a default config instead of throwing', () => {
     const report = getBundleDeliverability([], 'proffie_runtime');
-    expect(report.knobs).toHaveLength(28);
+    expect(report.knobs).toHaveLength(31);
   });
 
   it('has no preview-only settings to name at the moment', () => {

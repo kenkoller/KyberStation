@@ -117,7 +117,7 @@ export function EffectComparisonPanel() {
     return () => clearTimeout(timer);
   }, [config, topology]);
   const design = useMemo<StripDesign>(
-    () => ({ ...settled, plan: planEngineRender(settled.config, { boardId, hardwarePreview: true }) }),
+    () => ({ ...settled, plan: planEngineRender(settled.config, { boardId, hardwarePreview: true, topology: settled.topology }) }),
     [settled, boardId],
   );
 

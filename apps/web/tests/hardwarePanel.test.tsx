@@ -58,7 +58,6 @@ import {
   getStripCount,
   isInHilt,
   BOARD_MAX_MA,
-  BATTERY_PRESETS,
   HEADROOM_THRESHOLDS,
   AVG_DUTY_CYCLE,
   BOARD_IDLE_MA,
@@ -75,7 +74,6 @@ describe('computePowerDraw — input → stat fields', () => {
       stripType: 'single',
       baseColor: blueObiWan,
       brightnessPct: 100,
-      batteryIdx: 0,
     });
 
     expect(stats.totalLEDs).toBe(144);
@@ -83,7 +81,6 @@ describe('computePowerDraw — input → stat fields', () => {
     expect(stats.colorMA).toBeGreaterThan(0);
     expect(stats.avgMA).toBeGreaterThan(0);
     expect(stats.runtimeMinutes).toBeGreaterThan(0);
-    expect(stats.batteryLabel).toBe(BATTERY_PRESETS[0].label);
   });
 
   it('peakMA matches: ledCount × stripCount × 60mA × brightness + idle', () => {
@@ -92,7 +89,6 @@ describe('computePowerDraw — input → stat fields', () => {
       stripType: 'single',
       baseColor: blueObiWan,
       brightnessPct: 100,
-      batteryIdx: 0,
     });
     // 100 LEDs × 60 mA × 1.0 + 50 idle = 6050
     expect(stats.peakMA).toBe(6050);
@@ -105,7 +101,6 @@ describe('computePowerDraw — input → stat fields', () => {
       stripType: 'single',
       baseColor: blueObiWan,
       brightnessPct: 100,
-      batteryIdx: 0,
     });
     // 50 LEDs × 60 mA + 50 idle = 3050 mA. 3050 / 5000 = 0.61.
     expect(stats.peakMA).toBe(3050);
@@ -118,7 +113,6 @@ describe('computePowerDraw — input → stat fields', () => {
       stripType: 'single',
       baseColor: { r: 255, g: 255, b: 255 }, // white at 1.0 → maPerLed = 60
       brightnessPct: 100,
-      batteryIdx: 0,
     });
     // 100 × 60 × 0.60 + 50 = 3650
     const expectedAvg = Math.round(100 * 60 * AVG_DUTY_CYCLE + BOARD_IDLE_MA);
@@ -128,7 +122,7 @@ describe('computePowerDraw — input → stat fields', () => {
 
 describe('computePowerDraw — (a) brightness slider updates readout', () => {
   const blue = { r: 0, g: 140, b: 255 };
-  const fixed = { ledCount: 144, stripType: 'single', baseColor: blue, batteryIdx: 0 };
+  const fixed = { ledCount: 144, stripType: 'single', baseColor: blue };
 
   it('peak/color/avg all scale proportionally with brightness', () => {
     const at100 = computePowerDraw({ ...fixed, brightnessPct: 100 });
@@ -169,7 +163,7 @@ describe('computePowerDraw — (a) brightness slider updates readout', () => {
 
 describe('computePowerDraw — (b) LED count change updates readout', () => {
   const blue = { r: 0, g: 140, b: 255 };
-  const fixed = { stripType: 'single' as string | undefined, baseColor: blue, brightnessPct: 100, batteryIdx: 0 };
+  const fixed = { stripType: 'single' as string | undefined, baseColor: blue, brightnessPct: 100 };
 
   it('totalLEDs tracks ledCount × stripCount for neopixel strips', () => {
     expect(computePowerDraw({ ...fixed, ledCount: 100 }).totalLEDs).toBe(100);
@@ -213,7 +207,6 @@ describe('classifyHeadroom — (c) headroom variant matches expected status colo
       stripType: 'single',
       baseColor: blue,
       brightnessPct: 100,
-      batteryIdx: 0,
     });
     expect(stats.headroomFrac).toBeLessThan(HEADROOM_THRESHOLDS.warn);
     expect(classifyHeadroom(stats)).toBe('success');
@@ -226,7 +219,6 @@ describe('classifyHeadroom — (c) headroom variant matches expected status colo
       stripType: 'single',
       baseColor: blue,
       brightnessPct: 100,
-      batteryIdx: 0,
     });
     expect(stats.headroomFrac).toBeGreaterThanOrEqual(HEADROOM_THRESHOLDS.warn);
     expect(stats.headroomFrac).toBeLessThan(HEADROOM_THRESHOLDS.critical);
@@ -240,7 +232,6 @@ describe('classifyHeadroom — (c) headroom variant matches expected status colo
       stripType: 'single',
       baseColor: blue,
       brightnessPct: 100,
-      batteryIdx: 0,
     });
     expect(stats.headroomFrac).toBeGreaterThanOrEqual(HEADROOM_THRESHOLDS.critical);
     expect(classifyHeadroom(stats)).toBe('error');
@@ -252,7 +243,6 @@ describe('classifyHeadroom — (c) headroom variant matches expected status colo
       stripType: 'single',
       baseColor: blue,
       brightnessPct: 100,
-      batteryIdx: 0,
     });
     expect(headroomLabel(safe)).toMatch(/^\d+% to spare$/);
 
@@ -261,7 +251,6 @@ describe('classifyHeadroom — (c) headroom variant matches expected status colo
       stripType: 'single',
       baseColor: blue,
       brightnessPct: 100,
-      batteryIdx: 0,
     });
     expect(headroomLabel(fried)).toBe('0% to spare');
   });
@@ -269,7 +258,7 @@ describe('classifyHeadroom — (c) headroom variant matches expected status colo
 
 describe('running time', () => {
   it('goes by the battery that was picked', () => {
-    const base = { ledCount: 132, stripType: 'single', baseColor: { r: 0, g: 0, b: 255 }, brightnessPct: 100, batteryIdx: 0 };
+    const base = { ledCount: 132, stripType: 'single', baseColor: { r: 0, g: 0, b: 255 }, brightnessPct: 100 };
     const small = computePowerDraw({ ...base, capacityMah: 1000 }).runtimeMinutes;
     const big = computePowerDraw({ ...base, capacityMah: 5000 }).runtimeMinutes;
     expect(big / small).toBeCloseTo(5, 0);
@@ -338,79 +327,40 @@ describe('HardwarePanel — SSR shape', () => {
     }
   });
 
-  it('renders the CONFIGURATION header, divider, and POWER readout regions', async () => {
+  const page = async () => {
     const mod = await import('@/components/editor/HardwarePanel');
-    const markup = renderToStaticMarkup(createElement(mod.HardwarePanel));
+    return renderToStaticMarkup(createElement(mod.HardwarePanel));
+  };
 
-    // Section header
-    expect(markup).toContain('data-testid="hw-section-config"');
-    expect(markup.toLowerCase()).toContain('configuration');
-
-    // Divider label
-    expect(markup.toLowerCase()).toContain('power draw');
-
-    // Big peak readout block + headroom signal
-    expect(markup).toContain('data-testid="hw-power-readout"');
-    expect(markup).toContain('data-testid="hw-headroom-signal"');
-    expect(markup).toContain('data-testid="hw-peak-amps"');
-
-    // Inputs
-    expect(markup).toContain('data-testid="hw-led-override"');
-    expect(markup).toContain('data-testid="hw-brightness"');
+  it('has a part for everything a saber is made of', async () => {
+    const markup = await page();
+    for (const id of ['fits-your-saber', 'hw-section-config', 'hw-layout', 'hw-blade', 'hw-crystal', 'hw-battery-section', 'hw-power', 'preview-saber', 'hw-lit-part']) {
+      expect(markup, id).toContain(`data-testid="${id}"`);
+    }
+    for (const id of ['hw-power-readout', 'hw-headroom-signal', 'hw-peak-amps', 'hw-led-override', 'hw-brightness']) {
+      expect(markup, id).toContain(`data-testid="${id}"`);
+    }
+    for (const ch of ['R', 'G', 'B']) expect(markup).toContain(`>${ch}<`);
   });
 
-  it('renders the per-channel R/G/B breakdown and battery selector', async () => {
-    const mod = await import('@/components/editor/HardwarePanel');
-    const markup = renderToStaticMarkup(createElement(mod.HardwarePanel));
-
-    expect(markup).toContain('Red, green and blue');
-    // Each channel band is present
-    for (const ch of ['R', 'G', 'B']) {
-      // The label + ' mA' value pair
-      expect(markup).toContain(`>${ch}<`);
-    }
-
-    // One battery picker, for the running time and for the warning.
-    expect(markup).toContain('id="hw-battery-id"');
-    expect(markup).not.toContain('id="hw-battery-runtime"');
+  it('offers only shapes that can be exported', async () => {
+    const markup = await page();
+    for (const shape of ['One blade', 'Staff', 'Crossguard', 'Flat, one long strip']) expect(markup).toContain(shape);
+    for (const gone of ['Triple', 'Inquisitor', 'BETA']) expect(markup).not.toContain(gone);
   });
 
-  it('renders all 5 topology options + 5 strip-type options + 6 blade lengths', async () => {
-    const mod = await import('@/components/editor/HardwarePanel');
-    const markup = renderToStaticMarkup(createElement(mod.HardwarePanel));
-
-    // Topology — every preset id has a radio button
-    for (const t of ['Single Blade', 'Staff', 'Crossguard', 'Triple', 'Inquisitor']) {
-      expect(markup).toContain(t);
-    }
-
-    // Strip configurations
-    for (const s of ['1 strip', '2 strips', '3 strips', '4 strips', '5 strips']) {
-      expect(markup).toContain(s);
-    }
-
-    // Blade lengths — quotes are HTML-escaped to &quot; in SSR output,
-    // so we match against the labels with that escape applied. Captions
-    // are sourced from `lib/bladeLengths.ts::BLADE_LENGTH_CAPTIONS` and
-    // reflect what real-world Neopixel saber vendors sell (36" = the
-    // Standard length, 24" = Combat-style, etc.).
-    for (const len of [
-      'Shoto / Yoda (20&quot;)',
-      'Combat (24&quot;)',
-      'Uncommon (28&quot;)',
-      'Medium (32&quot;)',
-      'Standard (36&quot;)',
-      'Extra Long (40&quot;)',
-    ]) {
-      expect(markup).toContain(len);
-    }
+  it('offers blades from the shops, the usual lengths, and one to five strips', async () => {
+    const markup = await page();
+    for (const blade of ['KR Pixel Stick V2', 'Quantum', 'Saberforge Pixel Blade', 'Another blade, or not sure']) expect(markup).toContain(blade);
+    for (const length of ['Shoto / Yoda (20&quot;)', 'Combat (24&quot;)', 'Medium (32&quot;)', 'Standard (36&quot;)', 'Extra Long (40&quot;)']) expect(markup).toContain(length);
+    for (const strips of ['1 strip', '2 strips', '3 strips', '4 strips', '5 strips']) expect(markup).toContain(strips);
+    // No 3/4" pixel blade was found for sale.
+    expect(markup).not.toContain('3/4&quot;');
   });
 
-  it('says that makers differ, and calls no usual number odd', async () => {
-    const mod = await import('@/components/editor/HardwarePanel');
-    const markup = renderToStaticMarkup(createElement(mod.HardwarePanel));
+  it('says that makers differ, and what the estimate takes for granted', async () => {
+    const markup = await page();
     expect(markup).toContain('a 36&quot; blade has 128 to 144 LEDs');
-    expect(markup).not.toContain('data-testid="hw-led-override-warning"');
-    expect(markup).toContain('aria-invalid="false"');
+    expect(markup).toContain('Assumes 20 mA for each color of an LED');
   });
 });

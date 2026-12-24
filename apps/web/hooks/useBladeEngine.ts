@@ -11,6 +11,7 @@ import { useAudioFontStore } from '@/stores/audioFontStore';
 import { soundLengths } from '@/lib/soundLengths';
 import { applyEngineRenderPlan, planEngineRender } from '@/lib/engineRenderMode';
 import { previewConfig } from '@/lib/liveCode';
+import { useSaberShape } from '@/hooks/useSaberShape';
 
 /**
  * Reconcile the editor's two animation-speed controls into ONE multiplier.
@@ -39,6 +40,7 @@ export function reconcileTimeScale(
 }
 
 export function useBladeEngine() {
+  useSaberShape();
   const engineRef = useRef<BladeEngine | null>(null);
   const config = useBladeStore((s) => s.config);
   const shown = previewConfig(config);
@@ -134,8 +136,8 @@ export function useBladeEngine() {
   useEffect(() => {
     const engine = engineRef.current;
     if (!engine) return;
-    applyEngineRenderPlan(engine, planEngineRender(config, { boardId, hardwarePreview }));
-  }, [boardId, hardwarePreview, config]);
+    applyEngineRenderPlan(engine, planEngineRender(config, { boardId, hardwarePreview, topology }));
+  }, [boardId, hardwarePreview, config, topology]);
 
   // Sync engine topology when store topology changes. Not by its number of LEDs:
   // a crossguard can have as many as a single blade.

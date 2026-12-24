@@ -61,7 +61,7 @@ export class EffectStrip {
   }
 
   get pixels(): Uint8Array {
-    return this.engine.getPixels();
+    return this.engine.bladeLeds(0).buffer;
   }
 
   /** Lights the blade. Nobody sees it, so one long step does. */

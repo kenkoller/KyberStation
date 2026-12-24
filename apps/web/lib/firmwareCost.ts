@@ -3,31 +3,34 @@
 // The numbers come from packages/codegen/src/flashCost.ts; this says what they
 // are for: this design, its parts, and the whole saber.
 
-import { flashBase, flashCostOfStyles, flashLimit, flashMargin, generateStyleCode } from '@kyberstation/codegen';
-import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
+import { bladeStyleCode, flashBase, flashCostOfStyles, flashLimit, flashMargin } from '@kyberstation/codegen';
+import { byId as hardwareProfileById, saberBlades, STOCK_PROFFIEBOARD_V3, type SaberBlade, type SaberSetup } from '@kyberstation/hardware-profiles';
 import type { BladeConfig, SerializedBinding } from '@kyberstation/engine';
 import { propOptions } from './chassisConfig';
 import { propChoice, resolveProp } from './propFiles';
 
-const plainCodes = new WeakMap<BladeConfig, string>();
-const editCodes = new WeakMap<BladeConfig, string>();
-function codeOf(config: BladeConfig, editMode: boolean): string {
-  const codes = editMode ? editCodes : plainCodes;
-  let code = codes.get(config);
+type OneBlade = Pick<SaberBlade, 'use' | 'leds'>;
+
+const codes = new WeakMap<BladeConfig, Map<string, string>>();
+function codeOf(config: BladeConfig, { use, leds }: OneBlade, editMode: boolean): string {
+  const known = codes.get(config) ?? new Map<string, string>();
+  codes.set(config, known);
+  const key = `${use} ${leds} ${editMode}`;
+  let code = known.get(key);
   if (code === undefined) {
     try {
-      code = generateStyleCode(config, { comments: false, editMode });
+      code = bladeStyleCode(config, use, leds, { comments: false, editMode });
     } catch {
       code = '';
     }
-    codes.set(config, code);
+    known.set(key, code);
   }
   return code;
 }
 
-/** Bytes these designs add to the firmware together. */
-export const costOfDesigns = (designs: readonly BladeConfig[], editMode = false): number =>
-  flashCostOfStyles(designs.map((d) => codeOf(d, editMode)));
+/** Bytes these designs add to the firmware together. A saber with more blades has a style for each. */
+export const costOfDesigns = (designs: readonly BladeConfig[], editMode = false, blades?: readonly OneBlade[]): number =>
+  flashCostOfStyles(designs.flatMap((d) => (blades ?? [{ use: 'main' as const, leds: d.ledCount }]).map((b) => codeOf(d, b, editMode))));
 
 /** Bytes something in a design adds: the design as it is, less the design without it. */
 export const costOfPart = (design: BladeConfig, without: BladeConfig, editMode = false): number =>
@@ -48,6 +51,8 @@ export interface Chassis {
   boardName?: string;
   /** The hilt has a screen. */
   screen?: boolean;
+  /** The saber's blades, when it has more than one. */
+  setup?: SaberSetup;
 }
 
 export interface FirmwareSpace {
@@ -60,8 +65,14 @@ export interface FirmwareSpace {
   limit: number;
   /** Sure to be too much, or too close to say. */
   verdict: 'fits' | 'close' | 'over';
-  /** What each design adds to the others. */
-  each: number[];
+}
+
+/** The blades a style is written for. Undefined: the main one is all there is. */
+function bladesOf({ hardwareProfileId, setup }: Chassis): SaberBlade[] | undefined {
+  if (hardwareProfileId === 'custom-paste') return undefined;
+  const profile = (hardwareProfileId && hardwareProfileById(hardwareProfileId)) || STOCK_PROFFIEBOARD_V3;
+  const blades = saberBlades(profile, setup);
+  return blades.length > 1 ? blades : undefined;
 }
 
 export function firmwareSpace(designs: readonly BladeConfig[], current: BladeConfig, chassis: Chassis, editMode = false): FirmwareSpace {
@@ -72,15 +83,20 @@ export function firmwareSpace(designs: readonly BladeConfig[], current: BladeCon
   // Without a chassis the export takes the stock board's settings.
   const base = flashBase({ profileId: profile?.id, propId: prop?.id, defines, boardV2 });
   const limit = flashLimit(boardV2);
-  const cost = (list: readonly BladeConfig[]) => costOfDesigns(list, editMode);
-  const styles = cost(designs);
+  const styles = costOfDesigns(designs, editMode, bladesOf(chassis));
   const margin = flashMargin(styles, designs.some((d) => d.importedRawCode));
   const total = base + styles;
   return {
     base, styles, margin, limit,
     verdict: total - margin > limit ? 'over' : total + margin > limit ? 'close' : 'fits',
-    each: designs.map((_, i) => styles - cost(designs.filter((__, other) => other !== i))),
   };
+}
+
+/** What each design adds to the others. */
+export function costOfEach(designs: readonly BladeConfig[], chassis: Chassis, editMode = false): number[] {
+  const cost = (list: readonly BladeConfig[]) => costOfDesigns(list, editMode, bladesOf(chassis));
+  const all = cost(designs);
+  return designs.map((_, i) => all - cost(designs.filter((__, other) => other !== i)));
 }
 
 /** `12 KB`, or `0.6 KB` for something small. */

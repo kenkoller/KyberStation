@@ -2,19 +2,16 @@
 
 import { useMemo } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
-import { useUIStore } from '@/stores/uiStore';
 import { useHistoryStore } from '@/stores/historyStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 import { useWebusbStore, type WebUSBConnectionStatus } from '@/stores/webusbStore';
 import type { StatusVariant } from '@/components/shared/StatusSignal';
 import { BoardPicker } from '@/components/shared/BoardPicker';
+import { FitsYourSaber } from '@/components/shared/FitsYourSaber';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
-import { resolveBattery } from '@/lib/batteryTypes';
+import { BOARD_MAX_MA } from '@/lib/powerDraw';
+import { useSaberPower } from '@/hooks/useSaberPower';
 import { useStorageBudget } from '@/lib/storageBudget';
-
-const MA_PER_CHANNEL = 20; // one color of one WS2812B LED at full brightness
-const BOARD_IDLE_MA = 50;
-const BOARD_MAX_MA = 5000; // our own careful limit; the maker names none
 
 const amps = (ma: number) => `${(ma / 1000).toFixed(1)} A`;
 
@@ -39,14 +36,9 @@ export function StatusNote({ tone = 'plain', title, children }: {
 
 /** Estimated draw with every LED on, against the tighter of board and battery. */
 function usePower() {
-  const { r, g, b } = useBladeStore((s) => s.config.baseColor);
-  const ledCount = useBladeStore((s) => s.config.ledCount);
-  const brightness = useUIStore((s) => s.brightness);
-  const batteryId = useUIStore((s) => s.batteryId);
-  const customBattery = useUIStore((s) => s.customBattery);
-  const battery = resolveBattery(batteryId, customBattery).maxDischargeA * 1000;
-  const draw = ((r + g + b) / 255) * (brightness / 100) * MA_PER_CHANNEL * ledCount + BOARD_IDLE_MA;
-  return { draw, limit: Math.min(BOARD_MAX_MA, battery), limitedBy: battery < BOARD_MAX_MA ? 'battery' : 'board' };
+  const { stats, battery: { maxDischargeA } } = useSaberPower();
+  const battery = maxDischargeA * 1000;
+  return { draw: stats.colorMA, limit: Math.min(BOARD_MAX_MA, battery), limitedBy: battery < BOARD_MAX_MA ? 'battery' : 'board' };
 }
 
 /** The open design was changed and matches none of the saved blades. */
@@ -61,7 +53,7 @@ function useUnsavedChanges(): boolean {
   }, [changed, config, saved]);
 }
 
-/** What the design is called, and anything about it that needs attention. */
+/** What the design is called, whether it fits the saber, and anything that needs attention. */
 export function DesignStatus() {
   const name = useBladeStore((s) => s.config.name);
   const unsaved = useUnsavedChanges();
@@ -69,6 +61,7 @@ export function DesignStatus() {
   return (
     <>
       <span className="min-w-0 truncate text-ui-sm text-text-primary">{name || 'My blade'}</span>
+      <FitsYourSaber short />
       {unsaved && (
         <StatusNote title="This browser remembers the open design. Press Save to keep it under My blades.">
           Not saved yet
