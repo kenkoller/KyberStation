@@ -52,7 +52,7 @@ kyberstation/
 │   └── tests/                # Vitest + React Testing Library suites
 ├── packages/
 │   ├── engine/               # Headless simulation: BladeEngine, LEDArray, styles/ (57),
-│   │                         #   effects/ (22), ignition/ (32 ignition + 23 retraction),
+│   │                         #   effects/ (22), ignition/ (45 ignition + 36 retraction),
 │   │                         #   modulation/, motion/, templateEval/ (bridge), oled/, storage/
 │   ├── template-eval/        # ProffieOS C++ template parser + per-LED interpreter (Hardware Preview)
 │   ├── codegen/              # ASTBuilder → CodeEmitter → ConfigBuilder (config.h), Validator,
@@ -353,7 +353,11 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **Names on screen:** the sidebar groups are Design, Reactivity and Your saber (`Sidebar.tsx`). Add to saber was Queue, Export was Output, Buttons & Gestures was Gesture Controls, My blades was Yours. Code ids keep the old names.
 - **Second color:** `lib/secondColor.ts` lists the styles that have one, its field (`gradientEnd` or `edgeColor`) and its default. `tests/secondColor.test.tsx` finds styles missing from it.
 - **Opening another look** goes through `lib/onThisSaber.ts`, which keeps the saber's LED count, strip and button layout.
-- **Preview hilt, tube and width** are in `stores/previewSaberStore.ts` (Hardware page), not in the design.
+- **The saber and the design are two things.** A saved saber (`saberProfileStore`) holds its blade, other blades and their wiring, crystal chamber, battery, hilt and tube; `lib/saberSetup.ts` reads it, `packages/hardware-profiles/src/layout.ts` knows shapes, pins and wiring, `lib/bladeCatalogue.ts` and `lib/batteryTypes.ts` what is on the market (sources in `docs/research/BLADES_ON_THE_MARKET.md`). A design holds how it uses them: `crystal`, `litPart` (part of the blade, `codegen/litPart.ts`). `lib/fitsYourSaber.ts` compares the two.
+- **Several blades:** `config.ledCount` counts the main blade only. The rest is in the topology (`saberTopology`), and `engine.bladeLeds(i)` gives each blade's LEDs from hilt to tip; `engine.crystalColor` the crystal. Never read `getPixels()` as one blade. A staff's blades flicker differently, as on the saber.
+- **One scale, in inches:** `lib/blade/saberLayout.ts` places blades, `saberPicture.ts` adds the hilt. BladeCanvas, the LED strip, the graphs, Simple, 3D (`INCH_3D`) and share cards (`cardSaber.ts`) all start there.
+- **Hilts** (`lib/hilts`) are drawn from parts, 24 units to the inch; `blade3d/HiltGeometry3D.ts` turns the same sections into solids. Own hilts are in `ownHiltStore`. `HiltRenderer` marks up a standalone SVG, because share cards load it as a picture.
+- **Power:** `useSaberPower` for estimates, `lib/livePower.ts` for what is drawn right now. Both count every strip, blade and the crystal.
 - **Presets written in code** keep it in `config.importedRawCode` with `importedSource: 'KyberStation'`; the normal controls don't change them.
 - **Guides:** `/docs` holds four guides (`app/docs/{first-blade,on-your-saber,how-to,advanced}`, frame in `components/guides/`) and a reference (`components/docs/referenceData.ts`) that reads styles, effects and shortcuts from the code. `tests/docsPage.test.tsx` checks its claims about what reaches the saber; when a control starts or stops working, update both.
 - **Advanced sliders** are ProffieOS layers added to any style in `packages/codegen/src/refinements.ts`; the preview follows because it runs that code. At rest they add no code. `scripts/tuning-cases.mjs` feeds both hardware checks.
@@ -364,6 +368,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **Ignitions:** `signatureTransitions.ts` (named ones), `ignitionBuilder.ts` (the user's own steps), `pace.ts` (how it gets going), `soundMatch.ts` (as long as the font's sound, through `WavLen`). **Effect looks** are in `effectLooks.ts`.
 - **Holding times:** ProffieOS's `HoldPeakF` starts its hold only at a new highest value. For "0 until, then full" causes use `timers.ts` (`quietFor`, `holdThenFade`).
 - **Live code** (`packages/codegen/src/liveCode/`, page in `components/editor/live-code/`) stores its text in `config.importedRawCode`, which then drives the blade and every export. `signatures.ts` is generated from ProffieOS by `scripts/live-code/signatures.mjs`. The checker must have nothing to say about code we generate.
+- **Installing from the browser** (`lib/webusb/`): worked on one V3.9 on 2026-04-20; the later "problem finishing" was a `.iap`. Rebuilt 2026-12-24 (backup first, switch to update mode by serial, dfu-util's way of leaving), not yet tried on a saber. Say exactly that. The buttons: hold BOOT, press RESET once, let go of BOOT last (`docs/research/DFU_MODE.md`).
 - **What it costs** (`flashCost.ts`) estimates firmware space from measured ARM builds. After adding templates, add builds to `scripts/flash-cost/builds.mjs`, measure those, and run `fit.mjs`.
 - **Random mixes of all features:** `scripts/mixed-cases.mjs` feeds both hardware checks (`mixed`). It finds what single-feature cases miss; add new features to it.
 - **SD deck editing:** `apps/web/lib/runtimeDeck.ts` + `DeckEditor.tsx`.
