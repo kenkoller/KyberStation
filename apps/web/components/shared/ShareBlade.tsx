@@ -72,14 +72,15 @@ export function ShareBlade({ onOpened }: { onOpened?: () => void }) {
         uploaded.
       </p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={MAIN} onClick={copy}>Copy link</button>
-        {canSend && <button type="button" className={BUTTON} onClick={send}>Send link</button>}
-        <button type="button" className={BUTTON} aria-expanded={qr !== null} onClick={() => (qr ? setQr(null) : void showQr())}>
+        <button type="button" className={MAIN} data-help="share-link" onClick={copy}>Copy link</button>
+        {canSend && <button type="button" className={BUTTON} data-help="share-send" onClick={send}>Send link</button>}
+        <button type="button" className={BUTTON} data-help="share-qr" aria-expanded={qr !== null} onClick={() => (qr ? setQr(null) : void showQr())}>
           QR code
         </button>
         <button
           type="button"
           className={BUTTON}
+          data-help="share-file"
           onClick={() => {
             downloadConfigAsFile(config);
             toast.success(`Saved "${name}" as a file. Look in your downloads`);
@@ -105,12 +106,13 @@ export function ShareBlade({ onOpened }: { onOpened?: () => void }) {
           A link opens by itself. For a file, press Open a file. It takes the place of the blade you have open, and Undo
           brings yours back. A file with several blades adds them to My blades.
         </p>
-        <button type="button" className={BUTTON} onClick={() => fileRef.current?.click()}>Open a file</button>
+        <button type="button" className={BUTTON} data-help="open-file" onClick={() => fileRef.current?.click()}>Open a file</button>
         <input
           ref={fileRef}
           type="file"
           accept=".json,application/json"
           aria-label="Blade file"
+          data-help="open-file"
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];

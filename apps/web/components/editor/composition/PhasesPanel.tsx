@@ -41,7 +41,7 @@ export function PhasesPanel(props: EffectHandlers) {
       <p className="text-ui-sm text-text-secondary">
         Each phase has its own style, colors, effects, layers, reactions and routing. Ignition and retraction are the same for all.
       </p>
-      <Button onClick={() => set(addPhase(config))} disabled={tabs.length >= MAX_PHASES}>
+      <Button help="phase-add" onClick={() => set(addPhase(config))} disabled={tabs.length >= MAX_PHASES}>
         {tabs.length === 0 ? 'Add a second phase' : 'Add a phase'}
       </Button>
       {tabs.length > 0 && (
@@ -53,7 +53,7 @@ export function PhasesPanel(props: EffectHandlers) {
                 <input value={config.phases?.[i]?.name ?? ''} placeholder={`Phase ${i + 1}`} maxLength={24} aria-label={`Name of phase ${i + 1}`}
                   onChange={(e) => set(renamePhase(config, i, e.target.value))}
                   className="min-h-[28px] min-w-0 flex-1 basis-24 rounded border border-border-subtle bg-bg-deep px-2 text-ui-sm text-text-primary" />
-                {t.current ? <span className="px-1 text-ui-sm text-accent">Editing</span> : <Button onClick={() => set(goToPhase(config, i))}>Edit</Button>}
+                {t.current ? <span className="px-1 text-ui-sm text-accent">Editing</span> : <Button help="phase-edit" onClick={() => set(goToPhase(config, i))}>Edit</Button>}
                 <button type="button" className={ICON} onClick={() => set(movePhase(config, i, -1))} disabled={i === 0} aria-label={`Move up: ${t.name}`} title="Move up">▲</button>
                 <button type="button" className={ICON} onClick={() => set(movePhase(config, i, 1))} disabled={i === tabs.length - 1} aria-label={`Move down: ${t.name}`} title="Move down">▼</button>
                 <button type="button" className={ICON} onClick={() => set(removePhase(config, i))} aria-label={`Remove: ${t.name}`} title="Remove">✕</button>

@@ -11,6 +11,7 @@ export function GoTo({ section, children }: { section: SectionId; children?: Rea
     <button
       type="button"
       onClick={() => setActiveSection(section)}
+      data-help={`page:${section}`}
       className="relative inline text-accent underline underline-offset-2 after:absolute after:-inset-y-1 after:inset-x-0 hover:no-underline"
     >
       {children ?? SECTION_HELP[section].label}

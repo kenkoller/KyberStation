@@ -86,6 +86,7 @@ export function ColorRail({ onOpenMore }: ColorRailProps = {}) {
       className="color-rail w-full flex items-center gap-2 px-3 py-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-bg-primary border-b border-border-subtle"
       role="group"
       aria-label="Quick color picker"
+      data-help="blade-color"
     >
       {COLOR_RAIL_SWATCHES.map((sw, i) => {
         const active = i === activeIdx;

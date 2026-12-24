@@ -175,8 +175,8 @@ export function CrystalPanel() {
   const copyGlyph = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(glyph);
-      toast.success('Glyph copied to clipboard');
-      setLastAction('Glyph copied');
+      toast.success('Kyber Code copied');
+      setLastAction('Kyber Code copied');
     } catch {
       toast.error("Couldn't copy: the browser didn't allow it");
     }
@@ -275,6 +275,7 @@ export function CrystalPanel() {
         <button
           type="button"
           onClick={saveSnapshot}
+          data-help="crystal-picture"
           className="py-1.5 text-ui-xs font-mono border border-border-subtle rounded bg-bg-panel hover:bg-bg-hover transition-colors"
         >
           Save a picture of the crystal
@@ -282,6 +283,7 @@ export function CrystalPanel() {
         <button
           type="button"
           onClick={saveShareCard}
+          data-help="crystal-card"
           className="py-1.5 text-ui-xs font-mono border border-accent/40 rounded bg-accent/10 hover:bg-accent/20 transition-colors text-accent"
         >
           Save share card
@@ -325,17 +327,19 @@ export function CrystalPanel() {
         <button
           type="button"
           onClick={copyGlyph}
+          data-help="crystal-code"
           className="py-1.5 text-ui-xs font-mono border border-border-subtle rounded bg-bg-panel hover:bg-bg-hover transition-colors"
           title={glyph}
         >
-          Copy glyph
+          Copy Kyber Code
         </button>
         <button
           type="button"
           onClick={copyShareUrl}
+          data-help="share-link"
           className="py-1.5 text-ui-xs font-mono border border-border-subtle rounded bg-bg-panel hover:bg-bg-hover transition-colors"
         >
-          Copy share link
+          Copy link
         </button>
       </div>
 

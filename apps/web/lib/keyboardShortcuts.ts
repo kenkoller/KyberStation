@@ -88,6 +88,7 @@ export const BLADE_CONTROL_SHORTCUTS: readonly BladeControlShortcut[] = [
  * the event handlers live in their own feature hooks.
  */
 export const EDITOR_SHORTCUTS: readonly BladeControlShortcut[] = [
+  { key: 'H',     label: 'Help',                 description: 'Point at anything to see what it is for. Press again to stop' },
   { key: '?',     label: 'Keyboard shortcuts',   description: 'Show this list' },
   { key: 'F1',    label: 'Keyboard shortcuts',   description: 'The same list' },
   { key: 'Esc',   label: 'Exit fullscreen / close modal' },

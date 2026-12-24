@@ -27,6 +27,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
+import type { HelpTopicId } from '@/lib/help/topics';
 
 // ─── Pure helpers (exported for tests) ───
 
@@ -124,6 +125,8 @@ export interface CollapsibleSectionProps {
    * shove the chevron around.
    */
   headerAccessory?: ReactNode;
+  /** A topic of lib/help/topics.ts, for a section without a "?" of its own. */
+  help?: HelpTopicId;
   /** Optional passthrough className for the outer wrapper. */
   className?: string;
 }
@@ -135,6 +138,7 @@ export function CollapsibleSection({
   children,
   onToggle,
   headerAccessory,
+  help,
   className = '',
   ...rest
 }: CollapsibleSectionProps) {
@@ -205,6 +209,7 @@ export function CollapsibleSection({
           aria-expanded={open}
           aria-controls={regionId}
           aria-label={ariaLabel}
+          data-help={help}
           className="flex-1 flex items-center gap-1.5 text-left py-1 hover:text-text-primary transition-colors"
         >
           <span

@@ -1,5 +1,6 @@
 import { memo, type ReactNode } from 'react';
 import type { BladeConfig, RGB } from '@kyberstation/engine';
+import type { HelpTopicId } from '@/lib/help/topics';
 import { fromHex, sameColor, toHex } from '@/lib/simple/design';
 import { COLORS } from '@/lib/simple/looks';
 import { LookThumb } from './LookThumb';
@@ -24,9 +25,10 @@ export const Card = memo(function Card({ name, about, config, selected, onPick }
   );
 });
 
-export function Group({ title, children }: { title: string; children: ReactNode }) {
+/** `help` is a topic of lib/help/topics.ts, for the choices that don't explain themselves. */
+export function Group({ title, help, children }: { title: string; help: HelpTopicId; children: ReactNode }) {
   return (
-    <div className={styles.group} role="group" aria-label={title}>
+    <div className={styles.group} role="group" aria-label={title} data-help={help}>
       <h3>{title}</h3>
       <div className={styles.row}>{children}</div>
     </div>

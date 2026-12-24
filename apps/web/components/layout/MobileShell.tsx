@@ -254,6 +254,7 @@ export function MobileShell({
           }}
           aria-label="All pages of the editor"
           title="All pages of the editor"
+          data-help="all-pages"
           aria-expanded={drawerOpen}
           aria-haspopup="dialog"
           className="flex items-center gap-1.5 px-2 border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light transition-colors rounded-interactive"
@@ -306,7 +307,8 @@ export function MobileShell({
             type="button"
             onClick={() => setShowA11yPanel(true)}
             aria-label="Easier to see and read"
-              title="Easier to see and read"
+            title="Easier to see and read"
+            data-help="seeing"
             className="flex items-center justify-center rounded-interactive border border-border-subtle text-text-muted hover:text-text-primary transition-colors text-ui-xs"
             style={{ minHeight: 32, minWidth: 32 }}
           >
@@ -327,6 +329,7 @@ export function MobileShell({
             onClick={toggleWithAudio}
             aria-label={isOn ? 'Turn the blade off' : 'Turn the blade on'}
             title={isOn ? 'Turn the blade off' : 'Turn the blade on'}
+            data-help="ignite"
             className={[
               'px-3 rounded-interactive text-ui-xs font-bold uppercase tracking-wider transition-all border',
               isOn
@@ -362,6 +365,7 @@ export function MobileShell({
         style={{ height: 'var(--blade-rod-h)', touchAction: 'none' }}
         role="region"
         aria-label="Blade preview"
+        data-help="blade"
         data-inspecting={isInspecting || undefined}
         onPointerDown={(e) => {
           if (isInspecting) {

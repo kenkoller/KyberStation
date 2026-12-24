@@ -45,6 +45,11 @@ export default function FirstBladePage() {
           <strong>Undo</strong> brings back the one before. The <Link className={LINK} href="/gallery">gallery page</Link>{' '}
           tells you more about each blade.
         </p>
+        <p>
+          Not sure what something does? Press <strong>Help</strong> at the top, or the H key, and point at it. On a
+          phone, tap it. While Help is on, the first press explains and the second one uses it. Escape, or{' '}
+          <strong>Leave Help</strong>, brings you back.
+        </p>
       </GuideSection>
 
       <GuideSection id="ignite" title="2. Ignite it">

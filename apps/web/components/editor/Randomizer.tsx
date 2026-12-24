@@ -530,7 +530,7 @@ export function Randomizer() {
   // ------ Render ------
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5" data-help="randomizer">
       {/* Surprise Me */}
       <div>
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
@@ -565,7 +565,7 @@ export function Randomizer() {
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
           Colors and styles from
         </h3>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5" data-help="random-theme">
           {Object.entries(THEMES).map(([key, theme]) => (
             <button
               key={key}
@@ -588,7 +588,7 @@ export function Randomizer() {
         <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3">
           Keep these as they are
         </h3>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2" data-help="random-keep">
           {LOCK_OPTIONS.map(({ key, label }) => {
             const isLocked = locks.has(key);
             return (
@@ -617,6 +617,7 @@ export function Randomizer() {
         </h3>
         <button
           onClick={handleMutate}
+          data-help="random-small"
           disabled={Boolean(config.importedRawCode)}
           className="w-full disabled:opacity-40 disabled:cursor-not-allowed px-3 py-2 rounded text-ui-xs font-medium transition-colors border border-border-subtle bg-bg-surface text-text-secondary hover:text-text-primary hover:border-border-light"
         >
@@ -636,6 +637,7 @@ export function Randomizer() {
         </h3>
         <button
           onClick={handleGenerateBatch}
+          data-help="random-six"
           className="w-full px-3 py-2 rounded text-ui-xs font-medium transition-colors border border-border-subtle bg-bg-surface text-text-secondary hover:text-text-primary hover:border-border-light mb-3"
         >
           Show six random designs

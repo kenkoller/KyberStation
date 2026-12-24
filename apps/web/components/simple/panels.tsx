@@ -80,7 +80,7 @@ export function LookPanel({ replay, gallery, onGallery }: LookPanelProps) {
   return (
     <>
       {mine.length > 0 && (
-        <section className={styles.shelf} aria-label="My blades">
+        <section className={styles.shelf} aria-label="My blades" data-help="my-blades">
           <h3>
             My blades <Link href="/gallery" title="Back up your blades, or delete some, in the gallery">Manage</Link>
           </h3>
@@ -95,7 +95,7 @@ export function LookPanel({ replay, gallery, onGallery }: LookPanelProps) {
         </section>
       )}
       {SHELVES.map(({ title, looks }) => (
-        <section key={title} className={styles.shelf} aria-label={title}>
+        <section key={title} className={styles.shelf} aria-label={title} data-help="looks">
           <h3>{title}</h3>
           <div className={styles.cards}>
             {looks.map((look) => (
@@ -109,6 +109,7 @@ export function LookPanel({ replay, gallery, onGallery }: LookPanelProps) {
         <button
           ref={galleryButton}
           type="button"
+          data-help="browse-gallery"
           className={styles.all}
           onClick={() => {
             pressed.current = true;
@@ -136,20 +137,20 @@ export function ColorPanel() {
   return (
     <>
       {usesColor ? (
-        <Group title="Blade color">
+        <Group title="Blade color" help="blade-color">
           <ColorPick value={config.baseColor} onPick={(baseColor) => edit({ baseColor })} />
         </Group>
       ) : (
         <p className={styles.note}>This look brings its own colors.</p>
       )}
       {second && (
-        <Group title="Second color">
+        <Group title="Second color" help="second-color">
           <ColorPick value={second.color} onPick={(color) => edit({ [second.key]: color })} />
           <p className={styles.note}>{second.when}.</p>
         </Group>
       )}
       {shimmers && (
-        <Group title="Shimmer">
+        <Group title="Shimmer" help="shimmer">
           {SHIMMERS.map(({ name, amount }) => (
             <Choice key={name} name={name} selected={shimmer === amount} onPick={() => edit({ shimmer: amount })} />
           ))}
@@ -182,7 +183,7 @@ export function IgnitionPanel({ replay }: { replay: () => void }) {
   return (
     <>
       <div className={styles.half}>
-        <Group title="How it turns on">
+        <Group title="How it turns on" help="turn-on">
           {withPicked(IGNITIONS, IGNITION_STYLES, ignition).map(({ id, name, about }) => (
             <Choice
               key={id}
@@ -196,7 +197,7 @@ export function IgnitionPanel({ replay }: { replay: () => void }) {
             />
           ))}
         </Group>
-        <Group title="Speed when it turns on">
+        <Group title="Speed when it turns on" help="turn-on-speed">
           {SPEEDS.map(({ name, ms }) => (
             <Choice
               key={name}
@@ -211,12 +212,12 @@ export function IgnitionPanel({ replay }: { replay: () => void }) {
         </Group>
       </div>
       <div className={styles.half}>
-        <Group title="How it turns off">
+        <Group title="How it turns off" help="turn-off">
           {withPicked(RETRACTIONS, RETRACTION_STYLES, retraction).map(({ id, name, about }) => (
             <Choice key={id} name={name} about={about} selected={retraction === id} onPick={() => pickRetraction(id)} />
           ))}
         </Group>
-        <Group title="Speed when it turns off">
+        <Group title="Speed when it turns off" help="turn-off-speed">
           {RETRACTION_SPEEDS.map(({ name, ms }) => (
             <Choice
               key={name}
@@ -273,23 +274,23 @@ export function ReactPanel({ swing, clash }: ReactPanelProps) {
   };
   return (
     <>
-      <Group title="When you swing">
+      <Group title="When you swing" help="swing-reaction">
         {SWINGS.map(({ id, name }) => (
           <Choice key={id} name={name} selected={reaction === id} onPick={() => react(id)} />
         ))}
       </Group>
       {config.motionSwingColorShift && (
-        <Group title="Color at full swing">
+        <Group title="Color at full swing" help="swing-color">
           <ColorPick value={config.motionSwingColorShift} onPick={(color) => react('color', color)} />
         </Group>
       )}
-      <Group title="Swing effect">
+      <Group title="Swing effect" help="swing-effect">
         {withChosen(SWING_CHOICES, 'swing', swingLook).map(({ id, name, about }) => (
           <Choice key={name} name={name} about={about} selected={swingLook === id} onPick={() => pickLook('swing', id)} />
         ))}
       </Group>
       {swingLook !== null && (
-        <Group title="Color of the swing effect">
+        <Group title="Color of the swing effect" help="swing-effect-color">
           <ColorPick
             value={colorOf(config, 'swing')}
             onPick={(swingLookColor) => {
@@ -299,12 +300,12 @@ export function ReactPanel({ swing, clash }: ReactPanelProps) {
           />
         </Group>
       )}
-      <Group title="When blades clash">
+      <Group title="When blades clash" help="clash-effect">
         {withChosen(CLASH_CHOICES, 'clash', clashLook).map(({ id, name, about }) => (
           <Choice key={name} name={name} about={about} selected={clashLook === id} onPick={() => pickLook('clash', id)} />
         ))}
       </Group>
-      <Group title="Clash color">
+      <Group title="Clash color" help="clash-color">
         <ColorPick
           value={config.clashColor}
           onPick={(clashColor) => {

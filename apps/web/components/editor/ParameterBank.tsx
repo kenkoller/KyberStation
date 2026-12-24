@@ -380,6 +380,7 @@ function ParamGroupAccordion({ group, isOpen, onToggle }: { group: ParamGroup; i
         className="w-full flex items-center gap-2 px-3 py-2.5 bg-bg-surface hover:bg-bg-card transition-colors text-left"
         aria-expanded={isOpen}
         aria-controls={`param-group-${group.id}`}
+        title={group.description}
       >
         <span className="text-ui-sm text-text-muted font-mono w-6" aria-hidden="true">{group.icon}</span>
         <span className="text-ui-xs font-medium text-text-primary flex-1">{group.label}</span>
@@ -524,6 +525,7 @@ export function ParameterBank() {
           }`}
           aria-expanded={showAdvanced}
           aria-controls="advanced-params-section"
+          data-help="more-sliders"
         >
           {showAdvanced ? 'Fewer sliders' : 'More sliders'}
         </button>
@@ -539,12 +541,14 @@ export function ParameterBank() {
             <div className="flex gap-2">
               <button
                 onClick={expandAll}
+                data-help="expand-all"
                 className="text-ui-xs text-text-muted hover:text-text-secondary transition-colors touch-target"
               >
                 Expand all
               </button>
               <button
                 onClick={collapseAll}
+                data-help="collapse-all"
                 className="text-ui-xs text-text-muted hover:text-text-secondary transition-colors touch-target"
               >
                 Collapse all
@@ -576,6 +580,7 @@ export function ParameterBank() {
               }
               updateConfig(reset);
             }}
+            data-help="reset-sliders"
             className="mt-3 text-ui-sm text-text-muted hover:text-red-400 transition-colors touch-target"
           >
             Reset all of these

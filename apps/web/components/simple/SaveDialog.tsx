@@ -109,6 +109,7 @@ export function SaveDialog({ onClose, onSaved, fontAssociation }: SaveDialogProp
             Name
             <input
               data-autofocus
+              data-help="save-name"
               value={name}
               maxLength={60}
               onChange={(e) => setName(e.target.value)}
@@ -117,11 +118,11 @@ export function SaveDialog({ onClose, onSaved, fontAssociation }: SaveDialogProp
           </label>
           <label>
             Notes (optional)
-            <textarea value={notes} rows={2} maxLength={2000} onChange={(e) => setNotes(e.target.value)} />
+            <textarea data-help="save-notes" value={notes} rows={2} maxLength={2000} onChange={(e) => setNotes(e.target.value)} />
           </label>
           <label>
             Tags (optional, separated by commas)
-            <input value={tags} maxLength={200} placeholder="dueling, red" onChange={(e) => setTags(e.target.value)} />
+            <input data-help="save-tags" value={tags} maxLength={200} placeholder="dueling, red" onChange={(e) => setTags(e.target.value)} />
           </label>
           <p>{message}</p>
           <div className={styles.buttons}>

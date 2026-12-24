@@ -91,8 +91,9 @@ export function GalleryPanel({ filters, onFilters, onPick, onClose, takeFocus }:
           onChange={(e) => change({ search: e.target.value })}
           placeholder="Search by name or character"
           aria-label="Search the gallery"
+          data-help="filter"
         />
-        <div className={styles.filters} role="group" aria-label="Filters">
+        <div className={styles.filters} role="group" aria-label="Filters" data-help="gallery-filters">
           {FILTERS.map(({ key, label, options }) => (
             <select
               key={key}
@@ -117,7 +118,7 @@ export function GalleryPanel({ filters, onFilters, onPick, onClose, takeFocus }:
         <span className={styles.count} aria-live="polite">
           {narrowed && `${found.length} ${found.length === 1 ? 'blade' : 'blades'}`}
         </span>
-        <Link href="/gallery" className={styles.textLink}>
+        <Link href="/gallery" className={styles.textLink} data-help="gallery">
           Gallery page
         </Link>
       </div>
@@ -125,7 +126,7 @@ export function GalleryPanel({ filters, onFilters, onPick, onClose, takeFocus }:
       {found.length === 0 ? (
         <p className={styles.note}>No blades match. Try another word, or clear the filters.</p>
       ) : (
-        <ul ref={listRef} className={styles.grid} aria-label="Blades">
+        <ul ref={listRef} className={styles.grid} aria-label="Blades" data-help="looks">
           {found.slice(0, shown).map((p) => (
             <li key={p.id}>
               <Card

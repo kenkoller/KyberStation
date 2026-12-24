@@ -131,6 +131,7 @@ export function EffectsPinDropdown() {
         <div
           role="menu"
           aria-label="Effect pin list"
+          data-help="pin-effects"
           className="absolute right-0 top-full mt-1 z-40 min-w-[220px] rounded-chrome border border-border-light bg-bg-secondary shadow-lg text-ui-xs font-mono"
         >
           {/* Show-all toggle */}

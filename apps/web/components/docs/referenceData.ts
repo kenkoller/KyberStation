@@ -414,6 +414,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         items: [
           { keys: '⌘Z', name: 'Undo', text: 'Takes back the last change.' },
           { keys: '⌘⇧Z', name: 'Redo', text: 'Brings it back. ⌘Y does the same.' },
+          { keys: 'H', name: 'Help', text: 'Shows what everything is for: point at it, or press it once. Press it twice to use it. Escape leaves Help.' },
         ],
       },
       {

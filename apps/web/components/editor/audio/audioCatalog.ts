@@ -2,6 +2,7 @@
 // sliders for listening here.
 
 import type { SoundPart } from '@kyberstation/sound';
+import type { HelpTopicId } from '@/lib/help/topics';
 import type { MixerValues } from '@/stores/audioMixerStore';
 
 // ─── Sounds ────────────────────────────────────────────────────────────
@@ -208,6 +209,7 @@ export type AudioSubTab = 'events' | 'swing' | 'mixer' | 'presets' | 'sequencer'
 export interface AudioSubTabDef {
   id: AudioSubTab;
   label: string;
+  help: HelpTopicId;
 }
 
 /**
@@ -215,11 +217,11 @@ export interface AudioSubTabDef {
  * sequencer only change what plays here.
  */
 export const AUDIO_SUBTABS: ReadonlyArray<AudioSubTabDef> = [
-  { id: 'events',    label: 'Sounds'               },
-  { id: 'swing',     label: 'Swing and hum'        },
-  { id: 'mixer',     label: 'Effects (preview)'    },
-  { id: 'presets',   label: 'Effect sets (preview)' },
-  { id: 'sequencer', label: 'Sequencer (preview)'  },
+  { id: 'events',    label: 'Sounds',                help: 'audio-sounds' },
+  { id: 'swing',     label: 'Swing and hum',         help: 'audio-swing' },
+  { id: 'mixer',     label: 'Effects (preview)',     help: 'audio-effects' },
+  { id: 'presets',   label: 'Effect sets (preview)', help: 'audio-sets' },
+  { id: 'sequencer', label: 'Sequencer (preview)',   help: 'audio-sequencer' },
 ];
 
 export const DEFAULT_AUDIO_SUBTAB: AudioSubTab = 'events';

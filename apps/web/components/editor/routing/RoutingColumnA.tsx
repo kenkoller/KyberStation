@@ -35,6 +35,7 @@ export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindings
         <button
           type="button"
           onClick={() => onSelect(null)}
+          data-help="route-new"
           className={[
             'w-full min-h-[28px] px-2 rounded text-ui-xs border transition-colors',
             selectedBindingId === null
@@ -52,7 +53,7 @@ export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindings
           No routes yet. Fill in the form, or add a ready-made one.
         </p>
       ) : (
-        <OptionList aria-label="Routes" className="divide-y divide-border-subtle/40 shrink-0">
+        <OptionList aria-label="Routes" data-help="route-row" className="divide-y divide-border-subtle/40 shrink-0">
           {bindings.map((binding) => (
             <RouteRow
               key={binding.id}
@@ -154,6 +155,7 @@ function RouteRow({ binding, report, isSelected, onSelect, onRemove, onToggle }:
           }}
           className="shrink-0 w-6 h-6 text-text-muted hover:text-red-400 transition-colors text-ui-sm leading-none"
           title="Remove route"
+          data-help="route-remove"
           aria-label="Remove route"
         >
           ×

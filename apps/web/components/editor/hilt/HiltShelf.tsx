@@ -7,7 +7,7 @@ import { PictureList } from './PictureList';
 /** Every hilt there is. Picking one puts it on the saber in the preview. */
 export const HiltShelf = memo(function HiltShelf({ chosen, onPick }: { chosen: string; onPick: (id: string) => void }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" data-help="hilt-pick">
       {useHiltChoices().map((group) => (
         <section key={group.label} className="space-y-1.5">
           <h4 className="text-ui-sm text-text-secondary">{group.label}</h4>

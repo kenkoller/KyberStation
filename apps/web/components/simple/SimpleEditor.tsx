@@ -10,6 +10,7 @@ import { preloadAdvanced } from '@/components/layout/lazyShells';
 import { EditorLevelSwitch } from '@/components/shared/EditorLevelSwitch';
 import { useOpened } from '@/components/shared/lazyPart';
 import { SaberPanel, SaberWizard, ShareDialog } from '@/components/shared/lazyParts';
+import { HelpSwitch } from '@/components/shared/HelpSwitch';
 import { ThemeButton } from '@/components/shared/ThemeButton';
 import type { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useBladeControls } from '@/hooks/useBladeControls';
@@ -27,6 +28,7 @@ import { whenIdle } from '@/lib/whenIdle';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
+import { HelpHint } from './HelpHint';
 import { ColorPanel, IgnitionPanel, LookPanel, ReactPanel } from './panels';
 import { SaveDialog } from './SaveDialog';
 import { SimpleActions, useDemoMotion } from './SimpleActions';
@@ -118,14 +120,15 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         <span className={styles.name}>{name}</span>
         <div className={styles.tools}>
           <ThemeButton />
+          <HelpSwitch />
         </div>
         <button type="button" className={styles.undo} disabled={!canUndo} onClick={undo}>
           Undo
         </button>
-        <button type="button" title="Send this blade as a link or a file, or open one someone sent" onClick={() => setSharing(true)}>
+        <button type="button" title="Send this blade as a link or a file, or open one someone sent" data-help="share" onClick={() => setSharing(true)}>
           Share
         </button>
-        <button type="button" className={styles.save} onClick={() => setSaving(true)}>
+        <button type="button" className={styles.save} data-help="save" onClick={() => setSaving(true)}>
           Save
         </button>
         <EditorLevelSwitch className={styles.level} onIntent={preloadAdvanced} />
@@ -136,6 +139,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         <div className={styles.hint}>
           <b>{name}</b>
           <span>Drag the blade to swing it</span>
+          <HelpHint />
           <PreviewErrorNotice />
         </div>
         <div className={styles.view}>
@@ -149,7 +153,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
           >
             {look === 'eye' ? 'To the eye' : 'On camera'}
           </button>
-          <Link href={guideHref('first-blade')} target="_blank">
+          <Link href={guideHref('first-blade')} target="_blank" data-help="guide">
             Guide
           </Link>
         </div>
@@ -166,6 +170,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
             role="tab"
             id={`simple-tab-${t.id}`}
             aria-controls="simple-panel"
+            data-help={`simple-${t.id}`}
             aria-selected={tab === t.id}
             aria-label={t.name}
             tabIndex={tab === t.id ? 0 : -1}

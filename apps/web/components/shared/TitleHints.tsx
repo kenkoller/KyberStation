@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useHelpStore } from '@/stores/helpStore';
 import { HelpBubble, hasKeyboardFocus } from './HelpBubble';
 
 const FOCUS_MS = 600;
@@ -48,6 +49,8 @@ export function TitleHints() {
 
     const onFocus = (e: FocusEvent) => {
       const el = e.target as Element;
+      // Help mode shows these words itself.
+      if (useHelpStore.getState().on) return;
       const text = el instanceof Element && hasKeyboardFocus(el) ? hintOf(el) : null;
       if (text) showSoon(el, text, FOCUS_MS);
     };

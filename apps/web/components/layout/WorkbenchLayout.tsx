@@ -28,6 +28,7 @@ import { ShareButton } from '@/components/layout/ShareButton';
 import { UndoRedoButtons } from '@/components/layout/UndoRedoButtons';
 import { HeaderButton, headerButtonClasses } from '@/components/layout/HeaderButton';
 import { FindBox } from '@/components/shared/FindBox';
+import { HelpSwitch } from '@/components/shared/HelpSwitch';
 import { ThemeButton } from '@/components/shared/ThemeButton';
 // W11: StatusBar retired — all its segments folded into AppPerfStrip.
 import { SaveDialog } from '@/components/simple/SaveDialog';
@@ -284,7 +285,7 @@ export function WorkbenchLayout() {
                 ? 'bg-accent-dim text-accent border-r border-accent-border/40'
                 : 'bg-transparent text-text-muted hover:text-text-secondary border-r border-border-subtle'
             }`}
-            title="One blade"
+            title="One blade, as large as fits"
             aria-pressed={!showStateGrid}
           >
             Single
@@ -817,6 +818,7 @@ export function WorkbenchLayout() {
           {/* Docs */}
           <Link
             href="/docs"
+            data-help="docs"
             target="_blank"
             title="Guides, and what every setting does. Opens in a new tab."
             className="inline-flex items-center justify-center h-7 px-2 rounded-interactive text-ui-xs font-medium border border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light transition-colors select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-secondary hidden desktop:inline-flex"
@@ -831,6 +833,7 @@ export function WorkbenchLayout() {
             variant="accent"
             title="A new blade in four steps: your saber, kind, color and mood"
             aria-label="Open Saber Wizard"
+            data-help="wizard"
             style={{
               // Subtle crystal-colour glow on hover — the var is set by
               // useCrystalAccent to match the current blade base colour.
@@ -843,14 +846,20 @@ export function WorkbenchLayout() {
 
           <ThemeButton className={headerButtonClasses()} />
 
+          <HelpSwitch className={`${headerButtonClasses()} aria-pressed:border-accent aria-pressed:text-accent`} />
+
           <HeaderButton
             onClick={openShortcutsHelp}
             iconOnly
             className="hidden desktop:inline-flex"
             title="Keyboard shortcuts (?)"
             aria-label="Keyboard shortcuts"
+            data-help="shortcuts"
           >
-            ?
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true">
+              <rect x="1" y="4" width="14" height="8.5" rx="1.5" />
+              <path d="M4 7h.01M6.7 7h.01M9.3 7h.01M12 7h.01M5 9.8h6" />
+            </svg>
           </HeaderButton>
 
           <HeaderButton
@@ -859,6 +868,7 @@ export function WorkbenchLayout() {
             className="hidden desktop:inline-flex"
             title="Settings"
             aria-label="Open settings"
+            data-help="settings"
           >
             ⚙
           </HeaderButton>

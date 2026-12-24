@@ -36,7 +36,7 @@ export function ThemePickerPanel({ activeThemeId, onSelectTheme, className = '' 
 
   return (
     <div className={`flex max-h-full flex-col gap-3 overflow-hidden font-sans ${className}`}>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Kind of theme">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Kind of theme" data-help="theme-filter">
         {KINDS.map(({ id, label }) => (
           <button
             key={id}
@@ -56,12 +56,14 @@ export function ThemePickerPanel({ activeThemeId, onSelectTheme, className = '' 
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Find a theme"
           aria-label="Find a theme"
+          data-help="filter"
           className="min-h-[28px] min-w-0 flex-1 basis-32 rounded-interactive border border-border-subtle bg-bg-deep px-2.5 text-ui-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
         />
       </div>
       <div
         role="group"
         aria-label="Themes"
+        data-help="theme-pick"
         className="grid flex-1 auto-rows-max content-start gap-2 overflow-y-auto p-0.5"
         style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(116px, 1fr))' }}
       >

@@ -134,6 +134,7 @@ export function Sidebar({ className, style }: SidebarProps) {
       {/* Top: Gallery link (route, not a section selection) */}
       <Link
         href="/gallery"
+        data-help="gallery"
         className="px-3 py-2 font-mono uppercase text-ui-xs tracking-[0.12em] text-text-muted hover:text-text-secondary hover:bg-bg-deep/30 border-b border-border-subtle transition-colors"
       >
         My blades and gallery →
@@ -149,6 +150,7 @@ export function Sidebar({ className, style }: SidebarProps) {
                 type="button"
                 onClick={() => toggleSidebarGroup(group.id)}
                 aria-expanded={!collapsed}
+                data-help="page-group"
                 className="w-full flex items-center justify-between px-3 py-1.5 font-mono uppercase text-ui-xs tracking-[0.12em] text-text-secondary hover:text-text-primary hover:bg-bg-deep/30 transition-colors"
               >
                 <span>{group.label}</span>
@@ -166,6 +168,7 @@ export function Sidebar({ className, style }: SidebarProps) {
                           type="button"
                           onClick={() => handleSectionClick(section.id)}
                           aria-current={active ? 'true' : undefined}
+                          data-help={`page:${section.id}`}
                           className={[
                             'w-full text-left pl-6 pr-3 py-1 text-ui-xs transition-colors',
                             active

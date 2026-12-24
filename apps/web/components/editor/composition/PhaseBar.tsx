@@ -12,7 +12,7 @@ export function PhaseBar() {
   // Code of one's own drives the blade in every phase.
   if (tabs.length === 0 || config.importedRawCode) return null;
   return (
-    <div role="group" aria-label="Phase to edit" className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border-subtle px-4 py-1.5">
+    <div role="group" aria-label="Phase to edit" data-help="phase-to-edit" className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border-subtle px-4 py-1.5">
       <span className="text-ui-xs text-text-secondary">You are editing</span>
       {tabs.map((t, i) => (
         <button key={t.id} type="button" aria-pressed={t.current} onClick={() => setConfig(goToPhase(config, i) as typeof config)}

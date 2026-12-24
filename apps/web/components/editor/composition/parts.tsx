@@ -3,6 +3,7 @@ import { useId, type ReactNode } from 'react';
 import type { RGB } from '@kyberstation/engine';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { ScrubField } from '@/components/shared/ScrubField';
+import type { HelpTopicId } from '@/lib/help/topics';
 import { fromHex, toHex } from '@/lib/simple/design';
 import { BLADE_STYLES } from '../blade-style/styleCatalog';
 
@@ -71,13 +72,15 @@ export function Slide({ label, help, value, min = 0, max = 100, step = 1, unit =
   );
 }
 
-export function Button({ children, onClick, disabled, title, pressed }: {
+export function Button({ children, onClick, disabled, title, pressed, help }: {
   children: ReactNode; onClick: () => void; disabled?: boolean; title?: string;
   /** For a button that switches something on and off. */
   pressed?: boolean;
+  /** A topic of lib/help/topics.ts. */
+  help?: HelpTopicId;
 }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} title={title} aria-pressed={pressed}
+    <button type="button" onClick={onClick} disabled={disabled} title={title} aria-pressed={pressed} data-help={help}
       className={`min-h-[28px] shrink-0 px-3 rounded text-ui-sm border hover:border-accent hover:text-accent transition-colors disabled:opacity-50 ${pressed ? 'border-accent text-accent' : 'border-border-light text-text-primary'}`}>
       {children}
     </button>
@@ -123,9 +126,9 @@ export function ItemRow({ name, color, shown, open, onOpen, onShown, onUp, onDow
   return (
     <li className={`rounded border bg-bg-surface ${open ? 'border-accent' : 'border-border-subtle'}`}>
       <div className="flex flex-wrap items-center justify-end gap-1 px-2 py-1 sm:flex-nowrap">
-        <button type="button" className={ICON} role="switch" aria-checked={shown} onClick={onShown}
+        <button type="button" className={ICON} role="switch" aria-checked={shown} data-help="item-on" onClick={onShown}
           aria-label={`${name} on`} title={shown ? 'Turn off' : 'Turn on'}>{shown ? '◉' : '○'}</button>
-        <button type="button" onClick={onOpen} aria-expanded={open} aria-controls={id}
+        <button type="button" onClick={onOpen} aria-expanded={open} aria-controls={id} data-help="item-row"
           className={`flex flex-1 basis-[calc(100%-36px)] sm:basis-0 min-w-0 min-h-[calc(var(--row-h)+6px)] items-center gap-2 text-left text-ui-sm ${shown ? 'text-text-primary' : 'text-text-muted line-through'}`}>
           {color && <span aria-hidden className="w-3 h-3 shrink-0 rounded-full border border-border-light" style={{ backgroundColor: toHex(color) }} />}
           <span className="min-w-0">{name}</span>

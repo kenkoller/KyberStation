@@ -150,6 +150,7 @@ export function AudioColumnA(): JSX.Element {
         </label>
         <input
           id="audio-font-filter"
+          data-help="filter"
           type="text"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}

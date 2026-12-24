@@ -202,6 +202,7 @@ export function CanvasLayout({
                   : 'text-text-muted hover:text-text-primary'
               }`}
               aria-label={showHilt ? 'Hide hilt' : 'Show hilt'}
+              data-help="show-hilt"
               title={showHilt ? 'Hide the hilt' : 'Show the hilt'}
             >
               Hilt
@@ -214,6 +215,7 @@ export function CanvasLayout({
                   : 'text-text-muted hover:text-text-primary'
               }`}
               aria-label={showGrid ? 'Hide the ruler' : 'Show the ruler'}
+              data-help="show-ruler"
               title={showGrid ? 'Hide the ruler' : 'Show a ruler in inches behind the blade'}
             >
               Ruler
@@ -227,7 +229,7 @@ export function CanvasLayout({
           </PanelHeader>
           <PreviewErrorNotice />
           {/* The blade keeps at least this height; in a small window the graphs below give way. */}
-          <div className={`h-0 grow overflow-hidden ${showStateGrid ? 'min-h-[72px]' : 'min-h-24'}`}>
+          <div data-help="blade" className={`h-0 grow overflow-hidden ${showStateGrid ? 'min-h-[72px]' : 'min-h-24'}`}>
             {bladeView ?? (
               <BladeCanvas engineRef={engineRef} />
             )}
@@ -256,7 +258,7 @@ export function CanvasLayout({
         strip and the graphs. The big blade stays, but gives them the room.
       */}
       {showStateGrid ? (
-        <div className="flex-1 min-h-0">
+        <div className="flex-1 min-h-0" data-help="states">
           <StateGrid engineRef={engineRef} />
         </div>
       ) : (
@@ -391,6 +393,7 @@ function PixelStripHeader({
         onClick={togglePixelPanel}
         className="text-ui-xs text-text-muted hover:text-text-primary transition-colors px-1 shrink-0"
         aria-label="Hide the LEDs"
+        data-help="hide-part"
         title="Hide the LEDs"
       >
         ✕
@@ -430,6 +433,7 @@ function PanelHeader({
         onClick={onToggle}
         className="text-ui-xs text-text-muted hover:text-text-primary transition-colors px-1 shrink-0"
         aria-label={`Hide ${title} panel`}
+        data-help="hide-part"
         title={`Hide ${title}`}
       >
         ✕

@@ -307,6 +307,7 @@ export function FullscreenButton({ className }: { className?: string }) {
       onClick={toggleFullscreen}
       title={isFullscreen ? 'Leave fullscreen. Key: Esc' : 'Fullscreen blade preview'}
       aria-label={isFullscreen ? 'Leave fullscreen' : 'Show the blade fullscreen'}
+      data-help="fullscreen"
       className={[
         'flex items-center justify-center rounded border transition-all duration-100 active:scale-90',
         isFullscreen

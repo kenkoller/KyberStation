@@ -487,6 +487,7 @@ function EffectView({
           <button
             type="button"
             onClick={handleTrigger}
+            data-help="effect-play"
             disabled={!handlersConnected}
             aria-pressed={effect.sustained ? isHeld : undefined}
             className={[
@@ -513,14 +514,14 @@ function EffectView({
         </div>
 
         {look && (
-          <CollapsibleSection title="Look" defaultOpen={true} persistKey={`CombatEffectsColumnB.${effectId}.look`}>
+          <CollapsibleSection title="Look" help="effect-look" defaultOpen={true} persistKey={`CombatEffectsColumnB.${effectId}.look`}>
             <LookPicker key={look} effect={look} triggerEffect={triggerEffect} releaseEffect={releaseEffect} />
           </CollapsibleSection>
         )}
 
         {/* A chosen look has its color among its settings. The plain Force effect shows nothing. */}
         {look && !chosen && look !== 'force' && (
-          <CollapsibleSection title="Color" defaultOpen={true} persistKey={`CombatEffectsColumnB.${effectId}.color`}>
+          <CollapsibleSection title="Color" help="effect-color" defaultOpen={true} persistKey={`CombatEffectsColumnB.${effectId}.color`}>
             <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
               <LookColor effect={look} />
             </div>

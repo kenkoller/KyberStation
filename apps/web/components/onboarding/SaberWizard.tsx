@@ -358,7 +358,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
         </div>
 
         {/* Content */}
-        <div className="p-4 min-h-[280px]">
+        <div className="p-4 min-h-[280px]" data-help="wizard-step">
           {step === 1 && (
             <Step1Hardware
               bladeLength={bladeLength}

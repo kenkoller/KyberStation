@@ -171,6 +171,7 @@ export function AudioColumnB(): JSX.Element {
               <button
                 key={tab.id}
                 role="tab"
+                data-help={tab.help}
                 aria-selected={isActive}
                 onClick={() => setActiveSubTab(tab.id)}
                 className={[

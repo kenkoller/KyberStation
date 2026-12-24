@@ -90,6 +90,7 @@ function TabletShell({
             className="touch-target w-7 h-7 flex items-center justify-center rounded-full border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border transition-colors text-ui-sm"
             aria-label="Easier to see and read"
             title="Easier to see and read"
+            data-help="seeing"
           >
             {'⚙'}
           </button>
@@ -100,6 +101,7 @@ function TabletShell({
           {/* Ignite / Retract */}
           <button
             onClick={toggleWithAudio}
+            data-help="ignite"
             className={`px-5 py-2 rounded-md text-ui-xs font-bold uppercase tracking-wider transition-all border ${
               isOn
                 ? 'bg-red-900/30 border-red-700/50 text-red-400 hover:bg-red-900/50 ignite-btn-on'
@@ -120,6 +122,7 @@ function TabletShell({
           className="shrink-0 h-[260px] border-b border-border-subtle"
           role="region"
           aria-label="Blade preview"
+          data-help="blade"
         >
           <div className="h-full p-1 flex flex-col">
             <PreviewErrorNotice />
