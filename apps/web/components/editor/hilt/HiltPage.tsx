@@ -40,7 +40,7 @@ export function HiltPage() {
       {/* Stays in view, so every change shows while you scroll through the parts. */}
       <figure className="sticky -top-3 z-10 rounded border border-border-subtle bg-bg-deep px-4 pb-2 pt-3">
         {solid ? (
-          <div className="flex h-[clamp(130px,24vh,240px)]">
+          <div className="flex h-[clamp(120px,min(24vh,32vw),240px)]">
             <HiltTurntable hilt={hilt} name={hilt.displayName} crystal={hasChamber ? crystal : null} />
           </div>
         ) : (
@@ -52,12 +52,12 @@ export function HiltPage() {
             </div>
           </div>
         )}
-        <figcaption className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-1 text-ui-sm text-text-secondary">
+        <figcaption className="mt-1 flex items-center justify-between gap-x-6 text-ui-sm text-text-secondary">
           <span>
             <strong className="font-medium text-text-primary">{hilt.displayName}</strong>
             {size && `, ${inches(size.length)} inches long, ${inches(size.emitter)} wide at the blade`}
           </span>
-          <span className="ml-auto flex items-center gap-4">
+          <span className="flex shrink-0 items-center gap-4">
             {solid ? <span className="hidden sm:inline">Drag to turn it.</span> : <span aria-hidden className="hidden sm:inline">Blade →</span>}
             <Button help="hilt-3d" pressed={solid} onClick={() => setSolid(!solid)}>3D</Button>
           </span>
@@ -119,7 +119,7 @@ function Builder({ hilt, onUse }: { hilt: OwnHilt; onUse: (id: string) => void }
         <Button onClick={() => onUse(add(hilt, hilt.displayName))}>Duplicate</Button>
         <Button onClick={discard}>Delete</Button>
       </div>
-      <div className="grid gap-x-8 gap-y-5 lg:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-5 lg:grid-cols-[3fr_2fr]">
         <section className="min-w-0 space-y-2">
           <h3 className="text-ui-sm font-semibold text-text-primary">Parts, from the blade down</h3>
           <HiltPieces hilt={hilt} onChange={(parts, step) => change(id, { parts }, step)} />
