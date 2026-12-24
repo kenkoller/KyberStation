@@ -8,6 +8,7 @@ export { EXTENDED_UNIVERSE_PRESETS } from './characters/extended-universe.js';
 export { LEGENDS_PRESETS } from './characters/legends.js';
 export { CREATIVE_COMMUNITY_PRESETS } from './characters/creative-community.js';
 export { INTERACTIVE_PRESETS } from './characters/interactive.js';
+export { ORIGINAL_PRESETS } from './characters/originals.js';
 export { SHOWCASE_PRESETS } from './characters/showcase.js';
 export { POP_CULTURE_PRESETS } from './characters/pop-culture/index.js';
 export {
@@ -63,6 +64,7 @@ import { EXTENDED_UNIVERSE_PRESETS } from './characters/extended-universe.js';
 import { LEGENDS_PRESETS } from './characters/legends.js';
 import { CREATIVE_COMMUNITY_PRESETS } from './characters/creative-community.js';
 import { INTERACTIVE_PRESETS } from './characters/interactive.js';
+import { ORIGINAL_PRESETS } from './characters/originals.js';
 import { SHOWCASE_PRESETS } from './characters/showcase.js';
 import { POP_CULTURE_PRESETS } from './characters/pop-culture/index.js';
 
@@ -78,6 +80,7 @@ export const ALL_PRESETS: Preset[] = [
   ...LEGENDS_PRESETS,
   ...CREATIVE_COMMUNITY_PRESETS,
   ...INTERACTIVE_PRESETS,
+  ...ORIGINAL_PRESETS,
   ...SHOWCASE_PRESETS,
   ...POP_CULTURE_PRESETS,
 ];
