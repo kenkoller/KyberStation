@@ -6,6 +6,7 @@
 
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
+import { separateBlades } from '@kyberstation/hardware-profiles';
 import { guideHref } from '@/components/guides/guides';
 import { BoardClashNote, useBoardClash } from '@/components/shared/BoardClashNote';
 import { OpenDesignNote } from './OpenDesignNote';
@@ -28,9 +29,8 @@ import {
   type SaberId,
 } from '@/lib/saberPaths';
 import { toast } from '@/lib/toastManager';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
-import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
 import type { OpenTool } from './OutputPage';
@@ -55,9 +55,8 @@ function saberFromBoard(boardId: string): SaberId | null {
 }
 
 export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProps) {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const profile = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
-  const presetList = usePresetListStore((s) => s.entries);
   const editMode = useUIStore((s) => s.editMode);
   const openSaberList = useChassisPickerStore((s) => s.open);
   const { boardId } = useBoardProfile();
@@ -76,7 +75,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
   const chassisId = chassisOf(saber, profile);
   const { clash } = useBoardClash(chassisId);
 
-  const queued = queuedDesigns(profile, presetList);
+  const queued = queuedDesigns(profile);
   const designs = queued ?? [openDesign(config)];
   const steps = way ? stepsFor(way, soundFolders(designs)) : [];
 
@@ -86,6 +85,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
           propChoice(config),
           saber === 'mine' ? profile?.hardwareProfileId : saber === 'shop-proffieboard' ? 'custom-paste' : saber ?? undefined,
           designs.map((d) => d.config),
+          saber === 'mine' ? separateBlades(profile?.layout) : 0,
         )
       : [];
 
@@ -142,6 +142,13 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
           Download config.h
         </button>
         {guide}
+        <Link
+          href={guideHref('update-mode')}
+          target="_blank"
+          className="min-h-11 inline-flex items-center text-ui-base text-accent underline"
+        >
+          Guide: update mode (DFU)
+        </Link>
       </>
     );
   } else if (way === 'paste-config') {
@@ -171,7 +178,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div role="group" aria-label="What do you have?">
+      <div role="group" aria-label="What do you have?" data-help="which-saber">
         <h3 className="text-ui-lg font-semibold text-text-primary mb-2">What do you have?</h3>
         <div className="flex flex-wrap gap-2">
           {[...(known === 'mine' ? [{ id: known, name: profile?.name ?? 'My saber' }] : []), ...ALL_SABERS].map((s) => (
@@ -234,7 +241,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
       )}
 
       <details className="group">
-        <summary className="min-h-11 inline-flex items-center cursor-pointer text-ui-base text-text-primary underline underline-offset-4">
+        <summary data-help="export-other" className="min-h-11 inline-flex items-center cursor-pointer text-ui-base text-text-primary underline underline-offset-4">
           Other ways
         </summary>
         <ul className="mt-1 divide-y divide-border-subtle border-y border-border-subtle">
@@ -269,7 +276,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
               />
               <OtherWay
                 name="Install software from the browser"
-                about="Experimental, for a Proffieboard and a file you built yourself. Not confirmed on a real saber."
+                about="For a Proffieboard and a file you built yourself. It worked on one of our sabers in April. The newest version, which makes a backup first, still has to be tried on one."
                 onOpen={() => onOpen('flash-board')}
               />
             </>

@@ -24,7 +24,6 @@ import { useThemeApplier } from '@/hooks/useThemeApplier';
 import { useCrystalAccent } from '@/hooks/useCrystalAccent';
 import { onThisSaber } from '@/lib/onThisSaber';
 import { useBladeStore } from '@/stores/bladeStore';
-import { playUISound } from '@/lib/uiSounds';
 import type { BladeConfig } from '@kyberstation/engine';
 
 // Curated subset — the hit parade. Users can still deep-link to any
@@ -105,7 +104,6 @@ function MobileCompanionContent() {
         if (dx < 0) return Math.min(presets.length - 1, i + 1);
         return Math.max(0, i - 1);
       });
-      playUISound('tab-switch');
     },
     [presets.length],
   );
@@ -156,7 +154,7 @@ function MobileCompanionContent() {
 
       {/* ── Blade preview (fills remaining height) ──────────────────── */}
       <div className="flex-1 relative overflow-hidden">
-        <BladeCanvas engineRef={engineRef} vertical={true} mobileFullscreen />
+        <BladeCanvas engineRef={engineRef} vertical />
         {/* Swipe affordance arrows */}
         {index > 0 && (
           <button

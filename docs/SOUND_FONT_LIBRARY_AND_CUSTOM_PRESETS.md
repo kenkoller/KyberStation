@@ -163,7 +163,8 @@ out inline so users don't assume Brave is unsupported.
 - `presetListStore.ts` — an ordered list of `PresetListEntry` items persisted in
   localStorage. Each entry has: id, presetName, fontName, config (full BladeConfig),
   optional sourcePresetId. This is effectively an export queue for generating the
-  ProffieOS config file, NOT a personal preset library.
+  ProffieOS config file, NOT a personal preset library. *(Gone since 0.25: the list of the
+  saber in use, `lib/saberList.ts`, is the only one.)*
 - `bladeConfigIO.ts` — export config as `.kyberstation.json` file download, import from
   file. Also has `encodeConfig()`/`buildShareUrl()` for share links.
 - `bladeStore.ts` — the active editor state (current BladeConfig being edited)

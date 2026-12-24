@@ -42,7 +42,7 @@ const PROVENANCE_COLOR: Record<HardwareProfile['source'], string> = {
 function ProvenanceBadge({ source }: { source: HardwareProfile['source'] }) {
   return (
     <span
-      className="text-ui-xs font-mono uppercase tracking-[0.12em]"
+      className="text-ui-xs"
       style={{
         color: PROVENANCE_COLOR[source],
         border: `1px solid ${PROVENANCE_COLOR[source]}`,
@@ -59,7 +59,7 @@ function DeliveryBadge({ label, warn }: { label: string; warn: boolean }) {
   const color = warn ? 'rgb(var(--status-warn))' : 'rgb(var(--accent))';
   return (
     <span
-      className="text-ui-xs font-mono uppercase tracking-[0.12em]"
+      className="text-ui-xs"
       style={{ color, border: `1px solid ${color}`, padding: '2px 6px', borderRadius: '2px' }}
     >
       {label}
@@ -100,14 +100,13 @@ function ProfileCard({
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
         <div
-          className="text-ui-sm font-mono"
+          className="text-ui-sm"
           style={{
             color: isSelected ? 'rgb(var(--accent))' : 'rgb(var(--text-primary))',
             fontWeight: 600,
-            letterSpacing: '0.08em',
           }}
         >
-          {profile.vendor.toUpperCase()} · {profile.model}
+          {profile.vendor} · {profile.model}
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           <DeliveryBadge label={delivery.badge} warn={delivery.flashKnownToFail} />
@@ -181,11 +180,10 @@ function CustomPasteCard({
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
         <div
-          className="text-ui-sm font-mono"
+          className="text-ui-sm"
           style={{
             color: isSelected ? 'rgb(var(--accent))' : 'rgb(var(--text-primary))',
             fontWeight: 600,
-            letterSpacing: '0.08em',
           }}
         >
           Another saber: paste your config.h
@@ -222,11 +220,10 @@ function PasteView({ initialText, onSave, onBack }: PasteViewProps) {
     <>
       <h2
         id="chassis-picker-title"
-        className="text-ui-lg font-mono"
+        className="text-ui-lg"
         style={{
           color: 'rgb(var(--text-primary))',
           fontWeight: 600,
-          letterSpacing: '0.06em',
           marginBottom: '6px',
         }}
       >
@@ -328,7 +325,6 @@ function PasteView({ initialText, onSave, onBack }: PasteViewProps) {
             color: 'rgb(var(--text-muted))',
             borderRadius: '2px',
             cursor: 'pointer',
-            letterSpacing: '0.08em',
           }}
         >
           Back to list
@@ -336,7 +332,7 @@ function PasteView({ initialText, onSave, onBack }: PasteViewProps) {
         <button
           onClick={() => canSave && onSave(text)}
           disabled={!canSave}
-          className="text-ui-sm font-mono btn-hum"
+          className="text-ui-sm btn-hum"
           style={{
             padding: '8px 18px',
             background: canSave ? 'rgb(var(--accent))' : 'rgb(var(--bg-surface))',
@@ -345,7 +341,6 @@ function PasteView({ initialText, onSave, onBack }: PasteViewProps) {
             borderRadius: '2px',
             cursor: canSave ? 'pointer' : 'not-allowed',
             opacity: canSave ? 1 : 0.6,
-            letterSpacing: '0.08em',
             fontWeight: 600,
           }}
         >
@@ -478,11 +473,10 @@ export function ChassisPicker() {
           <>
             <h2
               id="chassis-picker-title"
-              className="text-ui-lg font-mono"
+              className="text-ui-lg"
               style={{
                 color: 'rgb(var(--text-primary))',
                 fontWeight: 600,
-                letterSpacing: '0.06em',
                 marginBottom: '6px',
               }}
             >
@@ -564,7 +558,6 @@ export function ChassisPicker() {
                   color: 'rgb(var(--text-muted))',
                   borderRadius: '2px',
                   cursor: 'pointer',
-                  letterSpacing: '0.08em',
                 }}
               >
                 {reason === 'export-block' ? 'Cancel export' : "I'll do this later"}
@@ -573,7 +566,7 @@ export function ChassisPicker() {
                 data-autofocus
                 onClick={handleConfirmList}
                 disabled={!selectedId || selectedId === CUSTOM_PASTE_PROFILE_ID}
-                className="text-ui-sm font-mono btn-hum"
+                className="text-ui-sm btn-hum"
                 style={{
                   padding: '8px 18px',
                   background:
@@ -594,7 +587,6 @@ export function ChassisPicker() {
                     canSave
                       ? 1
                       : 0.6,
-                  letterSpacing: '0.08em',
                   fontWeight: 600,
                 }}
               >

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useCallback, useState } from 'react';
+import { useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import type { OLEDResolution } from '@kyberstation/engine';
@@ -413,7 +414,7 @@ export function OLEDPreview() {
 
   const bladeState = useBladeStore((s) => s.bladeState);
   const isOn = useBladeStore((s) => s.isOn);
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const reducedMotion = useAccessibilityStore((s) => s.reducedMotion);
 
   const dims = getOLEDDims(resolution);
@@ -517,7 +518,7 @@ export function OLEDPreview() {
         </div>
         {/* Module label */}
         <div className="mt-1.5 text-center">
-          <span className="text-ui-xs text-neutral-400 tracking-widest uppercase font-mono">
+          <span className="text-ui-xs text-neutral-400">
             SSD1306 {resolution}
           </span>
         </div>

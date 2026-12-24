@@ -21,7 +21,7 @@ import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 import { CrystalRenderer } from './renderer';
 import {
   createCrystalPostProcessing,
@@ -211,7 +211,7 @@ export const KyberCrystal = forwardRef<CrystalHandle, KyberCrystalProps>(
     },
     ref,
   ) {
-    const storeConfig = useBladeStore((s) => s.config);
+    const storeConfig = useWholeDesign();
     const config = configProp ?? storeConfig;
     const glyph = glyphProp ?? buildPlaceholderGlyph(config);
 

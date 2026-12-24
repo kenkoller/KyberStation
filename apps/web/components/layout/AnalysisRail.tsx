@@ -125,6 +125,7 @@ export function AnalysisRail({
     <aside
       role="complementary"
       aria-label="Graphs of the blade"
+      data-help="graphs"
       className={`shrink-0 bg-bg-secondary/40 overflow-x-hidden overflow-y-auto ${className}`}
       style={{ ...style, width: resolvedWidth }}
     >
@@ -155,7 +156,7 @@ export function AnalysisRail({
             className="flex flex-col gap-1 p-2 text-ui-xs text-text-muted font-mono"
             aria-live="polite"
           >
-            <span className="uppercase tracking-[0.12em] text-text-muted">
+            <span className="text-text-muted">
               Analysis
             </span>
             <span className="leading-snug text-text-muted">
@@ -207,8 +208,8 @@ function AnalysisRailRow({
       title={layer.description}
       className={`flex flex-col rounded-chrome text-left w-full overflow-hidden transition-colors ${
         isExpanded
-          ? 'bg-accent-dim/25 border border-accent-border/60'
-          : 'bg-bg-deep/40 border border-border-subtle hover:border-accent-border/50 hover:bg-bg-deep/60'
+          ? 'bg-accent-dim border border-accent-border'
+          : 'bg-bg-deep/40 border border-border-subtle hover:border-accent-border hover:bg-bg-deep/60'
       }`}
       // flex: 1 1 0 lets rows share rail height evenly and grow past
       // the old preferred cap. min-height floors at ROW_MIN_HEIGHT so
@@ -230,7 +231,7 @@ function AnalysisRailRow({
           />
           {!icon && (
             <span
-              className="text-ui-xs font-mono uppercase tracking-[0.08em] text-text-secondary truncate"
+              className="text-ui-xs text-text-secondary truncate"
             >
               {labelText}
             </span>

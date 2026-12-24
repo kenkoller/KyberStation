@@ -12,7 +12,7 @@
 //
 //   SCROLLING body:
 //     - Analysis rail (rgb-luma LayerCanvas) at top
-//     - Inspector on the Quick tab
+//     - QuickPanel on the Quick tab
 //     - MainContent when activeSection is anything else
 //
 //   STICKY bottom:
@@ -20,7 +20,7 @@
 //
 // Pattern matches the AB section tests (`react-dom/server` +
 // `renderToStaticMarkup`, no jsdom dep). Heavy children (BladeCanvas,
-// MainContent, Inspector, etc.) are stubbed; the new mobile primitives
+// MainContent, QuickPanel, etc.) are stubbed; the new mobile primitives
 // (MobileActionBar, MobileSectionTabs, MobileStatusBarStrip) render
 // their actual SSR shape so the integration is verified.
 
@@ -98,9 +98,6 @@ vi.mock('@/stores/activeEffectsStore', () => {
   };
 });
 
-vi.mock('@/lib/uiSounds', () => ({
-  playUISound: () => {},
-}));
 
 vi.mock('@/lib/effectToggle', () => ({
   toggleOrTriggerEffect: () => {},
@@ -118,8 +115,8 @@ vi.mock('@/components/editor/BladeCanvas', () => ({
   BladeCanvas: () => createElement('div', { 'data-testid': 'mock-blade-canvas' }),
 }));
 
-vi.mock('@/components/editor/Inspector', () => ({
-  Inspector: () => createElement('div', { 'data-testid': 'mock-inspector' }),
+vi.mock('@/components/editor/quick/QuickPanel', () => ({
+  QuickPanel: () => createElement('div', { 'data-testid': 'mock-quick-panel' }),
 }));
 
 vi.mock('@/components/layout/MainContent', () => ({
@@ -181,7 +178,7 @@ function renderShell() {
       toggleWithAudio: () => {},
       triggerEffectWithAudio: () => {},
       releaseEffect: () => {},
-      audio: { muted: false, toggleMute: () => {} },
+      sound: { on: true, label: 'Sound on', title: '', press: () => {}, dialog: null },
     }),
   );
 }
@@ -290,19 +287,19 @@ describe('MobileShell — Phase 4.2 layout shape', () => {
     expect(html).not.toContain('data-layer-id="rgb-luma"');
   });
 
-  it('Saber Profiles shows the profiles, not Quick Controls', () => {
+  it('Saber Profiles shows the profiles, not the Quick tab', () => {
     mockState.activeSection = 'my-saber';
     const html = renderShell();
     expect(html).toContain('data-testid="mock-main-content"');
-    expect(html).not.toContain('data-testid="mock-inspector"');
+    expect(html).not.toContain('data-testid="mock-quick-panel"');
   });
 
-  it('the Quick tab renders Inspector inside scroll body', () => {
+  it('the Quick tab shows QuickPanel inside scroll body', () => {
     mockState.mobileQuick = true;
     const html = renderShell();
     mockState.mobileQuick = false;
     expect(html).toMatch(
-      /<div id="mobile-section-content"[\s\S]*?data-testid="mock-inspector"/,
+      /<div id="mobile-section-content"[\s\S]*?data-testid="mock-quick-panel"/,
     );
     expect(html).not.toContain('data-testid="mock-main-content"');
   });
@@ -313,7 +310,7 @@ describe('MobileShell — Phase 4.2 layout shape', () => {
     expect(html).toMatch(
       /<div id="mobile-section-content"[\s\S]*?data-testid="mock-main-content"/,
     );
-    expect(html).not.toContain('data-testid="mock-inspector"');
+    expect(html).not.toContain('data-testid="mock-quick-panel"');
   });
 
   // ── Bottom chrome ────────────────────────────────────────────────

@@ -1,0 +1,121 @@
+{
+  "baseColor": {
+    "b": 255,
+    "g": 120,
+    "r": 100
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 215,
+    "r": 200
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 235,
+    "r": 230
+  },
+  "ignition": "thunderclap",
+  "ignitionMs": 900,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 255,
+    "g": 200,
+    "r": 190
+  },
+  "name": "Storm Front",
+  "otherBlades": {
+    "own": [
+      {
+        "look": {
+          "baseColor": {
+            "b": 70,
+            "g": 30,
+            "r": 0
+          },
+          "blastColor": {
+            "b": 255,
+            "g": 220,
+            "r": 170
+          },
+          "clashColor": {
+            "b": 255,
+            "g": 220,
+            "r": 170
+          },
+          "effectLookSettings": {},
+          "effectLooks": {
+            "blast": "ripples",
+            "clash": "ripples"
+          },
+          "gradientEnd": {
+            "b": 100,
+            "g": 50,
+            "r": 20
+          },
+          "ignition": "standard",
+          "ignitionMs": 700,
+          "layers": [
+            {
+              "color": {
+                "b": 255,
+                "g": 190,
+                "r": 120
+              },
+              "from": 0,
+              "id": "drop-1",
+              "kind": "color",
+              "moves": "down",
+              "softness": 0,
+              "speed": 37,
+              "strength": 100,
+              "to": 8
+            },
+            {
+              "color": {
+                "b": 240,
+                "g": 160,
+                "r": 90
+              },
+              "from": 0,
+              "id": "drop-2",
+              "kind": "color",
+              "moves": "down",
+              "softness": 0,
+              "speed": 53,
+              "strength": 100,
+              "to": 6
+            },
+            {
+              "color": {
+                "b": 255,
+                "g": 215,
+                "r": 160
+              },
+              "from": 0,
+              "id": "drop-3",
+              "kind": "color",
+              "moves": "down",
+              "softness": 0,
+              "speed": 71,
+              "strength": 100,
+              "to": 5
+            }
+          ],
+          "lockupColor": {
+            "b": 255,
+            "g": 190,
+            "r": 120
+          },
+          "retraction": "drain",
+          "retractionMs": 900,
+          "shimmer": 0,
+          "style": "gradient"
+        }
+      }
+    ]
+  },
+  "retraction": "fadeout",
+  "retractionMs": 900,
+  "shimmer": 0,
+  "style": "storm"
+}

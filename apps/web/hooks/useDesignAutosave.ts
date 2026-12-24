@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import type { BladeConfig } from '@kyberstation/engine';
+import { theWholeDesign } from '@/lib/blades';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { linkOpenPreset, useOpenPresetStore } from '@/stores/openPresetStore';
 
@@ -25,11 +26,15 @@ export function readWorkingDesign(): BladeConfig | null {
   }
 }
 
-function writeWorkingDesign(config: BladeConfig): void {
+/**
+ * Write down the open design now. For pages without the editor, which open a
+ * design and then go there: a full page load on the way would lose it.
+ */
+export function saveWorkingDesign(): void {
   try {
     // Cleared first: if the design below doesn't fit, no stale link is left.
     localStorage.removeItem(WORKING_PRESET_KEY);
-    localStorage.setItem(WORKING_DESIGN_KEY, JSON.stringify(config));
+    localStorage.setItem(WORKING_DESIGN_KEY, JSON.stringify(theWholeDesign()));
     const { id } = useOpenPresetStore.getState();
     if (id) localStorage.setItem(WORKING_PRESET_KEY, id);
   } catch {
@@ -61,7 +66,7 @@ export function useDesignAutosave(): void {
       if (timer === undefined) return;
       clearTimeout(timer);
       timer = undefined;
-      writeWorkingDesign(store.getState().config);
+      saveWorkingDesign();
     };
     const schedule = () => {
       clearTimeout(timer);

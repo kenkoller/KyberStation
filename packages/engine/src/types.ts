@@ -284,6 +284,10 @@ export interface BladeSegment {
   role: SegmentRole;
   effectScoping: EffectScoping;
   dataPinIndex?: number; // which physical data pin (for codegen)
+  /** Soldered to the main blade's data wire, so it shows what the main blade's first LEDs show. */
+  copiesMain?: boolean;
+  /** Which of the other blades it is, counted from 1, when that isn't its place in the list: side blades on one wire are both the first. */
+  look?: number;
   animationConfig?: SegmentAnimationConfig;
 }
 
@@ -305,6 +309,7 @@ export interface PhysicalLayout {
 
 export type TopologyPresetId =
   | 'single'
+  | 'folded'
   | 'staff'
   | 'crossguard'
   | 'triple'
@@ -457,6 +462,43 @@ export interface PhaseSwitch {
   fadeMs?: number;
 }
 
+/** The light in a crystal chamber. */
+export interface CrystalLook {
+  look: 'blade' | 'steady' | 'breathe' | 'heartbeat' | 'flicker' | 'off';
+  /** Unset takes the blade's color. */
+  color?: RGB;
+  /** Keep glowing while the blade is off. */
+  always?: boolean;
+}
+
+/** When a blade lights up. */
+export interface BladeStart {
+  /** Light up this many ms after the main blade starts. */
+  delayMs?: number;
+  /** Light up when the main blade is out. Goes before `delayMs`. */
+  afterMain?: boolean;
+}
+
+/** What one of the other blades has for itself. Same as in codegen's bladeLooks.ts. */
+export interface BladeLook {
+  /** The settings of a whole look. Unset follows the main blade. */
+  look?: Record<string, unknown>;
+  /** Unset takes the start of `OtherBlades`. */
+  start?: BladeStart;
+}
+
+/** How a staff's second blade or a crossguard's side blades differ from the main one. */
+export interface OtherBlades extends BladeStart {
+  /** For blades that follow the main one. Unset takes its color. */
+  color?: RGB;
+  /** One for all other blades, or one for each. Null follows the main blade. */
+  own?: ReadonlyArray<BladeLook | null>;
+  /** While one of them is being edited: which, counted from 1. The design's own fields are that blade's then. */
+  editing?: number;
+  /** The design as the main blade has it, while another blade is being edited. */
+  main?: Record<string, unknown>;
+}
+
 export interface BladeConfig {
   name?: string;
   baseColor: RGB;
@@ -475,6 +517,15 @@ export interface BladeConfig {
   retractionEasing?: EasingConfig;
   shimmer: number; // 0-1
   ledCount: number; // typically 144
+
+  /** How much of the blade is used, from the hilt, 0.2-1. The rest stays dark. */
+  litPart?: number;
+
+  /** What the crystal chamber shows, on sabers that have one. Unset copies the blade. */
+  crystal?: CrystalLook;
+
+  /** On a saber with more than one blade. Unset copies the main blade. */
+  otherBlades?: OtherBlades;
 
   /**
    * Optional hilt assembly id (graflex / mpp / dooku / etc.). Read by the
@@ -738,6 +789,17 @@ export const DEFAULT_TOPOLOGY: BladeTopology = {
   },
   segments: [
     makeSegment({ id: 'main', name: 'Main Blade', startLED: 0, endLED: 131, role: 'main-blade', effectScoping: 'mirror-main' }),
+  ],
+};
+
+/** One flat blade with a strip up one edge and back down the other. Each edge runs the style by itself, as in config.h. */
+export const FOLDED_TOPOLOGY: BladeTopology = {
+  ...DEFAULT_TOPOLOGY,
+  presetId: 'folded',
+  totalLEDs: 264,
+  segments: [
+    makeSegment({ id: 'main', name: 'Main Blade', startLED: 0, endLED: 131 }),
+    makeSegment({ id: 'back', name: 'Back Edge', startLED: 132, endLED: 263 }),
   ],
 };
 

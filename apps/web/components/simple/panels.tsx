@@ -1,24 +1,30 @@
 'use client';
 
-import { memo, useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import type { BladeConfig } from '@kyberstation/engine';
-import { chosenLook, EFFECT_LOOKS, type LookEffect } from '@kyberstation/codegen';
+import { chosenLook, editedBlade, EFFECT_LOOKS, type LookEffect } from '@kyberstation/codegen';
 import { ALL_PRESETS } from '@kyberstation/presets';
+import { DEFAULT_FILTERS, type GalleryFilters } from '@/components/gallery/galleryAB.types';
+import { aboutKey } from '@/lib/about';
+import { onThisBlade } from '@/lib/blades';
+import { surpriseMe } from '@/lib/surprise';
 import { colorOf, withLook } from '@/lib/effectLooks';
 import { secondColor } from '@/lib/secondColor';
-import { changesBlade, nameAfterEdit, openLook, swingReaction, withSwingReaction, type SwingReaction } from '@/lib/simple/design';
+import { showTransition } from '@/lib/showTransition';
+import { changesBlade, nameAfterEdit, openLook, showsLook, swingReaction, withSwingReaction, type SwingReaction } from '@/lib/simple/design';
 import {
-  CLASH_CHOICES, IGNITIONS, SHELVES, SHIMMERS, SPEEDS, SWING_CHOICES, type Look, type ReactionChoice,
+  CLASH_CHOICES, IGNITIONS, RETRACTIONS, RETRACTION_SPEEDS, SHELVES, SHIMMERS, SPEEDS, SWING_CHOICES, type ReactionChoice,
 } from '@/lib/simple/looks';
+import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { useBladeStore } from '@/stores/bladeStore';
 import { linkOpenPreset } from '@/stores/openPresetStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
-import { LookThumb } from './LookThumb';
-import { Choice, ColorPick, Group } from './parts';
+import { GalleryPanel } from './GalleryPanel';
+import { Card, Choice, ColorPick, Group } from './parts';
 import styles from './SimpleEditor.module.css';
 
-const GALLERY_NAMES = new Set(ALL_PRESETS.map((p) => p.name));
+const GALLERY_NAMES = new Set(ALL_PRESETS.flatMap((p) => [p.name, p.config.name ?? p.name]));
 
 /** The choice closest to a design's own value, so one is always marked. */
 const nearest = (values: number[], value: number) =>
@@ -32,55 +38,69 @@ function edit(change: Partial<BladeConfig>) {
 
 // ─── Pick a look ───
 
-interface CardProps {
-  name: string;
-  about?: string;
-  config: BladeConfig;
-  selected: boolean;
-  onPick: (config: BladeConfig) => void;
+interface LookPanelProps {
+  replay: () => void;
+  /** What the gallery is searched for, or null while it is closed. */
+  gallery: GalleryFilters | null;
+  onGallery: (next: GalleryFilters | null) => void;
 }
 
-const Card = memo(function Card({ name, about, config, selected, onPick }: CardProps) {
-  return (
-    <button type="button" className={styles.card} aria-pressed={selected} onClick={() => onPick(config)}>
-      <LookThumb config={config} />
-      <b>{name}</b>
-      {about && <span>{about}</span>}
-    </button>
-  );
-});
-
-export function LookPanel({ replay }: { replay: () => void }) {
+export function LookPanel({ replay, gallery, onGallery }: LookPanelProps) {
   const config = useBladeStore((s) => s.config);
   const mine = useUserPresetStore((s) => s.presets);
-  const current = useMemo(() => JSON.stringify(config), [config]);
-  const isOpen = (look: Pick<Look, 'config'>) => JSON.stringify(openLook(look, config)) === current;
+  const isOpen = useMemo(() => showsLook(config), [config]);
   const pick = useCallback(
     (design: BladeConfig) => {
-      const { config: open, loadPreset } = useBladeStore.getState();
-      loadPreset(openLook({ config: design }, open));
+      const { config: open, loadPreset, setConfig } = useBladeStore.getState();
+      const next = onThisBlade(openLook({ config: design }, open), open);
+      if (editedBlade(open) > 0) setConfig(next);
+      else loadPreset(next);
       replay();
     },
     [replay],
   );
 
+  const pressed = useRef(false);
+  const galleryButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!gallery && pressed.current) galleryButton.current?.focus();
+  }, [gallery]);
+
+  if (gallery) {
+    return (
+      <GalleryPanel
+        filters={gallery}
+        onFilters={onGallery}
+        onPick={pick}
+        onClose={() => {
+          pressed.current = true;
+          onGallery(null);
+        }}
+        takeFocus={pressed.current}
+      />
+    );
+  }
+
   return (
     <>
       {mine.length > 0 && (
-        <section className={styles.shelf} aria-label="My blades">
-          <h3>My blades</h3>
+        <section className={styles.shelf} aria-label="My blades" data-help="my-blades">
+          <h3>
+            My blades <Link href="/gallery" title="Back up your blades, or delete some, in the gallery">Manage</Link>
+          </h3>
           <div className={styles.cards}>
             {mine.map((p) => (
               <Card key={p.id} name={p.name} config={p.config} selected={isOpen(p)} onPick={(design) => {
                 pick(design);
-                linkOpenPreset(p.id);
+                // On another blade it is only a part of the design.
+                if (editedBlade(config) === 0) linkOpenPreset(p.id);
               }} />
             ))}
           </div>
         </section>
       )}
       {SHELVES.map(({ title, looks }) => (
-        <section key={title} className={styles.shelf} aria-label={title}>
+        <section key={title} className={styles.shelf} aria-label={title} data-help="looks">
           <h3>{title}</h3>
           <div className={styles.cards}>
             {looks.map((look) => (
@@ -91,9 +111,30 @@ export function LookPanel({ replay }: { replay: () => void }) {
       ))}
       <section className={`${styles.shelf} ${styles.more}`} aria-label="Gallery">
         <h3>Gallery</h3>
-        <Link href="/gallery" className={styles.all}>
-          See all {ALL_PRESETS.length} blades
-        </Link>
+        <button
+          ref={galleryButton}
+          type="button"
+          data-help="browse-gallery"
+          className={styles.all}
+          onClick={() => {
+            pressed.current = true;
+            onGallery(DEFAULT_FILTERS);
+          }}
+        >
+          Browse all blades
+        </button>
+        <button
+          type="button"
+          data-help="surprise"
+          className={`${styles.all} ${styles.surprise}`}
+          title="Makes a blade by chance. Undo brings back the one you had"
+          onClick={() => {
+            surpriseMe();
+            replay();
+          }}
+        >
+          Surprise me
+        </button>
       </section>
     </>
   );
@@ -113,20 +154,20 @@ export function ColorPanel() {
   return (
     <>
       {usesColor ? (
-        <Group title="Blade color">
+        <Group title="Blade color" help="blade-color">
           <ColorPick value={config.baseColor} onPick={(baseColor) => edit({ baseColor })} />
         </Group>
       ) : (
         <p className={styles.note}>This look brings its own colors.</p>
       )}
       {second && (
-        <Group title="Second color">
+        <Group title="Second color" help="second-color">
           <ColorPick value={second.color} onPick={(color) => edit({ [second.key]: color })} />
           <p className={styles.note}>{second.when}.</p>
         </Group>
       )}
       {shimmers && (
-        <Group title="Shimmer">
+        <Group title="Shimmer" help="shimmer">
           {SHIMMERS.map(({ name, amount }) => (
             <Choice key={name} name={name} selected={shimmer === amount} onPick={() => edit({ shimmer: amount })} />
           ))}
@@ -136,40 +177,72 @@ export function ColorPanel() {
   );
 }
 
-// ─── Ignition ───
+// ─── On and off ───
+
+/** One picked in Advanced is offered too, so there is always one marked. */
+function withPicked(choices: typeof IGNITIONS, styles: typeof IGNITION_STYLES, picked: string): typeof IGNITIONS {
+  const style = choices.some((c) => c.id === picked) ? undefined : styles.find((s) => s.id === picked);
+  return style ? [...choices, { id: picked, name: style.label, about: 'Picked in Advanced' }] : choices;
+}
 
 export function IgnitionPanel({ replay }: { replay: () => void }) {
-  const ignition = useBladeStore((s) => s.config.ignition);
-  const speed = useBladeStore((s) => nearest(SPEEDS.map((o) => o.ms), s.config.ignitionMs));
+  const { ignition, retraction, ignitionMs, retractionMs } = useBladeStore((s) => s.config);
+  const speed = nearest(SPEEDS.map((o) => o.ms), ignitionMs);
+  const outSpeed = nearest(RETRACTION_SPEEDS.map((o) => o.ms), retractionMs);
+
+  // Some are over before you see them when they are quick.
+  const needs = (styles: typeof IGNITION_STYLES, id: string) => styles.find((s) => s.id === id)?.goodMs ?? 0;
+  const pickIgnition = (id: string) => {
+    edit({ ignition: id, ignitionMs: Math.max(ignitionMs, needs(IGNITION_STYLES, id)) });
+    replay();
+  };
+  const pickRetraction = (id: string) => {
+    edit({ retraction: id, retractionMs: Math.max(retractionMs, needs(RETRACTION_STYLES, id)) });
+    showTransition('retraction');
+  };
+
   return (
     <>
-      <Group title="How it turns on">
-        {IGNITIONS.map(({ id, name, about }) => (
-          <Choice
-            key={id}
-            name={name}
-            about={about}
-            selected={ignition === id}
-            onPick={() => {
-              edit({ ignition: id });
-              replay();
-            }}
-          />
-        ))}
-      </Group>
-      <Group title="Speed">
-        {SPEEDS.map(({ name, ms }) => (
-          <Choice
-            key={name}
-            name={name}
-            selected={speed === ms}
-            onPick={() => {
-              edit({ ignitionMs: ms });
-              replay();
-            }}
-          />
-        ))}
-      </Group>
+      <div className={styles.half}>
+        <Group title="How it turns on" help="turn-on">
+          {withPicked(IGNITIONS, IGNITION_STYLES, ignition).map(({ id, name, about }) => (
+            <Choice key={id} name={name} about={about} more={aboutKey('ignition', id)} selected={ignition === id} onPick={() => pickIgnition(id)} />
+          ))}
+        </Group>
+        <Group title="Speed when it turns on" help="turn-on-speed">
+          {SPEEDS.map(({ name, ms }) => (
+            <Choice
+              key={name}
+              name={name}
+              selected={speed === ms}
+              onPick={() => {
+                edit({ ignitionMs: ms });
+                replay();
+              }}
+            />
+          ))}
+        </Group>
+      </div>
+      <div className={styles.half}>
+        <Group title="How it turns off" help="turn-off">
+          {withPicked(RETRACTIONS, RETRACTION_STYLES, retraction).map(({ id, name, about }) => (
+            <Choice key={id} name={name} about={about} more={aboutKey('retraction', id)} selected={retraction === id} onPick={() => pickRetraction(id)} />
+          ))}
+        </Group>
+        <Group title="Speed when it turns off" help="turn-off-speed">
+          {RETRACTION_SPEEDS.map(({ name, ms }) => (
+            <Choice
+              key={name}
+              name={name}
+              selected={outSpeed === ms}
+              onPick={() => {
+                edit({ retractionMs: ms });
+                showTransition('retraction');
+              }}
+            />
+          ))}
+        </Group>
+      </div>
     </>
   );
 }
@@ -213,23 +286,23 @@ export function ReactPanel({ swing, clash }: ReactPanelProps) {
   };
   return (
     <>
-      <Group title="When you swing">
+      <Group title="When you swing" help="swing-reaction">
         {SWINGS.map(({ id, name }) => (
           <Choice key={id} name={name} selected={reaction === id} onPick={() => react(id)} />
         ))}
       </Group>
       {config.motionSwingColorShift && (
-        <Group title="Color at full swing">
+        <Group title="Color at full swing" help="swing-color">
           <ColorPick value={config.motionSwingColorShift} onPick={(color) => react('color', color)} />
         </Group>
       )}
-      <Group title="Swing effect">
+      <Group title="Swing effect" help="swing-effect">
         {withChosen(SWING_CHOICES, 'swing', swingLook).map(({ id, name, about }) => (
           <Choice key={name} name={name} about={about} selected={swingLook === id} onPick={() => pickLook('swing', id)} />
         ))}
       </Group>
       {swingLook !== null && (
-        <Group title="Color of the swing effect">
+        <Group title="Color of the swing effect" help="swing-effect-color">
           <ColorPick
             value={colorOf(config, 'swing')}
             onPick={(swingLookColor) => {
@@ -239,12 +312,12 @@ export function ReactPanel({ swing, clash }: ReactPanelProps) {
           />
         </Group>
       )}
-      <Group title="When blades clash">
+      <Group title="When blades clash" help="clash-effect">
         {withChosen(CLASH_CHOICES, 'clash', clashLook).map(({ id, name, about }) => (
           <Choice key={name} name={name} about={about} selected={clashLook === id} onPick={() => pickLook('clash', id)} />
         ))}
       </Group>
-      <Group title="Clash color">
+      <Group title="Clash color" help="clash-color">
         <ColorPick
           value={config.clashColor}
           onPick={(clashColor) => {

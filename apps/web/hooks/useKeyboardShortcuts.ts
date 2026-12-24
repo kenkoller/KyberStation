@@ -74,7 +74,7 @@ export function useKeyboardShortcuts(handlers: KeyboardShortcutHandlers) {
       // back to /editor so the tab change is visible.
       //
       // ⌘5 / Ctrl+5 — OV8 STATE-mode takeover toggle. Only meaningful
-      // on the Design tab (the Inspector STATE tab is what it drives),
+      // on the Design tab (the states beside the blade are what it drives),
       // so route it through uiStore and let the render path gate the
       // visible effect.
       if (handlers.sectionKeys !== false && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) {

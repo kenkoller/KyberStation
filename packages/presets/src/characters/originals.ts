@@ -9,12 +9,12 @@ import type { RecipeExpressionNode, SerializedBinding } from '../recipes/modulat
  * Checked against ProffieOS's own code. Not tried on a saber yet.
  */
 
-type Color = Preset['config']['baseColor'];
-type Look = Partial<Preset['config']>;
+export type Color = Preset['config']['baseColor'];
+export type Look = Partial<Preset['config']>;
 
-const rgb = (r: number, g: number, b: number): Color => ({ r, g, b });
-const WHITE = rgb(255, 255, 255);
-const BLACK = rgb(0, 0, 0);
+export const rgb = (r: number, g: number, b: number): Color => ({ r, g, b });
+export const WHITE = rgb(255, 255, 255);
+export const BLACK = rgb(0, 0, 0);
 
 // ─── Parts ───
 // The shapes are StyleLayer, Reaction and Phase in packages/engine/src/types.ts.
@@ -22,11 +22,11 @@ const BLACK = rgb(0, 0, 0);
 // that each part changes the exported code.
 
 /** A band of color between two places, 0 (hilt) to 100 (tip). */
-const band = (id: string, color: Color, from: number, to: number, softness = 3, strength = 100) =>
+export const band = (id: string, color: Color, from: number, to: number, softness = 3, strength = 100) =>
   ({ id, kind: 'color', color, from, to, softness, strength });
 
 /** A spot of light, `width` % of the blade wide, that moves by itself or with the hand. */
-const mover = (id: string, moves: string, color: Color, width: number, speed = 12, strength = 100) =>
+export const mover = (id: string, moves: string, color: Color, width: number, speed = 12, strength = 100) =>
   ({ id, kind: 'color', color, from: 0, to: width, softness: 0, strength, moves, speed });
 
 interface Then {
@@ -45,16 +45,16 @@ interface Then {
 }
 
 /** "When this happens, do that." Later ones cover earlier ones. */
-const on = (id: string, when: string, action: string, { at, hold = 0, fade = 400, color = WHITE, size = 40, strength = 100, ...rest }: Then = {}) => ({
+export const on = (id: string, when: string, action: string, { at, hold = 0, fade = 400, color = WHITE, size = 40, strength = 100, ...rest }: Then = {}) => ({
   id, when, do: action, color, size, strength, holdMs: hold, fadeMs: fade, ...rest,
   place: at === undefined ? 'all' : at === 'new' ? 'new' : 'spot',
   at: typeof at === 'number' ? at : 50,
 });
 
 /** A style that stands still and has no flicker of its own, from one color to another. */
-const still = (color: Color, tip: Color = color): Look => ({ style: 'gradient', baseColor: color, gradientEnd: tip });
+export const still = (color: Color, tip: Color = color): Look => ({ style: 'gradient', baseColor: color, gradientEnd: tip });
 
-const EFFECTS = {
+export const EFFECTS = {
   clashColor: WHITE,
   lockupColor: rgb(255, 200, 80),
   blastColor: WHITE,
@@ -62,7 +62,7 @@ const EFFECTS = {
 };
 
 /** What effects and swings do; ids and sliders are in packages/codegen/src/effectLooks.ts. */
-const looks = (effectLooks: Record<string, string>, effectLookSettings: Record<string, Record<string, number>> = {}): Look =>
+export const looks = (effectLooks: Record<string, string>, effectLookSettings: Record<string, Record<string, number>> = {}): Look =>
   ({ effectLooks, effectLookSettings });
 
 /** Several looks; `by` says what goes on to the next one. */
@@ -99,7 +99,7 @@ function skyRoutes(up: Color, down: Color): SerializedBinding[] {
 
 // ─── The preset ───
 
-type Timing = Pick<Preset['config'], 'ignition' | 'retraction' | 'ignitionMs' | 'retractionMs'>;
+export type Timing = Pick<Preset['config'], 'ignition' | 'retraction' | 'ignitionMs' | 'retractionMs'>;
 
 const original = (id: string, name: string, description: string, look: Look, timing: Timing): Preset => ({
   id: `original-${id}`,
@@ -115,7 +115,7 @@ const original = (id: string, name: string, description: string, look: Look, tim
   config: { name, ledCount: 144, style: 'gradient', baseColor: WHITE, ...EFFECTS, ...look, ...timing },
 });
 
-const timing = (ignition: string, ignitionMs: number, retraction: string, retractionMs: number): Timing =>
+export const timing = (ignition: string, ignitionMs: number, retraction: string, retractionMs: number): Timing =>
   ({ ignition, ignitionMs, retraction, retractionMs });
 
 // ─── Calm ───

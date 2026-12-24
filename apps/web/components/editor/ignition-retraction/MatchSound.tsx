@@ -22,7 +22,7 @@ export function MatchSound() {
   const config = useBladeStore((s) => s.config);
   const updateConfig = useBladeStore((s) => s.updateConfig);
   const fontName = useAudioFontStore((s) => s.fontName);
-  const lengths = soundLengths(useAudioFontStore((s) => s.buffers));
+  const lengths = soundLengths(useAudioFontStore((s) => s.sounds));
   const on = readSoundMatch(config as Parameters<typeof readSoundMatch>[0]);
   const known = lengths.ignition !== undefined;
   // Looks from Combat Effects run on their own length slider.

@@ -6,13 +6,14 @@ import { FONT_SETTINGS } from '@kyberstation/sound';
 import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
 import { activeCard } from '@/lib/activeCard';
 import { effectiveSettings } from '@/lib/fontFolderFiles';
-import { primaryFontFolder, sanitizeFontName } from '@/lib/fontNames';
+import { primaryFontFolder } from '@/lib/fontNames';
 import { resolveProp } from '@/lib/propFiles';
 import { ALL_SABERS, setUpSaber, type SaberId } from '@/lib/saberPaths';
 import { useFontExtrasStore } from '@/stores/fontExtrasStore';
 import { useUIStore } from '@/stores/uiStore';
 import type { SaberProfile, CardPresetEntry } from '@/stores/saberProfileStore';
-import { useBladeStore } from '@/stores/bladeStore';
+import { SaberList } from '@/components/shared/SaberList';
+import { useWholeDesign } from '@/lib/blades';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import { estimateTotal, formatBytes, CARD_SIZES, BladeEngine } from '@kyberstation/engine';
 import type { BladeConfig, RGB } from '@kyberstation/engine';
@@ -21,16 +22,12 @@ import type { CardTemplate } from '@kyberstation/presets';
 import { BoardClashNote } from '@/components/shared/BoardClashNote';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { downloadCardTemplate, readCardTemplateFile } from '@/lib/bladeConfigIO';
-import { playUISound } from '@/lib/uiSounds';
 import { toast } from '@/lib/toastManager';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { ignitionName, retractionName, styleOf } from '@/lib/designNames';
+import { toCss, toHex } from '@/lib/ledColor';
 
 // ─── Helpers ───
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return '#' + [r, g, b].map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0')).join('');
-}
 
 /**
  * Derive the "representative" config for a saber profile — the active card
@@ -100,7 +97,7 @@ function ProfileHeroBlade({ config }: { config: BladeConfig }) {
         const r = pixels[off], g = pixels[off + 1], b = pixels[off + 2];
         const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
         if (lum < 8) continue;
-        cx.fillStyle = `rgb(${r},${g},${b})`;
+        cx.fillStyle = toCss({ r, g, b });
         cx.fillRect(0, MINI_CANVAS_H - (i + 1) * sliceH, MINI_CANVAS_W, sliceH + 0.5);
       }
     };
@@ -124,7 +121,7 @@ function ProfileHeroBlade({ config }: { config: BladeConfig }) {
     // Rebuild engine when colour changes so ignition matches
   }, [colorKey]);
 
-  const accentCss = `rgb(${config.baseColor.r | 0},${config.baseColor.g | 0},${config.baseColor.b | 0})`;
+  const accentCss = toCss(config.baseColor);
 
   return (
     <div className="relative shrink-0" aria-hidden="true" style={{ width: 40, height: HERO_BLADE_H }}>
@@ -155,7 +152,7 @@ function ProfileHeroBlade({ config }: { config: BladeConfig }) {
 
 function SectionHeader({ label, help }: { label: string; help?: string }) {
   return (
-    <h4 className="text-ui-xs text-text-muted uppercase tracking-wider mb-2 flex items-center gap-1 section-header">
+    <h4 className="text-ui-xs text-text-muted mb-2 flex items-center gap-1 section-header">
       {label}
       {help && <HelpTooltip about={label} text={help} />}
     </h4>
@@ -166,7 +163,7 @@ function SectionHeader({ label, help }: { label: string; help?: string }) {
 
 function DataRow({ label, value, mono = true }: { label: string; value: React.ReactNode; mono?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1 border-b border-border-subtle/40 last:border-b-0">
+    <div className="flex items-baseline justify-between gap-3 py-1 border-b border-border-subtle last:border-b-0">
       <span className="text-ui-xs text-text-muted shrink-0">{label}</span>
       <span className={`text-ui-xs text-text-primary text-right truncate ${mono ? 'font-mono tabular-nums' : ''}`}>
         {value}
@@ -261,7 +258,7 @@ function ProfileNameHeading({ profile }: { profile: SaberProfile }) {
         }}
         aria-label="Rename saber profile"
         maxLength={100}
-        className="w-full font-mono font-bold text-text-primary leading-tight tracking-tight bg-bg-deep border border-accent-border rounded px-1 outline-none"
+        className="w-full font-bold text-text-primary leading-tight tracking-tight bg-bg-deep border border-accent-border rounded px-1 outline-none"
         style={{ fontSize: 'clamp(22px, 3vw, 36px)', letterSpacing: '-0.02em' }}
       />
     );
@@ -273,7 +270,7 @@ function ProfileNameHeading({ profile }: { profile: SaberProfile }) {
       onClick={() => setEditing(true)}
       title={`${profile.name}: click to rename`}
       aria-label={`Rename ${profile.name}`}
-      className="font-mono font-bold text-text-primary leading-tight tracking-tight break-words text-left w-full hover:text-accent transition-colors cursor-text bg-transparent border-0 p-0"
+      className="font-bold text-text-primary leading-tight tracking-tight break-words text-left w-full hover:text-accent transition-colors cursor-text bg-transparent border-0 p-0"
       style={{ fontSize: 'clamp(22px, 3vw, 36px)', letterSpacing: '-0.02em' }}
     >
       {profile.name}
@@ -298,7 +295,7 @@ function ProfileHero({
       <div className="flex-1 min-w-0 flex flex-col justify-center">
         <ProfileNameHeading profile={profile} />
         {profile.chassisType && (
-          <div className="text-ui-sm text-text-secondary font-mono mt-1 truncate">
+          <div className="text-ui-sm text-text-secondary mt-1 truncate">
             {profile.chassisType}
           </div>
         )}
@@ -364,7 +361,7 @@ function ProfileMetaBlock({ profile }: { profile: SaberProfile }) {
   return (
     <div className="space-y-3 pt-3">
       <div className="flex items-baseline justify-between gap-2 flex-wrap">
-        <h5 className="text-ui-xs text-text-muted uppercase tracking-wider section-header">
+        <h5 className="text-ui-xs text-text-muted section-header">
           Your notes
         </h5>
         <span className="text-ui-xs text-text-muted italic">
@@ -464,7 +461,7 @@ function ButtonMapBlock({ profile }: { profile: SaberProfile }) {
 function EquippedStyleBlock({ config }: { config: BladeConfig }) {
   const swatch = (label: string, c: RGB | undefined) => {
     if (!c) return null;
-    const hex = rgbToHex(c.r, c.g, c.b);
+    const hex = toHex(c);
     return (
       <div className="flex items-center gap-2 py-1">
         <span
@@ -595,7 +592,7 @@ function ProfileStorageBar({ profile }: { profile: SaberProfile }) {
   return (
     <div className="space-y-1">
       <div className="flex items-baseline justify-between">
-        <span className="text-ui-xs text-text-muted uppercase tracking-wider">SD Card</span>
+        <span className="text-ui-xs text-text-muted">SD Card</span>
         <span className="text-ui-xs font-mono tabular-nums text-text-primary">
           {formatBytes(budget.totalBytes)} / {profile.cardSize}
         </span>
@@ -704,190 +701,14 @@ function CardConfigSwitcher({
   );
 }
 
-// ─── Card Preset Entry Row ───
-
-function CardEntryRow({
-  entry,
-  index,
-  profileId,
-  configId,
-  totalCount,
-}: {
-  entry: CardPresetEntry;
-  index: number;
-  profileId: string;
-  configId: string;
-  totalCount: number;
-}) {
-  const removeCardEntry = useSaberProfileStore((s) => s.removeCardEntry);
-  const updateCardEntry = useSaberProfileStore((s) => s.updateCardEntry);
-  const reorderCardEntries = useSaberProfileStore((s) => s.reorderCardEntries);
-  const [editingName, setEditingName] = useState(false);
-  const [editingFont, setEditingFont] = useState(false);
-
-  const hex = rgbToHex(entry.config.baseColor.r, entry.config.baseColor.g, entry.config.baseColor.b);
-
-  const sourceBadge = entry.source.type === 'builtin' ? 'Built-in' :
-    entry.source.type === 'custom' ? 'Custom' : 'Inline';
-
-  return (
-    <div
-      tabIndex={0}
-      role="option"
-      aria-roledescription="draggable item"
-      aria-label={`Preset ${index + 1}: ${entry.presetName}`}
-      onKeyDown={(e) => {
-        if (e.altKey && e.key === 'ArrowUp' && index > 0) {
-          e.preventDefault();
-          reorderCardEntries(profileId, configId, index, index - 1);
-        } else if (e.altKey && e.key === 'ArrowDown' && index < totalCount - 1) {
-          e.preventDefault();
-          reorderCardEntries(profileId, configId, index, index + 1);
-        }
-      }}
-      className="group flex items-center gap-2 px-2 py-1.5 rounded border border-border-subtle hover:border-border-light transition-colors"
-    >
-      {/* Position */}
-      <span className="text-ui-xs text-text-muted tabular-nums w-4 text-right shrink-0">{index + 1}.</span>
-
-      {/* Color swatch */}
-      <span className="w-3 h-3 rounded-sm shrink-0 border border-white/10" style={{ backgroundColor: hex }} />
-
-      {/* Name + Font — click name to rename (matches profile-rename pattern) */}
-      <div className="flex-1 min-w-0">
-        {editingName ? (
-          <input
-            autoFocus
-            defaultValue={entry.presetName}
-            maxLength={100}
-            aria-label="Rename card preset"
-            className="w-full bg-bg-deep text-ui-xs text-text-primary px-1 py-0.5 rounded border border-accent-border"
-            onFocus={(e) => e.currentTarget.select()}
-            onBlur={(e) => {
-              const trimmed = e.target.value.trim().slice(0, 100);
-              if (trimmed && trimmed !== entry.presetName) {
-                updateCardEntry(profileId, configId, entry.id, { presetName: trimmed });
-              }
-              setEditingName(false);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                (e.target as HTMLInputElement).blur();
-              } else if (e.key === 'Escape') {
-                e.preventDefault();
-                setEditingName(false);
-              }
-            }}
-            onClick={(e) => e.stopPropagation()}
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); setEditingName(true); }}
-            title="Click to rename"
-            aria-label={`Rename ${entry.presetName}`}
-            className="text-ui-xs text-text-primary truncate cursor-text bg-transparent border-0 p-0 text-left w-full hover:text-accent transition-colors"
-          >
-            {entry.presetName}
-          </button>
-        )}
-        {editingFont ? (
-          <input
-            autoFocus
-            defaultValue={entry.fontName}
-            className="w-full bg-bg-deep text-ui-xs text-text-muted font-mono px-1 py-0.5 rounded border border-border-subtle"
-            onFocus={(e) => e.currentTarget.select()}
-            onBlur={(e) => { updateCardEntry(profileId, configId, entry.id, { fontName: sanitizeFontName(e.target.value || entry.fontName) }); setEditingFont(false); }}
-            onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setEditingFont(false); }}
-            onClick={(e) => e.stopPropagation()}
-          />
-        ) : (
-          <button
-            type="button"
-            className="block w-full text-left text-ui-xs text-text-muted font-mono truncate cursor-text hover:text-accent transition-colors"
-            onClick={(e) => { e.stopPropagation(); setEditingFont(true); }}
-            title="The folder on the SD card with the sounds for this preset. Click to change it."
-          >
-            {entry.fontName}/
-          </button>
-        )}
-      </div>
-
-      {/* Source badge — tokenised identity colours */}
-      <span
-        className="text-ui-xs shrink-0 px-1 py-px rounded border"
-        style={
-          entry.source.type === 'builtin'
-            ? {
-                color: 'rgb(var(--status-info) / 0.65)',
-                borderColor: 'rgb(var(--status-info) / 0.3)',
-              }
-            : entry.source.type === 'custom'
-              ? {
-                  color: 'rgb(var(--accent) / 0.65)',
-                  borderColor: 'rgb(var(--accent) / 0.3)',
-                }
-              : {
-                  color: 'rgb(var(--text-muted))',
-                  borderColor: 'var(--border-subtle)',
-                }
-        }
-      >
-        {sourceBadge}
-      </span>
-
-      {/* Style */}
-      <span className="text-ui-xs text-text-muted shrink-0">{styleOf(entry.config)}</span>
-
-      {totalCount > 1 && ([-1, 1] as const).map((step) => (
-        <button
-          key={step}
-          type="button"
-          disabled={index + step < 0 || index + step >= totalCount}
-          onClick={() => reorderCardEntries(profileId, configId, index, index + step)}
-          aria-label={`Move ${entry.presetName} ${step < 0 ? 'up' : 'down'}`}
-          title={`Move ${step < 0 ? 'up' : 'down'}. Key: Alt and an arrow`}
-          className="min-w-6 min-h-6 shrink-0 text-ui-sm text-text-muted hover:text-accent disabled:opacity-30"
-        >
-          <span aria-hidden="true">{step < 0 ? '↑' : '↓'}</span>
-        </button>
-      ))}
-
-      {/* Remove */}
-      <button
-        onClick={() => removeCardEntry(profileId, configId, entry.id)}
-        className="min-w-6 min-h-6 text-text-muted text-ui-sm shrink-0"
-        style={{ ['--hover-color' as string]: 'rgb(var(--status-error))' }}
-        onMouseEnter={(e) => { e.currentTarget.style.color = 'rgb(var(--status-error))'; }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = ''; }}
-        aria-label={`Remove ${entry.presetName}`}
-        title="Take it off this list"
-      >
-        &times;
-      </button>
-    </div>
-  );
-}
-
 // ─── Card Preset Composer ───
 
 function CardPresetComposer({ profile }: { profile: SaberProfile }) {
   const addCardEntry = useSaberProfileStore((s) => s.addCardEntry);
-  const config = useBladeStore((s) => s.config);
   const templateImportRef = useRef<HTMLInputElement>(null);
 
   const activeConfig = profile.cardConfigs.find((c) => c.id === profile.activeCardConfigId) ?? profile.cardConfigs[0];
   if (!activeConfig) return null;
-
-  const handleAddCurrent = () => {
-    addCardEntry(profile.id, activeConfig.id, {
-      presetName: config.name ?? 'Custom Style',
-      fontName: sanitizeFontName(config.name ?? 'custom'),
-      source: { type: 'inline' },
-      config: { ...config },
-    });
-  };
 
   const handleLoadBuiltinTemplate = (template: CardTemplate) => {
     for (const entry of template.entries) {
@@ -934,12 +755,6 @@ function CardPresetComposer({ profile }: { profile: SaberProfile }) {
 
       {/* Add actions */}
       <div className="flex items-center gap-1.5 flex-wrap">
-        <button
-          onClick={handleAddCurrent}
-          className="text-ui-xs px-2 py-0.5 rounded border border-accent-border/40 text-accent bg-accent-dim/20 hover:bg-accent-dim/40 transition-colors"
-        >
-          + Add the open design
-        </button>
         <select
           value=""
           onChange={(e) => {
@@ -970,37 +785,10 @@ function CardPresetComposer({ profile }: { profile: SaberProfile }) {
         >
           Load list
         </button>
-        <input ref={templateImportRef} type="file" accept=".json" onChange={handleImportTemplate} className="hidden" />
-        <span className="text-ui-xs text-text-muted w-full">
-          {activeConfig.entries.length} preset{activeConfig.entries.length !== 1 ? 's' : ''}
-        </span>
+        <input ref={templateImportRef} type="file" accept=".json" onChange={handleImportTemplate} className="hidden" aria-label="List file" data-help="list-file" />
       </div>
 
-      {/* Entry list */}
-      {activeConfig.entries.length === 0 ? (
-        <div className="text-ui-xs text-text-muted text-center py-4 border border-dashed border-border-subtle rounded">
-          No presets in this list yet. Add the design you have open, or press Add to saber at the bottom at any time.
-        </div>
-      ) : (
-        <div className="space-y-1" role="listbox" aria-label="Card preset entries" aria-roledescription="reorderable list">
-          {activeConfig.entries.map((entry, i) => (
-            <CardEntryRow
-              key={entry.id}
-              entry={entry}
-              index={i}
-              profileId={profile.id}
-              configId={activeConfig.id}
-              totalCount={activeConfig.entries.length}
-            />
-          ))}
-        </div>
-      )}
-
-      {activeConfig.entries.length > 0 && (
-        <div className="text-ui-xs text-text-muted text-center">
-          The saber plays them in this order. Click a name or a folder to change it.
-        </div>
-      )}
+      <SaberList />
     </div>
   );
 }
@@ -1018,7 +806,7 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
   const exportProfile = useSaberProfileStore((s) => s.exportProfile);
   const importProfile = useSaberProfileStore((s) => s.importProfile);
   const copyPresetsToProfile = useSaberProfileStore((s) => s.copyPresetsToProfile);
-  const fallbackConfig = useBladeStore((s) => s.config);
+  const fallbackConfig = useWholeDesign();
 
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState('');
@@ -1036,7 +824,6 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
     const { id } = createProfile(newName.trim() || defaultName, '', newBoard, newCard);
     switchProfile(id);
     setUpSaber(newSaber);
-    playUISound('success');
     setNewName('');
     setNewSaber('unsure');
     setShowCreate(false);
@@ -1103,7 +890,7 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
 
   return (
     <div className="space-y-4">
-      <input ref={importRef} type="file" accept=".json" onChange={handleImport} className="hidden" aria-hidden="true" />
+      <input ref={importRef} type="file" accept=".json" onChange={handleImport} className="hidden" aria-label="Saber file" data-help="saber-file" />
       {profiles.length > 0 && (
         <div className="flex justify-end gap-1.5">
           <button
@@ -1188,7 +975,7 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
         <ProfileTabStrip
           profiles={profiles}
           activeProfileId={activeProfileId}
-          onSwitch={(id) => { playUISound('preset-loaded'); switchProfile(id); }}
+          onSwitch={(id) => switchProfile(id)}
         />
       )}
 
@@ -1242,7 +1029,7 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
       {/* ── Card Preset Composer for active profile ── */}
       {activeProfile && (
         <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle">
-          <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1 section-header">
+          <h4 className="text-ui-sm text-accent font-semibold mb-2 flex items-center gap-1 section-header">
             Presets
             <HelpTooltip about="Presets" text="The designs on this saber. You can keep several lists; the one shown here is the one that is exported." />
           </h4>
@@ -1253,7 +1040,7 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
       {/* ── Its notes, and its first preset in numbers ── */}
       {activeProfile && representativeConfig && (
         <div className="bg-bg-surface rounded-panel border border-border-subtle overflow-hidden">
-          <div className="px-4 pb-2 border-b border-border-subtle/60">
+          <div className="px-4 pb-2 border-b border-border-subtle">
             {/* Workbench-private notes + description (auto-save on blur) */}
             <ProfileMetaBlock profile={activeProfile} />
           </div>
@@ -1281,6 +1068,7 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
           <div className="flex justify-center gap-2">
             <button
               onClick={() => setShowCreate(true)}
+              data-help="saber-add"
               className="px-3 py-1.5 rounded text-ui-sm font-medium bg-accent-dim border border-accent-border text-accent hover:bg-accent/20 transition-colors"
             >
               Add your saber

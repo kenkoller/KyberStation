@@ -6,8 +6,9 @@
 
 import { BladeEngine, type BladeConfig, type BladeTopology, type EffectType } from '@kyberstation/engine';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
-import { previewConfig } from '@/lib/liveCode';
-import { BATTERY_DERATING, BOARD_IDLE_MA, BOARD_MAX_MA, ledMilliamps } from '@/lib/powerDraw';
+import { playedConfig } from '@/lib/engineRenderMode';
+import { BATTERY_DERATING, BOARD_IDLE_MA, BOARD_MAX_MA, getStripCount, isInHilt, ledMilliamps } from '@/lib/powerDraw';
+import type { LightCount } from '@/lib/saberSetup';
 
 const FRAME_MS = 25;
 
@@ -45,13 +46,26 @@ export interface BatteryEstimate {
   overBoard: boolean;
 }
 
+/** What all lights of the saber draw in this frame, in mA. */
+export function saberMilliamps(engine: BladeEngine, stripType: string | undefined, lights: LightCount): number {
+  if (isInHilt(stripType)) return ledMilliamps(engine.bladeLeds(0).buffer, stripType);
+  const blades = engine.topology.segments.reduce(
+    (sum, { role }, i) => sum + ledMilliamps(engine.bladeLeds(i).buffer, stripType, 100, i === 0 || role === 'main-blade' ? lights.mainStrips : lights.otherStrips), 0);
+  const { r, g, b } = engine.crystalColor;
+  return blades + ledMilliamps([r, g, b], stripType, 100, lights.crystalLeds);
+}
+
 /** Play the minute a few frames at a time, so it can run between other work. */
-export function* playMinute(design: BladeConfig, topology: BladeTopology): Generator<void, BatteryEstimate> {
+export function* playMinute(
+  design: BladeConfig,
+  topology: BladeTopology,
+  lights: LightCount = { mainStrips: getStripCount(design.stripType), otherStrips: 1, crystalLeds: 0 },
+): Generator<void, BatteryEstimate> {
   const engine = new BladeEngine();
   engine.setTopology(topology);
   applyDesign(engine, design);
   lightUp(engine, design);
-  const config = previewConfig(design);
+  const config = playedConfig(design);
   const { stripType } = design;
 
   const moments: BatteryEstimate['moments'] = [];
@@ -68,7 +82,7 @@ export function* playMinute(design: BladeConfig, topology: BladeTopology): Gener
       engine.motion.targetSwing = moment.id === 'swing' ? Math.abs(Math.sin((seconds * Math.PI) / 0.75)) : 0;
       engine.motion.targetAngle = moment.id === 'swing' ? Math.sin((seconds * Math.PI) / 1.5) * 0.7 : 0;
       engine.update(FRAME_MS, config);
-      const ma = ledMilliamps(engine.getPixels(), stripType) + BOARD_IDLE_MA;
+      const ma = saberMilliamps(engine, stripType, lights) + BOARD_IDLE_MA;
       sum += ma;
       if (ma > peak) [peak, peakAt] = [ma, moment.label];
       if (i % 4 === 3) yield;
@@ -82,8 +96,8 @@ export function* playMinute(design: BladeConfig, topology: BladeTopology): Gener
 }
 
 /** All at once, for tests and scripts. */
-export function estimateBattery(design: BladeConfig, topology: BladeTopology): BatteryEstimate {
-  const run = playMinute(design, topology);
+export function estimateBattery(design: BladeConfig, topology: BladeTopology, lights?: LightCount): BatteryEstimate {
+  const run = playMinute(design, topology, lights);
   for (;;) {
     const step = run.next();
     if (step.done) return step.value;

@@ -30,11 +30,13 @@ export type SectionId =
   // SETUP — what saber are you designing for?
   | 'my-saber'
   | 'hardware'
+  | 'hilt'
   // DESIGN — how does it look?
   | 'blade-style'
   | 'color'
   | 'ignition-retraction'
   | 'combat-effects'
+  | 'fine-tuning'
   | 'layer-compositor'
   | 'phases'
   // REACTIVITY — how does it respond?
@@ -101,16 +103,6 @@ export interface UIStore {
    */
   pauseScope: 'full' | 'partial';
   timeScale: number;
-  /** Battery preset index for power draw estimation. @deprecated Use `batteryId` for warning math; this index drives the legacy mAh-only runtime estimator. */
-  batteryPresetIdx: number;
-  /**
-   * Selected battery ID — drives the manufacturer-rated max-discharge
-   * warning math in `lib/batteryTypes.ts`. See `BATTERIES` for the list.
-   * Use `'custom'` paired with `customBattery` to specify an unlisted cell.
-   */
-  batteryId: string;
-  /** Custom-battery spec — only consulted when `batteryId === 'custom'`. */
-  customBattery: { capacityMah: number; maxDischargeA: number; voltageNominal: number } | null;
   /** Per-tab section ordering — maps tab → ordered array of section IDs */
   sectionOrder: Partial<Record<ActiveTab, string[]>>;
   /** Layout mode — sidebar (vertical blade, side tabs) or horizontal (blade on top, tabs below) */
@@ -123,19 +115,8 @@ export interface UIStore {
   hiltMode: boolean;
   /** Orientation of the blade in fullscreen preview */
   fullscreenOrientation: FullscreenOrientation;
-  /**
-   * Edit Mode — when true, clicking the blade canvas places an effect's
-   * spatial position (see `editTarget`) and the Fett263 Edit Mode define
-   * wraps emitted code in RgbArg/IntArg argument templates. Unified flag
-   * shared by canvas, output panel, and any future direct-manipulation
-   * surfaces.
-   */
+  /** The exported code can be changed on the saber, through the Fett263 prop's Edit Mode. */
   editMode: boolean;
-  /**
-   * Which effect Edit Mode clicks place. When `editMode` is false this is
-   * ignored. Added in v0.3.0 for spatial blast alongside lockup.
-   */
-  editTarget: 'lockup' | 'blast';
 
   /**
    * Hot-mod hover identity — the id of the modulator row the user is
@@ -153,7 +134,7 @@ export interface UIStore {
   /**
    * Reciprocal hover identity — the parameter path (e.g. `shimmer`,
    * `noiseIntensity`, `baseColor.r`) the user is currently hovering on
-   * a ParameterBank row. Modulator plates read this + the binding list
+   * a slider's row. Modulator plates read this + the binding list
    * to subtly accent themselves when they drive the hovered parameter,
    * closing the loop on the v1.0 "what drives this slider?" affordance.
    *
@@ -218,8 +199,6 @@ export interface UIStore {
   // localStorage (kyberstation-ui-layout).
   /** AnalysisRail column width in CSS pixels. Default 200. */
   analysisRailWidth: number;
-  /** Inspector column width in CSS pixels. */
-  inspectorWidth: number;
   /** Section 2 (blade + viz row) height in CSS pixels. Default 320. */
   section2Height: number;
   // ── Sidebar A/B v2 (Phase 1 — feature-flagged) ──
@@ -310,9 +289,6 @@ export interface UIStore {
   setPaused: (paused: boolean, scope?: 'full' | 'partial') => void;
   setTimeScale: (scale: number) => void;
   cycleTimeScale: () => void;
-  setBatteryPresetIdx: (idx: number) => void;
-  setBatteryId: (id: string) => void;
-  setCustomBattery: (spec: { capacityMah: number; maxDischargeA: number; voltageNominal: number } | null) => void;
   setSectionOrder: (tab: ActiveTab, order: string[]) => void;
   setLayoutMode: (mode: LayoutMode) => void;
   setTabOrder: (order: string[]) => void;
@@ -323,7 +299,6 @@ export interface UIStore {
   toggleEditMode: () => void;
   /** Sprint 5E (2026-05-02): set/clear the recently-imported multi-preset batch (drives the switcher dropdown in ImportStatusBanner). */
   setRecentImportBatch: (batch: Array<{ id: string; name: string }> | null) => void;
-  setEditTarget: (target: 'lockup' | 'blast') => void;
   setHoveredModulator: (id: string | null) => void;
   setHoveredParameterPath: (path: string | null) => void;
   setArmedModulatorId: (id: string | null) => void;
@@ -338,7 +313,6 @@ export interface UIStore {
 
   // ── OV11 setters ──
   setAnalysisRailWidth: (w: number) => void;
-  setInspectorWidth: (w: number) => void;
   setSection2Height: (h: number) => void;
   setColumnAWidth: (w: number) => void;
   setUseABLayout: (enabled: boolean) => void;
@@ -370,8 +344,7 @@ export interface UIStore {
 
 export const REGION_LIMITS = {
   analysisRailWidth: { min: 140, max: 320, default: 200 },
-  inspectorWidth:    { min: 280, max: 520, default: 340 },
-  section2Height:    { min: 220, max: 520, default: 320 },
+  section2Height:    { min: 220, max: 900, default: 320 },
   // Its title row takes 32; less than 48 would hide the LEDs.
   pixelStripHeight:  { min: 48, max: 300, default: 60 },
   expandedSlotHeight:{ min: 40, max: 400, default: 110 },
@@ -393,14 +366,13 @@ export const REGION_LIMITS = {
    * loss. 180 → 0.18 → hilt zone spans the leftmost 18% of the
    * panel, blade + strip + waveform all render to the right of it.
    */
-  bladeStartFrac:    { min: 80, max: 350, default: 180 },
+  bladeStartFrac:    { min: 80, max: 350, default: 210 },
 } as const;
 
 const OV11_STORAGE_KEY = 'kyberstation-ui-layout';
 
 interface PersistedLayout {
   analysisRailWidth: number;
-  inspectorWidth: number;
   section2Height: number;
   pixelStripHeight: number;
   expandedSlotHeight: number;
@@ -471,9 +443,9 @@ const SIDEBAR_COLLAPSE_STORAGE_KEY = 'kyberstation-sidebar-collapse';
 
 const VALID_SECTION_IDS: ReadonlyArray<SectionId> = [
   // SETUP
-  'my-saber', 'hardware',
+  'my-saber', 'hardware', 'hilt',
   // DESIGN
-  'blade-style', 'color', 'ignition-retraction', 'combat-effects', 'layer-compositor', 'phases',
+  'blade-style', 'color', 'ignition-retraction', 'combat-effects', 'fine-tuning', 'layer-compositor', 'phases',
   // REACTIVITY
   'reactions', 'routing', 'motion-simulation', 'gesture-controls',
   // TEMPLATE
@@ -606,61 +578,6 @@ function saveRecentImportBatch(
   } catch { /* ignore */ }
 }
 
-// ─── Battery selection persistence ────────────────────────────────────────────
-//
-// Battery is conceptually per-saber-chassis but for v1 we keep it on the
-// global UI store with localStorage persistence — same pattern as other
-// hardware-shaped global settings (brightness, layout). When/if multi-saber
-// profiles want per-profile battery, the move is a 2-line lift into
-// SaberProfile + thread the resolved battery through HardwarePanel props.
-
-const BATTERY_STORAGE_KEY = 'kyberstation-battery-selection';
-
-interface PersistedBatterySelection {
-  id: string;
-  custom: { capacityMah: number; maxDischargeA: number; voltageNominal: number } | null;
-}
-
-const DEFAULT_BATTERY_SELECTION: PersistedBatterySelection = {
-  // Mirrors `DEFAULT_BATTERY_ID` in `lib/batteryTypes.ts`. Hardcoded
-  // here to avoid an import cycle (uiStore is imported by the lib).
-  id: '18650-vtc6',
-  custom: null,
-};
-
-function loadBatterySelection(): PersistedBatterySelection {
-  try {
-    if (typeof localStorage === 'undefined') return { ...DEFAULT_BATTERY_SELECTION };
-    const raw = localStorage.getItem(BATTERY_STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_BATTERY_SELECTION };
-    const parsed = JSON.parse(raw) as Partial<PersistedBatterySelection>;
-    const id = typeof parsed.id === 'string' && parsed.id.length > 0
-      ? parsed.id
-      : DEFAULT_BATTERY_SELECTION.id;
-    const c = parsed.custom;
-    const custom = c
-      && typeof c === 'object'
-      && typeof c.capacityMah === 'number'
-      && typeof c.maxDischargeA === 'number'
-      && typeof c.voltageNominal === 'number'
-        ? { capacityMah: c.capacityMah, maxDischargeA: c.maxDischargeA, voltageNominal: c.voltageNominal }
-        : null;
-    return { id, custom };
-  } catch {
-    return { ...DEFAULT_BATTERY_SELECTION };
-  }
-}
-
-function saveBatterySelection(sel: PersistedBatterySelection): void {
-  try {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(BATTERY_STORAGE_KEY, JSON.stringify(sel));
-  } catch { /* ignore */ }
-}
-
-const initialBatterySelection = loadBatterySelection();
-
-
 export const useUIStore = create<UIStore>((set) => ({
   viewMode: 'blade',
   renderMode: 'photorealistic',
@@ -684,9 +601,6 @@ export const useUIStore = create<UIStore>((set) => ({
   isPaused: false,
   pauseScope: 'full' as const,
   timeScale: 1,
-  batteryPresetIdx: 0,
-  batteryId: initialBatterySelection.id,
-  customBattery: initialBatterySelection.custom,
   sectionOrder: {},
   layoutMode: 'sidebar',
   tabOrder: [],
@@ -694,7 +608,6 @@ export const useUIStore = create<UIStore>((set) => ({
   hiltMode: false,
   fullscreenOrientation: 'horizontal',
   editMode: false,
-  editTarget: 'lockup',
   hoveredModulatorId: null,
   hoveredParameterPath: null,
   armedModulatorId: null,
@@ -706,10 +619,6 @@ export const useUIStore = create<UIStore>((set) => ({
   analysisRailWidth: clampRegion(
     'analysisRailWidth',
     storedLayout.analysisRailWidth ?? REGION_LIMITS.analysisRailWidth.default,
-  ),
-  inspectorWidth: clampRegion(
-    'inspectorWidth',
-    storedLayout.inspectorWidth ?? REGION_LIMITS.inspectorWidth.default,
   ),
   section2Height: clampRegion(
     'section2Height',
@@ -725,7 +634,10 @@ export const useUIStore = create<UIStore>((set) => ({
   ),
   bladeStartFrac: clampRegion(
     'bladeStartFrac',
-    storedLayout.bladeStartFrac ?? REGION_LIMITS.bladeStartFrac.default,
+    // 180 was the default until 0.25, too close to the edge for a whole hilt.
+    storedLayout.bladeStartFrac && storedLayout.bladeStartFrac !== 180
+      ? storedLayout.bladeStartFrac
+      : REGION_LIMITS.bladeStartFrac.default,
   ),
   columnAWidth: clampRegion(
     'columnAWidth',
@@ -791,19 +703,6 @@ export const useUIStore = create<UIStore>((set) => ({
       const idx = steps.indexOf(state.timeScale);
       return { timeScale: steps[(idx + 1) % steps.length] };
     }),
-  setBatteryPresetIdx: (batteryPresetIdx) => set({ batteryPresetIdx }),
-  setBatteryId: (batteryId) => {
-    set((state) => {
-      saveBatterySelection({ id: batteryId, custom: state.customBattery });
-      return { batteryId };
-    });
-  },
-  setCustomBattery: (customBattery) => {
-    set((state) => {
-      saveBatterySelection({ id: state.batteryId, custom: customBattery });
-      return { customBattery };
-    });
-  },
   setSectionOrder: (tab, order) => set((state) => ({
     sectionOrder: { ...state.sectionOrder, [tab]: order },
   })),
@@ -819,7 +718,6 @@ export const useUIStore = create<UIStore>((set) => ({
     set({ recentImportBatch });
   },
   toggleEditMode: () => set((state) => ({ editMode: !state.editMode })),
-  setEditTarget: (editTarget) => set({ editTarget }),
   setHoveredModulator: (hoveredModulatorId) => set({ hoveredModulatorId }),
   setHoveredParameterPath: (hoveredParameterPath) => set({ hoveredParameterPath }),
   setArmedModulatorId: (armedModulatorId) => set({ armedModulatorId }),
@@ -837,12 +735,6 @@ export const useUIStore = create<UIStore>((set) => ({
       const analysisRailWidth = clampRegion('analysisRailWidth', w);
       savePersistedLayout({ ...snapshotLayout(s), analysisRailWidth });
       return { analysisRailWidth };
-    }),
-  setInspectorWidth: (w) =>
-    set((s) => {
-      const inspectorWidth = clampRegion('inspectorWidth', w);
-      savePersistedLayout({ ...snapshotLayout(s), inspectorWidth });
-      return { inspectorWidth };
     }),
   setSection2Height: (h) =>
     set((s) => {
@@ -927,7 +819,6 @@ export const useUIStore = create<UIStore>((set) => ({
 function snapshotLayout(s: UIStore): PersistedLayout {
   return {
     analysisRailWidth: s.analysisRailWidth,
-    inspectorWidth: s.inspectorWidth,
     section2Height: s.section2Height,
     pixelStripHeight: s.pixelStripHeight,
     expandedSlotHeight: s.expandedSlotHeight,

@@ -47,7 +47,7 @@ export { BaseStyleTemplate, IntegerLiteral } from './BaseStyle.js';
 export { ColorChangeTemplate } from './templates/colors.js';
 
 // The engine detects InOutTrL to own the ignition mask
-export { InOutTrLTemplate } from './templates/styles.js';
+export { DelayedTemplate, InOutTrLTemplate } from './templates/styles.js';
 
 // Building blocks: opacity-aware colors and the transition base class
 export { alphaOf, CLEAR, paint, Transition } from './templates/core.js';

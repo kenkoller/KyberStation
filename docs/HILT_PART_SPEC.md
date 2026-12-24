@@ -1,336 +1,83 @@
-# Hilt Part Authoring Spec — v1
+# Hilts: how they are made and drawn
 
-**Purpose:** Every `HiltPart` in `apps/web/lib/hilts/parts/` conforms
-to this spec so that any part composes cleanly with any other. This
-is the contract Stage 2 artist agents follow.
+For whoever adds a part or a hilt. The code is in `apps/web/lib/hilts/`, the flat drawing in `apps/web/components/hilt/HiltRenderer.tsx`, the 3D one in `apps/web/components/editor/blade3d/HiltGeometry3D.ts`.
 
-**Version:** 1.0 (2026-04-17)
-**Scope:** v0.11.2 modular hilt library foundation.
+A hilt is a picture. Nothing of it is exported to a saber.
 
----
+## The model
 
-## 1. Coordinate system & units
+- A **hilt** is a list of parts from the blade down: an emitter first, a pommel (or a second emitter) last, anything between.
+- A **part** is a list of **sections** turned on a lathe, with **fittings** (buttons, boxes, screws, windows) on top.
+- A section says how long it is (`h`), half its width (`r`), and what it is made of (`on`): `body` takes the finish, `accent` and `wrap` take the colors chosen for the hilt, `bright` is always steel, `dark` always black. Never write a metal's color in a part.
+- **24 units are one inch.** A usual hilt is 1.25 inches wide, so `r` is 15.
 
-- **Design-space units**: one SVG unit = `1/96"` of a real hilt. So a
-  1.25" diameter (common Hollywood saber-prop size) = **30 units**.
-- **Canvas**: each part authored in a rectangular viewBox sized to
-  its own intrinsic dimensions. The composer stacks parts vertically;
-  horizontal centering handled by the renderer.
-- **Vertical axis**: top = low Y, bottom = high Y. The emitter always
-  points **up** (toward Y=0) in a part's local frame.
-
-### Standard part canvas sizes (height × width)
-
-| Part type | Width | Typical height | viewBox |
-|---|---|---|---|
-| emitter | 48 | 40–60 | `0 0 48 Hh` |
-| shroud | 48 | 30–60 | `0 0 48 Hh` |
-| switch | 48 | 40–80 | `0 0 48 Hh` |
-| grip | 48 | 80–160 | `0 0 48 Hh` |
-| pommel | 48 | 30–50 | `0 0 48 Hh` |
-| accent-ring | 48 | 4–10 | `0 0 48 Hh` |
-
-Width is uniform at **48 units**. This gives each part a comfortable
-drawing canvas around the connector diameters (widest connector is
-36 units; 48 leaves room for flares, guards, wings).
-
-Vertical height is variable — author sizes the part to its actual
-silhouette. The composer respects it.
-
----
-
-## 2. Interface diameter classes
-
-Only matching classes mate without adapter parts. Rendered width of
-the interface ring (in SVG units):
-
-| Class | Real-world analog | SVG units | Use when |
-|---|---|---|---|
-| `narrow` | 1.0" | 24 | Compact/shoto builds, Yoda-style |
-| `standard` | 1.25" | 30 | **Default** — most single hilts |
-| `wide` | 1.5" | 36 | Crossguards, beefy sith designs |
-
-### Horizontal centering
-The connector centerline for every part sits at **`cx = 24`** (canvas
-center). This is non-negotiable — the composer assumes centered
-stacking.
-
-### Vertical connector position
-- `topConnector.cy` = `0` (top edge of canvas)
-- `bottomConnector.cy` = part's `height` (bottom edge of canvas)
-
-### When connectors don't mate
-The composer's `strict` mode errors; `permissive` mode auto-scales
-the smaller to match (small visual distortion accepted). Assemblies
-shipped with KyberStation must use `strict` matching — inter-part
-mismatch is an authoring bug, not a user concern.
-
----
-
-## 3. Line weights & stroking
-
-| Element | Stroke width | Fill |
-|---|---|---|
-| Body silhouette | `0` (fill only) | linear gradient (see §4) |
-| Body outline | `1` (hairline, optional edge darkening) | none |
-| Accent shape | `0` (fill only) | flat colour (see §4) |
-| Detail lines | `1.5` | none |
-| Micro-detail (screws, tiny rivets) | `1` | none |
-
-All strokes use `stroke-linecap="round"` and `stroke-linejoin="round"`
-unless a design specifically calls for sharp corners.
-
-**Critical:** do NOT set line weights ≥2. The detail has to stay
-readable at thumbnail size (48 × 48 px in the selector). Thicker
-lines mush.
-
----
-
-## 4. Colour palette (locked)
-
-All colours are CSS values — the SVG inlines them directly. No
-`currentColor` for body or accent; strokes may use `currentColor`
-when theme-tinting is desired.
-
-### Metal body gradient (all parts)
-```xml
-<linearGradient id="metal-body" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%"   stop-color="#3a3a3e"/>   <!-- lit top -->
-  <stop offset="60%"  stop-color="#26262a"/>   <!-- midshadow -->
-  <stop offset="100%" stop-color="#16161a"/>   <!-- deep shadow -->
-</linearGradient>
-```
-Use `fill="url(#metal-body)"` on the bodyPath.
-
-### Accent palette (optional — per part)
-| Name | CSS | Use for |
-|---|---|---|
-| `brass` | `#b08a4a` | Graflex clamp, vintage fittings |
-| `bronze` | `#8b6a3a` | Dooku-style warm accents |
-| `copper` | `#9e5b32` | Weathered/aged warm |
-| `chrome` | `#b8b8bc` | Polished silver accents |
-| `leather-dark` | `#3a2a1e` | Wrap grips |
-| `black-grip` | `#141418` | Rubberised grip sections |
-| `sith-red` | `#5a1a1a` | Sith accent bands |
-
-### Detail stroke colour
-Default: `stroke="#e4e4e8"` (near-white, ~90% luminance). High enough
-contrast against body gradient to read, soft enough to not scream.
-
-If a part wants theme-tintable detail (rare), use `stroke="currentColor"`
-and document it in the part file's header comment.
-
----
-
-## 5. Shading direction
-
-**Light from top-right (45°)**, consistent across every part. This
-means:
-- Gradient runs vertical (top bright, bottom dark) — handled by
-  the `metal-body` gradient
-- Detail lines indicating edges/ridges should use variable opacity:
-  - Top/right edges of ridges: `opacity="0.95"`
-  - Bottom/left edges of ridges: `opacity="0.65"`
-- Screws, rivets, buttons: highlight dot at top-right of each
-
-Keep it simple — we're aiming for "consistent blueprint feel", not
-photoreal.
-
----
-
-## 6. Part file structure
-
-Each part is a single TypeScript module under
-`apps/web/lib/hilts/parts/<type>/`.
+`shape.ts` has the words to write a part in:
 
 ```ts
-// apps/web/lib/hilts/parts/emitters/graflex.ts
-//
-// Graflex-style emitter — Original art, MIT, KyberStation v0.11.2
-// Inspired by the Graflex 3-cell flash reflector (public-domain
-// photographic prop from the 1940s–60s used in Lucasfilm's
-// original-trilogy lightsaber props).
-
-import type { HiltPart } from '../../types';
-
-export const graflexEmitter: HiltPart = {
-  id: 'graflex-emitter',
-  displayName: 'Graflex Emitter',
-  type: 'emitter',
-  svg: {
-    viewBox: '0 0 48 52',
-    width: 48,
-    height: 52,
-    bodyPath: 'M 12 0 L 36 0 L 38 6 L 38 46 L 40 52 L 8 52 L 10 46 L 10 6 Z',
-    accentPath: 'M 10 18 L 38 18 L 38 34 L 10 34 Z',
-    detailPath: 'M 14 4 L 34 4 M 14 8 L 34 8 M 14 40 L 34 40 M 14 46 L 34 46',
-  },
-  topConnector:    { diameter: 'standard', cx: 24, cy: 0  },
-  bottomConnector: { diameter: 'standard', cx: 24, cy: 52 },
-  era: 'original',
-  faction: 'jedi',
-};
+part('emitter', 'flat-top', 'Flat top with a steel rim', 'standard', [
+  tube(6, 16.4, { on: 'bright' }), groove(14), tube(5, 15.6), groove(14),
+  tube(18, 15), bead(3.4, 16, { on: 'accent' }), tube(12, 15),
+]),
 ```
 
-Every part file exports **one named const** of type `HiltPart`. The
-export name is `camelCase(<id>)`.
+`tube` is straight, `taper` a cone, `bead` bulges out, `cove` in, `groove` is a thin deep line, `cut` a tube with a pattern.
 
-### Required fields
-- `id` — kebab-case, unique across all parts
-- `displayName` — user-facing label
-- `type` — one of the PartType values
-- `svg.viewBox`, `svg.width`, `svg.height`, `svg.bodyPath`, `svg.detailPath`
-- `topConnector`, `bottomConnector`
+**Cuts**, by what they are (all their settings are in `types.ts`):
 
-### Optional fields
-- `svg.accentPath` — omit if no coloured accent
-- `era`, `faction` — used for filtering in UI
+- *Lines around*: `ribs`, `rings`, `stack` (leather washers), `zigzag`.
+- *Lines along*: `flutes`, `tracks`, `spiral`, `facets` (flat sides, `count: 6` for a hex).
+- *Through the wall*: `slots` (can lean, can show a `core`), `holes`, `bars` (only bars, with a core behind them), `slant` (an end cut off at an angle).
+- *Surface*: `knurl`, `studs`, `strap`, `cross` (a strap wound both ways), `wood`, `carbon`.
 
-### Forbidden
-- `<script>`, `<foreignObject>`, external `<image>`/`<use>` refs,
-  `javascript:` URIs, `on*` event attributes. (Even though parts
-  ship in-repo and aren't user-authored, enforcing this keeps the
-  eventual BYO-import story identical.)
-- External font references (use raw path data for any glyph detail)
-- Hardcoded theme colours inside detail paths — must route through
-  the palette above
+**Fittings** sit at a height `at` and mostly at an `angle` around the hilt, with 0 at the front: buttons, boxes, screws, windows, a `toggle`, a `dial`, a `screen`, a row of `lights`, `fins`, `claws`, a `pipe`, a `chain`, the arms of a `guard`.
 
----
+A second blade comes out of a last section with `open: true`.
 
-## 7. Registration
+## Rules
 
-Each part is imported and registered in
-`apps/web/lib/hilts/catalog.ts`:
+- **Ids never change.** Saved hilts, sabers and share links use them. `tests/hiltCatalog.test.ts` lists every id that shipped.
+- A part meets its neighbors at the width it says: `narrow` 24 units, `standard` 30, `wide` 36. Two that differ get an adapter by themselves.
+- Mark the sections that may get longer with `grow: true`, usually the middle of a grip. The length slider stretches those; the rest keeps its shape.
+- Put a part in a `family(…)`, the heading it gets in the builder. Up to nine parts under one heading stay easy to scan.
+- Name a part after what you see, not after a character: "Flared, long slots".
+- Real sizes: a hilt is 9 to 13 inches long, its emitter 1.2 to 1.6 inches wide. `hiltSize()` gives them, to draw a blade on the same scale.
 
-```ts
-// catalog.ts
-import { graflexEmitter } from './parts/emitters/graflex';
-import { mppEmitter } from './parts/emitters/mpp';
-// … etc
+## Adding
 
-export const PART_CATALOG: Record<string, HiltPart> = {
-  [graflexEmitter.id]: graflexEmitter,
-  [mppEmitter.id]: mppEmitter,
-  // …
-};
+- A part: add it to a family in `parts/`. The builder offers it at once.
+- A cut or a fitting: add it to `types.ts`, then draw it in `draw.ts` **and** build it in `HiltGeometry3D.ts`. Numbers both need, such as how deep a groove is or where a claw bends, go into `forms.ts`, so the two can't drift apart.
+- A hilt: add a line to `assemblies.ts`. The pickers offer it at once.
+- A finish: `finishes.ts`. A finish is a color and a `sheen`, the curve of light and dark from one side to the other.
 
-export function getPart(id: string): HiltPart | undefined {
-  return PART_CATALOG[id];
-}
+## The usual hilt
+
+`USUAL_SABER.hilt` in `lib/blade/previewSaber.ts` is what someone sees who never picked a hilt: Meridian. It is not written into saved settings, so a new usual hilt reaches everybody who never picked one. Until 0.25 it was Minimal, and saved along with every other choice. A saved Minimal therefore stays.
+
+## Looking at your work
+
+```
+node scripts/hilt-sheet.mjs out.webp hilts          # every hilt
+node scripts/hilt-sheet.mjs out.webp emitter grip   # every part of a type
 ```
 
-Keep imports alphabetized within each type group. Merge conflicts
-are trivial when three agents add parts to this file simultaneously
-(each adds their own import lines and object entries; ordered merge
-handles it).
+draws each one flat and in 3D ([Meridian](images/hilts/meridian.webp), [parts added in 0.26](images/hilts/new-parts.webp), [hilts](images/hilts/new-hilts.webp)), from the same side and in the same size. The two should show the same. `TURN=40 TILT=20 ONLY=3d` turns them, `SIZES=150,45` adds the sizes of the editor and the gallery.
 
----
+## Drawing
 
-## 8. Assembly authoring
+`draw.ts` turns a hilt into a few paths and gradients. A gallery shows many hilts at once, so it uses no SVG filters, puts shapes with the same paint into one path, leaves out detail smaller than a pixel, and keeps each drawing for as long as its design object lives. Pass the same object while a hilt doesn't change.
 
-`apps/web/lib/hilts/assemblies.ts`:
+The light comes from the left of an upright hilt, which is the top of one that lies down.
 
-```ts
-import type { HiltAssembly } from './types';
+## In 3D
 
-export const graflexAssembly: HiltAssembly = {
-  id: 'graflex',
-  displayName: 'Graflex',
-  archetype: 'single-classic',
-  era: 'original',
-  faction: 'jedi',
-  description:
-    'Classic single-hilt design inspired by the Graflex flash-gun. '
-    + 'Signature gold clamp and activation button.',
-  parts: [
-    { partId: 'graflex-emitter' },
-    { partId: 'classic-choke' },
-    { partId: 'graflex-switch' },
-    { partId: 't-tracks-grip' },
-    { partId: 'classic-pommel' },
-  ],
-};
-```
+`buildHilt3D(design)` gives one mesh per material, so a hilt is a handful of draw calls. What you can feel is real shape: ribs, slots, holes, flats, claws. What is too fine for that is a small pattern made in code (`hiltPatterns.ts`), used as a bump map: knurling, leather, brushed and worn metal, carbon, wood. There are no picture files.
 
-Assembly ids are the public API for preset bindings — never rename
-once shipped. Rename `displayName` freely.
+- It has to run on a phone. `tests/blade3d/hiltGeometry3D.test.ts` keeps every hilt under 40,000 triangles and 12 materials.
+- `hiltMaterials(solids)` makes the materials. Call `dispose()` on it, and on each geometry, when the hilt goes. What a pattern looks like is worked out once and kept.
+- `HiltStage.ts` is the small scene of the Hilt page. It draws only when something changed.
 
----
+**Crystal chamber:** `crystalLight` is what the chamber's LEDs show. To change it many times a second, set `--hilt-crystal` (a color) and `--hilt-crystal-level` (0 to 1) on the svg instead of rendering again.
 
-## 9. Quality bar
+## Looking at a hilt from the app
 
-A part is ready when:
-
-1. **Renders cleanly at 96px width** (smaller than 2× because we
-   thumbnail in selectors and may inline in tooltips).
-2. **Connects visually at both ends** — when placed between two other
-   parts via `composer.resolveAssembly()`, there is no visible seam,
-   overhang, or colour gap.
-3. **Reads as metal**, not as a line drawing — the filled body with
-   gradient is the load-bearing element. Detail strokes are garnish.
-4. **Composes with Graflex** — if you drop your part into the Graflex
-   assembly in place of any compatible slot, it still looks like a
-   coherent lightsaber. If not, it's either too stylistically distinct
-   (rein it in) or its connector diameter was wrong (fix it).
-5. **Passes typecheck + lint** — the part file must compile and lint
-   clean.
-
----
-
-## 10. Style reference
-
-The **Graflex assembly** (built in Stage 1) is the canonical style
-reference for every other part. Its five parts are checked into
-`apps/web/lib/hilts/parts/` before Stage 2 starts. Agents mimic:
-
-- Body gradient treatment (all via `url(#metal-body)`)
-- Detail-line density — enough to feel mechanical, not so much as
-  to look busy
-- Accent usage — one restrained coloured region per part max (the
-  Graflex gold clamp is the canonical example)
-- How adjacent parts kiss at the connector (1–2 unit overlap is
-  typical; composer handles the math)
-
-**Side-by-side test:** any new part placed next to a Graflex part
-should read as being from the same drafting hand. If an agent's
-parts feel visibly different in weight, shading, or density — the
-spec is being violated somewhere and we'll ask for a revision
-before merging.
-
----
-
-## 11. Gradient deduplication
-
-Every part defines `<linearGradient id="metal-body">`. Naive render
-would result in multiple `<defs>` with the same id — browsers pick
-the last. This is actually fine for our use: all parts use the same
-gradient, so the resolved stops are identical regardless of which
-wins.
-
-If this ever becomes a problem (e.g. variant gradients), the
-composer will namespace gradient ids per-part. Not worth doing
-preemptively.
-
----
-
-## 12. Checklist (copy into PR description)
-
-- [ ] Part viewBox width = 48
-- [ ] Top connector `cx = 24`, `cy = 0`
-- [ ] Bottom connector `cx = 24`, `cy = height`
-- [ ] Body uses `url(#metal-body)` gradient fill
-- [ ] Detail strokes use spec palette + widths
-- [ ] Shading consistent with top-right light
-- [ ] No forbidden SVG features
-- [ ] Registered in `catalog.ts` with alphabetized imports
-- [ ] Renders cleanly next to Graflex reference parts (manual QA)
-- [ ] Typecheck + lint green
-
----
-
-## Appendix A — Part naming conventions
-
-- `id`: `{archetype-hint}-{type}` or `{descriptor}-{type}`
-- Examples: `graflex-emitter`, `ribbed-grip`, `pointed-pommel`
-- No character names in part ids — archetype descriptors only. Canon
-  names live on **assemblies** and **presets**, not parts.
+`lib/hilts/choices.ts`: `useHiltChoices()` gives the groups for a picker, `useHilt(id)` and `resolveHilt(id)` give what HiltRenderer needs, for built-in hilts and the user's own. The user's own live in `stores/ownHiltStore.ts` with ids that start with `mine-`.

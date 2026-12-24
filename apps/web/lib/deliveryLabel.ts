@@ -26,6 +26,8 @@ export function deliveryLabel(config: BladeConfig): DeliveryLabel {
   const exact = knobs.find((k) => k.knob === 'style')?.capability === 'deliverable' && !customized.has('effectLooks');
   const result: DeliveryLabel = lost
     ? { label: 'Needs firmware', detail: 'An SD card keeps only the colors. Flash firmware to get the whole effect.' }
+    : config.otherBlades?.own?.some((blade) => blade?.look)
+    ? { label: 'Needs firmware', detail: 'An SD card describes one blade. Flash firmware to give the other blades their own look.' }
     : {
         label: 'SD card',
         detail: exact

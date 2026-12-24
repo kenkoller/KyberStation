@@ -1,7 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo } from 'react';
-import { playUISound } from '@/lib/uiSounds';
+import { useMemo } from 'react';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import {
   BLADE_CONTROL_SHORTCUTS,
@@ -47,7 +46,7 @@ function ShortcutGroup({
   return (
     <section className="space-y-1.5">
       <div>
-        <p className="text-ui-xs font-medium text-text-secondary uppercase tracking-wider">
+        <p className="text-ui-xs font-medium text-text-secondary">
           {title}
         </p>
         {subtitle && (
@@ -92,22 +91,10 @@ export function KeyboardShortcutsModal({
   isOpen,
   onClose,
 }: KeyboardShortcutsModalProps) {
-  const handleClose = useCallback(() => {
-    playUISound('modal-close');
-    onClose();
-  }, [onClose]);
-
   const { dialogRef } = useModalDialog<HTMLDivElement>({
     isOpen,
-    onClose: handleClose,
+    onClose,
   });
-
-  // Play open SFX to match SettingsModal behavior.
-  useEffect(() => {
-    if (isOpen) {
-      playUISound('modal-open');
-    }
-  }, [isOpen]);
 
   // Partition effect shortcuts into one-shot vs sustained for display.
   const { oneShotRows, sustainedRows } = useMemo(() => {
@@ -128,7 +115,7 @@ export function KeyboardShortcutsModal({
       ref={dialogRef}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
       onClick={(e) => {
-        if (e.target === e.currentTarget) handleClose();
+        if (e.target === e.currentTarget) onClose();
       }}
       role="dialog"
       aria-modal="true"
@@ -150,7 +137,7 @@ export function KeyboardShortcutsModal({
           </div>
           <button
             type="button"
-            onClick={handleClose}
+            onClick={onClose}
             className="w-8 h-8 flex items-center justify-center rounded text-text-muted hover:text-text-primary hover:bg-bg-surface transition-colors text-lg"
             aria-label="Close keyboard shortcuts"
           >
@@ -190,7 +177,7 @@ export function KeyboardShortcutsModal({
           </p>
           <button
             type="button"
-            onClick={handleClose}
+            onClick={onClose}
             className="px-4 py-1.5 rounded border border-border-subtle text-ui-sm font-medium text-text-muted hover:text-text-primary hover:border-border-light transition-colors"
           >
             Close

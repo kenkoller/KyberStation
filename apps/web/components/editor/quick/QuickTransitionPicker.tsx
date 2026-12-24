@@ -2,11 +2,11 @@
 
 // ─── QuickTransitionPicker — shared internal for QuickIgnition/Retraction ──
 //
-// Compact single-row control for the Inspector sidebar. Renders as:
+// Compact control for the phone's Quick tab. Renders as:
 //
-//   ┌─ LABEL ─────────────────────────────────┐
-//   │ [▦]  Current Name           [ 500 ] ms  │   ← row (36px tall)
-//   └─────────────────────────────────────────┘
+//   LABEL
+//   [▦]  Current Name
+//   ───●─────────────  [ 500 ] ms
 //     ▼ click thumbnail → MGP expands here
 //
 // Both QuickIgnitionPicker and QuickRetractionPicker are near-identical —
@@ -14,10 +14,7 @@
 // selector, the ms field, and the onSelect / onChangeMs handlers. This
 // helper consumes all of those as props so each wrapper stays thin.
 //
-// The picker is an INLINE expansion (not a portal popover). The Inspector
-// sidebar is narrow enough that the MGP's 3-col card grid fits directly
-// below the row without overlap concerns, and inline reveal keeps the
-// control self-contained so it scrolls with the rest of the Inspector.
+// The picker opens in place, below the row, so it scrolls with the page.
 //
 // Keyboard: Escape collapses the expanded picker. Selecting an item
 // auto-collapses. Focus returns to the trigger button on close.
@@ -30,13 +27,14 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { TimeField } from '@/components/shared/TimeField';
 import {
   MiniGalleryPicker,
   type MiniGalleryItem,
 } from '@/components/shared/MiniGalleryPicker';
 
 export interface QuickTransitionPickerProps {
-  /** Visible section heading — usually 'IGNITION' or 'RETRACTION'. */
+  /** The heading: Ignition or Retraction. */
   label: string;
   /** Catalog of MGP items (id, label, thumbnail, description). */
   items: MiniGalleryItem[];
@@ -48,12 +46,10 @@ export interface QuickTransitionPickerProps {
   ms: number;
   /** Commit a new ms value back to the bladeStore. */
   onChangeMs: (ms: number) => void;
-  /** Min ms (defaults to 50). */
-  msMin?: number;
-  /** Max ms (defaults to 3000). */
-  msMax?: number;
-  /** Increment step on the numeric input (defaults to 50). */
-  msStep?: number;
+  /** What the time does on the blade. */
+  msTitle: string;
+  /** Plays the transition, once the time is set. */
+  onShow?: () => void;
   /** ARIA label for the MGP listbox. */
   pickerAriaLabel?: string;
 }
@@ -66,14 +62,6 @@ export function findActiveItem(
   return items.find((it) => it.id === activeId);
 }
 
-/** Clamp an incoming ms value to the configured min/max. Pure + testable. */
-export function clampMs(raw: number, min: number, max: number): number {
-  if (!Number.isFinite(raw)) return min;
-  if (raw < min) return min;
-  if (raw > max) return max;
-  return Math.round(raw);
-}
-
 export function QuickTransitionPicker({
   label,
   items,
@@ -81,9 +69,8 @@ export function QuickTransitionPicker({
   onSelect,
   ms,
   onChangeMs,
-  msMin = 50,
-  msMax = 3000,
-  msStep = 50,
+  msTitle,
+  onShow,
   pickerAriaLabel,
 }: QuickTransitionPickerProps) {
   const [open, setOpen] = useState(false);
@@ -127,31 +114,12 @@ export function QuickTransitionPicker({
     [onSelect],
   );
 
-  const handleMsChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const parsed = Number(e.target.value);
-      // If the user clears the field mid-type, don't commit — let the blur
-      // handler coerce it back to a valid value.
-      if (e.target.value === '') return;
-      onChangeMs(clampMs(parsed, msMin, msMax));
-    },
-    [onChangeMs, msMin, msMax],
-  );
-
-  const handleMsBlur = useCallback(
-    (e: React.FocusEvent<HTMLInputElement>) => {
-      const parsed = Number(e.target.value);
-      onChangeMs(clampMs(parsed, msMin, msMax));
-    },
-    [onChangeMs, msMin, msMax],
-  );
-
   return (
     <div data-testid="quick-transition-picker" data-transition-label={label}>
-      <h3 className="font-mono uppercase text-ui-xs tracking-[0.12em] text-text-secondary mb-1">
+      <h3 className="mb-1 text-ui-xs font-semibold text-text-secondary">
         {label}
       </h3>
-      <div className="flex items-center gap-2 h-9">
+      <div className="flex items-center gap-2 h-8">
         {/* Thumbnail trigger — 24×24 button with the active transition's SVG. */}
         <button
           type="button"
@@ -197,37 +165,20 @@ export function QuickTransitionPicker({
           )}
         </button>
 
-        {/* Name — flex-1 so long labels truncate rather than push the ms
-            field off the row. */}
         <span
           className="flex-1 text-ui-sm text-text-primary truncate"
           title={activeLabel}
         >
           {activeLabel}
         </span>
-
-        {/* Numeric ms input. Width capped so the row doesn't grow; suffix
-            sits outside the input so the number aligns right. */}
-        <div className="flex items-center gap-1 shrink-0">
-          <input
-            type="number"
-            value={ms}
-            onChange={handleMsChange}
-            onBlur={handleMsBlur}
-            min={msMin}
-            max={msMax}
-            step={msStep}
-            aria-label={`${label.toLowerCase()} duration in milliseconds`}
-            className="w-14 h-6 px-1.5 text-ui-xs font-mono text-right bg-bg-deep border border-border-subtle rounded text-text-primary outline-none focus-visible:border-accent"
-          />
-          <span
-            aria-hidden="true"
-            className="text-ui-xs font-mono text-text-muted"
-          >
-            ms
-          </span>
-        </div>
       </div>
+      <TimeField
+        name={`${label} time`}
+        ms={ms}
+        onChange={onChangeMs}
+        onDone={onShow}
+        title={msTitle}
+      />
 
       {/* Expanded picker — inline below the row. Mounted only when open so
           the MGP's matchMedia listener doesn't spin up on every mount. */}

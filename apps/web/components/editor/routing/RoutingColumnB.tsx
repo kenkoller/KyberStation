@@ -7,6 +7,7 @@ import type { SerializedBinding } from '@kyberstation/engine';
 import { useBladeStore } from '@/stores/bladeStore';
 import { getParameter } from '@/lib/parameterGroups';
 import { driverName, fromSourceKey, isFormula, sourceColor, sourceKeyOf } from '@/lib/routing';
+import { RouteTargets } from '../tuning/RouteTargets';
 import { AddBindingForm } from './AddBindingForm';
 import { ExpressionEditor } from './ExpressionEditor';
 import { AmountField, CombineField, RouteNote, SourceField, TargetField, useRouteNotes } from './RouteFields';
@@ -66,6 +67,7 @@ function NewRoute({
         <p className="text-ui-xs text-text-muted leading-relaxed">
           The slider follows its source for as long as the blade is on. The exported code does the same.
         </p>
+        <RouteTargets />
       </div>
     </div>
   );

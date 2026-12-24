@@ -11,7 +11,7 @@ export function useSeen(ref: RefObject<Element>, margin = '200px'): { inView: bo
   const [seen, setSeen] = useState(false);
   useEffect(() => {
     const node = ref.current;
-    if (!node) return;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
       (entries) => {
         const near = entries[entries.length - 1].isIntersecting;

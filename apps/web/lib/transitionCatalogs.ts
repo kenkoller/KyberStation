@@ -4,8 +4,7 @@
 // to this module the catalogs were duplicated inline across three sites:
 //
 //   components/editor/IgnitionRetractionPanel.tsx    (deep-tuning panel)
-//   components/editor/quick/QuickIgnitionPicker.tsx  (Inspector sidebar)
-//   components/editor/quick/QuickRetractionPicker.tsx (Inspector sidebar)
+//   components/editor/quick/transitionItems.tsx (the strip and the Quick tab)
 //
 // The duplication was flagged during PR 3 as a drift risk — if either list
 // gained or renamed an entry without the others, the two surfaces would
@@ -38,7 +37,7 @@ export interface TransitionStyle {
    * `apps/web/public/picker-gifs/{ignition,retraction}/<id>.gif`.
    */
   pickerGifPath?: string;
-  /** Exists only as ProffieOS code: the preview and the saber run the same thing, at its own pace. */
+  /** Exists only as ProffieOS code: the preview and the saber run the same thing. */
   ownCode?: true;
   /** What the saber does when ProffieOS can't draw it the way the preview does. */
   onSaber?: string;
@@ -89,6 +88,19 @@ export const IGNITION_STYLES: ReadonlyArray<TransitionStyle> = [
   { id: 'slingshot',     label: 'Slingshot',     desc: 'Pulled back from the tip, then let go',        ownCode: true, goodMs: 1000 },
   { id: 'light-printer', label: 'Light Printer', desc: 'Three passes, each one brighter',              ownCode: true, goodMs: 1500 },
   { id: 'zipper',        label: 'Zipper',        desc: 'Every other piece, then the gaps close',       ownCode: true, goodMs: 900 },
+  { id: 'sparks-first',  label: 'Sparks First',  desc: 'Three sparks race ahead, the blade follows',  ownCode: true, goodMs: 700 },
+  { id: 'seeds',         label: 'Seeds',         desc: 'Five points grow until they meet',            ownCode: true, goodMs: 700 },
+  { id: 'spin-up',       label: 'Spin Up',       desc: 'Runs around the blade, longer every time',    ownCode: true, goodMs: 1000 },
+  { id: 'blinds',        label: 'Blinds',        desc: 'Eight slats open together',                   ownCode: true, goodMs: 500 },
+  { id: 'stack-up',      label: 'Stack Up',      desc: 'Blocks fly to the tip and pile up',           ownCode: true, goodMs: 1000 },
+  { id: 'ping-pong',     label: 'Ping Pong',     desc: 'A spark bounces faster and faster, then on',  ownCode: true, goodMs: 1200 },
+  { id: 'stone-drop',    label: 'Stone Drop',    desc: 'Three rings spread, then the blade',          ownCode: true, goodMs: 900 },
+  { id: 'neon-tube',     label: 'Neon Tube',     desc: 'The ends warm up, it blinks, it stays on',    ownCode: true, goodMs: 1400 },
+  { id: 'thunderclap',   label: 'Thunderclap',   desc: 'Two flashes in the dark, then it rolls in',   ownCode: true, goodMs: 1400 },
+  { id: 'red-hot',       label: 'Red Hot',       desc: 'Heats up from red to white, then your color', ownCode: true, goodMs: 1000 },
+  { id: 'tune-in',       label: 'Tune In',       desc: 'Static that clears into a blade',             ownCode: true, goodMs: 1200 },
+  { id: 'first-beats',   label: 'First Beats',   desc: 'A soft double beat, a strong one, and it is on', ownCode: true, goodMs: 1400 },
+  { id: 'loading',       label: 'Loading',       desc: 'Fills in jumps and waits before the end',     ownCode: true, goodMs: 1500 },
   { id: BUILT,           label: 'Build Your Own', desc: 'Your steps on a timeline',                    ownCode: true },
 ];
 
@@ -115,6 +127,19 @@ export const RETRACTION_STYLES: ReadonlyArray<TransitionStyle> = [
   { id: 'unzip',         label: 'Unzip',         desc: 'Every other piece goes, then the rest',        ownCode: true, goodMs: 900 },
   { id: 'flick-off',     label: 'Flick Off',     desc: 'Swing to throw the light off the tip',         ownCode: true, goodMs: 600 },
   { id: 'sever',         label: 'Sever',         desc: 'Your twist picks where it is cut',             ownCode: true, goodMs: 900 },
+  { id: 'last-embers',   label: 'Last Embers',   desc: 'Six embers go out one by one',                ownCode: true, goodMs: 1500 },
+  { id: 'blown-out',     label: 'Blown Out',     desc: 'Flickers, goes dark, leaves smoke',           ownCode: true, goodMs: 1400 },
+  { id: 'signal-lost',   label: 'Signal Lost',   desc: 'The picture tears and turns to static',       ownCode: true, goodMs: 1200 },
+  { id: 'afterglow',     label: 'Afterglow',     desc: 'Off at once, with a dim glow that stays',     ownCode: true, goodMs: 1200 },
+  { id: 'unstack',       label: 'Unstack',       desc: 'Blocks drop into the hilt one by one',        ownCode: true, goodMs: 1000 },
+  { id: 'spin-down',     label: 'Spin Down',     desc: 'A gap runs around, grows and slows down',     ownCode: true, goodMs: 1000 },
+  { id: 'lights-out',    label: 'Lights Out',    desc: 'Eight parts switch off, one here, one there', ownCode: true, goodMs: 900 },
+  { id: 'flatline',      label: 'Flatline',      desc: 'Two weak beats, then a dot runs out',         ownCode: true, goodMs: 1300 },
+  { id: 'slosh',         label: 'Slosh',         desc: 'Runs from end to end, shorter each time',     ownCode: true, goodMs: 1000 },
+  { id: 'burn-down',     label: 'Burn Down',     desc: 'A flame eats it from the tip',                ownCode: true, goodMs: 900 },
+  { id: 'dust',          label: 'Dust',          desc: 'Falls apart light by light',                  ownCode: true, goodMs: 800 },
+  { id: 'supernova',     label: 'Supernova',     desc: 'Flares white, then the rest flies out',       ownCode: true, goodMs: 1300 },
+  { id: 'squeeze',       label: 'Squeeze',       desc: 'Pressed into a white stub until it pops',     ownCode: true, goodMs: 900 },
   { id: BUILT,           label: 'Build Your Own', desc: 'Your steps on a timeline',                    ownCode: true },
 ];
 

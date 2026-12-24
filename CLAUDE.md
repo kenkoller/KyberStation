@@ -36,7 +36,7 @@ Condensed and generated from the real tree on 2026-09-24. Use `ls` / Glob for fi
 kyberstation/
 ├── .github/workflows/        # ci, deploy (GitHub Pages), release, firmware-build, codeql, stale
 ├── apps/web/                 # Next.js 14 app (App Router, static export) — the only app today
-│   ├── app/                  # Routes: / (landing), editor, gallery (→ editor tab), docs, features,
+│   ├── app/                  # Routes: / (landing), editor, gallery, docs, features,
 │   │                         #   faq, changelog, community, showcase, s/ + m/ (share links)
 │   ├── components/
 │   │   ├── editor/           # ~70 panels (BladeCanvas, CardWriter, CodeOutput, …) + subdirs:
@@ -52,7 +52,7 @@ kyberstation/
 │   └── tests/                # Vitest + React Testing Library suites
 ├── packages/
 │   ├── engine/               # Headless simulation: BladeEngine, LEDArray, styles/ (57),
-│   │                         #   effects/ (22), ignition/ (32 ignition + 23 retraction),
+│   │                         #   effects/ (22), ignition/ (45 ignition + 36 retraction),
 │   │                         #   modulation/, motion/, templateEval/ (bridge), oled/, storage/
 │   ├── template-eval/        # ProffieOS C++ template parser + per-LED interpreter (Hardware Preview)
 │   ├── codegen/              # ASTBuilder → CodeEmitter → ConfigBuilder (config.h), Validator,
@@ -60,7 +60,7 @@ kyberstation/
 │   │                         #   routes.ts (live routing), refinements.ts (sliders), phases.ts,
 │   │                         #   pace.ts, effectLooks.ts, liveCode/ (checker), flashCost.ts,
 │   │                         #   parser/ (import existing ProffieOS code)
-│   ├── presets/              # 534 gallery presets (characters/ incl. originals.ts, recipes/, templates/)
+│   ├── presets/              # 542 gallery presets (characters/ incl. originals.ts, recipes/, templates/)
 │   ├── sound/                # FontParser, FontPlayer, SmoothSwingEngine, filters/
 │   ├── boards/               # 16 board profiles + compatibility scoring
 │   └── hardware-profiles/    # Vendor chassis profiles (89sabers, Sabertrio, …) + codegen adapter
@@ -84,7 +84,7 @@ There is no Electron app yet; `apps/electron` was a scaffold plan (see memory: E
 
 4. **Plugin-style extensibility** — New styles, effects, and ignition types are classes implementing well-defined interfaces (BaseStyle, BaseEffect, BaseIgnition). Adding a new style is: create class, register in index, add UI entry.
 
-5. **Offline-first** — All project data persists in IndexedDB. No server required for core functionality. Future community gallery is additive.
+5. **Local-first** — All project data stays in the browser (IndexedDB; saber profiles, the preset list and the open design in localStorage). No server required for core functionality. Future community gallery is additive.
 
 ## Key Interfaces
 
@@ -332,11 +332,11 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 
 ---
 
-## Current State (2026-12-23 — release 0.24 being prepared)
+## Current State (2026-12-24, release 0.25.0 prepared)
 
-**Release work: [`docs/RELEASE_PLAN.md`](docs/RELEASE_PLAN.md) (approved; its Status line says what is done).** Then [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md) (plan and decisions waiting on Ken) and [`docs/archive/SESSION_LEARNINGS_2026-12-22.md`](docs/archive/SESSION_LEARNINGS_2026-12-22.md). Treat this section as a snapshot and re-verify against the code before relying on it.
+**What is open: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md), "Open now".** What we learned the hard way: [`docs/archive/SESSION_LEARNINGS_2026-12-24.md`](docs/archive/SESSION_LEARNINGS_2026-12-24.md). Release 0.25 answers Ken's notes: [`docs/RELEASE_PLAN_0.25.md`](docs/RELEASE_PLAN_0.25.md) says what is built. It is live once its pull request is merged; the tag `v0.25.0` follows the merge. Plans: [`docs/RELEASE_PLAN.md`](docs/RELEASE_PLAN.md) (its Status line says what is done) and [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md). Treat this section as a snapshot and re-verify against the code before relying on it.
 
-**Releases** (detail in CHANGELOG.md). Latest tag is **v0.23.1** (2026-05-17). `main` carries two untagged sprints, September and December 2026. Everything after them (Layers, Reactions, Routing, Phases, ignition builder, looks, Live code, costs, the clearer app) is on `feat/release-0.24` as **v0.24.0**: version and changelog are set, not merged or tagged yet. None of it has been tried on a saber yet.
+**Releases** (detail in CHANGELOG.md). **v0.25.0** "Your Own Saber" (2026-12-24): saved sabers with blade, battery and hilt, a look per blade, the hilt builder, 26 ignitions and retractions, Play all, Advanced at full width. **v0.24.0** (2026-12-24, merged in #379): the September and December sprints, Layers, Reactions, Routing, Phases, ignition builder, looks, Live code, costs, the clearer app. Most of its new functions have not been tried on a saber yet.
 
 **How the pieces fit now:**
 - **ProffieOS source is the reference, not our interpreter.** Codegen and template-eval once shared the same misreadings, so previews and tests agreed while the saber didn't. Check a template against ProffieOS, then run `scripts/compile-check/run.sh` (real ARM toolchain, ProffieOS 7.12; also a CI job). With a local clone: `PROFFIEOS_SRC=<repo> WORK_DIR=<dir> JOBS=2`.
@@ -344,28 +344,46 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **Words on screen:** plain ones, no em dashes, no names from our code. `apps/web/tests/uiCopy.test.ts` checks. Lists use `components/shared/OptionList.tsx` (one Tab stop, arrow keys). Guide pictures come from `scripts/guide-pictures.mjs`.
 - **Board and chassis** can contradict each other (a V2 saber with a V3 chassis); `lib/boardMatch.ts` decides, and config.h is held back until it is settled.
 - **Readability floor:** no text under 12 px (`text-ui-xs` is the smallest size), 4.5:1 contrast (`lib/readableOn.ts` lifts every theme's grays), clickable things at least 24 px. Labels use Inter; `font-mono` is for numbers and code. Status bars report only what needs attention.
-- **Render mode** is decided in `apps/web/lib/engineRenderMode.ts`. Hardware Preview (template-eval running the generated code) is on by default. The older ignitions and retractions are drawn from the engine's masks at an even pace; the newer, built and paced ones run as code (`runsAsCode`). Desktop runs one `BladeEngine` (`WorkbenchLayout`); `CompactShell` owns it on tablet and mobile.
-- **Blade drawing:** `apps/web/lib/blade/light.ts` is the only light model (looks `eye` and `camera`), used by BladeCanvas, MiniSaber, share cards and GIFs; `blade3d/BladeMaterial.ts` repeats its steps in a shader. It may change how light glows, never which LEDs are lit or their color.
-- **Preview vs. ProffieOS:** `scripts/preview-check/run.sh [filter]` renders styles with ProffieOS's own classes and lists the differences. Run it after touching template-eval or codegen; sparks and flames differ by chance.
+- **Render mode** is decided in `apps/web/lib/engineRenderMode.ts`. Hardware Preview (template-eval running the generated code) is on by default; the switch is Settings, Behavior, Preview (it was "As on saber"). The older ignitions and retractions are drawn from the engine's masks at an even pace; the newer, built and paced ones run as code (`runsAsCode`). Desktop runs one `BladeEngine` (`WorkbenchLayout`); `CompactShell` owns it on tablet and mobile.
+- **Blade drawing:** `apps/web/lib/blade/light.ts` is the only light model (looks `eye` and `camera`; camera is the default), used by BladeCanvas, MiniSaber, share cards and GIFs; `blade3d/BladeMaterial.ts` repeats its steps in a shader. It may change how light glows, never which LEDs are lit or their color.
+- **LED numbers are light, a screen's numbers are not.** Whatever shows a design's color converts it with `lib/ledColor.ts` (`onScreen`, `toCss`, `toHex`), and whatever is picked on screen goes back through `forLeds` / `fromHex`. Designs, presets and exports hold LED numbers. Sources: `docs/research/COLOR_ON_THE_BLADE.md`. Small blades outside the editor are drawn half as wide again on purpose.
+- **Graphics quality** is one table, `GRAPHICS` in `stores/accessibilityStore.ts` (pictures a second, sharpness, glow). It never touches a design.
+- **Theme colors in classes:** `accent-dim`, `accent-border`, `border-subtle` and `border-light` are see-through already; `/NN` after them makes no CSS. `tests/colorClasses.test.ts` checks.
+- **Preview vs. ProffieOS:** `scripts/preview-check/run.sh [filter]` renders styles with ProffieOS's own classes and lists the differences. Run it after touching template-eval or codegen; sparks and flames differ by chance. It and compile-check read `dist`, so build the packages first.
 - **Motion styles** (`packages/codegen/src/motionStyles.ts` + `FrameStyle` in the engine) must react the same in both; `interactiveStyles.test.ts` plays the same motion to each. The 13 blades from Duality to Light Painter were approved on a saber first; keep their numbers. A clash carries a strength in g (`EffectParams.strength`, random when left out). `getColor` gets time in **ms**.
 - **Exports carry their design** in a `/* KyberStation design … */` comment (`designComment.ts`); `lib/import/savedDesign.ts` restores it unless the code was edited.
 - **Setting up a saber:** `lib/saberPaths.ts` holds the list of sabers and `setUpSaber`, used by the wizard, Simple, the picker and "+ New Saber". The wizard starts each blade from `DEFAULT_CONFIG` and keeps only the saber's own settings.
+- **Advanced's frame:** the blade's toolbar (Ignite, Pause, Play all from `lib/playAll.ts`), the blade, `BladeBar` (which blade is edited), `DesignStrip` (color, style, ignition, retraction, fine tuning), then the page at full width. Quick controls are gone; the sliders for every style are on the Fine tuning page. On phones the strip's sliders are under Quick. Only dragging swings a blade, in 2D and 3D (`useSwingByDrag`).
 - **Names on screen:** the sidebar groups are Design, Reactivity and Your saber (`Sidebar.tsx`). Add to saber was Queue, Export was Output, Buttons & Gestures was Gesture Controls, My blades was Yours. Code ids keep the old names.
 - **Second color:** `lib/secondColor.ts` lists the styles that have one, its field (`gradientEnd` or `edgeColor`) and its default. `tests/secondColor.test.tsx` finds styles missing from it.
 - **Opening another look** goes through `lib/onThisSaber.ts`, which keeps the saber's LED count, strip and button layout.
-- **Preview hilt, tube and width** are in `stores/previewSaberStore.ts` (Hardware page), not in the design.
+- **The saber and the design are two things.** A saved saber (`saberProfileStore`) holds its blade, other blades and their wiring, crystal chamber, battery, hilt and tube; `lib/saberSetup.ts` reads it, `packages/hardware-profiles/src/layout.ts` knows shapes, pins and wiring, `lib/bladeCatalogue.ts` and `lib/batteryTypes.ts` what is on the market (sources in `docs/research/BLADES_ON_THE_MARKET.md`). A design holds how it uses them: `crystal`, `litPart` (part of the blade, `codegen/litPart.ts`). `lib/fitsYourSaber.ts` compares the two.
+- **Several blades:** `config.ledCount` counts the main blade only. The rest is in the topology (`saberTopology`), and `engine.bladeLeds(i)` gives each blade's LEDs from hilt to tip; `engine.crystalColor` the crystal. Never read `getPixels()` as one blade. A staff's blades flicker differently, as on the saber. `engine.backEdge` is the second edge of a folded strip.
+- **A look per blade** (`codegen/bladeLooks.ts`, `lib/blades.ts`): `config.otherBlades.own` holds the looks, and the design's own fields are always those of the blade being edited. Whatever saves, shares or exports must go through `wholeDesign()` / `theWholeDesign()`, which put the main blade back.
+- **Flat blades:** outlines and covers in `lib/blade/flatBlade.ts` are pictures only; `bladeBody(saber)` gives every drawer its size, tip and flat shape.
+- **One scale, in inches:** `lib/blade/saberLayout.ts` places blades, `saberPicture.ts` adds the hilt. BladeCanvas, the LED strip, the graphs, Simple, 3D (`INCH_3D`) and share cards (`cardSaber.ts`) all start there.
+- **Hilts** (`lib/hilts`) are drawn from parts, 24 units to the inch; `blade3d/HiltGeometry3D.ts` turns the same sections into solids. A new cut or fitting goes into both, with shared numbers in `lib/hilts/forms.ts`; `scripts/hilt-sheet.mjs` draws them all. The usual hilt (`USUAL_SABER.hilt`, Meridian) is never saved with a saber. Own hilts are in `ownHiltStore`. `HiltRenderer` marks up a standalone SVG, because share cards load it as a picture.
+- **Power:** `useSaberPower` for estimates, `lib/livePower.ts` for what is drawn right now. Both count every strip, blade and the crystal.
 - **Presets written in code** keep it in `config.importedRawCode` with `importedSource: 'KyberStation'`; the normal controls don't change them.
 - **Guides:** `/docs` holds four guides (`app/docs/{first-blade,on-your-saber,how-to,advanced}`, frame in `components/guides/`) and a reference (`components/docs/referenceData.ts`) that reads styles, effects and shortcuts from the code. `tests/docsPage.test.tsx` checks its claims about what reaches the saber; when a control starts or stops working, update both.
 - **Advanced sliders** are ProffieOS layers added to any style in `packages/codegen/src/refinements.ts`; the preview follows because it runs that code. At rest they add no code. `scripts/tuning-cases.mjs` feeds both hardware checks.
-- **Layers and Reactions** (`config.layers`, `config.reactions`) are exported by `packages/codegen/src/composition.ts`, which also holds the lists of triggers and actions the UI shows. Pages in `components/editor/composition/`. Checks: `scripts/composition-cases.mjs`. ProffieOS's `Mult` takes exactly two arguments, and `EffectPosition<EFFECT_X>` is unsafe (reads unset memory).
+- **Layers and Reactions** (`config.layers`, `config.reactions`) are exported by `packages/codegen/src/composition.ts`, which also holds the lists of triggers and actions the UI shows. Pages in `components/editor/composition/`. Checks: `scripts/composition-cases.mjs`. ProffieOS's `Mult` takes exactly two arguments, and `EffectPosition<EFFECT_X>`, `TimeSinceEffect<EFFECT_X>` and `WavLen<EFFECT_X>` are unsafe (they compare with unset memory); use `Trigger<>` or the empty form inside a `TransitionEffectL`.
 - **Prop file:** `config.propFileId` picks one of six 7.12 props (default: the chassis profile's) for config.h; defines per prop are in `packages/codegen/src/propDefines.ts`. Next steps for Advanced: [`docs/ADVANCED_PLAN.md`](docs/ADVANCED_PLAN.md).
 - **Routing** (`packages/codegen/src/routes.ts`) puts a live ProffieOS function where a slider's number would be. That file holds the only lists of sources and sliders, with the reason when one can't be live; the UI, docs and tests read them. Checks: `scripts/route-cases.mjs`.
 - **Phases** (`phases.ts`): `config.phases` holds several looks, and the design's own fields are always those of the phase being edited. Go through `goToPhase`, never write `phases[i].look` directly.
 - **Ignitions:** `signatureTransitions.ts` (named ones), `ignitionBuilder.ts` (the user's own steps), `pace.ts` (how it gets going), `soundMatch.ts` (as long as the font's sound, through `WavLen`). **Effect looks** are in `effectLooks.ts`.
 - **Holding times:** ProffieOS's `HoldPeakF` starts its hold only at a new highest value. For "0 until, then full" causes use `timers.ts` (`quietFor`, `holdThenFade`).
 - **Live code** (`packages/codegen/src/liveCode/`, page in `components/editor/live-code/`) stores its text in `config.importedRawCode`, which then drives the blade and every export. `signatures.ts` is generated from ProffieOS by `scripts/live-code/signatures.mjs`. The checker must have nothing to say about code we generate.
+- **Installing from the browser** (`lib/webusb/`): worked on one V3.9 on 2026-04-20; the later "problem finishing" was a `.iap`. Rebuilt 2026-12-24 (backup first, switch to update mode by serial, dfu-util's way of leaving), not yet tried on a saber. Say exactly that. The buttons: hold BOOT, press RESET once, let go of BOOT last (`docs/research/DFU_MODE.md`).
 - **What it costs** (`flashCost.ts`) estimates firmware space from measured ARM builds. After adding templates, add builds to `scripts/flash-cost/builds.mjs`, measure those, and run `fit.mjs`.
 - **Random mixes of all features:** `scripts/mixed-cases.mjs` feeds both hardware checks (`mixed`). It finds what single-feature cases miss; add new features to it.
+- **Sounds are only the user's own.** `lib/audioEngineSingleton.ts` plays the files ProffieOS would pick (`packages/sound/src/soundNames.ts`); without a font it is silent. A sound picked for an effect (`fontExtrasStore`, bytes in IndexedDB) is written over every file the saber could play for it (`placesFor`, `lib/fontFolderFiles.ts`), after the Card Writer's backup.
+- **Help mode:** every control has a `data-help` with an entry in `lib/help/topics.ts`; `tests/helpMode.test.tsx` finds the ones without.
+- **Pointing at a style, ignition or retraction** explains it: the control carries `data-about` and the text is in `lib/about.ts`.
+- **The list for the saber** is `lib/saberList.ts`, the only one; every page that shows or changes the list goes through it.
+- **History:** `historyStore` holds up to 100 named steps; `nameNextStep` (`stores/pendingHistory.ts`) names the next one. Random blades come from `lib/surprise.ts`, which leaves out what a saber draws in a simpler way.
+- **Share pictures and GIFs:** `components/shared/SharePicture.tsx`, words in `lib/sharePack/card/drawWords.ts`, codes in `lib/qrCode.ts` (a real code for the whole link, or none when it would be too fine to scan).
+- **A saber's board** follows the saber (`lib/saberBoard.ts`). Change it with `pickBoard`, not `setBoardId`.
 - **SD deck editing:** `apps/web/lib/runtimeDeck.ts` + `DeckEditor.tsx`.
 - **config.h for a chassis** is built only by `apps/web/lib/chassisConfig.ts` (code panel and Card Writer). Each preset needs exactly `NUM_BLADES` styles; `padPresetStyles()` handles it.
 - **Raw URLs** (`fetch`, workers, share links) go through `apps/web/lib/basePath.ts`, or they 404 under `/KyberStation`. Links to our own pages use `Link`. After `NEXT_PUBLIC_BASE_PATH=/KyberStation pnpm build` (stop the dev server first), `node scripts/check-site-links.mjs` follows every link of the built site.
@@ -375,11 +393,11 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 
 **Hardware delivery status:**
 - **Cause of every failed custom flash:** we wrote `ProffieOS.ino.iap`, which has no boot block, to `0x08000000`. Use the `.dfu` via `scripts/hardware-test/prepare-image.sh` / `safe-flash.sh`. **Confirmed on both bench boards 2026-12-23.** Older notes about a vendor lock, BFB2, or bank-by-bank flashing are wrong.
-- **V3.9-BT** ("gray board", 89sabers, bench saber): custom firmware works (since 2026-12-23; since that evening it runs a 99-design deck, `backups/gray-all-2026-12-23`, whose `check-deck.py` plays every design over USB). The feature test deck for the new functions is ready in `backups/gray-features-2026-12-23` of the main checkout. Its card also holds a 20-preset runtime deck for the factory firmware. The factory firmware accepts all eight runtime verbs (2026-05-17); seven were compared with the app's description in the hilt on 2026-12-23 and matched (`scripts/hardware-test/bench-logs/verb-bench-2026-12-23.md`; `scripts/preview-check/run.sh verb` does it against ProffieOS). Recovery: `scripts/hardware-test/restore-factory.sh`.
+- **V3.9-BT** ("gray board", 89sabers, bench saber): custom firmware works (since 2026-12-23; since that evening it runs a 99-design deck, `backups/gray-all-2026-12-23`, whose `check-deck.py` plays every design over USB). The test deck for release 0.25 (46 presets: ten favorites, what is new in 0.25, what 0.24 left untried) is built and not flashed yet: `backups/gray-0.25-2026-12-24` of the main checkout. It replaces `gray-features-2026-12-23`. Its card also holds a 20-preset runtime deck for the factory firmware. The factory firmware accepts all eight runtime verbs (2026-05-17); seven were compared with the app's description in the hilt on 2026-12-23 and matched (`scripts/hardware-test/bench-logs/verb-bench-2026-12-23.md`; `scripts/preview-check/run.sh verb` does it against ProffieOS). Recovery: `scripts/hardware-test/restore-factory.sh`.
 - **V3.9 non-BT** ("blackboard"): works. Runs KyberStation firmware as of 2026-12-23 (11 presets, all seven motion styles, tried with a blade). Its audio dropouts came from its SD card (3 of 24 light-ups; 0 of 24 with the gray board's card, same firmware). `proffie-serial.sh RebootDFU` enters DFU without buttons.
 - **Stock Hubbe boards:** untested. The first `config.h` confirmed on a saber was the blackboard's.
 
-**Tests:** 11,929 on 2026-12-23, all green (web 4,564 · codegen 4,704 · engine 1,426 · presets 456 · template-eval 287 · boards 278 · hardware-profiles 127 · sound 87). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 534 presets, 57 blade styles, 30 themes. The engine has 22 effects; the app offers the 9 a saber can play.
+**Tests:** 12,275 on 2026-12-24, all green (web 4,605 · codegen 4,821 · engine 1,541 · presets 475 · template-eval 288 · boards 278 · hardware-profiles 138 · sound 129). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 542 presets, 57 blade styles, 30 themes. The engine has 22 effects; the app offers the 9 a saber can play.
 
 **Open, in priority order** (full list: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
 

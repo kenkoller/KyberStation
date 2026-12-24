@@ -12,12 +12,14 @@ import { useSeen } from '@/hooks/useSeen';
 import { EffectStrip, stillOf, type StripDesign } from '@/lib/blade/effectStrip';
 import { getThemeById } from '@/lib/canvasThemes';
 import { colorOf } from '@/lib/effectLooks';
+import { useEditedBlade } from '@/lib/blades';
 import { planEngineRender } from '@/lib/engineRenderMode';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { COMBAT_EFFECTS, SWING_ROW } from './combat-effects/effectCatalog';
 import { Button } from './composition/parts';
+import { toCss } from '@/lib/ledColor';
 
 const MAX_FPS = 30;
 /** Wait for a dragged slider to stop before drawing new stills. */
@@ -35,7 +37,7 @@ function draw(canvas: HTMLCanvasElement | null, pixels: Uint8Array, background: 
   ctx.fillRect(0, 0, width, height);
   for (let i = 0; i < leds; i++) {
     const from = Math.round((i * width) / leds);
-    ctx.fillStyle = `rgb(${pixels[i * 3]},${pixels[i * 3 + 1]},${pixels[i * 3 + 2]})`;
+    ctx.fillStyle = toCss({ r: pixels[i * 3]!, g: pixels[i * 3 + 1]!, b: pixels[i * 3 + 2]! });
     ctx.fillRect(from, 0, Math.round(((i + 1) * width) / leds) - from, height);
   }
 }
@@ -93,14 +95,14 @@ const Strip = memo(function Strip({ effect, design, background, playAll, frozen,
       <span
         aria-hidden
         className="h-3.5 w-3.5 shrink-0 rounded-sm border border-border-light"
-        style={{ backgroundColor: `rgb(${color.r},${color.g},${color.b})` }}
+        style={{ backgroundColor: toCss(color) }}
       />
     </button>
   );
 });
 
 export function EffectComparisonPanel() {
-  const config = useBladeStore((s) => s.config);
+  const config = useEditedBlade();
   const topology = useBladeStore((s) => s.topology);
   const { boardId } = useBoardProfile();
   const { stripBg } = getThemeById(useUIStore((s) => s.canvasTheme));
@@ -117,7 +119,7 @@ export function EffectComparisonPanel() {
     return () => clearTimeout(timer);
   }, [config, topology]);
   const design = useMemo<StripDesign>(
-    () => ({ ...settled, plan: planEngineRender(settled.config, { boardId, hardwarePreview: true }) }),
+    () => ({ ...settled, plan: planEngineRender(settled.config, { boardId, hardwarePreview: true, topology: settled.topology }) }),
     [settled, boardId],
   );
 

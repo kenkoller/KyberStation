@@ -3,15 +3,18 @@
 import { SavePresetButton } from '@/components/editor/SavePresetButton';
 import { ShareButton } from '@/components/layout/ShareButton';
 import { UndoRedoButtons } from '@/components/layout/UndoRedoButtons';
+import { headerButtonClasses } from '@/components/layout/HeaderButton';
+import { HelpSwitch } from '@/components/shared/HelpSwitch';
 import { EditorLevelSwitch } from '@/components/shared/EditorLevelSwitch';
 
-/** Undo, Share, Save and the level switch, for the phone and tablet editors. */
+/** Undo, Share, Save, Help and the level switch, for the phone and tablet editors. */
 export function CompactDesignBar() {
   return (
-    <div className="flex items-center gap-1.5 px-2 py-1 border-b border-border-subtle bg-bg-secondary shrink-0">
-      <UndoRedoButtons />
+    <div className="flex items-center gap-1 min-[360px]:gap-1.5 px-2 py-1 border-b border-border-subtle bg-bg-secondary shrink-0">
+      <UndoRedoButtons compact />
       <ShareButton />
       <SavePresetButton />
+      <HelpSwitch short className={`${headerButtonClasses()} aria-pressed:border-accent aria-pressed:text-accent`} />
       <EditorLevelSwitch className="ml-auto" />
     </div>
   );

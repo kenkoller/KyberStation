@@ -8,7 +8,6 @@ import {
   type BoardStatus,
 } from '@/lib/boardProfiles';
 import { useModalDialog } from '@/hooks/useModalDialog';
-import { playUISound } from '@/lib/uiSounds';
 
 // ─── BoardPicker — Board Capability System entry surface ───────────────
 //
@@ -137,6 +136,7 @@ function BoardPickerInline({
           rounded-chrome"
         style={{ minWidth: 160, maxWidth: 260 }}
         data-testid="board-picker-inline"
+        data-help="board"
       >
         <span
           aria-hidden="true"
@@ -173,7 +173,6 @@ function BoardPickerModal({
   onClose,
 }: BoardPickerProps) {
   const handleClose = useCallback(() => {
-    playUISound('modal-close');
     onClose?.();
   }, [onClose]);
 
@@ -181,10 +180,6 @@ function BoardPickerModal({
     isOpen: true,
     onClose: handleClose,
   });
-
-  useEffect(() => {
-    playUISound('modal-open');
-  }, []);
 
   // SSR safety for createPortal — only relevant after mount, where
   // document.body exists. Until then, we render the dialog inline so
@@ -239,7 +234,7 @@ function BoardPickerModal({
           <div className="flex flex-col gap-0.5 min-w-0">
             <h2
               id="board-picker-title"
-              className="text-ui-sm font-semibold uppercase tracking-widest text-accent font-cinematic"
+              className="text-ui-sm font-semibold text-accent"
               style={{ letterSpacing: '0.18em' }}
             >
               Select Board
@@ -349,7 +344,7 @@ function BoardCard({ board, selected, onSelect }: BoardCardProps) {
       <div className="flex items-center justify-between gap-2">
         <span
           className="inline-flex items-center gap-1 px-1.5 py-0.5 text-ui-xs
-            font-mono uppercase tracking-widest rounded-chrome"
+               rounded-chrome"
           style={{
             background: `rgb(var(${statusToken}) / 0.12)`,
             color: `rgb(var(${statusToken}))`,
@@ -371,7 +366,7 @@ function BoardCard({ board, selected, onSelect }: BoardCardProps) {
         </span>
         {validated && (
           <span
-            className="text-ui-xs font-mono uppercase tracking-widest"
+            className="text-ui-xs"
             style={{
               color: 'rgb(var(--status-ok))',
               letterSpacing: '0.06em',
@@ -386,7 +381,7 @@ function BoardCard({ board, selected, onSelect }: BoardCardProps) {
 
       {/* Manufacturer + name */}
       <div className="flex flex-col gap-0.5 min-w-0">
-        <span className="text-ui-xs uppercase tracking-widest text-text-muted truncate">
+        <span className="text-ui-xs text-text-muted truncate">
           {board.manufacturer}
         </span>
         <span className="text-ui-lg font-semibold text-text-primary truncate">
@@ -423,7 +418,7 @@ function Stat({
 }) {
   return (
     <span className="inline-flex items-baseline gap-1" data-testid={testId}>
-      <span className="text-text-muted uppercase tracking-widest">{label}</span>
+      <span className="text-text-muted">{label}</span>
       <span className="text-text-primary">{value}</span>
     </span>
   );

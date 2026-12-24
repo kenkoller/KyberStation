@@ -122,7 +122,7 @@ export function EffectsPinDropdown() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Choose the effect buttons"
-        className="px-2 py-1 text-ui-xs font-mono uppercase tracking-[0.08em] rounded border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border transition-colors"
+        className="px-2 py-1 text-ui-xs rounded border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border transition-colors"
         title="The other effects, and which ones get a button here"
       >
         + More ▾
@@ -131,6 +131,7 @@ export function EffectsPinDropdown() {
         <div
           role="menu"
           aria-label="Effect pin list"
+          data-help="pin-effects"
           className="absolute right-0 top-full mt-1 z-40 min-w-[220px] rounded-chrome border border-border-light bg-bg-secondary shadow-lg text-ui-xs font-mono"
         >
           {/* Show-all toggle */}
@@ -141,7 +142,7 @@ export function EffectsPinDropdown() {
               onChange={onToggleShowAll}
               className="accent-current"
             />
-            <span className="uppercase tracking-[0.08em] text-text-secondary">
+            <span className="text-text-secondary">
               Show all effects
             </span>
           </label>

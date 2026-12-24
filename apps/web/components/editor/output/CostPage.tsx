@@ -4,20 +4,24 @@ import { useMemo, type ReactNode } from 'react';
 import { StorageBudgetPanel } from '@/components/editor/StorageBudgetPanel';
 import { useBatteryEstimate } from '@/hooks/useBatteryEstimate';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
+import { useSaberPower } from '@/hooks/useSaberPower';
 import { TYPICAL_MINUTE, hoursFrom } from '@/lib/batteryEstimate';
-import { BATTERIES, exceedsBatteryMargin, resolveBattery } from '@/lib/batteryTypes';
+import { exceedsBatteryMargin } from '@/lib/batteryTypes';
+import { changeSaber } from '@/lib/changeSaber';
 import { sentence } from '@/lib/composition';
-import { costOfDesigns, costOfPart, firmwareSpace, kilobytes, routesOf, withoutLayer, withoutReaction, withoutRoute } from '@/lib/firmwareCost';
-import { BATTERY_DERATING, BOARD_IDLE_MA, BOARD_MAX_MA, MA_PER_CHANNEL } from '@/lib/powerDraw';
+import { costOfDesigns, costOfEach, costOfPart, firmwareSpace, kilobytes, routesOf, withoutLayer, withoutReaction, withoutRoute } from '@/lib/firmwareCost';
+import { BOARD_MAX_MA } from '@/lib/powerDraw';
 import { getParameter } from '@/lib/parameterGroups';
 import { phaseTabs, removePhase } from '@/lib/phases';
 import { driverName } from '@/lib/routing';
 import { queuedDesigns } from '@/lib/saberPaths';
+import { setupOf } from '@/lib/saberSetup';
+import { useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
-import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
 import { getBladeStyle } from '../blade-style/styleCatalog';
+import { BatteryPicker, EstimateAssumptions } from '../hardware/BatteryPicker';
 
 /** Firmware space, battery and SD card, before you build anything. */
 export function CostPage() {
@@ -60,8 +64,7 @@ function Rows({ label, rows }: { label: string; rows: Array<{ name: string; valu
 }
 
 function FirmwareSpace() {
-  const config = useBladeStore((s) => s.config);
-  const presetList = usePresetListStore((s) => s.entries);
+  const config = useWholeDesign();
   const editMode = useUIStore((s) => s.editMode);
   const profile = useSaberProfileStore((s) => s.getActiveProfile());
   const { boardId } = useBoardProfile();
@@ -69,13 +72,19 @@ function FirmwareSpace() {
   const hardwareProfileId = profile?.hardwareProfileId;
   const screen = profile?.hasScreen;
   const boardName = profile?.boardType ?? (boardId === 'proffie-v2.2' ? 'Proffie V2' : undefined);
-  const queued = useMemo(() => queuedDesigns(profile, presetList), [profile, presetList]);
+  const queued = useMemo(() => queuedDesigns(profile), [profile]);
   const listed = queued !== null;
   const entries = queued ?? NONE;
-  const space = useMemo(
-    () => firmwareSpace(listed ? entries.map((e) => e.config) : [config], config, { hardwareProfileId, boardName, screen }, editMode),
-    [listed, entries, config, hardwareProfileId, boardName, screen, editMode],
+  const { layout, crystal } = profile ?? {};
+  const chassis = useMemo(
+    () => ({ hardwareProfileId, boardName, screen, setup: setupOf({ layout, crystal }) }),
+    [hardwareProfileId, boardName, screen, layout, crystal],
   );
+  const space = useMemo(
+    () => firmwareSpace(listed ? entries.map((e) => e.config) : [config], config, chassis, editMode),
+    [listed, entries, config, chassis, editMode],
+  );
+  const each = useMemo(() => costOfEach(entries.map((e) => e.config), chassis, editMode), [entries, chassis, editMode]);
   const parts = useMemo(() => {
     if (config.importedRawCode) return [];
     const layers = config.layers ?? [];
@@ -125,7 +134,7 @@ function FirmwareSpace() {
       {listed && (
         <>
           <h4 className="text-ui-sm text-text-secondary">What each preset adds</h4>
-          <Rows label="Presets by firmware space" rows={entries.map((e, i) => ({ name: e.presetName, value: space.each[i]!, text: kilobytes(space.each[i]!) })).sort((a, b) => b.value - a.value)} />
+          <Rows label="Presets by firmware space" rows={entries.map((e, i) => ({ name: e.presetName, value: each[i]!, text: kilobytes(each[i]!) })).sort((a, b) => b.value - a.value)} />
           <p className="text-ui-xs text-text-muted">Presets share code, so these add up to less than the total.</p>
         </>
       )}
@@ -144,25 +153,16 @@ const hours = (h: number) => (h < 1 ? `${Math.round(h * 60)} minutes` : `${h.toF
 const amps = (ma: number) => `${(ma / 1000).toFixed(1)} A`;
 
 function Battery() {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const topology = useBladeStore((s) => s.topology);
-  const batteryId = useUIStore((s) => s.batteryId);
-  const customBattery = useUIStore((s) => s.customBattery);
-  const setBatteryId = useUIStore((s) => s.setBatteryId);
-  const estimate = useBatteryEstimate(config, topology);
-  const battery = resolveBattery(batteryId, customBattery);
+  const chosen = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId)?.battery);
+  const { battery, lights } = useSaberPower();
+  const estimate = useBatteryEstimate(config, topology, lights);
   const minute = TYPICAL_MINUTE.map((m) => `${m.label} (${m.share} s)`).join(', ');
 
   return (
     <Section title="Battery">
-      <label className="flex flex-wrap items-center gap-2 text-ui-sm text-text-secondary">
-        Battery
-        <select value={batteryId} onChange={(e) => setBatteryId(e.target.value)}
-          className="min-h-[28px] min-w-0 max-w-full rounded border border-border-light bg-bg-deep px-2 text-ui-sm text-text-primary">
-          {BATTERIES.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
-          <option value="custom">Your own, set on the Hardware page</option>
-        </select>
-      </label>
+      <BatteryPicker battery={chosen} onPick={(next) => changeSaber({ battery: next })} />
       {!estimate ? <p className="text-ui-sm text-text-secondary">Playing a typical minute…</p> : (
         <>
           <p className="text-ui-sm text-text-primary">
@@ -183,9 +183,7 @@ function Battery() {
         </>
       )}
       <p className="text-ui-xs text-text-muted">
-        Counted from the lights in the preview over one minute: {minute}. Assumes {MA_PER_CHANNEL} mA for each color of an LED at full
-        brightness, {BOARD_IDLE_MA} mA for the board, and {BATTERY_DERATING * 100}% of the battery’s rated capacity. Many LEDs draw less, and the
-        speaker is not counted, so treat it as a guide.
+        Counted from the lights in the preview over one minute: {minute}. Every blade of your saber counts, with all its strips, and a crystal chamber too. <EstimateAssumptions />
       </p>
     </Section>
   );

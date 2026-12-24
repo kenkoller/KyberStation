@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { BladeEngine } from '@kyberstation/engine';
 import type { BladeConfig } from '@kyberstation/engine';
+import { onScreen } from '@/lib/ledColor';
 
 /**
  * Thumbnail dimensions for the engine-rendered preview strip.
@@ -69,9 +70,7 @@ function renderThumbnail(config: BladeConfig): string | null {
   // Draw soft glow layer first (wider, blurred-ish strips)
   const pixelWidth = THUMB_WIDTH / ledCount;
   for (let i = 0; i < ledCount; i++) {
-    const pr = pixels[i * 3];
-    const pg = pixels[i * 3 + 1];
-    const pb = pixels[i * 3 + 2];
+    const { r: pr, g: pg, b: pb } = onScreen({ r: pixels[i * 3], g: pixels[i * 3 + 1], b: pixels[i * 3 + 2] });
     const x = Math.floor(i * pixelWidth);
     const nextX = Math.ceil((i + 1) * pixelWidth);
     const w = nextX - x;
@@ -91,9 +90,7 @@ function renderThumbnail(config: BladeConfig): string | null {
   const coreTop = GLOW_PAD + 2;
   const coreH = THUMB_HEIGHT - 4;
   for (let i = 0; i < ledCount; i++) {
-    const pr = pixels[i * 3];
-    const pg = pixels[i * 3 + 1];
-    const pb = pixels[i * 3 + 2];
+    const { r: pr, g: pg, b: pb } = onScreen({ r: pixels[i * 3], g: pixels[i * 3 + 1], b: pixels[i * 3 + 2] });
     ctx.fillStyle = `rgb(${pr},${pg},${pb})`;
     const x = Math.floor(i * pixelWidth);
     const nextX = Math.ceil((i + 1) * pixelWidth);
@@ -103,9 +100,7 @@ function renderThumbnail(config: BladeConfig): string | null {
   // White-hot center line for intensity
   const centerY = GLOW_PAD + THUMB_HEIGHT / 2;
   for (let i = 0; i < ledCount; i++) {
-    const pr = pixels[i * 3];
-    const pg = pixels[i * 3 + 1];
-    const pb = pixels[i * 3 + 2];
+    const { r: pr, g: pg, b: pb } = onScreen({ r: pixels[i * 3], g: pixels[i * 3 + 1], b: pixels[i * 3 + 2] });
     const brightness = (pr + pg + pb) / (255 * 3);
     if (brightness > 0.1) {
       ctx.fillStyle = `rgba(255,255,255,${brightness * 0.4})`;
@@ -167,9 +162,7 @@ function renderFrame(
 
   // Glow layer
   for (let i = 0; i < ledCount; i++) {
-    const pr = pixels[i * 3];
-    const pg = pixels[i * 3 + 1];
-    const pb = pixels[i * 3 + 2];
+    const { r: pr, g: pg, b: pb } = onScreen({ r: pixels[i * 3], g: pixels[i * 3 + 1], b: pixels[i * 3 + 2] });
     const x = Math.floor(i * pixelWidth);
     const nextX = Math.ceil((i + 1) * pixelWidth);
     const w = nextX - x;
@@ -187,9 +180,7 @@ function renderFrame(
   const coreTop = GLOW_PAD + 2;
   const coreH = THUMB_HEIGHT - 4;
   for (let i = 0; i < ledCount; i++) {
-    const pr = pixels[i * 3];
-    const pg = pixels[i * 3 + 1];
-    const pb = pixels[i * 3 + 2];
+    const { r: pr, g: pg, b: pb } = onScreen({ r: pixels[i * 3], g: pixels[i * 3 + 1], b: pixels[i * 3 + 2] });
     ctx.fillStyle = `rgb(${pr},${pg},${pb})`;
     const x = Math.floor(i * pixelWidth);
     const nextX = Math.ceil((i + 1) * pixelWidth);
@@ -199,9 +190,7 @@ function renderFrame(
   // White-hot center line
   const centerY = GLOW_PAD + THUMB_HEIGHT / 2;
   for (let i = 0; i < ledCount; i++) {
-    const pr = pixels[i * 3];
-    const pg = pixels[i * 3 + 1];
-    const pb = pixels[i * 3 + 2];
+    const { r: pr, g: pg, b: pb } = onScreen({ r: pixels[i * 3], g: pixels[i * 3 + 1], b: pixels[i * 3 + 2] });
     const brightness = (pr + pg + pb) / (255 * 3);
     if (brightness > 0.1) {
       ctx.fillStyle = `rgba(255,255,255,${brightness * 0.4})`;

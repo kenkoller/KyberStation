@@ -12,39 +12,28 @@
 // retraction with timings, LED count, and a static "Board: ProffieOS
 // 7.x" line. No store writes — pure presentation over `bladeStore`.
 
+import { litPartOf } from '@kyberstation/codegen';
+import { useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { ignitionName, retractionName, styleName } from '@/lib/designNames';
+import { toHex } from '@/lib/ledColor';
 
-function rgbToHex(r: number, g: number, b: number): string {
-  return (
-    '#' +
-    [r, g, b]
-      .map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0'))
-      .join('')
-  );
-}
+const SHAPE_NAMES: Readonly<Record<string, string>> = { staff: 'Staff', crossguard: 'Crossguard' };
 
 export function ConfigSummary(): JSX.Element {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const topology = useBladeStore((s) => s.topology);
+  const part = litPartOf(config);
 
-  const baseHex = rgbToHex(
-    config.baseColor.r,
-    config.baseColor.g,
-    config.baseColor.b,
-  );
-  const clashHex = rgbToHex(
-    config.clashColor.r,
-    config.clashColor.g,
-    config.clashColor.b,
-  );
+  const baseHex = toHex(config.baseColor);
+  const clashHex = toHex(config.clashColor);
 
   return (
     <div
       className="bg-bg-surface rounded-panel border border-border-subtle p-3"
       data-testid="output-config-summary"
     >
-      <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2">
+      <h4 className="text-ui-sm text-accent font-semibold mb-2">
         Your design in short
       </h4>
       <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-ui-sm">
@@ -55,7 +44,7 @@ export function ConfigSummary(): JSX.Element {
         <div className="flex justify-between">
           <span className="text-text-muted">Shape</span>
           <span className="text-text-secondary font-medium">
-            {topology.presetId === 'single' ? 'One blade' : <span className="capitalize">{topology.presetId}</span>}
+            {SHAPE_NAMES[topology.presetId] ?? 'One blade'}{part < 1 && `, ${Math.round(part * 100)}% of it`}
           </span>
         </div>
         <div className="flex justify-between items-center">

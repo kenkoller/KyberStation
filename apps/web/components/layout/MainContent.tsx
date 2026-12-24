@@ -11,20 +11,22 @@
 import { useUIStore, type SectionId } from '@/stores/uiStore';
 import { SectionHeader } from './SectionHeader';
 import { SECTION_HELP } from '@/lib/sectionHelp';
+import { BladeBar } from '@/components/editor/composition/BladeBar';
 import { PhaseBar } from '@/components/editor/composition/PhaseBar';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { DesignSourceBar } from '@/components/editor/live-code/DesignSourceBar';
 import {
   AudioAB,
-  AudioPanel,
   BladeStyleAB,
   ColorAB,
   ColorPanel,
   CombatEffectsAB,
   CrystalPanel,
   EffectPanel,
+  FineTuningPage,
   GestureControlPanel,
   HardwarePanel,
+  HiltPage,
   IgnitionRetractionAB,
   IgnitionRetractionPanel,
   LayersPanel,
@@ -47,6 +49,11 @@ import {
   XenoSettingsPanel,
 } from '@/components/layout/lazySections';
 
+/** Pages whose controls belong to one blade. */
+const BLADE_SECTIONS: readonly SectionId[] = [
+  'blade-style', 'color', 'ignition-retraction', 'combat-effects', 'fine-tuning', 'layer-compositor', 'phases', 'reactions', 'routing', 'template-tree',
+];
+
 interface MainContentProps {
   className?: string;
   style?: React.CSSProperties;
@@ -63,6 +70,8 @@ interface MainContentProps {
    */
   triggerEffect?: (type: string) => void;
   releaseEffect?: (type: string) => void;
+  /** False when the strip above the page already has the blade to edit, and says when code drives it. */
+  editBars?: boolean;
 }
 
 function renderLegacySection(
@@ -88,10 +97,12 @@ function renderLegacySection(
   switch (activeSection) {
     case 'my-saber':            return <MySaberPanel />;
     case 'hardware':            return <HardwarePanel />;
+    case 'hilt':                return <HiltPage />;
     case 'blade-style':         return <StylePanel />;
     case 'color':               return <ColorPanel />;
     case 'ignition-retraction': return <IgnitionRetractionPanel />;
     case 'combat-effects':      return <EffectPanel {...effects} />;
+    case 'fine-tuning':         return <FineTuningPage />;
     case 'layer-compositor':    return <LayersPanel />;
     case 'phases':              return <PhasesPanel {...effects} />;
     case 'reactions':           return <ReactionsPanel {...effects} />;
@@ -99,7 +110,7 @@ function renderLegacySection(
     case 'routing':             return <RoutingPanel />;
     case 'motion-simulation':   return <MotionSimPanel />;
     case 'gesture-controls':    return <GestureControlPanel />;
-    case 'audio':               return <AudioPanel />;
+    case 'audio':               return <AudioAB />;
     case 'output':              return <OutputPanel />;
     case 'my-crystal':          return <CrystalPanel />;
   }
@@ -110,6 +121,7 @@ export function MainContent({
   style,
   triggerEffect,
   releaseEffect,
+  editBars = true,
 }: MainContentProps) {
   const activeSection = useUIStore((s) => s.activeSection);
   const useABLayout = useUIStore((s) => s.useABLayout);
@@ -173,7 +185,7 @@ export function MainContent({
     }
   }
 
-  const phaseBar = isXenopixel ? null : <PhaseBar />;
+  const phaseBar = isXenopixel ? null : <>{editBars && BLADE_SECTIONS.includes(activeSection) && <BladeBar />}<PhaseBar /></>;
 
   if (abContent) {
     return (
@@ -187,7 +199,7 @@ export function MainContent({
         style={style}
       >
         <SectionHeader section={activeSection} isXenopixel={isXenopixel} />
-        <DesignSourceBar section={activeSection} />
+        {editBars && <DesignSourceBar section={activeSection} />}
         {phaseBar}
         {abContent}
       </main>
@@ -205,7 +217,7 @@ export function MainContent({
       style={style}
     >
       <SectionHeader section={activeSection} isXenopixel={isXenopixel} />
-      <DesignSourceBar section={activeSection} />
+      {editBars && <DesignSourceBar section={activeSection} />}
       {phaseBar}
       <div className="flex-1 min-h-0 overflow-y-auto p-3">
         {renderLegacySection(activeSection, isXenopixel, { triggerEffect, releaseEffect })}

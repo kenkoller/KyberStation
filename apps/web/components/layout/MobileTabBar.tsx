@@ -71,7 +71,7 @@ function MobileTabBarInner() {
                 }`}
               >
                 <span className="font-mono text-base leading-none" aria-hidden="true">{tab.icon}</span>
-                <span className="font-sans text-ui-xs tracking-wider uppercase leading-none">{tab.label}</span>
+                <span className="font-sans text-ui-xs leading-none">{tab.label}</span>
                 {active && (
                   <span
                     aria-hidden="true"

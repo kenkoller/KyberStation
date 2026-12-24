@@ -75,7 +75,7 @@ export function ReactionsPanel(props: EffectHandlers) {
 
   return (
     <div className="space-y-3">
-      <Button onClick={() => add([newReaction()])} disabled={room < 1}>Add a reaction</Button>
+      <Button help="reaction-add" onClick={() => add([newReaction()])} disabled={room < 1}>Add a reaction</Button>
       {room < 1 && <p className="text-ui-sm text-text-secondary">{MAX_REACTIONS} reactions is the most a design can hold.</p>}
       <ul className="space-y-1.5" aria-label="Reactions">
         {reactions.map((r, i) => {

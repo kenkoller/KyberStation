@@ -2,15 +2,19 @@
 import { useCallback, useRef, useState } from 'react';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useUIStore, REGION_LIMITS } from '@/stores/uiStore';
+import { useSaberPicture } from '@/hooks/useSaberPicture';
+import { inchesAside, inchPx } from '@/lib/blade/saberLayout';
+import { liveAmps } from '@/lib/livePower';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { liveSwing } from '@/lib/liveSwing';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useVisualizationStore, type RgbLumaChannelKey } from '@/stores/visualizationStore';
 import { useAnimationFrame } from '@/hooks/useAnimationFrame';
 import { ResizeHandle } from '@/components/shared/ResizeHandle';
+import { PlayAllButton } from '@/components/shared/PlayAllButton';
+import { StageNotice } from '@/components/shared/StageNotice';
 import { PauseButton } from '@/components/layout/PauseButton';
 import { PinnedEffectChips, EffectsPinDropdown } from '@/components/editor/EffectsPinDropdown';
-import { SavePresetButton } from '@/components/editor/SavePresetButton';
 import { toggleOrTriggerEffect } from '@/lib/effectToggle';
 import { PreviewErrorNotice } from './PreviewErrorNotice';
 import { VariantCycler } from './VariantCycler';
@@ -73,14 +77,11 @@ export function CanvasLayout({
 }: CanvasLayoutProps) {
   const showBladePanel = useUIStore((s) => s.showBladePanel);
   const showPixelPanel = useUIStore((s) => s.showPixelPanel);
-  const showHilt = useUIStore((s) => s.showHilt);
-  const showGrid = useUIStore((s) => s.showGrid);
-  const bladeStartFrac = useUIStore((s) => s.bladeStartFrac);
+  const { startFrac: bladeStartFrac, blades } = useSaberPicture();
+  // Side blades need this much height, as a share of the panel's width. The LED strip gives way.
+  const aside = 2 * inchesAside(blades) * inchPx(1, bladeStartFrac);
   const setBladeStartFrac = useUIStore((s) => s.setBladeStartFrac);
-  const toggleBladePanel = useUIStore((s) => s.toggleBladePanel);
   const togglePixelPanel = useUIStore((s) => s.togglePixelPanel);
-  const toggleShowHilt = useUIStore((s) => s.toggleShowHilt);
-  const toggleShowGrid = useUIStore((s) => s.toggleShowGrid);
   const isOn = useBladeStore((s) => s.isOn);
 
   // Phase 1.5d: handlers plumbed from WorkbenchLayout. When any of the
@@ -143,94 +144,59 @@ export function CanvasLayout({
 
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const visiblePanels = [showBladePanel, showPixelPanel].filter(Boolean).length;
-
   return (
     <div ref={containerRef} className="relative flex flex-col h-full w-full gap-0 overflow-hidden border-x border-border-subtle">
+      {/* What people do most, so it stays when the blade below is hidden. */}
+      {canMountActionBar && (
+        <div
+          className="relative z-30 shrink-0 flex items-center gap-1.5 px-2 py-1 min-h-9 border-b border-border-subtle bg-bg-secondary flex-wrap"
+          role="toolbar"
+          aria-label="Blade actions and effects"
+        >
+          <button
+            onClick={onToggleBlade}
+            className={`px-3 py-1 rounded text-ui-xs font-semibold transition-all border ${
+              isOn
+                ? 'bg-red-900/30 border-red-700/50 text-red-400 hover:bg-red-900/50 ignite-btn-on'
+                : 'bg-accent-dim border-accent-border text-accent hover:bg-accent/20 ignite-btn-off'
+            }`}
+            title={isOn ? 'Turn the blade off. Key: Space' : 'Turn the blade on. Key: Space'}
+          >
+            {isOn ? 'Retract' : 'Ignite'}
+          </button>
+          <PauseButton speed={false} />
+          <PlayAllButton
+            engineRef={engineRef}
+            toggle={onToggleBlade!}
+            trigger={onTriggerEffect!}
+            release={onReleaseEffect!}
+            className="touch-target rounded border border-border-light bg-bg-surface px-2 py-1 text-ui-xs font-medium text-text-primary transition-colors hover:border-accent-border data-[on=true]:border-accent-border data-[on=true]:text-accent"
+          />
+          <VariantCycler engineRef={engineRef} />
+          <TimeScaleControl engineRef={engineRef} />
+          <span className="w-px h-5 bg-border-subtle mx-1" aria-hidden="true" />
+          <PinnedEffectChips
+            onToggle={toggleOrTriggerEffect}
+            triggerHandler={onTriggerEffect!}
+            releaseHandler={onReleaseEffect!}
+          />
+          <EffectsPinDropdown />
+          <span className="flex-1" />
+          {viewControls}
+        </div>
+      )}
+
       {/* ── Blade Panel — full width, horizontal ── */}
       {showBladePanel && (
-        <div className="flex flex-col overflow-hidden relative grow shrink-0">
-          {/*
-            Phase 1.5l: row order swapped. Action bar (IGNITE + effects)
-            is now the TOP row — it's the highest-frequency interaction
-            so it belongs at the top edge of the panel where the cursor
-            naturally lands. The title/toggles row sits BELOW the action
-            bar, still above the blade canvas.
-          */}
-          {canMountActionBar && (
-            <div
-              className="relative z-30 shrink-0 flex items-center gap-1.5 px-2 min-h-8 border-b border-border-subtle bg-bg-secondary flex-wrap"
-              role="toolbar"
-              aria-label="Blade actions and effects"
-            >
-              <button
-                onClick={onToggleBlade}
-                className={`px-3 py-1 rounded text-ui-xs font-bold uppercase tracking-wider transition-all border ${
-                  isOn
-                    ? 'bg-red-900/30 border-red-700/50 text-red-400 hover:bg-red-900/50 ignite-btn-on'
-                    : 'bg-accent-dim border-accent-border text-accent hover:bg-accent/20 ignite-btn-off'
-                }`}
-                title={isOn ? 'Turn the blade off. Key: Space' : 'Turn the blade on. Key: Space'}
-              >
-                {isOn ? 'Retract' : 'Ignite'}
-              </button>
-              <PauseButton speed={false} />
-              <VariantCycler engineRef={engineRef} />
-              <TimeScaleControl engineRef={engineRef} />
-              <span className="w-px h-5 bg-border-subtle mx-1" aria-hidden="true" />
-              <PinnedEffectChips
-                onToggle={toggleOrTriggerEffect}
-                triggerHandler={onTriggerEffect!}
-                releaseHandler={onReleaseEffect!}
-              />
-              <EffectsPinDropdown />
-              <span className="w-px h-5 bg-border-subtle mx-1" aria-hidden="true" />
-              <SavePresetButton />
-            </div>
-          )}
-          <PanelHeader
-            title="Blade"
-            onToggle={toggleBladePanel}
-          >
-            <button
-              onClick={toggleShowHilt}
-              className={`text-ui-xs px-1.5 py-0.5 rounded transition-colors ${
-                showHilt
-                  ? 'text-accent bg-accent/10'
-                  : 'text-text-muted hover:text-text-primary'
-              }`}
-              aria-label={showHilt ? 'Hide hilt' : 'Show hilt'}
-              title={showHilt ? 'Hide the hilt' : 'Show the hilt'}
-            >
-              Hilt
-            </button>
-            <button
-              onClick={toggleShowGrid}
-              className={`text-ui-xs px-1.5 py-0.5 rounded transition-colors ${
-                showGrid
-                  ? 'text-accent bg-accent/10'
-                  : 'text-text-muted hover:text-text-primary'
-              }`}
-              aria-label={showGrid ? 'Hide the ruler' : 'Show the ruler'}
-              title={showGrid ? 'Hide the ruler' : 'Show a ruler in inches behind the blade'}
-            >
-              Ruler
-            </button>
-            {viewControls && (
-              <>
-                <span className="w-px h-4 bg-border-subtle mx-0.5" aria-hidden="true" />
-                {viewControls}
-              </>
-            )}
-          </PanelHeader>
+        <div className={`flex flex-col overflow-hidden relative shrink-0 ${showStateGrid ? '' : 'grow'}`}>
           <PreviewErrorNotice />
           {/* The blade keeps at least this height; in a small window the graphs below give way. */}
-          <div className="h-0 grow min-h-24 overflow-hidden">
-            {/* `compact` selects the 240-tall design-space layout (bladeY=60)
-                which is sized for small panel renders. */}
-            {bladeView ?? (
-              <BladeCanvas engineRef={engineRef} vertical={false} renderMode="photorealistic" panelMode compact />
-            )}
+          <div className="flex grow flex-col [container-type:inline-size]">
+            <div data-help="blade" className={`relative h-0 grow overflow-hidden ${showStateGrid ? 'min-h-[72px]' : 'min-h-24'}`}
+              style={aside > 0 && !showStateGrid && !bladeView ? { minHeight: `calc(${(aside * 100).toFixed(2)}cqw + 28px)` } : undefined}>
+              {bladeView ?? <BladeCanvas engineRef={engineRef} />}
+              <StageNotice />
+            </div>
           </div>
         </div>
       )}
@@ -252,17 +218,11 @@ export function CanvasLayout({
       )}
 
       {/*
-        Phase 1.5x (2026-04-24): when ALL STATES is on, the pixel
-        strip + ExpandedSlotResizeHandle + Expanded Analysis Slot
-        are replaced by a 9-row StateGrid that aligns Point A →
-        Point B with the BLADE PREVIEW canvas above. BLADE PREVIEW
-        itself stays visible (it's flex-1 above this conditional)
-        so the user can keep editing the blade while comparing
-        across states. Otherwise, the normal pixel strip + slot
-        stack renders.
+        With "All states" on, nine small blades take the place of the LED
+        strip and the graphs. The big blade stays, but gives them the room.
       */}
       {showStateGrid ? (
-        <div className="flex-1 min-h-0">
+        <div className="flex-1 min-h-0" data-help="states">
           <StateGrid engineRef={engineRef} />
         </div>
       ) : (
@@ -273,10 +233,10 @@ export function CanvasLayout({
               stats (total amperage + avg luma). */}
           {showPixelPanel && (
             <div
-              className="flex flex-col min-h-0 overflow-hidden relative shrink-0"
+              className={`flex flex-col overflow-hidden relative ${aside > 0 ? 'min-h-12 shrink' : 'min-h-0 shrink-0'}`}
               style={{ height: pixelStripHeight }}
             >
-              <PixelStripHeader pixels={pixels} pixelCount={pixelCount} isPaused={isPausedForStats} togglePixelPanel={togglePixelPanel} />
+              <PixelStripHeader pixels={pixels} isPaused={isPausedForStats} togglePixelPanel={togglePixelPanel} />
               <div className="flex-1 min-h-0 overflow-hidden">
                 <PixelStripPanel engineRef={engineRef} />
               </div>
@@ -307,68 +267,43 @@ export function CanvasLayout({
         Drag to reposition; arrow keys step by 5 (shift+arrow 20);
         Home / double-click reset to REGION_LIMITS default.
       */}
-      <div
-        role="separator"
-        aria-orientation="vertical"
-        aria-label="Where the blade starts"
-        title="Drag to move the start of the blade. Double-click to put it back."
-        aria-valuemin={REGION_LIMITS.bladeStartFrac.min}
-        aria-valuemax={REGION_LIMITS.bladeStartFrac.max}
-        aria-valuenow={bladeStartFrac}
-        tabIndex={0}
-        onPointerDown={handleDividerPointerDown}
-        onKeyDown={handleDividerKeyDown}
-        onDoubleClick={handleDividerDoubleClick}
-        className="absolute top-0 bottom-0 w-2 z-20 cursor-col-resize bg-transparent hover:bg-accent/30 active:bg-accent/50 transition-colors"
-        style={{
-          left: `calc(${bladeStartFrac / 10}% - 4px)`,
-          background:
-            'linear-gradient(to right, transparent 0, transparent 3px, var(--border-subtle) 3px, var(--border-subtle) 5px, transparent 5px)',
-          touchAction: 'none',
-        }}
-      />
-
-      {/* Show hidden panels indicator when panels are hidden */}
-      {visiblePanels < 2 && (
-        <div className="absolute bottom-2 right-2 flex gap-1 z-10">
-          {!showBladePanel && (
-            <button onClick={toggleBladePanel} className="text-ui-xs bg-bg-deep/80 border border-border-subtle rounded px-1.5 py-0.5 text-text-muted hover:text-accent transition-colors">
-              + Blade
-            </button>
-          )}
-          {!showPixelPanel && (
-            <button onClick={togglePixelPanel} className="text-ui-xs bg-bg-deep/80 border border-border-subtle rounded px-1.5 py-0.5 text-text-muted hover:text-accent transition-colors">
-              + LEDs
-            </button>
-          )}
-        </div>
+      {/* A staff fills the width and 3D places the saber itself, so there is nothing to move.
+          The line shows while the mouse is on it. */}
+      {!bladeView && bladeStartFrac <= REGION_LIMITS.bladeStartFrac.max && (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Where the blade starts"
+          title="Drag to move the start of the blade. Double-click to put it back."
+          aria-valuemin={REGION_LIMITS.bladeStartFrac.min}
+          aria-valuemax={REGION_LIMITS.bladeStartFrac.max}
+          aria-valuenow={bladeStartFrac}
+          tabIndex={0}
+          onPointerDown={handleDividerPointerDown}
+          onKeyDown={handleDividerKeyDown}
+          onDoubleClick={handleDividerDoubleClick}
+          className="absolute top-0 bottom-0 w-2 z-20 cursor-col-resize opacity-0 transition-opacity hover:opacity-100 focus-visible:opacity-100 active:opacity-100"
+          style={{
+            left: `calc(${bladeStartFrac / 10}% - 4px)`,
+            background: 'linear-gradient(to right, transparent 3px, rgb(var(--accent) / 0.7) 3px, rgb(var(--accent) / 0.7) 5px, transparent 5px)',
+            touchAction: 'none',
+          }}
+        />
       )}
+
     </div>
   );
 }
 
 // ─── Sub-components ───
 
-/**
- * PixelStripHeader — Phase 1.5j. Small header above PixelStripPanel
- * with a uppercase `PIXEL STRIP` title + live stats readout (total
- * amperage + avg blade luminance). Mirrors the BLADE PREVIEW panel's
- * PanelHeader shape so the two stacked panels read as a pair. Title
- * + readout on the left; ✕ close button on the right.
- *
- * Stats are computed by sampling the shared engine pixel buffer
- * each animation frame (10fps cap — cheap + reads fine). The same
- * buffer the ExpandedAnalysisSlot header already uses, so there's
- * one source of truth for blade readouts across the workbench.
- */
+/** The header of the LED strip, with what all blades draw right now and how bright they are. */
 function PixelStripHeader({
   pixels,
-  pixelCount,
   isPaused,
   togglePixelPanel,
 }: {
   pixels: Uint8Array | null;
-  pixelCount: number;
   isPaused: boolean;
   togglePixelPanel: () => void;
 }) {
@@ -377,24 +312,13 @@ function PixelStripHeader({
 
   useAnimationFrame(
     () => {
-      if (!pixels || pixelCount <= 0) {
+      if (!pixels?.length) {
         setReadout('');
         return;
       }
-      const briScale = brightness / 100;
-      let totalMa = 0;
-      let lumaSum = 0;
-      const count = Math.min(pixelCount, Math.floor(pixels.length / 3));
-      for (let i = 0; i < count; i++) {
-        const r = (pixels[i * 3] ?? 0) * briScale;
-        const g = (pixels[i * 3 + 1] ?? 0) * briScale;
-        const b = (pixels[i * 3 + 2] ?? 0) * briScale;
-        totalMa += ((r + g + b) / 255) * 20;
-        lumaSum += 0.299 * r + 0.587 * g + 0.114 * b;
-      }
-      const totalA = (totalMa / 1000).toFixed(2);
-      const avgBri = count > 0 ? Math.round((lumaSum / count / 255) * 100) : 0;
-      const next = `${totalA} A · ${avgBri}%`;
+      let light = 0;
+      for (let i = 0; i < pixels.length; i += 3) light += 0.299 * pixels[i]! + 0.587 * pixels[i + 1]! + 0.114 * pixels[i + 2]!;
+      const next = `${(liveAmps() ?? 0).toFixed(2)} A · ${Math.round((light / (pixels.length / 3) / 255) * brightness)}%`;
       setReadout((prev) => (prev === next ? prev : next));
     },
     { enabled: !isPaused, maxFps: 10 },
@@ -403,11 +327,11 @@ function PixelStripHeader({
   return (
     <div className="flex items-center justify-between px-2 h-8 bg-bg-secondary/80 border-b border-border-subtle shrink-0 gap-2">
       <div className="flex items-center gap-2 min-w-0">
-        <span className="text-ui-xs text-text-muted uppercase tracking-wider font-medium select-none shrink-0">
+        <span className="text-ui-xs text-text-muted font-medium select-none shrink-0">
           LEDs
         </span>
         {readout && (
-          <span className="text-ui-xs font-mono tabular-nums text-[rgba(255,170,0,0.75)] truncate" title="Power the blade draws right now, and how bright it is on average. Both are estimates.">
+          <span className="text-ui-xs font-mono tabular-nums text-[rgba(255,170,0,0.75)] truncate" title="Power all LEDs of your saber draw right now, and how bright they are on average. Both are estimates.">
             {readout}
           </span>
         )}
@@ -416,46 +340,8 @@ function PixelStripHeader({
         onClick={togglePixelPanel}
         className="text-ui-xs text-text-muted hover:text-text-primary transition-colors px-1 shrink-0"
         aria-label="Hide the LEDs"
+        data-help="hide-part"
         title="Hide the LEDs"
-      >
-        ✕
-      </button>
-    </div>
-  );
-}
-
-function PanelHeader({
-  title,
-  onToggle,
-  children,
-}: {
-  title: string;
-  onToggle: () => void;
-  children?: React.ReactNode;
-}) {
-  // Phase 1.5e: title + accessory buttons sit on the LEFT (right after
-  // the title) instead of far-right. This clears the panel's top-right
-  // corner for the absolute-positioned State/2D-3D/Fullscreen overlay
-  // in WorkbenchLayout (moved DOWN to top-11 in 1.5e so it no longer
-  // competes with this row for horizontal space).
-  //
-  // The buttons wrap onto a second line when the panel is narrow. They used to
-  // scroll sideways without a scrollbar, which hid HW at 1280 px.
-  return (
-    <div className="relative z-30 flex items-center justify-between px-2 py-0.5 min-h-8 bg-bg-secondary border-b border-border-subtle shrink-0 gap-2">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
-        <span className="text-ui-xs text-text-muted uppercase tracking-wider font-medium select-none shrink-0">
-          {title}
-        </span>
-        <div className="flex flex-wrap items-center gap-1 whitespace-nowrap [&_button]:min-h-6 [&_button]:min-w-6">
-          {children}
-        </div>
-      </div>
-      <button
-        onClick={onToggle}
-        className="text-ui-xs text-text-muted hover:text-text-primary transition-colors px-1 shrink-0"
-        aria-label={`Hide ${title} panel`}
-        title={`Hide ${title}`}
       >
         ✕
       </button>
@@ -631,7 +517,7 @@ function ExpandedAnalysisSlot({
             className="inline-block w-1.5 h-1.5 rounded-full shrink-0"
             style={{ backgroundColor: layer.color }}
           />
-          <span className="text-ui-xs font-mono uppercase tracking-[0.08em] text-text-muted shrink-0">
+          <span className="text-ui-xs text-text-muted shrink-0">
             {layer.label}
           </span>
           {/* RGB+L channel chips relocated from the AnalysisRail row

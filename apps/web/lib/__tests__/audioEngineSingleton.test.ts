@@ -18,12 +18,12 @@
 // the init path to run end-to-end without throwing.
 
 import { describe, it, expect, beforeEach } from 'vitest';
+import { openFont } from '../../tests/helpers/soundFont';
 import {
   ensureAudioEngineInit,
   isAudioEngineInitialised,
-  playClash,
-  playBlast,
-  playStab,
+  playEffect,
+  playIgnition,
   toggleMute,
   __resetAudioEngineForTesting,
   __setAudioContextFactoryForTesting,
@@ -144,26 +144,13 @@ describe('audioEngineSingleton — single-AudioContext invariant', () => {
     expect(__getAudioContextCreationCountForTesting()).toBe(1);
   });
 
-  it('multiple consumers calling action helpers share one AudioContext', () => {
-    // Simulate the 6 known useAudioEngine() consumers each triggering
-    // their own action path:
-    //   1. WorkbenchLayout — playClash() on header chip click
-    //   2. AppShell — playBlast() on mobile shell chip click
-    //   3. SoundFontPanel — toggleMute() on header
-    //   4. AudioColumnA — toggleMute() on font picker
-    //   5. AudioColumnB — playStab() on preview button
-    //   6. /m mobile page — playClash()
-    //
-    // Pre-singleton, each of these would have constructed its own
-    // AudioContext via its own ensureInit() running on first call.
-    // Post-singleton, the first call constructs the engine and every
-    // subsequent action helper hits the cached singleton.
-    playClash();
-    playBlast();
+  it('every caller shares one AudioContext', () => {
+    openFont({ 'hum.wav': 1, 'clsh1.wav': 1, 'blst1.wav': 1 });
+    playEffect('clash');
+    playIgnition();
     toggleMute();
     toggleMute();
-    playStab();
-    playClash();
+    playEffect('blast');
 
     expect(__getAudioContextCreationCountForTesting()).toBe(1);
     expect(isAudioEngineInitialised()).toBe(true);

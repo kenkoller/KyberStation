@@ -53,10 +53,16 @@ export function hasKeyboardFocus(el: Element): boolean {
 
 interface HelpBubbleProps {
   anchor: Element;
+  /** What the words are about, when the bubble isn't right beside its name. */
+  name?: string;
   text: string;
   /** The ProffieOS template behind it, for people who read code. */
   proffie?: string;
+  /** What to do next, under the words. */
+  note?: string;
   side?: HelpSide;
+  /** The mouse goes through it, to what is under it. */
+  seeThrough?: boolean;
   onClose: () => void;
   onPointerEnter?: () => void;
   onPointerLeave?: () => void;
@@ -67,7 +73,7 @@ interface HelpBubbleProps {
  * scrolls, and closes with Escape or a press somewhere else. Screen readers get
  * the text from the control itself, so the bubble is hidden from them.
  */
-export function HelpBubble({ anchor, text, proffie, side = 'top', onClose, onPointerEnter, onPointerLeave }: HelpBubbleProps) {
+export function HelpBubble({ anchor, name, text, proffie, note, side = 'top', seeThrough, onClose, onPointerEnter, onPointerLeave }: HelpBubbleProps) {
   const bubble = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ top: number; left: number } | null>(null);
 
@@ -91,10 +97,11 @@ export function HelpBubble({ anchor, text, proffie, side = 'top', onClose, onPoi
       const target = e.target as Node;
       if (!bubble.current?.contains(target) && !anchor.contains(target)) onClose();
     };
-    // Before anything else hears it: Escape closes the bubble, not the dialog under it.
+    // Before anything else hears it: Escape closes the bubble, not the dialog
+    // under it. One that only shows while you point is not worth a key of its own.
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      e.stopPropagation();
+      if (!seeThrough) e.stopPropagation();
       onClose();
     };
     document.addEventListener('pointerdown', onDown, true);
@@ -107,7 +114,7 @@ export function HelpBubble({ anchor, text, proffie, side = 'top', onClose, onPoi
       window.removeEventListener('scroll', place, true);
       window.removeEventListener('resize', place);
     };
-  }, [anchor, onClose, place]);
+  }, [anchor, onClose, place, seeThrough]);
 
   return createPortal(
     <div
@@ -116,16 +123,18 @@ export function HelpBubble({ anchor, text, proffie, side = 'top', onClose, onPoi
       aria-hidden="true"
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
-      // Above dialogs (50) and notices (40).
-      style={{ position: 'fixed', top: at?.top ?? 0, left: at?.left ?? 0, zIndex: 60, visibility: at ? 'visible' : 'hidden' }}
-      className="w-64 max-w-[calc(100vw-16px)] rounded-lg border border-border-light bg-bg-card p-2.5 text-left font-sans normal-case tracking-normal shadow-xl"
+      // Above every dialog.
+      style={{ position: 'fixed', top: at?.top ?? 0, left: at?.left ?? 0, zIndex: 110, visibility: at ? 'visible' : 'hidden' }}
+      className={`${seeThrough ? 'pointer-events-none ' : ''}w-64 max-w-[calc(100vw-16px)] rounded-lg border border-border-light bg-bg-card p-2.5 text-left font-sans normal-case tracking-normal shadow-xl`}
     >
+      {name && <p className="mb-0.5 text-ui-sm font-semibold text-text-primary">{name}</p>}
       <p className="text-ui-sm font-normal leading-relaxed text-text-primary">{text}</p>
       {proffie && (
         <p className="mt-1.5 break-words border-t border-border-subtle pt-1.5 font-mono text-ui-xs font-normal leading-snug text-accent">
           ProffieOS: {proffie}
         </p>
       )}
+      {note && <p className="mt-1.5 border-t border-border-subtle pt-1.5 text-ui-xs font-normal text-text-secondary">{note}</p>}
     </div>,
     document.body,
   );

@@ -10,7 +10,7 @@
 // same source-of-truth state machine.
 
 import type { UseGradientEditorReturn } from './useGradientEditor';
-import { rgbToHex } from './colorUtils';
+import { toHex } from '@/lib/ledColor';
 
 export interface GradientEditorBodyProps {
   editor: UseGradientEditorReturn;
@@ -44,7 +44,7 @@ export function GradientEditorBody({ editor }: GradientEditorBodyProps) {
           >
             <input
               type="color"
-              value={rgbToHex(stop.color.r, stop.color.g, stop.color.b)}
+              value={toHex(stop.color)}
               onChange={(e) => handleStopColorChange(i, e.target.value)}
               onClick={(e) => handleStopColorClick(i, e)}
               aria-label={`Color for gradient stop ${i + 1}`}

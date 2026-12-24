@@ -8,6 +8,7 @@ import { remindToBackUp } from '@/lib/backup';
 import { bladeThumbnail } from '@/lib/blade/picture';
 import { toast } from '@/lib/toastManager';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
+import { theWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { linkOpenPreset, useOpenPresetStore } from '@/stores/openPresetStore';
 import { uniqueName, useUserPresetStore } from '@/stores/userPresetStore';
@@ -30,7 +31,7 @@ export function SaveDialog({ onClose, onSaved, fontAssociation }: SaveDialogProp
   const close = useCallback(() => latestClose.current(), []);
   const { dialogRef } = useModalDialog<HTMLDivElement>({ isOpen: true, onClose: close });
 
-  const [config] = useState(() => useBladeStore.getState().config);
+  const [config] = useState(() => theWholeDesign());
   const saved = useUserPresetStore((s) => s.presets);
   const openId = useOpenPresetStore((s) => s.id);
   const open = saved.find((p) => p.id === openId);
@@ -68,7 +69,7 @@ export function SaveDialog({ onClose, onSaved, fontAssociation }: SaveDialogProp
       ...(fontAssociation ? { fontAssociation } : {}),
     };
     const announce = () => {
-      toast.success(`Saved "${finalName}"`);
+      toast.success(`Saved "${finalName}" to My blades`);
       onSaved?.();
       remindToBackUp();
     };
@@ -83,10 +84,12 @@ export function SaveDialog({ onClose, onSaved, fontAssociation }: SaveDialogProp
   };
 
   const message = open
-    ? `Save updates "${open.name}". Save as new leaves it alone and makes a copy.`
+    ? wanted && wanted !== open.name
+      ? `Save changes "${open.name}" and calls it "${wanted}". Save as new leaves it alone and makes a copy.`
+      : `Save updates "${open.name}". Save as new leaves it alone and makes a copy.`
     : same
       ? `You already have a blade called "${same.name}".`
-      : 'It is kept in this browser. A shared link works on other devices.';
+      : 'You find it again in My blades, in this browser. For another device, use Share.';
 
   // In <body>, so a toolbar's own layout can't trap or clip it.
   return createPortal(
@@ -107,6 +110,7 @@ export function SaveDialog({ onClose, onSaved, fontAssociation }: SaveDialogProp
             Name
             <input
               data-autofocus
+              data-help="save-name"
               value={name}
               maxLength={60}
               onChange={(e) => setName(e.target.value)}
@@ -115,11 +119,11 @@ export function SaveDialog({ onClose, onSaved, fontAssociation }: SaveDialogProp
           </label>
           <label>
             Notes (optional)
-            <textarea value={notes} rows={2} maxLength={2000} onChange={(e) => setNotes(e.target.value)} />
+            <textarea data-help="save-notes" value={notes} rows={2} maxLength={2000} onChange={(e) => setNotes(e.target.value)} />
           </label>
           <label>
             Tags (optional, separated by commas)
-            <input value={tags} maxLength={200} placeholder="dueling, red" onChange={(e) => setTags(e.target.value)} />
+            <input data-help="save-tags" value={tags} maxLength={200} placeholder="dueling, red" onChange={(e) => setTags(e.target.value)} />
           </label>
           <p>{message}</p>
           <div className={styles.buttons}>

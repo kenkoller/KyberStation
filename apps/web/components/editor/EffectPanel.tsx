@@ -23,6 +23,7 @@ import {
   IGNITION_STYLES,
   RETRACTION_STYLES,
 } from '@/lib/transitionCatalogs';
+import { fromHex, toHex, type RGB } from '@/lib/ledColor';
 
 const LOOK_NAMES: ReadonlyArray<{ id: LookEffect; label: string }> = [
   ...COMBAT_EFFECTS.map((e) => ({ id: e.id as LookEffect, label: e.label })),
@@ -108,7 +109,7 @@ export function EffectPanel(effects: EffectHandlers) {
                 ? `${Math.round(config.blastPosition * 100)}%`
                 : 'none'
             }
-            className="gap-3 pt-1 border-t border-border-subtle/50"
+            className="gap-3 pt-1 border-t border-border-subtle"
             inlineAccessory={
               <button
                 onClick={() => updateConfig({ blastPosition: undefined, blastRadius: undefined })}
@@ -166,25 +167,8 @@ export function EffectPanel(effects: EffectHandlers) {
                 <input
                   id="preon-color"
                   type="color"
-                  value={(() => {
-                    const c = (config.preonColor as { r: number; g: number; b: number } | undefined) ?? config.baseColor;
-                    return (
-                      '#' +
-                      [c.r, c.g, c.b]
-                        .map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0'))
-                        .join('')
-                    );
-                  })()}
-                  onChange={(e) => {
-                    const hex = e.target.value;
-                    updateConfig({
-                      preonColor: {
-                        r: parseInt(hex.slice(1, 3), 16),
-                        g: parseInt(hex.slice(3, 5), 16),
-                        b: parseInt(hex.slice(5, 7), 16),
-                      },
-                    });
-                  }}
+                  value={toHex((config.preonColor as RGB | undefined) ?? config.baseColor)}
+                  onChange={(e) => updateConfig({ preonColor: fromHex(e.target.value) })}
                   className="w-8 h-6 rounded border border-border-subtle cursor-pointer bg-transparent p-0"
                 />
                 <span className="text-ui-xs text-text-muted">
@@ -246,7 +230,7 @@ export function EffectPanel(effects: EffectHandlers) {
               />
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="dual-ignition-up" className="text-ui-xs text-text-muted uppercase mb-1 block">Ignition Up</label>
+                  <label htmlFor="dual-ignition-up" className="text-ui-xs text-text-muted mb-1 block">Ignition Up</label>
                   <select
                     id="dual-ignition-up"
                     value={config.ignitionUp ?? config.ignition}
@@ -259,7 +243,7 @@ export function EffectPanel(effects: EffectHandlers) {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="dual-ignition-down" className="text-ui-xs text-text-muted uppercase mb-1 block">Ignition Down</label>
+                  <label htmlFor="dual-ignition-down" className="text-ui-xs text-text-muted mb-1 block">Ignition Down</label>
                   <select
                     id="dual-ignition-down"
                     value={config.ignitionDown ?? config.ignition}
@@ -272,7 +256,7 @@ export function EffectPanel(effects: EffectHandlers) {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="dual-retraction-up" className="text-ui-xs text-text-muted uppercase mb-1 block">Retraction Up</label>
+                  <label htmlFor="dual-retraction-up" className="text-ui-xs text-text-muted mb-1 block">Retraction Up</label>
                   <select
                     id="dual-retraction-up"
                     value={config.retractionUp ?? config.retraction}
@@ -285,7 +269,7 @@ export function EffectPanel(effects: EffectHandlers) {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="dual-retraction-down" className="text-ui-xs text-text-muted uppercase mb-1 block">Retraction Down</label>
+                  <label htmlFor="dual-retraction-down" className="text-ui-xs text-text-muted mb-1 block">Retraction Down</label>
                   <select
                     id="dual-retraction-down"
                     value={config.retractionDown ?? config.retraction}
@@ -334,7 +318,7 @@ export function EffectPanel(effects: EffectHandlers) {
 
       {/* Keyboard shortcuts */}
       <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-        <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5">
+        <h4 className="text-ui-sm text-accent font-semibold mb-1.5">
           Keyboard Shortcuts
         </h4>
         <div className="grid grid-cols-2 gap-1 text-ui-sm">

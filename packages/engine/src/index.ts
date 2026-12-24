@@ -1,5 +1,5 @@
 // ─── Core engine ───
-export { BladeEngine, type EngineRenderPath } from './BladeEngine.js';
+export { BladeEngine, type EngineRenderPath, type OtherBladeStyle } from './BladeEngine.js';
 export {
   captureSequence,
   captureSequenceWithStates,
@@ -9,6 +9,8 @@ export type {
   CaptureSequenceMode,
   CaptureSequenceOptions,
 } from './captureSequence.js';
+export { saberTopology, withMainLeds, type SaberTopologyOptions, type TopologyShape } from './topology.js';
+export { litPartOf, litPartOfSegment, otherBladesDelay } from './litPart.js';
 export { LEDArray, lerpColor, scaleColor, hslToRgb, blendAdd, blendScreen, blendMultiply, clampColor } from './LEDArray.js';
 export { MotionSimulator } from './motion/MotionSimulator.js';
 export { createEasingFunction, getEasingPresetNames, EASING_PRESETS } from './easing.js';
@@ -57,7 +59,11 @@ export type {
   PresetEasing,
   EasingConfig,
   RenderMode,
+  OtherBlades,
+  BladeLook,
+  BladeStart,
   BladeConfig,
+  CrystalLook,
   SegmentRole,
   EffectScoping,
   SegmentAnimationConfig,
@@ -171,6 +177,7 @@ export {
 export {
   BladeState,
   DEFAULT_TOPOLOGY,
+  FOLDED_TOPOLOGY,
   CROSSGUARD_TOPOLOGY,
   STAFF_TOPOLOGY,
   TRIPLE_TOPOLOGY,

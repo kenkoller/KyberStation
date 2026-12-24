@@ -2,9 +2,10 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { FontConfigFile, FontSettingId, FontSettings } from '@kyberstation/sound';
+import type { FontConfigFile, FontSettingId, FontSettings, SoundPart } from '@kyberstation/sound';
 import { effectiveSettings, ownSettings, type FontExtras } from '@/lib/fontFolderFiles';
 import type { ScreenImage } from '@/lib/screenImages';
+import type { SoundPick } from '@/lib/soundPicks';
 
 interface FontExtrasState {
   /** By lowercase folder name: the card's file system doesn't tell them apart either. */
@@ -16,6 +17,8 @@ interface FontExtrasState {
   resetTuning: (folder: string) => void;
   setImage: (folder: string, image: ScreenImage, frames: string[]) => void;
   setFramesPerSecond: (folder: string, framesPerSecond: number) => void;
+  /** Null: back to the font's own sound. */
+  setSound: (folder: string, part: SoundPart, pick: SoundPick | null) => void;
 }
 
 export const useFontExtrasStore = create<FontExtrasState>()(
@@ -46,6 +49,13 @@ export const useFontExtrasStore = create<FontExtrasState>()(
             return { images };
           }),
         setFramesPerSecond: (folder, framesPerSecond) => change(folder, () => ({ framesPerSecond })),
+        setSound: (folder, part, pick) =>
+          change(folder, (font) => {
+            const sounds = { ...font.sounds };
+            if (pick) sounds[part] = pick;
+            else delete sounds[part];
+            return { sounds };
+          }),
       };
     },
     { name: 'kyberstation-font-extras' },

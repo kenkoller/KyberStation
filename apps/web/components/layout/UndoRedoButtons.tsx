@@ -1,10 +1,11 @@
 'use client';
 
 import { useUndoRedo } from '@/hooks/useUndoRedo';
+import { HistoryMenu } from '@/components/shared/HistoryMenu';
 import { useHistoryStore } from '@/stores/historyStore';
 
 /** Undo and redo buttons for the header bar, with their keyboard shortcuts. */
-export function UndoRedoButtons() {
+export function UndoRedoButtons({ compact = false }: { compact?: boolean }) {
   const { canUndo, canRedo, undo, redo } = useUndoRedo();
   const undoLabel = useHistoryStore((s) => s.undoLabel);
   const redoLabel = useHistoryStore((s) => s.redoLabel);
@@ -87,6 +88,14 @@ export function UndoRedoButtons() {
           />
         </svg>
       </button>
+      <HistoryMenu className={`${baseClass} ${activeClass} !w-auto px-2`}>
+        {compact ? (
+          <>
+            <span className="sr-only sm:not-sr-only">History</span>
+            <span aria-hidden="true" className="sm:ml-1">▾</span>
+          </>
+        ) : undefined}
+      </HistoryMenu>
     </div>
   );
 }

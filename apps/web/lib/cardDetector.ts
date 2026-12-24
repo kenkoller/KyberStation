@@ -379,6 +379,21 @@ export async function readFileBytesIfExists(
   return new Uint8Array(await (await fileHandle.getFile()).arrayBuffer());
 }
 
+/** Every file in a folder on the card and in the folders inside it, as paths from there. */
+export async function listFolderOnCard(dirHandle: FileSystemDirectoryHandle, folder: string): Promise<string[]> {
+  const files: string[] = [];
+  const walk = async (dir: FileSystemDirectoryHandle, path: string) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    for await (const [name, entry] of (dir as any).entries()) {
+      if (name.startsWith('.')) continue;
+      if (entry.kind === 'directory') await walk(entry, `${path}${name}/`);
+      else files.push(`${path}${name}`);
+    }
+  };
+  await walk(await dirHandle.getDirectoryHandle(folder), '');
+  return files.sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+}
+
 export function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
   return a.length === b.length && a.every((byte, i) => byte === b[i]);
 }

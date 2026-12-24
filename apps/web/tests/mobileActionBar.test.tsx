@@ -1,19 +1,7 @@
 // ─── MobileActionBar — Phase 4.2 (2026-04-30) ───────────────────────────
 //
-// SSR shape contract for the 5-icon+letter effect chip bar (per
-// "Claude Design Mobile handoff/HANDOFF.md" Q2).
-//
-// Coverage:
-//   1. Renders role="toolbar" with the effect-triggers aria-label.
-//   2. Five primary chips with data-chip-id of: ignite, clash, blast,
-//      lockup, stab.
-//   3. A `…` overflow trigger button with aria-label="More effects".
-//   4. Each primary chip carries its handoff letter (I, C, B, L, S)
-//      in a visible <span>.
-//   5. Each chip has an aria-pressed attribute (toggle semantics).
-//   6. With store at default state (isOn=false), non-Ignite chips
-//      render disabled.
-//   7. Touch targets honor `var(--touch-target)` via inline style.
+// The row of effect buttons on phones: which ones there are, what they are
+// called, and that they can't be pressed while the blade is off.
 
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -63,7 +51,7 @@ describe('MobileActionBar', () => {
   it('renders role="toolbar" with the effect-triggers aria-label', () => {
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
-        onToggleIgnite: noop,
+        engineRef: { current: null }, onToggleIgnite: noop,
         onTriggerEffect: noop,
         onReleaseEffect: noop,
       }),
@@ -75,7 +63,7 @@ describe('MobileActionBar', () => {
   it('renders 5 primary effect chips with the correct ids', () => {
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
-        onToggleIgnite: noop,
+        engineRef: { current: null }, onToggleIgnite: noop,
         onTriggerEffect: noop,
         onReleaseEffect: noop,
       }),
@@ -88,7 +76,7 @@ describe('MobileActionBar', () => {
   it('renders a "…" overflow trigger button', () => {
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
-        onToggleIgnite: noop,
+        engineRef: { current: null }, onToggleIgnite: noop,
         onTriggerEffect: noop,
         onReleaseEffect: noop,
       }),
@@ -100,7 +88,7 @@ describe('MobileActionBar', () => {
   it('does NOT render the overflow popover by default (closed)', () => {
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
-        onToggleIgnite: noop,
+        engineRef: { current: null }, onToggleIgnite: noop,
         onTriggerEffect: noop,
         onReleaseEffect: noop,
       }),
@@ -109,24 +97,21 @@ describe('MobileActionBar', () => {
     expect(html).not.toContain('role="menu"');
   });
 
-  it('shows the handoff letter for each primary chip', () => {
+  it('says in words what each button does, not in keyboard letters', () => {
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
-        onToggleIgnite: noop,
+        engineRef: { current: null }, onToggleIgnite: noop,
         onTriggerEffect: noop,
         onReleaseEffect: noop,
       }),
     );
-    // I, C, B, L, S — handoff Q2 verdict letters
-    for (const letter of ['I', 'C', 'B', 'L', 'S']) {
-      expect(html).toMatch(new RegExp(`>${letter}<`));
-    }
+    for (const word of ['Ignite', 'Clash', 'Blast', 'Lockup', 'Stab']) expect(html).toContain(`>${word}</span>`);
   });
 
   it('every primary chip has aria-pressed attribute (toggle semantics)', () => {
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
-        onToggleIgnite: noop,
+        engineRef: { current: null }, onToggleIgnite: noop,
         onTriggerEffect: noop,
         onReleaseEffect: noop,
       }),
@@ -142,7 +127,7 @@ describe('MobileActionBar', () => {
     // disable so the user can't trigger an effect on a retracted blade.
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
-        onToggleIgnite: noop,
+        engineRef: { current: null }, onToggleIgnite: noop,
         onTriggerEffect: noop,
         onReleaseEffect: noop,
       }),
@@ -159,7 +144,7 @@ describe('MobileActionBar', () => {
   it('honors --touch-target sizing on every chip via inline style', () => {
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
-        onToggleIgnite: noop,
+        engineRef: { current: null }, onToggleIgnite: noop,
         onTriggerEffect: noop,
         onReleaseEffect: noop,
       }),

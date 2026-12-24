@@ -112,7 +112,7 @@ export function MiniSlider({
       data-color={color}
     >
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-ui-xs font-mono uppercase tracking-[0.1em] text-text-secondary">
+        <span className="text-ui-xs text-text-secondary">
           {label}
         </span>
         <span
@@ -125,7 +125,7 @@ export function MiniSlider({
       </div>
 
       <div
-        className="mini-slider__track relative h-1.5 rounded-full bg-bg-deep border border-border-subtle/60"
+        className="mini-slider__track relative h-1.5 rounded-full bg-bg-deep border border-border-subtle"
         aria-hidden="true"
       >
         <div

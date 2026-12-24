@@ -23,7 +23,7 @@ import {
 
 // Phase 1.5f: DEFAULT_BLADE_START_FRAC in bladeRenderMetrics.ts mirrors
 // REGION_LIMITS.bladeStartFrac.default in uiStore. Kept in sync by hand.
-const DEFAULT_BLADE_START_FRAC = 180;
+const DEFAULT_BLADE_START_FRAC = 210;
 
 // ─── inferBladeInches ────────────────────────────────────────────────────────
 
@@ -150,7 +150,7 @@ describe('computeBladeRenderMetrics', () => {
     // anchor to the same X.
     const cw = 1000;
     const m = computeBladeRenderMetrics({ containerWidthPx: cw, ledCount: 144 });
-    // Default bladeStartFrac = 180 → 0.18 → 180 px at cw=1000.
+    // Default bladeStartFrac = 210 → 0.21 → 210 px at cw=1000.
     expect(m.bladeLeftPx).toBeCloseTo(cw * (DEFAULT_BLADE_START_FRAC / 1000), 10);
   });
 

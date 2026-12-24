@@ -4,7 +4,6 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { generateStyleCode } from '@kyberstation/codegen';
 
-vi.mock('@/lib/uiSounds', () => ({ playUISound: () => {} }));
 
 import { CombatEffectsColumnB } from '@/components/editor/combat-effects/CombatEffectsColumnB';
 import { ImportStatusBanner } from '@/components/editor/ImportStatusBanner';
@@ -49,7 +48,7 @@ describe('Use the controls', () => {
     importStyle('duality');
     render(<ImportStatusBanner />);
     press(/^Use the controls/);
-    expect(screen.getByRole('alert').textContent).toMatch(/would be lost.*AlphaL/);
+    expect(screen.getByRole('alert').textContent).toMatch(/would be lost.*InvertF/);
     press('Keep the original code');
     expect(screen.queryByRole('alert')).toBeNull();
     expect(config().importedRawCode).toBeTruthy();
@@ -79,13 +78,13 @@ describe('Settings on a computer', () => {
   });
 
   it('resets the panel sizes the editor really uses', () => {
-    useUIStore.getState().setInspectorWidth(500);
+    useUIStore.getState().setAnalysisRailWidth(300);
     render(<SettingsModal isOpen onClose={() => {}} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Advanced' }));
     press('Layout');
     press('Reset');
-    expect(useUIStore.getState().inspectorWidth).toBe(REGION_LIMITS.inspectorWidth.default);
-    expect(JSON.parse(localStorage.getItem('kyberstation-ui-layout')!).inspectorWidth).toBe(REGION_LIMITS.inspectorWidth.default);
+    expect(useUIStore.getState().analysisRailWidth).toBe(REGION_LIMITS.analysisRailWidth.default);
+    expect(JSON.parse(localStorage.getItem('kyberstation-ui-layout')!).analysisRailWidth).toBe(REGION_LIMITS.analysisRailWidth.default);
   });
 
   it('no longer shows switches that did nothing', () => {

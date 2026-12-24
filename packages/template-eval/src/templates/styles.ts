@@ -358,7 +358,8 @@ const transitionLoop: Factory = (args) => loopWhile(optionalTransition(args, 0, 
  * for the ones that exist only as ProffieOS code, this runs that code.
  *
  * Whoever renders the style calls `switchTo()`, so a style that is swapped
- * while the blade is on doesn't ignite again.
+ * while the blade is on doesn't ignite again. Inside an IgnitionDelay that is
+ * `DelayedTemplate`.
  */
 export class InOutTrLTemplate extends BaseStyleTemplate {
   live = false;
@@ -451,30 +452,57 @@ const inOutSparkTipX: Factory = (args) => {
 const inOutSparkTip: Factory = (args) => inOutSparkTipX([need(args, 0, 'InOutSparkTip'),
   FUNCTIONS.InOutFunc([arg(args, 1, 300), arg(args, 2, 800)]), args[3], args[4]]);
 
-/** Delays what `base` sees of the blade turning on (or off). */
-const delayed = (turningOn: boolean): Factory => (args) => {
-  const [ms, base] = [need(args, 0, 'IgnitionDelay'), need(args, 1, 'IgnitionDelay')];
-  let since = -Infinity;
-  let was = false;
-  let seen = false;
-  return new (class extends BaseStyleTemplate {
-    run(state: BladeState, effects: EffectSystem): void {
-      super.run(state, effects);
-      ms.run(state, effects);
-      if (state.isOn !== was) [was, since] = [state.isOn, state.timeMs];
-      if (state.isOn !== turningOn || state.timeMs - since > ms.getInteger(0)) seen = state.isOn;
-      base.run({ ...state, isOn: seen }, effects);
-    }
+/** Every InOutTrL in a style. */
+function inOutsOf(node: StyleTemplate): InOutTrLTemplate[] {
+  return node instanceof InOutTrLTemplate ? [node] : node.getChildren().flatMap(inOutsOf);
+}
 
-    getColor(led: number): Color {
-      return base.getColor(led);
-    }
+/** Delays what `base` sees of the blade turning on (or off), its InOutTrL included. */
+export class DelayedTemplate extends BaseStyleTemplate {
+  private since = -Infinity;
+  private was = false;
+  private seen = false;
+  private readonly inOuts: InOutTrLTemplate[];
 
-    getChildren(): StyleTemplate[] {
-      return [ms, base];
+  constructor(private readonly ms: StyleTemplate, private readonly base: StyleTemplate, private readonly turningOn: boolean) {
+    super();
+    this.inOuts = inOutsOf(base);
+  }
+
+  /** The blade is on or off and has been for a while. */
+  settle(on: boolean): void {
+    this.was = on;
+    this.seen = on;
+    this.since = -Infinity;
+    for (const layer of this.inOuts) layer.settle(on);
+  }
+
+  /** The blade went on or off, and `base` doesn't know yet. */
+  get waiting(): boolean {
+    return this.was !== this.seen;
+  }
+
+  run(state: BladeState, effects: EffectSystem): void {
+    super.run(state, effects);
+    this.ms.run(state, effects);
+    if (state.isOn !== this.was) [this.was, this.since] = [state.isOn, state.timeMs];
+    if (state.isOn !== this.seen && (state.isOn !== this.turningOn || state.timeMs - this.since > this.ms.getInteger(0))) {
+      this.seen = state.isOn;
+      for (const layer of this.inOuts) layer.switchTo(state.isOn);
     }
-  })();
-};
+    this.base.run({ ...state, isOn: this.seen }, effects);
+  }
+
+  getColor(led: number): Color {
+    return this.base.getColor(led);
+  }
+
+  getChildren(): StyleTemplate[] {
+    return [this.ms, this.base];
+  }
+}
+const delayed = (turningOn: boolean): Factory => (args) =>
+  new DelayedTemplate(need(args, 0, 'IgnitionDelay'), need(args, 1, 'IgnitionDelay'), turningOn);
 
 // ─── Ready-made layers ───
 

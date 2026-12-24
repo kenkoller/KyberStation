@@ -44,6 +44,7 @@ export function AddBindingForm({ onAdded }: { onAdded?: (id: string) => void }) 
       onSubmit={handleSubmit}
       className="flex flex-col gap-3 p-3 rounded border border-border-subtle bg-bg-deep/40"
       aria-label="New route"
+      data-help="route-new"
     >
       <SourceField id="binding-source" value={sourceKey} onChange={setSourceKey} />
       <TargetField id="binding-target" value={target} onChange={setTarget} />

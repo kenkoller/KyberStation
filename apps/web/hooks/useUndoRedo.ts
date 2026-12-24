@@ -1,40 +1,63 @@
 'use client';
 
-import { useCallback, useEffect } from 'react';
-import { useHistoryStore, type HistoryEntry } from '@/stores/historyStore';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useEffect } from 'react';
+import { openedStep, useHistoryStore, type HistoryEntry } from '@/stores/historyStore';
+import { onBladesThereAre, onThisBlade } from '@/lib/blades';
+import { onThisSaber } from '@/lib/onThisSaber';
+import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { beginHistoryRestore, endHistoryRestore } from '@/stores/historyRestoreFlag';
-import { flushPendingHistory } from '@/stores/pendingHistory';
+import { flushPendingHistory, nameNextStep } from '@/stores/pendingHistory';
 import { isTextEntryTarget } from '@/lib/keyboardTargets';
-import { playUISound } from '@/lib/uiSounds';
 
 function restore(entry: HistoryEntry | null): void {
   if (!entry) return;
   // Keeps useHistoryTracking from recording the restored design as an edit.
   beginHistoryRestore();
   try {
-    useBladeStore.getState().setConfig(entry.snapshot);
+    useBladeStore.getState().setConfig(onBladesThereAre(entry.snapshot));
   } finally {
     endHistoryRestore();
   }
-  playUISound('button-click');
+}
+
+// The flush may have just made these possible; a rendered flag is older.
+export function undo(): void {
+  flushPendingHistory();
+  restore(useHistoryStore.getState().undo());
+}
+
+export function redo(): void {
+  flushPendingHistory();
+  restore(useHistoryStore.getState().redo());
+}
+
+/** Go to any step of the list, back or forward. */
+export function goToStep(at: number): void {
+  flushPendingHistory();
+  restore(useHistoryStore.getState().goTo(at));
+}
+
+/** The blade as it was when it was opened. Undo brings the changes back. */
+export function resetToOpened(): void {
+  flushPendingHistory();
+  const opened = openedStep(useHistoryStore.getState().past);
+  if (!opened) return;
+  nameNextStep('Reset the blade', true);
+  useBladeStore.getState().setConfig(onBladesThereAre(structuredClone(opened.snapshot)));
+}
+
+/** A plain blade, on the same saber. Undo brings the design back. */
+export function startAgain(): void {
+  flushPendingHistory();
+  const { config, setConfig } = useBladeStore.getState();
+  nameNextStep('Started again', true);
+  setConfig(onThisBlade(onThisSaber({ ...DEFAULT_CONFIG, name: 'My blade' }, config), config));
 }
 
 /** Undo and redo, with ⌘Z / ⇧⌘Z (Ctrl+Z / Ctrl+Y). Mount once per screen. */
 export function useUndoRedo() {
   const canUndo = useHistoryStore((s) => s.canUndo);
   const canRedo = useHistoryStore((s) => s.canRedo);
-
-  const undo = useCallback(() => {
-    flushPendingHistory();
-    // The flush may have just made this possible; the rendered flag is older.
-    if (useHistoryStore.getState().canUndo) restore(useHistoryStore.getState().undo());
-  }, []);
-
-  const redo = useCallback(() => {
-    flushPendingHistory();
-    if (useHistoryStore.getState().canRedo) restore(useHistoryStore.getState().redo());
-  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -52,7 +75,7 @@ export function useUndoRedo() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [undo, redo]);
+  }, []);
 
   return { canUndo, canRedo, undo, redo };
 }

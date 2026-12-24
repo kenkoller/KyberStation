@@ -94,6 +94,7 @@ import {
   QuickColorChips,
   QUICK_COLORS,
 } from '@/components/editor/quick/QuickColorChips';
+import { forLeds, toCss } from '@/lib/ledColor';
 
 // ── Helpers ────────────────────────────────────────────────────────
 
@@ -128,16 +129,16 @@ describe('QuickColorChips — render contract', () => {
     ]);
   });
 
-  it('canonical RGB values match the locked brief', () => {
+  it('look like their names, and are LED numbers underneath', () => {
     const byId = Object.fromEntries(QUICK_COLORS.map((c) => [c.id, c.rgb]));
-    expect(byId.blue).toEqual({ r: 0, g: 140, b: 255 });
-    expect(byId.red).toEqual({ r: 255, g: 30, b: 20 });
-    expect(byId.green).toEqual({ r: 30, g: 255, b: 30 });
-    expect(byId.yellow).toEqual({ r: 255, g: 210, b: 40 });
-    expect(byId.purple).toEqual({ r: 170, g: 60, b: 240 });
-    expect(byId.orange).toEqual({ r: 255, g: 120, b: 20 });
-    expect(byId.white).toEqual({ r: 240, g: 240, b: 255 });
-    expect(byId.cyan).toEqual({ r: 20, g: 230, b: 255 });
+    expect(byId.blue).toEqual(forLeds({ r: 0, g: 140, b: 255 }));
+    expect(byId.red).toEqual(forLeds({ r: 255, g: 30, b: 20 }));
+    expect(byId.green).toEqual(forLeds({ r: 30, g: 255, b: 30 }));
+    expect(byId.yellow).toEqual(forLeds({ r: 255, g: 210, b: 40 }));
+    expect(byId.purple).toEqual(forLeds({ r: 170, g: 60, b: 240 }));
+    expect(byId.orange).toEqual(forLeds({ r: 255, g: 120, b: 20 }));
+    expect(byId.white).toEqual(forLeds({ r: 240, g: 240, b: 255 }));
+    expect(byId.cyan).toEqual(forLeds({ r: 20, g: 230, b: 255 }));
   });
 
   it('renders an aria-label button for every canonical color', () => {
@@ -167,7 +168,7 @@ describe('QuickColorChips — active-chip aria-pressed', () => {
     mockState.activeColorChannel = 'baseColor';
     mockState.config = {
       ...DEFAULT_CONFIG,
-      baseColor: { r: 0, g: 140, b: 255 },
+      baseColor: forLeds({ r: 0, g: 140, b: 255 }),
     };
     const markup = html();
     expect(markup).toMatch(
@@ -183,7 +184,7 @@ describe('QuickColorChips — active-chip aria-pressed', () => {
     mockState.activeColorChannel = 'baseColor';
     mockState.config = {
       ...DEFAULT_CONFIG,
-      baseColor: { r: 255, g: 30, b: 20 },
+      baseColor: forLeds({ r: 255, g: 30, b: 20 }),
     };
     const markup = html();
     expect(markup).toMatch(
@@ -197,7 +198,7 @@ describe('QuickColorChips — active-chip aria-pressed', () => {
     mockState.activeColorChannel = 'baseColor';
     mockState.config = {
       ...DEFAULT_CONFIG,
-      baseColor: { r: 3, g: 143, b: 252 }, // within ±5 of canonical blue
+      baseColor: forLeds({ r: 3, g: 143, b: 252 }), // within ±5 of canonical blue
     };
     const markup = html();
     expect(markup).toMatch(
@@ -209,7 +210,7 @@ describe('QuickColorChips — active-chip aria-pressed', () => {
     mockState.activeColorChannel = 'baseColor';
     mockState.config = {
       ...DEFAULT_CONFIG,
-      baseColor: { r: 10, g: 140, b: 255 }, // r drifted by 10 → no match
+      baseColor: forLeds({ r: 0, g: 152, b: 255 }), // g drifted by 12 → no match
     };
     const markup = html();
     expect(markup).toMatch(
@@ -221,7 +222,7 @@ describe('QuickColorChips — active-chip aria-pressed', () => {
     mockState.activeColorChannel = 'clashColor';
     mockState.config = {
       ...DEFAULT_CONFIG,
-      clashColor: { r: 255, g: 30, b: 20 },
+      clashColor: forLeds({ r: 255, g: 30, b: 20 }),
     };
     const markup = html();
     expect(markup).toMatch(
@@ -233,7 +234,7 @@ describe('QuickColorChips — active-chip aria-pressed', () => {
     mockState.activeColorChannel = 'baseColor';
     mockState.config = {
       ...DEFAULT_CONFIG,
-      baseColor: { r: 128, g: 64, b: 32 }, // nowhere near any canonical
+      baseColor: forLeds({ r: 128, g: 64, b: 32 }), // nowhere near any canonical
     };
     const markup = html();
     expect(markup).not.toMatch(/aria-pressed="true"/);
@@ -274,7 +275,7 @@ describe('QuickColorChips — setColor dispatch', () => {
     // rendered chip, this test catches it.
     const markup = html();
     for (const chip of QUICK_COLORS) {
-      const expected = `background-color:rgb(${chip.rgb.r}, ${chip.rgb.g}, ${chip.rgb.b})`;
+      const expected = `background-color:${toCss(chip.rgb)}`;
       expect(markup).toContain(expected);
     }
   });

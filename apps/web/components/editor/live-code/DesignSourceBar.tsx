@@ -8,7 +8,7 @@ import { useUIStore, type SectionId } from '@/stores/uiStore';
 import { LIVE_CODE, PRESET_CODE } from '@/lib/liveCode';
 
 const DESIGN_SECTIONS: readonly SectionId[] = [
-  'blade-style', 'color', 'ignition-retraction', 'combat-effects', 'layer-compositor', 'phases', 'reactions', 'routing',
+  'blade-style', 'color', 'ignition-retraction', 'combat-effects', 'fine-tuning', 'layer-compositor', 'phases', 'reactions', 'routing',
 ];
 
 /** Next to controls of the design: says when code drives the blade, so they do nothing. */

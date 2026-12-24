@@ -29,7 +29,6 @@ import { useChassisPickerStore } from '@/stores/chassisPickerStore';
 import { ChassisPicker } from '@/components/layout/ChassisPicker';
 import { FlashPanel } from '@/components/editor/FlashPanel';
 
-const DISCLAIMER_ACK_KEY = 'kyberstation:webusb-disclaimer-ack';
 
 function resetProfiles(): void {
   useSaberProfileStore.setState({ profiles: [], activeProfileId: null });
@@ -88,7 +87,7 @@ describe('ChassisPicker', () => {
     useChassisPickerStore.getState().open('manual');
     render(createElement(ChassisPicker));
 
-    fireEvent.click(screen.getByText('89SABERS · V3.9-BT'));
+    fireEvent.click(screen.getByText('89sabers · V3.9-BT'));
     const save = screen.getByRole('button', { name: 'Use this saber' }) as HTMLButtonElement;
     expect(save.disabled).toBe(false);
     fireEvent.click(save);
@@ -111,14 +110,10 @@ describe('ChassisPicker', () => {
 
 describe('FlashPanel chassis gate', () => {
   beforeEach(() => {
-    // WebUSB present + generic disclaimer already acknowledged this session,
-    // so the panel is on its Connect step — where the chassis gate must hold.
     Object.defineProperty(navigator, 'usb', { value: {}, configurable: true });
-    sessionStorage.setItem(DISCLAIMER_ACK_KEY, '1');
   });
 
   afterEach(() => {
-    sessionStorage.removeItem(DISCLAIMER_ACK_KEY);
     delete (navigator as { usb?: unknown }).usb;
   });
 
@@ -139,17 +134,15 @@ describe('FlashPanel chassis gate', () => {
   });
 
   function connectButton(): HTMLButtonElement {
-    return screen.getByRole('button', { name: /Connect Proffieboard/ }) as HTMLButtonElement;
+    return screen.getByRole('button', { name: 'Connect' }) as HTMLButtonElement;
   }
 
-  it('failing chassis: warns, disables Connect until the user opts in', () => {
+  // flashPanel.test.tsx checks that nothing is written before the opt-in.
+  it('failing chassis: warns, but still connects, so a backup can be saved or put back', () => {
     withFailingChassis();
     render(createElement(FlashPanel, { onOpenCardWriter: () => {} }));
 
     expect(screen.getByRole('alert').textContent).toMatch(/Software you build yourself hasn.t started on your kind of saber yet/);
-    expect(connectButton().disabled).toBe(true);
-
-    fireEvent.click(screen.getByRole('checkbox', { name: /Flash anyway/ }));
     expect(connectButton().disabled).toBe(false);
   });
 

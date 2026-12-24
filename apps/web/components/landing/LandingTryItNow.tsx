@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { BladeConfig } from '@kyberstation/engine';
 import { MiniSaber } from '@/components/shared/MiniSaber';
+import { forLeds } from '@/lib/ledColor';
 
 /**
  * Mid-page conversion strip. After visitors have seen the gallery and
@@ -15,11 +16,11 @@ import { MiniSaber } from '@/components/shared/MiniSaber';
 
 const TRY_IT_CONFIG: BladeConfig = {
   name: 'tryItNow',
-  baseColor: { r: 15, g: 105, b: 245 },
-  clashColor: { r: 255, g: 255, b: 255 },
-  lockupColor: { r: 255, g: 255, b: 255 },
-  blastColor: { r: 255, g: 255, b: 255 },
-  dragColor: { r: 255, g: 180, b: 0 },
+  baseColor: forLeds({ r: 15, g: 105, b: 245 }),
+  clashColor: forLeds({ r: 255, g: 255, b: 255 }),
+  lockupColor: forLeds({ r: 255, g: 255, b: 255 }),
+  blastColor: forLeds({ r: 255, g: 255, b: 255 }),
+  dragColor: forLeds({ r: 255, g: 180, b: 0 }),
   style: 'stable',
   ignition: 'standard',
   retraction: 'standard',
@@ -43,11 +44,7 @@ export function LandingTryItNow() {
       />
 
       <div className="relative z-10 max-w-4xl mx-auto px-6 md:px-8 flex flex-col items-center gap-8 md:gap-10 text-center">
-        <div
-          className="w-full overflow-hidden"
-          aria-hidden="true"
-          style={{ maxWidth: '720px' }}
-        >
+        <div className="w-full" aria-hidden="true">
           <MiniSaber
             config={TRY_IT_CONFIG}
             hiltId="graflex"
@@ -60,7 +57,7 @@ export function LandingTryItNow() {
           />
         </div>
 
-        <div className="max-w-2xl">
+        <div className="relative max-w-2xl">
           <h2
             id="try-it-heading"
             className="font-sans text-2xl md:text-4xl tracking-[0.08em] font-semibold uppercase text-text-primary mb-4"

@@ -1,12 +1,20 @@
 // Sound settings and screen pictures on their way into the font folders.
 import JSZip from 'jszip';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FONT_SETTINGS, parseFontConfig } from '@kyberstation/sound';
 import { effectiveSettings, fontFolderFiles, type FontExtras } from '@/lib/fontFolderFiles';
 import { emptyPixels, packPixels } from '@/lib/screenImages';
 import { exportMultiPresetZip } from '@/lib/zipExporter';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useFontExtrasStore } from '@/stores/fontExtrasStore';
+
+const sounds = vi.hoisted(() => ({ 'Kylo Ren/clash': 'boom' }) as Record<string, string>);
+vi.mock('@/lib/fontDB', () => ({
+  loadPickedSound: async (font: string, part: string) => {
+    const sound = sounds[`${font}/${part}`];
+    return sound ? new TextEncoder().encode(sound).buffer : null;
+  },
+}));
 
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
 const files = async (...args: Parameters<typeof fontFolderFiles>) =>
@@ -38,6 +46,23 @@ describe('files for a font folder', () => {
     expect(rest).toEqual([]);
     expect(file.path).toBe('Kylo Ren/smoothsw.ini');
     expect(String.fromCharCode(...file.content)).toBe('# r\u00e9glage\r\nSwingSensitivity=300\r\nMyOwn=1\r\n');
+  });
+
+  it('gives a picked sound every name the saber looks for', async () => {
+    const font = { folder: 'Kylo Ren', tuned: {}, sounds: { clash: { label: 'Boom', places: ['clsh1.wav', 'clsh2.wav'] } } };
+    expect(await files([font])).toEqual({ 'Kylo_Ren/clsh1.wav': 'boom', 'Kylo_Ren/clsh2.wav': 'boom' });
+
+    // On the card, the font has other files than the user's own copy.
+    const card = {
+      foldersOnCard: ['Kylo Ren'],
+      readFromCard: async () => null,
+      listOnCard: async () => ['config.ini', 'hum.wav', 'clsh/001.wav', 'clsh/002.wav', 'clsh/003.wav'],
+    };
+    expect(Object.keys(await files([font], card))).toEqual(['001', '002', '003'].map((n) => `Kylo Ren/clsh/${n}.wav`));
+    // Alone in a new folder it would be a font without a hum.
+    expect(await files([font], { ...card, foldersOnCard: [], usedFolders: ['Kylo_Ren'] })).toEqual({});
+    // The browser has lost the file.
+    expect(await files([{ ...font, sounds: { blast: { label: 'Gone', places: ['blst1.wav'] } } }])).toEqual({});
   });
 
   it('leaves fonts out that are neither on the card nor used', async () => {

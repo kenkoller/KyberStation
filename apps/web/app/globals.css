@@ -344,6 +344,13 @@ input[type='range'] {
   outline: none;
 }
 
+  /* A window that takes the focus when it opens needs no frame: it is what just
+     appeared. What is inside it keeps its own. */
+  [role='dialog'][tabindex='-1']:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1783,4 +1790,16 @@ html.perf-lite .gallery-card:hover {
   border: none;
   border-top: 1px solid rgb(var(--border-subtle));
   margin: 2rem 0;
+}
+
+/* ─── Help mode (components/shared/HelpMode.tsx) ─── */
+html[data-helping] :is(button, a[href], input, select, textarea, summary, label, canvas, [role='option'], [role='tab'], [role='separator'], [data-help]):not([data-help-free], [data-help-free] *) {
+  cursor: help;
+}
+html[data-helping] :is(button, a[href], input, select, textarea, summary, [role='option'], [data-help='stage']):not(:focus-visible, [data-help-free], [data-help-free] *) {
+  outline: 1px dotted rgb(var(--accent) / 0.55);
+  outline-offset: 1px;
+}
+html[data-helping] [data-help-shown]:not([data-help-free]) {
+  outline: 2px solid rgb(var(--accent)) !important;
 }

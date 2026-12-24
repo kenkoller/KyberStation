@@ -1,4 +1,5 @@
 import { PROFFIE_COLORS, kindOfName, tokenize, type CodeNode, type CodeProblem } from '@kyberstation/codegen';
+import { toCss } from '@/lib/ledColor';
 
 /** A run of characters that look the same. */
 export interface Run {
@@ -59,7 +60,7 @@ export function writtenColors(root: CodeNode | null): WrittenColor[] {
 
 /** The code as lines of colored runs. */
 export function paint(code: string, problems: readonly CodeProblem[], brackets: readonly number[], colors: readonly WrittenColor[]): Run[][] {
-  const colorAt = new Map(colors.map((c) => [c.start, `rgb(${c.rgb.join(' ')})`]));
+  const colorAt = new Map(colors.map(({ start, rgb: [r, g, b] }) => [start, toCss({ r, g, b })]));
   const cuts = new Set<number>([...problems.flatMap((p) => [p.start, p.end]), ...brackets.flatMap((at) => [at, at + 1])]);
   const sorted = [...cuts].sort((a, b) => a - b);
   const lines: Run[][] = [[]];

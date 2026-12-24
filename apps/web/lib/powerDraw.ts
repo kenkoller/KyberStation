@@ -21,21 +21,12 @@ export const CHANNELS_PER_LED = 3;
 export const MAX_MA_PER_LED = MA_PER_CHANNEL * CHANNELS_PER_LED;
 /** Proffieboard quiescent current draw (CPU, amplifier idle, etc.). */
 export const BOARD_IDLE_MA = 50;
-/** Proffieboard max recommended continuous draw (mA). */
+/** What we count with for the board (mA). Our own careful limit: the maker names none. */
 export const BOARD_MAX_MA = 5000;
 /** Battery safety margin — real capacity is ~80% of rated. */
 export const BATTERY_DERATING = 0.80;
 /** Average duty cycle assumption — most styles average ~60% over time. */
 export const AVG_DUTY_CYCLE = 0.60;
-
-/** Common battery capacities (mAh). */
-export const BATTERY_PRESETS = [
-  { label: '18650 (3500 mAh)', capacity: 3500 },
-  { label: '18650 (3000 mAh)', capacity: 3000 },
-  { label: '18650 (2600 mAh)', capacity: 2600 },
-  { label: '21700 (5000 mAh)', capacity: 5000 },
-  { label: '14500 (800 mAh)', capacity: 800 },
-] as const;
 
 /**
  * Headroom thresholds vs. BOARD_MAX_MA. Below `warn` is OK, ≥ `warn`
@@ -73,10 +64,9 @@ export function isInHilt(stripType: string | undefined): boolean {
 }
 
 /** What the LEDs of one frame draw, in mA. `pixels` is R, G, B for each LED of one strip. */
-export function ledMilliamps(pixels: ArrayLike<number>, stripType: string | undefined, brightnessPct = 100): number {
+export function ledMilliamps(pixels: ArrayLike<number>, stripType: string | undefined, brightnessPct = 100, strips = getStripCount(stripType)): number {
   let sum = 0;
   for (let i = 0; i < pixels.length; i++) sum += pixels[i]!;
-  const strips = getStripCount(stripType);
   // In-hilt LEDs are a handful that show the blade's color, not a strip.
   const perStrip = isInHilt(stripType) ? (sum * CHANNELS_PER_LED) / Math.max(1, pixels.length) : sum;
   return (perStrip / 255) * MA_PER_CHANNEL * strips * (Math.max(0, Math.min(brightnessPct, 100)) / 100);
@@ -101,8 +91,6 @@ export interface PowerDrawStats {
   bMA: number;
   /** True when peak draw exceeds the Proffieboard 5A limit. */
   overLimit: boolean;
-  /** Battery preset label. */
-  batteryLabel: string;
   /** Headroom as a fraction of BOARD_MAX_MA, clamped 0..∞. */
   headroomFrac: number;
 }
@@ -114,9 +102,9 @@ export interface PowerDrawInput {
   baseColor: RGB;
   /** UI brightness, 0..100. */
   brightnessPct: number;
-  /** Index into BATTERY_PRESETS. Only used without `capacityMah`. */
-  batteryIdx: number;
-  /** What the chosen battery holds, in mAh. */
+  /** LEDs in the whole saber, when it has more than the main blade's strips. */
+  allLeds?: number;
+  /** What the battery holds, in mAh. */
   capacityMah?: number;
 }
 
@@ -126,11 +114,11 @@ export interface PowerDrawInput {
  * memoized `stats` object the panel previously assembled inline.
  */
 export function computePowerDraw(input: PowerDrawInput): PowerDrawStats {
-  const { ledCount, stripType, baseColor, brightnessPct, batteryIdx } = input;
+  const { ledCount, stripType, baseColor, brightnessPct, capacityMah = 3000 } = input;
 
   const stripCount = getStripCount(stripType);
   const briScale = Math.max(0, Math.min(brightnessPct, 100)) / 100;
-  const totalLEDs = isInHilt(stripType) ? stripCount : ledCount * stripCount;
+  const totalLEDs = isInHilt(stripType) ? stripCount : input.allLeds ?? ledCount * stripCount;
 
   // Per-LED current at the active color and brightness.
   const rFrac = (baseColor.r / 255) * briScale;
@@ -146,8 +134,7 @@ export function computePowerDraw(input: PowerDrawInput): PowerDrawStats {
   const avgMA = totalLEDs * maPerLed * AVG_DUTY_CYCLE + BOARD_IDLE_MA;
 
   // Battery runtime against the selected pack.
-  const battery = BATTERY_PRESETS[batteryIdx] ?? BATTERY_PRESETS[0];
-  const usableCapacity = (input.capacityMah ?? battery.capacity) * BATTERY_DERATING;
+  const usableCapacity = capacityMah * BATTERY_DERATING;
   const runtimeMinutes = avgMA > 0 ? (usableCapacity / avgMA) * 60 : 0;
 
   // Per-channel breakdowns.
@@ -165,7 +152,6 @@ export function computePowerDraw(input: PowerDrawInput): PowerDrawStats {
     gMA: Math.round(gMA),
     bMA: Math.round(bMA),
     overLimit: peakMA > BOARD_MAX_MA,
-    batteryLabel: battery.label,
     headroomFrac: peakMA / BOARD_MAX_MA,
   };
 }

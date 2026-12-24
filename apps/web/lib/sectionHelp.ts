@@ -26,6 +26,11 @@ export const SECTION_HELP: Record<SectionId, SectionHelp> = {
     about: 'What your saber is made of. The export uses this, so check it once, above all the number of LEDs.',
     guide: '/docs/on-your-saber#which-saber',
   },
+  'hilt': {
+    label: 'Hilt',
+    about: 'The hilt next to your blade in the preview. Pick one, or build your own from parts. Your saber gets none of it.',
+    guide: '/docs/how-to#hilt',
+  },
   'blade-style': {
     label: 'Blade Style',
     about: 'What the blade looks like while it is on. Pick a style from the list, then shape it with its sliders.',
@@ -45,6 +50,12 @@ export const SECTION_HELP: Record<SectionId, SectionHelp> = {
     label: 'Combat Effects',
     about: 'What the blade does when it is hit, blocks a shot, locks with another blade, or you swing it.',
     guide: '/docs/how-to#clash',
+  },
+  'fine-tuning': {
+    label: 'Fine tuning',
+    about: 'Sliders that add something to any style: noise, a wave, a tip in another color, a second style. At rest they add nothing.',
+    guide: '/docs#parameters',
+    untried: true,
   },
   'layer-compositor': {
     label: 'Layers',
@@ -97,8 +108,8 @@ export const SECTION_HELP: Record<SectionId, SectionHelp> = {
     guide: '/docs/on-your-saber#card-or-firmware',
   },
   'my-crystal': {
-    label: 'My Crystal',
-    about: 'Your design as a crystal, and a picture of your blade to share.',
+    label: 'Kyber Crystal',
+    about: 'Your design as a kyber crystal in 3D.',
     guide: '/docs/first-blade#share',
   },
 };

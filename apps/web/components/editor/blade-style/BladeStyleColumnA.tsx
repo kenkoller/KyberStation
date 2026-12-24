@@ -11,7 +11,7 @@
 //   - Each row: 40×40 thumbnail · label + 1-line description · active stripe
 //   - Top of A: search input ("Filter 29 styles…")
 //   - Active row matches `config.style`; visual treatment mirrors the
-//     sidebar's active item (`bg-accent-dim/30 border-l-2 border-accent
+//     sidebar's active item (`bg-accent-dim border-l-2 border-accent
 //     text-accent`).
 //
 // Sort dropdown is intentionally NOT shipped in Phase 2 — catalog order
@@ -23,7 +23,7 @@
 
 import { useMemo, useState } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
-import { playUISound } from '@/lib/uiSounds';
+import { aboutKey } from '@/lib/about';
 import { getStyleThumbnail } from '@/lib/styleThumbnails';
 import { BLADE_STYLES } from './styleCatalog';
 import { OptionList } from '@/components/shared/OptionList';
@@ -47,9 +47,7 @@ export function BladeStyleColumnA(): JSX.Element {
 
   const handleSelect = (id: string): void => {
     if (id === activeStyle) return; // no-op; avoid stacking SFX on re-clicks
-    playUISound('button-click');
     setStyle(id);
-    playUISound('success');
   };
 
   return (
@@ -61,6 +59,7 @@ export function BladeStyleColumnA(): JSX.Element {
         </label>
         <input
           id="blade-style-filter"
+          data-help="filter"
           type="text"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
@@ -89,6 +88,7 @@ export function BladeStyleColumnA(): JSX.Element {
               id={`blade-style-row-${style.id}`}
               role="option"
               aria-selected={isActive}
+              data-about={aboutKey('style', style.id)}
               tabIndex={0}
               onClick={() => handleSelect(style.id)}
               onKeyDown={(e) => {
@@ -101,7 +101,7 @@ export function BladeStyleColumnA(): JSX.Element {
                 'flex items-start gap-2.5 px-3 py-2 cursor-pointer outline-none border-l-2 transition-colors',
                 'focus-visible:bg-bg-surface/80',
                 isActive
-                  ? 'bg-accent-dim/30 border-accent text-accent'
+                  ? 'bg-accent-dim border-accent text-accent'
                   : 'border-transparent text-text-secondary hover:bg-bg-surface/50 hover:text-text-primary',
               ].join(' ')}
             >

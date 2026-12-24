@@ -12,6 +12,7 @@ import { useSharedConfig } from '@/hooks/useSharedConfig';
 import { ALL_PRESETS } from '@kyberstation/presets';
 import type { BladeConfig } from '@kyberstation/engine';
 import { onThisSaber } from '@/lib/onThisSaber';
+import { keepForUndo } from '@/lib/sentBlade';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore, type ActiveTab } from '@/stores/uiStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
@@ -82,6 +83,7 @@ function EditorPageContent() {
     if (!presetId) return;
     const preset = ALL_PRESETS.find((p) => p.id === presetId);
     if (preset) {
+      keepForUndo();
       useBladeStore.getState().loadPreset(onThisSaber(preset.config as BladeConfig));
     }
     // Strip the param regardless — stale ids shouldn't poison future loads.
@@ -126,21 +128,26 @@ function EditorPageContent() {
   // store before the editor starts its blade. A share link takes longer: its
   // decoder is downloaded only when there is one.
   const [ready, setReady] = useState(false);
+  const [errorRead, setErrorRead] = useState(false);
   useEffect(() => setReady(true), []);
   if (!ready || !settled) return null;
 
   return (
     <>
-      {shareError && (
+      {shareError && !errorRead && (
         <div
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-md text-ui-xs font-mono shadow-lg border"
-          style={{
-            background: 'rgb(var(--status-error) / 0.2)',
-            borderColor: 'rgb(var(--status-error) / 0.5)',
-            color: 'rgb(var(--status-error))',
-          }}
+          role="alert"
+          className="fixed left-1/2 top-20 z-50 flex w-max max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-3 rounded-panel border bg-bg-secondary px-4 py-3 text-ui-sm text-text-primary shadow-lg phone:top-28"
+          style={{ borderColor: 'rgb(var(--status-error) / 0.6)' }}
         >
-          {shareError}
+          <p className="max-w-[60ch]">{shareError}</p>
+          <button
+            type="button"
+            onClick={() => setErrorRead(true)}
+            className="min-h-[32px] shrink-0 rounded-interactive border border-border-light px-3 hover:bg-bg-surface"
+          >
+            Close
+          </button>
         </div>
       )}
       <AppShell />

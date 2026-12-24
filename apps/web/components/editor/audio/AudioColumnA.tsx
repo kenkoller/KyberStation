@@ -1,42 +1,11 @@
 'use client';
 
-// ─── AudioColumnA — Sidebar A/B v2 Phase 4d ────────────────────────────
-//
-// Scrollable sound-font list rendered in Column A of the
-// MainContentABLayout when the active sidebar section is `audio` AND
-// `useABLayout` is true.
-//
-// Surfaces three classes of font row so the user can always see what's
-// loaded vs. what's available vs. how to import more:
-//
-//   1. The currently-loaded font (if any) — pinned at the top with an
-//      "active" stripe matching the rest of the A/B sections.
-//   2. Library fonts scanned from `audioFontStore.libraryHandle` —
-//      filtered by the search box, ordered as the store returns them.
-//   3. A trailing "Set library folder…" pseudo-row when the user hasn't
-//      pointed KyberStation at a folder yet (this is the only entry
-//      into the File System Access flow surfaced in Column A).
-//
-// Per `docs/SIDEBAR_AB_LAYOUT_v2_DESIGN.md` §4.8:
-//   - Each row: name + bundle/user badge + mini preview button (load)
-//   - Filter input at top (mirror of the legacy library search)
-//   - Active row matches `audioFontStore.fontName`
-//
-// Source-of-truth nuances:
-//   - The audio store has a single `fontName` slot — it's the loaded
-//     font, not a "selected but not loaded" cursor. So clicking a
-//     library row = load it; there is no separate "pick" state to
-//     manage. This matches the legacy `FontLibraryRow` Load button.
-//   - Drag-and-drop import / Library folder pick are intentionally NOT
-//     in Column A — they lift cleanly into Column B's events / library
-//     surfaces and would crowd the list. Column A's goal is "show me
-//     what's available, let me activate one."
+// The user's sound fonts: the open one, and those of their font folder.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAudioFontStore } from '@/stores/audioFontStore';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 import { useAudioEngine } from '@/hooks/useAudioEngine';
-import { playUISound } from '@/lib/uiSounds';
 import { scoreFontForConfig, pairingLabel } from '@/lib/fontPairing';
 import { toast } from '@/lib/toastManager';
 import type { LibraryFontEntry } from '@kyberstation/sound';
@@ -81,7 +50,7 @@ export function AudioColumnA(): JSX.Element {
   // Pairing scores so the "Recommended" badge mirrors the legacy
   // FontLibraryRow display. Pulled from bladeStore so they refresh when
   // the user changes preset.
-  const bladeConfig = useBladeStore((s) => s.config);
+  const bladeConfig = useWholeDesign();
   const pairingCtx = useMemo(
     () => ({
       style: bladeConfig.style,
@@ -144,7 +113,6 @@ export function AudioColumnA(): JSX.Element {
         const files = await loadFontFromDirectoryHandle(handle, target);
         if (files.length > 0) {
           await audio.loadFont(files);
-          playUISound('success');
         } else {
           toast.warning(`Font "${target}" has no audio files`);
         }
@@ -162,7 +130,6 @@ export function AudioColumnA(): JSX.Element {
     (row: FontRow) => {
       if (row.kind === 'library') {
         if (row.entry.name === fontName) return; // already loaded
-        playUISound('button-click');
         void handleLoadLibraryFont(row.entry.name);
       }
       // Imported rows are always already-active — clicking them is a no-op
@@ -180,6 +147,7 @@ export function AudioColumnA(): JSX.Element {
         </label>
         <input
           id="audio-font-filter"
+          data-help="filter"
           type="text"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
@@ -192,7 +160,7 @@ export function AudioColumnA(): JSX.Element {
         />
         {libraryHandle && (
           <div
-            className="mt-1 text-ui-xs text-text-muted truncate font-mono"
+            className="mt-1 text-ui-xs text-text-muted truncate"
             title={libraryPath}
           >
             <span className="text-text-muted">Library:</span>{' '}
@@ -212,7 +180,7 @@ export function AudioColumnA(): JSX.Element {
           <li className="px-3 py-4 text-ui-xs text-text-muted italic text-center">
             {libraryFonts.length === 0
               ? !libraryHandle
-                ? 'No fonts yet. Under Sounds you can open one font, or pick the folder with all your fonts.'
+                ? 'No fonts yet. Under Sounds you can open one font, or keep all your fonts in this list.'
                 : 'No fonts found in your library folder yet. Add some, then press Refresh.'
               : `No fonts match "${filter}"`}
           </li>
@@ -261,7 +229,7 @@ export function AudioColumnA(): JSX.Element {
                 'flex items-start gap-2.5 px-3 py-2 cursor-pointer outline-none border-l-2 transition-colors',
                 'focus-visible:bg-bg-surface/80',
                 isActive
-                  ? 'bg-accent-dim/30 border-accent text-accent'
+                  ? 'bg-accent-dim border-accent text-accent'
                   : 'border-transparent text-text-secondary hover:bg-bg-surface/50 hover:text-text-primary',
               ].join(' ')}
             >
@@ -277,7 +245,7 @@ export function AudioColumnA(): JSX.Element {
                   style={{ background: comp.color }}
                   title={comp.label}
                 />
-                <span className="text-ui-xs font-mono uppercase tracking-wider text-text-muted">
+                <span className="text-ui-xs text-text-muted">
                   {formatLabel}
                 </span>
               </div>
@@ -285,7 +253,7 @@ export function AudioColumnA(): JSX.Element {
                 <div className="flex items-center gap-1.5">
                   <div
                     className={[
-                      'text-ui-sm font-medium font-mono truncate',
+                      'text-ui-sm font-medium truncate',
                       isActive ? 'text-accent' : 'text-text-primary',
                     ].join(' ')}
                   >
@@ -294,7 +262,7 @@ export function AudioColumnA(): JSX.Element {
                   {/* Source badge (LIB / USR) — colorblind-safe via the
                       typographic glyph, not a color-only signal. */}
                   <span
-                    className="shrink-0 text-ui-xs font-mono uppercase tracking-wider px-1 py-0.5 rounded bg-bg-deep border border-border-subtle text-text-muted"
+                    className="shrink-0 text-ui-xs px-1 py-0.5 rounded bg-bg-deep border border-border-subtle text-text-muted"
                     title={sourceTooltip}
                   >
                     {sourceLabel}
@@ -307,7 +275,7 @@ export function AudioColumnA(): JSX.Element {
                   )}
                   {pair.tag !== 'neutral' && (
                     <span
-                      className="text-ui-xs uppercase tracking-wider font-mono"
+                      className="text-ui-xs"
                       style={{ color: pair.color }}
                       title="A guess from the font’s name and your blade’s color and style"
                     >

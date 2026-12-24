@@ -1,6 +1,6 @@
 // ─── What each slider in Advanced does, in one place ───
 //
-// Quick Controls, Blade Style and the reference on /docs all read from here.
+// Fine tuning, Blade Style and the reference on /docs all read from here.
 // A new slider without a text doesn't compile, and tests/controlHelp.test.tsx
 // checks `whatItNeeds` against the exported code.
 

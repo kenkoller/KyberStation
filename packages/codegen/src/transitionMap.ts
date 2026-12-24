@@ -8,8 +8,9 @@
 //
 // Unknown ids fall through to the standard wipe.
 
-import { atPace, findPace, type CurvePoints, type Easing, type Pace, type PaceShape } from './pace.js';
-import { recognize, SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS, type SignatureTransition } from './signatureTransitions.js';
+import { atPace, bendParts, findPace, POWERS, type CurvePoints, type Easing, type Pace, type PaceShape } from './pace.js';
+import { findByParts, recognize, SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS, type SignatureTransition } from './signatureTransitions.js';
+import { lengthOf } from './soundMatch.js';
 import type { StyleNode } from './types.js';
 
 // ─── Local AST node helpers (mirror of those in ASTBuilder.ts) ───
@@ -206,11 +207,11 @@ export interface TransitionMapping {
    */
   preferForInverse?: boolean;
   /**
-   * Set when it can run at another pace (`pace.ts`): where its light goes, or
-   * 'time' when only its time can be bent, so it can't bounce. The others
-   * have a pace of their own.
+   * Set when it can run at another pace (`pace.ts`): where its light goes,
+   * 'time' when only its time can be bent, or 'parts' when that goes part by
+   * part. The last two can't bounce. The others have a pace of their own.
    */
-  pace?: PaceShape | 'time';
+  pace?: PaceShape | 'time' | 'parts';
 }
 
 // ─── Canonical Mappings ───
@@ -243,6 +244,7 @@ const signature = (kind: TransitionKind) => (own: SignatureTransition): Transiti
   buildAST: own.build,
   matches: (n) => recognize(own, n) !== null,
   extractMs: (n) => recognize(own, n),
+  ...(own.paced && { pace: 'parts' as const }),
 });
 
 export const TRANSITION_MAPPINGS: TransitionMapping[] = [
@@ -611,7 +613,8 @@ const entryOf = (id: string, kind: Direction) =>
 /** Whether an ignition or retraction can run at another pace, and bounce. */
 export function takesPace(id: string, kind: Direction): { any: boolean; bounce: boolean } {
   const pace = entryOf(id, kind)?.pace;
-  return { any: pace !== undefined && id !== CUSTOM_CURVE, bounce: pace !== undefined && pace !== 'time' && id !== CUSTOM_CURVE };
+  const any = pace !== undefined && id !== CUSTOM_CURVE;
+  return { any, bounce: any && pace !== 'time' && pace !== 'parts' };
 }
 
 function fromID(id: string, kind: Direction, ms: number, pace: Pace | null): StyleNode {
@@ -619,6 +622,9 @@ function fromID(id: string, kind: Direction, ms: number, pace: Pace | null): Sty
   const entry = entryOf(id, kind) ?? entryOf('standard', kind)!;
   const even = entry.buildAST(ms);
   if (!pace || !entry.pace) return even;
+  if (entry.pace === 'parts') {
+    return pace.kind === 'bounce' ? even : bendParts(entry.buildAST, pace.kind === 'steps' ? pace.closest : pace, ms);
+  }
   const effect = kind === 'ignition' ? 'EFFECT_IGNITION' : 'EFFECT_RETRACTION';
   return atPace(even, pace, entry.pace === 'time' ? null : entry.pace, effect, ms);
 }
@@ -640,12 +646,25 @@ export interface FoundTransition {
 
 const SIGNATURES = new Set([...SIGNATURE_IGNITIONS, ...SIGNATURE_RETRACTIONS].map((s) => s.id));
 
+/** A signature transition at one of the named paces. At any other, only which one and how long. */
+function fromParts(node: StyleNode, kind: Direction): FoundTransition | null {
+  const own = findByParts(kind === 'ignition' ? SIGNATURE_IGNITIONS : SIGNATURE_RETRACTIONS, node);
+  if (!own) return null;
+  for (const [name, [start, end]] of Object.entries(POWERS)) {
+    const ms = recognize({ id: own.id, build: (ms) => bendParts(own.build, { start, end }, ms) }, node);
+    if (ms !== null) return { id: own.id, ms, easing: { type: 'preset', name } };
+  }
+  return { id: own.id, ms: lengthOf(node) };
+}
+
 function fromAST(node: StyleNode, kind: Direction): FoundTransition | null {
   const find = (n: StyleNode) =>
     TRANSITION_MAPPINGS.find((m) => (m.kind === kind || m.kind === 'both') && m.preferForInverse !== false && m.matches(n));
   const entry = find(node);
   const plain = entry ? { id: entry.id, ms: entry.extractMs(node) } : null;
   if (entry && SIGNATURES.has(entry.id)) return plain;
+  const paced = fromParts(node, kind);
+  if (paced) return paced;
   const found = findPace(node, kind === 'ignition' ? 'EFFECT_IGNITION' : 'EFFECT_RETRACTION');
   if (!found) return plain;
 

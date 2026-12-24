@@ -235,19 +235,19 @@ describe('TemplateTreeNode', () => {
         makeNode('128'),
       ]);
       const html = renderNode(node);
-      expect(html).toContain('rgb(255,0,128)');
+      expect(html).toContain('rgb(255, 0, 188)');
     });
 
     it('renders color swatch for named color Red', () => {
       const node = makeNode('Red');
       const html = renderNode(node);
-      expect(html).toContain('rgb(255,0,0)');
+      expect(html).toContain('rgb(255, 0, 0)');
     });
 
     it('renders color swatch for named color DeepSkyBlue', () => {
       const node = makeNode('DeepSkyBlue');
       const html = renderNode(node);
-      expect(html).toContain('rgb(0,135,255)');
+      expect(html).toContain('rgb(0, 192, 255)');
     });
 
     it('does not render swatch for non-color nodes', () => {

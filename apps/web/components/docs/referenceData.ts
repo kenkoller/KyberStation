@@ -2,14 +2,13 @@
 // packages it reads its lists from never reach the browser.
 
 import {
-  CUSTOM_CURVE, EFFECT_LOOKS, IGNITION_STEPS, LOOK_EFFECTS, MAX_LAYERS, MAX_PHASES, MAX_REACTIONS, MAX_STEPS, PACES,
+  BUILT, CUSTOM_CURVE, EFFECT_LOOKS, IGNITION_STEPS, LOOK_EFFECTS, MAX_LAYERS, MAX_PHASES, MAX_REACTIONS, MAX_STEPS, PACES,
   PHASE_TRIGGERS, PLAIN_LOOKS, REACTION_ACTIONS, REACTION_TRIGGERS, SHORTEST_SOUND_MS, takesPace, type LookEffect, type StepKind,
 } from '@kyberstation/codegen';
 import { BLADE_LENGTH_PRESETS } from '@kyberstation/engine';
-import { ALL_PRESETS } from '@kyberstation/presets';
 import { BLADE_STYLES, INTERACTIVE_STYLES } from '@/components/editor/blade-style/styleCatalog';
 import { COMBAT_EFFECTS } from '@/components/editor/combat-effects/effectCatalog';
-import { FLASH_GUIDE_URL, ISSUES_URL } from '@/components/guides/guides';
+import { FLASH_GUIDE_URL, ISSUES_URL, guideHref } from '@/components/guides/guides';
 import { CANVAS_THEMES } from '@/lib/canvasThemes';
 import { ALL_EXTENDED_THEMES } from '@/lib/extendedThemes';
 import { BLADE_CONTROL_SHORTCUTS, EDITOR_SHORTCUTS, EFFECT_SHORTCUTS } from '@/lib/keyboardShortcuts';
@@ -75,6 +74,19 @@ const IGNITION_TEXT: Record<string, string> = {
   slingshot: 'A bright bead is pulled from the tip down to the hilt, then let go.',
   'light-printer': 'Three passes from hilt to tip, each one brighter.',
   zipper: 'Every other piece lights on the way up, and the gaps close on the way back.',
+  'sparks-first': 'Three sparks race to the tip and wait there. The blade comes after them.',
+  seeds: 'Five points light up, one here, one there, and grow until they meet.',
+  'spin-up': 'A streak runs off the tip, comes back in at the hilt, and gets longer until it fills the blade.',
+  blinds: 'Eight pieces open at the same moment, like window blinds.',
+  'stack-up': 'Blocks of light fly up from the hilt and pile up from the tip down.',
+  'ping-pong': 'A spark bounces from end to end, faster each time, until the whole blade flashes on.',
+  'stone-drop': 'Three rings spread from the middle, as if a stone fell into water. Then the blade itself.',
+  'neon-tube': 'Both ends glow orange, the blade blinks twice, and then it stays on.',
+  thunderclap: 'Two flashes of lightning in the dark. Then a white bang, and the blade rolls in.',
+  'red-hot': 'Heats up like steel, from dark red to orange to white, and then takes your color.',
+  'tune-in': 'Static, with a torn picture coming through twice. Then it holds.',
+  'first-beats': 'A soft double beat in the middle of the blade, a pause, and a strong beat that lights all of it.',
+  loading: 'Fills like a loading bar, stops twice, and waits a little too long just before the end.',
   built: 'Your own steps on a timeline. See below.',
 };
 
@@ -88,6 +100,19 @@ const RETRACTION_TEXT: Record<string, string> = {
   unzip: 'Every other piece goes out on the way down, the rest on the way back.',
   'flick-off': 'Swing as you turn it off and the light flies off the tip. Held still, it sinks into the hilt.',
   sever: 'Cut in two where your twist puts it, with burning edges.',
+  'last-embers': 'Dies down to six embers, which go out one by one.',
+  'blown-out': 'Flickers like a candle and goes out. A red wick and some smoke stay for a moment.',
+  'signal-lost': 'The picture tears twice, turns to static, and fades.',
+  afterglow: 'Goes off at once, except for a dim glow that takes its time.',
+  unstack: 'The blade comes apart in blocks that drop into the hilt, one after the other.',
+  'spin-down': 'A dark gap runs around the blade, grows, and slows down until nothing is left.',
+  'lights-out': 'Eight parts of the blade are switched off, one here, one there.',
+  flatline: 'Two beats, the second one weaker. Then a bright dot runs out along the dark blade.',
+  slosh: 'What is left of the light runs to the hilt, to the tip and back, and gets shorter all the way.',
+  'burn-down': 'A flame eats the blade from the tip and leaves it glowing red for a moment.',
+  dust: 'Falls apart light by light, all over the blade, until none is left.',
+  supernova: 'Flares up white and is gone. What is left flies out from the middle in two rings.',
+  squeeze: 'Gets shorter and whiter until only a white stub is left at the hilt. Then that pops off the tip.',
   built: 'Your own steps on a timeline. See below.',
 };
 
@@ -127,9 +152,14 @@ const paceable = [
 ].filter((s) => !s.ownCode && s.id !== CUSTOM_CURVE);
 const ownPace = paceable.filter((s) => !s.any).map((s) => s.label);
 const cantBounce = paceable.filter((s) => s.any && !s.bounce).map((s) => s.label);
+/** "Gravity to Zipper": the ones that exist only as code and take a pace, or don't. */
+const inCode = (list: readonly TransitionStyle[], kind: 'ignition' | 'retraction', paced: boolean) => {
+  const names = list.filter((s) => s.ownCode && s.id !== BUILT && takesPace(s.id, kind).any === paced).map((s) => s.label);
+  return `${names[0]} to ${names.at(-1)}`;
+};
 
-/** Quick Controls, group by group, with the texts behind their "?". */
-const sliderParts = [{ label: 'Always there', description: undefined, params: QUICK_ACCESS }, ...PARAM_GROUPS].map((group) => ({
+/** The sliders, group by group, with the texts behind their "?". */
+const sliderParts = [{ label: 'The ones you reach first', description: undefined, params: QUICK_ACCESS }, ...PARAM_GROUPS].map((group) => ({
   title: group.label,
   text: group.description ? [group.description] : undefined,
   items: group.params.map((p) => ({ name: p.label, text: SLIDER_HELP[p.key] })),
@@ -209,7 +239,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         id: 'workbench-layout',
         title: 'Advanced',
         text: [
-          'On a computer, Quick Controls are to the left of the blade and the numbers to the right of it. The list below opens every other part. On a tablet or phone, the button at the top left opens that list.',
+          'On a computer, the list on the left opens every part. The row under the blade says what your blade is made of now, and each part of it opens to change it. Right of the blade are its states and graphs. On a tablet or phone, the button at the top left opens the list.',
         ],
         items: [
           { name: 'Design', text: 'Style, color, ignition, effects, layers, phases, and Live code to write a blade yourself.' },
@@ -280,7 +310,8 @@ export const REFERENCE: readonly ReferenceSection[] = [
         title: 'Pace',
         text: [
           'How an ignition or retraction gets going. The time stays the one you set. At any pace but Even, the preview runs the code your saber gets.',
-          `Some have a pace of their own, and the page says so: ${ownPace.join(', ')}, and the newer ones from Gravity and Last Gasp on. ${cantBounce.join(', ')} can’t bounce.`,
+          `Some have a pace of their own, and the page says so: ${ownPace.join(', ')}, the ignitions from ${inCode(IGNITION_STYLES, 'ignition', false)} and the retractions from ${inCode(RETRACTION_STYLES, 'retraction', false)}.`,
+          `${cantBounce.join(', ')} can’t bounce. Neither can the ignitions from ${inCode(IGNITION_STYLES, 'ignition', true)} and the retractions from ${inCode(RETRACTION_STYLES, 'retraction', true)}.`,
           'Custom Curve is a wipe whose pace you draw, with two handles. Your saber follows the line within a few percent.',
         ],
         items: PACES.map(({ id, label }) => ({ name: label, text: PACE_TEXT[id] })),
@@ -342,9 +373,9 @@ export const REFERENCE: readonly ReferenceSection[] = [
   },
   {
     id: 'parameters',
-    title: 'Sliders in Quick Controls',
+    title: 'Fine tuning',
     parts: [
-      { text: ['They are in Advanced, next to the blade. On a phone, open Quick. More sliders shows them all. They work with every style, in the preview and on the saber, unless it says otherwise. SD card presets leave them out, because they need new software on the saber. Most have not been tried on a real one yet.', 'A slider with a gray name changes nothing right now. The ? next to it says what it needs. The fx button lets your saber move the slider with a formula.'] },
+      { text: ['They are in Advanced, on the Fine tuning page. The six you reach first are also in the row under the blade, and on a phone under Quick. They work with every style, in the preview and on the saber, unless it says otherwise. SD card presets leave them out, because they need new software on the saber. Most have not been tried on a real one yet.', 'A slider with a gray name changes nothing right now. The ? next to it says what it needs. The fx button lets your saber move the slider with a formula.'] },
       ...sliderParts,
       {
         title: 'A style’s own sliders',
@@ -383,6 +414,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         items: [
           { keys: '⌘Z', name: 'Undo', text: 'Takes back the last change.' },
           { keys: '⌘⇧Z', name: 'Redo', text: 'Brings it back. ⌘Y does the same.' },
+          { keys: 'H', name: 'Help', text: 'Shows what everything is for: point at it, or press it once. Press it twice to use it. Escape leaves Help.' },
         ],
       },
       {
@@ -390,7 +422,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         items: [
           ...EDITOR_SHORTCUTS.filter((s) => /^⌘[1-4]$/.test(s.key)).map((s) => ({ keys: s.key, name: s.label, text: 'Opens this part.' })),
           { keys: '⌘5', name: 'All States', text: 'Shows the blade in all its states at once: off, turning on, a clash and so on.' },
-          { keys: '⌘K', name: 'Command palette', text: 'Finds any command by name.' },
+          { keys: '⌘K', name: 'Find anything', text: 'Finds any page, effect or theme by name.' },
           { keys: '?', name: 'Shortcut list', text: 'F1 opens it too.' },
           { keys: 'O', name: 'Turn the blade', text: 'Upright or flat, in fullscreen.' },
           { keys: 'Esc', name: 'Close', text: 'Leaves fullscreen or closes a window.' },
@@ -403,23 +435,41 @@ export const REFERENCE: readonly ReferenceSection[] = [
     title: 'The preview',
     parts: [
       {
-        title: 'As on saber',
+        title: 'What you see is what you export',
         text: [
-          'The preview runs the same ProffieOS code you export and shows the LEDs it would light. This is on by default. You can turn it off with As on saber, above the blade in Advanced. Then you see KyberStation’s own drawing, which is less exact.',
+          'The preview runs the same ProffieOS code you export and shows the LEDs it would light. You can turn this off in Settings, under Behavior. Then you see KyberStation’s own, simpler drawing, which leaves out some of the flicker and can differ from the saber.',
           'It also runs the newer ignitions and retractions and the ones you build. The older ones are our own drawing, and some look richer here than on the saber. The Ignition & Retraction page says which.',
         ],
       },
       {
-        title: 'To the eye, On camera',
-        text: ['Changes how the light glows on your screen: as you see it in a room, or as a camera sees it. The design stays the same.'],
+        title: 'On camera, To the eye',
+        text: ['Changes how the light glows on your screen: with the white core of photos and films, or with the richer color you see in a room. The design stays the same. In Advanced it is under View, above the blade.'],
+      },
+      {
+        title: 'The empty tube',
+        text: ['Shows the plastic tube while the blade is off. Tick Plastic tube when the blade is off, under View in both editors. Which tube you have, clear or milky, is on the Hardware page. It changes how far the light of one LED spreads on your screen, never your files.'],
+      },
+      {
+        title: 'Colors',
+        text: ['An LED gives light by number, and a screen doesn’t: half the number is half the light on a blade, but looks much brighter than half. The preview converts, so mixed colors are paler on screen than their numbers suggest, as they are on the saber. A color you pick on screen is turned into the numbers that give it.'],
       },
       {
         id: 'global-pause',
         title: 'Pause and speed',
         text: [
-          'Pause stops everything that moves. Press it again to go on. Hold Shift when you press it to stop everything except the blade.',
+          'Pause holds the blade still, sound included. It is next to the Ignite button in both editors. You can go on changing the blade meanwhile. Press it again to go on; Ignite and the effects do that too. In Advanced, hold Shift when you press it to stop everything except the blade.',
           'The speed button next to it slows the blade down, which helps to study an effect.',
         ],
+      },
+      {
+        title: 'Play all',
+        text: [
+          'Plays everything your design does, one after another: it comes on, swings, tilts and turns, takes every hit and lockup it reacts to, and goes out. The words over the blade say what you are seeing. What the design doesn’t react to is left out.',
+        ],
+      },
+      {
+        title: 'Swing it by hand',
+        text: ['Drag the blade to swing it. The faster you drag, the harder the swing. In 3D the saber turns in your hand: drag the saber to swing it, drag beside it to look around, click the blade to hit it there, and hold it for a lockup.'],
       },
       {
         id: 'fullscreen-preview',
@@ -459,7 +509,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       {
         title: 'Gallery',
         text: [
-          `The gallery has ${ALL_PRESETS.length} ready-made blades. It opens on shelves, with your own saved blades and favorites first. See all shows everything, with search and filters.`,
+          'Ready-made blades to open and change. Your own saved blades and favorites come first, then a few featured ones, and below them the whole library. Search and filters are at the top. Click a blade to try its effects before you open it. List shows many at once, with the details of one beside them.',
         ],
       },
       {
@@ -468,17 +518,31 @@ export const REFERENCE: readonly ReferenceSection[] = [
       },
       {
         title: 'Share',
-        text: ['Share copies a link. The whole design is in the link, so nothing is uploaded and no account is needed.'],
+        text: [
+          'Share gives you a link, a QR code or a file. Each holds the whole design, so nothing is uploaded and no account is needed. A blade someone sends you takes your saber\'s number of LEDs and buttons, and Undo brings back the one you had open.',
+          'Picture or GIF makes something to post: your saber with the blade’s name and settings, wide, square or tall. A phone that scans the code on a picture opens the blade. A GIF is too small for a code, and a design with very much in it has too long a link for one, so send the link along with those.',
+        ],
       },
       {
         id: 'undo-redo',
         title: 'Undo',
-        text: ['Undo goes back up to 50 steps. The list is empty again after you reload the page.'],
+        text: [
+          'Undo goes back up to 100 steps. History, next to it, lists them by name: click one to go straight there, back or forward.',
+          'Reset, at the end of that list, goes back to how you opened the blade, or starts again from a plain one. Undo brings your changes back. The list is empty again after you reload the page.',
+        ],
+      },
+      {
+        title: 'Surprise Me',
+        text: ['Makes a blade by chance: style, colors, ignition, retraction and effects. It is in both editors and in the gallery. In Advanced, the arrow beside it lets you pick a theme, keep the parts you like, or see six at once. It leaves out what a saber would draw in a simpler way.'],
+      },
+      {
+        title: 'The list for your saber',
+        text: ['The blades that go on your saber, in the order you switch through them. It is the same list everywhere: Saber list at the bottom of Advanced and in the gallery, My saber in Simple, and Saber Profiles. The + on a blade adds it, and pressing the tick takes it off. In the list, drag a blade or use its arrows to move it, and × removes it. Undo brings back what you took off.'],
       },
       {
         title: 'Files',
         items: [
-          { name: '.kyberstation.json', text: 'One design. Save as file and Open a file, under Export, config.h.' },
+          { name: '.kyberstation.json', text: 'One design. Share, then Save as file or Open a file.' },
           { name: '.kyberstation-card.json', text: 'The list of presets for one SD card. Save list and Load list, in Saber Profiles.' },
           { name: 'config.h', text: 'Files made by KyberStation carry the design in a comment. Paste one back with Paste code, under Export, config.h, to go on with it.' },
         ],
@@ -489,18 +553,24 @@ export const REFERENCE: readonly ReferenceSection[] = [
     id: 'hardware',
     title: 'Your saber’s hardware',
     parts: [
-      { text: ['In Advanced, under Your saber, Hardware. Set this to match your saber.'] },
+      { text: ['In Advanced, under Your saber, Hardware. Set this to match your saber. Your blade, its shape, the crystal chamber and the battery are kept in the saved saber. At the top of the page you read whether the open design fits it, and if not, why.'] },
       {
         items: [
           { name: 'Board', text: 'The board in your hilt. It decides what the preview shows and which files you can export.' },
-          { name: 'Shape', text: 'For the preview only. Staff, Crossguard, Triple and Inquisitor are a beta. The blades in config.h come from the saber you picked.' },
-          { name: 'Length', text: `Sets the number of LEDs. ${lengths}.` },
+          { name: 'Shape', text: 'One blade, a staff, a crossguard, or a flat blade with one strip up one edge and down the other. Each extra blade gets its own part in config.h and its own style in every preset. Set which data wire and power pads it is on, or ask the maker of your saber. We have compiled the code for all of these, but not tried any of them on a saber.' },
+          { name: 'The other blades', text: 'The second blade or the side blades follow the main blade. Each can also have a look of its own: style, colors, ignition, retraction and effects. The bar on top of the design pages picks the blade you edit. A blade can light up later, or after the main blade. Blades on one data wire show the same, and phases belong to the main blade. SD card presets and Xenopixel files describe one blade, so only code for our software carries this.' },
+          { name: 'Which blade', text: 'Pick the blade you bought. The length, LEDs, width and tip follow. If the shop doesn’t say how many LEDs it has, you type the number.' },
+          { name: 'Flat blades', text: 'Pick the outline of the blade and the cover on its sides: over the middle, with a wide edge, with lightning, over the back, with cut-outs, or near the hilt. It comes in four colors. Light shows only where the blade is open. It is a picture, saved with your saber. The LEDs and your files stay the same.' },
+          { name: 'Length', text: `Sets the number of LEDs. For a blade that is not in the list we start from ${lengths}.` },
           { name: 'LED count', text: 'Type the real number if yours is different. If it is wrong, the tip stays dark or the colors stretch past the end. It is saved with your saber and goes into config.h.' },
           { name: 'Strips', text: 'How many LED strips are in the blade, from 1 to 5. For the preview and the power estimate.' },
+          { name: 'How much of the blade lights up', text: 'A shorter blade in a full-length tube. The whole design is squeezed into the part you pick, ignition and effects too, and the rest stays dark. It is part of the design and works in code for our software.' },
+          { name: 'Crystal chamber', text: 'For a crystal that lights up. It can copy the blade or have its own look: steady, slow breathing, heartbeat or flicker. It can also stay lit while the blade is off, which uses the battery. It goes dark after 10 minutes, and comes back when you turn the blade on.' },
+          { name: 'Battery', text: 'Pick yours or type its capacity and the most amps it gives without a break. Every estimate in the app uses it.' },
           { name: 'Brightness', text: 'For the preview and the power estimate. Your saber runs at full brightness.' },
-          { name: 'Battery', text: 'For the running time and the warning about power.' },
         ],
       },
+      { id: 'hilts', title: 'Hilt', text: ['In Advanced, under Your saber, Hilt. Pick a hilt for the preview or build your own: swap its parts, which are sorted by what they look like, add rings and a crystal chamber, and choose the metal, the colors and the size. Press 3D to turn it and see it from every side. Your own hilts are saved in this browser. A saber keeps the hilt you gave it, also when you save the saber as a file.', 'The hilt is only a picture, so it isn’t in config.h or on the SD card.'] },
       { id: 'saber-profiles', title: 'Saber Profiles', text: ['A profile holds one saber: its board, its sound font and its list of presets. Make one per saber with New Saber. Add the open design puts what you see on the blade in the list, and Add a ready-made set adds several blades at once. Add to saber, at the bottom of the editor, does the same as Add the open design. Change the order by dragging, or with Alt and the arrow keys.', 'config.h, the ZIP and the SD card are made from this list.'] },
       { title: 'What we have tested', text: ['Firmware made here works on the 89sabers V3.9 and V3.9-BT, one of each. A plain Proffieboard has not been tried yet. The code for it does compile.'], links: [{ label: 'Tested sabers', href: HARDWARE_URL }] },
     ],
@@ -514,8 +584,8 @@ export const REFERENCE: readonly ReferenceSection[] = [
           { name: 'One LED', text: 'Up to 20 mA for each of red, green and blue, so 60 mA for full white.' },
           { name: 'A whole blade', text: '144 LEDs at full white ask for about 8.6 A. One pure color asks for a third of that.' },
           { name: 'The board', text: 'The app warns you above 5 A. That is our own careful limit: the maker of the Proffieboard doesn’t name one.' },
-          { name: 'The battery', text: 'Each battery also has its own limit. A basic 18650 gives about 10 A, a good one 15 A or more.' },
-          { name: 'In the editor', text: 'Hardware shows the estimate for your blade. The bar at the bottom warns you when it is too much.' },
+          { name: 'The battery', text: 'Each battery also has its own limit: the amps it gives without a break. Set yours under Hardware. Until then we count on an 18650 with 3000 mAh and 15 A.' },
+          { name: 'In the editor', text: 'Hardware shows the estimate for your saber, with every strip, every blade and the crystal. The bar at the bottom warns you when it is too much.' },
           { name: 'Battery time', text: 'Export, What it costs, plays a typical minute on your blade and works out the hours from it. It lists what it assumes.' },
           { name: 'maxLedsPerStrip', text: 'This line in config.h reserves memory. It doesn’t limit the power.' },
         ],
@@ -527,7 +597,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
     id: 'sounds',
     title: 'Sounds',
     parts: [
-      { text: ['In Advanced, under Your saber, Audio. KyberStation never changes your sound files. Only the Swing and hum tab reaches your saber: settings that ProffieOS reads from the font’s folder. The tabs with (preview) in their name are to listen here.'] },
+      { text: ['In Advanced, under Your saber, Audio. Two things here can go to your saber, through its SD card: a sound you picked for an effect, and the settings under Swing and hum. The tabs with (preview) in their name are to listen here. The font on your computer stays as it is.'] },
       {
         id: 'font-library',
         title: 'Sound fonts',
@@ -535,6 +605,19 @@ export const REFERENCE: readonly ReferenceSection[] = [
           { name: 'One font', text: 'Drop its folder on the Sounds tab, or click there to choose it. This works in every browser on a computer.' },
           { name: 'Your whole collection', text: 'Press Choose my font folder on the Sounds tab. You then see every font, and which sounds are missing. This needs Chrome or Edge. In Brave, first turn on brave://flags/#file-system-access-api.' },
           { name: 'Privacy', text: 'The sounds stay on your computer.' },
+        ],
+      },
+      {
+        id: 'own-sounds',
+        title: 'Another sound for an effect',
+        text: [
+          'On the Sounds tab, press Use another sound under an effect. Pick a sound of the same font, or a file on your computer. You hear it at once, and so does the preview.',
+          'ProffieOS goes by file names. Write to Card therefore puts your sound over every file the font has for that effect, and keeps a copy of those files on the card first. A font that has none gets a new file. The font’s folder must already be on the card. No flashing is needed.',
+          'To go back, press Use the font’s own, and copy the old files on the card out of the kyberstation_backup folder.',
+        ],
+        items: [
+          { name: 'Which files', text: 'Anything your browser can play. A file your board can’t play as it is, such as an MP3, is turned into one it can.' },
+          { name: 'Smooth swings', text: 'They come in pairs that belong together, so you can’t replace them here.' },
         ],
       },
       {
@@ -577,7 +660,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
           { name: 'A shop’s own config.h', text: 'Paste the file that came with your saber. KyberStation changes the presets and keeps the rest.' },
           { name: 'Xenopixel', text: 'Files for the SD card with the closest looks it has. Not tried on a real one yet.' },
           { name: 'CFX, Golden Harvest and others', text: 'Notes with your colors and timing. You enter them yourself.' },
-          { name: 'Color Boost', text: 'Makes colors stronger on the saber, because real LEDs look paler than a screen. Off, Vivid or Max, on the SD card page.' },
+          { name: 'Color Boost', text: 'Makes colors deeper on the saber than in the preview. Off, Vivid or Max, on the SD card page.' },
           { name: 'Tap sensitivity', text: 'How hard a tap must be before the saber counts it as a clash.' },
           { name: 'Volume', text: 'How loud the whole saber is. It is saved with your saber and goes into config.h.' },
           { name: 'Small screen', text: 'For a hilt with a small screen of 128 by 32 dots: draw or load the pictures ProffieOS shows when the saber starts, lights up or hits something. Not tried on a real screen yet.' },
@@ -597,9 +680,13 @@ export const REFERENCE: readonly ReferenceSection[] = [
         text: [
           'Read your current firmware from the board and keep the file before you flash. It is your way back.',
           'Flash the file that ends in .dfu. The .iap file next to it doesn’t start the saber.',
-          'Install from the browser is an experiment. Nobody has confirmed it on a real saber, so use the steps in the Flash Guide.',
+          'The board takes in new firmware in update mode (DFU mode). Arduino switches a working saber by itself. For a saber that doesn’t start, press the two small buttons on the board.',
+          'Install from the browser worked on one of our sabers in April 2026. The improved version hasn’t been tried on a saber yet. The commands in the Flash Guide have worked on both of ours.',
         ],
-        links: [{ label: 'Flash Guide', href: FLASH_GUIDE_URL }],
+        links: [
+          { label: 'Update mode (DFU), step by step', href: guideHref('update-mode') },
+          { label: 'Flash Guide', href: FLASH_GUIDE_URL },
+        ],
       },
     ],
   },
@@ -655,7 +742,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       {
         title: 'Behavior',
         items: [
-          { name: 'Mouse swing', text: 'Move the mouse over the blade to swing it.' },
+          { name: 'Preview', text: 'On: the blade runs the code your saber gets. Off: a simpler drawing of our own, for a slow computer.' },
           { name: 'Effect auto-release', text: 'Stops a lockup or drag by itself after a time you set. Normally off.' },
         ],
       },
@@ -671,7 +758,12 @@ export const REFERENCE: readonly ReferenceSection[] = [
       },
       {
         title: 'Graphics',
-        text: ['High, medium or low, in the bar at the bottom of Advanced. Lower is faster on an old computer. Your design stays the same.'],
+        text: ['Under View, above the blade in Advanced. Your design stays the same.'],
+        items: [
+          { name: 'High', text: 'As sharp as your screen, with the full glow, 60 pictures a second.' },
+          { name: 'Medium', text: 'A little less sharp, with a coarser glow, 30 pictures a second.' },
+          { name: 'Low', text: 'Fewer dots, the simplest glow (none in 3D), 20 pictures a second. For an old computer or a low battery.' },
+        ],
       },
     ],
   },
@@ -679,19 +771,19 @@ export const REFERENCE: readonly ReferenceSection[] = [
     id: 'troubleshooting',
     title: 'Troubleshooting',
     parts: [
-      { title: 'I hear nothing', text: ['Turn the sound on with the button at the top or next to the blade. Browsers also wait for your first click before they play sound.'] },
+      { title: 'I hear nothing', text: ['KyberStation comes without sounds. Press Sound off at the top or next to the blade, and choose the folder of a sound font from your computer. Browsers also wait for your first click before they play sound.', 'If only one effect is silent, the font has no file for it. Audio shows every sound of the font and what plays it.'] },
       { title: 'The blade doesn’t move', text: ['Check that Pause is off and that the blade is on. If it still stands still, reload the page.'] },
       { title: 'An effect key does nothing', text: ['The blade must be on, and Pause off. Keys also do nothing while you type in a text field.'], links: [{ label: 'All keys', href: '#shortcuts' }] },
-      { title: 'A slider does nothing', text: ['Look at its name. If it is gray, the slider needs something else first, and the ? next to it says what. If your own code drives the blade, press Use the controls in the bar at the top of the page.'], links: [{ label: 'What each slider does', href: '#parameters' }] },
+      { title: 'A slider does nothing', text: ['Look at its name. If it is gray, the slider needs something else first, and the ? next to it says what. If your own code drives the blade, press Use the controls, under the blade.'], links: [{ label: 'What each slider does', href: '#parameters' }] },
       { title: 'The ignition looks simpler on my saber', text: ['ProffieOS can’t draw all of the older ones. Pick one of the newer ones, or build your own.'], links: [{ label: 'Which ones are simpler', href: '#ignition' }] },
-      { title: 'The colors look different on my saber', text: ['A screen and a blade never match exactly. The tube, the LEDs and the light in the room all change the color. If the colors look pale, try Color Boost on the SD card page.'] },
+      { title: 'The colors look different on my saber', text: ['The preview shows LED numbers as an LED gives them, so a blade should come close. The tube, the LEDs and the light in the room still change the color. For deeper colors, pick a deeper one, or try Color Boost on the SD card page.'] },
       { title: 'The blade is too short, or the tip is dark', text: ['The number of LEDs is not the same as in your blade. Change it under Your saber, Hardware.'] },
       { title: 'My blades are gone', text: ['They are kept in one browser on one device. A private window, another browser or cleared site data starts empty. If you made a backup, bring it back with Import in the gallery.'] },
       { title: 'I can’t open my SD card', text: ['Only Chrome and Edge on a computer can write to a card. In Brave, first turn on brave://flags/#file-system-access-api. Choose the card itself, not a folder on it.'] },
       { title: 'The firmware doesn’t compile', text: ['Use the whole config.h, and ProffieOS 7.x. If you copied one style into your own file, check that the commas around it are right. If a file straight from KyberStation fails, please report it with the error.'] },
-      { title: 'The saber doesn’t start after flashing', text: ['Check that you flashed the .dfu file, not the .iap. If you did, put your backup back. The Flash Guide shows how.'], links: [{ label: 'Flash Guide', href: FLASH_GUIDE_URL }] },
+      { title: 'The saber doesn’t start after flashing', text: ['Check that you flashed the .dfu file, not the .iap. If you did, put your backup back. The Flash Guide shows how.'], links: [{ label: 'Update mode (DFU), step by step', href: guideHref('update-mode') }, { label: 'Flash Guide', href: FLASH_GUIDE_URL }] },
       { title: 'The sound stutters on my saber', text: ['Try another SD card first. A slow card was the cause on one of our test sabers.'] },
-      { title: 'The editor is slow', text: ['In Advanced, set the graphics to low in the bar at the bottom. The Simple editor also draws less.'] },
+      { title: 'The editor is slow', text: ['In Advanced, open View above the blade and set the graphics to low. The Simple editor also draws less.'] },
     ],
   },
   {

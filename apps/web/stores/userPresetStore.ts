@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { wholeDesign } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import type { UserPreset } from '@/lib/fontDB';
 import {
@@ -67,7 +68,7 @@ function persist(write: () => Promise<void>, onSaved?: () => void): void {
     try {
       await write();
     } catch {
-      reportSaveFailure('your presets');
+      reportSaveFailure('your blades');
       return;
     }
     onSaved?.();
@@ -92,7 +93,7 @@ export const useUserPresetStore = create<UserPresetStore>((set, get) => ({
     try {
       presets = await getAllUserPresets();
     } catch {
-      toast.error("Couldn't load your saved presets. Browser storage is blocked or unavailable.");
+      toast.error("Couldn't load My blades. Browser storage is blocked or unavailable.");
       set({ isLoading: false });
       return;
     }
@@ -109,7 +110,7 @@ export const useUserPresetStore = create<UserPresetStore>((set, get) => ({
       name,
       description: options?.description,
       tags: options?.tags ?? [],
-      config: { ...config },
+      config: { ...wholeDesign(config) },
       fontAssociation: options?.fontAssociation,
       sourcePresetId: options?.sourcePresetId,
       createdAt: now,
@@ -123,9 +124,11 @@ export const useUserPresetStore = create<UserPresetStore>((set, get) => ({
 
   updatePreset: (id, updates, options) => {
     const now = Date.now();
+    const { config } = updates;
+    const changes = config ? { ...updates, config: wholeDesign(config) } : updates;
     set((state) => ({
       presets: state.presets.map((p) =>
-        p.id === id ? { ...p, ...updates, updatedAt: now } : p,
+        p.id === id ? { ...p, ...changes, updatedAt: now } : p,
       ),
     }));
     const updated = get().presets.find((p) => p.id === id);

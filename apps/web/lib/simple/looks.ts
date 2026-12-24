@@ -3,6 +3,7 @@
 
 import type { BladeConfig, RGB } from '@kyberstation/engine';
 import { ALL_PRESETS } from '@kyberstation/presets';
+import { forLeds } from '@/lib/ledColor';
 import { DEFAULT_CONFIG } from '@/stores/bladeStore';
 
 const rgb = (r: number, g: number, b: number): RGB => ({ r, g, b });
@@ -83,7 +84,8 @@ export const SHELVES: ReadonlyArray<{ title: string; looks: readonly Look[] }> =
   },
 ];
 
-export const COLORS: ReadonlyArray<{ name: string; color: RGB }> = [
+/** As they look on a screen. */
+const AS_SEEN: ReadonlyArray<{ name: string; color: RGB }> = [
   { name: 'Blue', color: rgb(0, 110, 255) },
   { name: 'Sky', color: rgb(0, 190, 255) },
   { name: 'Teal', color: rgb(0, 230, 170) },
@@ -96,6 +98,8 @@ export const COLORS: ReadonlyArray<{ name: string; color: RGB }> = [
   { name: 'White', color: rgb(255, 255, 255) },
 ];
 
+export const COLORS: ReadonlyArray<{ name: string; color: RGB }> = AS_SEEN.map(({ name, color }) => ({ name, color: forLeds(color) }));
+
 /** Only ignitions with their own exported code; others become a plain wipe or fade. */
 export const IGNITIONS: ReadonlyArray<{ id: string; name: string; about: string }> = [
   { id: 'standard', name: 'Classic', about: 'Rises from the hilt' },
@@ -106,6 +110,26 @@ export const IGNITIONS: ReadonlyArray<{ id: string; name: string; about: string 
   { id: 'crackle', name: 'Crackle', about: 'Sputters, then holds' },
   { id: 'pulse-wave', name: 'Waves', about: 'Climbs in four pushes' },
   { id: 'hyperspace', name: 'Hyperspace', about: 'Streaks, then full' },
+  { id: 'sparks-first', name: 'Sparks first', about: 'Three sparks race ahead' },
+  { id: 'stone-drop', name: 'Ripples', about: 'Three rings, then the blade' },
+  { id: 'red-hot', name: 'Red hot', about: 'Heats up like metal' },
+  { id: 'first-beats', name: 'Heartbeat', about: 'Beats twice, then it is on' },
+];
+
+/** The retractions that show what they do in the exported code. Ones that need a swing or a twist are in Advanced. */
+export const RETRACTIONS: ReadonlyArray<{ id: string; name: string; about: string }> = [
+  { id: 'standard', name: 'Classic', about: 'Sinks into the hilt' },
+  { id: 'fadeout', name: 'Fade', about: 'The whole blade dims' },
+  { id: 'center', name: 'To the middle', about: 'Shrinks from both ends' },
+  { id: 'flickerOut', name: 'Flicker', about: 'Like an old lamp' },
+  { id: 'last-gasp', name: 'Last gasp', about: 'Sinks, fights back, goes' },
+  { id: 'smoulder', name: 'Embers', about: 'Burns down to coals' },
+  { id: 'tape-measure', name: 'Snap', about: 'Creeps, then snaps shut' },
+  { id: 'tube-tv', name: 'Old TV', about: 'A flash, a line, a dot' },
+  { id: 'last-embers', name: 'Last embers', about: 'Six embers go out in turn' },
+  { id: 'dust', name: 'Dust', about: 'Falls apart light by light' },
+  { id: 'afterglow', name: 'Afterglow', about: 'Off, with a dim glow left' },
+  { id: 'burn-down', name: 'Burn down', about: 'A flame eats it from the tip' },
 ];
 
 /** A few of the looks in packages/codegen/src/effectLooks.ts; Advanced has them all. null is the plain effect. */
@@ -129,6 +153,12 @@ export const SPEEDS: ReadonlyArray<{ name: string; ms: number }> = [
   { name: 'Slow', ms: 900 },
   { name: 'Normal', ms: 300 },
   { name: 'Fast', ms: 150 },
+];
+
+export const RETRACTION_SPEEDS: ReadonlyArray<{ name: string; ms: number }> = [
+  { name: 'Slow', ms: 1500 },
+  { name: 'Normal', ms: 800 },
+  { name: 'Fast', ms: 300 },
 ];
 
 export const SHIMMERS: ReadonlyArray<{ name: string; amount: number }> = [

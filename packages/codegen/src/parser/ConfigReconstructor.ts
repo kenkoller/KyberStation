@@ -4,6 +4,7 @@
 import { NAMED_COLORS } from '../namedColors.js';
 import type { CurvePoints, Easing } from '../pace.js';
 import type { StyleNode } from '../types.js';
+import { readShortened } from '../litPart.js';
 import { ignitionFromAST, retractionFromAST } from '../transitionMap.js';
 
 // Mirror of the engine's RGB shape. Structural-identity test lives in
@@ -72,6 +73,8 @@ export interface ReconstructedConfig {
   retraction?: string;
   ignitionMs?: number;
   retractionMs?: number;
+  /** How much of the blade the style uses, when it isn't all of it; see litPart.ts. */
+  litPart?: number;
   /** How they get going, when it isn't even; see pace.ts. */
   ignitionEasing?: Easing;
   retractionEasing?: Easing;
@@ -1212,6 +1215,9 @@ function detectEffectIds(ast: StyleNode): string[] {
  * Reconstruct a BladeConfig from a parsed AST.
  */
 export function reconstructConfig(ast: StyleNode): ReconstructedConfig {
+  const shortened = readShortened(ast);
+  if (shortened) return { ...reconstructConfig(shortened.style), litPart: shortened.part, rawAST: ast };
+
   const warnings: string[] = [];
   let confidence = 0;
 

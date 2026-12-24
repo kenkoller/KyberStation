@@ -3,9 +3,11 @@ import { MarketingHeader } from '@/components/marketing/MarketingHeader';
 import { MarketingFooter } from '@/components/marketing/MarketingFooter';
 import { ScrollReveal } from '@/components/marketing/ScrollReveal';
 import { InlineCodePeek } from '@/components/marketing/InlineCodePeek';
+import { FeatureIcon, type FeatureIconName } from '@/components/marketing/FeatureIcon';
 import { LiveBladePreview } from '@/components/marketing/LiveBladePreview';
 import { COUNTS } from '@/lib/marketing/counts';
 import { pageMetadata } from '@/lib/marketing/pageMetadata';
+import { forLeds } from '@/lib/ledColor';
 
 export const metadata = pageMetadata({
   title: 'Features',
@@ -16,7 +18,7 @@ export const metadata = pageMetadata({
 
 interface Pillar {
   anchor: string;
-  glyph: string;
+  icon: FeatureIconName;
   title: string;
   intro: string;
   bullets: string[];
@@ -31,11 +33,11 @@ interface DemoBlade {
 const baseDemoConfig = (overrides: Partial<BladeConfig>): BladeConfig =>
   ({
     name: 'demo',
-    baseColor: { r: 22, g: 114, b: 243 },
-    clashColor: { r: 255, g: 255, b: 255 },
-    lockupColor: { r: 255, g: 255, b: 255 },
-    blastColor: { r: 255, g: 255, b: 255 },
-    dragColor: { r: 255, g: 180, b: 0 },
+    baseColor: forLeds({ r: 22, g: 114, b: 243 }),
+    clashColor: forLeds({ r: 255, g: 255, b: 255 }),
+    lockupColor: forLeds({ r: 255, g: 255, b: 255 }),
+    blastColor: forLeds({ r: 255, g: 255, b: 255 }),
+    dragColor: forLeds({ r: 255, g: 180, b: 0 }),
     style: 'stable',
     ignition: 'standard',
     retraction: 'standard',
@@ -52,14 +54,14 @@ const DEMO_BLADES: DemoBlade[] = [
   {
     label: 'STABLE / AZURE',
     config: baseDemoConfig({
-      baseColor: { r: 22, g: 114, b: 243 },
+      baseColor: forLeds({ r: 22, g: 114, b: 243 }),
       style: 'stable',
     }),
   },
   {
     label: 'UNSTABLE / CRIMSON',
     config: baseDemoConfig({
-      baseColor: { r: 230, g: 30, b: 30 },
+      baseColor: forLeds({ r: 230, g: 30, b: 30 }),
       style: 'unstable',
       shimmer: 0.18,
     }),
@@ -67,7 +69,7 @@ const DEMO_BLADES: DemoBlade[] = [
   {
     label: 'PULSE / VIOLET',
     config: baseDemoConfig({
-      baseColor: { r: 170, g: 60, b: 240 },
+      baseColor: forLeds({ r: 170, g: 60, b: 240 }),
       style: 'pulse',
       shimmer: 0.12,
     }),
@@ -75,7 +77,7 @@ const DEMO_BLADES: DemoBlade[] = [
   {
     label: 'PHOTON / EMERALD',
     config: baseDemoConfig({
-      baseColor: { r: 30, g: 220, b: 110 },
+      baseColor: forLeds({ r: 30, g: 220, b: 110 }),
       style: 'photon',
     }),
   },
@@ -84,12 +86,12 @@ const DEMO_BLADES: DemoBlade[] = [
 const PILLARS: Pillar[] = [
   {
     anchor: 'blade-styles',
-    glyph: '◇',
+    icon: 'blade',
     title: `${COUNTS.styles} Blade Styles`,
     intro:
       'Every style exports as real ProffieOS code, a few as close matches. Put layers over it and effects on top.',
     bullets: [
-      'Stable, Unstable, Fire, Plasma, Photon, Pulse, Gradient, Rotoscope',
+      'Stable, Unstable, Fire, Plasma Storm, Photon Blade, Pulse, Gradient, Rotoscope',
       'Crystal Shatter, Aurora, Cinder, Prism, Gravity, Data Stream, Ember',
       'React to how you move: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat',
       'Also Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon\'s Breath, Ghost, Light Painter. We designed these on a real saber',
@@ -111,21 +113,22 @@ const PILLARS: Pillar[] = [
   },
   {
     anchor: 'presets',
-    glyph: '★',
-    title: `${COUNTS.presets} Presets`,
+    icon: 'presets',
+    title: 'Ready-made Blades',
     intro:
-      'Well-known Star Wars sabers, sabers from other worlds, and our own ideas. Click any card to open it in the editor and make it yours.',
+      'Well-known Star Wars sabers, sabers from other worlds, and our own ideas. Try one in the gallery, then open it in the editor and make it yours.',
     bullets: [
-      `${COUNTS.starWarsPresets} from Star Wars: the films, the series, and Legends`,
-      `${COUNTS.otherWorldPresets} from other worlds: LOTR, Marvel, DC, Zelda, Final Fantasy, Halo, Harry Potter, anime, myths`,
-      `${COUNTS.ownPresets} of our own. Most presets have only been seen on a screen`,
+      'From Star Wars: the films, the series, and Legends',
+      'From other worlds: LOTR, Marvel, DC, Zelda, Final Fantasy, Halo, Harry Potter, anime, myths',
+      'Our own ideas, many of them about how you move the saber',
+      'Most have only been seen on a screen so far',
       'Before you export, the editor tells you what your saber will get',
-      'Filter by era, faction, color family, or continuity',
+      'Search by name or character, or filter by era, side, color, style and source',
     ],
   },
   {
     anchor: 'combat-effects',
-    glyph: '⚡',
+    icon: 'effects',
     title: 'Combat Effects',
     intro:
       'Try every effect while the blade is lit, and choose where on the blade it lands.',
@@ -138,20 +141,20 @@ const PILLARS: Pillar[] = [
   },
   {
     anchor: 'transitions',
-    glyph: '↯',
+    icon: 'ignition',
     title: 'Ignitions and Retractions',
     intro:
       `${COUNTS.ignitions} ways to turn the blade on and ${COUNTS.retractions} to turn it off, freely mixed. See each one move before you pick it.`,
     bullets: [
-      'Ignitions: Standard, Scroll, Spark, Center, Wipe, Stutter, Glitch, Crackle, Fracture, Flash Fill, Pulse Wave, Drip Up, and more',
-      'Retractions: Dissolve, Flicker Out, Unravel, Drain, Implode, Fade, and more',
+      'Ignitions: Standard, Scroll, Spark, Center Out, Wipe, Stutter, Glitch, Crackle, Fracture, Flash Fill, Pulse Wave, Drip Up, and more',
+      'Retractions: Dissolve, Flicker Out, Unravel, Drain, Implode, Fade Out, and more',
       'Set how long each one takes, or build your own from steps',
       'The newer ones, and the ones you build, have not been tried on a saber yet',
     ],
   },
   {
     anchor: 'modulation',
-    glyph: '◈',
+    icon: 'routing',
     title: 'Routing',
     intro:
       'Let swing, sound, tilt, twist, battery, a clash or a blaster block move a slider while the blade is lit. The saber works it out itself. We build it with the real tools and compare it with ProffieOS on a computer, but have not tried it on a saber yet.',
@@ -178,7 +181,7 @@ AlphaL<
   },
   {
     anchor: 'codegen',
-    glyph: '∷',
+    icon: 'code',
     title: 'ProffieOS Code',
     intro:
       'A whole config.h for ProffieOS 7. We check our code by building it with ProffieOS 7.12 and the same tools you would use.',
@@ -192,7 +195,7 @@ AlphaL<
   },
   {
     anchor: 'sound',
-    glyph: '♪',
+    icon: 'sound',
     title: 'Sound Font Manager',
     intro:
       'Finds your Proffie and CFX sound fonts, plays them with the blade, and gives each preset its own.',
@@ -205,20 +208,20 @@ AlphaL<
   },
   {
     anchor: 'cards',
-    glyph: '◐',
+    icon: 'picture',
     title: 'Pictures to Share',
     intro:
-      'A card with your blade on it, or an animated GIF. This part is still rough and normally off: turn it on under Experimental in the settings of the Advanced editor.',
+      'Your saber with its name and settings, as a picture or a moving GIF. Press Share in the editor, then Picture or GIF.',
     bullets: [
-      'Themes: Deep Space, Imperial, Jedi, Light, Pure Black',
-      'Layouts: Default, OG (Twitter), Instagram square, Story portrait',
-      'GIFs of the blade at rest, turning on and off, or taking a hit',
-      'A QR code in the corner opens the design',
+      'Wide, square, or tall for stories',
+      'Five backgrounds, dark and light',
+      'GIFs of the blade lit, turning on and off, swinging, blocking a shot or stabbing',
+      'A QR code on the picture opens the design on a phone',
     ],
   },
   {
     anchor: 'kyber-code',
-    glyph: '✦',
+    icon: 'link',
     title: 'Kyber Code Sharing',
     intro:
       'A whole design in one link. Whoever opens it gets the same design.',
@@ -231,17 +234,19 @@ AlphaL<
   },
   {
     anchor: 'offline',
-    glyph: '◊',
+    icon: 'private',
     title: 'Private and Local',
     intro:
       'No login. No backend. No analytics. No telemetry. Every project stays in your browser unless you export it. Installable as an app from the browser menu; opening it needs a connection.',
     bullets: [
       'Presets, sabers and settings are kept by your browser',
       'If the connection drops, what is already open keeps working',
-      'Export anytime: ProffieOS code, config.h, share-card PNG, GIF, ZIP',
+      'Export anytime: ProffieOS code, config.h, pictures, GIFs, ZIP',
     ],
   },
 ];
+
+const DEMO_HILTS = ['graflex', 'ren-vent', 'mpp', 'negotiator'];
 
 export default function FeaturesPage() {
   return (
@@ -267,8 +272,7 @@ export default function FeaturesPage() {
               What KyberStation does
             </h1>
             <p className="font-sans text-[15px] md:text-base leading-relaxed text-text-secondary max-w-2xl mx-auto">
-              Ten things it does, with a bit of the ProffieOS code it
-              writes.
+              The main parts, with a bit of the ProffieOS code it writes.
             </p>
           </ScrollReveal>
         </div>
@@ -296,14 +300,14 @@ export default function FeaturesPage() {
                 </h2>
               </div>
             </div>
-            <div className="flex flex-wrap items-end justify-center md:justify-start gap-x-8 gap-y-6">
+            <div className="flex flex-wrap items-end justify-center md:justify-start gap-x-6 gap-y-10 pt-4">
               {DEMO_BLADES.map((blade, i) => (
                 <LiveBladePreview
                   key={blade.label}
                   config={blade.config}
                   label={blade.label}
-                  width={180}
-                  height={44}
+                  hiltId={DEMO_HILTS[i]}
+                  width={184}
                   cycleLitMs={2600 + i * 400}
                 />
               ))}
@@ -326,13 +330,7 @@ export default function FeaturesPage() {
               className="scroll-mt-24"
             >
               <header className="flex items-baseline gap-3 mb-4">
-                <span
-                  className="font-mono text-2xl md:text-3xl leading-none"
-                  style={{ color: 'rgb(var(--accent))' }}
-                  aria-hidden="true"
-                >
-                  {pillar.glyph}
-                </span>
+                <FeatureIcon name={pillar.icon} className="h-7 w-7 self-center text-accent md:h-8 md:w-8" />
                 <h2 className="font-sans text-xl md:text-2xl tracking-[0.08em] font-semibold uppercase text-text-primary">
                   {pillar.title}
                 </h2>

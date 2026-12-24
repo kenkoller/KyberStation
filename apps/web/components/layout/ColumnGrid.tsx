@@ -107,7 +107,7 @@ function ColumnDropZone({
             ? 'ring-1 ring-accent/40 bg-accent/5'
             : 'ring-1 ring-accent/20 bg-accent/[0.02]'
           : isEmpty
-          ? 'ring-1 ring-dashed ring-border-subtle/60'
+          ? 'ring-1 ring-dashed ring-border-subtle'
           : '',
       ].join(' ')}
     >
@@ -459,7 +459,7 @@ export function ColumnGrid({
         {/* Column label — only shown when count > 1 */}
         {count > 1 && (
           <div
-            className="text-ui-xs text-text-muted uppercase tracking-widest px-1 pb-1 select-none"
+            className="text-ui-xs text-text-muted px-1 pb-1 select-none"
             aria-hidden
           >
             {colLabels[colIdx] ?? `Col ${colIdx + 1}`}

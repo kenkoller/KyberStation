@@ -16,6 +16,7 @@ import { getDeliverability, customizedKnobs } from '@/lib/deliverability';
 import { filmStrip } from '@/lib/filmStrip';
 import { backwards, moved, newStep, startsAt, stepsOf, STEP_STARTERS, stepsFrom, takes } from '@/lib/ignitionSteps';
 import { decodeGlyphToConfig, encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
+import { soundFont } from './helpers/soundFont';
 import { soundLengths } from '@/lib/soundLengths';
 import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { useAudioFontStore } from '@/stores/audioFontStore';
@@ -29,7 +30,7 @@ const bars = () => within(screen.getByRole('list', { name: 'Steps' })).getAllByR
 beforeEach(() => {
   vi.useFakeTimers();
   useBladeStore.setState({ isOn: true, replay: null, config: { ...DEFAULT_CONFIG } });
-  useAudioFontStore.setState({ fontName: null, buffers: new Map() });
+  useAudioFontStore.setState({ fontName: null, sounds: [] });
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -86,7 +87,7 @@ describe('the ignition page', () => {
     expect(offered()).toEqual(PACES.map((p) => p.id));
     fireEvent.change(pace()!, { target: { value: 'bounce' } });
     expect(config().ignitionEasing).toEqual({ type: 'preset', name: 'bounce' });
-    fireEvent.click(screen.getByRole('option', { name: /^Spark/ }));
+    fireEvent.click(screen.getByRole('option', { name: /^Spark\b/ }));
     // It can't go back and forth: it runs even, and says so.
     expect(offered()).not.toContain('bounce');
     expect(pace()!.value).toBe('linear');
@@ -95,6 +96,11 @@ describe('the ignition page', () => {
     screen.getByText('Spring has its own pace.');
     fireEvent.click(screen.getByRole('option', { name: /^Stutter/ }));
     screen.getByText('Stutter has its own pace.');
+    // The newest ones exist only as code, and take a pace all the same.
+    fireEvent.click(screen.getByRole('option', { name: /Sparks First/ }));
+    expect(offered()).toEqual(PACES.map((p) => p.id).filter((id) => id !== 'bounce'));
+    fireEvent.change(pace()!, { target: { value: 'ease-in-quad' } });
+    expect(generateStyleCode(config() as Parameters<typeof generateStyleCode>[0])).toContain('BendTimePowX');
   });
 
   it('keeps the pace of an older design until you choose another', () => {
@@ -140,7 +146,7 @@ describe('Play', () => {
   it('tells the engine how long the sounds are', () => {
     const { result } = renderHook(() => useBladeEngine());
     expect(result.current.engineRef.current!.soundLengths).toEqual({});
-    act(() => useAudioFontStore.setState({ buffers: new Map([['out', [{ duration: 1.5 }]]]) as never }));
+    act(() => useAudioFontStore.setState({ sounds: soundFont({ 'out1.wav': 1.5 }) }));
     expect(result.current.engineRef.current!.soundLengths.ignition).toBe(1500);
   });
 });
@@ -279,7 +285,7 @@ describe('as long as the sound', () => {
     render(<MatchSound />);
     expect(screen.getByText(/No sound font is loaded, so the preview uses the times you set/)).toBeTruthy();
     act(() => useAudioFontStore.setState({
-      fontName: 'Test', buffers: new Map([['out', [{ duration: 1 }, { duration: 2 }]], ['hum', [{ duration: 9 }]]]) as never,
+      fontName: 'Test', sounds: soundFont({ 'out1.wav': 1, 'out2.wav': 2, 'hum.wav': 9, 'pstoff.wav': 4 }),
     }));
     expect(screen.getByRole('checkbox', { name: /Ignition about 1.5 s/ })).toBeTruthy();
     expect(screen.getByRole('checkbox', { name: /Retraction no sound in this font/ })).toBeTruthy();
@@ -294,9 +300,8 @@ describe('as long as the sound', () => {
   });
 
   it('uses the clash for a stab without its own sound, as ProffieOS does', () => {
-    const font = new Map([['clash', [{ duration: 0.8 }]]]);
-    expect(soundLengths(font)).toEqual({ ignition: 0, retraction: 0, blast: 0, clash: 800, stab: 800 });
-    expect(soundLengths(new Map())).toEqual({});
+    expect(soundLengths(soundFont({ 'clsh1.wav': 0.8 }))).toEqual({ ignition: 0, retraction: 0, blast: 0, clash: 800, stab: 800 });
+    expect(soundLengths([])).toEqual({});
   });
 });
 
@@ -327,7 +332,7 @@ describe('the design', () => {
     act(() => { vi.advanceTimersByTime(400); });
     act(() => useBladeStore.getState().updateConfig({ ignitionSteps: [] }));
     act(() => { vi.advanceTimersByTime(400); });
-    expect(useHistoryStore.getState().undoLabel).toBe('Changed ignition steps');
+    expect(useHistoryStore.getState().undoLabel).toBe('Changed the ignition steps');
     const before = JSON.stringify(useHistoryStore.getState().undo());
     expect(before).toContain(JSON.stringify(design.ignitionSteps));
   });

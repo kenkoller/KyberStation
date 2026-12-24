@@ -64,12 +64,16 @@ describe('ProffieOS in/out naming convention', () => {
     expect(manifest.categories.out).toBe(0);
   });
 
-  it('pstoff.wav is categorized as "in" (post-off follow-up to retraction)', () => {
-    // ProffieOS `SFX_in.SetFollowing(... &SFX_pstoff ...)`: pstoff plays
-    // immediately after `in.wav` during retraction. We treat them as the
-    // same category since they belong to the same retraction event.
+  it('pstoff.wav has its own category, because it plays after the retraction sound', () => {
     const manifest = parseFileList([makeFile('pstoff.wav')]);
-    expect(manifest.categories.in).toBe(1);
+    expect(manifest.categories.pstoff).toBe(1);
+    expect(manifest.categories.in).toBe(0);
+  });
+
+  it('keeps files nothing uses, so they can be listed', () => {
+    const { files, warnings } = parseFileList([makeFile('hum.wav'), makeFile('swng1.wav'), makeFile('mystery.wav')]);
+    expect(files.find((f) => f.name === 'mystery.wav')?.category).toBe('other');
+    expect(warnings).toEqual([]);
   });
 
   it('does NOT cross-categorize poweron→in or poweroff→out (the pre-fix bug)', () => {
@@ -125,8 +129,8 @@ describe('ProffieOS effect names (sound/effect.h)', () => {
   });
 
   it('does not take other words for in / out', () => {
-    expect(categoryOf('inert.wav')).toBeUndefined();
-    expect(categoryOf('outro.wav')).toBeUndefined();
+    expect(categoryOf('inert.wav')).toBe('other');
+    expect(categoryOf('outro.wav')).toBe('other');
   });
 
   it('pairs Plecter-named smooth swings', () => {
@@ -140,7 +144,7 @@ describe('ProffieOS effect names (sound/effect.h)', () => {
   });
 
   it('never goes by the font folder itself', () => {
-    expect(categoryOf('001.wav', 'Force Font/001.wav')).toBeUndefined();
+    expect(categoryOf('001.wav', 'Force Font/001.wav')).toBe('other');
   });
 
   it('skips macOS sidecar files in subfolders', () => {

@@ -1,38 +1,48 @@
 'use client';
 
-import { useCallback, useState } from 'react';
-import { useBladeStore } from '@/stores/bladeStore';
-import { addToQueueWithToast } from '@/lib/addToQueue';
+import { useDeferredValue, useMemo } from 'react';
+import { addToQueueWithToast, sayAboutList } from '@/lib/addToQueue';
+import { useWholeDesign } from '@/lib/blades';
+import { onList, takeOff, updatePreset, useSaberList } from '@/lib/saberList';
 
-/**
- * AddToQueueButton -- one-click action bar button that snapshots the
- * current blade config and adds it to the active saber profile's card
- * queue. Shows brief "Added!" feedback after a successful add.
- */
-export function AddToQueueButton() {
-  const [showAdded, setShowAdded] = useState(false);
-  const config = useBladeStore((s) => s.config);
+const BASE = 'inline-flex min-h-7 items-center gap-1 rounded-interactive border px-2.5 text-ui-xs transition-colors';
 
-  const handleClick = useCallback(() => {
-    const result = addToQueueWithToast(config);
-    if (result.success) {
-      setShowAdded(true);
-      setTimeout(() => setShowAdded(false), 1000);
+/** Puts the open design on the saber's list, replaces the older one there, or takes it off again. */
+export function AddToQueueButton({ className = BASE }: { className?: string }) {
+  const design = useWholeDesign();
+  const shown = useDeferredValue(design);
+  const { entries } = useSaberList();
+  const here = useMemo(() => onList(entries, shown), [entries, shown]);
+
+  const press = () => {
+    // Asked again, because the button may be a moment behind.
+    const now = onList(entries, design);
+    if (!now) addToQueueWithToast(design);
+    else if (now.same) {
+      takeOff(new Set([now.entry.id]));
+      sayAboutList(`Took "${now.entry.presetName}" off your saber's list`);
+    } else {
+      updatePreset(now.entry.id, design);
+      sayAboutList(`Your saber's list has the new "${now.entry.presetName}"`);
     }
-  }, [config]);
+  };
 
+  const [sign, text, title] = !here
+    ? ['+', 'Add to saber', 'Put this design on the list of presets for your saber. Export then takes the whole list.']
+    : here.same
+      ? ['✓', 'On your saber', `"${here.entry.presetName}" is on the list for your saber. Press to take it off.`]
+      : ['↻', 'Update on saber', `You changed this design after it went on the list. Press to replace the older "${here.entry.presetName}" there.`];
   return (
     <button
-      onClick={handleClick}
-      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-ui-xs font-mono uppercase tracking-wider transition-all border ${
-        showAdded
-          ? 'bg-green-900/30 border-green-700/50 text-green-400'
-          : 'border-accent-border/50 text-accent bg-accent-dim/20 hover:border-accent hover:bg-accent-dim/40'
-      }`}
-      title="Put this design on the list of presets for your saber. Export then takes the whole list."
+      type="button"
+      data-help="add-to-saber"
+      onClick={press}
+      aria-pressed={here?.same ?? false}
+      title={title}
+      className={`${className} ${here?.same ? 'border-border-light text-text-primary hover:border-accent' : 'border-accent-border bg-accent-dim text-accent hover:border-accent'}`}
     >
-      <span aria-hidden="true">{showAdded ? '✓' : '⊕'}</span>
-      <span>{showAdded ? 'Added' : 'Add to saber'}</span>
+      <span aria-hidden="true">{sign}</span>
+      <span>{text}</span>
     </button>
   );
 }

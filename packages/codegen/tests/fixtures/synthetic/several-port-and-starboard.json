@@ -1,0 +1,145 @@
+{
+  "baseColor": {
+    "b": 255,
+    "g": 240,
+    "r": 235
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 190,
+    "r": 120
+  },
+  "clashColor": {
+    "b": 60,
+    "g": 190,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 255,
+    "g": 240,
+    "r": 235
+  },
+  "ignition": "standard",
+  "ignitionMs": 700,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 60,
+    "g": 190,
+    "r": 255
+  },
+  "name": "Port and Starboard",
+  "otherBlades": {
+    "own": [
+      {
+        "look": {
+          "baseColor": {
+            "b": 0,
+            "g": 0,
+            "r": 255
+          },
+          "blastColor": {
+            "b": 255,
+            "g": 255,
+            "r": 255
+          },
+          "clashColor": {
+            "b": 255,
+            "g": 255,
+            "r": 255
+          },
+          "gradientEnd": {
+            "b": 0,
+            "g": 0,
+            "r": 255
+          },
+          "ignition": "standard",
+          "ignitionMs": 200,
+          "lockupColor": {
+            "b": 255,
+            "g": 255,
+            "r": 255
+          },
+          "reactions": [
+            {
+              "at": 50,
+              "color": {
+                "b": 255,
+                "g": 255,
+                "r": 255
+              },
+              "do": "dark",
+              "fadeMs": 250,
+              "holdMs": 250,
+              "id": "blink",
+              "place": "all",
+              "size": 40,
+              "strength": 100,
+              "when": "clash"
+            }
+          ],
+          "retraction": "standard",
+          "retractionMs": 200,
+          "shimmer": 0,
+          "style": "gradient"
+        }
+      },
+      {
+        "look": {
+          "baseColor": {
+            "b": 40,
+            "g": 255,
+            "r": 0
+          },
+          "blastColor": {
+            "b": 255,
+            "g": 255,
+            "r": 255
+          },
+          "clashColor": {
+            "b": 255,
+            "g": 255,
+            "r": 255
+          },
+          "gradientEnd": {
+            "b": 40,
+            "g": 255,
+            "r": 0
+          },
+          "ignition": "standard",
+          "ignitionMs": 200,
+          "lockupColor": {
+            "b": 255,
+            "g": 255,
+            "r": 255
+          },
+          "reactions": [
+            {
+              "at": 50,
+              "color": {
+                "b": 255,
+                "g": 255,
+                "r": 255
+              },
+              "do": "dark",
+              "fadeMs": 250,
+              "holdMs": 250,
+              "id": "blink",
+              "place": "all",
+              "size": 40,
+              "strength": 100,
+              "when": "clash"
+            }
+          ],
+          "retraction": "standard",
+          "retractionMs": 200,
+          "shimmer": 0,
+          "style": "gradient"
+        }
+      }
+    ]
+  },
+  "retraction": "standard",
+  "retractionMs": 700,
+  "shimmer": 0,
+  "style": "gradient"
+}

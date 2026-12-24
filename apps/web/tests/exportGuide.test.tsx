@@ -9,10 +9,10 @@ vi.mock('@/components/editor/CardWriter', () => ({
 
 import { all } from '@kyberstation/hardware-profiles';
 import { ExportFlow } from '@/components/editor/output/ExportFlow';
+import { addConfigToQueue } from '@/lib/addToQueue';
 import { ALL_SABERS, describeWay, recommendedWay, stepsFor } from '@/lib/saberPaths';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
-import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
@@ -29,7 +29,6 @@ const downloaded = () =>
 beforeEach(() => {
   localStorage.clear();
   useSaberProfileStore.setState({ profiles: [], activeProfileId: null });
-  usePresetListStore.getState().clearList();
   file = undefined;
   URL.createObjectURL = vi.fn((b: Blob) => ((file = b), 'blob:x')) as never;
   URL.revokeObjectURL = vi.fn();
@@ -83,15 +82,15 @@ describe('ExportGuide', () => {
   it('puts every preset on the list into config.h', async () => {
     const { config } = useBladeStore.getState();
     for (const presetName of ['One', 'Two']) {
-      usePresetListStore.getState().addEntry({ presetName, fontName: presetName, config });
+      addConfigToQueue({ ...config, name: presetName });
     }
     render(<ExportFlow />);
     press('89sabers V3.9');
     expect(screen.getByText(/Holds the 2 presets on your list: One, Two\./)).toBeTruthy();
     press('Download config.h');
     const text = await downloaded();
-    expect(text).toContain('"One"');
-    expect(text).toContain('"Two"');
+    expect(text).toContain('"one"');
+    expect(text).toContain('"two"');
   });
 
   it('offers the other way without calling it recommended', () => {

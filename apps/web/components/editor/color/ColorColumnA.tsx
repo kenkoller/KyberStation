@@ -23,7 +23,6 @@
 import { useCallback } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
-import { playUISound } from '@/lib/uiSounds';
 import {
   COLOR_PRESETS,
   colorChannels,
@@ -31,15 +30,7 @@ import {
   type ColorPreset,
 } from './colorCatalog';
 import { OptionList } from '@/components/shared/OptionList';
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return (
-    '#' +
-    [r, g, b]
-      .map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0'))
-      .join('')
-  );
-}
+import { toHex } from '@/lib/ledColor';
 
 export function ColorColumnA(): JSX.Element {
   const config = useBladeStore((s) => s.config);
@@ -59,7 +50,6 @@ export function ColorColumnA(): JSX.Element {
 
   const handlePresetClick = useCallback(
     (preset: ColorPreset) => {
-      playUISound('button-click');
       setColor(effectiveChannel, preset.color);
     },
     [effectiveChannel, setColor],
@@ -81,6 +71,7 @@ export function ColorColumnA(): JSX.Element {
               <button
                 key={ch.key}
                 role="tab"
+                data-help="color-channel"
                 aria-selected={isActive}
                 onClick={() => setActiveChannel(ch.key)}
                 className={[
@@ -94,11 +85,7 @@ export function ColorColumnA(): JSX.Element {
                 <span
                   className="w-3 h-3 rounded-full border border-white/20 shrink-0"
                   style={{
-                    backgroundColor: rgbToHex(
-                      channelDisplayColor.r,
-                      channelDisplayColor.g,
-                      channelDisplayColor.b,
-                    ),
+                    backgroundColor: toHex(channelDisplayColor),
                   }}
                   aria-hidden="true"
                 />
@@ -112,11 +99,12 @@ export function ColorColumnA(): JSX.Element {
       {/* Preset list — scrolls below the sticky tabs. */}
       <OptionList
         aria-label="Canon color presets"
+        data-help="color-preset"
         className="flex-1 min-h-0 overflow-y-auto"
       >
         {COLOR_PRESETS.map((preset) => {
           const isActive = colorsMatch(channelColor, preset.color);
-          const hex = rgbToHex(preset.color.r, preset.color.g, preset.color.b);
+          const hex = toHex(preset.color);
           return (
             <li
               key={preset.id}
@@ -135,7 +123,7 @@ export function ColorColumnA(): JSX.Element {
                 'flex items-center gap-2.5 px-3 py-2 cursor-pointer outline-none border-l-2 transition-colors',
                 'focus-visible:bg-bg-surface/80',
                 isActive
-                  ? 'bg-accent-dim/30 border-accent text-accent'
+                  ? 'bg-accent-dim border-accent text-accent'
                   : 'border-transparent text-text-secondary hover:bg-bg-surface/50 hover:text-text-primary',
               ].join(' ')}
             >
@@ -161,7 +149,7 @@ export function ColorColumnA(): JSX.Element {
               {/* Category badge */}
               <span
                 className={[
-                  'shrink-0 text-ui-xs uppercase tracking-wider px-1.5 py-0.5 rounded font-mono',
+                  'shrink-0 text-ui-xs px-1.5 py-0.5 rounded ',
                   preset.category === 'jedi'
                     ? 'text-text-muted'
                     : preset.category === 'sith'

@@ -55,7 +55,7 @@ function share(wanted: Map<string, number>, have: Map<string, number>): number {
 /** Compare imported code with what `design` exports once it is native. */
 export function importCoverage(rawCode: string, design: BladeConfig): ImportCoverage {
   const exported = (config: BladeConfig) =>
-    parseStyleCode(generateStyleCode({ ...config, importedRawCode: undefined }, { comments: false })).ast;
+    parseStyleCode(generateStyleCode({ ...config, importedRawCode: undefined, litPart: undefined }, { comments: false })).ast;
   const original = parseStyleCode(rawCode).ast;
   const native = exported(design);
   const plain = exported({ ...design, style: 'stable', shimmer: 0 });

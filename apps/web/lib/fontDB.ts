@@ -11,6 +11,12 @@ export interface StoredFont {
   audioData: Record<string, ArrayBuffer[]>;
 }
 
+/** A sound the user picked for an effect of a font. */
+export interface PickedSound {
+  id: string;
+  data: ArrayBuffer;
+}
+
 export interface AppSetting {
   key: string;
   value: string;
@@ -127,6 +133,22 @@ export async function getLastUsedFontName(): Promise<string | null> {
 /** Record which font was last active. */
 export async function setLastUsedFontName(name: string): Promise<void> {
   await (await openDB()).settings.put({ key: 'lastUsedFont', value: name });
+}
+
+// ─── Sounds picked for an effect ───
+
+const pickId = (folder: string, part: string) => `${folder.toLowerCase()}/${part}`;
+
+export async function savePickedSound(folder: string, part: string, data: ArrayBuffer): Promise<void> {
+  await (await openDB()).pickedSounds.put({ id: pickId(folder, part), data });
+}
+
+export async function loadPickedSound(folder: string, part: string): Promise<ArrayBuffer | null> {
+  return (await (await openDB()).pickedSounds.get(pickId(folder, part)))?.data ?? null;
+}
+
+export async function deletePickedSound(folder: string, part: string): Promise<void> {
+  await (await openDB()).pickedSounds.delete(pickId(folder, part));
 }
 
 // ─── User Preset persistence ───

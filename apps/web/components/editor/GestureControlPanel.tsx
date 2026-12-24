@@ -1,10 +1,10 @@
 'use client';
 import { useState } from 'react';
-import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
+import { byId as hardwareProfileById, separateBlades } from '@kyberstation/hardware-profiles';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { PROP_FILES, propChoice, propWarnings, resolveProp, type PropFile } from '@/lib/propFiles';
+import { useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
-import { usePresetListStore } from '@/stores/presetListStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { PropDefinesEditor } from './PropDefinesEditor';
 import { ButtonRoutingSubTab } from './routing/ButtonRoutingSubTab';
@@ -18,7 +18,7 @@ function ButtonMap({ prop }: { prop: PropFile }) {
       <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
         <h3 className="text-ui-sm text-text-primary font-semibold">What the buttons do</h3>
         {prop.actions[1] ? (
-          <div className="flex gap-1" role="group" aria-label="Buttons on the saber">
+          <div className="flex gap-1" role="group" aria-label="Buttons on the saber" data-help="number-of-buttons">
             {([2, 1] as const).map((n) => (
               <button
                 key={n}
@@ -67,10 +67,9 @@ function ButtonMap({ prop }: { prop: PropFile }) {
 type SubTabId = 'defines' | 'routing';
 
 export function GestureControlPanel() {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const updateConfig = useBladeStore((s) => s.updateConfig);
   const saber = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
-  const queue = usePresetListStore((s) => s.entries);
 
   const profileId = saber?.hardwareProfileId;
   const profile = profileId ? hardwareProfileById(profileId) : undefined;
@@ -79,8 +78,8 @@ export function GestureControlPanel() {
   const usual = resolveProp({}, profile);
   const pasted = profileId === 'custom-paste';
   const card = saber?.cardConfigs.find((c) => c.id === saber.activeCardConfigId) ?? saber?.cardConfigs[0];
-  const designs = [config, ...queue.map((e) => e.config), ...(card?.entries ?? []).map((e) => e.config)];
-  const warnings = propWarnings(choice, profileId, designs);
+  const designs = [config, ...(card?.entries ?? []).map((e) => e.config)];
+  const warnings = propWarnings(choice, profileId, designs, separateBlades(saber?.layout));
 
   // Nobody told us what a maker's own prop sends.
   const routingAvailable = prop !== undefined;

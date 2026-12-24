@@ -1,13 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { phaseTrigger } from '@kyberstation/codegen';
+import { phaseTrigger, wholeDesign } from '@kyberstation/codegen';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useAnimationFrame } from '@/hooks/useAnimationFrame';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { BladeLight } from '@/lib/blade/light';
 import { askForSensors, canBeHilt, HiltSensor } from '@/lib/hiltSensor';
-import { useAccessibilityStore } from '@/stores/accessibilityStore';
+import { glowSpots, sharpness, useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -40,7 +40,7 @@ function OpenHilt({ engineRef, toggle, trigger, release, audio }: HiltModeProps)
   const { dialogRef } = useModalDialog<HTMLDivElement>({ isOpen: true, onClose: close });
   const [stage, setStage] = useState<Stage>('intro');
   const isOn = useBladeStore((s) => s.isOn);
-  const phases = useBladeStore((s) => phaseTrigger(s.config) === 'menu');
+  const phases = useBladeStore((s) => phaseTrigger(wholeDesign(s.config)) === 'menu');
   const listening = stage === 'waiting' || stage === 'live';
 
   const start = async () => setStage((await askForSensors()) ? 'waiting' : 'denied');
@@ -162,7 +162,7 @@ function BladeScreen({ engineRef }: { engineRef: RefObject<BladeEngine | null> }
     const b = (buffers.current ??= { scene: document.createElement('canvas'), light: new BladeLight() });
     const scene = b.scene.getContext('2d');
     if (!scene) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = sharpness();
     const w = Math.round(canvas.clientWidth * dpr);
     const h = Math.round(canvas.clientHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) {
@@ -175,7 +175,7 @@ function BladeScreen({ engineRef }: { engineRef: RefObject<BladeEngine | null> }
     scene.fillStyle = '#000';
     scene.fillRect(0, 0, h, w);
     b.light.draw(scene, engine.leds, {
-      look, startX: -h * 0.03, length: h * 1.1, centerY: w / 2, radius: w * 0.09, width: h, height: w, haloScale: reduceBloom ? 0.4 : 1,
+      look, startX: -h * 0.03, length: h * 1.1, centerY: w / 2, radius: w * 0.09, width: h, height: w, haloScale: reduceBloom ? 0.4 : 1, haloSpots: glowSpots(),
     });
     ctx.setTransform(0, -1, 1, 0, 0, h);
     ctx.drawImage(b.scene, 0, 0);

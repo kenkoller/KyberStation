@@ -5,7 +5,7 @@ import type { BladeConfig } from '@kyberstation/engine';
 import { ALL_PRESETS } from '@kyberstation/presets';
 import { CostBadge } from '@/components/editor/output/CostBadge';
 import { CostPage } from '@/components/editor/output/CostPage';
-import { costOfDesigns, firmwareSpace, kilobytes, routesOf, withoutLayer, withoutReaction, withoutRoute } from '@/lib/firmwareCost';
+import { costOfDesigns, costOfEach, firmwareSpace, kilobytes, routesOf, withoutLayer, withoutReaction, withoutRoute } from '@/lib/firmwareCost';
 import { addConfigToQueue } from '@/lib/addToQueue';
 import { newReaction } from '@/lib/composition';
 import { PHASE_SETS, phaseTabs, withPhaseSet } from '@/lib/phases';
@@ -40,7 +40,33 @@ describe('firmware space', () => {
     const many = ALL_PRESETS.slice(0, 80).map((p) => ({ ...DEFAULT_CONFIG, ...p.config }));
     const full = firmwareSpace(many, DEFAULT_CONFIG, { boardName: 'Proffie V2' });
     expect(full.verdict).toBe('over');
-    expect(full.each).toHaveLength(many.length);
+    expect(costOfEach(many.slice(0, 3), {})).toHaveLength(3);
+  });
+
+  it('counts a style for each blade, and the same code only once', () => {
+    const styles = (setup: Parameters<typeof firmwareSpace>[2]['setup'], config = DEFAULT_CONFIG) => firmwareSpace([config], config, { setup }).styles;
+    const one = styles(undefined);
+    expect(styles({ layout: { shape: 'staff' } })).toBe(one);
+    expect(styles({ crystal: { leds: 5 } })).toBe(one);
+    expect(styles({ crystal: { leds: 5 } }, { ...DEFAULT_CONFIG, crystal: { look: 'breathe' } })).toBeGreaterThan(one);
+    expect(styles({ layout: { shape: 'staff' } }, { ...DEFAULT_CONFIG, otherBlades: { color: { r: 255, g: 0, b: 0 } } })).toBeGreaterThan(one);
+    const fire = { look: { ...DEFAULT_CONFIG, style: 'fire' } };
+    const guard = { layout: { shape: 'crossguard' as const, otherLeds: 20 } };
+    const both = styles(guard, { ...DEFAULT_CONFIG, otherBlades: { own: [fire] } });
+    expect(both).toBeGreaterThan(one);
+    expect(styles(guard, { ...DEFAULT_CONFIG, otherBlades: { own: [fire, { look: { ...DEFAULT_CONFIG, style: 'aurora' } }] } })).toBeGreaterThan(both);
+    // A saber with one blade doesn't get them.
+    expect(styles(undefined, { ...DEFAULT_CONFIG, otherBlades: { own: [fire] } })).toBe(one);
+  });
+
+  it('counts the blades somebody added, not those the maker’s firmware has', () => {
+    const space = (chassis: Parameters<typeof firmwareSpace>[2]) => firmwareSpace([DEFAULT_CONFIG], DEFAULT_CONFIG, chassis);
+    const guard = { layout: { shape: 'crossguard' as const, otherLeds: 12 } };
+    expect(space({ setup: { layout: { shape: 'staff' } } }).base - space({}).base).toBe(1900);
+    expect(space({ setup: guard }).base - space({}).base).toBe(3800);
+    expect(space({ setup: guard }).margin).toBeGreaterThan(space({}).margin);
+    const gray = { hardwareProfileId: '89sabers-v3.9-bt' };
+    expect(space({ ...gray, setup: { crystal: { leds: 30 } } }).base).toBe(space(gray).base);
   });
 
   it('counts the menu that Edit Mode needs', () => {

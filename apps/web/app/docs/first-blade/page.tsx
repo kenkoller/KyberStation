@@ -31,7 +31,7 @@ export default function FirstBladePage() {
         </p>
         <GuidePicture
           src="/guides/first-blade/pick.webp"
-          alt="The editor with a purple blade. Under it are a row of buttons, five tabs, and cards for Yoda, Vader, Mace Windu, Rey and Kylo Ren. Mace Windu is chosen."
+          alt="The editor with a purple blade. Under it are a row of buttons, five tabs, cards for Yoda, Vader, Mace Windu and Rey, and a button to browse all blades. Mace Windu is chosen."
           width={1776}
           height={1380}
         />
@@ -40,15 +40,23 @@ export default function FirstBladePage() {
           <strong>Look</strong>.
         </p>
         <p>
-          Want more to choose from? Open the <Link className={LINK} href="/gallery">Gallery</Link>, select a blade, then{' '}
-          <strong>Open in the editor</strong>. That brings it into the editor.
+          Want more to choose from? Press <strong>Browse all blades</strong> under <strong>Gallery</strong>. Search or
+          filter, and select a blade to try it right away. The list stays open for the next one, and{' '}
+          <strong>Undo</strong> brings back the one before. The <Link className={LINK} href="/gallery">gallery page</Link>{' '}
+          tells you more about each blade.
+        </p>
+        <p>
+          Not sure what something does? Press <strong>Help</strong> at the top, or the H key, and point at it. On a
+          phone, tap it. While Help is on, the first press explains and the second one uses it. Escape, or{' '}
+          <strong>Leave Help</strong>, brings you back.
         </p>
       </GuideSection>
 
       <GuideSection id="ignite" title="2. Ignite it">
         <p>
           Press <strong>Turn off</strong>, then <strong>Ignite</strong>, and watch the blade come on. To hear it too,
-          press <strong>Sound off</strong> above the blade. It changes to <strong>Sound on</strong>.
+          press <strong>Sound off</strong> above the blade and choose the folder of a sound font from your computer.
+          KyberStation comes without sounds, and the files stay with you.
         </p>
         <GuidePicture
           src="/guides/first-blade/ignite.webp"
@@ -57,7 +65,7 @@ export default function FirstBladePage() {
           height={720}
         />
         <p>
-          The <strong>Ignition</strong> tab has other ways for the blade to turn on, and three speeds.
+          The <strong>On and off</strong> tab has other ways for the blade to turn on and to go out, each with three speeds.
         </p>
       </GuideSection>
 
@@ -127,11 +135,21 @@ export default function FirstBladePage() {
 
       <GuideSection id="share" title="6. Share it">
         <p>
-          In the editor, press <strong>Share</strong>. This copies a link, so paste it into a message to a friend. The
-          link opens your blade in their browser, where they can try it and change it. Your own blade stays the same.
+          In the editor, press <strong>Share</strong>, then <strong>Copy link</strong>, and paste it into a message to a
+          friend. The link opens your blade in their browser, where they can try it and change it. Your own blade stays
+          the same. <strong>Save as file</strong> and <strong>QR code</strong> are there too.
         </p>
         <p>
-          If you change your blade later, press <strong>Share</strong> again. The old link still shows the old blade.
+          To post your blade, choose <strong>Picture or GIF</strong> at the top of that window. You pick what moves, the
+          shape and the background. A phone that scans the square code on the picture opens the blade.
+        </p>
+        <p>
+          Did someone send you a blade? A link opens by itself. For a file, press <strong>Share</strong>, then{' '}
+          <strong>Open a file</strong>. Press <strong>Save</strong> to keep it in My blades, or <strong>Undo</strong> to
+          go back to your own.
+        </p>
+        <p>
+          If you change your blade later, copy a new link. The old link still shows the old blade.
         </p>
         <p>
           That’s your first blade. If something here was unclear, please{' '}

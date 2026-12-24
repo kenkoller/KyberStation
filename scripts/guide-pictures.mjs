@@ -126,7 +126,7 @@ const PICTURES = {
     keep: (p) => p.part('[role=dialog]', { height: 387 }),
   },
   'how-to/phases': {
-    ...simple(1231, 1100),
+    ...simple(1159, 1100),
     run: async (p) => {
       await inAdvanced(p, 'Mace Windu', 'Phases');
       await look(p, 'Add a second phase');
@@ -136,12 +136,12 @@ const PICTURES = {
     keep: (p) => p.part(PAGE, { height: 400 }),
   },
   'how-to/reaction': {
-    ...simple(1231, 1200),
+    ...simple(1159, 1200),
     run: async (p) => { await inAdvanced(p, 'Mace Windu', 'Reactions'); await look(p, 'Third strike'); },
     keep: (p) => p.part(PAGE, { height: 500 }),
   },
   'how-to/ignition': {
-    ...simple(1231, 1200),
+    ...simple(1159, 1200),
     run: async (p) => { await inAdvanced(p, 'Mace Windu', 'Ignition & Retraction'); await look(p, 'Build Your Own'); },
     keep: (p) => p.part(PAGE, { height: 500 }),
   },
@@ -150,12 +150,12 @@ const PICTURES = {
     run: async (p) => { await inAdvanced(p, 'Duality', 'Blade Style'); await look(p, 'Duality'); },
   },
   'advanced/routing': {
-    ...simple(1231, 1000),
+    ...simple(1160, 1000),
     run: (p) => inAdvanced(p, 'Duality', 'Routing'),
     keep: (p) => p.part(WORK_AREA, { width: 952, height: 465 }),
   },
   'advanced/fury': {
-    ...simple(1296, 1000),
+    ...simple(1096, 1000),
     run: async (p) => {
       await inAdvanced(p, 'Duality', 'Blade Style');
       await look(p, 'Fury');
@@ -165,7 +165,7 @@ const PICTURES = {
     keep: (p) => p.part('canvas', { width: 687, height: 194, scale: 672 / 687 }),
   },
   'advanced/imported': {
-    ...simple(1260, 1000),
+    ...simple(1186, 1000),
     run: async (p) => {
       await inAdvanced(p, 'Duality', 'Export');
       await look(p, 'config.h');
@@ -181,7 +181,7 @@ const PICTURES = {
     keep: (p) => p.part('[aria-label="Section detail"]', { width: 700, height: 460 }),
   },
   'advanced/output': {
-    ...simple(1269, 1000),
+    ...simple(1198, 1060),
     run: async (p) => { await inAdvanced(p, 'Duality', 'Export'); await look(p, '89sabers V3.9'); },
     keep: (p) => p.part(WORK_AREA, { width: 990, height: 510 }),
   },

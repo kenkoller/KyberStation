@@ -1,14 +1,13 @@
 'use client';
 // Note: color editing (4 channels + HSL/RGB/hex picker + harmony +
 // GradientBuilder + GradientMixer) lives in ColorPanel (sidebar →
-// Design → Color). ParameterBank (7 quick + 7 grouped sliders)
-// lives in Inspector → TUNE tab. StylePanel is purely the style
+// Design → Color). The sliders for any style
+// are on the Fine tuning page. StylePanel is purely the style
 // picker + style-specific UI per docs/SIDEBAR_IA_AUDIT_2026-04-27.md
 // §6 dedup.
 import { useMemo } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
-import { playUISound } from '@/lib/uiSounds';
 import { Randomizer } from './Randomizer';
 import { BladePainter } from './BladePainter';
 import { ImageScrollPanel } from './ImageScrollPanel';
@@ -95,9 +94,7 @@ export function StylePanel() {
             items={styleItems}
             activeId={config.style}
             onSelect={(id) => {
-              playUISound('button-click');
               setStyle(id);
-              playUISound('success');
             }}
             variant="list"
             ariaLabel="Blade style picker"

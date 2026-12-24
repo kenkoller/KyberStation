@@ -55,11 +55,10 @@ export function EngineOnlyWarningModal() {
       >
         <h2
           id="engine-only-warning-title"
-          className="text-ui-lg font-mono"
+          className="text-ui-lg"
           style={{
             color: 'rgb(var(--status-warn))',
             fontWeight: 600,
-            letterSpacing: '0.06em',
             marginBottom: '6px',
           }}
         >
@@ -102,7 +101,7 @@ export function EngineOnlyWarningModal() {
                 {entry.presetName}
               </span>
               <span
-                className="uppercase tracking-[0.08em] shrink-0"
+                className="shrink-0"
                 style={{
                   color: 'rgb(var(--status-warn))',
                   fontSize: '0.75rem',
@@ -147,14 +146,13 @@ export function EngineOnlyWarningModal() {
               color: 'rgb(var(--text-muted))',
               borderRadius: '2px',
               cursor: 'pointer',
-              letterSpacing: '0.08em',
             }}
           >
             Cancel export
           </button>
           <button
             onClick={confirm}
-            className="text-ui-sm font-mono btn-hum"
+            className="text-ui-sm btn-hum"
             style={{
               padding: '8px 18px',
               background: 'rgb(var(--status-warn))',
@@ -162,7 +160,6 @@ export function EngineOnlyWarningModal() {
               color: 'rgb(var(--bg-deep))',
               borderRadius: '2px',
               cursor: 'pointer',
-              letterSpacing: '0.08em',
               fontWeight: 600,
             }}
           >

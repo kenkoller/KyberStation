@@ -1,10 +1,14 @@
 'use client';
 
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, type RefObject } from 'react';
+import type { BladeEngine } from '@kyberstation/engine';
+import { PlayAllButton } from '@/components/shared/PlayAllButton';
+import { useUIStore } from '@/stores/uiStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import styles from './SimpleEditor.module.css';
 
 interface SimpleActionsProps {
+  engineRef: RefObject<BladeEngine | null>;
   toggle: () => void;
   trigger: (effect: string) => void;
   release: (effect: string) => void;
@@ -12,10 +16,10 @@ interface SimpleActionsProps {
 
 const REST = { swing: 0, angle: 50, twist: 50 };
 const MOTIONS = {
-  'Point down': { move: { angle: 0 }, ms: 3000 },
-  Swing: { move: { swing: 100 }, ms: 700 },
-  Tilt: { move: { angle: 100 }, ms: 1600 },
-  Twist: { move: { twist: 100 }, ms: 1200 },
+  'Point down': { move: { angle: 0 }, ms: 3000, help: 'point-down' },
+  Swing: { move: { swing: 100 }, ms: 700, help: 'swing' },
+  Tilt: { move: { angle: 100 }, ms: 1600, help: 'tilt' },
+  Twist: { move: { twist: 100 }, ms: 1200, help: 'twist' },
 };
 
 /** Blades that do something special when they point straight down. */
@@ -39,6 +43,7 @@ export function useDemoMotion(toggle: () => void) {
   );
   return (name: keyof typeof MOTIONS) => {
     const { isOn, setMotionSim } = useBladeStore.getState();
+    useUIStore.getState().setPaused(false);
     if (!isOn) toggle();
     clearTimeout(timer.current);
     setMotionSim({ ...REST, ...MOTIONS[name].move });
@@ -46,10 +51,12 @@ export function useDemoMotion(toggle: () => void) {
   };
 }
 
-export const SimpleActions = memo(function SimpleActions({ toggle, trigger, release }: SimpleActionsProps) {
+export const SimpleActions = memo(function SimpleActions({ engineRef, toggle, trigger, release }: SimpleActionsProps) {
   const isOn = useBladeStore((s) => s.isOn);
   const style = useBladeStore((s) => s.config.style);
   const move = useDemoMotion(toggle);
+  const isPaused = useUIStore((s) => s.isPaused);
+  const setPaused = useUIStore((s) => s.setPaused);
   const holding = useRef(false);
 
   const light = () => {
@@ -70,26 +77,36 @@ export const SimpleActions = memo(function SimpleActions({ toggle, trigger, rele
 
   return (
     <div className={styles.actions} role="group" aria-label="Try your blade">
-      <button type="button" className={styles.power} onClick={toggle}>
+      <button type="button" className={styles.power} data-help="ignite" onClick={toggle}>
         {isOn ? 'Turn off' : 'Ignite'}
       </button>
+      <button
+        type="button"
+        data-help="pause"
+        data-on={isPaused}
+        title={isPaused ? 'Let the blade move again' : 'The blade stands still until you press it again'}
+        onClick={() => setPaused(!isPaused)}
+      >
+        {isPaused ? 'Go on' : 'Pause'}
+      </button>
+      <PlayAllButton engineRef={engineRef} toggle={toggle} trigger={trigger} release={release} />
       {style === 'twoSpells' &&
         SPELLS.map(({ id, label }) => (
-          <button key={id} type="button" onClick={() => { light(); useBladeStore.getState().castAbility(id); }}>
+          <button key={id} type="button" data-help="spell" onClick={() => { light(); useBladeStore.getState().castAbility(id); }}>
             {label}
           </button>
         ))}
       {(Object.keys(MOTIONS) as Array<keyof typeof MOTIONS>)
         .filter((name) => name !== 'Point down' || POINTS_DOWN.includes(style))
         .map((name) => (
-          <button key={name} type="button" onClick={() => move(name)}>
+          <button key={name} type="button" data-help={MOTIONS[name].help} onClick={() => move(name)}>
             {name}
           </button>
         ))}
-      <button type="button" onClick={() => { light(); trigger('clash'); }}>
+      <button type="button" data-help="clash" onClick={() => { light(); trigger('clash'); }}>
         Clash
       </button>
-      <button type="button" onClick={() => { light(); trigger('blast'); }}>
+      <button type="button" data-help="blast" onClick={() => { light(); trigger('blast'); }}>
         Blast
       </button>
       <button

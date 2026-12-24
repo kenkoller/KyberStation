@@ -6,6 +6,7 @@ import {
   type XenoFontConfig,
   type ImportedXenoConfig,
 } from '@/lib/xenopixelImport';
+import { toCss } from '@/lib/ledColor';
 
 export interface XenoImportPanelProps {
   onApplyFont: (fontIndex: number, config: ImportedXenoConfig) => void;
@@ -212,7 +213,7 @@ function FontRow({
     >
       <span
         className="w-3 h-3 rounded-full shrink-0 border border-white/20"
-        style={{ backgroundColor: `rgb(${r},${g},${b})` }}
+        style={{ backgroundColor: toCss({ r, g, b }) }}
       />
       <span className="text-xs text-text-primary">
         Font {font.fontNumber}

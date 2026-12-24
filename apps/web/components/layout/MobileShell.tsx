@@ -13,7 +13,7 @@
 //     5. Section tabs            (32px)   — COLOR / STYLE / MOTION / FX / HW / ROUTE
 //
 //   SCROLLING content:
-//     - Inspector (Quick Controls) on the Quick tab
+//     - QuickPanel on the Quick tab
 //     - MainContent panel when on a tab section or any drawer-only section
 //
 //   STICKY bottom:
@@ -38,12 +38,15 @@ import { useEffect, useState, useRef, type RefObject } from 'react';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useUIStore } from '@/stores/uiStore';
 import { BladeCanvas } from '@/components/editor/BladeCanvas';
-import { Inspector } from '@/components/editor/Inspector';
+import { QuickPanel } from '@/components/editor/quick/QuickPanel';
 import { MainContent } from '@/components/layout/MainContent';
 import { PixelStripPanel } from '@/components/editor/PixelStripPanel';
 import { AccessibilityPanel } from '@/components/editor/AccessibilityPanel';
 import { FullscreenPreview, FullscreenButton } from '@/components/editor/FullscreenPreview';
+import { StageNotice } from '@/components/shared/StageNotice';
 import { PauseButton } from '@/components/layout/PauseButton';
+import { SettingsIcon } from '@/components/shared/SettingsIcon';
+import { ThemeButton } from '@/components/shared/ThemeButton';
 import { CompactDesignBar } from '@/components/layout/CompactDesignBar';
 import { useNoTabBarGutter } from '@/hooks/useNoTabBarGutter';
 import { MobileSidebarDrawer } from '@/components/layout/MobileSidebarDrawer';
@@ -55,7 +58,7 @@ import { MobileInspectHUD } from '@/components/layout/mobile/MobileInspectHUD';
 import { useInspectModeStore } from '@/stores/inspectModeStore';
 import { ColorRail } from '@/components/layout/mobile/ColorRail';
 import { ColorQuickControls } from '@/components/layout/mobile/QuickControls';
-import { playUISound } from '@/lib/uiSounds';
+import type { SoundSwitch } from '@/hooks/useSoundSwitch';
 
 interface MobileShellProps {
   showA11yPanel: boolean;
@@ -65,8 +68,7 @@ interface MobileShellProps {
   toggleWithAudio: () => void;
   triggerEffectWithAudio: (type: string) => void;
   releaseEffect: (type: string) => void;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  audio: any;
+  sound: SoundSwitch;
 }
 
 export function MobileShell({
@@ -77,12 +79,12 @@ export function MobileShell({
   toggleWithAudio,
   triggerEffectWithAudio,
   releaseEffect,
-  audio,
+  sound,
 }: MobileShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const activeSection = useUIStore((s) => s.activeSection);
 
-  // The Quick tab shows the Inspector (Quick Controls). Every section,
+  // The Quick tab shows QuickPanel. Every section,
   // Saber Profiles too, renders its MainContent panel.
   const isHome = useUIStore((s) => s.mobileQuick);
 
@@ -248,11 +250,11 @@ export function MobileShell({
           ref={hamburgerRef}
           type="button"
           onClick={() => {
-            playUISound('tab-switch');
             setDrawerOpen(true);
           }}
           aria-label="All pages of the editor"
           title="All pages of the editor"
+          data-help="all-pages"
           aria-expanded={drawerOpen}
           aria-haspopup="dialog"
           className="flex items-center gap-1.5 px-2 border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light transition-colors rounded-interactive"
@@ -263,10 +265,15 @@ export function MobileShell({
             <span className="block w-4 h-[2px] bg-current" />
             <span className="block w-4 h-[2px] bg-current" />
           </span>
-          <span className="text-ui-xs font-medium tracking-wider uppercase sr-only sm:not-sr-only">
+          <span className="text-ui-xs font-medium sr-only sm:not-sr-only">
             Menu
           </span>
         </button>
+
+        <ThemeButton
+          iconOnly
+          className="ml-1 mr-auto flex h-8 w-8 items-center justify-center rounded-interactive border border-border-subtle text-text-muted hover:text-text-primary"
+        />
 
         {/* The buttons leave no room for the name on a narrow phone. */}
         <h1 className="sr-only sm:not-sr-only font-cinematic sm:px-1 sm:text-ui-sm font-bold sm:tracking-[0.15em] select-none">
@@ -278,20 +285,20 @@ export function MobileShell({
           {/* Sound mute */}
           <button
             type="button"
-            onClick={audio.toggleMute}
-            aria-label={audio.muted ? 'Turn the sound on' : 'Turn the sound off'}
-            title={audio.muted ? 'Turn the sound on' : 'Turn the sound off'}
+            onClick={sound.press}
+            aria-label={sound.label}
+            title={sound.title}
             className={[
               'flex items-center justify-center rounded-interactive border transition-colors text-ui-xs',
-              audio.muted
-                ? 'border-border-subtle text-text-muted'
-                : 'border-accent-border/40 text-accent bg-accent-dim/30',
+              sound.on
+                ? 'border-accent-border text-accent bg-accent-dim'
+                : 'border-border-subtle text-text-muted',
             ].join(' ')}
             style={{ minHeight: 32, minWidth: 32 }}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
               <path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor" />
-              <path d={audio.muted ? 'M10.5 6l4 4M14.5 6l-4 4' : 'M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.5 6.5 0 0 1 0 9'} />
+              <path d={sound.on ? 'M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.5 6.5 0 0 1 0 9' : 'M10.5 6l4 4M14.5 6l-4 4'} />
             </svg>
           </button>
 
@@ -300,11 +307,12 @@ export function MobileShell({
             type="button"
             onClick={() => setShowA11yPanel(true)}
             aria-label="Easier to see and read"
-              title="Easier to see and read"
+            title="Easier to see and read"
+            data-help="seeing"
             className="flex items-center justify-center rounded-interactive border border-border-subtle text-text-muted hover:text-text-primary transition-colors text-ui-xs"
             style={{ minHeight: 32, minWidth: 32 }}
           >
-            {'⚙'}
+            <SettingsIcon />
           </button>
 
           {/* Fullscreen */}
@@ -321,8 +329,9 @@ export function MobileShell({
             onClick={toggleWithAudio}
             aria-label={isOn ? 'Turn the blade off' : 'Turn the blade on'}
             title={isOn ? 'Turn the blade off' : 'Turn the blade on'}
+            data-help="ignite"
             className={[
-              'px-3 rounded-interactive text-ui-xs font-bold uppercase tracking-wider transition-all border',
+              'px-3 rounded-interactive text-ui-xs font-bold transition-all border',
               isOn
                 ? 'bg-red-900/30 border-red-700/50 text-red-400 ignite-btn-on'
                 : 'bg-accent-dim border-accent-border text-accent ignite-btn-off',
@@ -356,6 +365,7 @@ export function MobileShell({
         style={{ height: 'var(--blade-rod-h)', touchAction: 'none' }}
         role="region"
         aria-label="Blade preview"
+        data-help="blade"
         data-inspecting={isInspecting || undefined}
         onPointerDown={(e) => {
           if (isInspecting) {
@@ -386,8 +396,9 @@ export function MobileShell({
             willChange: isInspecting ? 'transform' : undefined,
           }}
         >
-          <BladeCanvas engineRef={engineRef} vertical={false} compact />
+          <BladeCanvas engineRef={engineRef} />
         </div>
+        {!isInspecting && <StageNotice className="top-1" />}
         {/* Zoom HUD — only visible during Inspect mode. */}
         {isInspecting && <MobileInspectHUD />}
       </div>
@@ -408,6 +419,7 @@ export function MobileShell({
           5 icon+letter chips: I / C / B / L / S + … overflow.
           Replaces the prior compact 8-chip EffectTriggerBar. */}
       <MobileActionBar
+        engineRef={engineRef}
         onToggleIgnite={toggleWithAudio}
         onTriggerEffect={triggerEffectWithAudio}
         onReleaseEffect={releaseEffect}
@@ -420,7 +432,7 @@ export function MobileShell({
 
       {/* ══ SCROLLING BODY ═══════════════════════════════════════════════ */}
 
-      {/* Body: Inspector on the Quick tab, MainContent on every section.
+      {/* Body: QuickPanel on the Quick tab, MainContent on every section.
           Single scroll region; sticky chrome above + status bar below
           stay anchored. */}
       <div
@@ -437,10 +449,7 @@ export function MobileShell({
             unaffected — desktop users still get the full 9-layer
             visualization stack. */}
         {isHome ? (
-          <Inspector
-            className="flex-1 min-h-0 w-full"
-            style={{ width: '100%' }}
-          />
+          <QuickPanel className="flex-1 min-h-0 w-full" />
         ) : (
           <>
             {/* ── Phase 4.3 quick-controls header ───────────────────

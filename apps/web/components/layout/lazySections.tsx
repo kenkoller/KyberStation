@@ -82,6 +82,7 @@ export const HardwarePanel = lazyPart(
   () => import('@/components/editor/HardwarePanel').then((m) => m.HardwarePanel),
   { name },
 );
+export const HiltPage = lazyPart(() => import('@/components/editor/hilt/HiltPage').then((m) => m.HiltPage), { name });
 /** Draws the crystal in 3D, so it brings three.js. */
 export const CrystalPanel = lazyPart(() => import('@/components/editor/CrystalPanel').then((m) => m.CrystalPanel), {
   name,
@@ -100,8 +101,8 @@ export const IgnitionRetractionPanel = lazyPart(
 export const EffectPanel = lazyPart(() => import('@/components/editor/EffectPanel').then((m) => m.EffectPanel), {
   name,
 });
+export const FineTuningPage = lazyPart(() => import('@/components/editor/tuning/FineTuningPage').then((m) => m.FineTuningPage), { name });
 export const RoutingPanel = lazyPart(() => import('@/components/editor/routing').then((m) => m.RoutingPanel), { name });
-export const AudioPanel = lazyPart(() => import('@/components/editor/AudioPanel').then((m) => m.AudioPanel), { name });
 export const OutputPanel = lazyPart(() => import('@/components/editor/OutputPanel').then((m) => m.OutputPanel), {
   name,
 });
@@ -155,6 +156,7 @@ export function preloadSections(): void {
     IgnitionRetractionAB,
     CombatEffectsAB,
     HardwarePanel,
+    HiltPage,
     LayersPanel,
     PhasesPanel,
     ReactionsPanel,

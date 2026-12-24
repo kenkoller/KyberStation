@@ -135,19 +135,9 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
     >
       {/* ── Blade Canvas ─────────────────────────────────────────── */}
       <div
-        className="w-full h-full flex items-center justify-center"
-        style={
-          isVertical
-            ? { transform: 'rotate(90deg)', transformOrigin: 'center center' }
-            : undefined
-        }
+        className="w-full h-full"
       >
-        <BladeCanvas
-          engineRef={engineRef}
-          vertical={false}
-          renderMode="photorealistic"
-          panelMode
-        />
+        <BladeCanvas engineRef={engineRef} vertical={isVertical} />
       </div>
 
       {/* ── Crystal reveal 3D overlay ────────────────────────────── */}
@@ -171,7 +161,7 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
 
       {/* ── Paused indicator ─────────────────────────────────────── */}
       {isPaused && (
-        <div className="absolute top-6 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded border border-amber-500/60 bg-black/70 text-amber-400 text-xs font-mono tracking-widest uppercase pointer-events-none">
+        <div className="absolute top-6 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded border border-amber-500/60 bg-black/70 text-amber-400 text-xs pointer-events-none">
           Paused
         </div>
       )}
@@ -317,6 +307,7 @@ export function FullscreenButton({ className }: { className?: string }) {
       onClick={toggleFullscreen}
       title={isFullscreen ? 'Leave fullscreen. Key: Esc' : 'Fullscreen blade preview'}
       aria-label={isFullscreen ? 'Leave fullscreen' : 'Show the blade fullscreen'}
+      data-help="fullscreen"
       className={[
         'flex items-center justify-center rounded border transition-all duration-100 active:scale-90',
         isFullscreen

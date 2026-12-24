@@ -1,22 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useRef } from 'react';
+import { lightUp } from '@/lib/blade/litEngine';
 import { useBladeEngine } from '@/hooks/useBladeEngine';
 import type { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useBladeStore } from '@/stores/bladeStore';
+import { useUIStore } from '@/stores/uiStore';
 
 type Audio = ReturnType<typeof useAudioEngine>;
-
-const EFFECT_SOUNDS: Record<string, (audio: Audio) => void> = {
-  clash: (a) => a.playClash(),
-  blast: (a) => a.playBlast(),
-  stab: (a) => a.playStab(),
-  lockup: (a) => a.playLockup(),
-  lightning: (a) => a.playClash(),
-  drag: (a) => a.playLockup(),
-  melt: (a) => a.playLockup(),
-  force: (a) => a.playSwing(),
-};
 
 /**
  * A blade engine with its sounds, lit shortly after it mounts. The returned
@@ -37,19 +28,32 @@ export function useBladeControls(audio: Audio) {
   const trigger = useCallback(
     (type: string, params?: { strength?: number }) => {
       triggerEffect(type, params);
-      EFFECT_SOUNDS[type]?.(audioRef.current);
+      audioRef.current.playEffect(type);
     },
     [triggerEffect],
+  );
+
+  const release = useCallback(
+    (type: string) => {
+      releaseEffect(type);
+      audioRef.current.releaseEffect(type);
+    },
+    [releaseEffect],
   );
 
   // The engine is new, so its blade is off whatever the store says.
   useEffect(() => {
     useBladeStore.getState().setIsOn(false);
     const timer = setTimeout(() => {
-      if (!useBladeStore.getState().isOn) toggle();
+      const { isOn, config, setIsOn } = useBladeStore.getState();
+      if (isOn) return;
+      if (!useUIStore.getState().isPaused) return toggle();
+      // Paused in the other editor: the blade is simply on, and still.
+      if (engineRef.current) lightUp(engineRef.current, config);
+      setIsOn(true);
     }, 500);
     return () => clearTimeout(timer);
-  }, [toggle]);
+  }, [toggle, engineRef]);
 
-  return { engineRef, toggle, trigger, release: releaseEffect };
+  return { engineRef, toggle, trigger, release };
 }

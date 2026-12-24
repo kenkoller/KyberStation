@@ -1,11 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useBladeStore } from '@/stores/bladeStore';
 import { decodeConfig } from '@/lib/configUrl';
-import { toast } from '@/lib/toastManager';
+import { openSentBlade } from '@/lib/sentBlade';
 
 export function useSharedConfig() {
-  const loadPreset = useBladeStore((s) => s.loadPreset);
   const [shareError, setShareError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   // False while a `?s=` link is still being opened, so the editor can wait.
@@ -32,12 +30,8 @@ export function useSharedConfig() {
         const payload = kyberGlyph.decodeGlyph(glyph);
         const blade = payload.blades[0];
         if (blade) {
-          loadPreset(blade);
+          openSentBlade(blade, payload.publicName ?? blade.name);
           setLoaded(true);
-          // Friendly notification: prefer the encoded publicName, fall
-          // back to the first blade's name, then to a generic 'crystal'.
-          const label = payload.publicName ?? blade.name ?? 'crystal';
-          toast.success(`Loaded ${label}`);
         }
         // Strip `?s=` from URL so reload doesn't re-trigger. Read again here:
         // the page strips its own params while the decoder downloads.
@@ -50,14 +44,11 @@ export function useSharedConfig() {
         window.history.replaceState(null, '', url);
         return true;
       } catch (err) {
-        if (err instanceof kyberGlyph.KyberGlyphVersionError) {
-          toast.error(
-            `Couldn't open this design. It may come from a newer version of KyberStation`,
-          );
-        } else {
-          toast.error(`Couldn't open this design: the link is damaged or cut short`);
-        }
-        setShareError(err instanceof Error ? err.message : 'Invalid crystal glyph');
+        setShareError(
+          err instanceof kyberGlyph.KyberGlyphVersionError
+            ? "Couldn't open this blade. The link comes from a newer version of KyberStation. Reload the page to get the latest."
+            : "Couldn't open this blade. The link is damaged or cut short. Ask for it again, or for a file.",
+        );
         return false;
       }
     };
@@ -76,13 +67,13 @@ export function useSharedConfig() {
 
       decodeConfig(hash)
         .then((config) => {
-          loadPreset(config);
+          openSentBlade(config);
           setLoaded(true);
           // Clear hash from URL without page reload
           window.history.replaceState(null, '', window.location.pathname);
         })
-        .catch((err) => {
-          setShareError(err instanceof Error ? err.message : 'Invalid share link');
+        .catch(() => {
+          setShareError("Couldn't open this blade. The link is damaged or cut short. Ask for it again, or for a file.");
         });
     };
 
@@ -100,7 +91,7 @@ export function useSharedConfig() {
     return () => {
       cancelled = true;
     };
-  }, [loadPreset]);
+  }, []);
 
   return { shareError, loaded, settled };
 }

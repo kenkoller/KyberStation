@@ -50,7 +50,7 @@ export interface MiniGalleryItem {
   thumbnail: ReactNode;
   /**
    * Optional 24×24 SVG variant for compact-trigger surfaces (the
-   * Inspector's QuickIgnitionPicker / QuickRetractionPicker render
+   * QuickIgnitionPicker / QuickRetractionPicker render
    * the active item at native 24×24 — without this, they scale the
    * 100×60 `thumbnail` down by `transform: scale(0.24)`, which can
    * read fuzzy on hairline strokes). T1.2 (2026-04-29) — see
@@ -59,6 +59,8 @@ export interface MiniGalleryItem {
   compactThumbnail?: ReactNode;
   /** Optional hover tooltip / description text. */
   description?: string;
+  /** What it stands for in lib/about.ts, shown instead of the description. */
+  about?: string;
   /**
    * Optional path to an animated GIF preview. When present, hovering
    * the item swaps the static SVG `thumbnail` for the GIF. When the
@@ -341,7 +343,8 @@ export function MiniGalleryPicker({
               tabIndex={0}
               aria-pressed={isActive}
               aria-label={item.label}
-              title={item.description ?? item.label}
+              title={item.about ? undefined : item.description ?? item.label}
+              data-about={item.about}
               onClick={() => onSelect(item.id)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
               className={`group relative cursor-pointer outline-none focus-visible:bg-bg-surface/80 flex items-center px-3 transition-colors ${
@@ -363,7 +366,7 @@ export function MiniGalleryPicker({
                 }}
               />
               <span
-                className={`text-ui-xs font-mono uppercase tracking-[0.08em] truncate ${
+                className={`text-ui-xs truncate ${
                   isActive ? 'font-medium' : ''
                 }`}
               >
@@ -382,7 +385,8 @@ export function MiniGalleryPicker({
             tabIndex={0}
             aria-pressed={isActive}
             aria-label={item.label}
-            title={item.description ?? item.label}
+            title={item.about ? undefined : item.description ?? item.label}
+              data-about={item.about}
             onClick={() => onSelect(item.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             onMouseEnter={() => setHoverIdx(idx)}
@@ -404,7 +408,7 @@ export function MiniGalleryPicker({
             {/* Label sits on top of the stretched thumbnail — tight
                 left-aligned pill so the blade visual still reads behind it. */}
             <div
-              className={`absolute top-1/2 left-2 -translate-y-1/2 px-2 py-0.5 rounded-chrome text-ui-xs font-mono uppercase tracking-[0.08em] pointer-events-none ${
+              className={`absolute top-1/2 left-2 -translate-y-1/2 px-2 py-0.5 rounded-chrome text-ui-xs pointer-events-none ${
                 isActive
                   ? 'text-accent bg-bg-deep/60'
                   : 'text-text-primary bg-bg-deep/55 group-hover:text-accent'
@@ -423,7 +427,8 @@ export function MiniGalleryPicker({
             tabIndex={0}
             aria-pressed={isActive}
             aria-label={item.label}
-            title={item.description ?? item.label}
+            title={item.about ? undefined : item.description ?? item.label}
+              data-about={item.about}
             onClick={() => onSelect(item.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             onMouseEnter={() => setHoverIdx(idx)}

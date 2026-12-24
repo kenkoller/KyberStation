@@ -67,7 +67,7 @@ export interface ParameterDescriptor {
 // ── Descriptors ────────────────────────────────────────────────────────
 //
 // Listed in UI-natural order (top-of-panel first). The grouping maps to
-// the 5 bucket tabs the Inspector ROUTING tab will render.
+// the 5 bucket tabs the Routing page will render.
 
 const PARAMETER_DESCRIPTORS_ALL: ReadonlyArray<Omit<ParameterDescriptor, 'isModulatable'>> = [
   // ── baseColor ─ DEFAULT_CONFIG = {0, 140, 255} ───────────────────────

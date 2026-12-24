@@ -19,7 +19,6 @@ import { useUIStore, type SectionId, type SidebarGroupId } from '@/stores/uiStor
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { canBoardModulate } from '@/lib/boardProfiles';
-import { playUISound } from '@/lib/uiSounds';
 
 interface SectionDef {
   id: SectionId;
@@ -55,6 +54,7 @@ const GROUPS: GroupDef[] = [
       { id: 'color',               label: 'Color' },
       { id: 'ignition-retraction', label: 'Ignition & Retraction' },
       { id: 'combat-effects',      label: 'Combat Effects' },
+      { id: 'fine-tuning',         label: 'Fine tuning', proffieOnly: true },
       { id: 'layer-compositor',    label: 'Layers', proffieOnly: true },
       { id: 'phases',              label: 'Phases', proffieOnly: true },
       { id: 'template-tree',      label: 'Live code', proffieOnly: true },
@@ -75,10 +75,11 @@ const GROUPS: GroupDef[] = [
     sections: [
       { id: 'my-saber',         label: 'Saber Profiles' },
       { id: 'hardware',         label: 'Hardware' },
+      { id: 'hilt',             label: 'Hilt' },
       { id: 'gesture-controls', label: 'Buttons & Gestures' },
       { id: 'audio',            label: 'Audio' },
       { id: 'output',           label: 'Export' },
-      { id: 'my-crystal',       label: 'Saber Card / Crystal', crystalGated: true },
+      { id: 'my-crystal',       label: 'Kyber Crystal', crystalGated: true },
     ],
   },
 ];
@@ -116,7 +117,6 @@ export function Sidebar({ className, style }: SidebarProps) {
     .filter((g) => g.sections.length > 0);
 
   const handleSectionClick = (id: SectionId) => {
-    playUISound('tab-switch');
     setActiveSection(id);
   };
 
@@ -133,9 +133,10 @@ export function Sidebar({ className, style }: SidebarProps) {
       {/* Top: Gallery link (route, not a section selection) */}
       <Link
         href="/gallery"
-        className="px-3 py-2 font-mono uppercase text-ui-xs tracking-[0.12em] text-text-muted hover:text-text-secondary hover:bg-bg-deep/30 border-b border-border-subtle transition-colors"
+        data-help="gallery"
+        className="px-3 py-2 text-ui-xs text-text-muted hover:text-text-secondary hover:bg-bg-deep/30 border-b border-border-subtle transition-colors"
       >
-        Gallery →
+        My blades and gallery →
       </Link>
 
       {/* Groups */}
@@ -148,7 +149,8 @@ export function Sidebar({ className, style }: SidebarProps) {
                 type="button"
                 onClick={() => toggleSidebarGroup(group.id)}
                 aria-expanded={!collapsed}
-                className="w-full flex items-center justify-between px-3 py-1.5 font-mono uppercase text-ui-xs tracking-[0.12em] text-text-secondary hover:text-text-primary hover:bg-bg-deep/30 transition-colors"
+                data-help="page-group"
+                className="w-full flex items-center justify-between px-3 py-1.5 text-ui-xs text-text-secondary hover:text-text-primary hover:bg-bg-deep/30 transition-colors"
               >
                 <span>{group.label}</span>
                 <span className="text-text-muted text-ui-xs">
@@ -165,10 +167,11 @@ export function Sidebar({ className, style }: SidebarProps) {
                           type="button"
                           onClick={() => handleSectionClick(section.id)}
                           aria-current={active ? 'true' : undefined}
+                          data-help={`page:${section.id}`}
                           className={[
                             'w-full text-left pl-6 pr-3 py-1 text-ui-xs transition-colors',
                             active
-                              ? 'text-accent bg-accent-dim/30 border-l-2 border-accent'
+                              ? 'text-accent bg-accent-dim border-l-2 border-accent'
                               : 'text-text-secondary hover:text-text-primary hover:bg-bg-deep/30 border-l-2 border-transparent',
                           ].join(' ')}
                         >

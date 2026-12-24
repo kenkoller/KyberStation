@@ -1,12 +1,35 @@
-import type { ReactNode } from 'react';
-import type { RGB } from '@kyberstation/engine';
-import { fromHex, sameColor, toHex } from '@/lib/simple/design';
+import { memo, type ReactNode } from 'react';
+import type { BladeConfig, RGB } from '@kyberstation/engine';
+import type { HelpTopicId } from '@/lib/help/topics';
+import { fromHex, toHex } from '@/lib/ledColor';
+import { sameColor } from '@/lib/simple/design';
 import { COLORS } from '@/lib/simple/looks';
+import { LookThumb } from './LookThumb';
 import styles from './SimpleEditor.module.css';
 
-export function Group({ title, children }: { title: string; children: ReactNode }) {
+interface CardProps {
+  name: string;
+  about?: string;
+  config: BladeConfig;
+  selected: boolean;
+  onPick: (config: BladeConfig) => void;
+}
+
+/** One look, with its picture. */
+export const Card = memo(function Card({ name, about, config, selected, onPick }: CardProps) {
   return (
-    <div className={styles.group} role="group" aria-label={title}>
+    <button type="button" className={styles.card} aria-pressed={selected} onClick={() => onPick(config)}>
+      <LookThumb config={config} />
+      <b>{name}</b>
+      {about && <span>{about}</span>}
+    </button>
+  );
+});
+
+/** `help` is a topic of lib/help/topics.ts, for the choices that don't explain themselves. */
+export function Group({ title, help, children }: { title: string; help: HelpTopicId; children: ReactNode }) {
+  return (
+    <div className={styles.group} role="group" aria-label={title} data-help={help}>
       <h3>{title}</h3>
       <div className={styles.row}>{children}</div>
     </div>
@@ -16,13 +39,15 @@ export function Group({ title, children }: { title: string; children: ReactNode 
 interface ChoiceProps {
   name: string;
   about?: string;
+  /** Its key in lib/about.ts, to say more when you point at it. */
+  more?: string;
   selected: boolean;
   onPick: () => void;
 }
 
-export function Choice({ name, about, selected, onPick }: ChoiceProps) {
+export function Choice({ name, about, more, selected, onPick }: ChoiceProps) {
   return (
-    <button type="button" className={styles.choice} aria-pressed={selected} onClick={onPick}>
+    <button type="button" className={styles.choice} aria-pressed={selected} data-about={more} data-about-name={more && name} onClick={onPick}>
       <b>{name}</b>
       {about && <span>{about}</span>}
     </button>

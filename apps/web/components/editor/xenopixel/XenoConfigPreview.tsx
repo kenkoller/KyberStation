@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 import { useXenopixelSettingsStore } from '@/stores/xenopixelSettingsStore';
 import { XENO_BLADE_EFFECTS, XENO_IGNITION_STYLES } from '@kyberstation/boards';
 
@@ -24,7 +24,7 @@ function xenoIgnitionId(ignition: string): number {
 }
 
 export function XenoConfigPreview({ fontNumber = 1 }: XenoConfigPreviewProps) {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const globalSettings = useXenopixelSettingsStore((s) => s.global);
   const motionSettings = useXenopixelSettingsStore((s) => s.motion);
 

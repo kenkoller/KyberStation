@@ -11,10 +11,8 @@
 //   • No console errors / warnings during a successful render.
 //
 // We don't render real chrome here — the per-frame card renderer is
-// stubbed via the `__setCardFrameRendererForTesting` seam, and the QR
-// surface is stubbed via `__setCreateQrSurfaceForTesting`. Both seams
-// are live in production but pass-through; the tests just substitute
-// no-ops so the orchestration can run in node without a real DOM.
+// stubbed via the `__setCardFrameRendererForTesting` seam, so the
+// orchestration can run in node without a real DOM.
 
 import {
   afterEach,
@@ -27,7 +25,6 @@ import {
 import {
   GIF_VARIANT_DEFAULTS,
   __setCardFrameRendererForTesting,
-  __setCreateQrSurfaceForTesting,
   __setDrawHiltForTesting,
   renderCardGif,
 } from '@/lib/sharePack/cardSnapshot';
@@ -60,23 +57,6 @@ function makeFakeEncoder(state: EncoderState): GifEncoderInstance {
       });
     },
   };
-}
-
-// Fake QrSurfaceResult — satisfies the production return type without
-// touching qrcode.js or Three.js. We cast through `unknown` so the
-// Three.js CanvasTexture isn't pulled into the test surface; the
-// production code only ever calls `.dispose()` on it from
-// renderCardGif's finally block.
-import type { QrSurfaceResult } from '@/lib/crystal/qrSurface';
-
-function makeFakeQrSurface(): Promise<QrSurfaceResult> {
-  const result = {
-    canvas: { width: 512, height: 512 } as unknown as HTMLCanvasElement,
-    texture: { dispose: () => {} },
-    moduleCount: 25,
-    version: 2,
-  } as unknown as QrSurfaceResult;
-  return Promise.resolve(result);
 }
 
 // Stub OffscreenCanvas so renderCardGif's createGifOutputCanvas works
@@ -130,7 +110,6 @@ beforeEach(() => {
   });
 
   // QR surface stub — returns a fake canvas + a no-op texture.dispose().
-  __setCreateQrSurfaceForTesting(makeFakeQrSurface);
 
   vi.stubGlobal('OffscreenCanvas', StubOffscreenCanvas);
 });
@@ -138,7 +117,6 @@ beforeEach(() => {
 afterEach(() => {
   setGifEncoderFactory(null);
   __setCardFrameRendererForTesting(null);
-  __setCreateQrSurfaceForTesting(null);
   __setDrawHiltForTesting(null);
   vi.unstubAllGlobals();
 });
@@ -149,7 +127,6 @@ describe('renderCardGif: idle variant', () => {
   it('resolves with an image/gif Blob', async () => {
     const blob = await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test.idle',
       variant: 'idle',
     });
     expect(blob).toBeInstanceOf(Blob);
@@ -162,7 +139,6 @@ describe('renderCardGif: idle variant', () => {
     const expectedFrames = Math.round((durationMs / 1000) * fps);
     await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test.idle',
       variant: 'idle',
     });
     expect(encoderState.frameCount).toBe(expectedFrames);
@@ -172,7 +148,6 @@ describe('renderCardGif: idle variant', () => {
   it('honours fps + durationMs overrides', async () => {
     await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test',
       variant: 'idle',
       fps: 12,
       durationMs: 500,
@@ -186,7 +161,6 @@ describe('renderCardGif: idle variant', () => {
     try {
       await renderCardGif({
         config: TEST_CONFIG,
-        glyph: 'JED.test',
         variant: 'idle',
       });
       expect(errorSpy).not.toHaveBeenCalled();
@@ -204,7 +178,6 @@ describe('renderCardGif: ignition variant', () => {
   it('resolves with an image/gif Blob', async () => {
     const blob = await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test.ignition',
       variant: 'ignition',
     });
     expect(blob.type).toBe('image/gif');
@@ -216,7 +189,6 @@ describe('renderCardGif: ignition variant', () => {
     const expectedFrames = Math.round((durationMs / 1000) * fps);
     await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test.ignition',
       variant: 'ignition',
     });
     expect(encoderState.frameCount).toBe(expectedFrames);
@@ -230,7 +202,6 @@ describe('renderCardGif: blast-deflect variant (Sprint 4)', () => {
   it('resolves with an image/gif Blob', async () => {
     const blob = await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test.blast',
       variant: 'blast-deflect',
     });
     expect(blob.type).toBe('image/gif');
@@ -242,7 +213,6 @@ describe('renderCardGif: blast-deflect variant (Sprint 4)', () => {
     const expectedFrames = Math.round((durationMs / 1000) * fps);
     await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test.blast',
       variant: 'blast-deflect',
     });
     expect(encoderState.frameCount).toBe(expectedFrames);
@@ -258,7 +228,6 @@ describe('renderCardGif: stab-tip-flash variant (Sprint 4)', () => {
   it('resolves with an image/gif Blob', async () => {
     const blob = await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test.stab',
       variant: 'stab-tip-flash',
     });
     expect(blob.type).toBe('image/gif');
@@ -270,7 +239,6 @@ describe('renderCardGif: stab-tip-flash variant (Sprint 4)', () => {
     const expectedFrames = Math.round((durationMs / 1000) * fps);
     await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test.stab',
       variant: 'stab-tip-flash',
     });
     expect(encoderState.frameCount).toBe(expectedFrames);
@@ -286,7 +254,6 @@ describe('renderCardGif: swing-response variant (Sprint 4)', () => {
   it('resolves with an image/gif Blob', async () => {
     const blob = await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test.swing',
       variant: 'swing-response',
     });
     expect(blob.type).toBe('image/gif');
@@ -298,7 +265,6 @@ describe('renderCardGif: swing-response variant (Sprint 4)', () => {
     const expectedFrames = Math.round((durationMs / 1000) * fps);
     await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test.swing',
       variant: 'swing-response',
     });
     expect(encoderState.frameCount).toBe(expectedFrames);
@@ -312,7 +278,6 @@ describe('renderCardGif: swing-response variant (Sprint 4)', () => {
   it('honours fps + durationMs overrides', async () => {
     await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test.swing',
       variant: 'swing-response',
       fps: 12,
       durationMs: 1000,
@@ -332,7 +297,6 @@ describe('renderCardGif: shared contracts', () => {
     });
     await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test',
       variant: 'idle',
       fps: 12,
       durationMs: 500,
@@ -341,35 +305,6 @@ describe('renderCardGif: shared contracts', () => {
     });
     expect(seenOpts.length).toBe(1);
     expect(seenOpts[0]).toEqual({ quality: 1, workerScript: '/custom/gif.worker.js' });
-  });
-
-  it('disposes the QR texture even if the encoder rejects', async () => {
-    let disposed = false;
-    __setCreateQrSurfaceForTesting(() =>
-      Promise.resolve({
-        canvas: { width: 512, height: 512 } as unknown as HTMLCanvasElement,
-        texture: {
-          dispose: () => {
-            disposed = true;
-          },
-        },
-        moduleCount: 25,
-        version: 2,
-      } as unknown as QrSurfaceResult),
-    );
-    setGifEncoderFactory(() => ({
-      addFrame() {},
-      on(event, listener) {
-        if (event === 'abort') {
-          queueMicrotask(() => (listener as () => void)());
-        }
-      },
-      render() {},
-    }));
-    await expect(
-      renderCardGif({ config: TEST_CONFIG, glyph: 'JED.test', variant: 'idle' }),
-    ).rejects.toThrow();
-    expect(disposed).toBe(true);
   });
 });
 
@@ -385,7 +320,6 @@ describe('renderCardGif: hilt buffer caching', () => {
     // 18 fps × 1s = 18 frames for the idle variant.
     await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test.cache',
       variant: 'idle',
     });
 
@@ -404,7 +338,6 @@ describe('renderCardGif: hilt buffer caching', () => {
     // 30 fps × 2s = 60 frames for the swing-response variant.
     await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test.cache.long',
       variant: 'swing-response',
     });
 
@@ -423,7 +356,6 @@ describe('renderCardGif: hilt buffer caching', () => {
 
     await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test.buffer-ref',
       variant: 'idle',
       fps: 6,
       durationMs: 500, // 3 frames
@@ -447,7 +379,6 @@ describe('renderCardGif: hilt buffer caching', () => {
 
     const blob = await renderCardGif({
       config: TEST_CONFIG,
-      glyph: 'JED.test.fallback',
       variant: 'idle',
       fps: 6,
       durationMs: 500,

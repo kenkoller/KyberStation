@@ -78,7 +78,7 @@ export const VISUALIZATION_LAYERS: VisualizationLayer[] = [
   // ── Core layers ──
   {
     id: 'blade',
-    label: 'BLADE PREVIEW',
+    label: 'Blade preview',
     shortLabel: 'BLADE',
     description: 'Full photorealistic blade render with glow and bloom.',
     category: 'core',
@@ -89,7 +89,7 @@ export const VISUALIZATION_LAYERS: VisualizationLayer[] = [
   },
   {
     id: 'pixel-strip',
-    label: 'LED PIXELS',
+    label: 'LED pixels',
     shortLabel: 'PIXELS',
     description: 'Individual LED pixel dots showing exact per-pixel color output along the blade.',
     category: 'core',
@@ -103,7 +103,7 @@ export const VISUALIZATION_LAYERS: VisualizationLayer[] = [
     // canvas. Per-channel chips now live on the ExpandedAnalysisSlot
     // header (W1 2026-04-22) so the AnalysisRail row can stay minimal.
     id: 'rgb-luma',
-    label: 'RED, GREEN, BLUE',
+    label: 'Red, green, blue',
     shortLabel: 'RGB+L',
     description: 'How bright the red, green and blue light is along the blade, from hilt to tip. White shows the brightness of all three together.',
     category: 'core',
@@ -123,7 +123,7 @@ export const VISUALIZATION_LAYERS: VisualizationLayer[] = [
   //    which layers are "analytical" vs "reference" per OV5.
   {
     id: 'power-draw',
-    label: 'POWER DRAW',
+    label: 'Power draw',
     shortLabel: 'POWER',
     description: 'How much power each LED draws at this brightness, estimated. Above the dashed line the whole blade would need more than the 5 A we warn at.',
     category: 'extended',
@@ -134,7 +134,7 @@ export const VISUALIZATION_LAYERS: VisualizationLayer[] = [
   },
   {
     id: 'hue',
-    label: 'HUE',
+    label: 'Hue',
     shortLabel: 'HUE',
     description: 'The place on the color wheel along the blade: 0 is red, 120 green, 240 blue. A flat line means one color from hilt to tip.',
     category: 'extended',
@@ -145,7 +145,7 @@ export const VISUALIZATION_LAYERS: VisualizationLayer[] = [
   },
   {
     id: 'saturation',
-    label: 'SATURATION',
+    label: 'Saturation',
     shortLabel: 'SAT',
     description: 'How strong the color is along the blade. High is a rich color, low is pale, 0 is white.',
     category: 'extended',
@@ -156,7 +156,7 @@ export const VISUALIZATION_LAYERS: VisualizationLayer[] = [
   },
   {
     id: 'effect-overlay',
-    label: 'EFFECT OVERLAY',
+    label: 'Effect overlay',
     shortLabel: 'EFFECTS',
     description: 'Highlights LEDs currently lit by a clash, lockup, blast, or other effect.',
     category: 'extended',
@@ -167,7 +167,7 @@ export const VISUALIZATION_LAYERS: VisualizationLayer[] = [
   },
   {
     id: 'swing-response',
-    label: 'SWING RESPONSE',
+    label: 'Swing response',
     shortLabel: 'SWING',
     description: 'How fast the blade is swinging right now. Swing it on the Motion Simulation page to see it move.',
     category: 'extended',
@@ -178,7 +178,7 @@ export const VISUALIZATION_LAYERS: VisualizationLayer[] = [
   },
   {
     id: 'transition-progress',
-    label: 'IGNITION',
+    label: 'Ignition',
     shortLabel: 'TRANS',
     description: 'How far the ignition or retraction has come.',
     category: 'extended',
@@ -195,7 +195,7 @@ export const VISUALIZATION_LAYERS: VisualizationLayer[] = [
     // opt-in to enable. When enabled but no audio is playing yet, the
     // canvas reads as a flat zero line — that's correct, not broken.
     id: 'audio-waveform',
-    label: 'AUDIO WAVEFORM',
+    label: 'Audio waveform',
     shortLabel: 'AUDIO',
     description: 'The sound that is playing right now.',
     category: 'extended',
@@ -206,7 +206,7 @@ export const VISUALIZATION_LAYERS: VisualizationLayer[] = [
   },
   {
     id: 'storage-budget',
-    label: 'STORAGE BUDGET',
+    label: 'Storage budget',
     shortLabel: 'BUDGET',
     description: "How much room this design takes in the saber's memory, estimated.",
     category: 'extended',

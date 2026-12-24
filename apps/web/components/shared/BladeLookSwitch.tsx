@@ -4,8 +4,8 @@ import type { BladeLook } from '@/lib/blade/light';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 
 const LOOKS: ReadonlyArray<{ id: BladeLook; label: string; title: string }> = [
-  { id: 'eye', label: 'To the eye', title: 'Rich color, as you see it in a room' },
   { id: 'camera', label: 'On camera', title: 'White core, as in photos and films' },
+  { id: 'eye', label: 'To the eye', title: 'Rich color, as you see it in a room' },
 ];
 
 /** Changes how blades are drawn in the app. It never changes an export. */

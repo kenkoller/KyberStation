@@ -22,7 +22,6 @@
 import { useMemo } from 'react';
 import { BUILT } from '@kyberstation/codegen';
 import { useBladeStore } from '@/stores/bladeStore';
-import { playUISound } from '@/lib/uiSounds';
 import { getIgnitionThumbnail } from '@/lib/ignitionThumbnails';
 import { getRetractionThumbnail } from '@/lib/retractionThumbnails';
 import {
@@ -30,6 +29,7 @@ import {
   RETRACTION_STYLES,
   type TransitionStyle,
 } from '@/lib/transitionCatalogs';
+import { aboutKey } from '@/lib/about';
 import type { IgnitionRetractionTab } from './tabState';
 import { OptionList } from '@/components/shared/OptionList';
 
@@ -81,9 +81,7 @@ export function IgnitionRetractionColumnA({
 
   const handleSelect = (id: string): void => {
     if (id === activeStyleId) return;
-    playUISound('button-click');
     setStyle(id);
-    playUISound('success');
   };
 
   const handleTabChange = (tab: IgnitionRetractionTab): void => {
@@ -115,6 +113,7 @@ export function IgnitionRetractionColumnA({
               <button
                 key={tab.id}
                 role="tab"
+                data-help={`${tab.id}-list`}
                 aria-selected={isActive}
                 onClick={() => handleTabChange(tab.id)}
                 className={[
@@ -148,6 +147,7 @@ export function IgnitionRetractionColumnA({
               id={`ir-row-${activeTab}-${style.id}`}
               role="option"
               aria-selected={isActive}
+              data-about={aboutKey(activeTab, style.id)}
               tabIndex={0}
               onClick={() => handleSelect(style.id)}
               onKeyDown={(e) => {
@@ -160,7 +160,7 @@ export function IgnitionRetractionColumnA({
                 'flex items-start gap-2.5 px-3 py-2 cursor-pointer outline-none border-l-2 transition-colors',
                 'focus-visible:bg-bg-surface/80',
                 isActive
-                  ? 'bg-accent-dim/30 border-accent text-accent'
+                  ? 'bg-accent-dim border-accent text-accent'
                   : 'border-transparent text-text-secondary hover:bg-bg-surface/50 hover:text-text-primary',
               ].join(' ')}
             >

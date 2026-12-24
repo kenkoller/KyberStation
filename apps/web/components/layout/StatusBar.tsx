@@ -1,20 +1,19 @@
 'use client';
 
 import { useMemo } from 'react';
+import { useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
-import { useUIStore } from '@/stores/uiStore';
 import { useHistoryStore } from '@/stores/historyStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 import { useWebusbStore, type WebUSBConnectionStatus } from '@/stores/webusbStore';
 import type { StatusVariant } from '@/components/shared/StatusSignal';
 import { BoardPicker } from '@/components/shared/BoardPicker';
+import { FitsYourSaber } from '@/components/shared/FitsYourSaber';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
-import { resolveBattery } from '@/lib/batteryTypes';
+import { pickBoard } from '@/lib/changeSaber';
+import { BOARD_MAX_MA } from '@/lib/powerDraw';
+import { useSaberPower } from '@/hooks/useSaberPower';
 import { useStorageBudget } from '@/lib/storageBudget';
-
-const MA_PER_CHANNEL = 20; // one color of one WS2812B LED at full brightness
-const BOARD_IDLE_MA = 50;
-const BOARD_MAX_MA = 5000; // our own careful limit; the maker names none
 
 const amps = (ma: number) => `${(ma / 1000).toFixed(1)} A`;
 
@@ -39,20 +38,15 @@ export function StatusNote({ tone = 'plain', title, children }: {
 
 /** Estimated draw with every LED on, against the tighter of board and battery. */
 function usePower() {
-  const { r, g, b } = useBladeStore((s) => s.config.baseColor);
-  const ledCount = useBladeStore((s) => s.config.ledCount);
-  const brightness = useUIStore((s) => s.brightness);
-  const batteryId = useUIStore((s) => s.batteryId);
-  const customBattery = useUIStore((s) => s.customBattery);
-  const battery = resolveBattery(batteryId, customBattery).maxDischargeA * 1000;
-  const draw = ((r + g + b) / 255) * (brightness / 100) * MA_PER_CHANNEL * ledCount + BOARD_IDLE_MA;
-  return { draw, limit: Math.min(BOARD_MAX_MA, battery), limitedBy: battery < BOARD_MAX_MA ? 'battery' : 'board' };
+  const { stats, battery: { maxDischargeA } } = useSaberPower();
+  const battery = maxDischargeA * 1000;
+  return { draw: stats.colorMA, limit: Math.min(BOARD_MAX_MA, battery), limitedBy: battery < BOARD_MAX_MA ? 'battery' : 'board' };
 }
 
 /** The open design was changed and matches none of the saved blades. */
 function useUnsavedChanges(): boolean {
   const changed = useHistoryStore((s) => s.past.length > 1);
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const saved = useUserPresetStore((s) => s.presets);
   return useMemo(() => {
     if (!changed) return false;
@@ -61,14 +55,20 @@ function useUnsavedChanges(): boolean {
   }, [changed, config, saved]);
 }
 
-/** What the design is called, and anything about it that needs attention. */
-export function DesignStatus() {
+/** What the open design is called. */
+export function DesignTitle({ className = 'min-w-0 max-w-[280px]' }: { className?: string }) {
   const name = useBladeStore((s) => s.config.name);
+  return <span className={`${className} truncate text-ui-sm text-text-primary`} title={name || undefined}>{name || 'My blade'}</span>;
+}
+
+/** What the design is called, whether it fits the saber, and anything that needs attention. */
+export function DesignStatus({ named = true, scroll = false }: { named?: boolean; scroll?: boolean }) {
   const unsaved = useUnsavedChanges();
   const { draw, limit, limitedBy } = usePower();
   return (
     <>
-      <span className="min-w-0 truncate text-ui-sm text-text-primary">{name || 'My blade'}</span>
+      {named && <DesignTitle className={scroll ? 'max-w-[40vw] shrink-0' : undefined} />}
+      <FitsYourSaber short />
       {unsaved && (
         <StatusNote title="This browser remembers the open design. Press Save to keep it under My blades.">
           Not saved yet
@@ -173,7 +173,7 @@ export type StatusBarMode = 'default' | 'scroll';
  * board; everything else shows up only when there is something to report.
  */
 export function StatusBar({ mode = 'default' }: { mode?: StatusBarMode } = {}) {
-  const { boardId, setBoardId } = useBoardProfile();
+  const { boardId } = useBoardProfile();
   const status = useWebusbStore((s) => s.status);
   const conn = getConnectionDisplay(status, useWebusbStore((s) => s.deviceName));
   const { tier, usageFraction } = useStorageBudget();
@@ -192,7 +192,7 @@ export function StatusBar({ mode = 'default' }: { mode?: StatusBarMode } = {}) {
         maskImage: scroll ? 'linear-gradient(to right, black calc(100% - 24px), transparent)' : undefined,
       }}
     >
-      <DesignStatus />
+      <DesignStatus scroll={scroll} />
       {status !== 'idle' && <span className={`shrink-0 text-ui-sm ${conn.colorClass}`}>{conn.text}</span>}
       {tier !== 'ok' && (
         <StatusNote tone={tier === 'error' ? 'error' : 'warn'}>
@@ -200,7 +200,7 @@ export function StatusBar({ mode = 'default' }: { mode?: StatusBarMode } = {}) {
         </StatusNote>
       )}
       <div className="ml-auto shrink-0" data-statusbar-board>
-        <BoardPicker variant="inline" selectedBoardId={boardId} onSelect={setBoardId} />
+        <BoardPicker variant="inline" selectedBoardId={boardId} onSelect={pickBoard} />
       </div>
     </div>
   );

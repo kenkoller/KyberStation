@@ -1,17 +1,38 @@
 'use client';
-import { MAX_PHASES, PHASE_FADE_MS, PHASE_TRIGGERS, goToPhase, type PhaseTrigger } from '@kyberstation/codegen';
+import { MAX_PHASES, PHASE_FADE_MS, PHASE_TRIGGERS, editedBlade, goToPhase, ownLook, type PhaseTrigger } from '@kyberstation/codegen';
 import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
 import type { BladeConfig, Reaction } from '@kyberstation/engine';
 import { PHASE_SETS, addPhase, howToSwitch, movePhase, phaseTabs, removePhase, renamePhase, withPhaseSet } from '@/lib/phases';
+import { goToBlade } from '@/lib/blades';
 import { AMOUNT_HELP } from '@/lib/composition';
 import { propChoice, propWarnings, resolveProp } from '@/lib/propFiles';
-import { toHex } from '@/lib/simple/design';
+import { toHex } from '@/lib/ledColor';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { Button, ICON, Pick, Slide } from './parts';
 import { useTryout, type EffectHandlers } from './useTryout';
 
 export function PhasesPanel(props: EffectHandlers) {
+  const blade = useBladeStore((s) => editedBlade(s.config));
+  return blade > 0 ? <OnlyTheMainBlade blade={blade} /> : <Phases {...props} />;
+}
+
+function OnlyTheMainBlade({ blade }: { blade: number }) {
+  const own = useBladeStore((s) => Boolean(ownLook(s.config, blade)?.look));
+  return (
+    <div className="space-y-3">
+      <p className="text-ui-sm text-text-primary">Phases belong to the main blade.</p>
+      <p className="text-ui-sm text-text-secondary">
+        {own
+          ? 'The blade you are editing has a look of its own, and keeps it in every phase.'
+          : 'The blade you are editing follows the main blade, so it changes phase together with it.'}
+      </p>
+      <Button help="blade-to-edit" onClick={() => goToBlade(0)}>Go to the main blade</Button>
+    </div>
+  );
+}
+
+function Phases(props: EffectHandlers) {
   const config = useBladeStore((s) => s.config);
   const setConfig = useBladeStore((s) => s.setConfig);
   const updateConfig = useBladeStore((s) => s.updateConfig);
@@ -41,7 +62,7 @@ export function PhasesPanel(props: EffectHandlers) {
       <p className="text-ui-sm text-text-secondary">
         Each phase has its own style, colors, effects, layers, reactions and routing. Ignition and retraction are the same for all.
       </p>
-      <Button onClick={() => set(addPhase(config))} disabled={tabs.length >= MAX_PHASES}>
+      <Button help="phase-add" onClick={() => set(addPhase(config))} disabled={tabs.length >= MAX_PHASES}>
         {tabs.length === 0 ? 'Add a second phase' : 'Add a phase'}
       </Button>
       {tabs.length > 0 && (
@@ -53,7 +74,7 @@ export function PhasesPanel(props: EffectHandlers) {
                 <input value={config.phases?.[i]?.name ?? ''} placeholder={`Phase ${i + 1}`} maxLength={24} aria-label={`Name of phase ${i + 1}`}
                   onChange={(e) => set(renamePhase(config, i, e.target.value))}
                   className="min-h-[28px] min-w-0 flex-1 basis-24 rounded border border-border-subtle bg-bg-deep px-2 text-ui-sm text-text-primary" />
-                {t.current ? <span className="px-1 text-ui-sm text-accent">Editing</span> : <Button onClick={() => set(goToPhase(config, i))}>Edit</Button>}
+                {t.current ? <span className="px-1 text-ui-sm text-accent">Editing</span> : <Button help="phase-edit" onClick={() => set(goToPhase(config, i))}>Edit</Button>}
                 <button type="button" className={ICON} onClick={() => set(movePhase(config, i, -1))} disabled={i === 0} aria-label={`Move up: ${t.name}`} title="Move up">▲</button>
                 <button type="button" className={ICON} onClick={() => set(movePhase(config, i, 1))} disabled={i === tabs.length - 1} aria-label={`Move down: ${t.name}`} title="Move down">▼</button>
                 <button type="button" className={ICON} onClick={() => set(removePhase(config, i))} aria-label={`Remove: ${t.name}`} title="Remove">✕</button>

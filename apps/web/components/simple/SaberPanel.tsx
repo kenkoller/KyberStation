@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { CardWriterModal } from '@/components/editor/CardWriterModal';
 import { DeckEditor } from '@/components/editor/DeckEditor';
 import { BoardClashNote, useBoardClash } from '@/components/shared/BoardClashNote';
+import { FitsYourSaber } from '@/components/shared/FitsYourSaber';
 import { guideHref } from '@/components/guides/guides';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import {
@@ -16,22 +17,31 @@ import {
   FLASH_GUIDE_URL,
   knownSaber,
   openDesign,
+  queuedDesigns,
   recommendedWay,
   rememberSaber,
+  soundFolders,
   ALL_SABERS,
+  type NamedDesign,
   type SaberId,
 } from '@/lib/saberPaths';
 import { toast } from '@/lib/toastManager';
 import { mayDropDeck } from '@/lib/unsavedDeck';
-import { useBladeStore } from '@/stores/bladeStore';
+import { useWholeDesign } from '@/lib/blades';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { Choice, Group } from './parts';
 import styles from './SimpleEditor.module.css';
 import { propChoice } from '@/lib/propFiles';
+import { AddToQueueButton } from '@/components/editor/AddToQueueButton';
+import { presets } from '@/components/shared/SaberList';
+import { SaberListButton } from '@/components/shared/SaberListButton';
+import { onList } from '@/lib/saberList';
+
+const LIST_BUTTON = 'inline-flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border px-4';
 
 export function SaberPanel() {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const profile = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
   const [picked, setPicked] = useState<SaberId | null>(null);
   const [open, setOpen] = useState<'card' | 'xenopixel' | null>(null);
@@ -41,12 +51,14 @@ export function SaberPanel() {
   const way = saber && recommendedWay(saber, profile);
   const info = saber && way && describeWay(way, saber, profile, config);
   const design = openDesign(config);
+  const listed = queuedDesigns(profile);
+  const designs = listed ?? [design];
   const chassisId = chassisOf(saber, profile);
   const { clash } = useBoardClash(chassisId);
 
   const downloadConfig = () => {
     rememberSaber(saber);
-    const file = buildSettingsFile([design], propChoice(config));
+    const file = buildSettingsFile(designs, propChoice(config));
     if (!file) {
       toast.error("This saber isn't fully set up. Open Advanced, then Export, to finish it.");
       return;
@@ -57,7 +69,7 @@ export function SaberPanel() {
 
   return (
     <>
-      <Group title="Which saber do you have?">
+      <Group title="Which saber do you have?" help="which-saber">
         {known === 'mine' && (
           <Choice name={profile?.name ?? 'My saber'} selected={saber === 'mine'} onPick={() => setPicked('mine')} />
         )}
@@ -66,6 +78,22 @@ export function SaberPanel() {
         ))}
       </Group>
 
+      {profile && saber === known && <FitsYourSaber />}
+      {info && way !== 'notes' && way !== 'find-out' && (
+        <Next
+          title={listed ? `${presets(listed.length)} for your saber` : 'Do you want more than one blade on your saber?'}
+          about={
+            !listed
+              ? 'Put the ones you want on a list, and they go on your saber together. Without a list, only the open blade does.'
+              : onList(listed, config)?.same
+                ? 'The whole list goes on your saber, this blade included.'
+                : 'The whole list goes on your saber. The blade you have open is not on it yet.'
+          }
+        >
+          <AddToQueueButton className={LIST_BUTTON} />
+          {listed && <SaberListButton className={`${LIST_BUTTON} border-border-light text-text-primary hover:border-accent`} />}
+        </Next>
+      )}
       {(way === 'sd-card' || way === 'software') && <BoardClashNote chassisId={chassisId} />}
       {info && way === 'sd-card' && (
         <Next title={info.title} about={info.about}>
@@ -84,7 +112,7 @@ export function SaberPanel() {
       {info && way === 'software' && (
         <Next
           title={info.title}
-          about={`${info.about} ${info.tested?.text ?? ''} The settings file replaces the presets on your saber with this one blade, and looks for its sounds in a folder named ${design.fontName}.`}
+          about={`${info.about} ${info.tested?.text ?? ''} The settings file replaces the presets on your saber with ${listed ? `the ${presets(listed.length)} on your list` : 'this one blade'}, and looks for ${soundFolders(designs).length > 1 ? `their sounds in these folders: ${soundFolders(designs).join(', ')}` : `its sounds in a folder named ${soundFolders(designs)[0]}`}.`}
         >
           {/* No file for the wrong board: the note above asks which one it is first. */}
           <button type="button" className={styles.go} onClick={downloadConfig} disabled={clash !== null}>
@@ -93,6 +121,9 @@ export function SaberPanel() {
           <a className={styles.textLink} href={FLASH_GUIDE_URL} target="_blank" rel="noreferrer">
             Flash Guide
           </a>
+          <Link className={styles.textLink} href={guideHref('update-mode')} target="_blank">
+            Update mode (DFU)
+          </Link>
         </Next>
       )}
       {info && way === 'paste-config' && (
@@ -122,8 +153,8 @@ export function SaberPanel() {
         Guide: Put it on your saber
       </Link>
 
-      {open === 'card' && <CardDialog onClose={() => setOpen(null)} />}
-      <CardWriterModal isOpen={open === 'xenopixel'} onClose={() => setOpen(null)} board="xenopixel" />
+      {open === 'card' && <CardDialog listed={listed} onClose={() => setOpen(null)} />}
+      <CardWriterModal isOpen={open === 'xenopixel'} onClose={() => setOpen(null)} board="xenopixel" wholeList={listed !== null} />
     </>
   );
 }
@@ -141,12 +172,12 @@ function Next({ title, about, children }: { title: string; about: string; childr
 }
 
 /** Puts the open blade on one of the presets already on the card. */
-function CardDialog({ onClose: close }: { onClose: () => void }) {
+function CardDialog({ listed, onClose: close }: { listed: NamedDesign[] | null; onClose: () => void }) {
   const onClose = () => {
     if (mayDropDeck()) close();
   };
   const { dialogRef } = useModalDialog<HTMLDivElement>({ isOpen: true, onClose });
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const setLevel = useEditorLevelStore((s) => s.setLevel);
   const canOpenCards = 'showDirectoryPicker' in window;
   return (
@@ -161,7 +192,7 @@ function CardDialog({ onClose: close }: { onClose: () => void }) {
               ))}
             </ol>
             <div className={styles.deck}>
-              <DeckEditor designs={[{ name: config.name ?? 'My blade', config, fontName: '' }]} intro={null} canEditLook={false} />
+              <DeckEditor designs={[{ name: config.name ?? 'My blade', config, fontName: '' }, ...(listed ?? []).map((d) => ({ name: d.presetName, config: d.config, fontName: d.fontName }))]} intro={null} canEditLook={false} />
             </div>
           </>
         ) : (

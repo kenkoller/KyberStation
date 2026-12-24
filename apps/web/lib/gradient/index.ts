@@ -12,7 +12,6 @@ export { InterpolationPicker } from './InterpolationPicker';
 export type { InterpolationPickerProps } from './InterpolationPicker';
 export { useGradientEditor } from './useGradientEditor';
 export type { UseGradientEditorReturn } from './useGradientEditor';
-export { hexToRgb, rgbToHex } from './colorUtils';
 export {
   DEFAULT_GRADIENT_STOPS,
   INTERPOLATION_OPTIONS,

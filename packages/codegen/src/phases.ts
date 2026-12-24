@@ -46,7 +46,7 @@ export const MAX_PHASES = 6;
 export const PHASE_FADE_MS = 400;
 
 /** Belongs to the whole preset, not to one phase. */
-const SHARED = /^(name|hiltId|phase|phases|phaseSwitch|propFileId|gestureDefines|ledCount|customLedCount|stripType|bladeType|importedRawCode|importedAt|importedSource|altPhaseColors|matchSound|detectedEffectIds|dualModeIgnition|stutter\w+|glitch\w+|sparkSize|sparkTrail|wipeSoftness|shatter\w+|(ignition|retraction|preon)\w*)$/;
+const SHARED = /^(name|hiltId|phase|phases|phaseSwitch|propFileId|gestureDefines|ledCount|customLedCount|stripType|bladeType|importedRawCode|importedAt|importedSource|altPhaseColors|matchSound|litPart|crystal|otherBlades|detectedEffectIds|dualModeIgnition|stutter\w+|glitch\w+|sparkSize|sparkTrail|wipeSoftness|shatter\w+|(ignition|retraction|preon)\w*)$/;
 
 const pick = (config: object, shared: boolean): Record<string, unknown> =>
   Object.fromEntries(Object.entries(config).filter(([key, value]) => SHARED.test(key) === shared && value !== undefined));

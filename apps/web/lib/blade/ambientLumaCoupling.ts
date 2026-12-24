@@ -4,6 +4,8 @@
 // blade's color. `tests/rendererGoldenHash/inlineRenderPaths.test.ts`
 // pins the result.
 
+import { toCss } from '../ledColor';
+
 /** Below this average-luma threshold, the tint is still painted but
  *  uses the saturation floor (0.003). Documented for the test harness. */
 export const AMBIENT_TINT_ALPHA_FLOOR = 0.003;
@@ -55,7 +57,7 @@ export interface AmbientTintParams {
   avgBloomLum: number;
   /** Number of lit LEDs (skip the paint when 0 — saves the alloc). */
   activeCount: number;
-  /** Pre-saturated blade color used for the tint. */
+  /** The blade's color, as LED numbers. */
   bladeColor: { r: number; g: number; b: number };
   /** Canvas width (px). */
   cw: number;
@@ -80,6 +82,6 @@ export function paintAmbientTint(
   const reduceBloom = params.reduceBloom ?? false;
   if (activeCount <= 0) return;
   const alpha = ambientTintAlpha(avgBloomLum, reduceBloom);
-  ctx.fillStyle = `rgba(${bladeColor.r | 0},${bladeColor.g | 0},${bladeColor.b | 0},${alpha})`;
+  ctx.fillStyle = toCss(bladeColor, alpha);
   ctx.fillRect(0, 0, cw, ch);
 }

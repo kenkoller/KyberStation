@@ -95,6 +95,18 @@ const pool = [...styles, ...swings, ...added, ...routes, ...seen, ...seen];
   for (let i = 0; i < 6; i++) add('fit', `mix ${row}-${i}`, several(pool, count).map(code));
 });
 
+// Part of the blade, a crystal of its own and side blades that wait. After the mixes, so those stay the same.
+const on = (use, [name, config], extra) => ({ name, code: codegen.bladeStyleCode({ ...config, ...extra }, use, 144, { comments: false }) });
+const some = [design('stable'), design('fire', { style: 'fire' }), ...[0, 40, 80, 120].map((i) => seen[i])];
+for (const [i, d] of some.entries()) {
+  add('fit', `saber part ${i}`, [on('main', d, { litPart: 0.5 })]);
+  add('fit', `saber waits ${i}`, [on('main', d), on('side', d, { otherBlades: { delayMs: 300 } })]);
+}
+add('fit', 'saber parts', some.map((d, i) => on('main', d, { litPart: 0.3 + i / 10 })));
+for (const { id } of codegen.CRYSTAL_LOOKS.filter((l) => l.id !== 'blade')) {
+  for (const always of [false, true]) add('fit', `saber crystal ${id}${always ? ' always' : ''}`, [code(some[0]), on('crystal', some[0], { crystal: { look: id, always } })]);
+}
+
 // Never used in the fit.
 [1, 1, 2, 3, 5, 8, 12].forEach((count, row) => {
   for (let i = 0; i < 4; i++) add('check', `unseen ${row}-${i}`, several(unseen, count).map(code));
@@ -149,5 +161,17 @@ const mixed = (seed) => code([`mixed ${seed}`, mixedDesign(codegen, Object.keys(
 for (let seed = 1; seed <= 16; seed++) add('fit', `mixed ${seed}`, [mixed(seed)]);
 for (let seed = 101; seed <= 112; seed++) add('check', `mixed unseen ${seed}`, [mixed(seed)]);
 for (let i = 0; i < 4; i++) add('check', `mixed unseen together ${i}`, [0, 1, 2, 3, 4].map((n) => mixed(120 + 5 * i + n)));
+
+// ─── Third round: ignitions and retractions made of parts, which take a pace ───
+const [comes, goes] = [codegen.SIGNATURE_IGNITIONS, codegen.SIGNATURE_RETRACTIONS].map((all) => all.filter((s) => s.paced).map((s) => s.id));
+const inParts = (i, extra) => code(design('', { ignition: comes[i % comes.length], retraction: goes[i % goes.length], ...extra }));
+const at = (name) => ({ ignitionEasing: { type: 'preset', name }, retractionEasing: { type: 'preset', name } });
+const sound = { matchSound: { ignition: true, retraction: true } };
+const PACED = ['ease-in-quad', 'ease-out-quart', 'ease-in-out-cubic'];
+for (let i = 0; i < comes.length; i++) add('fit', `parts ${comes[i]} ${goes[i]}`, [inParts(i)]);
+PACED.forEach((name, row) => add('fit', `parts at ${name}`, [0, 1, 2, 3].map((n) => inParts(4 * row + n, at(name)))));
+for (let i = 0; i < 4; i++) {
+  add('check', `parts unseen ${i}`, [code(design('', { ignition: comes[3 * i], retraction: goes[3 * i + 1], ignitionMs: 900, ...(i % 2 ? at(PACED[i - 1]) : sound) }))]);
+}
 
 export { builds };

@@ -19,26 +19,28 @@ export type ColorblindMode = 'none' | 'deuteranopia' | 'protanopia' | 'tritanopi
  */
 export type DensityMode = 'ssl' | 'ableton' | 'mutable';
 
-/**
- * Graphics quality preset (W3 2026-04-22). Drives the global FPS cap
- * threaded through useAnimationFrame and future quality flags
- * (bloom on/off, Crystal renderer on/off, diffusion sample count).
- *
- *   high   — no cap (subject to reducedMotion a11y throttle); all
- *            effects on. Default on desktop.
- *   medium — 45fps cap; effects on. Honors the AppPerfStrip "Drop
- *            to Medium" hover action.
- *   low    — 30fps cap; heavy canvases (Three.js Crystal, bloom
- *            layers) suppressed downstream. Honors "Drop to Low GFX".
- */
+/** How much work the picture of the blade may be. It never changes a design or an export. */
 export type GraphicsQuality = 'high' | 'medium' | 'low';
 
-/** Per-tier animation-frame cap. `undefined` = uncapped. */
-export const GRAPHICS_FPS_CAP: Record<GraphicsQuality, number | undefined> = {
-  high: undefined,
-  medium: 45,
-  low: 30,
+export const GRAPHICS: Record<GraphicsQuality, {
+  /** Pictures a second at most. Left out: as many as the screen shows. */
+  fps?: number;
+  /** Dots drawn for each point of the page, at most what the screen has. */
+  sharpness: number;
+  /** Spots the glow is worked out for. It is soft, so few are enough. */
+  glowSpots: number;
+}> = {
+  high: { sharpness: 2, glowSpots: 40000 },
+  medium: { fps: 30, sharpness: 1.5, glowSpots: 20000 },
+  low: { fps: 20, sharpness: 1, glowSpots: 10000 },
 };
+
+/** Dots to draw for each point of the page, with the user's graphics setting. */
+export const sharpness = (): number =>
+  Math.min(window.devicePixelRatio || 1, GRAPHICS[useAccessibilityStore.getState().graphicsQuality].sharpness);
+
+export const glowSpots = (): number => GRAPHICS[useAccessibilityStore.getState().graphicsQuality].glowSpots;
+
 
 /**
  * Auto-release config for sustained effects (Lockup, Drag, Melt,
@@ -78,14 +80,6 @@ interface AccessibilityState {
    * UI-surface preference, not a data setting.
    */
   showCrystal: boolean;
-  /**
-   * Mouse-driven swing simulation — when true, moving the mouse over
-   * the blade canvas drives swing speed (from horizontal velocity) and
-   * blade angle (from vertical position). Provides immediate visual
-   * feedback for SwingSpeed-reactive styles without needing the
-   * MotionSim panel sliders. Default true on desktop. Persisted.
-   */
-  mouseSwingEnabled: boolean;
 
   setHighContrast: (on: boolean) => void;
   setColorblindMode: (mode: ColorblindMode) => void;
@@ -96,7 +90,6 @@ interface AccessibilityState {
   setGraphicsQuality: (quality: GraphicsQuality) => void;
   setReduceBloom: (on: boolean) => void;
   setShowCrystal: (on: boolean) => void;
-  setMouseSwingEnabled: (on: boolean) => void;
   syncReducedMotionFromOS: () => void;
   reset: () => void;
 }
@@ -111,7 +104,7 @@ function loadFromStorage(): Partial<AccessibilityState> {
   return {};
 }
 
-function saveToStorage(state: Pick<AccessibilityState, 'highContrast' | 'colorblindMode' | 'reducedMotion' | 'hasExplicitMotionPref' | 'fontScale' | 'density' | 'effectAutoRelease' | 'graphicsQuality' | 'reduceBloom' | 'showCrystal' | 'mouseSwingEnabled'>) {
+function saveToStorage(state: Pick<AccessibilityState, 'highContrast' | 'colorblindMode' | 'reducedMotion' | 'hasExplicitMotionPref' | 'fontScale' | 'density' | 'effectAutoRelease' | 'graphicsQuality' | 'reduceBloom' | 'showCrystal'>) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch { /* ignore */ }
@@ -132,7 +125,6 @@ const defaults = {
   showCrystal: false,
   // Mouse-driven swing: default ON for desktop — intuitive first-use
   // experience matching Fredrik's ProffieOS Style Editor.
-  mouseSwingEnabled: true,
 };
 
 const stored = loadFromStorage();
@@ -149,7 +141,6 @@ function persist(s: AccessibilityState) {
     graphicsQuality: s.graphicsQuality,
     reduceBloom: s.reduceBloom,
     showCrystal: s.showCrystal,
-    mouseSwingEnabled: s.mouseSwingEnabled,
   });
 }
 
@@ -164,7 +155,6 @@ export const useAccessibilityStore = create<AccessibilityState>((set, get) => ({
   graphicsQuality: stored.graphicsQuality ?? defaults.graphicsQuality,
   reduceBloom: stored.reduceBloom ?? defaults.reduceBloom,
   showCrystal: stored.showCrystal ?? defaults.showCrystal,
-  mouseSwingEnabled: stored.mouseSwingEnabled ?? defaults.mouseSwingEnabled,
 
   setHighContrast: (highContrast) => {
     set({ highContrast });
@@ -230,11 +220,6 @@ export const useAccessibilityStore = create<AccessibilityState>((set, get) => ({
         }
       });
     }
-  },
-
-  setMouseSwingEnabled: (mouseSwingEnabled) => {
-    set({ mouseSwingEnabled });
-    persist(get());
   },
 
   syncReducedMotionFromOS: () => {

@@ -4,11 +4,13 @@ import { memo, useEffect, useRef, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import type { BladeConfig } from '@kyberstation/engine';
 import { MiniSaber } from '@/components/shared/MiniSaber';
+import { smallSaber } from '@/lib/blade/smallSaber';
 import { useSeen } from '@/hooks/useSeen';
 import { exportAllBlades, importBlades } from '@/lib/backup';
+import { openOwnBlade } from '@/lib/openInEditor';
 import { toast } from '@/lib/toastManager';
-import { openSavedPreset } from '@/stores/openPresetStore';
 import { useUserPresetStore, type UserPreset } from '@/stores/userPresetStore';
+import { OnSaberButton } from '@/components/shared/OnSaberButton';
 import { DeliveryBadge } from './DeliveryBadge';
 
 const FILE_BUTTON =
@@ -30,17 +32,23 @@ export function YoursShelf({ activeKey, still, onActivate, onDeactivate, favorit
   const presets = useUserPresetStore((s) => s.presets);
   const hydrate = useUserPresetStore((s) => s.hydrate);
   const fileRef = useRef<HTMLInputElement>(null);
+  const empty = presets.length === 0 && favorites.length === 0;
 
   useEffect(() => {
     void hydrate();
   }, [hydrate]);
 
   return (
-    <section aria-labelledby="shelf-yours" className="py-4" data-testid="gallery-yours">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-3">
+    <section aria-labelledby="shelf-yours" className="pt-4" data-testid="gallery-yours">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-2">
         <h2 id="shelf-yours" className="text-ui-xl font-semibold text-text-primary">
           My blades
         </h2>
+        {empty && (
+          <p className="text-ui-sm text-text-secondary phone:order-last phone:w-full">
+            Blades you save, and the ones you mark with a heart, appear here.
+          </p>
+        )}
         <div className="ml-auto flex gap-2">
           {presets.length > 0 && (
             <button type="button" className={FILE_BUTTON} onClick={exportAllBlades} title="Save all your blades as one file">
@@ -70,11 +78,7 @@ export function YoursShelf({ activeKey, still, onActivate, onDeactivate, favorit
           />
         </div>
       </div>
-      {presets.length === 0 && favorites.length === 0 ? (
-        <p className="px-4 text-ui-md text-text-secondary">
-          Blades you save, and the ones you mark with a heart, appear here.
-        </p>
-      ) : (
+      {!empty && (
         <ul className="flex gap-3 overflow-x-auto px-4 pb-2">
           {presets.map((preset) => (
             <SavedCard
@@ -108,7 +112,7 @@ const SavedCard = memo(function SavedCard({ preset, active, still, onActivate, o
   const key = `saved:${preset.id}`;
 
   const open = () => {
-    openSavedPreset(preset);
+    openOwnBlade(preset);
     router.push('/editor');
   };
 
@@ -133,14 +137,12 @@ const SavedCard = memo(function SavedCard({ preset, active, still, onActivate, o
         aria-label={`Open ${preset.name} in the editor`}
         className="flex flex-1 flex-col items-center px-3 pt-5 text-center focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
       >
-        <span className="flex items-end" style={{ minHeight: 184 }}>
+        <span className="flex items-end" style={{ minHeight: 216 }}>
           {seen && (
             <MiniSaber
               config={preset.config as BladeConfig}
               hiltId="graflex"
-              bladeLength={140}
-              bladeThickness={5}
-              hiltLength={44}
+              {...smallSaber(216)}
               controlledIgnited
               animated={active && inView && !still}
               trick
@@ -155,6 +157,7 @@ const SavedCard = memo(function SavedCard({ preset, active, still, onActivate, o
           <span className="w-full text-ui-xs text-text-secondary line-clamp-2">{preset.description}</span>
         )}
       </button>
+      <OnSaberButton name={preset.name} config={preset.config as BladeConfig} source={{ type: 'custom', userPresetId: preset.id }} className="absolute left-1.5 top-1.5 z-20" />
       <div className="flex items-center justify-between gap-2 p-3">
         <DeliveryBadge config={preset.config} />
         <button

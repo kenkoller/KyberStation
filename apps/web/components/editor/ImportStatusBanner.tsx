@@ -8,6 +8,7 @@ import { SaveDialog } from '@/components/simple/SaveDialog';
 import { LIVE_CODE, PRESET_CODE } from '@/lib/liveCode';
 import { importCoverage } from '@/lib/import/importCoverage';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
+import { toCss } from '@/lib/ledColor';
 
 /**
  * Render a relative-time string for the imported-at timestamp.
@@ -148,7 +149,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
           room for description-left + actions-right side-by-side. */}
       <div className="flex flex-col gap-3 desktop:flex-row desktop:items-start desktop:justify-between desktop:flex-wrap">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 text-ui-sm font-semibold uppercase tracking-widest"
+          <div className="flex items-center gap-1.5 text-ui-sm font-semibold"
                style={{ color: 'rgb(var(--badge-creative))' }}>
             <span aria-hidden="true">↓</span>
             <span>{importedSource === LIVE_CODE ? 'Your code' : importedSource === PRESET_CODE ? 'Written in code' : 'Imported'}</span>
@@ -194,7 +195,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
                         key={idx}
                         className="inline-block w-3 h-3 rounded-sm border"
                         style={{
-                          background: `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`,
+                          background: toCss(rgb),
                           borderColor: 'var(--border-light)',
                         }}
                         title={`rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`}

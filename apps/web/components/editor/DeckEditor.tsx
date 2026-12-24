@@ -22,6 +22,7 @@ import {
   type CardDeck,
   type DeckPreset,
 } from '@/lib/runtimeDeck';
+import { toCss } from '@/lib/ledColor';
 
 interface Row {
   id: number;
@@ -173,7 +174,7 @@ export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO, canEd
 
   return (
     <section aria-labelledby="deck-editor-title" className="mb-4">
-      <h4 id="deck-editor-title" className="text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
+      <h4 id="deck-editor-title" className="text-ui-sm text-text-muted mb-1.5">
         Edit the deck on your card
       </h4>
       <div className="bg-bg-surface rounded-panel border border-border-subtle p-3 space-y-3">
@@ -218,7 +219,7 @@ export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO, canEd
                       <span
                         aria-hidden="true"
                         className="w-3 h-3 rounded-sm shrink-0 border border-border-subtle"
-                        style={look.color ? { backgroundColor: `rgb(${look.color.r} ${look.color.g} ${look.color.b})` } : undefined}
+                        style={look.color ? { backgroundColor: toCss(look.color) } : undefined}
                       />
                       <input
                         aria-label={`Name of preset ${i + 1}`}

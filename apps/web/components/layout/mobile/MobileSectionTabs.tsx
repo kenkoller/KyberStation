@@ -5,7 +5,7 @@
 // Horizontal scrollable tabs that replace the drawer for shallow editing
 // navigation. Per "Claude Design Mobile handoff/HANDOFF.md" §"Section
 // tabs" verdict:
-//   - Quick (Quick Controls), then 6 tabs: COLOR · STYLE · MOTION · EFFECTS · HARDWARE · ROUTING
+//   - Quick (`QuickPanel`), then 6 tabs: COLOR · STYLE · MOTION · EFFECTS · HARDWARE · ROUTING
 //   - Active tab = accent border-bottom + tinted bg
 //   - Horizontally scrollable, replaces drawer for shallow nav
 //   - Drawer stays reserved for: profiles, presets, library
@@ -22,7 +22,6 @@
 
 import type { SectionId } from '@/stores/uiStore';
 import { useUIStore } from '@/stores/uiStore';
-import { playUISound } from '@/lib/uiSounds';
 
 interface TabDef {
   id: SectionId;
@@ -47,10 +46,10 @@ const TAB_STYLE = { minWidth: 'var(--touch-target)', height: '100%' };
 const tabClass = (active: boolean) =>
   [
     'shrink-0 px-3 flex items-center justify-center',
-    'text-ui-xs font-medium uppercase tracking-[0.12em]',
+    'text-ui-xs font-medium ',
     'border-b-2 transition-colors',
     active
-      ? 'text-accent border-accent bg-accent-dim/40'
+      ? 'text-accent border-accent bg-accent-dim'
       : 'text-text-secondary border-transparent hover:text-text-primary',
   ].join(' ');
 
@@ -69,7 +68,6 @@ export function MobileSectionTabs({ onPick }: MobileSectionTabsProps) {
 
   function handlePick(id: SectionId) {
     if (quick || id !== activeSection) {
-      playUISound('tab-switch');
       setActiveSection(id);
     }
     onPick?.(id);
@@ -95,9 +93,9 @@ export function MobileSectionTabs({ onPick }: MobileSectionTabsProps) {
         aria-selected={quick}
         aria-controls="mobile-section-content"
         data-section-id="quick"
+        data-help="quick"
         data-active={quick || undefined}
         onClick={() => {
-          if (!quick) playUISound('tab-switch');
           setMobileQuick(true);
         }}
         className={tabClass(quick)}
@@ -115,6 +113,7 @@ export function MobileSectionTabs({ onPick }: MobileSectionTabsProps) {
             aria-selected={active}
             aria-controls="mobile-section-content"
             data-section-id={tab.id}
+            data-help={`page:${tab.id}`}
             data-active={active || undefined}
             onClick={() => handlePick(tab.id)}
             className={tabClass(active)}

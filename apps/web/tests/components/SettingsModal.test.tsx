@@ -26,9 +26,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
 
 // Silence modal-open / modal-close SFX. Not testing audio.
-vi.mock('@/lib/uiSounds', () => ({
-  playUISound: () => {},
-}));
 
 // useModalDialog touches document + DOM events. Replace with a no-op hook
 // returning a stable ref shape.

@@ -64,8 +64,8 @@ describe('Hardware page', () => {
     expect(line()).toContain('97 LEDs');
     fireEvent.click(screen.getByRole('button', { name: /maker.s 128/ }));
     expect(sabers().profiles.find((p) => p.id === saber.id)!.bladeLeds).toBeUndefined();
-    // The shape is for the preview only.
-    fireEvent.click(screen.getByRole('radio', { name: /Staff/ }));
+    // A second blade is not the main one.
+    fireEvent.click(screen.getByRole('button', { name: /^Staff/ }));
     expect(line()).toContain('128 LEDs');
     // Another design comes with its own number, for the preview.
     fireEvent.click(screen.getByRole('button', { name: 'Preview with 128' }));

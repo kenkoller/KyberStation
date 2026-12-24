@@ -203,7 +203,7 @@ function ReorderableSection({
       onDragOver={onDragOver}
       onDrop={onDrop}
       className={`transition-all rounded ${
-        isDragOver ? 'ring-1 ring-accent/40 bg-accent-dim/10' : ''
+        isDragOver ? 'ring-1 ring-accent/40 bg-accent-dim' : ''
       } ${isDragging ? 'opacity-40' : ''}`}
     >
       <div className="flex items-center gap-1 mb-1.5 group/header">
@@ -233,7 +233,7 @@ function ReorderableSection({
           aria-label={`${open ? 'Collapse' : 'Expand'} ${section.title}`}
           className="flex items-center justify-between flex-1 group"
         >
-          <h3 className="text-ui-sm uppercase tracking-wider text-text-muted font-bold">
+          <h3 className="text-ui-sm text-text-muted font-bold">
             {section.title}
           </h3>
           <span className={`text-ui-sm text-text-muted transition-transform ${open ? '' : '-rotate-90'}`}>

@@ -123,20 +123,18 @@ Each template entry has a `presetName`, `fontName`, `source: { type: 'builtin', 
 
 ### State Management
 
-Thirteen Zustand stores:
+The main Zustand stores:
 - **bladeStore** — Blade config, topology, active segment, blade state, motion sim parameters, effect log. All engine-facing state.
 - **uiStore** — View mode (blade/angle/strip/cross/uv-unwrap), render mode (photorealistic/pixel), canvas mode (2d/3d), active tab, brightness, HUD toggle, canvas theme, effect comparison toggle, active color channel, analyze mode (toggle pixel strip + RGB graph visibility for clean/analyze view).
 - **userPresetStore** — User-created preset collection. Hydrates from IndexedDB on mount. CRUD operations: save, update, delete, duplicate, reorder. Import/export for `.kyberstation-collection.json` bundles.
 - **saberProfileStore** — Saber profiles, card configs, and card preset entries. Each profile has multiple named card configs; each config has an ordered list of `CardPresetEntry` objects. Persists to IndexedDB.
-- **presetListStore** — Legacy preset list management (predates card configs). Still used by older export paths.
 - **audioFontStore** — Sound font state: loaded font data, playback, and font library. Library state includes `libraryHandle` (persisted `FileSystemDirectoryHandle`), `libraryFonts` (scanned `LibraryFontEntry[]`), `libraryPath`, scanning progress.
 - **accessibilityStore** — Text size, reduced motion (auto-syncs from OS `prefers-reduced-motion` on first load), touch target sizing, high contrast mode.
 - **audioMixerStore** — EQ and audio effects mixer state. 3-band EQ, 13 filter types, dynamic parameter sources, mixer presets.
 - **layoutStore** — Workbench multi-column layout. Stores `ColumnAssignment` (Record mapping tab IDs to arrays of panel ID arrays), saved layout presets, collapsed panel tracking. Supports 1–4 columns with HTML5 Drag-and-Drop for cross-column panel movement. Auto-saves to localStorage.
 - **visualizationStore** — Visualization stack layer visibility and ordering. 13 layer types (blade, pixel-strip, channel-r/g/b, luminance, power-draw, hue, saturation, effect-overlay, swing-response, transition-progress, storage-budget). Debug mode, pinned pixels, hovered pixel state. Persists to localStorage.
-- **historyStore** — Undo/redo history. Past/future stacks of `HistoryEntry` objects (timestamp, label, snapshot), max 50 entries, session-only. Supports Cmd+Z / Cmd+Shift+Z / Cmd+Y keyboard shortcuts.
+- **historyStore** — Undo/redo history. Past/future stacks of `HistoryEntry` objects (timestamp, label, snapshot), up to 100 entries, session-only. The History menu lists them, and Reset goes back to how the blade was opened or to a plain one. Supports Cmd+Z / Cmd+Shift+Z / Cmd+Y keyboard shortcuts.
 - **themeStore** — (shared via uiStore) Extended theme support with 30 themes (9 base + 21 extended). Material, corner style, border style, and ambient intensity CSS custom properties.
-- **presetListStore** — Legacy preset list management (predates card configs). Still used by older export paths.
 
 ### IndexedDB Schema (Dexie.js, version 3)
 

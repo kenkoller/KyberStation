@@ -10,12 +10,13 @@ import {
   nodesAt,
   placeAt,
   placeSnippet,
+  unreliableForms,
   type CodeProblem,
 } from '@kyberstation/codegen';
 import { Button } from '@/components/editor/composition/parts';
 import { TemplateTreePanel } from '@/components/editor/template-tree/TemplateTreePanel';
 import { codeTiming, designCode, previewCode } from '@/lib/liveCode';
-import { fromHex, toHex } from '@/lib/simple/design';
+import { fromHex, toHex } from '@/lib/ledColor';
 import { getPresetLoadCount, useBladeStore } from '@/stores/bladeStore';
 import { editorText, openProblems, useLiveCodeStore } from '@/stores/liveCodeStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -112,6 +113,7 @@ function CodeText() {
 
   const colors = useMemo(() => writtenColors(checked.root), [checked]);
   const preview = useMemo(() => (checked.root && problems.length === 0 ? previewCode(code) : null), [checked, problems, code]);
+  const unreliable = useMemo(() => unreliableForms(checked.root), [checked]);
   const timing = useMemo(() => (checked.root && problems.length === 0 ? codeTiming(code) : null), [checked, problems, code]);
 
   return (
@@ -174,6 +176,8 @@ function CodeText() {
             timing.staysLit && 'Nothing in this code turns the blade off. Add InOutTrL with two transitions as the last layer.',
             (timing.ignitionUnknown || timing.retractionUnknown) &&
               `The preview has no picture of this way to ${timing.ignitionUnknown ? 'light up' : 'turn off'}, so it plays the design’s own. The saber plays your code.`,
+            unreliable.length > 0 &&
+              `${unreliable.join(' and ')} can miss the effect on a saber. Leave the < > empty and put it in a layer that plays the effect, such as TransitionEffectL, or use Trigger<> instead.`,
             ownNames.some((name) => code.includes(name)) &&
               'This code uses names that are not in ProffieOS 7.12. It compiles only if your copy has them.',
           ].filter((note): note is string => Boolean(note))}
@@ -275,7 +279,7 @@ function Colors({ code, colors, onPick, onShow }: {
   return (
     <section aria-label="Colors in the code" className="flex flex-col gap-1">
       <h3 className="text-ui-sm text-text-secondary">Colors in the code</h3>
-      <ul className="flex flex-wrap gap-2">
+      <ul className="flex flex-wrap gap-2" data-help="code-color">
         {colors.slice(0, MOST).map((color, i) => {
           const [r, g, b] = color.rgb;
           const text = code.slice(color.start, color.end).replace(/\s+/g, '');

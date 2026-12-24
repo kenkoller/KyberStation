@@ -28,7 +28,7 @@ const BASE_CLASSES = [
   'inline-flex items-center justify-center gap-1',
   'h-7',                        // 28px -- consistent height
   'rounded-interactive',        // var(--r-interactive, 4px)
-  'text-ui-xs font-medium',
+  'text-ui-xs font-medium whitespace-nowrap',
   'border',
   'transition-colors',
   'select-none',
@@ -47,6 +47,11 @@ const VARIANT_CLASSES: Record<HeaderButtonVariant, string> = {
     'hover:bg-accent/10',
   ].join(' '),
 };
+
+/** The same look for a link, or a button that isn't a HeaderButton. */
+export function headerButtonClasses(variant: HeaderButtonVariant = 'default'): string {
+  return `${BASE_CLASSES} ${VARIANT_CLASSES[variant]} px-2`;
+}
 
 export const HeaderButton = forwardRef<HTMLButtonElement, HeaderButtonProps>(
   function HeaderButton({ variant = 'default', iconOnly, className, ...props }, ref) {

@@ -37,7 +37,7 @@ export interface RadialGaugeTiers {
 }
 
 export interface RadialGaugeProps {
-  /** Current value. Clamped to `[0, max]` for display. */
+  /** Current value. The arc stops at `max`; the number does not. */
   value: number;
   /** Full-scale value. When zero or negative the gauge renders empty. */
   max: number;
@@ -190,7 +190,7 @@ export function RadialGauge({
 
   // Numeric readout — percentage for `%`, raw value otherwise.
   const readoutNumber =
-    unit === '%' ? (fillRatio * 100).toFixed(fillRatio * 100 >= 10 ? 0 : 1) : formatReadoutValue(safeValue);
+    unit === '%' ? (fillRatio * 100).toFixed(fillRatio * 100 >= 10 ? 0 : 1) : formatReadoutValue(Number.isFinite(value) ? Math.max(0, value) : 0);
   const readoutUnit = unit;
 
   // Dash offset = length of the unfilled portion. CSS transition
@@ -320,7 +320,7 @@ export function RadialGauge({
               fontWeight: 500,
               letterSpacing: '0.05em',
               fill: 'rgb(var(--text-muted))',
-              textTransform: 'uppercase',
+              textTransform: '',
             }}
           >
             {label}

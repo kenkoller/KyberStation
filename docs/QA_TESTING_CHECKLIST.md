@@ -359,23 +359,25 @@ Run sessions 1.1–1.3 on each browser. Note any rendering differences.
 
 ---
 
-## Session 12 — WebUSB FlashPanel (EXPERIMENTAL, opt-in only) (~20 min)
+## Session 12: Install from the browser (needs a Proffieboard) (~20 min)
 
-> ⚠️ Only run this section if you have a Proffieboard plugged in via USB-C and are prepared to recover via `dfu-util` if anything goes wrong. **Back up firmware first.**
+> Only with a Proffieboard on USB and a way back: a backup, `dfu-util`, and [FLASH_GUIDE.md](FLASH_GUIDE.md), "Recovery". On 2026-04-20 this worked on one 89sabers V3.9. The steps below were rebuilt on 2026-12-24 and have not been tried on a saber.
 
-### 12.1 FlashPanel gating
-- [ ] Open FlashPanel — 3-checkbox disclaimer is visible
-- [ ] Flash button is disabled until all 3 are checked
-- [ ] After checking all 3 — button enables
+### 12.1 Without a saber
+- [ ] A `.iap` file is refused, with the reason
+- [ ] "Write it to the saber" stays off until a file is chosen, a saber is connected and a backup is saved
+- [ ] The practice run goes through the steps without writing
 
-### 12.2 Backup workflow
-- [ ] Click Backup Firmware → DFU prompt appears
-- [ ] Backup file downloads (`.bin` of current firmware)
+### 12.2 Update mode
+- [ ] Eject the SD card drive first
+- [ ] "Switch to update mode" puts a working saber in update mode without the buttons
+- [ ] The buttons work too: hold BOOT, press RESET once, let go of BOOT last
 
-### 12.3 Flash (real hardware required)
-- [ ] Click Flash → DFU upload progress visible
-- [ ] **KNOWN ISSUE**: manifest phase may leave board stuck in DFU mode on vendor-customized boards (89sabers / KR / Saberbay / Vader's Vault)
-- [ ] If stuck: use `dfu-util -l` then recovery procedure from [FLASH_GUIDE.md](docs/FLASH_GUIDE.md)
+### 12.3 Backup and install
+- [ ] The backup downloads, and is the same as one made with `dfu-util` (`cmp`)
+- [ ] Installing shows progress and ends with a check of what was written
+- [ ] The saber starts by itself afterwards. If not, unplugging and plugging in again starts it: note which one happened
+- [ ] Putting the backup back brings the old software back
 
 ---
 

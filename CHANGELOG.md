@@ -7,6 +7,123 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.25.0] — 2026-12-24
+
+**Your own saber on the screen.** Nearly all of this answers notes from trying 0.24.0. In short:
+
+- **Your saber is saved with its blade, battery and hilt**, and the preview, the power numbers and the exports all use it. Staffs, crossguards and flat blades reach the firmware config.
+- **A look for each blade** of a staff or crossguard, and one for a crystal chamber.
+- **Hilts:** 40 ready ones, and a builder with 121 parts, in 2D and 3D.
+- **26 more ways to light up and go out**, and a button that plays everything your blade does.
+- **Advanced uses the whole width**, and the main choices sit in a row under the blade.
+- **Colors and glow as on a real blade**, a history of your changes, Surprise Me, and one list of blades for your saber.
+- **Pictures and GIFs to share**, with QR codes a phone can read.
+- **A guide to update mode**, with a drawing of the two buttons.
+
+The new exports compile with the real toolchain and were compared with ProffieOS's own code. None of them has been on a saber yet.
+
+### Your saber
+
+#### Added
+
+- **Blade, battery and hilt belong to a saved saber.** Pick the blade you have from a list of real ones, or enter its length, LEDs and tip. Enter your battery's capacity, its highest current and the number of cells, and every estimate uses them.
+- **Staffs, crossguards and flat (sword) blades reach config.h.** Until now the shape was only a picture.
+- **Use part of the blade.** A short blade on a long tube, in the preview and on the saber.
+- **A look of its own for each blade** of a staff or crossguard: style, colors, ignition, retraction and effects. Pick the blade in the bar above the design pages. Eight new designs for staffs and crossguards show what it can do.
+- **Flat blades have outlines and covers.** Slanted, sword tip, curved like a katana, or two edges and a point; covered in the middle, on the back or near the hilt, with lightning or cut-outs, in black, dark metal, silver or white. Picture only; nothing in your files changes.
+- **A look of its own for a crystal chamber**, lit in the hilt you see and exported to the saber.
+- **A line that says whether the open design fits your saber.**
+- What it costs counts extra blades, a crystal chamber and part of a blade, from 23 more measured builds.
+- **A Hilt page** with 40 ready hilts and a builder with 121 parts, finishes and colors, saved under a name. Turn your hilt in 3D there.
+- **Show the empty tube** when the blade is off. Off at first.
+
+#### Changed
+
+- **Hilt and blade share one scale**, in inches, from makers' measurements. The blade used to be wider than the hilt.
+- Blades have the tip you pick, a rounded parabola at first instead of a half circle.
+- The glow fades out evenly to nothing, and follows the blade while it lights up and goes out. It is the same on the home page, in the gallery, in 3D and on share cards.
+- The 3D view, the Simple view, share cards and GIFs show your own hilt and all blades. Every part of the flat drawing now exists in 3D too.
+- **A new usual hilt, Meridian**, with a grip, bands, a button plate and a ring. A hilt you saved stays, and that includes Minimal.
+- **3D is sharp, and only a drag swings the saber.** It used to blur with every swing, and moving the mouse over it was a swing. The bright line where the blade leaves the hilt is gone.
+- A strip that goes up one edge of a flat blade and down the other shows both edges in the preview.
+- **Hardware uses the whole width of the page.**
+- Every power number counts all strips, all blades and the crystal.
+- **Switching sabers switches the board too**, and a board you pick is kept with the saber. It was one setting for the whole app.
+
+#### Removed
+
+- The triple and inquisitor shapes. They were only a picture, nothing could export them.
+- The setting Mouse swing. Drag the blade instead.
+
+### The editors
+
+#### Added
+
+- **26 more ways to light up and go out**, 13 each, such as Stone Drop, Red Hot, Last Embers and Burn Down. All of them take a pace.
+- **The gallery inside the Simple editor**, and a list of retractions beside the ignitions.
+- **Play all:** one button in both editors plays everything your blade does, one after another, and says what you are seeing. What the design doesn't react to is left out.
+- **Pause** is next to Ignite in both editors, for people who find a moving blade too much and for a closer look.
+- **Sliders for the ignition and retraction time.**
+- **Another sound for an effect:** pick one of the font's other sounds or a file, hear it, and write it to the card. The files it replaces are backed up.
+- **Help mode:** point at a control to read what it does.
+- **Styles, ignitions and retractions explain themselves** when you point at them.
+- **History:** every change by name, up to 100, to go back or forward to. Reset goes back to how you opened the blade, or to a plain one, and Undo brings your changes back.
+- **Surprise Me** makes a blade by chance in both editors and in the gallery. In Advanced you can pick a theme, keep the parts you like, or see six at once.
+- **One list of blades for your saber**, open from every page. A blade goes on with + and off by pressing its tick, and Undo brings it back. It can be put in order by dragging or with arrows.
+- **Share a blade as a picture or GIF:** wide, square or tall, on five backgrounds. It used to be hidden behind an experimental setting.
+- **Themes and a search box** in the header of both editors. The search box used to be called "Command ⌘K".
+- Live code says when a form can miss its effect on a saber.
+
+#### Changed
+
+- **Advanced uses the whole width.** The Quick controls column is gone. A row under the blade says what your blade is made of (color, style, ignition, retraction, fine tuning), and each part opens to change it. The sliders that work with every style have a page, Fine tuning.
+- **Save** is next to the design's name.
+- **Blades look as on camera** at first, with the white core of photos and films. "To the eye" is one press away, and a look you picked stays.
+- **Duality shifts its whole color with the tilt.** The white band between blue and red is gone, in the preview and in the exported code.
+- "As on saber" was not a pause: it chose between the saber's own code and a simpler drawing. It is now a setting called Preview, under Behavior.
+- **"All states" always fits its panel**, and the panel can be made as tall as you like. "Going out" is called Retraction, which is what it was.
+- **Sounds are only those of your own fonts.** Each effect plays the file ProffieOS would play. Without a font the app is silent.
+- Share is the same in both editors, and saved blades are called My blades everywhere.
+- **Colors look as they do on the blade.** LED numbers are light, and a screen's numbers are not, so mixed colors were shown too deep. Many presets look paler now. What goes to the saber is the same as before. Sources: `docs/research/COLOR_ON_THE_BLADE.md`.
+- **The light of one LED spreads along the tube as it does in a real one**, further in a milky tube than in a clear one.
+- **The graphics settings save real work.** They used to change the sharpness and little else. On low, the 2D blade in Advanced now takes about half the work of high.
+- The plastic tube can be switched on under View in both editors.
+- The phone layout fits its rows, and the effect buttons have words instead of keyboard letters.
+- The Kyber Crystal page shows only the crystal. Cards moved to Share.
+
+#### Fixed
+
+- A blade opened from a link or a file keeps your saber's LEDs and buttons, and Undo brings back what it replaced.
+- With "Fett263 Edit Mode" on, a click on the blade no longer moves the lockup.
+- Image Scroll starts its picture with the ignition. It read the time from memory nobody had set.
+- Two older ignitions, Wipe and Drip Up, left the last LEDs dark in the preview.
+- **The QR code in the Share window could not be scanned.** It was a pattern that only looked like one, since the first release. It now holds the link, and so does the code on pictures.
+- Thin lines were nearly white and many highlights were missing, in about 80 places.
+- The glow in 3D stopped at a hard edge.
+- On small tablets the Retract button was cut off, and lists and their details had no room beside each other.
+- If the connection drops while the app loads, a page says so and offers to reload. It used to say only "Application error".
+
+### Home page, gallery and guides
+
+#### Added
+
+- **A guide to update mode (DFU)**: when you need it, a drawing of the two buttons, what can go wrong and the way back.
+- **Installing from the browser** makes a backup first, can switch a working saber to update mode, and refuses files without a boot block. This version has not been tried on a saber.
+- **Buttons on every opened gallery blade** to try ignition, retraction, clash and the other effects.
+
+#### Changed
+
+- Moving blades are in the first screen of the home page.
+- The gallery is one page, with the filters in sight and the whole library below them. Its List view shows the details of a blade, and works on phones.
+- No page says how many presets there are.
+- The first-visit text no longer says that installing from the browser has a known problem. It worked on one saber in April, and the later failure came from a wrong file.
+
+#### Fixed
+
+- A gallery blade is no longer lost when the page loads again.
+
+---
+
 ## [0.24.0] — 2026-12-24
 
 **Blades that react.** The largest release so far, in short:

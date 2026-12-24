@@ -4,11 +4,13 @@ import { useEffect, useRef } from 'react';
 import { BladeEngine } from '@kyberstation/engine';
 import type { BladeConfig } from '@kyberstation/engine';
 import { HiltRenderer } from '@/components/hilt/HiltRenderer';
+import type { HiltDesign } from '@/lib/hilts';
 import { BladeLight } from '@/lib/blade/light';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
 import { playTrick, strikePose, trickFor } from '@/lib/blade/trick';
-import { useAccessibilityStore } from '@/stores/accessibilityStore';
+import { sharpness, useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
+import { smallBladeWidth } from '@/lib/blade/smallSaber';
 
 /**
  * Neutral chrome tint applied to the hilt's accent parts. The design
@@ -22,7 +24,9 @@ export interface MiniSaberProps {
   /** Blade config (passed to BladeEngine). */
   config: BladeConfig;
   /** Hilt assembly id (e.g. "graflex", "mpp", "ren-vent"). */
-  hiltId: string;
+  hiltId?: string;
+  /** Any other hilt, such as one the user built. Wins over `hiltId`. */
+  hilt?: HiltDesign;
   /** vertical = hilt at bottom, blade rising up. horizontal = hilt at left,
    *  blade extending right. Default vertical. */
   orientation?: 'vertical' | 'horizontal';
@@ -41,7 +45,7 @@ export interface MiniSaberProps {
   hiltPosition?: 'start' | 'end';
   /** Blade length along its long axis, in CSS pixels. */
   bladeLength?: number;
-  /** Blade thickness (core), in CSS pixels. The halo extends beyond. */
+  /** Blade thickness, in CSS pixels. Left out, it matches the hilt's size. */
   bladeThickness?: number;
   /** Hilt length along its long axis, in CSS pixels. */
   hiltLength?: number;
@@ -92,7 +96,7 @@ export interface MiniSaberProps {
 }
 
 /** Room around the blade for its halo, in blade thicknesses. */
-const HALO_MARGIN = 5;
+const HALO_MARGIN = 7;
 
 /**
  * A small saber: line-art hilt plus a live blade. It draws with the same
@@ -105,11 +109,12 @@ const HALO_MARGIN = 5;
 export function MiniSaber({
   config,
   hiltId,
+  hilt,
   orientation = 'vertical',
   hiltPosition = 'start',
   bladeLength = 600,
-  bladeThickness = 8,
   hiltLength = 120,
+  bladeThickness = smallBladeWidth(hiltLength),
   dwellMs = 5400,
   initialDelayMs = 0,
   cycle = true,
@@ -166,7 +171,7 @@ export function MiniSaber({
 
     drawPixelsRef.current = () => {
       const { look, reduceBloom } = drawOptionsRef.current;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = sharpness();
       const along = Math.round((bladeLength + margin * 2) * dpr);
       const across = Math.round((bladeThickness + margin * 2) * dpr);
       const w = isVertical ? across : along;
@@ -351,6 +356,7 @@ export function MiniSaber({
       >
         <HiltRenderer
           assemblyId={hiltId}
+          assembly={hilt}
           orientation={orientation}
           longAxisSize={hiltLength}
           accentOverride={NEUTRAL_HILT_ACCENT}

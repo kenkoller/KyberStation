@@ -71,7 +71,7 @@ export function ParameterSheetBody({
       >
         <label
           htmlFor={inputId}
-          className="text-ui-xs font-mono uppercase tracking-[0.12em] text-text-secondary"
+          className="text-ui-xs text-text-secondary"
         >
           Value
         </label>
@@ -95,7 +95,7 @@ export function ParameterSheetBody({
           Larger than the MiniSlider's track for fat-finger comfort. */}
       <div className="relative" style={{ paddingTop: 8, paddingBottom: 8 }}>
         <div
-          className="relative rounded-full bg-bg-deep border border-border-subtle/60"
+          className="relative rounded-full bg-bg-deep border border-border-subtle"
           style={{ height: 8 }}
           aria-hidden="true"
         >
@@ -135,7 +135,7 @@ export function ParameterSheetBody({
       </div>
 
       {/* ── Range readouts ──────────────────────────────────── */}
-      <div className="flex items-center justify-between text-ui-xs font-mono uppercase tracking-[0.1em] text-text-muted">
+      <div className="flex items-center justify-between text-ui-xs text-text-muted">
         <span>
           Min ·{' '}
           <span className="text-text-secondary">
@@ -154,11 +154,11 @@ export function ParameterSheetBody({
 
       {/* ── Modulation placeholder (visible mostly at full) ──── */}
       <section
-        className="rounded-interactive border border-border-subtle/60 bg-bg-surface/30 p-3"
+        className="rounded-interactive border border-border-subtle bg-bg-surface/30 p-3"
         data-parameter-sheet-modulation
       >
         <div className="flex items-center justify-between mb-2">
-          <span className="text-ui-xs font-mono uppercase tracking-[0.12em] text-text-secondary">
+          <span className="text-ui-xs text-text-secondary">
             Routing
           </span>
         </div>

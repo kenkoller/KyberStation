@@ -33,7 +33,7 @@ export function EditorLevelSwitch({
           title={title}
           aria-pressed={level === id}
           onClick={() => setLevel(id)}
-          className={`h-full min-h-[28px] px-2.5 rounded-md text-ui-sm transition-colors ${
+          className={`h-full min-h-[28px] px-1.5 min-[360px]:px-2.5 rounded-md text-ui-sm transition-colors ${
             level === id ? 'bg-accent-dim text-text-primary' : 'text-text-secondary hover:text-text-primary'
           }`}
         >

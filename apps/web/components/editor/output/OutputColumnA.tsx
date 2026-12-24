@@ -55,7 +55,7 @@ export function OutputColumnA({ activeStep, onSelect }: OutputColumnAProps): JSX
               onKeyDown={(e) => handleKeyDown(e, index)}
               className={[
                 'px-3 py-2 cursor-pointer outline-none border-l-2 transition-colors focus-visible:bg-bg-surface/80',
-                isActive ? 'bg-accent-dim/30 border-accent' : 'border-transparent hover:bg-bg-surface/50',
+                isActive ? 'bg-accent-dim border-accent' : 'border-transparent hover:bg-bg-surface/50',
               ].join(' ')}
             >
               <div className={`text-ui-sm font-medium ${isActive ? 'text-accent' : 'text-text-primary'}`}>

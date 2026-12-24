@@ -9,9 +9,13 @@ import {
   parseFontConfig,
   type FontConfigFile,
   type FontSettings,
+  type SoundPart,
+  placesFor,
 } from '@kyberstation/sound';
+import { loadPickedSound } from './fontDB';
 import { encodeScreenImage, type ScreenImage } from './screenImages';
 import { resolveExportFont } from './fontNames';
+import type { SoundPicks } from './soundPicks';
 
 export interface FontExtras {
   /** The font's folder, as the user's own copy names it. */
@@ -21,6 +25,8 @@ export interface FontExtras {
   /** The font's own files, when it was opened here. */
   own?: Partial<Record<FontConfigFile, string>>;
   images?: Partial<Record<ScreenImage, string[]>>;
+  /** Sounds of the user's choice. The files themselves are in the browser's database. */
+  sounds?: SoundPicks;
   /** Pictures a second for a moving picture. */
   framesPerSecond?: number;
 }
@@ -76,7 +82,13 @@ export interface FontFolderOptions {
   usedFolders?: readonly string[];
   /** Reads a file from the card; null when it is not there. */
   readFromCard?: (path: string) => Promise<Uint8Array | null>;
+  /** The files in a font's folder on the card, as paths inside it. */
+  listOnCard?: (folder: string) => Promise<string[]>;
 }
+
+/** Whether there is anything to put into the font's folder. */
+export const hasExtras = ({ tuned, images = {}, sounds = {} }: FontExtras): boolean =>
+  [tuned, images, sounds].some((part) => Object.keys(part).length > 0);
 
 /**
  * Everything the user set for their fonts, as files. On a card, the font's
@@ -85,7 +97,7 @@ export interface FontFolderOptions {
  */
 export async function fontFolderFiles(
   fonts: readonly FontExtras[],
-  { foldersOnCard, usedFolders = [], readFromCard }: FontFolderOptions = {},
+  { foldersOnCard, usedFolders = [], readFromCard, listOnCard }: FontFolderOptions = {},
 ): Promise<FontFolderFile[]> {
   const files: FontFolderFile[] = [];
   for (const extras of fonts) {
@@ -104,6 +116,18 @@ export async function fontFolderFiles(
     }
     for (const [image, frames] of Object.entries(extras.images ?? {})) {
       if (frames.length > 0) files.push({ path: `${folder}/${image}.bmp`, content: encodeScreenImage(frames) });
+    }
+    // A folder with nothing but these would be a font without a hum.
+    if (readFromCard && !onCard) continue;
+    for (const [part, pick] of Object.entries(extras.sounds ?? {}) as Array<[SoundPart, SoundPicks[SoundPart] & object]>) {
+      const sound = await loadPickedSound(extras.folder, part);
+      if (!sound) continue;
+      // The font on the card may have more files than the user's copy, and the saber plays them all.
+      const there = (await listOnCard?.(folder))?.filter((path) => /\.wav$/i.test(path));
+      const places = there
+        ? placesFor(there.map((path) => ({ name: path, category: 'swing', path: `${folder}/${path}` })), part)
+        : pick.places;
+      for (const place of places) files.push({ path: `${folder}/${place}`, content: new Uint8Array(sound) });
     }
   }
   return files;

@@ -56,11 +56,9 @@ export function RightRail({
       className={`shrink-0 flex flex-col bg-bg-secondary/40 overflow-hidden ${className}`}
       style={style}
     >
-      {/* Tab bar — h-8 (32px) standardized across canvas-area column
-          headers (2026-04-29): matches Inspector header + BLADE
-          PREVIEW PanelHeader so the three column tops align. */}
+      {/* As high as the toolbar next to it. */}
       <div
-        className="flex items-center h-8 border-b border-border-subtle bg-bg-deep/40 shrink-0"
+        className="flex items-center h-9 border-b border-border-subtle bg-bg-deep/40 shrink-0"
         role="tablist"
         aria-label="Beside the blade"
       >
@@ -74,14 +72,13 @@ export function RightRail({
               onClick={() => setActiveTab(id)}
               title={id === 'state' ? 'The blade in each of its states, such as lighting up or being hit' : 'Graphs of the light along the blade'}
               className={[
-                'flex-1 min-w-0 px-2 h-full font-mono uppercase text-ui-xs transition-colors whitespace-nowrap',
-                'tracking-[0.1em]',
+                'flex-1 min-w-0 px-2 h-full text-ui-xs transition-colors whitespace-nowrap',
                 active
                   ? 'text-accent border-b-2 border-accent'
                   : 'text-text-muted hover:text-text-secondary border-b-2 border-transparent',
               ].join(' ')}
             >
-              {id}
+              {id === 'state' ? 'States' : 'Graphs'}
             </button>
           );
         })}

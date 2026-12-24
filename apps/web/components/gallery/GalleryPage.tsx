@@ -1,33 +1,28 @@
 'use client';
 
-// ─── GalleryPage — Phase 4 A/B + Grid View toggle (2026-04-29) ──────────────
-//
-// Full-screen Gallery page (route: /gallery). Default view is now the
-// large card grid (`GalleryGridView`) showing all ~305 presets. Users
-// can toggle to the legacy A/B sidebar layout (`GalleryAB`) via the
-// `[ Grid | List ]` switch in the header. Their last selection persists
-// across sessions via `uiStore.galleryView`.
-//
-// The page itself remains a thin shell: top-level nav header at the top
-// (with Grid/List toggle), the active gallery view in the middle, footer
-// chrome at the bottom — same as /editor for visual continuity.
-//
-// Pre-A/B history: this file used to host its own filter bar + portrait
-// card grid. The intermediate Phase 4 A/B layout still ships as the
-// "List" view; the new grid view replaces it as default.
+// The page at /gallery: a header with the Grid | List switch, and the chosen
+// view. The choice is kept in `uiStore.galleryView`.
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ToastContainer from '@/components/shared/ToastContainer';
 import { DataTicker } from '@/components/hud/DataTicker';
 import { useTickerStore } from '@/stores/tickerStore';
 import { useUIStore, type GalleryView } from '@/stores/uiStore';
-import { playUISound } from '@/lib/uiSounds';
 import { GalleryAB } from './GalleryAB';
 import { GalleryGridView } from './GalleryGridView';
 
+/** Grid or List as they left it. The page that arrives is drawn as the Grid, so the first picture here has to be too. */
+function useGalleryView(): GalleryView {
+  const kept = useUIStore((s) => s.galleryView);
+  const [arrived, setArrived] = useState(false);
+  useEffect(() => setArrived(true), []);
+  return arrived ? kept : 'grid';
+}
+
 export function GalleryPage() {
-  const galleryView = useUIStore((s) => s.galleryView);
+  const galleryView = useGalleryView();
 
   const showTicker = useTickerStore((s) => s.on);
   return (
@@ -76,14 +71,11 @@ const GALLERY_TICKER_MESSAGES = [
 
 // ─── Header ─────────────────────────────────────────────────────────────────
 
-// Shared styling for the 4 top-level nav links. Kept in sync with the
-// equivalent helper in `WorkbenchLayout.tsx` so the two headers read as
-// the same bar at the app level.
 function headerNavLinkClass(active: boolean): string {
   return [
-    'px-3 py-1 rounded font-mono uppercase text-ui-xs tracking-[0.1em] border transition-colors',
+    'inline-flex min-h-8 items-center rounded border px-3 text-ui-sm transition-colors',
     active
-      ? 'text-accent bg-accent-dim/30 border-accent-border/60'
+      ? 'text-accent bg-accent-dim border-accent-border'
       : 'text-text-muted hover:text-text-primary border-transparent hover:border-border-subtle',
   ].join(' ');
 }
@@ -91,12 +83,11 @@ function headerNavLinkClass(active: boolean): string {
 function GalleryHeader() {
   const router = useRouter();
   const setActiveTab = useUIStore((s) => s.setActiveTab);
-  const galleryView = useUIStore((s) => s.galleryView);
+  const galleryView = useGalleryView();
   const setGalleryView = useUIStore((s) => s.setGalleryView);
 
   // Back to whichever editor they use, Simple or Advanced.
   const goEditor = () => {
-    playUISound('tab-switch');
     setActiveTab('design');
     router.push('/editor');
   };
@@ -122,9 +113,6 @@ function GalleryHeader() {
       </div>
       <div className="flex items-center gap-4">
         <GalleryViewToggle current={galleryView} onChange={setGalleryView} />
-        <div className="phone:hidden font-mono uppercase text-ui-xs text-text-muted tracking-[0.12em]">
-          Preset Library
-        </div>
       </div>
     </header>
   );
@@ -154,7 +142,7 @@ function GalleryViewToggle({
         onClick={() => onChange('grid')}
         label="Grid"
         testId="gallery-view-toggle-grid"
-        title="Show all presets as a card grid (default)"
+        title="Blades as cards, on one page"
       />
       <ToggleButton
         active={current === 'list'}
@@ -188,10 +176,10 @@ function ToggleButton({
       title={title}
       data-testid={testId}
       className={[
-        'px-2.5 py-1 rounded text-ui-xs font-mono uppercase tracking-[0.08em]',
+        'min-h-7 rounded px-3 text-ui-sm',
         'transition-colors',
         active
-          ? 'text-accent bg-accent-dim/40'
+          ? 'text-accent bg-accent-dim'
           : 'text-text-muted hover:text-text-primary',
       ].join(' ')}
     >

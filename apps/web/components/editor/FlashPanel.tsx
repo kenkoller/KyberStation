@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   connectProffieboardDfu,
@@ -7,51 +8,53 @@ import {
   isWebUsbSupported,
   DfuSeFlasher,
   DfuError,
-  WebUsbUnsupportedError,
   FIRMWARE_MAX_BYTES,
   inspectFirmwareImage,
   firmwareImageProblem,
+  canSwitchToUpdateMode,
+  switchToUpdateMode,
   type ConnectedProffieboard,
   type FlashProgress,
   type FlashPhase,
 } from '@/lib/webusb';
+import { BoardButtons, ButtonOrder } from '@/components/guides/BoardButtons';
+import { guideHref } from '@/components/guides/guides';
 import { FLASH_GUIDE_URL } from '@/lib/saberPaths';
-import { playUISound } from '@/lib/uiSounds';
 import { useWebusbStore } from '@/stores/webusbStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { byId, getDeliveryGuidance } from '@kyberstation/hardware-profiles';
 
 // ─── Panel state machine ─────────────────────────────────────────────────────
 
-interface Acks {
-  responsibility: boolean;
-  backup: boolean;
-  recovery: boolean;
-}
-
 type PanelState =
   | { kind: 'ready' }
   | { kind: 'connecting' }
   | { kind: 'connected'; board: ConnectedProffieboard }
+  | { kind: 'reading'; board: ConnectedProffieboard; fraction: number }
   | { kind: 'flashing'; board: ConnectedProffieboard; progress: FlashProgress }
   | { kind: 'done'; message: string }
   | { kind: 'error'; message: string };
 
-/** Set once all three confirmations are ticked; they stay ticked until the tab closes. */
-const DISCLAIMER_STORAGE_KEY = 'kyberstation:webusb-disclaimer-ack';
-
-function hasAckedDisclaimer(): boolean {
-  if (typeof sessionStorage === 'undefined') return false;
-  return sessionStorage.getItem(DISCLAIMER_STORAGE_KEY) === '1';
+/** `NotFoundError` is what the browser says when its window is closed without choosing. */
+function choseNothing(err: unknown): boolean {
+  return err instanceof DOMException && err.name === 'NotFoundError';
 }
 
-function storeDisclaimerAck(): void {
-  if (typeof sessionStorage === 'undefined') return;
-  try {
-    sessionStorage.setItem(DISCLAIMER_STORAGE_KEY, '1');
-  } catch {
-    // Session storage may be disabled — degrade silently.
+/** Why the browser couldn't open a saber it does see. */
+function connectProblem(err: unknown): string {
+  if (err instanceof DOMException && (err.name === 'SecurityError' || err.name === 'NetworkError')) {
+    return "The computer sees the saber but can't open it. Close other programs that use it. On Windows, run proffie-dfu-setup once; on Linux, add the Proffieboard USB rules. The Proffieboard setup page has both.";
   }
+  return err instanceof Error ? err.message : "Couldn't connect to the saber.";
+}
+
+function saveFile(bytes: Uint8Array, name: string) {
+  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/octet-stream' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -76,13 +79,11 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
     : false;
   const [chassisRiskAcked, setChassisRiskAcked] = useState(false);
   const [state, setState] = useState<PanelState>({ kind: 'ready' });
-  // Three independent confirmations, each next to the step it is about. All
-  // three are needed before the panel connects to a board.
-  const [acks, setAcks] = useState<Acks>(() => {
-    const done = hasAckedDisclaimer();
-    return { responsibility: done, backup: done, recovery: done };
-  });
-  const allAcksChecked = acks.responsibility && acks.backup && acks.recovery;
+  const [accepted, setAccepted] = useState(false);
+  // A backup counts for one saber only, so it is forgotten when another one is connected.
+  const [backup, setBackup] = useState<{ saber: string | undefined; file?: string } | null>(null);
+  /** What to say under the connect buttons. */
+  const [hint, setHint] = useState<string | null>(null);
   const [firmware, setFirmware] = useState<Uint8Array | null>(null);
   const [firmwareName, setFirmwareName] = useState<string | null>(null);
   const [firmwareProblem, setFirmwareProblem] = useState<string | null>(null);
@@ -106,6 +107,15 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
     };
   }, []);
 
+  // The browser asks before it closes a page that is still writing.
+  const writing = state.kind === 'flashing' && !dryRun;
+  useEffect(() => {
+    if (!writing) return;
+    const stay = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', stay);
+    return () => window.removeEventListener('beforeunload', stay);
+  }, [writing]);
+
   // Publish the panel's local state machine into the global webusb store
   // so StatusBar + DeliveryRail (and any future read-only consumer) can
   // mirror live connection state. The local PanelState remains the
@@ -128,7 +138,8 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
         store.setError(null);
         store.setStatus('connecting');
         return;
-      case 'connected': {
+      case 'connected':
+      case 'reading': {
         const dev = state.board.device;
         const name = dev.productName ?? dev.manufacturerName ?? 'STM32 DFU Device';
         store.setDevice(name, dev.vendorId);
@@ -158,9 +169,22 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
 
   // ─── Handlers ──────────────────────────────────────────────────────────────
 
+  const handleSwitch = useCallback(async () => {
+    setHint(null);
+    try {
+      await switchToUpdateMode();
+      setHint('Sent. Give the saber a few seconds, then press Connect. Nothing in the list? Use the two buttons on the board.');
+    } catch (err) {
+      setHint(
+        choseNothing(err)
+          ? "No saber was chosen. If yours wasn't in the list, check the cable, or use the two buttons on the board."
+          : 'That saber didn\'t answer. Close other programs that use it, such as Arduino, or use the two buttons on the board.',
+      );
+    }
+  }, []);
+
   const handleConnect = useCallback(async () => {
-    if (!allAcksChecked) return;
-    storeDisclaimerAck();
+    setHint(null);
     setState({ kind: 'connecting' });
     try {
       const board = await connectProffieboardDfu();
@@ -169,25 +193,49 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
         useWebusbStore.getState().reset();
         return;
       }
-      playUISound('copy');
+      setBackup((prev) => (prev && prev.saber === board.device.serialNumber ? prev : null));
       setState({ kind: 'connected', board });
     } catch (err) {
-      if (err instanceof WebUsbUnsupportedError) {
-        setState({ kind: 'error', message: err.message });
-        return;
-      }
-      // `requestDevice` throws DOMException NotFoundError when the user
-      // dismisses the picker — treat that as a soft reset, not an error.
-      if (err instanceof DOMException && err.name === 'NotFoundError') {
+      if (choseNothing(err)) {
+        setHint("No saber was chosen. If the list was empty, the saber isn't in update mode yet.");
         setState({ kind: 'ready' });
         return;
       }
+      setState({ kind: 'error', message: connectProblem(err) });
+    }
+  }, []);
+
+  const handleBackup = useCallback(async () => {
+    if (state.kind !== 'connected') return;
+    const { board } = state;
+    setHint(null);
+    setState({ kind: 'reading', board, fraction: 0 });
+    try {
+      const bytes = await new DfuSeFlasher(board.dfu).readAll((fraction) =>
+        setState((prev) => (prev.kind === 'reading' ? { ...prev, fraction } : prev)),
+      );
+      const saber = board.device.serialNumber;
+      const day = new Date().toISOString().slice(0, 10);
+      const file = `saber-backup-${day}${saber ? `-${saber}` : ''}.bin`;
+      saveFile(bytes, file);
+      // Only a copy this page can put back counts as a backup.
+      const usable = inspectFirmwareImage(bytes).kind === 'full';
+      setBackup(usable ? { saber, file } : null);
+      setHint(
+        usable
+          ? null
+          : `We saved what is on the saber as ${file}, but it doesn't look like working saber software. If the saber worked until now, don't go on: ask the shop first.`,
+      );
+      setState({ kind: 'connected', board });
+    } catch {
+      await disconnectProffieboardDfu(board);
       setState({
         kind: 'error',
-        message: err instanceof Error ? err.message : 'Failed to connect to the board.',
+        message:
+          "We couldn't read the software on this saber, so there is no backup. Connect and try once more. If it fails again, the shop may have locked it, and there would be no way back. Ask the shop for its software before you install anything.",
       });
     }
-  }, [allAcksChecked]);
+  }, [state]);
 
   const handleFile = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const input = e.target;
@@ -230,7 +278,7 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
     });
 
     try {
-      await flasher.flash({
+      const { restarted } = await flasher.flash({
         firmware: image.bytes,
         dryRun,
         signal: ctrl.signal,
@@ -240,23 +288,29 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
           );
         },
       });
-      playUISound('copy');
       await disconnectProffieboardDfu(board);
       setState({
         kind: 'done',
         message: dryRun
           ? 'Practice run finished. Nothing was written. To install for real, connect again and turn the practice run off.'
-          : 'The file was written and checked. Unplug the saber, wait a moment and turn it on. If it stays dark, put your backup back with the guide.',
+          : `The file was written and checked. ${
+              restarted
+                ? 'The saber is restarting with it now.'
+                : "The saber hasn't restarted by itself."
+            } If it stays dark, turn off all power (the battery or power switch, and the USB cable), wait a moment and turn it on. Still dark? Put it in update mode with the two buttons, then choose your backup file here.`,
       });
     } catch (err) {
       await disconnectProffieboardDfu(board);
       const message =
         err instanceof DfuError
-          ? `${err.message} If the write had started, the saber may stay dark until you try again or put your backup back. Put it in update mode again first; the guide shows how.`
-          : err instanceof Error
-            ? err.message
-            : 'Something went wrong while installing.';
-      setState({ kind: 'error', message });
+          ? err.message
+          : 'The connection to the saber was lost.';
+      setState({
+        kind: 'error',
+        message: dryRun
+          ? message
+          : `${message} Your saber isn't broken, but it may stay dark until its software is written completely. Put it in update mode with the two buttons, connect again, and write the file or your backup.`,
+      });
     } finally {
       abortRef.current = null;
       if (!mountedRef.current) useWebusbStore.getState().reset();
@@ -273,25 +327,26 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
 
   // ─── Render ────────────────────────────────────────────────────────────────
 
-  const locked = state.kind === 'connecting' || state.kind === 'flashing';
-  const ack = (key: keyof Acks) => ({
-    checked: acks[key],
-    disabled: locked,
-    onChange: (value: boolean) => setAcks((prev) => ({ ...prev, [key]: value })),
-  });
+  const locked = state.kind === 'connecting' || state.kind === 'reading' || state.kind === 'flashing';
+  const board = 'board' in state ? state.board : null;
+  const missing = [
+    !firmware && 'choose your file in step 1',
+    !backup && 'save a backup in step 3',
+    !accepted && 'tick the box above',
+    chassisBlocksFlash && !chassisRiskAcked && 'read the warning at the top',
+  ].filter((m): m is string => Boolean(m));
   // The SD card is the easier way for these, and we can't tell when no saber is set up.
   const suggestCard = !activeChassis || activeChassis.recommendedDelivery === 'runtime-presets';
 
   return (
     <div className="p-4 max-w-3xl">
       <p className="text-ui-base text-text-primary mb-2 max-w-[65ch]">
-        This puts software you built yourself on a Proffieboard, over USB.{' '}
-        <strong>It is experimental: we haven&apos;t confirmed it on a real saber, and it has a known problem finishing on real boards.</strong>{' '}
-        The{' '}
+        This puts software you built yourself on a Proffieboard, over USB. In April 2026 it worked on one of our sabers, an
+        89sabers V3.9. We have improved it since, and nobody has tried the new version on a saber yet. The{' '}
         <a href={FLASH_GUIDE_URL} target="_blank" rel="noreferrer" className="text-accent underline hover:no-underline">
-          step-by-step guide
+          Flash Guide
         </a>{' '}
-        is the way we have tested.
+        uses typed commands instead. That way has worked on both of our sabers.
       </p>
 
       {chassisBlocksFlash && activeChassis && (
@@ -307,19 +362,7 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
         <UnsupportedNotice />
       ) : (
         <ol className="mt-4 space-y-6">
-          <Step number={1} title="Back up your saber">
-            <p>
-              Installing replaces the software that is on the saber now. A backup is the only sure way to get it
-              back.{' '}
-              <a
-                href={`${FLASH_GUIDE_URL}#7--mandatory-back-up-your-existing-firmware`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-accent underline hover:no-underline"
-              >
-                How to make one
-              </a>
-            </p>
+          <Step number={1} title="Choose the file you built">
             {suggestCard && !chassisBlocksFlash && (
               <p>
                 Have an 89sabers V3.9-BT? Copying your blade to the SD card is easier and keeps the saber&apos;s own
@@ -331,15 +374,10 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
                 )}
               </p>
             )}
-            <Confirm {...ack('backup')}>I have a full backup of my saber&apos;s software in a file.</Confirm>
-            <Confirm {...ack('recovery')}>I know how to put the backup back if the saber stays dark.</Confirm>
-          </Step>
-
-          <Step number={2} title="Choose the file you built">
             <p>
-              Choose <code className="font-mono">ProffieOS.ino.dfu</code> from your build folder. Don&apos;t use the
-              .iap file next to it: the saber won&apos;t start with it. If a shop built your saber, build with that
-              shop&apos;s settings.
+              Choose <code className="font-mono">ProffieOS.ino.dfu</code> from your build folder, or a backup you want to
+              put back. Don&apos;t use the .iap file next to it: the saber won&apos;t start with it. If a shop built your
+              saber, build with that shop&apos;s settings.
             </p>
             {firmwareName && (
               <p>
@@ -351,13 +389,8 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
                 <span aria-hidden="true">⚠</span> {firmwareProblem}
               </p>
             )}
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={locked}
-              className="min-h-11 px-4 py-2 rounded text-ui-base bg-bg-surface text-text-primary border border-border-light hover:border-accent transition-colors disabled:opacity-50"
-            >
-              {firmwareName ? 'Choose a different file' : 'Choose .dfu file'}
+            <button type="button" onClick={() => fileInputRef.current?.click()} disabled={locked} className={SECONDARY}>
+              {firmwareName ? 'Choose a different file' : 'Choose a file'}
             </button>
             <input
               ref={fileInputRef}
@@ -369,54 +402,123 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
             />
           </Step>
 
-          <Step number={3} title="Connect the saber">
+          <Step number={2} title="Put the saber in update mode and connect">
             <p>
-              Plug it in with a USB cable that carries data, and put it in update mode (also called DFU mode).{' '}
-              <a
-                href={`${FLASH_GUIDE_URL}#6-enter-dfu-mode`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-accent underline hover:no-underline"
-              >
-                How to do that
-              </a>
+              Update mode is also called DFU mode. The saber stays dark and silent in it. Plug it in with a USB cable that
+              carries data. If its SD card shows up as a drive, eject it first.
             </p>
-            <Confirm {...ack('responsibility')}>
-              I understand this is experimental and that installing is at my own risk.
-            </Confirm>
-            {state.kind === 'ready' && (
-              <>
-                <ConnectButton
-                  onClick={handleConnect}
-                  disabled={!allAcksChecked || (chassisBlocksFlash && !chassisRiskAcked)}
-                />
-                {!allAcksChecked && <p>Tick all three boxes above to connect.</p>}
-              </>
+            {!board && canSwitchToUpdateMode() && (
+              <p>
+                <button type="button" onClick={handleSwitch} disabled={locked} className={SECONDARY}>
+                  Switch the saber to update mode
+                </button>
+              </p>
             )}
-            {state.kind === 'connecting' && <p role="status">Choose your saber in the browser&apos;s window…</p>}
-            {(state.kind === 'connected' || state.kind === 'flashing') && (
+            {!board && (
+              <details className="rounded border border-border-subtle p-3">
+                <summary className="min-h-6 cursor-pointer text-text-primary">
+                  The saber doesn&apos;t answer? Use the two small buttons on the board
+                </summary>
+                <div className="mt-3 space-y-3">
+                  <BoardButtons />
+                  <p>
+                    Hold BOOT down. Press RESET once and let it go. Let go of BOOT last. Use something that isn&apos;t
+                    metal.
+                  </p>
+                  <ButtonOrder />
+                </div>
+              </details>
+            )}
+            <p>
+              <Link
+                href={guideHref('update-mode')}
+                target="_blank"
+                className="inline-flex min-h-6 items-center text-accent underline hover:no-underline"
+              >
+                Guide: update mode, and what can go wrong
+              </Link>
+            </p>
+            {hint && !board && <p role="status" className="text-text-primary">{hint}</p>}
+            {!board && (
+              <button type="button" onClick={handleConnect} disabled={locked} className={PRIMARY}>
+                Connect
+              </button>
+            )}
+            {state.kind === 'connecting' && (
+              <p role="status">In the browser&apos;s window, choose STM32 BOOTLOADER.</p>
+            )}
+            {board && (
               <p role="status" className="text-text-primary">
-                <span aria-hidden="true">✓</span> Connected: {state.board.summary}
+                <span aria-hidden="true">✓</span> Connected: {board.summary}
               </p>
             )}
           </Step>
 
-          <Step number={4} title="Install">
-            {state.kind === 'connected' && (
-              <ConnectedActions
-                hasFile={firmware !== null}
-                dryRun={dryRun}
-                onDryRunToggle={setDryRun}
-                onFlash={handleFlash}
-                onDisconnect={async () => {
-                  await disconnectProffieboardDfu(state.board);
-                  setState({ kind: 'ready' });
-                }}
-              />
+          <Step number={3} title="Back up what is on it now">
+            <p>
+              Installing replaces the software on the saber, with the shop&apos;s presets. A backup is the only sure way to
+              get them back. This only reads the saber, and nobody has tried it on a real one yet.
+            </p>
+            {hint && board && (
+              <p role="alert" className="text-text-primary">
+                <span aria-hidden="true">⚠</span> {hint}
+              </p>
             )}
-            {state.kind === 'flashing' && <FlashProgressView progress={state.progress} onCancel={handleCancel} />}
+            {backup?.file && (
+              <p role="status" className="text-text-primary">
+                <span aria-hidden="true">✓</span> Saved as <span className="font-mono break-all">{backup.file}</span>. Check
+                that it is in your downloads folder, and keep it.
+              </p>
+            )}
+            {state.kind === 'reading' ? (
+              <ProgressBar label="Reading the saber" fraction={state.fraction} />
+            ) : (
+              <button
+                type="button"
+                onClick={handleBackup}
+                disabled={state.kind !== 'connected'}
+                className={backup?.file ? SECONDARY : PRIMARY}
+              >
+                {backup?.file ? 'Save it again' : 'Save a backup'}
+              </button>
+            )}
+            {!board && <p>Connect the saber first.</p>}
+            {board && !backup?.file && (
+              <Confirm
+                checked={backup !== null}
+                disabled={locked}
+                onChange={(on) => setBackup(on ? { saber: board.device.serialNumber } : null)}
+              >
+                I already have a full backup of this saber&apos;s software.
+              </Confirm>
+            )}
+          </Step>
+
+          <Step number={4} title="Install">
             {state.kind === 'done' && <ResultNotice tone="ok" message={state.message} onDismiss={handleReset} />}
             {state.kind === 'error' && <ResultNotice tone="error" message={state.message} onDismiss={handleReset} />}
+            {state.kind === 'flashing' && (
+              <FlashProgressView progress={state.progress} onCancel={dryRun ? handleCancel : undefined} />
+            )}
+            {(state.kind === 'connected' || state.kind === 'reading') && (
+              <>
+                <Confirm checked={accepted} disabled={locked} onChange={setAccepted}>
+                  I install this at my own risk, and I know my saber may stay dark until I put the backup back.
+                </Confirm>
+                <ConnectedActions
+                  missing={missing}
+                  hasFile={firmware !== null}
+                  locked={locked}
+                  dryRun={dryRun}
+                  onDryRunToggle={setDryRun}
+                  onFlash={handleFlash}
+                  onDisconnect={async () => {
+                    await disconnectProffieboardDfu(state.board);
+                    setState({ kind: 'ready' });
+                  }}
+                />
+              </>
+            )}
             {(state.kind === 'ready' || state.kind === 'connecting') && <p>Connect the saber first.</p>}
           </Step>
         </ol>
@@ -424,6 +526,11 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
     </div>
   );
 }
+
+const PRIMARY =
+  'min-h-11 px-4 py-2 rounded text-ui-base font-medium bg-accent text-bg-deep hover:bg-accent/90 transition-colors disabled:bg-bg-surface disabled:text-text-muted disabled:cursor-not-allowed';
+const SECONDARY =
+  'min-h-11 px-4 py-2 rounded text-ui-base bg-bg-surface text-text-primary border border-border-light hover:border-accent transition-colors disabled:opacity-50';
 
 // ─── Subcomponents ───────────────────────────────────────────────────────────
 
@@ -523,34 +630,26 @@ function UnsupportedNotice() {
   );
 }
 
-function ConnectButton({ onClick, disabled = false }: { onClick: () => void; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="w-full px-4 py-3 rounded text-ui-sm font-medium transition-colors
-        bg-accent text-bg-deep hover:bg-accent/90
-        disabled:bg-bg-surface disabled:text-text-muted disabled:cursor-not-allowed"
-    >
-      Connect Proffieboard
-    </button>
-  );
-}
-
 function ConnectedActions({
+  missing,
   hasFile,
+  locked,
   dryRun,
   onDryRunToggle,
   onFlash,
   onDisconnect,
 }: {
+  /** What is left to do before a real write. */
+  missing: readonly string[];
   hasFile: boolean;
+  locked: boolean;
   dryRun: boolean;
   onDryRunToggle: (value: boolean) => void;
   onFlash: () => void;
   onDisconnect: () => void;
 }) {
+  // A practice run writes nothing, so it only needs a file.
+  const ready = !locked && (dryRun ? hasFile : missing.length === 0);
   return (
     <div className="space-y-3">
       <label
@@ -578,7 +677,7 @@ function ConnectedActions({
         <button
           type="button"
           onClick={onFlash}
-          disabled={!hasFile}
+          disabled={!ready}
           className="flex-1 min-h-11 px-4 py-2 rounded text-ui-sm font-medium transition-colors
             bg-accent text-bg-deep hover:bg-accent/90
             disabled:bg-bg-surface disabled:text-text-muted disabled:cursor-not-allowed"
@@ -588,30 +687,26 @@ function ConnectedActions({
         <button
           type="button"
           onClick={onDisconnect}
+          disabled={locked}
           className="px-4 py-2 rounded text-ui-sm font-medium transition-colors
             bg-bg-surface text-text-primary border border-border-subtle hover:border-accent/50"
         >
           Disconnect
         </button>
       </div>
-      {!hasFile && <p>Choose your .dfu file in step 2 first.</p>}
+      {!ready && !locked && (
+        <p>Before you can start: {dryRun ? 'choose your file in step 1' : missing.join(', ')}.</p>
+      )}
     </div>
   );
 }
 
-function FlashProgressView({
-  progress,
-  onCancel,
-}: {
-  progress: FlashProgress;
-  onCancel: () => void;
-}) {
-  const percent = Math.round(progress.fraction * 100);
-  const phaseLabel = PHASE_LABELS[progress.phase];
+function ProgressBar({ label, fraction }: { label: string; fraction: number }) {
+  const percent = Math.round(fraction * 100);
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between text-ui-xs">
-        <span className="text-text-primary">{phaseLabel}</span>
+    <div className="space-y-2">
+      <div className="flex items-center justify-between text-ui-sm">
+        <span className="text-text-primary">{label}</span>
         <span className="text-text-muted tabular-nums">{percent}%</span>
       </div>
       <div
@@ -621,37 +716,38 @@ function FlashProgressView({
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={phaseLabel}
+        aria-label={label}
       >
         <div
           className="h-full transition-all duration-150 ease-out"
-          style={{
-            width: `${percent}%`,
-            background: 'rgb(var(--accent))',
-          }}
+          style={{ width: `${percent}%`, background: 'rgb(var(--accent))' }}
         />
       </div>
-      {progress.bytesWritten !== undefined && progress.bytesTotal !== undefined && (
-        <div className="text-ui-xs text-text-muted tabular-nums">
-          {progress.bytesWritten.toLocaleString()} / {progress.bytesTotal.toLocaleString()} bytes
+    </div>
+  );
+}
+
+function FlashProgressView({
+  progress,
+  onCancel,
+}: {
+  progress: FlashProgress;
+  /** Left out during a real write: stopping halfway would leave the saber without software. */
+  onCancel?: () => void;
+}) {
+  return (
+    <div className="space-y-3">
+      <ProgressBar label={PHASE_LABELS[progress.phase]} fraction={progress.fraction} />
+      {progress.message && <div className="text-ui-xs text-text-muted">{progress.message}</div>}
+      {onCancel ? (
+        <button type="button" onClick={onCancel} className={SECONDARY}>
+          Cancel
+        </button>
+      ) : (
+        <div className="text-ui-base font-semibold text-text-primary">
+          <span aria-hidden="true">⚠</span> Keep the cable in and this page open until it finishes.
         </div>
       )}
-      {progress.message && (
-        <div className="text-ui-xs text-text-muted">{progress.message}</div>
-      )}
-      <div
-        className="text-ui-base font-semibold text-text-primary"
-      >
-        <span aria-hidden="true">⚠</span> Keep the cable in and this page open until it finishes.
-      </div>
-      <button
-        type="button"
-        onClick={onCancel}
-        className="w-full px-4 py-2 rounded text-ui-sm font-medium transition-colors
-          bg-bg-surface text-text-primary border border-border-subtle hover:border-accent/50"
-      >
-        Cancel
-      </button>
     </div>
   );
 }

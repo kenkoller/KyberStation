@@ -98,10 +98,6 @@ vi.mock('@/stores/bladeStore', () => {
   return { useBladeStore };
 });
 
-// Silence playUISound — no Web Audio under node.
-vi.mock('@/lib/uiSounds', () => ({
-  playUISound: () => {},
-}));
 
 // ── Imports under test ──────────────────────────────────────────────
 // (After the mocks above; ColorPanel will resolve to the mocked stores.)

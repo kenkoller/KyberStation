@@ -41,7 +41,7 @@ const interactive = (
 });
 
 export const INTERACTIVE_PRESETS: Preset[] = [
-  interactive('duality', 'duality', 'Duality', 'Raise the blade for blue, lower it for red.',
+  interactive('duality', 'duality', 'Duality', 'Raise the blade and it turns blue, lower it and it turns red. In between it is every purple on the way.',
     { r: 0, g: 60, b: 255 }, { ignition: 'center', retraction: 'center', ignitionMs: 400, retractionMs: 500 }),
   interactive('hourglass', 'hourglass', 'Hourglass', 'Point it down and sand pours to the tip. Turn it over to pour it back.',
     { r: 255, g: 120, b: 0 }, { ignition: 'scroll', retraction: 'fadeout', ignitionMs: 700, retractionMs: 700 }),

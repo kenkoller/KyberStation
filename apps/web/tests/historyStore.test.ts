@@ -134,16 +134,13 @@ describe('historyStore — maxHistory limit', () => {
     expect(useHistoryStore.getState().past).toHaveLength(5);
   });
 
-  it('drops the oldest entries first', () => {
+  it('drops the oldest entries first, but keeps the design it began with', () => {
     for (let i = 0; i < 6; i++) {
       useHistoryStore.getState().pushState(`State ${i}`, makeConfig(`s${i}`));
     }
-    // With maxHistory=5, the first entry pushed (State 0) should be gone;
-    // the last entry should be State 5.
     const { past } = useHistoryStore.getState();
     expect(past[past.length - 1].label).toBe('State 5');
-    // Oldest surviving entry should be State 1 (State 0 was evicted)
-    expect(past[0].label).toBe('State 1');
+    expect(past.map((p) => p.label)).toEqual(['State 0', 'State 2', 'State 3', 'State 4', 'State 5']);
   });
 });
 

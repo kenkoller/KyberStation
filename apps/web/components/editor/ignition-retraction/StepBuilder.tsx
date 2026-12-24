@@ -6,7 +6,7 @@ import {
   type Direction, type FullStep,
 } from '@/lib/ignitionSteps';
 import { newId } from '@/lib/composition';
-import { toHex } from '@/lib/simple/design';
+import { toHex } from '@/lib/ledColor';
 import { soundLengths } from '@/lib/soundLengths';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -112,7 +112,7 @@ export function StepBuilder({ direction }: { direction: Direction }) {
   const playTransition = useBladeStore((s) => s.playTransition);
   const replay = useBladeStore((s) => s.replay);
   const timeScale = useUIStore((s) => s.timeScale);
-  const sound = soundLengths(useAudioFontStore((s) => s.buffers))[direction] ?? 0;
+  const sound = soundLengths(useAudioFontStore((s) => s.sounds))[direction] ?? 0;
   const [open, setOpen] = useState<string | null>(null);
 
   const steps = stepsOf(config[key]);

@@ -17,7 +17,7 @@
 import { STYLE_PARAMS } from '@/components/editor/blade-style/styleCatalog';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
-import { rgbToHsl, hslToRgb } from '@/lib/colorHsl';
+import { hslOf, ledFromHsl, useLedHsl } from '@/lib/ledHsl';
 import { MiniSlider } from '@/components/layout/mobile/MiniSlider';
 import { useParameterSheetStore } from '@/stores/parameterSheetStore';
 
@@ -35,16 +35,8 @@ export function ColorQuickControls() {
   const setBrightness = useUIStore((s) => s.setBrightness);
   const openSheet = useParameterSheetStore((s) => s.open);
 
-  const hsl = rgbToHsl(baseColor.r, baseColor.g, baseColor.b);
+  const [hsl, setHsl] = useLedHsl(baseColor, (color) => updateConfig({ baseColor: color }));
 
-  function setHue(h: number) {
-    const next = hslToRgb(h, hsl.s, hsl.l);
-    updateConfig({ baseColor: next });
-  }
-  function setSat(s: number) {
-    const next = hslToRgb(hsl.h, s, hsl.l);
-    updateConfig({ baseColor: next });
-  }
   function setShimmer(v: number) {
     updateConfig({ shimmer: v });
   }
@@ -68,13 +60,13 @@ export function ColorQuickControls() {
       formatDisplay: (v) => Math.round(v).toString(),
       read: () => {
         const c = useBladeStore.getState().config.baseColor;
-        return rgbToHsl(c.r, c.g, c.b).h;
+        return hslOf(c).h;
       },
       write: (h) => {
         const c = useBladeStore.getState().config.baseColor;
-        const cur = rgbToHsl(c.r, c.g, c.b);
+        const cur = hslOf(c);
         useBladeStore.getState().updateConfig({
-          baseColor: hslToRgb(h, cur.s, cur.l),
+          baseColor: ledFromHsl({ ...cur, h }),
         });
       },
     });
@@ -92,13 +84,13 @@ export function ColorQuickControls() {
       formatDisplay: (v) => Math.round(v).toString(),
       read: () => {
         const c = useBladeStore.getState().config.baseColor;
-        return rgbToHsl(c.r, c.g, c.b).s;
+        return hslOf(c).s;
       },
       write: (sat) => {
         const c = useBladeStore.getState().config.baseColor;
-        const cur = rgbToHsl(c.r, c.g, c.b);
+        const cur = hslOf(c);
         useBladeStore.getState().updateConfig({
-          baseColor: hslToRgb(cur.h, sat, cur.l),
+          baseColor: ledFromHsl({ ...cur, s: sat }),
         });
       },
     });
@@ -151,7 +143,7 @@ export function ColorQuickControls() {
         max={359}
         step={1}
         color="accent"
-        onChange={setHue}
+        onChange={(h) => setHsl('h', h)}
         onLongPress={openHueSheet}
       />
       <MiniSlider
@@ -163,7 +155,7 @@ export function ColorQuickControls() {
         max={100}
         step={1}
         color="accent"
-        onChange={setSat}
+        onChange={(s) => setHsl('s', s)}
         onLongPress={openSatSheet}
       />
       <MiniSlider

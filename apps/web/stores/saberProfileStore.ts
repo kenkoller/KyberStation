@@ -1,11 +1,18 @@
 import { create } from 'zustand';
-import type { PresetListEntry } from './presetListStore';
+import { readCrystal, readLayout } from '@/lib/saberSetup';
+import { OWN_HILT, savedPreviewSaber, type SavedPreviewSaber } from '@/lib/blade/previewSaber';
+import { wholeDesign } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
+import type { CrystalSetup, SaberLayout } from '@kyberstation/hardware-profiles';
+import { forgetOldBattery, oldBattery, readBattery, type SaberBattery } from '@/lib/batteryTypes';
+import { readSaberBlade, type SaberBlade } from '@/lib/bladeCatalogue';
 import { validateBladeConfig } from '@/lib/bladeConfigIO';
 import { reportSaveFailure } from '@/lib/persistFailure';
+import { useOwnHiltStore } from './ownHiltStore';
 import { activeCard } from '@/lib/activeCard';
 import { parseBladeLeds } from '@/lib/bladeLeds';
 import { boardLabel, chassisBoard } from '@/lib/boardMatch';
+import { showBoardOf } from '@/lib/saberBoard';
 import { parseVolume } from '@/lib/saberVolume';
 import { parseTapThreshold } from '@/lib/tapSensitivity';
 import { toast } from '@/lib/toastManager';
@@ -74,8 +81,18 @@ export interface SaberProfile {
   hasScreen?: boolean;
   /** LEDs in the main blade, for config.h. Unset keeps the chassis's own number. */
   bladeLeds?: number;
+  /** The blade in it: which one, how long, how many strips. Unset: not told. */
+  blade?: SaberBlade;
+  /** Its blades and their wires. Unset: one blade. */
+  layout?: SaberLayout;
+  /** A crystal chamber the chassis's own wiring doesn't have. */
+  crystal?: CrystalSetup;
+  /** Unset: the usual one. */
+  battery?: SaberBattery;
+  /** The hilt and blade tube to draw. Unset shows the ones last used. */
+  preview?: SavedPreviewSaber;
   /** @deprecated Use cardConfigs instead. Kept for migration. */
-  presetEntries: PresetListEntry[];
+  presetEntries: Array<{ id: string; presetName: string; fontName: string; config: BladeConfig; sourcePresetId?: string }>;
   fontAssignments: Record<string, string>;
   cardConfigs: CardConfig[];
   activeCardConfigId: string;
@@ -145,6 +162,8 @@ interface SaberProfileStore {
   // Card preset entry actions
   addCardEntry: (profileId: string, configId: string, entry: Omit<CardPresetEntry, 'id' | 'order'>) => string;
   removeCardEntry: (profileId: string, configId: string, entryId: string) => void;
+  /** Puts a whole list in the place of the one there, in this order. */
+  setCardEntries: (profileId: string, configId: string, entries: readonly CardPresetEntry[]) => void;
   updateCardEntry: (profileId: string, configId: string, entryId: string, updates: Partial<Omit<CardPresetEntry, 'id'>>) => void;
   reorderCardEntries: (profileId: string, configId: string, fromIndex: number, toIndex: number) => void;
 }
@@ -162,6 +181,14 @@ function countUnusableEntries(data: { presetEntries?: unknown; cardConfigs?: unk
   return lists
     .flatMap((list): unknown[] => (Array.isArray(list) ? list : []))
     .filter((e) => !validateBladeConfig((e as { config?: unknown } | null)?.config)).length;
+}
+
+/** The hilt and blade of an imported saber. A hilt of its own joins the user's hilts. */
+function importedPreview(data: { preview?: unknown; ownHilt?: unknown }): SavedPreviewSaber {
+  const preview = savedPreviewSaber(data.preview);
+  if (!preview.hilt?.startsWith(OWN_HILT)) return preview;
+  const hilt = useOwnHiltStore.getState().bring(data.ownHilt);
+  return hilt ? { ...preview, hilt } : preview;
 }
 
 function hasConfig(entry: { config?: unknown } | null): boolean {
@@ -231,7 +258,12 @@ function loadFromStorage(): { profiles: SaberProfile[]; activeProfileId: string 
     if (stored) {
       const data = JSON.parse(stored);
       if (Array.isArray(data.profiles)) {
-        const profiles = data.profiles.map(migrateProfile);
+        const old = oldBattery();
+        const profiles: SaberProfile[] = data.profiles.map(migrateProfile).map((p: SaberProfile) => (old && !p.battery ? { ...p, battery: old } : p));
+        if (old && profiles.length > 0) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, profiles }));
+          forgetOldBattery();
+        }
         return { profiles, activeProfileId: data.activeProfileId ?? null };
       }
     }
@@ -265,6 +297,8 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
 
   createProfile: (name, chassisType = '', boardType = 'Proffie V3', cardSize = '16GB') => {
     const configId = crypto.randomUUID();
+    const battery = oldBattery();
+    if (battery) forgetOldBattery();
     const profile: SaberProfile = {
       id: crypto.randomUUID(),
       name,
@@ -281,6 +315,7 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
         updatedAt: new Date().toISOString(),
       }],
       activeCardConfigId: configId,
+      ...(battery && { battery }),
       notes: '',
       description: '',
       createdAt: new Date().toISOString(),
@@ -324,7 +359,7 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
     return profile;
   },
 
-  deleteProfile: (id) =>
+  deleteProfile: (id) => {
     set((state) => {
       const profiles = state.profiles.filter((p) => p.id !== id);
       const activeProfileId = state.activeProfileId === id
@@ -332,13 +367,17 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
         : state.activeProfileId;
       saveToStorage(profiles, activeProfileId);
       return { profiles, activeProfileId };
-    }),
+    });
+    showBoardOf(get().getActiveProfile() ?? undefined);
+  },
 
-  switchProfile: (id) =>
+  switchProfile: (id) => {
     set((state) => {
       saveToStorage(state.profiles, id);
       return { activeProfileId: id };
-    }),
+    });
+    showBoardOf(get().getActiveProfile() ?? undefined);
+  },
 
   updateProfile: (id, updates) =>
     set((state) => {
@@ -391,7 +430,9 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
   exportProfile: (id) => {
     const profile = get().profiles.find((p) => p.id === id);
     if (!profile) return null;
-    return JSON.stringify(profile, null, 2);
+    // A hilt the user built lives in this browser, so it has to go along.
+    const ownHilt = useOwnHiltStore.getState().hilts.find((h) => h.id === profile.preview?.hilt);
+    return JSON.stringify({ ...profile, ownHilt }, null, 2);
   },
 
   importProfile: (json) => {
@@ -426,6 +467,11 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
         volume: parseVolume(data.volume),
         hasScreen: data.hasScreen === true || undefined,
         bladeLeds: parseBladeLeds(data.bladeLeds),
+        blade: readSaberBlade(data.blade),
+        layout: readLayout(data.layout),
+        crystal: readCrystal(data.crystal),
+        battery: readBattery(data.battery),
+        preview: data.preview ? importedPreview(data) : undefined,
         presetEntries: Array.isArray(data.presetEntries)
           ? data.presetEntries
               .filter((e: Record<string, unknown>) => typeof e === 'object' && e !== null && 'presetName' in e && validateBladeConfig(e.config))
@@ -628,7 +674,7 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
             const order = c.entries.length;
             return {
               ...c,
-              entries: [...c.entries, { ...entry, id: entryId, order }],
+              entries: [...c.entries, { ...entry, config: wholeDesign(entry.config), id: entryId, order }],
               updatedAt: new Date().toISOString(),
             };
           }),
@@ -661,6 +707,19 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
       return { profiles };
     }),
 
+  setCardEntries: (profileId, configId, next) =>
+    set((state) => {
+      const updatedAt = new Date().toISOString();
+      const entries = next.map((e, order) => ({ ...e, order, config: wholeDesign(e.config) }));
+      const profiles = state.profiles.map((p) =>
+        p.id === profileId
+          ? { ...p, cardConfigs: p.cardConfigs.map((c) => (c.id === configId ? { ...c, entries, updatedAt } : c)), updatedAt }
+          : p,
+      );
+      saveToStorage(profiles, state.activeProfileId);
+      return { profiles };
+    }),
+
   updateCardEntry: (profileId, configId, entryId, updates) =>
     set((state) => {
       const profiles = state.profiles.map((p) => {
@@ -672,7 +731,7 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
             return {
               ...c,
               entries: c.entries.map((e) =>
-                e.id === entryId ? { ...e, ...updates } : e,
+                e.id === entryId ? { ...e, ...updates, config: wholeDesign(updates.config ?? e.config) } : e,
               ),
               updatedAt: new Date().toISOString(),
             };

@@ -1,7 +1,6 @@
 'use client';
-import { useMemo, useCallback, useState, useRef } from 'react';
-import { editorShareUrl } from '@/lib/basePath';
-import { buildChassisConfigFile, configPreset, propOptions, saberChoices } from '@/lib/chassisConfig';
+import { useMemo, useCallback, useState } from 'react';
+import { buildChassisConfigFile, configPreset, plainBladeOptions, propOptions, saberChoices } from '@/lib/chassisConfig';
 import { DEFAULT_VOLUME } from '@/lib/saberVolume';
 import { propChoice, resolveProp } from '@/lib/propFiles';
 import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
@@ -10,7 +9,7 @@ import { SaberVolume } from './output/SaberVolume';
 import { TapSensitivity } from './output/TapSensitivity';
 import { useQueuedDesigns } from '@/hooks/useQueuedDesigns';
 import { resolveExportFont } from '@/lib/fontNames';
-import { playUISound } from '@/lib/uiSounds';
+import { useBlades, useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
@@ -21,6 +20,7 @@ import {
   readDesigns,
   parseStyleCode,
   reconstructConfig,
+  splitShortened,
 } from '@kyberstation/codegen';
 import type { ReconstructedConfig } from '@kyberstation/codegen';
 import {
@@ -30,11 +30,8 @@ import { useEngineOnlyWarningStore } from '@/stores/engineOnlyWarningStore';
 import { CUSTOM_PASTE_PROFILE_ID } from '@/components/layout/ChassisPicker';
 import { ENGINE_ONLY_STYLE_IDS as ENGINE_ONLY_STYLE_IDS_LIST } from '@/lib/engineOnlyStyles';
 import type { BladeConfig } from '@kyberstation/engine';
-import { downloadConfigAsFile, readConfigFromFile } from '@/lib/bladeConfigIO';
-import { encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
-import { generateQRDataUrl, downloadQR } from '@/lib/qrCode';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
-import { ErrorState } from '@/components/shared/ErrorState';
+import { ShareBlade } from '@/components/shared/ShareBlade';
 import { FilenameReveal } from '@/hooks/useFilenameReveal';
 import { toast } from '@/lib/toastManager';
 import { ImportStatusBanner } from './ImportStatusBanner';
@@ -49,6 +46,7 @@ import { honestConfidence } from '@/lib/import/importCoverage';
 import { savedDesignFor } from '@/lib/import/savedDesign';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 import { ignitionName, retractionName, styleName } from '@/lib/designNames';
+import { toCss } from '@/lib/ledColor';
 
 /**
  * Map a `ReconstructedConfig` (output of `reconstructConfig`) into a full
@@ -76,6 +74,7 @@ export function applyReconstructedConfig(
 ): BladeConfig {
   const trimmedRaw = rawCode?.trim() ?? '';
   const hasRawCode = trimmedRaw.length > 0;
+  const shortened = hasRawCode ? splitShortened(trimmedRaw) : null;
   return {
     baseColor: cppResult.baseColor ?? { r: 0, g: 0, b: 255 },
     clashColor: cppResult.clashColor ?? { r: 255, g: 255, b: 255 },
@@ -122,9 +121,11 @@ export function applyReconstructedConfig(
     ...(cppResult.detectedEffectIds && cppResult.detectedEffectIds.length > 0
       ? { detectedEffectIds: cppResult.detectedEffectIds }
       : {}),
+    ...(!hasRawCode && cppResult.litPart ? { litPart: cppResult.litPart } : {}),
+    ...(shortened ? { litPart: shortened.part } : {}),
     ...(hasRawCode
       ? {
-          importedRawCode: trimmedRaw,
+          importedRawCode: shortened?.code ?? trimmedRaw,
           importedAt: Date.now(),
           importedSource: source ?? 'Pasted ProffieOS C++',
         }
@@ -254,7 +255,8 @@ const ENGINE_ONLY_STYLE_IDS = new Set<string>(ENGINE_ONLY_STYLE_IDS_LIST);
 const NO_PRESETS: ReturnType<typeof useQueuedDesigns> = [];
 
 export function CodeOutput() {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
+  const blades = useBlades().count;
   const loadPreset = useBladeStore((s) => s.loadPreset);
   const savePreset = useUserPresetStore((s) => s.savePreset);
   const queue = useQueuedDesigns();
@@ -267,9 +269,6 @@ export function CodeOutput() {
   const isProffie = profileBoard in PROFFIE_BOARD_MAP;
   const hasCodegen = BOARDS_WITH_CODEGEN.has(profileBoard);
   const [copied, setCopied] = useState(false);
-  const [shareCopied, setShareCopied] = useState(false);
-  const [importError, setImportError] = useState<string | null>(null);
-  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   // Edit Mode moved from local useState to the shared uiStore so the blade
   // canvas can also toggle it (see Phase 5). Legacy behaviour preserved: the
   // existing "Fett263 Edit Mode" checkbox in this panel still controls the
@@ -284,7 +283,6 @@ export function CodeOutput() {
   const [cppWarnings, setCppWarnings] = useState<string[]>([]);
   const [cppDesign, setCppDesign] = useState<BladeConfig | null>(null);
   const [cppConfigShape, setCppConfigShape] = useState<ConfigShape | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const isMultiPreset = presetListEntries.length > 0;
 
@@ -314,32 +312,23 @@ export function CodeOutput() {
 
         return buildConfigFile({
           boardType: proffieBoardType,
-          numBlades: 1,
           numButtons: 2,
           volume: activeProfile?.volume ?? DEFAULT_VOLUME,
           clashThresholdG: tapThresholdG ?? DEFAULT_TAP_THRESHOLD,
           maxClashStrength: 200,
           ...prop,
           fett263Defines: ['MOTION_TIMEOUT 60 * 15 * 1000', ...(prop.fett263Defines ?? [])],
-          presets,
-          bladeConfig: [
-            {
-              type: 'ws281x',
-              ledCount: config.ledCount || 144,
-              pin: 'bladePin',
-              colorOrder: 'Color8::GRB',
-              powerPins: ['bladePowerPin2', 'bladePowerPin3'],
-            },
-          ],
+          ...plainBladeOptions(presets, config.ledCount || 144, saberChoices(activeProfile)),
         });
       }
       const styleCode = generateStyleCode(config, { comments: true, editMode });
       const design = designComment(config, styleCode);
-      return design ? `${styleCode}\n\n${design}\n` : styleCode;
+      const others = config.otherBlades && blades > 0 ? '\n\n// This is the style of the main blade. Your other blades have their own, and config.h holds all of them.' : '';
+      return `${styleCode}${others}${design ? `\n\n${design}\n` : ''}`;
     } catch {
       return '// This design could not be turned into code. Undo your last change.';
     }
-  }, [config, presetListEntries, editMode, proffieBoardType, activeProfile, tapThresholdG]);
+  }, [config, blades, presetListEntries, editMode, proffieBoardType, activeProfile, tapThresholdG]);
 
   const exportedProp = useMemo(
     () => resolveProp(propChoice(config), hardwareProfileId ? hardwareProfileById(hardwareProfileId) : undefined),
@@ -354,7 +343,6 @@ export function CodeOutput() {
   const handleCopy = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(code);
-      playUISound('copy');
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -364,7 +352,6 @@ export function CodeOutput() {
       textarea.select();
       document.execCommand('copy');
       document.body.removeChild(textarea);
-      playUISound('copy');
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
@@ -413,66 +400,6 @@ export function CodeOutput() {
     URL.revokeObjectURL(url);
   }, [code, config.name, isMultiPreset, hardwareProfileId, customPasteConfig, presetListEntries, openChassisPicker, requestEngineOnlyWarning]);
 
-  const handleExportConfig = useCallback(() => {
-    downloadConfigAsFile(config);
-  }, [config]);
-
-  const handleImportConfig = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setImportError(null);
-    try {
-      const imported = await readConfigFromFile(file);
-      loadPreset(imported);
-    } catch (err) {
-      setImportError(err instanceof Error ? err.message : 'Failed to import config');
-    }
-    // Reset input so the same file can be re-imported
-    if (fileInputRef.current) fileInputRef.current.value = '';
-  }, [loadPreset]);
-
-  const handleShareLink = useCallback(async () => {
-    try {
-      const glyph = encodeGlyphFromConfig(config);
-      const url = editorShareUrl(glyph);
-      await navigator.clipboard.writeText(url);
-      playUISound('copy');
-      setShareCopied(true);
-      setTimeout(() => setShareCopied(false), 2000);
-    } catch {
-      setShareCopied(false);
-    }
-  }, [config]);
-
-  const handleShowQR = useCallback(async () => {
-    try {
-      const glyph = encodeGlyphFromConfig(config);
-      const url = editorShareUrl(glyph);
-      // QR codes are machine-read — use fixed high-contrast colours
-      // rather than theme tokens so scanners consistently recognise them
-      // regardless of which UI theme is active.
-      const dataUrl = generateQRDataUrl(url, {
-        size: 256,
-        fgColor: '#ffffff',
-        bgColor: '#0a0a10',
-      });
-      setQrDataUrl(dataUrl);
-    } catch {
-      setQrDataUrl(null);
-    }
-  }, [config]);
-
-  const handleDownloadQR = useCallback(async () => {
-    try {
-      const glyph = encodeGlyphFromConfig(config);
-      const url = editorShareUrl(glyph);
-      downloadQR(url, config.name?.replace(/\s+/g, '_') || 'blade_preset');
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unknown error';
-      toast.error(`QR download failed: ${msg}`);
-    }
-  }, [config]);
-
   // Derived identifier for BR2049 hero header treatment.
   const styleIdentifier = useMemo(() => {
     if (isMultiPreset) return `config.h / ${presetListEntries.length} PRESETS`;
@@ -492,14 +419,14 @@ export function CodeOutput() {
       <div className="mb-3 px-3 py-3 bg-black/40 rounded-panel border border-border-subtle">
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
           <div className="min-w-0 flex-1">
-            <div className="text-ui-xs uppercase tracking-widest text-text-muted font-mono">
+            <div className="text-ui-xs text-text-muted">
               Generated
             </div>
             {/* filenameReveal() — re-mounts on identifier change to replay CSS stagger. */}
             <FilenameReveal
               key={styleIdentifier}
               text={styleIdentifier}
-              className="block font-mono font-bold uppercase truncate leading-none tracking-tight text-accent"
+              className="block font-bold truncate leading-none tracking-tight text-accent"
               style={{ fontSize: 'clamp(20px, 3.2vw, 34px)', marginTop: '4px' }}
               title={styleIdentifier}
             />
@@ -537,7 +464,7 @@ export function CodeOutput() {
       <ImportStatusBanner />
 
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
+        <h3 className="text-ui-sm text-accent font-semibold flex items-center gap-1">
           {isMultiPreset ? `Full file (${presetListEntries.length} presets)` : `Generated ${isProffie ? 'ProffieOS' : profileBoard} Code`}
           <HelpTooltip about="the code" text="ProffieOS code made from your design. With presets on your saber's list, this is a complete config.h. Without, it is one style to paste into the presets[] part of your own config.h." proffie="StylePtr<Layers<...>>" />
         </h3>
@@ -671,116 +598,15 @@ export function CodeOutput() {
         )}
       </div>
 
-      {/* Import / Export / Share */}
       <div className="mt-4 pt-4 border-t border-border-subtle">
-        <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-3 flex items-center gap-1">
-          Save, open and share
-          <HelpTooltip about="Save, open and share" text="A file is a backup of this design, or something to send. A share link or QR code holds the whole design too: whoever opens it gets a copy to change. Nothing is uploaded." />
-        </h3>
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={handleExportConfig}
-            className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border
-              bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
-          >
-            Save as file
-          </button>
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border
-              bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
-          >
-            Open a file
-          </button>
-          <button
-            onClick={handleShareLink}
-            className={`touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border ${
-              shareCopied
-                ? ''
-                : 'bg-accent-dim border-accent-border text-accent hover:bg-accent/20'
-            }`}
-            style={
-              shareCopied
-                ? {
-                    background: 'rgb(var(--status-ok) / 0.2)',
-                    borderColor: 'rgb(var(--status-ok) / 0.5)',
-                    color: 'rgb(var(--status-ok))',
-                  }
-                : undefined
-            }
-          >
-            {shareCopied ? 'Link copied' : 'Copy share link'}
-          </button>
-          <button
-            onClick={handleShowQR}
-            className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border
-              bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
-          >
-            QR code
-          </button>
-        </div>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".json,.kyberstation.json"
-          onChange={handleImportConfig}
-          aria-label="Import KyberStation config file"
-          className="hidden"
-        />
-        {importError && (
-          <div className="mt-2">
-            <ErrorState
-              variant="import-failed"
-              message={importError}
-              onRetry={() => {
-                setImportError(null);
-                fileInputRef.current?.click();
-              }}
-              compact
-            />
-          </div>
-        )}
-
-        {/* QR Code Display */}
-        {qrDataUrl && (
-          <div className="mt-3 p-3 bg-bg-surface rounded-panel border border-border-subtle">
-            <div className="flex items-start gap-3">
-              <img
-                src={qrDataUrl}
-                alt="QR code of this design"
-                className="w-32 h-32 rounded"
-              />
-              <div className="flex-1 min-w-0">
-                <p className="text-ui-base text-text-secondary mb-2">
-                  Scan this with your phone to open the design there
-                </p>
-                <div className="flex gap-2">
-                  <button
-                    onClick={handleDownloadQR}
-                    aria-label="Download QR code image"
-                    className="touch-target px-2 py-1 rounded text-ui-sm font-medium border border-border-subtle text-text-muted hover:text-text-primary transition-colors"
-                  >
-                    Save QR
-                  </button>
-                  <button
-                    onClick={() => setQrDataUrl(null)}
-                    aria-label="Close QR code panel"
-                    className="touch-target px-2 py-1 rounded text-ui-sm font-medium border border-border-subtle text-text-muted hover:text-text-primary transition-colors"
-                  >
-                    Close
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
+        <h3 className="text-ui-sm text-accent font-semibold mb-3">Share this blade</h3>
+        <ShareBlade />
       </div>
 
       {/* C++ Style Import */}
       <div className="mt-4 pt-4 border-t border-border-subtle">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold flex items-center gap-1">
+          <h3 className="text-ui-sm text-accent font-semibold flex items-center gap-1">
             Import ProffieOS code
             <HelpTooltip about="Import ProffieOS code" text="Paste a ProffieOS style you already have, from your own config.h or from a library. KyberStation reads its colors, style and ignition, and says how much of it it understood. Code it cannot read still plays, just as written." proffie="StylePtr<...>" />
           </h3>
@@ -853,7 +679,7 @@ export function CodeOutput() {
                       cppConfigShape.styleCount > 1;
                     if (isMulti) {
                       // Sprint 5D MVP: multi-preset extraction. Each
-                      // preset becomes its own entry in My Presets,
+                      // preset becomes its own entry in My blades,
                       // with its OWN style block as importedRawCode
                       // (so each preset exports just its own style on
                       // re-flash, not the entire pasted file).
@@ -887,8 +713,8 @@ export function CodeOutput() {
                             if (savedCount !== batch.length) return;
                             toast.success(
                               batch.length === 1
-                                ? `Imported 1 preset to your library`
-                                : `Imported ${batch.length} presets to your library`,
+                                ? `Added 1 blade to My blades`
+                                : `Added ${batch.length} blades to My blades`,
                             );
                           },
                         });
@@ -1119,7 +945,7 @@ export function CodeOutput() {
                       Base:
                       <span
                         className="inline-block w-3 h-3 rounded border border-border-subtle"
-                        style={{ backgroundColor: `rgb(${cppResult.baseColor.r},${cppResult.baseColor.g},${cppResult.baseColor.b})` }}
+                        style={{ backgroundColor: toCss(cppResult.baseColor) }}
                       />
                       <span className="text-text-secondary font-mono">
                         {cppResult.baseColor.r},{cppResult.baseColor.g},{cppResult.baseColor.b}

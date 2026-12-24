@@ -1,40 +1,12 @@
 'use client';
 
-// ─── Audio engine — module-scope singleton ────────────────────────────────
+// The one audio engine of the app. KyberStation has no sounds of its own:
+// everything heard here is a file of the sound font the user opened, picked the
+// way ProffieOS picks it (`soundsFor`). Without a font nothing plays.
 //
-// Pre-singleton (through PR #130 / #131), each call to `useAudioEngine()`
-// constructed its own AudioContext, FontPlayer, AudioFilterChain, master
-// GainNode, AnalyserNode, and SmoothSwingEngine. With 6 known consumers
-// (WorkbenchLayout / AppShell / SoundFontPanel / AudioColumnA /
-// AudioColumnB / `/m` mobile page) plus the `useAudioSync` pass-through,
-// that meant up to 6 live AudioContext objects per origin — enough to
-// hit Chrome's per-origin cap (~6) and trigger a hard ceiling on font
-// hot-swaps. Decoded buffers were also re-decoded per instance.
-//
-// PR #124 / PR #128 / PR #140 each closed half of the bug by lifting one
-// piece of shared state at a time:
-//   - `audioMuteStore` → muted state
-//   - `audioPlaybackStore` → swing speed broadcast bus
-//   - `audioAnalyserStore` → first-publisher-wins analyser tap
-//   - `humActiveRef` per-instance → still per-instance pre-singleton
-//
-// This module finishes the job: ONE AudioContext, ONE FontPlayer, ONE
-// SmoothSwingEngine, ONE master gain. Every `useAudioEngine()` call is
-// now a thin React hook over this module's state. The audio engine is
-// conceptually a global resource (the user has one set of speakers), so
-// module-scope singleton matches the established `audioMuteStore` /
-// `audioPlaybackStore` / `audioAnalyserStore` pattern.
-//
-// Lazy init on first user gesture preserves Chrome's autoplay policy
-// compliance — the AudioContext is created the first time any consumer
-// calls `ensureAudioEngineInit()` (which happens on play, toggle mute,
-// load font, etc.), not at module import time.
-//
-// Test seam: `__setAudioContextFactoryForTesting` lets tests inject a
-// stub `AudioContext` constructor so the singleton's behavior can be
-// exercised without a Web Audio implementation. `__resetAudioEngineForTesting`
-// disposes the active singleton so each test starts fresh, mirroring
-// the `__resetStoreForTesting` shape used elsewhere.
+// There is a single AudioContext, because browsers allow only a few per site.
+// It is made on the first click or key that needs it; browsers refuse sound
+// before that.
 
 import {
   FontPlayer,
@@ -42,138 +14,32 @@ import {
   AudioFilterChain,
   parseFileList,
   extractFontName,
-  decodeFilesByCategory,
+  decodeFont,
+  fileOf,
+  placeSound,
   readFontConfigFiles,
+  soundsFor,
   type FontManifest,
+  type FontSound,
+  placesFor,
+  type SoundPart,
 } from '@kyberstation/sound';
 
-import { settingsOf, useFontExtrasStore } from '@/stores/fontExtrasStore';
+import { fontExtrasOf, settingsOf, useFontExtrasStore } from '@/stores/fontExtrasStore';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import { useAudioMixerStore } from '@/stores/audioMixerStore';
 import { useAudioMuteStore } from '@/stores/audioMuteStore';
 import { useAudioPlaybackStore } from '@/stores/audioPlaybackStore';
 import { useAudioAnalyserStore } from '@/stores/audioAnalyserStore';
 import { useUIStore } from '@/stores/uiStore';
-import { saveFontToDB, loadFontFromDB, getLastUsedFontName } from '@/lib/fontDB';
+import {
+  saveFontToDB, loadFontFromDB, getLastUsedFontName, savePickedSound, loadPickedSound, deletePickedSound,
+} from '@/lib/fontDB';
+import { forTheBoard, withPicks } from '@/lib/soundPicks';
 import {
   DEFAULT_ANALYSER_FFT_SIZE,
   DEFAULT_ANALYSER_SMOOTHING,
 } from '@/hooks/useAudioAnalyser';
-
-// ─── Synthetic sound generator ─────────────────────────────────────────────
-//
-// Programmatic AudioBuffers so the app has fallback sound out-of-the-box
-// without requiring a real .wav font. Identical math to the pre-singleton
-// implementation — moved here so it can run against the singleton's
-// AudioContext.
-
-function createSyntheticSounds(ctx: AudioContext) {
-  const sampleRate = ctx.sampleRate;
-
-  function makeBuffer(durationSec: number, fill: (i: number, t: number) => number): AudioBuffer {
-    const length = Math.floor(sampleRate * durationSec);
-    const buffer = ctx.createBuffer(1, length, sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < length; i++) {
-      data[i] = fill(i, i / sampleRate);
-    }
-    return buffer;
-  }
-
-  // Ignition: rising frequency sweep with noise
-  const ignition = makeBuffer(0.6, (_i, t) => {
-    const freq = 180 + t * 1200;
-    const osc = Math.sin(2 * Math.PI * freq * t) * 0.4;
-    const noise = (Math.random() - 0.5) * 0.3 * Math.max(0, 1 - t * 2);
-    const env = Math.min(1, t * 8) * Math.max(0, 1 - (t - 0.4) * 5);
-    return (osc + noise) * env;
-  });
-
-  // Retraction: falling frequency sweep
-  const retraction = makeBuffer(0.6, (_i, t) => {
-    const freq = 800 - t * 1000;
-    const osc = Math.sin(2 * Math.PI * Math.max(80, freq) * t) * 0.4;
-    const noise = (Math.random() - 0.5) * 0.2 * t;
-    const env = Math.max(0, 1 - t * 1.8);
-    return (osc + noise) * env;
-  });
-
-  // Hum: low oscillator with vibrato (longer for looping)
-  const hum = makeBuffer(2.0, (_i, t) => {
-    const vibrato = Math.sin(2 * Math.PI * 5 * t) * 4;
-    const freq = 120 + vibrato;
-    const osc1 = Math.sin(2 * Math.PI * freq * t) * 0.25;
-    const osc2 = Math.sin(2 * Math.PI * freq * 2.01 * t) * 0.1;
-    const osc3 = Math.sin(2 * Math.PI * freq * 3.03 * t) * 0.05;
-    return osc1 + osc2 + osc3;
-  });
-
-  // Clash: sharp transient + noise burst
-  const clash = makeBuffer(0.3, (_i, t) => {
-    const noise = (Math.random() - 0.5) * 2;
-    const env = Math.exp(-t * 20);
-    const ring = Math.sin(2 * Math.PI * 2000 * t) * Math.exp(-t * 30) * 0.5;
-    return (noise * env * 0.6 + ring) * 0.8;
-  });
-
-  // Blast: slightly longer noise burst with lower ring
-  const blast = makeBuffer(0.25, (_i, t) => {
-    const noise = (Math.random() - 0.5) * 2;
-    const env = Math.exp(-t * 15);
-    const ring = Math.sin(2 * Math.PI * 800 * t) * Math.exp(-t * 10) * 0.3;
-    return (noise * env * 0.5 + ring) * 0.7;
-  });
-
-  // Swing: whoosh using filtered noise
-  const swing = makeBuffer(0.4, (_i, t) => {
-    const noise = (Math.random() - 0.5);
-    const env = Math.sin(Math.PI * t / 0.4); // bell curve
-    const freq = 300 + Math.sin(Math.PI * t / 0.4) * 400;
-    const filter = Math.sin(2 * Math.PI * freq * t) * 0.3;
-    return (noise * 0.2 + filter) * env * 0.5;
-  });
-
-  // Lockup: buzzing sustained sound
-  const lockup = makeBuffer(0.5, (_i, t) => {
-    const buzz = Math.sin(2 * Math.PI * 60 * t) * Math.sin(2 * Math.PI * 600 * t);
-    const env = Math.min(1, t * 10) * Math.max(0, 1 - (t - 0.3) * 5);
-    return buzz * env * 0.4;
-  });
-
-  // Stab: sharp piercing sound
-  const stab = makeBuffer(0.2, (_i, t) => {
-    const osc = Math.sin(2 * Math.PI * 1500 * t);
-    const env = Math.exp(-t * 15);
-    return osc * env * 0.5;
-  });
-
-  return { ignition, retraction, hum, clash, blast, swing, lockup, stab };
-}
-
-type SoundBuffers = ReturnType<typeof createSyntheticSounds>;
-
-/**
- * Map from sound event → font category names to try.
- *
- * ProffieOS naming convention (sound/hybrid_font.h):
- *   - `out.wav` plays during IGNITION (saber blade goes OUT, power-on)
- *   - `in.wav`  plays during RETRACTION (saber blade goes IN, power-off)
- * `pstoff` ("post-off") is the optional follow-up clip ProffieOS plays
- * after `in.wav` during retraction; we treat it as the same category.
- */
-export const CATEGORY_MAP: Record<string, string[]> = {
-  ignition: ['out'],
-  retraction: ['in'],
-  hum: ['hum'],
-  clash: ['clash'],
-  blast: ['blast'],
-  swing: ['swing', 'swingl'],
-  lockup: ['lockup'],
-  stab: ['stab'],
-  drag: ['drag'],
-  melt: ['melt'],
-  force: ['force'],
-};
 
 // ─── Singleton state ───────────────────────────────────────────────────────
 
@@ -184,7 +50,6 @@ interface AudioEngineNodes {
   filterChain: AudioFilterChain;
   masterGain: GainNode;
   analyser: AnalyserNode;
-  sounds: SoundBuffers;
 }
 
 let engineNodes: AudioEngineNodes | null = null;
@@ -196,10 +61,7 @@ let initFailed = false;
 // sentinel reads this to confirm multiple consumers share one ctx.
 let audioContextCreationCount = 0;
 
-// Hum-active flag — single source of truth post-singleton. Pre-singleton
-// each useAudioEngine instance had its own `humActiveRef`, since
-// independent instances could each be playing hum on their own player.
-// Now there's one player so one flag suffices.
+/** The blade is lit, so it hums as soon as there is a font with a hum. */
 let humActive = false;
 /** Pending "start the hum after the ignition sound" timer. */
 let humStartTimer: ReturnType<typeof setTimeout> | null = null;
@@ -209,15 +71,41 @@ function cancelHumStart(): void {
   humStartTimer = null;
 }
 
-/** Give the engine the settings and swing sounds of the open font. */
+/** Every sound of the open font that ProffieOS could play for `part`. */
+function buffersFor(part: SoundPart): AudioBuffer[] {
+  return soundsFor(useAudioFontStore.getState().sounds, part)?.sounds.map((s) => s.buffer) ?? [];
+}
+
+/** One of them. The saber picks at random too. */
+function pick(part: SoundPart): AudioBuffer | null {
+  const buffers = buffersFor(part);
+  return buffers[Math.floor(Math.random() * buffers.length)] ?? null;
+}
+
+function hasFont(): boolean {
+  return useAudioFontStore.getState().sounds.length > 0;
+}
+
+/** Give the engine the open font's settings. */
 function applyFontSettings(nodes: AudioEngineNodes): void {
-  const { fontName, buffers } = useAudioFontStore.getState();
-  const settings = settingsOf(fontName);
+  const settings = settingsOf(useAudioFontStore.getState().fontName);
   humVolume = settings.humVolume / 16;
   nodes.player.setHumVolume(humVolume);
   nodes.player.setEffectVolume(settings.effectVolume / 16);
   nodes.smoothSwing.settings = settings;
-  nodes.smoothSwing.loadAccents(buffers.get('swing') ?? []);
+}
+
+/** Give the engine the open font's sounds for swings, and hum on with it. */
+function takeFont(nodes: AudioEngineNodes): void {
+  applyFontSettings(nodes);
+  nodes.smoothSwing.loadAccents(buffersFor('swing'));
+  nodes.smoothSwing.loadPairs(buffersFor('swingl'), buffersFor('swingh'));
+  nodes.player.stopListening();
+  nodes.player.release(null);
+  const hum = humActive ? pick('hum') : null;
+  if (hum) nodes.player.playHum(hum);
+  else nodes.player.stopHum();
+  if (humActive) nodes.smoothSwing.start();
 }
 
 /** The open font's hum loudness, before a swing pushes it down. */
@@ -319,8 +207,6 @@ export function ensureAudioEngineInit(): boolean {
     const smoothSwing = new SmoothSwingEngine(ctx, masterGain);
     smoothSwing.onHumVolume = (volume) => player.setHumVolume(humVolume * volume);
 
-    const sounds = createSyntheticSounds(ctx);
-
     // Resume context if suspended (Chrome autoplay policy). Subsequent
     // pause-on-isPaused will call suspend() again as needed.
     if (ctx.state === 'suspended') {
@@ -334,10 +220,9 @@ export function ensureAudioEngineInit(): boolean {
       filterChain,
       masterGain,
       analyser,
-      sounds,
     };
 
-    applyFontSettings(engineNodes);
+    takeFont(engineNodes);
     installedSubscriptions.push(
       useFontExtrasStore.subscribe(() => {
         if (engineNodes) applyFontSettings(engineNodes);
@@ -399,49 +284,10 @@ export function ensureAudioEngineInit(): boolean {
       }),
     );
 
-    // Hot-swap on font change. When the user picks a different font in
-    // Column A's library while the blade is ignited, the new buffers
-    // land in audioFontStore but the active hum source still points at
-    // the old buffer. This subscription:
-    //   (a) restarts the hum on the new font's buffer if hum is active
-    //       (humActive flag, set/cleared alongside playHum/stopHum).
-    //   (b) reloads SmoothSwing low/high pairs into the singleton's
-    //       SmoothSwingEngine. `loadFont()` already calls loadPairs,
-    //       but a font picked from the library list (without a fresh
-    //       file-drop) takes the reactive path through this subscription.
-    let lastFontName: string | null = useAudioFontStore.getState().fontName;
+    // Another font: hum and swing with its sounds from now on.
     installedSubscriptions.push(
-      useAudioFontStore.subscribe((state) => {
-        if (state.fontName === lastFontName) return;
-        lastFontName = state.fontName;
-        const nodes = engineNodes;
-        if (!nodes) return;
-
-        applyFontSettings(nodes);
-
-        // (a) Hum hot-swap
-        if (humActive) {
-          const humBufs = state.buffers.get('hum');
-          let humBuf: AudioBuffer | null = null;
-          if (humBufs && humBufs.length > 0) {
-            humBuf = humBufs[Math.floor(Math.random() * humBufs.length)];
-          } else {
-            // Font has no hum — fall back to synthetic so the blade
-            // still hums.
-            humBuf = nodes.sounds.hum;
-          }
-          if (humBuf) {
-            nodes.player.playHum(humBuf);
-            // playHum calls stopHum() internally first, so the old
-            // source is already disconnected. humActive stays true.
-          }
-        }
-
-        // (b) Reactive SmoothSwing pair load.
-        const lowBufs = state.buffers.get('swingl');
-        const highBufs = state.buffers.get('swingh');
-        if (lowBufs && highBufs) nodes.smoothSwing.loadPairs(lowBufs, highBufs);
-        else nodes.smoothSwing.loadPairs([], []);
+      useAudioFontStore.subscribe((state, prev) => {
+        if (state.sounds !== prev.sounds && engineNodes) takeFont(engineNodes);
       }),
     );
 
@@ -469,115 +315,77 @@ export function isAudioEngineInitialised(): boolean {
 
 // ─── Action helpers ────────────────────────────────────────────────────────
 
-function getBufferFor(event: keyof SoundBuffers): AudioBuffer | null {
-  if (!engineNodes) return null;
-  // Try real font buffers first
-  const categories = CATEGORY_MAP[event];
-  if (categories) {
-    const buffers = useAudioFontStore.getState().buffers;
-    for (const cat of categories) {
-      const bufs = buffers.get(cat);
-      if (bufs && bufs.length > 0) {
-        return bufs[Math.floor(Math.random() * bufs.length)];
-      }
-    }
-  }
-  // Fallback to synthetic
-  return engineNodes.sounds[event] ?? null;
-}
-
+/** The sound for turning on, and the hum. Without the preon sound: the saber
+ *  waits for that one before it lights the blade, and the preview doesn't. */
 export function playIgnition(): void {
-  if (!ensureAudioEngineInit()) return;
-  const nodes = engineNodes!;
-  const inBuf = getBufferFor('ignition');
-  if (inBuf) nodes.player.playOneShot(inBuf);
+  cancelHumStart();
+  if (!hasFont() || !ensureAudioEngineInit()) {
+    humActive = true;
+    return;
+  }
+  const { player, smoothSwing } = engineNodes!;
+  const out = pick('out');
+  if (out) player.play(out);
 
   // ProffieOS brings the hum in shortly before the ignition sound ends.
-  const { fontName } = useAudioFontStore.getState();
-  const length = (inBuf?.duration ?? 0) * 1000;
-  const delay = fontName ? Math.max(0, length - settingsOf(fontName).humStart) : 500;
-  cancelHumStart();
+  const length = (out?.duration ?? 0) * 1000;
   humStartTimer = setTimeout(() => {
     humStartTimer = null;
-    const humBuf = getBufferFor('hum');
-    if (humBuf) {
-      nodes.player.playHum(humBuf);
-      humActive = true;
-    }
-  }, delay);
+    humActive = true;
+    const hum = pick('hum');
+    if (hum) player.playHum(hum);
+  }, Math.max(0, length - settingsOf(useAudioFontStore.getState().fontName).humStart));
 
-  // Start smooth-swing engine (plays silently until swing speed > threshold)
-  nodes.smoothSwing.start();
+  // Silent until the blade moves fast enough.
+  smoothSwing.start();
 }
 
 export function playRetraction(): void {
   cancelHumStart();
-  if (!ensureAudioEngineInit()) return;
-  const nodes = engineNodes!;
-  nodes.player.stopHum();
   humActive = false;
-  nodes.smoothSwing.stop();
-  const outBuf = getBufferFor('retraction');
-  if (outBuf) nodes.player.playOneShot(outBuf);
-}
-
-export function playClash(): void {
-  if (!ensureAudioEngineInit()) return;
-  const buf = getBufferFor('clash');
-  if (buf) engineNodes!.player.playOneShot(buf);
-}
-
-export function playBlast(): void {
-  if (!ensureAudioEngineInit()) return;
-  const buf = getBufferFor('blast');
-  if (buf) engineNodes!.player.playOneShot(buf);
-}
-
-export function playSwing(): void {
-  if (!ensureAudioEngineInit()) return;
-  const buf = getBufferFor('swing');
-  if (buf) engineNodes!.player.playOneShot(buf);
-}
-
-export function playLockup(): void {
-  if (!ensureAudioEngineInit()) return;
-  const buf = getBufferFor('lockup');
-  if (buf) engineNodes!.player.playOneShot(buf);
-}
-
-export function playStab(): void {
-  if (!ensureAudioEngineInit()) return;
-  const buf = getBufferFor('stab');
-  if (buf) engineNodes!.player.playOneShot(buf);
-}
-
-/**
- * Play a specific sound event by category name (for SoundFontPanel
- * preview buttons). Returns true if a sound was played.
- */
-export function playEvent(category: string): boolean {
-  if (!ensureAudioEngineInit()) return false;
-  const buffers = useAudioFontStore.getState().buffers;
-  const bufs = buffers.get(category);
-  if (!bufs || bufs.length === 0) return false;
-  const buf = bufs[Math.floor(Math.random() * bufs.length)];
-
-  const nodes = engineNodes!;
-  if (category === 'hum') {
-    nodes.player.playHum(buf);
-    humActive = true;
-  } else {
-    nodes.player.playOneShot(buf);
-  }
-  return true;
-}
-
-/** Stop the hum loop. */
-export function stopHum(): void {
-  cancelHumStart();
   if (!engineNodes) return;
-  engineNodes.player.stopHum();
-  humActive = false;
+  const { player, smoothSwing } = engineNodes;
+  player.release(null);
+  player.stopHum();
+  smoothSwing.stop();
+  player.play(...[pick('in'), pick('pstoff')].filter((b) => b !== null));
+}
+
+/** The effects that last: what plays first, meanwhile and at the end. */
+const HELD: Record<string, readonly [SoundPart, SoundPart, SoundPart]> = {
+  lockup: ['bgnlock', 'lockup', 'endlock'],
+  drag: ['bgndrag', 'drag', 'enddrag'],
+  melt: ['bgnmelt', 'melt', 'endmelt'],
+  lightning: ['bgnlb', 'lb', 'endlb'],
+};
+const ONCE: Record<string, SoundPart> = { clash: 'clash', blast: 'blast', stab: 'stab', force: 'force' };
+
+/** The font's sound for an effect. One it has no sound for is silent, as on the saber. */
+export function playEffect(effect: string): void {
+  if (!hasFont() || !ensureAudioEngineInit()) return;
+  const { player } = engineNodes!;
+  const held = HELD[effect];
+  if (held) player.hold(pick(held[0]), pick(held[1]));
+  const once = ONCE[effect] && pick(ONCE[effect]);
+  if (once) player.play(once);
+}
+
+/** Ends a held effect. */
+export function releaseEffect(effect: string): void {
+  const held = HELD[effect];
+  if (held) engineNodes?.player.release(pick(held[2]));
+}
+
+/** One file of the font, in place of the one before. Hums go on until `stopListening`. */
+export function listenTo({ file, buffer }: FontSound, onEnd: () => void): void {
+  if (!ensureAudioEngineInit()) return;
+  useAudioMuteStore.getState().setMuted(false);
+  const { name } = placeSound(file.path);
+  engineNodes!.player.listen(buffer, name === 'hum' || name === 'humm', onEnd);
+}
+
+export function stopListening(): void {
+  engineNodes?.player.stopListening();
 }
 
 /**
@@ -595,71 +403,90 @@ export function updateSwing(speed: number): void {
   useAudioPlaybackStore.getState().setSwingSpeed(speed);
 }
 
-/**
- * Load a font from dropped files. Parses the file list, decodes .wav
- * files, stores buffers in audioFontStore, and persists to IndexedDB.
- */
+/** The font with the sounds the user picked for it. */
+async function asPicked(font: string, own: readonly FontSound[]): Promise<readonly FontSound[]> {
+  const picks = Object.entries(fontExtrasOf(font)?.sounds ?? {}) as Array<[SoundPart, { places: string[] }]>;
+  if (picks.length === 0) return own;
+  const picked = [];
+  for (const [part, { places }] of picks) {
+    const data = await loadPickedSound(font, part).catch(() => null);
+    const buffer = data && (await engineNodes!.ctx.decodeAudioData(data.slice(0)).catch(() => null));
+    if (buffer) picked.push({ places, buffer });
+    // The browser has cleared the file, so the font's own sound is what the saber gets.
+    else useFontExtrasStore.getState().setSound(font, part, null);
+  }
+  return withPicks(own, picked);
+}
+
+async function playAsPicked(font: string): Promise<void> {
+  const { fontName, manifest, ownSounds, warnings, setFont } = useAudioFontStore.getState();
+  if (fontName !== font || !manifest) return;
+  const sounds = await asPicked(font, ownSounds);
+  if (useAudioFontStore.getState().fontName === font) setFont(font, manifest, sounds, warnings, ownSounds);
+}
+
+/** The file of one of the font's own sounds, as it was opened. */
+async function fileOfOwn(font: string, { file }: FontSound): Promise<ArrayBuffer | undefined> {
+  const stored = await loadFontFromDB(font);
+  const alike = stored?.manifest.files.filter((f) => f.category === file.category) ?? [];
+  return stored?.audioData.get(file.category)?.[alike.findIndex((f) => f.path === file.path)];
+}
+
+/** Plays another sound for `part`: one of the font's own, or a file. False when it can't be read. */
+export async function pickSound(part: SoundPart, sound: FontSound | File): Promise<boolean> {
+  const { fontName: font, ownSounds } = useAudioFontStore.getState();
+  if (!font || !ensureAudioEngineInit()) return false;
+  try {
+    const raw = sound instanceof File ? await sound.arrayBuffer() : await fileOfOwn(font, sound);
+    if (!raw) return false;
+    await savePickedSound(font, part, await forTheBoard(raw));
+    const name = sound instanceof File ? sound.name : sound.file.name;
+    const places = placesFor(ownSounds.map((s) => s.file), part);
+    useFontExtrasStore.getState().setSound(font, part, { label: name.replace(/\.[a-z0-9]+$/i, ''), places });
+    await playAsPicked(font);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Back to the font's own sound. */
+export async function unpickSound(part: SoundPart): Promise<void> {
+  const font = useAudioFontStore.getState().fontName;
+  if (!font) return;
+  useFontExtrasStore.getState().setSound(font, part, null);
+  await playAsPicked(font);
+  await deletePickedSound(font, part).catch(() => undefined);
+}
+
+/** Opens a font from its files, and keeps it in this browser for the next visit. */
 export async function loadFont(files: FileList | File[]): Promise<FontManifest | null> {
   if (!ensureAudioEngineInit()) return null;
-  const nodes = engineNodes!;
-  const ctx = nodes.ctx;
-
-  const setIsLoading = useAudioFontStore.getState().setIsLoading;
-  const setLoadProgress = useAudioFontStore.getState().setLoadProgress;
-  const setFont = useAudioFontStore.getState().setFont;
-
+  const { setIsLoading, setLoadProgress, setFont } = useAudioFontStore.getState();
   setIsLoading(true);
   setLoadProgress(0);
 
   try {
-    // Parse file list into manifest
     const manifest = parseFileList(files);
     const name = extractFontName(files);
 
     // Read before the font is announced, so its first swing is right.
     useFontExtrasStore.getState().setOwnFiles(name, await readFontConfigFiles(files));
 
-    // Decode audio files
-    const { buffers, warnings } = await decodeFilesByCategory(
-      files,
-      manifest,
-      ctx,
-      (loaded, total) => {
-        setLoadProgress(loaded / total);
-      },
+    const { sounds, warnings } = await decodeFont(files, manifest, engineNodes!.ctx, (loaded, total) =>
+      setLoadProgress(loaded / total),
     );
+    setFont(name, manifest, await asPicked(name, sounds), [...manifest.warnings, ...warnings], sounds);
 
-    // Combine warnings
-    const allWarnings = [...manifest.warnings, ...warnings];
-
-    // Store in Zustand
-    setFont(name, manifest, buffers, allWarnings);
-
-    // Persist raw audio data to IndexedDB for reload survival
-    const rawData = new Map<string, ArrayBuffer[]>();
-    const fileArray = Array.from(files);
-    for (const sf of manifest.files) {
-      const file = fileArray.find((f) => {
-        const fp = 'webkitRelativePath' in f ? (f as File).webkitRelativePath : '';
-        return fp === sf.path || (f as File).name === sf.name;
-      }) as File | undefined;
-      if (file) {
-        const existing = rawData.get(sf.category) ?? [];
-        existing.push(await file.arrayBuffer());
-        rawData.set(sf.category, existing);
-      }
+    const all = Array.from(files);
+    const raw = new Map<string, ArrayBuffer[]>();
+    for (const sound of manifest.files) {
+      const file = fileOf(all, sound);
+      if (file) raw.set(sound.category, [...(raw.get(sound.category) ?? []), await file.arrayBuffer()]);
     }
-    saveFontToDB(name, manifest, rawData).catch(() => {
-      // Silent fail — IDB persistence is best-effort
+    saveFontToDB(name, manifest, raw).catch(() => {
+      // It then has to be opened again next time.
     });
-
-    // Load smooth-swing pairs into the engine
-    const lowBufs = buffers.get('swingl');
-    const highBufs = buffers.get('swingh');
-    if (lowBufs && highBufs && lowBufs.length > 0 && highBufs.length > 0) {
-      nodes.smoothSwing.loadPairs(lowBufs, highBufs);
-    }
-
     return manifest;
   } catch {
     setIsLoading(false);
@@ -700,36 +527,24 @@ export function restoreLastFont(): Promise<void> {
       if (!stored) return;
 
       if (!ensureAudioEngineInit()) return;
-      const nodes = engineNodes!;
-      const ctx = nodes.ctx;
+      const { ctx } = engineNodes!;
 
-      // Decode stored ArrayBuffers back into AudioBuffers
-      const decodedBuffers = new Map<string, AudioBuffer[]>();
-      for (const [cat, rawArrays] of stored.audioData) {
-        const decoded: AudioBuffer[] = [];
-        for (const raw of rawArrays) {
-          try {
-            // ArrayBuffers become detached after decoding, so copy first
-            const copy = raw.slice(0);
-            const ab = await ctx.decodeAudioData(copy);
-            decoded.push(ab);
-          } catch {
-            // Skip corrupt or unsupported files
-          }
-        }
-        if (decoded.length > 0) {
-          decodedBuffers.set(cat, decoded);
-        }
+      // Each category holds its files in the order of the manifest.
+      const next = new Map<string, number>();
+      const sounds: FontSound[] = [];
+      for (const file of stored.manifest.files) {
+        const i = next.get(file.category) ?? 0;
+        next.set(file.category, i + 1);
+        const data = stored.audioData.get(file.category)?.[i];
+        // `decodeAudioData` empties what it is given.
+        const buffer = data && (await ctx.decodeAudioData(data.slice(0)).catch(() => null));
+        if (buffer) sounds.push({ file, buffer });
       }
-
-      useAudioFontStore.getState().setFont(lastName, stored.manifest, decodedBuffers, []);
-
-      // Load smooth-swing pairs
-      const lowBufs = decodedBuffers.get('swingl');
-      const highBufs = decodedBuffers.get('swingh');
-      if (lowBufs && highBufs && lowBufs.length > 0 && highBufs.length > 0) {
-        nodes.smoothSwing.loadPairs(lowBufs, highBufs);
-      }
+      sounds.sort((a, b) => a.file.path.localeCompare(b.file.path, 'en', { numeric: true }));
+      const played = await asPicked(lastName, sounds);
+      // Someone may have opened another font meanwhile.
+      if (useAudioFontStore.getState().fontName) return;
+      useAudioFontStore.getState().setFont(lastName, stored.manifest, played, [], sounds);
     } catch {
       // Best-effort — IDB read failures shouldn't break the app.
     }

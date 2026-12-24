@@ -1,13 +1,12 @@
 'use client';
 
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
-import { useBladeStore } from '@/stores/bladeStore';
-import { usePresetListStore } from '@/stores/presetListStore';
+import { useWholeDesign } from '@/lib/blades';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
 import { saberChoices, type ChassisConfigSource } from '@/lib/chassisConfig';
 import { BoardClashNote } from '@/components/shared/BoardClashNote';
-import { CONFIG_FILES } from '@/lib/fontFolderFiles';
+import { CONFIG_FILES, hasExtras } from '@/lib/fontFolderFiles';
 import { useFontExtrasStore } from '@/stores/fontExtrasStore';
 import { SaberVolume } from './output/SaberVolume';
 import { TapSensitivity } from './output/TapSensitivity';
@@ -28,6 +27,7 @@ import {
   listExistingPresets,
   backupFilesBeforeWrite,
   readFileBytesIfExists,
+  listFolderOnCard,
   verifyFileContents,
   type DetectedBoard,
   type ExistingPreset,
@@ -61,22 +61,15 @@ import {
   type HardwareProfile,
 } from '@kyberstation/hardware-profiles';
 import { generateStyleCode } from '@kyberstation/codegen';
-import { playUISound } from '@/lib/uiSounds';
 import { useCommitCeremony, phaseToStage } from '@/hooks/useCommitCeremony';
 import { DeckEditor } from './DeckEditor';
 import { OpenDesignNote } from './output/OpenDesignNote';
 import { propChoice } from '@/lib/propFiles';
 import { styleName, styleOf } from '@/lib/designNames';
+import { toHex } from '@/lib/ledColor';
 
 // ─── Preset Registry ───
-// Same presets used in PresetBrowser, kept minimal here for the card writer.
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return (
-    '#' +
-    [r, g, b].map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0')).join('')
-  );
-}
+// A short list for the card writer.
 
 // ─── Feature Detection ───
 
@@ -140,7 +133,7 @@ interface CardWriterProps {
 const countOf = (n: number) => (n === 1 ? '1 preset' : `${n} presets`);
 
 export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {}) {
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
 
   // Board selection — chassis-aware default (see chassisPrefersRuntime)
   const [boardId, setBoardId] = useState<BoardId>(() =>
@@ -180,11 +173,10 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
     setStatusMessages([]);
   }, []);
 
-  const presetListEntries = usePresetListStore((s) => s.entries);
   const fontsWithExtras = useFontExtrasStore((s) => s.fonts);
   /** Fonts whose settings or screen pictures were changed here. */
   const fontExtras = useMemo(
-    () => Object.values(fontsWithExtras).filter((f) => Object.keys(f.tuned).length > 0 || Object.keys(f.images ?? {}).length > 0),
+    () => Object.values(fontsWithExtras).filter(hasExtras),
     [fontsWithExtras],
   );
   const activeProfileId = useSaberProfileStore((s) => s.activeProfileId);
@@ -235,12 +227,12 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
   const chassisGuidance = chassis ? getDeliveryGuidance(chassis) : null;
   const runtimeNumBlades: 1 | 2 | 3 | 4 = chassis?.numBlades ?? 1;
 
-  // The saber's card list, else the preset list, else the open design (null).
+  // The saber's list, else the open design (null).
   const resolvedEntries = useMemo(() => {
     if (onlyOpenDesignFor) return null;
     const profile = profiles.find((p) => p.id === activeProfileId);
-    return queuedDesigns(profile, presetListEntries)?.map((e) => ({ ...e, style: styleOf(e.config) })) ?? null;
-  }, [onlyOpenDesignFor, activeProfileId, profiles, presetListEntries]);
+    return queuedDesigns(profile)?.map((e) => ({ ...e, style: styleOf(e.config) })) ?? null;
+  }, [onlyOpenDesignFor, activeProfileId, profiles]);
 
   /** The chosen presets as designed. Exports go through `buildExportPresets`. */
   const listPresets = useCallback((): ExportPreset[] => {
@@ -347,10 +339,10 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
               type: 'info',
               text:
                 outputMethod === 'card'
-                  ? `Your sound settings and screen pictures for ${names} go into those font folders if they are on the card. Everything else in the folders stays.`
-                  : `The ZIP has your sound settings and screen pictures for ${names}. Copy them into those font folders.`,
+                  ? `The sounds you picked, your sound settings and screen pictures for ${names} go into those font folders if they are on the card. Everything else in the folders stays.`
+                  : `The ZIP has the sounds you picked, your sound settings and screen pictures for ${names}. Copy them into those font folders.`,
             }
-          : { type: 'warning', text: `Your sound settings and screen pictures for ${names} are for ProffieOS. They are not in this export.` },
+          : { type: 'warning', text: `The sounds you picked, your sound settings and screen pictures for ${names} are for ProffieOS. They are not in this export.` },
       );
     }
 
@@ -494,7 +486,6 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
 
       setProgress(100);
       setPhase('done');
-      playUISound('success');
       setShowPostExport(true);
       addStatus({
         type: 'success',
@@ -502,7 +493,6 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       });
     } catch (err) {
       setPhase('error');
-      playUISound('error');
       addStatus({
         type: 'error',
         text: `Failed to create ZIP: ${err instanceof Error ? err.message : String(err)}`,
@@ -655,6 +645,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         foldersOnCard,
         fontExtras,
         readFromCard: (path) => readFileBytesIfExists(dirHandle, path),
+        listOnCard: (folder) => listFolderOnCard(dirHandle, folder),
         runtimeInstallTime: runtimeInstallTimeToUse,
         runtimeNumBlades,
         runtimeUseAdvancedVerb:
@@ -760,10 +751,10 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         }
       }
 
-      // Sound settings and screen pictures in the font folders.
+      // Sounds, sound settings and screen pictures in the font folders.
       if (boardId === 'proffie' || boardId === 'proffie_runtime') {
         const inFonts = Object.values(zip.files).filter(
-          (entry) => !entry.dir && (CONFIG_FILES.some((f) => entry.name.endsWith(`/${f}`)) || entry.name.endsWith('.bmp')),
+          (entry) => !entry.dir && (CONFIG_FILES.some((f) => entry.name.endsWith(`/${f}`)) || /\.(bmp|wav)$/i.test(entry.name)),
         );
         for (const entry of inFonts) {
           const verified = await verifyFileContents(dirHandle, entry.name, await entry.async('uint8array'));
@@ -777,7 +768,6 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
 
       setProgress(100);
       setPhase('done');
-      playUISound('success');
       setShowPostExport(true);
       addStatus({
         type: 'success',
@@ -785,7 +775,6 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       });
     } catch (err) {
       setPhase('error');
-      playUISound('error');
       addStatus({
         type: 'error',
         text: `Write failed: ${err instanceof Error ? err.message : String(err)}`,
@@ -814,7 +803,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
   const fsApiAvailable = supportsFileSystemAccess();
 
   const { r, g, b } = boostConfigColors(config, colorBoost).baseColor;
-  const currentPresetColor = rgbToHex(r, g, b);
+  const currentPresetColor = toHex({ r, g, b });
 
   // ─── Commit Ceremony (UX North Star §7) ───
   // Map granular WritePhase to ceremonial stage and drive the ambient
@@ -935,7 +924,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       `}</style>
       {/* Target Board Selector */}
       <div className="mb-4">
-        <label htmlFor="card-writer-board" className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
+        <label htmlFor="card-writer-board" className="block text-ui-sm text-text-muted mb-1.5">
           Target Board
         </label>
         <select
@@ -995,7 +984,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
           DISABLE_BASIC_PARSER_STYLES. */}
       {boardId === 'proffie_runtime' && (
         <div className="mb-4">
-          <label className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
+          <label className="block text-ui-sm text-text-muted mb-1.5">
             Blade Styles
           </label>
           <div className="bg-bg-surface rounded-panel border border-border-subtle p-2 space-y-1.5">
@@ -1047,14 +1036,14 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
 
       {/* Preset Selector */}
       <div className="mb-4">
-        <label className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
+        <label className="block text-ui-sm text-text-muted mb-1.5">
           Presets to Include
         </label>
         {resolvedEntries ? (
           <div className="bg-bg-surface rounded-panel border border-border-subtle p-2 space-y-1">
             {resolvedEntries.map((entry, i) => {
               const { r, g, b } = boostConfigColors(entry.config, colorBoost).baseColor;
-              const entryHex = rgbToHex(r, g, b);
+              const entryHex = toHex({ r, g, b });
               return (
                 <div key={entry.id} className="flex items-center gap-2.5 px-2 py-1.5 rounded bg-bg-primary/30">
                   <span className="text-ui-sm text-text-muted tabular-nums w-4 text-right shrink-0">{i + 1}.</span>
@@ -1133,7 +1122,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       <div className="mb-4">
         <span
           id="color-boost-label"
-          className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5"
+          className="block text-ui-sm text-text-muted mb-1.5"
         >
           Color Boost
         </span>
@@ -1157,7 +1146,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         <p className="text-ui-xs text-text-muted mt-1.5">
           {runtimeColorsUnused
             ? 'Factory styles keep their own colors, so there is nothing to boost.'
-            : 'Makes colors richer on the saber if they look washed out. Whites stay white, and your saved designs do not change.'}
+            : 'Makes colors deeper on the saber than on this screen, for a tube or an eye that washes them out. Whites stay white, and your saved designs do not change.'}
         </p>
       </div>
 
@@ -1173,7 +1162,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       {/* Output Files Preview — runtime path emits presets.ini + an
           identical presets.tmp (never one without the other) */}
       <div className="mb-4">
-        <label className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
+        <label className="block text-ui-sm text-text-muted mb-1.5">
           {boardId === 'proffie_runtime' ? 'Files' : 'Files and sound folders'}
         </label>
         <div className="bg-black/30 rounded border border-border-subtle p-3">
@@ -1240,7 +1229,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
 
       {/* Output Method */}
       <div className="mb-4">
-        <label className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
+        <label className="block text-ui-sm text-text-muted mb-1.5">
           How
         </label>
         <div className="flex gap-2">
@@ -1330,7 +1319,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       {/* Config Summary */}
       {configSummary.presetCount > 0 && (
         <div className="mb-4 bg-bg-surface rounded-panel border border-border-subtle p-3">
-          <h4 className="text-ui-xs text-text-muted uppercase tracking-wider mb-2">
+          <h4 className="text-ui-xs text-text-muted mb-2">
             Summary
           </h4>
           <div className="space-y-1 text-ui-xs">
@@ -1487,7 +1476,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       {/* Existing Presets on Card (shown after detection) */}
       {existingPresets.length > 0 && phase !== 'idle' && (
         <div className="mt-3 bg-bg-surface rounded-panel border border-border-subtle p-3">
-          <h4 className="text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
+          <h4 className="text-ui-sm text-text-muted mb-1.5">
             Existing Presets on Card
           </h4>
           <div className="space-y-0.5">
@@ -1521,11 +1510,11 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
 
       {/* Post-Export Instructions */}
       {showPostExport && phase === 'done' && (
-        <div className="mt-3 bg-bg-surface rounded-panel border border-accent-border/30 overflow-hidden">
+        <div className="mt-3 bg-bg-surface rounded-panel border border-accent-border overflow-hidden">
           <button
             onClick={() => setShowPostExport((prev) => !prev)}
             className="w-full flex items-center justify-between px-3 py-2 text-ui-xs font-medium text-accent
-              hover:bg-accent-dim/30 transition-colors"
+              hover:bg-accent-dim transition-colors"
           >
             <span>What&apos;s Next?</span>
             <span className="text-text-muted">{showPostExport ? '\u25B2' : '\u25BC'}</span>
@@ -1695,7 +1684,7 @@ function CommitCeremonyStrip({
 }) {
   return (
     <div className="mt-3 bg-bg-surface rounded-panel border border-border-subtle px-3 py-2.5">
-      <div className="text-ui-xs uppercase tracking-widest text-text-muted mb-2">
+      <div className="text-ui-xs text-text-muted mb-2">
         Progress
       </div>
       <div className="flex items-center gap-1">
@@ -1751,7 +1740,7 @@ function CommitCeremonyStrip({
                 >
                   {glyph}
                 </span>
-                <span className="text-ui-xs font-mono uppercase tracking-wider truncate">
+                <span className="text-ui-xs truncate">
                   {stage.label}
                 </span>
               </div>
@@ -1876,14 +1865,14 @@ function DeliverabilityPanel({ presets, boardId, runtimeUseAdvancedVerb }: Deliv
 
   return (
     <div className="mb-4">
-      <label className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">
+      <label className="block text-ui-sm text-text-muted mb-1.5">
         What reaches your saber
       </label>
       <div className="bg-black/30 rounded border border-border-subtle p-3 space-y-2">
         {/* Will-transfer column */}
         {transfers.length > 0 && (
           <div>
-            <p className="text-ui-xs uppercase tracking-wider mb-1" style={{ color: 'rgb(var(--status-ok))' }}>
+            <p className="text-ui-xs mb-1" style={{ color: 'rgb(var(--status-ok))' }}>
               ✓ Carries over
             </p>
             <div className="flex flex-wrap gap-1">
@@ -1908,7 +1897,7 @@ function DeliverabilityPanel({ presets, boardId, runtimeUseAdvancedVerb }: Deliv
         {doesntTransfer.length > 0 && (
           <div>
             <p
-              className="text-ui-xs uppercase tracking-wider mb-1"
+              className="text-ui-xs mb-1"
               style={{
                 color:
                   aggregated.overall === 'design-only'
@@ -1948,7 +1937,7 @@ function DeliverabilityPanel({ presets, boardId, runtimeUseAdvancedVerb }: Deliv
         {/* Partial / lossy column */}
         {partial.length > 0 && (
           <div>
-            <p className="text-ui-xs uppercase tracking-wider mb-1" style={{ color: 'rgb(var(--accent-warm))' }}>
+            <p className="text-ui-xs mb-1" style={{ color: 'rgb(var(--accent-warm))' }}>
               ⚠ Partly
             </p>
             <div className="flex flex-wrap gap-1">

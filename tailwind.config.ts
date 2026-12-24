@@ -14,6 +14,7 @@ const config: Config = {
         },
         accent: {
           DEFAULT: 'rgb(var(--accent) / <alpha-value>)',
+          // These four are see-through already, so they take no `/40`: such a class makes no color at all.
           dim: 'var(--accent-dim)',
           border: 'var(--accent-border)',
           warm: 'rgb(var(--accent-warm) / <alpha-value>)',
@@ -28,6 +29,8 @@ const config: Config = {
           light: 'var(--border-light)',
         },
       },
+      // A line without a color of its own is a faint one, not Tailwind's light gray.
+      borderColor: { DEFAULT: 'var(--border-subtle)' },
       fontFamily: {
         // UX North Star §6: Inter for chrome + labels.
         sans: [

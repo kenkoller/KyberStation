@@ -8,8 +8,8 @@ export function PlayButtons() {
   const play = useBladeStore((s) => s.playTransition);
   return (
     <div className="flex flex-wrap gap-2">
-      <Button onClick={() => { play('ignition'); playIgnition(); }}><span aria-hidden>▶ </span>Play ignition</Button>
-      <Button onClick={() => { play('retraction'); playRetraction(); }}><span aria-hidden>▶ </span>Play retraction</Button>
+      <Button help="play-ignition" onClick={() => { play('ignition'); playIgnition(); }}><span aria-hidden>▶ </span>Play ignition</Button>
+      <Button help="play-retraction" onClick={() => { play('retraction'); playRetraction(); }}><span aria-hidden>▶ </span>Play retraction</Button>
     </div>
   );
 }

@@ -12,11 +12,14 @@ import { useCrystalAccent } from '@/hooks/useCrystalAccent';
 import { usePerformanceTier } from '@/hooks/usePerformanceTier';
 import { useAurebesh } from '@/hooks/useAurebesh';
 import { usePauseSystem } from '@/hooks/usePauseSystem';
-import { usePresetListSync } from '@/hooks/usePresetListSync';
 import { CompactShell, WorkbenchLayout } from '@/components/layout/lazyShells';
 import { SimpleEditor } from '@/components/simple/SimpleEditor';
+import { adoptOldList } from '@/lib/saberList';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
+import { HelpMode } from '@/components/shared/HelpMode';
 import { TitleHints } from '@/components/shared/TitleHints';
+
+const HINTS = <><TitleHints /><HelpMode /></>;
 
 export function AppShell() {
   // Layout-independent side effects — run once, whatever the breakpoint.
@@ -28,7 +31,7 @@ export function AppShell() {
   usePerformanceTier();
   useAurebesh();
   usePauseSystem();
-  usePresetListSync();
+  useEffect(adoptOldList, []);
   // Here rather than in one editor, so changing level keeps the undo steps.
   useHistoryTracking();
   const level = useEditorLevelStore((s) => s.level);
@@ -74,13 +77,13 @@ export function AppShell() {
     return unsub;
   }, [audio]);
 
-  if (level === 'simple') return <><SimpleEditor audio={audio} /><TitleHints /></>;
+  if (level === 'simple') return <><SimpleEditor audio={audio} />{HINTS}</>;
 
   // ─── Desktop Layout ───
   // WorkbenchLayout owns the desktop BladeEngine — one simulation, one rAF
   // tick — together with its keyboard shortcuts and timeline playback.
   if (!isMobile && !isTablet) {
-    return <><WorkbenchLayout /><TitleHints /></>;
+    return <><WorkbenchLayout />{HINTS}</>;
   }
 
   // ─── Mobile / Tablet ───
@@ -92,7 +95,7 @@ export function AppShell() {
         showA11yPanel={showA11yPanel}
         setShowA11yPanel={setShowA11yPanel}
       />
-      <TitleHints />
+      {HINTS}
     </>
   );
 }

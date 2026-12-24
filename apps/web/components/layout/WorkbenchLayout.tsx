@@ -1,7 +1,7 @@
 'use client';
 
-import { BladeLookSwitch } from '@/components/shared/BladeLookSwitch';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAnimationFrame } from '@/hooks/useAnimationFrame';
 import { useBladeEngine } from '@/hooks/useBladeEngine';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useTimelinePlayback } from '@/hooks/useTimelinePlayback';
@@ -11,26 +11,29 @@ import type { SectionId } from '@/stores/uiStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { addToQueueWithToast } from '@/lib/addToQueue';
-import { useSurpriseMe } from '@/components/editor/Randomizer';
 import { whenIdle } from '@/lib/whenIdle';
-import { playUISound, getUISoundEngine } from '@/lib/uiSounds';
+import { useSoundSwitch } from '@/hooks/useSoundSwitch';
 import { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useThemeApplier } from '@/hooks/useThemeApplier';
 import { useAccessibilityApplier } from '@/hooks/useAccessibilityApplier';
 import { usePerformanceTier } from '@/hooks/usePerformanceTier';
 import { useAurebesh } from '@/hooks/useAurebesh';
 import { usePauseSystem } from '@/hooks/usePauseSystem';
-import { usePresetListSync } from '@/hooks/usePresetListSync';
 import { useWizardLink } from '@/hooks/useWizardLink';
 import { ShareButton } from '@/components/layout/ShareButton';
 import { UndoRedoButtons } from '@/components/layout/UndoRedoButtons';
-import { HeaderButton } from '@/components/layout/HeaderButton';
-// W11: StatusBar retired — all its segments folded into AppPerfStrip.
+import { surpriseMe } from '@/lib/surprise';
+import { resetToOpened, startAgain } from '@/hooks/useUndoRedo';
+import { SavePresetButton } from '@/components/editor/SavePresetButton';
+import { HeaderButton, headerButtonClasses } from '@/components/layout/HeaderButton';
+import { FindBox } from '@/components/shared/FindBox';
+import { HelpSwitch } from '@/components/shared/HelpSwitch';
+import { ThemeButton } from '@/components/shared/ThemeButton';
 import { SaveDialog } from '@/components/simple/SaveDialog';
 import { preloadSections } from '@/components/layout/lazySections';
 import { KeyboardShortcutsModal } from '@/components/layout/KeyboardShortcutsModal';
 import { useOpened } from '@/components/shared/lazyPart';
-import { BladeScene3D, EffectComparisonPanel, SaberWizard, SettingsModal } from '@/components/shared/lazyParts';
+import { BladeScene3D, EffectComparisonPanel, SaberWizard, SettingsModal, ShareDialog } from '@/components/shared/lazyParts';
 import { VisualizationStack } from '@/components/editor/VisualizationStack';
 import { PixelDebugOverlay } from '@/components/editor/PixelDebugOverlay';
 import { CanvasLayout } from '@/components/editor/CanvasLayout';
@@ -49,20 +52,25 @@ import { CornerBrackets } from '@/components/hud/CornerBrackets';
 import { CanvasSkeleton } from '@/components/shared/Skeleton';
 import { CommandPalette } from '@/components/shared/CommandPalette';
 import { DeliveryRail } from '@/components/layout/DeliveryRail';
-import { AppPerfStrip } from '@/components/layout/AppPerfStrip';
+import { EditorStatus } from '@/components/layout/EditorStatus';
+import { DesignTitle } from '@/components/layout/StatusBar';
+import { BladeBar } from '@/components/editor/composition/BladeBar';
 import { RightRail } from '@/components/layout/RightRail';
-import { Inspector } from '@/components/editor/Inspector';
+import { DesignStrip } from '@/components/editor/quick/DesignStrip';
+import { SettingsIcon } from '@/components/shared/SettingsIcon';
+import { ViewMenu } from '@/components/layout/ViewMenu';
 import { ResizeHandle } from '@/components/shared/ResizeHandle';
 import { REGION_LIMITS } from '@/stores/uiStore';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { MainContent } from '@/components/layout/MainContent';
 import { useCommandPalette, useRegisterCommands } from '@/hooks/useCommandPalette';
 import { sectionCommands } from '@/lib/sectionCommands';
-import { useCommandStore, type Command } from '@/stores/commandStore';
+import type { Command } from '@/stores/commandStore';
 import { withBasePath } from '@/lib/basePath';
 import { CANVAS_THEMES } from '@/lib/canvasThemes';
 import { EXTENDED_LOCATION_THEMES, EXTENDED_FACTION_THEMES } from '@/lib/extendedThemes';
 import { useMetaKey } from '@/lib/platform';
+import { lightUp } from '@/lib/blade/litEngine';
 import { toggleOrTriggerEffect } from '@/lib/effectToggle';
 // W4 (2026-04-22): EffectChip + its SUSTAINED_EFFECT_IDS / activeEffectsStore
 // dependencies were extracted to components/editor/EffectChip.tsx so the new
@@ -78,6 +86,9 @@ import { useRouter } from 'next/navigation';
 // Proffie-specific technical shorthand, and a few ambient flavor
 // lines. Expanding the pool also makes the seamless loop less
 // repetitive to the eye (longer content → loop period stretches).
+/** Room for the blade and nine rows under it. */
+const ALL_STATES_HEIGHT = 330;
+
 const HUD_TICKER_MESSAGES = [
   'SYSTEMS NOMINAL',
   'BLADE CALIBRATED',
@@ -107,78 +118,23 @@ const HUD_TICKER_MESSAGES = [
   'DIFFUSION KERNEL',
 ];
 
-// ─── Tab Definitions ───
-
-// OV6 (2026-04-21): 5 → 4 tabs. Gallery → Design → Audio → Output.
-// Dynamics was absorbed into Design. See UI_OVERHAUL_v2_PROPOSAL §1.
-// W7 (2026-04-22): GALLERY promoted out of the editor tab bar and up
-// to a top-level route (/gallery).
-// 2026-04-22 (post-W7): Design / Audio / Output were further promoted
-// out of the editor tab bar up to the header nav alongside Gallery.
-// The editor no longer has any inner tab bar — a single top-level
-// [Gallery] [Design] [Audio] [Output] row in the header is the only
-// mode switch. `ActiveTab` still includes 'gallery' as a legacy value
-// — the deep-link handler in app/editor/page.tsx resolves
-// `?tab=gallery` to a full-route redirect rather than a tab switch.
-
-// Canonical digit → tab mapping for the header-level nav lives in
-// `TAB_BY_DIGIT` in `useKeyboardShortcuts.ts` now — that's the single
-// consumer (⌘1–⌘4). After the header promotion the digits line up with
-// the visible 4-link order: ⌘1 → Gallery (route), ⌘2 → Design,
-// ⌘3 → Audio, ⌘4 → Output. ⌘5 stays reserved for OV8's STATE-mode
-// takeover toggle (proposal §12b.4). No local mirror is needed any
-// more because the header links are hand-wired rather than rendered
-// from a table.
-
-// Left-rail overhaul (v0.14.0 PR 2): TabContent removed. Section
-// routing now lives in `components/layout/MainContent.tsx`, driven by
-// `uiStore.activeSection` instead of `activeTab`.
-
-// ─── Effect Chip ──────────────────────────────────────────────────────────
-//
-// Action-bar chip for a single effect trigger. Subscribes to the
-// activeEffectsStore so sustained effects (Lockup et al.) show a
-// visible "held" state — accent glow + pulse animation — when the
-// effect is currently running. Clicking an active chip releases it
-// (parity with the keyboard toggle behavior). One-shot effects
-// (Clash / Blast / Stab) never show the held state — they fire once
-// and decay naturally in the engine, no tracking needed.
-
-// EffectChip extracted to apps/web/components/editor/EffectChip.tsx
-// (W4 2026-04-22) so the EffectsPinDropdown can re-use it.
-
-// ─── Main Component ───
+const viewButton = (on: boolean) =>
+  `min-h-6 px-2.5 text-ui-xs font-medium transition-colors ${on ? 'bg-accent-dim text-accent' : 'text-text-muted hover:text-text-secondary'}`;
 
 /**
- * WorkbenchLayout — desktop editor layout for KyberStation.
- *
- * Structure (top to bottom):
- *  1. Header bar — logo, 4-link top-level nav (Gallery / Design /
- *     Audio / Output), undo/redo, FPS, share, settings
- *  2. Status bar — live telemetry (profile / conn / theme / build / …)
- *  3. Blade + visualization stack — horizontal blade canvas + analysis
- *  4. Multi-column panel content — fills remaining space, scrollable
- *  5. Effect comparison strips — collapsible
- *  6. PerformanceBar + DeliveryRail + ticker chrome
- *
- * As of 2026-04-22 (post-W7) there is no inner tab bar — Design /
- * Audio / Output live in the header nav alongside Gallery (which is a
- * separate /gallery route). Tab switches flip `activeTab` in uiStore;
- * the multi-column panel region (TabColumnContent) reads the store
- * and renders the appropriate set of panels.
- *
- * Designed for desktop only. AppShell can render this for the desktop breakpoint
- * while keeping mobile/tablet layouts separate.
+ * Advanced on a computer. The menu is on the left at full height. Beside it are
+ * the blade with its graphs, what the blade is made of (`DesignStrip`) and the
+ * open page. The bar at the bottom has the saber and the ways to it.
  */
 export function WorkbenchLayout() {
   const { engineRef, toggle, triggerEffect, releaseEffect } = useBladeEngine();
   const audio = useAudioEngine();
+  const sound = useSoundSwitch();
   useThemeApplier();
   useAccessibilityApplier();
   usePerformanceTier();
   useAurebesh();
   usePauseSystem();
-  usePresetListSync();
   // Hardware Preview (the "HW" toggle) is resolved inside useBladeEngine
   // together with the board-driven render mode — see lib/engineRenderMode.
 
@@ -206,19 +162,14 @@ export function WorkbenchLayout() {
   // BLADE PREVIEW stays visible. The 2D/3D toggle restored in Phase 2A
   // of the Visualizer Upgrade Plan (3D blade renderer via R3F).
   const showStateGrid = useUIStore((s) => s.showStateGrid);
-  const toggleStateGrid = useUIStore((s) => s.toggleStateGrid);
   const bladeView3D = useUIStore((s) => s.bladeView3D);
   const toggleBladeView3D = useUIStore((s) => s.toggleBladeView3D);
-  const hardwarePreview = useUIStore((s) => s.hardwarePreview);
-  const toggleHardwarePreview = useUIStore((s) => s.toggleHardwarePreview);
 
   // OV11: drag-to-resize slices. Each region has min/max/default in
   // REGION_LIMITS and a dedicated setter that persists to localStorage.
   const analysisRailWidth = useUIStore((s) => s.analysisRailWidth);
-  const inspectorWidth = useUIStore((s) => s.inspectorWidth);
   const section2Height = useUIStore((s) => s.section2Height);
   const setAnalysisRailWidth = useUIStore((s) => s.setAnalysisRailWidth);
-  const setInspectorWidth = useUIStore((s) => s.setInspectorWidth);
   const setSection2Height = useUIStore((s) => s.setSection2Height);
 
   // Phase 1.5d: action-bar-local `isOn` moved into CanvasLayout
@@ -249,10 +200,7 @@ export function WorkbenchLayout() {
 
   // EDIT-group commands — Save Preset (window.prompt for v1, matches
   // SavePresetButton), Add to Queue (uses the same toast pipeline as
-  // AddToQueueButton), Surprise Me (delegates to the standalone
-  // useSurpriseMe hook, which is what the Inspector + Gallery cards
-  // already call).
-  const { surprise: surpriseMe } = useSurpriseMe();
+  // AddToQueueButton).
 
   // Build the HUD ticker content by interleaving the static lore pool
   // with live engine / UI readouts. The ticker is ambient decorative
@@ -265,84 +213,33 @@ export function WorkbenchLayout() {
   // entries flush at the end. Result: live data is spread through the
   // loop rather than clumped in one spot.
   // View controls for CanvasLayout's BLADE PREVIEW header.
-  const viewControlsNode = useMemo(
-    () => (
-      <>
-        <div className="flex rounded overflow-hidden border border-border-subtle">
-          <button
-            onClick={() => showStateGrid && toggleStateGrid()}
-            className={`px-2 py-0.5 text-ui-xs font-medium font-mono uppercase tracking-[0.08em] transition-colors ${
-              !showStateGrid
-                ? 'bg-accent-dim text-accent border-r border-accent-border/40'
-                : 'bg-transparent text-text-muted hover:text-text-secondary border-r border-border-subtle'
-            }`}
-            title="One blade"
-            aria-pressed={!showStateGrid}
-          >
-            Single
-          </button>
-          <button
-            onClick={() => !showStateGrid && toggleStateGrid()}
-            className={`px-2 py-0.5 text-ui-xs font-medium font-mono uppercase tracking-[0.08em] transition-colors ${
-              showStateGrid
-                ? 'bg-accent-dim text-accent'
-                : 'bg-transparent text-text-muted hover:text-text-secondary'
-            }`}
-            title={`The blade in all its states at once: off, lighting up, hit and so on. Key: ${kbdFor('5')}`}
-            aria-pressed={showStateGrid}
-          >
-            All states
-          </button>
-        </div>
-        {/* Phase 2A: 2D/3D blade view toggle */}
-        <div className="flex rounded overflow-hidden border border-border-subtle">
-          <button
-            onClick={() => bladeView3D && toggleBladeView3D()}
-            className={`px-2 py-0.5 text-ui-xs font-medium font-mono uppercase tracking-[0.08em] transition-colors ${
-              !bladeView3D
-                ? 'bg-accent-dim text-accent border-r border-accent-border/40'
-                : 'bg-transparent text-text-muted hover:text-text-secondary border-r border-border-subtle'
-            }`}
-            title="The blade from the side"
-            aria-pressed={!bladeView3D}
-          >
-            2D
-          </button>
-          <button
-            onClick={() => !bladeView3D && toggleBladeView3D()}
-            onPointerEnter={BladeScene3D.preload}
-            onFocus={BladeScene3D.preload}
-            className={`px-2 py-0.5 text-ui-xs font-medium font-mono uppercase tracking-[0.08em] transition-colors ${
-              bladeView3D
-                ? 'bg-accent-dim text-accent'
-                : 'bg-transparent text-text-muted hover:text-text-secondary'
-            }`}
-            title="The whole saber in 3D. Drag to turn it, click the blade to hit it there."
-            aria-pressed={bladeView3D}
-          >
-            3D
-          </button>
-        </div>
-        <BladeLookSwitch />
-        {/* Hardware Preview toggle — generates ProffieOS code from current
-            config and feeds it through template-eval for pixel-accurate
-            rendering. Lets users verify visualizer matches real hardware. */}
+  const viewControls = (
+    <>
+      <div role="group" aria-label="Flat or in 3D" className="flex overflow-hidden rounded border border-border-subtle">
         <button
-          onClick={toggleHardwarePreview}
-          className={`px-2 py-0.5 rounded text-ui-xs font-medium font-mono uppercase tracking-[0.08em] border transition-colors ${
-            hardwarePreview
-              ? 'bg-accent-dim text-accent border-accent-border/40'
-              : 'bg-transparent text-text-muted hover:text-text-secondary border-border-subtle'
-          }`}
-          title="On: the preview runs the code your saber gets. Only some older ignitions look richer here than on the saber; their page says which. Off: a simpler drawing that can differ from the saber."
-          aria-pressed={hardwarePreview}
+          type="button"
+          onClick={() => bladeView3D && toggleBladeView3D()}
+          className={viewButton(!bladeView3D)}
+          title="The blade from the side"
+          aria-pressed={!bladeView3D}
         >
-          As on saber
+          2D
         </button>
-        <FullscreenButton className="w-5 h-5" />
-      </>
-    ),
-    [showStateGrid, toggleStateGrid, bladeView3D, toggleBladeView3D, hardwarePreview, toggleHardwarePreview, kbdFor],
+        <button
+          type="button"
+          onClick={() => !bladeView3D && toggleBladeView3D()}
+          onPointerEnter={BladeScene3D.preload}
+          onFocus={BladeScene3D.preload}
+          className={viewButton(bladeView3D)}
+          title="The whole saber in 3D. Drag the saber to swing it, drag beside it to look around, click the blade to hit it there."
+          aria-pressed={bladeView3D}
+        >
+          3D
+        </button>
+      </div>
+      <ViewMenu className="touch-target rounded border border-border-light bg-bg-surface px-2 py-1 text-ui-xs font-medium text-text-primary transition-colors hover:border-accent-border aria-expanded:border-accent-border" />
+      <FullscreenButton className="h-6 w-6" />
+    </>
   );
 
   const showTicker = useTickerStore((s) => s.on);
@@ -365,13 +262,10 @@ export function WorkbenchLayout() {
   }, [activeSection, canvasTheme, ledCount]);
 
   // ── Pixel buffer for VisualizationStack ──
-  // Capture the engine's live Uint8Array once after mount. getPixels() returns
-  // the same buffer reference every call (mutated in place each frame), so
-  // LayerCanvas draw calls will always read the latest pixel values.
-  const pixelBufRef = useRef<Uint8Array | null>(null);
-  useEffect(() => {
-    pixelBufRef.current = engineRef.current?.getPixels() ?? null;
-  }, [engineRef]);
+  // The engine writes every frame into the same buffer, and takes a new one when
+  // the number of LEDs changes. Setting the same buffer again renders nothing.
+  const [pixels, setPixels] = useState<Uint8Array | null>(null);
+  useAnimationFrame(() => setPixels(engineRef.current?.getPixels() ?? null), { maxFps: 4 });
 
   // ── Audio-wrapped toggle + effects ──
   const toggleWithAudio = useCallback(() => {
@@ -387,19 +281,16 @@ export function WorkbenchLayout() {
   const triggerEffectWithAudio = useCallback(
     (type: string, params?: { strength?: number }) => {
       triggerEffect(type, params);
-      const audioMap: Record<string, () => void> = {
-        clash: audio.playClash,
-        blast: audio.playBlast,
-        stab: audio.playStab,
-        lockup: audio.playLockup,
-        lightning: audio.playClash,
-        drag: audio.playLockup,
-        melt: audio.playLockup,
-        force: audio.playSwing,
-      };
-      audioMap[type]?.();
+      audio.playEffect(type);
     },
     [triggerEffect, audio],
+  );
+  const releaseEffectWithAudio = useCallback(
+    (type: string) => {
+      releaseEffect(type);
+      audio.releaseEffect(type);
+    },
+    [releaseEffect, audio],
   );
 
   // Shared effect-command dispatcher used by every palette effect row
@@ -413,26 +304,11 @@ export function WorkbenchLayout() {
     (effectType: string) => {
       toggleOrTriggerEffect(effectType, {
         triggerEffect: triggerEffectWithAudio,
-        releaseEffect,
+        releaseEffect: releaseEffectWithAudio,
       });
     },
-    [triggerEffectWithAudio, releaseEffect],
+    [triggerEffectWithAudio, releaseEffectWithAudio],
   );
-
-  // ── Combined sound mute toggle — controls font audio + UI sounds ──
-  const toggleSoundMute = useCallback(() => {
-    audio.toggleMute();
-    // Sync UI sound engine: if we're about to unmute, set UI sounds to 'subtle';
-    // if muting, set to 'silent'.  audio.muted is the *current* value (pre-toggle).
-    const uiEngine = getUISoundEngine();
-    if (audio.muted) {
-      // Was muted, now unmuting — enable UI sounds
-      uiEngine.setPreset('subtle');
-    } else {
-      // Was unmuted, now muting — silence UI sounds
-      uiEngine.setPreset('silent');
-    }
-  }, [audio]);
 
   // ── Modal visibility state ──
   // Declared before `handlers` so that `openShortcutsHelp` is in scope
@@ -462,15 +338,15 @@ export function WorkbenchLayout() {
     () => ({
       toggle: toggleWithAudio,
       triggerEffect: triggerEffectWithAudio,
-      releaseEffect,
+      releaseEffect: releaseEffectWithAudio,
       openHelp: openShortcutsHelp,
       engineRef,
       navigate: (route: string) => router.push(route),
     }),
-    [toggleWithAudio, triggerEffectWithAudio, releaseEffect, openShortcutsHelp, engineRef, router],
+    [toggleWithAudio, triggerEffectWithAudio, releaseEffectWithAudio, openShortcutsHelp, engineRef, router],
   );
   useKeyboardShortcuts(handlers);
-  useTimelinePlayback(toggleWithAudio, triggerEffectWithAudio, releaseEffect);
+  useTimelinePlayback(toggleWithAudio, triggerEffectWithAudio, releaseEffectWithAudio);
 
   // ── ⌘K command palette ──
   // Arm the global ⌘K listener. Registration below supplies the initial
@@ -480,6 +356,7 @@ export function WorkbenchLayout() {
   // EDIT-group palette helpers. Each wraps a side-effecting action with
   // a UI sound + the same toast / save panel the action-bar buttons use.
   const [savingPreset, setSavingPreset] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const handleSavePreset = useCallback(() => setSavingPreset(true), []);
 
   const handleAddToQueue = useCallback(() => {
@@ -487,15 +364,10 @@ export function WorkbenchLayout() {
     addToQueueWithToast(current);
   }, []);
 
-  const handleSurpriseMe = useCallback(() => {
-    playUISound('button-click');
-    surpriseMe();
-    playUISound('success');
-  }, [surpriseMe]);
+  const handleSurpriseMe = useCallback(() => surpriseMe(), []);
 
   const commands = useMemo<Command[]>(() => {
     const goToSection = (section: SectionId) => {
-      playUISound('tab-switch');
       router.push('/editor');
       setActiveSection(section);
     };
@@ -506,9 +378,9 @@ export function WorkbenchLayout() {
       // mirror these.
       {
         id: 'nav:gallery',
-        group: 'NAVIGATE',
-        title: 'Go to Gallery',
-        subtitle: 'Ready-made blades to start from',
+        group: 'Pages',
+        title: 'My blades and gallery',
+        subtitle: 'The blades you saved, and ready-made ones to start from',
         kbd: kbdFor('1'),
         icon: '⚒',
         run: () => router.push('/gallery'),
@@ -519,15 +391,23 @@ export function WorkbenchLayout() {
       // palette doesn't need to re-render on every parameter tweak.
       {
         id: 'edit:save-preset',
-        group: 'EDIT',
+        group: 'Your design',
         title: 'Save this design',
-        subtitle: 'Keep it in this browser, under My Presets',
+        subtitle: 'Keep it in this browser, under My blades',
         icon: '⭐',
         run: handleSavePreset,
       },
       {
+        id: 'edit:share',
+        group: 'Your design',
+        title: 'Share this blade',
+        subtitle: 'Send it as a link or a file, or open one someone sent',
+        icon: '🔗',
+        run: () => setSharing(true),
+      },
+      {
         id: 'edit:add-to-queue',
-        group: 'EDIT',
+        group: 'Your design',
         title: 'Add this design to my saber',
         subtitle: 'Add it to the list of presets for your saber',
         icon: '📌',
@@ -535,18 +415,34 @@ export function WorkbenchLayout() {
       },
       {
         id: 'edit:surprise-me',
-        group: 'EDIT',
+        group: 'Your design',
         title: 'Surprise me',
         subtitle: 'A new blade by chance. Undo brings yours back',
         icon: '✨',
         run: handleSurpriseMe,
+      },
+      {
+        id: 'edit:reset',
+        group: 'Your design',
+        title: 'Reset this blade',
+        subtitle: 'Back to how it was when you opened it. Undo brings your changes back',
+        icon: '↺',
+        run: resetToOpened,
+      },
+      {
+        id: 'edit:start-again',
+        group: 'Your design',
+        title: 'Start again with a plain blade',
+        subtitle: 'Undo brings your design back',
+        icon: '○',
+        run: startAgain,
       },
       // ── TOGGLE — flip a binary state (pause / a11y) ─────────────────
       // Single label rather than per-state ("Pause animation" / "Resume
       // animation") so the palette stays predictable as state flips.
       {
         id: 'toggle:pause',
-        group: 'TOGGLE',
+        group: 'Screen',
         title: 'Pause or go on',
         subtitle: 'Freeze the picture of the blade',
         kbd: 'Esc',
@@ -555,7 +451,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'toggle:reduce-bloom',
-        group: 'TOGGLE',
+        group: 'Screen',
         title: reduceBloom ? 'Full glow' : 'Less glow',
         subtitle: 'How strongly the blade shines on screen',
         icon: '·',
@@ -563,7 +459,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'toggle:reduce-motion',
-        group: 'TOGGLE',
+        group: 'Screen',
         title: reducedMotion ? 'All motion on screen' : 'Less motion on screen',
         subtitle: 'Fewer moving things in the app',
         icon: '·',
@@ -572,7 +468,7 @@ export function WorkbenchLayout() {
       // ── EFFECTS ──────────────────────────────────────────────────
       {
         id: 'audition:ignite',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Turn the blade on or off',
         kbd: 'Space',
         icon: '▶',
@@ -580,7 +476,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:clash',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Clash',
         kbd: 'C',
         icon: '▶',
@@ -588,7 +484,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:blast',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Blast',
         kbd: 'B',
         icon: '▶',
@@ -596,7 +492,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:lockup',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Lockup',
         kbd: 'L',
         icon: '▶',
@@ -604,7 +500,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:stab',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Stab',
         kbd: 'S',
         icon: '▶',
@@ -614,7 +510,7 @@ export function WorkbenchLayout() {
       // EFFECT_SHORTCUTS_BY_CODE in `lib/keyboardShortcuts.ts`.
       {
         id: 'audition:lightning',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Lightning',
         kbd: 'N',
         icon: '▶',
@@ -622,7 +518,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:drag',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Drag',
         kbd: 'D',
         icon: '▶',
@@ -630,7 +526,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:melt',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Melt',
         kbd: 'M',
         icon: '▶',
@@ -638,7 +534,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'audition:force',
-        group: 'EFFECTS',
+        group: 'Effects',
         title: 'Force',
         kbd: 'F',
         icon: '▶',
@@ -647,7 +543,7 @@ export function WorkbenchLayout() {
       // ── VIEW ──────────────────────────────────────────────────────
       {
         id: 'view:toggle-fx-compare',
-        group: 'VIEW',
+        group: 'View and help',
         title: 'Effects side by side',
         subtitle: 'Show or hide a strip for every effect of this design',
         icon: '·',
@@ -655,22 +551,22 @@ export function WorkbenchLayout() {
       },
       {
         id: 'view:mute-audio',
-        group: 'VIEW',
+        group: 'View and help',
         title: 'Sound on or off',
-        subtitle: 'The saber and the buttons',
+        subtitle: sound.title,
         icon: '·',
-        run: toggleSoundMute,
+        run: sound.press,
       },
       {
         id: 'view:settings',
-        group: 'VIEW',
+        group: 'View and help',
         title: 'Open Settings',
         icon: '·',
         run: () => setShowSettings(true),
       },
       {
         id: 'view:help',
-        group: 'VIEW',
+        group: 'View and help',
         title: 'Keyboard shortcuts',
         kbd: '?',
         icon: '·',
@@ -678,7 +574,7 @@ export function WorkbenchLayout() {
       },
       {
         id: 'view:docs',
-        group: 'VIEW',
+        group: 'View and help',
         title: 'Guides and reference',
         subtitle: 'Opens in a new tab',
         icon: '·',
@@ -687,7 +583,7 @@ export function WorkbenchLayout() {
       // ── WIZARD ────────────────────────────────────────────────────
       {
         id: 'wizard:open',
-        group: 'WIZARD',
+        group: 'A new blade',
         title: 'Open Saber Wizard',
         subtitle: 'Four steps: saber, character, color, feel',
         icon: '✦',
@@ -709,7 +605,7 @@ export function WorkbenchLayout() {
     for (const t of themeEntries) {
       out.push({
         id: `theme:${t.id}`,
-        group: 'THEME',
+        group: 'Themes',
         title: `Theme: ${t.label}`,
         icon: '◆',
         run: () => setCanvasTheme(t.id),
@@ -722,7 +618,7 @@ export function WorkbenchLayout() {
     toggleWithAudio,
     handleEffectCommand,
     toggleEffectComparison,
-    toggleSoundMute,
+    sound,
     openShortcutsHelp,
     setCanvasTheme,
     router,
@@ -766,7 +662,12 @@ export function WorkbenchLayout() {
     const timer = setTimeout(() => {
       autoIgnitedRef.current = true;
       // Someone quicker than this has lit it already.
-      if (!useBladeStore.getState().isOn) toggleWithAudio();
+      const { isOn: lit, config: design, setIsOn } = useBladeStore.getState();
+      if (lit) return;
+      if (!useUIStore.getState().isPaused) return toggleWithAudio();
+      // Paused in the other editor: the blade is simply on, and still.
+      if (engineRef.current) lightUp(engineRef.current, design);
+      setIsOn(true);
     }, 500);
     return () => clearTimeout(timer);
   }, [engineReady, toggleWithAudio]);
@@ -774,9 +675,6 @@ export function WorkbenchLayout() {
   // ─── Render ───
   return (
     <div className="h-screen flex flex-col bg-bg-deep text-text-primary font-sans overflow-hidden">
-      {/* ════════════════════════════════════════════════════
-       * 1. HEADER BAR
-       * ════════════════════════════════════════════════════ */}
       <header className="relative flex items-center justify-between px-4 py-1.5 border-b border-border-subtle bg-bg-secondary shrink-0">
         {/* Left cluster: logo + project name.
             Wave 4 trim: the "Universal Saber Style Engine" subtitle and the
@@ -795,32 +693,35 @@ export function WorkbenchLayout() {
               Audio / Output. ⌘K palette NAVIGATE commands route via
               `setActiveSection`. */}
 
+          <DesignTitle />
+          <SavePresetButton />
           <UndoRedoButtons />
         </div>
 
         {/* Right cluster: FPS, controls, ignite.
             Wave 4 trim: the "FX Compare" toggle moved to the ⌘K palette
             (its keybinding + toggle logic remain wired below). */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 wide:gap-2">
           <ShareButton />
 
           {/* PauseButton removed from header (W4 2026-04-22) — it now
               lives in the action bar alongside Ignite/Retract so the
               blade transport controls are co-located. */}
 
-          {/* Audio mute — controls both font audio engine and UI sounds */}
           <HeaderButton
-            onClick={toggleSoundMute}
-            variant={audio.muted ? 'default' : 'accent'}
-            className={audio.muted ? undefined : 'bg-accent-dim/30'}
-            title={audio.muted ? 'Turn on the sounds of the saber and the buttons' : 'Turn off all sounds'}
+            onClick={sound.press}
+            variant={sound.on ? 'accent' : 'default'}
+            className={sound.on ? 'bg-accent-dim' : undefined}
+            title={sound.title}
           >
-            {audio.muted ? 'Sound OFF' : 'Sound ON'}
+            {sound.label}
           </HeaderButton>
+          {sound.dialog}
 
           {/* Docs */}
           <Link
             href="/docs"
+            data-help="docs"
             target="_blank"
             title="Guides, and what every setting does. Opens in a new tab."
             className="inline-flex items-center justify-center h-7 px-2 rounded-interactive text-ui-xs font-medium border border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light transition-colors select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-secondary hidden desktop:inline-flex"
@@ -828,23 +729,14 @@ export function WorkbenchLayout() {
             Docs
           </Link>
 
-          {/* ⌘K Command palette chip — reference `title-strip .cmd-hint`.
-              Hidden on tablet; the palette hotkey still works at every
-              width via useCommandPalette. */}
-          <HeaderButton
-            onClick={() => useCommandStore.getState().open()}
-            className="hidden desktop:inline-flex gap-1.5 font-mono bg-bg-deep/40 tracking-wider"
-            title={`Type a few letters to find any page, effect or theme. Key: ${kbdFor('K')}`}
-            aria-label="Open command palette"
-          >
-            Command <kbd className="font-mono text-text-muted">{kbdFor('K')}</kbd>
-          </HeaderButton>
+          <FindBox className="hidden desktop:inline-flex w-7 overflow-hidden [@media(min-width:1080px)]:w-24 [@media(min-width:1200px)]:w-36 wide:w-52" />
 
           <HeaderButton
             onClick={() => setShowWizard(true)}
             variant="accent"
             title="A new blade in four steps: your saber, kind, color and mood"
             aria-label="Open Saber Wizard"
+            data-help="wizard"
             style={{
               // Subtle crystal-colour glow on hover — the var is set by
               // useCrystalAccent to match the current blade base colour.
@@ -855,14 +747,22 @@ export function WorkbenchLayout() {
             <span className="hidden tablet:inline desktop:inline">Wizard</span>
           </HeaderButton>
 
+          <ThemeButton className={headerButtonClasses()} />
+
+          <HelpSwitch className={`${headerButtonClasses()} aria-pressed:border-accent aria-pressed:text-accent`} />
+
           <HeaderButton
             onClick={openShortcutsHelp}
             iconOnly
-            className="hidden desktop:inline-flex"
+            className="hidden [@media(min-width:1200px)]:inline-flex"
             title="Keyboard shortcuts (?)"
             aria-label="Keyboard shortcuts"
+            data-help="shortcuts"
           >
-            ?
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true">
+              <rect x="1" y="4" width="14" height="8.5" rx="1.5" />
+              <path d="M4 7h.01M6.7 7h.01M9.3 7h.01M12 7h.01M5 9.8h6" />
+            </svg>
           </HeaderButton>
 
           <HeaderButton
@@ -871,108 +771,42 @@ export function WorkbenchLayout() {
             className="hidden desktop:inline-flex"
             title="Settings"
             aria-label="Open settings"
+            data-help="settings"
           >
-            ⚙
+            <SettingsIcon />
           </HeaderButton>
 
           <EditorLevelSwitch />
         </div>
       </header>
 
-      {/* W11 (2026-04-22): StatusBar retired. Every segment it
-          carried (PWR / PROFILE / CONN / LEDs / MOD / STOR / THEME /
-          PRESET / UTC / BUILD) moved into the consolidated
-          AppPerfStrip at the bottom of the app (section 5e).
-          Single source of truth for all live-status readouts. */}
-
-      {/* ════════════════════════════════════════════════════
-       * 2. BLADE + ANALYSIS STACK — always visible
-       *
-       * OV5 (2026-04-21): section 2 was restructured from the
-       * pre-existing vertical arrangement (section 2 blade + section
-       * 2b analysis stack below) to a horizontal flex row:
-       *
-       *   [AnalysisRail]  [Blade canvas]
-       *     ^ line-graph                           ^ pixel-shaped
-       *       layers                                 layers + pixel strip +
-       *                                              RGB graphs stay with
-       *                                              the canvas via
-       *                                              CanvasLayout (OV2)
-       *
-       * Section 2b was eliminated entirely — the 9 line-graph layers
-       * (luminance, power-draw, hue, saturation, channel-r/g/b,
-       * swing-response, transition-progress) now render in the
-       * AnalysisRail on the left, while the pixel-shaped layers
-       * (blade, pixel-strip, effect-overlay) stay with the blade
-       * preview. storage-budget (scalar) moved to the Delivery
-       * rail's STORAGE segment (see section 5c / OV4).
-       *
-       * Total vertical footprint reclaimed: ~max-h-400px of section
-       * 2b is freed for the multi-column panel region (section 4).
-       * ════════════════════════════════════════════════════ */}
+      {/* The menu keeps the left edge; the blade, what it is made of, and the open page share the rest. */}
+      <div className="flex min-h-0 flex-1">
+      <Sidebar className="w-[208px]" />
+      <div className="flex min-w-0 flex-1 flex-col">
       <section
         className="shrink-0 bg-bg-primary flex overflow-hidden"
-        style={{ height: section2Height }}
+        style={{
+          // Never so tall that the panels below are out of reach, and with
+          // "All states" on, never too low for all nine.
+          height: `min(${showStateGrid ? Math.max(section2Height, ALL_STATES_HEIGHT) : section2Height}px, calc(100vh - 220px))`,
+        }}
         role="region"
         aria-label="Your blade"
       >
-        {/* W2 swap (2026-04-22): LEFT is now the Inspector, RIGHT is
-            the AnalysisRail. The inspector is the heavier edit surface
-            and belongs with the rest of the left-hand chrome (header /
-            status bar); the waveform rail reads more like a monitoring
-            surface and sits across from the hilt tip.
-
-            LEFT — Inspector (always visible post left-rail overhaul).
-            Width user-draggable via the handle to its right. */}
-        <Inspector
-          className="h-full"
-          style={{ width: inspectorWidth }}
-        />
-
-        {/* OV11 — Inspector ↔ blade resize handle. */}
-        <ResizeHandle
-          orientation="horizontal"
-          value={inspectorWidth}
-          min={REGION_LIMITS.inspectorWidth.min}
-          max={REGION_LIMITS.inspectorWidth.max}
-          defaultValue={REGION_LIMITS.inspectorWidth.default}
-          onChange={setInspectorWidth}
-          ariaLabel="Resize inspector"
-        />
-
-        {/* Blade canvas area — horizontal, fills remaining width.
-            OV8: when showStateGrid is on and we're on Design, the
-            single blade preview is replaced by the 9-state grid. Other
-            tabs always show the single canvas regardless of the toggle
-            (STATE mode is a Design-tab concern). */}
         <CornerBrackets className="flex-1 min-w-0" size={16} thickness={1} pulse={true}>
-          {/*
-            Phase 1.5q: wrapper padding trimmed from `p-1` (4px all sides)
-            to `px-1` only. Removes the top + bottom gap so the
-            CanvasLayout's left + right `border-x` borders extend the
-            full section2 height.
-
-            Phase 1.5t (2026-04-24): horizontal inset dropped too.
-            With ResizeHandle now a 0-width wrapper, the canvas column
-            butts directly against Inspector / RightRail; keeping
-            `px-1` produced a 4px dark stripe (section bg) between the
-            Inspector edge and CanvasLayout's `border-l`. Letting the
-            CornerBrackets sit flush with the column edges is fine —
-            the corner decorations are subtle accent-25% L-shapes and
-            read as part of the canvas column boundary.
-          */}
           <div className="h-full relative">
             {!engineReady ? (
               <CanvasSkeleton className="h-full" />
             ) : (
               <CanvasLayout
                 engineRef={engineRef}
-                pixels={pixelBufRef.current}
+                pixels={pixels}
                 pixelCount={ledCount}
                 onToggleBlade={toggleWithAudio}
                 onTriggerEffect={triggerEffectWithAudio}
-                onReleaseEffect={releaseEffect}
-                viewControls={viewControlsNode}
+                onReleaseEffect={releaseEffectWithAudio}
+                viewControls={viewControls}
                 bladeView={bladeView3D ? (
                   <BladeScene3D
                     engineRef={engineRef}
@@ -983,22 +817,16 @@ export function WorkbenchLayout() {
                     // call the bare audio helper instead of triggerEffectWithAudio
                     // (which would double-trigger the engine effect).
                     onBladeClick={(_ledIndex, _position) => {
-                      audio.playClash();
+                      audio.playEffect('clash');
                       useBladeStore.getState().addEffectLog(
                         `${new Date().toLocaleTimeString()}: CLASH`,
                       );
                     }}
                     onBladeHold={(_ledIndex, _position) => {
-                      audio.playLockup();
+                      audio.playEffect('lockup');
+                      window.addEventListener('pointerup', () => audio.releaseEffect('lockup'), { once: true });
                       useBladeStore.getState().addEffectLog(
                         `${new Date().toLocaleTimeString()}: LOCKUP`,
-                      );
-                    }}
-                    onDragRetract={() => {
-                      audio.playRetraction();
-                      useBladeStore.getState().setIsOn(false);
-                      useBladeStore.getState().addEffectLog(
-                        `${new Date().toLocaleTimeString()}: RETRACTION (drag)`,
                       );
                     }}
                   />
@@ -1027,10 +855,7 @@ export function WorkbenchLayout() {
           </div>
         </CornerBrackets>
 
-        {/* W2 swap — RIGHT side: blade ↔ AnalysisRail resize handle.
-            `invert` because the rail now sits to the right of the
-            handle, so dragging right shrinks the rail (= grows the
-            blade area). */}
+        {/* `invert`: the rail is to the right of the handle, so dragging right makes it smaller. */}
         <ResizeHandle
           orientation="horizontal"
           value={analysisRailWidth}
@@ -1042,19 +867,16 @@ export function WorkbenchLayout() {
           ariaLabel="Resize analysis rail"
         />
 
-        {/* RIGHT — W6 (2026-04-22): RightRail wraps the STATE tab
-            (ex-Inspector, click-to-audition) and ANALYSIS tab (the
-            existing rail with RGB + Luma / Power / Hue / etc.). Width
-            still clamped via `analysisRailWidth` / REGION_LIMITS. */}
+        {/* The states of the blade, and graphs of its light. */}
         <RightRail
-          pixels={pixelBufRef.current}
+          pixels={pixels}
           pixelCount={ledCount}
           onExpand={setExpandedLayerId}
           expandedLayerId={expandedLayerId}
           engineRef={engineRef}
           toggleBlade={toggleWithAudio}
           triggerEffect={triggerEffectWithAudio}
-          releaseEffect={releaseEffect}
+          releaseEffect={releaseEffectWithAudio}
           className="h-full"
           style={{ width: analysisRailWidth }}
         />
@@ -1074,63 +896,25 @@ export function WorkbenchLayout() {
         ariaLabel="Resize blade preview height"
       />
 
-      {/* ════════════════════════════════════════════════════
-       * 2b. PIXEL-SHAPED VISUALIZATION STACK
-       *
-       * OV5 (2026-04-21): this block was previously the home of all
-       * 12 non-blade layers. The 9 line-graph-shaped layers moved to
-       * AnalysisRail (above, inside section 2), storage-budget moved
-       * to the Delivery rail (section 5c), leaving only pixel-shaped
-       * layers (effect-overlay today) that need to align with the
-       * blade canvas width. When no pixel-shaped layer is visible —
-       * the default — `VisualizationStack` returns null and this
-       * container collapses to zero height. Kept as a named region so
-       * future pixel-shaped layers register without reintroducing the
-       * old heavyweight stack.
-       * ════════════════════════════════════════════════════ */}
+      {/* Graphs as wide as the blade; nothing here until someone turns one on. */}
       <div
         className="shrink-0 overflow-y-auto max-h-[200px] border-b border-border-subtle bg-bg-primary"
         role="region"
         aria-label="Graphs below the blade"
       >
         <VisualizationStack
-          pixelData={pixelBufRef.current}
+          pixelData={pixels}
           pixelCount={ledCount}
         />
       </div>
 
-      {/* Phase 1.5d (v0.14.0): action bar moved into CanvasLayout's
-          BLADE PREVIEW toolbar — IGNITE/Retract + Pause + effect chips
-          now sit directly above the blade they control. */}
+      <BladeBar />
+      <DesignStrip />
 
-      {/* 2026-04-22 (post-W7): the internal editor tab bar was retired.
-          Design / Audio / Output moved up to the header nav alongside
-          Gallery, so a single [Gallery][Design][Audio][Output] row in
-          the header is now the only mode switch. `TAB_BY_DIGIT` in
-          useKeyboardShortcuts.ts still drives ⌘1–⌘4; palette NAVIGATE
-          commands surface the same four destinations. */}
-
-      {/* ════════════════════════════════════════════════════
-       * 4. PANEL CONTENT — fills remaining space
-       *
-       * Left-rail overhaul (v0.14.0): when `useNewLayout` is on, the
-       * legacy multi-column TabContent + DesignPanel pills are replaced
-       * by a `[Sidebar | MainContent]` split. Sidebar owns navigation
-       * (replaces top tabs + DesignPanel pills); MainContent renders the
-       * one panel matching the active section. Old TabContent path stays
-       * intact for the dual-mount window so the flag can be flipped /
-       * unflipped without breakage.
-       * ════════════════════════════════════════════════════ */}
-      <div
-        className="flex-1 min-h-0 flex overflow-hidden bg-bg-deep"
-        role="region"
-        aria-label="Section navigation and content"
-      >
-        <Sidebar style={{ width: 280 }} />
-        <MainContent
-          triggerEffect={triggerEffectWithAudio}
-          releaseEffect={releaseEffect}
-        />
+      <div className="flex min-h-0 flex-1 overflow-hidden bg-bg-deep">
+        <MainContent editBars={false} triggerEffect={triggerEffectWithAudio} releaseEffect={releaseEffectWithAudio} />
+      </div>
+      </div>
       </div>
 
       {/* ════════════════════════════════════════════════════
@@ -1146,38 +930,10 @@ export function WorkbenchLayout() {
         </section>
       )}
 
-      {/* PerformanceBar removed in left-rail overhaul (v0.14.0 PR 2).
-          The Inspector's TUNE tab + the new sidebar cover the live-tune
-          surfaces it used to expose. */}
-
-      {/* ════════════════════════════════════════════════════
-       * 5c. DELIVERY RAIL — persistent 50px bottom bar
-       *
-       * Added 2026-04-21 in Lane C (OV4). Surfaces PROFILE · STORAGE ·
-       * EXPORT · FLASH · CONN on every tab so "ship this" is always one
-       * click away regardless of context. EXPORT + FLASH open modal
-       * wrappers around the existing CardWriter / FlashPanel panels
-       * (see `CardWriterModal.tsx`, `FlashPanelModal.tsx`). STORAGE +
-       * CONN are passive readouts; PROFILE is a dropdown sharing
-       * `SaberProfileSwitcher` with the tablet header (variant='compact').
-       *
-       * Always visible — the rail's ship-now message is universal.
-       * It sits between the bottom chrome and DataTicker
-       * (6) so the header/canvas/panels always see the same footer
-       * shape regardless of which tabs or chrome toggles are active.
-       * ════════════════════════════════════════════════════ */}
-      <DeliveryRail />
-
-      {/* ════════════════════════════════════════════════════
-       * 5e. APP PERF STRIP — W3 app-side FPS + GFX toggle
-       *
-       * FPS readout + three-tier graphics-quality segmented control
-       * (HIGH / MEDIUM / LOW). Hover reveals frame-ms, canvas count,
-       * largest canvas, and prioritized hints on what might be
-       * slowing things down. GFX choice feeds useAnimationFrame so
-       * every RAF in the app honors the cap immediately.
-       * ════════════════════════════════════════════════════ */}
-      <AppPerfStrip />
+      <footer className="flex h-11 shrink-0 items-center border-t border-border-subtle bg-bg-secondary">
+        <DeliveryRail />
+        <EditorStatus />
+      </footer>
 
       {/* ════════════════════════════════════════════════════
        * 6. HUD DATA TICKER — ambient bottom chrome
@@ -1207,7 +963,7 @@ export function WorkbenchLayout() {
        * FULLSCREEN PREVIEW — portal-style fixed overlay
        * ════════════════════════════════════════════════════ */}
       <FullscreenPreview engineRef={engineRef} onTriggerEffect={triggerEffectWithAudio} />
-      <HiltMode engineRef={engineRef} toggle={toggleWithAudio} trigger={triggerEffectWithAudio} release={releaseEffect} audio={audio} />
+      <HiltMode engineRef={engineRef} toggle={toggleWithAudio} trigger={triggerEffectWithAudio} release={releaseEffectWithAudio} audio={{ muted: !sound.on, toggleMute: sound.press }} />
 
       {/* ════════════════════════════════════════════════════
        * SETTINGS MODAL
@@ -1217,6 +973,7 @@ export function WorkbenchLayout() {
         isOpen={showShortcutsHelp}
         onClose={() => setShowShortcutsHelp(false)}
       />
+      {sharing && <ShareDialog onClose={() => setSharing(false)} />}
       {savingPreset && <SaveDialog onClose={() => setSavingPreset(false)} />}
       {wizardOpened && <SaberWizard open={showWizard} onClose={() => setShowWizard(false)} />}
 

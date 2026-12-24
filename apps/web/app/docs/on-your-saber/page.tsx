@@ -1,5 +1,6 @@
+import Link from 'next/link';
 import { Guide, GuideNote, GuidePicture, GuideSection } from '@/components/guides/Guide';
-import { FLASH_GUIDE_URL, ISSUES_URL } from '@/components/guides/guides';
+import { FLASH_GUIDE_URL, ISSUES_URL, guideHref } from '@/components/guides/guides';
 import { pageMetadata } from '@/lib/marketing/pageMetadata';
 
 export const metadata = pageMetadata({
@@ -50,7 +51,7 @@ export default function OnYourSaberGuide() {
             <strong>Color</strong> sets the blade color. Some blades also have a shimmer, a small movement in the light.
           </li>
           <li>
-            <strong>Ignition</strong> sets how the blade turns on, and how fast.
+            <strong>On and off</strong> sets how the blade turns on and goes out, and how fast.
           </li>
           <li>
             <strong>Save</strong> keeps the blade in this browser.
@@ -77,7 +78,7 @@ export default function OnYourSaberGuide() {
         </p>
         <GuidePicture
           src="/guides/on-your-saber/reacts.webp"
-          alt="The Battle Scars blade: purple, with four glowing orange marks where it was hit. Below it are the buttons Turn off, Swing, Tilt, Twist, Clash, Blast and Hold for lockup."
+          alt="The Battle Scars blade: purple, with four glowing orange marks where it was hit. Below it are the buttons Turn off, Pause, Play all, Swing, Tilt, Twist, Clash and Blast."
           width={1560}
           height={800}
           caption="Battle Scars after four clashes."
@@ -163,8 +164,16 @@ export default function OnYourSaberGuide() {
           </p>
         </GuideNote>
         <p>
-          The editor can also install firmware from the browser. That is an experiment, and we haven’t confirmed it on a
-          real saber. Please use the Flash Guide instead.
+          The editor can also install the firmware you built, in Chrome or Edge, and it saves a backup first. That worked
+          on one of our sabers in April 2026. We have improved it since, and the new version is untested on a saber. The
+          Flash Guide’s commands have worked on both of ours.
+        </p>
+        <h3>Do I need DFU mode?</h3>
+        <p>
+          Not for the SD card. For firmware, yes: it is how the board takes in new software. A saber that works can usually
+          be switched from the computer. For the others there are two small buttons on the board.{' '}
+          <Link href={guideHref('update-mode')}>Update mode (DFU), step by step</Link> shows where they are and what can go
+          wrong.
         </p>
       </GuideSection>
 
@@ -254,7 +263,9 @@ export default function OnYourSaberGuide() {
         </p>
         <h3>The saber stays dark after flashing</h3>
         <p>
-          Don’t panic. Put your backup back, as shown in the <TextLink href={FLASH_GUIDE_URL}>Flash Guide</TextLink>.
+          Don’t panic, it isn’t broken. Put it in{' '}
+          <Link href={guideHref('update-mode')}>update mode</Link> with the two buttons on the board, then put your backup
+          back, as shown in the <TextLink href={FLASH_GUIDE_URL}>Flash Guide</TextLink>.
         </p>
         <p>
           This is a hobby project, and we have tested only two sabers. If something here is wrong, or if it worked on a

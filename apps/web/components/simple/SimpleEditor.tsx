@@ -5,27 +5,34 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { useRouter } from 'next/navigation';
 import { guideHref } from '@/components/guides/guides';
 import { PreviewErrorNotice } from '@/components/editor/PreviewErrorNotice';
+import type { GalleryFilters } from '@/components/gallery/galleryAB.types';
 import { preloadAdvanced } from '@/components/layout/lazyShells';
+import { ViewMenu } from '@/components/layout/ViewMenu';
 import { EditorLevelSwitch } from '@/components/shared/EditorLevelSwitch';
 import { useOpened } from '@/components/shared/lazyPart';
-import { SaberPanel, SaberWizard } from '@/components/shared/lazyParts';
+import { SaberPanel, SaberWizard, ShareDialog } from '@/components/shared/lazyParts';
+import { HelpSwitch } from '@/components/shared/HelpSwitch';
+import { HistoryMenu } from '@/components/shared/HistoryMenu';
+import { ThemeButton } from '@/components/shared/ThemeButton';
 import type { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useBladeControls } from '@/hooks/useBladeControls';
+import { useSoundSwitch } from '@/hooks/useSoundSwitch';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useNoTabBarGutter } from '@/hooks/useNoTabBarGutter';
 import { useUndoRedo } from '@/hooks/useUndoRedo';
 import { useWizardLink } from '@/hooks/useWizardLink';
 import { showLight } from '@/lib/blade/light';
-import { copyShareLink, preloadShareLink, ShareLinkLoadError } from '@/lib/shareLink';
 import { HiltMode, HiltModeButton } from '@/components/hilt/HiltMode';
+import { BladeBar } from '@/components/editor/composition/BladeBar';
 import { PhaseBar } from '@/components/editor/composition/PhaseBar';
 import { PRESET_CODE } from '@/lib/liveCode';
 import { advancedParts } from '@/lib/simple/design';
-import { toast } from '@/lib/toastManager';
 import { whenIdle } from '@/lib/whenIdle';
-import { useBladeLookStore } from '@/stores/bladeLookStore';
+import { StageNotice } from '@/components/shared/StageNotice';
+import { theWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
+import { HelpHint } from './HelpHint';
 import { ColorPanel, IgnitionPanel, LookPanel, ReactPanel } from './panels';
 import { SaveDialog } from './SaveDialog';
 import { SimpleActions, useDemoMotion } from './SimpleActions';
@@ -35,7 +42,7 @@ import styles from './SimpleEditor.module.css';
 const TABS = [
   { id: 'look', name: 'Pick a look', short: 'Look' },
   { id: 'color', name: 'Color', short: 'Color' },
-  { id: 'ignition', name: 'Ignition', short: 'Ignition' },
+  { id: 'ignition', name: 'On and off', short: 'On/off' },
   { id: 'reacts', name: 'How it reacts', short: 'Reacts' },
   { id: 'saber', name: 'Put it on my saber', short: 'My saber' },
 ] as const;
@@ -49,20 +56,21 @@ type TabId = (typeof TABS)[number]['id'];
 export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngine> }) {
   const router = useRouter();
   const { engineRef, toggle, trigger, release } = useBladeControls(audio);
+  const sound = useSoundSwitch();
   const { canUndo, undo } = useUndoRedo();
   useNoTabBarGutter();
 
   const [tab, setTab] = useState<TabId>('look');
+  // Kept here, so changing a color and coming back finds the same blades.
+  const [gallery, setGallery] = useState<GalleryFilters | null>(null);
   const [saving, setSaving] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [wizard, setWizard] = useState(false);
   useWizardLink(() => setWizard(true));
   const wizardOpened = useOpened(wizard);
-  useEffect(() => whenIdle(preloadShareLink), []);
+  useEffect(() => whenIdle(ShareDialog.preload), []);
 
   const config = useBladeStore((s) => s.config);
-  const topology = useBladeStore((s) => s.topology);
-  const look = useBladeLookStore((s) => s.look);
-  const setLook = useBladeLookStore((s) => s.setLook);
   const setLevel = useEditorLevelStore((s) => s.setLevel);
   const swing = useDemoMotion(toggle);
 
@@ -76,24 +84,12 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
   /** Shows the ignition again, lighting the blade if it was off. */
   const replay = useCallback(() => {
     if (!useBladeStore.getState().isOn) toggle();
-    else engineRef.current?.replayIgnition(useBladeStore.getState().config);
+    else engineRef.current?.replayIgnition(theWholeDesign());
   }, [toggle, engineRef]);
 
   const clash = () => {
     if (!useBladeStore.getState().isOn) toggle();
     trigger('clash');
-  };
-
-  const share = async () => {
-    try {
-      if ((await copyShareLink(config)) === 'copied') toast.success('Link copied. Anyone who opens it sees this blade');
-    } catch (error) {
-      toast.error(
-        error instanceof ShareLinkLoadError
-          ? "Couldn't make the link. Check your connection, or reload the page."
-          : "Couldn't make the link.",
-      );
-    }
   };
 
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -109,13 +105,13 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
 
   // The accent follows the blade, lifted so a dark blade still shows.
   const accent = useMemo(() => {
-    const lift = (v: number) => (v / 255) ** 2.2 * 0.8 + 0.06;
+    const lift = (v: number) => (v / 255) * 0.8 + 0.06;
     const { r, g, b } = config.baseColor;
     return `rgb(${showLight('eye', lift(r), lift(g), lift(b)).join(' ')})`;
   }, [config.baseColor]);
 
   const name = config.name || 'My blade';
-  const advanced = advancedParts(config, topology);
+  const advanced = advancedParts(config);
   const locked = advanced === 'code' && (tab === 'color' || tab === 'ignition' || tab === 'reacts');
 
   return (
@@ -123,13 +119,23 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
       <header className={styles.header}>
         <h1 className={styles.mark}>KyberStation</h1>
         <span className={styles.name}>{name}</span>
-        <button type="button" className={styles.undo} disabled={!canUndo} onClick={undo}>
-          Undo
-        </button>
-        <button type="button" onClick={share}>
+        <div className={styles.tools}>
+          <ThemeButton />
+          <HelpSwitch />
+        </div>
+        <div className={styles.undo}>
+          <button type="button" disabled={!canUndo} onClick={undo}>
+            Undo
+          </button>
+          <HistoryMenu className={styles.history}>
+            <span className="sr-only">Reset, and all steps</span>
+            <span aria-hidden="true">▾</span>
+          </HistoryMenu>
+        </div>
+        <button type="button" title="Send this blade as a link or a file, or open one someone sent" data-help="share" onClick={() => setSharing(true)}>
           Share
         </button>
-        <button type="button" className={styles.save} onClick={() => setSaving(true)}>
+        <button type="button" className={styles.save} data-help="save" onClick={() => setSaving(true)}>
           Save
         </button>
         <EditorLevelSwitch className={styles.level} onIntent={preloadAdvanced} />
@@ -137,30 +143,26 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
 
       <main id="main-content" className={styles.stage}>
         <SimpleStage engineRef={engineRef} />
+        <StageNotice className={styles.notice} />
         <div className={styles.hint}>
           <b>{name}</b>
           <span>Drag the blade to swing it</span>
+          <HelpHint />
           <PreviewErrorNotice />
         </div>
         <div className={styles.view}>
-          <button type="button" aria-pressed={!audio.muted} onClick={audio.toggleMute}>
-            {audio.muted ? 'Sound off' : 'Sound on'}
+          <button type="button" aria-pressed={sound.on} title={sound.title} onClick={sound.press}>
+            {sound.label}
           </button>
-          <button
-            type="button"
-            title="Changes how the blade is drawn here, never the blade itself"
-            onClick={() => setLook(look === 'eye' ? 'camera' : 'eye')}
-          >
-            {look === 'eye' ? 'To the eye' : 'On camera'}
-          </button>
-          <Link href={guideHref('first-blade')} target="_blank">
+          <ViewMenu simple className={styles.viewMenu} />
+          <Link href={guideHref('first-blade')} target="_blank" data-help="guide">
             Guide
           </Link>
         </div>
         <HiltModeButton className={styles.hilt}>Use this phone as the hilt</HiltModeButton>
       </main>
 
-      <SimpleActions toggle={toggle} trigger={trigger} release={release} />
+      <SimpleActions engineRef={engineRef} toggle={toggle} trigger={trigger} release={release} />
 
       <div ref={tabsRef} className={styles.tabs} role="tablist" aria-label="Change your blade" onKeyDown={onTabKey}>
         {TABS.map((t) => (
@@ -170,6 +172,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
             role="tab"
             id={`simple-tab-${t.id}`}
             aria-controls="simple-panel"
+            data-help={`simple-${t.id}`}
             aria-selected={tab === t.id}
             aria-label={t.name}
             tabIndex={tab === t.id ? 0 : -1}
@@ -183,12 +186,14 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         ))}
       </div>
 
+      <div className={styles.below}>
+      <div className={styles.blades}>{tab !== 'saber' && <BladeBar />}</div>
       <section
         key={tab}
         id="simple-panel"
         role="tabpanel"
         aria-labelledby={`simple-tab-${tab}`}
-        className={`${styles.panel} ${tab === 'look' ? styles.looks : tab === 'saber' ? styles.saber : ''}`}
+        className={`${styles.panel} ${tab === 'look' && !gallery ? styles.looks : tab === 'saber' ? styles.saber : ''}`}
       >
         {advanced && tab !== 'look' && tab !== 'saber' && (
           <div className={styles.advanced}>
@@ -205,14 +210,17 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
           </div>
         )}
         {!locked && (tab === 'color' || tab === 'reacts') && <PhaseBar />}
-        {tab === 'look' && <LookPanel replay={replay} />}
+        {tab === 'look' && <LookPanel replay={replay} gallery={gallery} onGallery={setGallery} />}
         {tab === 'color' && !locked && <ColorPanel />}
         {tab === 'ignition' && !locked && <IgnitionPanel replay={replay} />}
         {tab === 'reacts' && !locked && <ReactPanel swing={() => swing('Swing')} clash={clash} />}
         {tab === 'saber' && <SaberPanel />}
       </section>
+      </div>
 
-      <HiltMode engineRef={engineRef} toggle={toggle} trigger={trigger} release={release} audio={audio} />
+      <HiltMode engineRef={engineRef} toggle={toggle} trigger={trigger} release={release} audio={{ muted: !sound.on, toggleMute: sound.press }} />
+      {sound.dialog}
+      {sharing && <ShareDialog onClose={() => setSharing(false)} />}
       {saving && <SaveDialog onClose={() => setSaving(false)} />}
       {wizardOpened && <SaberWizard open={wizard} onClose={() => setWizard(false)} />}
     </div>

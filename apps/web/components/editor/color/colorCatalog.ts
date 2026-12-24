@@ -18,6 +18,7 @@
 // the landmark is the source of truth for the human-readable name.
 
 import type { BladeConfig, RGB } from '@kyberstation/engine';
+import { forLeds, onScreen } from '@/lib/ledColor';
 import { secondColor } from '@/lib/secondColor';
 
 export interface ColorPreset {
@@ -27,7 +28,8 @@ export interface ColorPreset {
   category: 'jedi' | 'sith' | 'neutral';
 }
 
-export const COLOR_PRESETS: ReadonlyArray<ColorPreset> = [
+/** As they look on a screen; `COLOR_PRESETS` has them as LED numbers. */
+const AS_SEEN: ReadonlyArray<ColorPreset> = [
   // Jedi blues
   { id: 'jedi-blue',     label: 'Jedi Blue',           color: { r: 10,  g: 57,  b: 230 }, category: 'jedi' },
   { id: 'obi-wan-blue',  label: 'Obi-Wan Blue',        color: { r: 22,  g: 114, b: 243 }, category: 'jedi' },
@@ -58,6 +60,8 @@ export const COLOR_PRESETS: ReadonlyArray<ColorPreset> = [
   { id: 'revan-purple',  label: 'Revan Purple',        color: { r: 68,  g: 16,  b: 198 }, category: 'neutral' },
   { id: 'mara-jade',     label: 'Mara Jade',           color: { r: 76,  g: 38,  b: 227 }, category: 'neutral' },
 ];
+
+export const COLOR_PRESETS: ReadonlyArray<ColorPreset> = AS_SEEN.map((p) => ({ ...p, color: forLeds(p.color) }));
 
 // ─── Channel registry ──────────────────────────────────────────────────
 //
@@ -105,6 +109,7 @@ export function colorsMatch(
   b: { r: number; g: number; b: number },
 ): boolean {
   if (!a) return false;
+  [a, b] = [onScreen(a), onScreen(b)];
   return (
     Math.abs(a.r - b.r) <= EPSILON &&
     Math.abs(a.g - b.g) <= EPSILON &&

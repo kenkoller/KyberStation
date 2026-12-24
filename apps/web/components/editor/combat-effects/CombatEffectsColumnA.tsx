@@ -22,7 +22,6 @@ import { useActiveEffectsStore } from '@/stores/activeEffectsStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
-import { playUISound } from '@/lib/uiSounds';
 import { Button } from '../composition/parts';
 import {
   COMBAT_EFFECTS,
@@ -64,7 +63,6 @@ export function CombatEffectsColumnA({
 
   const handleSelect = (id: CombatEffectRowId): void => {
     if (id === selectedId) return;
-    playUISound('button-click');
     onSelect(id);
   };
 
@@ -81,7 +79,7 @@ export function CombatEffectsColumnA({
       <div className="flex min-h-[40px] items-center justify-between gap-2 px-3 py-1.5 border-b border-border-subtle bg-bg-deep/50 shrink-0">
         <h3 className="text-ui-sm font-semibold text-text-primary">Effects and swings</h3>
         {/* The strips are part of the desktop layout. */}
-        {!isMobile && !isTablet && <Button pressed={comparing} onClick={toggleComparison}>Side by side</Button>}
+        {!isMobile && !isTablet && <Button help="effects-compare" pressed={comparing} onClick={toggleComparison}>Side by side</Button>}
       </div>
 
       {/* Scrollable list body. */}
@@ -110,10 +108,10 @@ export function CombatEffectsColumnA({
               }}
               className={[
                 'flex items-start gap-2.5 px-3 py-2 cursor-pointer outline-none border-l-2 transition-colors',
-                'border-b border-border-subtle/50',
+                'border-b border-border-subtle',
                 'focus-visible:bg-bg-surface/80',
                 isActive
-                  ? 'bg-accent-dim/30 border-l-accent text-accent'
+                  ? 'bg-accent-dim border-l-accent text-accent'
                   : 'border-l-transparent text-text-secondary hover:bg-bg-surface/50 hover:text-text-primary',
               ].join(' ')}
             >
@@ -163,7 +161,7 @@ export function CombatEffectsColumnA({
                 'flex items-start gap-2.5 px-3 py-2 cursor-pointer outline-none border-l-2 transition-colors',
                 'focus-visible:bg-bg-surface/80',
                 isActive
-                  ? 'bg-accent-dim/30 border-l-accent text-accent'
+                  ? 'bg-accent-dim border-l-accent text-accent'
                   : 'border-l-transparent text-text-secondary hover:bg-bg-surface/50 hover:text-text-primary',
               ].join(' ')}
               data-active-held={isHeld ? 'true' : undefined}
@@ -197,7 +195,7 @@ export function CombatEffectsColumnA({
                   </span>
                   {effect.sustained && (
                     <span
-                      className="shrink-0 text-ui-xs uppercase tracking-wider px-1 rounded text-text-muted border border-border-subtle"
+                      className="shrink-0 text-ui-xs px-1 rounded text-text-muted border border-border-subtle"
                       title="Stays on until you press it again"
                     >
                       hold

@@ -13,15 +13,18 @@ const CONTENTS = [
   { id: 'phases', title: 'Make the blade change after five hits' },
   { id: 'reactions', title: 'Make the blade answer to something else' },
   { id: 'layers', title: 'Put a second style on the blade' },
+  { id: 'blades', title: 'Give each blade of my saber its own look' },
   { id: 'colors', title: 'Use two colors on one blade' },
   { id: 'clash', title: 'Change how a clash looks' },
   { id: 'ignition', title: 'Build my own ignition' },
   { id: 'match-sound', title: 'Make the ignition as long as its sound' },
   { id: 'routing', title: 'Let tilt or sound move a slider' },
   { id: 'swings', title: 'Change how the swings sound' },
+  { id: 'own-sounds', title: 'Use another sound for an effect' },
   { id: 'buttons', title: 'Choose what the buttons do' },
   { id: 'phone', title: 'Swing my phone like a saber' },
   { id: 'sabers', title: 'Keep my sabers apart' },
+  { id: 'hilt', title: 'Build a hilt that looks like mine' },
   { id: 'fits', title: 'Check that it fits on my saber' },
 ];
 
@@ -46,7 +49,7 @@ export default function HowToPage() {
           <div className="mt-4">
             <GuideNote>
               <p>
-                <strong>Your saber needs new firmware for this.</strong> Only the swing sounds work without it. Presets
+                <strong>Your saber needs new firmware for this.</strong> Only the sounds work without it. Presets
                 on the SD card can’t hold the rest. Phases, reactions, layers, routes, the looks of effects and your own ignitions are
                 new: we check them against ProffieOS on a computer, but nobody has tried them on a real saber yet.
               </p>
@@ -138,8 +141,38 @@ export default function HowToPage() {
         </ol>
         <p>
           The top of the list covers what is below it. Clashes and other effects always stay on top. To mix a second
-          style through the whole blade, use <strong>Blend &amp; Layer</strong> under <strong>More sliders</strong>, in
-          Quick Controls.
+          style through the whole blade, use <strong>Blend &amp; Layer</strong> on the <strong>Fine tuning</strong> page.
+        </p>
+      </GuideSection>
+
+      <GuideSection id="blades" title="Give each blade of my saber its own look">
+        <p>
+          The second blade of a staff and the side blades of a crossguard follow the main blade until you change them.
+          Each can have its own style, colors, ignition, retraction and effects.
+        </p>
+        <ol>
+          <li>
+            Open <strong>Hardware</strong>, under Your saber, and pick <strong>Staff</strong> or <strong>Crossguard</strong>{' '}
+            as the shape.
+          </li>
+          <li>
+            Go to <strong>Blade Style</strong>. A bar at the top now shows your blades. Press the one you want to change.
+          </li>
+          <li>
+            Change what you like, on any page under Design and Reactivity. The preview shows every blade at once.
+          </li>
+          <li>
+            Press <strong>Main blade</strong> in the bar when you are done with the other one.
+          </li>
+        </ol>
+        <p>
+          <strong>Look of this blade</strong>, in the same bar, copies the main blade&apos;s look, takes one from your own
+          blades or the gallery, swaps two blades, or makes the blade follow the main one again. The Hardware page sets
+          when each blade lights up: together, a moment later, or when the main blade is out.
+        </p>
+        <p>
+          Phases belong to the main blade. A blade with a look of its own keeps it in every phase. Blades that are soldered
+          to the same data wire can only show the same, and the Hardware page tells you when that is so.
         </p>
       </GuideSection>
 
@@ -147,8 +180,8 @@ export default function HowToPage() {
         <p>There are three ways, from simple to free:</p>
         <ul>
           <li>
-            <strong>A tip in another color.</strong> In Quick Controls, next to the blade, press{' '}
-            <strong>More sliders</strong> and open <strong>Tip &amp; Emitter</strong>. Pick a <strong>Tip Color</strong>,
+            <strong>A tip in another color.</strong> Open <strong>Fine tuning</strong>, under Design, and find{' '}
+            <strong>Tip &amp; Emitter</strong>. Pick a <strong>Tip Color</strong>,
             then set how long and how soft it is.
           </li>
           <li>
@@ -279,6 +312,27 @@ export default function HowToPage() {
         </p>
       </GuideSection>
 
+      <GuideSection id="own-sounds" title="Use another sound for an effect">
+        <p>This one works with the software already on your Proffie saber too.</p>
+        <ol>
+          <li>
+            Open <strong>Audio</strong>, under Your saber. On the tab <strong>Sounds</strong>, open the folder of the sound font
+            that is on your saber.
+          </li>
+          <li>
+            Find the effect, such as <strong>Clash</strong>, and press <strong>Use another sound</strong>. Pick one of the
+            font’s other sounds, or a file on your computer.
+          </li>
+          <li>
+            Press <strong>Hear it</strong>.
+          </li>
+          <li>
+            Write it to the card: open <strong>Export</strong>, then <strong>SD card and files</strong>. The files it replaces
+            are first copied to a backup folder on the card.
+          </li>
+        </ol>
+      </GuideSection>
+
       <GuideSection id="buttons" title="Choose what the buttons do">
         <ol>
           <li>
@@ -302,8 +356,8 @@ export default function HowToPage() {
       <GuideSection id="phone" title="Swing my phone like a saber">
         <ol>
           <li>
-            Open your design on the phone. On your computer, <strong>Share</strong> copies a link you can send to it. In
-            Advanced, <strong>Export</strong>, <strong>config.h</strong> also has a <strong>QR code</strong> to scan.
+            Open your design on the phone. On your computer, press <strong>Share</strong>. It has a link you can send to
+            it, and a <strong>QR code</strong> to scan.
           </li>
           <li>
             On the phone, in <strong>Simple</strong>, press <strong>Use this phone as the hilt</strong>. In Advanced, open
@@ -337,6 +391,35 @@ export default function HowToPage() {
         </ol>
         <p>
           The button with the name of your saber, at the bottom left of the editor, switches between them.
+        </p>
+      </GuideSection>
+
+      <GuideSection id="hilt" title="Build a hilt that looks like mine">
+        <p>
+          The hilt is a picture for the preview. Your saber gets none of it, so try anything you like.
+        </p>
+        <ol>
+          <li>
+            Open <strong>Hilt</strong>, under Your saber. The buttons above the pictures show one kind of hilt, such as curved
+            ones. Pick the hilt that comes closest to yours, and press{' '}
+            <strong>Change this hilt</strong>. You get a copy to work on.
+          </li>
+          <li>
+            Open a part in the list to swap it for another one, or give it a finish of its own. The arrows move a part closer
+            to the blade or further away.
+          </li>
+          <li>
+            Choose the metal, the colors and the size on the right. <strong>Add a crystal chamber</strong> puts in a
+            window with a crystal that glows.
+          </li>
+          <li>
+            Press <strong>3D</strong> to see it from every side. Drag it to turn it, or use the arrow keys.
+          </li>
+          <li>Give it a name. It is saved as you go.</li>
+        </ol>
+        <p>
+          The hilt belongs to the saber you are working on, and each saber can have its own. When you save a saber as a file,
+          its hilt goes along.
         </p>
       </GuideSection>
 

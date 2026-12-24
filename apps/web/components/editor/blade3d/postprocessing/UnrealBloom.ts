@@ -6,17 +6,60 @@
 // polycarbonate diffusion pass — see BladePostProcessing.
 
 import { BloomEffect } from 'postprocessing';
+import { Color, HalfFloatType, WebGLRenderTarget, type Camera, type Scene, type WebGLRenderer } from 'three';
+import { GLOW_PASS } from '../BladeMaterial';
 
-/** Pixels dimmer than `luminanceThreshold` don't glow, which keeps the hilt crisp. */
-export function createBladeBloom(intensity: number): BloomEffect {
-  return new BloomEffect({
-    intensity,
-    luminanceThreshold: 0.1,
-    luminanceSmoothing: 0.4,
-    mipmapBlur: true,
-    levels: 5,
-    radius: 0.5,
-  });
+/** Things on this layer glow. Metal in bright light must not, however bright it gets. */
+export const GLOW_LAYER = 1;
+
+/** How much light leaves the blade, next to the brightest a screen shows. */
+const GLOW_LIGHT = 2.4;
+
+const NOTHING = new Color(0, 0, 0);
+
+/** Bloom fed with a picture of only the blades, instead of the whole scene. */
+class BladeBloom extends BloomEffect {
+  private readonly blades = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 });
+  private readonly usualColor = new Color();
+
+  constructor(private readonly scene: Scene, private readonly view: Camera, intensity: number) {
+    // Wide enough for the faint outer part of the glow, as in the 2D view.
+    super({ intensity, mipmapBlur: true, levels: 7, radius: 0.56 });
+    this.luminancePass.enabled = false;
+  }
+
+  override update(renderer: WebGLRenderer, _input: WebGLRenderTarget, delta?: number): void {
+    const { mask } = this.view.layers;
+    const alpha = renderer.getClearAlpha();
+    renderer.getClearColor(this.usualColor);
+
+    this.view.layers.set(GLOW_LAYER);
+    renderer.setRenderTarget(this.blades);
+    renderer.setClearColor(NOTHING, 0);
+    renderer.clear();
+    GLOW_PASS.value = GLOW_LIGHT;
+    renderer.render(this.scene, this.view);
+    GLOW_PASS.value = 0;
+
+    this.view.layers.mask = mask;
+    renderer.setClearColor(this.usualColor, alpha);
+    super.update(renderer, this.blades, delta);
+  }
+
+  override setSize(width: number, height: number): void {
+    super.setSize(width, height);
+    // `super` calls this before our own fields are there.
+    this.blades?.setSize(width, height);
+  }
+
+  override dispose(): void {
+    this.blades.dispose();
+    super.dispose();
+  }
+}
+
+export function createBladeBloom(scene: Scene, camera: Camera, intensity: number): BloomEffect {
+  return new BladeBloom(scene, camera, intensity);
 }
 
 /**

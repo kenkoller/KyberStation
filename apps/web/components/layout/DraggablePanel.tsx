@@ -1,6 +1,5 @@
 'use client';
 import { useState, useRef, useCallback } from 'react';
-import { playUISound } from '@/lib/uiSounds';
 import { CornerBrackets } from '@/components/hud/CornerBrackets';
 
 // ─── Drop position within a panel ───
@@ -229,13 +228,13 @@ export function DraggablePanel({
         {/* Collapse toggle + label */}
         <button
           type="button"
-          onClick={() => { playUISound(isCollapsed ? 'panel-open' : 'panel-close'); onToggleCollapse(panelId); }}
+          onClick={() => onToggleCollapse(panelId)}
           aria-expanded={!isCollapsed}
           aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} ${label}`}
           className="flex items-center justify-between flex-1 min-w-0 group"
         >
           <div className="min-w-0">
-            <h3 className="text-ui-sm uppercase tracking-wider text-text-muted font-bold truncate">
+            <h3 className="text-ui-sm text-text-muted font-bold truncate">
               {label}
             </h3>
             {description && !isCollapsed && (

@@ -9,11 +9,11 @@ import type { BladeConfig } from '@kyberstation/engine';
 import { byId, type HardwareProfile } from '@kyberstation/hardware-profiles';
 import { writeStoredBoardId } from '@/hooks/useBoardProfile';
 import { activeCard } from '@/lib/activeCard';
+import { exportedBladeLeds } from '@/lib/bladeLeds';
 import { boardLabel, chassisBoard } from '@/lib/boardMatch';
 import { buildChassisConfigFile, configPreset, saberChoices } from '@/lib/chassisConfig';
 import { customizedKnobs, getDeliverability, humanizeKnob } from '@/lib/deliverability';
 import { resolveExportFont } from '@/lib/fontNames';
-import type { PresetListEntry } from '@/stores/presetListStore';
 import { useSaberProfileStore, type SaberProfile } from '@/stores/saberProfileStore';
 import type { PropChoice } from './propFiles';
 
@@ -90,6 +90,10 @@ const BOARDS: Partial<Record<SaberId, { boardType: string; boardId: string }>> =
   xenopixel: { boardType: 'Xenopixel V3', boardId: 'xenopixel' },
   'other-board': { boardType: 'CFX', boardId: 'cfx' },
 };
+
+/** LEDs that config.h gives the main blade of this saber, when its owner or its maker has said. */
+export const knownBladeLeds = (saber: SaberId | null, profile: SaberProfile | null | undefined): number | undefined =>
+  saber ? exportedBladeLeds(knownSaber(profile) === saber ? profile : { hardwareProfileId: saber }) : undefined;
 
 /** The setup wizard's answer: board, chassis and the pages' board all follow the saber. */
 export function setUpSaber(saber: SaberId): void {
@@ -278,6 +282,7 @@ export function stepsFor(way: DeliveryWay, soundFolders: readonly string[]): rea
         "Download config.h. It is the settings file your saber's software is built from: your presets, how the saber is wired and how it reacts.",
         'Back up the software that is on your saber now. The guide shows how.',
         "Build ProffieOS, the saber's software, with your config.h.",
+        'Switch the saber to update mode, also called DFU mode. Arduino does that for you. There is a guide for the other ways.',
         "Put it on the saber. Use the file that ends in .dfu. The .iap file next to it won't start the saber.",
         soundFolders.length === 1
           ? `Put your sounds on the SD card, in a folder named ${soundFolders[0]}.`
@@ -318,16 +323,9 @@ export function openDesign(config: BladeConfig): NamedDesign {
   return { presetName: config.name ?? 'My blade', fontName: fontFolder(config.name), config };
 }
 
-/**
- * The presets an export carries: the saber's own card list, else the preset
- * list. Null when both are empty and only the open design is left.
- */
-export function queuedDesigns(
-  profile: SaberProfile | null | undefined,
-  presetList: readonly PresetListEntry[],
-): Array<NamedDesign & { id: string }> | null {
-  const card = profile ? activeCard(profile) : undefined;
-  const entries = card && card.entries.length > 0 ? card.entries : presetList;
+/** The presets an export carries: the saber's list. Null when it is empty and only the open design is left. */
+export function queuedDesigns(profile: SaberProfile | null | undefined): Array<NamedDesign & { id: string }> | null {
+  const entries = (profile && activeCard(profile)?.entries) ?? [];
   if (entries.length === 0) return null;
   return entries.map(({ id, presetName, fontName, config }) => ({ id, presetName, fontName, config }));
 }

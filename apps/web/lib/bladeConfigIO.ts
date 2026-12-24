@@ -1,3 +1,4 @@
+import { designOfBlade, wholeDesign } from '@kyberstation/codegen';
 import type { BladeConfig, RGB } from '@kyberstation/engine';
 import type { UserPreset } from '@/lib/fontDB';
 import type { CardConfig } from '@/stores/saberProfileStore';
@@ -54,6 +55,17 @@ export function validateBladeConfig(obj: unknown): obj is BladeConfig {
   if (c.meltColor !== undefined && !isRGB(c.meltColor)) return false;
   if (c.lightningColor !== undefined && !isRGB(c.lightningColor)) return false;
 
+  // Optional: part of the blade, other blades, crystal
+  if (c.litPart !== undefined && (typeof c.litPart !== 'number' || !(c.litPart > 0 && c.litPart <= 1))) return false;
+  for (const part of [c.crystal, c.otherBlades]) {
+    if (part === undefined) continue;
+    if (typeof part !== 'object' || part === null) return false;
+    const { color } = part as { color?: unknown };
+    if (color !== undefined && !isRGB(color)) return false;
+  }
+
+  if (c.otherBlades !== undefined && !validOtherBlades(c as BladeConfig)) return false;
+
   // Optional name
   if (c.name !== undefined && typeof c.name !== 'string') return false;
 
@@ -70,13 +82,37 @@ export function validateBladeConfig(obj: unknown): obj is BladeConfig {
   return true;
 }
 
+const isRecord = (val: unknown): val is Record<string, unknown> => typeof val === 'object' && val !== null && !Array.isArray(val);
+const isStart = (val: unknown): boolean =>
+  isRecord(val) && (val.delayMs === undefined || typeof val.delayMs === 'number') && (val.afterMain === undefined || typeof val.afterMain === 'boolean');
+
+/** No saber has more than two blades besides its main one. */
+const MOST_OWN_LOOKS = 2;
+
+/** The looks of the other blades have to be whole designs as well. */
+function validOtherBlades(config: BladeConfig): boolean {
+  const { own, editing, main, ...start } = config.otherBlades as Record<string, unknown>;
+  if (!isStart(start)) return false;
+  // Saved while another blade was being edited: what counts is the design with the main blade on top.
+  if (editing !== undefined || main !== undefined) {
+    return typeof editing === 'number' && isRecord(main) && validateBladeConfig(wholeDesign(config));
+  }
+  if (own === undefined) return true;
+  if (!Array.isArray(own) || own.length > MOST_OWN_LOOKS) return false;
+  return own.every((entry: unknown, i) => {
+    if (entry === null) return true;
+    if (!isRecord(entry) || (entry.start !== undefined && !isStart(entry.start))) return false;
+    return entry.look === undefined || (isRecord(entry.look) && validateBladeConfig(designOfBlade(config, i + 1)));
+  });
+}
+
 // ─── Serialization ───
 
 export function serializeConfig(config: BladeConfig): string {
   const file: BladeConfigFile = {
     $schema: SCHEMA_ID,
     version: SCHEMA_VERSION,
-    config,
+    config: wholeDesign(config),
     exportedAt: new Date().toISOString(),
     exportedFrom: `KyberStation v${LATEST_VERSION}`,
   };
@@ -110,7 +146,7 @@ export function deserializeConfig(json: string): BladeConfig {
     throw new Error('Invalid blade configuration: missing or malformed fields');
   }
 
-  return config;
+  return wholeDesign(config);
 }
 
 // ─── File I/O ───

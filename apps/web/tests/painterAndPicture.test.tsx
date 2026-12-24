@@ -21,7 +21,7 @@ describe('Blade Painter', () => {
     useBladeStore.setState({ config: { ...start, style: 'painted', baseColor: { r: 10, g: 20, b: 200 } } });
     render(<BladePainter />);
     fireEvent.pointerDown(screen.getAllByRole('slider', { name: /^Color \d+: move it/ })[0]);
-    expect((screen.getByLabelText('This color') as HTMLInputElement).value).toBe('#0a14c8');
+    expect((screen.getByLabelText('This color') as HTMLInputElement).value).toBe('#384fe5');
     const before = generateStyleCode(useBladeStore.getState().config);
     fireEvent.change(screen.getByLabelText('This color'), { target: { value: '#ff0000' } });
     expect(useBladeStore.getState().config.colorPositions).toHaveLength(2);

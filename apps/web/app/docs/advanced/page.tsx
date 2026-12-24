@@ -116,9 +116,9 @@ export default function AdvancedGuidePage() {
         <p>
           Press <strong>Advanced</strong> at the top right. It is the same design as in Simple, with more controls. The
           list on the left goes from setup, to design, to how the blade reacts, to output. The blade stays at the top.
-          Keep the <strong>As on saber</strong> button above it on: the preview then runs the generated ProffieOS code, so
-          you see what you export. Only some of the older ignitions are drawn our own way. Their page says which ones look
-          simpler on the saber.
+          It runs the generated ProffieOS code, so you see what you export. Only some of the older ignitions are drawn our
+          own way. Their page says which ones look simpler on the saber. <strong>Play all</strong> shows everything the
+          design does, one after another.
         </p>
         <p>
           <strong>Guide</strong>, at the top right of each page, opens the explanation of that page. For steps instead of
@@ -126,7 +126,7 @@ export default function AdvancedGuidePage() {
         </p>
         <GuidePicture
           src="/guides/advanced/editor.webp"
-          alt="The Advanced editor with the Duality blade open: the blade and its row of LEDs at the top, the list of sections on the left, the list of styles in the middle and the style's settings on the right."
+          alt="The Advanced editor with the Duality blade open: the blade and its row of LEDs at the top, under them a row with the color, style, ignition, retraction and fine tuning, the list of sections on the left, the list of styles in the middle and the style's settings on the right."
           width={2560}
           height={2000}
         />
@@ -170,6 +170,11 @@ export default function AdvancedGuidePage() {
           <strong>Phases</strong> puts several complete looks in one preset and switches between them while the blade
           is lit: from the hilt with color change, or by itself on a hard hit, a blaster block or a new ignition. The bar
           at the top of each page shows which phase you are editing.
+        </p>
+        <p>
+          On a staff or a crossguard, a second bar shows <strong>which blade</strong> you are editing. Every blade can have
+          a look of its own. In <code>config.h</code> each gets its own style in the preset, so different looks take more
+          firmware space than blades that look the same.
         </p>
         <p>
           <strong>Routing</strong> lets the saber move a slider for you, while the blade is lit. Pick a source, such
@@ -430,7 +435,7 @@ export default function AdvancedGuidePage() {
           </li>
           <li>
             <strong>SD card presets</strong> (confirmed on the V3.9-BT): colors and a simple look carry over. Routing,
-            the interactive blades and your own code need firmware.
+            the interactive blades, your own code and looks for a second blade or side blades need firmware.
           </li>
           <li>
             <strong>Xenopixel, CFX and Golden Harvest:</strong> they don&apos;t run ProffieOS code. Xenopixel gets its
@@ -467,7 +472,7 @@ export default function AdvancedGuidePage() {
         <p>
           Two habits help. Make changes in KyberStation for as long as it can do what you want, and edit by hand last.
           And save a copy of the design before you edit, with <strong>Save</strong> above the blade, or with{' '}
-          <strong>Save as file</strong> on the <strong>config.h</strong> page.
+          <strong>Share</strong>, <strong>Save as file</strong>.
         </p>
         <p>
           If the exported code does not compile, or the saber shows something else than the preview, please{' '}

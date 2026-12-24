@@ -35,6 +35,7 @@ export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindings
         <button
           type="button"
           onClick={() => onSelect(null)}
+          data-help="route-new"
           className={[
             'w-full min-h-[28px] px-2 rounded text-ui-xs border transition-colors',
             selectedBindingId === null
@@ -52,7 +53,7 @@ export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindings
           No routes yet. Fill in the form, or add a ready-made one.
         </p>
       ) : (
-        <OptionList aria-label="Routes" className="divide-y divide-border-subtle/40 shrink-0">
+        <OptionList aria-label="Routes" data-help="route-row" className="divide-y divide-border-subtle shrink-0">
           {bindings.map((binding) => (
             <RouteRow
               key={binding.id}
@@ -74,7 +75,7 @@ export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindings
         <RecipePicker onLoaded={onSelect} />
       </div>
       <div className="px-3 py-2 border-t border-border-subtle">
-        <h4 className="text-ui-xs text-text-muted mb-1.5">Or pick one of these, then a slider</h4>
+        <h4 className="text-ui-xs text-text-muted mb-1.5">Sources to drag onto a slider</h4>
         <ModulatorPlateBar />
       </div>
     </div>
@@ -112,7 +113,7 @@ function RouteRow({ binding, report, isSelected, onSelect, onRemove, onToggle }:
       className={[
         'px-3 py-1.5 cursor-pointer outline-none border-l-2 transition-colors focus-visible:bg-bg-surface/80',
         isSelected
-          ? 'bg-accent-dim/30 border-l-accent text-accent'
+          ? 'bg-accent-dim border-l-accent text-accent'
           : 'border-l-transparent text-text-secondary hover:bg-bg-surface/50 hover:text-text-primary',
       ].join(' ')}
       style={isSelected ? undefined : { boxShadow: `inset 3px 0 0 ${color}` }}
@@ -154,6 +155,7 @@ function RouteRow({ binding, report, isSelected, onSelect, onRemove, onToggle }:
           }}
           className="shrink-0 w-6 h-6 text-text-muted hover:text-red-400 transition-colors text-ui-sm leading-none"
           title="Remove route"
+          data-help="route-remove"
           aria-label="Remove route"
         >
           ×

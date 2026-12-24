@@ -1,8 +1,7 @@
 'use client';
 
 import { BladeLookSwitch } from '@/components/shared/BladeLookSwitch';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { playUISound } from '@/lib/uiSounds';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { useAurebesh } from '@/hooks/useAurebesh';
 import { useTickerStore } from '@/stores/tickerStore';
@@ -44,8 +43,9 @@ function SectionToggle({
     <button
       type="button"
       onClick={onToggle}
-      className="w-full flex items-center justify-between px-0 py-1.5 text-ui-sm font-semibold text-text-primary uppercase tracking-wider hover:text-accent transition-colors group"
+      className="w-full flex items-center justify-between px-0 py-1.5 text-ui-sm font-semibold text-text-primary hover:text-accent transition-colors group"
       aria-expanded={open}
+      data-help="settings-fold"
     >
       <span>{label}</span>
       <span
@@ -76,7 +76,7 @@ function ToggleSwitch({
       role="switch"
       aria-checked={checked}
       aria-label={label}
-      onClick={() => { playUISound(checked ? 'toggle-off' : 'toggle-on'); onChange(!checked); }}
+      onClick={() => onChange(!checked)}
       className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${
         checked ? 'bg-accent' : 'bg-bg-deep border border-border-subtle'
       }`}
@@ -99,17 +99,10 @@ export interface SettingsModalProps {
 }
 
 export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
-  // Play the close SFX before propagating, then delegate focus restore
-  // to the shared hook.
-  const handleClose = useCallback(() => {
-    playUISound('modal-close');
-    onClose();
-  }, [onClose]);
-
   // Modal a11y: ESC-to-close, Tab focus trap, initial + restore focus.
   const { dialogRef } = useModalDialog<HTMLDivElement>({
     isOpen,
-    onClose: handleClose,
+    onClose,
   });
 
   // ── Active tab + per-tab section collapse state ──
@@ -130,7 +123,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     seeing: false,
     density: false,
     // Behavior
-    mouseSwing: false,
+    preview: false,
     playbackSpeed: false,
     effects: false,
     feedback: false,
@@ -166,7 +159,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   // affordance was deferred to a follow-up that adds a small button on
   // AppPerfStrip itself.
 
-  // ── Theme — all 30 themes; the command palette lists only the base nine. ──
+  // ── Theme — the same picker as the Theme button in the header. ──
   const canvasTheme = useUIStore((s) => s.canvasTheme);
   const setCanvasTheme = useUIStore((s) => s.setCanvasTheme);
 
@@ -182,12 +175,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const effectAutoRelease = useAccessibilityStore((s) => s.effectAutoRelease);
   const setEffectAutoRelease = useAccessibilityStore((s) => s.setEffectAutoRelease);
 
-  // ── Mouse-driven swing — when on, mouse movement over the blade
-  //    canvas drives swing speed (horizontal velocity) + blade angle
-  //    (vertical position). Default ON for desktop. ──
-  const mouseSwingEnabled = useAccessibilityStore((s) => s.mouseSwingEnabled);
-  const setMouseSwingEnabled = useAccessibilityStore((s) => s.setMouseSwingEnabled);
-
+  const hardwarePreview = useUIStore((s) => s.hardwarePreview);
+  const setHardwarePreview = useUIStore((s) => s.setHardwarePreview);
   const timeScale = useUIStore((s) => s.timeScale);
   const setTimeScale = useUIStore((s) => s.setTimeScale);
 
@@ -204,13 +193,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const { mode: aurebeshMode, setMode: setAurebeshMode, variant: aurebeshVariant, setVariant: setAurebeshVariant } = useAurebesh();
 
   const resetLayoutSizes = useUIStore((s) => s.resetLayoutSizes);
-
-  // ── Sound on open ──
-  useEffect(() => {
-    if (isOpen) {
-      playUISound('modal-open');
-    }
-  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -243,7 +225,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         onToggle={() => toggleSection('aurebesh')}
       />
       {sections.aurebesh && (
-        <div className="mt-3 space-y-3">
+        <div className="mt-3 space-y-3" data-help="aurebesh">
           <p className="text-ui-xs text-text-muted">
             Show the app’s words in Aurebesh, the alphabet of Star Wars.
           </p>
@@ -277,7 +259,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   name="aurebesh-mode"
                   value={value}
                   checked={aurebeshMode === value}
-                  onChange={() => { playUISound('toggle-on'); setAurebeshMode(value); }}
+                  onChange={() => setAurebeshMode(value)}
                   className="mt-0.5 accent-[rgb(var(--accent))]"
                 />
                 <div className="min-w-0">
@@ -301,7 +283,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           {/* Variant picker — which Aurebesh font-face to render. Always
               available (even when mode === 'off') so the user's preferred
               variant is also picked up by decorative .sw-aurebesh elements. */}
-          <div className="pt-3 border-t border-border-subtle/40">
+          <div className="pt-3 border-t border-border-subtle">
             <label
               htmlFor="aurebesh-variant"
               className="block text-ui-xs text-text-muted mb-1.5"
@@ -312,7 +294,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               id="aurebesh-variant"
               value={aurebeshVariant}
               onChange={(e) => {
-                playUISound('toggle-on');
                 setAurebeshVariant(e.target.value as AurebeshVariant);
               }}
               className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-sm text-text-primary focus:outline-none focus:border-accent/50 transition-colors"
@@ -374,7 +355,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         onToggle={() => toggleSection('density')}
       />
       {sections.density && (
-        <div className="mt-3 space-y-3">
+        <div className="mt-3 space-y-3" data-help="density">
           <p className="text-ui-xs text-text-muted">
             The height of the rows on the Layers and Reactions pages.
           </p>
@@ -412,7 +393,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   name="row-density"
                   value={value}
                   checked={density === value}
-                  onChange={() => { playUISound('toggle-on'); setDensity(value); }}
+                  onChange={() => setDensity(value)}
                   className="mt-0.5 accent-[rgb(var(--accent))]"
                 />
                 <div className="min-w-0">
@@ -427,41 +408,24 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     </section>
   );
 
-  const renderMouseSwing = (): ReactNode => (
+  const renderPreview = (): ReactNode => (
     <section className="py-4">
-      <SectionToggle
-        label="Mouse swing"
-        open={sections.mouseSwing}
-        onToggle={() => toggleSection('mouseSwing')}
-      />
-      {sections.mouseSwing && (
-        <div className="mt-3 space-y-3">
-          <p className="text-ui-xs text-text-muted">
-            Move the mouse over the blade to swing it: sideways for speed, up
-            and down for the angle. Handy for styles that react to motion.
-          </p>
-
-          <div
-            className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded border transition-colors ${
-              mouseSwingEnabled
-                ? 'border-accent/50 bg-accent/5 text-text-primary'
-                : 'border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary'
-            }`}
-          >
-            <label
-              htmlFor="setting-mouse-swing"
-              className="text-ui-sm font-medium cursor-pointer"
-            >
-              Enable mouse swing
-            </label>
-            <ToggleSwitch
-              id="setting-mouse-swing"
-              checked={mouseSwingEnabled}
-              onChange={setMouseSwingEnabled}
-              label="Enable mouse swing"
-            />
-          </div>
-        </div>
+      <SectionToggle label="Preview" open={sections.preview} onToggle={() => toggleSection('preview')} />
+      {sections.preview && (
+        <label className="mt-3 flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle cursor-pointer" data-help="exact-preview">
+          <input
+            type="checkbox"
+            checked={hardwarePreview}
+            onChange={(e) => setHardwarePreview(e.target.checked)}
+            className="mt-0.5 accent-[rgb(var(--accent))]"
+          />
+          <span className="min-w-0">
+            <span className="block text-ui-sm font-medium">Show the blade exactly as the saber will</span>
+            <span className="block text-ui-xs text-text-muted mt-0.5">
+              The preview runs the code your saber gets. Leave this on. Turned off, a simpler drawing takes its place. It leaves out some of the flicker and can differ from the saber, but it is lighter work for a slow computer.
+            </span>
+          </span>
+        </label>
       )}
     </section>
   );
@@ -487,7 +451,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 className={[
                   'flex-1 px-3 py-2 rounded border text-ui-sm font-mono font-medium transition-colors',
                   timeScale === speed
-                    ? 'border-accent/60 text-accent bg-accent-dim/30'
+                    ? 'border-accent/60 text-accent bg-accent-dim'
                     : 'border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light',
                 ].join(' ')}
               >
@@ -525,7 +489,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               type="checkbox"
               checked={effectAutoRelease.enabled}
               onChange={(e) => {
-                playUISound('toggle-on');
                 setEffectAutoRelease({ enabled: e.target.checked });
               }}
               className="mt-0.5 accent-[rgb(var(--accent))]"
@@ -544,7 +507,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             className={`px-3 py-2.5 rounded border transition-colors ${
               effectAutoRelease.enabled
                 ? 'border-border-light bg-bg-deep/50'
-                : 'border-border-subtle/50 bg-bg-deep/30 opacity-60'
+                : 'border-border-subtle bg-bg-deep/30 opacity-60'
             }`}
           >
             <div className="flex items-center justify-between gap-3">
@@ -602,7 +565,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary transition-colors"
-              onClick={() => playUISound('toggle-on')}
             >
               <span className="text-lg leading-none mt-0.5" aria-hidden="true">🐞</span>
               <div className="min-w-0">
@@ -616,7 +578,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary transition-colors"
-              onClick={() => playUISound('toggle-on')}
             >
               <span className="text-lg leading-none mt-0.5" aria-hidden="true">💡</span>
               <div className="min-w-0">
@@ -630,7 +591,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary transition-colors"
-              onClick={() => playUISound('toggle-on')}
             >
               <span className="text-lg leading-none mt-0.5" aria-hidden="true">⚔️</span>
               <div className="min-w-0">
@@ -644,7 +604,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary transition-colors"
-              onClick={() => playUISound('toggle-on')}
             >
               <span className="text-lg leading-none mt-0.5" aria-hidden="true">💬</span>
               <div className="min-w-0">
@@ -672,7 +631,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
   // 2026-04-29: Experimental section — opt-in toggles for preview-quality
   // panels we're not ready to surface for everyone yet. First entry is
-  // the Three.js Kyber Crystal / Saber Card panel.
+  // the Three.js Kyber Crystal page.
   const renderExperimental = (): ReactNode => (
     <section className="py-4">
       <SectionToggle
@@ -686,7 +645,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <div>
               <p className="text-ui-sm text-text-secondary">Show the crystal page</p>
               <p className="text-ui-xs text-text-muted">
-                Adds a page under Your saber with your design as a kyber crystal in 3D, and as a picture to share. Still rough.
+                Adds a page under Your saber with your design as a kyber crystal in 3D. Still rough.
               </p>
             </div>
             <ToggleSwitch
@@ -736,7 +695,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       ref={dialogRef}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
       onClick={(e) => {
-        if (e.target === e.currentTarget) handleClose();
+        if (e.target === e.currentTarget) onClose();
       }}
       role="dialog"
       aria-modal="true"
@@ -750,7 +709,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           </div>
           <button
             type="button"
-            onClick={handleClose}
+            onClick={onClose}
             className="w-8 h-8 flex items-center justify-center rounded text-text-muted hover:text-text-primary hover:bg-bg-surface transition-colors text-lg"
             aria-label="Close settings"
           >
@@ -768,6 +727,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           <div
             role="tablist"
             aria-label="Settings categories"
+            data-help="settings-tabs"
             data-testid="settings-tablist"
             className="flex items-center gap-1 flex-wrap"
           >
@@ -789,10 +749,10 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   onClick={() => setActiveTab(tab.id)}
                   onKeyDown={(e) => handleTabKeyDown(e, tab.id)}
                   className={[
-                    'px-4 py-2 rounded-lg font-mono uppercase text-ui-xs tracking-[0.12em] border transition-colors',
+                    'px-4 py-2 rounded-lg text-ui-xs border transition-colors',
                     active
-                      ? 'text-accent bg-accent-dim/30 border-accent-border/60'
-                      : 'text-text-muted hover:text-text-secondary border-border-subtle/60 hover:border-border-light',
+                      ? 'text-accent bg-accent-dim border-accent-border'
+                      : 'text-text-muted hover:text-text-secondary border-border-subtle hover:border-border-light',
                   ].join(' ')}
                 >
                   {tab.label}
@@ -820,7 +780,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <div>{renderDensity()}</div>
           </div>
 
-          {/* Behavior: Mouse swing → Playback speed → Effect auto-release → Feedback */}
+          {/* Behavior: Playback speed → Preview → Effect auto-release → Feedback */}
           <div
             role="tabpanel"
             id="settings-tabpanel-behavior"
@@ -829,8 +789,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             hidden={activeTab !== 'behavior'}
             className="divide-y divide-border-subtle"
           >
-            <div className="first:[&>section]:pt-0">{renderMouseSwing()}</div>
             <div>{renderPlaybackSpeed()}</div>
+            <div>{renderPreview()}</div>
             <div>{renderEffectAutoRelease()}</div>
             <div>{renderFeedback()}</div>
           </div>
@@ -856,7 +816,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           </p>
           <button
             type="button"
-            onClick={handleClose}
+            onClick={onClose}
             className="px-4 py-1.5 rounded border border-border-subtle text-ui-sm font-medium text-text-muted hover:text-text-primary hover:border-border-light transition-colors"
           >
             Done

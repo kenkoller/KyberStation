@@ -30,6 +30,7 @@ import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { ScrubField } from '@/components/shared/ScrubField';
 import { toggleOrTriggerEffect } from '@/lib/effectToggle';
 import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
+import { fromHex, toHex } from '@/lib/ledColor';
 import {
   COMBAT_EFFECTS,
   COMBAT_EFFECT_GENERAL_ID,
@@ -60,23 +61,6 @@ const isLookEffect = (id: string): id is LookEffect => id in EFFECT_LOOKS;
 const DEFAULT_DUAL_THRESHOLD = 0.3;
 
 // ─── Helpers ───────────────────────────────────────────────────────────
-
-function rgbToHex(c: { r: number; g: number; b: number }): string {
-  return (
-    '#' +
-    [c.r, c.g, c.b]
-      .map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0'))
-      .join('')
-  );
-}
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  return {
-    r: parseInt(hex.slice(1, 3), 16),
-    g: parseInt(hex.slice(3, 5), 16),
-    b: parseInt(hex.slice(5, 7), 16),
-  };
-}
 
 // ─── Public API ────────────────────────────────────────────────────────
 
@@ -137,7 +121,7 @@ function GeneralView(): JSX.Element {
     <div className="flex flex-col h-full" data-testid="combat-effects-column-b">
       <header className="px-4 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
         <div className="flex items-baseline gap-3">
-          <h3 className="font-mono uppercase text-ui-sm tracking-[0.10em] text-text-primary">
+          <h3 className="text-ui-sm text-text-primary">
             General
           </h3>
           <span className="text-ui-xs text-text-muted truncate">
@@ -183,8 +167,8 @@ function GeneralView(): JSX.Element {
                   <input
                     id="general-preon-color"
                     type="color"
-                    value={rgbToHex(preonColor)}
-                    onChange={(e) => updateConfig({ preonColor: hexToRgb(e.target.value) })}
+                    value={toHex(preonColor)}
+                    onChange={(e) => updateConfig({ preonColor: fromHex(e.target.value) })}
                     className="w-8 h-6 rounded border border-border-subtle cursor-pointer bg-transparent p-0"
                   />
                   <span className="text-ui-xs text-text-muted">
@@ -255,7 +239,7 @@ function GeneralView(): JSX.Element {
                   <div>
                     <label
                       htmlFor="general-dual-ignition-up"
-                      className="text-ui-xs text-text-muted uppercase mb-1 block"
+                      className="text-ui-xs text-text-muted mb-1 block"
                     >
                       Ignition, pointing up
                     </label>
@@ -275,7 +259,7 @@ function GeneralView(): JSX.Element {
                   <div>
                     <label
                       htmlFor="general-dual-ignition-down"
-                      className="text-ui-xs text-text-muted uppercase mb-1 block"
+                      className="text-ui-xs text-text-muted mb-1 block"
                     >
                       Ignition, pointing down
                     </label>
@@ -295,7 +279,7 @@ function GeneralView(): JSX.Element {
                   <div>
                     <label
                       htmlFor="general-dual-retraction-up"
-                      className="text-ui-xs text-text-muted uppercase mb-1 block"
+                      className="text-ui-xs text-text-muted mb-1 block"
                     >
                       Retraction, pointing up
                     </label>
@@ -315,7 +299,7 @@ function GeneralView(): JSX.Element {
                   <div>
                     <label
                       htmlFor="general-dual-retraction-down"
-                      className="text-ui-xs text-text-muted uppercase mb-1 block"
+                      className="text-ui-xs text-text-muted mb-1 block"
                     >
                       Retraction, pointing down
                     </label>
@@ -382,14 +366,14 @@ function SwingView(): JSX.Element {
     <div className="flex flex-col h-full" data-testid="combat-effects-column-b">
       <header className="px-4 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
         <div className="flex items-center gap-3 flex-wrap">
-          <h3 className="font-mono uppercase text-ui-sm tracking-[0.10em] text-text-primary">{SWING_ROW.label}</h3>
+          <h3 className="text-ui-sm text-text-primary">{SWING_ROW.label}</h3>
           <span className="text-ui-xs text-text-muted">{SWING_ROW.desc}</span>
         </div>
       </header>
       <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
         <LookPicker effect="swing" />
         <p className="rounded-panel border border-border-subtle bg-bg-surface px-3 py-2 text-ui-xs text-text-secondary">
-          Swing brightness and swing color are in Quick Controls, and work together with a look.
+          Swing brightness and swing color are under <GoTo section="fine-tuning" />, and work together with a look.
         </p>
       </div>
     </div>
@@ -462,11 +446,11 @@ function EffectView({
           >
             {effect.glyph}
           </span>
-          <h3 className="font-mono uppercase text-ui-sm tracking-[0.10em] text-text-primary">
+          <h3 className="text-ui-sm text-text-primary">
             {effect.label}
           </h3>
           <span className="text-ui-xs text-text-muted truncate">{effect.desc}</span>
-          <span className="text-ui-xs uppercase tracking-wider px-1.5 rounded text-text-muted border border-border-subtle">
+          <span className="text-ui-xs px-1.5 rounded text-text-muted border border-border-subtle">
             {effect.sustained ? 'until you let go' : 'plays once'}
           </span>
           {effect.shortcut && (
@@ -487,6 +471,7 @@ function EffectView({
           <button
             type="button"
             onClick={handleTrigger}
+            data-help="effect-play"
             disabled={!handlersConnected}
             aria-pressed={effect.sustained ? isHeld : undefined}
             className={[
@@ -495,7 +480,7 @@ function EffectView({
                 ? 'bg-bg-surface border-border-subtle text-text-muted cursor-not-allowed'
                 : isHeld && effect.sustained
                 ? 'bg-bg-surface border-border-light text-text-primary hover:bg-bg-deep'
-                : 'bg-accent-dim border-accent-border text-accent hover:bg-accent-dim',
+                : 'bg-accent-dim border-accent-border text-accent hover:border-accent',
             ].join(' ')}
           >
             {triggerLabel} {effect.label}
@@ -513,14 +498,14 @@ function EffectView({
         </div>
 
         {look && (
-          <CollapsibleSection title="Look" defaultOpen={true} persistKey={`CombatEffectsColumnB.${effectId}.look`}>
+          <CollapsibleSection title="Look" help="effect-look" defaultOpen={true} persistKey={`CombatEffectsColumnB.${effectId}.look`}>
             <LookPicker key={look} effect={look} triggerEffect={triggerEffect} releaseEffect={releaseEffect} />
           </CollapsibleSection>
         )}
 
         {/* A chosen look has its color among its settings. The plain Force effect shows nothing. */}
         {look && !chosen && look !== 'force' && (
-          <CollapsibleSection title="Color" defaultOpen={true} persistKey={`CombatEffectsColumnB.${effectId}.color`}>
+          <CollapsibleSection title="Color" help="effect-color" defaultOpen={true} persistKey={`CombatEffectsColumnB.${effectId}.color`}>
             <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
               <LookColor effect={look} />
             </div>

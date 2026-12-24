@@ -2,8 +2,7 @@
 
 // ─── StateTab — W6 (2026-04-22) ─────────────────────────────────────────────
 //
-// Moved OUT of the Inspector in W6. Now rendered inside the right-rail
-// (AnalysisRail side) as the STATE tab alongside the ANALYSIS tab.
+// The States tab beside the blade, next to the Graphs tab.
 // Each row shows a captureStateFrame snapshot for a blade state;
 // clicking auditions that state on the live engine:
 //
@@ -33,6 +32,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import type { BladeEngine, EffectType } from '@kyberstation/engine';
 import { BladeState } from '@kyberstation/engine';
 import { useBladeStore } from '@/stores/bladeStore';
+import { toCss } from '@/lib/ledColor';
 
 interface StateRowDef {
   id: string;
@@ -44,15 +44,15 @@ interface StateRowDef {
 }
 
 const STATE_ROWS: readonly StateRowDef[] = [
-  { id: 'off',        label: 'OFF',            hint: 'The blade is dark',              state: BladeState.OFF },
-  { id: 'preon',      label: 'PREON',          hint: 'The glow before the ignition, if your design has one',     state: BladeState.PREON,      progress: 0.5 },
-  { id: 'igniting',   label: 'LIGHTING UP',    hint: 'Halfway through the ignition',   state: BladeState.IGNITING,   progress: 0.5 },
-  { id: 'on',         label: 'ON',             hint: 'Nothing happens to it',     state: BladeState.ON },
-  { id: 'clash',      label: 'CLASH',          hint: 'Something hits the blade',      state: BladeState.ON,         effect: 'clash' },
-  { id: 'blast',      label: 'BLAST',          hint: 'You block a blaster shot',       state: BladeState.ON,         effect: 'blast' },
-  { id: 'lockup',     label: 'LOCKUP',         hint: 'Two blades are pressed together',     state: BladeState.ON,         effect: 'lockup' },
-  { id: 'drag',       label: 'DRAG',           hint: 'The tip drags over the ground',        state: BladeState.ON,         effect: 'drag' },
-  { id: 'retracting', label: 'GOING OUT',      hint: 'Halfway through the retraction',  state: BladeState.RETRACTING, progress: 0.5 },
+  { id: 'off',        label: 'Off',            hint: 'The blade is dark',              state: BladeState.OFF },
+  { id: 'preon',      label: 'Preon',          hint: 'The glow before the ignition, if your design has one',     state: BladeState.PREON,      progress: 0.5 },
+  { id: 'igniting',   label: 'Ignition',       hint: 'Halfway through the ignition',   state: BladeState.IGNITING,   progress: 0.5 },
+  { id: 'on',         label: 'On',             hint: 'Nothing happens to it',     state: BladeState.ON },
+  { id: 'clash',      label: 'Clash',          hint: 'Something hits the blade',      state: BladeState.ON,         effect: 'clash' },
+  { id: 'blast',      label: 'Blast',          hint: 'You block a blaster shot',       state: BladeState.ON,         effect: 'blast' },
+  { id: 'lockup',     label: 'Lockup',         hint: 'Two blades are pressed together',     state: BladeState.ON,         effect: 'lockup' },
+  { id: 'drag',       label: 'Drag',           hint: 'The tip drags over the ground',        state: BladeState.ON,         effect: 'drag' },
+  { id: 'retracting', label: 'Retraction',     hint: 'Halfway through the retraction',  state: BladeState.RETRACTING, progress: 0.5 },
 ] as const;
 
 /** Auto-cycle interval for sustained state effects. */
@@ -360,7 +360,7 @@ function StateRow({
       const r = frame[i * 3] ?? 0;
       const g = frame[i * 3 + 1] ?? 0;
       const b = frame[i * 3 + 2] ?? 0;
-      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillStyle = toCss({ r, g, b });
       ctx.fillRect(i * cellW, 0, Math.max(cellW + 0.5, 1), h);
     }
   }, [frame, ledCount]);
@@ -374,12 +374,12 @@ function StateRow({
       className={[
         'w-full flex items-center gap-1.5 px-1.5 py-0.5 rounded border transition-colors group text-left relative',
         isActive
-          ? 'border-accent text-accent bg-accent-dim/25 shadow-[0_0_8px_rgb(var(--accent)/0.35)] state-row-active'
+          ? 'border-accent text-accent bg-accent-dim shadow-[0_0_8px_rgb(var(--accent)/0.35)] state-row-active'
           : 'border-border-subtle bg-bg-deep/40 hover:border-border-light hover:bg-bg-deep',
       ].join(' ')}
     >
       <span
-        className={`font-mono uppercase shrink-0 ${
+        className={` shrink-0 ${
           isActive ? 'text-accent' : 'text-text-secondary group-hover:text-text-primary'
         }`}
         style={{ fontSize: 12, letterSpacing: '0.06em', width: 72 }}

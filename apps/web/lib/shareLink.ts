@@ -16,20 +16,33 @@ export function preloadShareLink(): void {
   loadGlyphs().catch(() => {});
 }
 
+/** The link encoder couldn't be downloaded. */
 export class ShareLinkLoadError extends Error {}
+export class ShareLinkTooLongError extends Error {}
 
-/**
- * Copies a link that opens this design, or shows it to copy by hand when the
- * browser blocks the clipboard. Rejects with a `ShareLinkLoadError` when the
- * encoder can't be downloaded.
- */
-export async function copyShareLink(config: BladeConfig): Promise<'copied' | 'shown'> {
-  const { encodeGlyphFromConfig } =
-    glyphs ??
-    (await loadGlyphs().catch((cause: unknown) => {
-      throw new ShareLinkLoadError('Could not load the link encoder', { cause });
-    }));
+/** Web servers commonly refuse addresses of 8 KB and more. Only long code of one's own gets there. */
+const MAX_LINK = 7500;
+
+function linkWith({ encodeGlyphFromConfig }: Glyphs, config: BladeConfig): string {
   const link = editorShareUrl(encodeGlyphFromConfig(config));
+  if (link.length > MAX_LINK) throw new ShareLinkTooLongError();
+  return link;
+}
+
+const encoder = () =>
+  loadGlyphs().catch((cause: unknown) => {
+    throw new ShareLinkLoadError('Could not load the link encoder', { cause });
+  });
+
+/** A link that opens this design, with the whole design in it. */
+export async function shareLink(config: BladeConfig): Promise<string> {
+  return linkWith(glyphs ?? (await encoder()), config);
+}
+
+/** Copies that link, or shows it to copy by hand when the browser blocks the clipboard. */
+export async function copyShareLink(config: BladeConfig): Promise<'copied' | 'shown'> {
+  // No `await` once the encoder is there: Safari wants the write inside the click.
+  const link = linkWith(glyphs ?? (await encoder()), config);
   try {
     await navigator.clipboard.writeText(link);
     return 'copied';

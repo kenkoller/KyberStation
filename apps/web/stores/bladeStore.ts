@@ -8,7 +8,8 @@ import type {
   ModulationPayload,
   UserAbility,
 } from '@kyberstation/engine';
-import { DEFAULT_TOPOLOGY } from '@kyberstation/engine';
+import { DEFAULT_TOPOLOGY, withMainLeds } from '@kyberstation/engine';
+import { wholeDesign } from '@kyberstation/codegen';
 
 // BladeConfig with modulation — optional field, additive per v1.1 spec.
 // Stored as the engine's `BladeConfigWithModulation` shape. Friday v1.0
@@ -34,6 +35,7 @@ export const DEFAULT_CONFIG: BladeConfigPlusModulation = {
 
 export interface BladeStore {
   // Configuration
+  /** The open design as the blade being edited has it. `theWholeDesign()` of lib/blades.ts is all of it. */
   config: BladeConfigPlusModulation;
   topology: BladeTopology;
   activeSegmentId: string;
@@ -114,23 +116,12 @@ export function getPresetLoadCount(): number {
   return presetLoadCount;
 }
 
-/** The preview's blade, with its main part at this many LEDs. */
-function withLedCount(topology: BladeTopology, ledCount: number): BladeTopology {
-  if (!ledCount || ledCount === topology.totalLEDs) return topology;
-  return {
-    ...topology,
-    totalLEDs: ledCount,
-    segments: topology.segments.map((seg, i) => (i === 0 ? { ...seg, endLED: ledCount - 1 } : seg)),
-  };
-}
-
-/** A single blade is as long as the design says. Several blades keep their own layout. */
-const followDesign = (topology: BladeTopology, config: BladeConfig) =>
-  topology.segments.length === 1 ? withLedCount(topology, config.ledCount) : topology;
+/** The main blade is as long as the design says; the saber's other blades go along. */
+const followDesign = (topology: BladeTopology, config: BladeConfig) => withMainLeds(topology, config.ledCount);
 
 export const useBladeStore = create<BladeStore>((set) => ({
   config: DEFAULT_CONFIG,
-  topology: withLedCount(DEFAULT_TOPOLOGY, DEFAULT_CONFIG.ledCount),
+  topology: withMainLeds(DEFAULT_TOPOLOGY, DEFAULT_CONFIG.ledCount),
   activeSegmentId: 'main',
   // W1 (2026-04-22): saber default-on so the analysis rail panels
   // have a lit blade to visualise on first load — empty waveforms
@@ -198,7 +189,7 @@ export const useBladeStore = create<BladeStore>((set) => ({
 
   loadPreset: (config) => {
     presetLoadCount++;
-    set((state) => ({ config, topology: withLedCount(state.topology, config.ledCount) }));
+    set((state) => ({ config: wholeDesign(config), topology: followDesign(state.topology, config) }));
   },
 
   convertImportToNative: () =>

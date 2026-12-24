@@ -14,7 +14,7 @@
 // accents read cleanly across light + dark.
 
 import { useBladeStore } from '@/stores/bladeStore';
-import { playUISound } from '@/lib/uiSounds';
+import { forLeds, onScreen, toCss } from '@/lib/ledColor';
 
 interface SwatchDef {
   id: string;
@@ -29,14 +29,14 @@ interface SwatchDef {
  * faction spectrum. Mirrors the v1-synthesis ColorRail palette.
  */
 export const COLOR_RAIL_SWATCHES: ReadonlyArray<SwatchDef> = [
-  { id: 'jedi-blue', label: 'Jedi Blue', rgb: { r: 74, g: 158, b: 255 } },
-  { id: 'sith-red', label: 'Sith Red', rgb: { r: 255, g: 91, b: 91 } },
-  { id: 'jedi-green', label: 'Jedi Green', rgb: { r: 34, g: 197, b: 94 } },
-  { id: 'mace-amethyst', label: 'Amethyst', rgb: { r: 167, g: 139, b: 250 } },
-  { id: 'amber', label: 'Sentinel Amber', rgb: { r: 251, g: 191, b: 36 } },
-  { id: 'magenta', label: 'Magenta', rgb: { r: 232, g: 121, b: 249 } },
-  { id: 'orange', label: 'Lava Orange', rgb: { r: 249, g: 115, b: 22 } },
-  { id: 'cyan', label: 'Ice Cyan', rgb: { r: 34, g: 211, b: 238 } },
+  { id: 'jedi-blue', label: 'Jedi Blue', rgb: forLeds({ r: 74, g: 158, b: 255 }) },
+  { id: 'sith-red', label: 'Sith Red', rgb: forLeds({ r: 255, g: 91, b: 91 }) },
+  { id: 'jedi-green', label: 'Jedi Green', rgb: forLeds({ r: 34, g: 197, b: 94 }) },
+  { id: 'mace-amethyst', label: 'Amethyst', rgb: forLeds({ r: 167, g: 139, b: 250 }) },
+  { id: 'amber', label: 'Sentinel Amber', rgb: forLeds({ r: 251, g: 191, b: 36 }) },
+  { id: 'magenta', label: 'Magenta', rgb: forLeds({ r: 232, g: 121, b: 249 }) },
+  { id: 'orange', label: 'Lava Orange', rgb: forLeds({ r: 249, g: 115, b: 22 }) },
+  { id: 'cyan', label: 'Ice Cyan', rgb: forLeds({ r: 34, g: 211, b: 238 }) },
 ];
 
 interface ColorRailProps {
@@ -65,7 +65,7 @@ export function ColorRail({ onOpenMore }: ColorRailProps = {}) {
   let activeIdx = -1;
   let bestDist = Infinity;
   for (let i = 0; i < COLOR_RAIL_SWATCHES.length; i++) {
-    const d = rgbDistance(baseColor, COLOR_RAIL_SWATCHES[i].rgb);
+    const d = rgbDistance(onScreen(baseColor), onScreen(COLOR_RAIL_SWATCHES[i].rgb));
     if (d < bestDist) {
       bestDist = d;
       activeIdx = i;
@@ -77,7 +77,6 @@ export function ColorRail({ onOpenMore }: ColorRailProps = {}) {
 
   function handleSwatchClick(i: number) {
     const sw = COLOR_RAIL_SWATCHES[i];
-    playUISound('button-click');
     updateConfig({ baseColor: { ...sw.rgb } });
   }
 
@@ -86,10 +85,11 @@ export function ColorRail({ onOpenMore }: ColorRailProps = {}) {
       className="color-rail w-full flex items-center gap-2 px-3 py-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-bg-primary border-b border-border-subtle"
       role="group"
       aria-label="Quick color picker"
+      data-help="blade-color"
     >
       {COLOR_RAIL_SWATCHES.map((sw, i) => {
         const active = i === activeIdx;
-        const cssRgb = `rgb(${sw.rgb.r} ${sw.rgb.g} ${sw.rgb.b})`;
+        const cssRgb = toCss(sw.rgb);
         return (
           <button
             key={sw.id}
@@ -123,11 +123,10 @@ export function ColorRail({ onOpenMore }: ColorRailProps = {}) {
       <button
         type="button"
         onClick={() => {
-          playUISound('button-click');
           onOpenMore?.();
         }}
         aria-label="Open full color picker"
-        className="shrink-0 px-3 rounded-interactive border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light text-ui-xs font-mono uppercase tracking-[0.1em] bg-bg-surface"
+        className="shrink-0 px-3 rounded-interactive border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light text-ui-xs bg-bg-surface"
         style={{ height: 32 }}
         data-color-rail-more
       >

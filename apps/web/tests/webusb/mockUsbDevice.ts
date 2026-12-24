@@ -91,6 +91,10 @@ export interface MockUsbDeviceOptions {
    * Chrome's WebUSB API does on real hardware.
    */
   resetAfterManifest?: boolean;
+  /** Stall the request to leave update mode. */
+  refuseToLeave?: boolean;
+  /** Stall every read, like a chip whose maker locked it. */
+  readLocked?: boolean;
 }
 
 export class MockUsbDevice implements USBDevice {
@@ -116,7 +120,7 @@ export class MockUsbDevice implements USBDevice {
   private addressPointer = 0;
   private busyRemaining = 0;
   private dnloadCallCount = 0;
-  private manifestRequested = false;
+  private leftFor: number | null = null;
 
   constructor(private readonly options: MockUsbDeviceOptions = {}) {
     this.configurations = [this.buildConfiguration()];
@@ -286,6 +290,11 @@ export class MockUsbDevice implements USBDevice {
     }
 
     if (setup.request === DFU_REQUEST.UPLOAD) {
+      if (this.options.readLocked) {
+        this.state = DfuState.dfuERROR;
+        this.status = DfuStatus.errVENDOR;
+        return { data: new DataView(new ArrayBuffer(0)), status: 'stall' };
+      }
       // strictState: real STM32 DfuSe bootloader STALLs UPLOAD from any
       // state other than dfuIDLE (first block) or dfuUPLOAD_IDLE (continuing).
       // Caught the 2026-04-20 verify-after-setAddressPointer bug on hardware.
@@ -371,24 +380,27 @@ export class MockUsbDevice implements USBDevice {
         return { bytesWritten: 0, status: 'ok' };
       }
 
-      if (setup.value === 0) {
-        // Command block — SET_ADDRESS / ERASE / zero-length manifest.
-        if (bytes.byteLength === 0) {
-          // Zero-length DNLOAD — manifest.
-          this.manifestRequested = true;
-          this.state = DfuState.dfuMANIFEST_SYNC;
-        } else {
-          const cmd = bytes[0];
-          const addr =
-            bytes[1] | (bytes[2] << 8) | (bytes[3] << 16) | (bytes[4] << 24);
-          if (cmd === DFUSE_COMMAND.SET_ADDRESS) {
-            this.addressPointer = addr >>> 0;
-          } else if (cmd === DFUSE_COMMAND.ERASE_PAGE) {
-            this.erasedPages.add(addr >>> 0);
-          }
-          this.state = DfuState.dfuDNLOAD_SYNC;
-          this.busyRemaining = this.options.busyPolls ?? 0;
+      if (bytes.byteLength === 0) {
+        // A DNLOAD without data asks the chip to leave update mode.
+        if (this.options.refuseToLeave) {
+          this.state = DfuState.dfuERROR;
+          this.status = DfuStatus.errSTALLEDPKT;
+          return { bytesWritten: 0, status: 'stall' };
         }
+        this.leftFor = this.addressPointer;
+        this.state = DfuState.dfuMANIFEST_SYNC;
+      } else if (setup.value === 0) {
+        // Command block: SET_ADDRESS or ERASE.
+        const cmd = bytes[0];
+        const addr =
+          bytes[1] | (bytes[2] << 8) | (bytes[3] << 16) | (bytes[4] << 24);
+        if (cmd === DFUSE_COMMAND.SET_ADDRESS) {
+          this.addressPointer = addr >>> 0;
+        } else if (cmd === DFUSE_COMMAND.ERASE_PAGE) {
+          this.erasedPages.add(addr >>> 0);
+        }
+        this.state = DfuState.dfuDNLOAD_SYNC;
+        this.busyRemaining = this.options.busyPolls ?? 0;
       } else if (setup.value >= 2) {
         // Data block — DfuSe uses a fixed wTransferSize stride, not the
         // current packet's byte length (the final packet may be shorter).
@@ -426,7 +438,12 @@ export class MockUsbDevice implements USBDevice {
   // ─── Test introspection helpers ────────────────────────────────────────────
 
   get receivedManifestRequest(): boolean {
-    return this.manifestRequested;
+    return this.leftFor !== null;
+  }
+
+  /** The address the chip was told to start from when it left update mode. */
+  get startedFrom(): number | null {
+    return this.leftFor;
   }
 
   get currentState(): DfuState {

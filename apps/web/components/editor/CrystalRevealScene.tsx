@@ -14,6 +14,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree, type RootState } from '@react-three/fiber';
 import * as THREE from 'three';
 
+import { useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { CrystalRenderer } from '@/lib/crystal/renderer';
 import {
@@ -104,7 +105,7 @@ interface ChamberCrystalProps {
 
 function ChamberCrystal({ anchorTarget, chamberScale, revealState }: ChamberCrystalProps) {
   const { scene } = useThree();
-  const config = useBladeStore((s) => s.config);
+  const config = useWholeDesign();
   const rendererRef = useRef<CrystalRenderer | null>(null);
   const groupRef = useRef<THREE.Group | null>(null);
   const lastTickRef = useRef(performance.now());

@@ -64,6 +64,7 @@ const CASES: Record<string, { value: unknown; on?: Record<string, unknown> }> = 
   forceColor: { value: GREEN, on: { effectLooks: { force: 'pull' } } },
   swingLookColor: { value: GREEN, on: { effectLooks: { swing: 'afterimage' } } },
   matchSound: { value: { ignition: true } },
+  litPart: { value: 0.5 },
   ignitionEasing: { value: { type: 'preset', name: 'bounce' } },
   retractionEasing: { value: { type: 'preset', name: 'bounce' } },
   ignitionCurve: { value: [0.1, 0.9, 0.2, 1], on: { ignition: 'custom-curve' } },
@@ -80,6 +81,8 @@ const ELSEWHERE: Record<string, string> = {
   ledCount: 'config.h through the saber (Hardware page), see below',
   stripType: 'the glow in the preview and the power estimate; the Hardware page says so',
   bladeType: 'goes with stripType',
+  otherBlades: 'the styles of the other blades, see saberSetup.test.tsx',
+  crystal: 'the style of the crystal chamber, see saberSetup.test.tsx',
 };
 
 const root = join(__dirname, '..');

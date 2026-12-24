@@ -1,6 +1,6 @@
 # Ignitions and retractions
 
-The ignition is how the blade turns on, the retraction how it goes out. Choose both in **Advanced**, under **Design → Ignition & Retraction**. In **Simple** there is a shorter list under **Ignition**.
+The ignition is how the blade turns on, the retraction how it goes out. Choose both in **Advanced**, under **Design → Ignition & Retraction**. In **Simple** there is a shorter list of each under **On and off**.
 
 The [reference](https://kenkoller.github.io/KyberStation/docs#ignition) lists all of them with a line about each.
 
@@ -10,8 +10,10 @@ The [reference](https://kenkoller.github.io/KyberStation/docs#ignition) lists al
 |---|---|
 | The blade from the films | Standard |
 | A quick, bright start | Spark, or a shorter time |
-| An unstable or damaged saber | Crackle, Stutter, Misfire |
-| Something slow and grand | Fuse, Count In, Overpressure |
+| An unstable or damaged saber | Crackle, Stutter, Misfire, Tune In |
+| Something slow and grand | Fuse, Count In, Overpressure, Thunderclap, First Beats |
+| Something playful | Ping Pong, Stack Up, Stone Drop |
+| A retraction that leaves something behind | Last Embers, Blown Out, Afterglow |
 | It to depend on how you hold the hilt | Gravity (up or down), Fulcrum (twist), Whip Crack (swing) |
 | Your own | Build Your Own: put steps on a timeline |
 

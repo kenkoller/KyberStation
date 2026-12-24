@@ -241,9 +241,15 @@ describe('duality', () => {
     expect(difference(preview, saber)).toBeLessThan(12);
   });
 
-  it('puts the seam in the same place when held level', () => {
+  it('is one even mix of both when held level, with no border and no white', () => {
     const { preview, saber } = play('duality', 2500, () => ({}));
-    expect(brightest(preview)).toBeCloseTo(brightest(saber), 1);
+    for (const blade of [preview, saber]) {
+      const [hilt, tip] = [meanOf(blade, 0.05, 0.3), meanOf(blade, 0.7, 0.95)];
+      expect(Math.abs(hilt.r - tip.r) + Math.abs(hilt.b - tip.b)).toBeLessThan(6);
+      expect(Math.min(hilt.r, hilt.b)).toBeGreaterThan(50);
+      expect(hilt.g).toBeLessThan(hilt.r / 2);
+    }
+    expect(difference(preview, saber)).toBeLessThan(12);
   });
 });
 

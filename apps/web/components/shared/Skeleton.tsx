@@ -158,7 +158,7 @@ export function PanelSkeleton({ title, className = '' }: PanelSkeletonProps) {
         />
         {/* Label or shimmer title bar */}
         {title ? (
-          <span className="text-ui-sm uppercase tracking-wider text-text-muted font-bold truncate">
+          <span className="text-ui-sm text-text-muted font-bold truncate">
             {title}
           </span>
         ) : (

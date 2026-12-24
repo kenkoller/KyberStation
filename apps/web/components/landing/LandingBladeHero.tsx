@@ -28,8 +28,7 @@ function useTurns(count: number, ms: number): number {
   return turn;
 }
 
-/* A real Graflex is about a quarter as long as its blade. */
-const SIZE = { bladeLength: 720, bladeThickness: 10, hiltLength: 180 } as const;
+const SIZE = { bladeLength: 700, bladeThickness: 18, hiltLength: 200 } as const;
 
 export function FilmSaber({ blades }: { blades: readonly LandingBlade[] }) {
   const blade = blades[useTurns(blades.length, FILM_MS)];
@@ -44,7 +43,7 @@ export function OwnSaber({ blades }: { blades: readonly LandingBlade[] }) {
   const still = useReducedMotion();
   const blade = blades[useTurns(blades.length, OWN_MS)];
   return (
-    <div className="flex flex-col items-center gap-5">
+    <div className="flex flex-col items-center gap-3">
       <div className="relative pointer-events-none" aria-hidden="true">
         {/* A new saber for each blade, so every one starts its move from rest. */}
         <div key={blade.id} className="motion-safe:animate-[kb-appear_600ms_ease-out]">
@@ -61,9 +60,10 @@ export function OwnSaber({ blades }: { blades: readonly LandingBlade[] }) {
           />
         </div>
       </div>
+      {/* Always room for two lines on a phone, or the cards below would jump. */}
       <Link
         href={`/editor?preset=${blade.id}`}
-        className="relative z-10 box-border max-w-[100vw] px-6 text-center text-[15px] text-text-secondary hover:text-text-primary transition-colors"
+        className="relative z-10 box-border min-h-12 max-w-[100vw] px-6 text-center text-[15px] sm:min-h-0 text-text-secondary hover:text-text-primary transition-colors"
       >
         <b className="font-semibold text-text-primary">{blade.name}.</b> {blade.about}.{' '}
         <span className="underline underline-offset-4" style={{ color: 'rgb(var(--accent))' }}>

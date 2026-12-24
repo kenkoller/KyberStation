@@ -11,11 +11,8 @@ import {
 import { findInternalFlash, pagesToErase } from './memoryLayout';
 
 /**
- * High-level STM32 DfuSe flasher. Orchestrates SET_ADDRESS → ERASE → DNLOAD →
- * MANIFEST for an entire firmware binary.
- *
- * The device is left in a state where the STM32 will exit DFU and begin
- * executing the new firmware after a USB reset / power cycle.
+ * Writes a whole firmware image over DfuSe: ERASE the pages, SET_ADDRESS,
+ * DNLOAD the blocks, read them back and compare, then leave update mode.
  */
 export class DfuSeFlasher {
   constructor(
@@ -23,7 +20,7 @@ export class DfuSeFlasher {
     private readonly sleep: (ms: number) => Promise<void> = defaultSleep,
   ) {}
 
-  async flash(options: FlashOptions): Promise<void> {
+  async flash(options: FlashOptions): Promise<FlashResult> {
     const {
       firmware,
       startAddress = STM32L4_FLASH_BASE,
@@ -153,10 +150,7 @@ export class DfuSeFlasher {
       });
     }
 
-    // 5) Manifest — the device commits the new firmware. A zero-length
-    //    DNLOAD at block 0 tells the device "download complete"; the
-    //    subsequent GET_STATUS transitions through dfuMANIFEST_SYNC →
-    //    dfuMANIFEST → dfuMANIFEST_WAIT_RESET.
+    // 5) Leave update mode, so the saber starts what was just written.
     this.checkAbort(signal);
 
     if (dryRun) {
@@ -168,7 +162,7 @@ export class DfuSeFlasher {
         bytesWritten: progress.bytesTotal,
         bytesTotal: progress.bytesTotal,
       });
-      return;
+      return { restarted: false };
     }
 
     emit(progress, {
@@ -177,20 +171,43 @@ export class DfuSeFlasher {
       message: 'Finishing. Keep the cable in.',
     });
 
-    // After UPLOAD verify the device is in dfuUPLOAD_IDLE. Manifest's
-    // zero-length DNLOAD at block 0 requires dfuIDLE. Abort first so
-    // the bootloader accepts the manifest command.
-    await this.dfu.abort();
-    await this.dfu.download(0, undefined);
-    await this.waitForManifestComplete();
+    const restarted = await this.leaveUpdateMode(startAddress);
 
     emit(progress, {
       phase: 'done',
       fraction: 1,
-      message: 'Flash complete. Unplug and reconnect the board to boot the new firmware.',
+      message: 'Written and checked.',
       bytesWritten: progress.bytesTotal,
       bytesTotal: progress.bytesTotal,
     });
+    return { restarted };
+  }
+
+  /**
+   * Read the whole flash, for a backup. Changes nothing on the board. Uses the
+   * same requests as the check after a write.
+   */
+  async readAll(onProgress?: (fraction: number) => void): Promise<Uint8Array> {
+    const region = findInternalFlash(this.getActiveLayout() ?? []);
+    if (!region) throw new DfuError('No internal-flash region found');
+    const length = region.sectorCount * region.sectorSize;
+    const transferSize = this.dfu.getTransferSize(DFU_DEFAULT_TRANSFER_SIZE);
+    const out = new Uint8Array(length);
+
+    await this.ensureIdle();
+    await this.setAddressPointer(region.startAddress);
+    await this.dfu.abort();
+    for (let offset = 0, block = 2; offset < length; offset += transferSize, block++) {
+      const want = Math.min(transferSize, length - offset);
+      const chunk = await this.dfu.upload(block, want);
+      if (chunk.byteLength !== want) {
+        throw new DfuError(`UPLOAD block ${block} returned ${chunk.byteLength} of ${want} bytes`);
+      }
+      out.set(chunk, offset);
+      onProgress?.((offset + want) / length);
+    }
+    await this.dfu.abort();
+    return out;
   }
 
   /**
@@ -322,23 +339,31 @@ export class DfuSeFlasher {
   }
 
   /**
-   * After the final zero-length DNLOAD, poll GET_STATUS until the device
-   * reports dfuMANIFEST_WAIT_RESET (or the USB pipe goes away — which also
-   * signals a successful manifest since the device has reset itself).
+   * Ask the bootloader to start the new software, with the same requests in
+   * the same order as dfu-util's `:leave`, which restarted both of our boards:
+   * SET_ADDRESS to the start of the image, an empty DNLOAD at block 2, then one
+   * GET_STATUS, which is what makes the chip go.
+   *
+   * The image is already written and checked by now, so nothing here is a
+   * failed install. Returns whether the chip left; if not, the person has to
+   * turn it off and on.
    */
-  private async waitForManifestComplete(): Promise<void> {
+  private async leaveUpdateMode(startAddress: number): Promise<boolean> {
     try {
-      await this.dfu.pollUntilIdle(
-        [DfuState.dfuMANIFEST_WAIT_RESET, DfuState.dfuIDLE],
-        this.sleep,
-      );
+      // After reading back, the chip is in dfuUPLOAD_IDLE and refuses writes.
+      await this.dfu.abort();
+      await this.setAddressPointer(startAddress);
     } catch {
-      // Any error here means success: the STM32 DfuSe bootloader resets
-      // the USB bus as part of manifest (bitManifestationTolerant = 0),
-      // which makes the next GET_STATUS fail with either a DfuError (our
-      // wrapped status != 'ok') or a raw WebUSB DOMException (pipe
-      // invalidated mid-transfer). Both are expected completion signals.
-      return;
+      return false;
+    }
+    try {
+      await this.dfu.download(2, undefined);
+      const { state } = await this.dfu.getStatus();
+      return LEAVING_STATES.includes(state);
+    } catch (err) {
+      // The chip restarts without waiting to answer, so a lost connection is
+      // the normal end. A refused request (stall) is not.
+      return !(err instanceof DfuError);
     }
   }
 
@@ -347,6 +372,17 @@ export class DfuSeFlasher {
       throw new DfuError('Flash operation aborted by user');
     }
   }
+}
+
+const LEAVING_STATES: readonly DfuState[] = [
+  DfuState.dfuMANIFEST_SYNC,
+  DfuState.dfuMANIFEST,
+  DfuState.dfuMANIFEST_WAIT_RESET,
+];
+
+export interface FlashResult {
+  /** The chip left update mode by itself. If not, turning it off and on starts the new software. */
+  restarted: boolean;
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────

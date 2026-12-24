@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 // Another look on the same saber: its LEDs and its buttons stay as they were.
-import { act, renderHook } from '@testing-library/react';
+import { act } from '@testing-library/react';
 import { ALL_PRESETS } from '@kyberstation/presets';
 import { beforeEach, expect, it } from 'vitest';
-import { useSurpriseMe } from '@/components/editor/Randomizer';
+import { surpriseMe } from '@/lib/surprise';
 import { WORKING_DESIGN_KEY } from '@/hooks/useDesignAutosave';
 import { onThisSaber } from '@/lib/onThisSaber';
 import { openLook } from '@/lib/simple/design';
@@ -35,7 +35,6 @@ it('coming from the home page, the saber of the last visit counts', () => {
 
 it('Surprise Me keeps them too', () => {
   useBladeStore.getState().updateConfig(MINE);
-  const { result } = renderHook(() => useSurpriseMe());
-  act(() => result.current.surprise());
-  expect(useBladeStore.getState().config).toMatchObject({ name: 'Randomized', ...MINE });
+  act(() => surpriseMe());
+  expect(useBladeStore.getState().config).toMatchObject(MINE);
 });

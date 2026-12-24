@@ -3,6 +3,8 @@
 import { useRef, useEffect, useCallback } from 'react';
 import { useVisualizationStore } from '@/stores/visualizationStore';
 import { useUIStore } from '@/stores/uiStore';
+import { useSaberPicture } from '@/hooks/useSaberPicture';
+import { liveAmps, saberLedCount } from '@/lib/livePower';
 import { liveSwing } from '@/lib/liveSwing';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
@@ -15,6 +17,7 @@ import {
 } from '@/lib/visualizationTypes';
 import { computeBladeRenderMetrics } from '@/lib/bladeRenderMetrics';
 import { useAudioAnalyser } from '@/hooks/useAudioAnalyser';
+import { onScreen, toCss } from '@/lib/ledColor';
 
 // ─── Constants ───
 
@@ -87,10 +90,10 @@ const BG_COLOR = '#030305';
 /** Subtle grid / border color */
 const GRID_COLOR = 'rgba(255,255,255,0.07)';
 
-// ─── RGB-to-HSV helper ───
-
+/** Hue and saturation of an LED as seen, like on the Color page. */
 function rgbToHsv(r: number, g: number, b: number): { h: number; s: number; v: number } {
-  const rn = r / 255, gn = g / 255, bn = b / 255;
+  const seen = onScreen({ r, g, b });
+  const rn = seen.r / 255, gn = seen.g / 255, bn = seen.b / 255;
   const max = Math.max(rn, gn, bn);
   const min = Math.min(rn, gn, bn);
   const delta = max - min;
@@ -159,16 +162,8 @@ export function computeLayerReadout(
       return parts.length > 0 ? parts.join(' · ') : null;
     }
     case 'power-draw': {
-      if (!pixels) return null;
-      const briScale = (ctx.brightness ?? 100) / 100;
-      let totalMa = 0;
-      for (let i = 0; i < leds; i++) {
-        const r = (pixels[i * 3] ?? 0) * briScale;
-        const g = (pixels[i * 3 + 1] ?? 0) * briScale;
-        const b = (pixels[i * 3 + 2] ?? 0) * briScale;
-        totalMa += ((r + g + b) / 255) * MA_PER_CHANNEL;
-      }
-      return `${(totalMa / 1000).toFixed(2)}A`;
+      const amps = liveAmps();
+      return amps === null ? null : `${amps.toFixed(2)} A`;
     }
     case 'hue': {
       if (!pixels) return null;
@@ -400,13 +395,13 @@ function renderPowerDrawLayer(
   }
   drawWaveform(ctx, values, cw, ch, 0, maxMaPerPixel, '#ffaa00', dpr, leds);
 
-  // 5A limit line
+  // Where 5 A is reached if every LED of the saber were this bright.
   const padY = 3 * dpr;
   const { gx, gw } = computeGraphBounds(cw, dpr, leds);
   const gy = padY;
   const gh = ch - padY * 2;
   if (gw > 0 && gh > 0) {
-    const safePerPixel = leds > 0 ? BOARD_MAX_MA / leds : maxMaPerPixel;
+    const safePerPixel = leds > 0 ? BOARD_MAX_MA / saberLedCount() : maxMaPerPixel;
     const limitNorm = Math.min(safePerPixel / maxMaPerPixel, 1);
     const limitY = gy + gh - limitNorm * gh;
     ctx.save();
@@ -483,7 +478,7 @@ function renderEffectOverlayLayer(
     const luma = 0.299 * r + 0.587 * g + 0.114 * b;
     if (luma > 180) {
       const alpha = Math.min(1, (luma - 180) / 75);
-      ctx.fillStyle = `rgba(${r},${g},${b},${(alpha * 0.7).toFixed(2)})`;
+      ctx.fillStyle = toCss({ r, g, b }, alpha * 0.7);
       ctx.fillRect(gx + i * cellW, padY, Math.max(cellW, 1), gh);
     }
   }
@@ -709,7 +704,7 @@ export function LayerCanvas({ layerId, pixels, pixelCount, height, isPaused, red
   const containerRef = useRef<HTMLDivElement>(null);
   const sizeRef = useRef({ w: 0, h: 0, dpr: 1 });
   const brightness = useUIStore((s) => s.brightness);
-  const bladeStartFrac = useUIStore((s) => s.bladeStartFrac);
+  const { startFrac: bladeStartFrac } = useSaberPicture();
   const bladeState = useBladeStore((s) => s.bladeState);
   const ledCount = useBladeStore((s) => s.config.ledCount);
   const rgbLumaChannels = useVisualizationStore((s) => s.rgbLumaChannels);
