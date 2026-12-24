@@ -9,6 +9,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### A clearer app, and presets that say what they do (2026-12-23)
+
+The whole app was walked through as a first-time visitor and as an experienced user, on a desktop, tablet and phone size. All 534 presets were compared with what their blade does.
+
+#### Added
+
+- The home page shows real presets that move and react, our unusual blades first.
+- A fourth guide, with short steps for one task at a time: phases, reactions, your own ignition and more.
+- Every control in Advanced has a name and a help text, and a route says what its slider does.
+- Eleven blades with a second color, such as Duality, Plasma and Vortex, let you pick it in both editors.
+- "+ New Saber" asks which saber it is and sets it up, as the wizard does.
+- Exports say so when the open design is not on your saber's list.
+
+#### Changed
+
+- The pages of Advanced are grouped into Design, Reactivity and Your saber.
+- Some names are plainer: Queue is now Add to saber, Output is Export, Gesture Controls is Buttons & Gestures, Yours is My blades, and Convert to Native is Use the controls.
+- The hilt, tube and width of the preview are on the Hardware page, on every screen size, and are remembered.
+- On tablets the blade and its light strip come first.
+- The effect buttons say that the blade has to be on.
+
+#### Fixed
+
+- **The wizard makes a new blade.** Layers, phases and code of the blade that was open used to stay in it.
+- **Names, facts and colors of presets** were corrected. Among the colors: Obi-Wan in Episode I is blue, Sabine Wren is green, Savage Opress is red. A few presets have a new name because the old one promised something else.
+- Reloading the page no longer opens the wizard again.
+- Sharing shows the link to copy when the browser does not allow copying.
+- Escape closes the saber picker, and the bottom of every page in Advanced can be reached.
+
+#### Removed
+
+- The brightness strip without a label at the bottom of Advanced, and buttons on tablets that opened empty graphs.
+
 ### 24 blades written in code (2026-12-23)
 
 - **Twenty-four new blades** written directly in ProffieOS code, among them Waterfall, Fireworks, Snake, Stacker, Bleeding Crystal and Northern Lights. They run on the 89sabers V3.9-BT. The gallery now has 534 presets.
