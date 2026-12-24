@@ -15,7 +15,6 @@ import { PlayAllButton } from '@/components/shared/PlayAllButton';
 import { StageNotice } from '@/components/shared/StageNotice';
 import { PauseButton } from '@/components/layout/PauseButton';
 import { PinnedEffectChips, EffectsPinDropdown } from '@/components/editor/EffectsPinDropdown';
-import { SavePresetButton } from '@/components/editor/SavePresetButton';
 import { toggleOrTriggerEffect } from '@/lib/effectToggle';
 import { PreviewErrorNotice } from './PreviewErrorNotice';
 import { VariantCycler } from './VariantCycler';
@@ -184,7 +183,6 @@ export function CanvasLayout({
           <EffectsPinDropdown />
           <span className="flex-1" />
           {viewControls}
-          <SavePresetButton />
         </div>
       )}
 

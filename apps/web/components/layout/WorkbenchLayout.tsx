@@ -24,6 +24,7 @@ import { usePresetListSync } from '@/hooks/usePresetListSync';
 import { useWizardLink } from '@/hooks/useWizardLink';
 import { ShareButton } from '@/components/layout/ShareButton';
 import { UndoRedoButtons } from '@/components/layout/UndoRedoButtons';
+import { SavePresetButton } from '@/components/editor/SavePresetButton';
 import { HeaderButton, headerButtonClasses } from '@/components/layout/HeaderButton';
 import { FindBox } from '@/components/shared/FindBox';
 import { HelpSwitch } from '@/components/shared/HelpSwitch';
@@ -680,6 +681,7 @@ export function WorkbenchLayout() {
               `setActiveSection`. */}
 
           <DesignTitle />
+          <SavePresetButton />
           <UndoRedoButtons />
         </div>
 
@@ -714,7 +716,7 @@ export function WorkbenchLayout() {
             Docs
           </Link>
 
-          <FindBox className="hidden desktop:inline-flex w-36 wide:w-52" />
+          <FindBox className="hidden desktop:inline-flex w-7 overflow-hidden [@media(min-width:1080px)]:w-24 [@media(min-width:1200px)]:w-36 wide:w-52" />
 
           <HeaderButton
             onClick={() => setShowWizard(true)}
@@ -739,7 +741,7 @@ export function WorkbenchLayout() {
           <HeaderButton
             onClick={openShortcutsHelp}
             iconOnly
-            className="hidden desktop:inline-flex"
+            className="hidden [@media(min-width:1200px)]:inline-flex"
             title="Keyboard shortcuts (?)"
             aria-label="Keyboard shortcuts"
             data-help="shortcuts"

@@ -134,7 +134,7 @@ function PresetListRow({
             defaultValue={entry.fontName}
             autoFocus
             aria-label="Sound font folder name"
-            className="w-full bg-bg-deep text-ui-xs text-text-muted font-mono px-1 py-0.5 rounded border border-border-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            className="w-full bg-bg-deep text-ui-xs text-text-muted px-1 py-0.5 rounded border border-border-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
             onBlur={(e) => {
               const sanitized = sanitizeFontName(e.target.value || entry.fontName);
               updateEntryFont(entry.id, sanitized);
@@ -148,7 +148,7 @@ function PresetListRow({
           />
         ) : (
           <div
-            className="text-ui-xs text-text-muted font-mono truncate cursor-text"
+            className="text-ui-xs text-text-muted truncate cursor-text"
             onDoubleClick={(e) => { e.stopPropagation(); setEditingFont(true); }}
           >
             {entry.fontName}/

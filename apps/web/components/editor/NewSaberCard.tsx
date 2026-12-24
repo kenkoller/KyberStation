@@ -105,7 +105,7 @@ export function NewSaberCard({ onClick, cardKey }: NewSaberCardProps) {
         >
           NEW SABER
         </div>
-        <div className="text-ui-xs text-text-muted font-mono mt-0.5 truncate">
+        <div className="text-ui-xs text-text-muted mt-0.5 truncate">
           Preset in four steps
         </div>
       </div>

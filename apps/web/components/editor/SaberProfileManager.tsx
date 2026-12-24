@@ -260,7 +260,7 @@ function ProfileNameHeading({ profile }: { profile: SaberProfile }) {
         }}
         aria-label="Rename saber profile"
         maxLength={100}
-        className="w-full font-mono font-bold text-text-primary leading-tight tracking-tight bg-bg-deep border border-accent-border rounded px-1 outline-none"
+        className="w-full font-bold text-text-primary leading-tight tracking-tight bg-bg-deep border border-accent-border rounded px-1 outline-none"
         style={{ fontSize: 'clamp(22px, 3vw, 36px)', letterSpacing: '-0.02em' }}
       />
     );
@@ -272,7 +272,7 @@ function ProfileNameHeading({ profile }: { profile: SaberProfile }) {
       onClick={() => setEditing(true)}
       title={`${profile.name}: click to rename`}
       aria-label={`Rename ${profile.name}`}
-      className="font-mono font-bold text-text-primary leading-tight tracking-tight break-words text-left w-full hover:text-accent transition-colors cursor-text bg-transparent border-0 p-0"
+      className="font-bold text-text-primary leading-tight tracking-tight break-words text-left w-full hover:text-accent transition-colors cursor-text bg-transparent border-0 p-0"
       style={{ fontSize: 'clamp(22px, 3vw, 36px)', letterSpacing: '-0.02em' }}
     >
       {profile.name}
@@ -297,7 +297,7 @@ function ProfileHero({
       <div className="flex-1 min-w-0 flex flex-col justify-center">
         <ProfileNameHeading profile={profile} />
         {profile.chassisType && (
-          <div className="text-ui-sm text-text-secondary font-mono mt-1 truncate">
+          <div className="text-ui-sm text-text-secondary mt-1 truncate">
             {profile.chassisType}
           </div>
         )}
@@ -795,7 +795,7 @@ function CardEntryRow({
           <input
             autoFocus
             defaultValue={entry.fontName}
-            className="w-full bg-bg-deep text-ui-xs text-text-muted font-mono px-1 py-0.5 rounded border border-border-subtle"
+            className="w-full bg-bg-deep text-ui-xs text-text-muted px-1 py-0.5 rounded border border-border-subtle"
             onFocus={(e) => e.currentTarget.select()}
             onBlur={(e) => { updateCardEntry(profileId, configId, entry.id, { fontName: sanitizeFontName(e.target.value || entry.fontName) }); setEditingFont(false); }}
             onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setEditingFont(false); }}
@@ -804,7 +804,7 @@ function CardEntryRow({
         ) : (
           <button
             type="button"
-            className="block w-full text-left text-ui-xs text-text-muted font-mono truncate cursor-text hover:text-accent transition-colors"
+            className="block w-full text-left text-ui-xs text-text-muted truncate cursor-text hover:text-accent transition-colors"
             onClick={(e) => { e.stopPropagation(); setEditingFont(true); }}
             title="The folder on the SD card with the sounds for this preset. Click to change it."
           >

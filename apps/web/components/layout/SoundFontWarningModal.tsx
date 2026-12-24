@@ -57,11 +57,10 @@ export function SoundFontWarningModal() {
       >
         <h2
           id="sound-font-warning-title"
-          className="text-ui-lg font-mono"
+          className="text-ui-lg"
           style={{
             color: 'rgb(var(--status-warn))',
             fontWeight: 600,
-            letterSpacing: '0.06em',
             marginBottom: '6px',
           }}
         >
@@ -170,14 +169,13 @@ export function SoundFontWarningModal() {
               color: 'rgb(var(--text-muted))',
               borderRadius: '2px',
               cursor: 'pointer',
-              letterSpacing: '0.08em',
             }}
           >
             Cancel write
           </button>
           <button
             onClick={confirm}
-            className="text-ui-sm font-mono btn-hum"
+            className="text-ui-sm btn-hum"
             style={{
               padding: '8px 18px',
               background: 'rgb(var(--status-warn))',
@@ -185,7 +183,6 @@ export function SoundFontWarningModal() {
               color: 'rgb(var(--bg-deep))',
               borderRadius: '2px',
               cursor: 'pointer',
-              letterSpacing: '0.08em',
               fontWeight: 600,
             }}
           >

@@ -75,7 +75,7 @@ const CODE_TRICKS: ReadonlyArray<readonly [RegExp, Trick]> = [
 /** Presets that show best with another move than their first cause, by name. */
 const NAMED_TRICKS: Readonly<Record<string, Trick>> = {
   'Bleeding Crystal': 'combo', Snake: 'combo', Stacker: 'combo', Detonator: 'arm', Frostbite: 'still', 'Lightning Rod': 'raise',
-  'Thin Ice': 'still', Pinball: 'blast',
+  'Thin Ice': 'still', 'Candle Walk': 'still', Pinball: 'blast',
 };
 
 const codeTrick = (code: string): Trick | null => CODE_TRICKS.find(([cause]) => cause.test(code))?.[1] ?? null;

@@ -28,7 +28,7 @@ const BASE_CLASSES = [
   'inline-flex items-center justify-center gap-1',
   'h-7',                        // 28px -- consistent height
   'rounded-interactive',        // var(--r-interactive, 4px)
-  'text-ui-xs font-medium',
+  'text-ui-xs font-medium whitespace-nowrap',
   'border',
   'transition-colors',
   'select-none',

@@ -196,7 +196,6 @@ export function CommandPalette() {
           }}
         >
           <span
-            className="font-mono"
             style={{
               fontSize: 12,
               color: 'rgb(var(--accent))',
@@ -204,7 +203,6 @@ export function CommandPalette() {
               border: '1px solid rgb(var(--accent) / 0.35)',
               background: 'rgb(var(--accent) / 0.08)',
               borderRadius: 'var(--r-chrome, 2px)',
-              letterSpacing: '0.04em',
               whiteSpace: 'nowrap',
             }}
           >
@@ -238,11 +236,9 @@ export function CommandPalette() {
             }}
           />
           <span
-            className="font-mono"
             style={{
               fontSize: 12,
               color: 'rgb(var(--text-muted))',
-              letterSpacing: '0.1em',
               whiteSpace: 'nowrap',
             }}
           >
@@ -263,7 +259,6 @@ export function CommandPalette() {
         >
           {flat.length === 0 ? (
             <div
-              className="font-mono"
               style={{
                 padding: 24,
                 textAlign: 'center',
@@ -286,7 +281,6 @@ export function CommandPalette() {
 
         {/* ── Footer ── */}
         <div
-          className="font-mono"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -297,7 +291,6 @@ export function CommandPalette() {
             borderTop: '1px solid var(--border-subtle)',
             fontSize: 12,
             color: 'rgb(var(--text-muted))',
-            letterSpacing: '0.02em',
             background: 'rgb(var(--bg-primary))',
           }}
         >
@@ -339,13 +332,10 @@ function CommandRows({
       {groups.map((g) => (
         <div key={g.group}>
           <div
-            className="font-mono"
             style={{
               padding: '8px 10px 4px',
               fontSize: 12.5,
               color: 'rgb(var(--text-muted))',
-              letterSpacing: '0.14em',
-              textTransform: '',
             }}
           >
             {g.group}
@@ -385,7 +375,6 @@ function CommandRows({
                 }}
               >
                 <div
-                  className="font-mono"
                   style={{
                     fontSize: 12,
                     color: active
@@ -410,11 +399,9 @@ function CommandRows({
                   </div>
                   {c.subtitle && (
                     <div
-                      className="font-mono"
                       style={{
                         fontSize: 12.5,
                         color: 'rgb(var(--text-muted))',
-                        letterSpacing: '0.02em',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap',

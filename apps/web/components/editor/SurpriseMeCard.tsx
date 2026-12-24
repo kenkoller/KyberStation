@@ -97,7 +97,7 @@ export function SurpriseMeCard({ onClick, cardKey }: SurpriseMeCardProps) {
         <div className="font-cinematic text-ui-base font-bold tracking-[0.06em] text-text-primary">
           SURPRISE ME
         </div>
-        <div className="text-ui-xs text-text-muted font-mono mt-0.5 truncate">
+        <div className="text-ui-xs text-text-muted mt-0.5 truncate">
           Random archetype + style + color
         </div>
       </div>

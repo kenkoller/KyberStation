@@ -160,7 +160,7 @@ export function AudioColumnA(): JSX.Element {
         />
         {libraryHandle && (
           <div
-            className="mt-1 text-ui-xs text-text-muted truncate font-mono"
+            className="mt-1 text-ui-xs text-text-muted truncate"
             title={libraryPath}
           >
             <span className="text-text-muted">Library:</span>{' '}
@@ -253,7 +253,7 @@ export function AudioColumnA(): JSX.Element {
                 <div className="flex items-center gap-1.5">
                   <div
                     className={[
-                      'text-ui-sm font-medium font-mono truncate',
+                      'text-ui-sm font-medium truncate',
                       isActive ? 'text-accent' : 'text-text-primary',
                     ].join(' ')}
                   >
