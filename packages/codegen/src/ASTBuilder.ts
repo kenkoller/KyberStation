@@ -3,6 +3,10 @@
 
 import * as motion from './motionStyles.js';
 import { customLayers, reactionLayers, type Reaction, type StyleLayer } from './composition.js';
+import {
+  DEFAULT_FORCE_COLOR, DEFAULT_SWING_COLOR, lookLayerRole, lookLayers,
+  type EffectLooks, type EffectLookSettings, type LookEffect,
+} from './effectLooks.js';
 import { endLayers, refineBase, shadingLayers, swingAmount } from './refinements.js';
 import { dial, isOn, live, withColorRoutes } from './routes.js';
 import type { StyleNode } from './types.js';
@@ -71,6 +75,11 @@ interface BladeConfig {
   // Your own layers and reactions; see composition.ts
   layers?: StyleLayer[];
   reactions?: Reaction[];
+  // Chosen looks for the combat effects and swings; see effectLooks.ts
+  effectLooks?: EffectLooks;
+  effectLookSettings?: EffectLookSettings;
+  forceColor?: RGB;
+  swingLookColor?: RGB;
   // ── v0.15.x effects priority 5 — Unstable Kylo clash variant ──
   // When true, codegen emits a SimpleClashL<White, 60> overlay alongside
   // the standard clash. See engine `BladeConfig.unstableKylo`.
@@ -884,6 +893,7 @@ function buildSwingLayers(config: BladeConfig): StyleNode[] {
       ),
     );
   }
+  layers.push(...(lookLayers(config, 'swing', config.swingLookColor ?? DEFAULT_SWING_COLOR) ?? []));
   return layers;
 }
 
@@ -914,12 +924,19 @@ function buildPreonLayer(config: BladeConfig): StyleNode | null {
 
 // ─── Effect Layers ───
 
-const DEFAULT_DRAG_COLOR: RGB = { r: 255, g: 150, b: 0 };
-const DEFAULT_LIGHTNING_COLOR: RGB = { r: 100, g: 100, b: 255 };
-const DEFAULT_MELT_COLOR: RGB = { r: 255, g: 200, b: 0 };
+export const DEFAULT_DRAG_COLOR: RGB = { r: 255, g: 150, b: 0 };
+export const DEFAULT_LIGHTNING_COLOR: RGB = { r: 100, g: 100, b: 255 };
+export const DEFAULT_MELT_COLOR: RGB = { r: 255, g: 200, b: 0 };
 
 function buildEffectLayers(config: BladeConfig): StyleNode[] {
   const layers: StyleNode[] = [];
+  /** Adds the look chosen for this effect; false means: build the plain one. */
+  const chosen = (effect: LookEffect, color: RGB): boolean => {
+    const look = lookLayers(config, effect, color);
+    if (look) layers.push(...look);
+    return look !== null;
+  };
+  chosen('force', config.forceColor ?? DEFAULT_FORCE_COLOR);
 
   // ── Stab layer (v0.10.0) ──
   // Stab is not emitted in the baseline preset output. When `stabPosition`
@@ -927,7 +944,9 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
   // TransitionEffectL that fires on EFFECT_STAB with a Bump-masked flash.
   // Uses clashColor as the stab flash tint (matches ProffieOS convention —
   // stab is a localised "impact" feel, visually close to clash).
-  if (typeof config.stabPosition === 'number') {
+  if (chosen('stab', config.clashColor)) {
+    // Drawn by the chosen look.
+  } else if (typeof config.stabPosition === 'number') {
     const pos = positionToProffie(clamp01(config.stabPosition));
     const size = positionToProffie(clamp01(config.stabRadius ?? 0.2));
     layers.push(
@@ -962,7 +981,9 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
   // uniformly. 16384 = half a blade — wide enough to feel punchy but still
   // localised. Without blastPosition, emit the bare BlastL (byte-identical to
   // pre-v0.3.0 output so existing presets don't see a diff).
-  if (typeof config.blastPosition === 'number') {
+  if (chosen('blast', config.blastColor)) {
+    // Drawn by the chosen look.
+  } else if (typeof config.blastPosition === 'number') {
     const pos = positionToProffie(clamp01(config.blastPosition));
     const waveSize = positionToProffie(clamp01(config.blastRadius ?? 0.5));
     layers.push(
@@ -985,9 +1006,11 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
   }
 
   // Clash layer
-  layers.push(
-    templateNode('template', 'SimpleClashL', rgbNode(config.clashColor), intNode(40)),
-  );
+  if (!chosen('clash', config.clashColor)) {
+    layers.push(
+      templateNode('template', 'SimpleClashL', rgbNode(config.clashColor), intNode(40)),
+    );
+  }
 
   // Unstable Kylo clash overlay (v0.15.x effects priority 5)
   // Adds a second SimpleClashL emitting bright white with extended duration
@@ -1017,6 +1040,8 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
   // existing presets continue to produce identical byte-for-byte output.
   if (config.style === 'meltdown') {
     // The style draws its own lockup.
+  } else if (chosen('lockup', config.lockupColor)) {
+    // Drawn by the chosen look.
   } else if (typeof config.lockupPosition === 'number') {
     const pos = positionToProffie(clamp01(config.lockupPosition));
     const size = positionToProffie(clamp01(config.lockupRadius ?? 0.12));
@@ -1065,7 +1090,9 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
     templateNode('transition', 'TrFade', intNode(400)),
     rawNode('SaberBase::LOCKUP_DRAG'),
   );
-  if (typeof config.dragPosition === 'number') {
+  if (chosen('drag', dragColor)) {
+    // Drawn by the chosen look.
+  } else if (typeof config.dragPosition === 'number') {
     const pos = positionToProffie(clamp01(config.dragPosition));
     const size = positionToProffie(clamp01(config.dragRadius ?? 0.15));
     layers.push(
@@ -1087,7 +1114,7 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
 
   // Lightning block lockup
   const lightningColor = config.lightningColor ?? DEFAULT_LIGHTNING_COLOR;
-  layers.push(
+  if (!chosen('lightning', lightningColor)) layers.push(
     templateNode(
       'template',
       'LockupTrL',
@@ -1134,7 +1161,9 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
     templateNode('transition', 'TrFade', intNode(500)),
     rawNode('SaberBase::LOCKUP_MELT'),
   );
-  if (typeof config.meltPosition === 'number') {
+  if (chosen('melt', meltColor)) {
+    // Drawn by the chosen look.
+  } else if (typeof config.meltPosition === 'number') {
     const pos = positionToProffie(clamp01(config.meltPosition));
     const size = positionToProffie(clamp01(config.meltRadius ?? 0.18));
     layers.push(
@@ -1328,6 +1357,8 @@ const LOCKUP_ROLES: Readonly<Record<string, EditColorKey>> = {
 
 /** The editable role of an effect layer, or null if it has none. */
 function editRoleOf(layer: StyleNode): EditColorKey | null {
+  const look = lookLayerRole(layer);
+  if (look) return look;
   switch (layer.name) {
     case 'BlastL':
       return 'blastColor';

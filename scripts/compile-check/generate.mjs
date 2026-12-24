@@ -6,6 +6,7 @@
 // Needs built packages (pnpm build). Imports dist/
 // by path because workspace packages aren't linked for plain Node.
 import { COMPOSITION_CASES } from '../composition-cases.mjs';
+import { effectLookCases } from '../effect-look-cases.mjs';
 import { STYLE_SLIDER_CASES } from '../style-slider-cases.mjs';
 import { routeCases } from '../route-cases.mjs';
 import { TUNING_CASES } from '../tuning-cases.mjs';
@@ -178,7 +179,13 @@ for (const shorthand of [
   );
 }
 
+// Looks too: every one at both ends of its sliders, and with colors that can be changed on the saber.
+const looks = ['min', 'max', 'default'].flatMap((at) =>
+  Object.entries(effectLookCases(at)).map(([name, extra]) =>
+    entry(`${name} ${at}`, { ...BASE, ...extra }, { editMode: at === 'default' })));
+
 const files = {
+  'effect-looks': stockConfig(looks),
   matrix: stockConfig(matrix),
   routes: stockConfig(routes),
   'edit-mode': stockConfig(live),

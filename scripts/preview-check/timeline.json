@@ -33,19 +33,27 @@
     { "at": 43000, "effect": "clash" },
     { "at": 43600, "effect": "clash" },
     { "at": 44200, "effect": "clash" },
-    { "at": 48000, "effect": "clash", "soundMs": 2000 }
+    { "at": 48000, "effect": "clash", "soundMs": 2000 },
+    { "at": 53000, "effect": "force" }
   ],
   "windows": {
     "steady": [2000, 5000],
     "clash": [5000, 5120],
+    "clash after": [5250, 5900],
     "blast": [6000, 6300],
+    "blast after": [6400, 7400],
     "stab": [7500, 7700],
+    "stab after": [7850, 8900],
     "lockup": [9300, 10500],
     "lockup end": [10500, 10900],
     "drag": [11800, 13000],
+    "drag end": [13050, 13900],
     "melt": [14300, 15500],
+    "melt end": [15550, 16400],
     "lightning": [16800, 18000],
+    "lightning end": [18050, 18900],
     "swing": [19500, 21000],
+    "swing end": [21050, 21450],
     "angle up": [22000, 23500],
     "angle down": [24000, 25500],
     "twist": [26000, 27500],
@@ -59,6 +67,8 @@
     "3 clashes": [45000, 47000],
     "3 s later": [47600, 48000],
     "2 s sound": [48300, 49900],
-    "sound over": [50300, 50800]
+    "sound over": [50300, 50800],
+    "force": [53000, 53400],
+    "force after": [53500, 55000]
   }
 }

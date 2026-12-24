@@ -25,7 +25,7 @@ export type {
   TemplateDefinition,
 } from './types.js';
 
-export { buildAST } from './ASTBuilder.js';
+export { buildAST, DEFAULT_DRAG_COLOR, DEFAULT_LIGHTNING_COLOR, DEFAULT_MELT_COLOR } from './ASTBuilder.js';
 // BladeConfig / RGB are mirrored here from @kyberstation/engine (canonical source).
 // A compile-time structural-identity test (tests/typeIdentity.test.ts) guarantees
 // they stay assignment-compatible with the engine's definitions; if you add a
@@ -34,6 +34,10 @@ export type { BladeConfig, RGB, BuildOptions } from './ASTBuilder.js';
 export { EditArgManager, STANDARD_COLOR_ARGS } from './EditArgManager.js';
 export { emitCode, EMPTY_BRACKET_TEMPLATES } from './CodeEmitter.js';
 export { hasFineTuning } from './refinements.js';
+export {
+  chosenLook, DEFAULT_FORCE_COLOR, DEFAULT_SWING_COLOR, EFFECT_LOOKS, LOOK_EFFECTS, lookSettings, PLAIN_LOOKS,
+} from './effectLooks.js';
+export type { EffectLook, EffectLooks, EffectLookSettings, LookEffect, LookSlider } from './effectLooks.js';
 export { MAX_LAYERS, MAX_REACTIONS, REACTION_ACTIONS, REACTION_TRIGGERS } from './composition.js';
 export type { LayerMovement, Reaction, ReactionAction, ReactionTrigger, StyleLayer, TriggerInfo } from './composition.js';
 export { buildConfigFile, buildPresetsArray } from './ConfigBuilder.js';

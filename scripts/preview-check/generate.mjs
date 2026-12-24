@@ -1,6 +1,7 @@
 // Writes styles.json (what to compare) and shard-*.inc (the same styles for the
 // native harness).   node generate.mjs <out-dir> <shards> [filter]
 import { COMPOSITION_CASES } from '../composition-cases.mjs';
+import { effectLookCases } from '../effect-look-cases.mjs';
 import { STYLE_SLIDER_CASES } from '../style-slider-cases.mjs';
 import { routeCases } from '../route-cases.mjs';
 import { TUNING_CASES } from '../tuning-cases.mjs';
@@ -38,6 +39,7 @@ const all = [
   ...Object.keys(ignition.IGNITION_REGISTRY).map((id) => ({ name: `ignition ${id}`, code: generate({ ...BASE, ignition: id }) })),
   ...Object.entries(TUNING_CASES).map(([name, extra]) => ({ name: `tuning ${name}`, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
   ...Object.entries(COMPOSITION_CASES).map(([name, extra]) => ({ name: `own ${name}`, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
+  ...Object.entries(effectLookCases(process.env.LOOKS_AT)).map(([name, extra]) => ({ name, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
   ...Object.entries(STYLE_SLIDER_CASES).map(([name, extra]) => ({ name: `slider ${name}`, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
   ...Object.entries(routeCases(codegen, MODULATION_RECIPES)).map(([name, extra]) => ({ name: `route ${name}`, code: generate({ ...BASE, shimmer: 0, ...extra }) })),
   ...ALL_PRESETS.map((p) => ({ name: `preset ${p.id}`, code: generate({ ...BASE, ...p.config }) })),

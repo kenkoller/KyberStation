@@ -9,6 +9,7 @@
 // shape of what it reads.
 
 import type { BladeConfig, RGB } from './ASTBuilder.js';
+import { reactionLook, REACTION_LOOKS, type ReactionLook } from './effectLooks.js';
 import { FULL, int, part, t } from './motionStyles.js';
 import type { StyleNode } from './types.js';
 
@@ -40,7 +41,7 @@ export type ReactionTrigger =
   | 'lockup' | 'drag' | 'melt' | 'lightning'
   | 'loud' | 'on' | 'battery' | 'often' | 'random';
 
-export type ReactionAction = 'color' | 'dark' | 'crackle' | 'sparks' | 'flicker' | 'wave' | 'fill' | 'style';
+export type ReactionAction = 'color' | 'dark' | 'crackle' | 'sparks' | 'flicker' | 'wave' | 'fill' | 'style' | ReactionLook;
 
 export interface Reaction {
   id: string;
@@ -99,7 +100,13 @@ export const REACTION_TRIGGERS: readonly TriggerInfo[] = [
   { id: 'random', label: 'chance decides', kind: 'event', amount: { label: 'How often', min: 1, max: 100, default: 40, unit: '%' } },
 ];
 
-export const REACTION_ACTIONS: ReadonlyArray<{ id: ReactionAction; label: string; color?: true; place?: true; strength?: true }> = [
+/**
+ * `look`: plays once from start to end, so it has a length instead of staying and fading, and always starts somewhere.
+ * `oneSize`: it runs along the whole blade, so a size would do nothing.
+ */
+export const REACTION_ACTIONS: ReadonlyArray<{
+  id: ReactionAction; label: string; color?: true; place?: true; strength?: true; look?: true; oneSize?: true;
+}> = [
   { id: 'color', label: 'turn this color', color: true, place: true, strength: true },
   { id: 'crackle', label: 'crackle', color: true, place: true, strength: true },
   { id: 'sparks', label: 'throw sparks', color: true, place: true, strength: true },
@@ -108,6 +115,14 @@ export const REACTION_ACTIONS: ReadonlyArray<{ id: ReactionAction; label: string
   { id: 'fill', label: 'fill up from the hilt', color: true, strength: true },
   { id: 'style', label: 'become another style', color: true, place: true, strength: true },
   { id: 'dark', label: 'go dark', place: true, strength: true },
+  { id: 'crack', label: 'crack and heal', color: true, place: true, look: true },
+  { id: 'rings', label: 'ripple like water', color: true, place: true, look: true },
+  { id: 'shards', label: 'throw glowing pieces', color: true, place: true, look: true },
+  { id: 'bounce', label: 'bounce a bolt between hilt and tip', color: true, place: true, look: true, oneSize: true },
+  { id: 'bell', label: 'ring like a bell', color: true, strength: true, look: true },
+  { id: 'freeze', label: 'freeze over', color: true, place: true, look: true },
+  { id: 'implode', label: 'pull the light in, then burst', color: true, place: true, look: true, oneSize: true },
+  { id: 'drops', label: 'let molten drops run down', color: true, place: true, look: true, oneSize: true },
 ];
 
 export const MAX_LAYERS = 8;
@@ -252,15 +267,18 @@ function gradualState(when: ReactionTrigger, amount: number): StyleNode {
 const amountOf = (info: TriggerInfo, value: unknown): number =>
   info.amount ? Math.round(num(value, info.amount.default, info.amount.min, info.amount.max)) : 0;
 
-function reactionLayer(config: BladeConfig, r: Partial<Reaction>, buildStyle: BuildStyle): StyleNode | null {
+const isLook = (id: ReactionAction): id is ReactionLook => id in REACTION_LOOKS;
+
+function reactionLayer(config: BladeConfig, r: Partial<Reaction>, buildStyle: BuildStyle): StyleNode[] {
   const info = infoOf(r.when);
   const action = REACTION_ACTIONS.find((a) => a.id === r.do);
-  if (!info || !action || r.off || num(r.strength, 100, 0, 100) === 0) return null;
+  const force = action?.look && !action.strength ? 100 : num(r.strength, 100, 0, 100);
+  if (!info || !action || r.off || force === 0) return [];
 
   const amount = amountOf(info, r.amount);
   const gate = infoOf(r.while);
   const only = gate && gate.kind === 'state' ? stateOf(gate.id, amountOf(gate, r.whileAmount)) : null;
-  const gradual = r.gradual === true && info.gradual === true && action.id !== 'wave';
+  const gradual = r.gradual === true && info.gradual === true && action.id !== 'wave' && !isLook(action.id);
   const trigger = info.kind === 'event' ? eventPulse(info.id, amount) : gradual ? gradualState(info.id, amount) : stateOf(info.id, amount);
   const happens = mult([trigger, only]);
 
@@ -278,14 +296,17 @@ function reactionLayer(config: BladeConfig, r: Partial<Reaction>, buildStyle: Bu
   if (action.id === 'wave') {
     // ProffieOS counts wave sizes backwards: 100 is about a fifth of the blade.
     const waveSize = Math.max(20, Math.min(400, 20 / size));
-    return t('TransitionPulseL', t('TrWaveX', color, int(fade), int(waveSize), int(Math.max(50, hold)), r.place === 'all' ? int(0) : at), pulse);
+    return [t('TransitionPulseL', t('TrWaveX', color, int(fade), int(waveSize), int(Math.max(50, hold)), r.place === 'all' ? int(0) : at), pulse)];
+  }
+  if (isLook(action.id)) {
+    return reactionLook(action.id, pulse, color, r.place === 'all' ? part(0.5) : at, part(force / 100), size * 100, hold + fade);
   }
 
   // Jumps up at once, stays, then fades: units per second, so a full fade takes `fade`.
   const level = t('HoldPeakF', happens, int(hold), int((FULL * 1000) / fade));
   const strength = strengthOf(r.strength);
   if (action.id === 'fill') {
-    return t('AlphaL', color, mult([t('SmoothStep', t('Scale', level, part(-0.08), part(1.08)), part(-0.14)), strength]));
+    return [t('AlphaL', color, mult([t('SmoothStep', t('Scale', level, part(-0.08), part(1.08)), part(-0.14)), strength]))];
   }
   const where = r.place === 'spot' || r.place === 'new' ? t('Bump', at, part(size)) : null;
   const texture =
@@ -297,11 +318,10 @@ function reactionLayer(config: BladeConfig, r: Partial<Reaction>, buildStyle: Bu
     action.id === 'dark' ? 'Black'
     : action.id === 'style' && typeof r.style === 'string' ? buildStyle({ ...config, style: r.style, baseColor: color })
     : color;
-  return t('AlphaL', what, mult([level, where, texture, strength]));
+  return [t('AlphaL', what, mult([level, where, texture, strength]))];
 }
 
 export function reactionLayers(config: BladeConfig, buildStyle: BuildStyle): StyleNode[] {
   return list<Reaction>(config.reactions, MAX_REACTIONS)
-    .map((r) => reactionLayer(config, r, buildStyle))
-    .filter((layer): layer is StyleNode => layer !== null);
+    .flatMap((r) => reactionLayer(config, r, buildStyle));
 }
