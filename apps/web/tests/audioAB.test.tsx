@@ -2,7 +2,7 @@
 //
 // Pins down the contract of the audio Column A / Column B / wrapper:
 //
-//   1. Catalog drift sentinels (SOUND_EVENTS / MIXER_CONTROLS /
+//   1. Catalog drift sentinels (MIXER_CONTROLS /
 //      EFFECT_PRESETS / AUDIO_SUBTABS counts + ids)
 //   2. Column A renders a row per library font + filter input
 //   3. Column A active-row matches `audioFontStore.fontName`
@@ -11,7 +11,7 @@
 //      summary
 //   6. Column B sub-tab nav exposes 4 buttons (events / mixer / presets
 //      / sequencer)
-//   7. Column B Events sub-tab renders all 11 SOUND_EVENTS triggers
+//   7. Column B opens on the sounds
 //   8. Column B Mixer sub-tab renders all 12 MIXER_CONTROLS sliders
 //   9. Column B Presets sub-tab renders all 6 EFFECT_PRESETS chains
 //  10. AudioAB wrapper mounts MainContentABLayout with both columns
@@ -32,7 +32,6 @@ const mockState = vi.hoisted(() => ({
     smoothSwingPairs: string[];
     categories: Record<string, number>;
   },
-  buffers: new Map<string, AudioBuffer[]>(),
   isLoading: false,
   loadProgress: 0,
   warnings: [] as string[],
@@ -85,7 +84,7 @@ vi.mock('@/stores/audioFontStore', () => {
     selector({
       fontName: mockState.fontName,
       manifest: mockState.manifest,
-      buffers: mockState.buffers,
+      sounds: [],
       isLoading: mockState.isLoading,
       loadProgress: mockState.loadProgress,
       warnings: mockState.warnings,
@@ -185,7 +184,6 @@ import { AudioAB } from '@/components/editor/audio/AudioAB';
 import { AudioColumnA } from '@/components/editor/audio/AudioColumnA';
 import { AudioColumnB } from '@/components/editor/audio/AudioColumnB';
 import {
-  SOUND_EVENTS,
   MIXER_CONTROLS,
   EFFECT_PRESETS,
   AUDIO_SUBTABS,
@@ -266,7 +264,6 @@ const SAMPLE_MANIFEST = {
 beforeEach(() => {
   mockState.fontName = null;
   mockState.manifest = null;
-  mockState.buffers = new Map();
   mockState.isLoading = false;
   mockState.loadProgress = 0;
   mockState.warnings = [];
@@ -298,32 +295,6 @@ beforeEach(() => {
 // ─── (a) Catalog drift sentinels ──────────────────────────────────────
 
 describe('audio catalog drift sentinels', () => {
-  it('SOUND_EVENTS has the canonical 11 entries with the expected ids', () => {
-    expect(SOUND_EVENTS).toHaveLength(11);
-    const ids = SOUND_EVENTS.map((e) => e.id);
-    expect(ids).toEqual([
-      'hum',
-      'swing',
-      'clash',
-      'blast',
-      'lockup',
-      'drag',
-      'melt',
-      // 'out' (Ignition) comes before 'in' (Retraction) per ProffieOS
-      // naming convention — saber turns ON via out.wav, OFF via in.wav.
-      // Pre-fix this list had 'in' first because the codebase had the
-      // labels inverted; the new order matches the corrected SOUND_EVENTS.
-      'out',
-      'in',
-      'force',
-      'stab',
-    ]);
-  });
-
-  it('only the hum event is loop=true', () => {
-    expect(SOUND_EVENTS.filter((e) => e.loop).map((e) => e.id)).toEqual(['hum']);
-  });
-
   it('MIXER_CONTROLS has 3 EQ + 8 effects + 1 master = 12', () => {
     const eq = MIXER_CONTROLS.filter((c) => c.category === 'eq');
     const fx = MIXER_CONTROLS.filter((c) => c.category === 'effects');
@@ -445,27 +416,13 @@ describe('AudioColumnB — render contract', () => {
     expect(tabMatches.length).toBe(AUDIO_SUBTABS.length);
   });
 
-  it('Events sub-tab is active by default and renders all 11 SOUND_EVENTS triggers', () => {
-    const markup = htmlB();
-    // Event labels appear inside trigger buttons.
-    for (const event of SOUND_EVENTS) {
-      expect(markup).toContain(`>${event.label}</span>`);
-    }
-    // Drag-drop dropzone is part of the events sub-tab.
-    expect(markup).toContain('Drop font folder here or click to browse');
+  it('opens on the sounds, with a way to choose a font', () => {
+    expect(htmlB()).toContain('Choose a font folder');
   });
 
-  it('shows the library folder picker when no library is configured + browser supports FSA', () => {
-    // We can't fake `window.showDirectoryPicker` in node SSR; the
-    // `hasFileSystemAccess` branch reads `'showDirectoryPicker' in window`.
-    // Under SSR `typeof window === 'undefined'` so the warn-banner branch
-    // fires. Either way one of the two informational blocks is rendered.
-    const markup = htmlB();
-    const hasPicker = markup.includes('Choose my font folder');
-    const hasWarn = markup.includes(
-      'open your whole font folder at once',
-    );
-    expect(hasPicker || hasWarn).toBe(true);
+  it('says how to keep a whole folder of fonts in the list', () => {
+    // On the server there is no `showDirectoryPicker`, as in Firefox.
+    expect(htmlB()).toContain('keep a whole folder of fonts in the list');
   });
 });
 

@@ -1,15 +1,27 @@
+/** A sound that is playing, with its own volume so it can fade out. */
+interface Voice {
+  source: AudioBufferSourceNode;
+  gain: GainNode;
+}
+
+/** ProffieOS fades the hum over the first 0.2 s of the sound for turning off. */
+const HUM_FADE = 0.2;
+/** A held sound fades out, or makes room at once when an end sound plays. */
+const HELD_FADE = 0.3;
+const HELD_CUT = 0.003;
+
 /**
- * Minimal sound font player for KyberStation.
- *
- * Manages hum loop playback and one-shot sound effects, providing an output
- * GainNode that the AudioFilterChain can connect to.
+ * Plays the sounds of a font: the hum, single sounds, and ones that last as
+ * long as an effect is held. Connect `getOutput()` to hear them.
  */
 export class FontPlayer {
-  private context: AudioContext;
-  private outputNode: GainNode;
-  private humSource: AudioBufferSourceNode | null = null;
-  private humGain: GainNode;
-  private effectGain: GainNode;
+  private readonly context: AudioContext;
+  private readonly outputNode: GainNode;
+  private readonly humGain: GainNode;
+  private readonly effectGain: GainNode;
+  private hum: Voice | null = null;
+  private held: Voice[] = [];
+  private single: Voice | null = null;
   private disposed = false;
 
   constructor(context: AudioContext) {
@@ -22,7 +34,6 @@ export class FontPlayer {
     this.effectGain.connect(this.outputNode);
   }
 
-  /** Get the output node to connect to the filter chain or destination */
   getOutput(): GainNode {
     return this.outputNode;
   }
@@ -37,68 +48,94 @@ export class FontPlayer {
     this.effectGain.gain.setTargetAtTime(volume, this.context.currentTime, 0.015);
   }
 
-  /** Load an audio file from a URL into an AudioBuffer */
-  async loadBuffer(url: string): Promise<AudioBuffer> {
-    const response = await fetch(url);
-    const arrayBuffer = await response.arrayBuffer();
-    return this.context.decodeAudioData(arrayBuffer);
-  }
-
-  /**
-   * Start playing a hum loop. Stops any existing hum first.
-   * The hum loops indefinitely until stopHum() is called.
-   */
+  /** Plays until `stopHum`, in place of the hum before. */
   playHum(buffer: AudioBuffer): void {
     if (this.disposed) return;
-
-    this.stopHum();
-
-    const source = this.context.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
-    source.connect(this.humGain);
-    source.start();
-    this.humSource = source;
+    this.stopHum(0);
+    this.hum = this.start(buffer, this.humGain, { loop: true });
   }
 
-  /** Stop the current hum loop if one is playing */
-  stopHum(): void {
-    if (this.humSource) {
-      try {
-        this.humSource.stop();
-      } catch {
-        // Already stopped
-      }
-      this.humSource.disconnect();
-      this.humSource = null;
+  stopHum(fade = HUM_FADE): void {
+    if (this.hum) this.stop(this.hum, fade);
+    this.hum = null;
+  }
+
+  /** Once each, one right after the other. */
+  play(...buffers: AudioBuffer[]): void {
+    if (this.disposed) return;
+    let delay = 0;
+    for (const buffer of buffers) {
+      this.start(buffer, this.effectGain, { delay });
+      delay += buffer.duration;
     }
   }
 
-  /**
-   * Play a one-shot sound effect (clash, blast, swing, etc.).
-   * The buffer plays once and auto-cleans up on completion.
-   */
-  playOneShot(buffer: AudioBuffer): void {
-    if (this.disposed) return;
-
-    const source = this.context.createBufferSource();
-    source.buffer = buffer;
-    source.connect(this.effectGain);
-
-    source.onended = () => {
-      source.disconnect();
-    };
-
-    source.start();
+  /** `begin` once, then `loop` until `release`. */
+  hold(begin: AudioBuffer | null, loop: AudioBuffer | null): void {
+    if (this.disposed || this.held.length > 0) return;
+    if (begin) this.held.push(this.start(begin, this.effectGain, {}));
+    if (loop) this.held.push(this.start(loop, this.effectGain, { loop: true, delay: begin?.duration ?? 0 }));
   }
 
-  /** Clean up all resources */
+  /** Ends what `hold` began. */
+  release(end: AudioBuffer | null): void {
+    if (this.held.length === 0) return;
+    for (const voice of this.held) this.stop(voice, end ? HELD_CUT : HELD_FADE);
+    this.held = [];
+    if (end) this.play(end);
+  }
+
+  /** One file for listening, in place of the one before. */
+  listen(buffer: AudioBuffer, loop: boolean, onEnd: () => void): void {
+    this.stopListening();
+    if (this.disposed) return;
+    const voice = this.start(buffer, this.effectGain, { loop });
+    this.single = voice;
+    voice.source.addEventListener('ended', () => {
+      if (this.single !== voice) return;
+      this.single = null;
+      onEnd();
+    });
+  }
+
+  stopListening(): void {
+    const voice = this.single;
+    this.single = null;
+    if (voice) this.stop(voice, 0.02);
+  }
+
   dispose(): void {
     if (this.disposed) return;
+    this.stopHum(0);
+    this.release(null);
+    this.stopListening();
     this.disposed = true;
-    this.stopHum();
     this.humGain.disconnect();
     this.effectGain.disconnect();
     this.outputNode.disconnect();
+  }
+
+  private start(buffer: AudioBuffer, to: GainNode, { loop = false, delay = 0 }: { loop?: boolean; delay?: number }): Voice {
+    const gain = this.context.createGain();
+    gain.connect(to);
+    const source = this.context.createBufferSource();
+    source.buffer = buffer;
+    source.loop = loop;
+    source.connect(gain);
+    source.onended = () => {
+      source.disconnect();
+      gain.disconnect();
+    };
+    source.start(this.context.currentTime + delay);
+    return { source, gain };
+  }
+
+  private stop({ source, gain }: Voice, fade: number): void {
+    const now = this.context.currentTime;
+    if (fade > 0) {
+      gain.gain.setValueAtTime(1, now);
+      gain.gain.linearRampToValueAtTime(0, now + fade);
+    }
+    source.stop(now + fade);
   }
 }

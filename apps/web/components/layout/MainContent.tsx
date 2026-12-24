@@ -16,7 +16,6 @@ import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { DesignSourceBar } from '@/components/editor/live-code/DesignSourceBar';
 import {
   AudioAB,
-  AudioPanel,
   BladeStyleAB,
   ColorAB,
   ColorPanel,
@@ -99,7 +98,7 @@ function renderLegacySection(
     case 'routing':             return <RoutingPanel />;
     case 'motion-simulation':   return <MotionSimPanel />;
     case 'gesture-controls':    return <GestureControlPanel />;
-    case 'audio':               return <AudioPanel />;
+    case 'audio':               return <AudioAB />;
     case 'output':              return <OutputPanel />;
     case 'my-crystal':          return <CrystalPanel />;
   }

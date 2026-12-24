@@ -6,6 +6,7 @@ import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useTimelinePlayback } from '@/hooks/useTimelinePlayback';
 import { useWizardLink } from '@/hooks/useWizardLink';
 import type { useAudioEngine } from '@/hooks/useAudioEngine';
+import { useSoundSwitch, type SoundSwitch } from '@/hooks/useSoundSwitch';
 import { whenIdle } from '@/lib/whenIdle';
 import { useUIStore } from '@/stores/uiStore';
 import type { RenderMode } from '@/stores/uiStore';
@@ -46,8 +47,7 @@ interface TabletShellProps {
   triggerEffectWithAudio: (type: string) => void;
   releaseEffect: (type: string) => void;
   renderMode: RenderMode;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  audio: any;
+  sound: SoundSwitch;
 }
 
 // Left-rail overhaul (v0.14.0 PR 5c): TabletShell migrated from the
@@ -62,7 +62,7 @@ function TabletShell({
   triggerEffectWithAudio,
   releaseEffect,
   renderMode,
-  audio,
+  sound,
 }: TabletShellProps) {
   return (
     <div className="h-[100dvh] flex flex-col bg-bg-primary text-text-primary font-sans overflow-hidden">
@@ -76,17 +76,16 @@ function TabletShell({
 
         <div className="flex items-center gap-2">
           <SaberProfileSwitcher />
-          {/* Audio mute toggle */}
           <button
-            onClick={audio.toggleMute}
+            onClick={sound.press}
             className={`touch-target px-2 py-1 rounded text-ui-sm font-medium border transition-colors ${
-              audio.muted
-                ? 'border-border-subtle text-text-muted hover:text-text-secondary'
-                : 'border-accent-border/40 text-accent bg-accent-dim/30'
+              sound.on
+                ? 'border-accent-border/40 text-accent bg-accent-dim/30'
+                : 'border-border-subtle text-text-muted hover:text-text-secondary'
             }`}
-            title={audio.muted ? 'Turn the sound on' : 'Turn the sound off'}
+            title={sound.title}
           >
-            {audio.muted ? 'Sound off' : 'Sound on'}
+            {sound.label}
           </button>
           <ThemeButton className="touch-target px-2 py-1 rounded text-ui-sm font-medium border border-border-subtle text-text-muted hover:text-text-secondary transition-colors" />
           {/* Accessibility settings */}
@@ -190,6 +189,7 @@ export function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel 
     trigger: triggerEffectWithAudio,
     release: releaseEffect,
   } = useBladeControls(audio);
+  const sound = useSoundSwitch();
   const renderMode = useUIStore((s) => s.renderMode);
   const isOn = useBladeStore((s) => s.isOn);
 
@@ -214,7 +214,8 @@ export function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel 
 
   return (
     <>
-      <HiltMode engineRef={engineRef} toggle={toggleWithAudio} trigger={triggerEffectWithAudio} release={releaseEffect} audio={audio} />
+      <HiltMode engineRef={engineRef} toggle={toggleWithAudio} trigger={triggerEffectWithAudio} release={releaseEffect} audio={{ muted: !sound.on, toggleMute: sound.press }} />
+      {sound.dialog}
       {isMobile ? (
         <MobileShell
           showA11yPanel={showA11yPanel}
@@ -224,7 +225,7 @@ export function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel 
           toggleWithAudio={toggleWithAudio}
           triggerEffectWithAudio={triggerEffectWithAudio}
           releaseEffect={releaseEffect}
-          audio={audio}
+          sound={sound}
         />
       ) : (
         // 600-1023px
@@ -237,7 +238,7 @@ export function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel 
           triggerEffectWithAudio={triggerEffectWithAudio}
           releaseEffect={releaseEffect}
           renderMode={renderMode}
-          audio={audio}
+          sound={sound}
         />
       )}
       {wizardOpened && <SaberWizard open={showWizard} onClose={() => setShowWizard(false)} />}

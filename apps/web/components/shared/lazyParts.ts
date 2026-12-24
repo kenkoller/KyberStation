@@ -33,6 +33,11 @@ export const ThemeDialog = lazyPart(
   { name: 'the themes', as: 'dialog', onClose: (p) => p.onClose() },
 );
 
+export const SoundFontDialog = lazyPart(
+  () => import('./SoundFontDialog').then((m) => m.SoundFontDialog),
+  { name: 'the sound fonts', as: 'dialog', onClose: (p) => p.onClose() },
+);
+
 export const CardWriterModal = lazyPart(
   () => import('@/components/editor/CardWriterModal').then((m) => openAfterMount(m.CardWriterModal)),
   { name: 'the export steps', as: 'dialog', onClose: (p) => p.onClose() },

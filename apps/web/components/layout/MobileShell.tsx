@@ -57,6 +57,7 @@ import { useInspectModeStore } from '@/stores/inspectModeStore';
 import { ColorRail } from '@/components/layout/mobile/ColorRail';
 import { ColorQuickControls } from '@/components/layout/mobile/QuickControls';
 import { playUISound } from '@/lib/uiSounds';
+import type { SoundSwitch } from '@/hooks/useSoundSwitch';
 
 interface MobileShellProps {
   showA11yPanel: boolean;
@@ -66,8 +67,7 @@ interface MobileShellProps {
   toggleWithAudio: () => void;
   triggerEffectWithAudio: (type: string) => void;
   releaseEffect: (type: string) => void;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  audio: any;
+  sound: SoundSwitch;
 }
 
 export function MobileShell({
@@ -78,7 +78,7 @@ export function MobileShell({
   toggleWithAudio,
   triggerEffectWithAudio,
   releaseEffect,
-  audio,
+  sound,
 }: MobileShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const activeSection = useUIStore((s) => s.activeSection);
@@ -284,20 +284,20 @@ export function MobileShell({
           {/* Sound mute */}
           <button
             type="button"
-            onClick={audio.toggleMute}
-            aria-label={audio.muted ? 'Turn the sound on' : 'Turn the sound off'}
-            title={audio.muted ? 'Turn the sound on' : 'Turn the sound off'}
+            onClick={sound.press}
+            aria-label={sound.label}
+            title={sound.title}
             className={[
               'flex items-center justify-center rounded-interactive border transition-colors text-ui-xs',
-              audio.muted
-                ? 'border-border-subtle text-text-muted'
-                : 'border-accent-border/40 text-accent bg-accent-dim/30',
+              sound.on
+                ? 'border-accent-border/40 text-accent bg-accent-dim/30'
+                : 'border-border-subtle text-text-muted',
             ].join(' ')}
             style={{ minHeight: 32, minWidth: 32 }}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
               <path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor" />
-              <path d={audio.muted ? 'M10.5 6l4 4M14.5 6l-4 4' : 'M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.5 6.5 0 0 1 0 9'} />
+              <path d={sound.on ? 'M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.5 6.5 0 0 1 0 9' : 'M10.5 6l4 4M14.5 6l-4 4'} />
             </svg>
           </button>
 

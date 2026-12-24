@@ -181,7 +181,7 @@ function renderShell() {
       toggleWithAudio: () => {},
       triggerEffectWithAudio: () => {},
       releaseEffect: () => {},
-      audio: { muted: false, toggleMute: () => {} },
+      sound: { on: true, label: 'Sound on', title: '', press: () => {}, dialog: null },
     }),
   );
 }

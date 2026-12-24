@@ -175,10 +175,7 @@ describe('Font manifest data structures', () => {
     const files = filenames.map((name) => new File([new ArrayBuffer(0)], name));
     const manifest = parseFileList(files);
 
-    // No "Unrecognized file" warning for any of the 12 — that was the live-
-    // confirmed user-facing bug.
-    const unrecognized = manifest.warnings.filter((w) => w.startsWith('Unrecognized file:'));
-    expect(unrecognized).toEqual([]);
+    expect(manifest.categories.other).toBe(0);
 
     // Each category surfaces in the manifest with count = 1.
     expect(manifest.categories.bgndrag).toBe(1);

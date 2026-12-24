@@ -48,7 +48,8 @@ export default function FirstBladePage() {
       <GuideSection id="ignite" title="2. Ignite it">
         <p>
           Press <strong>Turn off</strong>, then <strong>Ignite</strong>, and watch the blade come on. To hear it too,
-          press <strong>Sound off</strong> above the blade. It changes to <strong>Sound on</strong>.
+          press <strong>Sound off</strong> above the blade and choose the folder of a sound font from your computer.
+          KyberStation comes without sounds, and the files stay with you.
         </p>
         <GuidePicture
           src="/guides/first-blade/ignite.webp"

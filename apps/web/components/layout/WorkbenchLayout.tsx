@@ -13,7 +13,8 @@ import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { addToQueueWithToast } from '@/lib/addToQueue';
 import { useSurpriseMe } from '@/components/editor/Randomizer';
 import { whenIdle } from '@/lib/whenIdle';
-import { playUISound, getUISoundEngine } from '@/lib/uiSounds';
+import { playUISound } from '@/lib/uiSounds';
+import { useSoundSwitch } from '@/hooks/useSoundSwitch';
 import { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useThemeApplier } from '@/hooks/useThemeApplier';
 import { useAccessibilityApplier } from '@/hooks/useAccessibilityApplier';
@@ -175,6 +176,7 @@ const HUD_TICKER_MESSAGES = [
 export function WorkbenchLayout() {
   const { engineRef, toggle, triggerEffect, releaseEffect } = useBladeEngine();
   const audio = useAudioEngine();
+  const sound = useSoundSwitch();
   useThemeApplier();
   useAccessibilityApplier();
   usePerformanceTier();
@@ -389,19 +391,16 @@ export function WorkbenchLayout() {
   const triggerEffectWithAudio = useCallback(
     (type: string, params?: { strength?: number }) => {
       triggerEffect(type, params);
-      const audioMap: Record<string, () => void> = {
-        clash: audio.playClash,
-        blast: audio.playBlast,
-        stab: audio.playStab,
-        lockup: audio.playLockup,
-        lightning: audio.playClash,
-        drag: audio.playLockup,
-        melt: audio.playLockup,
-        force: audio.playSwing,
-      };
-      audioMap[type]?.();
+      audio.playEffect(type);
     },
     [triggerEffect, audio],
+  );
+  const releaseEffectWithAudio = useCallback(
+    (type: string) => {
+      releaseEffect(type);
+      audio.releaseEffect(type);
+    },
+    [releaseEffect, audio],
   );
 
   // Shared effect-command dispatcher used by every palette effect row
@@ -415,26 +414,11 @@ export function WorkbenchLayout() {
     (effectType: string) => {
       toggleOrTriggerEffect(effectType, {
         triggerEffect: triggerEffectWithAudio,
-        releaseEffect,
+        releaseEffect: releaseEffectWithAudio,
       });
     },
-    [triggerEffectWithAudio, releaseEffect],
+    [triggerEffectWithAudio, releaseEffectWithAudio],
   );
-
-  // ── Combined sound mute toggle — controls font audio + UI sounds ──
-  const toggleSoundMute = useCallback(() => {
-    audio.toggleMute();
-    // Sync UI sound engine: if we're about to unmute, set UI sounds to 'subtle';
-    // if muting, set to 'silent'.  audio.muted is the *current* value (pre-toggle).
-    const uiEngine = getUISoundEngine();
-    if (audio.muted) {
-      // Was muted, now unmuting — enable UI sounds
-      uiEngine.setPreset('subtle');
-    } else {
-      // Was unmuted, now muting — silence UI sounds
-      uiEngine.setPreset('silent');
-    }
-  }, [audio]);
 
   // ── Modal visibility state ──
   // Declared before `handlers` so that `openShortcutsHelp` is in scope
@@ -464,15 +448,15 @@ export function WorkbenchLayout() {
     () => ({
       toggle: toggleWithAudio,
       triggerEffect: triggerEffectWithAudio,
-      releaseEffect,
+      releaseEffect: releaseEffectWithAudio,
       openHelp: openShortcutsHelp,
       engineRef,
       navigate: (route: string) => router.push(route),
     }),
-    [toggleWithAudio, triggerEffectWithAudio, releaseEffect, openShortcutsHelp, engineRef, router],
+    [toggleWithAudio, triggerEffectWithAudio, releaseEffectWithAudio, openShortcutsHelp, engineRef, router],
   );
   useKeyboardShortcuts(handlers);
-  useTimelinePlayback(toggleWithAudio, triggerEffectWithAudio, releaseEffect);
+  useTimelinePlayback(toggleWithAudio, triggerEffectWithAudio, releaseEffectWithAudio);
 
   // ── ⌘K command palette ──
   // Arm the global ⌘K listener. Registration below supplies the initial
@@ -659,9 +643,9 @@ export function WorkbenchLayout() {
         id: 'view:mute-audio',
         group: 'View and help',
         title: 'Sound on or off',
-        subtitle: 'The saber and the buttons',
+        subtitle: sound.title,
         icon: '·',
-        run: toggleSoundMute,
+        run: sound.press,
       },
       {
         id: 'view:settings',
@@ -724,7 +708,7 @@ export function WorkbenchLayout() {
     toggleWithAudio,
     handleEffectCommand,
     toggleEffectComparison,
-    toggleSoundMute,
+    sound,
     openShortcutsHelp,
     setCanvasTheme,
     router,
@@ -810,15 +794,15 @@ export function WorkbenchLayout() {
               lives in the action bar alongside Ignite/Retract so the
               blade transport controls are co-located. */}
 
-          {/* Audio mute — controls both font audio engine and UI sounds */}
           <HeaderButton
-            onClick={toggleSoundMute}
-            variant={audio.muted ? 'default' : 'accent'}
-            className={audio.muted ? undefined : 'bg-accent-dim/30'}
-            title={audio.muted ? 'Turn on the sounds of the saber and the buttons' : 'Turn off all sounds'}
+            onClick={sound.press}
+            variant={sound.on ? 'accent' : 'default'}
+            className={sound.on ? 'bg-accent-dim/30' : undefined}
+            title={sound.title}
           >
-            {audio.muted ? 'Sound OFF' : 'Sound ON'}
+            {sound.label}
           </HeaderButton>
+          {sound.dialog}
 
           {/* Docs */}
           <Link
@@ -965,7 +949,7 @@ export function WorkbenchLayout() {
                 pixelCount={ledCount}
                 onToggleBlade={toggleWithAudio}
                 onTriggerEffect={triggerEffectWithAudio}
-                onReleaseEffect={releaseEffect}
+                onReleaseEffect={releaseEffectWithAudio}
                 viewControls={viewControlsNode}
                 bladeView={bladeView3D ? (
                   <BladeScene3D
@@ -977,13 +961,14 @@ export function WorkbenchLayout() {
                     // call the bare audio helper instead of triggerEffectWithAudio
                     // (which would double-trigger the engine effect).
                     onBladeClick={(_ledIndex, _position) => {
-                      audio.playClash();
+                      audio.playEffect('clash');
                       useBladeStore.getState().addEffectLog(
                         `${new Date().toLocaleTimeString()}: CLASH`,
                       );
                     }}
                     onBladeHold={(_ledIndex, _position) => {
-                      audio.playLockup();
+                      audio.playEffect('lockup');
+                      window.addEventListener('pointerup', () => audio.releaseEffect('lockup'), { once: true });
                       useBladeStore.getState().addEffectLog(
                         `${new Date().toLocaleTimeString()}: LOCKUP`,
                       );
@@ -1048,7 +1033,7 @@ export function WorkbenchLayout() {
           engineRef={engineRef}
           toggleBlade={toggleWithAudio}
           triggerEffect={triggerEffectWithAudio}
-          releaseEffect={releaseEffect}
+          releaseEffect={releaseEffectWithAudio}
           className="h-full"
           style={{ width: analysisRailWidth }}
         />
@@ -1123,7 +1108,7 @@ export function WorkbenchLayout() {
         <Sidebar style={{ width: 280 }} />
         <MainContent
           triggerEffect={triggerEffectWithAudio}
-          releaseEffect={releaseEffect}
+          releaseEffect={releaseEffectWithAudio}
         />
       </div>
 
@@ -1201,7 +1186,7 @@ export function WorkbenchLayout() {
        * FULLSCREEN PREVIEW — portal-style fixed overlay
        * ════════════════════════════════════════════════════ */}
       <FullscreenPreview engineRef={engineRef} onTriggerEffect={triggerEffectWithAudio} />
-      <HiltMode engineRef={engineRef} toggle={toggleWithAudio} trigger={triggerEffectWithAudio} release={releaseEffect} audio={audio} />
+      <HiltMode engineRef={engineRef} toggle={toggleWithAudio} trigger={triggerEffectWithAudio} release={releaseEffectWithAudio} audio={{ muted: !sound.on, toggleMute: sound.press }} />
 
       {/* ════════════════════════════════════════════════════
        * SETTINGS MODAL

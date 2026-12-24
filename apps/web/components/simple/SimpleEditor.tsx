@@ -12,6 +12,7 @@ import { SaberPanel, SaberWizard } from '@/components/shared/lazyParts';
 import { ThemeButton } from '@/components/shared/ThemeButton';
 import type { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useBladeControls } from '@/hooks/useBladeControls';
+import { useSoundSwitch } from '@/hooks/useSoundSwitch';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useNoTabBarGutter } from '@/hooks/useNoTabBarGutter';
 import { useUndoRedo } from '@/hooks/useUndoRedo';
@@ -50,6 +51,7 @@ type TabId = (typeof TABS)[number]['id'];
 export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngine> }) {
   const router = useRouter();
   const { engineRef, toggle, trigger, release } = useBladeControls(audio);
+  const sound = useSoundSwitch();
   const { canUndo, undo } = useUndoRedo();
   useNoTabBarGutter();
 
@@ -147,8 +149,8 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
           <PreviewErrorNotice />
         </div>
         <div className={styles.view}>
-          <button type="button" aria-pressed={!audio.muted} onClick={audio.toggleMute}>
-            {audio.muted ? 'Sound off' : 'Sound on'}
+          <button type="button" aria-pressed={sound.on} title={sound.title} onClick={sound.press}>
+            {sound.label}
           </button>
           <button
             type="button"
@@ -216,7 +218,8 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         {tab === 'saber' && <SaberPanel />}
       </section>
 
-      <HiltMode engineRef={engineRef} toggle={toggle} trigger={trigger} release={release} audio={audio} />
+      <HiltMode engineRef={engineRef} toggle={toggle} trigger={trigger} release={release} audio={{ muted: !sound.on, toggleMute: sound.press }} />
+      {sound.dialog}
       {saving && <SaveDialog onClose={() => setSaving(false)} />}
       {wizardOpened && <SaberWizard open={wizard} onClose={() => setWizard(false)} />}
     </div>

@@ -118,7 +118,7 @@ describe('multi-consumer mute contract (the bug fix sentinel)', () => {
     // The 6 known consumers per `grep -rln useAudioEngine apps/web/`:
     //   1. WorkbenchLayout (header Sound button)
     //   2. AppShell (tablet mobile shell duplicate)
-    //   3. SoundFontPanel (legacy preview UI)
+    //   3. FontChooser
     //   4. AudioColumnA (sidebar A/B v2 audio section)
     //   5. AudioColumnB (sidebar A/B v2 audio detail panel)
     //   6. /m mobile page

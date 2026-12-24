@@ -679,7 +679,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
     id: 'troubleshooting',
     title: 'Troubleshooting',
     parts: [
-      { title: 'I hear nothing', text: ['Turn the sound on with the button at the top or next to the blade. Browsers also wait for your first click before they play sound.'] },
+      { title: 'I hear nothing', text: ['KyberStation comes without sounds. Press Sound off at the top or next to the blade, and choose the folder of a sound font from your computer. Browsers also wait for your first click before they play sound.', 'If only one effect is silent, the font has no file for it. Audio shows every sound of the font and what plays it.'] },
       { title: 'The blade doesn’t move', text: ['Check that Pause is off and that the blade is on. If it still stands still, reload the page.'] },
       { title: 'An effect key does nothing', text: ['The blade must be on, and Pause off. Keys also do nothing while you type in a text field.'], links: [{ label: 'All keys', href: '#shortcuts' }] },
       { title: 'A slider does nothing', text: ['Look at its name. If it is gray, the slider needs something else first, and the ? next to it says what. If your own code drives the blade, press Use the controls in the bar at the top of the page.'], links: [{ label: 'What each slider does', href: '#parameters' }] },

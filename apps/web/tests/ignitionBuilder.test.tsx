@@ -16,6 +16,7 @@ import { getDeliverability, customizedKnobs } from '@/lib/deliverability';
 import { filmStrip } from '@/lib/filmStrip';
 import { backwards, moved, newStep, startsAt, stepsOf, STEP_STARTERS, stepsFrom, takes } from '@/lib/ignitionSteps';
 import { decodeGlyphToConfig, encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
+import { soundFont } from './helpers/soundFont';
 import { soundLengths } from '@/lib/soundLengths';
 import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { useAudioFontStore } from '@/stores/audioFontStore';
@@ -29,7 +30,7 @@ const bars = () => within(screen.getByRole('list', { name: 'Steps' })).getAllByR
 beforeEach(() => {
   vi.useFakeTimers();
   useBladeStore.setState({ isOn: true, replay: null, config: { ...DEFAULT_CONFIG } });
-  useAudioFontStore.setState({ fontName: null, buffers: new Map() });
+  useAudioFontStore.setState({ fontName: null, sounds: [] });
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -140,7 +141,7 @@ describe('Play', () => {
   it('tells the engine how long the sounds are', () => {
     const { result } = renderHook(() => useBladeEngine());
     expect(result.current.engineRef.current!.soundLengths).toEqual({});
-    act(() => useAudioFontStore.setState({ buffers: new Map([['out', [{ duration: 1.5 }]]]) as never }));
+    act(() => useAudioFontStore.setState({ sounds: soundFont({ 'out1.wav': 1.5 }) }));
     expect(result.current.engineRef.current!.soundLengths.ignition).toBe(1500);
   });
 });
@@ -279,7 +280,7 @@ describe('as long as the sound', () => {
     render(<MatchSound />);
     expect(screen.getByText(/No sound font is loaded, so the preview uses the times you set/)).toBeTruthy();
     act(() => useAudioFontStore.setState({
-      fontName: 'Test', buffers: new Map([['out', [{ duration: 1 }, { duration: 2 }]], ['hum', [{ duration: 9 }]]]) as never,
+      fontName: 'Test', sounds: soundFont({ 'out1.wav': 1, 'out2.wav': 2, 'hum.wav': 9, 'pstoff.wav': 4 }),
     }));
     expect(screen.getByRole('checkbox', { name: /Ignition about 1.5 s/ })).toBeTruthy();
     expect(screen.getByRole('checkbox', { name: /Retraction no sound in this font/ })).toBeTruthy();
@@ -294,9 +295,8 @@ describe('as long as the sound', () => {
   });
 
   it('uses the clash for a stab without its own sound, as ProffieOS does', () => {
-    const font = new Map([['clash', [{ duration: 0.8 }]]]);
-    expect(soundLengths(font)).toEqual({ ignition: 0, retraction: 0, blast: 0, clash: 800, stab: 800 });
-    expect(soundLengths(new Map())).toEqual({});
+    expect(soundLengths(soundFont({ 'clsh1.wav': 0.8 }))).toEqual({ ignition: 0, retraction: 0, blast: 0, clash: 800, stab: 800 });
+    expect(soundLengths([])).toEqual({});
   });
 });
 

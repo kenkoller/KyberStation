@@ -6,6 +6,7 @@
  */
 
 import type { FontConfigFile } from './fontConfig.js';
+import type { FontSound } from './soundNames.js';
 import type { SoundCategory, SoundFile, SmoothSwingPair, FontManifest, FontFormat } from './types.js';
 
 /**
@@ -20,14 +21,10 @@ import type { SoundCategory, SoundFile, SmoothSwingPair, FontManifest, FontForma
  *
  * ProffieOS naming convention (sound/hybrid_font.h):
  *   - `out.wav` / `poweron.wav` plays during IGNITION (blade goes OUT)
- *   - `in.wav`  / `poweroff.wav` / `pstoff.wav` plays during RETRACTION
- *     (blade goes IN; `pstoff` is the optional follow-up after `in`)
+ *   - `in.wav`  / `poweroff.wav` plays during RETRACTION (blade goes IN)
  *
- * Modern Proffie / Kyberphonic / BK Saber Sounds fonts ship the bgn/end
- * transitions, lightning-block, low-battery alert, and color-change
- * categories that older flat-layout fonts didn't surface. Detection here is
- * parser-only — the manifest reports the files; playback wiring into engine
- * state changes (TODO v0.16+) is a follow-on feature.
+ * The categories sort files for lists. Which file plays when is decided in
+ * soundNames.ts.
  */
 const CATEGORY_PATTERNS: Array<[RegExp, SoundCategory]> = [
   [/^hum\d*/i, 'hum'],
@@ -56,7 +53,9 @@ const CATEGORY_PATTERNS: Array<[RegExp, SoundCategory]> = [
   [/^lb\d*/i, 'lb'],
   // `in.wav` / `out.wav` without a number are the most common names; the dot
   // keeps e.g. `inert.wav` out.
-  [/^(in\d*\.|poweroff|pwroff|pstoff)/i, 'in'],
+  [/^(in\d*\.|poweroff|pwroff)/i, 'in'],
+  [/^pstoff/i, 'pstoff'],
+  [/^preon/i, 'preon'],
   [/^(out\d*\.|poweron)/i, 'out'],
   [/^force\d*/i, 'force'],
   [/^stab\d*/i, 'stab'],
@@ -106,7 +105,7 @@ function detectFormat(files: SoundFile[]): FontFormat {
 /**
  * Parse a FileList into a FontManifest.
  *
- * Only processes .wav files. Ignores non-audio files and unrecognized filenames.
+ * Only .wav files. One with a name nothing uses goes under `other`.
  */
 export function parseFileList(files: FileList | File[]): FontManifest {
   const fileArray = Array.from(files);
@@ -124,12 +123,7 @@ export function parseFileList(files: FileList | File[]): FontManifest {
     // top folder, which is the font's own name.
     const folders = path.split('/').slice(1, -1);
     const folder = folders[folders.length - 1];
-    const category = detectCategory(baseName) ?? (folder ? detectCategory(`${folder}.wav`) : null);
-
-    if (!category) {
-      warnings.push(`Unrecognized file: ${baseName}`);
-      continue;
-    }
+    const category = detectCategory(baseName) ?? (folder ? detectCategory(`${folder}.wav`) : null) ?? 'other';
 
     soundFiles.push({
       name: baseName,
@@ -147,7 +141,7 @@ export function parseFileList(files: FileList | File[]): FontManifest {
     'ccbegin', 'ccend', 'swingl', 'swingh',
     // Modern Proffie / Kyberphonic categories.
     'bgndrag', 'enddrag', 'bgnlock', 'endlock', 'bgnlb', 'endlb',
-    'bgnmelt', 'endmelt', 'lb', 'lowbatt', 'color', 'ccchange',
+    'bgnmelt', 'endmelt', 'lb', 'lowbatt', 'color', 'ccchange', 'preon', 'pstoff', 'other',
   ];
   for (const cat of allCategories) {
     categories[cat] = soundFiles.filter((f) => f.category === cat).length;
@@ -361,7 +355,7 @@ export async function scanDirectoryHandle(
 
 /**
  * Load files from a specific font subdirectory for full audio decoding.
- * Returns a File array compatible with parseFileList/decodeFilesByCategory,
+ * Returns a File array compatible with parseFileList and decodeFont,
  * with the font's own settings files in it for readFontConfigFiles.
  */
 export async function loadFontFromDirectoryHandle(
@@ -413,65 +407,47 @@ export async function loadFontFromDirectoryHandle(
   return files.some((f) => f.name.toLowerCase().endsWith('.wav')) ? files : [];
 }
 
-/**
- * Decode File objects into AudioBuffers, grouped by category.
- *
- * Returns a Map of category → AudioBuffer[] for all successfully decoded files.
- * Files that fail to decode are silently skipped (added to warnings).
- */
-export async function decodeFilesByCategory(
+/** The file of the font `sound` stands for. Nested fonts can hold two files of one name. */
+export function fileOf(files: readonly File[], sound: SoundFile): File | undefined {
+  return files.find((f) => (f.webkitRelativePath || f.name) === sound.path) ?? files.find((f) => baseNameOf(f.name) === sound.name);
+}
+
+/** More would run the browser out of memory. */
+const MAX_WAV_SIZE = 50 * 1024 * 1024;
+
+/** Makes the font's sounds ready to play, in the order of their names. Files that can't be read end up in `warnings`. */
+export async function decodeFont(
   files: FileList | File[],
   manifest: FontManifest,
-  audioContext: AudioContext,
+  audioContext: BaseAudioContext,
   onProgress?: (loaded: number, total: number) => void,
-): Promise<{ buffers: Map<string, AudioBuffer[]>; warnings: string[] }> {
-  const fileArray = Array.from(files);
-  const wavFiles = fileArray.filter(
-    (f) => f.name.toLowerCase().endsWith('.wav') && !baseNameOf(f.name).startsWith('.'),
-  );
-
-  const buffers = new Map<string, AudioBuffer[]>();
+): Promise<{ sounds: FontSound[]; warnings: string[] }> {
+  const all = Array.from(files);
+  const sounds: FontSound[] = [];
   const warnings: string[] = [];
-  let loaded = 0;
+  const inOrder = [...manifest.files].sort((a, b) => a.path.localeCompare(b.path, 'en', { numeric: true }));
 
-  for (const file of wavFiles) {
-    const baseName = file.name.split('/').pop() ?? file.name;
-    const soundFile = manifest.files.find((sf) => sf.name === baseName);
-    if (!soundFile) continue;
-
-    try {
-      // Security: reject files over 50 MB to prevent memory exhaustion
-      const MAX_WAV_SIZE = 50 * 1024 * 1024;
-      if (file.size > MAX_WAV_SIZE) {
-        warnings.push(`Skipped ${baseName}: exceeds 50 MB limit (${(file.size / 1024 / 1024).toFixed(1)} MB)`);
-        loaded++;
-        onProgress?.(loaded, wavFiles.length);
-        continue;
+  for (const [i, sound] of inOrder.entries()) {
+    const file = fileOf(all, sound);
+    if (!file) continue;
+    if (file.size > MAX_WAV_SIZE) {
+      warnings.push(`Skipped ${sound.name}: it is ${(file.size / 1024 / 1024).toFixed(1)} MB, and 50 MB is the limit here`);
+    } else {
+      try {
+        const data = await file.arrayBuffer();
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const tooLong = new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error('Decode timeout')), 5000);
+        });
+        const buffer = await Promise.race([audioContext.decodeAudioData(data), tooLong]).finally(() => clearTimeout(timer));
+        sounds.push({ file: sound, buffer });
+      } catch {
+        warnings.push(`Can't play ${sound.name}. It may be damaged or not a WAV file.`);
       }
-
-      const arrayBuffer = await file.arrayBuffer();
-      const decodeTimeout = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('Decode timeout')), 5000),
-      );
-      const audioBuffer = await Promise.race([
-        audioContext.decodeAudioData(arrayBuffer),
-        decodeTimeout,
-      ]);
-
-      const category = soundFile.category;
-      if (!buffers.has(category)) {
-        buffers.set(category, []);
-      }
-      buffers.get(category)!.push(audioBuffer);
-    } catch {
-      warnings.push(`Failed to decode: ${baseName}`);
     }
-
-    loaded++;
-    onProgress?.(loaded, wavFiles.length);
+    onProgress?.(i + 1, inOrder.length);
   }
-
-  return { buffers, warnings };
+  return { sounds, warnings };
 }
 
 /** The font's own ProffieOS settings files, from its top folder. */

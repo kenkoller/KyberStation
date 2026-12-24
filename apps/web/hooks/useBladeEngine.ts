@@ -47,7 +47,7 @@ export function useBladeEngine() {
   const motionSim = useBladeStore((s) => s.motionSim);
   const hardwarePreview = useUIStore((s) => s.hardwarePreview);
   const { boardId } = useBoardProfile();
-  const fontSounds = useAudioFontStore((s) => s.buffers);
+  const fontSounds = useAudioFontStore((s) => s.sounds);
 
   // Track previous ignition/retraction/style to detect changes
   const prevIgnitionRef = useRef(shown.ignition);
