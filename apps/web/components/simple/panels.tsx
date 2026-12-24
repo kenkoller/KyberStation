@@ -6,6 +6,7 @@ import type { BladeConfig } from '@kyberstation/engine';
 import { chosenLook, EFFECT_LOOKS, type LookEffect } from '@kyberstation/codegen';
 import { ALL_PRESETS } from '@kyberstation/presets';
 import { colorOf, withLook } from '@/lib/effectLooks';
+import { secondColor } from '@/lib/secondColor';
 import { changesBlade, nameAfterEdit, openLook, swingReaction, withSwingReaction, type SwingReaction } from '@/lib/simple/design';
 import {
   CLASH_CHOICES, IGNITIONS, SHELVES, SHIMMERS, SPEEDS, SWING_CHOICES, type Look, type ReactionChoice,
@@ -106,6 +107,7 @@ export function ColorPanel() {
     const { r, g, b } = config.baseColor;
     return changesBlade(config, { baseColor: { r: 255 - r, g: 255 - g, b: 255 - b } });
   }, [config]);
+  const second = secondColor(config);
   const shimmer = nearest(SHIMMERS.map((s) => s.amount), config.shimmer);
   const shimmers = useMemo(() => changesBlade({ ...config, shimmer: 0 }, { shimmer: 0.25 }), [config]);
   return (
@@ -116,6 +118,12 @@ export function ColorPanel() {
         </Group>
       ) : (
         <p className={styles.note}>This look brings its own colors.</p>
+      )}
+      {second && (
+        <Group title="Second color">
+          <ColorPick value={second.color} onPick={(gradientEnd) => edit({ gradientEnd })} />
+          <p className={styles.note}>{second.when}.</p>
+        </Group>
       )}
       {shimmers && (
         <Group title="Shimmer">

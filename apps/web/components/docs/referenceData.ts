@@ -464,7 +464,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       },
       {
         title: 'Backup',
-        text: ['In the gallery, under Yours, Export all downloads one file with all your blades. Import brings them back, on any computer.'],
+        text: ['In the gallery, under My blades, Export all downloads one file with all your blades. Import brings them back, on any computer.'],
       },
       {
         title: 'Share',

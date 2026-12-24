@@ -21,6 +21,14 @@ describe('copyShareLink', () => {
     expect(writeText).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('/editor?s='));
   });
 
+  it('shows the link when the browser blocks copying', async () => {
+    writeText.mockRejectedValueOnce(new Error('NotAllowedError'));
+    const prompt = vi.spyOn(window, 'prompt').mockReturnValue(null);
+    const { copyShareLink } = await import('@/lib/shareLink');
+    expect(await copyShareLink(DEFAULT_CONFIG)).toBe('shown');
+    expect(prompt).toHaveBeenCalledExactlyOnceWith(expect.any(String), expect.stringContaining('/editor?s='));
+  });
+
   it('tells a failed download apart from a blocked clipboard', async () => {
     vi.doMock('@/lib/sharePack/kyberGlyph', () => {
       throw new Error('ChunkLoadError');

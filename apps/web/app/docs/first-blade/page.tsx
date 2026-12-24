@@ -106,23 +106,23 @@ export default function FirstBladePage() {
       <GuideSection id="save" title="5. Save it">
         <p>
           Press <strong>Save</strong> at the top, type a name, and press <strong>Save</strong> again. Your blade now
-          appears first under <strong>Pick a look</strong>, and in the Gallery under <strong>Yours</strong>.
+          appears first under <strong>Pick a look</strong>, and in the Gallery under <strong>My blades</strong>.
         </p>
         <GuideNote>
           <p>
             <strong>Saved blades stay in this browser, on this device.</strong> If you clear the browser’s data, they are
             gone. To keep a backup, open the <Link className={LINK} href="/gallery">Gallery</Link> and press <strong>Export all</strong>{' '}
-            next to <strong>Yours</strong>. You get one file with all your saved blades. <strong>Import</strong> brings
+            next to <strong>My blades</strong>. You get one file with all your saved blades. <strong>Import</strong> brings
             them back, on another computer too.
           </p>
         </GuideNote>
         <GuidePicture
           src="/guides/first-blade/yours.webp"
-          alt="The Yours shelf in the Gallery with one saved blade called My first blade, and the buttons Export all and Import."
+          alt="The My blades shelf in the Gallery with one saved blade called My first blade, and the buttons Export all and Import."
           width={1776}
           height={700}
         />
-        <p>Select a blade under Yours to open it in the editor again.</p>
+        <p>Select a blade under My blades to open it in the editor again.</p>
       </GuideSection>
 
       <GuideSection id="share" title="6. Share it">

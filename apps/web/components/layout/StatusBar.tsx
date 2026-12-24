@@ -70,7 +70,7 @@ export function DesignStatus() {
     <>
       <span className="min-w-0 truncate text-ui-sm text-text-primary">{name || 'My blade'}</span>
       {unsaved && (
-        <StatusNote title="This browser remembers the open design. Press Save to keep it under My presets.">
+        <StatusNote title="This browser remembers the open design. Press Save to keep it under My blades.">
           Not saved yet
         </StatusNote>
       )}

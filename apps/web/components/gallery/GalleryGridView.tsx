@@ -2,7 +2,7 @@
 
 // ─── GalleryGridView — the gallery's default view ─────────────────────────
 //
-// Opens on short shelves (Yours, Interactive, films, Unusual, New). Searching
+// Opens on short shelves (My blades, Interactive, films, Unusual, New). Searching
 // or "See all" switches to the whole library with its filters.
 //
 // A click on a card opens `GalleryDetailModal`; it does NOT load the preset,

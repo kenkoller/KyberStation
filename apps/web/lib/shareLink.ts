@@ -19,15 +19,22 @@ export function preloadShareLink(): void {
 export class ShareLinkLoadError extends Error {}
 
 /**
- * Copies a link that opens this design. Rejects with a `ShareLinkLoadError`
- * when the encoder can't be downloaded, and otherwise when the clipboard is
- * blocked.
+ * Copies a link that opens this design, or shows it to copy by hand when the
+ * browser blocks the clipboard. Rejects with a `ShareLinkLoadError` when the
+ * encoder can't be downloaded.
  */
-export async function copyShareLink(config: BladeConfig): Promise<void> {
+export async function copyShareLink(config: BladeConfig): Promise<'copied' | 'shown'> {
   const { encodeGlyphFromConfig } =
     glyphs ??
     (await loadGlyphs().catch((cause: unknown) => {
       throw new ShareLinkLoadError('Could not load the link encoder', { cause });
     }));
-  await navigator.clipboard.writeText(editorShareUrl(encodeGlyphFromConfig(config)));
+  const link = editorShareUrl(encodeGlyphFromConfig(config));
+  try {
+    await navigator.clipboard.writeText(link);
+    return 'copied';
+  } catch {
+    window.prompt('Your browser does not let this page copy. Copy the link from here:', link);
+    return 'shown';
+  }
 }

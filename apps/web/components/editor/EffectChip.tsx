@@ -13,6 +13,7 @@
 // the engine.
 
 import { useActiveEffectsStore } from '@/stores/activeEffectsStore';
+import { useBladeStore } from '@/stores/bladeStore';
 import { effectHint, SUSTAINED_EFFECT_IDS } from '@/lib/keyboardShortcuts';
 
 export interface EffectChipProps {
@@ -45,13 +46,18 @@ export function EffectChip({
     isSustained && s.active.has(type),
   );
 
-  const activeTitle = isSustained && isActive
+  const isOn = useBladeStore((s) => s.isOn);
+
+  const activeTitle = !isOn
+    ? `${label}: turn the blade on first. Key: Space`
+    : isSustained && isActive
     ? `End ${label}. Key: ${hotkey}`
     : effectHint(type);
 
   return (
     <button
       type="button"
+      disabled={!isOn}
       onClick={() =>
         onToggle(type, {
           triggerEffect: triggerHandler,
@@ -59,7 +65,7 @@ export function EffectChip({
         })
       }
       className={[
-        'px-2 py-1 rounded text-ui-xs font-medium border transition-colors',
+        'px-2 py-1 rounded text-ui-xs font-medium border transition-colors disabled:opacity-50 disabled:cursor-not-allowed',
         isActive
           ? 'border-accent-border text-accent bg-accent/15 shadow-[0_0_12px_0_rgb(var(--accent)/0.35)] ignite-btn-on'
           : 'border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light hover:bg-bg-secondary',

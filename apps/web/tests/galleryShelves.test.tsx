@@ -65,7 +65,7 @@ describe('the shelves', () => {
   it('open first, with a way to the whole library and back', () => {
     render(<GalleryGridView />);
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      'Yours',
+      'My blades',
       'Interactive',
       'One idea each',
       'Favorites from the films',
@@ -109,7 +109,7 @@ describe('the shelves', () => {
   });
 });
 
-describe('Yours', () => {
+describe('My blades', () => {
   it('opens a saved blade in the editor and remembers which one it was', () => {
     useUserPresetStore.setState({ presets: [saved] });
     render(<GalleryGridView />);
@@ -122,19 +122,19 @@ describe('Yours', () => {
   it('keeps favorites, also after a reload', () => {
     const view = render(<GalleryGridView />);
     fireEvent.click(shelf('Unusual').getByRole('button', { name: 'Favorite Nyan Saber' }));
-    expect(shelf('Yours').getByRole('button', { name: 'Favorite Nyan Saber' }).getAttribute('aria-pressed')).toBe('true');
+    expect(shelf('My blades').getByRole('button', { name: 'Favorite Nyan Saber' }).getAttribute('aria-pressed')).toBe('true');
 
     view.unmount();
     useFavoritesStore.setState({ ids: [] });
     render(<GalleryGridView />);
-    fireEvent.click(shelf('Yours').getByRole('button', { name: 'Favorite Nyan Saber' }));
-    expect(shelf('Yours').queryByRole('listitem')).toBeNull();
+    fireEvent.click(shelf('My blades').getByRole('button', { name: 'Favorite Nyan Saber' }));
+    expect(shelf('My blades').queryByRole('listitem')).toBeNull();
   });
 
   it('survives a damaged or outdated favorites list', () => {
     localStorage.setItem(FAVORITES_KEY, '["gone-from-library", 4]');
     render(<GalleryGridView />);
-    expect(shelf('Yours').queryByRole('listitem')).toBeNull();
+    expect(shelf('My blades').queryByRole('listitem')).toBeNull();
     localStorage.setItem(FAVORITES_KEY, '{oops');
     act(() => useFavoritesStore.getState().load());
     expect(useFavoritesStore.getState().ids).toEqual([]);

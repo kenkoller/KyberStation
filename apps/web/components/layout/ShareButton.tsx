@@ -20,7 +20,7 @@ export function ShareButton() {
 
   const handleShare = useCallback(async () => {
     try {
-      await copyShareLink(config);
+      if ((await copyShareLink(config)) === 'shown') return;
       playUISound('copy');
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);

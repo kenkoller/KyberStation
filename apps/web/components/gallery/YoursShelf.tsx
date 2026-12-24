@@ -39,7 +39,7 @@ export function YoursShelf({ activeKey, still, onActivate, onDeactivate, favorit
     <section aria-labelledby="shelf-yours" className="py-4" data-testid="gallery-yours">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-3">
         <h2 id="shelf-yours" className="text-ui-xl font-semibold text-text-primary">
-          Yours
+          My blades
         </h2>
         <div className="ml-auto flex gap-2">
           {presets.length > 0 && (

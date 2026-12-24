@@ -3,7 +3,7 @@
 import type { Preset } from '@kyberstation/presets';
 import { useFavoritesStore } from '@/stores/favoritesStore';
 
-/** The heart that keeps a library preset on the Yours shelf. */
+/** The heart that keeps a library preset on the My blades shelf. */
 export function FavoriteButton({ preset, className = '' }: { preset: Preset; className?: string }): JSX.Element {
   const on = useFavoritesStore((s) => s.ids.includes(preset.id));
   const toggle = useFavoritesStore((s) => s.toggle);

@@ -49,7 +49,7 @@ import {
 } from '@/lib/neopixelColor';
 import { useDragToScrub } from '@/hooks/useDragToScrub';
 import { GradientEditorPanel } from '@/lib/gradient';
-import { COLOR_CHANNELS } from './colorCatalog';
+import { colorChannels } from './colorCatalog';
 
 // ─── Color conversion helpers ───
 
@@ -213,16 +213,9 @@ export function ColorColumnB(): JSX.Element {
   const wheelRef = useRef<HTMLCanvasElement>(null);
 
   // Coerce non-canonical channels (legacy `dragColor` etc.) → baseColor.
-  const isCanonicalChannel = COLOR_CHANNELS.some((c) => c.key === activeChannel);
-  const effectiveChannel = isCanonicalChannel ? activeChannel : 'baseColor';
-
-  const channelLabel =
-    COLOR_CHANNELS.find((c) => c.key === effectiveChannel)?.label ?? 'Base';
-
-  const activeColor =
-    ((config as Record<string, unknown>)[effectiveChannel] as
-      | { r: number; g: number; b: number }
-      | undefined) ?? { r: 128, g: 128, b: 128 };
+  const channels = colorChannels(config);
+  const { key: effectiveChannel, label: channelLabel, description: channelDescription, color: activeColor } =
+    channels.find((c) => c.key === activeChannel) ?? channels[0]!;
   const hsl = rgbToHsl(activeColor.r, activeColor.g, activeColor.b);
   const currentHex = rgbToHex(activeColor.r, activeColor.g, activeColor.b).toUpperCase();
 
@@ -347,6 +340,7 @@ export function ColorColumnB(): JSX.Element {
             {channelLabel.toUpperCase()}
           </h3>
           <span className="text-ui-xs text-text-muted font-mono">{currentHex}</span>
+          <span className="text-ui-xs text-text-muted">{channelDescription}</span>
         </div>
       </header>
 

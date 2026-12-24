@@ -86,13 +86,12 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
 
   const share = async () => {
     try {
-      await copyShareLink(config);
-      toast.success('Link copied. Anyone who opens it sees this blade');
+      if ((await copyShareLink(config)) === 'copied') toast.success('Link copied. Anyone who opens it sees this blade');
     } catch (error) {
       toast.error(
         error instanceof ShareLinkLoadError
           ? "Couldn't make the link. Check your connection, or reload the page."
-          : "Couldn't copy the link. Your browser blocked the clipboard.",
+          : "Couldn't make the link.",
       );
     }
   };
