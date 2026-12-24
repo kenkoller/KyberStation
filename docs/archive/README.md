@@ -2,7 +2,9 @@
 
 These docs were live during their respective sprints and have been archived because the work they describe shipped or was superseded. Kept for git-blame / audit / "how did we get here" archaeology.
 
-**Living handoff:** [`../NEXT_SESSION_HANDOFF.md`](../NEXT_SESSION_HANDOFF.md) — refreshed in place at each session wrap.
+**Where things stand now:** the "Current State" section of [`../../CLAUDE.md`](../../CLAUDE.md). There is no handoff document any more; `NEXT_SESSION_HANDOFF.md` in this folder is from May 2026 and out of date.
+
+**What the work sessions taught us:** [`SESSION_LEARNINGS_2026-12-24.md`](SESSION_LEARNINGS_2026-12-24.md), then [`SESSION_LEARNINGS_2026-12-22.md`](SESSION_LEARNINGS_2026-12-22.md).
 
 **Living backlog:** [`../POST_LAUNCH_BACKLOG.md`](../POST_LAUNCH_BACKLOG.md) — single source of truth for open items.
 

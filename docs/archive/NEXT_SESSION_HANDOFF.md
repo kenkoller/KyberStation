@@ -1,5 +1,7 @@
 # Next Session — Paste-Ready Handoff Prompt
 
+> **Update 2026-12-23: don't paste this prompt into a new session. It asks for a test of a problem that has been solved.** The firmware files flashed in these sessions were `.iap` files, which lack the Proffieboard's 1 KiB boot block and can't start at `0x08000000` on any board. With the complete `.dfu` file, custom firmware runs on both the V3.9 and the V3.9-BT, confirmed in the hilt. The vendor lock, "boot from Bank 2", custom `Reset_Handler` and damaged-hardware theories are all unnecessary: don't test them. See [`FLASH_GUIDE.md` §11](../FLASH_GUIDE.md#11-vendor-customized-boards).
+
 Refreshed **2026-05-19** (post deep-dive V3.9-BT custom flash session).
 
 Last session was the V3.9-BT flash deep-dive (2026-05-18 evening → 2026-05-19 ~03:30 PDT). Full writeup: [`docs/research/SESSION_2026-05-19_DEEP_DIVE_V39BT_FLASH.md`](../research/SESSION_2026-05-19_DEEP_DIVE_V39BT_FLASH.md).
