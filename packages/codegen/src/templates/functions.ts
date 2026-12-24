@@ -421,6 +421,22 @@ export const functionTemplates: Map<string, TemplateDefinition> = new Map([
     },
   ],
   [
+    'BendTimePowX',
+    {
+      name: 'BendTimePowX',
+      argTypes: ['FUNCTION', 'FUNCTION'],
+      description: 'Power time-bending function: a transition that starts slow and speeds up',
+    },
+  ],
+  [
+    'ReverseTimeX',
+    {
+      name: 'ReverseTimeX',
+      argTypes: ['FUNCTION'],
+      description: 'Runs a transition backwards',
+    },
+  ],
+  [
     'BendTimePowInvX',
     {
       name: 'BendTimePowInvX',
