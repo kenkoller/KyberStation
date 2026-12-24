@@ -1,3 +1,4 @@
+import { looksOf } from '@kyberstation/codegen';
 import { BladeState, type BladeConfig, type BladeEngine, type EffectType } from '@kyberstation/engine';
 import { COMBAT_EFFECTS, SWING_ROW } from '@/components/editor/combat-effects/effectCatalog';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
@@ -72,14 +73,14 @@ const SPELLS: DemoAction[] = ([[3, 'Freeze'], [4, 'Set on fire']] as const).map(
 /** Every button there is. */
 export const ALL_ACTIONS: readonly DemoAction[] = [...EFFECTS, ...MOVES, ...SPELLS];
 
-/** What this design does something for, read from the code it exports. */
-export function demoActions(design: BladeConfig): DemoAction[] {
-  const code = designCode(design);
+/** What this design does something for on one of the blades, read from the code it exports. */
+export function demoActions(design: BladeConfig, otherBlades = 0): DemoAction[] {
+  const codes = looksOf(design, otherBlades).map(designCode);
   // How a blade turns on can follow a move too, but that is nothing you see while it is lit.
-  const lit = code.split(/\bInOutTrL</)[0];
+  const lit = codes.map((code) => code.split(/\bInOutTrL</)[0]!);
   return [
-    ...EFFECTS.filter(({ needs }) => REACTS_TO[needs]?.test(code)),
-    ...MOVES.filter(({ needs }) => REACTS_TO[needs]?.test(lit)),
+    ...EFFECTS.filter(({ needs }) => codes.some((code) => REACTS_TO[needs]?.test(code))),
+    ...MOVES.filter(({ needs }) => lit.some((code) => REACTS_TO[needs]?.test(code))),
   ]
     .concat((design.style === 'twoSpells' ? SPELLS : []).map((spell) => ({ needs: '', ...spell })));
 }

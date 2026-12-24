@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BladeEngine, BladeState, type BladeConfig } from '@kyberstation/engine';
+import type { Preset } from '@kyberstation/presets';
 import { HiltRenderer } from '@/components/hilt/HiltRenderer';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { BladeLight } from '@/lib/blade/light';
+import { placeBlades, turnedTo, type Heading } from '@/lib/blade/saberLayout';
+import { topologyOf } from '@/lib/saberSetup';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { BladeDemo, demoActions, type DemoAction } from './bladeDemo';
@@ -16,9 +19,21 @@ const THICKNESS = 6;
 /** Room around the blade for its glow. */
 const MARGIN = 30;
 
+/** The saber stands upright, so what points right in a drawing of it points up here. */
+const STANDING: Record<Heading, Heading> = { right: 'up', left: 'down', up: 'left', down: 'right' };
+
 /** Everything the blade and its buttons share. Give each design its own (`key`). */
-export function useBladeTryOut(design: BladeConfig, bladeLength: number) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+export function useBladeTryOut(design: BladeConfig, room: number, shape: Preset['shape']) {
+  const canvases = useRef<Array<HTMLCanvasElement | null>>([]);
+  // A staff's two blades share the room there is.
+  const bladeLength = shape === 'staff' ? Math.round(room / 2) : room;
+  const { topology, blades } = useMemo(() => {
+    const saber = topologyOf(shape && { shape }, design.ledCount);
+    return {
+      topology: saber,
+      blades: placeBlades(saber, bladeLength, null).map(({ heading, length }) => ({ heading: STANDING[heading], length: Math.round(length) })),
+    };
+  }, [shape, design.ledCount, bladeLength]);
   const demoRef = useRef<BladeDemo | null>(null);
   const wakeRef = useRef<() => void>(() => {});
   const [isOn, setIsOn] = useState(true);
@@ -27,27 +42,29 @@ export function useBladeTryOut(design: BladeConfig, bladeLength: number) {
   const reduceBloom = useAccessibilityStore((s) => s.reduceBloom);
 
   useEffect(() => {
-    const demo = (demoRef.current ??= new BladeDemo(new BladeEngine(), design));
-    const light = new BladeLight();
-    const draw = () => {
-      const canvas = canvasRef.current;
+    const demo = (demoRef.current ??= new BladeDemo(new BladeEngine(topology), design));
+    const lights = blades.map(() => new BladeLight());
+    const drawBlade = (i: number) => {
+      const canvas = canvases.current[i];
+      const { heading, length } = blades[i]!;
       const ctx = canvas?.getContext('2d');
       if (!canvas || !ctx) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = Math.round((bladeLength + MARGIN * 2) * dpr);
-      const height = Math.round((THICKNESS + MARGIN * 2) * dpr);
-      if (canvas.width !== height || canvas.height !== width) {
-        canvas.width = height;
-        canvas.height = width;
+      const along = Math.round((length + MARGIN * 2) * dpr);
+      const across = Math.round((THICKNESS + MARGIN * 2) * dpr);
+      const [w, h] = heading === 'up' || heading === 'down' ? [across, along] : [along, across];
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
       }
-      // The light draws from left to right; turned, the first LED sits on the hilt.
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, height, width);
-      ctx.setTransform(0, -1, 1, 0, 0, width);
-      light.draw(ctx, demo.engine.leds, {
+      ctx.clearRect(0, 0, w, h);
+      const { matrix, width, height } = turnedTo(heading, w, h);
+      ctx.setTransform(...matrix);
+      lights[i]!.draw(ctx, demo.engine.bladeLeds(i), {
         look,
         startX: MARGIN * dpr,
-        length: bladeLength * dpr,
+        length: length * dpr,
         centerY: height / 2,
         radius: (THICKNESS * dpr) / 2,
         width,
@@ -56,6 +73,7 @@ export function useBladeTryOut(design: BladeConfig, bladeLength: number) {
         fadeAtEdges: true,
       });
     };
+    const draw = () => blades.forEach((_, i) => drawBlade(i));
 
     let raf = 0;
     let last = 0;
@@ -82,7 +100,7 @@ export function useBladeTryOut(design: BladeConfig, bladeLength: number) {
     draw();
     if (!still) wake();
     return () => cancelAnimationFrame(raf);
-  }, [design, bladeLength, still, look, reduceBloom]);
+  }, [design, topology, blades, still, look, reduceBloom]);
 
   const act = useCallback((what: (demo: BladeDemo) => void) => {
     const demo = demoRef.current;
@@ -93,24 +111,38 @@ export function useBladeTryOut(design: BladeConfig, bladeLength: number) {
     wakeRef.current();
   }, []);
 
-  return { canvasRef, bladeLength, design, isOn, act };
+  return { canvases, blades, design, isOn, act };
 }
 
 type TryOut = ReturnType<typeof useBladeTryOut>;
 
 /** The saber, standing upright. */
 export function TryOutSaber({ tryOut, hiltLength, label }: { tryOut: TryOut; hiltLength: number; label: string }): JSX.Element {
-  const { canvasRef, bladeLength } = tryOut;
-  return (
-    <div className="relative flex flex-col items-center" role="img" aria-label={label}>
-      <div className="pointer-events-none relative shrink-0" style={{ width: THICKNESS, height: bladeLength }}>
+  const { canvases, blades } = tryOut;
+  const parts = blades.map(({ heading, length }, i) => {
+    const upright = heading === 'up' || heading === 'down';
+    const [width, height] = upright ? [THICKNESS, length] : [length, THICKNESS];
+    // Side blades leave the hilt a little below its top.
+    const place = upright ? undefined : { top: hiltLength * 0.12, ...(heading === 'left' ? { right: '100%' } : { left: '100%' }) };
+    return (
+      <div key={heading} className={`pointer-events-none shrink-0 ${upright ? 'relative' : 'absolute'}`} style={{ width, height, ...place }}>
         <canvas
-          ref={canvasRef}
+          ref={(canvas) => { canvases.current[i] = canvas; }}
           className="absolute max-w-none"
-          style={{ left: -MARGIN, top: -MARGIN, width: THICKNESS + MARGIN * 2, height: bladeLength + MARGIN * 2 }}
+          style={{ left: -MARGIN, top: -MARGIN, width: width + MARGIN * 2, height: height + MARGIN * 2 }}
         />
       </div>
-      <HiltRenderer assemblyId="graflex" orientation="vertical" longAxisSize={hiltLength} accentOverride="rgb(178, 182, 192)" ariaLabel="" />
+    );
+  });
+  const at = (...headings: Heading[]) => parts.filter((_, i) => headings.includes(blades[i]!.heading));
+  return (
+    <div className="relative flex flex-col items-center" role="img" aria-label={label}>
+      {at('up')}
+      <div className="relative">
+        <HiltRenderer assemblyId="graflex" orientation="vertical" longAxisSize={hiltLength} accentOverride="rgb(178, 182, 192)" ariaLabel="" />
+        {at('left', 'right')}
+      </div>
+      {at('down')}
     </div>
   );
 }
@@ -122,8 +154,8 @@ const LOUD = 'border-accent-border bg-accent-dim/40 text-accent';
 
 /** Turn the blade on and off and set off all it reacts to. No sound. */
 export function TryOutButtons({ tryOut }: { tryOut: TryOut }): JSX.Element {
-  const { design, isOn, act } = tryOut;
-  const actions = useMemo(() => demoActions(design), [design]);
+  const { design, blades, isOn, act } = tryOut;
+  const actions = useMemo(() => demoActions(design, blades.length - 1), [design, blades]);
   const held = actions.filter((a) => a.stop);
   return (
     <section className="space-y-2" aria-label="Try this blade" data-testid="gallery-try-out">
