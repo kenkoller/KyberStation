@@ -26,6 +26,23 @@ Done differently than planned:
 | Hardware and setup don't use the width | Three columns, then the side blades and the look across the page |
 | Quick controls don't convince | A row under the blade, and a Fine tuning page |
 
+**A third round (2026-12-24) is built too:**
+
+| Note | What we found | What was done |
+|---|---|---|
+| Blades look too skinny outside the editor | They were true to size, which is a hair's width in a small picture | Small blades are drawn half as wide again |
+| Surprise Me is missing | It was only in Advanced | In Simple, the gallery and Advanced, with options |
+| Reset and undo levels | Undo existed, with no list | History with 100 named steps, and Reset |
+| Do the graphics settings do anything? | Little in 2D: high 38 %, low 22 % of one processor core | Fewer dots, coarser glow, fewer pictures a second: 31 % and 14 % |
+| Where is the plastic tube? | Only on the Hardware page | Under View in both editors |
+| Are colors and diffusion like a real blade? | No: LED numbers were shown as if they were screen numbers ([sources](research/COLOR_ON_THE_BLADE.md)) | The preview converts; exports are unchanged |
+| New settings icon | | Done |
+| Better list of presets for the saber | Two lists that didn't agree | One list, open from everywhere |
+| Explain styles, ignitions and retractions on hover | | Done |
+| Other improvements | The QR code was fake; about 80 color classes drew nothing or bright lines; phone rows were cut off; share pictures were hidden | All fixed, see the changelog |
+
+Open for Ken: the built-in presets keep their numbers, so they look paler on screen now, as they always did on the saber. Compare the two, then decide whether to deepen the presets.
+
 New on the list to try on a saber: a staff and a crossguard with a different look on each blade, and the new Duality.
 
 A test deck for the gray saber (`backups/gray-0.25-2026-12-24`, 46 presets) covers the new Duality, the 26 ignitions and retractions, part of a blade, the crystal's own look, and what 0.24 left untried. It can't test a staff or crossguard, a sound from the card or the browser installer.

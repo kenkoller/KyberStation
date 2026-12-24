@@ -443,7 +443,15 @@ export const REFERENCE: readonly ReferenceSection[] = [
       },
       {
         title: 'On camera, To the eye',
-        text: ['Changes how the light glows on your screen: with the white core of photos and films, or with the richer color you see in a room. The design stays the same.'],
+        text: ['Changes how the light glows on your screen: with the white core of photos and films, or with the richer color you see in a room. The design stays the same. In Advanced it is under View, above the blade.'],
+      },
+      {
+        title: 'The empty tube',
+        text: ['Shows the plastic tube while the blade is off. Tick Plastic tube when the blade is off, under View in both editors. Which tube you have, clear or milky, is on the Hardware page. It changes how far the light of one LED spreads on your screen, never your files.'],
+      },
+      {
+        title: 'Colors',
+        text: ['An LED gives light by number, and a screen doesn’t: half the number is half the light on a blade, but looks much brighter than half. The preview converts, so mixed colors are paler on screen than their numbers suggest, as they are on the saber. A color you pick on screen is turned into the numbers that give it.'],
       },
       {
         id: 'global-pause',
@@ -501,7 +509,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       {
         title: 'Gallery',
         text: [
-          'Ready-made blades to open and change. Your own saved blades and favorites come first, then a few featured ones, and below them the whole library. Search and filters are at the top. Click a blade to try its effects before you open it.',
+          'Ready-made blades to open and change. Your own saved blades and favorites come first, then a few featured ones, and below them the whole library. Search and filters are at the top. Click a blade to try its effects before you open it. List shows many at once, with the details of one beside them.',
         ],
       },
       {
@@ -510,12 +518,26 @@ export const REFERENCE: readonly ReferenceSection[] = [
       },
       {
         title: 'Share',
-        text: ['Share gives you a link, a QR code or a file. Each holds the whole design, so nothing is uploaded and no account is needed. A blade someone sends you takes your saber\'s number of LEDs and buttons, and Undo brings back the one you had open.'],
+        text: [
+          'Share gives you a link, a QR code or a file. Each holds the whole design, so nothing is uploaded and no account is needed. A blade someone sends you takes your saber\'s number of LEDs and buttons, and Undo brings back the one you had open.',
+          'Picture or GIF makes something to post: your saber with the blade’s name and settings, wide, square or tall. A phone that scans the code on a picture opens the blade. A GIF is too small for a code, and a design with very much in it has too long a link for one, so send the link along with those.',
+        ],
       },
       {
         id: 'undo-redo',
         title: 'Undo',
-        text: ['Undo goes back up to 50 steps. The list is empty again after you reload the page.'],
+        text: [
+          'Undo goes back up to 100 steps. History, next to it, lists them by name: click one to go straight there, back or forward.',
+          'Reset, at the end of that list, goes back to how you opened the blade, or starts again from a plain one. Undo brings your changes back. The list is empty again after you reload the page.',
+        ],
+      },
+      {
+        title: 'Surprise Me',
+        text: ['Makes a blade by chance: style, colors, ignition, retraction and effects. It is in both editors and in the gallery. In Advanced, the arrow beside it lets you pick a theme, keep the parts you like, or see six at once. It leaves out what a saber would draw in a simpler way.'],
+      },
+      {
+        title: 'The list for your saber',
+        text: ['The blades that go on your saber, in the order you switch through them. It is the same list everywhere: Saber list at the bottom of Advanced and in the gallery, My saber in Simple, and Saber Profiles. The + on a blade adds it, and pressing the tick takes it off. In the list, drag a blade or use its arrows to move it, and × removes it. Undo brings back what you took off.'],
       },
       {
         title: 'Files',
@@ -736,7 +758,12 @@ export const REFERENCE: readonly ReferenceSection[] = [
       },
       {
         title: 'Graphics',
-        text: ['High, medium or low, under View, above the blade in Advanced. Lower is faster on an old computer. Your design stays the same.'],
+        text: ['Under View, above the blade in Advanced. Your design stays the same.'],
+        items: [
+          { name: 'High', text: 'As sharp as your screen, with the full glow, 60 pictures a second.' },
+          { name: 'Medium', text: 'A little less sharp, with a coarser glow, 30 pictures a second.' },
+          { name: 'Low', text: 'Fewer dots, the simplest glow (none in 3D), 20 pictures a second. For an old computer or a low battery.' },
+        ],
       },
     ],
   },

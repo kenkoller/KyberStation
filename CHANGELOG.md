@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Hilts:** 40 ready ones, and a builder with 121 parts, in 2D and 3D.
 - **26 more ways to light up and go out**, and a button that plays everything your blade does.
 - **Advanced uses the whole width**, and the main choices sit in a row under the blade.
+- **Colors and glow as on a real blade**, a history of your changes, Surprise Me, and one list of blades for your saber.
+- **Pictures and GIFs to share**, with QR codes a phone can read.
 - **A guide to update mode**, with a drawing of the two buttons.
 
 The new exports compile with the real toolchain and were compared with ProffieOS's own code. None of them has been on a saber yet.
@@ -64,6 +66,11 @@ The new exports compile with the real toolchain and were compared with ProffieOS
 - **Sliders for the ignition and retraction time.**
 - **Another sound for an effect:** pick one of the font's other sounds or a file, hear it, and write it to the card. The files it replaces are backed up.
 - **Help mode:** point at a control to read what it does.
+- **Styles, ignitions and retractions explain themselves** when you point at them.
+- **History:** every change by name, up to 100, to go back or forward to. Reset goes back to how you opened the blade, or to a plain one, and Undo brings your changes back.
+- **Surprise Me** makes a blade by chance in both editors and in the gallery. In Advanced you can pick a theme, keep the parts you like, or see six at once.
+- **One list of blades for your saber**, open from every page. A blade goes on with + and off by pressing its tick, and Undo brings it back. It can be put in order by dragging or with arrows.
+- **Share a blade as a picture or GIF:** wide, square or tall, on five backgrounds. It used to be hidden behind an experimental setting.
 - **Themes and a search box** in the header of both editors. The search box used to be called "Command ⌘K".
 - Live code says when a form can miss its effect on a saber.
 
@@ -77,6 +84,12 @@ The new exports compile with the real toolchain and were compared with ProffieOS
 - **"All states" always fits its panel**, and the panel can be made as tall as you like. "Going out" is called Retraction, which is what it was.
 - **Sounds are only those of your own fonts.** Each effect plays the file ProffieOS would play. Without a font the app is silent.
 - Share is the same in both editors, and saved blades are called My blades everywhere.
+- **Colors look as they do on the blade.** LED numbers are light, and a screen's numbers are not, so mixed colors were shown too deep. Many presets look paler now. What goes to the saber is the same as before. Sources: `docs/research/COLOR_ON_THE_BLADE.md`.
+- **The light of one LED spreads along the tube as it does in a real one**, further in a milky tube than in a clear one.
+- **The graphics settings save real work.** They used to change the sharpness and little else. On low, the 2D blade in Advanced now takes about half the work of high.
+- The plastic tube can be switched on under View in both editors.
+- The phone layout fits its rows, and the effect buttons have words instead of keyboard letters.
+- The Kyber Crystal page shows only the crystal. Cards moved to Share.
 
 #### Fixed
 
@@ -84,6 +97,9 @@ The new exports compile with the real toolchain and were compared with ProffieOS
 - With "Fett263 Edit Mode" on, a click on the blade no longer moves the lockup.
 - Image Scroll starts its picture with the ignition. It read the time from memory nobody had set.
 - Two older ignitions, Wipe and Drip Up, left the last LEDs dark in the preview.
+- **The QR code in the Share window could not be scanned.** It was a pattern that only looked like one, since the first release. It now holds the link, and so does the code on pictures.
+- Thin lines were nearly white and many highlights were missing, in about 80 places.
+- The glow in 3D stopped at a hard edge.
 - On small tablets the Retract button was cut off, and lists and their details had no room beside each other.
 - If the connection drops while the app loads, a page says so and offers to reload. It used to say only "Application error".
 
@@ -98,7 +114,7 @@ The new exports compile with the real toolchain and were compared with ProffieOS
 #### Changed
 
 - Moving blades are in the first screen of the home page.
-- The gallery is one page, with the filters in sight and the whole library below them.
+- The gallery is one page, with the filters in sight and the whole library below them. Its List view shows the details of a blade, and works on phones.
 - No page says how many presets there are.
 - The first-visit text no longer says that installing from the browser has a known problem. It worked on one saber in April, and the later failure came from a wrong file.
 
