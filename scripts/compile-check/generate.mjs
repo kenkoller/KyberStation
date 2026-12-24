@@ -140,8 +140,9 @@ matrix.push(
 const live = styles.map((style) =>
   entry(`edit ${style}`, { ...BASE, style, gradientEnd: { r: 255, g: 0, b: 90 } }, { editMode: true }),
 );
-const routes = Object.entries(routeCases(codegen, presetsPkg.MODULATION_RECIPES));
-matrix.push(...routes.map(([name, extra]) => entry(`route ${name}`, { ...BASE, ...extra })));
+// Routes get a firmware of their own: with the matrix they no longer fit on a board.
+const routes = Object.entries(routeCases(codegen, presetsPkg.MODULATION_RECIPES))
+  .map(([name, extra]) => entry(`route ${name}`, { ...BASE, ...extra }));
 
 // The template tree's Argify and Expand buttons. Argify runs on what the app
 // exports for each style.
@@ -152,13 +153,12 @@ const [{ argifyTemplate, expandTemplate }, { styleToString }, { parseTemplateStr
     'packages/template-eval/dist/index.js',
   ].map((path) => import(new URL(`../../${path}`, import.meta.url))),
 );
-for (const preset of matrix) {
-  live.push({
-    ...preset,
-    presetName: `argify ${preset.presetName}`,
-    styleCodes: [styleToString(argifyTemplate(parseTemplateString(preset.styleCodes[0])))],
-  });
-}
+const argify = (preset) => ({
+  ...preset,
+  presetName: `argify ${preset.presetName}`,
+  styleCodes: [styleToString(argifyTemplate(parseTemplateString(preset.styleCodes[0])))],
+});
+live.push(...matrix.map(argify));
 
 for (const shorthand of [
   'StyleNormalPtr<Red,Yellow,300,500,Blue,Green>()',
@@ -178,7 +178,12 @@ for (const shorthand of [
   );
 }
 
-const files = { matrix: stockConfig(matrix), 'edit-mode': stockConfig(live) };
+const files = {
+  matrix: stockConfig(matrix),
+  routes: stockConfig(routes),
+  'edit-mode': stockConfig(live),
+  'edit-mode-routes': stockConfig(routes.map(argify)),
+};
 
 // Gallery presets, deduplicated by generated code, split so each fits one build.
 const unique = new Map();
