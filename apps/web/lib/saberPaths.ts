@@ -7,7 +7,7 @@
 
 import type { BladeConfig } from '@kyberstation/engine';
 import { byId, type HardwareProfile } from '@kyberstation/hardware-profiles';
-import { buildChassisConfigFile, configPreset } from '@/lib/chassisConfig';
+import { buildChassisConfigFile, configPreset, saberChoices } from '@/lib/chassisConfig';
 import { customizedKnobs, getDeliverability, humanizeKnob } from '@/lib/deliverability';
 import { resolveExportFont } from '@/lib/fontNames';
 import type { PresetListEntry } from '@/stores/presetListStore';
@@ -304,9 +304,7 @@ export function buildSettingsFile(
   const saber = useSaberProfileStore.getState().getActiveProfile();
   return buildChassisConfigFile(
     {
-      hardwareProfileId: saber?.hardwareProfileId,
-      customPasteConfig: saber?.customPasteConfig,
-      tapThresholdG: saber?.tapThresholdG,
+      ...saberChoices(saber),
       ...options,
     },
     designs.map((d, i) =>

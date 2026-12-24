@@ -44,8 +44,10 @@ import {
   EFFECT_PRESETS,
   AUDIO_SUBTABS,
   DEFAULT_AUDIO_SUBTAB,
+  PREVIEW_ONLY_EFFECTS,
   type AudioSubTab,
 } from './audioCatalog';
+import { SwingTuning } from './SwingTuning';
 
 // ─── Component ─────────────────────────────────────────────────────────
 
@@ -239,6 +241,10 @@ export function AudioColumnB(): JSX.Element {
 
       {/* Scrolling body. */}
       <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-4">
+        {(activeSubTab === 'mixer' || activeSubTab === 'presets') && (
+          <p className="text-ui-xs text-text-secondary">{PREVIEW_ONLY_EFFECTS}</p>
+        )}
+
         {/* ── Events ──────────────────────────────────────────────── */}
         {activeSubTab === 'events' && (
           <div className="space-y-4">
@@ -546,8 +552,7 @@ export function AudioColumnB(): JSX.Element {
               <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
                 Master
                 <HelpTooltip
-                  text="Master output volume for the audio preview. Does not affect the saber's actual volume setting in config.h."
-                  proffie="#define VOLUME 2000"
+                  text="How loud the preview is. The saber's own volume is on the SD card and code pages."
                 />
               </h4>
               <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle">
@@ -583,6 +588,8 @@ export function AudioColumnB(): JSX.Element {
             </div>
           </div>
         )}
+
+        {activeSubTab === 'swing' && <SwingTuning />}
 
         {/* ── Effect chain presets ───────────────────────────────── */}
         {activeSubTab === 'presets' && (

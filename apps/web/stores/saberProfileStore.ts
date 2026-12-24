@@ -3,6 +3,7 @@ import type { PresetListEntry } from './presetListStore';
 import type { BladeConfig } from '@kyberstation/engine';
 import { validateBladeConfig } from '@/lib/bladeConfigIO';
 import { reportSaveFailure } from '@/lib/persistFailure';
+import { parseVolume } from '@/lib/saberVolume';
 import { parseTapThreshold } from '@/lib/tapSensitivity';
 import { toast } from '@/lib/toastManager';
 
@@ -64,6 +65,10 @@ export interface SaberProfile {
   customPasteConfig?: string;
   /** Tap sensitivity for config.h (CLASH_THRESHOLD_G). Unset keeps the chassis's own value. */
   tapThresholdG?: number;
+  /** Loudness for config.h (VOLUME). Unset keeps the chassis's own value. */
+  volume?: number;
+  /** The hilt has a 128 by 32 screen, so config.h has to turn it on. */
+  hasScreen?: boolean;
   /** @deprecated Use cardConfigs instead. Kept for migration. */
   presetEntries: PresetListEntry[];
   fontAssignments: Record<string, string>;
@@ -412,6 +417,8 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
             ? data.customPasteConfig
             : undefined,
         tapThresholdG: parseTapThreshold(data.tapThresholdG),
+        volume: parseVolume(data.volume),
+        hasScreen: data.hasScreen === true || undefined,
         presetEntries: Array.isArray(data.presetEntries)
           ? data.presetEntries
               .filter((e: Record<string, unknown>) => typeof e === 'object' && e !== null && 'presetName' in e && validateBladeConfig(e.config))

@@ -2,7 +2,10 @@
 
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
-import { sanitizeFontName } from '@/lib/fontNames';
+import { FONT_SETTINGS } from '@kyberstation/sound';
+import { effectiveSettings } from '@/lib/fontFolderFiles';
+import { primaryFontFolder, sanitizeFontName } from '@/lib/fontNames';
+import { useFontExtrasStore } from '@/stores/fontExtrasStore';
 import type { SaberProfile, CardPresetEntry } from '@/stores/saberProfileStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAudioFontStore } from '@/stores/audioFontStore';
@@ -30,6 +33,13 @@ function getRepresentativeConfig(profile: SaberProfile, fallback: BladeConfig): 
   const activeConfig = profile.cardConfigs.find((c) => c.id === profile.activeCardConfigId) ?? profile.cardConfigs[0];
   if (activeConfig && activeConfig.entries.length > 0) return activeConfig.entries[0].config;
   return fallback;
+}
+
+/** The font folder of the first preset on the profile's card. */
+function firstFontFolder(profile: SaberProfile): string | undefined {
+  const card = profile.cardConfigs.find((c) => c.id === profile.activeCardConfigId) ?? profile.cardConfigs[0];
+  const font = card?.entries[0]?.fontName;
+  return font ? primaryFontFolder(font, 0) : undefined;
 }
 
 // ─── Mini-Blade Hero (co-located) ───
@@ -494,21 +504,21 @@ function EquippedFontBlock({ profile }: { profile: SaberProfile }) {
   );
 }
 
-function SmoothSwingBlock({ config }: { config: BladeConfig }) {
-  const c = config as BladeConfig & {
-    swingSharpness?: number;
-    swingThreshold?: number;
-    accentSwingSpeed?: number;
-    version?: string;
-  };
+function SmoothSwingBlock({ folder }: { folder: string | undefined }) {
+  const extras = useFontExtrasStore((s) => (folder ? s.fonts[folder.toLowerCase()] : undefined));
+  const settings = effectiveSettings(extras);
+  const shown = ['sensitivity', 'threshold', 'sharpness', 'volume'] as const;
   return (
     <section className="space-y-1">
-      <SectionHeader label="SmoothSwing" help="SmoothSwing V1/V2 crossfade parameters. Configure via the SmoothSwing panel." />
+      <SectionHeader label="Swing sound" help="How the first preset's font reacts to swings. Change it on the Audio page, under Swing and hum." />
       <div>
-        <DataRow label="Version" value={c.version ?? 'V2'} />
-        <DataRow label="Sharpness" value={c.swingSharpness ?? <span className="text-text-muted italic">default</span>} />
-        <DataRow label="Threshold" value={c.swingThreshold ?? <span className="text-text-muted italic">default</span>} />
-        <DataRow label="Accent Speed" value={c.accentSwingSpeed ?? <span className="text-text-muted italic">default</span>} />
+        {shown.map((id) => (
+          <DataRow
+            key={id}
+            label={FONT_SETTINGS[id].label}
+            value={extras?.tuned[id] === undefined && !extras?.own ? <span className="text-text-muted italic">from the font</span> : settings[id]}
+          />
+        ))}
       </div>
     </section>
   );
@@ -1220,7 +1230,7 @@ export function SaberProfileManager() {
             <BladeSpecsBlock profile={activeProfile} config={representativeConfig} />
             <EquippedStyleBlock config={representativeConfig} />
             <EquippedFontBlock profile={activeProfile} />
-            <SmoothSwingBlock config={representativeConfig} />
+            <SmoothSwingBlock folder={firstFontFolder(activeProfile)} />
             <div className="md:col-span-2">
               <ButtonMapBlock profile={activeProfile} />
             </div>

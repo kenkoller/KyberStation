@@ -10,6 +10,8 @@ import type { LibraryFontEntry } from '@kyberstation/sound';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { scoreFontForConfig, pairingLabel } from '@/lib/fontPairing';
 import { toast } from '@/lib/toastManager';
+import { PREVIEW_ONLY_EFFECTS } from './audio/audioCatalog';
+import { SwingTuning } from './audio/SwingTuning';
 
 // ─── Sound event types ───
 
@@ -459,7 +461,7 @@ function FontLibraryRow({
 // ─── Component ───
 
 export function SoundFontPanel() {
-  const [activeSection, setActiveSection] = useState<'fonts' | 'mixer' | 'presets' | 'library'>('fonts');
+  const [activeSection, setActiveSection] = useState<'fonts' | 'swing' | 'mixer' | 'presets' | 'library'>('fonts');
   const [playingEvent, setPlayingEvent] = useState<string | null>(null);
   const [libraryLoadingFont, setLibraryLoadingFont] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -556,8 +558,9 @@ export function SoundFontPanel() {
         {([
           { id: 'fonts' as const, label: 'Sound Fonts' },
           { id: 'library' as const, label: 'Library' },
-          { id: 'mixer' as const, label: 'EQ / Effects' },
-          { id: 'presets' as const, label: 'Effect Presets' },
+          { id: 'swing' as const, label: 'Swing and hum' },
+          { id: 'mixer' as const, label: 'Effects (preview)' },
+          { id: 'presets' as const, label: 'Effect sets (preview)' },
         ]).map((section) => (
           <button
             key={section.id}
@@ -573,6 +576,11 @@ export function SoundFontPanel() {
         ))}
         <HelpTooltip text="Import individual fonts via drag-and-drop, or set a Library folder to browse your entire collection. Use EQ/Effects to shape audio in real-time." />
       </div>
+
+      {activeSection === 'swing' && <SwingTuning />}
+      {(activeSection === 'mixer' || activeSection === 'presets') && (
+        <p className="text-ui-xs text-text-secondary">{PREVIEW_ONLY_EFFECTS}</p>
+      )}
 
       {/* ── Sound Fonts Section ── */}
       {activeSection === 'fonts' && (
@@ -832,7 +840,7 @@ export function SoundFontPanel() {
           <div>
             <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
               Master
-              <HelpTooltip text="Master output volume for the audio preview. Does not affect the saber's actual volume setting in config.h." proffie="#define VOLUME 2000" />
+              <HelpTooltip text="How loud the preview is. The saber's own volume is on the SD card and code pages." />
             </h4>
             <div className="bg-bg-surface rounded-panel p-3 border border-border-subtle">
               {MIXER_CONTROLS.filter(c => c.category === 'master').map((ctrl) => (

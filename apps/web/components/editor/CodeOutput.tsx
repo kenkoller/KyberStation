@@ -1,10 +1,12 @@
 'use client';
 import { useMemo, useCallback, useState, useRef } from 'react';
 import { editorShareUrl } from '@/lib/basePath';
-import { buildChassisConfigFile, configPreset, propOptions } from '@/lib/chassisConfig';
+import { buildChassisConfigFile, configPreset, propOptions, saberChoices } from '@/lib/chassisConfig';
+import { DEFAULT_VOLUME } from '@/lib/saberVolume';
 import { propChoice, resolveProp } from '@/lib/propFiles';
 import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
 import { DEFAULT_TAP_THRESHOLD } from '@/lib/tapSensitivity';
+import { SaberVolume } from './output/SaberVolume';
 import { TapSensitivity } from './output/TapSensitivity';
 import { playUISound } from '@/lib/uiSounds';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -264,7 +266,6 @@ export function CodeOutput() {
   const editMode = useUIStore((s) => s.editMode);
   const setEditMode = useUIStore((s) => s.setEditMode);
   const setRecentImportBatch = useUIStore((s) => s.setRecentImportBatch);
-  const [volume, setVolume] = useState(1500);
   const [showCppImport, setShowCppImport] = useState(false);
   const [cppInput, setCppInput] = useState('');
   const [cppResult, setCppResult] = useState<ReconstructedConfig | null>(null);
@@ -289,7 +290,7 @@ export function CodeOutput() {
         );
 
         const chassisConfig = buildChassisConfigFile(
-          { hardwareProfileId, customPasteConfig, editMode, tapThresholdG, ...propChoice(config) },
+          { ...saberChoices(activeProfile), editMode, ...propChoice(config) },
           presets,
         );
         if (chassisConfig !== null) return chassisConfig;
@@ -298,13 +299,13 @@ export function CodeOutput() {
         // pre-v0.17 hardcoded defaults so users who haven't yet picked
         // a chassis still see a config in the panel (export-time guard
         // in `handleDownload` blocks actual download until they pick).
-        const prop = propOptions(propChoice(config), undefined, editMode);
+        const prop = propOptions({ ...propChoice(config), screen: activeProfile?.hasScreen }, undefined, editMode);
 
         return buildConfigFile({
           boardType: proffieBoardType,
           numBlades: 1,
           numButtons: 2,
-          volume,
+          volume: activeProfile?.volume ?? DEFAULT_VOLUME,
           clashThresholdG: tapThresholdG ?? DEFAULT_TAP_THRESHOLD,
           maxClashStrength: 200,
           ...prop,
@@ -327,7 +328,7 @@ export function CodeOutput() {
     } catch {
       return '// Error generating code — check your configuration';
     }
-  }, [config, presetListEntries, editMode, volume, proffieBoardType, hardwareProfileId, customPasteConfig, tapThresholdG]);
+  }, [config, presetListEntries, editMode, proffieBoardType, activeProfile, tapThresholdG]);
 
   const exportedProp = useMemo(
     () => resolveProp(propChoice(config), hardwareProfileId ? hardwareProfileById(hardwareProfileId) : undefined),
@@ -587,26 +588,7 @@ export function CodeOutput() {
       {/* Volume Control — only relevant when generating a full config */}
       {isMultiPreset && (
         <div className="mt-4 pt-4 border-t border-border-subtle">
-          <div className="flex items-center gap-3">
-            <label htmlFor="volume-slider" className="text-ui-sm font-medium text-text-secondary shrink-0 flex items-center gap-1">
-              Volume
-              <HelpTooltip text="Master volume written into config.h. ProffieOS range is 0–3000. Default 1500 is safe for most speakers; lower if your speaker distorts, raise only if you've confirmed your speaker can handle it." proffie="VOLUME" />
-            </label>
-            <input
-              id="volume-slider"
-              type="range"
-              min={500}
-              max={3000}
-              step={50}
-              value={volume}
-              onChange={(e) => setVolume(Number(e.target.value))}
-              className="flex-1"
-            />
-            <span className="text-ui-sm font-mono text-text-muted w-12 text-right tabular-nums">{volume}</span>
-          </div>
-          <p className="text-ui-xs text-text-muted mt-1">
-            Sets how loud the saber is, from 500 to 3000.
-          </p>
+          <SaberVolume id="volume-code" />
           <div className="mt-4">
             <TapSensitivity id="tap-force-code" />
           </div>

@@ -252,15 +252,16 @@ describe('loadFontFromDirectoryHandle', () => {
   it('loads all .wav files from a flat-layout font', async () => {
     const root = makeDirHandle('Library', { FlatFont: FLAT_FONT });
     const files = await loadFontFromDirectoryHandle(root, 'FlatFont');
-    expect(files.length).toBe(10);
-    expect(files.every((f) => f.name.endsWith('.wav'))).toBe(true);
+    expect(files.filter((f) => f.name.endsWith('.wav'))).toHaveLength(10);
+    // The font's own settings come along; nothing else does.
+    expect(files.filter((f) => !f.name.endsWith('.wav')).map((f) => f.name)).toEqual(['smoothsw.ini']);
   });
 
   it('loads all .wav files from a nested-layout font (recursive)', async () => {
     const root = makeDirHandle('Library', { NestedFont: NESTED_FONT });
     const files = await loadFontFromDirectoryHandle(root, 'NestedFont');
     // 14 classic-category files + 12 modern-category subfolder files = 26.
-    expect(files.length).toBe(26);
+    expect(files.filter((f) => f.name.endsWith('.wav'))).toHaveLength(26);
   });
 
   it('attaches webkitRelativePath that includes subfolder for nested wavs', async () => {

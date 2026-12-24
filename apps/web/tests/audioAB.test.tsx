@@ -346,10 +346,11 @@ describe('audio catalog drift sentinels', () => {
     ]);
   });
 
-  it('AUDIO_SUBTABS has the canonical 4 sub-tabs and the default is events', () => {
-    expect(AUDIO_SUBTABS).toHaveLength(4);
+  it('AUDIO_SUBTABS has the canonical 5 sub-tabs and the default is events', () => {
+    expect(AUDIO_SUBTABS).toHaveLength(5);
     expect(AUDIO_SUBTABS.map((t) => t.id)).toEqual([
       'events',
+      'swing',
       'mixer',
       'presets',
       'sequencer',
@@ -434,12 +435,12 @@ describe('AudioColumnB — render contract', () => {
     expect(markup).toContain('1 SmoothSwing');
   });
 
-  it('renders 4 sub-tab buttons with role="tab" (events / mixer / presets / sequencer)', () => {
+  it('renders 5 sub-tab buttons with role="tab"', () => {
     const markup = htmlB();
     for (const tab of AUDIO_SUBTABS) {
       expect(markup).toContain(`>${tab.label}</button>`);
     }
-    // Aggregate count of role="tab" should be exactly 4.
+    // Aggregate count of role="tab" should match the catalog.
     const tabMatches = markup.match(/role="tab"/g) ?? [];
     expect(tabMatches.length).toBe(AUDIO_SUBTABS.length);
   });
