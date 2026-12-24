@@ -4,8 +4,8 @@
 import type { BladeState, Color, EffectSystem, StyleTemplate } from '../types.js';
 import { PROFFIE_MAX } from '../types.js';
 import {
-  arg, type Args, constant, type Factory, fract, hump, int, mix, need, overlap, random, smooth,
-  TimedTransition, Transition,
+  ANY_KIND, arg, type Args, type Bound, constant, convert, type Factory, fract, hump, int, type Kind, kindOf, mix,
+  mixedKind, need, overlap, random, smooth, TimedTransition, Transition,
 } from './core.js';
 
 function transitionArg(args: Args, i: number, name: string): Transition {
@@ -23,6 +23,7 @@ class InstantTransition extends Transition {
   begin(): void { /* nothing to start */ }
   get done(): boolean { return true; }
   blend(_from: Color, to: Color): Color { return to; }
+  bind(_from: Kind, to: Kind): Bound { return { kind: to, blend: this.blend }; }
 }
 
 // ─── Simple blends ───
@@ -43,7 +44,7 @@ const fadeTr: Factory = (a) => blender(a, [], (p) => () => p);
 const smoothFade: Factory = (a) => blender(a, [], (p) => () => smooth(p));
 const wipe: Factory = (a) => blender(a, [], (p, n) => (led) => overlap(0, p * n, led));
 const wipeIn: Factory = (a) => blender(a, [], (p, n) => (led) => overlap(n - p * n, n, led));
-const delay: Factory = (a) => new TimedTransition(need(a, 0, 'TrDelay'), [], (p) => (from, to) => (p >= 1 ? to : from));
+const delay: Factory = (a) => new TimedTransition(need(a, 0, 'TrDelay'), [], (_p, { over }) => (from, to) => (over ? to : from));
 
 const centerWipe: Factory = (a) => {
   const pos = arg(a, 1, 16384);
@@ -116,7 +117,7 @@ const wave: Factory = (a) => {
     if (first) [heldSize, heldCenter] = [size.getInteger(0), center.getInteger(0)];
     const offset = (elapsed * PROFFIE_MAX) / Math.max(1, ms.getInteger(0));
     return ring(paint, n, heldCenter, heldSize, offset, 1 - p);
-  });
+  }, paint);
 };
 
 /** TrSparkX<Color, Size, Ms, Center> */
@@ -126,7 +127,7 @@ const spark: Factory = (a) => {
   return new TimedTransition(arg(a, 2, 400), [paint, size, center], (p, { n, first }) => {
     if (first) [heldSize, heldCenter] = [size.getInteger(0), center.getInteger(0)];
     return ring(paint, n, heldCenter, heldSize, p * PROFFIE_MAX, 1);
-  });
+  }, paint);
 };
 
 // ─── Combinations ───
@@ -171,6 +172,24 @@ class Concat extends Transition {
     return this.inFirst ? this.a.blend(from, between, led) : this.b.blend(between, to, led);
   }
 
+  bind(from: Kind, to: Kind): Bound {
+    const { middle } = this;
+    const between = middle ? kindOf(middle) : null;
+    const [a, b] = [this.a.bind(from, between ?? to), this.b.bind(between ?? from, to)];
+    const stages = mixedKind(a.kind, b.kind);
+    const kind = middle ? mixedKind(to, stages) : stages;
+    return {
+      kind,
+      blend: (x, y, led) => {
+        if (middle && this.done) return convert(y, to, kind);
+        const c = middle?.getColor(led);
+        return this.inFirst
+          ? convert(a.blend(x, c ?? y, led), a.kind, kind)
+          : convert(b.blend(c ?? x, y, led), b.kind, kind);
+      },
+    };
+  }
+
   getChildren(): StyleTemplate[] {
     return this.middle ? [this.a, this.middle, this.b] : [this.a, this.b];
   }
@@ -188,7 +207,8 @@ const concat = (args: Args): Transition => {
 class Join extends Transition {
   constructor(
     private readonly all: Transition[],
-    private readonly combine: (all: Transition[], from: Color, to: Color, led: number) => Color,
+    /** TrJoinR chains the end colors instead of the start colors. */
+    private readonly reversed: boolean,
   ) {
     super();
   }
@@ -207,7 +227,24 @@ class Join extends Transition {
   }
 
   blend(from: Color, to: Color, led: number): Color {
-    return this.combine(this.all, from, to, led);
+    return this.reversed
+      ? this.all.reduce((c, tr) => tr.blend(from, c, led), to)
+      : this.all.reduce((c, tr) => tr.blend(c, to, led), from);
+  }
+
+  bind(from: Kind, to: Kind): Bound {
+    let kind = this.reversed ? to : from;
+    const parts = this.all.map((tr) => {
+      const part = this.reversed ? tr.bind(from, kind) : tr.bind(kind, to);
+      kind = part.kind;
+      return part;
+    });
+    return {
+      kind,
+      blend: this.reversed
+        ? (a, b, led) => parts.reduce((c, part) => part.blend(a, c, led), b)
+        : (a, b, led) => parts.reduce((c, part) => part.blend(c, b, led), a),
+    };
   }
 
   getChildren(): StyleTemplate[] {
@@ -217,11 +254,9 @@ class Join extends Transition {
 
 const all = (args: Args, name: string) => args.map((_, i) => transitionArg(args, i, name));
 
-const join: Factory = (a) => new Join(all(a, 'TrJoin'), (trs, from, to, led) =>
-  trs.reduce((c, tr) => tr.blend(c, to, led), from));
+const join: Factory = (a) => new Join(all(a, 'TrJoin'), false);
 
-const joinR: Factory = (a) => new Join(all(a, 'TrJoinR'), (trs, from, to, led) =>
-  trs.reduce((c, tr) => tr.blend(from, c, led), to));
+const joinR: Factory = (a) => new Join(all(a, 'TrJoinR'), true);
 
 /** Runs one of several, chosen each time it begins. */
 class Choose extends Transition {
@@ -259,6 +294,19 @@ class Choose extends Transition {
 
   blend(from: Color, to: Color, led: number): Color {
     return this.chosen ? this.chosen.blend(from, to, led) : to;
+  }
+
+  /** ProffieOS's TransitionInterface works on RGBA, whatever the options use. */
+  bind(from: Kind, to: Kind): Bound {
+    const options = new Map(this.options.map((tr) => [tr, tr.bind(ANY_KIND, ANY_KIND)]));
+    return {
+      kind: ANY_KIND,
+      blend: (a, b, led) => {
+        const [x, y] = [convert(a, from, ANY_KIND), convert(b, to, ANY_KIND)];
+        const option = this.chosen && options.get(this.chosen);
+        return option ? convert(option.blend(x, y, led), option.kind, ANY_KIND) : y;
+      },
+    };
   }
 
   getChildren(): StyleTemplate[] {
@@ -306,6 +354,10 @@ class Loop extends Transition {
 
   blend(from: Color, to: Color, led: number): Color {
     return this.tr.blend(from, to, led);
+  }
+
+  bind(from: Kind, to: Kind): Bound {
+    return this.tr.bind(from, to);
   }
 
   getChildren(): StyleTemplate[] {
@@ -390,6 +442,10 @@ class Extend extends Transition {
 
   blend(from: Color, to: Color, led: number): Color {
     return this.tr.blend(from, to, led);
+  }
+
+  bind(from: Kind, to: Kind): Bound {
+    return this.tr.bind(from, to);
   }
 
   getChildren(): StyleTemplate[] {

@@ -8,8 +8,10 @@ import {
   DEFAULT_FORCE_COLOR, DEFAULT_SWING_COLOR, lookLayerRole, lookLayers,
   type EffectLooks, type EffectLookSettings, type LookEffect,
 } from './effectLooks.js';
+import { BUILT, buildSteps, onlyWhen, usesSteps, type IgnitionStep } from './ignitionBuilder.js';
 import { endLayers, refineBase, shadingLayers, swingAmount } from './refinements.js';
 import { dial, isOn, live, withColorRoutes } from './routes.js';
+import { matchEffectSounds, readSoundMatch, stretchToSound, type SoundMatch } from './soundMatch.js';
 import type { StyleNode } from './types.js';
 import { editColorArgName, type EditColorKey } from './EditArgManager.js';
 import { readStops, sampleStops } from './emitters/runtimeVerbs.js';
@@ -85,6 +87,12 @@ interface BladeConfig {
   effectLookSettings?: EffectLookSettings;
   forceColor?: RGB;
   swingLookColor?: RGB;
+  // Your own ignition and retraction, used when `ignition` / `retraction`
+  // is 'built'; see ignitionBuilder.ts
+  ignitionSteps?: IgnitionStep[];
+  retractionSteps?: IgnitionStep[];
+  // Lengths that follow the sound font; see soundMatch.ts
+  matchSound?: SoundMatch;
   // ── v0.15.x effects priority 5 — Unstable Kylo clash variant ──
   // When true, codegen emits a SimpleClashL<White, 60> overlay alongside
   // the standard clash. See engine `BladeConfig.unstableKylo`.
@@ -1236,46 +1244,39 @@ function buildUpDownSelector(config: BladeConfig): StyleNode {
   );
 }
 
-function buildIgnitionTransition(config: BladeConfig): StyleNode {
-  if (config.dualModeIgnition && (config.ignitionUp || config.ignitionDown)) {
-    const up = ignitionFromID(
-      config.ignitionUp ?? config.ignition,
-      config.ignitionMs,
-    );
-    const down = ignitionFromID(
-      config.ignitionDown ?? config.ignition,
-      config.ignitionMs,
-    );
-    return templateNode(
-      'transition',
-      'TrSelect',
-      buildUpDownSelector(config),
-      down,
-      up,
-    );
-  }
-  return ignitionFromID(config.ignition, config.ignitionMs);
+interface OnOff {
+  transition: StyleNode;
+  /** Flashes and sparks of the user's own steps, above `InOutTrL`. */
+  layers: StyleNode[];
 }
 
-function buildRetractionTransition(config: BladeConfig): StyleNode {
-  if (config.dualModeIgnition && (config.retractionUp || config.retractionDown)) {
-    const up = retractionFromID(
-      config.retractionUp ?? config.retraction,
-      config.retractionMs,
-    );
-    const down = retractionFromID(
-      config.retractionDown ?? config.retraction,
-      config.retractionMs,
-    );
-    return templateNode(
-      'transition',
-      'TrSelect',
-      buildUpDownSelector(config),
-      down,
-      up,
-    );
+/** How the blade comes on or goes out: one way, or one per hilt direction. */
+function buildOnOff(config: BladeConfig, direction: 'ignition' | 'retraction'): OnOff {
+  const igniting = direction === 'ignition';
+  const [id, up, down, ms, steps] = igniting
+    ? [config.ignition, config.ignitionUp, config.ignitionDown, config.ignitionMs, config.ignitionSteps]
+    : [config.retraction, config.retractionUp, config.retractionDown, config.retractionMs, config.retractionSteps];
+  const fromID = igniting ? ignitionFromID : retractionFromID;
+  const built = usesSteps(config, direction) ? buildSteps(steps, direction, ms) : null;
+  const make = (choice: string) => (choice === BUILT && built ? built.transition : fromID(choice, ms));
+
+  let transition: StyleNode;
+  let layers = built?.layers ?? [];
+  if (config.dualModeIgnition && (up || down)) {
+    const selector = buildUpDownSelector(config);
+    const [whenDown, whenUp] = [down ?? id, up ?? id];
+    transition = templateNode('transition', 'TrSelect', selector, make(whenDown), make(whenUp));
+    if (whenDown !== whenUp) layers = onlyWhen(layers, selector, whenDown === BUILT ? 0 : 1);
+  } else {
+    transition = make(id);
   }
-  return retractionFromID(config.retraction, config.retractionMs);
+
+  if (!readSoundMatch(config)[direction]) return { transition, layers };
+  const effect = igniting ? 'EFFECT_IGNITION' : 'EFFECT_RETRACTION';
+  return {
+    transition: stretchToSound(transition, effect, ms),
+    layers: layers.map((layer) => ({ ...stretchToSound(layer, 'this layer', ms), editRole: null })),
+  };
 }
 
 // ─── Main Builder ───
@@ -1317,30 +1318,33 @@ function bladeLayers(config: BladeConfig): StyleNode[] {
     ...buildSwingLayers(config),
     ...endLayers(config),
     ...reactionLayers(config, buildBaseStyle),
-    ...buildEffectLayers(config),
+    ...matchEffectSounds(buildEffectLayers(config), config),
   ];
 }
 
 export function buildAST(config: BladeConfig, options?: BuildOptions): StyleNode {
   const phases = phaseLayers(config, bladeLayers, options?.preview ?? false);
-  const ignitionTr = buildIgnitionTransition(config);
-  const retractionTr = buildRetractionTransition(config);
+  const ignition = buildOnOff(config, 'ignition');
+  const retraction = buildOnOff(config, 'retraction');
 
   // InOutTrL layer
   const inOutLayer = templateNode(
     'wrapper',
     'InOutTrL',
-    ignitionTr,
-    retractionTr,
+    ignition.transition,
+    retraction.transition,
   );
 
   const preonLayer = buildPreonLayer(config);
 
+  // Layers<blade or phases, InOutTrL, own steps?, preon?>
   const layersNode = templateNode(
     'template',
     'Layers',
     ...(phases ?? bladeLayers(config)),
     inOutLayer,
+    ...ignition.layers,
+    ...retraction.layers,
     ...(preonLayer ? [preonLayer] : []),
   );
 
@@ -1370,6 +1374,7 @@ const LOCKUP_ROLES: Readonly<Record<string, EditColorKey>> = {
 
 /** The editable role of an effect layer, or null if it has none. */
 function editRoleOf(layer: StyleNode): EditColorKey | null {
+  if (layer.editRole !== undefined) return layer.editRole;
   const look = lookLayerRole(layer);
   if (look) return look;
   switch (layer.name) {

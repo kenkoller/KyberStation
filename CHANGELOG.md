@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Build your own ignition (2026-12-23)
+
+#### Added
+
+- Build Your Own: chain and overlap up to 10 steps on a timeline, one for the ignition and one for the retraction, with ready-made starters. It is the first choice on the Ignition & Retraction page.
+- 12 new ignitions and 9 new retractions. Some react to how you hold, twist or swing the saber as it lights: Gravity falls out fast when the hilt points down, Whip Crack depends on your swing.
+- "As long as the sound": the ignition, retraction, blasts and plain clashes can last as long as the sound your saber plays.
+- Buttons that play the ignition and the retraction, and a hint when one needs more time than it has.
+
+These need new software on the saber and have not been tried on one yet.
+
+#### Changed
+
+- The preview of the new ignitions and retractions runs the code your saber gets.
+- Random designs give each new ignition the time it needs.
+
+#### Fixed
+
+- A looping transition with a pause in it now previews the way ProffieOS plays it.
+
 ### Looks for effects and swings (2026-12-23)
 
 #### Added

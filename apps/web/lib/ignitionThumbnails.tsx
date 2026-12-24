@@ -20,6 +20,7 @@
 // picker falls back to the 100×60 scaled-down render.
 
 import type { ReactNode } from 'react';
+import { filmStrip } from './filmStrip';
 
 export interface IgnitionThumbnailEntry {
   /** 100×60 SVG. Authoritative shape source. */
@@ -438,5 +439,5 @@ export const IGNITION_THUMBNAILS: Record<string, IgnitionThumbnailEntry> = {
 
 /** Resolve an ignition id to its thumbnail + label, falling back to the default. */
 export function getIgnitionThumbnail(id: string): IgnitionThumbnailEntry {
-  return IGNITION_THUMBNAILS[id] ?? DEFAULT_IGNITION_THUMBNAIL;
+  return IGNITION_THUMBNAILS[id] ?? filmStrip(id, 'ignition') ?? DEFAULT_IGNITION_THUMBNAIL;
 }

@@ -14,6 +14,7 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { useHistoryStore } from '@/stores/historyStore';
 import { isRestoringFromHistory } from '@/stores/historyRestoreFlag';
 import { setPendingHistoryFlush } from '@/stores/pendingHistory';
+import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import type { BladeConfig } from '@kyberstation/engine';
 
 const DEBOUNCE_MS = 300;
@@ -27,12 +28,12 @@ function deriveLabel(prev: BladeConfig, next: BladeConfig): string {
   }
   // Ignition change
   if (prev.ignition !== next.ignition) {
-    const name = next.ignition.charAt(0).toUpperCase() + next.ignition.slice(1);
+    const name = IGNITION_STYLES.find((s) => s.id === next.ignition)?.label ?? next.ignition;
     return `Changed ignition to ${name}`;
   }
   // Retraction change
   if (prev.retraction !== next.retraction) {
-    const name = next.retraction.charAt(0).toUpperCase() + next.retraction.slice(1);
+    const name = RETRACTION_STYLES.find((s) => s.id === next.retraction)?.label ?? next.retraction;
     return `Changed retraction to ${name}`;
   }
   // Color key changes — check known color keys
@@ -55,6 +56,9 @@ function deriveLabel(prev: BladeConfig, next: BladeConfig): string {
     ignitionMs: 'ignition speed',
     retractionMs: 'retraction speed',
     ledCount: 'LED count',
+    ignitionSteps: 'ignition steps',
+    retractionSteps: 'retraction steps',
+    matchSound: 'sound matching',
     name: 'blade name',
   };
   for (const [field, label] of Object.entries(namedFields) as [keyof BladeConfig, string][]) {

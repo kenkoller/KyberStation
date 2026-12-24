@@ -7,6 +7,7 @@
 // by path because workspace packages aren't linked for plain Node.
 import { COMPOSITION_CASES } from '../composition-cases.mjs';
 import { effectLookCases } from '../effect-look-cases.mjs';
+import { ignitionCases } from '../ignition-cases.mjs';
 import { STYLE_SLIDER_CASES } from '../style-slider-cases.mjs';
 import { phaseCases } from '../phase-cases.mjs';
 import { routeCases } from '../route-cases.mjs';
@@ -147,6 +148,7 @@ const routes = Object.entries(routeCases(codegen, presetsPkg.MODULATION_RECIPES)
   .map(([name, extra]) => entry(`route ${name}`, { ...BASE, ...extra }));
 
 const phased = Object.entries(phaseCases(codegen, BASE)).map(([name, extra]) => entry(`phase ${name}`, { ...BASE, ...extra }));
+const turning = Object.entries(ignitionCases(codegen)).map(([name, extra]) => entry(`turning ${name}`, { ...BASE, ...extra }));
 
 // The template tree's Argify and Expand buttons. Argify runs on what the app
 // exports for each style.
@@ -192,8 +194,11 @@ const files = {
   matrix: stockConfig(matrix),
   routes: stockConfig(routes),
   phases: stockConfig(phased),
+  ignitions: stockConfig(turning),
   'edit-mode': stockConfig(live),
   'edit-mode-routes': stockConfig(routes.map(argify)),
+  'edit-mode-ignitions': stockConfig(Object.entries(ignitionCases(codegen))
+    .map(([name, extra]) => entry(`edit ${name}`, { ...BASE, ...extra }, { editMode: true }))),
 };
 
 // Gallery presets, deduplicated by generated code, split so each fits one build.

@@ -69,7 +69,7 @@ exports[`blade engine golden hashes > yoda-green-stable :: retracting-50 1`] = `
 exports[`blade engine golden hashes — template-eval > animated-din-djarin-darksaber :: template-eval timeline 1`] = `
 {
   "igniting-40": "39b1916b",
-  "lockup-held": "61ef3585",
+  "lockup-held": "7ae6a863",
   "on": "9a98c267",
   "retracting-50": "39b1916b",
 }
@@ -78,16 +78,16 @@ exports[`blade engine golden hashes — template-eval > animated-din-djarin-dark
 exports[`blade engine golden hashes — template-eval > animated-grand-inquisitor-red :: template-eval timeline 1`] = `
 {
   "igniting-40": "25ea4d85",
-  "lockup-held": "a81c8615",
-  "on": "7c675bc1",
-  "retracting-50": "74e49a99",
+  "lockup-held": "f8daa5b5",
+  "on": "99f2eba3",
+  "retracting-50": "2092ac6c",
 }
 `;
 
 exports[`blade engine golden hashes — template-eval > animated-grogu :: template-eval timeline 1`] = `
 {
   "igniting-40": "ac95c6b9",
-  "lockup-held": "a4390dc9",
+  "lockup-held": "82806515",
   "on": "ba8b89f9",
   "retracting-50": "ccd06921",
 }
@@ -95,27 +95,27 @@ exports[`blade engine golden hashes — template-eval > animated-grogu :: templa
 
 exports[`blade engine golden hashes — template-eval > prequel-obi-wan-ep3 :: template-eval timeline 1`] = `
 {
-  "igniting-40": "68b0d1c1",
-  "lockup-held": "76f2418e",
-  "on": "f316e783",
-  "retracting-50": "0c8270da",
+  "igniting-40": "06c38725",
+  "lockup-held": "325a6ef2",
+  "on": "940f7d93",
+  "retracting-50": "eed4514c",
 }
 `;
 
 exports[`blade engine golden hashes — template-eval > showcase-living-force :: template-eval timeline 1`] = `
 {
-  "igniting-40": "9e6c3737",
-  "lockup-held": "6c0ac55b",
-  "on": "9fd20c03",
-  "retracting-50": "8c46a2f1",
+  "igniting-40": "a124fbcb",
+  "lockup-held": "0b58bb3b",
+  "on": "edcc3404",
+  "retracting-50": "74b2109a",
 }
 `;
 
 exports[`blade engine golden hashes — template-eval > st-kylo-ren :: template-eval timeline 1`] = `
 {
-  "igniting-40": "b1903a8c",
-  "lockup-held": "1b90cd8f",
-  "on": "ba427780",
+  "igniting-40": "38d36cff",
+  "lockup-held": "a13a3278",
+  "on": "ebe4d6e5",
   "retracting-50": "25ea4d85",
 }
 `;

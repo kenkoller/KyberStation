@@ -33,6 +33,7 @@
 // features that can be loosened post-feedback. Prefer under-declaring.
 
 import { isParameterModulatable } from './parameterGroups';
+import { IGNITION_STYLES, RETRACTION_STYLES, type TransitionStyle } from './transitionCatalogs';
 // Canonical modulator / function ID unions: `packages/engine/src/modulation/types.ts`.
 import type { BuiltInModulatorId, BuiltInFnId } from '@kyberstation/engine';
 
@@ -148,6 +149,8 @@ const PROFFIE_EFFECTS: readonly string[] = [
   //   siphon
 ];
 
+const ownCode = (list: readonly TransitionStyle[]) => list.filter((s) => s.ownCode).map((s) => s.id);
+
 /** Ignition IDs with ProffieOS TrWipe / TrFade / TrConcat mappings. */
 const PROFFIE_IGNITIONS: readonly string[] = [
   'standard',
@@ -161,6 +164,7 @@ const PROFFIE_IGNITIONS: readonly string[] = [
   'swing',
   'stab',
   'custom-curve',
+  ...ownCode(IGNITION_STYLES),
   // Extended ignitions left out of the conservative v1.0 list:
   //   crackle, fracture, flash-fill, pulse-wave, drip-up, hyperspace,
   //   summon, seismic
@@ -174,6 +178,7 @@ const PROFFIE_RETRACTIONS: readonly string[] = [
   'fadeout',
   'shatter',
   'custom-curve',
+  ...ownCode(RETRACTION_STYLES),
   // Extended retractions left out:
   //   dissolve, flickerOut, unravel, drain, implode, evaporate,
   //   spaghettify

@@ -23,6 +23,7 @@ import { chosenLook, describeRoutes, hasFineTuning, LOOK_EFFECTS, type BladeConf
 import type { BladeConfig } from '@kyberstation/engine';
 import {
   mapBladeConfigToRuntimeStyle,
+  readSoundMatch,
   RUNTIME_VERB_SLOTS,
   type RuntimeStyleMapping,
   type RuntimeVerb,
@@ -70,6 +71,7 @@ export type DesignKnob =
   | 'layers'
   | 'reactions'
   | 'phases'
+  | 'matchSound'
   | 'modulation';
 
 /** Per-knob delivery status with a user-facing rationale. */
@@ -175,6 +177,7 @@ export function customizedKnobs(config: BladeConfig): Set<DesignKnob> {
   if (config.layers?.some((l) => !l.hidden)) customized.add('layers');
   if (config.reactions?.some((r) => !r.off)) customized.add('reactions');
   if ((config.phases?.length ?? 0) > 1) customized.add('phases');
+  if (Object.values(readSoundMatch(config as unknown as ExportConfig)).some(Boolean)) customized.add('matchSound');
   // Modulation: any non-empty bindings array counts as customized.
   const modulation = (config as BladeConfig & { modulation?: { bindings?: unknown[] } }).modulation;
   if (modulation?.bindings && modulation.bindings.length > 0) {
@@ -268,6 +271,10 @@ const PROFFIE_RUNTIME_PHASE_A_TABLE: KnobTable = {
   phases: {
     capability: 'dropped-silently',
     reason: 'An SD card preset has one look, so only the phase you are editing reaches the saber. The others need new software on it.',
+  },
+  matchSound: {
+    capability: 'dropped-silently',
+    reason: 'SD card presets have no setting for lasting as long as the sound. It needs new software on the saber.',
   },
   modulation: {
     capability: 'dropped-silently',
@@ -445,6 +452,10 @@ function buildProffieRuntimeCustomTable(config: BladeConfig): KnobTable {
       capability: 'dropped-silently',
       reason: 'An SD card preset has one look, so only the phase you are editing reaches the saber. The others need new software on it.',
     },
+    matchSound: {
+      capability: 'dropped-silently',
+      reason: 'SD card presets have no setting for lasting as long as the sound. It needs new software on the saber.',
+    },
     modulation: {
       capability: 'dropped-silently',
       reason: "SD card presets can't carry routing. It needs new software on the saber.",
@@ -501,6 +512,7 @@ const PROFFIE_COMPILE_FLASH_TABLE: KnobTable = {
   layers: { capability: 'deliverable', reason: 'Your layers are built into the style.' },
   reactions: { capability: 'deliverable', reason: 'Your reactions are built into the style.' },
   phases: { capability: 'deliverable', reason: 'All phases are built into the style.' },
+  matchSound: { capability: 'deliverable', reason: 'The saber reads the length of its own sounds.' },
   modulation: {
     capability: 'deliverable',
     reason: 'Your routes work live on the saber.',
@@ -534,6 +546,7 @@ const XENOPIXEL_TABLE: KnobTable = {
   layers: { capability: 'dropped-silently', reason: 'Xenopixel shows one built-in effect at a time.' },
   reactions: { capability: 'dropped-silently', reason: 'Xenopixel has its own fixed reactions.' },
   phases: { capability: 'dropped-silently', reason: 'Xenopixel shows one look per preset, so only the phase you are editing counts.' },
+  matchSound: { capability: 'dropped-silently', reason: 'Xenopixel uses the times you set.' },
   modulation: { capability: 'dropped-silently', reason: 'Xenopixel has nothing like routing.' },
 };
 
@@ -602,6 +615,7 @@ const ALL_KNOBS: DesignKnob[] = [
   'layers',
   'reactions',
   'phases',
+  'matchSound',
   'modulation',
 ];
 
@@ -697,6 +711,7 @@ const KNOB_LABELS: Record<DesignKnob, string> = {
   layers: 'layers',
   reactions: 'reactions',
   phases: 'phases',
+  matchSound: 'sound matching',
   modulation: 'routing',
 };
 

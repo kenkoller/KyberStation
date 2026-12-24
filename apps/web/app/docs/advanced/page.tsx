@@ -138,6 +138,13 @@ export default function AdvancedGuidePage() {
           <strong>Try it</strong> next to a look to pick it and see it.
         </p>
         <p>
+          On <strong>Ignition &amp; Retraction</strong>, <strong>Build Your Own</strong> opens a timeline. Put steps on
+          it, such as a wipe, a wave, sparks or a pause, and drag them until it feels right. Steps that light the blade
+          become the transitions of <code>InOutTrL</code>. Flashes and sparks become layers above it. On the same page
+          you can make the ignition last as long as its sound: the code then reads <code>WavLen</code>, and falls back
+          to your time when the font has no such sound. None of this has been tried on a saber yet.
+        </p>
+        <p>
           <strong>Layers</strong> adds your own right above the style: a color or a second style, with its own place,
           strength and movement. A layer can drift, follow the tilt of the blade, or ride up on a swing.
         </p>

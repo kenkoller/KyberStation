@@ -30,35 +30,37 @@ import type { BladeConfig } from '@kyberstation/engine';
 // ── Catalog coverage ────────────────────────────────────────────────────
 
 describe('ALL_IGNITIONS', () => {
-  it('covers all 18 non-custom-curve ignition IDs from transitionCatalogs', () => {
+  it('covers all 30 ignition IDs that need nothing from the user, from transitionCatalogs', () => {
     const catalogIds = IGNITION_STYLES
       .map((s) => s.id)
-      .filter((id) => id !== 'custom-curve');
-    expect(catalogIds).toHaveLength(18);
-    expect(ALL_IGNITIONS).toHaveLength(18);
+      .filter((id) => id !== 'custom-curve' && id !== 'built');
+    expect(catalogIds).toHaveLength(30);
+    expect(ALL_IGNITIONS).toHaveLength(30);
     for (const id of catalogIds) {
       expect(ALL_IGNITIONS).toContain(id);
     }
   });
 
-  it('excludes custom-curve', () => {
+  it('excludes the ones the user makes', () => {
+    expect(ALL_IGNITIONS).not.toContain('built');
     expect(ALL_IGNITIONS).not.toContain('custom-curve');
   });
 });
 
 describe('ALL_RETRACTIONS', () => {
-  it('covers all 12 non-custom-curve retraction IDs from transitionCatalogs', () => {
+  it('covers all 21 retraction IDs that need nothing from the user, from transitionCatalogs', () => {
     const catalogIds = RETRACTION_STYLES
       .map((s) => s.id)
-      .filter((id) => id !== 'custom-curve');
-    expect(catalogIds).toHaveLength(12);
-    expect(ALL_RETRACTIONS).toHaveLength(12);
+      .filter((id) => id !== 'custom-curve' && id !== 'built');
+    expect(catalogIds).toHaveLength(21);
+    expect(ALL_RETRACTIONS).toHaveLength(21);
     for (const id of catalogIds) {
       expect(ALL_RETRACTIONS).toContain(id);
     }
   });
 
-  it('excludes custom-curve', () => {
+  it('excludes the ones the user makes', () => {
+    expect(ALL_RETRACTIONS).not.toContain('built');
     expect(ALL_RETRACTIONS).not.toContain('custom-curve');
   });
 });
@@ -116,17 +118,23 @@ describe('generateConfig', () => {
     }
   });
 
-  it('produces ignitionMs within 200-800ms range', () => {
-    for (let i = 0; i < 20; i++) {
+  const goodMs = (list: typeof IGNITION_STYLES, id: string) => list.find((s) => s.id === id)?.goodMs;
+
+  it('produces ignitionMs within 200-800ms, or what the ignition needs', () => {
+    for (let i = 0; i < 40; i++) {
       const config = generateConfig(theme);
+      const good = goodMs(IGNITION_STYLES, config.ignition);
+      if (good) { expect(config.ignitionMs).toBe(good); continue; }
       expect(config.ignitionMs).toBeGreaterThanOrEqual(200);
       expect(config.ignitionMs).toBeLessThanOrEqual(800);
     }
   });
 
-  it('produces retractionMs within 200-600ms range', () => {
-    for (let i = 0; i < 20; i++) {
+  it('produces retractionMs within 200-600ms, or what the retraction needs', () => {
+    for (let i = 0; i < 40; i++) {
       const config = generateConfig(theme);
+      const good = goodMs(RETRACTION_STYLES, config.retraction);
+      if (good) { expect(config.retractionMs).toBe(good); continue; }
       expect(config.retractionMs).toBeGreaterThanOrEqual(200);
       expect(config.retractionMs).toBeLessThanOrEqual(600);
     }

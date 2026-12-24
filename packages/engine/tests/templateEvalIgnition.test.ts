@@ -11,11 +11,12 @@
 // getMask() to the evaluated buffer whenever the template's on/off
 // behaviour is an InOutTrL. These tests pin that both render modes draw
 // the SAME shape: for a solid-colour blade the two pixel buffers must be
-// identical on every frame, for every registered ignition and retraction.
+// identical on every frame, for every registered ignition and retraction,
+// except those that exist as ProffieOS code: signatureTransitions.test.ts.
 
 import { describe, it, expect } from 'vitest';
 import { BladeEngine } from '../src/BladeEngine';
-import { IGNITION_REGISTRY, RETRACTION_REGISTRY } from '../src/ignition/index';
+import { IGNITION_REGISTRY, RETRACTION_REGISTRY, runsAsCode } from '../src/ignition/index';
 import type { BladeConfig } from '../src/types';
 
 // A solid blue blade wrapped in InOutTrL — the codegen shape minus the
@@ -68,7 +69,7 @@ function expectLockstep(
 }
 
 describe('template-eval draws the configured ignition', () => {
-  for (const ignition of Object.keys(IGNITION_REGISTRY)) {
+  for (const ignition of Object.keys(IGNITION_REGISTRY).filter((id) => !runsAsCode(id, false))) {
     it(`${ignition}: identical to the parameter engine on every frame`, () => {
       const config = makeConfig({ ignition });
       const { param, tmpl } = pair();
@@ -81,7 +82,7 @@ describe('template-eval draws the configured ignition', () => {
 });
 
 describe('template-eval draws the configured retraction', () => {
-  for (const retraction of Object.keys(RETRACTION_REGISTRY)) {
+  for (const retraction of Object.keys(RETRACTION_REGISTRY).filter((id) => !runsAsCode(id, true))) {
     it(`${retraction}: identical to the parameter engine on every frame`, () => {
       const config = makeConfig({ retraction });
       const { param, tmpl } = pair();

@@ -47,6 +47,7 @@ export type {
   PhaseSwitch,
   Reaction,
   StyleLayer,
+  IgnitionStep,
   BlendMode,
   LayerConfig,
   BladeSegment,
@@ -148,6 +149,9 @@ export {
   ENGINE_EFFECT_TO_TEMPLATE,
   type TemplateEffectBinding,
 } from './templateEval/TemplateEvalBridge.js';
+
+// ─── Ignitions and retractions ───
+export { createIgnition, createRetraction } from './ignition/index.js';
 
 // ─── Xenopixel Style Registry ───
 export {

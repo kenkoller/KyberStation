@@ -135,13 +135,16 @@ describe('ignitions never blank and re-ignite', () => {
 
   it('every TrConcat has a color between its transitions', () => {
     const isTransition = (n: StyleNode) => n.name.startsWith('Tr');
+    // These end on the color they began with, so what follows starts from there.
+    const returns = (n: StyleNode): boolean =>
+      /^Tr(Wave|Spark|Delay)X?$/.test(n.name) || (n.name === 'TrJoin' && n.args.every(returns));
     for (const { buildAST: build } of TRANSITION_MAPPINGS) {
       const node = build(MS);
       if (node.name !== 'TrConcat') continue;
       node.args.forEach((arg, i) => {
         const next = node.args[i + 1];
         // A fade that is already over can cut to the end color.
-        if (isTransition(arg) && next && next.name !== 'TrInstant') {
+        if (isTransition(arg) && next && next.name !== 'TrInstant' && !returns(arg)) {
           expect(isTransition(next), minified(node)).toBe(false);
         }
       });

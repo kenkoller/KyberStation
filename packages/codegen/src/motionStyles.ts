@@ -37,7 +37,7 @@ const TYPES: Readonly<Record<string, StyleNode['type']>> = {
 
 /** A template: numbers become plain integers, strings are written as they are. */
 export function t(name: string, ...args: Arg[]): StyleNode {
-  return { type: TYPES[name] ?? 'function', name, args: args.map(node) };
+  return { type: TYPES[name] ?? (/^Tr[A-Z]/.test(name) ? 'transition' : 'function'), name, args: args.map(node) };
 }
 
 function node(arg: Arg): StyleNode {

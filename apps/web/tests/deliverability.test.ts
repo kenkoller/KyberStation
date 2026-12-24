@@ -331,7 +331,7 @@ describe('getBundleDeliverability', () => {
 
   it('empty bundle falls back to a default config instead of throwing', () => {
     const report = getBundleDeliverability([], 'proffie_runtime');
-    expect(report.knobs).toHaveLength(22);
+    expect(report.knobs).toHaveLength(23);
   });
 
   it('says a swing reaction needs a compiled file', () => {

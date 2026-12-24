@@ -30,6 +30,12 @@ describe('phases', () => {
     expect(ownClash.match(/SimpleClashL/g)).toHaveLength(2);
   });
 
+  it('all follow the sound when the design does', () => {
+    const out = code({ ...TWO, matchSound: { clash: true }, phases: [phase('a'), phase('b', { clashColor: RED })] });
+    expect(out.match(/WavLen<>/g)!.length).toBeGreaterThan(1);
+    expect(lookOf({ ...BASE, matchSound: { clash: true } })).not.toHaveProperty('matchSound');
+  });
+
   it('can each have their own effect looks', () => {
     const plain = code(TWO);
     const own = code({ ...TWO, phases: [phase('a'), phase('b', { baseColor: RED, effectLooks: { clash: 'bell' } })] });

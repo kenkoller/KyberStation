@@ -14,6 +14,11 @@ export interface StyleNode {
   type: StyleNodeType;
   name: string;
   args: StyleNode[];
+  /**
+   * In Edit Mode: which color argument this layer's color becomes, or null to
+   * leave its colors alone. Left out, the layer's effect decides.
+   */
+  editRole?: 'clashColor' | 'blastColor' | null;
 }
 
 export interface ColorNode extends StyleNode {

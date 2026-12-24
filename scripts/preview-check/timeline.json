@@ -81,5 +81,24 @@
     "ability 2": [59100, 60000],
     "force": [61000, 61400],
     "force after": [61500, 63000]
+  },
+  "turning": {
+    "comment": "For ignitions and retractions that run as code: held level; then pointing up, twisted and swung, with sounds of 1.2 and 0.9 s; then pointing down, with no sound at all (0); then switched back and forth before either is done.",
+    "runs": 6,
+    "events": [
+      { "at": 100, "on": true },
+      { "at": 1500, "on": false },
+      { "at": 2500, "angle": 0.9, "twist": 0.41, "swing": 0.83 },
+      { "at": 3000, "on": true, "soundMs": 1200 },
+      { "at": 5000, "on": false, "soundMs": 900 },
+      { "at": 6500, "angle": -0.9, "twist": -0.7, "swing": 0 },
+      { "at": 7000, "on": true, "soundMs": 0 },
+      { "at": 8500, "on": false, "soundMs": 0 },
+      { "at": 10000, "on": true },
+      { "at": 10250, "on": false },
+      { "at": 10450, "on": true }
+    ],
+    "slices": { "level on": [100, 900], "level off": [1500, 2300], "up on": [3000, 4400], "up off": [5000, 6100], "down on": [7000, 7800], "down off": [8500, 9300], "back and forth": [10000, 11300] },
+    "sliceMs": 100
   }
 }

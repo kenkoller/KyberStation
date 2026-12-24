@@ -466,6 +466,14 @@ input[type='range']::-moz-range-thumb {
   to   { transform: translateX(0); }
 }
 
+/* The line that runs over the ignition steps while the blade plays them */
+@keyframes kb-playhead {
+  from { transform: translateX(0); }
+  99% { opacity: 1; }
+  to { transform: translateX(100%); opacity: 0; }
+}
+.kb-playhead { animation: kb-playhead linear forwards; }
+
 /* Respect OS reduced-motion: freeze the marquee at rest. */
 @media (prefers-reduced-motion: reduce) {
   [style*="kyber-marquee"] {

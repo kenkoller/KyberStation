@@ -407,6 +407,18 @@ export interface StyleLayer {
   speed?: number;
 }
 
+/** A step of your own ignition or retraction. Same as in codegen's ignitionBuilder.ts. */
+export interface IgnitionStep {
+  id: string;
+  kind: 'wipe' | 'fade' | 'slide' | 'flash' | 'fill' | 'wave' | 'glow' | 'sparks' | 'flicker' | 'pause';
+  start: number;
+  length: number;
+  from?: 'hilt' | 'tip' | 'center' | 'ends';
+  pace?: 'even' | 'faster' | 'slower';
+  to?: number;
+  color?: RGB;
+}
+
 /** "When this happens, do that." Same as in codegen's composition.ts. */
 export interface Reaction {
   id: string;
@@ -616,6 +628,14 @@ export interface BladeConfig {
   effectLookSettings?: Partial<Record<string, Record<string, number>>>;
   forceColor?: RGB;                 // Color of a Force look (default light blue)
   swingLookColor?: RGB;             // Color of a swing look (default white)
+
+  // ── Your own ignition and retraction ──
+  // Used when `ignition` / `retraction` is 'built'. Times are % of
+  // ignitionMs / retractionMs. Exported by codegen's ignitionBuilder.ts.
+  ignitionSteps?: IgnitionStep[];
+  retractionSteps?: IgnitionStep[];
+  // Lengths that follow the sound font; see codegen's soundMatch.ts.
+  matchSound?: { ignition?: boolean; retraction?: boolean; blast?: boolean; clash?: boolean };
 
   // ── Tip & Emitter ──
   tipColor?: RGB;                   // Different color at blade tip

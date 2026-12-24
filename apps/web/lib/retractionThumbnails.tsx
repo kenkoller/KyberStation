@@ -9,6 +9,7 @@
 // for the rationale.
 
 import type { ReactNode } from 'react';
+import { filmStrip } from './filmStrip';
 
 export interface RetractionThumbnailEntry {
   /** 100×60 SVG. Authoritative shape source. */
@@ -330,5 +331,5 @@ export const RETRACTION_THUMBNAILS: Record<string, RetractionThumbnailEntry> = {
 
 /** Resolve a retraction id to its thumbnail + label, falling back to the default. */
 export function getRetractionThumbnail(id: string): RetractionThumbnailEntry {
-  return RETRACTION_THUMBNAILS[id] ?? DEFAULT_RETRACTION_THUMBNAIL;
+  return RETRACTION_THUMBNAILS[id] ?? filmStrip(id, 'retraction') ?? DEFAULT_RETRACTION_THUMBNAIL;
 }

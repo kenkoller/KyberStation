@@ -6,6 +6,8 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { getModulatableParameters } from '@/lib/parameterGroups';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
+import { useAudioFontStore } from '@/stores/audioFontStore';
+import { soundLengths } from '@/lib/soundLengths';
 import { applyEngineRenderPlan, planEngineRender } from '@/lib/engineRenderMode';
 
 /**
@@ -41,6 +43,7 @@ export function useBladeEngine() {
   const motionSim = useBladeStore((s) => s.motionSim);
   const hardwarePreview = useUIStore((s) => s.hardwarePreview);
   const { boardId } = useBoardProfile();
+  const fontSounds = useAudioFontStore((s) => s.buffers);
 
   // Track previous ignition/retraction/style to detect changes
   const prevIgnitionRef = useRef(config.ignition);
@@ -152,6 +155,25 @@ export function useBladeEngine() {
     engine.motion.autoSwing = motionSim.autoSwing;
     engine.motion.autoDuel = motionSim.autoDuel;
   }, [motionSim]);
+
+  // Designs can last as long as the font's sounds
+  useEffect(() => {
+    if (engineRef.current) engineRef.current.soundLengths = soundLengths(fontSounds);
+  }, [fontSounds]);
+
+  // The Play buttons on the ignition page
+  useEffect(
+    () =>
+      useBladeStore.subscribe((state, before) => {
+        const engine = engineRef.current;
+        if (!engine || !state.replay || state.replay === before.replay) return;
+        const ignites = state.replay.what === 'ignition';
+        if (ignites) engine.replayIgnition(state.config);
+        else engine.replayRetraction();
+        state.setIsOn(ignites);
+      }),
+    [],
+  );
 
   // Special abilities and color change used in the panels
   useEffect(

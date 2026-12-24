@@ -26,6 +26,11 @@ import {
   type TransitionStyle,
 } from '@/lib/transitionCatalogs';
 import type { IgnitionRetractionTab } from './tabState';
+import { BUILT } from '@kyberstation/codegen';
+import { MatchSound } from './MatchSound';
+import { PlayButtons } from './PlayButtons';
+import { StepBuilder } from './StepBuilder';
+import { TimeHint } from './TimeHint';
 
 export interface IgnitionRetractionColumnBProps {
   activeTab: IgnitionRetractionTab;
@@ -138,6 +143,8 @@ export function IgnitionRetractionColumnB({
 
       {/* Scrolling body. */}
       <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-3">
+        <PlayButtons />
+
         {/* Speed slider — depends on the active tab. */}
         <div>
           <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
@@ -170,11 +177,14 @@ export function IgnitionRetractionColumnB({
                 {currentSpeed}ms
               </span>
             </div>
+            <TimeHint style={activeStyle} ms={currentSpeed} onUse={(ms) => updateConfig({ [speedKey]: ms })} />
           </div>
         </div>
 
-        {/* Easing-curve dropdown. */}
-        <div>
+        {activeStyleId === BUILT && <StepBuilder key={activeTab} direction={activeTab} />}
+
+        {/* Easing-curve dropdown. Ignitions with their own code have their own pace. */}
+        {!activeStyle?.ownCode && <div>
           <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-1.5 flex items-center gap-1">
             Easing
             <HelpTooltip
@@ -204,7 +214,9 @@ export function IgnitionRetractionColumnB({
               </select>
             </div>
           </div>
-        </div>
+        </div>}
+
+        <MatchSound />
 
         {/* Custom-curve cubic-bezier editor — only when active style is 'custom-curve'. */}
         {isCustomCurve && (

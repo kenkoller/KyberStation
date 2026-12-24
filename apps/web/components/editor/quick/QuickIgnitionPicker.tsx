@@ -3,7 +3,7 @@
 // ─── QuickIgnitionPicker — compact row wrapper for the Inspector ──────────
 //
 // Thin wrapper around QuickTransitionPicker. Consumes the canonical
-// 19-ignition catalog from `lib/transitionCatalogs.ts` — shared with
+// ignition catalog from `lib/transitionCatalogs.ts` — shared with
 // IgnitionRetractionPanel.tsx so the Inspector's quick picker and the
 // deep-tuning panel can never disagree about which ignitions exist.
 //

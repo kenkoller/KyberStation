@@ -11,6 +11,7 @@ import { searchReference } from '@/components/docs/searchReference';
 import { COMBAT_EFFECTS } from '@/components/editor/combat-effects';
 import { STYLE_PARAMS } from '@/components/editor/blade-style/styleCatalog';
 import { GUIDES } from '@/components/guides/guides';
+import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { DEFAULT_CONFIG } from '@/stores/bladeStore';
 
 const web = join(__dirname, '..');
@@ -111,8 +112,8 @@ describe('what the reference says', () => {
       const shown = itemsOf('effects', `${label} looks`);
       expect(shown.map((i) => i.name), effect).toEqual(EFFECT_LOOKS[effect].map((look) => look.label));
     }
-    expect(itemsOf('ignition', 'Ignitions')).toHaveLength(19);
-    expect(itemsOf('ignition', 'Retractions')).toHaveLength(13);
+    expect(itemsOf('ignition', 'Ignitions')).toHaveLength(IGNITION_STYLES.length);
+    expect(itemsOf('ignition', 'Retractions')).toHaveLength(RETRACTION_STYLES.length);
   });
 
   it('is right about which sliders are exported', () => {
