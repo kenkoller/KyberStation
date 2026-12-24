@@ -332,7 +332,7 @@ const stinger = original('stinger', 'Stinger',
 const LID = rgb(40, 0, 52);
 
 const watcher = original('watcher', 'Watcher',
-  'An eye that looks where you point it: up, down or straight ahead. It blinks, it shuts when you hit something, and it falls asleep when it hangs at your side.',
+  'An eye that looks up, down or straight ahead, wherever you point it. Straight up, only the white shows. It blinks, it shuts when you hit something, and it falls asleep when it hangs at your side.',
   {
     ...still(rgb(165, 150, 135)),
     layers: [

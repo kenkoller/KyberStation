@@ -71,7 +71,7 @@ export const INTERACTIVE_PRESETS: Preset[] = [
     { r: 120, g: 0, b: 255 }, { ignition: 'standard', retraction: 'standard', ignitionMs: 300, retractionMs: 500 }),
   interactive('fuel-gauge', 'fuelGauge', 'Fuel Gauge', 'Point it straight down and the blade shows how much battery is left, green to red.',
     { r: 0, g: 130, b: 255 }, { ignition: 'standard', retraction: 'standard', ignitionMs: 300, retractionMs: 500 }),
-  interactive('combo', 'combo', 'Combo', 'Clashes in quick succession climb through the colors to white. Three seconds without one and it starts over.',
+  interactive('combo', 'combo', 'Combo', 'Clashes in quick succession climb through the colors to a white crackle. Three seconds without one and it starts over.',
     { r: 0, g: 80, b: 255 }, { ignition: 'standard', retraction: 'standard', ignitionMs: 250, retractionMs: 400 }),
   interactive('echo', 'echo', 'Echo', 'Rings like a bell. A clash makes it shimmer for exactly as long as the sound lasts.',
     { r: 0, g: 200, b: 160 }, { ignition: 'standard', retraction: 'fadeout', ignitionMs: 500, retractionMs: 800 }),
