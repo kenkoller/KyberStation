@@ -36,7 +36,7 @@ import styles from './SimpleEditor.module.css';
 const TABS = [
   { id: 'look', name: 'Pick a look', short: 'Look' },
   { id: 'color', name: 'Color', short: 'Color' },
-  { id: 'ignition', name: 'Ignition', short: 'Ignition' },
+  { id: 'ignition', name: 'On and off', short: 'On/off' },
   { id: 'reacts', name: 'How it reacts', short: 'Reacts' },
   { id: 'saber', name: 'Put it on my saber', short: 'My saber' },
 ] as const;

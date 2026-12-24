@@ -57,7 +57,7 @@ export default function FirstBladePage() {
           height={720}
         />
         <p>
-          The <strong>Ignition</strong> tab has other ways for the blade to turn on, and three speeds.
+          The <strong>On and off</strong> tab has other ways for the blade to turn on and to go out, each with three speeds.
         </p>
       </GuideSection>
 

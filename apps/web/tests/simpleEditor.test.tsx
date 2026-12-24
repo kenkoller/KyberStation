@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { generateStyleCode } from '@kyberstation/codegen';
 import { decodeGlyphToConfig, encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
 
@@ -18,7 +18,8 @@ import { SimpleEditor } from '@/components/simple/SimpleEditor';
 import { useHistoryTracking } from '@/hooks/useHistoryTracking';
 import { advancedParts, changesBlade, nameAfterEdit, swingReaction, withSwingReaction } from '@/lib/simple/design';
 import { withLook } from '@/lib/effectLooks';
-import { CLASH_CHOICES, IGNITIONS, SHELVES, SPEEDS, SWING_CHOICES } from '@/lib/simple/looks';
+import { CLASH_CHOICES, IGNITIONS, RETRACTIONS, RETRACTION_SPEEDS, SHELVES, SPEEDS, SWING_CHOICES } from '@/lib/simple/looks';
+import { RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { savedEditorLevel, useEditorLevelStore } from '@/stores/editorLevelStore';
 import { useHistoryStore } from '@/stores/historyStore';
@@ -72,6 +73,16 @@ describe('what Simple offers really exports', () => {
     expect(new Set(all).size).toBe(IGNITIONS.length);
     expect(new Set(SPEEDS.map((s) => code({ ...vader, ignitionMs: s.ms }))).size).toBe(SPEEDS.length);
   });
+  it('every retraction and speed changes the code, and looks here as it does on the saber', () => {
+    const all = RETRACTIONS.map((r) => code({ ...vader, retraction: r.id }));
+    expect(new Set(all).size).toBe(RETRACTIONS.length);
+    expect(new Set(RETRACTION_SPEEDS.map((s) => code({ ...vader, retractionMs: s.ms }))).size).toBe(RETRACTION_SPEEDS.length);
+    for (const { id } of RETRACTIONS) {
+      const style = RETRACTION_STYLES.find((s) => s.id === id);
+      expect(style, id).toBeDefined();
+      expect(style!.onSaber, id).toBeUndefined();
+    }
+  });
   it('swing reactions change the code, survive a share link and can be taken off', () => {
     for (const reaction of ['brighter', 'color'] as const) {
       const next = withSwingReaction(vader, reaction);
@@ -113,6 +124,28 @@ describe('SimpleEditor', () => {
     expect(design()).toMatchObject({ name: 'Vader', ledCount: 128 });
     expect(screen.getByRole('button', { name: /^Vader/ }).getAttribute('aria-pressed')).toBe('true');
     expect(mocks.replayIgnition).toHaveBeenCalled();
+  });
+
+  it('a retraction plays when picked, with its own speed', () => {
+    render(<Editor />);
+    openTab('On and off');
+    const ignitionMs = design().ignitionMs;
+    const group = (name: string) => within(screen.getByRole('group', { name }));
+    fireEvent.click(group('How it turns off').getByRole('button', { name: /^Fade/ }));
+    expect(design()).toMatchObject({ retraction: 'fadeout', ignitionMs });
+    expect(useBladeStore.getState().replay?.what).toBe('retraction');
+    fireEvent.click(group('Speed when it turns off').getByRole('button', { name: 'Fast' }));
+    expect(design()).toMatchObject({ retractionMs: 300, ignitionMs });
+    // Embers need time to show.
+    fireEvent.click(group('How it turns off').getByRole('button', { name: /^Embers/ }));
+    expect(design()).toMatchObject({ retraction: 'smoulder', retractionMs: 1800 });
+  });
+
+  it('marks an ignition and a retraction picked in Advanced', () => {
+    useBladeStore.getState().updateConfig({ ignition: 'fuse', retraction: 'sever' });
+    render(<Editor />);
+    openTab('On and off');
+    for (const name of [/^Fuse/, /^Sever/]) expect(screen.getByRole('button', { name }).getAttribute('aria-pressed')).toBe('true');
   });
 
   it('changes a color, and Undo brings the design back', async () => {

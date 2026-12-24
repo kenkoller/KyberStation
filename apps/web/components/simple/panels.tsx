@@ -7,10 +7,12 @@ import { chosenLook, EFFECT_LOOKS, type LookEffect } from '@kyberstation/codegen
 import { ALL_PRESETS } from '@kyberstation/presets';
 import { colorOf, withLook } from '@/lib/effectLooks';
 import { secondColor } from '@/lib/secondColor';
+import { showTransition } from '@/lib/showTransition';
 import { changesBlade, nameAfterEdit, openLook, swingReaction, withSwingReaction, type SwingReaction } from '@/lib/simple/design';
 import {
-  CLASH_CHOICES, IGNITIONS, SHELVES, SHIMMERS, SPEEDS, SWING_CHOICES, type Look, type ReactionChoice,
+  CLASH_CHOICES, IGNITIONS, RETRACTIONS, RETRACTION_SPEEDS, SHELVES, SHIMMERS, SPEEDS, SWING_CHOICES, type Look, type ReactionChoice,
 } from '@/lib/simple/looks';
+import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { useBladeStore } from '@/stores/bladeStore';
 import { linkOpenPreset } from '@/stores/openPresetStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
@@ -136,40 +138,77 @@ export function ColorPanel() {
   );
 }
 
-// ─── Ignition ───
+// ─── On and off ───
+
+/** One picked in Advanced is offered too, so there is always one marked. */
+function withPicked(choices: typeof IGNITIONS, styles: typeof IGNITION_STYLES, picked: string): typeof IGNITIONS {
+  const style = choices.some((c) => c.id === picked) ? undefined : styles.find((s) => s.id === picked);
+  return style ? [...choices, { id: picked, name: style.label, about: 'Picked in Advanced' }] : choices;
+}
 
 export function IgnitionPanel({ replay }: { replay: () => void }) {
-  const ignition = useBladeStore((s) => s.config.ignition);
-  const speed = useBladeStore((s) => nearest(SPEEDS.map((o) => o.ms), s.config.ignitionMs));
+  const { ignition, retraction, ignitionMs, retractionMs } = useBladeStore((s) => s.config);
+  const speed = nearest(SPEEDS.map((o) => o.ms), ignitionMs);
+  const outSpeed = nearest(RETRACTION_SPEEDS.map((o) => o.ms), retractionMs);
+
+  const pickRetraction = (id: string) => {
+    // Some are over before you see them when they are quick.
+    const needs = RETRACTION_STYLES.find((s) => s.id === id)?.goodMs ?? 0;
+    edit({ retraction: id, retractionMs: Math.max(retractionMs, needs) });
+    showTransition('retraction');
+  };
+
   return (
     <>
-      <Group title="How it turns on">
-        {IGNITIONS.map(({ id, name, about }) => (
-          <Choice
-            key={id}
-            name={name}
-            about={about}
-            selected={ignition === id}
-            onPick={() => {
-              edit({ ignition: id });
-              replay();
-            }}
-          />
-        ))}
-      </Group>
-      <Group title="Speed">
-        {SPEEDS.map(({ name, ms }) => (
-          <Choice
-            key={name}
-            name={name}
-            selected={speed === ms}
-            onPick={() => {
-              edit({ ignitionMs: ms });
-              replay();
-            }}
-          />
-        ))}
-      </Group>
+      <div className={styles.half}>
+        <Group title="How it turns on">
+          {withPicked(IGNITIONS, IGNITION_STYLES, ignition).map(({ id, name, about }) => (
+            <Choice
+              key={id}
+              name={name}
+              about={about}
+              selected={ignition === id}
+              onPick={() => {
+                edit({ ignition: id });
+                replay();
+              }}
+            />
+          ))}
+        </Group>
+        <Group title="Speed when it turns on">
+          {SPEEDS.map(({ name, ms }) => (
+            <Choice
+              key={name}
+              name={name}
+              selected={speed === ms}
+              onPick={() => {
+                edit({ ignitionMs: ms });
+                replay();
+              }}
+            />
+          ))}
+        </Group>
+      </div>
+      <div className={styles.half}>
+        <Group title="How it turns off">
+          {withPicked(RETRACTIONS, RETRACTION_STYLES, retraction).map(({ id, name, about }) => (
+            <Choice key={id} name={name} about={about} selected={retraction === id} onPick={() => pickRetraction(id)} />
+          ))}
+        </Group>
+        <Group title="Speed when it turns off">
+          {RETRACTION_SPEEDS.map(({ name, ms }) => (
+            <Choice
+              key={name}
+              name={name}
+              selected={outSpeed === ms}
+              onPick={() => {
+                edit({ retractionMs: ms });
+                showTransition('retraction');
+              }}
+            />
+          ))}
+        </Group>
+      </div>
     </>
   );
 }

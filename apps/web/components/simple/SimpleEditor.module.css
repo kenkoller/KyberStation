@@ -75,6 +75,7 @@
 }
 
 .group { max-width: 760px; }
+.half { flex: 1 1 420px; max-width: 620px; display: grid; gap: 20px; }
 .saber .group { max-width: 900px; width: 100%; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .choice { min-height: 46px; padding: 9px 16px; align-content: center; }
@@ -131,6 +132,7 @@
   .short { display: inline; }
   .panel { grid-row: 4; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; gap: 22px; padding: 14px; border-top: 1px solid var(--line); }
   .looks { gap: 20px; }
+  .half { flex: none; }
   .cards { overflow-x: auto; margin: 0 -14px; padding: 2px 14px 4px; scrollbar-width: none; }
   .card { width: 146px; }
   .all { width: 100%; min-height: 48px; }

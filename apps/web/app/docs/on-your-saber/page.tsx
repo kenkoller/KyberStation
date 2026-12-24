@@ -50,7 +50,7 @@ export default function OnYourSaberGuide() {
             <strong>Color</strong> sets the blade color. Some blades also have a shimmer, a small movement in the light.
           </li>
           <li>
-            <strong>Ignition</strong> sets how the blade turns on, and how fast.
+            <strong>On and off</strong> sets how the blade turns on and goes out, and how fast.
           </li>
           <li>
             <strong>Save</strong> keeps the blade in this browser.
