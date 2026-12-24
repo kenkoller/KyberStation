@@ -7,11 +7,11 @@
 
 import { BaseStyleTemplate } from '../BaseStyle.js';
 import type { BladeState, Color, EffectEvent, EffectSystem, LockupType, StyleTemplate } from '../types.js';
-import { clamp, PROFFIE_MAX } from '../types.js';
+import { BLACK, clamp, PROFFIE_MAX } from '../types.js';
 import { alphaL, COLORS } from './colors.js';
 import {
-  ActiveTransition, arg, type Args, blendedKind, CLEAR, color, constant, currentEffect, effectArg, EffectDetector,
-  type Factory, fade, handles, hump, int, kindOf, mix, need, paint, random, stack, Transition, withEffect, withKind,
+  ActiveTransition, arg, type Args, blendedKind, type Bound, CLEAR, CLEAR_KIND, color, constant, convert, currentEffect, effectArg, EffectDetector,
+  type Factory, fade, handles, hump, int, type Kind, kindOf, mix, mixedKind, need, paint, random, SOLID, stack, Transition, withEffect, withKind,
 } from './core.js';
 import { FUNCTIONS } from './functions.js';
 import { FireConfigTemplate, isEffectTypeTag, isFireConfig, isLockupTypeTag } from './tags.js';
@@ -261,13 +261,10 @@ const lockupTr: Factory = (given) => {
 
 // ─── Transitions set off by something ───
 
-/** The colors a transition passes through. */
-const colorsIn = (tr: StyleTemplate): StyleTemplate[] =>
-  tr.getChildren().flatMap((child) => (child instanceof Transition ? colorsIn(child) : [child]));
-
 /** Plays a transition over the blade each time `start` returns an event. */
 class Triggered extends BaseStyleTemplate {
-  private readonly runs: { tr: ActiveTransition; event: EffectEvent | null }[];
+  private readonly runs: { tr: ActiveTransition; bound: Bound; event: EffectEvent | null }[];
+  private readonly kind: Kind;
   private next = 0;
 
   constructor(
@@ -276,8 +273,11 @@ class Triggered extends BaseStyleTemplate {
     private readonly source: StyleTemplate[] = [],
   ) {
     super();
-    this.runs = transitions.map((tr) => ({ tr: new ActiveTransition(tr), event: null }));
-    withKind(this, blendedKind(transitions.flatMap(colorsIn), 'multiplied'));
+    this.runs = transitions.map((tr) => ({
+      tr: new ActiveTransition(tr), bound: tr.bind(CLEAR_KIND, CLEAR_KIND), event: null,
+    }));
+    this.kind = { overdrive: this.runs.some((r) => r.bound.kind.overdrive), form: 'multiplied' };
+    withKind(this, this.kind);
   }
 
   run(state: BladeState, effects: EffectSystem): void {
@@ -296,8 +296,8 @@ class Triggered extends BaseStyleTemplate {
   getColor(led: number): Color {
     let c = CLEAR;
     for (let i = 0; i < this.runs.length; i++) {
-      const { tr } = this.runs[(this.next + i) % this.runs.length];
-      if (tr.active) c = paint(c, tr.blend(CLEAR, CLEAR, led));
+      const { tr, bound } = this.runs[(this.next + i) % this.runs.length];
+      if (tr.active) c = paint(c, bound.blend(CLEAR, CLEAR, led));
     }
     return c;
   }
@@ -315,6 +315,10 @@ const transitionEffect: Factory = (given) => {
   const detector = new EffectDetector(effectArg(args, 1, 'EFFECT_CLASH'));
   return new Triggered([optionalTransition(args, 0, 'TransitionEffectL')], (s, e) => detector.detect(s, e));
 };
+
+/** MultiTransitionEffectL. `evaluate.ts` passes <Effect, a transition per copy...>. */
+const multiTransitionEffect: Factory = ([effect, ...copies]) =>
+  multiEffect(() => copies.shift()!, copies.length, effect);
 
 /** `<Base, Color, In, Out, Effect>` */
 const betweenTransitions = (layer: Factory): Factory => (args) => layers([
@@ -347,17 +351,75 @@ const transitionLoop: Factory = (args) => loopWhile(optionalTransition(args, 0, 
 // ─── Ignition ───
 
 /**
- * InOutTrL<Out, In, OffColor> shows nothing here: the engine draws the
- * ignition and retraction itself (`TemplateEvalBridge.delegatesIgnitionMask`)
- * so that every ignition style looks as designed.
+ * InOutTrL<Out, In, OffColor>: how the blade comes on and goes out.
+ *
+ * It shows nothing until `live` is set. For the older ignition styles the
+ * engine draws a mask of its own (`TemplateEvalBridge.delegatesIgnitionMask`);
+ * for the ones that exist only as ProffieOS code, this runs that code.
+ *
+ * Whoever renders the style calls `switchTo()`, so a style that is swapped
+ * while the blade is on doesn't ignite again.
  */
 export class InOutTrLTemplate extends BaseStyleTemplate {
+  live = false;
+  private on = false;
+  private readonly out: ActiveTransition;
+  private readonly in: ActiveTransition;
+  private readonly offColor: StyleTemplate | null;
+  /** The one that may still be running from before, then the current one. */
+  private readonly whenOn: [Bound, Bound];
+  private readonly whenOff: [Bound, Bound];
+  private readonly kind: Kind;
+
   constructor(private readonly args: Args) {
     super();
+    const [out, back] = [0, 1].map((i) =>
+      optionalTransition(args[i] instanceof Transition ? args : [], i, 'InOutTrL'));
+    this.out = new ActiveTransition(out);
+    this.in = new ActiveTransition(back);
+    this.offColor = args[2] ?? null;
+    const off = this.offColor ? kindOf(this.offColor) : SOLID;
+    const goingOut = this.in.bind(CLEAR_KIND, off);
+    const goingIn = this.out.bind(off, CLEAR_KIND);
+    this.whenOn = [goingOut, this.out.bind(goingOut.kind, CLEAR_KIND)];
+    this.whenOff = [goingIn, this.in.bind(goingIn.kind, off)];
+    this.kind = mixedKind(this.whenOn[1].kind, this.whenOff[1].kind);
+    withKind(this, this.kind);
   }
 
-  getColor(): Color {
-    return CLEAR;
+  /** The blade was switched on or off just now. */
+  switchTo(on: boolean): void {
+    this.on = on;
+    if (this.live) (on ? this.out : this.in).begin();
+  }
+
+  /** The blade is on or off and has been for a while. */
+  settle(on: boolean): void {
+    this.on = on;
+    this.out.active = false;
+    this.in.active = false;
+  }
+
+  /** An ignition or retraction is under way. */
+  get running(): boolean {
+    return this.out.active || this.in.active;
+  }
+
+  run(state: BladeState, effects: EffectSystem): void {
+    if (!this.live) return;
+    super.run(state, effects);
+    this.offColor?.run(state, effects);
+    this.out.run(state, effects);
+    this.in.run(state, effects);
+  }
+
+  getColor(led: number): Color {
+    if (!this.live) return CLEAR;
+    const off = this.offColor?.getColor(led) ?? BLACK;
+    if (!this.running) return this.on ? CLEAR : off;
+    const [before, now] = this.on ? this.whenOn : this.whenOff;
+    const [start, end] = this.on ? [CLEAR, off] : [off, CLEAR];
+    return convert(now.blend(before.blend(start, end, led), start, led), now.kind, this.kind);
   }
 
   getChildren(): StyleTemplate[] {
@@ -577,6 +639,7 @@ export const STYLES: Record<string, Factory> = {
 
   TransitionEffect: betweenTransitions(transitionEffect),
   TransitionEffectL: transitionEffect, TransitionEffectLX: transitionEffect,
+  MultiTransitionEffectL: multiTransitionEffect,
   TransitionPulseL: transitionPulse, TransitionPulse: transitionPulse,
   TransitionLoop: onBase(transitionLoop), TransitionLoopL: transitionLoop,
   TransitionLoopWhileL: (a) => loopWhile(optionalTransition(a, 0, 'TransitionLoopWhileL'), need(a, 1, 'TransitionLoopWhileL')),

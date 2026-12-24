@@ -24,6 +24,20 @@ function build(node: TemplateNode): StyleTemplate {
   // Only the menu on the saber uses them; the default value is what shows.
   if (/^[A-Z][A-Z0-9_]*_ARG$/.test(node.name)) return new IntegerLiteral(0);
 
+  // <Base, Color, In, Out, Effect, N> is a layer over Base.
+  if (node.name === 'MultiTransitionEffect') {
+    const [base, color, begin, end, ...rest] = node.args;
+    const call = (name: string, ...args: (TemplateNode | undefined)[]): TemplateNode =>
+      ({ name, args: args.filter((a): a is TemplateNode => a !== undefined) });
+    return build(call('Layers', base, call('MultiTransitionEffectL', call('TrConcat', begin, color, end), ...rest)));
+  }
+  // Runs several copies of its transition, so it needs that many built.
+  if (node.name === 'MultiTransitionEffectL' && node.args.length >= 2) {
+    const [transition, effect, count] = node.args as [TemplateNode, TemplateNode, TemplateNode?];
+    const copies = Math.max(1, Math.min(16, Number(count?.name ?? 3) || 3));
+    return getTemplate(node.name)!([build(effect), ...Array.from({ length: copies }, () => build(transition))]);
+  }
+
   const create = getTemplate(node.name);
   if (!create) throw new Error(`Unknown template: "${node.name}"`);
   return create(node.args.map(build));
