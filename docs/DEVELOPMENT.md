@@ -15,32 +15,17 @@
 pnpm install
 ```
 
-### Network Drive (Z: drive)
+### Don't work on a network drive
 
-This project runs on a mapped network share (`\\10.10.10.2\ZDC`). The `.npmrc` is configured for this:
-
-```ini
-node-linker=hoisted
-symlink=false
-store-dir=./.pnpm-store
-```
-
-Because symlinks are disabled, `.bin` shims may not exist. Turbo won't work. Use the `:local` script variants instead:
-
-```bash
-pnpm dev:local        # Dev server without Turbo
-pnpm build:local      # Production build without Turbo
-```
-
-These scripts (`scripts/local-build.mjs`, `scripts/local-dev.mjs`) resolve binaries via direct paths when `.bin` symlinks are missing.
+Clone the repo onto the machine itself. On a network share, file watching, symlinks and pnpm are slow or break. If you must, `pnpm dev:local` and `pnpm build:local` find their tools without symlinks (`.npmrc` turns symlinks off).
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `pnpm dev:local` | Start Next.js dev server + package watchers |
-| `pnpm build:local` | Build all packages + web app for production |
-| `pnpm test` | Run all 498+ tests (Vitest) |
+| `pnpm dev` | Start Next.js dev server + package watchers |
+| `pnpm build` | Build all packages + web app for production |
+| `pnpm test` | Run all tests (Vitest) |
 | `pnpm test:engine` | Engine tests only |
 | `pnpm test:codegen` | Codegen tests only |
 | `pnpm lint` | Placeholder — prints "lint: placeholder — eslint not yet configured". See note below. |
@@ -194,60 +179,13 @@ arduino-cli upload --fqbn "proffieboard:stm32l4:ProffieboardV3-L452RE:dosfs=sdmm
 
 The board must be in DFU/bootloader mode (hold BOOT button while powering on, or use the serial command).
 
-## New Features (Phase 4-6)
+## Checks against the real thing
 
-### Desktop Workbench Layout
+- **Tests read `src`; the two hardware checks read `dist`.** Run `pnpm -r --filter './packages/*' build` after an edit or a merge, or `scripts/compile-check` and `scripts/preview-check` test the old code while the unit tests are green.
+- **CI runs only for `main`:** on pushes to it and on pull requests into it. Work merged into another branch is unchecked until that branch has its own pull request. `scripts/preview-check` isn't in CI at all.
+- **Read a preview-check total next to one from the commit before.** Designs with chance in them differ from run to run. `SHOW=200` lists more than the 40 worst.
 
-The sidebar layout has been replaced with a horizontal workbench on desktop:
-
-- `components/layout/WorkbenchLayout.tsx` — Main desktop layout container
-- `components/layout/ColumnGrid.tsx` — CSS grid with HTML5 DnD for panel reordering
-- `components/layout/DraggablePanel.tsx` — Individual panel wrapper with drag handle
-- `components/layout/TabColumnContent.tsx` — Maps 29 panel IDs to React components
-- `stores/layoutStore.ts` — Column assignments, presets, collapsed state
-- `hooks/useResponsiveColumns.ts` — matchMedia listeners at 1440/1200/1024px breakpoints
-
-### Visualization Stack
-
-Analysis layers below the blade canvas:
-
-- `lib/visualizationTypes.ts` — 13 layer type definitions
-- `stores/visualizationStore.ts` — Layer visibility, ordering, debug mode
-- `components/editor/VisualizationToolbar.tsx` — Toggle icons per layer
-- `components/editor/VisualizationStack.tsx` — Canvas-based layer rendering
-- `components/editor/PixelDebugOverlay.tsx` — Per-pixel hover/pin/range debug overlay
-
-### New Engine Effects (24 total)
-
-All in `packages/engine/src/`:
-
-**New Styles (8):** GravityStyle, DataStreamStyle, EmberStyle, AutomataStyle, HelixStyle, CandleStyle, ShatterStyle, NeutronStyle
-
-**New Effects (7):** ShockwaveEffect, ScatterEffect, FragmentEffect, RippleEffect, FreezeEffect, OverchargeEffect, BifurcateEffect
-
-**New Ignitions (5):** CrackleIgnition, FractureIgnition, FlashFillIgnition, PulseWaveIgnition, DripUpIgnition
-
-**New Retractions (4):** DissolveRetraction, FlickerOutRetraction, UnravelRetraction, DrainRetraction
-
-### Additional Features
-
-- `components/editor/FullscreenPreview.tsx` — Immersive preview with device motion
-- `components/layout/UndoRedoButtons.tsx` + `stores/historyStore.ts` — 50-entry undo/redo
-- `components/layout/ShareButton.tsx` — Kyber Code URL encoding via configUrl.ts
-- `components/layout/FPSCounter.tsx` — Real-time FPS with color-coded thresholds
-- `components/layout/StatusBar.tsx` — Power draw, storage budget, LED count
-- `components/layout/PauseButton.tsx` + `hooks/usePauseSystem.ts` — Global animation pause
-- `components/layout/SettingsModal.tsx` — Performance tiers, Aurebesh, UI sounds, layout presets
-- `lib/themeDefinitions.ts` — 30 theme definitions with material properties
-- `hooks/useThemeApplier.ts` — CSS custom property theme application
-- `components/editor/SmoothSwingPanel.tsx` — V1/V2 SmoothSwing configuration
-- `components/shared/Skeleton.tsx` — Loading skeleton components
-
-### Hardware Default Changes
-
-- Default LED count: 132 → 144 (in `bladeStore.ts` and `BladeHardwarePanel.tsx`)
-- Default volume: 2000 → 1500 (in `CodeOutput.tsx`)
-- Zoom constrained to 0.9x–1.3x range (was 0.8x–2.0x in `BladeCanvas.tsx`)
+What the parts of the app are and how they fit together is in the "Current State" section of [`CLAUDE.md`](../CLAUDE.md).
 
 ## Conventions
 

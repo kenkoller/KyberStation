@@ -58,6 +58,7 @@ export type {
   EasingConfig,
   RenderMode,
   BladeConfig,
+  CrystalLook,
   SegmentRole,
   EffectScoping,
   SegmentAnimationConfig,
