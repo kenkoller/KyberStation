@@ -1,6 +1,7 @@
 'use client';
 
-import { BLADE_DIAMETERS, BLADE_SHAPES, BLADE_TIPS, DIFFUSION_TYPES, HILT_STYLES, SVG_HILT_STYLE_TO_ASSEMBLY } from '@/lib/blade/previewSaber';
+import { BLADE_DIAMETERS, BLADE_SHAPES, BLADE_TIPS, DIFFUSION_TYPES } from '@/lib/blade/previewSaber';
+import { useHiltChoices } from '@/lib/hilts/choices';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import { Part, PickOne, Tick } from './parts';
 
@@ -9,6 +10,7 @@ const option = (o: { id: string; label: string }) => <option key={o.id} value={o
 /** How the saber itself is drawn. Only for looking at: nothing here is exported. */
 export function LookPart() {
   const { hilt, tube, width, tip, shape, showTube, change } = usePreviewSaberStore();
+  const hilts = useHiltChoices();
   // Nobody sells a 3/4" pixel blade that we know of; a saved saber can still have one.
   const widths = BLADE_DIAMETERS.filter((d) => d.inches !== 0.75 || width === 0.75);
   return (
@@ -30,8 +32,7 @@ export function LookPart() {
           {DIFFUSION_TYPES.map(option)}
         </PickOne>
         <PickOne label="Hilt" help="The hilt drawn next to the blade." value={hilt} onPick={(v) => change({ hilt: v })}>
-          <optgroup label="Simple shapes">{HILT_STYLES.filter((h) => !(h.id in SVG_HILT_STYLE_TO_ASSEMBLY)).map(option)}</optgroup>
-          <optgroup label="Drawn in detail">{HILT_STYLES.filter((h) => h.id in SVG_HILT_STYLE_TO_ASSEMBLY).map(option)}</optgroup>
+          {hilts.map((group) => <optgroup key={group.label} label={group.label}>{group.hilts.map(option)}</optgroup>)}
         </PickOne>
       </div>
       <Tick label="Show the plastic tube while the blade is off" checked={showTube} onChange={(on) => change({ showTube: on })} />

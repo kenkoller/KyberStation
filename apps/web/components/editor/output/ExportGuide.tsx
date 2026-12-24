@@ -142,6 +142,13 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
           Download config.h
         </button>
         {guide}
+        <Link
+          href={guideHref('update-mode')}
+          target="_blank"
+          className="min-h-11 inline-flex items-center text-ui-base text-accent underline"
+        >
+          Guide: update mode (DFU)
+        </Link>
       </>
     );
   } else if (way === 'paste-config') {
@@ -269,7 +276,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
               />
               <OtherWay
                 name="Install software from the browser"
-                about="Experimental, for a Proffieboard and a file you built yourself. Not confirmed on a real saber."
+                about="For a Proffieboard and a file you built yourself. It worked once on one of our sabers. The version we have now is untested."
                 onOpen={() => onOpen('flash-board')}
               />
             </>

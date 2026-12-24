@@ -93,6 +93,9 @@ export function SaberPanel() {
           <a className={styles.textLink} href={FLASH_GUIDE_URL} target="_blank" rel="noreferrer">
             Flash Guide
           </a>
+          <Link className={styles.textLink} href={guideHref('update-mode')} target="_blank">
+            Update mode (DFU)
+          </Link>
         </Next>
       )}
       {info && way === 'paste-config' && (

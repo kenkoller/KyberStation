@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { readCrystal, readLayout } from '@/lib/saberSetup';
-import { readPreviewSaber, type PreviewSaber } from '@/lib/blade/previewSaber';
+import { OWN_HILT, readPreviewSaber, type PreviewSaber } from '@/lib/blade/previewSaber';
 import type { PresetListEntry } from './presetListStore';
 import type { BladeConfig } from '@kyberstation/engine';
 import type { CrystalSetup, SaberLayout } from '@kyberstation/hardware-profiles';
@@ -8,6 +8,7 @@ import { forgetOldBattery, oldBattery, readBattery, type SaberBattery } from '@/
 import { readSaberBlade, type SaberBlade } from '@/lib/bladeCatalogue';
 import { validateBladeConfig } from '@/lib/bladeConfigIO';
 import { reportSaveFailure } from '@/lib/persistFailure';
+import { useOwnHiltStore } from './ownHiltStore';
 import { activeCard } from '@/lib/activeCard';
 import { parseBladeLeds } from '@/lib/bladeLeds';
 import { boardLabel, chassisBoard } from '@/lib/boardMatch';
@@ -177,6 +178,14 @@ function countUnusableEntries(data: { presetEntries?: unknown; cardConfigs?: unk
   return lists
     .flatMap((list): unknown[] => (Array.isArray(list) ? list : []))
     .filter((e) => !validateBladeConfig((e as { config?: unknown } | null)?.config)).length;
+}
+
+/** The hilt and blade of an imported saber. A hilt of its own joins the user's hilts. */
+function importedPreview(data: { preview?: unknown; ownHilt?: unknown }): PreviewSaber {
+  const preview = readPreviewSaber(data.preview);
+  if (!preview.hilt.startsWith(OWN_HILT)) return preview;
+  const hilt = useOwnHiltStore.getState().bring(data.ownHilt);
+  return hilt ? { ...preview, hilt } : preview;
 }
 
 function hasConfig(entry: { config?: unknown } | null): boolean {
@@ -414,7 +423,9 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
   exportProfile: (id) => {
     const profile = get().profiles.find((p) => p.id === id);
     if (!profile) return null;
-    return JSON.stringify(profile, null, 2);
+    // A hilt the user built lives in this browser, so it has to go along.
+    const ownHilt = useOwnHiltStore.getState().hilts.find((h) => h.id === profile.preview?.hilt);
+    return JSON.stringify({ ...profile, ownHilt }, null, 2);
   },
 
   importProfile: (json) => {
@@ -453,7 +464,7 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
         layout: readLayout(data.layout),
         crystal: readCrystal(data.crystal),
         battery: readBattery(data.battery),
-        preview: data.preview ? readPreviewSaber(data.preview) : undefined,
+        preview: data.preview ? importedPreview(data) : undefined,
         presetEntries: Array.isArray(data.presetEntries)
           ? data.presetEntries
               .filter((e: Record<string, unknown>) => typeof e === 'object' && e !== null && 'presetName' in e && validateBladeConfig(e.config))

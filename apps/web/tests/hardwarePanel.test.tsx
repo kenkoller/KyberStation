@@ -344,7 +344,8 @@ describe('HardwarePanel — SSR shape', () => {
   });
 
   it('offers only shapes that can be exported', async () => {
-    const markup = await page();
+    const all = await page();
+    const markup = all.slice(all.indexOf('data-testid="hw-layout"'), all.indexOf('data-testid="hw-blade"'));
     for (const shape of ['One blade', 'Staff', 'Crossguard', 'Flat, one long strip']) expect(markup).toContain(shape);
     for (const gone of ['Triple', 'Inquisitor', 'BETA']) expect(markup).not.toContain(gone);
   });

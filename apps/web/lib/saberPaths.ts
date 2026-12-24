@@ -278,6 +278,7 @@ export function stepsFor(way: DeliveryWay, soundFolders: readonly string[]): rea
         "Download config.h. It is the settings file your saber's software is built from: your presets, how the saber is wired and how it reacts.",
         'Back up the software that is on your saber now. The guide shows how.',
         "Build ProffieOS, the saber's software, with your config.h.",
+        'Switch the saber to update mode, also called DFU mode. Arduino does that for you. There is a guide for the other ways.',
         "Put it on the saber. Use the file that ends in .dfu. The .iap file next to it won't start the saber.",
         soundFolders.length === 1
           ? `Put your sounds on the SD card, in a folder named ${soundFolders[0]}.`
