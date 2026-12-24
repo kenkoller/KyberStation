@@ -271,17 +271,14 @@ describe('GalleryColumnA — render contract', () => {
     );
   });
 
-  it('exposes filter state in the rendered count line', () => {
+  it('says how many match while filtering, and no number otherwise', () => {
     const filtered = ALL_PRESETS.slice(0, 7);
-    const markup = htmlA({
-      filters: DEFAULT_FILTERS,
-      onFiltersChange: () => {},
-      filtered,
-      selectedId: filtered[0].id,
-      onSelect: () => {},
-    });
-    expect(markup).toContain('data-testid="gallery-column-a-count"');
-    expect(markup).toContain(`${filtered.length} / ${ALL_PRESETS.length}`);
+    const count = (filters: typeof DEFAULT_FILTERS) =>
+      htmlA({ filters, onFiltersChange: () => {}, filtered, selectedId: filtered[0].id, onSelect: () => {} })
+        .match(/data-testid="gallery-column-a-count">([^<]*)</)?.[1];
+    expect(count({ ...DEFAULT_FILTERS, colorFamily: 'blue' })).toBe('7 blades');
+    expect(count({ ...DEFAULT_FILTERS, search: 'obi' })).toBe('7 blades');
+    expect(count(DEFAULT_FILTERS)).toBe('');
   });
 
   it('renders the empty-state hint when the filtered list is empty', () => {
@@ -304,7 +301,7 @@ describe('GalleryColumnA — render contract', () => {
       onSelect: () => {},
     });
     expect(markup).toContain('data-testid="gallery-column-a-filters"');
-    expect(markup).toContain(`Search ${ALL_PRESETS.length} presets`);
+    expect(markup).toContain('placeholder="Search by name or character"');
     // 5 filter rows: era / faction / color / style / continuity
     expect((markup.match(/role="group"/g) ?? []).length).toBeGreaterThanOrEqual(5);
   });
@@ -344,10 +341,10 @@ describe('GalleryColumnB — render contract', () => {
     expect(markup).toContain(`${obiWan.config.ledCount}`);
   });
 
-  it('mounts the MiniSaber stub for the hero blade preview', () => {
+  it('shows the blade with buttons to try it', () => {
     const preset = ALL_PRESETS[0];
     const markup = htmlB({ preset });
-    expect(markup).toContain('data-testid="mini-saber-stub"');
+    expect(markup).toContain('data-testid="gallery-try-out"');
     expect(markup).toContain(`${preset.name} blade preview`);
   });
 
