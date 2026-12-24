@@ -334,7 +334,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 
 ## Current State (2026-12-24, after release 0.24.0)
 
-**What is open: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md), "Open now".** What we learned the hard way: [`docs/archive/SESSION_LEARNINGS_2026-12-24.md`](docs/archive/SESSION_LEARNINGS_2026-12-24.md). Plans: [`docs/RELEASE_PLAN.md`](docs/RELEASE_PLAN.md) (its Status line says what is done) and [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md). Treat this section as a snapshot and re-verify against the code before relying on it.
+**What is open: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md), "Open now".** What we learned the hard way: [`docs/archive/SESSION_LEARNINGS_2026-12-24.md`](docs/archive/SESSION_LEARNINGS_2026-12-24.md). The next release, 0.25, answers Ken's notes: [`docs/RELEASE_PLAN_0.25.md`](docs/RELEASE_PLAN_0.25.md) says what is built. Plans: [`docs/RELEASE_PLAN.md`](docs/RELEASE_PLAN.md) (its Status line says what is done) and [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md). Treat this section as a snapshot and re-verify against the code before relying on it.
 
 **Releases** (detail in CHANGELOG.md). Latest is **v0.24.0** (2026-12-24, merged in #379 and live): the September and December sprints, Layers, Reactions, Routing, Phases, ignition builder, looks, Live code, costs, the clearer app. Most of its new functions have not been tried on a saber yet.
 
@@ -371,6 +371,9 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **Installing from the browser** (`lib/webusb/`): worked on one V3.9 on 2026-04-20; the later "problem finishing" was a `.iap`. Rebuilt 2026-12-24 (backup first, switch to update mode by serial, dfu-util's way of leaving), not yet tried on a saber. Say exactly that. The buttons: hold BOOT, press RESET once, let go of BOOT last (`docs/research/DFU_MODE.md`).
 - **What it costs** (`flashCost.ts`) estimates firmware space from measured ARM builds. After adding templates, add builds to `scripts/flash-cost/builds.mjs`, measure those, and run `fit.mjs`.
 - **Random mixes of all features:** `scripts/mixed-cases.mjs` feeds both hardware checks (`mixed`). It finds what single-feature cases miss; add new features to it.
+- **Sounds are only the user's own.** `lib/audioEngineSingleton.ts` plays the files ProffieOS would pick (`packages/sound/src/soundNames.ts`); without a font it is silent. A sound picked for an effect (`fontExtrasStore`, bytes in IndexedDB) is written over every file the saber could play for it (`placesFor`, `lib/fontFolderFiles.ts`), after the Card Writer's backup.
+- **Help mode:** every control has a `data-help` with an entry in `lib/help/topics.ts`; `tests/helpMode.test.tsx` finds the ones without.
+- **A saber's board** follows the saber (`lib/saberBoard.ts`). Change it with `pickBoard`, not `setBoardId`.
 - **SD deck editing:** `apps/web/lib/runtimeDeck.ts` + `DeckEditor.tsx`.
 - **config.h for a chassis** is built only by `apps/web/lib/chassisConfig.ts` (code panel and Card Writer). Each preset needs exactly `NUM_BLADES` styles; `padPresetStyles()` handles it.
 - **Raw URLs** (`fetch`, workers, share links) go through `apps/web/lib/basePath.ts`, or they 404 under `/KyberStation`. Links to our own pages use `Link`. After `NEXT_PUBLIC_BASE_PATH=/KyberStation pnpm build` (stop the dev server first), `node scripts/check-site-links.mjs` follows every link of the built site.
@@ -384,7 +387,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **V3.9 non-BT** ("blackboard"): works. Runs KyberStation firmware as of 2026-12-23 (11 presets, all seven motion styles, tried with a blade). Its audio dropouts came from its SD card (3 of 24 light-ups; 0 of 24 with the gray board's card, same firmware). `proffie-serial.sh RebootDFU` enters DFU without buttons.
 - **Stock Hubbe boards:** untested. The first `config.h` confirmed on a saber was the blackboard's.
 
-**Tests:** 11,929 on 2026-12-23, all green (web 4,564 · codegen 4,704 · engine 1,426 · presets 456 · template-eval 287 · boards 278 · hardware-profiles 127 · sound 87). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 534 presets, 57 blade styles, 30 themes. The engine has 22 effects; the app offers the 9 a saber can play.
+**Tests:** 12,114 on 2026-12-24, all green (web 4,544 · codegen 4,753 · engine 1,530 · presets 456 · template-eval 288 · boards 278 · hardware-profiles 136 · sound 129). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 534 presets, 57 blade styles, 30 themes. The engine has 22 effects; the app offers the 9 a saber can play.
 
 **Open, in priority order** (full list: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
 

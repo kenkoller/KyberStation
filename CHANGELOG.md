@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The glow fades out evenly to nothing, and follows the blade while it lights up and goes out. It is the same on the home page, in the gallery, in 3D and on share cards.
 - The 3D view, the Simple view, share cards and GIFs show your own hilt and all blades.
 - Every power number counts all strips, all blades and the crystal.
+- **Switching sabers switches the board too**, and a board you pick is kept with the saber. It was one setting for the whole app.
 
 #### Removed
 
@@ -60,6 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With "Fett263 Edit Mode" on, a click on the blade no longer moves the lockup.
 - Image Scroll starts its picture with the ignition. It read the time from memory nobody had set.
 - Two older ignitions, Wipe and Drip Up, left the last LEDs dark in the preview.
+- On small tablets the Retract button was cut off, and lists and their details had no room beside each other.
 
 ### Home page, gallery and guides
 

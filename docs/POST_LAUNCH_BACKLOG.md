@@ -16,25 +16,22 @@ Single index of deferred work as of **2026-04-27 overnight** (post-overnight UI/
 
 ---
 
-## 🧭 Open now (2026-12-23)
+## 🧭 Open now (2026-12-24)
 
 Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-12.md`](DEVELOPMENT_PLAN_2026-12.md).
 
 | Item | Size | Notes |
 |---|---|---|
-| **"Fett263 Edit Mode" also moves the lockup** | S | Bug. With that box on the code page ticked, a click on the blade moves the lockup position: both use `uiStore.editMode` (`CodeOutput.tsx`, `BladeCanvas.tsx`). The control that chose lockup or blast (`CanvasToolbar.tsx`) isn't shown anywhere. |
-| **A gallery pick can get lost** | S | "Open" keeps the look in memory only, so it is gone if the browser loads the editor as a new page (`GalleryDetailModal.tsx`, `GalleryColumnB.tsx`). |
-| **Try the new features on a saber** | M | Layers, reactions, phases, routing, built ignitions, newer ignitions and effect looks, Live code, the newest original presets, volume and swing tuning files, screen pictures, a changed LED count, Image Scroll, buttons other than Fett263. None has run on one. |
+| **Try the new features on a saber** | M | Layers, reactions, phases, routing, built ignitions, newer ignitions and effect looks, Live code, the newest original presets, volume and swing tuning files, screen pictures, a changed LED count, Image Scroll, buttons other than Fett263. New in 0.25: a staff or crossguard, part of a blade, the crystal's own look, 26 more ignitions and retractions, another sound for an effect. None has run on one. |
 | **A stock Proffieboard** (V3.9 or V2.2) | — | Never tried. Files compile, routing on a V2 included. Needs a board or a report. |
 | **Xenopixel V3 on a real saber** | — | A published manual (2023 and 2024 editions) numbers the effects and ignitions differently from our tables, so files may pick another look. Needs a board or the maker's own config file. |
-| **Browser flash with a correct image** | S | Not tried since April 2026. |
+| **Installing from the browser, new version** | S | Worked once, in April 2026. The new one makes a backup, switches a working saber to update mode and leaves it like dfu-util; none of that has met a board. The black board is the one to try it on. |
 | **Safari, Firefox, a screen reader, the phone hilt on a phone** | S | Nobody has checked them. |
 | **Bluetooth after flashing our firmware** (V3.9-BT) | — | Not tried. |
-| **Switching sabers doesn't switch the board** | S | The board is one setting for the whole app (`saberPaths.ts`). |
 | **No profile for a plain Proffieboard V2** | S | Owners paste their own `config.h`. |
 | **Smooth swing fonts with `lswing`/`hswing`** | S | Their settings live in `font_config.txt`, which we don't write. |
 | **Colors in phases, Force and swing looks** | S | They can't be changed in Edit Mode on the saber. |
-| **Remove what nothing uses** | S | `PresetGallery`, `GalleryMarquee`, `CommunityGallery`, `CanvasToolbar`, `EasingCurvePreview`, `ColumnGrid`, `useResponsiveColumns`. |
+| **Remove what nothing uses** | S | `PresetGallery`, `GalleryMarquee`, `CommunityGallery`, `EasingCurvePreview`, `ColumnGrid`, `useResponsiveColumns`, `uiStore.renderMode`. |
 | **The crystal close-up in full screen** | M | `CrystalRevealScene` flies into the hilt, but only for a blade layout the app never offers, so nobody has seen it. Show it for sabers with a crystal chamber, with the real hilt from `blade3d/HiltGeometry3D.ts`, or remove it with `HiltMesh`, `HiltSelector` and `cameraChoreographer`. |
 | **Decisions for Ken** | — | Is 5 A the right power limit (the maker names none)? Keep `OLEDPreview`, and the board profiles only Xenopixel uses? Jedi and Sith badges on pop culture presets? Is "Universal Saber Style Engine" too much? Four showcase names end in symbols. |
 | **Closer matches for older ignitions and retractions** | S–M | Some are simpler on the saber than in the preview. The reference in the app lists which. |

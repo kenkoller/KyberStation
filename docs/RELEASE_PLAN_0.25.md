@@ -1,6 +1,14 @@
 # Release 0.25: Ken's notes from trying 0.24.0
 
-Written 2026-12-24. Every note Ken sent, numbered, with what we found and what gets done. Tick a note only after seeing it work in the app (and, for exports, after the ARM compile check). Nothing here is on a saber until a bench note says so.
+Written 2026-12-24. Every note Ken sent, numbered, with what we found and what gets done.
+
+**Status (2026-12-24): all 36 are built, on `feat/release-0.25`, not released.** Seen working in the app; the exports compile with the ARM toolchain and were compared with ProffieOS's own code. Still to do on a saber: a staff or crossguard, part of a blade, the crystal's own look, the new ignitions and retractions, a sound of your choice from the card, and installing from the browser (22).
+
+Done differently than planned:
+- 11: the triple and inquisitor shapes are gone. They were only a picture.
+- 14: the crystal isn't in the full-screen view yet (backlog).
+- 27: each effect can also take another sound of the font, or a file, and the SD card gets it.
+- 33: the board is part of a saved saber too.
 
 **Rules for this release**
 - Same as always: what the preview shows must be what the exported code does. A picture-only choice (hilt, tip, tube) says so.

@@ -31,7 +31,7 @@ export default function FirstBladePage() {
         </p>
         <GuidePicture
           src="/guides/first-blade/pick.webp"
-          alt="The editor with a purple blade. Under it are a row of buttons, five tabs, and cards for Yoda, Vader, Mace Windu, Rey and Kylo Ren. Mace Windu is chosen."
+          alt="The editor with a purple blade. Under it are a row of buttons, five tabs, cards for Yoda, Vader, Mace Windu and Rey, and a button to browse all blades. Mace Windu is chosen."
           width={1776}
           height={1380}
         />
