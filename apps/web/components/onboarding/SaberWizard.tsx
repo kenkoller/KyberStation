@@ -23,7 +23,7 @@ import { oldBattery, type SaberBattery } from '@/lib/batteryTypes';
 import { stripTypeOf, type BladeChoice } from '@/lib/bladeCatalogue';
 import { changeSaber } from '@/lib/changeSaber';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
-import { ALL_SABERS, describeWay, knownSaber, recommendedWay, setUpSaber, type SaberId } from '@/lib/saberPaths';
+import { ALL_SABERS, describeWay, knownBladeLeds, knownSaber, recommendedWay, setUpSaber, type SaberId } from '@/lib/saberPaths';
 import type { BladeConfig } from '@kyberstation/engine';
 
 interface SaberWizardProps {
@@ -247,10 +247,11 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
 
     // A new blade: only what belongs to the saber itself stays. Layers, reactions,
     // phases or code of the blade that was open would change this one.
+    const leds = blade?.leds ?? knownBladeLeds(saber, activeProfile);
     const next: BladeConfig = {
       ...onThisSaber(DEFAULT_CONFIG, currentConfig),
       name: 'Wizard Saber',
-      ...(applyHardware && blade?.leds && { ledCount: blade.leds }),
+      ...(applyHardware && leds && { ledCount: leds }),
       ...(applyHardware && blade?.blade.strips && { stripType: stripTypeOf(blade.blade.strips) }),
       baseColor: color,
       clashColor,
@@ -282,6 +283,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
     currentConfig,
     loadPreset,
     close,
+    activeProfile,
     applyHardware,
     blade,
     battery,
@@ -529,7 +531,7 @@ function Step1Hardware({
         <h3 id="wizard-blade" className="mb-2 text-ui-sm font-semibold text-text-primary">
           Which blade is in it?
         </h3>
-        <BladePicker blade={blade ? blade.blade : profile?.blade} leds={blade?.leds ?? config.ledCount} onPick={onBlade} />
+        <BladePicker blade={blade ? blade.blade : profile?.blade} leds={blade?.leds ?? knownBladeLeds(saber, profile) ?? config.ledCount} onPick={onBlade} />
       </div>
 
       <details>

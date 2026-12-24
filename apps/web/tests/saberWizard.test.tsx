@@ -7,7 +7,10 @@ import { SaberWizard } from '@/components/onboarding/SaberWizard';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  useSaberProfileStore.setState({ profiles: [], activeProfileId: null });
+});
 afterEach(cleanup);
 
 const press = (name: RegExp) => fireEvent.click(screen.getByRole('button', { name }));
@@ -59,4 +62,19 @@ it('keeps the blade and the battery with the saber, and puts the design on that 
     battery: { id: '21700-40t' },
   });
   expect(useBladeStore.getState().config).toMatchObject({ ledCount: 116, stripType: 'dual-neo' });
+});
+
+it('gives the design the LEDs its maker counts with, when nobody picks a blade', () => {
+  useBladeStore.getState().loadPreset({ ...DEFAULT_CONFIG, ledCount: 144 });
+  render(<SaberWizard open onClose={() => {}} />);
+  press(/^89sabers V3.9$/);
+  expect(screen.getByLabelText<HTMLInputElement>('LEDs').value).toBe('128');
+  press(/^Continue/);
+  press(/^Jedi/);
+  press(/^Continue/);
+  press(/^Classic/);
+  press(/^Create saber/);
+  expect(useBladeStore.getState().config.ledCount).toBe(128);
+  // Still the maker's number, not one the owner typed.
+  expect(useSaberProfileStore.getState().getActiveProfile()!.bladeLeds).toBeUndefined();
 });

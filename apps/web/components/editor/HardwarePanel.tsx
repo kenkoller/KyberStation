@@ -103,7 +103,7 @@ export function HardwarePanel(): JSX.Element {
 
       <Part title="Blade" testId="hw-blade" help="The blade you own. Its LEDs go into config.h; the rest is for the preview and the power estimate.">
         <BladePicker blade={saber?.blade} leds={ledCount} onPick={pickBlade} />
-        <PickOne label="LED strips side by side" value={strips} onPick={(n) => pickBlade({ blade: { ...saber?.blade, strips: Number(n) } })}
+        <PickOne label="LED strips side by side" value={strips} note={saber?.blade?.model && !saber.blade.strips ? 'The shop doesn’t say, so check it. Most blades have 2.' : undefined} onPick={(n) => pickBlade({ blade: { ...saber?.blade, strips: Number(n) } })}
           help="Strips side by side in the tube all show the same, so your saber needs no setting for it. It changes the glow in the preview and the power estimate.">
           {STRIPS.map(([n, label]) => <option key={n} value={n}>{label}</option>)}
         </PickOne>

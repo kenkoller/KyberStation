@@ -254,3 +254,10 @@ describe('whether a design fits', () => {
     expect(ask({ hardwareProfileId: undefined, boardType: 'Proffie V3' }).verdict).toBe('ask');
   });
 });
+
+it('shows the real number in the gauge when a design asks for more than the board should give', () => {
+  // Yellow, so it can't be mistaken for the 17.3 A of all LEDs in white.
+  useBladeStore.getState().updateConfig({ baseColor: { r: 255, g: 255, b: 0 }, ledCount: 144, stripType: 'dual-neo' });
+  render(<HardwarePanel />);
+  expect(within(screen.getByTestId('hw-power-readout')).getByText('11.6')).toBeTruthy();
+});

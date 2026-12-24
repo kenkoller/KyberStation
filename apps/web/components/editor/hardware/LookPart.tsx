@@ -17,7 +17,7 @@ export function LookPart() {
   const widths = BLADE_DIAMETERS.filter((d) => d.inches !== 0.75 || width === 0.75);
   return (
     <Part title="How it looks here" testId="preview-saber">
-      <p className="text-ui-xs text-text-muted">Only for the preview, and saved with your saber. None of it goes into your files. Build your own hilt under <GoTo section="hilt" />.</p>
+      <p className="text-ui-xs text-text-muted">Only for the preview, and saved with your saber. None of it goes into your files. Build your own hilt on the <GoTo section="hilt">Hilt page</GoTo>.</p>
       <div className="grid grid-cols-2 gap-3">
         <PickOne label="Tip" help="The end of the blade tube. Most blades sold for sabers have a parabolic tip." value={tip} onPick={(v) => change({ tip: BLADE_TIPS.find((t) => t.id === v)?.id })}>
           {BLADE_TIPS.map(option)}
