@@ -30,6 +30,7 @@ import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { ScrubField } from '@/components/shared/ScrubField';
 import { toggleOrTriggerEffect } from '@/lib/effectToggle';
 import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
+import { fromHex, toHex } from '@/lib/ledColor';
 import {
   COMBAT_EFFECTS,
   COMBAT_EFFECT_GENERAL_ID,
@@ -60,23 +61,6 @@ const isLookEffect = (id: string): id is LookEffect => id in EFFECT_LOOKS;
 const DEFAULT_DUAL_THRESHOLD = 0.3;
 
 // ─── Helpers ───────────────────────────────────────────────────────────
-
-function rgbToHex(c: { r: number; g: number; b: number }): string {
-  return (
-    '#' +
-    [c.r, c.g, c.b]
-      .map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0'))
-      .join('')
-  );
-}
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  return {
-    r: parseInt(hex.slice(1, 3), 16),
-    g: parseInt(hex.slice(3, 5), 16),
-    b: parseInt(hex.slice(5, 7), 16),
-  };
-}
 
 // ─── Public API ────────────────────────────────────────────────────────
 
@@ -183,8 +167,8 @@ function GeneralView(): JSX.Element {
                   <input
                     id="general-preon-color"
                     type="color"
-                    value={rgbToHex(preonColor)}
-                    onChange={(e) => updateConfig({ preonColor: hexToRgb(e.target.value) })}
+                    value={toHex(preonColor)}
+                    onChange={(e) => updateConfig({ preonColor: fromHex(e.target.value) })}
                     className="w-8 h-6 rounded border border-border-subtle cursor-pointer bg-transparent p-0"
                   />
                   <span className="text-ui-xs text-text-muted">

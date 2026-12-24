@@ -7,7 +7,7 @@ import { useAnimationFrame } from '@/hooks/useAnimationFrame';
 import { useSaberPicture } from '@/hooks/useSaberPicture';
 import { useSwingByDrag } from '@/hooks/useSwingByDrag';
 import { BladeLight } from '@/lib/blade/light';
-import { bladeBody, milkyTube } from '@/lib/blade/previewSaber';
+import { bladeBody, milkyTube, tubeReach } from '@/lib/blade/previewSaber';
 import { inchesAside, turnedTo } from '@/lib/blade/saberLayout';
 import { drawShell } from '@/lib/blade/shell';
 import { HILT_INCHES, MAX_BLADE_INCHES } from '@/lib/bladeRenderMetrics';
@@ -115,7 +115,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
           scene.transform(...turned.matrix);
           if (showTube) drawShell(scene, { ...body, milky: milkyTube(tube) });
           (b.lights[i] ??= new BladeLight()).draw(scene, engine.bladeLeds(blade.segment), {
-            ...body, look, back: flat && engine.backEdge, showCover: showTube, width: turned.width, height: turned.height, haloScale: reduceBloom ? 0.4 : 1,
+            ...body, look, reach: tubeReach(tube), back: flat && engine.backEdge, showCover: showTube, width: turned.width, height: turned.height, haloScale: reduceBloom ? 0.4 : 1,
           });
           scene.restore();
         });

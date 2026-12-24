@@ -153,7 +153,7 @@ describe('generateConfig', () => {
     expect(seen.size).toBeGreaterThanOrEqual(8);
   });
 
-  it('always produces visible colors (min brightness >= 80)', () => {
+  it('always makes a blade bright enough to see on a saber', () => {
     for (let i = 0; i < 50; i++) {
       const config = generateConfig(theme);
       const maxChannel = Math.max(
@@ -161,7 +161,7 @@ describe('generateConfig', () => {
         config.baseColor.g,
         config.baseColor.b,
       );
-      expect(maxChannel).toBeGreaterThanOrEqual(80);
+      expect(maxChannel).toBeGreaterThanOrEqual(128);
     }
   });
 });

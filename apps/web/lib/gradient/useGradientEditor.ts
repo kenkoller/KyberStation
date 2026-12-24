@@ -13,13 +13,13 @@
 
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
-import { hexToRgb, rgbToHex } from './colorUtils';
 import {
   DEFAULT_GRADIENT_STOPS,
   type GradientInterpolation,
   type GradientStop,
 } from './types';
 import { isTextEntryTarget } from '@/lib/keyboardTargets';
+import { cssStops, fromHex } from '@/lib/ledColor';
 
 export interface UseGradientEditorReturn {
   stops: GradientStop[];
@@ -109,7 +109,7 @@ export function useGradientEditor(): UseGradientEditorReturn {
 
   const handleStopColorChange = useCallback(
     (index: number, hex: string) => {
-      const newStops = stops.map((s, i) => (i === index ? { ...s, color: hexToRgb(hex) } : s));
+      const newStops = stops.map((s, i) => (i === index ? { ...s, color: fromHex(hex) } : s));
       setStops(newStops);
     },
     [stops, setStops],
@@ -187,13 +187,7 @@ export function useGradientEditor(): UseGradientEditorReturn {
   }, [selectedIndex, handleDeleteStop]);
 
   // Build CSS gradient string from sorted stops
-  const gradientCSS = sortedStops
-    .map((s) => {
-      const hex = rgbToHex(s.color.r, s.color.g, s.color.b);
-      const pct = (s.position * 100).toFixed(0);
-      return `${hex} ${pct}%`;
-    })
-    .join(', ');
+  const gradientCSS = cssStops(sortedStops);
 
   return {
     stops,

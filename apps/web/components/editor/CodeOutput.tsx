@@ -46,6 +46,7 @@ import { honestConfidence } from '@/lib/import/importCoverage';
 import { savedDesignFor } from '@/lib/import/savedDesign';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 import { ignitionName, retractionName, styleName } from '@/lib/designNames';
+import { toCss } from '@/lib/ledColor';
 
 /**
  * Map a `ReconstructedConfig` (output of `reconstructConfig`) into a full
@@ -944,7 +945,7 @@ export function CodeOutput() {
                       Base:
                       <span
                         className="inline-block w-3 h-3 rounded border border-border-subtle"
-                        style={{ backgroundColor: `rgb(${cppResult.baseColor.r},${cppResult.baseColor.g},${cppResult.baseColor.b})` }}
+                        style={{ backgroundColor: toCss(cppResult.baseColor) }}
                       />
                       <span className="text-text-secondary font-mono">
                         {cppResult.baseColor.r},{cppResult.baseColor.g},{cppResult.baseColor.b}

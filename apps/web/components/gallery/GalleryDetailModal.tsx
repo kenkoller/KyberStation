@@ -33,6 +33,7 @@ import { SourceBadge } from './SourceBadge';
 import { FavoriteButton } from './FavoriteButton';
 import { ERA_NAMES, presetContinuity } from './galleryAB.types';
 import { ignitionName, retractionName, styleOf } from '@/lib/designNames';
+import { onScreen, toCss, toHex } from '@/lib/ledColor';
 
 export interface GalleryDetailModalProps {
   preset: Preset;
@@ -50,7 +51,7 @@ export function GalleryDetailModal({
 
   // Shorter on a phone, so the blade and its buttons fit on the screen together.
   const { isMobile } = useBreakpoint();
-  const tryOut = useBladeTryOut(preset.config as BladeConfig, isMobile ? 220 : 420, preset.shape);
+  const tryOut = useBladeTryOut(preset.config as BladeConfig, isMobile ? 190 : 398, preset.shape, isMobile ? 78 : 110);
   const { dialogRef } = useModalDialog<HTMLDivElement>({
     isOpen: true,
     onClose,
@@ -81,8 +82,8 @@ export function GalleryDetailModal({
 
   const continuity = presetContinuity(preset);
   const isLegends = continuity === 'legends';
-  const { r, g, b } = preset.config.baseColor;
-  const accentCss = `rgb(${r}, ${g}, ${b})`;
+  const accentCss = toCss(preset.config.baseColor);
+  const seen = onScreen(preset.config.baseColor);
   const titleId = `gallery-detail-title-${preset.id}`;
 
   return (
@@ -132,7 +133,7 @@ export function GalleryDetailModal({
                 filter: 'blur(28px)',
               }}
             />
-            <TryOutSaber tryOut={tryOut} hiltLength={isMobile ? 48 : 88} label={`${preset.name} blade preview`} />
+            <TryOutSaber tryOut={tryOut} label={`${preset.name} blade preview`} />
           </div>
 
           {/* Metadata + actions column */}
@@ -203,8 +204,8 @@ export function GalleryDetailModal({
               />
               <SpecRow
                 label="Color"
-                value={`rgb(${r}, ${g}, ${b})`}
-                valueColor={`rgb(${readableOn('5 5 8', `${r} ${g} ${b}`, 4.5).split(' ').join(', ')})`}
+                value={toHex(preset.config.baseColor).toUpperCase()}
+                valueColor={`rgb(${readableOn('5 5 8', `${seen.r} ${seen.g} ${seen.b}`, 4.5).split(' ').join(', ')})`}
               />
             </section>
 

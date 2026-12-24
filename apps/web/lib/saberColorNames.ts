@@ -12,3 +12,12 @@
 // to change.
 
 export { getSaberColorName } from './namingMath';
+
+import { onScreen, type RGB } from './ledColor';
+import { getSaberColorName } from './namingMath';
+
+/** The name of an LED color. */
+export function ledColorName(led: RGB): string {
+  const { r, g, b } = onScreen(led);
+  return getSaberColorName(r, g, b);
+}

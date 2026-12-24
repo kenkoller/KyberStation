@@ -30,12 +30,9 @@ import { eraGlyph, factionGlyph } from '@/components/shared/StatusSignal';
 import { FilenameReveal } from '@/hooks/useFilenameReveal';
 import { GalleryMarquee } from './GalleryMarquee';
 import { ignitionName, retractionName, styleName } from '@/lib/designNames';
+import { toHex } from '@/lib/ledColor';
 
 // ─── Helpers used by PresetDetail ───
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return '#' + [r, g, b].map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0')).join('');
-}
 
 function getEraLabel(era: Era): string {
   switch (era) {
@@ -83,10 +80,10 @@ export function PresetDetail({
   onClose: () => void;
 }) {
   const { r, g, b } = preset.config.baseColor;
-  const hex = rgbToHex(r, g, b);
-  const clashHex = rgbToHex(preset.config.clashColor.r, preset.config.clashColor.g, preset.config.clashColor.b);
-  const lockupHex = rgbToHex(preset.config.lockupColor.r, preset.config.lockupColor.g, preset.config.lockupColor.b);
-  const blastHex = rgbToHex(preset.config.blastColor.r, preset.config.blastColor.g, preset.config.blastColor.b);
+  const hex = toHex({ r, g, b });
+  const clashHex = toHex(preset.config.clashColor);
+  const lockupHex = toHex(preset.config.lockupColor);
+  const blastHex = toHex(preset.config.blastColor);
 
   return (
     <div className="bg-bg-surface rounded-lg border border-border-subtle p-4 mt-3">
@@ -218,7 +215,7 @@ export function PresetDetail({
                   <div className="flex items-center gap-1">
                     <span className="text-text-secondary">Drag:</span>
                     <div className="w-3 h-3 rounded-full border border-white/10" style={{
-                      backgroundColor: rgbToHex(c.r, c.g, c.b),
+                      backgroundColor: toHex(c),
                     }} />
                   </div>
                 );

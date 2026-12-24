@@ -7,9 +7,13 @@
 
 import { BloomEffect } from 'postprocessing';
 import { Color, HalfFloatType, WebGLRenderTarget, type Camera, type Scene, type WebGLRenderer } from 'three';
+import { GLOW_PASS } from '../BladeMaterial';
 
 /** Things on this layer glow. Metal in bright light must not, however bright it gets. */
 export const GLOW_LAYER = 1;
+
+/** How much light leaves the blade, next to the brightest a screen shows. */
+const GLOW_LIGHT = 2.4;
 
 const NOTHING = new Color(0, 0, 0);
 
@@ -33,7 +37,9 @@ class BladeBloom extends BloomEffect {
     renderer.setRenderTarget(this.blades);
     renderer.setClearColor(NOTHING, 0);
     renderer.clear();
+    GLOW_PASS.value = GLOW_LIGHT;
     renderer.render(this.scene, this.view);
+    GLOW_PASS.value = 0;
 
     this.view.layers.mask = mask;
     renderer.setClearColor(this.usualColor, alpha);

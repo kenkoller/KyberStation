@@ -28,7 +28,7 @@ import { hiltMaterials } from './hiltMaterials';
 import { BladePostProcessing } from './postprocessing';
 import { GLOW_LAYER } from './postprocessing/UnrealBloom';
 import { useBladeLookStore } from '../../../stores/bladeLookStore';
-import { bladeBody, milkyTube } from '../../../lib/blade/previewSaber';
+import { bladeBody, milkyTube, tubeReach } from '../../../lib/blade/previewSaber';
 import type { Heading, PlacedBlade } from '../../../lib/blade/saberLayout';
 import type { HiltDesign } from '../../../lib/hilts';
 import { useSaberPicture } from '../../../hooks/useSaberPicture';
@@ -147,8 +147,8 @@ function BladeMesh({ engineRef, ledCount, blade, onDown, onMove, onUp }: BladeMe
 
   // Create materials
   const bladeMat = useMemo(
-    () => createBladeMaterial({ ledCount, diffusionRadius: 1.5, flat }),
-    [ledCount, flat],
+    () => createBladeMaterial({ ledCount, reach: tubeReach(tube), flat }),
+    [ledCount, tube, flat],
   );
   const look = useBladeLookStore((s) => s.look);
   useEffect(() => setBladeMaterialLook(bladeMat, look), [bladeMat, look]);

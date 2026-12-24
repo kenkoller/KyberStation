@@ -6,7 +6,7 @@ import {
   type Direction, type FullStep,
 } from '@/lib/ignitionSteps';
 import { newId } from '@/lib/composition';
-import { toHex } from '@/lib/simple/design';
+import { toHex } from '@/lib/ledColor';
 import { soundLengths } from '@/lib/soundLengths';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import { useBladeStore } from '@/stores/bladeStore';

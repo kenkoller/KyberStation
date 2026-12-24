@@ -198,28 +198,3 @@ export function duplicateChildAtPath(
     return { ...parent, args: newArgs };
   });
 }
-
-// ─── Color Conversion ─
-
-/**
- * Convert RGB values (0-255) to a hex color string for `<input type="color">`.
- */
-export function rgbToHex(r: number, g: number, b: number): string {
-  const clamp = (v: number) => Math.min(255, Math.max(0, Math.round(v)));
-  const hex = (v: number) => clamp(v).toString(16).padStart(2, '0');
-  return `#${hex(r)}${hex(g)}${hex(b)}`;
-}
-
-/**
- * Parse a hex color string (e.g. `#ff0080`) to RGB components.
- * Returns null if the string is not a valid 6-digit hex color.
- */
-export function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  const match = hex.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
-  if (!match) return null;
-  return {
-    r: parseInt(match[1], 16),
-    g: parseInt(match[2], 16),
-    b: parseInt(match[3], 16),
-  };
-}

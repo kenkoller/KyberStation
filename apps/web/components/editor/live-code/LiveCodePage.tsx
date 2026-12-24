@@ -16,7 +16,7 @@ import {
 import { Button } from '@/components/editor/composition/parts';
 import { TemplateTreePanel } from '@/components/editor/template-tree/TemplateTreePanel';
 import { codeTiming, designCode, previewCode } from '@/lib/liveCode';
-import { fromHex, toHex } from '@/lib/simple/design';
+import { fromHex, toHex } from '@/lib/ledColor';
 import { getPresetLoadCount, useBladeStore } from '@/stores/bladeStore';
 import { editorText, openProblems, useLiveCodeStore } from '@/stores/liveCodeStore';
 import { useUIStore } from '@/stores/uiStore';

@@ -1,5 +1,5 @@
 import type { RGB } from '@kyberstation/engine';
-import { fromHex, toHex } from '@/lib/simple/design';
+import { fromHex, toHex } from '@/lib/ledColor';
 import { Field, PickOne } from './parts';
 
 /** The blade's color, or one of its own. */

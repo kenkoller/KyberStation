@@ -1,6 +1,7 @@
 'use client';
 import { useState, useCallback } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
+import { cssStops } from '@/lib/ledColor';
 
 interface GradientStop {
   position: number;
@@ -10,10 +11,6 @@ interface GradientStop {
 interface SavedGradient {
   name: string;
   stops: GradientStop[];
-}
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return '#' + [r, g, b].map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0')).join('');
 }
 
 function lerpColor(a: { r: number; g: number; b: number }, b: { r: number; g: number; b: number }, t: number) {
@@ -95,10 +92,7 @@ export function GradientMixer() {
   }, [mixSlotA, mixSlotB, mixRatio, savedGradients, updateConfig]);
 
   const stopsToCSS = (stops: GradientStop[]) => {
-    const sorted = [...stops].sort((a, b) => a.position - b.position);
-    return sorted
-      .map((s) => `${rgbToHex(s.color.r, s.color.g, s.color.b)} ${(s.position * 100).toFixed(0)}%`)
-      .join(', ');
+    return cssStops([...stops].sort((a, b) => a.position - b.position));
   };
 
   return (

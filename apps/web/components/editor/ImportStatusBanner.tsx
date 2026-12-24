@@ -8,6 +8,7 @@ import { SaveDialog } from '@/components/simple/SaveDialog';
 import { LIVE_CODE, PRESET_CODE } from '@/lib/liveCode';
 import { importCoverage } from '@/lib/import/importCoverage';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
+import { toCss } from '@/lib/ledColor';
 
 /**
  * Render a relative-time string for the imported-at timestamp.
@@ -194,7 +195,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
                         key={idx}
                         className="inline-block w-3 h-3 rounded-sm border"
                         style={{
-                          background: `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`,
+                          background: toCss(rgb),
                           borderColor: 'var(--border-light)',
                         }}
                         title={`rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`}

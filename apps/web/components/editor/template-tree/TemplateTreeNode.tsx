@@ -18,7 +18,7 @@ import {
   extractRgbFromNode,
   namedColorToRgb,
 } from '../../../lib/templateAnnotations';
-import { rgbToHex, hexToRgb } from '../../../lib/templateSerializer';
+import { fromHex, toCss, toHex } from '@/lib/ledColor';
 
 // ─── Constants ─
 
@@ -88,7 +88,7 @@ function ColorSwatch({ r, g, b, editable, onClick }: ColorSwatchProps) {
         'inline-block w-3 h-3 rounded-sm border border-border-subtle align-middle ml-1.5',
         editable ? 'cursor-pointer hover:ring-1 hover:ring-accent' : '',
       ].join(' ')}
-      style={{ backgroundColor: `rgb(${r},${g},${b})` }}
+      style={{ backgroundColor: toCss({ r, g, b }) }}
       title={`rgb(${r}, ${g}, ${b})${editable ? ', click to edit' : ''}`}
       aria-label={`Color: rgb(${r}, ${g}, ${b})${editable ? '. Click to edit.' : ''}`}
       onClick={onClick}
@@ -263,8 +263,7 @@ export function TemplateTreeNode({
   }
 
   function handleColorChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const rgb = hexToRgb(e.target.value);
-    if (!rgb) return;
+    const rgb = fromHex(e.target.value);
     onNodeChange?.(path ?? [], {
       name: 'Rgb',
       args: [
@@ -337,7 +336,7 @@ export function TemplateTreeNode({
                 ref={colorInputRef}
                 type="color"
                 className="sr-only"
-                value={rgbToHex(colorRgb.r, colorRgb.g, colorRgb.b)}
+                value={toHex(colorRgb)}
                 onChange={handleColorChange}
                 aria-label="Pick color"
                 tabIndex={-1}

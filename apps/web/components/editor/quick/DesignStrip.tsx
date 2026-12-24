@@ -19,7 +19,7 @@ import { ignitionName, retractionName, styleName } from '@/lib/designNames';
 import { changedParams, PARAM_GROUPS } from '@/lib/quickSliders';
 import { secondColor } from '@/lib/secondColor';
 import { showTransition } from '@/lib/showTransition';
-import { fromHex, toHex } from '@/lib/simple/design';
+import { fromHex, toCss, toHex } from '@/lib/ledColor';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore, type SectionId } from '@/stores/uiStore';
 import { colorNameOf, QuickColorChips } from './QuickColorChips';
@@ -59,8 +59,6 @@ function PageLink({ section, close, children }: { section: SectionId; close: () 
   );
 }
 
-const css = ({ r, g, b }: RGB) => `rgb(${r}, ${g}, ${b})`;
-
 const PARTS = [['baseColor', 'Blade'], ['clashColor', 'Clash'], ['lockupColor', 'Lockup'], ['blastColor', 'Blast']] as const;
 
 function ColorPart() {
@@ -84,8 +82,8 @@ function ColorPart() {
           value={second ? `${colorNameOf(config.baseColor)} and ${colorNameOf(second.color).toLowerCase()}` : colorNameOf(config.baseColor)}
           picture={
             <span aria-hidden="true" className="flex shrink-0 overflow-hidden rounded-full border border-white/20">
-              <span className="h-5 w-5" style={{ background: css(config.baseColor) }} />
-              {second && <span className="h-5 w-2.5" style={{ background: css(second.color) }} />}
+              <span className="h-5 w-5" style={{ background: toCss(config.baseColor) }} />
+              {second && <span className="h-5 w-2.5" style={{ background: toCss(second.color) }} />}
             </span>
           }
         />
@@ -103,7 +101,7 @@ function ColorPart() {
                 onClick={() => setChannel(id)}
                 className={`flex min-h-[28px] items-center justify-center gap-1.5 rounded-interactive border px-1 text-ui-sm ${known === id ? 'border-accent-border bg-accent-dim text-accent' : 'border-border-subtle text-text-secondary hover:text-text-primary'}`}
               >
-                <span aria-hidden="true" className="h-3 w-3 rounded-full border border-white/20" style={{ background: css((config as unknown as Record<string, RGB>)[id] ?? config.baseColor) }} />
+                <span aria-hidden="true" className="h-3 w-3 rounded-full border border-white/20" style={{ background: toCss((config as unknown as Record<string, RGB>)[id] ?? config.baseColor) }} />
                 {label}
               </button>
             ))}

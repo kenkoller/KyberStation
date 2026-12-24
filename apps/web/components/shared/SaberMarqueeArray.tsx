@@ -10,6 +10,8 @@ import {
 } from 'react';
 import type { BladeConfig } from '@kyberstation/engine';
 import { MiniSaber } from '@/components/shared/MiniSaber';
+import { smallSaber } from '@/lib/blade/smallSaber';
+import { onScreen } from '@/lib/ledColor';
 
 // ─── SaberMarqueeArray — shared horizontal-marquee primitive ─────────────
 //
@@ -122,7 +124,7 @@ export const MarqueeCard = forwardRef<HTMLAnchorElement | HTMLButtonElement, Mar
       return () => observer.disconnect();
     }, []);
 
-    const { r, g, b } = preset.config.baseColor;
+    const { r, g, b } = onScreen(preset.config.baseColor);
     const accentCss = `rgb(${r},${g},${b})`;
 
     const setRef = (node: HTMLAnchorElement | HTMLButtonElement | null) => {
@@ -177,9 +179,7 @@ export const MarqueeCard = forwardRef<HTMLAnchorElement | HTMLButtonElement, Mar
               config={preset.config}
               hiltId={hiltId}
               orientation="vertical"
-              bladeLength={260}
-              bladeThickness={5}
-              hiltLength={72}
+              {...SABER}
               controlledIgnited={true}
               animated={inView && !still}
               trick={trick}
@@ -248,17 +248,19 @@ export const MarqueeCard = forwardRef<HTMLAnchorElement | HTMLButtonElement, Mar
  * the IntersectionObserver's root margin. Matches the blade+hilt size
  * roughly so the card doesn't visibly pop in when MiniSaber replaces it.
  */
+const SABER = smallSaber(332);
+
 function MarqueeCardPlaceholder({ accentCss }: { accentCss: string }) {
   return (
     <div className="flex flex-col items-center gap-0">
       <div
         aria-hidden="true"
         style={{
-          width: '5px',
-          height: '260px',
+          width: SABER.bladeThickness,
+          height: SABER.bladeLength,
           background: accentCss,
           opacity: 0.35,
-          borderRadius: '2.5px 2.5px 0 0',
+          borderRadius: `${SABER.bladeThickness / 2}px ${SABER.bladeThickness / 2}px 0 0`,
           filter: `drop-shadow(0 0 6px ${accentCss}) drop-shadow(0 0 18px ${accentCss})`,
         }}
       />
@@ -266,7 +268,7 @@ function MarqueeCardPlaceholder({ accentCss }: { accentCss: string }) {
         aria-hidden="true"
         style={{
           width: '14px',
-          height: '72px',
+          height: SABER.hiltLength,
           background: 'linear-gradient(180deg, #3a3a3e 0%, #26262a 60%, #16161a 100%)',
         }}
       />

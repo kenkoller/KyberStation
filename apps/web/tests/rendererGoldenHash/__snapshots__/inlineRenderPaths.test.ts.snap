@@ -8,12 +8,12 @@ exports[`renderer golden hash — applyMotionGhost > swing = 0.7 1`] = `"a1e0013
 
 exports[`renderer golden hash — applyMotionGhost > swing = 1 1`] = `"a7d6fe15"`;
 
-exports[`renderer golden hash — paintAmbientTint > high luma 1.0 1`] = `"2ec765c5"`;
+exports[`renderer golden hash — paintAmbientTint > high luma 1.0 1`] = `"0c2e39c5"`;
 
 exports[`renderer golden hash — paintAmbientTint > low luma 0.1 1`] = `"2c57adc5"`;
 
-exports[`renderer golden hash — paintAmbientTint > mid luma 0.5 1`] = `"81235dc5"`;
+exports[`renderer golden hash — paintAmbientTint > mid luma 0.5 1`] = `"2a4d07c5"`;
 
 exports[`renderer golden hash — paintAmbientTint > no-active-LED → no paint 1`] = `"209d87c5"`;
 
-exports[`renderer golden hash — paintAmbientTint > reduceBloom = true scales α by 0.4 1`] = `"9d8a9fc5"`;
+exports[`renderer golden hash — paintAmbientTint > reduceBloom = true scales α by 0.4 1`] = `"cad955c5"`;

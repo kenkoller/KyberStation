@@ -4,6 +4,7 @@ import { memo, useEffect, useRef, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import type { BladeConfig } from '@kyberstation/engine';
 import { MiniSaber } from '@/components/shared/MiniSaber';
+import { smallSaber } from '@/lib/blade/smallSaber';
 import { useSeen } from '@/hooks/useSeen';
 import { exportAllBlades, importBlades } from '@/lib/backup';
 import { openOwnBlade } from '@/lib/openInEditor';
@@ -135,14 +136,12 @@ const SavedCard = memo(function SavedCard({ preset, active, still, onActivate, o
         aria-label={`Open ${preset.name} in the editor`}
         className="flex flex-1 flex-col items-center px-3 pt-5 text-center focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
       >
-        <span className="flex items-end" style={{ minHeight: 184 }}>
+        <span className="flex items-end" style={{ minHeight: 216 }}>
           {seen && (
             <MiniSaber
               config={preset.config as BladeConfig}
               hiltId="graflex"
-              bladeLength={140}
-              bladeThickness={5}
-              hiltLength={44}
+              {...smallSaber(216)}
               controlledIgnited
               animated={active && inView && !still}
               trick

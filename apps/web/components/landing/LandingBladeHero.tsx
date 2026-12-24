@@ -28,8 +28,7 @@ function useTurns(count: number, ms: number): number {
   return turn;
 }
 
-/* A real Graflex is about a quarter as long as its blade. */
-const SIZE = { bladeLength: 720, bladeThickness: 10, hiltLength: 180 } as const;
+const SIZE = { bladeLength: 700, bladeThickness: 18, hiltLength: 200 } as const;
 
 export function FilmSaber({ blades }: { blades: readonly LandingBlade[] }) {
   const blade = blades[useTurns(blades.length, FILM_MS)];

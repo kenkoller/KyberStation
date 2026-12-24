@@ -30,15 +30,7 @@ import {
   type ColorPreset,
 } from './colorCatalog';
 import { OptionList } from '@/components/shared/OptionList';
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return (
-    '#' +
-    [r, g, b]
-      .map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0'))
-      .join('')
-  );
-}
+import { toHex } from '@/lib/ledColor';
 
 export function ColorColumnA(): JSX.Element {
   const config = useBladeStore((s) => s.config);
@@ -93,11 +85,7 @@ export function ColorColumnA(): JSX.Element {
                 <span
                   className="w-3 h-3 rounded-full border border-white/20 shrink-0"
                   style={{
-                    backgroundColor: rgbToHex(
-                      channelDisplayColor.r,
-                      channelDisplayColor.g,
-                      channelDisplayColor.b,
-                    ),
+                    backgroundColor: toHex(channelDisplayColor),
                   }}
                   aria-hidden="true"
                 />
@@ -116,7 +104,7 @@ export function ColorColumnA(): JSX.Element {
       >
         {COLOR_PRESETS.map((preset) => {
           const isActive = colorsMatch(channelColor, preset.color);
-          const hex = rgbToHex(preset.color.r, preset.color.g, preset.color.b);
+          const hex = toHex(preset.color);
           return (
             <li
               key={preset.id}

@@ -123,7 +123,7 @@ describe('the hilt in 3D', () => {
     const colors = () => lit.map((s) => (materials.of(s.material) as THREE.MeshStandardMaterial).emissive.getHexString());
     expect(lit).toHaveLength(2);
     materials.light({ r: 0, g: 128, b: 255 });
-    expect(colors()).toEqual(['0080ff', '0080ff']);
+    expect(colors()).toEqual(['00bcff', '00bcff']);
     materials.light(null);
     expect(colors()).toEqual(['000000', '000000']);
     // The sides of the crystal differ, or it looks flat when it glows.

@@ -10,12 +10,14 @@ import { memo, useRef, type CSSProperties } from 'react';
 import type { Preset } from '@kyberstation/presets';
 import type { BladeConfig } from '@kyberstation/engine';
 import { MiniSaber } from '@/components/shared/MiniSaber';
+import { smallSaber } from '@/lib/blade/smallSaber';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
 import { useSeen } from '@/hooks/useSeen';
 import { DeliveryBadge } from './DeliveryBadge';
 import { FavoriteButton } from './FavoriteButton';
 import { presetContinuity } from './galleryAB.types';
 import { useDrawTurn } from './useDrawTurn';
+import { onScreen } from '@/lib/ledColor';
 
 interface GalleryCardProps {
   preset: Preset;
@@ -44,10 +46,9 @@ export const GalleryCard = memo(function GalleryCard({
   const cardRef = useRef<HTMLLIElement>(null);
   const { inView } = useSeen(cardRef);
   const mayDraw = useDrawTurn(inView);
-  const bladeLength = small ? 140 : 220;
-  const hiltLength = small ? 44 : 64;
+  const { bladeLength, hiltLength, bladeThickness } = smallSaber(small ? 216 : 290);
 
-  const { r, g, b } = preset.config.baseColor;
+  const { r, g, b } = onScreen(preset.config.baseColor);
   const accentCss = `rgb(${r}, ${g}, ${b})`;
   const continuity = presetContinuity(preset);
   const isLegends = continuity === 'legends';
@@ -112,7 +113,7 @@ export const GalleryCard = memo(function GalleryCard({
             hiltId="graflex"
             orientation="vertical"
             bladeLength={bladeLength}
-            bladeThickness={5}
+            bladeThickness={bladeThickness}
             hiltLength={hiltLength}
             controlledIgnited={true}
             animated={inView && active && !still}
@@ -121,7 +122,7 @@ export const GalleryCard = memo(function GalleryCard({
             ariaLabel={`${preset.name} blade preview`}
           />
         ) : (
-          <GridCardPlaceholder accentCss={accentCss} bladeLength={bladeLength} hiltLength={hiltLength} />
+          <GridCardPlaceholder accentCss={accentCss} bladeLength={bladeLength} bladeThickness={bladeThickness} hiltLength={hiltLength} />
         )}
       </div>
 
@@ -151,10 +152,12 @@ export const GalleryCard = memo(function GalleryCard({
 function GridCardPlaceholder({
   accentCss,
   bladeLength,
+  bladeThickness,
   hiltLength,
 }: {
   accentCss: string;
   bladeLength: number;
+  bladeThickness: number;
   hiltLength: number;
 }): JSX.Element {
   return (
@@ -162,11 +165,11 @@ function GridCardPlaceholder({
       <div
         aria-hidden="true"
         style={{
-          width: 5,
+          width: bladeThickness,
           height: bladeLength,
           background: accentCss,
           opacity: 0.32,
-          borderRadius: '2.5px 2.5px 0 0',
+          borderRadius: `${bladeThickness / 2}px ${bladeThickness / 2}px 0 0`,
           filter: `drop-shadow(0 0 6px ${accentCss}) drop-shadow(0 0 18px ${accentCss})`,
         }}
       />

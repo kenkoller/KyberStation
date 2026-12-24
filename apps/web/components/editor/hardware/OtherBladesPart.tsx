@@ -4,7 +4,7 @@ import { bladeStart, designOfBlade, LONGEST_DELAY_MS, ownLook, wholeDesign, with
 import { BladeLookTools } from '@/components/editor/composition/BladeLookTools';
 import { Button } from '@/components/editor/composition/parts';
 import { goToBlade, useBlades } from '@/lib/blades';
-import { toHex } from '@/lib/simple/design';
+import { toHex } from '@/lib/ledColor';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { getBladeStyle } from '../blade-style/styleCatalog';

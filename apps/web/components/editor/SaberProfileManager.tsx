@@ -24,12 +24,9 @@ import { downloadCardTemplate, readCardTemplateFile } from '@/lib/bladeConfigIO'
 import { toast } from '@/lib/toastManager';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { ignitionName, retractionName, styleOf } from '@/lib/designNames';
+import { toCss, toHex } from '@/lib/ledColor';
 
 // ─── Helpers ───
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return '#' + [r, g, b].map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0')).join('');
-}
 
 /**
  * Derive the "representative" config for a saber profile — the active card
@@ -99,7 +96,7 @@ function ProfileHeroBlade({ config }: { config: BladeConfig }) {
         const r = pixels[off], g = pixels[off + 1], b = pixels[off + 2];
         const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
         if (lum < 8) continue;
-        cx.fillStyle = `rgb(${r},${g},${b})`;
+        cx.fillStyle = toCss({ r, g, b });
         cx.fillRect(0, MINI_CANVAS_H - (i + 1) * sliceH, MINI_CANVAS_W, sliceH + 0.5);
       }
     };
@@ -123,7 +120,7 @@ function ProfileHeroBlade({ config }: { config: BladeConfig }) {
     // Rebuild engine when colour changes so ignition matches
   }, [colorKey]);
 
-  const accentCss = `rgb(${config.baseColor.r | 0},${config.baseColor.g | 0},${config.baseColor.b | 0})`;
+  const accentCss = toCss(config.baseColor);
 
   return (
     <div className="relative shrink-0" aria-hidden="true" style={{ width: 40, height: HERO_BLADE_H }}>
@@ -463,7 +460,7 @@ function ButtonMapBlock({ profile }: { profile: SaberProfile }) {
 function EquippedStyleBlock({ config }: { config: BladeConfig }) {
   const swatch = (label: string, c: RGB | undefined) => {
     if (!c) return null;
-    const hex = rgbToHex(c.r, c.g, c.b);
+    const hex = toHex(c);
     return (
       <div className="flex items-center gap-2 py-1">
         <span
@@ -724,7 +721,7 @@ function CardEntryRow({
   const [editingName, setEditingName] = useState(false);
   const [editingFont, setEditingFont] = useState(false);
 
-  const hex = rgbToHex(entry.config.baseColor.r, entry.config.baseColor.g, entry.config.baseColor.b);
+  const hex = toHex(entry.config.baseColor);
 
   const sourceBadge = entry.source.type === 'builtin' ? 'Built-in' :
     entry.source.type === 'custom' ? 'Custom' : 'Inline';

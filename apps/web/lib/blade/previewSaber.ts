@@ -73,16 +73,19 @@ export interface DiffusionType {
   id: string;
   label: string;
   description: string;
-  blurKernel: number;       // pixel blur applied to LED array (0 = none)
-  brightnessMultiplier: number; // 1.0 = full brightness
-  hotspotVisibility: number;    // 0 = invisible, 1 = fully visible LED dots
+  /** From the LEDs to the plastic that spreads their light, in LEDs. See `reach` in light.ts. */
+  reach: number;
+  /** How much of the light comes through. */
+  brightnessMultiplier: number;
+  /** 0 (clear) to 1. */
+  milky: number;
 }
 
 export const DIFFUSION_TYPES: DiffusionType[] = [
-  { id: 'trans-white', label: 'Clear, you see the LEDs', description: 'Bright, LED hotspots visible', blurKernel: 0, brightnessMultiplier: 1.0, hotspotVisibility: 0.8 },
-  { id: 'light', label: 'Light diffusion', description: 'Slight smoothing, LEDs faintly visible', blurKernel: 1.5, brightnessMultiplier: 0.95, hotspotVisibility: 0.3 },
-  { id: 'medium', label: 'Medium diffusion', description: 'Smooth blending, no visible LEDs', blurKernel: 3.5, brightnessMultiplier: 0.85, hotspotVisibility: 0 },
-  { id: 'heavy', label: 'Heavy diffusion', description: 'Very smooth, dimmest, most cinematic', blurKernel: 6.0, brightnessMultiplier: 0.75, hotspotVisibility: 0 },
+  { id: 'trans-white', label: 'Clear, you see the LEDs', description: 'Brightest. The LEDs show as a row of dots.', reach: 0.4, brightnessMultiplier: 1.0, milky: 0 },
+  { id: 'light', label: 'Light diffusion', description: 'Up close you can still make out the LEDs.', reach: 0.65, brightnessMultiplier: 0.95, milky: 0.25 },
+  { id: 'medium', label: 'Medium diffusion', description: 'Even light, no single LED shows.', reach: 1.2, brightnessMultiplier: 0.85, milky: 0.58 },
+  { id: 'heavy', label: 'Heavy diffusion', description: 'Foam and film: the smoothest and the dimmest.', reach: 1.7, brightnessMultiplier: 0.75, milky: 1 },
 ];
 
 // ─── Blade diameter options ───
@@ -93,9 +96,13 @@ export const BLADE_DIAMETERS = [
   { label: '1" (for dueling)', inches: 1.0 },
 ];
 
+const plastic = (id: string): DiffusionType => DIFFUSION_TYPES.find((d) => d.id === id) ?? DIFFUSION_TYPES[2]!;
+
+/** How far a tube's LEDs are from the plastic that spreads their light, for `BladeLight`. */
+export const tubeReach = (id: string): number => plastic(id).reach;
+
 /** How milky a tube is, 0 (clear) to 1. */
-export const milkyTube = (id: string): number =>
-  Math.min(1, (DIFFUSION_TYPES.find((d) => d.id === id)?.blurKernel ?? 3.5) / 6);
+export const milkyTube = (id: string): number => plastic(id).milky;
 
 // ─── Tips ───
 

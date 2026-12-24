@@ -4,7 +4,7 @@ import type { RGB } from '@kyberstation/engine';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { ScrubField } from '@/components/shared/ScrubField';
 import type { HelpTopicId } from '@/lib/help/topics';
-import { fromHex, toHex } from '@/lib/simple/design';
+import { fromHex, toHex } from '@/lib/ledColor';
 import { BLADE_STYLES } from '../blade-style/styleCatalog';
 
 const FIELD = 'min-h-[28px] flex-1 min-w-0 px-2 py-1 rounded text-ui-sm bg-bg-deep border border-border-subtle text-text-primary';

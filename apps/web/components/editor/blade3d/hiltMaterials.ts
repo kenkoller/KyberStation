@@ -42,7 +42,7 @@ export function hiltMaterials(solids: ReadonlyArray<Omit<HiltSolid, 'geometry'>>
   return {
     of: (name) => made.get(name)!,
     light: (color) => {
-      for (const { emissive } of crystals) emissive.setRGB((color?.r ?? 0) / 255, (color?.g ?? 0) / 255, (color?.b ?? 0) / 255, THREE.SRGBColorSpace);
+      for (const { emissive } of crystals) emissive.setRGB((color?.r ?? 0) / 255, (color?.g ?? 0) / 255, (color?.b ?? 0) / 255);
     },
     dispose: () => {
       for (const { map, normalMap } of patterns.values()) {

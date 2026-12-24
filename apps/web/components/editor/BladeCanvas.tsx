@@ -6,7 +6,6 @@ import { useAnimationFrame } from '@/hooks/useAnimationFrame';
 import { useSwingByDrag } from '@/hooks/useSwingByDrag';
 import { useSaberPicture } from '@/hooks/useSaberPicture';
 import { paintAmbientTint } from '@/lib/blade/ambientLumaCoupling';
-import { saturateRGB } from '@/lib/blade/colorMath';
 import { BladeLight } from '@/lib/blade/light';
 import { applyMotionGhost, clearGhost, MOTION_GHOST_SWING_THRESHOLD } from '@/lib/blade/motionGhost';
 import { bladeBody, DIFFUSION_TYPES, inchesUp, milkyTube } from '@/lib/blade/previewSaber';
@@ -18,6 +17,7 @@ import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import { useUIStore } from '@/stores/uiStore';
+import { crystalGlow } from '@/lib/ledColor';
 
 // ─── The saber in the preview ───
 //
@@ -47,9 +47,7 @@ function litColor(leds: LEDArray): { r: number; g: number; b: number } | null {
     if (lr + lg + lb <= 1) continue;
     r += lr; g += lg; b += lb; lit++;
   }
-  if (lit === 0) return null;
-  const [sr, sg, sb] = saturateRGB(r / lit, g / lit, b / lit, 0.25);
-  return { r: sr, g: sg, b: sb };
+  return lit === 0 ? null : { r: r / lit, g: g / lit, b: b / lit };
 }
 
 interface BladeCanvasProps {
@@ -152,8 +150,8 @@ export function BladeCanvas({ engineRef, vertical = false }: BladeCanvasProps) {
         showCover: showTube,
         width: view.width,
         height: view.height,
-        brightness: (brightness / 100) * gain ** (1 / 2.2),
-        diffusion: plastic.blurKernel / 6,
+        brightness: (brightness / 100) * gain,
+        reach: plastic.reach,
         haloScale,
       });
 
@@ -178,11 +176,9 @@ export function BladeCanvas({ engineRef, vertical = false }: BladeCanvasProps) {
     });
 
     // The crystal chamber: HiltRenderer reads these two.
-    const crystal = engine.crystalColor;
-    const level = Math.max(crystal.r, crystal.g, crystal.b) / 255;
-    const full = (c: number) => Math.round(c / (level || 1));
-    hiltRef.current?.style.setProperty('--hilt-crystal', `rgb(${full(crystal.r)},${full(crystal.g)},${full(crystal.b)})`);
-    hiltRef.current?.style.setProperty('--hilt-crystal-level', level.toFixed(3));
+    const crystal = crystalGlow(engine.crystalColor);
+    hiltRef.current?.style.setProperty('--hilt-crystal', crystal.color);
+    hiltRef.current?.style.setProperty('--hilt-crystal-level', crystal.level.toFixed(3));
   }, [engineRef, blades, long, across, middle, inch, start, saber, tube, showTube, stripType, brightness, look, reduceBloom, reducedMotion]);
 
   // Pausing everything stops the picture; pausing the rest keeps the blade alive.

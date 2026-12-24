@@ -66,63 +66,9 @@ import {
   GradientEditorPanel,
   INTERPOLATION_OPTIONS,
   InterpolationPicker,
-  hexToRgb,
-  rgbToHex,
   type GradientInterpolation,
   type GradientStop,
 } from '@/lib/gradient';
-
-// ── 1. Pure helpers ─────────────────────────────────────────────────────
-
-describe('lib/gradient — colorUtils', () => {
-  describe('rgbToHex', () => {
-    it('converts standard 8-bit RGB to lowercase hex', () => {
-      expect(rgbToHex(0, 140, 255)).toBe('#008cff');
-      expect(rgbToHex(255, 50, 0)).toBe('#ff3200');
-    });
-
-    it('clamps values above 255', () => {
-      expect(rgbToHex(300, 999, 1024)).toBe('#ffffff');
-    });
-
-    it('clamps values below 0', () => {
-      expect(rgbToHex(-1, -5, -100)).toBe('#000000');
-    });
-
-    it('pads single-digit hex with leading zero', () => {
-      expect(rgbToHex(1, 2, 3)).toBe('#010203');
-    });
-  });
-
-  describe('hexToRgb', () => {
-    it('parses 6-digit hex with leading hash', () => {
-      expect(hexToRgb('#008cff')).toEqual({ r: 0, g: 140, b: 255 });
-      expect(hexToRgb('#FF3200')).toEqual({ r: 255, g: 50, b: 0 });
-    });
-
-    it('parses hex without leading hash', () => {
-      expect(hexToRgb('008cff')).toEqual({ r: 0, g: 140, b: 255 });
-    });
-
-    it('falls back to {0,0,0} for malformed input', () => {
-      expect(hexToRgb('not-a-color')).toEqual({ r: 0, g: 0, b: 0 });
-      expect(hexToRgb('#abc')).toEqual({ r: 0, g: 0, b: 0 });
-      expect(hexToRgb('')).toEqual({ r: 0, g: 0, b: 0 });
-    });
-
-    it('round-trips through rgbToHex for valid 8-bit RGB', () => {
-      const cases: Array<{ r: number; g: number; b: number }> = [
-        { r: 0, g: 0, b: 0 },
-        { r: 255, g: 255, b: 255 },
-        { r: 17, g: 34, b: 51 },
-        { r: 200, g: 80, b: 240 },
-      ];
-      for (const c of cases) {
-        expect(hexToRgb(rgbToHex(c.r, c.g, c.b))).toEqual(c);
-      }
-    });
-  });
-});
 
 // ── 2. Constants ────────────────────────────────────────────────────────
 

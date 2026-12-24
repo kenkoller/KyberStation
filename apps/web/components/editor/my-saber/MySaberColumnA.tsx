@@ -28,6 +28,7 @@ import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import type { SaberProfile } from '@/stores/saberProfileStore';
 import { ALL_SABERS, knownSaber } from '@/lib/saberPaths';
 import { OptionList } from '@/components/shared/OptionList';
+import { toCss } from '@/lib/ledColor';
 
 /** Compact summary of the data Column A needs to render one row. */
 interface ProfileRow {
@@ -56,7 +57,7 @@ function summariseProfile(profile: SaberProfile): ProfileRow {
   // tone so the swatch still reads as a "blade slot" without claiming
   // a color the user didn't pick.
   const bladeColorCss = baseColor
-    ? `rgb(${baseColor.r | 0}, ${baseColor.g | 0}, ${baseColor.b | 0})`
+    ? toCss(baseColor)
     : 'rgb(120, 130, 145)';
 
   return {

@@ -6,6 +6,7 @@ import { useSaberPicture } from '@/hooks/useSaberPicture';
 import { inchPx } from '@/lib/blade/saberLayout';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useUIStore } from '@/stores/uiStore';
+import { toCss } from '@/lib/ledColor';
 
 /**
  * The LEDs as flat blocks, right under the blade they belong to. A staff's
@@ -64,7 +65,7 @@ export function PixelStripPanel({ engineRef }: { engineRef: MutableRefObject<Bla
       const cell = length / Math.max(1, leds.count);
       const block = Math.max(cell - 0.3 / dpr, 0.5 / dpr);
       for (let i = 0; i < leds.count; i++) {
-        ctx.fillStyle = `rgb(${(leds.getR(i) * level) | 0},${(leds.getG(i) * level) | 0},${(leds.getB(i) * level) | 0})`;
+        ctx.fillStyle = toCss({ r: leds.getR(i) * level, g: leds.getG(i) * level, b: leds.getB(i) * level });
         ctx.fillRect(blade.heading === 'left' ? from - (i + 1) * cell : from + i * cell, 2, block, h - 4);
       }
     }

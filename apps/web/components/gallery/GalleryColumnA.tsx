@@ -41,6 +41,7 @@ import {
   countFilters,
 } from './galleryAB.types';
 import { OptionList } from '@/components/shared/OptionList';
+import { toCss } from '@/lib/ledColor';
 
 export interface GalleryColumnAProps {
   filters: GalleryFilters;
@@ -369,8 +370,7 @@ function PresetRow({
   isSelected,
   onSelect,
 }: PresetRowProps): JSX.Element {
-  const { r, g, b } = preset.config.baseColor;
-  const stripeColor = `rgb(${r}, ${g}, ${b})`;
+  const stripeColor = toCss(preset.config.baseColor);
   const continuity = presetContinuity(preset);
   const isLegends = continuity === 'legends';
 
@@ -437,8 +437,7 @@ function UserPresetRow({
   onLoad,
   onDelete,
 }: UserPresetRowProps): JSX.Element {
-  const { r, g, b } = preset.config.baseColor;
-  const swatchColor = `rgb(${r}, ${g}, ${b})`;
+  const swatchColor = toCss(preset.config.baseColor);
 
   return (
     <li

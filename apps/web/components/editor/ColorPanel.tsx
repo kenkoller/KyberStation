@@ -10,7 +10,7 @@
 // Top-to-bottom flow:
 //   1. CHANNEL selector — 4 buttons [Base · Clash · Lockup · Blast]. The
 //      active channel determines what's being edited below.
-//   2. Color preview swatch (sRGB + as-on-blade Neopixel approximation),
+//   2. Color preview swatch (as the blade shows it),
 //      hex input, and RGB/HSL readouts.
 //   3. HSL sliders (Hue · Saturation · Lightness).
 //   4. Visual divider labelled "─── GRADIENT (base channel only) ───".
@@ -31,134 +31,13 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
-import {
-  rgbToHsl as engineRgbToHsl,
-  getHarmonyColors,
-} from '@kyberstation/engine';
 import type { HarmonyType } from '@kyberstation/engine';
-import { getSaberColorName } from '@/lib/saberColorNames';
-import {
-  srgbToNeopixelPreview,
-  rgbToHex as neopixelRgbToHex,
-} from '@/lib/neopixelColor';
+import { ledColorName } from '@/lib/saberColorNames';
 import { useDragToScrub } from '@/hooks/useDragToScrub';
 import { GradientEditor } from '@/lib/gradient';
-
-// ─── Canon saber color presets ───
-
-interface ColorPreset {
-  id: string;
-  label: string;
-  color: { r: number; g: number; b: number };
-  category: 'jedi' | 'sith' | 'neutral' | 'custom';
-}
-
-// RGB values below are derived from the corresponding `namingMath.ts` landmark
-// HSL coords so clicking a preset lands on a tier-1 landmark-exact name in the
-// color readout (e.g. "Obi-Wan Blue" → "Obi-Wan Azure"). Keep presets in sync
-// with the landmark table — the landmark is the source of truth for the name.
-const COLOR_PRESETS: ColorPreset[] = [
-  // Jedi blues
-  { id: 'jedi-blue', label: 'Jedi Blue', color: { r: 10, g: 57, b: 230 }, category: 'jedi' },              // Jedi Guardian (227, 92, 47)
-  { id: 'obi-wan-blue', label: 'Obi-Wan Blue', color: { r: 22, g: 114, b: 243 }, category: 'jedi' },       // Obi-Wan Azure (215, 90, 52)
-  { id: 'anakin-blue', label: 'Anakin Blue', color: { r: 15, g: 34, b: 245 }, category: 'jedi' },          // Anakin Skywalker (235, 92, 51)
-  { id: 'luke-esb', label: 'Luke ESB', color: { r: 22, g: 114, b: 243 }, category: 'jedi' },               // Obi-Wan Azure (215, 90, 52) — hero-blue, shared with Obi-Wan
-  // Jedi greens
-  { id: 'luke-rotj', label: 'Luke ROTJ Green', color: { r: 6, g: 234, b: 25 }, category: 'jedi' },         // Luke ROTJ Green (125, 95, 47)
-  { id: 'qui-gon', label: 'Qui-Gon Green', color: { r: 54, g: 210, b: 30 }, category: 'jedi' },            // Qui-Gon Sage (112, 75, 47)
-  { id: 'yoda-green', label: 'Yoda Green', color: { r: 50, g: 245, b: 20 }, category: 'jedi' },            // Yoda Verdant (112, 92, 52)
-  { id: 'kit-fisto', label: 'Kit Fisto Green', color: { r: 17, g: 238, b: 109 }, category: 'jedi' },       // Kit Fisto Emerald (145, 87, 50)
-  // Jedi other
-  { id: 'mace-purple', label: 'Mace Purple', color: { r: 132, g: 11, b: 218 }, category: 'jedi' },         // Mace Windu Violet (275, 90, 45)
-  { id: 'temple-yellow', label: 'Temple Guard Yellow', color: { r: 245, g: 190, b: 10 }, category: 'jedi' }, // Temple Guard Gold (46, 92, 50)
-  { id: 'rey-yellow', label: 'Rey Yellow', color: { r: 245, g: 206, b: 10 }, category: 'jedi' },           // Rey Skywalker Gold (50, 92, 50)
-  { id: 'ahsoka-white', label: 'Ahsoka White', color: { r: 248, g: 247, b: 247 }, category: 'jedi' },      // Purified Kyber (0, 3, 97) — highest-priority achromatic
-  // Sith reds
-  { id: 'sith-red', label: 'Sith Red', color: { r: 228, g: 12, b: 12 }, category: 'sith' },                // Sith Crimson (0, 90, 47)
-  { id: 'vader-red', label: 'Vader Red', color: { r: 249, g: 16, b: 20 }, category: 'sith' },              // Vader Bloodshine (359, 95, 52)
-  { id: 'kylo-red', label: 'Kylo Unstable Red', color: { r: 245, g: 38, b: 15 }, category: 'sith' },       // Kylo Unstable (6, 92, 51)
-  { id: 'dooku-red', label: 'Dooku Red', color: { r: 175, g: 29, b: 29 }, category: 'sith' },              // Inquisitor Red (0, 72, 40) — dark crimson, closest landmark
-  { id: 'maul-red', label: 'Maul Red', color: { r: 201, g: 8, b: 8 }, category: 'sith' },                  // Maul Fury (0, 92, 41)
-  { id: 'ventress-red', label: 'Ventress Red', color: { r: 228, g: 7, b: 7 }, category: 'sith' },          // Asajj Ventress Crimson (0, 94, 46)
-  // Neutral / special
-  { id: 'darksaber-white', label: 'Darksaber', color: { r: 255, g: 255, b: 255 }, category: 'neutral' },   // No corresponding namingMath landmark — the color is the source of truth for this name
-  { id: 'cal-cyan', label: 'Cal Kestis Cyan', color: { r: 20, g: 200, b: 245 }, category: 'neutral' },     // Cal Kestis Cyan (192, 92, 52)
-  { id: 'cal-orange', label: 'Cal Kestis Orange', color: { r: 245, g: 116, b: 10 }, category: 'neutral' }, // Cal Kestis Orange (27, 92, 50)
-  { id: 'cal-magenta', label: 'Cal Kestis Magenta', color: { r: 228, g: 12, b: 149 }, category: 'neutral' }, // Cal Kestis Magenta (322, 90, 47)
-  { id: 'revan-purple', label: 'Revan Purple', color: { r: 68, g: 16, b: 198 }, category: 'neutral' },     // Revan Indigo (257, 85, 42)
-  { id: 'mara-jade', label: 'Mara Jade Purple-Blue', color: { r: 76, g: 38, b: 227 }, category: 'neutral' }, // Satele Shan Blue-Violet (252, 77, 52) — closest purple-blue landmark
-];
-
-// ─── Clash color suggestions (complementary) ───
-
-function suggestClashColor(base: { r: number; g: number; b: number }): { r: number; g: number; b: number } {
-  const max = Math.max(base.r, base.g, base.b);
-  // For dark or red bases, white clash looks best
-  if (max < 100 || (base.r > base.g * 2 && base.r > base.b * 2)) {
-    return { r: 255, g: 255, b: 255 };
-  }
-  // For blue/cyan, warm orange clash
-  if (base.b > base.r && base.b > base.g) {
-    return { r: 255, g: 180, b: 60 };
-  }
-  // For green, white/yellow clash
-  if (base.g > base.r && base.g > base.b) {
-    return { r: 255, g: 255, b: 100 };
-  }
-  // Default: white
-  return { r: 255, g: 255, b: 255 };
-}
-
-function suggestLockupColor(_base: { r: number; g: number; b: number }): { r: number; g: number; b: number } {
-  // Lockup is typically warm orange/yellow
-  return { r: 255, g: 200, b: 80 };
-}
-
-// ─── Color conversion helpers ───
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return '#' + [r, g, b].map(c => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0')).join('');
-}
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return result
-    ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) }
-    : { r: 0, g: 0, b: 0 };
-}
-
-function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: number } {
-  r /= 255; g /= 255; b /= 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-  if (max === min) return { h: 0, s: 0, l: l * 100 };
-  const d = max - min;
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-  let h = 0;
-  if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
-  else if (max === g) h = ((b - r) / d + 2) / 6;
-  else h = ((r - g) / d + 4) / 6;
-  return { h: h * 360, s: s * 100, l: l * 100 };
-}
-
-function hslToRgb(h: number, s: number, l: number): { r: number; g: number; b: number } {
-  h /= 360; s /= 100; l /= 100;
-  if (s === 0) { const v = Math.round(l * 255); return { r: v, g: v, b: v }; }
-  const hue2rgb = (p: number, q: number, t: number) => {
-    if (t < 0) t += 1; if (t > 1) t -= 1;
-    if (t < 1/6) return p + (q - p) * 6 * t;
-    if (t < 1/2) return q;
-    if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
-    return p;
-  };
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-  const p = 2 * l - q;
-  return {
-    r: Math.round(hue2rgb(p, q, h + 1/3) * 255),
-    g: Math.round(hue2rgb(p, q, h) * 255),
-    b: Math.round(hue2rgb(p, q, h - 1/3) * 255),
-  };
-}
+import { fromHex, toHex } from '@/lib/ledColor';
+import { COLOR_PRESETS, type ColorPreset } from './color/colorCatalog';
+import { harmonyOf, hueOf, suggestClashColor, suggestLockupColor, useLedHsl } from '@/lib/ledHsl';
 
 // ─── Blender-style drag-to-scrub label ───
 // Thin wrapper over the shared `useDragToScrub` hook. The curve, modifier
@@ -256,8 +135,8 @@ export function ColorPanel() {
     | { r: number; g: number; b: number }
     | undefined
     ?? { r: 128, g: 128, b: 128 };
-  const hsl = rgbToHsl(activeColor.r, activeColor.g, activeColor.b);
-  const currentHex = rgbToHex(activeColor.r, activeColor.g, activeColor.b).toUpperCase();
+  const [hsl, handleHSLChange] = useLedHsl(activeColor, useCallback((c) => setColor(effectiveChannel, c), [effectiveChannel, setColor]));
+  const currentHex = toHex(activeColor).toUpperCase();
 
   // Sync hex input when color changes externally (slider, preset, etc.)
   useEffect(() => {
@@ -269,20 +148,14 @@ export function ColorPanel() {
   const handleHexSubmit = useCallback((value: string) => {
     const cleaned = value.trim().replace(/^#?/, '#');
     if (/^#[a-fA-F0-9]{6}$/.test(cleaned)) {
-      const rgb = hexToRgb(cleaned);
+      const rgb = fromHex(cleaned);
       setColor(effectiveChannel, rgb);
       if (effectiveChannel === 'baseColor') {
         setColor('clashColor', suggestClashColor(rgb));
-        setColor('lockupColor', suggestLockupColor(rgb));
+        setColor('lockupColor', suggestLockupColor());
       }
     }
   }, [effectiveChannel, setColor]);
-
-  const handleHSLChange = useCallback((field: 'h' | 's' | 'l', value: number) => {
-    const newHsl = { ...hsl, [field]: value };
-    const rgb = hslToRgb(newHsl.h, newHsl.s, newHsl.l);
-    setColor(effectiveChannel, rgb);
-  }, [hsl, effectiveChannel, setColor]);
 
   const handleRGBChange = useCallback((field: 'r' | 'g' | 'b', value: number) => {
     const newColor = { ...activeColor, [field]: value };
@@ -294,7 +167,7 @@ export function ColorPanel() {
     // Auto-suggest complementary clash/lockup when base color changes
     if (effectiveChannel === 'baseColor') {
       setColor('clashColor', suggestClashColor(preset.color));
-      setColor('lockupColor', suggestLockupColor(preset.color));
+      setColor('lockupColor', suggestLockupColor());
     }
   }, [effectiveChannel, setColor]);
 
@@ -330,7 +203,7 @@ export function ColorPanel() {
               >
                 <span
                   className="w-3 h-3 rounded-full border border-white/20 shrink-0"
-                  style={{ backgroundColor: rgbToHex(displayColor.r, displayColor.g, displayColor.b) }}
+                  style={{ backgroundColor: toHex(displayColor) }}
                 />
                 {ch.label}
               </button>
@@ -342,32 +215,18 @@ export function ColorPanel() {
       {/* ── Color preview + hex input ── */}
       <div className="flex items-center gap-2 bg-bg-surface rounded-panel p-2 border border-border-subtle">
         <div
-          className="flex flex-col gap-0.5 shrink-0"
-          title="Top: picker (sRGB). Bottom: as-on-blade (Neopixel + polycarbonate diffusion approximation)."
-        >
-          <div
-            className="w-14 h-7 rounded-t-sm border border-white/10"
-            style={{ backgroundColor: rgbToHex(activeColor.r, activeColor.g, activeColor.b) }}
-            aria-label="Pick a color"
-          />
-          <div
-            className="w-14 h-7 rounded-b-sm border border-white/10"
-            style={{
-              backgroundColor: neopixelRgbToHex(srgbToNeopixelPreview(activeColor)),
-            }}
-            aria-label="As-on-blade preview (Neopixel approximation)"
-          />
-          <div className="text-ui-xs text-text-muted leading-tight font-mono text-center">
-            sRGB<br />on-blade
-          </div>
-        </div>
+          role="img"
+          className="h-14 w-14 shrink-0 rounded border border-white/10"
+          style={{ backgroundColor: toHex(activeColor) }}
+          aria-label={ledColorName(activeColor)}
+        />
         <div className="flex-1 space-y-1">
           <div className="flex items-center gap-2">
             <input
               type="color"
-              value={rgbToHex(activeColor.r, activeColor.g, activeColor.b)}
+              value={toHex(activeColor)}
               onChange={(e) => {
-                const rgb = hexToRgb(e.target.value);
+                const rgb = fromHex(e.target.value);
                 setColor(effectiveChannel, rgb);
               }}
               aria-label={`Pick color for ${effectiveChannel}`}
@@ -395,7 +254,7 @@ export function ColorPanel() {
             />
           </div>
           <div className="text-ui-sm text-accent italic leading-tight">
-            {getSaberColorName(activeColor.r, activeColor.g, activeColor.b)}
+            {ledColorName(activeColor)}
           </div>
           <div className="text-ui-sm text-text-muted font-mono">
             Rgb&lt;{activeColor.r},{activeColor.g},{activeColor.b}&gt;
@@ -566,7 +425,7 @@ export function ColorPanel() {
         </div>
         <div className="grid grid-cols-2 gap-1.5 max-h-[240px] overflow-y-auto">
           {filteredPresets.map((preset) => {
-            const hex = rgbToHex(preset.color.r, preset.color.g, preset.color.b);
+            const hex = toHex(preset.color);
             const isMatch =
               activeColor.r === preset.color.r &&
               activeColor.g === preset.color.g &&
@@ -612,20 +471,20 @@ export function ColorPanel() {
             >
               <span
                 className="w-3 h-3 rounded-full border border-white/20"
-                style={{ backgroundColor: rgbToHex(...Object.values(suggestClashColor(activeColor)) as [number, number, number]) }}
+                style={{ backgroundColor: toHex(suggestClashColor(activeColor)) }}
               />
               Clash
             </button>
             <button
               onClick={() => {
-                const lockup = suggestLockupColor(activeColor);
+                const lockup = suggestLockupColor();
                 setColor('lockupColor', lockup);
               }}
               className="touch-target flex items-center gap-1.5 px-2 py-1 rounded text-ui-sm border border-border-subtle bg-bg-deep text-text-secondary hover:border-accent transition-colors"
             >
               <span
                 className="w-3 h-3 rounded-full border border-white/20"
-                style={{ backgroundColor: rgbToHex(...Object.values(suggestLockupColor(activeColor)) as [number, number, number]) }}
+                style={{ backgroundColor: toHex(suggestLockupColor()) }}
               />
               Lockup
             </button>
@@ -660,8 +519,8 @@ function ColorHarmonySection({
   const [harmonyType, setHarmonyType] = useState<HarmonyType>('complementary');
   const wheelRef = useRef<HTMLCanvasElement>(null);
 
-  const harmonyColors = getHarmonyColors(activeColor, harmonyType);
-  const activeHsl = engineRgbToHsl(activeColor);
+  const harmonyColors = harmonyOf(activeColor, harmonyType);
+  const activeHue = hueOf(activeColor);
 
   // Draw color wheel
   useEffect(() => {
@@ -688,11 +547,11 @@ function ColorHarmonySection({
     }
 
     // Draw active color dot on wheel
-    const activeRad = (activeHsl.h - 90) * (Math.PI / 180);
+    const activeRad = (activeHue - 90) * (Math.PI / 180);
     const dotR = radius - 8;
     ctx.beginPath();
     ctx.arc(center + dotR * Math.cos(activeRad), center + dotR * Math.sin(activeRad), 5, 0, Math.PI * 2);
-    ctx.fillStyle = rgbToHex(activeColor.r, activeColor.g, activeColor.b);
+    ctx.fillStyle = toHex(activeColor);
     ctx.fill();
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = 2;
@@ -700,11 +559,10 @@ function ColorHarmonySection({
 
     // Draw harmony dots
     harmonyColors.forEach((hc) => {
-      const hcHsl = engineRgbToHsl(hc);
-      const hcRad = (hcHsl.h - 90) * (Math.PI / 180);
+      const hcRad = (hueOf(hc) - 90) * (Math.PI / 180);
       ctx.beginPath();
       ctx.arc(center + dotR * Math.cos(hcRad), center + dotR * Math.sin(hcRad), 4, 0, Math.PI * 2);
-      ctx.fillStyle = rgbToHex(hc.r, hc.g, hc.b);
+      ctx.fillStyle = toHex(hc);
       ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.6)';
       ctx.lineWidth = 1.5;
@@ -715,14 +573,13 @@ function ColorHarmonySection({
     ctx.strokeStyle = 'rgba(255,255,255,0.15)';
     ctx.lineWidth = 1;
     harmonyColors.forEach((hc) => {
-      const hcHsl = engineRgbToHsl(hc);
-      const hcRad = (hcHsl.h - 90) * (Math.PI / 180);
+      const hcRad = (hueOf(hc) - 90) * (Math.PI / 180);
       ctx.beginPath();
       ctx.moveTo(center + dotR * Math.cos(activeRad), center + dotR * Math.sin(activeRad));
       ctx.lineTo(center + dotR * Math.cos(hcRad), center + dotR * Math.sin(hcRad));
       ctx.stroke();
     });
-  }, [activeColor, activeHsl.h, harmonyColors]);
+  }, [activeColor, activeHue, harmonyColors]);
 
   const applyToEffects = useCallback(() => {
     // Distribute harmony colors across effect channels
@@ -773,12 +630,12 @@ function ColorHarmonySection({
                   key={i}
                   onClick={() => setColor(activeChannel, hc)}
                   className="touch-target group relative"
-                  aria-label={`Apply harmony color ${getSaberColorName(hc.r, hc.g, hc.b)} to ${activeChannel}`}
-                  title={`${getSaberColorName(hc.r, hc.g, hc.b)}: Rgb<${hc.r},${hc.g},${hc.b}>`}
+                  aria-label={`Apply harmony color ${ledColorName(hc)} to ${activeChannel}`}
+                  title={`${ledColorName(hc)}: Rgb<${hc.r},${hc.g},${hc.b}>`}
                 >
                   <span
                     className="block w-7 h-7 rounded border border-white/15 group-hover:border-accent transition-colors"
-                    style={{ backgroundColor: rgbToHex(hc.r, hc.g, hc.b) }}
+                    style={{ backgroundColor: toHex(hc) }}
                   />
                 </button>
               ))}

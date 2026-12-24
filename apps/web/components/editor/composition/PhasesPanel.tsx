@@ -6,7 +6,7 @@ import { PHASE_SETS, addPhase, howToSwitch, movePhase, phaseTabs, removePhase, r
 import { goToBlade } from '@/lib/blades';
 import { AMOUNT_HELP } from '@/lib/composition';
 import { propChoice, propWarnings, resolveProp } from '@/lib/propFiles';
-import { toHex } from '@/lib/simple/design';
+import { toHex } from '@/lib/ledColor';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { Button, ICON, Pick, Slide } from './parts';

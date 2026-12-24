@@ -34,6 +34,7 @@ vi.mock('@/stores/bladeStore', () => {
 
 
 import { ColorRail, COLOR_RAIL_SWATCHES } from '../components/layout/mobile/ColorRail';
+import { forLeds } from '@/lib/ledColor';
 
 describe('ColorRail', () => {
   it('exports 8 canonical swatches', () => {
@@ -74,7 +75,7 @@ describe('ColorRail', () => {
   });
 
   it('marks the closest matching swatch as active when baseColor matches', () => {
-    mockState.baseColor = { r: 74, g: 158, b: 255 }; // exactly Jedi Blue
+    mockState.baseColor = forLeds({ r: 74, g: 158, b: 255 }); // exactly Jedi Blue
     const html = renderToStaticMarkup(createElement(ColorRail));
     // jedi-blue swatch should be the active one.
     expect(html).toMatch(

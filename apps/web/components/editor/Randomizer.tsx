@@ -9,7 +9,10 @@ import { onThisSaber } from '@/lib/onThisSaber';
 import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { MODULATION_RECIPES } from '@kyberstation/presets';
 import { MiniSaber } from '@/components/shared/MiniSaber';
+import { smallSaber } from '@/lib/blade/smallSaber';
 import { styleName } from '@/lib/designNames';
+import { hslToRgb } from '@/lib/colorHsl';
+import { forLeds } from '@/lib/ledColor';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -152,49 +155,18 @@ function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
 }
 
-/** Generate a random color in HSL space then convert to RGB for better aesthetics. */
-function hslToRgb(h: number, s: number, l: number): { r: number; g: number; b: number } {
-  const sNorm = s / 100;
-  const lNorm = l / 100;
-  const c = (1 - Math.abs(2 * lNorm - 1)) * sNorm;
-  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-  const m = lNorm - c / 2;
+/** How bright the brightest of red, green and blue must be. Less makes a dim blade, not a dark color. */
+const MIN_LED = 128;
 
-  let rp = 0, gp = 0, bp = 0;
-  if (h < 60) { rp = c; gp = x; bp = 0; }
-  else if (h < 120) { rp = x; gp = c; bp = 0; }
-  else if (h < 180) { rp = 0; gp = c; bp = x; }
-  else if (h < 240) { rp = 0; gp = x; bp = c; }
-  else if (h < 300) { rp = x; gp = 0; bp = c; }
-  else { rp = c; gp = 0; bp = x; }
-
-  return {
-    r: Math.round((rp + m) * 255),
-    g: Math.round((gp + m) * 255),
-    b: Math.round((bp + m) * 255),
-  };
-}
-
-/** Minimum brightness: at least one RGB channel must reach this value */
-const MIN_BRIGHTNESS = 80;
-
+/** The themes say how a color should look, so it is picked that way and then turned into LED numbers. */
 function randomColorFromTheme(theme: ThemeDef): { r: number; g: number; b: number } {
   const range = pick(theme.hueRanges);
   const h = randRange(range[0], range[1]) % 360;
   const s = randRange(theme.satRange[0], theme.satRange[1]);
   const l = randRange(theme.lightRange[0], theme.lightRange[1]);
-  const color = hslToRgb(h, s, l);
-
-  // Enforce minimum brightness so blades are always visible
-  const maxChannel = Math.max(color.r, color.g, color.b);
-  if (maxChannel < MIN_BRIGHTNESS) {
-    const boost = MIN_BRIGHTNESS / Math.max(maxChannel, 1);
-    color.r = Math.min(255, Math.round(color.r * boost));
-    color.g = Math.min(255, Math.round(color.g * boost));
-    color.b = Math.min(255, Math.round(color.b * boost));
-  }
-
-  return color;
+  const { r, g, b } = forLeds(hslToRgb(h, s, l));
+  const up = Math.max(1, MIN_LED / Math.max(r, g, b, 1));
+  return { r: Math.round(r * up), g: Math.round(g * up), b: Math.round(b * up) };
 }
 
 /** Generate a full random BladeConfig for a given theme. */
@@ -398,9 +370,7 @@ function MiniPreviewCard({
           config={config}
           hiltId="graflex"
           orientation="horizontal"
-          bladeLength={150}
-          bladeThickness={6}
-          hiltLength={48}
+          {...smallSaber(198)}
           fps={30}
           dwellMs={6000}
           ariaLabel="Variation preview"

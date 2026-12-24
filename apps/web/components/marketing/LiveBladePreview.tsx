@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BladeConfig } from '@kyberstation/engine';
 import { MiniSaber } from '@/components/shared/MiniSaber';
+import { smallSaber } from '@/lib/blade/smallSaber';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 export interface LiveBladePreviewProps {
@@ -14,8 +15,6 @@ export interface LiveBladePreviewProps {
   cycleLitMs?: number;
   className?: string;
 }
-
-const HILT_SHARE = 11 / (11 + 36);
 
 /**
  * A small saber that lights up and goes out by itself, for the marketing
@@ -42,7 +41,6 @@ export function LiveBladePreview({
     return () => observer.disconnect();
   }, []);
 
-  const hiltLength = Math.round(width * HILT_SHARE);
   return (
     <div
       ref={wrapRef}
@@ -55,8 +53,7 @@ export function LiveBladePreview({
         config={config}
         hiltId={hiltId}
         orientation="horizontal"
-        hiltLength={hiltLength}
-        bladeLength={width - hiltLength}
+        {...smallSaber(width)}
         dwellMs={cycleLitMs}
         animated={inView && !reducedMotion}
         fps={30}

@@ -2,22 +2,12 @@
 import { useState, useCallback, useRef } from 'react';
 import { createStyle, type BladeConfig } from '@kyberstation/engine';
 import { useBladeStore } from '@/stores/bladeStore';
+import { fromHex, toCss, toHex } from '@/lib/ledColor';
 
 interface ColorPosition {
   position: number;
   color: { r: number; g: number; b: number };
   width: number;
-}
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return '#' + [r, g, b].map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0')).join('');
-}
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return result
-    ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) }
-    : { r: 0, g: 0, b: 0 };
 }
 
 /** What the blade shows until something is painted: its own color toward the tip color. */
@@ -99,7 +89,7 @@ export function BladePainter() {
 
       const newPositions = [
         ...positions,
-        { position: pos, color: hexToRgb(brushColor), width: brushWidth },
+        { position: pos, color: fromHex(brushColor), width: brushWidth },
       ];
       setPositions(newPositions);
       setSelectedIndex(newPositions.length - 1);
@@ -160,8 +150,7 @@ export function BladePainter() {
   const renderBackground = () => {
     const painted = { ...config, colorPositions: positions, shimmer: 0 };
     const stops = Array.from({ length: 51 }, (_, i) => {
-      const { r, g, b } = paintedStyle.getColor(i / 50, 0, { ...AT_REST, config: painted });
-      return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)}) ${i * 2}%`;
+      return `${toCss(paintedStyle.getColor(i / 50, 0, { ...AT_REST, config: painted }))} ${i * 2}%`;
     });
     return `linear-gradient(to right, ${stops.join(', ')})`;
   };
@@ -254,13 +243,9 @@ export function BladePainter() {
           <div className="flex items-center gap-2">
             <input
               type="color"
-              value={rgbToHex(
-                positions[selectedIndex].color.r,
-                positions[selectedIndex].color.g,
-                positions[selectedIndex].color.b,
-              )}
+              value={toHex(positions[selectedIndex].color)}
               onChange={(e) =>
-                handleUpdateRegion(selectedIndex, { color: hexToRgb(e.target.value) })
+                handleUpdateRegion(selectedIndex, { color: fromHex(e.target.value) })
               }
               aria-label="This color"
               className="w-8 h-6 rounded cursor-pointer border border-border-subtle bg-transparent"

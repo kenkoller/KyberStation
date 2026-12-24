@@ -8,8 +8,6 @@ import {
   templateNodeToString,
   styleToString,
   updateNodeAtPath,
-  rgbToHex,
-  hexToRgb,
 } from '../lib/templateSerializer';
 
 // ─── TemplateNode helper ─
@@ -163,88 +161,6 @@ describe('updateNodeAtPath', () => {
     const result1 = updateNodeAtPath(root, [1], () => makeNode('200'));
     const result2 = updateNodeAtPath(root, [1], () => makeNode('200'));
     expect(templateNodeToString(result1)).toBe(templateNodeToString(result2));
-  });
-});
-
-// ─── rgbToHex ─
-
-describe('rgbToHex', () => {
-  it('converts pure red', () => {
-    expect(rgbToHex(255, 0, 0)).toBe('#ff0000');
-  });
-
-  it('converts pure green', () => {
-    expect(rgbToHex(0, 255, 0)).toBe('#00ff00');
-  });
-
-  it('converts pure blue', () => {
-    expect(rgbToHex(0, 0, 255)).toBe('#0000ff');
-  });
-
-  it('converts white', () => {
-    expect(rgbToHex(255, 255, 255)).toBe('#ffffff');
-  });
-
-  it('converts black', () => {
-    expect(rgbToHex(0, 0, 0)).toBe('#000000');
-  });
-
-  it('converts a mixed color', () => {
-    expect(rgbToHex(128, 64, 32)).toBe('#804020');
-  });
-
-  it('clamps values above 255', () => {
-    expect(rgbToHex(300, 0, 0)).toBe('#ff0000');
-  });
-
-  it('clamps negative values to 0', () => {
-    expect(rgbToHex(-10, 0, 0)).toBe('#000000');
-  });
-
-  it('pads single-digit hex values', () => {
-    expect(rgbToHex(1, 2, 3)).toBe('#010203');
-  });
-});
-
-// ─── hexToRgb ─
-
-describe('hexToRgb', () => {
-  it('parses a valid hex color', () => {
-    expect(hexToRgb('#ff0080')).toEqual({ r: 255, g: 0, b: 128 });
-  });
-
-  it('parses black', () => {
-    expect(hexToRgb('#000000')).toEqual({ r: 0, g: 0, b: 0 });
-  });
-
-  it('parses white', () => {
-    expect(hexToRgb('#ffffff')).toEqual({ r: 255, g: 255, b: 255 });
-  });
-
-  it('is case-insensitive', () => {
-    expect(hexToRgb('#FF0080')).toEqual({ r: 255, g: 0, b: 128 });
-  });
-
-  it('returns null for invalid hex', () => {
-    expect(hexToRgb('not-a-color')).toBeNull();
-  });
-
-  it('returns null for 3-digit hex', () => {
-    expect(hexToRgb('#f00')).toBeNull();
-  });
-
-  it('returns null for missing #', () => {
-    expect(hexToRgb('ff0080')).toBeNull();
-  });
-
-  it('returns null for empty string', () => {
-    expect(hexToRgb('')).toBeNull();
-  });
-
-  it('round-trips with rgbToHex', () => {
-    const original = { r: 128, g: 64, b: 32 };
-    const hex = rgbToHex(original.r, original.g, original.b);
-    expect(hexToRgb(hex)).toEqual(original);
   });
 });
 

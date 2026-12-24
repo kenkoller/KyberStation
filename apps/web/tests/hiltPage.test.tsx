@@ -147,7 +147,7 @@ it('says what goes to the saber once there is a crystal, and lights it in the bl
   press('Add a crystal chamber');
   expect(screen.getByText(/Only the light of a crystal chamber/)).toBeTruthy();
   const light = () => screen.getByRole('img', { name: 'My Graflex hilt' }).style.getPropertyValue('--hilt-crystal');
-  expect(light()).toBe('rgb(0,255,0)');
+  expect(light()).toBe('rgb(0, 255, 0)');
 });
 
 it('asks before it deletes, and then shows the usual hilt', () => {

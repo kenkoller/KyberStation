@@ -23,6 +23,7 @@ import {
   IGNITION_STYLES,
   RETRACTION_STYLES,
 } from '@/lib/transitionCatalogs';
+import { fromHex, toHex, type RGB } from '@/lib/ledColor';
 
 const LOOK_NAMES: ReadonlyArray<{ id: LookEffect; label: string }> = [
   ...COMBAT_EFFECTS.map((e) => ({ id: e.id as LookEffect, label: e.label })),
@@ -166,25 +167,8 @@ export function EffectPanel(effects: EffectHandlers) {
                 <input
                   id="preon-color"
                   type="color"
-                  value={(() => {
-                    const c = (config.preonColor as { r: number; g: number; b: number } | undefined) ?? config.baseColor;
-                    return (
-                      '#' +
-                      [c.r, c.g, c.b]
-                        .map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0'))
-                        .join('')
-                    );
-                  })()}
-                  onChange={(e) => {
-                    const hex = e.target.value;
-                    updateConfig({
-                      preonColor: {
-                        r: parseInt(hex.slice(1, 3), 16),
-                        g: parseInt(hex.slice(3, 5), 16),
-                        b: parseInt(hex.slice(5, 7), 16),
-                      },
-                    });
-                  }}
+                  value={toHex((config.preonColor as RGB | undefined) ?? config.baseColor)}
+                  onChange={(e) => updateConfig({ preonColor: fromHex(e.target.value) })}
                   className="w-8 h-6 rounded border border-border-subtle cursor-pointer bg-transparent p-0"
                 />
                 <span className="text-ui-xs text-text-muted">

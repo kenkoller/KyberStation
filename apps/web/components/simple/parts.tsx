@@ -1,7 +1,8 @@
 import { memo, type ReactNode } from 'react';
 import type { BladeConfig, RGB } from '@kyberstation/engine';
 import type { HelpTopicId } from '@/lib/help/topics';
-import { fromHex, sameColor, toHex } from '@/lib/simple/design';
+import { fromHex, toHex } from '@/lib/ledColor';
+import { sameColor } from '@/lib/simple/design';
 import { COLORS } from '@/lib/simple/looks';
 import { LookThumb } from './LookThumb';
 import styles from './SimpleEditor.module.css';

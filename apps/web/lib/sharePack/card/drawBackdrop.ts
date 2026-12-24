@@ -13,11 +13,12 @@
 import { fillRoundRect, strokeRoundRect } from './canvasUtils';
 import { cardSaber } from './cardSaber';
 import type { CardContext, Ctx } from './cardTypes';
+import { onScreen } from '@/lib/ledColor';
 
 export function drawBackdrop(card: CardContext): void {
   const { ctx, options, layout, theme } = card;
   const { width, height } = layout;
-  const { r, g, b } = options.config.baseColor;
+  const { r, g, b } = onScreen(options.config.baseColor);
 
   // 1. Deep-space radial gradient with a subtle inner wash in the blade's
   // color so the card visually belongs to *this* saber.

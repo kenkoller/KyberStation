@@ -73,11 +73,3 @@ export function contrastingColor(from: RGB): RGB {
     distance(c.color) > distance(best.color) ? c : best,
   ).color;
 }
-
-export const toHex = ({ r, g, b }: RGB): string =>
-  '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
-
-export function fromHex(hex: string): RGB {
-  const n = parseInt(hex.slice(1), 16);
-  return { r: n >> 16, g: (n >> 8) & 255, b: n & 255 };
-}

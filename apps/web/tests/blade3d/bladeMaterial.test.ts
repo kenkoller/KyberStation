@@ -11,7 +11,7 @@ import {
   getLedTextureFromMaterial,
   showPixels,
 } from '../../components/editor/blade3d/BladeMaterial';
-import { BLADE_LOOKS, DEFAULT_BLADE_LOOK } from '@/lib/blade/light';
+import { BLADE_LOOKS, DEFAULT_BLADE_LOOK, USUAL_REACH } from '@/lib/blade/light';
 import * as THREE from 'three';
 
 describe('BladeMaterial', () => {
@@ -212,7 +212,7 @@ describe('BladeMaterial', () => {
       const mat = createBladeMaterial();
       expect(mat).toBeInstanceOf(THREE.ShaderMaterial);
       expect(mat.uniforms.uLedCount.value).toBe(144);
-      expect(mat.uniforms.uDiffusionRadius.value).toBe(1.5);
+      expect(mat.uniforms.uReach.value).toBe(USUAL_REACH);
       expect(mat.uniforms.uWhite.value.z).toBe(BLADE_LOOKS[DEFAULT_BLADE_LOOK].whiteMax);
       mat.dispose();
     });
@@ -220,11 +220,11 @@ describe('BladeMaterial', () => {
     it('respects custom options', () => {
       const mat = createBladeMaterial({
         ledCount: 72,
-        diffusionRadius: 2.0,
+        reach: 0.4,
         look: 'camera',
       });
       expect(mat.uniforms.uLedCount.value).toBe(72);
-      expect(mat.uniforms.uDiffusionRadius.value).toBe(2.0);
+      expect(mat.uniforms.uReach.value).toBe(0.4);
       expect(mat.uniforms.uTube.value.y).toBe(BLADE_LOOKS.camera.core);
       mat.dispose();
     });

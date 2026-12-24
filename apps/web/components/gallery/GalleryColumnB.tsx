@@ -26,6 +26,7 @@ import { ERA_NAMES, presetContinuity } from './galleryAB.types';
 import { SourceBadge } from './SourceBadge';
 import { TryOutButtons, TryOutSaber, useBladeTryOut } from './BladeTryOut';
 import { ignitionName, retractionName, styleOf } from '@/lib/designNames';
+import { toCss, toHex } from '@/lib/ledColor';
 
 export interface GalleryColumnBProps {
   preset: Preset | null;
@@ -63,7 +64,7 @@ function GalleryColumnBEmpty(): JSX.Element {
 
 function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
   const router = useRouter();
-  const tryOut = useBladeTryOut(preset.config as BladeConfig, 500, preset.shape);
+  const tryOut = useBladeTryOut(preset.config as BladeConfig, 476, preset.shape, 120);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>(
     'idle',
   );
@@ -88,8 +89,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
 
   const continuity = presetContinuity(preset);
   const isLegends = continuity === 'legends';
-  const { r, g, b } = preset.config.baseColor;
-  const accentCss = `rgb(${r}, ${g}, ${b})`;
+  const accentCss = toCss(preset.config.baseColor);
 
   return (
     <div
@@ -112,7 +112,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
             filter: 'blur(28px)',
           }}
         />
-        <TryOutSaber tryOut={tryOut} hiltLength={96} label={`${preset.name} blade preview`} />
+        <TryOutSaber tryOut={tryOut} label={`${preset.name} blade preview`} />
       </div>
 
       {/* Metadata + actions column */}
@@ -221,7 +221,7 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
           />
           <SpecRow
             label="Color"
-            value={`rgb(${r}, ${g}, ${b})`}
+            value={toHex(preset.config.baseColor).toUpperCase()}
             valueColor={accentCss}
           />
         </section>

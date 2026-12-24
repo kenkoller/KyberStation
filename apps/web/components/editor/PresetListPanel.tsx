@@ -2,12 +2,9 @@
 import { useState, useRef, useCallback } from 'react';
 import { useWholeDesign } from '@/lib/blades';
 import { sanitizeFontName } from '@/lib/fontNames';
+import { toHex } from '@/lib/ledColor';
 import { usePresetListStore, type PresetListEntry } from '@/stores/presetListStore';
 import { activatePresetEntry } from '@/hooks/usePresetListSync';
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return '#' + [r, g, b].map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0')).join('');
-}
 
 // ─── Preset List Row ───
 
@@ -41,11 +38,7 @@ function PresetListRow({
   const nameRef = useRef<HTMLInputElement>(null);
   const fontRef = useRef<HTMLInputElement>(null);
 
-  const baseHex = rgbToHex(
-    entry.config.baseColor.r,
-    entry.config.baseColor.g,
-    entry.config.baseColor.b,
-  );
+  const baseHex = toHex(entry.config.baseColor);
 
   const isDropTarget = dropTargetIndex === index;
 

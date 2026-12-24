@@ -10,7 +10,9 @@
 // whole instead of losing one channel first. (Clipping turned blue blades
 // cyan and orange ones yellow.)
 //
-//   tube  the LED color, spread a little along the blade by the plastic,
+//   LEDs  their numbers are light, not screen colors: half the number is half
+//         the light, as in ProffieOS and in the LEDs (see `lib/ledColor.ts`).
+//   tube  the light the strip throws on the tube around it (see `reach`),
 //         brightest along the middle, narrowing to the chosen tip.
 //   halo  the same light blurred by a few Gaussians, each about twice as wide
 //         and a third as strong as the one before. Together they fade the way
@@ -21,7 +23,6 @@
 //   cover on a flat blade: it keeps the light in. The halo comes from the open
 //         parts alone, and the cover gives back a little of what falls on it.
 
-import { SRGB_TO_LINEAR_LUT } from './colorSpace';
 import { bendAt, coverColor, flatEdges, type FlatBlade } from './flatBlade';
 import { coverLight, flatBox, flatRaster, makeCanvas, type FlatRaster } from './flatRaster';
 import { bladeTip, type TipId } from './previewSaber';
@@ -142,8 +143,15 @@ export interface BladeLightOptions {
   height: number;
   /** Multiplies the LED colors. */
   brightness?: number;
-  /** How far the plastic spreads each LED along the blade, in LEDs. */
-  diffusion?: number;
+  /**
+   * How far the LEDs are from the plastic that spreads their light, in steps
+   * from one LED to the next (6.9 mm on the usual strip). An LED shines to all
+   * sides, so on plastic `reach` away its light falls off along the blade as
+   * 1 / (1 + (x / reach)²)²: a soft spot with a long, faint edge. In a 7/8"
+   * tube that distance is about 7.5 mm, and no single LED shows. Much closer,
+   * and the LEDs become dots.
+   */
+  reach?: number;
   /** Multiplies the halo (0.4 for the "reduce bloom" setting). */
   haloScale?: number;
   /** Fade the halo out before the canvas edge, for small canvases. */
@@ -158,6 +166,35 @@ export interface BladeLightResult {
   tube: AnyCanvas;
   /** Average brightness of the halo over the canvas, 0-1. */
   ambient: number;
+}
+
+/** In a tube with the usual diffusion. */
+export const USUAL_REACH = 1.2;
+
+/** Area under the light of one LED from its middle to `u` reaches away. */
+const lightWithin = (u: number): number => (u / (1 + u * u) + Math.atan(u)) / 2;
+
+/**
+ * The light on the plastic at `at` LEDs from the first one: what each LED near
+ * by throws there. `out` gets red, green and blue. Even light stays as bright as
+ * it was, also at the ends of the strip.
+ */
+export function lightAt(colors: Float32Array, at: number, reach: number, out: Float32Array): void {
+  const count = colors.length / 3;
+  const from = Math.max(0, Math.ceil(at - reach * 4));
+  const to = Math.min(count - 1, Math.floor(at + reach * 4));
+  let r = 0, g = 0, b = 0;
+  for (let i = from; i <= to; i++) {
+    const x = (i - at) / reach;
+    const w = 1 / (1 + x * x) ** 2;
+    r += colors[i * 3]! * w;
+    g += colors[i * 3 + 1]! * w;
+    b += colors[i * 3 + 2]! * w;
+  }
+  const all = reach * (lightWithin(Math.min(4, (count - 0.5 - at) / reach)) + lightWithin(Math.min(4, (at + 0.5) / reach)));
+  out[0] = r / all;
+  out[1] = g / all;
+  out[2] = b / all;
 }
 
 /** The light of the LEDs, three numbers each. `back` only when the back of a flat blade has its own. */
@@ -205,7 +242,7 @@ export class BladeLight {
     const width = Math.round(options.width);
     const height = Math.round(options.height);
     if (length < 1 || radius < 0.5 || leds.count < 1 || width < 1 || height < 1) return null;
-    const read = (from: LedBufferLike) => this.readLeds(from, options.brightness ?? 1, options.diffusion ?? 0.6);
+    const read = (from: LedBufferLike) => this.readLeds(from, options.brightness ?? 1);
     const [edge, back] = [read(leds), options.back && options.back.count === leds.count ? read(options.back) : null];
     if (!edge && !back) return null;
     const dark = new Float32Array(leds.count * 3);
@@ -232,21 +269,18 @@ export class BladeLight {
     return { halo: this.halo, tube: this.tube, ambient };
   }
 
-  private readLeds(leds: LedBufferLike, brightness: number, diffusion: number): Float32Array | null {
+  private readLeds(leds: LedBufferLike, brightness: number): Float32Array | null {
     const colors = new Float32Array(leds.count * 3);
     let lit = false;
-    const linear = (v: number): number => {
-      const c = v * brightness;
-      // Over 255 (several strips) keeps growing, so it reads as brighter.
-      return c <= 255 ? SRGB_TO_LINEAR_LUT[c < 0 ? 0 : (c + 0.5) | 0]! : (c / 255) ** 2.2;
-    };
+    // Over 1 (several strips) keeps growing, so it reads as brighter.
+    const linear = (v: number): number => (v * brightness) / 255;
     for (let i = 0; i < leds.count; i++) {
       const r = (colors[i * 3] = linear(leds.getR(i)));
       const g = (colors[i * 3 + 1] = linear(leds.getG(i)));
       const b = (colors[i * 3 + 2] = linear(leds.getB(i)));
       if (r + g + b > 0.0005) lit = true;
     }
-    return lit ? blur(colors, diffusion) : null;
+    return lit ? colors : null;
   }
 
   private paintTube({ edge, back }: Colors, o: BladeLightOptions, raster: FlatRaster | null, x0: number, y0: number, w: number, h: number): void {
@@ -259,7 +293,10 @@ export class BladeLight {
     if (!ctx) return;
     const image = ctx.createImageData(w, h);
     const data = image.data;
-    const last = edge.length / 3 - 1;
+    const count = edge.length / 3;
+    const reach = Math.max(0.2, o.reach ?? USUAL_REACH);
+    const front = new Float32Array(3);
+    const behind = new Float32Array(3);
     const tipStart = flat ? Infinity : startX + length - tipLength(radius, o.tip);
     const [middlest, spread] = faceSpread(flat);
     const profile = Float32Array.from({ length: 257 }, (_, i) => tubeLight(look, middlest + (spread * i) / 256));
@@ -273,13 +310,11 @@ export class BladeLight {
       const px = x0 + x + 0.5;
       const edges = edgesAt(px);
       if (!edges) continue;
-      const f = Math.min(1, Math.max(0, (px - startX) / length)) * last;
-      const i = Math.min(last, f | 0) * 3;
-      const j = Math.min(last * 3, i + 3);
-      const t = f - (f | 0);
-      const between = (colors: Float32Array, c: number) => colors[i + c]! + (colors[j + c]! - colors[i + c]!) * t;
-      const [er, eg, eb] = [between(edge, 0), between(edge, 1), between(edge, 2)];
-      const [br, bg, bb] = back ? [between(back, 0), between(back, 1), between(back, 2)] : [er, eg, eb];
+      const at = Math.min(1, Math.max(0, (px - startX) / length)) * count - 0.5;
+      lightAt(edge, at, reach, front);
+      if (back) lightAt(back, at, reach, behind);
+      const [er, eg, eb] = front as unknown as [number, number, number];
+      const [br, bg, bb] = (back ? behind : front) as unknown as [number, number, number];
       const lit = Math.min(1, Math.max(er, eg, eb, br, bg, bb) * 60);
       const dark = lit < 0.004;
       if (dark && !(raster && o.showCover)) continue;
@@ -307,17 +342,17 @@ export class BladeLight {
         const r = br + (er - br) * side;
         const g = bg + (eg - bg) * side;
         const b = bb + (eb - bb) * side;
-        const at = raster ? (y0 + y - raster.y) * raster.w + column : 0;
-        const covered = raster ? raster.covered[at]! : 0;
+        const spot = raster ? (y0 + y - raster.y) * raster.w + column : 0;
+        const covered = raster ? raster.covered[spot]! : 0;
         if (dark && covered === 0) continue;
-        const open = raster ? raster.open[at]! : 0;
+        const open = raster ? raster.open[spot]! : 0;
         // Next to a cover a strip of open blade is brightest in its own middle.
         const nr = raster ? Math.max(0, 1 - open * 1.6) : Math.min(1, Math.abs(dy - middle) / glow);
         const p = profile[(nr * 256) | 0]! * dim;
         let [sr, sg, sb] = covered < 1 ? showLight(look, r * p, g * p, b * p) : [0, 0, 0];
         if (covered > 0) {
           const given = open * reflects + veil;
-          const [cr, cg, cb] = showLight(look, room(at, 0) + r * given, room(at, 1) + g * given, room(at, 2) + b * given);
+          const [cr, cg, cb] = showLight(look, room(spot, 0) + r * given, room(spot, 1) + g * given, room(spot, 2) + b * given);
           sr += (cr - sr) * covered;
           sg += (cg - sg) * covered;
           sb += (cb - sb) * covered;

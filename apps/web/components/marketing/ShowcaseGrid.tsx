@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import type { BladeConfig } from '@kyberstation/engine';
 import { MiniSaber } from '@/components/shared/MiniSaber';
+import { smallSaber } from '@/lib/blade/smallSaber';
 import { encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
+import { forLeds } from '@/lib/ledColor';
 
 const SHOWCASE_HILT_ID = 'graflex';
 
@@ -17,11 +19,11 @@ interface ShowcaseEntry {
 const baseConfig = (overrides: Partial<BladeConfig>): BladeConfig =>
   ({
     name: 'showcase',
-    baseColor: { r: 0, g: 135, b: 255 },
-    clashColor: { r: 255, g: 255, b: 255 },
-    lockupColor: { r: 255, g: 255, b: 255 },
-    blastColor: { r: 255, g: 255, b: 255 },
-    dragColor: { r: 255, g: 180, b: 0 },
+    baseColor: forLeds({ r: 0, g: 135, b: 255 }),
+    clashColor: forLeds({ r: 255, g: 255, b: 255 }),
+    lockupColor: forLeds({ r: 255, g: 255, b: 255 }),
+    blastColor: forLeds({ r: 255, g: 255, b: 255 }),
+    dragColor: forLeds({ r: 255, g: 180, b: 0 }),
     style: 'stable',
     ignition: 'standard',
     retraction: 'standard',
@@ -41,7 +43,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'A New Hope · graceful azure',
     era: 'JEDI',
     config: baseConfig({
-      baseColor: { r: 22, g: 114, b: 243 },
+      baseColor: forLeds({ r: 22, g: 114, b: 243 }),
       style: 'stable',
       shimmer: 0.07,
     }),
@@ -51,7 +53,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'Return of the Jedi · synthetic green',
     era: 'JEDI',
     config: baseConfig({
-      baseColor: { r: 6, g: 234, b: 25 },
+      baseColor: forLeds({ r: 6, g: 234, b: 25 }),
       style: 'rotoscope',
       shimmer: 0.05,
     }),
@@ -61,7 +63,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'Attack of the Clones · rare amethyst',
     era: 'JEDI',
     config: baseConfig({
-      baseColor: { r: 170, g: 60, b: 240 },
+      baseColor: forLeds({ r: 170, g: 60, b: 240 }),
       style: 'stable',
     }),
   },
@@ -70,7 +72,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'Attack of the Clones · shoto',
     era: 'JEDI',
     config: baseConfig({
-      baseColor: { r: 50, g: 245, b: 20 },
+      baseColor: forLeds({ r: 50, g: 245, b: 20 }),
       style: 'stable',
       ledCount: 73,
     }),
@@ -80,7 +82,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'Rebels · purified white',
     era: 'JEDI',
     config: baseConfig({
-      baseColor: { r: 248, g: 247, b: 247 },
+      baseColor: forLeds({ r: 248, g: 247, b: 247 }),
       style: 'stable',
       shimmer: 0.04,
     }),
@@ -91,7 +93,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'Empire · steady crimson',
     era: 'SITH',
     config: baseConfig({
-      baseColor: { r: 228, g: 12, b: 12 },
+      baseColor: forLeds({ r: 228, g: 12, b: 12 }),
       style: 'stable',
     }),
   },
@@ -100,7 +102,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'Force Awakens · cracked unstable',
     era: 'SITH',
     config: baseConfig({
-      baseColor: { r: 245, g: 38, b: 15 },
+      baseColor: forLeds({ r: 245, g: 38, b: 15 }),
       style: 'unstable',
       shimmer: 0.6,
     }),
@@ -110,7 +112,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'Phantom Menace · dual red',
     era: 'SITH',
     config: baseConfig({
-      baseColor: { r: 201, g: 8, b: 8 },
+      baseColor: forLeds({ r: 201, g: 8, b: 8 }),
       style: 'stable',
     }),
   },
@@ -119,7 +121,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'AOTC · curved-hilt crimson',
     era: 'SITH',
     config: baseConfig({
-      baseColor: { r: 175, g: 29, b: 29 },
+      baseColor: forLeds({ r: 175, g: 29, b: 29 }),
       style: 'stable',
       ignitionMs: 280,
     }),
@@ -129,7 +131,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'Rebels · cracked-kyber red',
     era: 'SITH',
     config: baseConfig({
-      baseColor: { r: 228, g: 12, b: 12 },
+      baseColor: forLeds({ r: 228, g: 12, b: 12 }),
       style: 'unstable',
     }),
   },
@@ -139,7 +141,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'Engine showcase · shard pulses',
     era: 'STYLE',
     config: baseConfig({
-      baseColor: { r: 220, g: 30, b: 220 },
+      baseColor: forLeds({ r: 220, g: 30, b: 220 }),
       style: 'crystalShatter',
       shimmer: 0.55,
     }),
@@ -149,7 +151,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'Engine showcase · soft drift',
     era: 'STYLE',
     config: baseConfig({
-      baseColor: { r: 80, g: 220, b: 180 },
+      baseColor: forLeds({ r: 80, g: 220, b: 180 }),
       style: 'aurora',
       shimmer: 0.4,
     }),
@@ -159,7 +161,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'Engine showcase · double sine',
     era: 'STYLE',
     config: baseConfig({
-      baseColor: { r: 255, g: 110, b: 30 },
+      baseColor: forLeds({ r: 255, g: 110, b: 30 }),
       style: 'helix',
       shimmer: 0.3,
     }),
@@ -169,7 +171,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'Engine showcase · turbulent core',
     era: 'STYLE',
     config: baseConfig({
-      baseColor: { r: 30, g: 200, b: 255 },
+      baseColor: forLeds({ r: 30, g: 200, b: 255 }),
       style: 'plasma',
       shimmer: 0.5,
     }),
@@ -180,7 +182,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'LOTR · flame of the West',
     era: 'CROSS',
     config: baseConfig({
-      baseColor: { r: 255, g: 200, b: 60 },
+      baseColor: forLeds({ r: 255, g: 200, b: 60 }),
       style: 'fire',
       shimmer: 0.55,
       ignitionMs: 380,
@@ -191,7 +193,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'Zelda · awakened blue',
     era: 'CROSS',
     config: baseConfig({
-      baseColor: { r: 100, g: 200, b: 255 },
+      baseColor: forLeds({ r: 100, g: 200, b: 255 }),
       style: 'stable',
       shimmer: 0.15,
     }),
@@ -201,7 +203,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'MCU · stormbreaker arc',
     era: 'CROSS',
     config: baseConfig({
-      baseColor: { r: 200, g: 220, b: 255 },
+      baseColor: forLeds({ r: 200, g: 220, b: 255 }),
       style: 'aurora',
       shimmer: 0.7,
     }),
@@ -211,7 +213,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'Mythology · holy radiance',
     era: 'CROSS',
     config: baseConfig({
-      baseColor: { r: 255, g: 240, b: 180 },
+      baseColor: forLeds({ r: 255, g: 240, b: 180 }),
       style: 'photon',
       shimmer: 0.35,
     }),
@@ -221,7 +223,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'FF7 · materia glow',
     era: 'CROSS',
     config: baseConfig({
-      baseColor: { r: 60, g: 240, b: 220 },
+      baseColor: forLeds({ r: 60, g: 240, b: 220 }),
       style: 'stable',
       shimmer: 0.2,
     }),
@@ -231,7 +233,7 @@ const SHOWCASE: ShowcaseEntry[] = [
     subtitle: 'Mythology · rainbow gradient',
     era: 'CROSS',
     config: baseConfig({
-      baseColor: { r: 255, g: 80, b: 200 },
+      baseColor: forLeds({ r: 255, g: 80, b: 200 }),
       style: 'gradient',
       shimmer: 0.25,
     }),
@@ -284,8 +286,7 @@ export function ShowcaseGrid() {
               hiltId={SHOWCASE_HILT_ID}
               orientation="vertical"
               hiltPosition="start"
-              bladeLength={240}
-              hiltLength={66}
+              {...smallSaber(306)}
               dwellMs={6000}
               fps={30}
               animated

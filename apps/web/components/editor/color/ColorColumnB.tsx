@@ -6,7 +6,7 @@
 // top-to-bottom order:
 //
 //   1. Header — channel name (BASE / CLASH / LOCKUP / BLAST) + current hex.
-//   2. Color preview swatch (sRGB + as-on-blade Neopixel approximation),
+//   2. Color preview swatch (as the blade shows it),
 //      hex input, and RGB/HSL readouts.
 //   3. HSL sliders (H · S · L).
 //   4. RGB sliders (R · G · B).
@@ -37,107 +37,13 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { Button } from '../composition/parts';
-import {
-  rgbToHsl as engineRgbToHsl,
-  getHarmonyColors,
-} from '@kyberstation/engine';
 import type { HarmonyType } from '@kyberstation/engine';
-import { getSaberColorName } from '@/lib/saberColorNames';
-import {
-  srgbToNeopixelPreview,
-  rgbToHex as neopixelRgbToHex,
-} from '@/lib/neopixelColor';
+import { ledColorName } from '@/lib/saberColorNames';
 import { useDragToScrub } from '@/hooks/useDragToScrub';
 import { GradientEditorPanel } from '@/lib/gradient';
+import { fromHex, toHex } from '@/lib/ledColor';
 import { colorChannels } from './colorCatalog';
-
-// ─── Color conversion helpers ───
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return (
-    '#' +
-    [r, g, b]
-      .map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0'))
-      .join('')
-  );
-}
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return result
-    ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) }
-    : { r: 0, g: 0, b: 0 };
-}
-
-function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: number } {
-  r /= 255;
-  g /= 255;
-  b /= 255;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-  if (max === min) return { h: 0, s: 0, l: l * 100 };
-  const d = max - min;
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-  let h = 0;
-  if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
-  else if (max === g) h = ((b - r) / d + 2) / 6;
-  else h = ((r - g) / d + 4) / 6;
-  return { h: h * 360, s: s * 100, l: l * 100 };
-}
-
-function hslToRgb(h: number, s: number, l: number): { r: number; g: number; b: number } {
-  h /= 360;
-  s /= 100;
-  l /= 100;
-  if (s === 0) {
-    const v = Math.round(l * 255);
-    return { r: v, g: v, b: v };
-  }
-  const hue2rgb = (p: number, q: number, t: number) => {
-    if (t < 0) t += 1;
-    if (t > 1) t -= 1;
-    if (t < 1 / 6) return p + (q - p) * 6 * t;
-    if (t < 1 / 2) return q;
-    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
-    return p;
-  };
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-  const p = 2 * l - q;
-  return {
-    r: Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
-    g: Math.round(hue2rgb(p, q, h) * 255),
-    b: Math.round(hue2rgb(p, q, h - 1 / 3) * 255),
-  };
-}
-
-// ─── Auto-suggest helpers ───
-
-function suggestClashColor(base: { r: number; g: number; b: number }): {
-  r: number;
-  g: number;
-  b: number;
-} {
-  const max = Math.max(base.r, base.g, base.b);
-  if (max < 100 || (base.r > base.g * 2 && base.r > base.b * 2)) {
-    return { r: 255, g: 255, b: 255 };
-  }
-  if (base.b > base.r && base.b > base.g) {
-    return { r: 255, g: 180, b: 60 };
-  }
-  if (base.g > base.r && base.g > base.b) {
-    return { r: 255, g: 255, b: 100 };
-  }
-  return { r: 255, g: 255, b: 255 };
-}
-
-function suggestLockupColor(_base: { r: number; g: number; b: number }): {
-  r: number;
-  g: number;
-  b: number;
-} {
-  return { r: 255, g: 200, b: 80 };
-}
+import { harmonyOf, hueOf, suggestClashColor, suggestLockupColor, useLedHsl } from '@/lib/ledHsl';
 
 // ─── Drag-to-scrub label (mirrored from ColorPanel) ───
 
@@ -216,8 +122,8 @@ export function ColorColumnB(): JSX.Element {
   const channels = colorChannels(config);
   const { key: effectiveChannel, label: channelLabel, description: channelDescription, color: activeColor } =
     channels.find((c) => c.key === activeChannel) ?? channels[0]!;
-  const hsl = rgbToHsl(activeColor.r, activeColor.g, activeColor.b);
-  const currentHex = rgbToHex(activeColor.r, activeColor.g, activeColor.b).toUpperCase();
+  const [hsl, handleHSLChange] = useLedHsl(activeColor, useCallback((c) => setColor(effectiveChannel, c), [effectiveChannel, setColor]));
+  const currentHex = toHex(activeColor).toUpperCase();
 
   // Sync hex input on external changes (slider, preset, etc.).
   useEffect(() => {
@@ -230,20 +136,11 @@ export function ColorColumnB(): JSX.Element {
     (value: string) => {
       const cleaned = value.trim().replace(/^#?/, '#');
       if (/^#[a-fA-F0-9]{6}$/.test(cleaned)) {
-        const rgb = hexToRgb(cleaned);
+        const rgb = fromHex(cleaned);
         setColor(effectiveChannel, rgb);
       }
     },
     [effectiveChannel, setColor],
-  );
-
-  const handleHSLChange = useCallback(
-    (field: 'h' | 's' | 'l', value: number) => {
-      const newHsl = { ...hsl, [field]: value };
-      const rgb = hslToRgb(newHsl.h, newHsl.s, newHsl.l);
-      setColor(effectiveChannel, rgb);
-    },
-    [hsl, effectiveChannel, setColor],
   );
 
   const handleRGBChange = useCallback(
@@ -255,8 +152,8 @@ export function ColorColumnB(): JSX.Element {
   );
 
   // Color harmony — derive once per render.
-  const harmonyColors = getHarmonyColors(activeColor, harmonyType);
-  const activeHsl = engineRgbToHsl(activeColor);
+  const harmonyColors = harmonyOf(activeColor, harmonyType);
+  const activeHue = hueOf(activeColor);
 
   // Draw the harmony color wheel.
   useEffect(() => {
@@ -286,11 +183,11 @@ export function ColorColumnB(): JSX.Element {
     }
 
     // Active color dot
-    const activeRad = (activeHsl.h - 90) * (Math.PI / 180);
+    const activeRad = (activeHue - 90) * (Math.PI / 180);
     const dotR = radius - 8;
     ctx.beginPath();
     ctx.arc(center + dotR * Math.cos(activeRad), center + dotR * Math.sin(activeRad), 5, 0, Math.PI * 2);
-    ctx.fillStyle = rgbToHex(activeColor.r, activeColor.g, activeColor.b);
+    ctx.fillStyle = toHex(activeColor);
     ctx.fill();
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = 2;
@@ -298,11 +195,10 @@ export function ColorColumnB(): JSX.Element {
 
     // Harmony dots
     harmonyColors.forEach((hc) => {
-      const hcHsl = engineRgbToHsl(hc);
-      const hcRad = (hcHsl.h - 90) * (Math.PI / 180);
+      const hcRad = (hueOf(hc) - 90) * (Math.PI / 180);
       ctx.beginPath();
       ctx.arc(center + dotR * Math.cos(hcRad), center + dotR * Math.sin(hcRad), 4, 0, Math.PI * 2);
-      ctx.fillStyle = rgbToHex(hc.r, hc.g, hc.b);
+      ctx.fillStyle = toHex(hc);
       ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.6)';
       ctx.lineWidth = 1.5;
@@ -313,14 +209,13 @@ export function ColorColumnB(): JSX.Element {
     ctx.strokeStyle = 'rgba(255,255,255,0.15)';
     ctx.lineWidth = 1;
     harmonyColors.forEach((hc) => {
-      const hcHsl = engineRgbToHsl(hc);
-      const hcRad = (hcHsl.h - 90) * (Math.PI / 180);
+      const hcRad = (hueOf(hc) - 90) * (Math.PI / 180);
       ctx.beginPath();
       ctx.moveTo(center + dotR * Math.cos(activeRad), center + dotR * Math.sin(activeRad));
       ctx.lineTo(center + dotR * Math.cos(hcRad), center + dotR * Math.sin(hcRad));
       ctx.stroke();
     });
-  }, [activeColor, activeHsl.h, harmonyColors]);
+  }, [activeColor, activeHue, harmonyColors]);
 
   const applyHarmonyToEffects = useCallback(() => {
     const channelsToFill = EFFECT_CHANNELS.slice(0, harmonyColors.length);
@@ -349,34 +244,18 @@ export function ColorColumnB(): JSX.Element {
         {/* Color preview + hex input */}
         <div className="flex items-center gap-2 bg-bg-surface rounded-panel p-2 border border-border-subtle">
           <div
-            className="flex flex-col gap-0.5 shrink-0"
-            title="Top: the color on your screen. Bottom: about how it looks on a real blade, where LEDs shine through the tube."
-          >
-            <div
-              className="w-14 h-7 rounded-t-sm border border-white/10"
-              style={{ backgroundColor: rgbToHex(activeColor.r, activeColor.g, activeColor.b) }}
-              aria-label="The color on your screen"
-            />
-            <div
-              className="w-14 h-7 rounded-b-sm border border-white/10"
-              style={{
-                backgroundColor: neopixelRgbToHex(srgbToNeopixelPreview(activeColor)),
-              }}
-              aria-label="About how it looks on a real blade"
-            />
-            <div className="text-ui-xs text-text-muted leading-tight text-center">
-              screen
-              <br />
-              blade
-            </div>
-          </div>
+            role="img"
+            className="h-14 w-14 shrink-0 rounded border border-white/10"
+            style={{ backgroundColor: toHex(activeColor) }}
+            aria-label={ledColorName(activeColor)}
+          />
           <div className="flex-1 space-y-1">
             <div className="flex items-center gap-2">
               <input
                 type="color"
-                value={rgbToHex(activeColor.r, activeColor.g, activeColor.b)}
+                value={toHex(activeColor)}
                 onChange={(e) => {
-                  const rgb = hexToRgb(e.target.value);
+                  const rgb = fromHex(e.target.value);
                   setColor(effectiveChannel, rgb);
                 }}
                 aria-label={`Color picker: ${channelLabel}`}
@@ -406,10 +285,10 @@ export function ColorColumnB(): JSX.Element {
               />
             </div>
             <div className="text-ui-sm text-accent italic leading-tight">
-              {getSaberColorName(activeColor.r, activeColor.g, activeColor.b)}
+              {ledColorName(activeColor)}
             </div>
-            <div className="text-ui-sm text-text-muted font-mono">
-              Rgb&lt;{activeColor.r},{activeColor.g},{activeColor.b}&gt;
+            <div className="text-ui-sm text-text-muted" title="LEDs give half the light for half the number, screens do not. So the saber needs other numbers than the web code for the same color.">
+              On the saber: <span className="font-mono">Rgb&lt;{activeColor.r},{activeColor.g},{activeColor.b}&gt;</span>
             </div>
           </div>
         </div>
@@ -581,12 +460,12 @@ export function ColorColumnB(): JSX.Element {
                       onClick={() => setColor(effectiveChannel, hc)}
                       className="touch-target group relative"
                       data-help="color-match"
-                      aria-label={`Use ${getSaberColorName(hc.r, hc.g, hc.b)} for ${channelLabel}`}
-                      title={getSaberColorName(hc.r, hc.g, hc.b)}
+                      aria-label={`Use ${ledColorName(hc)} for ${channelLabel}`}
+                      title={ledColorName(hc)}
                     >
                       <span
                         className="block w-7 h-7 rounded border border-white/15 group-hover:border-accent transition-colors"
-                        style={{ backgroundColor: rgbToHex(hc.r, hc.g, hc.b) }}
+                        style={{ backgroundColor: toHex(hc) }}
                       />
                     </button>
                   ))}
@@ -623,16 +502,14 @@ export function ColorColumnB(): JSX.Element {
                 <span
                   className="w-3 h-3 rounded-full border border-white/20"
                   style={{
-                    backgroundColor: rgbToHex(
-                      ...(Object.values(suggestClashColor(activeColor)) as [number, number, number]),
-                    ),
+                    backgroundColor: toHex(suggestClashColor(activeColor)),
                   }}
                 />
                 Use for clashes
               </button>
               <button
                 onClick={() => {
-                  const lockup = suggestLockupColor(activeColor);
+                  const lockup = suggestLockupColor();
                   setColor('lockupColor', lockup);
                 }}
                 className="touch-target flex items-center gap-1.5 px-2 py-1 rounded text-ui-sm border border-border-subtle bg-bg-deep text-text-secondary hover:border-accent transition-colors"
@@ -640,9 +517,7 @@ export function ColorColumnB(): JSX.Element {
                 <span
                   className="w-3 h-3 rounded-full border border-white/20"
                   style={{
-                    backgroundColor: rgbToHex(
-                      ...(Object.values(suggestLockupColor(activeColor)) as [number, number, number]),
-                    ),
+                    backgroundColor: toHex(suggestLockupColor()),
                   }}
                 />
                 Use for lockups

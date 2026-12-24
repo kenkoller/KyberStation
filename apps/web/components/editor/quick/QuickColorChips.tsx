@@ -6,6 +6,7 @@
 'use client';
 
 import { useCallback } from 'react';
+import { forLeds, onScreen, toCss } from '@/lib/ledColor';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 
@@ -23,7 +24,8 @@ export interface QuickColorChip {
   rgb: { r: number; g: number; b: number };
 }
 
-export const QUICK_COLORS: ReadonlyArray<QuickColorChip> = [
+/** As they look on a screen; `QUICK_COLORS` has them as LED numbers. */
+const AS_SEEN: ReadonlyArray<QuickColorChip> = [
   { id: 'blue',   name: 'Blue',   rgb: { r: 0,   g: 140, b: 255 } },
   { id: 'red',    name: 'Red',    rgb: { r: 255, g: 30,  b: 20  } },
   { id: 'green',  name: 'Green',  rgb: { r: 30,  g: 255, b: 30  } },
@@ -33,6 +35,8 @@ export const QUICK_COLORS: ReadonlyArray<QuickColorChip> = [
   { id: 'white',  name: 'White',  rgb: { r: 240, g: 240, b: 255 } },
   { id: 'cyan',   name: 'Cyan',   rgb: { r: 20,  g: 230, b: 255 } },
 ];
+
+export const QUICK_COLORS: ReadonlyArray<QuickColorChip> = AS_SEEN.map((c) => ({ ...c, rgb: forLeds(c.rgb) }));
 
 // ─── Channel → label mapping ───
 //
@@ -66,6 +70,7 @@ function colorsMatch(
   b: { r: number; g: number; b: number },
 ): boolean {
   if (!a) return false;
+  [a, b] = [onScreen(a), onScreen(b)];
   return (
     Math.abs(a.r - b.r) <= EPSILON &&
     Math.abs(a.g - b.g) <= EPSILON &&
@@ -75,8 +80,9 @@ function colorsMatch(
 
 const HUES = [[15, 'Red'], [42, 'Orange'], [68, 'Yellow'], [165, 'Green'], [198, 'Cyan'], [252, 'Blue'], [292, 'Purple'], [345, 'Pink'], [361, 'Red']] as const;
 
-/** A color in a word, such as "Blue". */
-export function colorNameOf({ r, g, b }: { r: number; g: number; b: number }): string {
+/** An LED color in a word, such as "Blue". */
+export function colorNameOf(led: { r: number; g: number; b: number }): string {
+  const { r, g, b } = onScreen(led);
   const most = Math.max(r, g, b);
   const range = most - Math.min(r, g, b);
   if (most < 12) return 'Black';
@@ -143,7 +149,7 @@ export function QuickColorChips({ custom = true }: { custom?: boolean }) {
                   : 'border-border-subtle hover:border-accent-border'
               }`}
               style={{
-                backgroundColor: `rgb(${chip.rgb.r}, ${chip.rgb.g}, ${chip.rgb.b})`,
+                backgroundColor: toCss(chip.rgb),
               }}
             />
           );

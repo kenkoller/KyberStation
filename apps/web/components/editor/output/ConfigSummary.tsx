@@ -16,33 +16,17 @@ import { litPartOf } from '@kyberstation/codegen';
 import { useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { ignitionName, retractionName, styleName } from '@/lib/designNames';
+import { toHex } from '@/lib/ledColor';
 
 const SHAPE_NAMES: Readonly<Record<string, string>> = { staff: 'Staff', crossguard: 'Crossguard' };
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return (
-    '#' +
-    [r, g, b]
-      .map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0'))
-      .join('')
-  );
-}
 
 export function ConfigSummary(): JSX.Element {
   const config = useWholeDesign();
   const topology = useBladeStore((s) => s.topology);
   const part = litPartOf(config);
 
-  const baseHex = rgbToHex(
-    config.baseColor.r,
-    config.baseColor.g,
-    config.baseColor.b,
-  );
-  const clashHex = rgbToHex(
-    config.clashColor.r,
-    config.clashColor.g,
-    config.clashColor.b,
-  );
+  const baseHex = toHex(config.baseColor);
+  const clashHex = toHex(config.clashColor);
 
   return (
     <div

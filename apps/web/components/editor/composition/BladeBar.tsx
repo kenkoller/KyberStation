@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ownLook, wholeDesign, designOfBlade } from '@kyberstation/codegen';
 import { goToBlade, useBlades } from '@/lib/blades';
 import { phaseTabs } from '@/lib/phases';
-import { toHex } from '@/lib/simple/design';
+import { toHex } from '@/lib/ledColor';
 import { useBladeStore } from '@/stores/bladeStore';
 import { BladeLookTools } from './BladeLookTools';
 

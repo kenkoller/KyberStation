@@ -32,6 +32,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import type { BladeEngine, EffectType } from '@kyberstation/engine';
 import { BladeState } from '@kyberstation/engine';
 import { useBladeStore } from '@/stores/bladeStore';
+import { toCss } from '@/lib/ledColor';
 
 interface StateRowDef {
   id: string;
@@ -359,7 +360,7 @@ function StateRow({
       const r = frame[i * 3] ?? 0;
       const g = frame[i * 3 + 1] ?? 0;
       const b = frame[i * 3 + 2] ?? 0;
-      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillStyle = toCss({ r, g, b });
       ctx.fillRect(i * cellW, 0, Math.max(cellW + 0.5, 1), h);
     }
   }, [frame, ledCount]);

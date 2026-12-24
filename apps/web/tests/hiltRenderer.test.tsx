@@ -48,9 +48,9 @@ it('lights the crystal with the color it is given, and is dark without one', () 
   const svg = container.querySelector('svg')!;
   expect(svg.style.getPropertyValue('--hilt-crystal-level')).toBe('');
   rerender(<HiltRenderer assembly={chamber} crystalLight={{ r: 0, g: 64, b: 128 }} />);
-  // The LED's color, and apart from it how bright it is.
-  expect(svg.style.getPropertyValue('--hilt-crystal')).toBe('rgb(0,128,255)');
-  expect(Number(svg.style.getPropertyValue('--hilt-crystal-level'))).toBeCloseTo(0.5, 1);
+  // The LED's color, and apart from it how bright it looks: half the light is 188 of 255.
+  expect(svg.style.getPropertyValue('--hilt-crystal')).toBe('rgb(0, 188, 255)');
+  expect(Number(svg.style.getPropertyValue('--hilt-crystal-level'))).toBeCloseTo(188 / 255, 2);
   rerender(<HiltRenderer assembly={chamber} crystalLight={{ r: 0, g: 0, b: 0 }} />);
   expect(svg.style.getPropertyValue('--hilt-crystal-level')).toBe('');
 });

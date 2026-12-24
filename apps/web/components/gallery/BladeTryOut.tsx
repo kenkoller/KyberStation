@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BladeEngine, BladeState, type BladeConfig } from '@kyberstation/engine';
 import type { Preset } from '@kyberstation/presets';
 import { HiltRenderer } from '@/components/hilt/HiltRenderer';
+import { smallBladeWidth } from '@/lib/blade/smallSaber';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { BladeLight } from '@/lib/blade/light';
 import { placeBlades, turnedTo, type Heading } from '@/lib/blade/saberLayout';
@@ -15,15 +16,15 @@ import { BladeDemo, demoActions, type DemoAction } from './bladeDemo';
 const FRAME_MS = 1000 / 30;
 /** How long the blade keeps moving after a press when things should stay still. */
 const AFTER_PRESS_MS = 1500;
-const THICKNESS = 6;
 /** Room around the blade for its glow. */
-const MARGIN = 30;
+const MARGIN = 48;
 
 /** The saber stands upright, so what points right in a drawing of it points up here. */
 const STANDING: Record<Heading, Heading> = { right: 'up', left: 'down', up: 'left', down: 'right' };
 
 /** Everything the blade and its buttons share. Give each design its own (`key`). */
-export function useBladeTryOut(design: BladeConfig, room: number, shape: Preset['shape']) {
+export function useBladeTryOut(design: BladeConfig, room: number, shape: Preset['shape'], hiltLength: number) {
+  const thickness = smallBladeWidth(hiltLength);
   const canvases = useRef<Array<HTMLCanvasElement | null>>([]);
   // A staff's two blades share the room there is.
   const bladeLength = shape === 'staff' ? Math.round(room / 2) : room;
@@ -51,7 +52,7 @@ export function useBladeTryOut(design: BladeConfig, room: number, shape: Preset[
       if (!canvas || !ctx) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const along = Math.round((length + MARGIN * 2) * dpr);
-      const across = Math.round((THICKNESS + MARGIN * 2) * dpr);
+      const across = Math.round((thickness + MARGIN * 2) * dpr);
       const [w, h] = heading === 'up' || heading === 'down' ? [across, along] : [along, across];
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
@@ -66,7 +67,7 @@ export function useBladeTryOut(design: BladeConfig, room: number, shape: Preset[
         startX: MARGIN * dpr,
         length: length * dpr,
         centerY: height / 2,
-        radius: (THICKNESS * dpr) / 2,
+        radius: (thickness * dpr) / 2,
         width,
         height,
         haloScale: reduceBloom ? 0.4 : 1,
@@ -100,7 +101,7 @@ export function useBladeTryOut(design: BladeConfig, room: number, shape: Preset[
     draw();
     if (!still) wake();
     return () => cancelAnimationFrame(raf);
-  }, [design, topology, blades, still, look, reduceBloom]);
+  }, [design, topology, blades, thickness, still, look, reduceBloom]);
 
   const act = useCallback((what: (demo: BladeDemo) => void) => {
     const demo = demoRef.current;
@@ -111,17 +112,17 @@ export function useBladeTryOut(design: BladeConfig, room: number, shape: Preset[
     wakeRef.current();
   }, []);
 
-  return { canvases, blades, design, isOn, act };
+  return { canvases, blades, hiltLength, thickness, design, isOn, act };
 }
 
 type TryOut = ReturnType<typeof useBladeTryOut>;
 
 /** The saber, standing upright. */
-export function TryOutSaber({ tryOut, hiltLength, label }: { tryOut: TryOut; hiltLength: number; label: string }): JSX.Element {
-  const { canvases, blades } = tryOut;
+export function TryOutSaber({ tryOut, label }: { tryOut: TryOut; label: string }): JSX.Element {
+  const { canvases, blades, hiltLength, thickness } = tryOut;
   const parts = blades.map(({ heading, length }, i) => {
     const upright = heading === 'up' || heading === 'down';
-    const [width, height] = upright ? [THICKNESS, length] : [length, THICKNESS];
+    const [width, height] = upright ? [thickness, length] : [length, thickness];
     // Side blades leave the hilt a little below its top.
     const place = upright ? undefined : { top: hiltLength * 0.12, ...(heading === 'left' ? { right: '100%' } : { left: '100%' }) };
     return (

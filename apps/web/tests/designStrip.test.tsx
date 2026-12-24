@@ -27,7 +27,7 @@ beforeAll(() => {
 });
 beforeEach(() => {
   useSaberProfileStore.setState({ profiles: [], activeProfileId: null });
-  useBladeStore.setState({ config: { ...DEFAULT_CONFIG, baseColor: { r: 0, g: 140, b: 255 } } });
+  useBladeStore.setState({ config: { ...DEFAULT_CONFIG, baseColor: { r: 0, g: 60, b: 255 } } });
   useUIStore.setState({ activeSection: 'hardware', activeColorChannel: 'baseColor' });
 });
 afterEach(cleanup);
@@ -47,7 +47,7 @@ describe('the row under the blade', () => {
     press('Clash');
     press('Set clash color to Red');
     expect(config().clashColor).toEqual(QUICK_COLORS.find((c) => c.id === 'red')!.rgb);
-    expect(config().baseColor).toEqual({ r: 0, g: 140, b: 255 });
+    expect(config().baseColor).toEqual({ r: 0, g: 60, b: 255 });
     expect(useUIStore.getState().activeSection).toBe('hardware');
     press('Everything about color');
     expect(useUIStore.getState().activeSection).toBe('color');

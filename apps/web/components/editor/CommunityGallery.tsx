@@ -6,6 +6,7 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { PanelSkeleton } from '@/components/shared/Skeleton';
 import { ErrorState } from '@/components/shared/ErrorState';
+import { toCss } from '@/lib/ledColor';
 
 export interface CommunityStyle {
   id: string;
@@ -287,7 +288,7 @@ export function CommunityGallery() {
                 {color && (
                   <div
                     className="w-6 h-6 rounded shrink-0 border border-border-subtle mt-0.5"
-                    style={{ backgroundColor: `rgb(${color.r},${color.g},${color.b})` }}
+                    style={{ backgroundColor: toCss(color) }}
                   />
                 )}
                 <div className="flex-1 min-w-0">

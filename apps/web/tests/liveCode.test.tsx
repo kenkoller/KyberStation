@@ -89,7 +89,7 @@ describe('the page', () => {
   it('changes a color in place', () => {
     render(<LiveCodePage />);
     type('Mix<Int<5>,Red,Rgb<0,0,9>>', 0);
-    fireEvent.change(screen.getByLabelText('Change color 2, Rgb<0,0,9>'), { target: { value: '#0a141e' } });
+    fireEvent.change(screen.getByLabelText('Change color 2, Rgb<0,0,9>'), { target: { value: '#374f61' } });
     act(() => { vi.advanceTimersByTime(400); });
     expect(raw()).toBe('StylePtr<Mix<Int<5>,Red,Rgb<10,20,30>>>()');
   });

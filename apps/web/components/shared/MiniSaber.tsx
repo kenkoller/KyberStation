@@ -10,6 +10,7 @@ import { applyDesign, lightUp } from '@/lib/blade/litEngine';
 import { playTrick, strikePose, trickFor } from '@/lib/blade/trick';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
+import { smallBladeWidth } from '@/lib/blade/smallSaber';
 
 /**
  * Neutral chrome tint applied to the hilt's accent parts. The design
@@ -95,10 +96,7 @@ export interface MiniSaberProps {
 }
 
 /** Room around the blade for its halo, in blade thicknesses. */
-const HALO_MARGIN = 9;
-
-/** A 7/8" blade in an 11" hilt. */
-const THICKNESS_PER_HILT = 0.875 / 11;
+const HALO_MARGIN = 7;
 
 /**
  * A small saber: line-art hilt plus a live blade. It draws with the same
@@ -116,7 +114,7 @@ export function MiniSaber({
   hiltPosition = 'start',
   bladeLength = 600,
   hiltLength = 120,
-  bladeThickness = Math.max(3, Math.round(hiltLength * THICKNESS_PER_HILT * 2) / 2),
+  bladeThickness = smallBladeWidth(hiltLength),
   dwellMs = 5400,
   initialDelayMs = 0,
   cycle = true,

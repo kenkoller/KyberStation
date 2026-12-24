@@ -28,6 +28,7 @@ import { savedEditorLevel, useEditorLevelStore } from '@/stores/editorLevelStore
 import { useHistoryStore } from '@/stores/historyStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
+import { forLeds } from '@/lib/ledColor';
 
 const design = () => useBladeStore.getState().config;
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
@@ -158,7 +159,7 @@ describe('SimpleEditor', () => {
     expect(design().name).toBe(DEFAULT_CONFIG.name);
     openTab('Color');
     fireEvent.click(screen.getAllByRole('button', { name: 'Green' })[0]);
-    expect(design()).toMatchObject({ name: 'My blade', baseColor: { r: 20, g: 255, b: 20 } });
+    expect(design()).toMatchObject({ name: 'My blade', baseColor: forLeds({ r: 20, g: 255, b: 20 }) });
     await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Undo' }).disabled).toBe(false));
     press('Undo');
     expect(design()).toEqual(DEFAULT_CONFIG);

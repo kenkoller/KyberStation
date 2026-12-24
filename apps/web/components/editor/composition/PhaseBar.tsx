@@ -1,6 +1,6 @@
 'use client';
 import { goToPhase } from '@kyberstation/codegen';
-import { toHex } from '@/lib/simple/design';
+import { toHex } from '@/lib/ledColor';
 import { phaseTabs } from '@/lib/phases';
 import { useBladeStore } from '@/stores/bladeStore';
 

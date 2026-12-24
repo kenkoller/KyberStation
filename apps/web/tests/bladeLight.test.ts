@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { BladeLight, showLight, tipEdges, tipLength, tubeLight, type BladeLook } from '@/lib/blade/light';
+import { BladeLight, lightAt, showLight, tipEdges, tipLength, tubeLight, type BladeLook } from '@/lib/blade/light';
 import { COVER_COLORS, coverShape, FLAT_COVERS, FLAT_OUTLINES, flatEdges, pickCover, USUAL_FLAT, type CoverId, type FlatBlade } from '@/lib/blade/flatBlade';
-import { BLADE_TIPS } from '@/lib/blade/previewSaber';
+import { BLADE_TIPS, tubeReach } from '@/lib/blade/previewSaber';
 import { drawShell } from '@/lib/blade/shell';
 import { ledBufferFrom } from '@/lib/blade/ledBuffer';
 import { createTestCanvas, installCanvasGlobals } from './rendererGoldenHash/setup';
@@ -235,5 +235,36 @@ describe('blade light', () => {
 
   it('knows its colors', () => {
     expect(COVER_COLORS.map((c) => c.id)).toEqual(['black', 'dark', 'silver', 'white']);
+  });
+});
+
+describe('how the plastic spreads the light of the LEDs', () => {
+  const along = (leds: number[][], reach: number, at: number) => {
+    const out = new Float32Array(3);
+    lightAt(Float32Array.from(leds.flat()), at, reach, out);
+    return out[0]!;
+  };
+  const even = Array.from({ length: 40 }, () => [1, 1, 1]);
+  const one = Array.from({ length: 41 }, (_, i) => (i === 20 ? [1, 1, 1] : [0, 0, 0]));
+  /** How much brighter it is over an LED than between two. */
+  const dots = (reach: number) => along(even, reach, 20) / along(even, reach, 20.5);
+
+  it('shows no dots in the usual tube, a hint of them in a light one and a row of them in a clear one', () => {
+    expect(dots(tubeReach('medium'))).toBeLessThan(1.03);
+    expect(dots(tubeReach('light'))).toBeGreaterThan(1.05);
+    expect(dots(tubeReach('trans-white'))).toBeGreaterThan(1.8);
+  });
+
+  it('keeps an evenly lit blade even up to its ends', () => {
+    for (const at of [0, 1, 5, 20, 39]) expect(Math.abs(along(even, tubeReach('medium'), at) - 1)).toBeLessThan(0.08);
+  });
+
+  it('carries a single LED a little way, brightest in its own place', () => {
+    const at = [0, 1, 2, 3].map((d) => along(one, tubeReach('medium'), 20 + d));
+    expect(at[0]).toBeGreaterThan(at[1]!);
+    expect(at[1]).toBeGreaterThan(at[2]!);
+    expect(at[2]).toBeGreaterThan(at[3]!);
+    expect(at[1]! / at[0]!).toBeGreaterThan(0.2);
+    expect(at[3]! / at[0]!).toBeLessThan(0.05);
   });
 });

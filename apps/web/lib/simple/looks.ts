@@ -3,6 +3,7 @@
 
 import type { BladeConfig, RGB } from '@kyberstation/engine';
 import { ALL_PRESETS } from '@kyberstation/presets';
+import { forLeds } from '@/lib/ledColor';
 import { DEFAULT_CONFIG } from '@/stores/bladeStore';
 
 const rgb = (r: number, g: number, b: number): RGB => ({ r, g, b });
@@ -83,7 +84,8 @@ export const SHELVES: ReadonlyArray<{ title: string; looks: readonly Look[] }> =
   },
 ];
 
-export const COLORS: ReadonlyArray<{ name: string; color: RGB }> = [
+/** As they look on a screen. */
+const AS_SEEN: ReadonlyArray<{ name: string; color: RGB }> = [
   { name: 'Blue', color: rgb(0, 110, 255) },
   { name: 'Sky', color: rgb(0, 190, 255) },
   { name: 'Teal', color: rgb(0, 230, 170) },
@@ -95,6 +97,8 @@ export const COLORS: ReadonlyArray<{ name: string; color: RGB }> = [
   { name: 'Purple', color: rgb(150, 20, 255) },
   { name: 'White', color: rgb(255, 255, 255) },
 ];
+
+export const COLORS: ReadonlyArray<{ name: string; color: RGB }> = AS_SEEN.map(({ name, color }) => ({ name, color: forLeds(color) }));
 
 /** Only ignitions with their own exported code; others become a plain wipe or fade. */
 export const IGNITIONS: ReadonlyArray<{ id: string; name: string; about: string }> = [

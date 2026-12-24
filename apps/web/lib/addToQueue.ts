@@ -9,7 +9,7 @@
 import { wholeDesign } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import { didProfilesPersist, useSaberProfileStore, type CardPresetEntry } from '@/stores/saberProfileStore';
-import { getSaberColorName } from '@/lib/namingMath';
+import { ledColorName } from '@/lib/saberColorNames';
 import { styleName } from '@/lib/designNames';
 import { sanitizeFontName } from '@/lib/fontNames';
 import { toast } from '@/lib/toastManager';
@@ -21,8 +21,7 @@ const QUEUE_WARNING_THRESHOLD = 20;
 export function generatePresetName(config: BladeConfig): string {
   const own = config.name?.trim();
   if (own) return own;
-  const { r, g, b } = config.baseColor;
-  return `${getSaberColorName(r, g, b)} ${config.style ? styleName(config.style) : 'Custom'}`;
+  return `${ledColorName(config.baseColor)} ${config.style ? styleName(config.style) : 'Custom'}`;
 }
 
 /** The same name twice on a list would leave you guessing, so the second gets a number. */

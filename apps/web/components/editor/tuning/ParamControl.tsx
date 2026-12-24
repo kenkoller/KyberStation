@@ -15,6 +15,7 @@ import { sourceName, whyNoRoute } from '@/lib/routing';
 import type { ColorParam, Param, SelectParam, SliderParam } from '@/lib/quickSliders';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { SLIDER_HELP, whatItNeeds } from '@/lib/sliderHelp';
+import { fromHex, toHex } from '@/lib/ledColor';
 import type { BladeConfig as ExportConfig } from '@kyberstation/codegen';
 
 // Stable empty-array reference for the modulation bindings selector.
@@ -23,17 +24,6 @@ import type { BladeConfig as ExportConfig } from '@kyberstation/codegen';
 const EMPTY_BINDINGS: readonly SerializedBinding[] = [];
 
 // ─── Helpers ───
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return '#' + [r, g, b].map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0')).join('');
-}
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return result
-    ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) }
-    : { r: 0, g: 0, b: 0 };
-}
 
 // ─── Param Controls ───
 
@@ -322,8 +312,8 @@ function ColorControl({ param, value, onChange }: { param: ColorParam; value?: {
       <input
         id={inputId}
         type="color"
-        value={rgbToHex(color.r, color.g, color.b)}
-        onChange={(e) => onChange(hexToRgb(e.target.value))}
+        value={toHex(color)}
+        onChange={(e) => onChange(fromHex(e.target.value))}
         className="w-8 h-6 rounded cursor-pointer border border-border-subtle bg-transparent touch-target"
       />
       <span className="text-ui-sm text-text-muted font-mono">

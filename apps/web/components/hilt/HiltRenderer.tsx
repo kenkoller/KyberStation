@@ -3,6 +3,7 @@ import { memo, useId, type CSSProperties } from 'react';
 import type { RGB } from '@kyberstation/engine';
 
 import { drawHilt, getAssembly, pictureWidth, type HiltDesign, type HiltDrawing, type Layer, type Paint } from '@/lib/hilts';
+import { crystalGlow } from '@/lib/ledColor';
 
 interface HiltRendererProps {
   /** A hilt that comes with KyberStation. */
@@ -46,11 +47,8 @@ export function HiltRenderer({
   const { height } = drawing;
   const lying = orientation === 'horizontal';
   const size = { long: longAxisSize, short: (longAxisSize * across) / height };
-  const level = crystalLight ? Math.max(crystalLight.r, crystalLight.g, crystalLight.b) / 255 : 0;
-  const full = (c: number) => Math.round(c / (level || 1));
-  const light = crystalLight && level > 0
-    ? { '--hilt-crystal': `rgb(${full(crystalLight.r)},${full(crystalLight.g)},${full(crystalLight.b)})`, '--hilt-crystal-level': level.toFixed(3) }
-    : {};
+  const crystal = crystalLight && crystalGlow(crystalLight);
+  const light = crystal && crystal.level > 0 ? { '--hilt-crystal': crystal.color, '--hilt-crystal-level': crystal.level.toFixed(3) } : {};
 
   return (
     <svg

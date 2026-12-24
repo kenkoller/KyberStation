@@ -106,7 +106,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
 
   // The accent follows the blade, lifted so a dark blade still shows.
   const accent = useMemo(() => {
-    const lift = (v: number) => (v / 255) ** 2.2 * 0.8 + 0.06;
+    const lift = (v: number) => (v / 255) * 0.8 + 0.06;
     const { r, g, b } = config.baseColor;
     return `rgb(${showLight('eye', lift(r), lift(g), lift(b)).join(' ')})`;
   }, [config.baseColor]);

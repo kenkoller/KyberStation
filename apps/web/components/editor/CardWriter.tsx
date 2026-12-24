@@ -67,16 +67,10 @@ import { DeckEditor } from './DeckEditor';
 import { OpenDesignNote } from './output/OpenDesignNote';
 import { propChoice } from '@/lib/propFiles';
 import { styleName, styleOf } from '@/lib/designNames';
+import { toHex } from '@/lib/ledColor';
 
 // ─── Preset Registry ───
 // A short list for the card writer.
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return (
-    '#' +
-    [r, g, b].map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0')).join('')
-  );
-}
 
 // ─── Feature Detection ───
 
@@ -811,7 +805,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
   const fsApiAvailable = supportsFileSystemAccess();
 
   const { r, g, b } = boostConfigColors(config, colorBoost).baseColor;
-  const currentPresetColor = rgbToHex(r, g, b);
+  const currentPresetColor = toHex({ r, g, b });
 
   // ─── Commit Ceremony (UX North Star §7) ───
   // Map granular WritePhase to ceremonial stage and drive the ambient
@@ -1051,7 +1045,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
           <div className="bg-bg-surface rounded-panel border border-border-subtle p-2 space-y-1">
             {resolvedEntries.map((entry, i) => {
               const { r, g, b } = boostConfigColors(entry.config, colorBoost).baseColor;
-              const entryHex = rgbToHex(r, g, b);
+              const entryHex = toHex({ r, g, b });
               return (
                 <div key={entry.id} className="flex items-center gap-2.5 px-2 py-1.5 rounded bg-bg-primary/30">
                   <span className="text-ui-sm text-text-muted tabular-nums w-4 text-right shrink-0">{i + 1}.</span>
@@ -1154,7 +1148,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         <p className="text-ui-xs text-text-muted mt-1.5">
           {runtimeColorsUnused
             ? 'Factory styles keep their own colors, so there is nothing to boost.'
-            : 'Makes colors richer on the saber if they look washed out. Whites stay white, and your saved designs do not change.'}
+            : 'Makes colors deeper on the saber than on this screen, for a tube or an eye that washes them out. Whites stay white, and your saved designs do not change.'}
         </p>
       </div>
 

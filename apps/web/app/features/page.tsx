@@ -7,6 +7,7 @@ import { FeatureIcon, type FeatureIconName } from '@/components/marketing/Featur
 import { LiveBladePreview } from '@/components/marketing/LiveBladePreview';
 import { COUNTS } from '@/lib/marketing/counts';
 import { pageMetadata } from '@/lib/marketing/pageMetadata';
+import { forLeds } from '@/lib/ledColor';
 
 export const metadata = pageMetadata({
   title: 'Features',
@@ -32,11 +33,11 @@ interface DemoBlade {
 const baseDemoConfig = (overrides: Partial<BladeConfig>): BladeConfig =>
   ({
     name: 'demo',
-    baseColor: { r: 22, g: 114, b: 243 },
-    clashColor: { r: 255, g: 255, b: 255 },
-    lockupColor: { r: 255, g: 255, b: 255 },
-    blastColor: { r: 255, g: 255, b: 255 },
-    dragColor: { r: 255, g: 180, b: 0 },
+    baseColor: forLeds({ r: 22, g: 114, b: 243 }),
+    clashColor: forLeds({ r: 255, g: 255, b: 255 }),
+    lockupColor: forLeds({ r: 255, g: 255, b: 255 }),
+    blastColor: forLeds({ r: 255, g: 255, b: 255 }),
+    dragColor: forLeds({ r: 255, g: 180, b: 0 }),
     style: 'stable',
     ignition: 'standard',
     retraction: 'standard',
@@ -53,14 +54,14 @@ const DEMO_BLADES: DemoBlade[] = [
   {
     label: 'STABLE / AZURE',
     config: baseDemoConfig({
-      baseColor: { r: 22, g: 114, b: 243 },
+      baseColor: forLeds({ r: 22, g: 114, b: 243 }),
       style: 'stable',
     }),
   },
   {
     label: 'UNSTABLE / CRIMSON',
     config: baseDemoConfig({
-      baseColor: { r: 230, g: 30, b: 30 },
+      baseColor: forLeds({ r: 230, g: 30, b: 30 }),
       style: 'unstable',
       shimmer: 0.18,
     }),
@@ -68,7 +69,7 @@ const DEMO_BLADES: DemoBlade[] = [
   {
     label: 'PULSE / VIOLET',
     config: baseDemoConfig({
-      baseColor: { r: 170, g: 60, b: 240 },
+      baseColor: forLeds({ r: 170, g: 60, b: 240 }),
       style: 'pulse',
       shimmer: 0.12,
     }),
@@ -76,7 +77,7 @@ const DEMO_BLADES: DemoBlade[] = [
   {
     label: 'PHOTON / EMERALD',
     config: baseDemoConfig({
-      baseColor: { r: 30, g: 220, b: 110 },
+      baseColor: forLeds({ r: 30, g: 220, b: 110 }),
       style: 'photon',
     }),
   },

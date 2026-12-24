@@ -17,6 +17,7 @@ import {
 } from '@/lib/visualizationTypes';
 import { computeBladeRenderMetrics } from '@/lib/bladeRenderMetrics';
 import { useAudioAnalyser } from '@/hooks/useAudioAnalyser';
+import { onScreen, toCss } from '@/lib/ledColor';
 
 // ─── Constants ───
 
@@ -89,10 +90,10 @@ const BG_COLOR = '#030305';
 /** Subtle grid / border color */
 const GRID_COLOR = 'rgba(255,255,255,0.07)';
 
-// ─── RGB-to-HSV helper ───
-
+/** Hue and saturation of an LED as seen, like on the Color page. */
 function rgbToHsv(r: number, g: number, b: number): { h: number; s: number; v: number } {
-  const rn = r / 255, gn = g / 255, bn = b / 255;
+  const seen = onScreen({ r, g, b });
+  const rn = seen.r / 255, gn = seen.g / 255, bn = seen.b / 255;
   const max = Math.max(rn, gn, bn);
   const min = Math.min(rn, gn, bn);
   const delta = max - min;
@@ -477,7 +478,7 @@ function renderEffectOverlayLayer(
     const luma = 0.299 * r + 0.587 * g + 0.114 * b;
     if (luma > 180) {
       const alpha = Math.min(1, (luma - 180) / 75);
-      ctx.fillStyle = `rgba(${r},${g},${b},${(alpha * 0.7).toFixed(2)})`;
+      ctx.fillStyle = toCss({ r, g, b }, alpha * 0.7);
       ctx.fillRect(gx + i * cellW, padY, Math.max(cellW, 1), gh);
     }
   }

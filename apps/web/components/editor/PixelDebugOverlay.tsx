@@ -26,29 +26,16 @@ import {
 } from 'react';
 import { useVisualizationStore } from '@/stores/visualizationStore';
 import { useBladeStore } from '@/stores/bladeStore';
-import { getSaberColorName } from '@/lib/saberColorNames';
+import { hslOf } from '@/lib/ledHsl';
+import { ledColorName } from '@/lib/saberColorNames';
+import { toCss, toHex } from '@/lib/ledColor';
 
 // ─── Colour math helpers ────────────────────────────────────────────────────
 
-interface HSL { h: number; s: number; l: number }
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
-}
-
-function rgbToHsl(r: number, g: number, b: number): HSL {
-  const rN = r / 255, gN = g / 255, bN = b / 255;
-  const max = Math.max(rN, gN, bN), min = Math.min(rN, gN, bN);
-  const l = (max + min) / 2;
-  let h = 0, s = 0;
-  if (max !== min) {
-    const d = max - min;
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    if (max === rN)      h = ((gN - bN) / d + (gN < bN ? 6 : 0)) / 6;
-    else if (max === gN) h = ((bN - rN) / d + 2) / 6;
-    else                 h = ((rN - gN) / d + 4) / 6;
-  }
-  return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+/** As seen, like the hex code: the RGB rows have the LED's own numbers. */
+function roundHsl(led: PixelData) {
+  const { h, s, l } = hslOf(led);
+  return { h: Math.round(h), s: Math.round(s), l: Math.round(l) };
 }
 
 /** Each channel draws up to 20 mA at full brightness (60 mA total per pixel). */
@@ -84,10 +71,10 @@ interface TooltipProps {
 
 function PixelTooltip({ pixel, x, y, containerH }: TooltipProps) {
   const { r, g, b } = pixel;
-  const hex = rgbToHex(r, g, b);
-  const hsl = rgbToHsl(r, g, b);
+  const hex = toHex(pixel).toUpperCase();
+  const hsl = roundHsl(pixel);
   const mA  = calcPixelMa(r, g, b);
-  const swName = getSaberColorName(r, g, b);
+  const swName = ledColorName(pixel);
 
   // Flip tooltip above cursor if close to the bottom
   const flipUp = y > containerH * 0.75;
@@ -112,7 +99,7 @@ function PixelTooltip({ pixel, x, y, containerH }: TooltipProps) {
       <div className="flex items-center gap-2 mb-1.5 border-b border-white/10 pb-1.5">
         <span
           className="w-4 h-4 rounded-sm flex-shrink-0 border border-white/20"
-          style={{ backgroundColor: `rgb(${r},${g},${b})` }}
+          style={{ backgroundColor: toCss(pixel) }}
           aria-hidden="true"
         />
         <span className="text-ui-xs font-mono font-semibold text-accent tracking-widest">
@@ -167,10 +154,10 @@ interface PinnedCardProps {
 
 function PinnedCard({ pixel, anchorPct, vertical, onUnpin }: PinnedCardProps) {
   const { r, g, b } = pixel;
-  const hex   = rgbToHex(r, g, b);
-  const hsl   = rgbToHsl(r, g, b);
+  const hex   = toHex(pixel).toUpperCase();
+  const hsl   = roundHsl(pixel);
   const mA    = calcPixelMa(r, g, b);
-  const swName = getSaberColorName(r, g, b);
+  const swName = ledColorName(pixel);
 
   // Horizontal layout: cards are positioned as absolute elements above the strip
   // Vertical layout (pixel strip panel): cards are to the right of the strip
@@ -195,7 +182,7 @@ function PinnedCard({ pixel, anchorPct, vertical, onUnpin }: PinnedCardProps) {
       <div className="flex items-center gap-1.5 mb-1.5 border-b border-white/10 pb-1.5">
         <span
           className="w-3.5 h-3.5 rounded-sm border border-white/20 flex-shrink-0"
-          style={{ backgroundColor: `rgb(${r},${g},${b})` }}
+          style={{ backgroundColor: toCss(pixel) }}
           aria-hidden="true"
         />
         <span className="font-semibold text-accent tracking-widest">
@@ -253,7 +240,7 @@ function RangeStats({ pixels }: RangeStatsProps) {
   const avgG   = Math.round(pixels.reduce((s, p) => s + p.g, 0) / count);
   const avgB   = Math.round(pixels.reduce((s, p) => s + p.b, 0) / count);
   const totalMa = pixels.reduce((s, p) => s + calcPixelMa(p.r, p.g, p.b), 0);
-  const hex    = rgbToHex(avgR, avgG, avgB);
+  const hex    = toHex({ r: avgR, g: avgG, b: avgB }).toUpperCase();
 
   return (
     <div

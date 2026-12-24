@@ -26,6 +26,7 @@ import { MiniSaber } from '@/components/shared/MiniSaber';
 import { useHilt } from '@/lib/hilts/choices';
 import { ALL_SABERS, describeWay, knownBladeLeds, knownSaber, recommendedWay, setUpSaber, type SaberId } from '@/lib/saberPaths';
 import type { BladeConfig } from '@kyberstation/engine';
+import { forLeds, toCss } from '@/lib/ledColor';
 
 interface SaberWizardProps {
   open: boolean;
@@ -69,35 +70,35 @@ const ARCHETYPES: ArchetypeOption[] = [
     id: 'jedi',
     label: 'Jedi',
     tagline: 'Blue or green, steady and bright.',
-    defaultColor: { r: 0, g: 140, b: 255 },
+    defaultColor: forLeds({ r: 0, g: 140, b: 255 }),
     defaultStyle: 'stable',
   },
   {
     id: 'sith',
     label: 'Sith',
     tagline: 'Deep red, steady and bright.',
-    defaultColor: { r: 255, g: 0, b: 0 },
+    defaultColor: forLeds({ r: 255, g: 0, b: 0 }),
     defaultStyle: 'stable',
   },
   {
     id: 'grey',
     label: 'Grey Jedi',
     tagline: 'Purple, yellow or white, steady and bright.',
-    defaultColor: { r: 180, g: 0, b: 255 },
+    defaultColor: forLeds({ r: 180, g: 0, b: 255 }),
     defaultStyle: 'stable',
   },
   {
     id: 'unstable',
     label: 'Unstable',
     tagline: 'Red that flickers and sputters, like Kylo Ren’s.',
-    defaultColor: { r: 255, g: 20, b: 0 },
+    defaultColor: forLeds({ r: 255, g: 20, b: 0 }),
     defaultStyle: 'unstable',
   },
   {
     id: 'exotic',
     label: 'Exotic',
     tagline: 'White, cyan, orange, magenta or rainbow, with a film look.',
-    defaultColor: { r: 255, g: 255, b: 255 },
+    defaultColor: forLeds({ r: 255, g: 255, b: 255 }),
     defaultStyle: 'rotoscope',
   },
 ];
@@ -106,35 +107,35 @@ const ARCHETYPES: ArchetypeOption[] = [
 
 const COLOR_SWATCHES: Record<Archetype, Array<{ id: string; label: string; color: { r: number; g: number; b: number } }>> = {
   jedi: [
-    { id: 'obi-wan', label: 'Obi-Wan Blue', color: { r: 0, g: 140, b: 255 } },
-    { id: 'anakin', label: 'Anakin Blue', color: { r: 0, g: 80, b: 255 } },
-    { id: 'qui-gon', label: 'Qui-Gon Green', color: { r: 0, g: 220, b: 0 } },
-    { id: 'luke-rotj', label: 'Luke Green', color: { r: 0, g: 255, b: 0 } },
-    { id: 'yoda', label: 'Yoda Green', color: { r: 80, g: 255, b: 20 } },
+    { id: 'obi-wan', label: 'Obi-Wan Blue', color: forLeds({ r: 0, g: 140, b: 255 }) },
+    { id: 'anakin', label: 'Anakin Blue', color: forLeds({ r: 0, g: 80, b: 255 }) },
+    { id: 'qui-gon', label: 'Qui-Gon Green', color: forLeds({ r: 0, g: 220, b: 0 }) },
+    { id: 'luke-rotj', label: 'Luke Green', color: forLeds({ r: 0, g: 255, b: 0 }) },
+    { id: 'yoda', label: 'Yoda Green', color: forLeds({ r: 80, g: 255, b: 20 }) },
   ],
   sith: [
-    { id: 'vader', label: 'Vader Red', color: { r: 255, g: 0, b: 0 } },
-    { id: 'maul', label: 'Maul Red', color: { r: 255, g: 0, b: 10 } },
-    { id: 'dooku', label: 'Dooku Red', color: { r: 200, g: 0, b: 0 } },
-    { id: 'palpatine', label: 'Palpatine Red', color: { r: 220, g: 0, b: 0 } },
+    { id: 'vader', label: 'Vader Red', color: forLeds({ r: 255, g: 0, b: 0 }) },
+    { id: 'maul', label: 'Maul Red', color: forLeds({ r: 255, g: 0, b: 10 }) },
+    { id: 'dooku', label: 'Dooku Red', color: forLeds({ r: 200, g: 0, b: 0 }) },
+    { id: 'palpatine', label: 'Palpatine Red', color: forLeds({ r: 220, g: 0, b: 0 }) },
   ],
   grey: [
-    { id: 'mace', label: 'Mace Purple', color: { r: 128, g: 0, b: 255 } },
-    { id: 'rey', label: 'Rey Yellow', color: { r: 255, g: 180, b: 0 } },
-    { id: 'ahsoka', label: 'Ahsoka White', color: { r: 255, g: 255, b: 255 } },
-    { id: 'revan', label: 'Revan Purple', color: { r: 160, g: 0, b: 255 } },
+    { id: 'mace', label: 'Mace Purple', color: forLeds({ r: 128, g: 0, b: 255 }) },
+    { id: 'rey', label: 'Rey Yellow', color: forLeds({ r: 255, g: 180, b: 0 }) },
+    { id: 'ahsoka', label: 'Ahsoka White', color: forLeds({ r: 255, g: 255, b: 255 }) },
+    { id: 'revan', label: 'Revan Purple', color: forLeds({ r: 160, g: 0, b: 255 }) },
   ],
   unstable: [
-    { id: 'kylo', label: 'Kylo Unstable', color: { r: 255, g: 14, b: 0 } },
-    { id: 'inquisitor', label: 'Inquisitor Red', color: { r: 255, g: 20, b: 0 } },
-    { id: 'crimson', label: 'Crimson', color: { r: 200, g: 10, b: 10 } },
+    { id: 'kylo', label: 'Kylo Unstable', color: forLeds({ r: 255, g: 14, b: 0 }) },
+    { id: 'inquisitor', label: 'Inquisitor Red', color: forLeds({ r: 255, g: 20, b: 0 }) },
+    { id: 'crimson', label: 'Crimson', color: forLeds({ r: 200, g: 10, b: 10 }) },
   ],
   exotic: [
-    { id: 'darksaber', label: 'Darksaber White', color: { r: 255, g: 255, b: 255 } },
-    { id: 'cal-cyan', label: 'Cal Cyan', color: { r: 0, g: 200, b: 255 } },
-    { id: 'cal-orange', label: 'Cal Orange', color: { r: 255, g: 90, b: 0 } },
-    { id: 'magenta', label: 'Magenta', color: { r: 255, g: 0, b: 180 } },
-    { id: 'rainbow', label: 'Rainbow (Aurora)', color: { r: 255, g: 0, b: 128 } },
+    { id: 'darksaber', label: 'Darksaber White', color: forLeds({ r: 255, g: 255, b: 255 }) },
+    { id: 'cal-cyan', label: 'Cal Cyan', color: forLeds({ r: 0, g: 200, b: 255 }) },
+    { id: 'cal-orange', label: 'Cal Orange', color: forLeds({ r: 255, g: 90, b: 0 }) },
+    { id: 'magenta', label: 'Magenta', color: forLeds({ r: 255, g: 0, b: 180 }) },
+    { id: 'rainbow', label: 'Rainbow (Aurora)', color: forLeds({ r: 255, g: 0, b: 128 }) },
   ],
 };
 
@@ -574,7 +575,7 @@ function Step2Archetype({
               <div
                 className="w-4 h-4 rounded-full border border-white/10 shrink-0"
                 style={{
-                  backgroundColor: `rgb(${a.defaultColor.r}, ${a.defaultColor.g}, ${a.defaultColor.b})`,
+                  backgroundColor: toCss(a.defaultColor),
                 }}
               />
               <span className="text-ui-base font-semibold">{a.label}</span>
@@ -625,8 +626,8 @@ function Step3Color({
               <div
                 className="w-8 h-8 rounded-full shrink-0 border border-white/10"
                 style={{
-                  backgroundColor: `rgb(${s.color.r}, ${s.color.g}, ${s.color.b})`,
-                  boxShadow: `0 0 12px rgba(${s.color.r}, ${s.color.g}, ${s.color.b}, 0.45)`,
+                  backgroundColor: toCss(s.color),
+                  boxShadow: `0 0 12px ${toCss(s.color, 0.45)}`,
                 }}
               />
               <span

@@ -7,12 +7,12 @@
 //
 // The material uses:
 //   - The looks from `lib/blade/light.ts`, so 3D matches the 2D view
-//   - Gaussian blur along the V axis to simulate polycarbonate diffusion
+//   - The same spread of each LED's light along the tube
 // Which LEDs are lit comes from the LED colors alone.
 
 import * as THREE from 'three';
 import type { FlatBlade } from '../../../lib/blade/flatBlade';
-import { BLADE_LOOKS, DEFAULT_BLADE_LOOK, faceSpread, type BladeLook } from '../../../lib/blade/light';
+import { BLADE_LOOKS, DEFAULT_BLADE_LOOK, faceSpread, USUAL_REACH, type BladeLook } from '../../../lib/blade/light';
 
 /** Vertex shader — passes UV and normal to fragment */
 const vertexShader = /* glsl */ `
@@ -29,68 +29,70 @@ const vertexShader = /* glsl */ `
   }
 `;
 
-/** Fragment shader — samples LED texture + applies diffusion + glow */
+/**
+ * Above 0 while the glow is made. The glow comes from the light that leaves the
+ * tube, so it has the color of the LEDs; the middle of the tube only looks white
+ * because it is too bright to show. The number is how bright that light is.
+ */
+export const GLOW_PASS: THREE.IUniform<number> = { value: 0 };
+
+/** Fragment shader — the light of the LEDs on the tube */
 const fragmentShader = /* glsl */ `
   uniform sampler2D uLedTexture;
   uniform sampler2D uBackTexture; // the back edge of a flat blade
   uniform float uLedCount;
-  uniform float uDiffusionRadius;
+  uniform float uReach; // reach in light.ts
   uniform vec3 uTube;  // edge, core, coreWidth
   uniform vec3 uWhite; // from, full, max
   uniform vec2 uSpread; // FaceSpread of light.ts
+  uniform float uGlow; // see GLOW_PASS
 
   varying vec2 vUv;
   varying vec3 vNormal;
   varying vec3 vWorldPosition;
 
-  // Sample LED color at a given position along the blade (0..1)
-  vec3 sampleLed(float v) {
-    // LED texture is 1D (width=ledCount, height=1)
-    float u = clamp(v, 0.0, 1.0);
-    // Light from the two edges meets in the middle.
-    float side = clamp(vUv.x * 2.0 - 0.5, 0.0, 1.0);
-    vec3 back = pow(texture2D(uBackTexture, vec2(u, 0.5)).rgb, vec3(2.2));
-    return mix(back, pow(texture2D(uLedTexture, vec2(u, 0.5)).rgb, vec3(2.2)), side);
+  // One LED. Its numbers are light, so nothing is converted (lib/ledColor.ts).
+  vec3 led(float i, float side) {
+    vec2 at = vec2((i + 0.5) / uLedCount, 0.5);
+    return mix(texture2D(uBackTexture, at).rgb, texture2D(uLedTexture, at).rgb, side);
   }
 
-  // Gaussian-weighted blur along the blade axis for polycarbonate diffusion
-  vec3 sampleWithDiffusion(float v) {
-    if (uDiffusionRadius <= 0.0) {
-      return sampleLed(v);
-    }
+  float lightWithin(float u) {
+    return (u / (1.0 + u * u) + atan(u)) * 0.5;
+  }
 
-    // 5-tap Gaussian kernel
-    float weights[5];
-    float offsets[5];
-    weights[0] = 0.382925;
-    weights[1] = 0.241730;
-    weights[2] = 0.241730;
-    weights[3] = 0.060598;
-    weights[4] = 0.060598;
-    offsets[0] = 0.0;
-    offsets[1] = 1.0 / uLedCount;
-    offsets[2] = -1.0 / uLedCount;
-    offsets[3] = 2.0 / uLedCount;
-    offsets[4] = -2.0 / uLedCount;
-
-    vec3 color = vec3(0.0);
-    for (int i = 0; i < 5; i++) {
-      color += sampleLed(v + offsets[i] * uDiffusionRadius) * weights[i];
+  // The same steps as lightAt() in light.ts.
+  vec3 lightAt(float v) {
+    float at = clamp(v, 0.0, 1.0) * uLedCount - 0.5;
+    // Light from the two edges meets in the middle.
+    float side = clamp(vUv.x * 2.0 - 0.5, 0.0, 1.0);
+    float first = floor(at) - 6.0;
+    vec3 sum = vec3(0.0);
+    for (int k = 0; k < 14; k++) {
+      float i = first + float(k);
+      float x = (i - at) / uReach;
+      if (i < 0.0 || i > uLedCount - 1.0 || abs(x) > 4.0) continue;
+      float w = 1.0 / (1.0 + x * x);
+      sum += led(i, side) * w * w;
     }
-    return color;
+    return sum / (uReach * (lightWithin(min(4.0, (uLedCount - 0.5 - at) / uReach)) + lightWithin(min(4.0, (at + 0.5) / uReach))));
   }
 
   void main() {
     // V coordinate = position along blade (0 = hilt, 1 = tip)
-    vec3 led = sampleWithDiffusion(vUv.y);
-    float lit = min(1.0, max(led.r, max(led.g, led.b)) * 60.0);
+    vec3 color = lightAt(vUv.y);
+    float lit = min(1.0, max(color.r, max(color.g, color.b)) * 60.0);
     if (lit < 0.004) discard;
+    if (uGlow > 0.0) {
+      gl_FragColor = vec4(color * uGlow, lit);
+      return;
+    }
 
     // How far from the middle of the tube, as seen: 0 in the middle, 1 at
     // the edge. Then the same steps as tubeLight() and showLight().
     float facing = clamp(abs(normalize(vNormal).z), 0.0, 1.0);
     float d = (uSpread.x + uSpread.y * sqrt(1.0 - facing * facing)) / uTube.z;
-    vec3 light = led * (uTube.x + uTube.y * exp(-0.5 * d * d));
+    vec3 light = color * (uTube.x + uTube.y * exp(-0.5 * d * d));
     float m = max(light.r, max(light.g, light.b));
     float white = smoothstep(uWhite.x, uWhite.y, m) * uWhite.z;
     float shown = m / sqrt(sqrt(1.0 + m * m * m * m));
@@ -105,8 +107,8 @@ const fragmentShader = /* glsl */ `
 export interface BladeMaterialOptions {
   /** Number of LEDs. Default: 144 */
   ledCount?: number;
-  /** Diffusion radius in LED units (how far light bleeds). Default: 1.5 */
-  diffusionRadius?: number;
+  /** See `reach` in light.ts. */
+  reach?: number;
   /** Default: `eye` */
   look?: BladeLook;
   /** Unset for a round blade. */
@@ -213,7 +215,6 @@ export function disposeBladeMaterial(material: THREE.ShaderMaterial): void {
  */
 export function createBladeMaterial(options?: BladeMaterialOptions): THREE.ShaderMaterial {
   const ledCount = options?.ledCount ?? 144;
-  const diffusionRadius = options?.diffusionRadius ?? 1.5;
 
   const ledTexture = createLedTexture(ledCount);
 
@@ -224,10 +225,11 @@ export function createBladeMaterial(options?: BladeMaterialOptions): THREE.Shade
       uLedTexture: { value: ledTexture },
       uBackTexture: { value: ledTexture },
       uLedCount: { value: ledCount },
-      uDiffusionRadius: { value: diffusionRadius },
+      uReach: { value: options?.reach ?? USUAL_REACH },
       uTube: { value: new THREE.Vector3() },
       uWhite: { value: new THREE.Vector3() },
       uSpread: { value: new THREE.Vector2(...faceSpread(options?.flat)) },
+      uGlow: GLOW_PASS,
     },
     transparent: true,
     depthWrite: false,

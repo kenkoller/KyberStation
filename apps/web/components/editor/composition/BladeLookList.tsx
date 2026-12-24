@@ -4,7 +4,7 @@ import { ALL_PRESETS } from '@kyberstation/presets';
 import { wholeDesign } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import { OptionList } from '@/components/shared/OptionList';
-import { toHex } from '@/lib/simple/design';
+import { toHex } from '@/lib/ledColor';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 import { getBladeStyle } from '../blade-style/styleCatalog';
 
