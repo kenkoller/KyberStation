@@ -20,7 +20,18 @@ Collected while closing the sessions behind version 0.24.0. How the code fits to
 - **Aurora looks nearly one solid color,** because its verb follows the sound level.
 - **Darksaber: white should cover about half the blade** (compared in code, not on a saber) where the editor shows a thin white edge. The verb has only three color stops. The other choice is a plain dark blade; nobody has decided.
 
+## ProffieOS 7.12
+
+- **Don't name an effect in `TimeSinceEffect<…>`, `WavLen<…>` or `EffectPosition<…>`.** They compare with memory nobody has set, so they can miss the effect. Use `Trigger<>`, or the empty form inside a `TransitionEffectL`.
+- **`ClampF` doesn't compile around a bare sensor or time value.**
+- **A layer's opacity even one step below 0 shows a wrong color.** Round slopes toward zero.
+- **"You hold still" is true from the start,** until the first movement: its timer begins at 0. Read from the code, not seen on a saber.
+- **Missing sounds have fixed stand-ins:** stab plays clash; melt tries drag, then lockup; lightning block plays lockup. Force has none and stays silent.
+
 ## Checking
+
+- **A full swing in the preview is 500 degrees per second.** A look set to need more never gets there in the app, but can on a saber.
+- **The comparison with ProffieOS plays no sudden acceleration,** so shakes and twist flicks are judged only by our own interpreter.
 
 - **A test of something random must play it many times.** The Crackle test judged one play and failed 5 times in 36 without a bug. The same goes for the comparison with ProffieOS: repeat a design that differs before calling it wrong. Of 36 that differed once, 35 were chance.
 - **Limits show the last digit.** ProffieOS cuts the battery level off to a whole number and the preview rounded it, so a design with its limit at exactly 60% showed the other color.
@@ -31,5 +42,8 @@ Collected while closing the sessions behind version 0.24.0. How the code fits to
 
 - **An old handoff prompt can restart a solved problem.** A prompt from May sent a December session off to test a theory about a fault that was already fixed. Put the outcome at the top of the old document the day it changes.
 - **Say who is using the saber.** Two sessions sent serial commands to the same board; even reading can cut off the other's reply.
+- **Tell a helper which commit it starts from and whether that commit is green.** Two spent time proving that 37 failing tests weren't theirs.
+- **Give each helper its own scratch folder.** Four reported files overwritten by another.
+- **New presets reach no gallery shelf by themselves.** The picks are by hand in `apps/web/lib/galleryShelves.ts`.
 - **One owner per screen.** Two sessions were about to build the same step of the release plan. The second one looked at the first one's branch and stopped.
 - **Before removing a worktree, look at the files Git ignores.** They hold firmware backups and are deleted with it.

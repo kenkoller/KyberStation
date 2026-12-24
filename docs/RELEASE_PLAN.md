@@ -1,6 +1,6 @@
 # Release plan
 
-**Written:** 2026-12-23 · **Status:** approved 2026-12-23. Steps 1–10 are built; step 1 is live, the rest is on `feat/release-0.24`. Step 11 comes after the release. Step 12 is prepared as v0.24.0 and waits for Ken's go-ahead to merge and tag.
+**Written:** 2026-12-23 · **Status:** approved 2026-12-23. Steps 1–10 and 12 are done: v0.24.0 went live on 2026-12-24. Step 11 comes next.
 
 **How this was checked:** the live site and a local build were used as a first-time visitor, a casual user and an advanced user, on a desktop, a laptop, a tablet and a phone size, with automated checks for text size, contrast and speed. Blade ideas were compiled and run against ProffieOS 7.12's own code. No saber was touched.
 
@@ -144,6 +144,8 @@ All 13 were written as real ProffieOS styles, and **all 13 compile** against Pro
 | **Comet** | Flick the blade | Each flick throws a bright streak to the tip | `SwingAcceleration`, `TransitionPulseL`, `TrWaveX` | **Did not fire** in the test; may be the test's simple motion |
 | **Echo** | Clash | The blade shimmers for exactly as long as the clash sound lasts | `WavLen`, `NoisySoundLevel` | **Did not show** in the test |
 
+This table is the test of the first sketches. The versions in the app came later: Combo, Comet, Echo and Two Spells were rebuilt and now play nearly alike in the preview and in ProffieOS's own code.
+
 Two limits to be honest about in the app. A saber can't sense **where** it was hit: ProffieOS picks a spot at random. And clash strength depends on the board's tap setting, so High Striker needs tuning per saber.
 
 Before any of these ship, the preview must match ProffieOS for them. Six of the 13 differed: Battle Scars uses a template the preview doesn't know (`MultiTransitionEffectL`), and Meltdown, Two Spells, Combo, Comet and Echo played differently. Some of that may be the comparison itself, so the first job is to find out which. Fixing the preview also improves imported designs.
@@ -173,9 +175,9 @@ The current single long docs page becomes a searchable reference behind these. F
 | Firmware config for the 89sabers V3.9 and V3.9-BT | **Confirmed** | 2026-12-23, one board of each, 11 presets. Early audio dropouts were traced to one SD card (3 of 24 light-ups, against 0 of 24 with another card). Bluetooth after a custom flash is untested |
 | The seven interactive styles | **Confirmed** | Same boards and day |
 | SD-card presets on the 89sabers V3.9-BT | **Confirmed** | 20-preset deck in use since 2026-09-30 |
-| The eight SD-card looks matching their preview | Unconfirmed | The firmware accepts all eight; nobody compared them one by one |
+| The SD-card looks matching their description | **Confirmed** for seven of eight | 2026-12-23, on KyberStation firmware on the V3.9-BT. The eighth picks one of the saber's own presets |
 | Firmware config for a stock Proffieboard V3 or V2 | Compiles only | Main audience, so the most valuable board to confirm |
-| The 455 gallery presets as firmware | Compiles only | Colors and motion also compared with ProffieOS's own code |
+| The 534 gallery presets as firmware | Compiles only | Colors and motion also compared with ProffieOS's own code |
 | Color Boost and Tap force | Compiles only | Not judged one at a time on a blade |
 | Staff, crossguard and other multi-blade setups | Compiles only / unconfirmed | Varies by setup; only the 89sabers setups have run |
 | Sabertrio profile | Compiles only | Covers one of its four blades |
