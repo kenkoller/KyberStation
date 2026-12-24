@@ -25,6 +25,7 @@ const TRICKS: Readonly<Record<string, Trick>> = {
   meltdown: 'lockup',
   zen: 'still',
   comet: 'swing',
+  darksaber: 'swing',
   dragonsBreath: 'swing',
   fury: 'swing',
   ghost: 'swing',

@@ -45,7 +45,7 @@ Open for Ken: the built-in presets keep their numbers, so they look paler on scr
 
 New on the list to try on a saber: a staff and a crossguard with a different look on each blade, and the new Duality.
 
-A test deck for the gray saber (`backups/gray-0.25-2026-12-24`, 46 presets) covers the new Duality, the 26 ignitions and retractions, part of a blade, the crystal's own look, and what 0.24 left untried. It can't test a staff or crossguard, a sound from the card or the browser installer.
+On the saber first: a short deck of 15 showpieces (`backups/gray-15-dark-2026-12-24`). A longer test deck for the gray saber (`backups/gray-0.25-2026-12-24`, 46 presets) covers the new Duality, the 26 ignitions and retractions, part of a blade, the crystal's own look, and what 0.24 left untried. It can't test a staff or crossguard, a sound from the card or the browser installer.
 
 **Rules for this release**
 - Same as always: what the preview shows must be what the exported code does. A picture-only choice (hilt, tip, tube) says so.

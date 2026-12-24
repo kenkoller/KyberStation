@@ -92,14 +92,9 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
 
   // ── Pre Vizsla (Darksaber) ──
   //
-  // NB on hardware fidelity: the `darksaber` engine style hardcodes the
-  // body color to {r:5,g:5,b:5} and the emitter+tip to white {255,255,255};
-  // the codegen emits `Gradient<White, Rgb<5,5,5>, Rgb<5,5,5>, White>`
-  // verbatim and does NOT wrap it in AudioFlicker. So `baseColor` is
-  // vestigial (set to canonical body for consistency) and `shimmer` is
-  // dead (set to 0 — the field is ignored by both engine and codegen for
-  // this style). See `docs/HARDWARE_FIDELITY_PRINCIPLE.md` § Darksaber
-  // case study.
+  // The `darksaber` style brings its own black and white, so `baseColor` only
+  // colors the preset's card and `shimmer` does nothing (kept at 0). See
+  // `docs/HARDWARE_FIDELITY_PRINCIPLE.md` § Darksaber.
   {
     id: 'animated-pre-vizsla-darksaber',
     name: 'Pre Vizsla (Darksaber)',
@@ -110,7 +105,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Clone Wars. The leader of Death Watch fights with the Darksaber, an old Mandalorian weapon. On an LED blade it is nearly black, with white light at the hilt and the tip.',
+      'The Clone Wars. The leader of Death Watch fights with the Darksaber, an old Mandalorian weapon. Nearly black, with restless white light at the hilt and the tip. Hits crack it, and a fast swing stopped short bursts at the tip.',
     hiltNotes: 'A flat, squared hilt. There is only one Darksaber.',
     topologyNotes: 'In the series the blade is flat and pointed like a sword.',
     config: {
@@ -120,11 +115,13 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
       lockupColor: { r: 100, g: 120, b: 200 },
       blastColor: { r: 200, g: 210, b: 255 },
       style: 'darksaber',
-      ignition: 'wipe',
-      retraction: 'standard',
-      ignitionMs: 200,
-      retractionMs: 300,
+      ignition: 'sparks-first',
+      retraction: 'squeeze',
+      ignitionMs: 600,
+      retractionMs: 700,
       shimmer: 0,
+      effectLooks: { clash: 'fracture', blast: 'returnFire', lockup: 'overload', lightning: 'crawl', swing: 'whip' },
+      swingLookColor: { r: 255, g: 255, b: 255 },
       ledCount: 144,
     },
   },
@@ -379,8 +376,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
   },
 
   // ── Sabine Wren (Darksaber) ──
-  // See Pre Vizsla preset above for the darksaber hardware-fidelity contract:
-  // baseColor + shimmer are vestigial / dead for this style.
+  // `baseColor` and `shimmer`: see Pre Vizsla above.
   {
     id: 'animated-sabine-wren-darksaber',
     name: 'Sabine Wren (Darksaber)',
@@ -391,7 +387,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'Star Wars Rebels. Sabine finds the Darksaber, learns to use it from Kanan and later gives it to Bo-Katan. Nearly black, with white light at the hilt and the tip.',
+      'Star Wars Rebels. Sabine finds the Darksaber, learns to use it from Kanan and later gives it to Bo-Katan. Nearly black, with restless white light at the hilt and the tip. Swings send streaks along it, and quick hits fill it with light.',
     hiltNotes: 'The same flat, squared hilt that Pre Vizsla carried.',
     topologyNotes: 'In the series the blade is flat and pointed like a sword.',
     config: {
@@ -401,11 +397,13 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
       lockupColor: { r: 110, g: 130, b: 210 },
       blastColor: { r: 190, g: 200, b: 255 },
       style: 'darksaber',
-      ignition: 'wipe',
-      retraction: 'fadeout',
-      ignitionMs: 220,
-      retractionMs: 350,
+      ignition: 'ping-pong',
+      retraction: 'afterglow',
+      ignitionMs: 1000,
+      retractionMs: 1200,
       shimmer: 0,
+      effectLooks: { clash: 'combo', blast: 'splitShot', lockup: 'struggle', lightning: 'tether', swing: 'slipstream' },
+      swingLookColor: { r: 255, g: 255, b: 255 },
       ledCount: 144,
     },
   },
@@ -568,10 +566,8 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
   },
 
   // ── Din Djarin (Darksaber) ──
-  // Din\'s lack of training is conveyed through the slow `stutter` ignition
-  // (500 ms) — NOT through "unstable" shimmer, which the darksaber engine
-  // path doesn\'t apply. See Pre Vizsla preset above for the hardware
-  // contract.
+  // It fights him: it fails twice before it lights, and its weight drags the
+  // light around after a swing. `baseColor` and `shimmer`: see Pre Vizsla above.
   {
     id: 'animated-din-djarin-darksaber',
     name: 'Din Djarin (Darksaber)',
@@ -582,7 +578,7 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
     screenAccurate: true,
     author: 'on-screen',
     description:
-      'The Mandalorian. Din wins the Darksaber but never learns to wield it well, so ours starts in jerks. Nearly black, with white light at the hilt and the tip.',
+      'The Mandalorian. Din wins the Darksaber but never learns to wield it well, so ours fails twice before it lights. Nearly black, with restless white light at the hilt and the tip. It is heavy: after a swing its light sloshes back and forth.',
     hiltNotes: 'A flat, squared hilt.',
     config: {
       name: 'DinDarksaber',
@@ -591,11 +587,13 @@ export const ANIMATED_SERIES_PRESETS: Preset[] = [
       lockupColor: { r: 180, g: 180, b: 200 },
       blastColor: { r: 255, g: 255, b: 255 },
       style: 'darksaber',
-      ignition: 'stutter',
-      retraction: 'standard',
-      ignitionMs: 500,
-      retractionMs: 400,
+      ignition: 'misfire',
+      retraction: 'slosh',
+      ignitionMs: 1500,
+      retractionMs: 1100,
       shimmer: 0,
+      effectLooks: { clash: 'shrapnel', blast: 'crater', lockup: 'heat', lightning: 'strikes', swing: 'slosh' },
+      swingLookColor: { r: 255, g: 255, b: 255 },
       ledCount: 144,
     },
   },

@@ -652,13 +652,13 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
       };
 
     case 'darksaber':
-      // Compile+flash emits Gradient<White, Rgb<5,5,5>, Rgb<5,5,5>, White>;
-      // the advanced verb has 3 stops, so the core greys toward both ends.
+      // Compile+flash emits a black blade with moving white ends (motionStyles.ts);
+      // the advanced verb has 3 stops and stands still, so the core greys toward both ends.
       return {
         styleString: advancedBlade(cfg, WHITE, { r: 5, g: 5, b: 5 }, WHITE),
         verb: 'advanced',
         fidelity: 'approximate',
-        note: 'White emitter and tip over a dark core. With only 3 color stops the core turns gray toward both ends.',
+        note: 'White emitter and tip over a dark core. With only 3 color stops the core turns gray toward both ends. The moving ends and the crackle need a firmware flash.',
       };
 
     case 'mirage': {

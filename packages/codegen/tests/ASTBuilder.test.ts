@@ -230,12 +230,13 @@ describe('buildAST', () => {
       expect(baseStyle.name).toBe('Gradient');
     });
 
-    it('darksaber is near black with a white glow only at the ends, whatever the base color', () => {
+    it('darksaber brings its own black and white, whatever the base color', () => {
       const code = emitCode(
         buildAST(makeConfig({ style: 'darksaber', baseColor: { r: 200, g: 50, b: 100 }, ignitionMs: 300, retractionMs: 400 })),
         { minified: true },
       );
-      expect(code).toContain('Layers<Rgb<5,5,5>,AlphaL<White,SmoothStep<');
+      expect(code).toContain('Layers<Rgb<5,5,5>,');
+      expect(code).toContain('AlphaL<White,SmoothStep<');
       expect(code).not.toContain('Rgb<200,50,100>');
       // The default ignition and retraction: hilt to tip, then tip to hilt.
       expect(code).toContain('InOutTrL<TrWipe<300>,TrWipeIn<400>>');

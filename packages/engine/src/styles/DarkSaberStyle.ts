@@ -1,85 +1,54 @@
-import { BaseStyle } from './BaseStyle.js';
+import { FrameStyle } from './BaseStyle.js';
+import { approach, blend, bump, Drift, Grain, smoothStep, Sparkles, WHITE } from './shapes.js';
 import type { RGB, StyleContext } from '../types.js';
 
+/** Dark, but not off: LEDs at zero look broken next to lit ones. */
+const CORE: RGB = { r: 5, g: 5, b: 5 };
+const GLOW: RGB = { r: 190, g: 205, b: 255 };
+const CRACKLE: RGB = { r: 120, g: 150, b: 255 };
+
 /**
- * Darksaber — Mandalorian Darksaber approximation on a 1D Neopixel strip.
+ * The Mandalorian Darksaber on one row of LEDs.
  *
- * Hardware-fidelity note (see docs/HARDWARE_FIDELITY_PRINCIPLE.md):
- * The canonical Darksaber visual is a flat triangular blade with a bright
- * white outline around a dark interior — but a 1D LED strip cannot render a
- * 2D outline (there are no "edge" LEDs; the LEDs ARE the blade). The closest
- * physically-achievable approximation on real hardware is:
- *   - Bright white at the emitter (~first 5% of LEDs)
- *   - Near-black body across the middle (92%)
- *   - Bright white at the tip (~last 5% of LEDs)
- * with smooth transitions in between. This is the same shape ProffieOS
- * libraries emit via `Gradient<White, Black, Black, White>`.
- *
- * No time-based animation — the Darksaber is not an unstable blade in canon.
- * Shimmer/flicker is deliberately NOT applied here so the style stays faithful
- * to the static-core Darksaber look.
+ * On screen it is a flat black blade with a white, restless outline. One row
+ * has no outline (docs/HARDWARE_FIDELITY_PRINCIPLE.md), so the ends are white
+ * and the energy of the outline runs through the black: a faint light at rest,
+ * a crackle when the blade is swung or hit. `darksaber()` in the codegen's
+ * motionStyles.ts draws the same with ProffieOS functions.
  */
-export class DarkSaberStyle extends BaseStyle {
+export class DarkSaberStyle extends FrameStyle {
   readonly id = 'darksaber';
   readonly name = 'Darksaber';
   readonly description =
-    'The Mandalorian Darksaber: nearly black, with a bright hilt end and tip. As close as one row of LEDs gets to the outlined blade.';
+    'The Mandalorian Darksaber: nearly black, with restless white ends. Light runs along it, and it crackles when you swing or hit.';
 
-  getColor(position: number, _time: number, _context: StyleContext): RGB {
-    return darksaberColorAt(position);
-  }
-}
+  private swing = 0;
+  private sinceHit = Infinity;
+  private run = 0;
+  private readonly wavers = [new Drift(900), new Drift(900)] as const;
+  private readonly strength = new Drift(500);
+  private readonly grain = new Grain(0.153);
+  private readonly sparks = new Sparkles(12, 1600);
 
-// ─── Pure color function (exported for tests) ───
-
-const WHITE: RGB = { r: 255, g: 255, b: 255 };
-const BODY: RGB = { r: 5, g: 5, b: 5 };
-
-/** Hermite smoothstep for smooth interpolation. */
-function smoothstep(t: number): number {
-  const ct = Math.max(0, Math.min(1, t));
-  return ct * ct * (3 - 2 * ct);
-}
-
-/** Interpolate between two colors by a 0..1 parameter. */
-function mix(a: RGB, b: RGB, t: number): RGB {
-  return {
-    r: a.r + (b.r - a.r) * t,
-    g: a.g + (b.g - a.g) * t,
-    b: a.b + (b.b - a.b) * t,
-  };
-}
-
-/**
- * Darksaber per-LED color as a pure function of position along the blade.
- * - 0.00–0.03: pure white (emitter flare)
- * - 0.03–0.08: smooth white → body
- * - 0.08–0.92: near-black body
- * - 0.92–0.97: smooth body → white
- * - 0.97–1.00: pure white (tip flare)
- */
-export function darksaberColorAt(position: number): RGB {
-  // Clamp position to [0, 1] so out-of-range callers get a well-defined answer.
-  const p = Math.max(0, Math.min(1, position));
-
-  // Emitter flare (first 3%)
-  if (p <= 0.03) return { ...WHITE };
-
-  // Emitter → body transition (3% → 8%)
-  if (p <= 0.08) {
-    const t = smoothstep((p - 0.03) / 0.05);
-    return mix(WHITE, BODY, t);
+  protected step(seconds: number, context: StyleContext): void {
+    this.swing = approach(this.swing, Math.min(1, context.swingSpeed * 1.25), 2.14 * seconds);
+    this.sinceHit = this.clashed ? 0 : this.sinceHit + seconds * 1000;
+    this.run = (this.run + ((16 + 104 * this.swing) / 60) * seconds) % 1;
+    this.wavers.forEach((w) => w.step(seconds));
+    this.strength.step(seconds);
+    this.grain.roll();
+    this.sparks.step(seconds);
   }
 
-  // Tip flare (last 3%)
-  if (p >= 0.97) return { ...WHITE };
-
-  // Body → tip transition (92% → 97%)
-  if (p >= 0.92) {
-    const t = smoothstep((p - 0.92) / 0.05);
-    return mix(BODY, WHITE, t);
+  protected shade(position: number): RGB {
+    const { swing } = this;
+    const hit = Math.max(0, Math.min(1, 1 - (this.sinceHit - 250) / 1600));
+    const awake = Math.min(1, swing + hit);
+    const crackle = blend(CORE, CRACKLE, awake * this.grain.at(position) * 0.61);
+    const sparked = blend(crackle, WHITE, awake * this.sparks.at(position));
+    const strength = this.strength.value * 0.43;
+    const lit = blend(sparked, GLOW, bump(position, -0.12 + this.run * 1.25, 0.18) * (strength + (1 - strength) * swing));
+    const reach = (waver: Drift) => 0.034 + 0.05 * waver.value + 0.21 * swing;
+    return blend(lit, WHITE, smoothStep(position, reach(this.wavers[0]), -0.049) + smoothStep(position, 1 - reach(this.wavers[1]), 0.049));
   }
-
-  // Body (8% → 92%)
-  return { ...BODY };
 }

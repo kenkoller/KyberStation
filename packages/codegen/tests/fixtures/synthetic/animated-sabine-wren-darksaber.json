@@ -14,8 +14,15 @@
     "g": 170,
     "r": 150
   },
-  "ignition": "wipe",
-  "ignitionMs": 220,
+  "effectLooks": {
+    "blast": "splitShot",
+    "clash": "combo",
+    "lightning": "tether",
+    "lockup": "struggle",
+    "swing": "slipstream"
+  },
+  "ignition": "ping-pong",
+  "ignitionMs": 1000,
   "ledCount": 144,
   "lockupColor": {
     "b": 210,
@@ -23,8 +30,13 @@
     "r": 110
   },
   "name": "SabineDarksaber",
-  "retraction": "fadeout",
-  "retractionMs": 350,
+  "retraction": "afterglow",
+  "retractionMs": 1200,
   "shimmer": 0,
-  "style": "darksaber"
+  "style": "darksaber",
+  "swingLookColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  }
 }

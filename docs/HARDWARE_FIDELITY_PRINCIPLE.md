@@ -103,6 +103,14 @@ color stops across the blade: white at position 0 (emitter), black at
 position 1/3, black at position 2/3, white at position 1 (tip). That's the
 Darksaber on real hardware.
 
+**Since 2026-12-24 ours moves.** The outline on screen is restless, and one row
+of LEDs can show restlessness even where it can't show an outline: the white
+ends waver, a faint light runs through the black, and swings and hits make the
+black crackle. All of it is ProffieOS functions of time, swing and clash
+(`darksaber()` in `packages/codegen/src/motionStyles.ts`), so the saber plays
+what the preview shows. Every darksaber preset still has `baseColor` 5,5,5 and
+`shimmer` 0: the style uses neither.
+
 **What we DON'T do**: add a render-pipeline hack in `BladeCanvas.tsx` that
 fakes a bright outline around the dark body in the visualizer. That would
 show the user a look their real saber cannot produce — a bait-and-switch.

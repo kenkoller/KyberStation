@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- **The Darksaber moves.** Its white ends waver, a faint light runs through the black, and it crackles when you swing or hit. Every preset with this style changes with it, the black swords from games and anime too.
+- **Three Darksabers, three characters.** Pre Vizsla's lights up behind three sparks and cracks when hit. Sabine Wren's fills with light when hits come quickly. Din Djarin's fails twice before it lights, and after a swing its light sloshes back and forth. Not tried on a saber yet.
+
+### Fixed
+
+- **The glow in Simple no longer ends in a straight line** when the blade swings or tilts, and the edge of the mirror image under it is soft.
+
+---
+
 ## [0.25.0] — 2026-12-24
 
 **Your own saber on the screen.** Nearly all of this answers notes from trying 0.24.0. In short:

@@ -78,6 +78,20 @@ export class Sparkles {
   }
 }
 
+/** ProffieOS SlowNoise<>: wanders between 0 and 1, up to `size` of 32768 every millisecond. */
+export class Drift {
+  value = 0;
+  private due = 0;
+
+  constructor(private readonly size: number) {}
+
+  step(seconds: number): void {
+    for (this.due += seconds * 1000; this.due >= 1; this.due--) {
+      this.value = Math.max(0, Math.min(1, this.value + ((Math.random() * 2 - 1) * this.size) / 32768));
+    }
+  }
+}
+
 /** Noise for one frame: every LED a little off its neighbor, like BrownNoiseF<>. */
 export class Grain {
   private values = new Float32Array(144);

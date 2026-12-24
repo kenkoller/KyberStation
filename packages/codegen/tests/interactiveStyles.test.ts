@@ -370,6 +370,32 @@ describe('livingDarksaber, dragonsBreath and ghost', () => {
   });
 });
 
+describe('darksaber', () => {
+  const middle = (blade: RGB[]) => total(meanOf(blade, 0.35, 0.65));
+
+  it('is black with white ends at rest, and reaches in and crackles when swung, alike in both', () => {
+    const rest = play('darksaber', 12000, () => ({}), 11000);
+    const swung = play('darksaber', 7500, (t) => ({ swing: t > 1000 ? 0.9 : 0 }), 5000);
+    for (const side of ['preview', 'saber'] as const) {
+      expect(total(rest[side][0]!)).toBe(765);
+      expect(total(rest[side][LEDS - 1]!)).toBe(765);
+      expect(middle(rest[side])).toBeLessThan(60);
+      expect(middle(swung[side])).toBeGreaterThan(middle(rest[side]) * 3);
+      for (const at of [0.2, 0.8]) expect(total(swung[side][Math.round(at * LEDS)]!)).toBeGreaterThan(700);
+    }
+    expect(difference(rest.preview, rest.saber)).toBeLessThan(12);
+    expect(difference(swung.preview, swung.saber)).toBeLessThan(20);
+  }, 20000);
+
+  it('crackles for a moment after a hit, alike in both', () => {
+    const [soon, later] = [1300, 5000].map((ms) => play('darksaber', ms, (t) => ({ clash: t === 1000 }), 250));
+    for (const side of ['preview', 'saber'] as const) {
+      expect(middle(soon![side])).toBeGreaterThan(110);
+      expect(middle(later![side])).toBeLessThan(middle(soon![side]) / 1.5);
+    }
+  });
+});
+
 describe('lightPainter', () => {
   it('shows the same dots in both', () => {
     const { preview, saber } = play('lightPainter', 500, () => ({}));

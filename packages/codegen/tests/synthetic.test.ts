@@ -209,6 +209,8 @@ const IGNITIONS_THAT_ROUND_TRIP: ReadonlySet<string> = new Set([
   'fulcrum',
   'whip-crack',
   'spring',
+  'sparks-first',
+  'ping-pong',
   'collision',
   'fuse',
   'count-in',
@@ -249,6 +251,9 @@ const RETRACTIONS_THAT_ROUND_TRIP: ReadonlySet<string> = new Set([
   'brownout',
   'flick-off',
   'sever',
+  'squeeze',
+  'afterglow',
+  'slosh',
 ]);
 
 /** Retraction IDs whose emission is shared with (or falls back to) another ID. */

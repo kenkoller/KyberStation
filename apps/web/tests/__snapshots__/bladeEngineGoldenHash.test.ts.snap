@@ -68,10 +68,10 @@ exports[`blade engine golden hashes > yoda-green-stable :: retracting-50 1`] = `
 
 exports[`blade engine golden hashes — template-eval > animated-din-djarin-darksaber :: template-eval timeline 1`] = `
 {
-  "igniting-40": "39b1916b",
-  "lockup-held": "7ae6a863",
-  "on": "9a98c267",
-  "retracting-50": "39b1916b",
+  "igniting-40": "791ba238",
+  "lockup-held": "52414c0f",
+  "on": "46e61173",
+  "retracting-50": "5ef996f9",
 }
 `;
 
