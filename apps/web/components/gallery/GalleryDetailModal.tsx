@@ -32,7 +32,7 @@ import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
 import { DeliveryBadge } from './DeliveryBadge';
 import { FavoriteButton } from './FavoriteButton';
 import { ERA_NAMES, presetContinuity } from './galleryAB.types';
-import { ignitionName, retractionName, styleName } from '@/lib/designNames';
+import { ignitionName, retractionName, styleOf } from '@/lib/designNames';
 
 export interface GalleryDetailModalProps {
   preset: Preset;
@@ -204,7 +204,7 @@ export function GalleryDetailModal({
               className="grid grid-cols-2 gap-x-6 gap-y-2 max-w-md"
               aria-label="The design in short"
             >
-              <SpecRow label="Style" value={styleName(preset.config.style)} />
+              <SpecRow label="Style" value={styleOf(preset.config)} />
               <SpecRow label="Tier" value={preset.tier} />
               <SpecRow label="Source" value={continuityLabel(continuity)} />
               <SpecRow label="LEDs" value={String(preset.config.ledCount)} />

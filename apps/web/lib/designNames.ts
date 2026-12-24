@@ -9,5 +9,7 @@ const names = (list: ReadonlyArray<{ id: string; label: string }>) => {
 };
 
 export const styleName = names(BLADE_STYLES);
+/** The style of a design, which may be written in code instead. */
+export const styleOf = (config: { style: string; importedRawCode?: unknown }) => (config.importedRawCode ? 'Its own code' : styleName(config.style));
 export const ignitionName = names(IGNITION_STYLES);
 export const retractionName = names(RETRACTION_STYLES);

@@ -5,7 +5,7 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 import { useUIStore } from '@/stores/uiStore';
 import { SaveDialog } from '@/components/simple/SaveDialog';
-import { LIVE_CODE } from '@/lib/liveCode';
+import { LIVE_CODE, PRESET_CODE } from '@/lib/liveCode';
 import { importCoverage } from '@/lib/import/importCoverage';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 
@@ -151,7 +151,7 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
           <div className="flex items-center gap-1.5 text-ui-sm font-semibold uppercase tracking-widest"
                style={{ color: 'rgb(var(--badge-creative))' }}>
             <span aria-hidden="true">↓</span>
-            <span>{importedSource === LIVE_CODE ? 'Your code' : 'Imported'}</span>
+            <span>{importedSource === LIVE_CODE ? 'Your code' : importedSource === PRESET_CODE ? 'Written in code' : 'Imported'}</span>
             <HelpTooltip text="This blade runs its own ProffieOS code, exactly as written. The controls (colors, ignition and so on) don't change it until you click 'Convert to Native'. To change the code itself, open Live code." />
           </div>
           <div className="mt-1 text-ui-sm text-text-primary">
@@ -164,7 +164,9 @@ export function ImportStatusBanner({ nowMs }: ImportStatusBannerProps) {
             )}
           </div>
           <div className="mt-1.5 text-ui-xs text-text-secondary leading-relaxed">
-            {importedSource === LIVE_CODE ? 'Your code is exported as you wrote it.' : 'Original ProffieOS code is preserved on export.'}{' '}
+            {importedSource === LIVE_CODE ? 'Your code is exported as you wrote it.'
+              : importedSource === PRESET_CODE ? 'This preset is written directly in ProffieOS code and is exported that way.'
+                : 'Original ProffieOS code is preserved on export.'}{' '}
             The controls don&apos;t change it until you convert. Edit it in Live code.
           </div>
           {/* Sprint 5C surface (2026-05-03): show what the parser

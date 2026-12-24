@@ -21,6 +21,8 @@ import { isRegistered } from '@kyberstation/template-eval';
 import type { BladeConfig } from '@kyberstation/engine';
 
 export const LIVE_CODE = 'Live code';
+/** `importedSource` of presets that are written in code (`coded.ts` in the presets package). */
+export const PRESET_CODE = 'KyberStation';
 
 /** Keep the last few answers: the engine asks every frame. */
 function remember<K, V>(work: (key: K) => V, keep = 40): (key: K) => V {

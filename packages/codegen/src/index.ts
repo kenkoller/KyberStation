@@ -270,8 +270,12 @@ function buildImportedRawCodeOutput(
   // One line: anything after a line break would be compiled.
   const source = (config.importedSource ?? 'external source').replace(/\s+/g, ' ');
   const importedAtIso = formatImportedAt(config.importedAt);
-  // `Live code` is what the editor's own code page signs with.
+  // `Live code` is what the editor's own code page signs with, `KyberStation`
+  // the presets that are written in code.
   const written = source === 'Live code';
+  if (source === 'KyberStation') {
+    return `// ${(config.name ?? 'A blade').replace(/\s+/g, ' ')}, a KyberStation preset written directly in ProffieOS code.\n${raw}`;
+  }
   const edited = written || source.endsWith('edited in Live code');
   const lines: string[] = [
     written ? '// Written in Live code' : `// Imported from ${source}`,

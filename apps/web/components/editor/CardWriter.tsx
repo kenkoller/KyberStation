@@ -64,7 +64,7 @@ import { playUISound } from '@/lib/uiSounds';
 import { useCommitCeremony, phaseToStage } from '@/hooks/useCommitCeremony';
 import { DeckEditor } from './DeckEditor';
 import { propChoice } from '@/lib/propFiles';
-import { styleName } from '@/lib/designNames';
+import { styleName, styleOf } from '@/lib/designNames';
 
 // ─── Preset Registry ───
 // Same presets used in PresetBrowser, kept minimal here for the card writer.
@@ -235,7 +235,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
   const resolvedEntries = useMemo(() => {
     if (onlyOpenDesignFor) return null;
     const profile = profiles.find((p) => p.id === activeProfileId);
-    return queuedDesigns(profile, presetListEntries)?.map((e) => ({ ...e, style: e.config.style })) ?? null;
+    return queuedDesigns(profile, presetListEntries)?.map((e) => ({ ...e, style: styleOf(e.config) })) ?? null;
   }, [onlyOpenDesignFor, activeProfileId, profiles, presetListEntries]);
 
   /** The chosen presets as designed. Exports go through `buildExportPresets`. */
@@ -1104,7 +1104,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
                   {config.name ?? 'Current Style'}
                 </span>
                 <span className="text-ui-xs text-text-muted">
-                  {styleName(config.style)}
+                  {styleOf(config)}
                 </span>
                 {boardId === 'proffie_runtime' && selectedPresets.has('current') && (
                   <RuntimeStyleChip badge={runtimeBadges?.[0] ?? null} position={0} />

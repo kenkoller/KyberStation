@@ -24,7 +24,7 @@ import type { Preset, Era, Affiliation } from '@kyberstation/presets';
 import { PanelSkeleton } from '@/components/shared/Skeleton';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { affiliationColor } from '@/lib/factionStyles';
-import { styleName } from '@/lib/designNames';
+import { styleOf } from '@/lib/designNames';
 
 const ERA_OPTIONS: Array<{ id: Era | 'all'; label: string; count: number }> = [
   { id: 'all', label: 'All Eras', count: ALL_PRESETS.length },
@@ -137,7 +137,7 @@ function PresetCard({
 
         {/* Style + ignition */}
         <div className="text-ui-xs text-text-muted mt-0.5 truncate">
-          {styleName(preset.config.style)} &middot;{' '}
+          {styleOf(preset.config)} &middot;{' '}
           {preset.config.ignitionMs}ms
         </div>
 
@@ -255,7 +255,7 @@ function UserPresetCard({
             {preset.name}
           </div>
           <div className="text-ui-xs text-text-muted mt-0.5 truncate">
-            {styleName(preset.config.style)} &middot; {preset.config.ignitionMs}ms
+            {styleOf(preset.config)} &middot; {preset.config.ignitionMs}ms
             {preset.fontAssociation && (
               <span className="ml-1 text-text-muted">&middot; {preset.fontAssociation}</span>
             )}

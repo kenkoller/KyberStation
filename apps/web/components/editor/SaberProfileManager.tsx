@@ -23,7 +23,7 @@ import { downloadCardTemplate, readCardTemplateFile } from '@/lib/bladeConfigIO'
 import { playUISound } from '@/lib/uiSounds';
 import { toast } from '@/lib/toastManager';
 import { useModalDialog } from '@/hooks/useModalDialog';
-import { ignitionName, retractionName, styleName } from '@/lib/designNames';
+import { ignitionName, retractionName, styleOf } from '@/lib/designNames';
 
 // ─── Helpers ───
 
@@ -479,7 +479,7 @@ function EquippedStyleBlock({ config }: { config: BladeConfig }) {
     <section className="space-y-1">
       <SectionHeader label="Equipped Style" help="The style and colors of the design open right now." />
       <div>
-        <DataRow label="Style" value={styleName(config.style)} mono={false} />
+        <DataRow label="Style" value={styleOf(config)} mono={false} />
         {config.name && <DataRow label="Preset" value={config.name} mono={false} />}
         <div className="mt-2 space-y-0">
           {swatch('Base', config.baseColor)}
@@ -837,7 +837,7 @@ function CardEntryRow({
       </span>
 
       {/* Style */}
-      <span className="text-ui-xs text-text-muted shrink-0">{styleName(entry.config.style)}</span>
+      <span className="text-ui-xs text-text-muted shrink-0">{styleOf(entry.config)}</span>
 
       {/* Remove */}
       <button
