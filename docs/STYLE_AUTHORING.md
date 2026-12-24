@@ -26,7 +26,7 @@ export class YourStyle extends BaseStyle {
 
   getColor(position: number, time: number, context: StyleContext): RGB {
     // position: 0 (hilt) to 1 (tip)
-    // time: elapsed seconds
+    // time: elapsed milliseconds
     // context: swing speed, blade angle, twist, sound level, battery, config
 
     const { baseColor } = context.config;
@@ -47,7 +47,7 @@ Your `getColor` method receives a `StyleContext` with these fields:
 
 | Field | Type | Range | Description |
 |-------|------|-------|-------------|
-| `time` | number | 0+ | Elapsed time in seconds |
+| `time` | number | 0+ | Elapsed time in milliseconds |
 | `swingSpeed` | number | 0–1 | Normalized swing speed (0 = still, 1 = fast) |
 | `bladeAngle` | number | -1 to 1 | Blade tilt (-1 = down, 1 = up) |
 | `twistAngle` | number | -1 to 1 | Twist rotation |
@@ -96,7 +96,7 @@ If your style doesn't map to a single ProffieOS template, you can compose multip
 
 ## Step 4: Add UI Entry
 
-In `apps/web/components/editor/StylePanel.tsx`, add your style to the style selector. The panel reads from the style registry, so it may pick up your style automatically — check the implementation.
+Add your style to the list in `apps/web/components/editor/blade-style/styleCatalog.ts`. Every style picker reads that list. A setting of its own must also pass `apps/web/tests/deadControls.test.ts`, which checks that each control reaches the exported code.
 
 ## Step 5: Write Tests
 
@@ -161,7 +161,7 @@ export class BreathingStyle extends BaseStyle {
   getColor(position: number, time: number, context: StyleContext): RGB {
     const { baseColor } = context.config;
     // Sine wave oscillation, 2-second cycle
-    const brightness = 0.5 + 0.5 * Math.sin(time * Math.PI);
+    const brightness = 0.5 + 0.5 * Math.sin((time / 1000) * Math.PI);
     return {
       r: Math.round(baseColor.r * brightness),
       g: Math.round(baseColor.g * brightness),
@@ -244,7 +244,7 @@ getColor(position: number, time: number, context: StyleContext): RGB {
   const ledIndex = Math.floor(position * (this.cells.length - 1));
   
   // Evolve the automaton at a fixed rate
-  if (time - this.lastUpdateTime > 0.05) {
+  if (time - this.lastUpdateTime > 50) {
     const next = [...this.cells];
     for (let i = 1; i < this.cells.length - 1; i++) {
       const neighborhood = (this.cells[i-1] << 2) | (this.cells[i] << 1) | this.cells[i+1];
@@ -276,7 +276,7 @@ getColor(position: number, time: number, context: StyleContext): RGB {
   for (let octave = 0; octave < 3; octave++) {
     const freq = Math.pow(2, octave);
     const amp = Math.pow(0.5, octave);
-    flicker += Math.sin(time * freq * 4 + position * 3) * amp;
+    flicker += Math.sin((time / 1000) * freq * 4 + position * 3) * amp;
   }
   flicker = flicker * 0.3 + 0.7; // Normalize to 0.4-1.0 range
 

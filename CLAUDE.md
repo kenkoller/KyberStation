@@ -36,7 +36,7 @@ Condensed and generated from the real tree on 2026-09-24. Use `ls` / Glob for fi
 kyberstation/
 ├── .github/workflows/        # ci, deploy (GitHub Pages), release, firmware-build, codeql, stale
 ├── apps/web/                 # Next.js 14 app (App Router, static export) — the only app today
-│   ├── app/                  # Routes: / (landing), editor, gallery (→ editor tab), docs, features,
+│   ├── app/                  # Routes: / (landing), editor, gallery, docs, features,
 │   │                         #   faq, changelog, community, showcase, s/ + m/ (share links)
 │   ├── components/
 │   │   ├── editor/           # ~70 panels (BladeCanvas, CardWriter, CodeOutput, …) + subdirs:
@@ -84,7 +84,7 @@ There is no Electron app yet; `apps/electron` was a scaffold plan (see memory: E
 
 4. **Plugin-style extensibility** — New styles, effects, and ignition types are classes implementing well-defined interfaces (BaseStyle, BaseEffect, BaseIgnition). Adding a new style is: create class, register in index, add UI entry.
 
-5. **Offline-first** — All project data persists in IndexedDB. No server required for core functionality. Future community gallery is additive.
+5. **Local-first** — All project data stays in the browser (IndexedDB; saber profiles, the preset list and the open design in localStorage). No server required for core functionality. Future community gallery is additive.
 
 ## Key Interfaces
 
@@ -332,11 +332,11 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 
 ---
 
-## Current State (2026-12-23 — release 0.24 being prepared)
+## Current State (2026-12-24, after release 0.24.0)
 
-**Release work: [`docs/RELEASE_PLAN.md`](docs/RELEASE_PLAN.md) (approved; its Status line says what is done).** Then [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md) (plan and decisions waiting on Ken) and [`docs/archive/SESSION_LEARNINGS_2026-12-22.md`](docs/archive/SESSION_LEARNINGS_2026-12-22.md). Treat this section as a snapshot and re-verify against the code before relying on it.
+**What is open: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md), "Open now".** What we learned the hard way: [`docs/archive/SESSION_LEARNINGS_2026-12-24.md`](docs/archive/SESSION_LEARNINGS_2026-12-24.md). Plans: [`docs/RELEASE_PLAN.md`](docs/RELEASE_PLAN.md) (its Status line says what is done) and [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md). Treat this section as a snapshot and re-verify against the code before relying on it.
 
-**Releases** (detail in CHANGELOG.md). Latest tag is **v0.23.1** (2026-05-17). `main` carries two untagged sprints, September and December 2026. Everything after them (Layers, Reactions, Routing, Phases, ignition builder, looks, Live code, costs, the clearer app) is on `feat/release-0.24` as **v0.24.0**: version and changelog are set, not merged or tagged yet. None of it has been tried on a saber yet.
+**Releases** (detail in CHANGELOG.md). Latest is **v0.24.0** (2026-12-24, merged in #379 and live): the September and December sprints, Layers, Reactions, Routing, Phases, ignition builder, looks, Live code, costs, the clearer app. Most of its new functions have not been tried on a saber yet.
 
 **How the pieces fit now:**
 - **ProffieOS source is the reference, not our interpreter.** Codegen and template-eval once shared the same misreadings, so previews and tests agreed while the saber didn't. Check a template against ProffieOS, then run `scripts/compile-check/run.sh` (real ARM toolchain, ProffieOS 7.12; also a CI job). With a local clone: `PROFFIEOS_SRC=<repo> WORK_DIR=<dir> JOBS=2`.
@@ -346,7 +346,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **Readability floor:** no text under 12 px (`text-ui-xs` is the smallest size), 4.5:1 contrast (`lib/readableOn.ts` lifts every theme's grays), clickable things at least 24 px. Labels use Inter; `font-mono` is for numbers and code. Status bars report only what needs attention.
 - **Render mode** is decided in `apps/web/lib/engineRenderMode.ts`. Hardware Preview (template-eval running the generated code) is on by default. The older ignitions and retractions are drawn from the engine's masks at an even pace; the newer, built and paced ones run as code (`runsAsCode`). Desktop runs one `BladeEngine` (`WorkbenchLayout`); `CompactShell` owns it on tablet and mobile.
 - **Blade drawing:** `apps/web/lib/blade/light.ts` is the only light model (looks `eye` and `camera`), used by BladeCanvas, MiniSaber, share cards and GIFs; `blade3d/BladeMaterial.ts` repeats its steps in a shader. It may change how light glows, never which LEDs are lit or their color.
-- **Preview vs. ProffieOS:** `scripts/preview-check/run.sh [filter]` renders styles with ProffieOS's own classes and lists the differences. Run it after touching template-eval or codegen; sparks and flames differ by chance.
+- **Preview vs. ProffieOS:** `scripts/preview-check/run.sh [filter]` renders styles with ProffieOS's own classes and lists the differences. Run it after touching template-eval or codegen; sparks and flames differ by chance. It and compile-check read `dist`, so build the packages first.
 - **Motion styles** (`packages/codegen/src/motionStyles.ts` + `FrameStyle` in the engine) must react the same in both; `interactiveStyles.test.ts` plays the same motion to each. The 13 blades from Duality to Light Painter were approved on a saber first; keep their numbers. A clash carries a strength in g (`EffectParams.strength`, random when left out). `getColor` gets time in **ms**.
 - **Exports carry their design** in a `/* KyberStation design … */` comment (`designComment.ts`); `lib/import/savedDesign.ts` restores it unless the code was edited.
 - **Setting up a saber:** `lib/saberPaths.ts` holds the list of sabers and `setUpSaber`, used by the wizard, Simple, the picker and "+ New Saber". The wizard starts each blade from `DEFAULT_CONFIG` and keeps only the saber's own settings.
@@ -357,7 +357,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **Presets written in code** keep it in `config.importedRawCode` with `importedSource: 'KyberStation'`; the normal controls don't change them.
 - **Guides:** `/docs` holds four guides (`app/docs/{first-blade,on-your-saber,how-to,advanced}`, frame in `components/guides/`) and a reference (`components/docs/referenceData.ts`) that reads styles, effects and shortcuts from the code. `tests/docsPage.test.tsx` checks its claims about what reaches the saber; when a control starts or stops working, update both.
 - **Advanced sliders** are ProffieOS layers added to any style in `packages/codegen/src/refinements.ts`; the preview follows because it runs that code. At rest they add no code. `scripts/tuning-cases.mjs` feeds both hardware checks.
-- **Layers and Reactions** (`config.layers`, `config.reactions`) are exported by `packages/codegen/src/composition.ts`, which also holds the lists of triggers and actions the UI shows. Pages in `components/editor/composition/`. Checks: `scripts/composition-cases.mjs`. ProffieOS's `Mult` takes exactly two arguments, and `EffectPosition<EFFECT_X>` is unsafe (reads unset memory).
+- **Layers and Reactions** (`config.layers`, `config.reactions`) are exported by `packages/codegen/src/composition.ts`, which also holds the lists of triggers and actions the UI shows. Pages in `components/editor/composition/`. Checks: `scripts/composition-cases.mjs`. ProffieOS's `Mult` takes exactly two arguments, and `EffectPosition<EFFECT_X>`, `TimeSinceEffect<EFFECT_X>` and `WavLen<EFFECT_X>` are unsafe (they compare with unset memory); use `Trigger<>` or the empty form inside a `TransitionEffectL`.
 - **Prop file:** `config.propFileId` picks one of six 7.12 props (default: the chassis profile's) for config.h; defines per prop are in `packages/codegen/src/propDefines.ts`. Next steps for Advanced: [`docs/ADVANCED_PLAN.md`](docs/ADVANCED_PLAN.md).
 - **Routing** (`packages/codegen/src/routes.ts`) puts a live ProffieOS function where a slider's number would be. That file holds the only lists of sources and sliders, with the reason when one can't be live; the UI, docs and tests read them. Checks: `scripts/route-cases.mjs`.
 - **Phases** (`phases.ts`): `config.phases` holds several looks, and the design's own fields are always those of the phase being edited. Go through `goToPhase`, never write `phases[i].look` directly.

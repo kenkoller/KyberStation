@@ -1,6 +1,6 @@
 # Session 2026-05-18 → 2026-05-19 — V3.9-BT Custom Flash Deep Dive + Path C Win
 
-> **Update 2026-12 — read this first.** The conclusion below is probably wrong. The firmware files flashed in these sessions were `.iap` files, which lack the Proffieboard's 1 KiB boot block and can't start at `0x08000000` on any board. The vendor-lock, "boot from Bank 2" and damaged-hardware theories are likely unnecessary. A retest with the correct `.dfu` image is pending; see [`FLASH_GUIDE.md` §11](../FLASH_GUIDE.md#11-vendor-customized-boards). The bench records themselves are kept unchanged.
+> **Update 2026-12-23: this document's conclusion was wrong; keep it only as a record.** The firmware files flashed in these sessions were `.iap` files, which lack the Proffieboard's 1 KiB boot block and can't start at `0x08000000` on any board. With the complete `.dfu` file, custom firmware runs on both the V3.9 and the V3.9-BT, confirmed in the hilt. The vendor lock, "boot from Bank 2", custom `Reset_Handler` and damaged-hardware theories are all unnecessary: don't test them. See [`FLASH_GUIDE.md` §11](../FLASH_GUIDE.md#11-vendor-customized-boards).
 
 **Session window:** evening 2026-05-18 through ~03:30 2026-05-19 (PDT)
 **Authors:** Ken Koller, Claude Code (Opus 4.7)

@@ -1,39 +1,45 @@
 import { create } from 'zustand';
-import { BLADE_DIAMETERS, DIFFUSION_TYPES, HILT_STYLES } from '@/lib/blade/previewSaber';
+import { readPreviewSaber, type PreviewSaber } from '@/lib/blade/previewSaber';
+import { useSaberProfileStore } from './saberProfileStore';
 
-/** The hilt, tube and width of the saber in the preview. Kept in this browser, never exported. */
-interface PreviewSaber {
-  hilt: string;
-  tube: string;
-  /** In inches. */
-  width: number;
-}
+// The hilt and blade tube in the preview. They belong to the saber that is in
+// use; without a saved saber they belong to this browser. Never exported.
 
 const KEY = 'kyberstation-preview-saber';
-const USUAL: PreviewSaber = { hilt: 'minimal', tube: 'medium', width: 0.875 };
 
-function saved(): PreviewSaber {
+function lastUsed(): PreviewSaber {
   try {
-    const { hilt, tube, width } = { ...USUAL, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
-    return {
-      hilt: HILT_STYLES.some((h) => h.id === hilt) ? hilt : USUAL.hilt,
-      tube: DIFFUSION_TYPES.some((d) => d.id === tube) ? tube : USUAL.tube,
-      width: BLADE_DIAMETERS.some((d) => d.inches === width) ? width : USUAL.width,
-    };
+    return readPreviewSaber(JSON.parse(localStorage.getItem(KEY) ?? '{}'));
   } catch {
-    return USUAL;
+    return readPreviewSaber({});
   }
 }
 
+const saberInUse = () => {
+  const { profiles, activeProfileId } = useSaberProfileStore.getState();
+  return profiles.find((p) => p.id === activeProfileId);
+};
+
 export const usePreviewSaberStore = create<PreviewSaber & { change: (part: Partial<PreviewSaber>) => void }>((set, get) => ({
-  ...saved(),
+  ...readPreviewSaber(saberInUse()?.preview ?? lastUsed()),
   change: (part) => {
     set(part);
-    const { hilt, tube, width } = get();
+    const now = readPreviewSaber(get());
     try {
-      localStorage.setItem(KEY, JSON.stringify({ hilt, tube, width }));
+      localStorage.setItem(KEY, JSON.stringify(now));
     } catch {
       // Not remembered, but still used for now.
     }
+    const saber = saberInUse();
+    if (saber) useSaberProfileStore.getState().updateProfile(saber.id, { preview: now });
   },
 }));
+
+// Another saber brings its own hilt and blade; one without keeps what is shown.
+let shown = useSaberProfileStore.getState().activeProfileId;
+useSaberProfileStore.subscribe(({ activeProfileId }) => {
+  if (activeProfileId === shown) return;
+  shown = activeProfileId;
+  const preview = saberInUse()?.preview;
+  if (preview) usePreviewSaberStore.setState(readPreviewSaber(preview));
+});

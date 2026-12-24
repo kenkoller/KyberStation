@@ -457,6 +457,15 @@ export interface PhaseSwitch {
   fadeMs?: number;
 }
 
+/** The light in a crystal chamber. */
+export interface CrystalLook {
+  look: 'blade' | 'steady' | 'breathe' | 'heartbeat' | 'flicker' | 'off';
+  /** Unset takes the blade's color. */
+  color?: RGB;
+  /** Keep glowing while the blade is off. */
+  always?: boolean;
+}
+
 export interface BladeConfig {
   name?: string;
   baseColor: RGB;
@@ -475,6 +484,12 @@ export interface BladeConfig {
   retractionEasing?: EasingConfig;
   shimmer: number; // 0-1
   ledCount: number; // typically 144
+
+  /** How much of the blade is used, from the hilt, 0.2-1. The rest stays dark. */
+  litPart?: number;
+
+  /** What the crystal chamber shows, on sabers that have one. Unset copies the blade. */
+  crystal?: CrystalLook;
 
   /**
    * Optional hilt assembly id (graflex / mpp / dooku / etc.). Read by the
