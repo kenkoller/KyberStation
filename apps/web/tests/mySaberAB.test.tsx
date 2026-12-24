@@ -281,7 +281,19 @@ describe('MySaberColumnA — profile list', () => {
     const html = renderToStaticMarkup(createElement(MySaberColumnA));
     // A dash would leave people guessing.
     expect(html).toContain('Unconfigured');
-    expect(html).toMatch(/Unconfigured[\s\S]*?No model chosen/);
+    expect(html).toMatch(/Unconfigured[\s\S]*?Which saber is not chosen yet/);
+  });
+
+  it('names the saber once', () => {
+    mockState.profiles = [
+      makeProfile({ id: 'p1', name: '89sabers V3.9-BT', chassisType: '', hardwareProfileId: '89sabers-v3.9-bt' }),
+      makeProfile({ id: 'p2', name: 'Vader', chassisType: '', hardwareProfileId: '89sabers-v3.9' }),
+    ];
+    mockState.activeProfileId = 'p1';
+
+    const html = renderToStaticMarkup(createElement(MySaberColumnA));
+    expect(html.match(/89sabers V3\.9-BT/g)).toHaveLength(1);
+    expect(html).toMatch(/Vader[\s\S]*?89sabers V3\.9</);
   });
 
   it('falls back to "No presets yet" when the active config has no entries', () => {

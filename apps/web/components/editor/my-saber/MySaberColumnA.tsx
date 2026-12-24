@@ -26,6 +26,7 @@
 import { useMemo } from 'react';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import type { SaberProfile } from '@/stores/saberProfileStore';
+import { ALL_SABERS, knownSaber } from '@/lib/saberPaths';
 import { playUISound } from '@/lib/uiSounds';
 import { OptionList } from '@/components/shared/OptionList';
 
@@ -62,11 +63,20 @@ function summariseProfile(profile: SaberProfile): ProfileRow {
   return {
     id: profile.id,
     name: profile.name,
-    chassisType: profile.chassisType || 'No model chosen',
+    chassisType: modelOf(profile),
     boardType: profile.boardType,
     ledCount,
     bladeColorCss,
   };
+}
+
+/** Which saber it is, unless its name says so already. */
+function modelOf(profile: SaberProfile): string {
+  if (profile.chassisType) return profile.chassisType;
+  const saber = knownSaber(profile);
+  if (!saber) return 'Which saber is not chosen yet';
+  const name = ALL_SABERS.find((s) => s.id === saber)?.name;
+  return !name || name === profile.name ? '' : name;
 }
 
 /**
@@ -154,9 +164,7 @@ export function MySaberColumnA(): JSX.Element {
                   >
                     {row.name}
                   </div>
-                  <div className="text-ui-xs text-text-muted truncate">
-                    {row.chassisType}
-                  </div>
+                  {row.chassisType && <div className="text-ui-xs text-text-muted truncate">{row.chassisType}</div>}
                   <div className="text-ui-xs text-text-muted font-mono tabular-nums truncate">
                     {row.ledCount != null ? `${row.ledCount} LEDs` : 'No presets yet'}
                     {' · '}

@@ -8,6 +8,7 @@ import { activeCard } from '@/lib/activeCard';
 import { effectiveSettings } from '@/lib/fontFolderFiles';
 import { primaryFontFolder, sanitizeFontName } from '@/lib/fontNames';
 import { resolveProp } from '@/lib/propFiles';
+import { ALL_SABERS, setUpSaber, type SaberId } from '@/lib/saberPaths';
 import { useFontExtrasStore } from '@/stores/fontExtrasStore';
 import { useUIStore } from '@/stores/uiStore';
 import type { SaberProfile, CardPresetEntry } from '@/stores/saberProfileStore';
@@ -1021,7 +1022,7 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
 
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState('');
-  const [newChassis, setNewChassis] = useState('');
+  const [newSaber, setNewSaber] = useState<SaberId>('unsure');
   const [newBoard, setNewBoard] = useState('Proffie V3');
   const [newCard, setNewCard] = useState('16GB');
   const [showCopyModal, setShowCopyModal] = useState<string | null>(null);
@@ -1032,11 +1033,12 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
 
   const defaultName = `My Saber ${profiles.length + 1}`;
   const handleCreate = () => {
-    const { id } = createProfile(newName.trim() || defaultName, newChassis.trim(), newBoard, newCard);
+    const { id } = createProfile(newName.trim() || defaultName, '', newBoard, newCard);
     switchProfile(id);
+    setUpSaber(newSaber);
     playUISound('success');
     setNewName('');
-    setNewChassis('');
+    setNewSaber('unsure');
     setShowCreate(false);
   };
 
@@ -1130,9 +1132,12 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
               <input id="new-saber-name" type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={defaultName} className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary placeholder:text-text-muted" autoFocus />
             </div>
             <div>
-              <label htmlFor="new-saber-chassis" className="text-ui-xs text-text-muted block mb-1">Which saber it is</label>
-              <input id="new-saber-chassis" type="text" value={newChassis} onChange={(e) => setNewChassis(e.target.value)} placeholder="e.g., 89sabers Vader" className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary placeholder:text-text-muted" />
+              <label htmlFor="new-saber-model" className="text-ui-xs text-text-muted block mb-1">Which saber is it?</label>
+              <select id="new-saber-model" value={newSaber} onChange={(e) => setNewSaber(e.target.value as SaberId)} className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary">
+                {ALL_SABERS.map((s) => <option key={s.id} value={s.id}>{s.id === 'unsure' ? 'Not sure, or another one' : s.name}</option>)}
+              </select>
             </div>
+            {newSaber === 'unsure' && (
             <div>
               <label htmlFor="new-saber-board" className="text-ui-xs text-text-muted block mb-1">Board</label>
               <select id="new-saber-board" value={newBoard} onChange={(e) => setNewBoard(e.target.value)} className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary">
@@ -1163,6 +1168,7 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
                 </optgroup>
               </select>
             </div>
+            )}
             <div>
               <label htmlFor="new-saber-card" className="text-ui-xs text-text-muted block mb-1">SD Card</label>
               <select id="new-saber-card" value={newCard} onChange={(e) => setNewCard(e.target.value)} className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary">
