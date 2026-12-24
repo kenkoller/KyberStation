@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Every page looked at again (2026-12-23)
+
+#### Added
+
+- Effect comparison shows all effects side by side, drawn by the code your saber runs.
+- The timeline and the blade painter work by touch and keyboard, and the timeline has an Add effect button.
+- Quick Controls have their own tab on phones.
+
+#### Changed
+
+- Plainer words throughout, and new pictures in the guides.
+- The blade length pages say that makers fit different numbers of LEDs in the same length.
+
+#### Fixed
+
+- **A Proffie V2 no longer gets a config.h for a V3.** When a saber's board and its chassis contradict each other, the app says so and asks first.
+- The board you pick in the wizard is the board every page shows.
+- Saber Profiles opens on phones.
+- The list of sabers no longer overlaps itself, and dialogs dim the page behind them.
+- Pages no longer have a thin frame or scroll by 2 pixels.
+- The swing graph follows the blade.
+- Lists need one press of Tab, help texts are read out correctly, and sliders show their track and focus.
+
 ### Live code, and what a design costs (2026-12-23)
 
 - **Live code:** write or paste ProffieOS style code and watch the blade follow. Mistakes are marked in place, names complete as you type, and Save, share and every export use your code. It replaces the beta Template page, which is now its Parts view.
