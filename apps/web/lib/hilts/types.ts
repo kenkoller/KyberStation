@@ -1,30 +1,18 @@
 /**
- * Modular hilt system — type definitions.
+ * Hilts, drawn as turned metal: a hilt is a stack of parts, a part is a stack
+ * of sections (cylinders, tapers, beads) with fittings such as buttons on top.
  *
- * A `HiltPart` is a single discrete SVG fragment (emitter, grip, etc.)
- * with connector specs defining how it mates with adjacent parts.
- * A `HiltAssembly` is an ordered composition of parts that the
- * composer resolves into a full hilt silhouette.
- *
- * See docs/HILT_PART_SPEC.md for authoring conventions.
+ * Sizes are in units: 24 units are one inch. See docs/HILT_PART_SPEC.md.
  */
 
-export type PartType =
-  | 'emitter'
-  | 'shroud'
-  | 'switch'
-  | 'grip'
-  | 'pommel'
-  | 'accent-ring';
+import type { WindowStyle } from './crystal';
+import type { FinishId } from './finishes';
 
-/**
- * Interface diameter classes. Hollywood-prop scale.
- * - narrow   = 1.0"  → 24 SVG units
- * - standard = 1.25" → 30 SVG units (default)
- * - wide     = 1.5"  → 36 SVG units
- *
- * See {@link INTERFACE_DIAMETER_UNITS} for the numeric mapping.
- */
+export const UNITS_PER_INCH = 24;
+
+export type PartType = 'emitter' | 'switch' | 'grip' | 'pommel' | 'accent-ring' | 'chamber' | 'adapter';
+
+/** How wide a part is where it meets the next one. */
 export type InterfaceDiameter = 'narrow' | 'standard' | 'wide';
 
 export const INTERFACE_DIAMETER_UNITS: Record<InterfaceDiameter, number> = {
@@ -33,113 +21,140 @@ export const INTERFACE_DIAMETER_UNITS: Record<InterfaceDiameter, number> = {
   wide: 36,
 };
 
-export type Era = 'prequel' | 'original' | 'sequel' | 'legends' | 'universal';
-export type Faction = 'jedi' | 'sith' | 'mandalorian' | 'grey' | 'other';
-
-export type HiltArchetype =
-  | 'single-classic'
-  | 'single-dark'
-  | 'single-ornate'
-  | 'curved'
-  | 'shoto'
-  | 'crossguard'
-  | 'double'
-  | 'dual-shoto';
+export type HiltKind = 'straight' | 'curved' | 'short' | 'guard' | 'staff';
 
 /**
- * Connector spec — where a part mates with its neighbour.
- * Both the top and bottom of every part have one. The `cx` must
- * be 24 (canvas center) per spec §2.
+ * What a surface is, not which color it has: `body` takes the part's finish,
+ * `accent` and `wrap` take the colors chosen for the hilt, `bright` is always
+ * steel and `dark` always black.
  */
-export interface ConnectorSpec {
-  diameter: InterfaceDiameter;
-  /** Horizontal centerline in part-local SVG units. Always 24 per spec. */
-  cx: number;
-  /** Vertical position in part-local SVG units. Top: 0. Bottom: height. */
-  cy: number;
+export type Surface = 'body' | 'bright' | 'dark' | 'accent' | 'wrap';
+
+/** A pattern cut into a section or laid over it. Distances are in units. */
+export type Cut =
+  /** Thin lines turned into the metal. */
+  | { kind: 'rings'; every: number }
+  /** Ribs with real gaps between them, seen in the outline too. */
+  | { kind: 'ribs'; every: number; depth: number }
+  | { kind: 'knurl' }
+  /** Grooves along the hilt. */
+  | { kind: 'flutes'; count: number }
+  /** Rubber strips along the hilt. */
+  | { kind: 'tracks'; count: number }
+  /** A strap wound round the hilt. */
+  | { kind: 'strap'; every: number }
+  /** Two straps that cross and leave diamonds. */
+  | { kind: 'cross'; every: number }
+  /** Openings along the hilt, one or more rows of them. */
+  | { kind: 'slots'; count: number; rows?: number; width?: number }
+  | { kind: 'holes'; count: number; rows: number; size: number };
+
+export interface Section {
+  /** Length along the hilt. */
+  h: number;
+  /** Half the width at the top, and at the bottom when it differs. */
+  r: number;
+  r2?: number;
+  /** Rounded outward or inward instead of straight. */
+  form?: 'bead' | 'cove';
+  /** Default `body`. */
+  on?: Surface;
+  cut?: Cut;
+  /** This one gets longer or shorter when the hilt does. */
+  grow?: true;
+  /** Degrees the hilt turns along this section. */
+  bend?: number;
 }
 
-export interface HiltPartSvg {
-  viewBox: string;
-  width: number;
-  height: number;
-  /** Filled silhouette — fill="url(#metal-body)" */
-  bodyPath: string;
-  /** Optional filled accent (brass band, leather wrap, etc.) */
-  accentPath?: string;
-  /** Accent fill colour (CSS). Required if accentPath provided. */
-  accentFill?: string;
-  /** Stroked detail (ridges, buttons, screws, rivets) */
-  detailPath: string;
-  /** Optional stroke override. Default: #e4e4e8. */
-  detailStroke?: string;
-}
+/** Something on the outside. `at` counts from the top of the part. */
+export type Fitting =
+  | { kind: 'button'; at: number; size: number; on?: Surface; color?: string; angle?: number }
+  | { kind: 'box'; at: number; w: number; h: number; on?: Surface }
+  | { kind: 'screw'; at: number; angle: number }
+  | { kind: 'light'; at: number; color: string; angle?: number }
+  /** A lever or clamp at the side. `side` is -1 (up, when the hilt lies down) or 1. */
+  | { kind: 'lever'; at: number; h: number; out: number; side: -1 | 1; on?: Surface }
+  /** The round knob a belt clip holds on to. */
+  | { kind: 'knob'; at: number; side: -1 | 1 }
+  /** The ring a belt hook goes through. */
+  | { kind: 'loop'; at: number; side: -1 | 1 }
+  /** Short arms to both sides. */
+  | { kind: 'guard'; at: number; r: number; reach: number }
+  /** Teeth or fins that stick out at both sides. */
+  | { kind: 'fins'; at: number; h: number; out: number; on?: Surface }
+  /** An opening with the crystal behind it. */
+  | { kind: 'window'; at: number; h: number; w: number; style: WindowStyle };
 
 export interface HiltPart {
-  /** Stable machine id. Never changes once shipped. */
+  /** Stable machine id. Never changes once shipped: saved hilts use it. */
   id: string;
-  /** User-facing label. Can change without breaking saves. */
   displayName: string;
   type: PartType;
-  svg: HiltPartSvg;
-  topConnector: ConnectorSpec;
-  bottomConnector: ConnectorSpec;
-  era?: Era;
-  faction?: Faction;
+  top: InterfaceDiameter;
+  bottom: InterfaceDiameter;
+  sections: Section[];
+  fittings: Fitting[];
+  /** Length of all sections together. */
+  height: number;
+  /** The outline as one path, 48 units wide with the middle at 24. The 3D view turns it into a solid. */
+  svg: { viewBox: string; width: number; height: number; bodyPath: string };
 }
 
 export interface AssemblyPart {
   partId: string;
-  /** Optional accent tint override */
+  /** Unset takes the finish of the whole hilt. */
+  finish?: FinishId;
+  /** `#rrggbb`. Unset takes the accent color of the whole hilt. */
   accentColor?: string;
-  /** Optional Y offset nudge in SVG units (rare — composer handles normal stacking) */
-  offsetY?: number;
 }
 
-export interface HiltAssembly {
+/** All it takes to draw a hilt. */
+export interface HiltDesign {
+  /** From the blade down: an emitter first, a pommel or a second emitter last. */
+  parts: AssemblyPart[];
+  finish?: FinishId;
+  /** `#rrggbb`, for clamps, bands and buttons. */
+  accent?: string;
+  /** `#rrggbb`, for leather and rubber. */
+  wrap?: string;
+  /** Overall length in inches. Unset is as long as the parts are. */
+  length?: number;
+  /** Width of the grip in inches. Unset is as wide as the parts are. */
+  width?: number;
+}
+
+export interface HiltAssembly extends HiltDesign {
   id: string;
   displayName: string;
-  archetype: HiltArchetype;
-  parts: AssemblyPart[];
-  era?: Era;
-  faction?: Faction;
-  description?: string;
+  kind: HiltKind;
 }
 
-/**
- * Output of the composer. Each placed part includes its absolute
- * y-position within the resolved hilt, plus the part definition
- * itself for the renderer to consume.
- */
 export interface PartPlacement {
   part: HiltPart;
-  /** Override accent colour if the assembly specified one */
+  finish?: FinishId;
   accentColor?: string;
-  /** Y offset in composed-hilt units (top = 0) */
+  /** Where it starts, along the hilt. */
   y: number;
 }
 
 export interface ComposedHilt {
-  assemblyId: string;
-  totalWidth: number;
-  totalHeight: number;
-  /** Y position of the very top of the emitter's aperture — where the blade starts */
-  emitterY: number;
   placements: PartPlacement[];
+  /** Along the hilt, following the bend of a curved one. */
+  totalHeight: number;
+  /** Everything is this much wider than the parts say. */
+  widthFactor: number;
 }
 
-export type CompositionMode = 'strict' | 'permissive';
-
-export interface CompositionError {
-  kind: 'missing-part' | 'diameter-mismatch' | 'no-parts';
-  message: string;
-  partId?: string;
-  expectedDiameter?: InterfaceDiameter;
-  actualDiameter?: InterfaceDiameter;
-}
-
-export interface CompositionResult {
-  hilt: ComposedHilt | null;
-  errors: CompositionError[];
-  warnings: CompositionError[];
+/** Real sizes, in inches, to draw a blade on the same scale. */
+export interface HiltSize {
+  /** From the blade end to the other end. `longAxisSize` of HiltRenderer is this long. */
+  length: number;
+  /** Across the whole picture HiltRenderer makes. The blade comes out of its middle. */
+  picture: number;
+  /** Across everything, also side arms and levers. */
+  widest: number;
+  /** Across the end the blade comes out of. */
+  emitter: number;
+  /** Side arms: how far from the emitter, and how far from the middle they reach. */
+  guard?: { at: number; reach: number };
 }
