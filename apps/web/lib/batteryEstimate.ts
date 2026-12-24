@@ -47,7 +47,7 @@ export interface BatteryEstimate {
 }
 
 /** What all lights of the saber draw in this frame, in mA. */
-function saberMilliamps(engine: BladeEngine, stripType: string | undefined, lights: LightCount): number {
+export function saberMilliamps(engine: BladeEngine, stripType: string | undefined, lights: LightCount): number {
   if (isInHilt(stripType)) return ledMilliamps(engine.bladeLeds(0).buffer, stripType);
   const blades = engine.topology.segments.reduce(
     (sum, _, i) => sum + ledMilliamps(engine.bladeLeds(i).buffer, stripType, 100, i === 0 ? lights.mainStrips : lights.otherStrips), 0);

@@ -44,6 +44,10 @@ export function placeBlades(topology: BladeTopology, mainInches: number, hilt: H
 export const inchesBehind = (blades: readonly PlacedBlade[], hiltInches: number): number =>
   blades.reduce((most, b) => (b.heading === 'left' ? Math.max(most, b.length - b.x) : most), hiltInches);
 
+/** Inches from the middle of the hilt to the tip of a side blade. 0 without side blades. */
+export const inchesAside = (blades: readonly PlacedBlade[]): number =>
+  blades.reduce((most, b) => (b.heading === 'up' || b.heading === 'down' ? Math.max(most, Math.abs(b.y) + b.length) : most), 0);
+
 /**
  * Where the main blade starts, in thousandths of the width: where the user put
  * it, or further right when what is behind it wouldn't fit otherwise. The same

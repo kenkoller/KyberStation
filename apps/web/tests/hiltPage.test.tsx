@@ -130,7 +130,7 @@ it('asks before it deletes, and then shows the usual hilt', () => {
 it('offers own hilts on the Hardware page too', () => {
   const id = useOwnHiltStore.getState().add(getAssembly('mpp')!, 'Dad’s old one');
   render(<HardwarePanel />);
-  const select = screen.getByLabelText<HTMLSelectElement>('Hilt in the preview');
+  const select = screen.getByLabelText<HTMLSelectElement>('Hilt');
   fireEvent.change(select, { target: { value: id } });
   expect(usePreviewSaberStore.getState().hilt).toBe(id);
   expect(select.selectedOptions[0]!.textContent).toBe('Dad’s old one');

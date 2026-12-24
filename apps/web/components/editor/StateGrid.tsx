@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react';
 import type { BladeEngine, EffectType } from '@kyberstation/engine';
 import { BladeState } from '@kyberstation/engine';
+import { useSaberPicture } from '@/hooks/useSaberPicture';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
@@ -45,7 +46,7 @@ interface StateGridProps {
 export function StateGrid({ engineRef, className }: StateGridProps) {
   const config = useBladeStore((s) => s.config);
   const ledCount = config.ledCount;
-  const bladeStartFrac = useUIStore((s) => s.bladeStartFrac);
+  const { startFrac: bladeStartFrac } = useSaberPicture();
   const toggleStateGrid = useUIStore((s) => s.toggleStateGrid);
 
   const frames = useMemo(() => {
