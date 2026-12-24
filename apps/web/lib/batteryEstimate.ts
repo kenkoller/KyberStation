@@ -50,7 +50,7 @@ export interface BatteryEstimate {
 export function saberMilliamps(engine: BladeEngine, stripType: string | undefined, lights: LightCount): number {
   if (isInHilt(stripType)) return ledMilliamps(engine.bladeLeds(0).buffer, stripType);
   const blades = engine.topology.segments.reduce(
-    (sum, _, i) => sum + ledMilliamps(engine.bladeLeds(i).buffer, stripType, 100, i === 0 ? lights.mainStrips : lights.otherStrips), 0);
+    (sum, { role }, i) => sum + ledMilliamps(engine.bladeLeds(i).buffer, stripType, 100, i === 0 || role === 'main-blade' ? lights.mainStrips : lights.otherStrips), 0);
   const { r, g, b } = engine.crystalColor;
   return blades + ledMilliamps([r, g, b], stripType, 100, lights.crystalLeds);
 }

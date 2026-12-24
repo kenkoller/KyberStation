@@ -7,7 +7,7 @@ import { useAnimationFrame } from '@/hooks/useAnimationFrame';
 import { useSaberPicture } from '@/hooks/useSaberPicture';
 import { useSwingByDrag } from '@/hooks/useSwingByDrag';
 import { BladeLight } from '@/lib/blade/light';
-import { bladeWidth, milkyTube } from '@/lib/blade/previewSaber';
+import { bladeBody, milkyTube } from '@/lib/blade/previewSaber';
 import { turnedTo } from '@/lib/blade/saberLayout';
 import { drawShell } from '@/lib/blade/shell';
 import { HILT_INCHES, MAX_BLADE_INCHES } from '@/lib/bladeRenderMetrics';
@@ -90,7 +90,8 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
 
         // One scale for hilt and blades: the longest single blade just fits.
         const inch = (w * (phone ? 0.93 : 0.86)) / Math.max(HILT_INCHES + MAX_BLADE_INCHES, behind + inches);
-        const { width, tip, shape, showTube, tube } = usePreviewSaberStore.getState();
+        const saber = usePreviewSaberStore.getState();
+        const { showTube, tube } = saber;
         const startX = (w + (behind - inches) * inch) / 2;
         const hilt = hiltRef.current;
         const hiltLength = hiltInches * inch;
@@ -108,16 +109,13 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
           if (blade.segment >= engine.topology.segments.length) return;
           const turned = turnedTo(blade.heading, w, h);
           const [bladeX, bladeY] = turned.at(startX + blade.x * inch, centerY + blade.y * inch);
-          // A flat blade has round side blades, if any.
-          const kind = blade.heading === 'right' || blade.heading === 'left' ? shape : 'round';
-          const body = {
-            startX: bladeX, centerY: bladeY, length: blade.length * inch, radius: (bladeWidth({ width, shape: kind }) / 2) * inch, tip, shape: kind,
-          };
+          const { halfWidth, tip, flat } = bladeBody(saber, blade.heading);
+          const body = { startX: bladeX, centerY: bladeY, length: blade.length * inch, radius: halfWidth * inch, tip, flat };
           scene.save();
           scene.transform(...turned.matrix);
           if (showTube) drawShell(scene, { ...body, milky: milkyTube(tube) });
           (b.lights[i] ??= new BladeLight()).draw(scene, engine.bladeLeds(blade.segment), {
-            ...body, look, width: turned.width, height: turned.height, haloScale: reduceBloom ? 0.4 : 1,
+            ...body, look, back: flat && engine.backEdge, showCover: showTube, width: turned.width, height: turned.height, haloScale: reduceBloom ? 0.4 : 1,
           });
           scene.restore();
         });

@@ -364,8 +364,8 @@ export class BladeEngine {
 
   /** What a blade runs besides the main one's style; undefined for the main blade itself. */
   private styleOf(segment: BladeSegment): OtherBladeStyle | null | undefined {
-    const index = this._topology.segments.indexOf(segment);
-    return index > 0 && !segment.copiesMain ? this._otherStyles[(segment.look ?? index) - 1] : undefined;
+    if (this.isMain(segment) || segment.copiesMain) return undefined;
+    return this._otherStyles[(segment.look ?? this._topology.segments.indexOf(segment)) - 1];
   }
 
   /** The blades with a look of their own. ProffieOS lets each take its own time to turn on and off. */
@@ -966,6 +966,16 @@ export class BladeEngine {
     return blade;
   }
 
+  /** The LEDs along the back of a flat blade that has a strip up one edge and down the other. */
+  get backEdge(): LEDArray | undefined {
+    return this._topology.segments[1]?.role === 'main-blade' ? this.bladeLeds(1) : undefined;
+  }
+
+  /** Both edges of a folded strip are the main blade. */
+  private isMain(segment: BladeSegment): boolean {
+    return segment === this._topology.segments[0] || segment.role === 'main-blade';
+  }
+
   /** One frame of a style, drawn on all of `leds`. */
   private runTemplate(bridge: TemplateEvalBridge, leds: LEDArray, deltaMs: number): boolean {
     return bridge.renderFrame(
@@ -1354,7 +1364,7 @@ export class BladeEngine {
       : 0;
 
     const part = this._renderMode === 'xenopixel' ? 1 : litPartOfSegment(config, segment);
-    const onlyMain = segment === this._topology.segments[0] || this._renderMode === 'xenopixel' || this.styleOf(segment)?.design;
+    const onlyMain = this.isMain(segment) || this._renderMode === 'xenopixel' || this.styleOf(segment)?.design;
     const othersColor = onlyMain ? undefined : config.otherBlades?.color;
     if (othersColor) {
       config = { ...config, baseColor: othersColor };
@@ -1439,7 +1449,7 @@ export class BladeEngine {
 
   /** How long after the main blade this one lights up, in ms. `config` is the main blade's. */
   private delayOf(segment: BladeSegment, config: BladeConfig): number {
-    if (segment === this._topology.segments[0]) return 0;
+    if (this.isMain(segment)) return 0;
     return this.styleOf(segment)?.delayMs ?? (otherBladesDelay(config) || segment.ignitionDelay);
   }
 

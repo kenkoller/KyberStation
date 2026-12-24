@@ -71,7 +71,7 @@ export const saberHasCrystal = (saber: Setup | null | undefined): boolean =>
 
 /** The saber's blades for the preview. */
 export function topologyOf(layout: SaberLayout | undefined, mainLeds: number): BladeTopology {
-  if (!layout || layout.shape === 'single' || layout.shape === 'folded') return saberTopology('single', { mainLeds });
+  if (!layout || layout.shape === 'single') return saberTopology('single', { mainLeds });
   return saberTopology(layout.shape, {
     mainLeds,
     otherLeds: layout.otherLeds ?? (layout.shape === 'crossguard' ? SIDE_LEDS_SHOWN : mainLeds),
@@ -81,7 +81,7 @@ export function topologyOf(layout: SaberLayout | undefined, mainLeds: number): B
 }
 
 export interface LightCount {
-  /** Strips side by side in the main blade; both edges of a folded one count. */
+  /** Strips side by side in the main blade, or along each edge of a folded one. */
   mainStrips: number;
   /** Strips side by side in the other blades. */
   otherStrips: number;
@@ -92,8 +92,9 @@ export interface LightCount {
 /** LEDs in the whole saber that a design can light, every strip counted. `litPart` is how much of the long blades it uses. */
 export function allLeds({ segments }: BladeTopology, { mainStrips, otherStrips, crystalLeds }: LightCount, litPart = 1): number {
   return segments.reduce((sum, s, i) => {
-    const part = i === 0 || s.role === 'secondary-blade' || s.copiesMain ? litPart : 1;
-    return sum + Math.round((s.endLED - s.startLED + 1) * part) * (i === 0 ? mainStrips : otherStrips);
+    const main = i === 0 || s.role === 'main-blade';
+    const part = main || s.role === 'secondary-blade' || s.copiesMain ? litPart : 1;
+    return sum + Math.round((s.endLED - s.startLED + 1) * part) * (main ? mainStrips : otherStrips);
   }, crystalLeds);
 }
 
@@ -103,7 +104,7 @@ export function lightsOf(saber: Setup | null | undefined, design: Pick<BladeConf
   const profile = wiringProfile(saber);
   const crystal = profile && saberBlades(profile, setupOf(saber)).find((b) => b.use === 'crystal');
   return {
-    mainStrips: saber?.layout?.shape === 'folded' ? strips * 2 : strips,
+    mainStrips: strips,
     otherStrips: saber?.layout?.shape === 'staff' ? strips : 1,
     crystalLeds: crystal?.leds ?? 0,
   };

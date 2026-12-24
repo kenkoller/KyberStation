@@ -76,7 +76,7 @@ const generatePreviewCode: StyleCodeGenerator = (config) => generateStyleCode(co
 
 /** What the blades besides the main one run, as config.h has it. */
 function otherBlades(config: BladeConfig, topology: BladeTopology | undefined, asCode: boolean): EngineRenderPlan['others'] {
-  const others = topology?.segments.slice(1).filter((s) => !s.copiesMain) ?? [];
+  const others = topology?.segments.slice(1).filter((s) => s.role !== 'main-blade' && !s.copiesMain) ?? [];
   if (others.length === 0) return undefined;
   const styles = others.map((segment, i): OtherBladeStyle | null => {
     const blade = segment.look ?? i + 1;
@@ -105,7 +105,7 @@ export function planEngineRender(
   const importedRawCode = config.importedRawCode ?? null;
   const asked = resolveEngineRenderMode({ ...inputs, importedRawCode });
   // The approximation has no picture of code, on any blade.
-  const coded = asked === 'proffie' && looksOf(config, (inputs.topology?.segments.length ?? 1) - 1).some((look) => look.importedRawCode);
+  const coded = asked === 'proffie' && looksOf(config, inputs.topology?.segments.filter((s) => s.role !== 'main-blade').length ?? 0).some((look) => look.importedRawCode);
   const mode = coded ? 'template-eval' : asked;
   if (mode === 'xenopixel') return { mode, previewTemplate: null };
   const others = () => {

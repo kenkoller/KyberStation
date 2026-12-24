@@ -11,7 +11,8 @@
 // Which LEDs are lit comes from the LED colors alone.
 
 import * as THREE from 'three';
-import { BLADE_LOOKS, DEFAULT_BLADE_LOOK, type BladeLook } from '../../../lib/blade/light';
+import type { FlatBlade } from '../../../lib/blade/flatBlade';
+import { BLADE_LOOKS, DEFAULT_BLADE_LOOK, faceSpread, type BladeLook } from '../../../lib/blade/light';
 
 /** Vertex shader — passes UV and normal to fragment */
 const vertexShader = /* glsl */ `
@@ -31,10 +32,12 @@ const vertexShader = /* glsl */ `
 /** Fragment shader — samples LED texture + applies diffusion + glow */
 const fragmentShader = /* glsl */ `
   uniform sampler2D uLedTexture;
+  uniform sampler2D uBackTexture; // the back edge of a flat blade
   uniform float uLedCount;
   uniform float uDiffusionRadius;
   uniform vec3 uTube;  // edge, core, coreWidth
   uniform vec3 uWhite; // from, full, max
+  uniform vec2 uSpread; // FaceSpread of light.ts
 
   varying vec2 vUv;
   varying vec3 vNormal;
@@ -44,7 +47,10 @@ const fragmentShader = /* glsl */ `
   vec3 sampleLed(float v) {
     // LED texture is 1D (width=ledCount, height=1)
     float u = clamp(v, 0.0, 1.0);
-    return pow(texture2D(uLedTexture, vec2(u, 0.5)).rgb, vec3(2.2));
+    // Light from the two edges meets in the middle.
+    float side = clamp(vUv.x * 2.0 - 0.5, 0.0, 1.0);
+    vec3 back = pow(texture2D(uBackTexture, vec2(u, 0.5)).rgb, vec3(2.2));
+    return mix(back, pow(texture2D(uLedTexture, vec2(u, 0.5)).rgb, vec3(2.2)), side);
   }
 
   // Gaussian-weighted blur along the blade axis for polycarbonate diffusion
@@ -83,7 +89,7 @@ const fragmentShader = /* glsl */ `
     // How far from the middle of the tube, as seen: 0 in the middle, 1 at
     // the edge. Then the same steps as tubeLight() and showLight().
     float facing = clamp(abs(normalize(vNormal).z), 0.0, 1.0);
-    float d = sqrt(1.0 - facing * facing) / uTube.z;
+    float d = (uSpread.x + uSpread.y * sqrt(1.0 - facing * facing)) / uTube.z;
     vec3 light = led * (uTube.x + uTube.y * exp(-0.5 * d * d));
     float m = max(light.r, max(light.g, light.b));
     float white = smoothstep(uWhite.x, uWhite.y, m) * uWhite.z;
@@ -103,6 +109,8 @@ export interface BladeMaterialOptions {
   diffusionRadius?: number;
   /** Default: `eye` */
   look?: BladeLook;
+  /** Unset for a round blade. */
+  flat?: FlatBlade;
 }
 
 /**
@@ -169,18 +177,35 @@ export function updateLedTexture(
  * Show the engine's pixels on the blade. The strip's own length counts, as in
  * the 2D view: `config.ledCount` can differ from it, and reading past the end
  * of the strip would leave the last stretch of the blade dark.
+ * `back` is for a flat blade whose two edges have LEDs of their own.
  */
-export function showPixels(material: THREE.ShaderMaterial, pixels: Uint8Array): void {
+export function showPixels(material: THREE.ShaderMaterial, pixels: Uint8Array, back?: Uint8Array): void {
   const count = Math.floor(pixels.length / 3);
   if (count < 1) return;
-  let texture = getLedTextureFromMaterial(material);
-  if (texture.image.width !== count) {
-    texture.dispose();
-    texture = createLedTexture(count);
-    material.uniforms.uLedTexture.value = texture;
-    material.uniforms.uLedCount.value = count;
+  const { uLedTexture, uBackTexture, uLedCount } = material.uniforms;
+  const show = (uniform: THREE.IUniform<THREE.DataTexture>, leds: Uint8Array) => {
+    if (uniform.value.image.width !== count) {
+      uniform.value.dispose();
+      uniform.value = createLedTexture(count);
+    }
+    updateLedTexture(uniform.value, leds, count);
+  };
+  const backHasOwn = uBackTexture.value !== uLedTexture.value;
+  uLedCount.value = count;
+  show(uLedTexture, pixels);
+  if (back) {
+    if (!backHasOwn) uBackTexture.value = createLedTexture(count);
+    show(uBackTexture, back);
+  } else {
+    if (backHasOwn) uBackTexture.value.dispose();
+    uBackTexture.value = uLedTexture.value;
   }
-  updateLedTexture(texture, pixels, count);
+}
+
+export function disposeBladeMaterial(material: THREE.ShaderMaterial): void {
+  material.uniforms.uLedTexture.value.dispose();
+  material.uniforms.uBackTexture.value.dispose();
+  material.dispose();
 }
 
 /**
@@ -197,10 +222,12 @@ export function createBladeMaterial(options?: BladeMaterialOptions): THREE.Shade
     fragmentShader,
     uniforms: {
       uLedTexture: { value: ledTexture },
+      uBackTexture: { value: ledTexture },
       uLedCount: { value: ledCount },
       uDiffusionRadius: { value: diffusionRadius },
       uTube: { value: new THREE.Vector3() },
       uWhite: { value: new THREE.Vector3() },
+      uSpread: { value: new THREE.Vector2(...faceSpread(options?.flat)) },
     },
     transparent: true,
     depthWrite: false,

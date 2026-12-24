@@ -1,6 +1,8 @@
 // What the saber in the preview looks like: its hilt and its blade's tube. None
 // of it is exported. Kept in previewSaberStore, and with each saved saber.
 
+import { flatOutline, readFlatBlade, USUAL_FLAT, type FlatBlade } from '@/lib/blade/flatBlade';
+import type { Heading } from '@/lib/blade/saberLayout';
 import { ASSEMBLY_CATALOG } from '@/lib/hilts/assemblies';
 
 // ─── Hilt variations ───
@@ -130,16 +132,13 @@ export const BLADE_SHAPES: ReadonlyArray<{ id: BladeShape; label: string }> = [
   { id: 'sword', label: 'Flat, like a sword' },
 ];
 
-/** A flat blade is much wider than a tube: 1.5 to 1.7 inches on the ones sold. */
+/** In inches. A flat blade is much wider than a tube: 1.5 to 1.7 on the ones sold. */
 const SWORD_WIDTH = 1.5;
-
-/** How wide the blade is seen from the side, in inches. */
-export const bladeWidth = ({ width, shape }: Pick<PreviewSaber, 'width' | 'shape'>): number =>
-  shape === 'sword' ? SWORD_WIDTH : width;
 
 // ─── All of it together ───
 
-export interface PreviewSaber {
+/** The outline and the cover are for a flat blade, the width and the tip for a round one. */
+export interface PreviewSaber extends FlatBlade {
   /** An id from HILT_STYLES or of a built-in hilt, or `mine-…` for one the user built. */
   hilt: string;
   /** An id from DIFFUSION_TYPES. */
@@ -159,6 +158,29 @@ export const USUAL_SABER: PreviewSaber = {
   tip: 'parabolic',
   shape: 'round',
   showTube: false,
+  ...USUAL_FLAT,
+};
+
+export interface BladeBody {
+  /** Half its width, in inches. */
+  halfWidth: number;
+  tip: TipId;
+  /** Unset for a round blade. */
+  flat?: FlatBlade;
+}
+
+/** What to draw for one of the saber's blades. A flat blade has round side blades, if any. */
+export function bladeBody(saber: Omit<PreviewSaber, 'hilt' | 'tube' | 'showTube'>, heading: Heading = 'right'): BladeBody {
+  const { width, tip, shape, outline, cover, coverAmount, coverColor } = saber;
+  return shape === 'sword' && (heading === 'right' || heading === 'left')
+    ? { halfWidth: SWORD_WIDTH / 2, tip, flat: { outline, cover, coverAmount, coverColor } }
+    : { halfWidth: width / 2, tip };
+}
+
+/** How far a curved blade reaches above the hilt's line, in inches. 0 for a straight one. */
+export const inchesUp = ({ halfWidth, flat }: BladeBody): number => {
+  const { rise } = flat ? flatOutline(flat.outline) : { rise: 0 };
+  return rise > 0 ? halfWidth * (1 + rise) : 0;
 };
 
 /** Hilts the user built have ids that start with this. */
@@ -175,5 +197,6 @@ export function readPreviewSaber(saved: unknown): PreviewSaber {
     tip: known(BLADE_TIPS, s.tip) ? s.tip : USUAL_SABER.tip,
     shape: known(BLADE_SHAPES, s.shape) ? s.shape : USUAL_SABER.shape,
     showTube: s.showTube === true,
+    ...readFlatBlade(s),
   };
 }

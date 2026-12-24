@@ -198,6 +198,40 @@ describe('a look of its own for a blade', () => {
   });
 });
 
+describe('a strip up one edge of a flat blade and down the other', () => {
+  const folded = saberTopology('folded', { mainLeds: 100 });
+
+  it('is one blade: both edges light up together from the hilt, and nothing of the other blades applies', () => {
+    const engine = new BladeEngine(folded);
+    const config = design({ ledCount: 100, otherBlades: { color: { r: 255, g: 0, b: 0 }, delayMs: 2000 }, litPart: 0.5 });
+    engine.ignite();
+    run(engine, config, 150);
+    const [edge, back] = [engine.bladeLeds(0), engine.backEdge!];
+    expect(back.count).toBe(100);
+    expect(back.getB(3)).toBeGreaterThan(200);
+    expect([edge.getB(40), back.getB(40)]).toEqual([0, 0]);
+    run(engine, config, 500);
+    expect([engine.backEdge!.getR(20), engine.backEdge!.getB(20)]).toEqual([0, 255]);
+    expect(engine.backEdge!.getB(70)).toBe(0);
+  });
+
+  it('each edge flickers by itself, as two blades in config.h do', () => {
+    const engine = new BladeEngine(folded);
+    engine.setPreviewTemplate('StylePtr<Layers<RandomPerLEDFlicker<Rgb<0,0,255>,Black>,InOutTrL<TrInstant,TrInstant>>>()');
+    engine.ignite();
+    run(engine, design({ ledCount: 100 }), 600);
+    expect(engine.lastRenderPath).toBe('template-eval');
+    expect(engine.backEdge!.buffer).not.toEqual(engine.bladeLeds(0).buffer);
+  });
+
+  it('keeps both edges as long as the blade, and other sabers have no back edge', () => {
+    const longer = withMainLeds(folded, 132);
+    expect(longer.segments.map((s) => [s.startLED, s.endLED])).toEqual([[0, 131], [132, 263]]);
+    expect(new BladeEngine(STAFF_TOPOLOGY).backEdge).toBeUndefined();
+    expect(new BladeEngine().backEdge).toBeUndefined();
+  });
+});
+
 describe('part of the blade', () => {
   for (const mode of ['proffie', 'template-eval'] as const) {
     it(`${mode}: light ends where the part ends, and gets there in the set time`, () => {
