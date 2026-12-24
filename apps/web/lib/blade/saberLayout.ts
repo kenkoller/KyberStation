@@ -81,3 +81,26 @@ export function turnedTo(heading: Heading, width: number, height: number): {
     case 'down': return { matrix: [0, 1, -1, 0, width, 0], width: height, height: width, at: (x, y) => [y, width - x] };
   }
 }
+
+/**
+ * The part of a turned drawing that shows on a `width` × `height` canvas, in the
+ * drawing's own coordinates and whole pixels. Light painted over less than this
+ * ends in a straight line across the picture.
+ */
+export function areaSeen({ a, b, c, d, e, f }: Pick<DOMMatrix, 'a' | 'b' | 'c' | 'd' | 'e' | 'f'>, width: number, height: number): {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+} {
+  const size = a * d - b * c;
+  const corners = [[0, 0], [width, 0], [0, height], [width, height]].map(([px, py]) => [
+    (d * (px! - e) - c * (py! - f)) / size,
+    (a * (py! - f) - b * (px! - e)) / size,
+  ]);
+  // Rounding errors must not add a pixel.
+  const from = (axis: number) => Math.floor(Math.min(...corners.map((p) => p[axis]!)) + 1e-6);
+  const to = (axis: number) => Math.ceil(Math.max(...corners.map((p) => p[axis]!)) - 1e-6);
+  const [x, y] = [from(0), from(1)];
+  return { x, y, width: to(0) - x, height: to(1) - y };
+}
