@@ -780,7 +780,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <div>{renderDensity()}</div>
           </div>
 
-          {/* Behavior: Mouse swing → Playback speed → Effect auto-release → Feedback */}
+          {/* Behavior: Playback speed → Preview → Effect auto-release → Feedback */}
           <div
             role="tabpanel"
             id="settings-tabpanel-behavior"

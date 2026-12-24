@@ -126,7 +126,7 @@ export default function AdvancedGuidePage() {
         </p>
         <GuidePicture
           src="/guides/advanced/editor.webp"
-          alt="The Advanced editor with the Duality blade open: the blade and its row of LEDs at the top, the list of sections on the left, the list of styles in the middle and the style's settings on the right."
+          alt="The Advanced editor with the Duality blade open: the blade and its row of LEDs at the top, under them a row with the color, style, ignition, retraction and fine tuning, the list of sections on the left, the list of styles in the middle and the style's settings on the right."
           width={2560}
           height={2000}
         />

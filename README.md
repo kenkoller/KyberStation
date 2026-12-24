@@ -150,7 +150,7 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 
 ### Two editors, one design
 - **Simple** opens first: pick a look, a color, an ignition and how it reacts, then put it on your saber
-- **Advanced** has everything else, with a list of pages on the left and Quick Controls next to the blade
+- **Advanced** has everything else, with a list of pages on the left and the main choices in a row under the blade
 - Switch between them at any time. Undo, Save and Share are in both, on phones and tablets too
 - **Use as hilt** on a phone: the screen is the blade, and it follows your swings (not tried on a real phone yet)
 

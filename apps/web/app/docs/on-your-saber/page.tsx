@@ -78,7 +78,7 @@ export default function OnYourSaberGuide() {
         </p>
         <GuidePicture
           src="/guides/on-your-saber/reacts.webp"
-          alt="The Battle Scars blade: purple, with four glowing orange marks where it was hit. Below it are the buttons Turn off, Swing, Tilt, Twist, Clash, Blast and Hold for lockup."
+          alt="The Battle Scars blade: purple, with four glowing orange marks where it was hit. Below it are the buttons Turn off, Pause, Play all, Swing, Tilt, Twist, Clash and Blast."
           width={1560}
           height={800}
           caption="Battle Scars after four clashes."

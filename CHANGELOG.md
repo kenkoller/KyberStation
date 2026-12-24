@@ -18,10 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Blade, battery and hilt belong to a saved saber.** Pick the blade you have from a list of real ones, or enter its length, LEDs and tip. Enter your battery's capacity, its highest current and the number of cells, and every estimate uses them.
 - **Staffs, crossguards and flat (sword) blades reach config.h.** Until now the shape was only a picture.
 - **Use part of the blade.** A short blade on a long tube, in the preview and on the saber.
+- **A look of its own for each blade** of a staff or crossguard: style, colors, ignition, retraction and effects. Pick the blade in the bar above the design pages. Eight new designs for staffs and crossguards show what it can do.
+- **Flat blades have outlines and covers.** Slanted, sword tip, curved like a katana, or two edges and a point; covered in the middle, on the back or near the hilt, with lightning or cut-outs, in black, dark metal, silver or white. Picture only; nothing in your files changes.
 - **A look of its own for a crystal chamber**, lit in the hilt you see and exported to the saber.
 - **A line that says whether the open design fits your saber.**
 - What it costs counts extra blades, a crystal chamber and part of a blade, from 23 more measured builds.
-- **A Hilt page** with ready hilts and a builder: parts, finishes and colors, saved under a name.
+- **A Hilt page** with 40 ready hilts and a builder with 121 parts, finishes and colors, saved under a name. Turn your hilt in 3D there.
 - **Show the empty tube** when the blade is off. Off at first.
 
 #### Changed
@@ -29,13 +31,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Hilt and blade share one scale**, in inches, from makers' measurements. The blade used to be wider than the hilt.
 - Blades have the tip you pick, a rounded parabola at first instead of a half circle.
 - The glow fades out evenly to nothing, and follows the blade while it lights up and goes out. It is the same on the home page, in the gallery, in 3D and on share cards.
-- The 3D view, the Simple view, share cards and GIFs show your own hilt and all blades.
+- The 3D view, the Simple view, share cards and GIFs show your own hilt and all blades. Every part of the flat drawing now exists in 3D too.
+- **A new usual hilt, Meridian**, with a grip, bands, a button plate and a ring. A hilt you saved stays, and that includes Minimal.
+- **3D is sharp, and only a drag swings the saber.** It used to blur with every swing, and moving the mouse over it was a swing. The bright line where the blade leaves the hilt is gone.
+- A strip that goes up one edge of a flat blade and down the other shows both edges in the preview.
+- **Hardware uses the whole width of the page.**
 - Every power number counts all strips, all blades and the crystal.
 - **Switching sabers switches the board too**, and a board you pick is kept with the saber. It was one setting for the whole app.
 
 #### Removed
 
 - The triple and inquisitor shapes. They were only a picture, nothing could export them.
+- The setting Mouse swing. Drag the blade instead.
 
 ### The editors
 
@@ -43,7 +50,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **26 more ways to light up and go out**, 13 each, such as Stone Drop, Red Hot, Last Embers and Burn Down. All of them take a pace.
 - **The gallery inside the Simple editor**, and a list of retractions beside the ignitions.
-- **Sliders for the ignition and retraction time** in Quick controls.
+- **Play all:** one button in both editors plays everything your blade does, one after another, and says what you are seeing. What the design doesn't react to is left out.
+- **Pause** is next to Ignite in both editors, for people who find a moving blade too much and for a closer look.
+- **Sliders for the ignition and retraction time.**
 - **Another sound for an effect:** pick one of the font's other sounds or a file, hear it, and write it to the card. The files it replaces are backed up.
 - **Help mode:** point at a control to read what it does.
 - **Themes and a search box** in the header of both editors. The search box used to be called "Command ⌘K".
@@ -51,6 +60,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Changed
 
+- **Advanced uses the whole width.** The Quick controls column is gone. A row under the blade says what your blade is made of (color, style, ignition, retraction, fine tuning), and each part opens to change it. The sliders that work with every style have a page, Fine tuning.
+- **Save** is next to the design's name.
+- **Blades look as on camera** at first, with the white core of photos and films. "To the eye" is one press away, and a look you picked stays.
+- **Duality shifts its whole color with the tilt.** The white band between blue and red is gone, in the preview and in the exported code.
+- "As on saber" was not a pause: it chose between the saber's own code and a simpler drawing. It is now a setting called Preview, under Behavior.
 - **"All states" always fits its panel**, and the panel can be made as tall as you like. "Going out" is called Retraction, which is what it was.
 - **Sounds are only those of your own fonts.** Each effect plays the file ProffieOS would play. Without a font the app is silent.
 - Share is the same in both editors, and saved blades are called My blades everywhere.

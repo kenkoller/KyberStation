@@ -177,7 +177,7 @@ The current single long docs page becomes a searchable reference behind these. F
 | SD-card presets on the 89sabers V3.9-BT | **Confirmed** | 20-preset deck in use since 2026-09-30 |
 | The SD-card looks matching their description | **Confirmed** for seven of eight | 2026-12-23, on KyberStation firmware on the V3.9-BT. The eighth picks one of the saber's own presets |
 | Firmware config for a stock Proffieboard V3 or V2 | Compiles only | Main audience, so the most valuable board to confirm |
-| The 534 gallery presets as firmware | Compiles only | Colors and motion also compared with ProffieOS's own code |
+| The gallery presets as firmware | Compiles only | Colors and motion also compared with ProffieOS's own code |
 | Color Boost and Tap force | Compiles only | Not judged one at a time on a blade |
 | Staff, crossguard and other multi-blade setups | Compiles only / unconfirmed | Varies by setup; only the 89sabers setups have run |
 | Sabertrio profile | Compiles only | Covers one of its four blades |

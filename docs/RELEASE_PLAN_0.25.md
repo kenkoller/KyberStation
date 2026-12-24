@@ -10,6 +10,24 @@ Done differently than planned:
 - 27: each effect can also take another sound of the font, or a file, and the SD card gets it.
 - 33: the board is part of a saved saber too.
 
+**A second round of notes (2026-12-24) is built too**, on the same branch:
+
+| Note | What was done |
+|---|---|
+| The usual hilt needs more detail | New usual hilt, Meridian |
+| 3D: a line between hilt and blade, a blur, and swinging when the mouse only passes | All three gone; only a drag swings |
+| 3D versions of all hilt parts, and more of them | Every part has one; 85 parts became 121, 29 hilts became 40 |
+| "On camera" as the first look | Done |
+| Duality without the white band | The whole blade shifts with the tilt, preview and export |
+| "As on saber" looks like a pause | It wasn't one. It is a setting now; Pause sits next to Ignite in both editors |
+| One button to try everything | Play all |
+| Customize each blade of a staff or crossguard | Each blade can have its own look; eight new designs |
+| Covers on flat sword blades | Four outlines and six covers from what is sold and built ([sources](research/BLADES_ON_THE_MARKET.md)) |
+| Hardware and setup don't use the width | Three columns, then the side blades and the look across the page |
+| Quick controls don't convince | A row under the blade, and a Fine tuning page |
+
+New on the list to try on a saber: a staff and a crossguard with a different look on each blade, and the new Duality.
+
 **Rules for this release**
 - Same as always: what the preview shows must be what the exported code does. A picture-only choice (hilt, tip, tube) says so.
 - No fixed preset count in text people read. Say what is in the library, not how many.

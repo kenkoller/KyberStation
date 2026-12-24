@@ -720,7 +720,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       {
         title: 'Behavior',
         items: [
-          { name: 'Mouse swing', text: 'Move the mouse over the blade to swing it.' },
+          { name: 'Preview', text: 'On: the blade runs the code your saber gets. Off: a simpler drawing of our own, for a slow computer.' },
           { name: 'Effect auto-release', text: 'Stops a lockup or drag by itself after a time you set. Normally off.' },
         ],
       },
