@@ -9,6 +9,7 @@ import { driverName, isFormula, sourceColor, sourceKeyOf, sourceSays } from '@/l
 import { ModulatorPlateBar } from './ModulatorPlateBar';
 import { RecipePicker } from './RecipePicker';
 import { RouteNote, useRouteNotes } from './RouteFields';
+import { OptionList } from '@/components/shared/OptionList';
 
 const EMPTY_BINDINGS: readonly SerializedBinding[] = [];
 
@@ -50,7 +51,7 @@ export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindings
           No routes yet. A route makes a slider follow something the saber feels or hears.
         </p>
       ) : (
-        <ul role="listbox" aria-label="Routes" className="divide-y divide-border-subtle/40 shrink-0">
+        <OptionList aria-label="Routes" className="divide-y divide-border-subtle/40 shrink-0">
           {bindings.map((binding) => (
             <RouteRow
               key={binding.id}
@@ -65,7 +66,7 @@ export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindings
               onToggle={() => toggleBindingBypass(binding.id)}
             />
           ))}
-        </ul>
+        </OptionList>
       )}
 
       <div className="px-3 py-2 border-t border-border-subtle">

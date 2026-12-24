@@ -406,7 +406,7 @@ describe('AudioColumnA — render contract', () => {
   it('surfaces an empty-state message when there are no fonts at all', () => {
     const markup = htmlA();
     // No library, no imported font — say where to add one.
-    expect(markup).toContain('No fonts yet. On the right you can open one');
+    expect(markup).toContain('No fonts yet. Under Sounds you can open one');
   });
 
   it('renders the LIB source badge for library entries', () => {

@@ -139,11 +139,9 @@ export function BladeStyleColumnB(): JSX.Element {
         )}
 
         {/* Style-specific parameters. Only renders when the catalog has
-            an entry for this style; matches legacy `STYLE_PARAMS[id] && (…)`
-            pattern. The list is sometimes empty (painted / imageScroll have
-            empty arrays); we still mount the section for those because the
-            gradient mixer is conditional inside it. */}
-        {params && (
+            an entry for this style. Painted and Image Scroll have no sliders:
+            their own section above is all there is to set. */}
+        {params && !((showPainted || showImageScroll) && params.length === 0) && (
           <CollapsibleSection
             title="Style Parameters"
             defaultOpen={true}
@@ -167,9 +165,9 @@ export function BladeStyleColumnB(): JSX.Element {
                   <GradientMixer />
                 </>
               )}
-              {params.length === 0 && !showGradientUI && !showPainted && !showImageScroll && (
+              {params.length === 0 && !showGradientUI && (
                 <p className="text-ui-xs text-text-muted italic px-1 py-0.5">
-                  No tunable parameters for this style.
+                  This style has no sliders of its own.
                 </p>
               )}
             </div>

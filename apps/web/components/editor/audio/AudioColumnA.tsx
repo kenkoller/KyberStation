@@ -41,6 +41,7 @@ import { scoreFontForConfig, pairingLabel } from '@/lib/fontPairing';
 import { toast } from '@/lib/toastManager';
 import type { LibraryFontEntry } from '@kyberstation/sound';
 import { COMPLETENESS_COLORS, FORMAT_LABELS } from './audioCatalog';
+import { OptionList } from '@/components/shared/OptionList';
 
 // Unified row shape — either the imported (drag-drop) font, a library
 // scan entry, or a placeholder when no library is configured.
@@ -202,8 +203,7 @@ export function AudioColumnA(): JSX.Element {
       </div>
 
       {/* Scrollable list body. */}
-      <ul
-        role="listbox"
+      <OptionList
         aria-label="Sound font"
         aria-activedescendant={fontName ? `audio-font-row-${fontName}` : undefined}
         className="flex-1 min-h-0 overflow-y-auto"
@@ -212,7 +212,7 @@ export function AudioColumnA(): JSX.Element {
           <li className="px-3 py-4 text-ui-xs text-text-muted italic text-center">
             {libraryFonts.length === 0
               ? !libraryHandle
-                ? 'No fonts yet. On the right you can open one font, or pick the folder with all your fonts.'
+                ? 'No fonts yet. Under Sounds you can open one font, or pick the folder with all your fonts.'
                 : 'No fonts found in your library folder yet. Add some, then press Refresh on the right.'
               : `No fonts match "${filter}"`}
           </li>
@@ -325,7 +325,7 @@ export function AudioColumnA(): JSX.Element {
             </li>
           );
         })}
-      </ul>
+      </OptionList>
     </div>
   );
 }

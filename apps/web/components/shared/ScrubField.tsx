@@ -131,7 +131,7 @@ export function ScrubField({
         disabled={disabled}
         aria-label={ariaLabel ?? (typeof label === 'string' ? label : undefined)}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="flex-1 disabled:opacity-40"
+        className="flex-1 min-w-0 disabled:opacity-40"
       />
       {inlineAccessory}
       <span

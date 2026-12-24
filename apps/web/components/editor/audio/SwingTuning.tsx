@@ -67,11 +67,11 @@ function SettingRow({ id, value, own, onChange, disabled }: { id: FontSettingId;
   const { label, help, min, max, step, key, file } = FONT_SETTINGS[id];
   const unit = 'unit' in FONT_SETTINGS[id] ? FONT_SETTINGS[id].unit : undefined;
   return (
-    <div className="flex items-center gap-2 min-h-[24px]">
-      <label htmlFor={`font-${id}`} className="w-44 shrink-0 text-ui-xs text-text-secondary flex items-center gap-1">
-        {label}
+    <div className="flex flex-wrap items-center gap-x-2 min-h-[24px]">
+      <span className="w-44 phone:w-full shrink-0 text-ui-xs text-text-secondary flex items-center gap-1">
+        <label htmlFor={`font-${id}`}>{label}</label>
         <HelpTooltip text={help} proffie={`${key} in ${file}`} />
-      </label>
+      </span>
       <input
         id={`font-${id}`}
         type="range"

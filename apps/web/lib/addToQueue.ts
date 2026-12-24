@@ -105,7 +105,7 @@ export function addToQueueWithToast(config: BladeConfig): AddToQueueResult {
   // The store has already reported a failed save; don't claim success on top.
   if (!result.persisted) return result;
 
-  toast.success(`Added to queue (${result.presetCount} presets)`);
+  toast.success(`Added to queue (${result.presetCount} ${result.presetCount === 1 ? 'preset' : 'presets'})`);
 
   if (result.presetCount > QUEUE_WARNING_THRESHOLD) {
     // Delayed warning so it appears after the success toast

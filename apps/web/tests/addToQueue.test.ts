@@ -180,7 +180,7 @@ describe('addToQueue', () => {
       addToQueueWithToast(makeConfig());
 
       expect(mockToast.success).toHaveBeenCalledWith(
-        'Added to queue (1 presets)',
+        'Added to queue (1 preset)',
       );
     });
 

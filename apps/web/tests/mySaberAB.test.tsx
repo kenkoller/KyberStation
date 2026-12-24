@@ -221,14 +221,14 @@ function reset(): void {
 describe('MySaberColumnA — profile list', () => {
   beforeEach(reset);
 
-  it('renders the "+ New Profile" affordance at the top of A', () => {
+  it('renders the "+ New Saber" button at the top of A', () => {
     const html = renderToStaticMarkup(createElement(MySaberColumnA));
-    expect(html).toContain('+ New Profile');
+    expect(html).toContain('+ New Saber');
   });
 
   it('renders the empty-state message when there are no profiles', () => {
     const html = renderToStaticMarkup(createElement(MySaberColumnA));
-    expect(html).toContain('No saber profiles yet');
+    expect(html).toContain('No sabers yet');
   });
 
   it('renders one row per profile in saberProfileStore', () => {

@@ -32,6 +32,7 @@ import {
   type CombatEffectCategory,
   type CombatEffectRowId,
 } from './effectCatalog';
+import { OptionList } from '@/components/shared/OptionList';
 
 // Tailwind config exposes --bg / --accent / --text / --border tokens as
 // classes; the status / faction palette only exists as raw CSS variables.
@@ -84,8 +85,7 @@ export function CombatEffectsColumnA({
       </div>
 
       {/* Scrollable list body. */}
-      <ul
-        role="listbox"
+      <OptionList
         aria-label="Combat effect"
         aria-activedescendant={`combat-effect-row-${selectedId}`}
         className="flex-1 min-h-0 overflow-y-auto"
@@ -229,7 +229,7 @@ export function CombatEffectsColumnA({
             </li>
           );
         })}
-      </ul>
+      </OptionList>
     </div>
   );
 }

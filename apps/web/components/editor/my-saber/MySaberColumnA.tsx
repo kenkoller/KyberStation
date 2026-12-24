@@ -33,6 +33,7 @@ import { useMemo } from 'react';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import type { SaberProfile } from '@/stores/saberProfileStore';
 import { playUISound } from '@/lib/uiSounds';
+import { OptionList } from '@/components/shared/OptionList';
 
 /** Compact summary of the data Column A needs to render one row. */
 interface ProfileRow {
@@ -142,19 +143,17 @@ export function MySaberColumnA(): JSX.Element {
           onClick={handleCreate}
           className="w-full px-2 py-1.5 rounded-chrome text-ui-sm font-medium bg-accent-dim border border-accent-border text-accent hover:bg-accent/20 transition-colors"
         >
-          + New Profile
+          + New Saber
         </button>
       </div>
 
       {/* Scrollable list body */}
       {rows.length === 0 ? (
         <div className="flex-1 min-h-0 overflow-y-auto px-3 py-4 text-ui-xs text-text-muted italic text-center">
-          No saber profiles yet. Click <span className="font-mono">+ New Profile</span>
-          {' '}above to create your first one.
+          No sabers yet. Press + New Saber to add your first one.
         </div>
       ) : (
-        <ul
-          role="listbox"
+        <OptionList
           aria-label="Saber profile"
           aria-activedescendant={
             activeProfileId ? `my-saber-row-${activeProfileId}` : undefined
@@ -207,7 +206,7 @@ export function MySaberColumnA(): JSX.Element {
               </li>
             );
           })}
-        </ul>
+        </OptionList>
       )}
     </div>
   );

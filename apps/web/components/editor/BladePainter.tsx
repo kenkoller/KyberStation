@@ -173,7 +173,8 @@ export function BladePainter() {
       onPointerUp={handlePointerUp}
     >
       <div className="flex items-center justify-between">
-        <h4 className="text-ui-sm text-text-muted uppercase tracking-wider">Blade Painter</h4>
+        <h4 className="sr-only">Blade Painter</h4>
+        <span className="text-ui-xs text-text-muted">Start from</span>
         <span className="text-ui-xs text-text-muted">{positions.length} region{positions.length !== 1 ? 's' : ''}</span>
       </div>
 
@@ -217,15 +218,32 @@ export function BladePainter() {
             <div
               role="slider"
               aria-label={`Drag handle for color region ${i + 1}`}
+              aria-valuetext={`${Math.round(region.position * 100)}% from the hilt`}
               aria-valuenow={Math.round(region.position * 100)}
               aria-valuemin={0}
               aria-valuemax={100}
               tabIndex={0}
-              className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-4 rounded-sm cursor-grab ${
-                selectedIndex === i ? 'bg-accent' : 'bg-white/40'
-              }`}
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded cursor-grab touch-none flex items-center justify-center"
               onPointerDown={(e) => handlePointerDown(i, e)}
-            />
+              onClick={(e) => e.stopPropagation()}
+              onFocus={() => setSelectedIndex(i)}
+              onKeyDown={(e) => {
+                const step = { ArrowLeft: -0.01, ArrowDown: -0.01, ArrowRight: 0.01, ArrowUp: 0.01 }[e.key];
+                if (step !== undefined) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  const position = Math.round((region.position + step) * 100) / 100;
+                  handleUpdateRegion(i, { position: Math.max(0, Math.min(1, position)) });
+                } else if (e.key === 'Delete' || e.key === 'Backspace') {
+                  e.preventDefault();
+                  handleDelete(i);
+                }
+              }}
+            >
+              <span
+                className={`w-2 h-4 rounded-sm border border-black/50 ${selectedIndex === i ? 'bg-accent' : 'bg-white'}`}
+              />
+            </div>
           </div>
         ))}
       </div>
@@ -245,7 +263,7 @@ export function BladePainter() {
                 handleUpdateRegion(selectedIndex, { color: hexToRgb(e.target.value) })
               }
               aria-label="Region color"
-              className="w-5 h-5 rounded cursor-pointer border border-border-subtle bg-transparent"
+              className="w-8 h-6 rounded cursor-pointer border border-border-subtle bg-transparent"
             />
             <span className="text-ui-xs text-text-secondary flex-1">
               Region {selectedIndex + 1}
@@ -254,7 +272,7 @@ export function BladePainter() {
               onClick={() => handleDelete(selectedIndex)}
               disabled={positions.length <= 1}
               aria-label="Delete selected color region"
-              className="text-ui-xs px-1.5 py-0.5 rounded border border-border-subtle text-red-400 hover:bg-red-900/20 disabled:opacity-30 transition-colors"
+              className="min-h-6 text-ui-xs px-1.5 py-0.5 rounded border border-border-subtle text-red-400 hover:bg-red-900/20 disabled:opacity-30 transition-colors"
             >
               Delete
             </button>
@@ -303,14 +321,14 @@ export function BladePainter() {
       )}
 
       {/* Brush for adding new regions */}
-      <div className="flex items-center gap-2 text-ui-xs text-text-muted">
-        <span>New brush:</span>
+      <div className="flex flex-wrap items-center gap-2 text-ui-xs text-text-muted">
+        <span>Next color</span>
         <input
           type="color"
           value={brushColor}
           onChange={(e) => setBrushColor(e.target.value)}
           aria-label="Brush color"
-          className="w-4 h-4 rounded cursor-pointer border border-border-subtle bg-transparent"
+          className="w-8 h-6 shrink-0 rounded cursor-pointer border border-border-subtle bg-transparent"
         />
         <input
           type="range"
@@ -323,7 +341,7 @@ export function BladePainter() {
           className="w-16"
         />
         <span className="font-mono">{Math.round(brushWidth * 100)}%</span>
-        <span className="text-text-muted ml-auto">Click the strip to paint. Hilt is left, tip is right.</span>
+        <span>Click the strip to add it. The hilt is on the left.</span>
       </div>
     </div>
   );
