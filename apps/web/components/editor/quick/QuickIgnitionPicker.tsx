@@ -15,6 +15,7 @@ import { useMemo } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { getIgnitionThumbnail } from '@/lib/ignitionThumbnails';
 import { IGNITION_STYLES } from '@/lib/transitionCatalogs';
+import { showTransition } from '@/lib/showTransition';
 import { QuickTransitionPicker } from './QuickTransitionPicker';
 
 // Back-compat alias: test files imported `QUICK_IGNITION_STYLES` as a named
@@ -55,9 +56,8 @@ export function QuickIgnitionPicker() {
       onSelect={setIgnition}
       ms={ms}
       onChangeMs={(next) => updateConfig({ ignitionMs: next })}
-      msMin={50}
-      msMax={2000}
-      msStep={50}
+      msTitle="How long the blade takes to light up"
+      onShow={() => showTransition('ignition')}
       pickerAriaLabel="Ignition style picker"
     />
   );

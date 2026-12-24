@@ -4,14 +4,14 @@
 //
 // Structurally identical to QuickIgnitionPicker. Consumes the canonical
 // retraction catalog from `lib/transitionCatalogs.ts` — shared with
-// IgnitionRetractionPanel.tsx. Uses a wider ms range (100–3000) matching
-// the deep-tuning panel's slider. Writes via setRetraction +
+// IgnitionRetractionPanel.tsx. Writes via setRetraction +
 // updateConfig({ retractionMs }).
 
 import { useMemo } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { getRetractionThumbnail } from '@/lib/retractionThumbnails';
 import { RETRACTION_STYLES } from '@/lib/transitionCatalogs';
+import { showTransition } from '@/lib/showTransition';
 import { QuickTransitionPicker } from './QuickTransitionPicker';
 
 // Back-compat alias for existing test imports.
@@ -48,9 +48,8 @@ export function QuickRetractionPicker() {
       onSelect={setRetraction}
       ms={ms}
       onChangeMs={(next) => updateConfig({ retractionMs: next })}
-      msMin={100}
-      msMax={3000}
-      msStep={50}
+      msTitle="How long the blade takes to go out"
+      onShow={() => showTransition('retraction')}
       pickerAriaLabel="Retraction style picker"
     />
   );

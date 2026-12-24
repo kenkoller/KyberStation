@@ -3,8 +3,7 @@
 // The vitest env for apps/web is node-only (no jsdom), matching the
 // rest of apps/web/tests. We test via three layers:
 //
-//   1. Pure helpers from QuickTransitionPicker (`findActiveItem`,
-//      `clampMs`) — no render, no store, no mocks.
+//   1. The pure helper `findActiveItem` — no render, no store, no mocks.
 //
 //   2. `renderToStaticMarkup` of each wrapper with a hoisted mock of
 //      `useBladeStore`. The mock exposes a handle so we can mutate the
@@ -78,7 +77,6 @@ vi.mock('@/stores/bladeStore', () => {
 import {
   QuickTransitionPicker,
   findActiveItem,
-  clampMs,
 } from '@/components/editor/quick/QuickTransitionPicker';
 import {
   QuickIgnitionPicker,
@@ -122,27 +120,6 @@ describe('QuickTransitionPicker — pure helpers', () => {
   it('findActiveItem returns undefined for an unknown id', () => {
     const items = [{ id: 'a', label: 'Alpha', thumbnail: null }];
     expect(findActiveItem(items, 'zzz')).toBeUndefined();
-  });
-
-  it('clampMs clamps below-min values up to min', () => {
-    expect(clampMs(0, 50, 3000)).toBe(50);
-    expect(clampMs(-100, 50, 3000)).toBe(50);
-  });
-
-  it('clampMs clamps above-max values down to max', () => {
-    expect(clampMs(5000, 50, 3000)).toBe(3000);
-  });
-
-  it('clampMs rounds non-integer input to the nearest int', () => {
-    expect(clampMs(305.7, 50, 3000)).toBe(306);
-  });
-
-  it('clampMs coerces NaN to min', () => {
-    expect(clampMs(Number.NaN, 50, 3000)).toBe(50);
-  });
-
-  it('clampMs leaves in-range integer values unchanged', () => {
-    expect(clampMs(500, 50, 3000)).toBe(500);
   });
 });
 
@@ -216,7 +193,7 @@ describe('QuickIgnitionPicker — rendered shape', () => {
   it('the numeric input is labelled and typed number', () => {
     const markup = htmlIgnition();
     expect(markup).toMatch(
-      /<input[^>]*type="number"[^>]*aria-label="ignition duration in milliseconds"/,
+      /<input[^>]*type="number"[^>]*aria-label="Ignition time in milliseconds"/,
     );
   });
 
@@ -274,7 +251,7 @@ describe('QuickRetractionPicker — rendered shape', () => {
   it('the numeric input is labelled for retraction', () => {
     const markup = htmlRetraction();
     expect(markup).toMatch(
-      /<input[^>]*aria-label="retraction duration in milliseconds"/,
+      /<input[^>]*aria-label="Retraction time in milliseconds"/,
     );
   });
 
@@ -322,6 +299,7 @@ describe('QuickIgnitionPicker — store wiring', () => {
         activeId: 'standard',
         onSelect,
         ms: 300,
+        msTitle: '',
         onChangeMs: () => {},
       }),
     );
@@ -330,28 +308,6 @@ describe('QuickIgnitionPicker — store wiring', () => {
     // forwards it to MiniGalleryPicker's onSelect unchanged.
     onSelect('spark');
     expect(onSelect).toHaveBeenCalledWith('spark');
-  });
-
-  it('QuickTransitionPicker ms callback clamps + commits via onChangeMs', () => {
-    const onChangeMs = vi.fn();
-    renderToStaticMarkup(
-      createElement(QuickTransitionPicker, {
-        label: 'IGNITION',
-        items: [{ id: 'standard', label: 'Standard', thumbnail: null }],
-        activeId: 'standard',
-        onSelect: () => {},
-        ms: 300,
-        onChangeMs,
-        msMin: 50,
-        msMax: 2000,
-      }),
-    );
-    // Bypass the change-event pipeline by exercising the clamp helper +
-    // the callback directly — the on-change handler in the component
-    // clamps via `clampMs` and calls `onChangeMs` with the clamped value.
-    const clamped = clampMs(5000, 50, 2000);
-    onChangeMs(clamped);
-    expect(onChangeMs).toHaveBeenCalledWith(2000);
   });
 });
 
