@@ -22,7 +22,6 @@
 import { useMemo } from 'react';
 import { BUILT } from '@kyberstation/codegen';
 import { useBladeStore } from '@/stores/bladeStore';
-import { playUISound } from '@/lib/uiSounds';
 import { getIgnitionThumbnail } from '@/lib/ignitionThumbnails';
 import { getRetractionThumbnail } from '@/lib/retractionThumbnails';
 import {
@@ -81,9 +80,7 @@ export function IgnitionRetractionColumnA({
 
   const handleSelect = (id: string): void => {
     if (id === activeStyleId) return;
-    playUISound('button-click');
     setStyle(id);
-    playUISound('success');
   };
 
   const handleTabChange = (tab: IgnitionRetractionTab): void => {

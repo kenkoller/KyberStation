@@ -102,7 +102,7 @@ export function IgnitionRetractionColumnB({
             proffie={isIgnition ? 'InOutTrL<TrWipe<300>, …>' : 'InOutTrL<…, TrWipeIn<500>>'}
             min={speedMin}
             max={speedMax}
-            step={50}
+            step={10}
             value={currentSpeed}
             unit=" ms"
             onChange={(ms) => updateConfig({ [speedKey]: ms })}

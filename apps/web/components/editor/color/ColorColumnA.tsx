@@ -23,7 +23,6 @@
 import { useCallback } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
-import { playUISound } from '@/lib/uiSounds';
 import {
   COLOR_PRESETS,
   colorChannels,
@@ -59,7 +58,6 @@ export function ColorColumnA(): JSX.Element {
 
   const handlePresetClick = useCallback(
     (preset: ColorPreset) => {
-      playUISound('button-click');
       setColor(effectiveChannel, preset.color);
     },
     [effectiveChannel, setColor],

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { CardWriterModal } from '@/components/editor/CardWriterModal';
 import { DeckEditor } from '@/components/editor/DeckEditor';
 import { BoardClashNote, useBoardClash } from '@/components/shared/BoardClashNote';
+import { FitsYourSaber } from '@/components/shared/FitsYourSaber';
 import { guideHref } from '@/components/guides/guides';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import {
@@ -66,6 +67,7 @@ export function SaberPanel() {
         ))}
       </Group>
 
+      {profile && saber === known && <FitsYourSaber />}
       {(way === 'sd-card' || way === 'software') && <BoardClashNote chassisId={chassisId} />}
       {info && way === 'sd-card' && (
         <Next title={info.title} about={info.about}>

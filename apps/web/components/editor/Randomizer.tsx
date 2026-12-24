@@ -5,7 +5,6 @@ import { useBladeStore } from '@/stores/bladeStore';
 import type { BladeConfig } from '@kyberstation/engine';
 import { BUILT } from '@kyberstation/codegen';
 import { onThisSaber } from '@/lib/onThisSaber';
-import { playUISound } from '@/lib/uiSounds';
 import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { MODULATION_RECIPES } from '@kyberstation/presets';
 import { MiniSaber } from '@/components/shared/MiniSaber';
@@ -455,7 +454,6 @@ export function Randomizer() {
   const addBinding = useBladeStore((s) => s.addBinding);
 
   const handleSurpriseMe = useCallback(() => {
-    playUISound('button-click');
     pushHistory(config);
     const theme = THEMES[activeTheme] ?? THEMES.random;
     const newConfig = applyLocks(generateConfig(theme), config, locks);
@@ -469,8 +467,6 @@ export function Randomizer() {
         addBinding(binding);
       }
     }
-
-    playUISound('success');
   }, [config, activeTheme, locks, pushHistory, setConfig, clearAllBindings, addBinding]);
 
   const handleUndo = useCallback(() => {
@@ -481,10 +477,8 @@ export function Randomizer() {
   }, [history, setConfig]);
 
   const handleMutate = useCallback(() => {
-    playUISound('button-click');
     pushHistory(config);
     setConfig(applyLocks(mutateConfig(config), config, locks));
-    playUISound('success');
   }, [config, locks, pushHistory, setConfig]);
 
   const handleGenerateBatch = useCallback(() => {
@@ -499,7 +493,6 @@ export function Randomizer() {
 
   const handleApplyBatch = useCallback(() => {
     if (selectedBatchIdx === null || !batchConfigs[selectedBatchIdx]) return;
-    playUISound('button-click');
     pushHistory(config);
     setConfig(batchConfigs[selectedBatchIdx]);
 
@@ -515,7 +508,6 @@ export function Randomizer() {
     setShowBatch(false);
     setBatchConfigs([]);
     setSelectedBatchIdx(null);
-    playUISound('success');
   }, [selectedBatchIdx, batchConfigs, config, pushHistory, setConfig, locks, clearAllBindings, addBinding]);
 
   const toggleLock = useCallback((key: LockKey) => {

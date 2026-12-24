@@ -20,7 +20,6 @@ import {
 import { BoardButtons, ButtonOrder } from '@/components/guides/BoardButtons';
 import { guideHref } from '@/components/guides/guides';
 import { FLASH_GUIDE_URL } from '@/lib/saberPaths';
-import { playUISound } from '@/lib/uiSounds';
 import { useWebusbStore } from '@/stores/webusbStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { byId, getDeliveryGuidance } from '@kyberstation/hardware-profiles';
@@ -194,7 +193,6 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
         useWebusbStore.getState().reset();
         return;
       }
-      playUISound('copy');
       setBackup((prev) => (prev && prev.saber === board.device.serialNumber ? prev : null));
       setState({ kind: 'connected', board });
     } catch (err) {
@@ -290,7 +288,6 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
           );
         },
       });
-      playUISound('copy');
       await disconnectProffieboardDfu(board);
       setState({
         kind: 'done',

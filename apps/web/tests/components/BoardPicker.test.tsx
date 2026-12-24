@@ -35,9 +35,6 @@ vi.mock('react-dom', async () => {
 });
 
 // Silence modal-open / modal-close SFX. Not testing audio here.
-vi.mock('@/lib/uiSounds', () => ({
-  playUISound: () => {},
-}));
 
 // useModalDialog touches document + DOM events. Replace with a no-op hook
 // returning a stable ref shape.

@@ -72,9 +72,6 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
-vi.mock('@/lib/uiSounds', () => ({
-  playUISound: () => {},
-}));
 
 // MiniSaber stub — SSR can't run the canvas pipeline and this test
 // only cares about the chrome around it. Renders an identifiable marker

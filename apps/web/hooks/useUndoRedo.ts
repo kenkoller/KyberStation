@@ -6,7 +6,6 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { beginHistoryRestore, endHistoryRestore } from '@/stores/historyRestoreFlag';
 import { flushPendingHistory } from '@/stores/pendingHistory';
 import { isTextEntryTarget } from '@/lib/keyboardTargets';
-import { playUISound } from '@/lib/uiSounds';
 
 function restore(entry: HistoryEntry | null): void {
   if (!entry) return;
@@ -17,7 +16,6 @@ function restore(entry: HistoryEntry | null): void {
   } finally {
     endHistoryRestore();
   }
-  playUISound('button-click');
 }
 
 /** Undo and redo, with ⌘Z / ⇧⌘Z (Ctrl+Z / Ctrl+Y). Mount once per screen. */

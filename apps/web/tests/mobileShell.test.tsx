@@ -98,9 +98,6 @@ vi.mock('@/stores/activeEffectsStore', () => {
   };
 });
 
-vi.mock('@/lib/uiSounds', () => ({
-  playUISound: () => {},
-}));
 
 vi.mock('@/lib/effectToggle', () => ({
   toggleOrTriggerEffect: () => {},

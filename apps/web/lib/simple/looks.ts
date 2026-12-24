@@ -106,6 +106,10 @@ export const IGNITIONS: ReadonlyArray<{ id: string; name: string; about: string 
   { id: 'crackle', name: 'Crackle', about: 'Sputters, then holds' },
   { id: 'pulse-wave', name: 'Waves', about: 'Climbs in four pushes' },
   { id: 'hyperspace', name: 'Hyperspace', about: 'Streaks, then full' },
+  { id: 'sparks-first', name: 'Sparks first', about: 'Three sparks race ahead' },
+  { id: 'stone-drop', name: 'Ripples', about: 'Three rings, then the blade' },
+  { id: 'red-hot', name: 'Red hot', about: 'Heats up like metal' },
+  { id: 'first-beats', name: 'Heartbeat', about: 'Beats twice, then it is on' },
 ];
 
 /** The retractions that show what they do in the exported code. Ones that need a swing or a twist are in Advanced. */
@@ -118,6 +122,10 @@ export const RETRACTIONS: ReadonlyArray<{ id: string; name: string; about: strin
   { id: 'smoulder', name: 'Embers', about: 'Burns down to coals' },
   { id: 'tape-measure', name: 'Snap', about: 'Creeps, then snaps shut' },
   { id: 'tube-tv', name: 'Old TV', about: 'A flash, a line, a dot' },
+  { id: 'last-embers', name: 'Last embers', about: 'Six embers go out in turn' },
+  { id: 'dust', name: 'Dust', about: 'Falls apart light by light' },
+  { id: 'afterglow', name: 'Afterglow', about: 'Off, with a dim glow left' },
+  { id: 'burn-down', name: 'Burn down', about: 'A flame eats it from the tip' },
 ];
 
 /** A few of the looks in packages/codegen/src/effectLooks.ts; Advanced has them all. null is the plain effect. */

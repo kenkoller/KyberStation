@@ -193,9 +193,6 @@ vi.mock('@/stores/audioFontStore', () => {
   return { useAudioFontStore };
 });
 
-// uiSounds is invoked by Column A's create/select handlers — a no-op
-// keeps the suite running without playing audio in node.
-vi.mock('@/lib/uiSounds', () => ({ playUISound: () => {} }));
 
 // MainContentABLayout reaches into uiStore (columnAWidth, useABLayout).
 // It's already covered by mainContentABLayout.test.tsx; here we just

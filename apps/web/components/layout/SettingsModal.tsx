@@ -1,8 +1,7 @@
 'use client';
 
 import { BladeLookSwitch } from '@/components/shared/BladeLookSwitch';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { playUISound } from '@/lib/uiSounds';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { useAurebesh } from '@/hooks/useAurebesh';
 import { useTickerStore } from '@/stores/tickerStore';
@@ -77,7 +76,7 @@ function ToggleSwitch({
       role="switch"
       aria-checked={checked}
       aria-label={label}
-      onClick={() => { playUISound(checked ? 'toggle-off' : 'toggle-on'); onChange(!checked); }}
+      onClick={() => onChange(!checked)}
       className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${
         checked ? 'bg-accent' : 'bg-bg-deep border border-border-subtle'
       }`}
@@ -100,17 +99,10 @@ export interface SettingsModalProps {
 }
 
 export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
-  // Play the close SFX before propagating, then delegate focus restore
-  // to the shared hook.
-  const handleClose = useCallback(() => {
-    playUISound('modal-close');
-    onClose();
-  }, [onClose]);
-
   // Modal a11y: ESC-to-close, Tab focus trap, initial + restore focus.
   const { dialogRef } = useModalDialog<HTMLDivElement>({
     isOpen,
-    onClose: handleClose,
+    onClose,
   });
 
   // ── Active tab + per-tab section collapse state ──
@@ -206,13 +198,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
   const resetLayoutSizes = useUIStore((s) => s.resetLayoutSizes);
 
-  // ── Sound on open ──
-  useEffect(() => {
-    if (isOpen) {
-      playUISound('modal-open');
-    }
-  }, [isOpen]);
-
   if (!isOpen) return null;
 
   // ─── Section renderers ───
@@ -278,7 +263,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   name="aurebesh-mode"
                   value={value}
                   checked={aurebeshMode === value}
-                  onChange={() => { playUISound('toggle-on'); setAurebeshMode(value); }}
+                  onChange={() => setAurebeshMode(value)}
                   className="mt-0.5 accent-[rgb(var(--accent))]"
                 />
                 <div className="min-w-0">
@@ -313,7 +298,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               id="aurebesh-variant"
               value={aurebeshVariant}
               onChange={(e) => {
-                playUISound('toggle-on');
                 setAurebeshVariant(e.target.value as AurebeshVariant);
               }}
               className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-sm text-text-primary focus:outline-none focus:border-accent/50 transition-colors"
@@ -413,7 +397,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   name="row-density"
                   value={value}
                   checked={density === value}
-                  onChange={() => { playUISound('toggle-on'); setDensity(value); }}
+                  onChange={() => setDensity(value)}
                   className="mt-0.5 accent-[rgb(var(--accent))]"
                 />
                 <div className="min-w-0">
@@ -526,7 +510,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               type="checkbox"
               checked={effectAutoRelease.enabled}
               onChange={(e) => {
-                playUISound('toggle-on');
                 setEffectAutoRelease({ enabled: e.target.checked });
               }}
               className="mt-0.5 accent-[rgb(var(--accent))]"
@@ -603,7 +586,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary transition-colors"
-              onClick={() => playUISound('toggle-on')}
             >
               <span className="text-lg leading-none mt-0.5" aria-hidden="true">🐞</span>
               <div className="min-w-0">
@@ -617,7 +599,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary transition-colors"
-              onClick={() => playUISound('toggle-on')}
             >
               <span className="text-lg leading-none mt-0.5" aria-hidden="true">💡</span>
               <div className="min-w-0">
@@ -631,7 +612,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary transition-colors"
-              onClick={() => playUISound('toggle-on')}
             >
               <span className="text-lg leading-none mt-0.5" aria-hidden="true">⚔️</span>
               <div className="min-w-0">
@@ -645,7 +625,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary transition-colors"
-              onClick={() => playUISound('toggle-on')}
             >
               <span className="text-lg leading-none mt-0.5" aria-hidden="true">💬</span>
               <div className="min-w-0">
@@ -737,7 +716,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       ref={dialogRef}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
       onClick={(e) => {
-        if (e.target === e.currentTarget) handleClose();
+        if (e.target === e.currentTarget) onClose();
       }}
       role="dialog"
       aria-modal="true"
@@ -751,7 +730,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           </div>
           <button
             type="button"
-            onClick={handleClose}
+            onClick={onClose}
             className="w-8 h-8 flex items-center justify-center rounded text-text-muted hover:text-text-primary hover:bg-bg-surface transition-colors text-lg"
             aria-label="Close settings"
           >
@@ -858,7 +837,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           </p>
           <button
             type="button"
-            onClick={handleClose}
+            onClick={onClose}
             className="px-4 py-1.5 rounded border border-border-subtle text-ui-sm font-medium text-text-muted hover:text-text-primary hover:border-border-light transition-colors"
           >
             Done

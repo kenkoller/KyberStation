@@ -19,7 +19,6 @@ import { useUIStore, type SectionId, type SidebarGroupId } from '@/stores/uiStor
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { canBoardModulate } from '@/lib/boardProfiles';
-import { playUISound } from '@/lib/uiSounds';
 
 interface SectionDef {
   id: SectionId;
@@ -117,7 +116,6 @@ export function Sidebar({ className, style }: SidebarProps) {
     .filter((g) => g.sections.length > 0);
 
   const handleSectionClick = (id: SectionId) => {
-    playUISound('tab-switch');
     setActiveSection(id);
   };
 

@@ -15,7 +15,6 @@ import {
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useUserPresetStore, type UserPreset } from '@/stores/userPresetStore';
-import { playUISound } from '@/lib/uiSounds';
 import {
   MarqueeCard,
   MarqueeRow,
@@ -126,7 +125,6 @@ export function GalleryMarquee() {
 
   const [wizardOpen, setWizardOpen] = useState(false);
   const handleOpenWizard = useCallback(() => {
-    playUISound('button-click');
     setWizardOpen(true);
   }, []);
   const handleCloseWizard = useCallback(() => setWizardOpen(false), []);
@@ -135,7 +133,6 @@ export function GalleryMarquee() {
 
   const { surprise } = useSurpriseMe();
   const handleSurpriseMe = useCallback(() => {
-    playUISound('button-click');
     surprise();
     setActiveTab('design');
   }, [surprise, setActiveTab]);
@@ -144,7 +141,6 @@ export function GalleryMarquee() {
 
   const handlePresetClick = useCallback(
     (config: BladeConfig) => {
-      playUISound('preset-loaded');
       loadPreset(config);
       setActiveTab('design');
     },
@@ -324,7 +320,6 @@ function FilterRail({
             label={opt.label}
             active={source === opt.id}
             onClick={() => {
-              playUISound('tab-switch');
               setSource(opt.id);
               // Clear era + faction on source change for a clean sweep
               setEra(null);
@@ -342,7 +337,6 @@ function FilterRail({
             label={opt.label}
             active={era === opt.id}
             onClick={() => {
-              playUISound('tab-switch');
               setEra(era === opt.id ? null : opt.id);
             }}
           />
@@ -357,7 +351,6 @@ function FilterRail({
             label={opt.label}
             active={faction === opt.id}
             onClick={() => {
-              playUISound('tab-switch');
               setFaction(faction === opt.id ? null : opt.id);
             }}
           />

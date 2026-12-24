@@ -9,7 +9,6 @@ import { SaberVolume } from './output/SaberVolume';
 import { TapSensitivity } from './output/TapSensitivity';
 import { useQueuedDesigns } from '@/hooks/useQueuedDesigns';
 import { resolveExportFont } from '@/lib/fontNames';
-import { playUISound } from '@/lib/uiSounds';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
@@ -340,7 +339,6 @@ export function CodeOutput() {
   const handleCopy = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(code);
-      playUISound('copy');
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -350,7 +348,6 @@ export function CodeOutput() {
       textarea.select();
       document.execCommand('copy');
       document.body.removeChild(textarea);
-      playUISound('copy');
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }

@@ -6,7 +6,6 @@ import type { BladeConfig } from '@kyberstation/engine';
 
 const push = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
-vi.mock('@/lib/uiSounds', () => ({ playUISound: () => {} }));
 vi.mock('@/components/shared/MiniSaber', () => ({
   MiniSaber: ({ config, animated }: { config: BladeConfig; animated: boolean }) => (
     <i data-testid="blade" data-name={config.name} data-moving={String(animated)} />

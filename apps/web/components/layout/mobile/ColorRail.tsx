@@ -14,7 +14,6 @@
 // accents read cleanly across light + dark.
 
 import { useBladeStore } from '@/stores/bladeStore';
-import { playUISound } from '@/lib/uiSounds';
 
 interface SwatchDef {
   id: string;
@@ -77,7 +76,6 @@ export function ColorRail({ onOpenMore }: ColorRailProps = {}) {
 
   function handleSwatchClick(i: number) {
     const sw = COLOR_RAIL_SWATCHES[i];
-    playUISound('button-click');
     updateConfig({ baseColor: { ...sw.rgb } });
   }
 
@@ -124,7 +122,6 @@ export function ColorRail({ onOpenMore }: ColorRailProps = {}) {
       <button
         type="button"
         onClick={() => {
-          playUISound('button-click');
           onOpenMore?.();
         }}
         aria-label="Open full color picker"

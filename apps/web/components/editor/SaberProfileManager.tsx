@@ -21,7 +21,6 @@ import type { CardTemplate } from '@kyberstation/presets';
 import { BoardClashNote } from '@/components/shared/BoardClashNote';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { downloadCardTemplate, readCardTemplateFile } from '@/lib/bladeConfigIO';
-import { playUISound } from '@/lib/uiSounds';
 import { toast } from '@/lib/toastManager';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { ignitionName, retractionName, styleOf } from '@/lib/designNames';
@@ -1036,7 +1035,6 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
     const { id } = createProfile(newName.trim() || defaultName, '', newBoard, newCard);
     switchProfile(id);
     setUpSaber(newSaber);
-    playUISound('success');
     setNewName('');
     setNewSaber('unsure');
     setShowCreate(false);
@@ -1188,7 +1186,7 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
         <ProfileTabStrip
           profiles={profiles}
           activeProfileId={activeProfileId}
-          onSwitch={(id) => { playUISound('preset-loaded'); switchProfile(id); }}
+          onSwitch={(id) => switchProfile(id)}
         />
       )}
 

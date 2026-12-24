@@ -6,7 +6,6 @@ import { ALL_PRESETS } from '@kyberstation/presets';
 window.PointerEvent = MouseEvent as never; // jsdom has none
 const push = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
-vi.mock('@/lib/uiSounds', () => ({ playUISound: () => {} }));
 const calls = vi.hoisted(() => [] as string[]);
 vi.mock('@/components/gallery/bladeDemo', async (original) => {
   const real = await original<typeof import('@/components/gallery/bladeDemo')>();

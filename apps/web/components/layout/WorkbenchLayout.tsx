@@ -14,7 +14,6 @@ import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { addToQueueWithToast } from '@/lib/addToQueue';
 import { useSurpriseMe } from '@/components/editor/Randomizer';
 import { whenIdle } from '@/lib/whenIdle';
-import { playUISound } from '@/lib/uiSounds';
 import { useSoundSwitch } from '@/hooks/useSoundSwitch';
 import { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useThemeApplier } from '@/hooks/useThemeApplier';
@@ -477,14 +476,11 @@ export function WorkbenchLayout() {
   }, []);
 
   const handleSurpriseMe = useCallback(() => {
-    playUISound('button-click');
     surpriseMe();
-    playUISound('success');
   }, [surpriseMe]);
 
   const commands = useMemo<Command[]>(() => {
     const goToSection = (section: SectionId) => {
-      playUISound('tab-switch');
       router.push('/editor');
       setActiveSection(section);
     };

@@ -2,7 +2,6 @@
 
 import { useCallback, type MouseEvent } from 'react';
 import { useUIStore } from '@/stores/uiStore';
-import { playUISound } from '@/lib/uiSounds';
 
 const TIME_SCALE_LABELS: Record<number, string> = {
   1: '1×',
@@ -25,7 +24,6 @@ export function PauseButton({ speed = true }: PauseButtonProps) {
   const handleToggle = useCallback(
     (e: MouseEvent<HTMLButtonElement>) => {
       const scope: 'full' | 'partial' = e.shiftKey ? 'partial' : 'full';
-      playUISound(isPaused ? 'toggle-off' : 'toggle-on');
       togglePause(scope);
     },
     [isPaused, togglePause],

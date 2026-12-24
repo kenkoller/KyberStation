@@ -8,7 +8,6 @@
 import { useMemo } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
-import { playUISound } from '@/lib/uiSounds';
 import { Randomizer } from './Randomizer';
 import { BladePainter } from './BladePainter';
 import { ImageScrollPanel } from './ImageScrollPanel';
@@ -95,9 +94,7 @@ export function StylePanel() {
             items={styleItems}
             activeId={config.style}
             onSelect={(id) => {
-              playUISound('button-click');
               setStyle(id);
-              playUISound('success');
             }}
             variant="list"
             ariaLabel="Blade style picker"

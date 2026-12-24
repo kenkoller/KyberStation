@@ -173,10 +173,14 @@ export function IgnitionPanel({ replay }: { replay: () => void }) {
   const speed = nearest(SPEEDS.map((o) => o.ms), ignitionMs);
   const outSpeed = nearest(RETRACTION_SPEEDS.map((o) => o.ms), retractionMs);
 
+  // Some are over before you see them when they are quick.
+  const needs = (styles: typeof IGNITION_STYLES, id: string) => styles.find((s) => s.id === id)?.goodMs ?? 0;
+  const pickIgnition = (id: string) => {
+    edit({ ignition: id, ignitionMs: Math.max(ignitionMs, needs(IGNITION_STYLES, id)) });
+    replay();
+  };
   const pickRetraction = (id: string) => {
-    // Some are over before you see them when they are quick.
-    const needs = RETRACTION_STYLES.find((s) => s.id === id)?.goodMs ?? 0;
-    edit({ retraction: id, retractionMs: Math.max(retractionMs, needs) });
+    edit({ retraction: id, retractionMs: Math.max(retractionMs, needs(RETRACTION_STYLES, id)) });
     showTransition('retraction');
   };
 
@@ -185,16 +189,7 @@ export function IgnitionPanel({ replay }: { replay: () => void }) {
       <div className={styles.half}>
         <Group title="How it turns on" help="turn-on">
           {withPicked(IGNITIONS, IGNITION_STYLES, ignition).map(({ id, name, about }) => (
-            <Choice
-              key={id}
-              name={name}
-              about={about}
-              selected={ignition === id}
-              onPick={() => {
-                edit({ ignition: id });
-                replay();
-              }}
-            />
+            <Choice key={id} name={name} about={about} selected={ignition === id} onPick={() => pickIgnition(id)} />
           ))}
         </Group>
         <Group title="Speed when it turns on" help="turn-on-speed">

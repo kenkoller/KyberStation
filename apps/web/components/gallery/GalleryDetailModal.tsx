@@ -23,7 +23,6 @@ import { openGalleryBlade } from '@/lib/openInEditor';
 import { editorShareUrl } from '@/lib/basePath';
 import { encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
 import { deliveryLabel } from '@/lib/deliveryLabel';
-import { playUISound } from '@/lib/uiSounds';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { readableOn } from '@/lib/readableOn';
@@ -64,7 +63,6 @@ export function GalleryDetailModal({
 
   const handleOpenInWorkbench = useCallback(() => {
     openGalleryBlade(preset);
-    playUISound('preset-loaded');
     router.push('/editor');
   }, [preset, router]);
 
@@ -73,7 +71,6 @@ export function GalleryDetailModal({
       const glyph = encodeGlyphFromConfig(preset.config as BladeConfig);
       const url = editorShareUrl(glyph);
       await navigator.clipboard.writeText(url);
-      playUISound('copy');
       setCopyState('copied');
       setTimeout(() => setCopyState('idle'), 2000);
     } catch {

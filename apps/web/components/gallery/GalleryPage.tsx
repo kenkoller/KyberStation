@@ -9,7 +9,6 @@ import ToastContainer from '@/components/shared/ToastContainer';
 import { DataTicker } from '@/components/hud/DataTicker';
 import { useTickerStore } from '@/stores/tickerStore';
 import { useUIStore, type GalleryView } from '@/stores/uiStore';
-import { playUISound } from '@/lib/uiSounds';
 import { GalleryAB } from './GalleryAB';
 import { GalleryGridView } from './GalleryGridView';
 
@@ -83,7 +82,6 @@ function GalleryHeader() {
 
   // Back to whichever editor they use, Simple or Advanced.
   const goEditor = () => {
-    playUISound('tab-switch');
     setActiveTab('design');
     router.push('/editor');
   };

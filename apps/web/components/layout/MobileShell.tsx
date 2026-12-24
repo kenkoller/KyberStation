@@ -56,7 +56,6 @@ import { MobileInspectHUD } from '@/components/layout/mobile/MobileInspectHUD';
 import { useInspectModeStore } from '@/stores/inspectModeStore';
 import { ColorRail } from '@/components/layout/mobile/ColorRail';
 import { ColorQuickControls } from '@/components/layout/mobile/QuickControls';
-import { playUISound } from '@/lib/uiSounds';
 import type { SoundSwitch } from '@/hooks/useSoundSwitch';
 
 interface MobileShellProps {
@@ -249,7 +248,6 @@ export function MobileShell({
           ref={hamburgerRef}
           type="button"
           onClick={() => {
-            playUISound('tab-switch');
             setDrawerOpen(true);
           }}
           aria-label="All pages of the editor"

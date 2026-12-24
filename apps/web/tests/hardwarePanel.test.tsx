@@ -29,7 +29,6 @@ vi.mock('react-dom', async () => {
   return { ...actual, createPortal: (node: unknown) => node };
 });
 
-vi.mock('@/lib/uiSounds', () => ({ playUISound: () => {} }));
 
 vi.mock('@/hooks/useModalDialog', () => ({
   useModalDialog: () => ({ dialogRef: { current: null } }),

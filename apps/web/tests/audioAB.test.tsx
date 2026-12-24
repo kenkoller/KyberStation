@@ -163,9 +163,6 @@ vi.mock('@/hooks/useAudioEngine', () => ({
   }),
 }));
 
-vi.mock('@/lib/uiSounds', () => ({
-  playUISound: () => {},
-}));
 
 vi.mock('@/lib/toastManager', () => ({
   toast: {

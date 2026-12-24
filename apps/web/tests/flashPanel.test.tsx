@@ -21,7 +21,6 @@ vi.mock('@/lib/webusb', async (original) => ({
   canSwitchToUpdateMode: usb.canSwitch,
   switchToUpdateMode: usb.switchMode,
 }));
-vi.mock('@/lib/uiSounds', () => ({ playUISound: vi.fn() }));
 
 import { FlashPanel } from '@/components/editor/FlashPanel';
 import { byId } from '@kyberstation/hardware-profiles';

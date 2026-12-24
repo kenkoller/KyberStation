@@ -22,7 +22,6 @@ import { useActiveEffectsStore } from '@/stores/activeEffectsStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
-import { playUISound } from '@/lib/uiSounds';
 import { Button } from '../composition/parts';
 import {
   COMBAT_EFFECTS,
@@ -64,7 +63,6 @@ export function CombatEffectsColumnA({
 
   const handleSelect = (id: CombatEffectRowId): void => {
     if (id === selectedId) return;
-    playUISound('button-click');
     onSelect(id);
   };
 

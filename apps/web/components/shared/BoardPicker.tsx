@@ -8,7 +8,6 @@ import {
   type BoardStatus,
 } from '@/lib/boardProfiles';
 import { useModalDialog } from '@/hooks/useModalDialog';
-import { playUISound } from '@/lib/uiSounds';
 
 // ─── BoardPicker — Board Capability System entry surface ───────────────
 //
@@ -174,7 +173,6 @@ function BoardPickerModal({
   onClose,
 }: BoardPickerProps) {
   const handleClose = useCallback(() => {
-    playUISound('modal-close');
     onClose?.();
   }, [onClose]);
 
@@ -182,10 +180,6 @@ function BoardPickerModal({
     isOpen: true,
     onClose: handleClose,
   });
-
-  useEffect(() => {
-    playUISound('modal-open');
-  }, []);
 
   // SSR safety for createPortal — only relevant after mount, where
   // document.body exists. Until then, we render the dialog inline so

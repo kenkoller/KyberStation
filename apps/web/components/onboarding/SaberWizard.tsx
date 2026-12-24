@@ -10,7 +10,6 @@ import { useState, useCallback } from 'react';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { useSaberProfileStore, type SaberProfile } from '@/stores/saberProfileStore';
 import { onThisSaber } from '@/lib/onThisSaber';
-import { playUISound } from '@/lib/uiSounds';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { ignitionName } from '@/lib/designNames';
 import {
@@ -273,8 +272,6 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
       if (blade?.look) usePreviewSaberStore.getState().change(blade.look);
       if (battery) changeSaber({ battery });
     }
-
-    playUISound('success');
     close();
   }, [
     archetype,
@@ -375,7 +372,6 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
                 const archetypeOpt = ARCHETYPES.find((a) => a.id === id);
                 if (archetypeOpt) setColor(archetypeOpt.defaultColor);
                 setStep(3);
-                playUISound('button-click');
               }}
             />
           )}
@@ -387,7 +383,6 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
               onSelect={(c) => {
                 setColor(c);
                 setStep(4);
-                playUISound('button-click');
               }}
             />
           )}
@@ -397,7 +392,6 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
               selected={vibe}
               onSelect={(v) => {
                 setVibe(v);
-                playUISound('button-click');
               }}
             />
           )}
@@ -411,7 +405,6 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
                 // Skip hardware setup — applyHardware stays false so apply()
                 // won't touch ledCount or boardType. User can revisit later.
                 setStep(2);
-                playUISound('button-click');
               } else {
                 setStep((s) => (s === 4 ? 3 : s === 3 ? 2 : 1) as 1 | 2 | 3 | 4);
               }
@@ -425,7 +418,6 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
               onClick={() => {
                 setApplyHardware(true);
                 setStep(2);
-                playUISound('button-click');
               }}
               className="touch-target px-4 py-1 rounded text-ui-sm font-medium bg-accent text-bg-deep"
             >
@@ -444,7 +436,6 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
             <button
               onClick={() => {
                 setStep(step === 2 ? 3 : 4);
-                playUISound('button-click');
               }}
               className="touch-target px-4 py-1 rounded text-ui-sm font-medium bg-accent text-bg-deep"
             >

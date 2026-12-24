@@ -76,9 +76,6 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
-vi.mock('@/lib/uiSounds', () => ({
-  playUISound: () => {},
-}));
 
 // MiniSaber stub — SSR can't run the canvas pipeline.
 vi.mock('@/components/shared/MiniSaber', () => ({

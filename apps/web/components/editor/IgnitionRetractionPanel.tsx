@@ -92,7 +92,7 @@ export function IgnitionRetractionPanel() {
             type="range"
             min={100}
             max={2000}
-            step={50}
+            step={10}
             value={(config.ignitionMs as number | undefined) ?? 300}
             onChange={(e) => updateConfig({ ignitionMs: Number(e.target.value) })}
             aria-label="Ignition speed in milliseconds"
@@ -124,7 +124,7 @@ export function IgnitionRetractionPanel() {
             type="range"
             min={100}
             max={3000}
-            step={50}
+            step={10}
             value={(config.retractionMs as number | undefined) ?? 500}
             onChange={(e) => updateConfig({ retractionMs: Number(e.target.value) })}
             aria-label="Retraction speed in milliseconds"

@@ -23,7 +23,6 @@
 
 import { useMemo, useState } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
-import { playUISound } from '@/lib/uiSounds';
 import { getStyleThumbnail } from '@/lib/styleThumbnails';
 import { BLADE_STYLES } from './styleCatalog';
 import { OptionList } from '@/components/shared/OptionList';
@@ -47,9 +46,7 @@ export function BladeStyleColumnA(): JSX.Element {
 
   const handleSelect = (id: string): void => {
     if (id === activeStyle) return; // no-op; avoid stacking SFX on re-clicks
-    playUISound('button-click');
     setStyle(id);
-    playUISound('success');
   };
 
   return (

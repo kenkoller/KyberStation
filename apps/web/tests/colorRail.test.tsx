@@ -32,9 +32,6 @@ vi.mock('@/stores/bladeStore', () => {
   return { useBladeStore };
 });
 
-vi.mock('@/lib/uiSounds', () => ({
-  playUISound: () => {},
-}));
 
 import { ColorRail, COLOR_RAIL_SWATCHES } from '../components/layout/mobile/ColorRail';
 

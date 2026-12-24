@@ -21,7 +21,6 @@ import type { BladeConfig } from '@kyberstation/engine';
 import { openGalleryBlade } from '@/lib/openInEditor';
 import { editorShareUrl } from '@/lib/basePath';
 import { encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
-import { playUISound } from '@/lib/uiSounds';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
 import { ERA_NAMES, presetContinuity } from './galleryAB.types';
 import { SourceBadge } from './SourceBadge';
@@ -71,7 +70,6 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
 
   const handleLoad = useCallback(() => {
     openGalleryBlade(preset);
-    playUISound('preset-loaded');
     router.push('/editor');
   }, [preset, router]);
 
@@ -80,7 +78,6 @@ function GalleryColumnBDetail({ preset }: { preset: Preset }): JSX.Element {
       const glyph = encodeGlyphFromConfig(preset.config as BladeConfig);
       const url = editorShareUrl(glyph);
       await navigator.clipboard.writeText(url);
-      playUISound('copy');
       setCopyState('copied');
       setTimeout(() => setCopyState('idle'), 2000);
     } catch {

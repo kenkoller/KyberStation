@@ -6,7 +6,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAudioFontStore } from '@/stores/audioFontStore';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAudioEngine } from '@/hooks/useAudioEngine';
-import { playUISound } from '@/lib/uiSounds';
 import { scoreFontForConfig, pairingLabel } from '@/lib/fontPairing';
 import { toast } from '@/lib/toastManager';
 import type { LibraryFontEntry } from '@kyberstation/sound';
@@ -114,7 +113,6 @@ export function AudioColumnA(): JSX.Element {
         const files = await loadFontFromDirectoryHandle(handle, target);
         if (files.length > 0) {
           await audio.loadFont(files);
-          playUISound('success');
         } else {
           toast.warning(`Font "${target}" has no audio files`);
         }
@@ -132,7 +130,6 @@ export function AudioColumnA(): JSX.Element {
     (row: FontRow) => {
       if (row.kind === 'library') {
         if (row.entry.name === fontName) return; // already loaded
-        playUISound('button-click');
         void handleLoadLibraryFont(row.entry.name);
       }
       // Imported rows are always already-active — clicking them is a no-op

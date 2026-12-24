@@ -27,7 +27,6 @@ import { useMemo } from 'react';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import type { SaberProfile } from '@/stores/saberProfileStore';
 import { ALL_SABERS, knownSaber } from '@/lib/saberPaths';
-import { playUISound } from '@/lib/uiSounds';
 import { OptionList } from '@/components/shared/OptionList';
 
 /** Compact summary of the data Column A needs to render one row. */
@@ -117,7 +116,6 @@ export function MySaberColumnA(): JSX.Element {
 
   const handleSelect = (id: string): void => {
     if (id === activeProfileId) return;
-    playUISound('preset-loaded');
     switchProfile(id);
   };
 

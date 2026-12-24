@@ -37,7 +37,6 @@ import {
 } from '@kyberstation/engine';
 import type { HarmonyType } from '@kyberstation/engine';
 import { getSaberColorName } from '@/lib/saberColorNames';
-import { playUISound } from '@/lib/uiSounds';
 import {
   srgbToNeopixelPreview,
   rgbToHex as neopixelRgbToHex,
@@ -291,7 +290,6 @@ export function ColorPanel() {
   }, [activeColor, effectiveChannel, setColor]);
 
   const handlePresetClick = useCallback((preset: ColorPreset) => {
-    playUISound('button-click');
     setColor(effectiveChannel, preset.color);
     // Auto-suggest complementary clash/lockup when base color changes
     if (effectiveChannel === 'baseColor') {

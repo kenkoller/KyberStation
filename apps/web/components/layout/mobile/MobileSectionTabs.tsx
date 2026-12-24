@@ -22,7 +22,6 @@
 
 import type { SectionId } from '@/stores/uiStore';
 import { useUIStore } from '@/stores/uiStore';
-import { playUISound } from '@/lib/uiSounds';
 
 interface TabDef {
   id: SectionId;
@@ -69,7 +68,6 @@ export function MobileSectionTabs({ onPick }: MobileSectionTabsProps) {
 
   function handlePick(id: SectionId) {
     if (quick || id !== activeSection) {
-      playUISound('tab-switch');
       setActiveSection(id);
     }
     onPick?.(id);
@@ -98,7 +96,6 @@ export function MobileSectionTabs({ onPick }: MobileSectionTabsProps) {
         data-help="quick"
         data-active={quick || undefined}
         onClick={() => {
-          if (!quick) playUISound('tab-switch');
           setMobileQuick(true);
         }}
         className={tabClass(quick)}

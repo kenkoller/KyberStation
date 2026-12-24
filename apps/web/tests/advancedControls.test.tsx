@@ -4,7 +4,6 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { generateStyleCode } from '@kyberstation/codegen';
 
-vi.mock('@/lib/uiSounds', () => ({ playUISound: () => {} }));
 
 import { CombatEffectsColumnB } from '@/components/editor/combat-effects/CombatEffectsColumnB';
 import { ImportStatusBanner } from '@/components/editor/ImportStatusBanner';

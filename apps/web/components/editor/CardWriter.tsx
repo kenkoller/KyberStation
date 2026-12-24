@@ -61,7 +61,6 @@ import {
   type HardwareProfile,
 } from '@kyberstation/hardware-profiles';
 import { generateStyleCode } from '@kyberstation/codegen';
-import { playUISound } from '@/lib/uiSounds';
 import { useCommitCeremony, phaseToStage } from '@/hooks/useCommitCeremony';
 import { DeckEditor } from './DeckEditor';
 import { OpenDesignNote } from './output/OpenDesignNote';
@@ -494,7 +493,6 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
 
       setProgress(100);
       setPhase('done');
-      playUISound('success');
       setShowPostExport(true);
       addStatus({
         type: 'success',
@@ -502,7 +500,6 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       });
     } catch (err) {
       setPhase('error');
-      playUISound('error');
       addStatus({
         type: 'error',
         text: `Failed to create ZIP: ${err instanceof Error ? err.message : String(err)}`,
@@ -777,7 +774,6 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
 
       setProgress(100);
       setPhase('done');
-      playUISound('success');
       setShowPostExport(true);
       addStatus({
         type: 'success',
@@ -785,7 +781,6 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       });
     } catch (err) {
       setPhase('error');
-      playUISound('error');
       addStatus({
         type: 'error',
         text: `Write failed: ${err instanceof Error ? err.message : String(err)}`,
