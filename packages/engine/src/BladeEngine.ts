@@ -34,6 +34,7 @@ import {
   type ParameterClampRanges,
 } from './modulation/index.js';
 import { TemplateEvalBridge } from './templateEval/TemplateEvalBridge.js';
+import { litPartOfSegment, otherBladesDelay } from './litPart.js';
 
 // ─── Direction transform helpers ───
 
@@ -62,6 +63,30 @@ function transformPosition(pos: number, direction: LayerDirection): number {
 function segmentPosition(segment: BladeSegment, led: number, segmentLength: number): number {
   const pos = segmentLength > 1 ? (led - segment.startLED) / (segmentLength - 1) : 0;
   return segment.direction === 'reverse' ? 1.0 - pos : pos;
+}
+
+/** A staff's second blade, or a side blade of a crossguard. */
+interface OtherBlade {
+  bridge: TemplateEvalBridge;
+  leds: LEDArray;
+  /** Its ignition or retraction still runs as code. */
+  live: boolean;
+}
+
+const DARK: IgnitionAnimation = { id: 'dark', name: 'Dark', getMask: () => 0 };
+
+/** Enough for a style to vary; the preview shows their average. */
+const CRYSTAL_LEDS = 8;
+
+function averageColor(leds: LEDArray, count: number): RGB {
+  const n = Math.max(1, Math.min(count, leds.count));
+  const sum = { r: 0, g: 0, b: 0 };
+  for (let i = 0; i < n; i++) {
+    sum.r += leds.getR(i);
+    sum.g += leds.getG(i);
+    sum.b += leds.getB(i);
+  }
+  return { r: sum.r / n, g: sum.g / n, b: sum.b / n };
 }
 
 /**
@@ -168,6 +193,16 @@ export class BladeEngine {
 
   // ─── Template-eval bridge (pixel-accurate ProffieOS rendering) ───
   private _templateEvalBridge: TemplateEvalBridge | null = null;
+  /**
+   * On a saber with more than one blade every other blade runs a style of its
+   * own on its own LEDs, as ProffieOS does. By segment id.
+   */
+  private _otherBlades: Map<string, OtherBlade> = new Map();
+  /** The code of the other blades; unset runs the main blade's. */
+  private _otherTemplateCode: string | null = null;
+  private _crystal: { bridge: TemplateEvalBridge; leds: LEDArray; code: string } | null = null;
+  /** Simulated ms since the blade was last switched on; endless when it was simply put on. */
+  private _sinceIgnition = Infinity;
   /** Hardware Preview template code — when set, overrides importedRawCode
    *  for template-eval rendering. Allows generated code to be previewed
    *  through the same pixel-accurate pipeline used for imported configs. */
@@ -296,7 +331,27 @@ export class BladeEngine {
     if (mode !== 'template-eval' && this._templateEvalBridge) {
       this._templateEvalBridge.reset();
       this._templateEvalBridge = null;
+      this._otherBlades.clear();
     }
+  }
+
+  /** The style of a staff's second blade or a crossguard's side blades, when it isn't the main one's. */
+  setOtherBladesTemplate(code: string | null): void {
+    this._otherTemplateCode = code;
+  }
+
+  /** The crystal chamber's own style, or null when it copies the blade. */
+  setCrystalTemplate(code: string | null): void {
+    if (code === (this._crystal?.code ?? null)) return;
+    this._crystal = code === null ? null : { bridge: new TemplateEvalBridge(), leds: new LEDArray(CRYSTAL_LEDS), code };
+    this._crystal?.bridge.setTemplate(this._crystal.code);
+    if (this._crystal) this._crystal.bridge.liveTransitions = true;
+  }
+
+  /** The crystal chamber's color in this frame, 0-255. It can glow while the blade is off. */
+  get crystalColor(): RGB {
+    if (this._crystal) return averageColor(this._crystal.leds, this._crystal.leds.count);
+    return averageColor(this.leds, this._topology.segments[0]!.endLED + 1);
   }
 
   /**
@@ -355,6 +410,7 @@ export class BladeEngine {
       this._state = BladeState.IGNITING;
     }
     this._liveStage = 'new';
+    this._sinceIgnition = 0;
     // If currently retracting, we resume from current progress
     // (allows re-ignite during retraction)
     this.segmentDelayProgress.clear();
@@ -393,7 +449,8 @@ export class BladeEngine {
     this._extendProgress = 0;
     this._preonElapsed = 0;
     this._liveStage = 'new';
-    this._templateEvalBridge?.switchOff();
+    this._sinceIgnition = 0;
+    for (const bridge of this.bridges()) bridge.switchOff();
     this.segmentDelayProgress.clear();
     this.leds.clear();
     // Start igniting from scratch (possibly via PREON if enabled)
@@ -409,7 +466,8 @@ export class BladeEngine {
     this._state = BladeState.ON;
     this._extendProgress = 1;
     this._preonElapsed = 0;
-    this._templateEvalBridge?.switchOn();
+    this._sinceIgnition = Infinity;
+    for (const bridge of this.bridges()) bridge.switchOn();
     this.retract();
   }
 
@@ -435,8 +493,8 @@ export class BladeEngine {
     }
     if (type === 'blast') this._blastCount++;
 
-    if (this._renderMode === 'template-eval' && this._templateEvalBridge) {
-      this._templateEvalBridge.triggerEffect(type, params?.position, this._clashStrength, this.effectSoundMs(type));
+    if (this._renderMode === 'template-eval') {
+      for (const bridge of this.bridges()) bridge.triggerEffect(type, params?.position, this._clashStrength, this.effectSoundMs(type));
     }
 
     const segmentId = params?.segmentId ?? '_global';
@@ -471,16 +529,20 @@ export class BladeEngine {
   triggerUserEffect(id: UserAbility): void {
     if (this._state !== BladeState.ON && this._state !== BladeState.IGNITING) return;
     this._ability = { id, count: (this._ability?.count ?? 0) + 1 };
-    if (this._renderMode === 'template-eval') this._templateEvalBridge?.triggerUserEffect(id);
+    if (this._renderMode === 'template-eval') for (const bridge of this.bridges()) bridge.triggerUserEffect(id);
+  }
+
+  /** The main blade's style and those of the other blades. */
+  private *bridges(): Iterable<TemplateEvalBridge> {
+    if (this._templateEvalBridge) yield this._templateEvalBridge;
+    for (const { bridge } of this._otherBlades.values()) if (bridge !== this._templateEvalBridge) yield bridge;
   }
 
   /**
    * Release a sustained effect (lockup, drag, melt, lightning).
    */
   releaseEffect(type: EffectType, segmentId?: string): void {
-    if (this._renderMode === 'template-eval' && this._templateEvalBridge) {
-      this._templateEvalBridge.releaseEffect(type);
-    }
+    if (this._renderMode === 'template-eval') for (const bridge of this.bridges()) bridge.releaseEffect(type);
 
     const key = `${segmentId ?? '_global'}-${type}`;
     const effect = this.effectPool.get(key);
@@ -644,6 +706,7 @@ export class BladeEngine {
     // In a production build we'd use a proper reinit pattern, but for the
     // engine the constructor-readonly guarantee is sufficient.
     (this as { leds: LEDArray }).leds = new LEDArray(topology.totalLEDs);
+    this._otherBlades.clear();
     this.segmentDelayProgress.clear();
     this.ignitionCache.clear();
     this.retractionCache.clear();
@@ -659,6 +722,13 @@ export class BladeEngine {
    * @param config  — current blade configuration
    */
   update(deltaMs: number, config: BladeConfig): void {
+    this.advance(deltaMs, config);
+    this._topology.segments.forEach((segment, index) => {
+      if (segment.copiesMain) this.copyBlade(0, index);
+    });
+  }
+
+  private advance(deltaMs: number, config: BladeConfig): void {
     // Apply time-scale at the very top so ALL downstream consumers
     // (elapsed time, motion, preon, extend progress, template-eval)
     // see the scaled value. Independent of the pause system — pause
@@ -669,6 +739,8 @@ export class BladeEngine {
 
     // (a) Update motion simulator
     this.motion.update(scaledDelta);
+    if (this._state === BladeState.IGNITING || this._state === BladeState.ON) this._sinceIgnition += scaledDelta;
+    this.updateCrystal(scaledDelta);
 
     // (b) Preon phase — pre-ignition colour flash. Progress through the
     //       preon duration, then transition to IGNITING so the normal
@@ -692,8 +764,11 @@ export class BladeEngine {
         const g = Math.round(pc.g * pulse);
         const b = Math.round(pc.b * pulse);
         this.leds.clear();
-        for (let i = 0; i < this.leds.count; i++) {
-          this.leds.setPixel(i, r, g, b);
+        for (const segment of this._topology.segments) {
+          const lit = litPartOfSegment(config, segment) * (segment.endLED - segment.startLED + 1);
+          for (let i = 0; i < lit; i++) {
+            this.leds.setPixel(this.ledAt(segment, i), r, g, b);
+          }
         }
         // Skip the normal render pipeline — blade is "off" electrically
         // but showing the preon tint.
@@ -737,28 +812,19 @@ export class BladeEngine {
       this._templateEvalBridge.liveTransitions = this._live;
       this._templateEvalBridge.onOffSoundMs =
         this.soundLengths[turning] ?? (config.matchSound?.[turning] ? this.turningMs(config, turning) : undefined);
-      const ok =
-        this._templateEvalBridge.setTemplate(templateCode) &&
-        this._templateEvalBridge.renderFrame(
-          this.leds,
-          scaledDelta,
-          this._state === BladeState.ON || this._state === BladeState.IGNITING,
-          this._extendProgress,
-          this.motion.swingSpeed,
-          this.motion.bladeAngle,
-          this.motion.twistAngle,
-          this.motion.soundLevel,
-          this.batteryLevel,
-          this._variation,
-        );
+      // Unless it runs live, InOutTrL shows nothing in the interpreter;
+      // draw its ignition / retraction with the same mask the parameter
+      // engine uses, so the configured ignition style is what you see.
+      const [main, ...others] = this._topology.segments;
+      let ok = this._templateEvalBridge.setTemplate(templateCode);
+      if (ok && others.length === 0) {
+        ok = this.runTemplate(this._templateEvalBridge, this.leds, scaledDelta);
+        if (ok && this._templateEvalBridge.delegatesIgnitionMask) this.applyIgnitionMask(config, main!);
+      } else if (ok) {
+        ok = this.renderSeveralBlades(this._templateEvalBridge, templateCode, scaledDelta, config);
+      }
       if (ok) {
         if (this._live) this._liveStage = 'running';
-        // Unless it runs live, InOutTrL shows nothing in the interpreter;
-        // draw its ignition / retraction with the same mask the parameter
-        // engine uses, so the configured ignition style is what you see.
-        if (this._templateEvalBridge.delegatesIgnitionMask) {
-          this.applyIgnitionMask(config);
-        }
         this._lastRenderPath = 'template-eval';
         this.cleanupEffects();
         return;
@@ -817,6 +883,91 @@ export class BladeEngine {
 
     // (g) Clean up expired effects
     this.cleanupEffects();
+  }
+
+  /** Buffer position of a blade's LED, counted from the hilt. */
+  private ledAt(segment: BladeSegment, i: number): number {
+    return segment.direction === 'reverse' ? segment.endLED - i : segment.startLED + i;
+  }
+
+  private copyBlade(from: number, to: number): void {
+    const source = this._topology.segments[from]!;
+    const target = this._topology.segments[to]!;
+    const last = source.endLED - source.startLED;
+    for (let i = 0; i <= target.endLED - target.startLED; i++) {
+      const led = this.ledAt(source, i);
+      const lit = i <= last;
+      this.leds.setPixel(this.ledAt(target, i), lit ? this.leds.getR(led) : 0, lit ? this.leds.getG(led) : 0, lit ? this.leds.getB(led) : 0);
+    }
+  }
+
+  /**
+   * One blade's LEDs from the hilt to its tip, by its place in the topology:
+   * 0 is the main blade. `leds` holds all blades after each other.
+   */
+  bladeLeds(index: number): LEDArray {
+    const segment = this._topology.segments[index];
+    if (!segment || this._topology.segments.length === 1) return this.leds;
+    const count = segment.endLED - segment.startLED + 1;
+    const blade = new LEDArray(count);
+    for (let i = 0; i < count; i++) {
+      const led = this.ledAt(segment, i);
+      blade.setPixel(i, this.leds.getR(led), this.leds.getG(led), this.leds.getB(led));
+    }
+    return blade;
+  }
+
+  /** One frame of a style, drawn on all of `leds`. */
+  private runTemplate(bridge: TemplateEvalBridge, leds: LEDArray, deltaMs: number): boolean {
+    return bridge.renderFrame(
+      leds,
+      deltaMs,
+      this._state === BladeState.ON || this._state === BladeState.IGNITING,
+      this._extendProgress,
+      this.motion.swingSpeed,
+      this.motion.bladeAngle,
+      this.motion.twistAngle,
+      this.motion.soundLevel,
+      this.batteryLevel,
+      this._variation,
+    );
+  }
+
+  /** Every blade runs its style on its own LEDs, then lands in its place in `leds`. */
+  private renderSeveralBlades(mainBridge: TemplateEvalBridge, mainCode: string, deltaMs: number, config: BladeConfig): boolean {
+    let ok = true;
+    this._topology.segments.forEach((segment, index) => {
+      const count = segment.endLED - segment.startLED + 1;
+      if (count <= 0 || segment.copiesMain) return;
+      let blade = this._otherBlades.get(segment.id);
+      if (!blade || (index === 0 && blade.bridge !== mainBridge)) {
+        blade = { bridge: index === 0 ? mainBridge : new TemplateEvalBridge(), leds: new LEDArray(count), live: false };
+        // Added to a blade that is lit already.
+        if (index > 0 && this._state === BladeState.ON) blade.bridge.switchOn();
+        this._otherBlades.set(segment.id, blade);
+      }
+      const { bridge, leds } = blade;
+      if (index > 0) {
+        // It may light up later than the main blade and still be at it when that is out.
+        if (this._liveStage === 'waiting') blade.live = this._live;
+        else if (!this._live && !bridge.transitioning) blade.live = false;
+        bridge.liveTransitions = blade.live;
+        bridge.onOffSoundMs = mainBridge.onOffSoundMs;
+        ok = bridge.setTemplate(this._otherTemplateCode ?? mainCode) && ok;
+      }
+      ok = ok && this.runTemplate(bridge, leds, deltaMs);
+      if (!ok) return;
+      for (let i = 0; i < count; i++) {
+        this.leds.setPixel(this.ledAt(segment, i), leds.getR(i), leds.getG(i), leds.getB(i));
+      }
+      if (bridge.delegatesIgnitionMask) this.applyIgnitionMask(config, segment);
+    });
+    return ok;
+  }
+
+  /** The crystal chamber runs in every state: it can glow while the blade is off. */
+  private updateCrystal(deltaMs: number): void {
+    if (this._crystal) this.runTemplate(this._crystal.bridge, this._crystal.leds, deltaMs);
   }
 
   // ─── Output ───
@@ -884,6 +1035,7 @@ export class BladeEngine {
       case BladeState.IGNITING:
         scratch['_state'] = BladeState.IGNITING;
         scratch['_extendProgress'] = progress;
+        scratch['_sinceIgnition'] = progress * config.ignitionMs;
         break;
       case BladeState.RETRACTING:
         scratch['_state'] = BladeState.RETRACTING;
@@ -926,7 +1078,8 @@ export class BladeEngine {
     this._lastRenderPath = 'off';
     this._live = false;
     this._liveStage = 'new';
-    this._templateEvalBridge?.switchOff();
+    this._sinceIgnition = Infinity;
+    for (const bridge of this.bridges()) bridge.switchOff();
     this.motion.reset();
     this.segmentDelayProgress.clear();
     // Reset all active effects
@@ -957,8 +1110,7 @@ export class BladeEngine {
 
   /**
    * Once per ignition or retraction: does the template run it, or does the
-   * engine draw a mask? A blade in several parts always gets masks, because
-   * the template sees all its LEDs as one strip.
+   * engine draw a mask?
    */
   private chooseLive(config: BladeConfig): void {
     if (this._state !== BladeState.IGNITING && this._state !== BladeState.RETRACTING) {
@@ -970,7 +1122,6 @@ export class BladeEngine {
     const { ignitionId, retractionId } = this.chosenTransitions(config, this.motion.bladeAngle);
     this._live = this._renderMode === 'template-eval'
       && Boolean(this._previewTemplateCode || config.importedRawCode)
-      && this._topology.segments.length === 1
       && (this._state === BladeState.RETRACTING
         ? runsAsCode(retractionId, true) || paceFor(retractionId, config.retractionEasing) !== null
         : runsAsCode(ignitionId, false) || paceFor(ignitionId, config.ignitionEasing) !== null);
@@ -1042,6 +1193,8 @@ export class BladeEngine {
   ): { animation: IgnitionAnimation; progress: number } {
     // Per-segment ignition progress, accounting for delay
     const segmentProgress = this.getSegmentExtendProgress(segment, config);
+    // Its turn hasn't come. Some animations show the first LED at 0 already.
+    if (segmentProgress <= 0 && segment !== this._topology.segments[0]) return { animation: DARK, progress: 0 };
 
     const { ignitionId, retractionId } = this.chosenTransitions(config, bladeAngle, segment);
 
@@ -1061,7 +1214,7 @@ export class BladeEngine {
    * interpreter renders as a no-op. Purely multiplicative — it can only
    * darken pixels, so it cannot reintroduce the PR #357 white-out.
    */
-  private applyIgnitionMask(config: BladeConfig): void {
+  private applyIgnitionMask(config: BladeConfig, segment: BladeSegment): void {
     const ignitionCtx: IgnitionContext = {
       bladeAngle: this.motion.bladeAngle,
       swingSpeed: this.motion.swingSpeed,
@@ -1070,21 +1223,18 @@ export class BladeEngine {
       time: this._elapsedTime,
     };
     const leds = this.leds;
-    for (const segment of this._topology.segments) {
-      const segmentLength = segment.endLED - segment.startLED + 1;
-      if (segmentLength <= 0) continue;
-      const { animation, progress } = this.resolveSegmentIgnition(
-        segment,
-        config,
-        ignitionCtx.bladeAngle,
-      );
-      const last = Math.min(segment.endLED, leds.count - 1);
-      for (let led = segment.startLED; led <= last; led++) {
-        const mask = animation.getMask(segmentPosition(segment, led, segmentLength), progress, ignitionCtx);
-        if (mask >= 1) continue;
-        const m = Math.max(0, mask);
-        leds.setPixel(led, leds.getR(led) * m, leds.getG(led) * m, leds.getB(led) * m);
-      }
+    const segmentLength = segment.endLED - segment.startLED + 1;
+    if (segmentLength <= 0) return;
+    const { animation, progress } = this.resolveSegmentIgnition(segment, config, ignitionCtx.bladeAngle);
+    const part = litPartOfSegment(config, segment);
+    const last = Math.min(segment.endLED, leds.count - 1);
+    for (let led = segment.startLED; led <= last; led++) {
+      const pos = segmentPosition(segment, led, segmentLength) / part;
+      if (part < 1 && pos > 1) continue; // dark already
+      const mask = animation.getMask(pos, progress, ignitionCtx);
+      if (mask >= 1) continue;
+      const m = Math.max(0, mask);
+      leds.setPixel(led, leds.getR(led) * m, leds.getG(led) * m, leds.getB(led) * m);
     }
   }
 
@@ -1118,10 +1268,21 @@ export class BladeEngine {
       ? (this._elapsedTime * segment.animationConfig.rotationRPM / 60000) % 1.0
       : 0;
 
+    const part = this._renderMode === 'xenopixel' ? 1 : litPartOfSegment(config, segment);
+    const othersColor = segment === this._topology.segments[0] ? undefined : config.otherBlades?.color;
+    if (othersColor) {
+      config = { ...config, baseColor: othersColor };
+      styleContext = { ...styleContext, config };
+    }
+
     for (let led = segment.startLED; led <= segment.endLED; led++) {
-      // Normalized position within this segment (0 = start, 1 = end),
-      // flipped for reversed segments.
-      const pos = segmentPosition(segment, led, segmentLength);
+      // Normalized position within the lit part of this segment (0 = start,
+      // 1 = end), flipped for reversed segments.
+      const pos = segmentPosition(segment, led, segmentLength) / part;
+      if (part < 1 && pos > 1) {
+        this.leds.setPixel(led, 0, 0, 0);
+        continue;
+      }
 
       // Apply rotation offset for spinning segments (inquisitor ring)
       let stylePos = pos;
@@ -1178,32 +1339,15 @@ export class BladeEngine {
   }
 
   /**
-   * Compute per-segment extend progress, accounting for ignition delay.
-   * Segments with a delay start their ignition later than the main progress.
+   * How far this blade is out. A blade with a delay starts that much later and
+   * then takes as long as the main one, as `IgnitionDelay` does; all of them
+   * go back in together.
    */
   private getSegmentExtendProgress(segment: BladeSegment, config: BladeConfig): number {
-    if (segment.ignitionDelay <= 0) {
-      return this._extendProgress;
-    }
-
-    // The segment's progress is shifted by its delay relative to the total duration.
-    // For ignition: the segment starts later.
-    // For retraction: the segment finishes earlier (starts retracting first).
-    const totalMs =
-      this._state === BladeState.RETRACTING ? config.retractionMs : config.ignitionMs;
-    const delayFraction = segment.ignitionDelay / Math.max(1, totalMs);
-
-    if (this._state === BladeState.IGNITING || this._state === BladeState.ON) {
-      // Ignition: shift progress back by delay fraction, clamp to 0-1
-      const adjusted = (this._extendProgress - delayFraction) / (1 - delayFraction);
-      return Math.max(0, Math.min(1, adjusted));
-    } else if (this._state === BladeState.RETRACTING) {
-      // Retraction: segment retracts earlier (finishes sooner)
-      const adjusted = this._extendProgress / (1 - delayFraction);
-      return Math.max(0, Math.min(1, adjusted));
-    }
-
-    return this._extendProgress;
+    const delay = segment === this._topology.segments[0] ? 0 : otherBladesDelay(config) || segment.ignitionDelay;
+    if (delay <= 0) return this._extendProgress;
+    const own = Math.max(0, Math.min(1, (this._sinceIgnition - delay) / this.turningMs(config, 'ignition')));
+    return this._state === BladeState.RETRACTING ? Math.min(own, this._extendProgress) : own;
   }
 
   /** Progress at the pace of this ignition or retraction. */

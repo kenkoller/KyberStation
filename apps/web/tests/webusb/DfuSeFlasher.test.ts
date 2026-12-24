@@ -240,7 +240,7 @@ describe('DfuSeFlasher — realistic ProffieOS-sized binary', () => {
 
     // Block count should be ceil(350 KiB / 2 KiB) = 175.
     const dnloadDataBlocks = device.log.filter(
-      (l) => l.direction === 'out' && l.request === 0x01 && l.blockNum >= 2,
+      (l) => l.direction === 'out' && l.request === 0x01 && l.blockNum >= 2 && l.dataLength > 0,
     );
     expect(dnloadDataBlocks.length).toBe(Math.ceil(size / 2048));
   });
@@ -264,7 +264,7 @@ describe('DfuSeFlasher — bootloader wTransferSize', () => {
     // 4096 bytes at 1024 per block = 4 blocks.
     await flasher.flash({ firmware: new Uint8Array(4096), verifyAfterWrite: false });
     const dnloadDataBlocks = device.log.filter(
-      (l) => l.direction === 'out' && l.request === 0x01 && l.blockNum >= 2,
+      (l) => l.direction === 'out' && l.request === 0x01 && l.blockNum >= 2 && l.dataLength > 0,
     );
     expect(dnloadDataBlocks.length).toBe(4);
   });
@@ -324,7 +324,7 @@ describe('DfuSeFlasher.flash — regression: 2026-04-20 DFU state-machine bugs',
 
     await expect(
       flasher.flash({ firmware, verifyAfterWrite: true }),
-    ).resolves.toBeUndefined();
+    ).resolves.toEqual({ restarted: true });
   });
 
   it('manifest completes under strictState (DNLOAD requires dfuIDLE after UPLOAD verify)', async () => {
@@ -338,7 +338,7 @@ describe('DfuSeFlasher.flash — regression: 2026-04-20 DFU state-machine bugs',
 
     await expect(
       flasher.flash({ firmware, verifyAfterWrite: true }),
-    ).resolves.toBeUndefined();
+    ).resolves.toEqual({ restarted: true });
 
     // Manifest must actually have reached the bootloader — not just skipped.
     expect(device.receivedManifestRequest).toBe(true);
@@ -356,10 +356,68 @@ describe('DfuSeFlasher.flash — regression: 2026-04-20 DFU state-machine bugs',
 
     await expect(
       flasher.flash({ firmware, verifyAfterWrite: true }),
-    ).resolves.toBeUndefined();
+    ).resolves.toEqual({ restarted: true });
 
     // The manifest DNLOAD did land before the simulated bus reset, so
     // the host-side state machine is consistent with a successful flash.
     expect(device.receivedManifestRequest).toBe(true);
+  });
+});
+
+// ─── Leaving update mode ─────────────────────────────────────────────────────
+
+describe('DfuSeFlasher: leaving update mode', () => {
+  it("ends with dfu-util's :leave requests, in its order", async () => {
+    const { device, flasher } = await makeFlasher({ strictState: true });
+    await expect(flasher.flash({ firmware: new Uint8Array(4096) })).resolves.toEqual({ restarted: true });
+
+    const last = device.log.filter((l) => l.direction === 'out').slice(-3);
+    expect(last.map((l) => [l.request, l.blockNum, l.dataLength])).toEqual([
+      [DFU_REQUEST.ABORT, 0, 0],
+      [DFU_REQUEST.DNLOAD, 0, 5],
+      [DFU_REQUEST.DNLOAD, 2, 0],
+    ]);
+    expect(Array.from(last[1]!.data!)).toEqual([DFUSE_COMMAND.SET_ADDRESS, 0, 0, 0, 0x08]);
+    expect(device.log.at(-1)).toMatchObject({ direction: 'in', request: DFU_REQUEST.GETSTATUS });
+    expect(device.startedFrom).toBe(0x08000000);
+  });
+
+  it('is no failed install when the chip stays in update mode', async () => {
+    const { device, flasher } = await makeFlasher({ refuseToLeave: true });
+    const firmware = new Uint8Array(4096).fill(7);
+    await expect(flasher.flash({ firmware })).resolves.toEqual({ restarted: false });
+    expect(device.readFlash(0x08000000, firmware.length)).toEqual(firmware);
+  });
+});
+
+// ─── Backup ──────────────────────────────────────────────────────────────────
+
+describe('DfuSeFlasher.readAll', () => {
+  const small = '@Internal Flash  /0x08000000/005*0002Kg';
+
+  it('returns every byte of flash and writes none', async () => {
+    const { device, flasher } = await makeFlasher({ strictState: true, memoryLayoutString: small });
+    const firmware = Uint8Array.from({ length: 5000 }, (_, i) => (i * 13 + 1) & 0xff);
+    await flasher.flash({ firmware });
+    const before = device.log.length;
+    const erased = device.erasedPages.size;
+
+    const fractions: number[] = [];
+    // A real chip has restarted by now; the simulated one goes on where it was.
+    await flasher['dfu'].abort();
+    const all = await flasher.readAll((f) => fractions.push(f));
+
+    expect(all.byteLength).toBe(5 * 2048);
+    expect(all.subarray(0, 5000)).toEqual(firmware);
+    expect(all.subarray(5000).every((b) => b === 0xff)).toBe(true);
+    expect(fractions.at(-1)).toBe(1);
+    expect(device.erasedPages.size).toBe(erased);
+    const sent = device.log.slice(before).filter((l) => l.request === DFU_REQUEST.DNLOAD);
+    expect(sent.map((l) => l.data![0])).toEqual([DFUSE_COMMAND.SET_ADDRESS]);
+  });
+
+  it('fails when the chip refuses to be read', async () => {
+    const { flasher } = await makeFlasher({ readLocked: true, memoryLayoutString: small });
+    await expect(flasher.readAll()).rejects.toThrow(DfuError);
   });
 });

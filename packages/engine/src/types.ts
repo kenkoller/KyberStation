@@ -284,6 +284,8 @@ export interface BladeSegment {
   role: SegmentRole;
   effectScoping: EffectScoping;
   dataPinIndex?: number; // which physical data pin (for codegen)
+  /** Soldered to the main blade's data wire, so it shows what the main blade's first LEDs show. */
+  copiesMain?: boolean;
   animationConfig?: SegmentAnimationConfig;
 }
 
@@ -466,6 +468,16 @@ export interface CrystalLook {
   always?: boolean;
 }
 
+/** How a staff's second blade or a crossguard's side blades differ from the main one. */
+export interface OtherBlades {
+  /** Unset takes the main blade's color. */
+  color?: RGB;
+  /** Light up this many ms after the main blade starts. */
+  delayMs?: number;
+  /** Light up when the main blade is out. Goes before `delayMs`. */
+  afterMain?: boolean;
+}
+
 export interface BladeConfig {
   name?: string;
   baseColor: RGB;
@@ -490,6 +502,9 @@ export interface BladeConfig {
 
   /** What the crystal chamber shows, on sabers that have one. Unset copies the blade. */
   crystal?: CrystalLook;
+
+  /** On a saber with more than one blade. Unset copies the main blade. */
+  otherBlades?: OtherBlades;
 
   /**
    * Optional hilt assembly id (graflex / mpp / dooku / etc.). Read by the

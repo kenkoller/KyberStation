@@ -45,7 +45,7 @@ The "Recommended path" column in the matrix below names the way we would start w
 | **89sabers Kylo crossguard** | 7.x | TBD — no test board, no profile yet | `NUM_BLADES=3`, 144 + 26 + 26 LED layout, pins 2+3, 1, 4 (three blades total) | Once profile lands: **vendor profile + compile + flash** | Not tested | Documented in [`HARDWARE_COMPATIBILITY_STRATEGY.md`](research/HARDWARE_COMPATIBILITY_STRATEGY.md) §1 as a target for the v0.18+ profile expansion. |
 | **KR Sabers V3** | 7.x | TBD — no test board, no profile yet | Not known | **Custom-paste** (until profile lands) | Not tested | Same warning as 89sabers — don't touch Option Bytes, and keep a full backup. |
 | **Saberbay V3** | 7.x | TBD — no test board, no profile yet | Not known | **Custom-paste** (until profile lands) | Not tested | Same warning as 89sabers — don't touch Option Bytes, and keep a full backup. |
-| **Vader's Vault / Goth-3** | 7.x | TBD — no test board, no profile yet | Not known. We were told DFU mode is entered by holding **AUX** while plugging in USB — see [`FLASH_GUIDE.md §6`](FLASH_GUIDE.md#6-enter-dfu-mode). | **Custom-paste** (until profile lands) | Not tested | |
+| **Vader's Vault / Goth-3** | 7.x | TBD — no test board, no profile yet | Not known | **Custom-paste** (until profile lands) | Not tested | |
 | **Other vendor chassis (Electrum, SaberMach, etc.)** | varies | TBD — the defaults probably don't fit; every shop wires its sabers its own way | Not known | **Custom-paste** until profile lands, or **runtime presets** if the chassis ships `SAVE_PRESET` | Not tested | |
 
 ### A note on the original 89sabers V3.9 (non-BT) bench board

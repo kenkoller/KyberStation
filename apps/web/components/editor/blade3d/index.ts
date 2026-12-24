@@ -20,8 +20,6 @@ export type { DragAccumulator } from './BladeScene3D';
 
 export {
   createBladeGeometry,
-  createBladeTipGeometry,
-  createFullBladeGeometry,
 } from './BladeGeometry';
 export type { BladeGeometryOptions } from './BladeGeometry';
 

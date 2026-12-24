@@ -275,8 +275,8 @@ export function ShowcaseGrid() {
           aria-label={`Open ${entry.label} in the editor`}
         >
           <div
-            className="w-full overflow-hidden flex justify-center"
-            style={{ minHeight: 280 }}
+            className="w-full flex justify-center"
+            style={{ minHeight: 312 }}
             aria-hidden="true"
           >
             <MiniSaber
@@ -285,7 +285,7 @@ export function ShowcaseGrid() {
               orientation="vertical"
               hiltPosition="start"
               bladeLength={240}
-              hiltLength={48}
+              hiltLength={66}
               dwellMs={6000}
               fps={30}
               animated

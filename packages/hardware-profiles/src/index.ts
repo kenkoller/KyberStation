@@ -36,6 +36,13 @@ export { SABERS89_V3_9 } from './profiles/89sabers-v3.9.js';
 export { SABERS89_V3_9_BT } from './profiles/89sabers-v3.9-bt.js';
 export { SABERTRIO_STANDARD } from './profiles/sabertrio-standard.js';
 
+// ─── Layouts ───
+export type { BladeUse, BladeWire, CrystalSetup, OtherWiring, SaberBlade, SaberLayout, SaberSetup, SaberShape } from './layout.js';
+export {
+  DATA_PINS, dataPinName, hasCrystal, MOST_OTHER_LEDS, POWER_PINS, powerPinName, saberBlades, saberWires,
+  setupProblems, sharesPower, USE_NAMES, WIRINGS, wiresNeeded, wiringOf,
+} from './layout.js';
+
 // ─── Codegen Adapter ───
 export type {
   CodegenBladeHardwareConfigLike,

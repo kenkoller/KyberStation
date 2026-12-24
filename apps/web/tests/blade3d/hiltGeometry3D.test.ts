@@ -94,11 +94,11 @@ describe('HiltGeometry3D', () => {
       expect(pommelRadius).toBeGreaterThan(emitterRadius);
     });
 
-    it('uses default values when called with no args', () => {
+    it('is a usual hilt, 11 inches long, when called with no args', () => {
       const profile = buildDefaultHiltProfile();
       expect(profile.length).toBeGreaterThanOrEqual(4);
       const maxY = Math.max(...profile.map((p) => p.y));
-      expect(maxY).toBeCloseTo(0.16, 3);
+      expect(maxY).toBeCloseTo(11 / 36, 3);
     });
   });
 
