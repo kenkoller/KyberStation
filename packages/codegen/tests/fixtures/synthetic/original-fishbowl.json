@@ -1,0 +1,82 @@
+{
+  "baseColor": {
+    "b": 130,
+    "g": 70,
+    "r": 0
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 190
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 240,
+    "r": 160
+  },
+  "effectLookSettings": {
+    "swing": {
+      "length": 4500,
+      "pace": 50
+    }
+  },
+  "effectLooks": {
+    "blast": "ripples",
+    "swing": "slosh"
+  },
+  "gradientEnd": {
+    "b": 150,
+    "g": 140,
+    "r": 0
+  },
+  "ignition": "gravity",
+  "ignitionMs": 900,
+  "layers": [
+    {
+      "color": {
+        "b": 0,
+        "g": 70,
+        "r": 255
+      },
+      "from": 0,
+      "id": "fish",
+      "kind": "color",
+      "moves": "drift",
+      "softness": 0,
+      "speed": 7,
+      "strength": 100,
+      "to": 16
+    },
+    {
+      "color": {
+        "b": 40,
+        "g": 190,
+        "r": 255
+      },
+      "from": 0,
+      "id": "fish-back",
+      "kind": "color",
+      "moves": "drift",
+      "softness": 0,
+      "speed": 7,
+      "strength": 100,
+      "to": 6
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 255,
+    "g": 250,
+    "r": 180
+  },
+  "name": "Fishbowl",
+  "retraction": "drain",
+  "retractionMs": 900,
+  "shimmer": 0,
+  "style": "gradient",
+  "swingLookColor": {
+    "b": 240,
+    "g": 255,
+    "r": 140
+  }
+}

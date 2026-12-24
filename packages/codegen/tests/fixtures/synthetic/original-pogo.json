@@ -1,0 +1,150 @@
+{
+  "baseColor": {
+    "b": 110,
+    "g": 0,
+    "r": 255
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 150,
+    "g": 230,
+    "r": 255
+  },
+  "effectLookSettings": {
+    "stab": {
+      "kick": 65,
+      "length": 1900
+    }
+  },
+  "effectLooks": {
+    "stab": "recoil"
+  },
+  "gradientEnd": {
+    "b": 0,
+    "g": 70,
+    "r": 255
+  },
+  "ignition": "spring",
+  "ignitionMs": 1300,
+  "layers": [
+    {
+      "color": {
+        "b": 60,
+        "g": 210,
+        "r": 255
+      },
+      "from": 6,
+      "id": "coil-1",
+      "kind": "color",
+      "softness": 3,
+      "strength": 100,
+      "to": 10
+    },
+    {
+      "color": {
+        "b": 60,
+        "g": 210,
+        "r": 255
+      },
+      "from": 18,
+      "id": "coil-2",
+      "kind": "color",
+      "softness": 3,
+      "strength": 100,
+      "to": 22
+    },
+    {
+      "color": {
+        "b": 60,
+        "g": 210,
+        "r": 255
+      },
+      "from": 30,
+      "id": "coil-3",
+      "kind": "color",
+      "softness": 3,
+      "strength": 100,
+      "to": 34
+    },
+    {
+      "color": {
+        "b": 60,
+        "g": 210,
+        "r": 255
+      },
+      "from": 42,
+      "id": "coil-4",
+      "kind": "color",
+      "softness": 3,
+      "strength": 100,
+      "to": 46
+    },
+    {
+      "color": {
+        "b": 60,
+        "g": 210,
+        "r": 255
+      },
+      "from": 54,
+      "id": "coil-5",
+      "kind": "color",
+      "softness": 3,
+      "strength": 100,
+      "to": 58
+    },
+    {
+      "color": {
+        "b": 60,
+        "g": 210,
+        "r": 255
+      },
+      "from": 66,
+      "id": "coil-6",
+      "kind": "color",
+      "softness": 3,
+      "strength": 100,
+      "to": 70
+    },
+    {
+      "color": {
+        "b": 60,
+        "g": 210,
+        "r": 255
+      },
+      "from": 78,
+      "id": "coil-7",
+      "kind": "color",
+      "softness": 3,
+      "strength": 100,
+      "to": 82
+    },
+    {
+      "color": {
+        "b": 60,
+        "g": 210,
+        "r": 255
+      },
+      "from": 90,
+      "id": "coil-8",
+      "kind": "color",
+      "softness": 3,
+      "strength": 100,
+      "to": 94
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 60,
+    "g": 210,
+    "r": 255
+  },
+  "name": "Pogo",
+  "retraction": "tape-measure",
+  "retractionMs": 600,
+  "shimmer": 0,
+  "style": "gradient"
+}

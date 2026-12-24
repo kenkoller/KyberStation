@@ -1,0 +1,116 @@
+{
+  "baseColor": {
+    "b": 0,
+    "g": 170,
+    "r": 255
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 170,
+    "g": 235,
+    "r": 255
+  },
+  "dragColor": {
+    "b": 90,
+    "g": 230,
+    "r": 255
+  },
+  "effectLookSettings": {
+    "drag": {
+      "build": 6,
+      "size": 70
+    }
+  },
+  "effectLooks": {
+    "drag": "wornDown"
+  },
+  "gradientEnd": {
+    "b": 0,
+    "g": 190,
+    "r": 255
+  },
+  "ignition": "standard",
+  "ignitionMs": 350,
+  "layers": [
+    {
+      "color": {
+        "b": 0,
+        "g": 90,
+        "r": 255
+      },
+      "from": 0,
+      "id": "paper",
+      "kind": "color",
+      "softness": 1,
+      "strength": 100,
+      "to": 58
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 8,
+        "r": 60
+      },
+      "from": 5,
+      "id": "print-1",
+      "kind": "color",
+      "softness": 0.8,
+      "strength": 100,
+      "to": 7
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 8,
+        "r": 60
+      },
+      "from": 9,
+      "id": "print-2",
+      "kind": "color",
+      "softness": 0.8,
+      "strength": 100,
+      "to": 11
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 8,
+        "r": 60
+      },
+      "from": 47,
+      "id": "print-3",
+      "kind": "color",
+      "softness": 0.8,
+      "strength": 100,
+      "to": 49
+    },
+    {
+      "color": {
+        "b": 0,
+        "g": 8,
+        "r": 60
+      },
+      "from": 51,
+      "id": "print-4",
+      "kind": "color",
+      "softness": 0.8,
+      "strength": 100,
+      "to": 53
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 150,
+    "g": 240,
+    "r": 255
+  },
+  "name": "Crayon",
+  "retraction": "standard",
+  "retractionMs": 450,
+  "shimmer": 0,
+  "style": "gradient"
+}

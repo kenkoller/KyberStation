@@ -1,5 +1,5 @@
-// The original blades: one idea each, built from layers, reactions, phases and
-// routes. Every part must reach the exported code, or the blade in the hand
+// The original blades: one idea each, built from layers, reactions, phases,
+// routes, effect looks and signature ignitions. Every part must reach the exported code, or the blade in the hand
 // doesn't do what its description says.
 
 import { describe, expect, it } from 'vitest';
@@ -8,6 +8,7 @@ import {
   buildAST, describeRoutes, generateStyleCode, lookOf, validateAST,
 } from '../../codegen/src/index.js';
 import { amountOf, MAX_LAYERS, MAX_REACTIONS, REACTION_ACTIONS, REACTION_TRIGGERS } from '../../codegen/src/composition.js';
+import { EFFECT_LOOKS, LOOK_EFFECTS } from '../../codegen/src/effectLooks.js';
 import { MAX_PHASES, PHASE_TRIGGERS } from '../../codegen/src/phases.js';
 import type { BladeConfig } from '../../codegen/src/types.js';
 
@@ -30,7 +31,7 @@ const looksOf = (config: BladeConfig): object[] => config.phases?.map((phase) =>
 
 describe('original presets', () => {
   it('are in the gallery, with ids and names nobody else has', () => {
-    expect(ORIGINAL_PRESETS.length).toBeGreaterThanOrEqual(20);
+    expect(ORIGINAL_PRESETS.length).toBeGreaterThanOrEqual(38);
     for (const preset of ORIGINAL_PRESETS) {
       expect(preset.id).toMatch(/^original-[a-z]+(-[a-z]+)*$/);
       expect(ALL_PRESETS.filter((p) => p.id === preset.id), preset.id).toEqual([preset]);
@@ -72,7 +73,8 @@ describe('original presets', () => {
     });
 
     it('stays small enough to share a board with other blades', () => {
-      expect(generateStyleCode(config, { comments: false, minified: true }).length).toBeLessThan(4000);
+      // About 1.5 bytes of flash per character, measured on the largest ones.
+      expect(generateStyleCode(config, { comments: false, minified: true }).length).toBeLessThan(5500);
     });
 
     it('needs each of its layers and reactions', () => {
@@ -100,6 +102,36 @@ describe('original presets', () => {
           expect(gate?.kind, reaction.id).toBe('state');
           if (reaction.whileAmount !== undefined) expect(amountOf(gate!, reaction.whileAmount), reaction.id).toBe(reaction.whileAmount);
         }
+      }
+    });
+
+    it('needs each of its effect looks and their settings', () => {
+      looksOf(config).forEach((look, i) => {
+        const { effectLooks = {}, effectLookSettings = {} } = look as Pick<BladeConfig, 'effectLooks' | 'effectLookSettings'>;
+        for (const [effect, id] of Object.entries(effectLooks)) {
+          expect(LOOK_EFFECTS as string[], effect).toContain(effect);
+          expect(EFFECT_LOOKS[effect as keyof typeof EFFECT_LOOKS].map((l) => l.id), effect).toContain(id);
+          expect(codeOf(withLook(config, i, { effectLooks: { ...effectLooks, [effect]: undefined } })), effect).not.toBe(code);
+        }
+        for (const [effect, values] of Object.entries(effectLookSettings)) {
+          const chosen = EFFECT_LOOKS[effect as keyof typeof EFFECT_LOOKS].find((l) => l.id === (effectLooks as Record<string, string>)[effect]);
+          for (const [slider, value] of Object.entries(values ?? {})) {
+            const info = chosen?.sliders.find((x) => x.id === slider);
+            expect(info, `${effect} ${slider}`).toBeDefined();
+            expect(value, `${effect} ${slider}`).toBeGreaterThanOrEqual(info!.min);
+            expect(value, `${effect} ${slider}`).toBeLessThanOrEqual(info!.max);
+            const rest = { ...values, [slider]: undefined } as unknown as Record<string, number>;
+            expect(codeOf(withLook(config, i, { effectLookSettings: { ...effectLookSettings, [effect]: rest } })), `${effect} ${slider}`).not.toBe(code);
+          }
+        }
+      });
+    });
+
+    it('needs each step of an ignition or retraction of its own', () => {
+      for (const [built, key] of [[config.ignition, 'ignitionSteps'], [config.retraction, 'retractionSteps']] as const) {
+        const steps = config[key] ?? [];
+        expect(steps.length > 0, key).toBe(built === 'built');
+        for (const step of steps) expect(codeOf({ ...config, [key]: steps.filter((s) => s !== step) }), step.id).not.toBe(code);
       }
     });
 

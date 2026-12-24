@@ -21,8 +21,30 @@
     "g": 110,
     "r": 190
   },
-  "ignition": "standard",
-  "ignitionMs": 800,
+  "ignition": "built",
+  "ignitionMs": 1500,
+  "ignitionSteps": [
+    {
+      "color": {
+        "b": 90,
+        "g": 190,
+        "r": 255
+      },
+      "from": "tip",
+      "id": "match",
+      "kind": "glow",
+      "length": 30,
+      "start": 0
+    },
+    {
+      "from": "tip",
+      "id": "light",
+      "kind": "wipe",
+      "length": 72,
+      "pace": "slower",
+      "start": 28
+    }
+  ],
   "layers": [
     {
       "color": {
@@ -142,8 +164,8 @@
       "when": "swing"
     }
   ],
-  "retraction": "fadeout",
-  "retractionMs": 700,
+  "retraction": "smoulder",
+  "retractionMs": 1200,
   "shimmer": 0,
   "style": "gradient"
 }

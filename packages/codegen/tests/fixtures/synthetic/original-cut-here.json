@@ -1,0 +1,67 @@
+{
+  "baseColor": {
+    "b": 200,
+    "g": 170,
+    "r": 0
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 120,
+    "g": 200,
+    "r": 255
+  },
+  "gradientEnd": {
+    "b": 230,
+    "g": 110,
+    "r": 0
+  },
+  "ignition": "fulcrum",
+  "ignitionMs": 700,
+  "layers": [
+    {
+      "color": {
+        "b": 0,
+        "g": 60,
+        "r": 255
+      },
+      "from": 0,
+      "id": "heat",
+      "kind": "color",
+      "moves": "twist",
+      "softness": 0,
+      "speed": 12,
+      "strength": 90,
+      "to": 24
+    },
+    {
+      "color": {
+        "b": 110,
+        "g": 220,
+        "r": 255
+      },
+      "from": 0,
+      "id": "mark",
+      "kind": "color",
+      "moves": "twist",
+      "softness": 0,
+      "speed": 12,
+      "strength": 100,
+      "to": 9
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 40,
+    "g": 150,
+    "r": 255
+  },
+  "name": "Cut Here",
+  "retraction": "sever",
+  "retractionMs": 1300,
+  "shimmer": 0,
+  "style": "gradient"
+}

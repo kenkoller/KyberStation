@@ -189,33 +189,42 @@ StylePtr<
     >,
     InOutTrL<
       TrConcat<
-        TrWipe<150>,
-        AlphaL<
-          Black,
-          SmoothStep<
-            Int<8192>,
-            Int<0>
-          >
+        TrWaveX<
+          White,
+          ReverseTimeX<
+            BendTimePowX<
+              Int<660>,
+              Int<52429>
+            >
+          >,
+          Int<90>,
+          Int<1000000>,
+          Int<0>
         >,
-        TrWipe<150>,
-        AlphaL<
-          Black,
-          SmoothStep<
-            Int<16384>,
-            Int<0>
-          >
-        >,
-        TrWipe<150>,
-        AlphaL<
-          Black,
-          SmoothStep<
-            Int<24576>,
-            Int<0>
-          >
-        >,
-        TrWipe<150>
+        Black,
+        TrWipeX<Int<77>>,
+        White,
+        TrFadeX<Int<363>>
       >,
-      TrFade<900>
+      TrConcat<
+        TrFadeX<Int<112>>,
+        White,
+        TrCenterWipeInX<
+          BendTimePowInvX<
+            Int<420>,
+            Int<52429>
+          >,
+          Int<16384>
+        >,
+        Black,
+        TrWaveX<
+          White,
+          Int<868>,
+          Int<420>,
+          Int<1000000>,
+          Int<16384>
+        >
+      >
     >
   >
 >()

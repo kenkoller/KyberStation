@@ -1,8 +1,8 @@
 StylePtr<
   Layers<
     Gradient<
-      Rgb<5,8,20>,
-      Rgb<5,8,20>
+      Rgb<6,6,56>,
+      Rgb<6,6,56>
     >,
     AlphaL<
       Rgb<0,220,40>,
@@ -17,7 +17,7 @@ StylePtr<
             Int<-655>
           >
         >,
-        Int<5243>
+        Int<9830>
       >
     >,
     AlphaL<
@@ -33,7 +33,7 @@ StylePtr<
             Int<-655>
           >
         >,
-        Int<5243>
+        Int<9830>
       >
     >,
     AlphaL<
@@ -49,7 +49,7 @@ StylePtr<
             Int<-655>
           >
         >,
-        Int<5243>
+        Int<9830>
       >
     >,
     AlphaL<
@@ -65,7 +65,7 @@ StylePtr<
             Int<-655>
           >
         >,
-        Int<5243>
+        Int<9830>
       >
     >,
     AlphaL<
@@ -81,7 +81,7 @@ StylePtr<
             Int<-655>
           >
         >,
-        Int<5243>
+        Int<9830>
       >
     >,
     AlphaL<

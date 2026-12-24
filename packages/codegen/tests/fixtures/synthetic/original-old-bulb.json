@@ -1,7 +1,7 @@
 {
   "baseColor": {
-    "b": 60,
-    "g": 165,
+    "b": 0,
+    "g": 80,
     "r": 255
   },
   "blastColor": {
@@ -10,91 +10,302 @@
     "r": 255
   },
   "clashColor": {
-    "b": 170,
-    "g": 230,
+    "b": 255,
+    "g": 255,
     "r": 255
   },
   "gradientEnd": {
-    "b": 105,
+    "b": 0,
+    "g": 80,
+    "r": 255
+  },
+  "ignition": "misfire",
+  "ignitionMs": 1500,
+  "layers": [
+    {
+      "color": {
+        "b": 30,
+        "g": 160,
+        "r": 255
+      },
+      "from": 28,
+      "id": "glow",
+      "kind": "color",
+      "softness": 40,
+      "strength": 100,
+      "to": 72
+    },
+    {
+      "color": {
+        "b": 170,
+        "g": 235,
+        "r": 255
+      },
+      "from": 45,
+      "id": "filament",
+      "kind": "color",
+      "softness": 14,
+      "strength": 100,
+      "to": 55
+    }
+  ],
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
     "g": 200,
     "r": 255
   },
-  "ignition": "stutter",
-  "ignitionMs": 500,
-  "ledCount": 144,
-  "lockupColor": {
-    "b": 200,
-    "g": 240,
-    "r": 255
-  },
   "name": "Old Bulb",
+  "phase": 0,
+  "phaseSwitch": {
+    "by": "clash",
+    "fadeMs": 60
+  },
+  "phases": [
+    {
+      "id": "works",
+      "look": {
+        "baseColor": {
+          "b": 0,
+          "g": 80,
+          "r": 255
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "gradientEnd": {
+          "b": 0,
+          "g": 80,
+          "r": 255
+        },
+        "layers": [
+          {
+            "color": {
+              "b": 30,
+              "g": 160,
+              "r": 255
+            },
+            "from": 28,
+            "id": "glow",
+            "kind": "color",
+            "softness": 40,
+            "strength": 100,
+            "to": 72
+          },
+          {
+            "color": {
+              "b": 170,
+              "g": 235,
+              "r": 255
+            },
+            "from": 45,
+            "id": "filament",
+            "kind": "color",
+            "softness": 14,
+            "strength": 100,
+            "to": 55
+          }
+        ],
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "reactions": [
+          {
+            "at": 50,
+            "color": {
+              "b": 0,
+              "g": 12,
+              "r": 120
+            },
+            "do": "color",
+            "fadeMs": 1600,
+            "holdMs": 100,
+            "id": "warming",
+            "place": "all",
+            "size": 40,
+            "strength": 90,
+            "when": "clash"
+          },
+          {
+            "at": 50,
+            "color": {
+              "b": 0,
+              "g": 12,
+              "r": 120
+            },
+            "do": "color",
+            "fadeMs": 2500,
+            "holdMs": 1500,
+            "id": "first-warmth",
+            "place": "all",
+            "size": 40,
+            "strength": 90,
+            "when": "ignite"
+          }
+        ],
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "Works"
+    },
+    {
+      "id": "loose",
+      "look": {
+        "baseColor": {
+          "b": 0,
+          "g": 14,
+          "r": 110
+        },
+        "blastColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "clashColor": {
+          "b": 255,
+          "g": 255,
+          "r": 255
+        },
+        "gradientEnd": {
+          "b": 0,
+          "g": 14,
+          "r": 110
+        },
+        "layers": [
+          {
+            "color": {
+              "b": 0,
+              "g": 26,
+              "r": 150
+            },
+            "from": 28,
+            "id": "glow",
+            "kind": "color",
+            "softness": 40,
+            "strength": 100,
+            "to": 72
+          },
+          {
+            "color": {
+              "b": 0,
+              "g": 70,
+              "r": 255
+            },
+            "from": 45,
+            "id": "filament",
+            "kind": "color",
+            "softness": 14,
+            "strength": 100,
+            "to": 55
+          }
+        ],
+        "lockupColor": {
+          "b": 80,
+          "g": 200,
+          "r": 255
+        },
+        "reactions": [
+          {
+            "amount": 34,
+            "at": 50,
+            "color": {
+              "b": 40,
+              "g": 150,
+              "r": 255
+            },
+            "do": "color",
+            "fadeMs": 160,
+            "holdMs": 70,
+            "id": "spark",
+            "place": "all",
+            "size": 40,
+            "strength": 85,
+            "when": "random"
+          },
+          {
+            "amount": 24,
+            "at": 50,
+            "color": {
+              "b": 255,
+              "g": 255,
+              "r": 255
+            },
+            "do": "dark",
+            "fadeMs": 60,
+            "holdMs": 110,
+            "id": "cut",
+            "place": "all",
+            "size": 40,
+            "strength": 88,
+            "when": "random"
+          },
+          {
+            "at": 50,
+            "color": {
+              "b": 255,
+              "g": 255,
+              "r": 255
+            },
+            "do": "dark",
+            "fadeMs": 120,
+            "holdMs": 350,
+            "id": "knocked-out",
+            "place": "all",
+            "size": 40,
+            "strength": 95,
+            "when": "clash"
+          }
+        ],
+        "shimmer": 0,
+        "style": "gradient"
+      },
+      "name": "Loose"
+    }
+  ],
   "reactions": [
     {
       "at": 50,
       "color": {
         "b": 0,
-        "g": 5,
-        "r": 90
+        "g": 12,
+        "r": 120
       },
       "do": "color",
-      "fadeMs": 9000,
-      "holdMs": 900,
+      "fadeMs": 1600,
+      "holdMs": 100,
       "id": "warming",
       "place": "all",
       "size": 40,
-      "strength": 100,
-      "when": "ignite"
+      "strength": 90,
+      "when": "clash"
     },
     {
       "at": 50,
       "color": {
         "b": 0,
-        "g": 5,
-        "r": 90
+        "g": 12,
+        "r": 120
       },
       "do": "color",
-      "fadeMs": 4500,
-      "holdMs": 700,
-      "id": "cooled",
+      "fadeMs": 2500,
+      "holdMs": 1500,
+      "id": "first-warmth",
       "place": "all",
       "size": 40,
-      "strength": 100,
-      "when": "clash"
-    },
-    {
-      "at": 50,
-      "color": {
-        "b": 130,
-        "g": 210,
-        "r": 255
-      },
-      "do": "flicker",
-      "fadeMs": 250,
-      "holdMs": 450,
-      "id": "loose",
-      "place": "all",
-      "size": 40,
-      "strength": 100,
-      "when": "clash"
-    },
-    {
-      "at": 50,
-      "color": {
-        "b": 255,
-        "g": 255,
-        "r": 255
-      },
-      "do": "dark",
-      "fadeMs": 60,
-      "holdMs": 160,
-      "id": "cut",
-      "place": "all",
-      "size": 40,
-      "strength": 100,
-      "when": "clash"
+      "strength": 90,
+      "when": "ignite"
     }
   ],
-  "retraction": "fadeout",
+  "retraction": "smoulder",
   "retractionMs": 1300,
   "shimmer": 0,
   "style": "gradient"

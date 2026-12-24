@@ -123,8 +123,33 @@ StylePtr<
       SaberBase::LOCKUP_MELT
     >,
     InOutTrL<
-      TrWipeSparkTip<White,500>,
-      TrWipeIn<500>
+      TrConcat<
+        TrJoin<
+          TrWipeX<Int<585>>,
+          TrSparkX<
+            White,
+            Int<420>,
+            Int<585>,
+            Int<0>
+          >
+        >,
+        BrownNoiseFlicker<
+          Black,
+          Rgb<255,72,0>,
+          60
+        >,
+        TrDelayX<Int<195>>,
+        TrWipeX<BendTimePowX<Int<520>,Int<58982>>>
+      >,
+      TrConcat<
+        TrFadeX<Int<280>>,
+        BrownNoiseFlicker<
+          Black,
+          Rgb<255,72,0>,
+          60
+        >,
+        TrWipeInX<BendTimePowX<Int<720>,Int<55706>>>
+      >
     >
   >
 >()

@@ -203,6 +203,17 @@ const IGNITIONS_THAT_ROUND_TRIP: ReadonlySet<string> = new Set([
   'pulse-wave',
   'crackle',
   'hyperspace',
+  'gravity',
+  'fulcrum',
+  'whip-crack',
+  'spring',
+  'collision',
+  'fuse',
+  'count-in',
+  'misfire',
+  'overpressure',
+  'slingshot',
+  'light-printer',
 ]);
 
 /**
@@ -227,6 +238,13 @@ const RETRACTIONS_THAT_ROUND_TRIP: ReadonlySet<string> = new Set([
   'flickerOut',
   'spaghettify',
   'drain',
+  'last-gasp',
+  'smoulder',
+  'tape-measure',
+  'tube-tv',
+  'brownout',
+  'flick-off',
+  'sever',
 ]);
 
 /** Retraction IDs whose emission is shared with (or falls back to) another ID. */
@@ -256,6 +274,19 @@ function expectedReconstruction(field: IdField, id: string): Reconstruction {
     `Unclassified ${field} "${id}": add it to the ${field} round-trip set or alias table in tests/synthetic.test.ts`,
   );
 }
+
+/**
+ * An ignition or retraction made of steps has no name in the code, and comes
+ * back as whatever its first transition looks like. The design comment
+ * restores it.
+ */
+const BUILT = 'built';
+
+/** The color a chosen effect look draws with. It isn't where the plain effect has it, so it doesn't come back. */
+const LOOK_DRAWS: Readonly<Record<string, string>> = {
+  blastColor: 'blast', clashColor: 'clash', lockupColor: 'lockup', dragColor: 'drag', lightningColor: 'lightning', meltColor: 'melt',
+};
+const drawnByLook = (config: BladeConfig, field: string) => Boolean(config.effectLooks?.[LOOK_DRAWS[field]!]);
 
 /** The user's own gradient stops replace baseColor / gradientEnd in the code. */
 function hasGradientStops(config: BladeConfig): boolean {
@@ -326,12 +357,16 @@ describe('synthetic fixtures — full preset round-trip', () => {
         }
 
         for (const field of EFFECT_COLOUR_FIELDS) {
+          if (drawnByLook(config, field)) {
+            expect(reconstructed![field], `${preset.id}.${field} now round-trips: take it out of LOOK_DRAWS`).toBeUndefined();
+            continue;
+          }
           expect(reconstructed![field], `${preset.id}.${field}`).toEqual(config[field]);
         }
 
         for (const field of OPTIONAL_COLOUR_FIELDS) {
           const expected = (config as Record<string, unknown>)[field];
-          if (expected === undefined) continue;
+          if (expected === undefined || drawnByLook(config, field)) continue;
           expect(
             reconstructed![field],
             `${preset.id}.${field} was set in source but did not round-trip`,
@@ -342,7 +377,7 @@ describe('synthetic fixtures — full preset round-trip', () => {
       it('round-trips ms values within tolerance', () => {
         for (const field of ['ignitionMs', 'retractionMs'] as const) {
           const expected = config[field];
-          if (expected === undefined) continue;
+          if (expected === undefined || config[field === 'ignitionMs' ? 'ignition' : 'retraction'] === BUILT) continue;
           const actual = result.reconstructedConfig?.[field];
           expect(actual).toBeDefined();
           expect(
@@ -356,6 +391,10 @@ describe('synthetic fixtures — full preset round-trip', () => {
         expect(reconstructed, `${preset.id}: reconstruction failed`).not.toBeNull();
         for (const field of Object.keys(ID_TABLES) as IdField[]) {
           const id = String(config[field]);
+          if (field !== 'style' && id === BUILT) {
+            expect(reconstructed![field], `${preset.id}.${field}: built ones now round-trip, so check them`).not.toBe(BUILT);
+            continue;
+          }
           const expected =
             field === 'style' && (hasRoutedColor(config) || config.blendSecondaryStyle !== undefined)
               ? { as: 'custom', why: 'a routed color or a second style wraps the whole style; the design comment restores it' }

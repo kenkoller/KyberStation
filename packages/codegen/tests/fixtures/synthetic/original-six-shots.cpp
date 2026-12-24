@@ -9,8 +9,8 @@ StylePtr<
       TrFade<40>,
       Layers<
         Gradient<
-          Rgb<16,22,40>,
-          Rgb<24,30,52>
+          Rgb<10,24,70>,
+          Rgb<20,36,90>
         >,
         AlphaL<
           Rgb<255,60,0>,
@@ -46,8 +46,8 @@ StylePtr<
       >,
       Layers<
         Gradient<
-          Rgb<16,22,40>,
-          Rgb<24,30,52>
+          Rgb<10,24,70>,
+          Rgb<20,36,90>
         >,
         AlphaL<
           Rgb<255,130,10>,
@@ -79,8 +79,8 @@ StylePtr<
       >,
       Layers<
         Gradient<
-          Rgb<16,22,40>,
-          Rgb<24,30,52>
+          Rgb<10,24,70>,
+          Rgb<20,36,90>
         >,
         AlphaL<
           Rgb<255,130,10>,
@@ -125,8 +125,8 @@ StylePtr<
       >,
       Layers<
         Gradient<
-          Rgb<16,22,40>,
-          Rgb<24,30,52>
+          Rgb<10,24,70>,
+          Rgb<20,36,90>
         >,
         AlphaL<
           Rgb<255,130,10>,
@@ -184,8 +184,8 @@ StylePtr<
       >,
       Layers<
         Gradient<
-          Rgb<16,22,40>,
-          Rgb<24,30,52>
+          Rgb<10,24,70>,
+          Rgb<20,36,90>
         >,
         AlphaL<
           Rgb<255,130,10>,
@@ -256,8 +256,8 @@ StylePtr<
       >,
       Layers<
         Gradient<
-          Rgb<16,22,40>,
-          Rgb<24,30,52>
+          Rgb<10,24,70>,
+          Rgb<20,36,90>
         >,
         AlphaL<
           Rgb<255,130,10>,
@@ -340,8 +340,142 @@ StylePtr<
         >
       >
     >,
-    BlastL<
-      Rgb<255,255,255>
+    AlphaL<
+      Rgb<255,255,255>,
+      Mult<
+        SmoothStep<
+          Mult<
+            Scale<
+              IncrementModuloF<
+                EffectPulseF<EFFECT_BLAST>,
+                Int<32768>,
+                Int<20251>
+              >,
+              Int<4915>,
+              Int<27853>
+            >,
+            Scale<
+              Subtract<
+                ClampF<
+                  HoldPeakF<
+                    EffectPulseF<EFFECT_BLAST>,
+                    Int<0>,
+                    Int<65536>
+                  >,
+                  16384,
+                  32768
+                >,
+                Int<16384>
+              >,
+              Int<0>,
+              Int<65536>
+            >
+          >,
+          Int<-3277>
+        >,
+        Scale<
+          Subtract<
+            ClampF<
+              HoldPeakF<
+                EffectPulseF<EFFECT_BLAST>,
+                Int<0>,
+                Int<65536>
+              >,
+              16384,
+              32768
+            >,
+            Int<16384>
+          >,
+          Int<0>,
+          Int<65536>
+        >
+      >
+    >,
+    AlphaL<
+      White,
+      Mult<
+        Bump<
+          Mult<
+            Scale<
+              IncrementModuloF<
+                EffectPulseF<EFFECT_BLAST>,
+                Int<32768>,
+                Int<20251>
+              >,
+              Int<4915>,
+              Int<27853>
+            >,
+            Scale<
+              Subtract<
+                ClampF<
+                  HoldPeakF<
+                    EffectPulseF<EFFECT_BLAST>,
+                    Int<0>,
+                    Int<65536>
+                  >,
+                  16384,
+                  32768
+                >,
+                Int<16384>
+              >,
+              Int<0>,
+              Int<65536>
+            >
+          >,
+          Int<3277>
+        >,
+        IsGreaterThan<
+          HoldPeakF<
+            EffectPulseF<EFFECT_BLAST>,
+            Int<0>,
+            Int<65536>
+          >,
+          Int<14746>
+        >
+      >
+    >,
+    AlphaL<
+      Rgb<255,255,255>,
+      Mult<
+        Bump<
+          Int<0>,
+          Int<13107>
+        >,
+        Mult<
+          Scale<
+            Subtract<
+              ClampF<
+                HoldPeakF<
+                  EffectPulseF<EFFECT_BLAST>,
+                  Int<0>,
+                  Int<65536>
+                >,
+                0,
+                16384
+              >,
+              Int<0>
+            >,
+            Int<0>,
+            Int<65536>
+          >,
+          Scale<
+            Subtract<
+              ClampF<
+                HoldPeakF<
+                  EffectPulseF<EFFECT_BLAST>,
+                  Int<0>,
+                  Int<65536>
+                >,
+                24576,
+                32768
+              >,
+              Int<24576>
+            >,
+            Int<32768>,
+            Int<-98304>
+          >
+        >
+      >
     >,
     SimpleClashL<
       Rgb<255,255,255>,

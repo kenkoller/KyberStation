@@ -1,0 +1,44 @@
+{
+  "baseColor": {
+    "b": 255,
+    "g": 60,
+    "r": 0
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 20,
+    "g": 60,
+    "r": 255
+  },
+  "effectLookSettings": {
+    "lockup": {
+      "ease": 55,
+      "seam": 16
+    }
+  },
+  "effectLooks": {
+    "lockup": "struggle"
+  },
+  "gradientEnd": {
+    "b": 255,
+    "g": 110,
+    "r": 0
+  },
+  "ignition": "collision",
+  "ignitionMs": 700,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 0,
+    "g": 20,
+    "r": 255
+  },
+  "name": "Tug of War",
+  "retraction": "standard",
+  "retractionMs": 500,
+  "shimmer": 0,
+  "style": "gradient"
+}

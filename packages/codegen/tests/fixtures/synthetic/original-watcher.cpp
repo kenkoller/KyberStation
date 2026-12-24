@@ -50,13 +50,26 @@ StylePtr<
       Rgb<40,0,52>,
       HoldPeakF<
         ThresholdPulseF<
-          SlowNoise<
-            Int<620>
+          Saw<
+            Int<9>
           >,
-          Int<26214>
+          Int<16384>
         >,
-        Int<90>,
-        Int<297891>
+        Int<50>,
+        Int<364089>
+      >
+    >,
+    AlphaL<
+      Rgb<40,0,52>,
+      HoldPeakF<
+        ThresholdPulseF<
+          Saw<
+            Int<5>
+          >,
+          Int<16384>
+        >,
+        Int<50>,
+        Int<364089>
       >
     >,
     AlphaL<

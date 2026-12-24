@@ -11,8 +11,17 @@
   },
   "clashColor": {
     "b": 255,
-    "g": 255,
-    "r": 255
+    "g": 90,
+    "r": 0
+  },
+  "effectLookSettings": {
+    "clash": {
+      "heal": 2600,
+      "reach": 90
+    }
+  },
+  "effectLooks": {
+    "clash": "fracture"
   },
   "gradientEnd": {
     "b": 255,

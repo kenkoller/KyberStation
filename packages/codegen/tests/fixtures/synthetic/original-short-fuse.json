@@ -19,8 +19,8 @@
     "g": 0,
     "r": 190
   },
-  "ignition": "spark",
-  "ignitionMs": 500,
+  "ignition": "fuse",
+  "ignitionMs": 1300,
   "ledCount": 144,
   "lockupColor": {
     "b": 40,
@@ -126,8 +126,8 @@
       "when": "force"
     }
   ],
-  "retraction": "standard",
-  "retractionMs": 500,
+  "retraction": "smoulder",
+  "retractionMs": 1000,
   "shimmer": 0,
   "style": "gradient"
 }
