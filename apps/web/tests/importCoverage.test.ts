@@ -29,8 +29,8 @@ describe('import confidence', () => {
 
   it('names what Duality would lose', () => {
     const duality = own('duality');
-    expect(duality.style).toBe('stable');
-    expect(duality.lost).toEqual(expect.arrayContaining(['AlphaL', 'SmoothStep']));
+    expect(duality.style).toBe('custom');
+    expect(duality.lost).toEqual(expect.arrayContaining(['BladeAngle', 'InvertF']));
   });
 
   it('counts an Edit Mode color as the color it stands for', () => {

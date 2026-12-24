@@ -26,7 +26,7 @@ import type { LedBufferLike } from './types';
 /** `eye`: as seen in a room, rich color. `camera`: the white core of film. */
 export type BladeLook = 'eye' | 'camera';
 
-export const DEFAULT_BLADE_LOOK: BladeLook = 'eye';
+export const DEFAULT_BLADE_LOOK: BladeLook = 'camera';
 
 interface LookSettings {
   /** Light at the tube's edge, and how much more there is in the middle. */

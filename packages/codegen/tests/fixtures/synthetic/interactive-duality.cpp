@@ -1,66 +1,32 @@
 StylePtr<
   Layers<
-    Layers<
+    Mix<
+      InvertF<
+        ChangeSlowly<
+          BladeAngle<8000,24000>,
+          Sum<
+            Int<60000>,
+            IntSelect<
+              Trigger<
+                EFFECT_IGNITION,
+                Int<0>,
+                Int<250>,
+                Int<0>
+              >,
+              0,
+              0,
+              2000000000
+            >
+          >
+        >
+      >,
       AudioFlicker<
         Rgb<0,60,255>,
         Rgb<0,36,153>
       >,
-      AlphaL<
-        AudioFlicker<
-          Rgb<255,10,0>,
-          Rgb<153,6,0>
-        >,
-        SmoothStep<
-          Scale<
-            ChangeSlowly<
-              BladeAngle<8000,24000>,
-              Sum<
-                Int<60000>,
-                IntSelect<
-                  Trigger<
-                    EFFECT_IGNITION,
-                    Int<0>,
-                    Int<250>,
-                    Int<0>
-                  >,
-                  0,
-                  0,
-                  2000000000
-                >
-              >
-            >,
-            Int<36000>,
-            Int<-3000>
-          >,
-          Int<-2500>
-        >
-      >,
-      AlphaL<
-        White,
-        Bump<
-          Scale<
-            ChangeSlowly<
-              BladeAngle<8000,24000>,
-              Sum<
-                Int<60000>,
-                IntSelect<
-                  Trigger<
-                    EFFECT_IGNITION,
-                    Int<0>,
-                    Int<250>,
-                    Int<0>
-                  >,
-                  0,
-                  0,
-                  2000000000
-                >
-              >
-            >,
-            Int<36000>,
-            Int<-3000>
-          >,
-          Int<3000>
-        >
+      AudioFlicker<
+        Rgb<255,10,0>,
+        Rgb<153,6,0>
       >
     >,
     BlastL<

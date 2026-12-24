@@ -172,7 +172,7 @@ const STYLE_RECONSTRUCTED_AS: Readonly<Record<string, Reconstruction>> = {
   gravity: { as: 'stable', why: 'Layers<Rgb<…>, spot> core' },
   moire: { as: 'photon', why: 'Stripes core with non-photon timing; the Stripes fallback is photon' },
   neutron: { as: 'stable', why: 'Layers<Rgb<…>, spots…> core' },
-  duality: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
+  duality: { as: 'custom', why: 'Mix<InvertF<BladeAngle…>, …> core' },
   battleScars: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
   meltdown: { as: 'stable', why: 'Layers<AudioFlicker<…>, …> core' },
   hourglass: { as: 'stable', why: 'Layers<Rgb<…>, …> core' },

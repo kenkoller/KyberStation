@@ -169,12 +169,9 @@ const hum = (color: RGB, low = 0.6) => t('AudioFlicker', color, dim(color, low))
 const pointsDown = () => t('IsLessThan', t('BladeAngle'), int(FULL / 2));
 const swingLevel = () => follow(t('SwingSpeed', 400), int(70000));
 
-/** One color when raised, another when lowered, with a white seam between them. */
+/** The whole blade turns from one color to the other as it is raised. */
 export function duality(high: RGB, low: RGB = rgb(255, 10, 0)): StyleNode {
-  const seam = t('Scale', follow(t('BladeAngle', 8000, 24000), int(60000)), int(36000), int(-3000));
-  return t('Layers', hum(high),
-    t('AlphaL', hum(low), t('SmoothStep', seam, int(-2500))),
-    t('AlphaL', 'White', t('Bump', seam, int(3000))));
+  return t('Mix', t('InvertF', follow(t('BladeAngle', 8000, 24000), int(60000))), hum(high), hum(low));
 }
 
 /** Sand that takes six seconds to run to the low end. */

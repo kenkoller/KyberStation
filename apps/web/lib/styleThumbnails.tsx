@@ -672,9 +672,8 @@ export const STYLE_THUMBNAILS: Record<string, StyleThumbnailEntry> = {
     label: 'Duality',
     thumbnail: (
       <Svg>
-        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
-        <line x1="8" y1={BLADE_Y} x2="48" y2={BLADE_Y} stroke={ACCENT} strokeWidth="6" />
-        <circle cx="50" cy={BLADE_Y} r="5" fill={ACCENT} />
+        <line x1="12" y1={BLADE_Y} x2="90" y2={BLADE_Y - 14} stroke={ACCENT} strokeWidth="6" strokeLinecap="round" />
+        <line x1="12" y1={BLADE_Y} x2="90" y2={BLADE_Y + 14} stroke={ACCENT_DIM} strokeWidth="6" strokeLinecap="round" />
       </Svg>
     ),
   },

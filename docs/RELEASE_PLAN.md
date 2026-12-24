@@ -130,7 +130,7 @@ All 13 were written as real ProffieOS styles, and **all 13 compile** against Pro
 
 | Blade | What you do | What the blade does | ProffieOS functions | Result |
 |---|---|---|---|---|
-| **Duality** | Point it up, or down | Blue when raised, red when lowered; in between, the border slides along the blade | `BladeAngle`, `ChangeSlowly`, `SmoothStep` | Works |
+| **Duality** | Point it up, or down | Blue when raised, red when lowered; in between, the whole blade shifts from one to the other | `BladeAngle`, `ChangeSlowly`, `SmoothStep` | Works |
 | **Hourglass** | Turn it over | Point it down and light pours in over a few seconds, like sand; point it up and it drains | `BladeAngle`, `IsLessThan`, `ChangeSlowly` | Works |
 | **High Striker** | Hit something, gently or hard | Like the fairground bell: the harder the hit, the higher the light climbs, green to red | `ClashImpactF`, `HoldPeakF`, `SmoothStep` | Works at the one strength tried; soft and hard hits not compared |
 | **Kinetic Battery** | Swing to charge, then clash | Each swing fills more of the blade; a clash lets it all go as a white wave | `IncrementWithReset`, `ThresholdPulseF`, `EffectPulseF`, `TrWaveX` | Works |

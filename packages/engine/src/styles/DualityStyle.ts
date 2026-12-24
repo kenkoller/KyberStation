@@ -1,27 +1,24 @@
 import { FrameStyle } from './BaseStyle.js';
-import { approach, blend, bump, humFlicker, scaleColor, smoothStep, WHITE } from './shapes.js';
+import { approach, blend, humFlicker, scaleColor } from './shapes.js';
 import type { RGB, StyleContext } from '../types.js';
 
-/** Two colors share the blade; the way it points decides which one wins. */
+/** Two colors in one blade; the way it points decides how much of each you see. */
 export class DualityStyle extends FrameStyle {
   readonly id = 'duality';
   readonly name = 'Duality';
-  readonly description = 'Raise the blade for one color, lower it for the other. In between, a seam slides along it.';
+  readonly description = 'Raise the blade for one color, lower it for the other. In between, the whole blade shifts from one to the other.';
 
   private raised = 0.5;
-  private flicker = 0;
+  private color: RGB = { r: 0, g: 0, b: 0 };
 
   protected step(seconds: number, context: StyleContext): void {
-    const target = Math.max(0, Math.min(1, (context.bladeAngle + 1) - 0.5));
+    const target = Math.max(0, Math.min(1, context.bladeAngle + 0.5));
     this.raised = approach(this.raised, target, 1.83 * seconds);
-    this.flicker = 0.4 * humFlicker(context);
+    const low = (context.config.gradientEnd as RGB | undefined) ?? { r: 255, g: 10, b: 0 };
+    this.color = scaleColor(blend(low, context.config.baseColor, this.raised), 1 - 0.4 * humFlicker(context));
   }
 
-  protected shade(position: number, context: StyleContext): RGB {
-    const high = context.config.baseColor;
-    const low = (context.config.gradientEnd as RGB | undefined) ?? { r: 255, g: 10, b: 0 };
-    const seam = 1.1 - 1.19 * this.raised;
-    const two = blend(high, low, smoothStep(position, seam, -0.076));
-    return blend(scaleColor(two, 1 - this.flicker), WHITE, bump(position, seam, 0.092));
+  protected shade(): RGB {
+    return this.color;
   }
 }
