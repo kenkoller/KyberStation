@@ -103,6 +103,8 @@ const TRANSITION_GLOW: Readonly<Record<string, number>> = {
  * random. Two of them drift apart, and one can flash while it turns off.
  */
 const CHANGES_BY_ITSELF: ReadonlySet<string> = new Set(['original-collider', 'original-statues']);
+/** A design written as code: its style field says nothing about the look, and most of them act by themselves. */
+const isCode = (m: Measurement) => Boolean(m.config.importedRawCode);
 /** Share of pure-white LEDs that counts as a white-out. */
 const WHITE_OUT_FRACTION = 0.9;
 /** Brightness (vs. steady ON) above which a mid-transition frame looks "fully lit". */
@@ -382,8 +384,10 @@ describe(`preset render gate â€” ${ALL_PRESETS.length} presets through codegen â
     const bad = offenders((m) => {
       if (!m.on) return 'never reached ON';
       // Ghost's glow at rest is below the "lit" level, and it can be between glints.
+      // Glow Stick lights dark, until you hit something.
+      if (m.preset.id === 'coded-glow-stick') return null;
       if (m.config.style === 'ghost' ? m.on.brightness === 0 : m.on.lit === 0) return 'no LED lit';
-      if (!SPARSE_PARTICLE_PRESETS.has(m.preset.id) && m.on.lit < m.on.count * (LIT_FRACTION[m.config.style] ?? MIN_LIT_FRACTION)) {
+      if (!isCode(m) && !SPARSE_PARTICLE_PRESETS.has(m.preset.id) && m.on.lit < m.on.count * (LIT_FRACTION[m.config.style] ?? MIN_LIT_FRACTION)) {
         return `only ${m.on.lit}/${m.on.count} LEDs lit`;
       }
       return null;
@@ -430,7 +434,7 @@ describe(`preset render gate â€” ${ALL_PRESETS.length} presets through codegen â
     const hueFollowsSound = (m: Measurement) =>
       (m.config.modulation as ModulationPayload | undefined)?.bindings.some((b) => b.source === 'sound' && b.target === 'colorHueShiftSpeed') ?? false;
     const bad = offenders((m) =>
-      !hueFollowsSound(m) && !CHANGES_BY_ITSELF.has(m.preset.id) && m.lockupResidue > (m.config.style === 'candle' ? (m.on?.count ?? 0) * CANDLE_DRIFT_PER_LED : 0) ? `lockup residue ${m.lockupResidue} after ${RELEASE_FRAMES * DT} ms` : null,
+      !isCode(m) && !hueFollowsSound(m) && !CHANGES_BY_ITSELF.has(m.preset.id) && m.lockupResidue > (m.config.style === 'candle' ? (m.on?.count ?? 0) * CANDLE_DRIFT_PER_LED : 0) ? `lockup residue ${m.lockupResidue} after ${RELEASE_FRAMES * DT} ms` : null,
     );
     expect(bad, bad.join('\n')).toEqual([]);
   });
@@ -439,7 +443,7 @@ describe(`preset render gate â€” ${ALL_PRESETS.length} presets through codegen â
     const bad = offenders((m) => {
       if (!m.reachedOff) return 'never reached OFF';
       if (m.offBrightness !== 0) return `OFF blade not dark (brightness ${m.offBrightness})`;
-      if (SPARSE_PARTICLE_PRESETS.has(m.preset.id) || CHANGES_BY_ITSELF.has(m.preset.id)) return null;
+      if (isCode(m) || SPARSE_PARTICLE_PRESETS.has(m.preset.id) || CHANGES_BY_ITSELF.has(m.preset.id)) return null;
       const flare = Math.max(m.config.style === 'candle' ? CANDLE_FLARE : 1, TRANSITION_GLOW[m.config.retraction] ?? 1);
       if (m.midRetractionRatio === null || m.midRetractionRatio >= MID_TRANSITION_MAX_RATIO * flare) {
         return `mid-retraction brightness ${fmt(m.midRetractionRatio)}Ã— ON (retraction '${m.config.retraction}')`;
@@ -456,7 +460,7 @@ describe(`preset render gate â€” ${ALL_PRESETS.length} presets through codegen â
     expect(parameterMeans.size).toBeGreaterThan(100);
     const bad = offenders((m) => {
       const paramMean = parameterMeans.get(m.preset.id);
-      if (!paramMean || !m.onMean) return null;
+      if (!paramMean || !m.onMean || isCode(m)) return null;
       const t = toHsv(m.onMean);
       const p = toHsv(paramMean);
       const problems: string[] = [];

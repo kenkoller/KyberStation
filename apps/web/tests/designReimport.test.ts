@@ -14,7 +14,7 @@ const entries = configs.map((config, i) => configPreset(config, { fontName: `fon
 
 function reimport(configH: string) {
   const designs = readDesigns(configH);
-  return extractPresets(designs.code).map((p) => ({ name: p.displayLabel, design: savedDesignFor(designs, p.styleBlock) }));
+  return extractPresets(designs.code).map((p) => ({ name: p.displayLabel, code: p.styleBlock, design: savedDesignFor(designs, p.styleBlock) }));
 }
 
 describe('pasting an exported config.h back in', () => {
@@ -24,7 +24,10 @@ describe('pasting an exported config.h back in', () => {
       const file = buildChassisConfigFile({ hardwareProfileId }, entries)!;
       const back = reimport(file);
       expect(back.map((p) => p.name)).toEqual(entries.map((e) => e.presetName));
-      expect(back.map((p) => p.design)).toEqual(configs);
+      // A design written as code has no saved settings: the code is the design.
+      expect(back.map((p) => p.design)).toEqual(configs.map((c) => (c.importedRawCode ? null : c)));
+      const bare = (code: string) => code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '').replace(/\s+/g, '');
+      configs.forEach((c, i) => c.importedRawCode && expect(bare(back[i]!.code)).toContain(bare(c.importedRawCode)));
     },
   );
 

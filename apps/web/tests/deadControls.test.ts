@@ -83,16 +83,19 @@ const ELSEWHERE: Record<string, string> = {
 };
 
 const root = join(__dirname, '..');
+/** The table behind the sliders of ParameterBank. */
+const SLIDERS = readFileSync(join(root, 'lib/quickSliders.ts'), 'utf8');
 const sources = ['components', 'hooks']
   .flatMap((dir) => readdirSync(join(root, dir), { recursive: true, encoding: 'utf8' }).map((file) => join(root, dir, file)))
   .filter((file) => /\.tsx?$/.test(file))
   .map((file) => readFileSync(file, 'utf8'))
-  .filter((code) => code.includes('updateConfig('));
+  .filter((code) => code.includes('updateConfig('))
+  .concat(SLIDERS);
 
 /** Names of the settings the pages write: `updateConfig({ name })`, and `key: 'name'` in the tables behind `updateConfig({ [key] })`. */
 const written = new Set<string>();
 for (const code of sources) {
-  const tables = code.includes('updateConfig({ [');
+  const tables = code === SLIDERS || code.includes('updateConfig({ [');
   const visit = (node: ts.Node): void => {
     if (ts.isCallExpression(node) && node.expression.getText().endsWith('updateConfig') && node.arguments[0] && ts.isObjectLiteralExpression(node.arguments[0])) {
       for (const property of node.arguments[0].properties) {
@@ -117,7 +120,7 @@ describe('no dead controls', () => {
   it('every one is accounted for', () => {
     const styleSettings = new Set(Object.values(STYLE_PARAMS).flatMap((params) => params.map((p) => p.key)));
     // The Advanced sliders have their own check, tuning-cases.mjs and refinements.test.ts.
-    const sliders = /const PARAM_GROUPS[\s\S]*?\n\];/.exec(readFileSync(join(root, 'components/editor/ParameterBank.tsx'), 'utf8'))![0];
+    const sliders = /const PARAM_GROUPS[\s\S]*?\n\];/.exec(SLIDERS)![0];
     const unknown = [...written].filter(
       (key) => !(key in CASES) && !(key in ELSEWHERE) && !(key in PREVIEW_ONLY_SETTINGS) && !styleSettings.has(key) && !sliders.includes(`'${key}'`),
     );
