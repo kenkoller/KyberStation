@@ -118,17 +118,23 @@ describe('generateConfig', () => {
     }
   });
 
-  it('produces ignitionMs within 200-800ms range', () => {
-    for (let i = 0; i < 20; i++) {
+  const goodMs = (list: typeof IGNITION_STYLES, id: string) => list.find((s) => s.id === id)?.goodMs;
+
+  it('produces ignitionMs within 200-800ms, or what the ignition needs', () => {
+    for (let i = 0; i < 40; i++) {
       const config = generateConfig(theme);
+      const good = goodMs(IGNITION_STYLES, config.ignition);
+      if (good) { expect(config.ignitionMs).toBe(good); continue; }
       expect(config.ignitionMs).toBeGreaterThanOrEqual(200);
       expect(config.ignitionMs).toBeLessThanOrEqual(800);
     }
   });
 
-  it('produces retractionMs within 200-600ms range', () => {
-    for (let i = 0; i < 20; i++) {
+  it('produces retractionMs within 200-600ms, or what the retraction needs', () => {
+    for (let i = 0; i < 40; i++) {
       const config = generateConfig(theme);
+      const good = goodMs(RETRACTION_STYLES, config.retraction);
+      if (good) { expect(config.retractionMs).toBe(good); continue; }
       expect(config.retractionMs).toBeGreaterThanOrEqual(200);
       expect(config.retractionMs).toBeLessThanOrEqual(600);
     }
