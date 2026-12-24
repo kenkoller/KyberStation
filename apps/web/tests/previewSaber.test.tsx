@@ -73,6 +73,13 @@ it('belongs to the saber in use, and comes back with it', async () => {
   sabers.switchProfile(first.id);
   expect(usePreviewSaberStore.getState()).toMatchObject({ tip: 'pointed', showTube: true });
 
+  // The second one was saved without a hilt, because nobody picked one for it.
+  usePreviewSaberStore.getState().change({ hilt: 'windu' });
+  sabers.switchProfile(second.id);
+  expect(usePreviewSaberStore.getState().hilt).toBe(USUAL_SABER.hilt);
+  sabers.switchProfile(first.id);
+  expect(usePreviewSaberStore.getState().hilt).toBe('windu');
+
   const copy = sabers.importProfile(sabers.exportProfile(first.id)!);
   expect(copy?.preview).toMatchObject({ tip: 'pointed', showTube: true });
 });
