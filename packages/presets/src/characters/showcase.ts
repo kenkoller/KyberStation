@@ -318,9 +318,7 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'A blade that breathes. Three modulation bindings — a sub-second heartbeat expression, swing-reactive shimmer, and clash-spike intensification — combine into a saber that feels alive at rest, responds to motion, and erupts with energy on impact. SHOWCASE: hand-written math expression + modulator-direct + event-latched signals.',
-    hiltNotes: 'Showcase tech-demo hilt — designed to highlight the modulation routing engine.',
+    description: 'A restless blue blade that seems to breathe. Its flicker swells and settles every four seconds. Swing it and the flicker gets stronger, and after a clash it stays wild for a moment.',
     config: {
       name: 'LivingForce',
       baseColor: { r: 30, g: 130, b: 240 },
@@ -358,9 +356,7 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'A hue-cycling aurora blade driven by ambient sound and a slow background drift. Three bindings — sound-driven hue speed, time-modulated drift, swing-reactive shimmer — produce a saber that sings with the music around it and never sits still. SHOWCASE: rare aurora style + multi-modulator hue-cycle composition.',
-    hiltNotes: 'Showcase tech-demo hilt with an audio sensor visible at the pommel.',
+    description: 'Soft bands of color that turn through the whole rainbow, about six times a minute. The louder the saber, the faster they turn. Swing it and the blade flickers.',
     config: {
       name: 'StormSinger',
       baseColor: { r: 60, g: 200, b: 220 },
@@ -398,9 +394,7 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'Maximum modulation diversity — 4 bindings spanning time / angle / twist / battery. Time drives a continuous hue rotation, angle adds shimmer when pointed up, twist pulses saturation on rotation, and a battery-saver expression dims output as charge drops. SHOWCASE: 4 modulator plates active simultaneously + math-formula battery dimmer + rare prism style.',
-    hiltNotes: 'Showcase tech-demo hilt with kybertech metal-prism inlay.',
+    description: 'A full rainbow that turns every three or four seconds. Point it up and it flickers, point it down and it calms. Roll the hilt and the colors grow paler in slow waves. It also flickers more as the battery runs low.',
     config: {
       name: 'PrismaticDrift',
       baseColor: { r: 180, g: 100, b: 230 },
@@ -439,9 +433,8 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'State-aware blade — every part of the ignition / retraction / lockup lifecycle drives a distinct visual change. Ignition flares the shimmer as the blade extends; retraction cools it as the blade collapses; lockup intensifies during sustained-impact. SHOWCASE: state-progress modulators (ignition/retraction/lockup) wired to a single target for a per-state composed visual.',
-    hiltNotes: 'Showcase tech-demo hilt with a phoenix-feather etched along the grip.',
+    description: 'Orange flames that climb from the hilt. They flicker hard while the blade lights up and during a lockup. In between they burn calmly.',
+    hiltNotes: 'Would suit a hilt with a feather etched along the grip.',
     config: {
       name: 'PhoenixCycle',
       baseColor: { r: 255, g: 100, b: 30 },
@@ -483,9 +476,8 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'A contemplative blade — slow 12-second breath shimmer, sound-reactive saturation, and a quiet swing-driven rim. Three bindings in conversation with the wielder\'s state. SHOWCASE: long-period expression LFO (~12s) + colorSaturationPulse audio reactivity + spatial drag at distal third.',
-    hiltNotes: 'Showcase tech-demo hilt — sized for two-handed contemplative grip, brass + walnut.',
+    description: 'Muted sea green that breathes slowly. A shimmer comes and goes every six seconds, and the louder the saber, the paler its slow waves. Swing it and the shimmer grows.',
+    hiltNotes: 'Would suit a long hilt in brass and walnut, for two hands.',
     config: {
       name: 'QuietTempest',
       baseColor: { r: 80, g: 200, b: 160 },
@@ -535,9 +527,8 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      '6 modulation bindings firing simultaneously. Two LFOs at different periods (3.1s + 12.6s) drive shimmer + saturation; sound + swing + clash + battery each control a distinct parameter. Multi-stop rainbow gradient + spatial lockup + drag distal. Maximum-everything tech demo — open the routing panel and watch every plate light up at once.',
-    hiltNotes: 'A reactor-core hilt — visible kybertech window cycling through every visible wavelength.',
+    description: 'Everything at once. A flickering blade that starts out pink and turns through every color in about a minute. The louder the saber, the faster it turns. Swings, clashes and a low battery make it flicker harder.',
+    hiltNotes: 'Would suit a hilt with a window to the crystal.',
     config: {
       name: 'SingularityEngine',
       baseColor: { r: 200, g: 60, b: 240 },
@@ -657,9 +648,8 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'Sound-orchestra blade — 6 bindings, 4 of them sound-derived. Audio drives the hue cycle, saturation, shimmer, and a pulse on the base color. The other 2 bindings are a slow time-LFO floor and a swing-reactive overlay. Plug in a saber-font with active SmoothSwing and watch the blade dance with the music.',
-    hiltNotes: 'Hilt with twin parabolic audio sensors at the pommel and a chrome-and-glass crystal chamber visible through the side window.',
+    description: 'Soft bands of color that follow the sound. The louder the saber, the faster they turn through the rainbow and the more they shimmer. Swing it and they turn faster still.',
+    hiltNotes: 'Would suit a hilt with a crystal chamber of chrome and glass.',
     config: {
       name: 'TheConductor',
       baseColor: { r: 30, g: 200, b: 230 },
@@ -767,9 +757,8 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'State-aware fire blade — 7 modulation bindings spanning the full lifecycle. Ignition flares the shimmer; retraction cools it; lockup intensifies; clash spikes; battery dims; time pulses a slow heartbeat under it all; sound reactivity adds a final layer. Spatial lockup + drag + blast all positioned. The most feature-saturated showcase entry.',
-    hiltNotes: 'Forge-hilt of dark iron and red enamel; visible heat-shimmer along the activation collar even when retracted.',
+    description: 'The fire of a forge, in orange. It flickers harder while it lights up, after a clash and during a lockup. In between it burns evenly.',
+    hiltNotes: 'Would suit a hilt of dark iron and red enamel.',
     config: {
       name: 'EternalForge',
       baseColor: { r: 255, g: 90, b: 20 },
@@ -908,9 +897,8 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'Twin-strand DNA blade. Two sine waves running 180° out of phase along the blade let cool teal coil around warm gold the way a double helix coils on itself. Saturation pulse breathes with a slow LFO, sound flares the shimmer, swing tightens the coil, clash flashes the entire helix white. SHOWCASE: rare `helix` style + 4 bindings spanning expression/sound/swing/clash.',
-    hiltNotes: 'Chrome-on-bone hilt with a glass coiled-band activation collar.',
+    description: 'Wide bands of blue-green glide toward the hilt, like the strands of a spiral, and grow paler in slow waves. Swing it and they flicker. A lockup glows gold.',
+    hiltNotes: 'Would suit a hilt of chrome and bone.',
     config: {
       name: 'GenesisHelix',
       baseColor: { r: 100, g: 220, b: 200 },
@@ -994,9 +982,8 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'A collapsing-star blade. The neutron style throws a single bright particle bouncing tip-to-emitter trailing a phosphor ghost; a slow LFO floors a baseline shimmer so the rest of the blade stays alive between bounces; sound + clash add intensity, and battery drain dims it gradually like a dying pulsar. SHOWCASE: rare `neutron` style + 4 bindings spanning expression/sound/clash/battery.',
-    hiltNotes: 'Cold-iron hilt with a single accent-blue ring.',
+    description: 'One blue-white dot bounces between hilt and tip on a dark blade, with a short trail. Swing it and the dot flies faster. A clash flashes white.',
+    hiltNotes: 'Would suit a dark iron hilt with one blue ring.',
     config: {
       name: 'NeutronStar',
       baseColor: { r: 60, g: 140, b: 240 },
@@ -1083,9 +1070,8 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'Living-data blade. Discrete packets of light travel emitter → tip in time with the sound font, leaving a dim cyan trail behind them; a long-period background drift shifts the trail blue ↔ violet over half a minute; swing kicks the packet rate; clash hits saturate everything. SHOWCASE: rare `dataStream` style + sound-driven packet emission + chromatic baseColor.b drift.',
-    hiltNotes: 'Black-anodized hilt with a glass viewing slit on the activation collar.',
+    description: 'Packets of white light run from hilt to tip over a dim blue blade, each at its own speed. Swing it hard and the whole blade flickers a little. A clash flashes white.',
+    hiltNotes: 'Would suit a black hilt with a small window.',
     config: {
       name: 'MemoryCascade',
       baseColor: { r: 80, g: 200, b: 240 },
@@ -1166,9 +1152,8 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'Self-evolving blade. Rule 30 cellular automaton runs continuously, weaving deep magenta + cobalt into a never-quite-repeating pattern. A slow expression pulses the shimmer floor so the cell pattern reads as living; sound drives an additive shimmer overlay; clash + swing add their own boosts. SHOWCASE: rare `automata` style + 4 bindings + multi-stop magenta gradient.',
-    hiltNotes: 'Hex-machined hilt with a row of six visible accent-light pinholes on the grip.',
+    description: 'Purple cells switch between bright and dim at random, about eight times a second. Swing it and the cells pulse paler. A clash flashes white.',
+    hiltNotes: 'Would suit a hilt with hexagonal cuts.',
     config: {
       name: 'HexLoom',
       baseColor: { r: 220, g: 60, b: 240 },
@@ -1249,9 +1234,8 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'Crystal-lattice blade that shatters and reforms. crystalShatter style draws hexagonal facets that fracture on impact and bloom back. A long-period LFO drives the baseline lattice density; clash spikes the shimmer to fully shatter the field; sound modulates saturation pulse so the crystal hums with the music; swing pushes the lattice to flare on motion. SHOWCASE: rare `crystalShatter` style + 4 bindings + spatial lockup.',
-    hiltNotes: 'Brushed-platinum hilt with a visible tetrahedral kyber-chamber window.',
+    description: 'Pale ice blue with white bands gliding to the tip. A shimmer grows and fades about four times a minute. After a clash the blade shivers for a moment, as if it had cracked.',
+    hiltNotes: 'Would suit a silver hilt with a window to the crystal.',
     config: {
       name: 'KyberBloom',
       baseColor: { r: 200, g: 240, b: 255 },
@@ -1337,9 +1321,8 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'Vigil-blade. The candle style runs an fbm flicker with random gust events; an irregular slow LFO adds a cool/warm body sway; sound provides "wind across the flame" gusts; clash spikes the shimmer like a log popping; battery drain dims the candle as the night wears on. SHOWCASE: rare `candle` style + 4 bindings + battery awareness.',
-    hiltNotes: 'Aged-bronze hilt with a tarnished engraved sigil ring.',
+    description: 'A candle for the night watch. Amber at the hilt, orange in the middle and dark red at the tip. It flickers in slow waves, for a moment after a clash, and more as the battery runs low.',
+    hiltNotes: 'Would suit a hilt of aged bronze.',
     config: {
       name: 'HearthWatch',
       baseColor: { r: 255, g: 180, b: 80 },
@@ -1428,9 +1411,8 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'Forge-fall blade. The ember style sends rising particles emitter→tip; swing motion lifts the ember rate; sound pushes brighter sparks; a slow expression breathes the saturation between deep crimson and amber gold; clash hammers the whole field bright. SHOWCASE: rare `ember` style + 4 bindings + 4-stop fire gradient.',
-    hiltNotes: 'Ember-blackened hilt with a heat-shimmer activation collar visible at rest.',
+    description: 'Orange embers rise from the hilt over a dark red blade, and a pale glow passes over them in slow waves. Swings and loud sounds make them flicker harder.',
+    hiltNotes: 'Would suit a hilt blackened by fire.',
     config: {
       name: 'EmberDrift',
       baseColor: { r: 255, g: 80, b: 30 },
@@ -1515,9 +1497,8 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'Sun-loom blade. Photon style sends discrete bright bands sliding emitter→tip; a slow LFO swells the underlying brightness so each band rides a tide instead of stamping flat; clash whites out the entire weave; sound pulses the saturation; swing speeds the hue cycle. SHOWCASE: rare `photon` style + 4 bindings + colorHueShiftSpeed driven by motion.',
-    hiltNotes: 'Brushed-gold hilt with three vertical accent slots cut through to glow when ignited.',
+    description: 'Golden bands of light run to the tip. Hold the saber still and it stays gold. Swing it and the color races through the rainbow, faster the harder you swing.',
+    hiltNotes: 'Would suit a hilt of brushed gold.',
     config: {
       name: 'PhotonLoom',
       baseColor: { r: 255, g: 230, b: 100 },
@@ -1602,9 +1583,8 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'Liquid-blade. The gravity style pools light toward whichever end of the saber points down — point the hilt at the floor and the brightness collects in the emitter; raise it and it floods toward the tip. Angle drives the shimmer floor; swing kicks up turbulence; a long-period LFO drifts a deep magenta into the pool; clash detonates the pool back to baseline. SHOWCASE: rare `gravity` style + the rarely-shown angle modulator.',
-    hiltNotes: 'Mercury-finish hilt with a single visible bubble in the activation collar.',
+    description: 'Blue light that flows to the lower end as you tilt the saber. Hold it level and the light gathers in the middle. Its color slowly leans toward violet and back, and it flickers when you swing.',
+    hiltNotes: 'Would suit a polished silver hilt.',
     config: {
       name: 'Gravitas',
       baseColor: { r: 80, g: 120, b: 240 },
@@ -1688,9 +1668,8 @@ export const SHOWCASE_PRESETS: Preset[] = [
     tier: 'detailed',
     screenAccurate: false,
     author: 'KyberStation',
-    description:
-      'Tesla-coil blade. Plasma style runs interleaved bright/dim bands with constant micro-flicker; sound drives the saturation pulse so each note bites; a slow LFO breathes the shimmer floor; swing accelerates the hue cycle; clash hits like a discharge. SHOWCASE: rare `plasma` style + 4 bindings + multi-stop violet→white gradient.',
-    hiltNotes: 'Black-chrome hilt with twin copper accent rings around the activation collar.',
+    description: 'Purple plasma with restless bright and dark patches. Swing it and the color races through the rainbow, faster the harder you swing. A clash flashes white.',
+    hiltNotes: 'Would suit a black hilt with two copper rings.',
     config: {
       name: 'PlasmaCoil',
       baseColor: { r: 200, g: 100, b: 240 },
