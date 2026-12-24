@@ -21,6 +21,7 @@ import { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useAudioSync } from '@/hooks/useAudioSync';
 import { useThemeApplier } from '@/hooks/useThemeApplier';
 import { useCrystalAccent } from '@/hooks/useCrystalAccent';
+import { onThisSaber } from '@/lib/onThisSaber';
 import { useBladeStore } from '@/stores/bladeStore';
 import { playUISound } from '@/lib/uiSounds';
 import type { BladeConfig } from '@kyberstation/engine';
@@ -78,7 +79,7 @@ function MobileCompanionContent() {
 
   // Load the current preset whenever the index changes.
   useEffect(() => {
-    loadPreset(preset.config as BladeConfig);
+    loadPreset(onThisSaber(preset.config as BladeConfig));
   }, [preset, loadPreset]);
 
   // Keep the URL in sync so links are shareable.

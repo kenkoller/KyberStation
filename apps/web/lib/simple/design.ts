@@ -1,14 +1,15 @@
 import type { BladeConfig, BladeTopology, RGB } from '@kyberstation/engine';
 import { generateStyleCode } from '@kyberstation/codegen';
+import { onThisSaber } from '@/lib/onThisSaber';
 import { DEFAULT_CONFIG } from '@/stores/bladeStore';
 import { COLORS, SHELVES, type Look } from './looks';
 
 export const sameColor = (a: RGB | undefined, b: RGB | undefined): boolean =>
   a !== undefined && b !== undefined && a.r === b.r && a.g === b.g && a.b === b.b;
 
-/** The design a look opens as. The blade keeps its number of LEDs. */
+/** The design a look opens as. */
 export function openLook(look: Pick<Look, 'config'>, current: BladeConfig): BladeConfig {
-  return { ...look.config, ledCount: current.ledCount };
+  return onThisSaber(look.config, current);
 }
 
 const LOOK_NAMES = new Set([DEFAULT_CONFIG.name, ...SHELVES.flatMap((s) => s.looks.map((l) => l.name))]);

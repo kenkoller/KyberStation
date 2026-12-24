@@ -11,6 +11,7 @@ import { SoundFontWarningModal } from '@/components/layout/SoundFontWarningModal
 import { useSharedConfig } from '@/hooks/useSharedConfig';
 import { ALL_PRESETS } from '@kyberstation/presets';
 import type { BladeConfig } from '@kyberstation/engine';
+import { onThisSaber } from '@/lib/onThisSaber';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore, type ActiveTab } from '@/stores/uiStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
@@ -81,7 +82,7 @@ function EditorPageContent() {
     if (!presetId) return;
     const preset = ALL_PRESETS.find((p) => p.id === presetId);
     if (preset) {
-      useBladeStore.getState().loadPreset(preset.config as BladeConfig);
+      useBladeStore.getState().loadPreset(onThisSaber(preset.config as BladeConfig));
     }
     // Strip the param regardless — stale ids shouldn't poison future loads.
     stripParam('preset');

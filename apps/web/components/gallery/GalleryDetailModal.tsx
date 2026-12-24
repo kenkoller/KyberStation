@@ -19,6 +19,7 @@ import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Preset } from '@kyberstation/presets';
 import type { BladeConfig } from '@kyberstation/engine';
+import { onThisSaber } from '@/lib/onThisSaber';
 import { useBladeStore } from '@/stores/bladeStore';
 import { editorShareUrl } from '@/lib/basePath';
 import { encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
@@ -57,7 +58,7 @@ export function GalleryDetailModal({
   });
 
   const handleOpenInWorkbench = useCallback(() => {
-    loadPreset(preset.config as BladeConfig);
+    loadPreset(onThisSaber(preset.config as BladeConfig));
     playUISound('preset-loaded');
     router.push('/editor');
   }, [loadPreset, preset.config, router]);

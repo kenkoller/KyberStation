@@ -44,6 +44,7 @@ The whole app was walked through as a first-time visitor and as an experienced u
 #### Fixed
 
 - **The wizard makes a new blade.** Layers, phases and code of the blade that was open used to stay in it.
+- **Opening a preset, or Surprise Me, keeps your saber's settings.** The number of LEDs and the button layout used to go back to the usual ones, and an export could then be for the wrong blade.
 - **Names, facts and colors of presets** were corrected. Among the colors: Obi-Wan in Episode I is blue, Sabine Wren is green, Savage Opress is red. A few presets have a new name because the old one promised something else.
 - Reloading the page no longer opens the wizard again.
 - Sharing shows the link to copy when the browser does not allow copying.

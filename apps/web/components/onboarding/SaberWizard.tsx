@@ -9,6 +9,7 @@
 import { useState, useCallback } from 'react';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { useSaberProfileStore, type SaberProfile } from '@/stores/saberProfileStore';
+import { onThisSaber } from '@/lib/onThisSaber';
 import { playUISound } from '@/lib/uiSounds';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { ignitionName } from '@/lib/designNames';
@@ -253,13 +254,8 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
 
     // A new blade: only what belongs to the saber itself stays. Layers, reactions,
     // phases or code of the blade that was open would change this one.
-    const { stripType, propFileId, gestureDefines } = currentConfig;
     const next: BladeConfig = {
-      ...DEFAULT_CONFIG,
-      ledCount: currentConfig.ledCount,
-      ...(stripType ? { stripType } : {}),
-      ...(propFileId ? { propFileId } : {}),
-      ...(gestureDefines ? { gestureDefines } : {}),
+      ...onThisSaber(DEFAULT_CONFIG, currentConfig),
       name: 'Wizard Saber',
       ...(applyHardware ? { ledCount } : {}),
       baseColor: color,

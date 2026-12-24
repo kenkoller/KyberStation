@@ -4,6 +4,7 @@ import { useState, useCallback, useRef } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import type { BladeConfig } from '@kyberstation/engine';
 import { BUILT } from '@kyberstation/codegen';
+import { onThisSaber } from '@/lib/onThisSaber';
 import { playUISound } from '@/lib/uiSounds';
 import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
 import { MODULATION_RECIPES } from '@kyberstation/presets';
@@ -216,9 +217,7 @@ function generateConfig(theme: ThemeDef): BladeConfig {
     retractionMs: goodMs(RETRACTION_STYLES, retraction) ?? randInt(200, 600),
     shimmer: Math.round(randRange(0, 0.6) * 100) / 100,
     clashDecay: randInt(150, 500),
-    // Placeholder ledCount — overridden by applyLocks() with the user's
-    // current saber's actual ledCount. Hardware properties don't get
-    // randomized; the user picked this in Saber Wizard / My Saber.
+    // A placeholder: onThisSaber() puts the saber's own number here.
     ledCount: 144,
   };
 
@@ -268,7 +267,7 @@ function applyLocks(
   current: BladeConfig,
   locks: Set<LockKey>,
 ): BladeConfig {
-  const merged = { ...generated, ledCount: current.ledCount };
+  const merged = onThisSaber(generated, current);
 
   if (locks.has('colors')) {
     merged.baseColor = current.baseColor;
@@ -706,7 +705,7 @@ export function useSurpriseMe() {
   const surprise = useCallback(() => {
     historyRef.current = [config, ...historyRef.current].slice(0, 30);
     const theme = THEMES.random;
-    setConfig(generateConfig(theme));
+    setConfig(onThisSaber(generateConfig(theme), config));
 
     // Apply random modulation bindings
     clearAllBindings();
