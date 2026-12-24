@@ -336,7 +336,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 
 **Release work: [`docs/RELEASE_PLAN.md`](docs/RELEASE_PLAN.md) (approved; its Status line says what is done).** Then [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md) (plan and decisions waiting on Ken) and [`docs/archive/SESSION_LEARNINGS_2026-12-22.md`](docs/archive/SESSION_LEARNINGS_2026-12-22.md). Treat this section as a snapshot and re-verify against the code before relying on it.
 
-**Releases** (detail in CHANGELOG.md). Latest tag is **v0.23.1** (2026-05-17). `main` carries two untagged sprints, September and December 2026. Everything after them (Layers, Reactions, Routing, Phases, ignition builder, looks, Live code, costs) is on `feat/release-0.24`, not live — see CHANGELOG `[Unreleased]`. None of it has been tried on a saber yet.
+**Releases** (detail in CHANGELOG.md). Latest tag is **v0.23.1** (2026-05-17). `main` carries two untagged sprints, September and December 2026. Everything after them (Layers, Reactions, Routing, Phases, ignition builder, looks, Live code, costs, the clearer app) is on `feat/release-0.24` as **v0.24.0**: version and changelog are set, not merged or tagged yet. None of it has been tried on a saber yet.
 
 **How the pieces fit now:**
 - **ProffieOS source is the reference, not our interpreter.** Codegen and template-eval once shared the same misreadings, so previews and tests agreed while the saber didn't. Check a template against ProffieOS, then run `scripts/compile-check/run.sh` (real ARM toolchain, ProffieOS 7.12; also a CI job). With a local clone: `PROFFIEOS_SRC=<repo> WORK_DIR=<dir> JOBS=2`.
@@ -378,7 +378,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **V3.9 non-BT** ("blackboard"): works. Runs KyberStation firmware as of 2026-12-23 (11 presets, all seven motion styles, tried with a blade). Its audio dropouts came from its SD card (3 of 24 light-ups; 0 of 24 with the gray board's card, same firmware). `proffie-serial.sh RebootDFU` enters DFU without buttons.
 - **Stock Hubbe boards:** untested. The first `config.h` confirmed on a saber was the blackboard's.
 
-**Tests:** 11,576 on 2026-12-23, all green (web 4,440 · codegen 4,559 · engine 1,425 · presets 375 · template-eval 285 · boards 278 · hardware-profiles 127 · sound 87). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 534 presets, 57 blade styles, 30 themes. The engine has 22 effects; the app offers the 9 a saber can play.
+**Tests:** 11,921 on 2026-12-23, all green (web 4,557 · codegen 4,704 · engine 1,425 · presets 456 · template-eval 287 · boards 278 · hardware-profiles 127 · sound 87). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 534 presets, 57 blade styles, 30 themes. The engine has 22 effects; the app offers the 9 a saber can play.
 
 **Open, in priority order** (full list: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
 
