@@ -39,7 +39,7 @@ export function QuickIgnitionPicker() {
           // variant when the registry author shipped one. The trigger
           // box renders this directly; absent → fallback scale-down.
           compactThumbnail: entry.compactThumbnail,
-          description: style.desc,
+          description: style.onSaber ? `${style.desc}. On the saber: ${style.onSaber}` : style.desc,
         };
       }),
     [],

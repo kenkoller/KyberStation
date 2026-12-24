@@ -456,7 +456,7 @@ export function HardwarePanel(): JSX.Element {
           value={drawAmps}
           max={budgetAmps}
           unit="A"
-          label="POWER"
+          label="THIS COLOR"
           tiers={{ warn: warnAmps, critical: criticalAmps }}
           glyphPairing
           size={120}
@@ -467,10 +467,10 @@ export function HardwarePanel(): JSX.Element {
             <span className="text-lg font-bold font-mono tabular-nums text-text-primary" data-testid="hw-peak-amps">
               {peakAmps.toFixed(1)} A
             </span>
-            <span className="text-ui-xs text-text-muted">peak</span>
+            <span className="text-ui-xs text-text-muted">with every LED white</span>
           </div>
           <div className="text-ui-xs text-text-muted">
-            <span className="tabular-nums">{budgetAmps.toFixed(1)} A</span> we count with for the board
+            <span className="tabular-nums">{budgetAmps.toFixed(1)} A</span> is what we count with for the board
           </div>
           <div data-testid="hw-headroom-signal">
             <StatusSignal variant={headroomVariant} size="sm" label={headroomText}>
@@ -483,13 +483,13 @@ export function HardwarePanel(): JSX.Element {
       {/* Per-LED breakdown — avg / peak / total LEDs / runtime */}
       <div className="grid grid-cols-2 gap-2">
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-          <div className="text-ui-xs text-text-muted">Peak (white)</div>
+          <div className="text-ui-xs text-text-muted">With every LED white</div>
           <div className="text-ui-sm font-mono tabular-nums text-text-secondary">
             {stats.peakMA.toLocaleString()} mA
           </div>
         </div>
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-          <div className="text-ui-xs text-text-muted">On average</div>
+          <div className="text-ui-xs text-text-muted">This color, on average</div>
           <div className="text-ui-sm font-mono tabular-nums text-text-secondary">
             {stats.avgMA.toLocaleString()} mA
           </div>

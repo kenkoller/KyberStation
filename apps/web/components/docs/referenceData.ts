@@ -2,11 +2,10 @@
 // packages it reads its lists from never reach the browser.
 
 import {
-  BUILT, CUSTOM_CURVE, EFFECT_LOOKS, IGNITION_STEPS, LOOK_EFFECTS, MAX_LAYERS, MAX_PHASES, MAX_REACTIONS, MAX_STEPS, PACES,
+  CUSTOM_CURVE, EFFECT_LOOKS, IGNITION_STEPS, LOOK_EFFECTS, MAX_LAYERS, MAX_PHASES, MAX_REACTIONS, MAX_STEPS, PACES,
   PHASE_TRIGGERS, PLAIN_LOOKS, REACTION_ACTIONS, REACTION_TRIGGERS, SHORTEST_SOUND_MS, takesPace, type LookEffect, type StepKind,
 } from '@kyberstation/codegen';
-import { generateStyleCode } from '@kyberstation/codegen';
-import { BLADE_LENGTH_PRESETS, type BladeConfig } from '@kyberstation/engine';
+import { BLADE_LENGTH_PRESETS } from '@kyberstation/engine';
 import { ALL_PRESETS } from '@kyberstation/presets';
 import { BLADE_STYLES, INTERACTIVE_STYLES } from '@/components/editor/blade-style/styleCatalog';
 import { COMBAT_EFFECTS } from '@/components/editor/combat-effects/effectCatalog';
@@ -90,25 +89,6 @@ const lookParts = LOOK_EFFECTS.map((effect) => ({
 }));
 
 const IGNITION_TEXT: Record<string, string> = {
-  standard: 'Grows from hilt to tip at an even speed.',
-  scroll: 'The same as Standard.',
-  spark: 'Grows from the hilt with a bright spark in front.',
-  center: 'Starts in the middle and grows both ways.',
-  wipe: 'Like Standard, with a softer front edge.',
-  stutter: 'Moves forward in jerks.',
-  glitch: 'Random pixels light up ahead of the blade.',
-  twist: 'Grows with a wave that follows how you twist the hilt.',
-  swing: 'Fills faster when you swing.',
-  stab: 'A fast burst from the middle.',
-  crackle: 'Random parts flicker on until the blade is full.',
-  fracture: 'Light spreads from several cracks at once.',
-  'flash-fill': 'A white flash, then the color fills in.',
-  'pulse-wave': 'Four waves, each reaching further than the last.',
-  'drip-up': 'Rises like liquid, with drops in front.',
-  hyperspace: 'A bright point at the hilt, streaks, then a solid blade.',
-  summon: 'Scattered points grow until they meet.',
-  seismic: 'A thick wave that leaves the blade shaking.',
-  'custom-curve': 'Grows from the hilt. You draw how fast.',
   gravity: 'Light with weight. It falls out of a blade that points down, and has to climb one that points up.',
   fulcrum: 'A hot point appears where your twist puts it, then opens both ways.',
   'whip-crack': 'Hold still and it unrolls gently. Swing, and it is there at once, with a white shock running back from the tip.',
@@ -125,19 +105,6 @@ const IGNITION_TEXT: Record<string, string> = {
 };
 
 const RETRACTION_TEXT: Record<string, string> = {
-  standard: 'Shrinks from tip to hilt at an even speed.',
-  scroll: 'The same as Standard.',
-  fadeout: 'The whole blade gets dimmer.',
-  center: 'Shrinks from both ends to the middle.',
-  shatter: 'Breaks into pieces that go dark.',
-  dissolve: 'Pixels go out in a random order.',
-  flickerOut: 'Goes out from the tip, flickering like an old lamp.',
-  unravel: 'Unwinds from the tip like a thread.',
-  drain: 'Runs out from hilt to tip.',
-  implode: 'Falls in from both ends to one point.',
-  evaporate: 'Small groups flash white and disappear.',
-  spaghettify: 'Stretches toward the hilt, as if a black hole pulls it in.',
-  'custom-curve': 'Shrinks to the hilt. You draw how fast.',
   'last-gasp': 'Sinks, gasps back up, then goes.',
   smoulder: 'Burns down to glowing coals that go out from the tip.',
   hourglass: 'Runs out of whichever end is lower. Held level, it runs out of both.',
@@ -149,21 +116,6 @@ const RETRACTION_TEXT: Record<string, string> = {
   sever: 'Cut in two where your twist puts it, with burning edges.',
   built: 'Your own steps on a timeline. See below.',
 };
-
-const BASE = {
-  name: 'Reference',
-  baseColor: { r: 0, g: 0, b: 255 },
-  clashColor: { r: 255, g: 255, b: 255 },
-  lockupColor: { r: 255, g: 255, b: 0 },
-  blastColor: { r: 255, g: 255, b: 255 },
-  style: 'stable',
-  ignition: 'standard',
-  retraction: 'standard',
-  ignitionMs: 300,
-  retractionMs: 500,
-  shimmer: 0.1,
-  ledCount: 144,
-} satisfies BladeConfig;
 
 const STEP_TEXT: Record<StepKind, string> = {
   wipe: 'Lights the blade, or puts it out, from the hilt, the tip, the middle or both ends.',
@@ -188,20 +140,11 @@ const PACE_TEXT: Record<(typeof PACES)[number]['id'], string> = {
   bounce: 'Two small hops, then all the way.',
 };
 
-/** Several animations share one ProffieOS transition; say which, from the exported code. */
-function transitions(kind: 'ignition' | 'retraction', list: readonly TransitionStyle[], text: Record<string, string>) {
-  const first = new Map<string, string>();
-  return list.map(({ id, label, desc }): ReferenceItem => {
-    const code = generateStyleCode({ ...BASE, [kind]: id });
-    const same = id === BUILT ? undefined : first.get(code);
-    if (!same) first.set(code, label);
-    const about = text[id] ?? `${desc}.`;
-    const plainFade = kind === 'ignition' && id === 'drip-up' ? ' On the saber it is a plain fade.' : '';
-    return {
-      name: label,
-      text: same && id !== 'scroll' ? `${about} On the saber it is the same as ${same}.` : about + plainFade,
-    };
-  });
+function transitions(list: readonly TransitionStyle[], text: Record<string, string>) {
+  return list.map(({ id, label, desc, onSaber }): ReferenceItem => ({
+    name: label,
+    text: (text[id] ?? `${desc}.`) + (onSaber ? ` On the saber it is ${onSaber}.` : ''),
+  }));
 }
 
 const paceable = [
@@ -331,8 +274,8 @@ export const REFERENCE: readonly ReferenceSection[] = [
           'The newer ones have not been tried on a saber yet. They need new software on it: SD card presets keep their own ignition.',
         ],
       },
-      { title: `Ignitions (${IGNITION_STYLES.length})`, items: transitions('ignition', IGNITION_STYLES, IGNITION_TEXT) },
-      { title: `Retractions (${RETRACTION_STYLES.length})`, items: transitions('retraction', RETRACTION_STYLES, RETRACTION_TEXT) },
+      { title: `Ignitions (${IGNITION_STYLES.length})`, items: transitions(IGNITION_STYLES, IGNITION_TEXT) },
+      { title: `Retractions (${RETRACTION_STYLES.length})`, items: transitions(RETRACTION_STYLES, RETRACTION_TEXT) },
       {
         id: 'ignition-steps',
         title: 'Build your own',

@@ -135,6 +135,8 @@ interface CardWriterProps {
   startOn?: BoardId;
 }
 
+const countOf = (n: number) => (n === 1 ? '1 preset' : `${n} presets`);
+
 export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {}) {
   const config = useBladeStore((s) => s.config);
 
@@ -494,7 +496,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       setShowPostExport(true);
       addStatus({
         type: 'success',
-        text: `ZIP downloaded with ${presets.length} preset(s) for ${BOARDS[boardId].label}.`,
+        text: `ZIP downloaded with ${countOf(presets.length)} for ${BOARDS[boardId].label}.`,
       });
     } catch (err) {
       setPhase('error');
@@ -633,7 +635,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         if (existing.length > 0) {
           addStatus({
             type: 'info',
-            text: `Found ${existing.length} existing preset(s): ${existing.map((p) => p.name).join(', ')}`,
+            text: `Found ${countOf(existing.length)} on the card: ${existing.map((p) => p.name).join(', ')}`,
           });
         }
       } else {
@@ -777,7 +779,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       setShowPostExport(true);
       addStatus({
         type: 'success',
-        text: `SD card write complete. ${presets.length} preset(s) written for ${BOARDS[boardId].label}.`,
+        text: `The card is ready: ${countOf(presets.length)} for ${BOARDS[boardId].label}.`,
       });
     } catch (err) {
       setPhase('error');
@@ -929,10 +931,6 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
           filter: none !important;
         }
       `}</style>
-      <h3 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-4">
-        SD card and files
-      </h3>
-
       {/* Target Board Selector */}
       <div className="mb-4">
         <label htmlFor="card-writer-board" className="block text-ui-sm text-text-muted uppercase tracking-wider mb-1.5">

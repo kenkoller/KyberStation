@@ -35,7 +35,7 @@ async function writeTo(card: MemoryDirectory, board: string): Promise<string> {
   fireEvent.change(screen.getByLabelText('Target Board'), { target: { value: board } });
   fireEvent.click(screen.getByText('Write to Card'));
   fireEvent.click(screen.getByText('Write to SD Card'));
-  await waitFor(() => expect(container.textContent).toMatch(/SD card write complete|Write failed/), {
+  await waitFor(() => expect(container.textContent).toMatch(/The card is ready|Write failed/), {
     timeout: 5000,
   });
   return container.textContent ?? '';
@@ -61,7 +61,7 @@ describe('Write to Card backups', () => {
     folder(card, 'set', { 'config.ini': 'volume=33' });
     folder(card, '1', { 'fontconfig.ini': 'font1=mine', 'hum.wav': 'RIFF' });
 
-    expect(await writeTo(card, 'xenopixel')).toContain('SD card write complete');
+    expect(await writeTo(card, 'xenopixel')).toContain('The card is ready');
 
     expect(text(card.dirs.get('set')!.files.get('config.ini'))).not.toBe('volume=33');
     const backup = backupOf(card)!;
@@ -79,7 +79,7 @@ describe('Write to Card backups', () => {
     };
     const status = await writeTo(card, 'proffie');
     expect(status).toContain('Write failed: backup did not complete, so nothing was replaced (card is full)');
-    expect(status).not.toContain('SD card write complete');
+    expect(status).not.toContain('The card is ready');
     expect(text(card.files.get('config.h'))).toBe('// mine');
     expect(card.writeLog).toEqual([]);
   });
@@ -177,7 +177,7 @@ describe('Color Boost', () => {
     if (level) fireEvent.click(screen.getByRole('button', { name: level }));
     fireEvent.click(screen.getByText('Write to Card'));
     fireEvent.click(screen.getByText('Write to SD Card'));
-    await waitFor(() => expect(document.body.textContent).toContain('SD card write complete'), {
+    await waitFor(() => expect(document.body.textContent).toContain('The card is ready'), {
       timeout: 5000,
     });
     cleanup();

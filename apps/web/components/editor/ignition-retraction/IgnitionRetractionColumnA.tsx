@@ -183,6 +183,7 @@ export function IgnitionRetractionColumnA({
                 </div>
                 <div className="text-ui-xs text-text-muted line-clamp-2">
                   {style.desc}
+                  {style.onSaber && '. Simpler on the saber'}
                 </div>
               </div>
             </li>

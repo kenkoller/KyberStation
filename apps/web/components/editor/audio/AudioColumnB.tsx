@@ -589,8 +589,8 @@ export function AudioColumnB(): JSX.Element {
         {activeSubTab === 'presets' && (
           <div className="space-y-3">
             <h4 className="text-ui-sm text-accent uppercase tracking-widest font-semibold mb-2 flex items-center gap-1">
-              Ready-made mixes
-              <HelpTooltip about="Ready-made mixes" text="Settings for the equalizer and the effects together. One click sets all of them, and you can adjust each one after. For listening here only." />
+              Effect sets
+              <HelpTooltip about="Effect sets" text="Settings for the equalizer and the effects together. One click sets all of them, and you can adjust each one after. For listening here only." />
             </h4>
             <div className="grid grid-cols-1 gap-2">
               {EFFECT_PRESETS.map((preset) => {

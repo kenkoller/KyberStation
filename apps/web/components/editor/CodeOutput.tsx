@@ -613,7 +613,7 @@ export function CodeOutput() {
         {!hasCodegen ? (
           `KyberStation can't make files for ${profileBoard} yet. You can still design, save and share.`
         ) : isMultiPreset ? (
-          `Complete config for ${profileBoard} with ${presetListEntries.length} preset(s) in order.${isProffie ? ' Build it with ProffieOS 7.x.' : ' This code is for Proffieboards; your saber cannot read it.'}`
+          `Complete config for ${profileBoard} with ${presetListEntries.length === 1 ? '1 preset' : `${presetListEntries.length} presets, in order`}.${isProffie ? ' Build it with ProffieOS 7.x.' : ' This code is for Proffieboards; your saber cannot read it.'}`
         ) : (
           `Generated for ${profileBoard}.${isProffie ? ' Paste it into the presets[] part of your config.h.' : ' This code is for Proffieboards; your saber cannot read it.'}`
         )}

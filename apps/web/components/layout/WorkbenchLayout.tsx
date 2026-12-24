@@ -336,7 +336,7 @@ export function WorkbenchLayout() {
               ? 'bg-accent-dim text-accent border-accent-border/40'
               : 'bg-transparent text-text-muted hover:text-text-secondary border-border-subtle'
           }`}
-          title="On: the preview runs the code your saber gets, so you see what it will do. Off: a simpler drawing that can differ from the saber."
+          title="On: the preview runs the code your saber gets. Only some older ignitions look richer here than on the saber; their page says which. Off: a simpler drawing that can differ from the saber."
           aria-pressed={hardwarePreview}
         >
           As on saber

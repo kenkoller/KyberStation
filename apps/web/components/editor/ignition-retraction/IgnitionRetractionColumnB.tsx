@@ -82,6 +82,13 @@ export function IgnitionRetractionColumnB({
       {/* Scrolling body. */}
       <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-3">
         <PlayButtons />
+        {activeStyle?.onSaber && (
+          <p role="note" className="rounded-panel border border-border-subtle bg-bg-surface p-3 text-ui-sm text-text-secondary">
+            Only the preview looks like this. On your saber it is {activeStyle.onSaber}, because ProffieOS has no{' '}
+            {isIgnition ? 'ignition' : 'retraction'} of this kind. The newer ones, from{' '}
+            {isIgnition ? 'Gravity' : 'Last Gasp'} on, are drawn by the code your saber gets.
+          </p>
+        )}
 
         {/* Speed slider — depends on the active tab. */}
         <div className="rounded-panel border border-border-subtle bg-bg-surface p-3">
