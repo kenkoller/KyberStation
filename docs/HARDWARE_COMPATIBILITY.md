@@ -27,7 +27,7 @@ KyberStation has four ways to a real saber with a Proffieboard. A chassis can be
 | **Custom-paste + compile + flash** | User pastes their factory `config.h` once; KyberStation preserves `CONFIG_TOP` + `BladeConfig` + prop defines verbatim and emits only the `presets[]` array | Any vendor we haven't profiled. It keeps the maker's wiring and settings and only swaps the presets. Never tried on a saber. |
 | **Runtime presets (SD card)** | `presets.ini` written to SD card; firmware unchanged | Sabers whose firmware has `SAVE_PRESET`. No flashing. Confirmed on the 89sabers V3.9-BT only. It carries colors and timing, and leaves out how a blade moves and reacts. |
 
-The "Recommended path" column in the matrix below picks the safest known-working option per chassis.
+The "Recommended path" column in the matrix below names the way we would start with. Only the rows marked ✅ are known to work.
 
 ---
 
@@ -61,7 +61,7 @@ If you've tested KyberStation against a chassis that isn't in the matrix above �
 **What to include:**
 
 1. **Which saber:** maker, model, board version, and when you bought it.
-2. **The boot log from your saber.** Capture per the [`FLASH_GUIDE.md` boot-diagnostic workflow](FLASH_GUIDE.md#if-the-flash-fails--capture-boot-logs) — attach `screen /dev/cu.usbmodem* 115200` to the chip, reset the board, and capture the first ~5 seconds of init output. If the flash succeeded, paste the `version` / `pli` output instead.
+2. **The boot log from your saber.** Capture per the [`FLASH_GUIDE.md` boot-diagnostic workflow](FLASH_GUIDE.md#9-if-the-flash-fails--capture-boot-logs) — attach `screen /dev/cu.usbmodem* 115200` to the chip, reset the board, and capture the first ~5 seconds of init output. If the flash succeeded, paste the `version` / `pli` output instead.
 3. **The diff against KyberStation defaults** (or the matrix's listed config delta). For a vendor chassis, this is usually `NUM_BLADES`, blade pin assignments, prop defines, orientation, BT-related defines. If you used **Custom · Paste your config.h**, attach a sanitized version of your factory config (strip out anything identifying like personal preset names if you prefer).
 4. **Which path you used** — `compile + flash` (default), vendor profile, custom-paste, or runtime presets.
 5. **Your environment** — OS (macOS / Linux / Windows + WSL or native), browser (if you used the runtime presets export), `arduino-cli version`, ProffieOS git tag.

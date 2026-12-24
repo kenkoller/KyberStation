@@ -262,8 +262,9 @@ const FAQ: FAQEntry[] = [
         <p>
           Not from a cold start: opening KyberStation needs a connection.
           Once the editor has loaded, designing, previewing and generating
-          code all happen on your device, so losing the connection
-          won&apos;t interrupt you as long as you keep the tab open.
+          code all happen on your device. If the connection drops, what is
+          already open keeps working. A part you haven&apos;t opened yet
+          may ask you to try again.
         </p>
       </>
     ),

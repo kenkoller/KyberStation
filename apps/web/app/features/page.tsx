@@ -92,7 +92,7 @@ const PILLARS: Pillar[] = [
       'Stable, Unstable, Fire, Plasma, Photon, Pulse, Gradient, Rotoscope',
       'Crystal Shatter, Aurora, Cinder, Prism, Gravity, Data Stream, Ember',
       'React to how you move: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat',
-      'Also Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon\'s Breath, Ghost, Light Painter. All of these were tried on a real saber',
+      'Also Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon\'s Breath, Ghost, Light Painter. We designed these on a real saber',
       'New, and not tried on a saber yet: Two Spells, Fuel Gauge, Combo and Echo',
       'Automata, Helix, Candle, Shatter, Neutron, Darksaber',
     ],
@@ -237,7 +237,7 @@ AlphaL<
       'No login. No backend. No analytics. No telemetry. Every project stays in your browser unless you export it. Installable as an app from the browser menu; opening it needs a connection.',
     bullets: [
       'Presets, sabers and settings are kept by your browser',
-      'Lose the connection while you work and nothing stops',
+      'If the connection drops, what is already open keeps working',
       'Export anytime: ProffieOS code, config.h, share-card PNG, GIF, ZIP',
     ],
   },
