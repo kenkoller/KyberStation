@@ -66,12 +66,16 @@ export const ERA_OPTIONS: FilterOption<EraFilter>[] = [
   ...(Object.keys(ERA_NAMES) as Preset['era'][]).map((id) => ({ id, label: ERA_NAMES[id] })),
 ];
 
+export const FACTION_NAMES: Readonly<Record<Preset['affiliation'], string>> = {
+  jedi: 'Jedi',
+  sith: 'Sith',
+  neutral: 'Grey',
+  other: 'Other',
+};
+
 export const FACTION_OPTIONS: FilterOption<FactionFilter>[] = [
   { id: 'all', label: 'All' },
-  { id: 'jedi', label: 'Jedi' },
-  { id: 'sith', label: 'Sith' },
-  { id: 'neutral', label: 'Grey' },
-  { id: 'other', label: 'Other' },
+  ...(Object.keys(FACTION_NAMES) as Preset['affiliation'][]).map((id) => ({ id, label: FACTION_NAMES[id] })),
 ];
 
 export const COLOR_OPTIONS: FilterOption<ColorFilter>[] = [
@@ -93,14 +97,20 @@ export const STYLE_OPTIONS: FilterOption<StyleFilter>[] = [
   { id: 'kinetic', label: 'Motion' },
 ];
 
+export type Continuity = NonNullable<Preset['continuity']>;
+
+export const SOURCE_NAMES: Readonly<Record<Continuity, string>> = {
+  canon: 'Canon',
+  legends: 'Legends',
+  creative: 'Creative',
+  'pop-culture': 'Pop culture',
+  mythology: 'Mythology',
+  showcase: 'Showcase',
+};
+
 export const SOURCE_OPTIONS: FilterOption<ContinuityFilter>[] = [
   { id: 'all', label: 'All' },
-  { id: 'canon', label: 'Canon' },
-  { id: 'legends', label: 'Legends' },
-  { id: 'creative', label: 'Creative' },
-  { id: 'pop-culture', label: 'Pop culture' },
-  { id: 'mythology', label: 'Mythology' },
-  { id: 'showcase', label: 'Showcase' },
+  ...(Object.keys(SOURCE_NAMES) as Continuity[]).map((id) => ({ id, label: SOURCE_NAMES[id] })),
 ];
 
 export interface GalleryFilters {
@@ -139,7 +149,7 @@ export const DEFAULT_FILTERS: GalleryFilters = {
  * Effective continuity for a preset. `preset.continuity` is optional;
  * undefined means canon by convention (per `Preset.continuity`'s docstring).
  */
-export function presetContinuity(preset: Preset): ContinuityFilter {
+export function presetContinuity(preset: Preset): Continuity {
   return preset.continuity ?? 'canon';
 }
 

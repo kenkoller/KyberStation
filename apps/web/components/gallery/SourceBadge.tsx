@@ -9,7 +9,7 @@ export function SourceBadge({ preset }: { preset: Preset }) {
   if (!fromScreen && preset.screenAccurate === undefined && (preset.continuity ?? 'canon') === 'canon') return null;
   return (
     <span
-      className={`inline-flex items-center gap-1 font-mono uppercase tracking-[0.08em] text-ui-xs ${fromScreen ? 'text-accent' : 'text-text-muted'}`}
+      className={`inline-flex items-center gap-1 text-ui-xs ${fromScreen ? 'text-accent' : 'text-text-muted'}`}
       title={
         fromScreen
           ? 'Modeled on a blade from the films and shows. The colors and timing are our reading of them.'

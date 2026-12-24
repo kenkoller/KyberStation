@@ -151,7 +151,7 @@ export function TryOutSaber({ tryOut, label }: { tryOut: TryOut; label: string }
 const BUTTON =
   'min-h-9 select-none rounded border px-3 text-ui-sm transition-colors hover:border-accent-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ';
 const QUIET = 'border-border-light text-text-secondary hover:text-text-primary';
-const LOUD = 'border-accent-border bg-accent-dim/40 text-accent';
+const LOUD = 'border-accent-border bg-accent-dim text-accent';
 
 /** Turn the blade on and off and set off all it reacts to. No sound. */
 export function TryOutButtons({ tryOut }: { tryOut: TryOut }): JSX.Element {

@@ -3,6 +3,7 @@
 // The page at /gallery: a header with the Grid | List switch, and the chosen
 // view. The choice is kept in `uiStore.galleryView`.
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ToastContainer from '@/components/shared/ToastContainer';
@@ -12,8 +13,16 @@ import { useUIStore, type GalleryView } from '@/stores/uiStore';
 import { GalleryAB } from './GalleryAB';
 import { GalleryGridView } from './GalleryGridView';
 
+/** Grid or List as they left it. The page that arrives is drawn as the Grid, so the first picture here has to be too. */
+function useGalleryView(): GalleryView {
+  const kept = useUIStore((s) => s.galleryView);
+  const [arrived, setArrived] = useState(false);
+  useEffect(() => setArrived(true), []);
+  return arrived ? kept : 'grid';
+}
+
 export function GalleryPage() {
-  const galleryView = useUIStore((s) => s.galleryView);
+  const galleryView = useGalleryView();
 
   const showTicker = useTickerStore((s) => s.on);
   return (
@@ -62,14 +71,11 @@ const GALLERY_TICKER_MESSAGES = [
 
 // ─── Header ─────────────────────────────────────────────────────────────────
 
-// Shared styling for the 4 top-level nav links. Kept in sync with the
-// equivalent helper in `WorkbenchLayout.tsx` so the two headers read as
-// the same bar at the app level.
 function headerNavLinkClass(active: boolean): string {
   return [
-    'px-3 py-1 rounded font-mono uppercase text-ui-xs tracking-[0.1em] border transition-colors',
+    'inline-flex min-h-8 items-center rounded border px-3 text-ui-sm transition-colors',
     active
-      ? 'text-accent bg-accent-dim/30 border-accent-border/60'
+      ? 'text-accent bg-accent-dim border-accent-border'
       : 'text-text-muted hover:text-text-primary border-transparent hover:border-border-subtle',
   ].join(' ');
 }
@@ -77,7 +83,7 @@ function headerNavLinkClass(active: boolean): string {
 function GalleryHeader() {
   const router = useRouter();
   const setActiveTab = useUIStore((s) => s.setActiveTab);
-  const galleryView = useUIStore((s) => s.galleryView);
+  const galleryView = useGalleryView();
   const setGalleryView = useUIStore((s) => s.setGalleryView);
 
   // Back to whichever editor they use, Simple or Advanced.
@@ -107,9 +113,6 @@ function GalleryHeader() {
       </div>
       <div className="flex items-center gap-4">
         <GalleryViewToggle current={galleryView} onChange={setGalleryView} />
-        <div className="phone:hidden font-mono uppercase text-ui-xs text-text-muted tracking-[0.12em]">
-          Preset Library
-        </div>
       </div>
     </header>
   );
@@ -173,10 +176,10 @@ function ToggleButton({
       title={title}
       data-testid={testId}
       className={[
-        'px-2.5 py-1 rounded text-ui-xs font-mono uppercase tracking-[0.08em]',
+        'min-h-7 rounded px-3 text-ui-sm',
         'transition-colors',
         active
-          ? 'text-accent bg-accent-dim/40'
+          ? 'text-accent bg-accent-dim'
           : 'text-text-muted hover:text-text-primary',
       ].join(' ')}
     >

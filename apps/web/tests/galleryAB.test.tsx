@@ -318,7 +318,7 @@ describe('GalleryColumnB — render contract', () => {
   it('renders the empty state when preset is null', () => {
     const markup = htmlB({ preset: null });
     expect(markup).toContain('data-testid="gallery-column-b-empty"');
-    expect(markup).toContain('No preset selected');
+    expect(markup).toContain('Nothing matches');
   });
 
   it('renders the hero detail with name + character + load button', () => {

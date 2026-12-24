@@ -10,14 +10,11 @@
 // which would replace unsaved work. Loading happens only from the modal.
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ALL_PRESETS, type Preset } from '@kyberstation/presets';
 import { guideHref } from '@/components/guides/guides';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { GALLERY_SHELVES, presetsById } from '@/lib/galleryShelves';
-import { SaberListButton } from '@/components/shared/SaberListButton';
-import { openGalleryBlade } from '@/lib/openInEditor';
 import { useFavoritesStore } from '@/stores/favoritesStore';
 import {
   COLOR_OPTIONS,
@@ -32,6 +29,7 @@ import {
 } from './galleryAB.types';
 import { GalleryCard } from './GalleryCard';
 import { GalleryDetailModal } from './GalleryDetailModal';
+import { GallerySaberList } from './GallerySaberList';
 import { SurpriseShelf } from './SurpriseShelf';
 import { YoursShelf } from './YoursShelf';
 
@@ -239,7 +237,6 @@ const FILTER_ROWS = [
 
 /** Always in sight. `results` is how many match, or null while nothing is narrowed down. */
 function GalleryToolbar({ filters, onFiltersChange, results }: FilterProps & { results: number | null }): JSX.Element {
-  const router = useRouter();
   const starWarsOnly = (
     <label
       className="flex min-h-6 shrink-0 cursor-pointer select-none items-center gap-2 text-ui-sm text-text-secondary hover:text-text-primary"
@@ -278,12 +275,7 @@ function GalleryToolbar({ filters, onFiltersChange, results }: FilterProps & { r
             Clear
           </button>
         )}
-        <SaberListButton
-          inEditor={false}
-          onOpen={({ presetName, config }) => {
-            openGalleryBlade({ name: presetName, config });
-            router.push('/editor');
-          }}
+        <GallerySaberList
           wrapperClassName="ml-auto"
           className="inline-flex min-h-9 items-center whitespace-nowrap rounded border border-border-light bg-bg-surface px-3 text-ui-sm text-text-primary hover:border-accent-border"
         />
@@ -351,7 +343,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       aria-pressed={on}
       className={`min-h-6 rounded border px-2 text-ui-sm transition-colors ${
         on
-          ? 'border-accent-border bg-accent-dim/30 text-accent'
+          ? 'border-accent-border bg-accent-dim text-accent'
           : 'border-border-subtle text-text-secondary hover:border-border-light hover:text-text-primary'
       }`}
     >
