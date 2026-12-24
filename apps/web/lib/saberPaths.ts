@@ -202,7 +202,7 @@ export function describeWay(
         title: 'Download files for the SD card',
         about:
           'The blade color and speed carry over. Looks and ignitions become the closest ones Xenopixel has, and other colors stay as they are on your saber.',
-        tested: { yes: false, text: 'Made for the Xenopixel V3, but not tried on a real one yet.' },
+        tested: { yes: false, text: 'Made for the Xenopixel V3, but not tried on a real one yet. Some manuals number the looks differently, so your saber may show another one than you picked.' },
       };
     case 'notes':
       return {

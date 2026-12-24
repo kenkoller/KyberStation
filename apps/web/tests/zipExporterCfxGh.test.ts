@@ -91,7 +91,7 @@ describe('CFX export — design-reference disclaimer', () => {
       expect(CFX_DESIGN_REFERENCE_BANNER).toContain('NOT flashable');
     });
 
-    it('banner mentions Plecter Labs / Plecter Studio so users know the real-tool path', () => {
+    it('banner mentions Plecter Labs so users know where the real settings are described', () => {
       expect(CFX_DESIGN_REFERENCE_BANNER).toContain('Plecter');
     });
 
@@ -131,8 +131,8 @@ describe('CFX export — design-reference disclaimer', () => {
       );
     });
 
-    it('points users at Plecter Studio as the real configuration tool', () => {
-      expect(CFX_README_TEXT).toContain('Plecter Studio');
+    it('points users at the Plecter Labs manual', () => {
+      expect(CFX_README_TEXT).toContain('Plecter Labs manual');
     });
 
     it('points users at Proffieboard V3 for full programmatic control', () => {
@@ -213,9 +213,9 @@ describe('Golden Harvest export — design-reference disclaimer', () => {
       );
     });
 
-    it('mentions vendor companion apps as the real configuration path', () => {
-      expect(GH_README_TEXT.toLowerCase()).toContain('vendor');
-      expect(GH_README_TEXT.toLowerCase()).toContain('companion app');
+    it('points users at the manual and at their saber shop', () => {
+      expect(GH_README_TEXT).toContain('The manual for your board');
+      expect(GH_README_TEXT).toContain('Your saber shop');
     });
 
     it('points users at Proffieboard V3 for full programmatic control', () => {
