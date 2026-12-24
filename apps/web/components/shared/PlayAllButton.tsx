@@ -8,7 +8,7 @@ import type { BladeControls } from '@/lib/playAll';
 interface PlayAllButtonProps extends BladeControls {
   engineRef: RefObject<BladeEngine | null>;
   className?: string;
-  /** Where only a picture fits. */
+  /** On the phone's bar: a picture with the word under it. */
   short?: boolean;
 }
 
@@ -26,7 +26,12 @@ export function PlayAllButton({ engineRef, className, short, ...controls }: Play
       onClick={press}
       className={className}
     >
-      {short ? <span aria-hidden="true">{playing ? '■' : '▷▷'}</span> : name}
+      {short ? (
+        <>
+          <span aria-hidden="true" className="text-ui-md leading-[18px]">{playing ? '■' : '▷▷'}</span>
+          <span className="text-ui-xs leading-none">{playing ? 'Stop' : 'All'}</span>
+        </>
+      ) : name}
     </button>
   );
 }

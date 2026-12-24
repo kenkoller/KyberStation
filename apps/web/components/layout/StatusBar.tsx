@@ -56,18 +56,18 @@ function useUnsavedChanges(): boolean {
 }
 
 /** What the open design is called. */
-export function DesignTitle() {
+export function DesignTitle({ className = 'min-w-0 max-w-[280px]' }: { className?: string }) {
   const name = useBladeStore((s) => s.config.name);
-  return <span className="min-w-0 max-w-[280px] truncate text-ui-sm text-text-primary" title={name || undefined}>{name || 'My blade'}</span>;
+  return <span className={`${className} truncate text-ui-sm text-text-primary`} title={name || undefined}>{name || 'My blade'}</span>;
 }
 
 /** What the design is called, whether it fits the saber, and anything that needs attention. */
-export function DesignStatus({ named = true }: { named?: boolean }) {
+export function DesignStatus({ named = true, scroll = false }: { named?: boolean; scroll?: boolean }) {
   const unsaved = useUnsavedChanges();
   const { draw, limit, limitedBy } = usePower();
   return (
     <>
-      {named && <DesignTitle />}
+      {named && <DesignTitle className={scroll ? 'max-w-[40vw] shrink-0' : undefined} />}
       <FitsYourSaber short />
       {unsaved && (
         <StatusNote title="This browser remembers the open design. Press Save to keep it under My blades.">
@@ -192,7 +192,7 @@ export function StatusBar({ mode = 'default' }: { mode?: StatusBarMode } = {}) {
         maskImage: scroll ? 'linear-gradient(to right, black calc(100% - 24px), transparent)' : undefined,
       }}
     >
-      <DesignStatus />
+      <DesignStatus scroll={scroll} />
       {status !== 'idle' && <span className={`shrink-0 text-ui-sm ${conn.colorClass}`}>{conn.text}</span>}
       {tier !== 'ok' && (
         <StatusNote tone={tier === 'error' ? 'error' : 'warn'}>

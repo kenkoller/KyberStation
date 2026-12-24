@@ -127,7 +127,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
           <button type="button" disabled={!canUndo} onClick={undo}>
             Undo
           </button>
-          <HistoryMenu className={styles.steps}>
+          <HistoryMenu className={styles.history}>
             <span className="sr-only">Reset, and all steps</span>
             <span aria-hidden="true">▾</span>
           </HistoryMenu>

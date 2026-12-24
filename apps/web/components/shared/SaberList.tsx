@@ -127,7 +127,7 @@ export function SaberList({ title, inEditor = true, onOpen = openHere }: {
         </ol>
       )}
       <p aria-live="polite" className="sr-only">{says}</p>
-      {entries.length > 1 && <p className="text-ui-xs text-text-muted">Your saber plays them in this order. Drag one to move it.</p>}
+      {entries.length > 1 && <p className="text-ui-xs text-text-muted">Your saber plays them in this order. Drag one or use its arrows to move it.</p>}
     </div>
   );
 }
@@ -168,7 +168,7 @@ function Row({ entry, at, last, ticked, onTick, state, onOpen, onSave, onRemove,
         e.preventDefault();
         onMove(e.key === 'ArrowUp' ? -1 : 1);
       }}
-      className={`flex items-center gap-2 rounded-interactive border px-2 py-1 ${state ? 'border-accent-border bg-accent-dim/30' : 'border-border-subtle hover:border-border-light'} ${
+      className={`flex flex-wrap items-center gap-x-2 rounded-interactive border px-2 py-1 sm:flex-nowrap ${state ? 'border-accent-border bg-accent-dim' : 'border-border-subtle hover:border-border-light'} ${
         lineAt === 'above' ? 'shadow-[0_-2px_0_0_rgb(var(--accent))]' : lineAt === 'below' ? 'shadow-[0_2px_0_0_rgb(var(--accent))]' : ''
       }`}
     >
@@ -179,25 +179,27 @@ function Row({ entry, at, last, ticked, onTick, state, onOpen, onSave, onRemove,
       <span className="flex h-7 w-[84px] shrink-0 cursor-grab items-center" aria-hidden="true">
         {seen && <MiniSaber config={entry.config} hiltId="graflex" orientation="horizontal" {...smallSaber(84)} controlledIgnited animated={false} ariaLabel="" />}
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[140px] flex-1 sm:min-w-0">
         <Field value={name} label="Name" title="Press to rename it" onSave={(v) => renamePreset(entry.id, v)} onTyping={setTyping} className="text-ui-sm text-text-primary" />
         <div className="flex min-w-0 items-center gap-1 text-ui-xs text-text-muted">
           <span className="shrink-0">{styleOf(entry.config)}, sounds:</span>
           <Field value={entry.fontName} label="Sound folder" title="The folder on the SD card with the sounds of this preset. Press to change it" onSave={(v) => setPresetSounds(entry.id, v)} onTyping={setTyping} className="text-ui-xs text-text-muted" />
         </div>
       </div>
-      {state === 'changed' && (
-        <button type="button" className={MAIN} title={`Replace the older "${name}" on the list with the blade as it is now`} onClick={onSave}>Save changes</button>
-      )}
-      {state === 'open' ? (
-        <span className="shrink-0 px-1.5 text-ui-xs text-accent">Open now</span>
-      ) : (
-        <button type="button" className={SMALL} aria-label={`Open ${name}`} title="Open it in the editor. Undo brings back the blade you have now" onClick={onOpen}>Open</button>
-      )}
-      <span className="flex shrink-0">
-        <button type="button" className={SMALL} disabled={at === 0} aria-label={`Move ${name} up`} title="Move it up. Key: Alt and the arrow up" onClick={() => onMove(-1)}><Sign>M8 12.5v-9M4.5 7 8 3.5 11.5 7</Sign></button>
-        <button type="button" className={SMALL} disabled={last} aria-label={`Move ${name} down`} title="Move it down. Key: Alt and the arrow down" onClick={() => onMove(1)}><Sign>M8 3.5v9M4.5 9 8 12.5 11.5 9</Sign></button>
-        <button type="button" className={`${SMALL} hover:!text-red-400`} aria-label={`Remove ${name}`} title="Take it off the list" onClick={onRemove}><Sign>M3 4.5h10M6.5 4.5v-1h3v1M4.5 4.5l.5 8.5h6l.5-8.5M6.8 7v3.8M9.2 7v3.8</Sign></button>
+      <span className="ml-auto flex shrink-0 items-center gap-2">
+        {state === 'changed' && (
+          <button type="button" className={MAIN} title={`Replace the older "${name}" on the list with the blade as it is now`} onClick={onSave}>Save changes</button>
+        )}
+        {state === 'open' ? (
+          <span className="shrink-0 px-1.5 text-ui-xs text-accent">Open now</span>
+        ) : (
+          <button type="button" className={SMALL} aria-label={`Open ${name}`} title="Open it in the editor. Undo brings back the blade you have now" onClick={onOpen}>Open</button>
+        )}
+        <span className="flex shrink-0">
+          <button type="button" className={SMALL} disabled={at === 0} aria-label={`Move ${name} up`} title="Move it up. Key: Alt and the arrow up" onClick={() => onMove(-1)}><Sign>M8 12.5v-9M4.5 7 8 3.5 11.5 7</Sign></button>
+          <button type="button" className={SMALL} disabled={last} aria-label={`Move ${name} down`} title="Move it down. Key: Alt and the arrow down" onClick={() => onMove(1)}><Sign>M8 3.5v9M4.5 9 8 12.5 11.5 9</Sign></button>
+          <button type="button" className={`${SMALL} hover:!text-red-400`} aria-label={`Remove ${name}`} title="Take it off the list" onClick={onRemove}><Sign>M3 4.5h10M6.5 4.5v-1h3v1M4.5 4.5l.5 8.5h6l.5-8.5M6.8 7v3.8M9.2 7v3.8</Sign></button>
+        </span>
       </span>
     </li>
   );
