@@ -202,7 +202,7 @@ export default function AdvancedGuidePage() {
 
       <GuideSection id="gestures" title="Gestures and buttons">
         <p>
-          On <strong>Gesture Controls</strong> you choose the prop file, the part of ProffieOS that decides what buttons
+          On <strong>Buttons &amp; Gestures</strong> you choose the prop file, the part of ProffieOS that decides what buttons
           and gestures do. There are six: Fett263, SA22C, BC, Shtok, Caiwyn and the ProffieOS standard. The page shows
           what each press does, for one and for two buttons, and has the switches of that prop, such as Twist On or
           Force Push. Your choice goes into <code>config.h</code>. It counts for the whole file, not for one preset, and
@@ -301,7 +301,7 @@ export default function AdvancedGuidePage() {
         <h3>Your styles</h3>
         <ol>
           <li>
-            Open <strong>Output</strong>, then <strong>config.h</strong>, and scroll down to{' '}
+            Open <strong>Export</strong>, then <strong>config.h</strong>, and scroll down to{' '}
             <strong>Import ProffieOS code</strong>.
           </li>
           <li>
@@ -332,7 +332,7 @@ export default function AdvancedGuidePage() {
         </GuideNote>
         <h3>Your hardware</h3>
         <p>
-          If your saber has no built-in profile, open <strong>Output</strong>, choose{' '}
+          If your saber has no built-in profile, open <strong>Export</strong>, choose{' '}
           <strong>A Proffie saber from another shop</strong>, open the saber list and pick the option to paste your{' '}
           <code>config.h</code>. The export then replaces the <code>presets[]</code> array and leaves your blades, pins
           and other settings alone. It only adds a define when a preset, such as Two Spells, can&apos;t work without it. If
@@ -343,8 +343,8 @@ export default function AdvancedGuidePage() {
       <GuideSection id="export" title="Export and compile">
         <ol>
           <li>
-            For more than one preset, open each design and press <strong>Queue</strong>. The queue is the list on{' '}
-            <strong>Saber Profiles</strong>, where you can change its order. Without a queue, the file holds the open
+            For more than one preset, open each design and press <strong>Add to saber</strong>. The list is on{' '}
+            <strong>Saber Profiles</strong>, where you can change its order. While it is empty, the file holds the open
             design only.
           </li>
           <li>
@@ -352,11 +352,11 @@ export default function AdvancedGuidePage() {
             and is saved with that saber.
           </li>
           <li>
-            To see if it all fits on the board, open <strong>Output</strong>, then <strong>What it costs</strong>. It
+            To see if it all fits on the board, open <strong>Export</strong>, then <strong>What it costs</strong>. It
             estimates firmware space for the whole list, and battery time for the open design.
           </li>
           <li>
-            Open <strong>Output</strong>, then <strong>Put it on my saber</strong>, and choose your saber.
+            Open <strong>Export</strong>, then <strong>Put it on my saber</strong>, and choose your saber.
           </li>
           <li>
             On a V3.9-BT, which starts with the SD card way, open <strong>Other ways</strong> and choose{' '}
@@ -373,14 +373,14 @@ export default function AdvancedGuidePage() {
         </ol>
         <GuidePicture
           src="/guides/advanced/output.webp"
-          alt="The Output page asks What do you have? 89sabers V3.9 is chosen. Below, it recommends building new software, says it was tested on one real 89sabers V3.9, and lists the steps."
+          alt="The Export page asks What do you have? 89sabers V3.9 is chosen. Below, it recommends building new software, says it was tested on one real 89sabers V3.9, and lists the steps."
           width={1980}
           height={1070}
         />
         <p>
           Some settings travel in the sound font&apos;s folder and need no flashing: how the swings sound (
           <strong>Audio</strong>, <strong>Swing and hum</strong>) and the pictures for a screen in the hilt (
-          <strong>Output</strong>, <strong>Small screen</strong>). They come with the ZIP and with{' '}
+          <strong>Export</strong>, <strong>Small screen</strong>). They come with the ZIP and with{' '}
           <strong>Write to Card</strong>. The screen itself has to be turned on in <code>config.h</code> once. We have
           not tried it on a real screen.
         </p>

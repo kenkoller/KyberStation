@@ -1,22 +1,24 @@
-// ─── Contract test: SaberWizard hardware-step options ───
+// @vitest-environment jsdom
+// ─── Contract test: SaberWizard options ───
 //
-// The wizard's hardware step (added 2026-04-22) writes two persisted
-// values: BladeConfig.ledCount and SaberProfile.boardType. This test
-// guards the constants that drive those writes so a future LED-count
-// edit doesn't quietly desync from inferBladeInches, and a future
-// board-list edit doesn't smuggle in a storeValue that fails
-// SaberProfile import validation or breaks CodeOutput's mapping.
+// The wizard's first step writes BladeConfig.ledCount and which saber this is.
+// This test guards the values behind those choices, so an edit to the LED
+// counts doesn't desync from inferBladeInches, and every saber on the list
+// is the same one on every page afterwards.
 
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, it, expect } from 'vitest';
 import { BLADE_LENGTH_PRESETS } from '@kyberstation/engine';
 import {
   BLADE_LENGTHS,
-  BOARDS,
   VIBES,
-  type BoardOption,
   type VibeOption,
 } from '@/components/onboarding/SaberWizard';
 import { inferBladeInches } from '@/lib/bladeRenderMetrics';
+import { readStoredBoardId } from '@/hooks/useBoardProfile';
+import { boardClash } from '@/lib/boardMatch';
+import { getBoardProfile } from '@/lib/boardProfiles';
+import { ALL_SABERS, knownSaber, setUpSaber } from '@/lib/saberPaths';
+import { useSaberProfileStore } from '@/stores/saberProfileStore';
 
 describe('SaberWizard BLADE_LENGTHS', () => {
   it('has 6 entries covering 20"–40"', () => {
@@ -74,97 +76,38 @@ describe('SaberWizard BLADE_LENGTHS', () => {
   });
 });
 
-describe('SaberWizard BOARDS', () => {
-  it('lists Proffie V3 first, without claiming a stock board has been confirmed', () => {
-    expect(BOARDS[0]?.id).toBe('proffie-v3');
-    // The one confirmed saber is an 89sabers V3.9. Set a board to 'verified'
-    // only when docs/HARDWARE_COMPATIBILITY.md says that board has run an export.
-    expect(BOARDS.filter((b) => b.compatibility === 'verified')).toEqual([]);
+describe('the saber picked in the wizard', () => {
+  const active = () => useSaberProfileStore.getState().getActiveProfile();
+  beforeEach(() => {
+    localStorage.clear();
+    useSaberProfileStore.setState({ profiles: [], activeProfileId: null });
   });
 
-  it('Proffie V2 is flagged untested, not verified', () => {
-    // V2 is code-supported but hardware-validation is pending per
-    // CLAUDE.md "cross-board (V2, V3-OLED) sweeps still pending".
-    const v2 = BOARDS.find((b) => b.id === 'proffie-v2');
-    expect(v2?.compatibility).toBe('untested');
+  it.each(ALL_SABERS.filter((s) => s.id !== 'unsure').map((s) => s.id))('%s is known afterwards, on every page', (id) => {
+    setUpSaber(id);
+    // Another shop's saber needs its config.h before we know it.
+    expect(knownSaber(active())).toBe(id === 'shop-proffieboard' ? null : id);
+    expect(getBoardProfile(readStoredBoardId())).toBeTruthy();
+    expect(boardClash(active()!.boardType, active()!.hardwareProfileId)).toBeNull();
   });
 
-  it('Xenopixel V3 gets SD card files, untested; the other non-Proffie boards are for looking only', () => {
-    expect(BOARDS.find((b) => b.id === 'xenopixel-v3')?.compatibility).toBe('untested');
-    for (const id of ['cfx', 'gh-v4', 'gh-v3', 'xenopixel-v2'] as const) {
-      const b = BOARDS.find((board) => board.id === id);
-      expect(b?.compatibility).toBe('reference');
-    }
+  it('changes a saber that was set up as another one, board included', () => {
+    setUpSaber('89sabers-v3.9');
+    setUpSaber('xenopixel');
+    expect(knownSaber(active())).toBe('xenopixel');
+    expect(readStoredBoardId()).toBe('xenopixel');
+    setUpSaber('89sabers-v3.9-bt');
+    expect(active()).toMatchObject({ boardType: 'Proffie V3', hardwareProfileId: '89sabers-v3.9-bt' });
+    expect(useSaberProfileStore.getState().profiles).toHaveLength(1);
   });
 
-  it('includes Xenopixel V3 + V2 (popular budget board, was missing pre-2026-05-03)', () => {
-    // Xenopixel is one of the most common saber boards in the hobby
-    // (budget-friendly, popular with first-time builders) but was absent
-    // from the wizard step 1 picker until 2026-05-03. Its onboarding
-    // path was "skip wizard → find in profile manager later" which is a
-    // poor first-run experience for the most-popular budget board.
-    const xv3 = BOARDS.find((b) => b.id === 'xenopixel-v3');
-    const xv2 = BOARDS.find((b) => b.id === 'xenopixel-v2');
-    expect(xv3?.storeValue).toBe('Xenopixel V3');
-    expect(xv2?.storeValue).toBe('Xenopixel V2');
-    // We write SD card files for the V3 only, and nobody has tried them.
-    expect(xv3?.compatibility).toBe('untested');
-    expect(xv3?.tagline).toContain('Not tried on a real one');
-    expect(xv2?.tagline).toContain('for a Xenopixel V3');
-  });
-
-  it('Xenopixel storeValue strings match SaberProfileManager + CodeOutput keys', () => {
-    // CodeOutput.tsx:211 lists 'Xenopixel V3' / 'Xenopixel V2' as
-    // recognized board names, and SaberProfileManager.tsx renders the
-    // same option labels. If wizard storeValue drifts, profile import
-    // round-trips would fail validation.
-    const xv3 = BOARDS.find((b) => b.id === 'xenopixel-v3');
-    const xv2 = BOARDS.find((b) => b.id === 'xenopixel-v2');
-    expect(xv3?.storeValue).toBe('Xenopixel V3');
-    expect(xv2?.storeValue).toBe('Xenopixel V2');
-  });
-
-  it('storeValue for Proffie V3 / V2 matches CodeOutput board-name keys', () => {
-    // CodeOutput.tsx:67-68 maps these exact strings back to
-    // proffieboard_v3 / proffieboard_v2 for config.h emission. If the
-    // strings drift, generated code targets the wrong board.
-    const v3 = BOARDS.find((b) => b.id === 'proffie-v3');
-    const v2 = BOARDS.find((b) => b.id === 'proffie-v2');
-    expect(v3?.storeValue).toBe('Proffie V3');
-    expect(v2?.storeValue).toBe('Proffie V2');
-  });
-
-  it('every storeValue stays within saberProfileStore import limit (50 chars)', () => {
-    // saberProfileStore.importProfile slices boardType to 50 chars; a
-    // longer value here would silently truncate after a profile export
-    // round-trip.
-    for (const b of BOARDS) {
-      expect(b.storeValue.length).toBeLessThanOrEqual(50);
-    }
-  });
-
-  it('reference boards explain the limitation in their tagline', () => {
-    // Original rule was "must mention Proffie" — works for CFX/GH because
-    // Proffie is the closest-equivalent Neopixel board users could flash
-    // KyberStation's output on. But Xenopixel users would never flash via
-    // Proffie (different SD card workflow entirely), so its tagline is
-    // honest about the actual limitation: preloaded effect files. Either
-    // phrasing is acceptable as long as the limitation is surfaced.
-    const refOnly = BOARDS.filter((b) => b.compatibility === 'reference');
-    expect(refOnly.length).toBeGreaterThan(0);
-    for (const b of refOnly) {
-      const tagline = b.tagline.toLowerCase();
-      const explainsLimitation =
-        tagline.includes('proffie') ||
-        tagline.includes('preloaded') ||
-        tagline.includes('reference');
-      expect(explainsLimitation, `${b.id} tagline must explain limitation: "${b.tagline}"`).toBe(true);
-    }
-  });
-
-  it('every board id is unique', () => {
-    const ids = BOARDS.map((b: BoardOption) => b.id);
-    expect(new Set(ids).size).toBe(ids.length);
+  it('keeps the config.h of the shop, and sets nothing up for "not sure"', () => {
+    setUpSaber('unsure');
+    expect(active()).toBeNull();
+    useSaberProfileStore.getState().assignChassis('custom-paste', 'Mine');
+    useSaberProfileStore.getState().updateProfile(active()!.id, { customPasteConfig: '#include "proffieboard_v2_config.h"', boardType: 'Proffie V2' });
+    setUpSaber('shop-proffieboard');
+    expect(active()).toMatchObject({ boardType: 'Proffie V2', hardwareProfileId: 'custom-paste' });
   });
 });
 

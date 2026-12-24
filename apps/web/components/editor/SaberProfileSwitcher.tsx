@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { activeCard } from '@/lib/activeCard';
+import { useChassisPickerStore } from '@/stores/chassisPickerStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -32,21 +33,21 @@ export function SaberProfileSwitcher({
   const activeProfileId = useSaberProfileStore((s) => s.activeProfileId);
   const switchProfile = useSaberProfileStore((s) => s.switchProfile);
   const createProfile = useSaberProfileStore((s) => s.createProfile);
+  const askWhichSaber = useChassisPickerStore((s) => s.open);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState('');
-  const [newChassis, setNewChassis] = useState('');
 
   const active = profiles.find((p) => p.id === activeProfileId);
 
   const handleCreate = () => {
     if (!newName.trim()) return;
-    const profile = createProfile(newName.trim(), newChassis.trim());
+    const profile = createProfile(newName.trim());
     switchProfile(profile.id);
     setNewName('');
-    setNewChassis('');
     setShowCreate(false);
     setShowDropdown(false);
+    askWhichSaber('manual');
   };
 
   // Default variant empty-state: "+ Saber" button. Compact variant skips
@@ -159,19 +160,10 @@ export function SaberProfileSwitcher({
                   type="text"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  placeholder="Saber name..."
+                  placeholder="A name for it"
                   className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary placeholder:text-text-muted"
                   aria-label="New saber name"
                   autoFocus
-                  onKeyDown={(e) => { if (e.key === 'Enter') handleCreate(); }}
-                />
-                <input
-                  type="text"
-                  value={newChassis}
-                  onChange={(e) => setNewChassis(e.target.value)}
-                  placeholder="Saber (for example 89sabers Vader)"
-                  className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-xs text-text-secondary placeholder:text-text-muted"
-                  aria-label="Which saber it is, from which shop"
                   onKeyDown={(e) => { if (e.key === 'Enter') handleCreate(); }}
                 />
                 <div className="flex gap-1.5">
@@ -179,10 +171,10 @@ export function SaberProfileSwitcher({
                     onClick={handleCreate}
                     className="flex-1 px-2 py-1.5 rounded text-ui-xs font-medium bg-accent-dim border border-accent-border text-accent hover:bg-accent/20 transition-colors"
                   >
-                    Create
+                    Next: which saber is it?
                   </button>
                   <button
-                    onClick={() => { setShowCreate(false); setNewName(''); setNewChassis(''); }}
+                    onClick={() => { setShowCreate(false); setNewName(''); }}
                     className="px-2 py-1.5 rounded text-ui-xs text-text-muted border border-border-subtle hover:text-text-primary transition-colors"
                   >
                     Cancel

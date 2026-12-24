@@ -7,7 +7,9 @@
 
 import type { BladeConfig } from '@kyberstation/engine';
 import { byId, type HardwareProfile } from '@kyberstation/hardware-profiles';
+import { writeStoredBoardId } from '@/hooks/useBoardProfile';
 import { activeCard } from '@/lib/activeCard';
+import { boardLabel, chassisBoard } from '@/lib/boardMatch';
 import { buildChassisConfigFile, configPreset, saberChoices } from '@/lib/chassisConfig';
 import { customizedKnobs, getDeliverability, humanizeKnob } from '@/lib/deliverability';
 import { resolveExportFont } from '@/lib/fontNames';
@@ -53,7 +55,12 @@ export function knownSaber(
   list: readonly SaberChoice[] = ALL_SABERS,
 ): SaberId | null {
   const id = profile?.hardwareProfileId;
-  if (!id) return null;
+  if (!id) {
+    // Boards we have no chassis for are only down by name.
+    const board = profile?.boardType ?? '';
+    const other = /^Xenopixel/.test(board) ? 'xenopixel' : /^(CFX|GH|Golden)/.test(board) ? 'other-board' : null;
+    return list.find((s) => s.id === other)?.id ?? null;
+  }
   if (id === CUSTOM_PASTE && list.some((s) => s.id === 'shop-proffieboard')) return 'shop-proffieboard';
   return list.find((s) => s.id === id)?.id ?? 'mine';
 }
@@ -75,6 +82,34 @@ export function rememberSaber(saber: SaberId | null): void {
   if (hardware && store.getActiveProfile()?.hardwareProfileId !== hardware.id) {
     store.assignChassis(hardware.id, `${hardware.vendor} ${hardware.model}`);
   }
+}
+
+/** What each choice without a chassis of its own is down as, and the board the pages show for it. */
+const BOARDS: Partial<Record<SaberId, { boardType: string; boardId: string }>> = {
+  'shop-proffieboard': { boardType: 'Proffie V3', boardId: 'proffie-v3.9' },
+  xenopixel: { boardType: 'Xenopixel V3', boardId: 'xenopixel' },
+  'other-board': { boardType: 'CFX', boardId: 'cfx' },
+};
+
+/** The setup wizard's answer: board, chassis and the pages' board all follow the saber. */
+export function setUpSaber(saber: SaberId): void {
+  if (saber === 'mine' || saber === 'unsure') return;
+  const board = BOARDS[saber];
+  if (!board) {
+    rememberSaber(saber);
+    const version = chassisBoard(saber) ?? 'V3';
+    const { getActiveProfile, updateProfile } = useSaberProfileStore.getState();
+    updateProfile(getActiveProfile()!.id, { boardType: boardLabel(version) });
+    writeStoredBoardId(version === 'V2' ? 'proffie-v2.2' : 'proffie-v3.9');
+    return;
+  }
+  const { getActiveProfile, createProfile, switchProfile, updateProfile } = useSaberProfileStore.getState();
+  // Already set up this way: the config.h they pasted, or the board they picked, says more than we would.
+  if (knownSaber(getActiveProfile()) === saber) return;
+  const profile = getActiveProfile() ?? createProfile('My saber', '', board.boardType);
+  switchProfile(profile.id);
+  updateProfile(profile.id, { boardType: board.boardType, hardwareProfileId: undefined });
+  writeStoredBoardId(board.boardId);
 }
 
 // ─── Which way ───

@@ -260,7 +260,7 @@ export default function HowToPage() {
         </p>
         <ol>
           <li>
-            Open <strong>Audio</strong>, under Output. On the tab <strong>Sounds</strong>, open the folder of the sound font
+            Open <strong>Audio</strong>, under Your saber. On the tab <strong>Sounds</strong>, open the folder of the sound font
             that is on your saber.
           </li>
           <li>
@@ -271,7 +271,7 @@ export default function HowToPage() {
             Turn the sound on at the top, light the blade and press <strong>Swing once</strong>.
           </li>
           <li>
-            Write it to the card: open <strong>Output</strong>, then <strong>SD card and files</strong>.
+            Write it to the card: open <strong>Export</strong>, then <strong>SD card and files</strong>.
           </li>
         </ol>
         <p>
@@ -282,7 +282,7 @@ export default function HowToPage() {
       <GuideSection id="buttons" title="Choose what the buttons do">
         <ol>
           <li>
-            Open <strong>Gesture Controls</strong>, under Reactivity.
+            Open <strong>Buttons &amp; Gestures</strong>, under Your saber.
           </li>
           <li>
             The first choice is the prop file. It is the part of ProffieOS that listens to your buttons. Keep the one marked{' '}
@@ -303,7 +303,7 @@ export default function HowToPage() {
         <ol>
           <li>
             Open your design on the phone. On your computer, <strong>Share</strong> copies a link you can send to it. In
-            Advanced, <strong>Output</strong>, <strong>config.h</strong> also has a <strong>QR code</strong> to scan.
+            Advanced, <strong>Export</strong>, <strong>config.h</strong> also has a <strong>QR code</strong> to scan.
           </li>
           <li>
             On the phone, in <strong>Simple</strong>, press <strong>Use this phone as the hilt</strong>. In Advanced, open
@@ -326,23 +326,23 @@ export default function HowToPage() {
         </p>
         <ol>
           <li>
-            Open <strong>Saber Profiles</strong>, under Setup, and press <strong>New Saber</strong>. Give it a name, choose
+            Open <strong>Saber Profiles</strong>, under Your saber, and press <strong>New Saber</strong>. Give it a name, choose
             its board and press <strong>Create</strong>.
           </li>
           <li>
-            Open a design you want on it and press <strong>Add the open design</strong>. <strong>Queue</strong>, above the
-            blade, does the same from any page.
+            Open a design you want on it and press <strong>Add the open design</strong>.{' '}
+            <strong>Add to saber</strong>, at the bottom of the editor, does the same from any page.
           </li>
           <li>Drag the presets into the order you want. The saber plays them in that order.</li>
         </ol>
         <p>
-          The button with the name of your saber, at the top and at the bottom of the editor, switches between them.
+          The button with the name of your saber, at the bottom left of the editor, switches between them.
         </p>
       </GuideSection>
 
       <GuideSection id="fits" title="Check that it fits on my saber">
         <p>
-          Open <strong>Output</strong>, then <strong>What it costs</strong>. The bar shows how much of the board’s memory your
+          Open <strong>Export</strong>, then <strong>What it costs</strong>. The bar shows how much of the board’s memory your
           presets take, and what each one adds. Below it is how long the battery lasts with this blade.
         </p>
         <p>

@@ -1115,7 +1115,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
               </div>
             </label>
             <p className="text-ui-xs text-text-muted mt-1 px-2">
-              {selectedPresets.size === 0 ? 'Nothing chosen yet.' : 'Only the design you have open.'} To put several on the card, press Queue above the blade for each one.
+              {selectedPresets.size === 0 ? 'Nothing chosen yet.' : 'Only the design you have open.'} To put several on the card, press Add to saber, at the bottom of the editor, for each one.
             </p>
           </div>
         )}

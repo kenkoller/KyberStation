@@ -96,7 +96,7 @@ function EmptyState() {
     <div className="p-4 text-center space-y-2">
       <p className="text-xs text-text-muted">No template loaded</p>
       <p className="text-ui-xs text-text-muted">
-        Import a Fett263 or ProffieOS style in the Output tab to see its template tree here.
+        Import a Fett263 or ProffieOS style on the Export page to see its template tree here.
       </p>
     </div>
   );

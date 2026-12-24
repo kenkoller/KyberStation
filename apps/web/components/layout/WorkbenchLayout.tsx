@@ -38,7 +38,6 @@ import { CanvasLayout } from '@/components/editor/CanvasLayout';
 // no longer mounted here — Sidebar + MainContent route to them via
 // `components/layout/MainContent.tsx`. DesignPanel.tsx is still alive
 // for the mobile/tablet shells (AppShell) and gets removed in PR 5.
-import { SaberProfileSwitcher } from '@/components/editor/SaberProfileSwitcher';
 // W10 (2026-04-22): desktop retired the 4-column TabColumnContent
 // layout. DesignPanel owns everything now via ReorderableSections.
 import { FullscreenPreview, FullscreenButton } from '@/components/editor/FullscreenPreview';
@@ -50,7 +49,6 @@ import { CornerBrackets } from '@/components/hud/CornerBrackets';
 import { CanvasSkeleton } from '@/components/shared/Skeleton';
 import { CommandPalette } from '@/components/shared/CommandPalette';
 import { DeliveryRail } from '@/components/layout/DeliveryRail';
-import { ShiftLightRail } from '@/components/layout/ShiftLightRail';
 import { AppPerfStrip } from '@/components/layout/AppPerfStrip';
 import { RightRail } from '@/components/layout/RightRail';
 import { Inspector } from '@/components/editor/Inspector';
@@ -455,9 +453,7 @@ export function WorkbenchLayout() {
   // ── AnalysisRail expand slot (post-OV11 density pass) ──
   // State lives in `uiStore.expandedAnalysisLayerId`. The rail's ↗
   // button routes through the setter; CanvasLayout's ExpandedAnalysisSlot
-  // reads the id directly. Default is `rgb-luma` so the blade /
-  // pixel-strip / waveform stack mirrors the pre-overhaul shape on
-  // first load.
+  // reads the id directly. Closed at first, so the blade has the room.
   const expandedLayerId = useUIStore((s) => s.expandedAnalysisLayerId);
   const setExpandedLayerId = useUIStore((s) => s.setExpandedAnalysisLayerId);
 
@@ -532,7 +528,7 @@ export function WorkbenchLayout() {
       {
         id: 'edit:add-to-queue',
         group: 'EDIT',
-        title: 'Queue this design',
+        title: 'Add this design to my saber',
         subtitle: 'Add it to the list of presets for your saber',
         icon: '📌',
         run: handleAddToQueue,
@@ -800,8 +796,6 @@ export function WorkbenchLayout() {
               `setActiveSection`. */}
 
           <UndoRedoButtons />
-
-          <SaberProfileSwitcher />
         </div>
 
         {/* Right cluster: FPS, controls, ignite.
@@ -849,7 +843,7 @@ export function WorkbenchLayout() {
           <HeaderButton
             onClick={() => setShowWizard(true)}
             variant="accent"
-            title="A new blade in four steps: saber, character, color, feel"
+            title="A new blade in four steps: your saber, kind, color and mood"
             aria-label="Open Saber Wizard"
             style={{
               // Subtle crystal-colour glow on hover — the var is set by
@@ -1154,8 +1148,7 @@ export function WorkbenchLayout() {
 
       {/* PerformanceBar removed in left-rail overhaul (v0.14.0 PR 2).
           The Inspector's TUNE tab + the new sidebar cover the live-tune
-          surfaces it used to expose. ShiftLightRail still imports
-          `shiftLedColor` from the file; final deletion is PR 5 scope. */}
+          surfaces it used to expose. */}
 
       {/* ════════════════════════════════════════════════════
        * 5c. DELIVERY RAIL — persistent 50px bottom bar
@@ -1166,7 +1159,7 @@ export function WorkbenchLayout() {
        * wrappers around the existing CardWriter / FlashPanel panels
        * (see `CardWriterModal.tsx`, `FlashPanelModal.tsx`). STORAGE +
        * CONN are passive readouts; PROFILE is a dropdown sharing
-       * `SaberProfileSwitcher` with the header (variant='compact').
+       * `SaberProfileSwitcher` with the tablet header (variant='compact').
        *
        * Always visible — the rail's ship-now message is universal.
        * It sits between the bottom chrome and DataTicker
@@ -1174,18 +1167,6 @@ export function WorkbenchLayout() {
        * shape regardless of which tabs or chrome toggles are active.
        * ════════════════════════════════════════════════════ */}
       <DeliveryRail />
-
-      {/* ════════════════════════════════════════════════════
-       * 5d. SHIFT-LIGHT RAIL — W3 (2026-04-22) relocation
-       *
-       * The 32-LED green/amber/red segment bar that formerly sat at
-       * the top of the PerformanceBar now lives here, below the
-       * Delivery Rail and at half its original height (10px → 5px).
-       * Tracks live blade output RMS via the shared `useRmsLevel`
-       * hook. NOT an app-performance indicator — that's AppPerfStrip
-       * immediately below.
-       * ════════════════════════════════════════════════════ */}
-      <ShiftLightRail engineRef={engineRef} />
 
       {/* ════════════════════════════════════════════════════
        * 5e. APP PERF STRIP — W3 app-side FPS + GFX toggle

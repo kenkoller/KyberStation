@@ -82,7 +82,7 @@ export const SECTION_HELP: Record<SectionId, SectionHelp> = {
     guide: '/docs/how-to#phone',
   },
   'gesture-controls': {
-    label: 'Gesture Controls',
+    label: 'Buttons & Gestures',
     about: 'What the buttons and gestures of your saber do. This counts for the whole saber, not for one preset.',
     guide: '/docs/how-to#buttons',
   },
@@ -92,7 +92,7 @@ export const SECTION_HELP: Record<SectionId, SectionHelp> = {
     guide: '/docs/how-to#swings',
   },
   'output': {
-    label: 'Output',
+    label: 'Export',
     about: 'Check that your design fits, and put it on your saber.',
     guide: '/docs/on-your-saber#card-or-firmware',
   },

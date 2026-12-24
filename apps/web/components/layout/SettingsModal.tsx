@@ -686,7 +686,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <div>
               <p className="text-ui-sm text-text-secondary">Show the crystal page</p>
               <p className="text-ui-xs text-text-muted">
-                Adds a page under Output with your design as a kyber crystal in 3D, and as a picture to share. Still rough.
+                Adds a page under Your saber with your design as a kyber crystal in 3D, and as a picture to share. Still rough.
               </p>
             </div>
             <ToggleSwitch

@@ -652,7 +652,7 @@ export function CodeOutput() {
         </div>
         <p className="text-ui-xs text-text-muted mt-1">
           {editMode && !hasEditMode
-            ? 'Your prop file has no Edit Mode. Choose Fett263 in Gesture Controls to use this.'
+            ? 'Your prop file has no Edit Mode. Choose Fett263 in Buttons & Gestures to use this.'
             : editMode
             ? 'You can change colors on the saber itself. Needs the Fett263 button controls.'
             : 'Turn on to change colors on the saber itself, using its buttons.'}
@@ -988,7 +988,7 @@ export function CodeOutput() {
                     <>
                       Its blade style is kept exactly as it is. The rest of
                       the file isn&apos;t: to keep your own hardware
-                      settings, paste the file under <strong>Output</strong>,
+                      settings, paste the file under <strong>Export</strong>,
                       where you choose your saber.
                     </>
                   )}

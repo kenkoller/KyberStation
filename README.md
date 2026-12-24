@@ -125,7 +125,7 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 - Create named saber profiles with multiple card configs ("Dueling Set", "Display Set")
 - **Inline rename + private workbench notes + description** per profile, keep build journals or vendor notes attached to a saber without exposing them in the generated config
 - **Click-to-rename card presets** in the queue, quick relabel without opening a modal
-- One-click **Add to Queue** from the action bar, drops the current config into the active profile's card queue with auto-generated name
+- One-click **Add to saber** at the bottom of the editor puts the open design on the list of presets for your saber
 - Card Preset Composer, add from Gallery, My Presets, or current editor state
 - 4 built-in starter templates (OT Essentials, Prequel Collection, Dark Side Pack, Dueling Minimalist)
 - Storage budget estimation per preset entry with real font sizes when library connected

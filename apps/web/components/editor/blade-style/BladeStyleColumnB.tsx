@@ -181,10 +181,17 @@ export function BladeStyleColumnB(): JSX.Element {
           and a tip color, are in Quick Controls.
         </p>
 
-        {/* Randomizer — surprise-me + locks + variants. Same component
-            legacy StylePanel mounts at the bottom; keeps the "throw a few
-            and see what sticks" workflow intact for this section. */}
-        <Randomizer />
+        {/* Closed at first: Surprise Me itself is always in Quick Controls. */}
+        <CollapsibleSection
+          title="Random designs"
+          defaultOpen={false}
+          persistKey="BladeStyleColumnB.random"
+          headerAccessory={
+            <HelpTooltip about="Random designs" text="Choose what a random design may use, keep the parts you like, change this one a little, or pick from six." />
+          }
+        >
+          <div className="pt-2"><Randomizer /></div>
+        </CollapsibleSection>
       </div>
     </div>
   );

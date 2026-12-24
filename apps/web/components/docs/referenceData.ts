@@ -170,7 +170,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
           { name: 'Preset', text: 'One blade on your saber: a look and its sounds. You step through them with a button.' },
           { name: 'Proffieboard', text: 'An open-source saber board by Fredrik Hübinette. It runs ProffieOS.' },
           { name: 'ProffieOS', text: 'The open-source software on a Proffieboard. KyberStation writes for version 7.x.' },
-          { name: 'Prop file', text: 'The part of ProffieOS that decides what buttons and gestures do. The usual one here is by Fett263. You choose it under Gesture Controls.' },
+          { name: 'Prop file', text: 'The part of ProffieOS that decides what buttons and gestures do. The usual one here is by Fett263. You choose it under Buttons & Gestures.' },
           { name: 'Reaction', text: 'A rule you make: when this happens, the blade does that.' },
           { name: 'Retraction', text: 'How the blade goes out. Ignition is how it lights up.' },
           { name: 'Route', text: 'A connection that lets the saber move a slider, such as more shimmer when you swing.' },
@@ -212,10 +212,9 @@ export const REFERENCE: readonly ReferenceSection[] = [
           'On a computer, Quick Controls are to the left of the blade and the numbers to the right of it. The list below opens every other part. On a tablet or phone, the button at the top left opens that list.',
         ],
         items: [
-          { name: 'Setup', text: 'Your sabers, and the blade and battery in them.' },
           { name: 'Design', text: 'Style, color, ignition, effects, layers, phases, and Live code to write a blade yourself.' },
-          { name: 'Reactivity', text: 'Your own reactions, routing, a motion simulation, and gestures.' },
-          { name: 'Output', text: 'Sound, and everything to put the blade on your saber.' },
+          { name: 'Reactivity', text: 'Your own reactions, routing, and a motion simulation.' },
+          { name: 'Your saber', text: 'Your sabers, the blade and battery in them, the buttons, the sound, and Export, which puts your designs on them.' },
         ],
       },
     ],
@@ -479,9 +478,9 @@ export const REFERENCE: readonly ReferenceSection[] = [
       {
         title: 'Files',
         items: [
-          { name: '.kyberstation.json', text: 'One design. Save as file and Open a file, under Output, config.h.' },
+          { name: '.kyberstation.json', text: 'One design. Save as file and Open a file, under Export, config.h.' },
           { name: '.kyberstation-card.json', text: 'The list of presets for one SD card. Save list and Load list, in Saber Profiles.' },
-          { name: 'config.h', text: 'Files made by KyberStation carry the design in a comment. Paste one back with Paste code, under Output, config.h, to go on with it.' },
+          { name: 'config.h', text: 'Files made by KyberStation carry the design in a comment. Paste one back with Paste code, under Export, config.h, to go on with it.' },
         ],
       },
     ],
@@ -490,7 +489,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
     id: 'hardware',
     title: 'Your saber’s hardware',
     parts: [
-      { text: ['In Advanced, under Setup, Hardware. Set this to match your saber.'] },
+      { text: ['In Advanced, under Your saber, Hardware. Set this to match your saber.'] },
       {
         items: [
           { name: 'Board', text: 'The board in your hilt. It decides what the preview shows and which files you can export.' },
@@ -502,7 +501,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
           { name: 'Battery', text: 'For the running time and the warning about power.' },
         ],
       },
-      { id: 'saber-profiles', title: 'Saber Profiles', text: ['A profile holds one saber: its board, its sound font and its list of presets. Make one per saber with New Saber. Add the open design puts what you see on the blade in the list, and Add a ready-made set adds several blades at once. Queue, above the blade, does the same as Add the open design. Change the order by dragging, or with Alt and the arrow keys.', 'config.h, the ZIP and the SD card are made from this list.'] },
+      { id: 'saber-profiles', title: 'Saber Profiles', text: ['A profile holds one saber: its board, its sound font and its list of presets. Make one per saber with New Saber. Add the open design puts what you see on the blade in the list, and Add a ready-made set adds several blades at once. Add to saber, at the bottom of the editor, does the same as Add the open design. Change the order by dragging, or with Alt and the arrow keys.', 'config.h, the ZIP and the SD card are made from this list.'] },
       { title: 'What we have tested', text: ['Firmware made here works on the 89sabers V3.9 and V3.9-BT, one of each. A plain Proffieboard has not been tried yet. The code for it does compile.'], links: [{ label: 'Tested sabers', href: HARDWARE_URL }] },
     ],
   },
@@ -517,7 +516,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
           { name: 'The board', text: 'The app warns you above 5 A. That is our own careful limit: the maker of the Proffieboard doesn’t name one.' },
           { name: 'The battery', text: 'Each battery also has its own limit. A basic 18650 gives about 10 A, a good one 15 A or more.' },
           { name: 'In the editor', text: 'Hardware shows the estimate for your blade. The bar at the bottom warns you when it is too much.' },
-          { name: 'Battery time', text: 'Output, What it costs, plays a typical minute on your blade and works out the hours from it. It lists what it assumes.' },
+          { name: 'Battery time', text: 'Export, What it costs, plays a typical minute on your blade and works out the hours from it. It lists what it assumes.' },
           { name: 'maxLedsPerStrip', text: 'This line in config.h reserves memory. It doesn’t limit the power.' },
         ],
       },
@@ -528,7 +527,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
     id: 'sounds',
     title: 'Sounds',
     parts: [
-      { text: ['In Advanced, under Output, Audio. KyberStation never changes your sound files. Only the Swing and hum tab reaches your saber: settings that ProffieOS reads from the font’s folder. The tabs with (preview) in their name are to listen here.'] },
+      { text: ['In Advanced, under Your saber, Audio. KyberStation never changes your sound files. Only the Swing and hum tab reaches your saber: settings that ProffieOS reads from the font’s folder. The tabs with (preview) in their name are to listen here.'] },
       {
         id: 'font-library',
         title: 'Sound fonts',
@@ -568,7 +567,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
     title: 'Files for your saber',
     parts: [
       {
-        text: ['Output asks which saber you have, then shows the way that fits and its steps.'],
+        text: ['Export asks which saber you have, then shows the way that fits and its steps.'],
         links: [{ label: 'Guide: Put it on your saber', href: '/docs/on-your-saber' }],
       },
       {
@@ -588,7 +587,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         id: 'firmware-space',
         title: 'Firmware space',
         text: [
-          'Firmware you build yourself has to fit on the board: 508 KB on a Proffieboard V3, 262 KB on a V2. Output, What it costs, estimates how much your design or your whole preset list takes, and how far off that can be. Layers, reactions and routes show their own share.',
+          'Firmware you build yourself has to fit on the board: 508 KB on a Proffieboard V3, 262 KB on a V2. Export, What it costs, estimates how much your design or your whole preset list takes, and how far off that can be. Layers, reactions and routes show their own share.',
           'The numbers come from real builds of ProffieOS 7.12. Presets on the SD card take no firmware space.',
         ],
       },
@@ -686,7 +685,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       { title: 'A slider does nothing', text: ['Look at its name. If it is gray, the slider needs something else first, and the ? next to it says what. If your own code drives the blade, press Use the controls in the bar at the top of the page.'], links: [{ label: 'What each slider does', href: '#parameters' }] },
       { title: 'The ignition looks simpler on my saber', text: ['ProffieOS can’t draw all of the older ones. Pick one of the newer ones, or build your own.'], links: [{ label: 'Which ones are simpler', href: '#ignition' }] },
       { title: 'The colors look different on my saber', text: ['A screen and a blade never match exactly. The tube, the LEDs and the light in the room all change the color. If the colors look pale, try Color Boost on the SD card page.'] },
-      { title: 'The blade is too short, or the tip is dark', text: ['The number of LEDs is not the same as in your blade. Change it under Setup, Hardware.'] },
+      { title: 'The blade is too short, or the tip is dark', text: ['The number of LEDs is not the same as in your blade. Change it under Your saber, Hardware.'] },
       { title: 'My blades are gone', text: ['They are kept in one browser on one device. A private window, another browser or cleared site data starts empty. If you made a backup, bring it back with Import in the gallery.'] },
       { title: 'I can’t open my SD card', text: ['Only Chrome and Edge on a computer can write to a card. In Brave, first turn on brave://flags/#file-system-access-api. Choose the card itself, not a folder on it.'] },
       { title: 'The firmware doesn’t compile', text: ['Use the whole config.h, and ProffieOS 7.x. If you copied one style into your own file, check that the commas around it are right. If a file straight from KyberStation fails, please report it with the error.'] },

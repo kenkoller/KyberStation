@@ -97,7 +97,7 @@ export const EDITOR_SHORTCUTS: readonly BladeControlShortcut[] = [
   { key: '\u23181',        label: 'Gallery',          description: 'Ready-made blades to start from' },
   { key: '\u23182',        label: 'Blade Style',      description: 'Open the Blade Style page' },
   { key: '\u23183',        label: 'Audio',            description: 'Open the Audio page' },
-  { key: '\u23184',        label: 'Output',           description: 'Open the Output page' },
+  { key: '\u23184',        label: 'Export',           description: 'Open the Export page' },
   { key: '\u23185',        label: 'All states',       description: 'Show the blade in all its states at once: off, lighting up, hit and so on' },
   { key: '\u2318K',        label: 'Command palette',  description: 'Type a few letters to find any page, effect or theme' },
   { key: '\u2318Z',        label: 'Undo' },

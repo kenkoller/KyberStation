@@ -2,15 +2,14 @@
 
 // ─── Saber Wizard ───
 //
-// A guided 4-step flow for new users: hardware → archetype → colour → vibe.
+// A guided 4-step flow for new users: saber, kind, color, mood.
 // Combines into a fully-formed BladeConfig and loads it into the store.
 // Uses existing presets and theme tokens — zero new visual primitives.
 
 import { useState, useCallback } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
-import { useSaberProfileStore } from '@/stores/saberProfileStore';
+import { useSaberProfileStore, type SaberProfile } from '@/stores/saberProfileStore';
 import { playUISound } from '@/lib/uiSounds';
-import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { ignitionName } from '@/lib/designNames';
 import { inferBladeInches } from '@/lib/bladeRenderMetrics';
@@ -20,8 +19,7 @@ import {
   type BladeLengthOption as CanonicalBladeLengthOption,
 } from '@/lib/bladeLengths';
 import { usualBladeLeds } from '@/lib/bladeLeds';
-import { boardClash, type BoardClash } from '@/lib/boardMatch';
-import { StatusSignal, type StatusVariant } from '@/components/shared/StatusSignal';
+import { ALL_SABERS, describeWay, knownSaber, recommendedWay, setUpSaber, type SaberId } from '@/lib/saberPaths';
 import type { BladeConfig } from '@kyberstation/engine';
 
 interface SaberWizardProps {
@@ -48,121 +46,6 @@ export const BLADE_LENGTHS: BladeLengthOption[] = CANONICAL_BLADE_LENGTHS.map(
     label: b.label,
   }),
 );
-
-export type BoardId =
-  | 'proffie-v3'
-  | 'proffie-v2'
-  | 'cfx'
-  | 'gh-v4'
-  | 'gh-v3'
-  | 'xenopixel-v3'
-  | 'xenopixel-v2';
-
-/**
- * Hardware-compatibility tier for the wizard's board picker.
- *
- *   verified  — a KyberStation export has run on this exact kind of board.
- *               None yet: the confirmed sabers (89sabers V3.9 and V3.9-BT, 2026-12-23)
- *               are vendor builds, not a stock Proffie V3.
- *   untested  — KyberStation makes files for this board (ProffieOS code, or
- *               SD card files for Xenopixel V3), but nobody has confirmed
- *               them on one yet.
- *   reference — KyberStation can't make files this board reads (CFX, GH).
- *               The editor and preview work, the design is for looking only.
- */
-export type BoardCompatibility = 'verified' | 'untested' | 'reference';
-
-export interface BoardOption {
-  id: BoardId;
-  label: string;
-  // Persisted on SaberProfile.boardType. CodeOutput.tsx maps these strings
-  // back to proffieboard_v{2,3} when generating config.h headers.
-  storeValue: string;
-  /** The same board in the board picker (lib/boardProfiles), if it is there. */
-  profileId?: string;
-  compatibility: BoardCompatibility;
-  tagline: string;
-}
-
-export const BOARDS: BoardOption[] = [
-  {
-    id: 'proffie-v3',
-    label: 'Proffie V3',
-    storeValue: 'Proffie V3',
-    profileId: 'proffie-v3.9',
-    compatibility: 'untested',
-    tagline: 'Recommended. Confirmed on two 89sabers boards, not yet on a stock one.',
-  },
-  {
-    id: 'proffie-v2',
-    label: 'Proffie V2',
-    storeValue: 'Proffie V2',
-    profileId: 'proffie-v2.2',
-    compatibility: 'untested',
-    tagline: 'Not tried on a saber yet. You paste the config.h of your shop, except for a Sabertrio.',
-  },
-  {
-    id: 'cfx',
-    label: 'CFX',
-    storeValue: 'CFX',
-    profileId: 'cfx',
-    compatibility: 'reference',
-    tagline: 'Design here as a reference, then set your CFX up with its own app.',
-  },
-  {
-    id: 'gh-v4',
-    label: 'GH V4',
-    storeValue: 'GH V4',
-    compatibility: 'reference',
-    tagline: 'Design here as a reference, then use the app of your saber\'s maker.',
-  },
-  {
-    id: 'gh-v3',
-    label: 'GH V3',
-    storeValue: 'GH V3',
-    profileId: 'golden-harvest-v3',
-    compatibility: 'reference',
-    tagline: 'Design here as a reference, then use the app of your saber\'s maker.',
-  },
-  {
-    id: 'xenopixel-v3',
-    label: 'Xenopixel V3',
-    storeValue: 'Xenopixel V3',
-    profileId: 'xenopixel',
-    compatibility: 'untested',
-    tagline: 'You get files for its SD card: color, speed and the closest of its preloaded looks. Not tried on a real one yet.',
-  },
-  {
-    id: 'xenopixel-v2',
-    label: 'Xenopixel V2',
-    storeValue: 'Xenopixel V2',
-    profileId: 'xenopixel',
-    compatibility: 'reference',
-    tagline: 'Design here as a reference. Our files are for a Xenopixel V3.',
-  },
-];
-
-/** Per-tier visual + a11y metadata for the board chip. */
-const COMPAT_META: Record<
-  BoardCompatibility,
-  { variant: StatusVariant; label: string; description: string }
-> = {
-  verified: {
-    variant: 'success',
-    label: 'VERIFIED',
-    description: 'Seen working on this board',
-  },
-  untested: {
-    variant: 'warning',
-    label: 'UNTESTED',
-    description: 'You get files for it, but nobody has tried them on this board yet',
-  },
-  reference: {
-    variant: 'error',
-    label: 'REFERENCE',
-    description: 'For looking only: nothing here goes on this board',
-  },
-};
 
 // ─── Step 2: Archetype ───────────────────────────────────────────────
 
@@ -314,7 +197,6 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
   const profiles = useSaberProfileStore((s) => s.profiles);
   const activeProfileId = useSaberProfileStore((s) => s.activeProfileId);
   const updateProfileFn = useSaberProfileStore((s) => s.updateProfile);
-  const createProfileFn = useSaberProfileStore((s) => s.createProfile);
 
   const activeProfile = profiles.find((p) => p.id === activeProfileId) ?? null;
 
@@ -328,19 +210,11 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
     const inches = inferBladeInches(ledCount);
     return BLADE_LENGTHS.find((b) => b.inches === inches) ?? BLADE_LENGTHS[4];
   })();
-  const initialBoardId: BoardId = (() => {
-    const stored = activeProfile?.boardType;
-    if (stored) {
-      const match = BOARDS.find((b) => b.storeValue === stored);
-      if (match) return match.id;
-    }
-    return 'proffie-v3';
-  })();
+  const initialSaber = knownSaber(activeProfile);
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [bladeLength, setBladeLength] = useState<BladeLengthOption>(initialBladeLength);
-  const [boardId, setBoardId] = useState<BoardId>(initialBoardId);
-  const { setBoardId: setPickedBoard } = useBoardProfile();
+  const [saber, setSaber] = useState<SaberId | null>(initialSaber);
   // Tracks whether the user explicitly Continued past the hardware step.
   // Skip leaves this false so apply() won't write ledCount or boardType.
   const [applyHardware, setApplyHardware] = useState(false);
@@ -351,12 +225,12 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
   const reset = useCallback(() => {
     setStep(1);
     setBladeLength(initialBladeLength);
-    setBoardId(initialBoardId);
+    setSaber(initialSaber);
     setApplyHardware(false);
     setArchetype(null);
     setColor(null);
     setVibe(null);
-  }, [initialBladeLength, initialBoardId]);
+  }, [initialBladeLength, initialSaber]);
 
   const close = useCallback(() => {
     reset();
@@ -395,20 +269,11 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
     loadPreset(next);
 
     if (applyHardware) {
-      const board = BOARDS.find((b) => b.id === boardId);
-      if (board) {
-        if (activeProfile) {
-          updateProfileFn(activeProfile.id, {
-            boardType: board.storeValue,
-            // As on the Hardware page: with a chassis, its config.h follows the blade you own.
-            ...(ledCount !== currentConfig.ledCount && usualBladeLeds(activeProfile) !== undefined
-              ? { bladeLeds: ledCount }
-              : {}),
-          });
-        } else {
-          createProfileFn('My Saber', '', board.storeValue);
-        }
-        if (board.profileId) setPickedBoard(board.profileId);
+      if (saber) setUpSaber(saber);
+      const profile = useSaberProfileStore.getState().getActiveProfile();
+      // As on the Hardware page: with a chassis, its config.h follows the blade you own.
+      if (profile && ledCount !== currentConfig.ledCount && usualBladeLeds(profile) !== undefined) {
+        updateProfileFn(profile.id, { bladeLeds: ledCount });
       }
     }
 
@@ -423,11 +288,8 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
     close,
     applyHardware,
     bladeLength,
-    boardId,
-    activeProfile,
+    saber,
     updateProfileFn,
-    createProfileFn,
-    setPickedBoard,
   ]);
 
   // Modal a11y: ESC-to-close, focus trap, initial + restore focus.
@@ -497,10 +359,11 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
           {step === 1 && (
             <Step1Hardware
               bladeLength={bladeLength}
-              boardId={boardId}
+              saber={saber}
               onBladeLength={setBladeLength}
-              onBoard={setBoardId}
-              clash={boardClash(BOARDS.find((b) => b.id === boardId)?.storeValue, activeProfile?.hardwareProfileId)}
+              onSaber={setSaber}
+              profile={activeProfile}
+              config={currentConfig}
             />
           )}
 
@@ -587,92 +450,90 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
 
 // ─── Step components ─────────────────────────────────────────────────
 
+const pickClass = (selected: boolean) =>
+  `touch-target px-3 py-2 rounded-panel border text-ui-sm transition-colors ${
+    selected
+      ? 'bg-accent-dim border-accent text-accent'
+      : 'bg-bg-deep border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
+  }`;
+
 function Step1Hardware({
   bladeLength,
-  boardId,
+  saber,
   onBladeLength,
-  onBoard,
-  clash,
+  onSaber,
+  profile,
+  config,
 }: {
   bladeLength: BladeLengthOption;
-  boardId: BoardId;
+  saber: SaberId | null;
   onBladeLength: (b: BladeLengthOption) => void;
-  onBoard: (id: BoardId) => void;
-  /** The board doesn't fit the chassis this saber was given before. */
-  clash: BoardClash | null;
+  onSaber: (id: SaberId) => void;
+  profile: SaberProfile | null;
+  config: BladeConfig;
 }) {
+  const info = saber && describeWay(recommendedWay(saber, profile), saber, profile, config);
+  const choices = knownSaber(profile) === 'mine' ? [{ id: 'mine' as const, name: profile!.name }, ...ALL_SABERS] : ALL_SABERS;
   return (
     <div className="space-y-5">
       <p className="text-ui-sm text-text-muted">
-        Your blade and board, so the preview and the files fit your saber. Not
-        sure? Pick &ldquo;Skip for now&rdquo;. You can change both later under
-        Setup, in Saber Profiles and Hardware.
+        So the preview and the files fit your saber. No saber yet, or not sure?
+        Press &ldquo;Skip for now&rdquo;. You can change this at any time.
       </p>
 
-      {/* Blade length */}
-      <div>
-        <div className="flex items-baseline justify-between mb-2">
-          <h3 className="text-ui-sm font-semibold text-text-primary">Blade length</h3>
-          <span className="text-ui-xs text-text-muted font-mono">
-            {bladeLength.ledCount} LEDs
-          </span>
+      <div role="group" aria-labelledby="wizard-saber">
+        <h3 id="wizard-saber" className="mb-2 text-ui-sm font-semibold text-text-primary">
+          Which saber do you have?
+        </h3>
+        <div className="flex flex-wrap gap-2">
+          {choices.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => onSaber(s.id)}
+              aria-pressed={s.id === saber}
+              {...((saber ? s.id === saber : i === 0) ? { 'data-autofocus': true } : {})}
+              className={pickClass(s.id === saber)}
+            >
+              {s.name}
+            </button>
+          ))}
         </div>
-        <div className="grid grid-cols-3 tablet:grid-cols-6 gap-2">
-          {BLADE_LENGTHS.map((b) => {
-            const isSelected = b.inches === bladeLength.inches;
-            return (
-              <button
-                key={b.inches}
-                onClick={() => onBladeLength(b)}
-                aria-pressed={isSelected}
-                aria-label={`${b.label} blade, ${b.ledCount} LEDs`}
-                {...(isSelected ? { 'data-autofocus': true } : {})}
-                className={`touch-target px-2 py-2 rounded-panel border text-ui-sm font-mono transition-colors ${
-                  isSelected
-                    ? 'bg-accent-dim border-accent text-accent'
-                    : 'bg-bg-deep border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
-                }`}
-              >
-                {b.label}
-              </button>
-            );
-          })}
-        </div>
-        <p className="mt-2 text-ui-xs text-text-muted">{bladeLedNote(bladeLength.inches)}</p>
+        {info && (
+          <p className="mt-3 text-ui-sm text-text-secondary" aria-live="polite">
+            {saber === 'unsure' ? (
+              info.about
+            ) : (
+              <>
+                How your blade gets there later: <b className="font-medium text-text-primary">{info.title}</b>. {info.tested?.text}
+              </>
+            )}
+          </p>
+        )}
       </div>
 
-      {/* Board */}
-      <div>
-        <h3 className="mb-2 text-ui-sm font-semibold text-text-primary">Board</h3>
-        <div className="grid grid-cols-1 tablet:grid-cols-2 gap-2">
-          {BOARDS.map((b) => {
-            const isSelected = b.id === boardId;
-            const meta = COMPAT_META[b.compatibility];
-            return (
-              <button
-                key={b.id}
-                onClick={() => onBoard(b.id)}
-                aria-pressed={isSelected}
-                className={`text-left p-2 rounded-panel border transition-colors ${
-                  isSelected
-                    ? 'bg-accent-dim border-accent text-accent'
-                    : 'bg-bg-deep border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-ui-base font-semibold">{b.label}</span>
-                  <StatusSignal variant={meta.variant} label={meta.description}>
-                    {meta.label}
-                  </StatusSignal>
-                </div>
-                <p className="text-ui-xs text-text-muted mt-0.5">{b.tagline}</p>
-              </button>
-            );
-          })}
+      <div role="group" aria-labelledby="wizard-length">
+        <div className="flex items-baseline justify-between mb-2">
+          <h3 id="wizard-length" className="text-ui-sm font-semibold text-text-primary">
+            Blade length
+          </h3>
+          <span className="text-ui-xs text-text-muted font-mono">{bladeLength.ledCount} LEDs</span>
         </div>
-        {clash && (
-          <p role="alert" className="mt-2 rounded border border-[rgb(var(--status-warn))] p-3 text-ui-sm text-text-primary">{clash.text}</p>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {BLADE_LENGTHS.map((b) => (
+            <button
+              key={b.inches}
+              type="button"
+              onClick={() => onBladeLength(b)}
+              aria-pressed={b.inches === bladeLength.inches}
+              aria-label={`${b.label} blade, ${b.ledCount} LEDs`}
+              className={pickClass(b.inches === bladeLength.inches)}
+            >
+              {b.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-ui-xs text-text-muted">{bladeLedNote(bladeLength.inches)}</p>
       </div>
     </div>
   );

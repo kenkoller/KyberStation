@@ -12,7 +12,6 @@ import { PauseButton } from '@/components/layout/PauseButton';
 import { PinnedEffectChips, EffectsPinDropdown } from '@/components/editor/EffectsPinDropdown';
 import { SavePresetButton } from '@/components/editor/SavePresetButton';
 import { toggleOrTriggerEffect } from '@/lib/effectToggle';
-import { AddToQueueButton } from './AddToQueueButton';
 import { PreviewErrorNotice } from './PreviewErrorNotice';
 import { VariantCycler } from './VariantCycler';
 import { TimeScaleControl } from './TimeScaleControl';
@@ -160,7 +159,7 @@ export function CanvasLayout({
           */}
           {canMountActionBar && (
             <div
-              className="shrink-0 flex items-center gap-1.5 px-2 min-h-8 border-b border-border-subtle bg-bg-secondary/40 flex-wrap"
+              className="relative z-30 shrink-0 flex items-center gap-1.5 px-2 min-h-8 border-b border-border-subtle bg-bg-secondary flex-wrap"
               role="toolbar"
               aria-label="Blade actions and effects"
             >
@@ -187,7 +186,6 @@ export function CanvasLayout({
               <EffectsPinDropdown />
               <span className="w-px h-5 bg-border-subtle mx-1" aria-hidden="true" />
               <SavePresetButton />
-              <AddToQueueButton />
             </div>
           )}
           <PanelHeader
@@ -292,17 +290,15 @@ export function CanvasLayout({
           )}
 
           {/* ── Expanded Analysis Slot ──
-              Populated by AnalysisRail's ↗ affordance. Defaults to rgb-luma
-              so the "pixel strip + waveform below" shape users had before
-              the overhaul is preserved on fresh load. */}
+              Populated by AnalysisRail's ↗ affordance; closed at first. */}
           <ExpandedAnalysisSlot pixels={pixels} pixelCount={pixelCount} />
         </>
       )}
 
       {/*
         Phase 1.5f: draggable Point-A divider. Absolute-positioned
-        so it spans the entire BLADE PREVIEW panel vertically (panel
-        header, action bar, blade canvas, strip, analysis slot). The
+        so it spans the entire BLADE PREVIEW panel vertically (blade
+        canvas, strip, analysis slot); the rows of buttons cover it. The
         divider's X is `bladeStartFrac / 10`% of the panel width —
         identical formula to the one every rail's
         computeBladeRenderMetrics call uses, so they all anchor
@@ -446,7 +442,7 @@ function PanelHeader({
   // The buttons wrap onto a second line when the panel is narrow. They used to
   // scroll sideways without a scrollbar, which hid HW at 1280 px.
   return (
-    <div className="flex items-center justify-between px-2 py-0.5 min-h-8 bg-bg-secondary/80 border-b border-border-subtle shrink-0 gap-2">
+    <div className="relative z-30 flex items-center justify-between px-2 py-0.5 min-h-8 bg-bg-secondary border-b border-border-subtle shrink-0 gap-2">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
         <span className="text-ui-xs text-text-muted uppercase tracking-wider font-medium select-none shrink-0">
           {title}

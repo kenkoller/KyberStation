@@ -165,7 +165,7 @@ const PICTURES = {
   'advanced/imported': {
     ...simple(1260, 1000),
     run: async (p) => {
-      await inAdvanced(p, 'Duality', 'Output');
+      await inAdvanced(p, 'Duality', 'Export');
       await look(p, 'config.h');
       await p.press('Paste code');
       await sleep(500);
@@ -180,7 +180,7 @@ const PICTURES = {
   },
   'advanced/output': {
     ...simple(1269, 1000),
-    run: async (p) => { await inAdvanced(p, 'Duality', 'Output'); await look(p, '89sabers V3.9'); },
+    run: async (p) => { await inAdvanced(p, 'Duality', 'Export'); await look(p, '89sabers V3.9'); },
     keep: (p) => p.part(WORK_AREA, { width: 990, height: 535 }),
   },
 };

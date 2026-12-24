@@ -19,6 +19,7 @@ import { showLight } from '@/lib/blade/light';
 import { copyShareLink, preloadShareLink, ShareLinkLoadError } from '@/lib/shareLink';
 import { HiltMode, HiltModeButton } from '@/components/hilt/HiltMode';
 import { PhaseBar } from '@/components/editor/composition/PhaseBar';
+import { PRESET_CODE } from '@/lib/liveCode';
 import { advancedParts } from '@/lib/simple/design';
 import { toast } from '@/lib/toastManager';
 import { whenIdle } from '@/lib/whenIdle';
@@ -194,7 +195,9 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
           <div className={styles.advanced}>
             <p>
               {advanced === 'code'
-                ? 'This blade runs code from another tool, so these choices would not change it.'
+                ? config.importedSource === PRESET_CODE
+                  ? 'This blade is written in code, so these choices would not change it. Pick another look to use them.'
+                  : 'This blade runs its own code, so these choices would not change it. Pick another look to use them.'
                 : 'This blade has advanced settings. They stay as they are here.'}
             </p>
             <button type="button" onClick={() => setLevel('advanced')}>

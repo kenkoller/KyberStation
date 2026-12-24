@@ -629,7 +629,7 @@ const XENOPIXEL_TABLE: KnobTable = {
   preon: { capability: 'dropped-silently', reason: 'Xenopixel has no preon you can set.' },
   dualMode: { capability: 'dropped-silently', reason: 'Xenopixel has one ignition per preset.' },
   effectPlacement: { capability: 'dropped-silently', reason: 'Xenopixel decides where on the blade an effect lands.' },
-  propFile: { capability: 'dropped-silently', reason: 'Xenopixel has its own buttons. Its gestures are on the Gesture Controls page.' },
+  propFile: { capability: 'dropped-silently', reason: 'Xenopixel has its own buttons. Its gestures are on the Buttons & Gestures page.' },
   previewOnly: NOT_USED,
   modulation: { capability: 'dropped-silently', reason: 'Xenopixel has nothing like routing.' },
 };

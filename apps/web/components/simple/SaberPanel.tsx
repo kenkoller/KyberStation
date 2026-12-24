@@ -48,7 +48,7 @@ export function SaberPanel() {
     rememberSaber(saber);
     const file = buildSettingsFile([design], propChoice(config));
     if (!file) {
-      toast.error("This saber isn't fully set up. Open Advanced, then Output, to finish it.");
+      toast.error("This saber isn't fully set up. Open Advanced, then Export, to finish it.");
       return;
     }
     downloadText(file, 'config.h');
@@ -96,7 +96,7 @@ export function SaberPanel() {
         </Next>
       )}
       {info && way === 'paste-config' && (
-        <Next title={info.title} about={`${info.about} You can paste it in Advanced, under Output.`}>
+        <Next title={info.title} about={`${info.about} You can paste it in Advanced, under Export.`}>
           <button type="button" className={styles.go} onClick={() => setLevel('advanced')}>
             Open Advanced
           </button>
@@ -110,7 +110,7 @@ export function SaberPanel() {
         </Next>
       )}
       {info && way === 'notes' && (
-        <Next title={info.title} about={`${info.about} The download is in Advanced, under Output.`}>
+        <Next title={info.title} about={`${info.about} The download is in Advanced, under Export.`}>
           <button type="button" className={styles.go} onClick={() => setLevel('advanced')}>
             Open Advanced
           </button>

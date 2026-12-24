@@ -62,6 +62,17 @@ export const SHELVES: ReadonlyArray<{ title: string; looks: readonly Look[] }> =
     ],
   },
   {
+    title: 'Unusual',
+    looks: [
+      gallery('original-pinball', 'Pinball', 'Block a shot: a ball bounces'),
+      gallery('original-thin-ice', 'Thin Ice', 'Keep moving or it freezes'),
+      gallery('original-mended', 'Mended', 'Hits crack it, gold mends it'),
+      gallery('original-fishbowl', 'Fishbowl', 'Swing it: the water sloshes'),
+      gallery('coded-waterfall', 'Waterfall', 'Turn it over: the water turns'),
+      gallery('coded-fireworks', 'Fireworks', 'Each clash launches a rocket'),
+    ],
+  },
+  {
     title: 'Elements',
     looks: [
       own('Fire', 'Flames from the hilt', 'fire', rgb(255, 80, 0)),

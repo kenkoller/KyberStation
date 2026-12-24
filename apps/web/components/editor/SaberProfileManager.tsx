@@ -451,7 +451,7 @@ function ButtonMapBlock({ profile }: { profile: SaberProfile }) {
   const { prop, header } = resolveProp({}, profile.hardwareProfileId ? hardwareProfileById(profile.hardwareProfileId) : undefined);
   return (
     <section className="space-y-1">
-      <SectionHeader label="Button Map" help="What buttons and gestures do. On a Proffieboard the prop file decides that: this is the usual one for this saber, and the Gesture Controls page can pick another." />
+      <SectionHeader label="Button Map" help="What buttons and gestures do. On a Proffieboard the prop file decides that: this is the usual one for this saber, and the Buttons & Gestures page can pick another." />
       {profile.boardType.includes('Proffie') && <DataRow label="Usual prop" value={prop?.label ?? header} mono={false} />}
       <button type="button" onClick={() => setActiveSection('gesture-controls')} className="min-h-[24px] text-ui-xs underline text-accent">
         See what the buttons do
@@ -978,7 +978,7 @@ function CardPresetComposer({ profile }: { profile: SaberProfile }) {
       {/* Entry list */}
       {activeConfig.entries.length === 0 ? (
         <div className="text-ui-xs text-text-muted text-center py-4 border border-dashed border-border-subtle rounded">
-          No presets in this list yet. Add the design you have open, or press Queue above the blade at any time.
+          No presets in this list yet. Add the design you have open, or press Add to saber at the bottom at any time.
         </div>
       ) : (
         <div className="space-y-1" role="listbox" aria-label="Card preset entries" aria-roledescription="reorderable list">

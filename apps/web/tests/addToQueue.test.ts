@@ -226,12 +226,12 @@ describe('addToQueue', () => {
 
   // ─── AddToQueueButton component ─
   describe('AddToQueueButton', () => {
-    it('renders a button with "Queue" label', () => {
+    it('says where the design goes', () => {
       const html = renderToStaticMarkup(createElement(AddToQueueButton));
 
-      expect(html).toContain('Queue');
+      expect(html).toContain('Add to saber');
       expect(html).toContain('button');
-      expect(html).toContain('Add this design to the list of presets for your saber');
+      expect(html).toContain('Put this design on the list of presets for your saber');
     });
   });
 });

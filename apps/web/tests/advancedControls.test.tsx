@@ -85,7 +85,7 @@ describe('Settings on a computer', () => {
     press('Layout');
     press('Reset');
     expect(useUIStore.getState().inspectorWidth).toBe(REGION_LIMITS.inspectorWidth.default);
-    expect(JSON.parse(localStorage.getItem('kyberstation-ui-layout')!).inspectorWidth).toBe(400);
+    expect(JSON.parse(localStorage.getItem('kyberstation-ui-layout')!).inspectorWidth).toBe(REGION_LIMITS.inspectorWidth.default);
   });
 
   it('no longer shows switches that did nothing', () => {

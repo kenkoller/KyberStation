@@ -15,7 +15,7 @@ export function CostBadge({ id, without }: { id: string; without: (config: Blade
   const bytes = useMemo(() => (builds && !config.importedRawCode ? costOfPart(config, without(config, id), editMode) : 0), [builds, config, without, id, editMode]);
   if (bytes < 50) return null;
   return (
-    <span className="shrink-0 font-mono text-ui-xs tabular-nums text-text-secondary" title="About how much firmware space this takes. Output, What it costs, shows the total.">
+    <span className="shrink-0 font-mono text-ui-xs tabular-nums text-text-secondary" title="About how much firmware space this takes. Export, What it costs, shows the total.">
       {kilobytes(bytes)}
     </span>
   );

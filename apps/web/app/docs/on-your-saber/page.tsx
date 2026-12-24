@@ -105,7 +105,7 @@ export default function OnYourSaberGuide() {
           <li>
             <strong>A Proffie saber from another shop.</strong> Each shop wires its sabers differently, so you need the
             shop’s own settings file, <code>config.h</code>. You paste it in <strong>Advanced</strong>, under{' '}
-            <strong>Output</strong>. This is untested.
+            <strong>Export</strong>. This is untested.
           </li>
           <li>
             <strong>Xenopixel V3.</strong> You can download files for the SD card. The blade color and speeds carry over.
@@ -114,7 +114,7 @@ export default function OnYourSaberGuide() {
           </li>
           <li>
             <strong>CFX or Golden Harvest.</strong> We can’t make files these sabers read. In <strong>Advanced</strong>,
-            under <strong>Output</strong>, you can download your colors and timings as notes, and enter them in the app
+            under <strong>Export</strong>, you can download your colors and timings as notes, and enter them in the app
             that came with your saber.
           </li>
         </ul>

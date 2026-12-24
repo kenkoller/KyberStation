@@ -88,8 +88,8 @@ export function LookPanel({ replay }: { replay: () => void }) {
           </div>
         </section>
       ))}
-      <section className={styles.shelf} aria-label="More">
-        <h3>More</h3>
+      <section className={`${styles.shelf} ${styles.more}`} aria-label="Gallery">
+        <h3>Gallery</h3>
         <Link href="/gallery" className={styles.all}>
           See all {ALL_PRESETS.length} blades
         </Link>

@@ -60,11 +60,9 @@ function ChassisSegment() {
   let valueColor: string | undefined;
   let title: string;
 
-  if (!activeProfile) {
-    label = 'None yet';
-    valueColor = undefined;
-    title = 'Click to say which saber you have, so the export fits it';
-  } else if (hardwareProfileId === 'custom-paste') {
+  // The saber menu right above already says so.
+  if (!activeProfile) return null;
+  if (hardwareProfileId === 'custom-paste') {
     const hasPaste = !!customPasteConfig && customPasteConfig.trim().length > 0;
     label = hasPaste ? 'Own config.h' : 'Own config.h, empty';
     valueColor = hasPaste ? undefined : 'rgb(var(--status-warn))';
