@@ -7,6 +7,7 @@ import { HardwarePanel } from '@/components/editor/HardwarePanel';
 import { useBladeEngine } from '@/hooks/useBladeEngine';
 import { CATALOGUE, BLADES_WITH_LEDS, BLADES_WITHOUT_LEDS, catalogueBlade, chooseBlade, readSaberBlade } from '@/lib/bladeCatalogue';
 import { bladeOptions, buildChassisConfigFile, configPreset, plainBladeOptions, saberChoices } from '@/lib/chassisConfig';
+import { validateBladeConfig } from '@/lib/bladeConfigIO';
 import { changeSaber } from '@/lib/changeSaber';
 import { fitsYourSaber } from '@/lib/fitsYourSaber';
 import { allLeds, lightsOf, readCrystal, readLayout, topologyOf } from '@/lib/saberSetup';
@@ -108,6 +109,13 @@ describe('config.h', () => {
     expect(bladeOptions(STOCK_PROFFIEBOARD_V3, presets, { mainLeds: 120, layout: { shape: 'folded' } }).maxLedsPerStrip).toBeGreaterThanOrEqual(240);
     expect(plainBladeOptions(presets, 144, { layout: { shape: 'staff' } }).numBlades).toBe(2);
   });
+});
+
+it('refuses a design with nonsense in the new settings', () => {
+  expect(validateBladeConfig({ ...DEFAULT_CONFIG, litPart: 0.5, crystal: { look: 'steady' }, otherBlades: { delayMs: 100 } })).toBe(true);
+  for (const wrong of [{ litPart: 'half' }, { litPart: 7 }, { crystal: 'red' }, { crystal: { look: 'steady', color: 'red' } }, { otherBlades: { color: {} } }]) {
+    expect(validateBladeConfig({ ...DEFAULT_CONFIG, ...wrong }), JSON.stringify(wrong)).toBe(false);
+  }
 });
 
 describe('the estimates', () => {

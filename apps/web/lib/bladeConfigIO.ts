@@ -54,6 +54,15 @@ export function validateBladeConfig(obj: unknown): obj is BladeConfig {
   if (c.meltColor !== undefined && !isRGB(c.meltColor)) return false;
   if (c.lightningColor !== undefined && !isRGB(c.lightningColor)) return false;
 
+  // Optional: part of the blade, other blades, crystal
+  if (c.litPart !== undefined && (typeof c.litPart !== 'number' || !(c.litPart > 0 && c.litPart <= 1))) return false;
+  for (const part of [c.crystal, c.otherBlades]) {
+    if (part === undefined) continue;
+    if (typeof part !== 'object' || part === null) return false;
+    const { color } = part as { color?: unknown };
+    if (color !== undefined && !isRGB(color)) return false;
+  }
+
   // Optional name
   if (c.name !== undefined && typeof c.name !== 'string') return false;
 

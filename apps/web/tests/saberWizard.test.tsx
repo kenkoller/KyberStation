@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { generateStyleCode } from '@kyberstation/codegen';
 import { SaberWizard } from '@/components/onboarding/SaberWizard';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
+import { useSaberProfileStore } from '@/stores/saberProfileStore';
 
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
@@ -38,4 +39,24 @@ it('starts a new blade, whatever was open before', () => {
   expect(config.importedRawCode).toBeUndefined();
   expect(config.phases).toBeUndefined();
   expect(generateStyleCode(config)).not.toContain('StylePtr<Red>');
+});
+
+it('keeps the blade and the battery with the saber, and puts the design on that blade', () => {
+  render(<SaberWizard open onClose={() => {}} />);
+  press(/^89sabers V3.9$/);
+  fireEvent.change(screen.getByLabelText('Which blade'), { target: { value: 'saberforge' } });
+  press(/^32"/);
+  fireEvent.change(screen.getByLabelText('Which battery'), { target: { value: '21700-40t' } });
+  press(/^Continue/);
+  press(/^Jedi/);
+  press(/^Continue/);
+  press(/^Classic/);
+  press(/^Create saber/);
+  expect(useSaberProfileStore.getState().getActiveProfile()).toMatchObject({
+    hardwareProfileId: '89sabers-v3.9',
+    blade: { model: 'saberforge', inches: 32, strips: 2 },
+    bladeLeds: 116,
+    battery: { id: '21700-40t' },
+  });
+  expect(useBladeStore.getState().config).toMatchObject({ ledCount: 116, stripType: 'dual-neo' });
 });
