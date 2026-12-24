@@ -28,7 +28,7 @@ export function BladeBar() {
         ))}
         {edited > 0 && (
           <button type="button" aria-expanded={open} data-help="blade-look" onClick={() => setOpen(!open)}
-            className="min-h-[28px] px-1 text-ui-sm text-text-primary underline hover:text-accent">
+            className="min-h-[28px] text-ui-sm text-text-primary underline hover:text-accent">
             {open ? 'Close' : 'Look of this blade'}
           </button>
         )}

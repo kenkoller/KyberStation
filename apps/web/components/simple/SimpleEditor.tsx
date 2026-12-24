@@ -192,7 +192,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         aria-labelledby={`simple-tab-${tab}`}
         className={`${styles.panel} ${tab === 'look' && !gallery ? styles.looks : tab === 'saber' ? styles.saber : ''}`}
       >
-        {tab !== 'saber' && <BladeBar />}
+        {tab !== 'saber' && <div className={styles.blades}><BladeBar /></div>}
         {advanced && tab !== 'look' && tab !== 'saber' && (
           <div className={styles.advanced}>
             <p>

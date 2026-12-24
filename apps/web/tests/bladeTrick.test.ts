@@ -139,4 +139,11 @@ describe('deliveryLabel', () => {
     const plain = ALL_PRESETS[0].config as BladeConfig;
     expect(deliveryLabel({ ...plain, motionSwingBrighten: 50 }).label).toBe('Needs firmware');
   });
+
+  it('so do blades with looks of their own, but not a color for the others', () => {
+    for (const p of ALL_PRESETS.filter((p) => p.shape)) expect(label(p.id), p.id).toBe('Needs firmware');
+    const plain = ALL_PRESETS.find((p) => p.id === 'prequel-obi-wan-ep1')!.config as BladeConfig;
+    expect(deliveryLabel({ ...plain, otherBlades: { own: [{ look: { ...plain, style: 'fire' } }] } }).detail).toContain('one blade');
+    expect(deliveryLabel({ ...plain, otherBlades: { color: { r: 255, g: 0, b: 0 } } }).label).toBe('SD card');
+  });
 });

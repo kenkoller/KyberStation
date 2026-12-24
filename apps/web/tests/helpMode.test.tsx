@@ -8,6 +8,7 @@
 // beside it, or a hint of four words or more. If its name says everything, add
 // it to SELF_EVIDENT.
 
+import { withLook } from '@kyberstation/codegen';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -148,6 +149,22 @@ describe('everything has an explanation', () => {
     // The wires are folded away, and can still be opened.
     for (const folded of document.body.querySelectorAll('details')) folded.open = true;
     expect(screen.getAllByText('Wires on the board')).toHaveLength(2);
+    expect(await everythingWithoutWords()).toEqual([]);
+  }, 60_000);
+
+  it('the bar for a blade of a crossguard, and what it opens', async () => {
+    const { createProfile, updateProfile, switchProfile } = useSaberProfileStore.getState();
+    const { id } = createProfile('Mine');
+    updateProfile(id, { layout: { shape: 'crossguard', otherLeds: 20 } });
+    switchProfile(id);
+    useBladeStore.setState({ config: withLook(DEFAULT_CONFIG, 1, 2, { ...DEFAULT_CONFIG, style: 'fire' }) });
+    useUIStore.setState({ activeSection: 'blade-style' });
+    render(<MainContent triggerEffect={none} releaseEffect={none} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Side blade 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Look of this blade' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pick another look' }));
+    await screen.findByRole('listbox', { name: 'Looks' });
+    expect(screen.getByRole('button', { name: 'Swap with side blade 2' })).toBeTruthy();
     expect(await everythingWithoutWords()).toEqual([]);
   }, 60_000);
 

@@ -183,6 +183,82 @@
         }
       },
       "glyph": "SIT.3D6KeYgNJtv9Ycv3fNvV1DD9Fx4wH6hdDyLuRPeQrNgv7fN4QSFnkA4yRAAMCkRjAC8qVssxpX9fN2GN4U3uY4yzBNo419WtWpaUGuPmxw9nQaK89GGi1CLokGXCtvBczG4jsjVzajYV37tWptPbUuWmgP29otMmYuyqytRAQQDX1yhzY4TR6aoWGWPUXwvMx9zkvgy2rcTygYUSjJBpWzm2WkwBhNAnXxWyFaRWbTPkogVFgAzea2vohG8qmGpN7jzEtdSq2yGkKY5qi4sgJNiomWYECBa9HQb3Z9bmpWKVSsbmHbKHzfhECRudxSStwV8ydRFXU5uHiiCCmP6bY8cFjc9yi6SQnhc7mAcN8X2jkbigRjftLFspLeHjN3rF1zSXC5Mv6A1LexeaXNXRrJs5tPRcJHfw92PxkqhT6PPM4A9sqd3m1mWfzZMmQujwEQDryLRvQ4js1SCzrCjJimqMyTKfvsiK4UJc"
+    },
+    {
+      "name": "own-looks",
+      "description": "A crossguard design: the first side blade has a look and a start of its own, the second follows the main blade.",
+      "input": {
+        "config": {
+          "name": "Two ends",
+          "baseColor": {
+            "r": 0,
+            "g": 140,
+            "b": 255
+          },
+          "clashColor": {
+            "r": 255,
+            "g": 255,
+            "b": 255
+          },
+          "lockupColor": {
+            "r": 255,
+            "g": 200,
+            "b": 80
+          },
+          "blastColor": {
+            "r": 255,
+            "g": 255,
+            "b": 255
+          },
+          "style": "stable",
+          "ignition": "standard",
+          "retraction": "standard",
+          "ignitionMs": 300,
+          "retractionMs": 800,
+          "shimmer": 0.1,
+          "ledCount": 144,
+          "otherBlades": {
+            "delayMs": 200,
+            "own": [
+              {
+                "look": {
+                  "baseColor": {
+                    "r": 255,
+                    "g": 60,
+                    "b": 0
+                  },
+                  "clashColor": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255
+                  },
+                  "lockupColor": {
+                    "r": 255,
+                    "g": 200,
+                    "b": 80
+                  },
+                  "blastColor": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255
+                  },
+                  "style": "fire",
+                  "ignition": "center",
+                  "retraction": "standard",
+                  "ignitionMs": 300,
+                  "retractionMs": 800,
+                  "shimmer": 0.1
+                },
+                "start": {
+                  "delayMs": 400
+                }
+              },
+              null
+            ]
+          }
+        }
+      },
+      "glyph": "JED.oNP8vXxNFiUNwm1pR7b5pmv1R9GFnpbB68hzhUw3JT7ehCEzAU3z58wRErLxodWGSbWUCDdx6hSeaQv25xS91R25zMQ4JSgoNZuACY5kU61b4oRwgykGtBfiAYmJ7NSb7QtDYuwEEcMFJYoMoMj4S44LbjSfGm1UThFTivJhCanjK6LG2gVGYKke1sfgp45nYUvpX4u1EYZ4q9HNSjQSwyXjXXar2E6S3JyGo45zLEmgyfoL46WLujPSkpabSGAAt2yQtQRduAudkjXuiNBuHaQuyMHgCY8W"
     }
   ]
 }
