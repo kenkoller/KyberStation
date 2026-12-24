@@ -2,10 +2,14 @@
 //
 // The saber steps through the picture's columns: `ColorSelect` picks the column
 // by the time since ignition, and each column is a `Gradient` from hilt to tip.
+// All of it sits in a layer that the ignition starts, because there
+// `TimeSinceEffect<>` knows its effect. `TimeSinceEffect<EFFECT_IGNITION>`
+// compares with memory it never set, so it can miss the start.
 // Every color is a piece of code on the saber, so the picture is reduced first.
 
 import type { BladeConfig, RGB } from './ASTBuilder.js';
-import { t } from './motionStyles.js';
+import { FOREVER_MS } from './lightTransitions.js';
+import { int, t } from './motionStyles.js';
 import type { StyleNode } from './types.js';
 
 /** What a saber shows of a picture: steps in time, colors along the blade. */
@@ -43,7 +47,7 @@ function average({ data, width, height }: Picture, x0: number, x1: number, y0: n
   return { r: Math.round(sum[0] / n), g: Math.round(sum[1] / n), b: Math.round(sum[2] / n) };
 }
 
-/** `ColorSelect<step since ignition, TrInstant, Gradient<…>, …>`, or null without a picture. */
+/** The picture above its resting column, or null without a picture. */
 export function imageScroll(config: BladeConfig): StyleNode | null {
   const picture = pictureOf(config);
   if (!picture) return null;
@@ -68,10 +72,10 @@ export function imageScroll(config: BladeConfig): StyleNode | null {
   if (columns === 1) return forward[0];
   const shown = repeat === 'pingpong' ? [...forward, ...forward.slice(1, -1).reverse()] : forward;
   const ms = Math.max(1, Math.round((picture.width * 1000) / speed / columns));
-  const sinceStart = t('TimeSinceEffect', 'EFFECT_IGNITION');
   // ColorSelect starts over by itself after the last color.
-  const passing = t('ColorSelect', t('Divide', sinceStart, t('Int', ms)), 'TrInstant', ...shown);
-  if (repeat !== 'once') return passing;
-  // ClampF would be shorter, but in ProffieOS 7.12 it does not compile around a time.
-  return t('Layers', forward[columns - 1], t('AlphaL', passing, t('IsLessThan', sinceStart, t('Int', ms * columns))));
+  const passing = t('ColorSelect', t('Divide', t('TimeSinceEffect'), int(ms)), 'TrInstant', ...shown);
+  const once = repeat === 'once';
+  const lasts = t('TrDelayX', int(once ? ms * columns : FOREVER_MS));
+  return t('Layers', forward[once ? columns - 1 : 0],
+    t('TransitionEffectL', t('TrConcat', 'TrInstant', passing, lasts), 'EFFECT_IGNITION'));
 }

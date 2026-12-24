@@ -91,6 +91,28 @@ describe('functions', () => {
   });
 });
 
+describe('TrColorCycle', () => {
+  it('goes on from where it stopped, and counts a long break as none', () => {
+    // Five turns in 1000 ms, with the one frame after its time is up, so every time looks the same.
+    const style = evaluateTemplateString('Layers<Black,TransitionEffectL<TrConcat<TrInstant,White,TrColorCycle<990,300,300>>,EFFECT_BLAST>>');
+    const effects = new EffectManager();
+    const halfway = (start: number) => {
+      style.run(state(start - 10), effects);
+      effects.triggerEffectAt('EFFECT_BLAST', start);
+      let lit: boolean[] = [];
+      for (let t = 0; t <= 1020; t += 10) {
+        style.run(state(start + t), effects);
+        if (t === 500) lit = Array.from({ length: LEDS }, (_, led) => style.getColor(led).r > 127);
+      }
+      return lit;
+    };
+    const once = halfway(1000);
+    expect(once.filter(Boolean).length).toBeCloseTo(LEDS / 2, -1);
+    expect(halfway(20000)).toEqual(once);
+    expect(halfway(40000)).toEqual(once);
+  });
+});
+
 describe('named colors', () => {
   it('are the ones ProffieOS uses, not the web ones', () => {
     expect(first('Orange').getColor(0)).toEqual({ r: 255, g: 97, b: 0 });

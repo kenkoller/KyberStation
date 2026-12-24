@@ -26,6 +26,32 @@ export const IGNITION_CODE: Readonly<Record<string, string>> = {
     'TrConcat<TrJoin<TrWipeX<Int<360>>,TrSparkX<White,Int<260>,Int<360>,Int<0>>>,AlphaL<Black,Int<28836>>,TrJoin<TrWipeInX<Int<330>>,TrSparkX<White,Int<260>,Int<330>,Int<32768>>>,AlphaL<Black,Int<19005>>,TrJoin<TrWipeX<Int<310>>,TrSparkX<White,Int<260>,Int<310>,Int<0>>>>',
   'zipper':
     'TrConcat<TrWipeX<Int<500>>,AlphaL<Black,Sum<LinearSectionF<Int<6144>,Int<4096>>,LinearSectionF<Int<14336>,Int<4096>>,LinearSectionF<Int<22528>,Int<4096>>,LinearSectionF<Int<30720>,Int<4096>>>>,TrWipeInX<Int<500>>>',
+  'sparks-first':
+    'TrJoin<TrSparkX<White,Int<420>,Int<340>,Int<0>>,TrConcat<TrDelayX<Int<130>>,TrSparkX<White,Int<420>,Int<340>,Int<0>>>,TrConcat<TrDelayX<Int<260>>,TrSparkX<White,Int<420>,Int<340>,Int<0>>>,TrConcat<TrDelayX<Int<360>>,TrWipeX<BendTimePowX<Int<640>,Int<49152>>>>>',
+  'seeds':
+    'TrConcat<TrInstant,AlphaL<Black,Scale<Sum<LinearSectionF<Int<2784>,Scale<Trigger<EFFECT_IGNITION,Int<660>,Int<600000>,Int<0>,Int<320>>,Int<0>,Int<5568>>>,LinearSectionF<Int<9984>,Scale<Trigger<EFFECT_IGNITION,Int<980>,Int<600000>,Int<0>,Int<0>>,Int<0>,Int<8832>>>,LinearSectionF<Int<16704>,Scale<Trigger<EFFECT_IGNITION,Int<480>,Int<600000>,Int<0>,Int<500>>,Int<0>,Int<4608>>>,LinearSectionF<Int<23104>,Scale<Trigger<EFFECT_IGNITION,Int<800>,Int<600000>,Int<0>,Int<180>>,Int<0>,Int<8192>>>,LinearSectionF<Int<29984>,Scale<Trigger<EFFECT_IGNITION,Int<560>,Int<600000>,Int<0>,Int<420>>,Int<0>,Int<5568>>>>,Int<32768>,Int<0>>>,TrDelayX<Int<1000>>>',
+  'spin-up':
+    'TrJoin<TrColorCycleX<Int<1000>,0,480>,TrDelayX<Int<970>>>',
+  'blinds':
+    'TrConcat<TrInstant,AlphaL<Black,IsLessThan<Scale<Trigger<EFFECT_IGNITION,Int<1000>,Int<600000>,Int<0>,Int<0>>,Int<0>,Int<4096>>,ModF<RampF,Int<4096>>>>,TrDelayX<Int<1000>>>',
+  'stack-up':
+    'TrConcat<TrInstant,AlphaL<Black,Scale<Sum<LinearSectionF<Scale<Trigger<EFFECT_IGNITION,Int<333>,Int<600000>,Int<0>,Int<0>>,Int<-3277>,Int<29491>>,Int<6554>>,LinearSectionF<Scale<Trigger<EFFECT_IGNITION,Int<267>,Int<600000>,Int<0>,Int<333>>,Int<-3277>,Int<22938>>,Int<6554>>,LinearSectionF<Scale<Trigger<EFFECT_IGNITION,Int<200>,Int<600000>,Int<0>,Int<600>>,Int<-3277>,Int<16384>>,Int<6554>>,LinearSectionF<Scale<Trigger<EFFECT_IGNITION,Int<133>,Int<600000>,Int<0>,Int<800>>,Int<-3277>,Int<9830>>,Int<6554>>,LinearSectionF<Scale<Trigger<EFFECT_IGNITION,Int<67>,Int<600000>,Int<0>,Int<933>>,Int<-3277>,Int<3277>>,Int<6554>>>,Int<32768>,Int<0>>>,TrDelayX<Int<1000>>>',
+  'ping-pong':
+    'TrConcat<TrSparkX<White,Int<130>,Int<280>,Int<0>>,Black,TrSparkX<White,Int<130>,Int<200>,Int<32768>>,Black,TrSparkX<White,Int<130>,Int<150>,Int<0>>,Black,TrSparkX<White,Int<130>,Int<110>,Int<32768>>,Black,TrSparkX<White,Int<130>,Int<80>,Int<0>>,Black,TrWipeInX<Int<60>>,White,TrFadeX<Int<120>>>',
+  'stone-drop':
+    'TrJoin<TrWaveX<AlphaL<Black,Int<0>>,BendTimePowX<Int<500>,Int<98304>>,Int<230>,Int<900>,Int<16384>>,TrConcat<TrDelayX<Int<170>>,TrWaveX<AlphaL<Black,Int<0>>,BendTimePowX<Int<500>,Int<98304>>,Int<230>,Int<900>,Int<16384>>>,TrConcat<TrDelayX<Int<340>>,TrWaveX<AlphaL<Black,Int<0>>,BendTimePowX<Int<500>,Int<98304>>,Int<230>,Int<900>,Int<16384>>>,TrConcat<TrDelayX<Int<500>>,TrCenterWipeX<Int<500>,Int<16384>>>>',
+  'neon-tube':
+    'TrConcat<TrJoin<TrWaveX<Rgb<255,80,0>,ReverseTimeX<Int<300>>,Int<215>,Int<1000000>,Int<0>>,TrWaveX<Rgb<255,80,0>,ReverseTimeX<Int<300>>,Int<215>,Int<1000000>,Int<32768>>>,AlphaL<Black,Int<21299>>,TrDelayX<Int<60>>,Layers<Black,AlphaL<Rgb<255,80,0>,Bump<Int<0>,Int<9830>>>,AlphaL<Rgb<255,80,0>,Bump<Int<32768>,Int<9830>>>>,TrDelayX<Int<150>>,AlphaL<Black,Int<13107>>,TrDelayX<Int<60>>,Layers<Black,AlphaL<Rgb<255,80,0>,Bump<Int<0>,Int<9830>>>,AlphaL<Rgb<255,80,0>,Bump<Int<32768>,Int<9830>>>>,TrDelayX<Int<110>>,AlphaL<Black,Int<9830>>,TrFadeX<Int<320>>>',
+  'thunderclap':
+    'TrConcat<TrDelayX<Int<40>>,Layers<Black,AlphaL<White,BrownNoiseF<Int<6000>>>>,TrFadeX<Int<140>>,Black,TrDelayX<Int<100>>,Layers<Black,AlphaL<White,BrownNoiseF<Int<6000>>>>,TrFadeX<Int<80>>,Black,TrDelayX<Int<180>>,White,TrFadeX<Int<120>>,AlphaL<Black,Int<24576>>,TrFadeX<BendTimePowX<Int<340>,Int<65536>>>>',
+  'red-hot':
+    'TrConcat<TrFadeX<Int<350>>,Rgb<130,0,0>,TrFadeX<Int<200>>,Rgb<255,60,0>,TrFadeX<Int<150>>,Rgb<255,190,70>,TrFadeX<Int<100>>,White,TrFadeX<Int<200>>>',
+  'tune-in':
+    'TrConcat<TrInstant,AlphaL<Black,Scale<RandomPerLEDF,Int<11469>,Int<32768>>>,TrDelayX<Int<300>>,AlphaL<Black,Sum<LinearSectionF<Int<6554>,Int<6554>>,LinearSectionF<Int<24576>,Int<9830>>>>,TrDelayX<Int<100>>,AlphaL<Black,Scale<RandomPerLEDF,Int<8192>,Int<32768>>>,TrDelayX<Int<150>>,AlphaL<Black,Sum<LinearSectionF<Int<14746>,Int<8192>>,LinearSectionF<Int<30802>,Int<3932>>>>,TrDelayX<Int<100>>,AlphaL<Black,Scale<RandomPerLEDF,Int<4915>,Int<32768>>>,TrDelayX<Int<100>>,AlphaL<Black,Int<0>>,TrDelayX<Int<80>>,AlphaL<Black,Scale<RandomPerLEDF,Int<0>,Int<32768>>>,TrFadeX<Int<170>>>',
+  'first-beats':
+    'TrConcat<TrFadeX<Int<70>>,AlphaL<Black,Scale<Scale<Bump<Int<16384>,Int<16384>>,Int<0>,Int<19661>>,Int<32768>,Int<0>>>,TrFadeX<Int<70>>,AlphaL<Black,Scale<Scale<Bump<Int<16384>,Int<6554>>,Int<0>,Int<4915>>,Int<32768>,Int<0>>>,TrFadeX<Int<70>>,AlphaL<Black,Scale<Scale<Bump<Int<16384>,Int<26214>>,Int<0>,Int<26214>>,Int<32768>,Int<0>>>,TrFadeX<BendTimePowInvX<Int<320>,Int<98304>>>,Black,TrFadeX<Int<70>>,AlphaL<Black,Scale<Scale<Bump<Int<16384>,Int<32768>>,Int<0>,Int<26214>>,Int<32768>,Int<0>>>,TrFadeX<BendTimePowX<Int<180>,Int<65536>>>,White,TrFadeX<Int<220>>>',
+  'loading':
+    'TrConcat<TrInstant,AlphaL<Black,Scale<SmoothStep<Sum<Int<0>,Scale<Trigger<EFFECT_IGNITION,Int<120>,Int<600000>,Int<0>,Int<50>>,Int<0>,Int<11141>>,Scale<Trigger<EFFECT_IGNITION,Int<40>,Int<600000>,Int<0>,Int<300>>,Int<0>,Int<2621>>,Scale<Trigger<EFFECT_IGNITION,Int<140>,Int<600000>,Int<0>,Int<420>>,Int<0>,Int<17039>>>,Int<0>>,Int<0>,Int<29491>>>,TrDelayX<Int<860>>,White,TrFadeX<Int<140>>>',
 };
 
 export const RETRACTION_CODE: Readonly<Record<string, string>> = {
@@ -47,4 +73,60 @@ export const RETRACTION_CODE: Readonly<Record<string, string>> = {
     'TrSelect<Scale<IsLessThan<Int<9000>,SwingSpeed<400>>,Int<0>,Int<1>>,TrWipeInX<BendTimePowInvX<Int<1000>,Int<81920>>>,TrConcat<TrJoin<TrWipeX<BendTimePowX<Int<450>,Int<52429>>>,TrSparkX<White,Int<160>,BendTimePowX<Int<450>,Int<52429>>,Int<0>>>,Black,TrWaveX<White,Int<550>,Int<200>,Int<1000000>,Int<32768>>>>',
   'sever':
     'TrConcat<TrWaveX<White,ReverseTimeX<Int<220>>,Int<260>,Int<1000000>,Scale<TwistAngle<1>,Int<3932>,Int<28836>>>,AlphaL<Black,Int<0>>,TrCenterWipeX<Int<400>,Scale<TwistAngle<1>,Int<3932>,Int<28836>>>,Rgb<255,84,8>,TrCenterWipeX<BendTimePowX<Int<380>,Int<49152>>,Scale<TwistAngle<1>,Int<3932>,Int<28836>>>>',
+  'last-embers':
+    'TrConcat<TrFadeX<Int<200>>,Layers<Black,AlphaL<Rgb<255,70,0>,Sum<Bump<Int<11796>,Int<3932>>,Bump<Int<29491>,Int<3932>>,Bump<Int<2621>,Int<3932>>,Bump<Int<20316>,Int<3932>>,Bump<Int<7209>,Int<3932>>,Bump<Int<24904>,Int<3932>>>>>,TrFadeX<Int<110>>,Layers<Black,AlphaL<Rgb<255,70,0>,Sum<Bump<Int<29491>,Int<3932>>,Bump<Int<2621>,Int<3932>>,Bump<Int<20316>,Int<3932>>,Bump<Int<7209>,Int<3932>>,Bump<Int<24904>,Int<3932>>>>>,TrFadeX<Int<110>>,Layers<Black,AlphaL<Rgb<255,70,0>,Sum<Bump<Int<2621>,Int<3932>>,Bump<Int<20316>,Int<3932>>,Bump<Int<7209>,Int<3932>>,Bump<Int<24904>,Int<3932>>>>>,TrFadeX<Int<110>>,Layers<Black,AlphaL<Rgb<255,70,0>,Sum<Bump<Int<20316>,Int<3932>>,Bump<Int<7209>,Int<3932>>,Bump<Int<24904>,Int<3932>>>>>,TrFadeX<Int<110>>,Layers<Black,AlphaL<Rgb<255,70,0>,Sum<Bump<Int<7209>,Int<3932>>,Bump<Int<24904>,Int<3932>>>>>,TrFadeX<Int<110>>,Layers<Black,AlphaL<Rgb<255,70,0>,Sum<Bump<Int<24904>,Int<3932>>>>>,TrFadeX<Int<250>>>',
+  'blown-out':
+    'TrConcat<TrInstant,AlphaL<Black,Scale<RandomF,Int<0>,Int<15729>>>,TrDelayX<Int<200>>,AlphaL<Black,SmoothStep<Int<9830>,Int<0>>>,TrFadeX<Int<80>>,Black,TrJoin<TrWaveX<Rgb<70,70,80>,Int<720>,Int<26>,Int<800>,Int<0>>,TrWaveX<Rgb<255,60,0>,Int<720>,Int<260>,Int<1000000>,Int<0>>>>',
+  'signal-lost':
+    'TrConcat<TrDelayX<Int<120>>,AlphaL<Black,Scale<RandomPerLEDF,Int<0>,Int<32768>>>,TrDelayX<Int<60>>,AlphaL<Black,Int<0>>,TrDelayX<Int<120>>,AlphaL<Black,Sum<LinearSectionF<Int<6554>,Int<6554>>,LinearSectionF<Int<24576>,Int<9830>>>>,TrDelayX<Int<80>>,AlphaL<Black,Int<0>>,TrDelayX<Int<80>>,AlphaL<Black,Sum<LinearSectionF<Int<14746>,Int<8192>>,LinearSectionF<Int<30802>,Int<3932>>>>,TrDelayX<Int<80>>,AlphaL<Black,Scale<RandomPerLEDF,Int<6554>,Int<32768>>>,TrFadeX<BendTimePowX<Int<460>,Int<81920>>>>',
+  'afterglow':
+    'TrConcat<TrInstant,White,TrFadeX<Int<100>>,AlphaL<Black,Int<22938>>,TrFadeX<Int<900>>>',
+  'unstack':
+    'TrConcat<TrInstant,AlphaL<Black,Scale<Sum<LinearSectionF<Scale<Trigger<EFFECT_RETRACTION,Int<67>,Int<600000>,Int<0>,Int<0>>,Int<3277>,Int<-3277>>,Int<6554>>,LinearSectionF<Scale<Trigger<EFFECT_RETRACTION,Int<133>,Int<600000>,Int<0>,Int<67>>,Int<9830>,Int<-3277>>,Int<6554>>,LinearSectionF<Scale<Trigger<EFFECT_RETRACTION,Int<200>,Int<600000>,Int<0>,Int<200>>,Int<16384>,Int<-3277>>,Int<6554>>,LinearSectionF<Scale<Trigger<EFFECT_RETRACTION,Int<267>,Int<600000>,Int<0>,Int<400>>,Int<22938>,Int<-3277>>,Int<6554>>,LinearSectionF<Scale<Trigger<EFFECT_RETRACTION,Int<333>,Int<600000>,Int<0>,Int<667>>,Int<29491>,Int<-3277>>,Int<6554>>>,Int<32768>,Int<0>>>,TrDelayX<Int<1000>>>',
+  'spin-down':
+    'TrJoin<TrColorCycleX<Int<1000>,480,0>,TrDelayX<Int<970>>>',
+  'lights-out':
+    'TrConcat<TrInstant,AlphaL<Black,Sum<LinearSectionF<Int<22528>,Scale<Trigger<EFFECT_RETRACTION,Int<20>,Int<600000>,Int<0>,Int<20>>,Int<0>,Int<4096>>>,LinearSectionF<Int<6144>,Scale<Trigger<EFFECT_RETRACTION,Int<20>,Int<600000>,Int<0>,Int<145>>,Int<0>,Int<4096>>>,LinearSectionF<Int<30720>,Scale<Trigger<EFFECT_RETRACTION,Int<20>,Int<600000>,Int<0>,Int<270>>,Int<0>,Int<4096>>>,LinearSectionF<Int<14336>,Scale<Trigger<EFFECT_RETRACTION,Int<20>,Int<600000>,Int<0>,Int<395>>,Int<0>,Int<4096>>>,LinearSectionF<Int<2048>,Scale<Trigger<EFFECT_RETRACTION,Int<20>,Int<600000>,Int<0>,Int<520>>,Int<0>,Int<4096>>>,LinearSectionF<Int<26624>,Scale<Trigger<EFFECT_RETRACTION,Int<20>,Int<600000>,Int<0>,Int<645>>,Int<0>,Int<4096>>>,LinearSectionF<Int<10240>,Scale<Trigger<EFFECT_RETRACTION,Int<20>,Int<600000>,Int<0>,Int<770>>,Int<0>,Int<4096>>>,LinearSectionF<Int<18432>,Scale<Trigger<EFFECT_RETRACTION,Int<20>,Int<600000>,Int<0>,Int<895>>,Int<0>,Int<4096>>>>>,TrDelayX<Int<1000>>>',
+  'flatline':
+    'TrConcat<TrFadeX<Int<120>>,AlphaL<Black,Int<28836>>,TrFadeX<Int<60>>,AlphaL<Black,Int<9830>>,TrFadeX<Int<140>>,AlphaL<Black,Int<31130>>,TrDelayX<Int<80>>,AlphaL<Black,Int<31130>>,TrFadeX<Int<60>>,AlphaL<Black,Int<19661>>,TrFadeX<Int<120>>,Black,TrSparkX<White,Int<260>,Int<420>,Int<0>>>',
+  'slosh':
+    'TrConcat<TrInstant,AlphaL<Black,Scale<LinearSectionF<Sum<Int<16384>,Scale<Trigger<EFFECT_RETRACTION,Int<300>,Int<600000>,Int<0>,Int<0>>,Int<0>,Int<-13107>>,Scale<Trigger<EFFECT_RETRACTION,Int<340>,Int<600000>,Int<0>,Int<300>>,Int<0>,Int<26870>>,Scale<Trigger<EFFECT_RETRACTION,Int<360>,Int<600000>,Int<0>,Int<640>>,Int<0>,Int<-30147>>>,Scale<Trigger<EFFECT_RETRACTION,Int<1000>,Int<600000>,Int<0>,Int<0>>,Int<32768>,Int<0>>>,Int<32768>,Int<0>>>,TrDelayX<Int<1000>>>',
+  'burn-down':
+    'TrJoin<TrConcat<TrWipeInX<Int<700>>,Rgb<255,130,20>,TrDelayX<Int<300>>>,TrConcat<TrDelayX<Int<80>>,TrWipeInX<Int<700>>,Rgb<110,14,0>,TrDelayX<Int<220>>>,TrConcat<TrDelayX<Int<300>>,TrWipeInX<Int<700>>>>',
+  'dust':
+    'TrConcat<TrInstant,AlphaL<Black,IsLessThan<ModF<Mult<ModF<Mult<Mult<ModF<RampF,Int<825>>,Int<1081344>>,Mult<ModF<RampF,Int<825>>,Int<1081344>>>,Int<1519>>,Int<1277952>>,Int<32768>>,Trigger<EFFECT_RETRACTION,Int<1000>,Int<600000>,Int<0>,Int<0>>>>,TrDelayX<Int<1000>>>',
+  'supernova':
+    'TrConcat<TrFadeX<BendTimePowX<Int<300>,Int<52429>>>,White,TrFadeX<Int<60>>,Black,TrJoin<TrWaveX<White,Int<450>,Int<200>,Int<700>,Int<16384>>,TrWaveX<Rgb<255,80,0>,Int<640>,Int<110>,Int<1300>,Int<16384>>,TrWaveX<Rgb<120,10,0>,Int<640>,Int<110>,Int<1000000>,Int<16384>>>>',
+  'squeeze':
+    'TrJoin<TrConcat<TrFadeX<Int<450>>,White,TrDelayX<Int<550>>>,TrConcat<TrWipeInX<Int<450>>,Layers<White,AlphaL<Black,SmoothStep<Int<5243>,Int<0>>>>,TrDelayX<Int<200>>,Black,TrSparkX<White,Int<130>,BendTimePowInvX<Int<350>,Int<49152>>,Int<0>>>>',
 };
+
+/** The ones that take the design's pace. */
+export const PACED_CODE: ReadonlySet<string> = new Set([
+  'sparks-first',
+  'seeds',
+  'spin-up',
+  'blinds',
+  'stack-up',
+  'ping-pong',
+  'stone-drop',
+  'neon-tube',
+  'thunderclap',
+  'red-hot',
+  'tune-in',
+  'first-beats',
+  'loading',
+  'last-embers',
+  'blown-out',
+  'signal-lost',
+  'afterglow',
+  'unstack',
+  'spin-down',
+  'lights-out',
+  'flatline',
+  'slosh',
+  'burn-down',
+  'dust',
+  'supernova',
+  'squeeze',
+]);
