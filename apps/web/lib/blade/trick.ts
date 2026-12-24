@@ -3,7 +3,7 @@ import type { BladeConfig, BladeEngine, ModulationPayload } from '@kyberstation/
 /** What a hand would do to show off a blade. */
 export type Trick =
   | 'tilt' | 'raise' | 'lower' | 'swing' | 'twist' | 'still' | 'clash' | 'charge' | 'lockup' | 'combo' | 'spells' | 'gauge'
-  | 'blast' | 'stab' | 'force' | 'drag' | 'melt' | 'lightning' | 'struggle' | 'stopShort';
+  | 'blast' | 'arm' | 'stab' | 'force' | 'drag' | 'melt' | 'lightning' | 'struggle' | 'stopShort';
 
 /** The input each style reads; see the styles in packages/engine/src/styles. */
 const TRICKS: Readonly<Record<string, Trick>> = {
@@ -61,8 +61,29 @@ const SET_OFF_BY: Readonly<Record<string, Trick>> = {
 /** Looks that take more than setting off their effect. */
 const LOOK_TRICKS: Readonly<Record<string, Trick>> = { struggle: 'struggle', whip: 'stopShort' };
 
+/** What sets off a blade that is written in code. Its first cause counts. */
+const CODE_TRICKS: ReadonlyArray<readonly [RegExp, Trick]> = [
+  [/\bEFFECT_CLASH\b/, 'clash'],
+  [/\bEFFECT_BLAST\b/, 'blast'],
+  [/\bEFFECT_STAB\b/, 'stab'],
+  [/\bEFFECT_FORCE\b/, 'force'],
+  [/\bBladeAngle\w*</, 'tilt'],
+  [/\bTwistAngle\w*</, 'twist'],
+  [/\bSwing(Speed|Acceleration)\w*</, 'swing'],
+];
+
+/** Presets in code that need more than that, by name. */
+const NAMED_TRICKS: Readonly<Record<string, Trick>> = {
+  'Bleeding Crystal': 'combo', Snake: 'combo', Stacker: 'combo', Detonator: 'arm', Frostbite: 'still', 'Lightning Rod': 'raise',
+};
+
+function codeTrick(code: string, name: string | undefined): Trick | null {
+  return NAMED_TRICKS[name ?? ''] ?? CODE_TRICKS.find(([cause]) => cause.test(code))?.[1] ?? null;
+}
+
 /** Null for blades that react to nothing. Light Painter is one: its dots only draw rings when the saber itself moves. */
 export function trickFor(config: BladeConfig): Trick | null {
+  if (config.importedRawCode) return codeTrick(config.importedRawCode, config.name);
   const shown = (config.reactions ?? []).filter((r) => !r.off);
   const causes = [
     (config.phases?.length ?? 0) > 1 ? config.phaseSwitch?.by : null,
@@ -98,6 +119,10 @@ export function playTrick(engine: BladeEngine, trick: Trick, ms: number, dt: num
       break;
     case 'blast':
       if (due(200, 1000)) engine.triggerEffect('blast', { position: [0.65, 0.35, 0.8][Math.floor(ms / 1000) % 3] });
+      break;
+    case 'arm':
+      // Once, and then time to count down.
+      if (due(200, 8000)) engine.triggerEffect('blast');
       break;
     case 'stab':
     case 'force':
@@ -162,6 +187,7 @@ const POSES: Readonly<Record<string, number>> = {
   Aftershock: 1560, 'Bell Tower': 330, Bullwhip: 980, Fireflies: 2600, 'Hit Points': 2700, Mended: 2900,
   'Return to Sender': 500, 'Short Fuse': 2700, Sinkhole: 640, 'Six Shots': 2700, 'Split Light': 800,
   Stinger: 2200, 'Tug of War': 2600,
+  'Bleeding Crystal': 1900, Eclipse: 420, Fireworks: 1050, 'Glow Stick': 1000, 'Lightning Rod': 1300, Sonar: 520, Stacker: 2600,
 };
 
 /** Bring a lit blade into the state its picture should show. */

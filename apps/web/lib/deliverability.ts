@@ -195,7 +195,7 @@ export function customizedKnobs(config: BladeConfig): Set<DesignKnob> {
   if (!colorEquals(config.blastColor, DEFAULT_BASELINE.blastColor)) {
     customized.add('blastColor');
   }
-  if (config.style !== DEFAULT_BASELINE.style) customized.add('style');
+  if (config.style !== DEFAULT_BASELINE.style || config.importedRawCode) customized.add('style');
   if (config.ignition !== DEFAULT_BASELINE.ignition) customized.add('ignition');
   if (config.retraction !== DEFAULT_BASELINE.retraction) customized.add('retraction');
   if (config.ignitionMs !== DEFAULT_BASELINE.ignitionMs) customized.add('ignitionMs');
@@ -740,6 +740,11 @@ const withoutUnused = (knobs: KnobDeliverability[]) =>
 function everyKnob(config: BladeConfig, target: BoardId, ctx?: DeliverabilityContext): DeliverabilityReport {
   const table: KnobTable = { ...getKnobTable(target, config, ctx) };
   if (target !== 'cfx' && target !== 'golden_harvest') table.previewOnly = leftInEditor(config);
+  // A blade written in code is that code: only firmware can carry it.
+  if (config.importedRawCode && (target === 'proffie_runtime' || target === 'xenopixel')) {
+    table.style = { capability: 'dropped-silently', reason: 'This blade is written in ProffieOS code, which only runs after flashing firmware. The saber gets a plain blade in its colors.' };
+  }
+  if (config.importedRawCode && target === 'proffie') table.style = { capability: 'deliverable', reason: 'The code is exported exactly as it is written.' };
   const knobs: KnobDeliverability[] = ALL_KNOBS.map((knob) => ({
     knob,
     capability: table[knob].capability,

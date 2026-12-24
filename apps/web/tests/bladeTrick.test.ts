@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BladeEngine } from '@kyberstation/engine';
 import type { BladeConfig } from '@kyberstation/engine';
-import { ALL_PRESETS, INTERACTIVE_PRESETS } from '@kyberstation/presets';
+import { ALL_PRESETS, CODED_PRESETS, INTERACTIVE_PRESETS } from '@kyberstation/presets';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
 import { playTrick, strikePose, trickFor } from '@/lib/blade/trick';
 import { deliveryLabel } from '@/lib/deliveryLabel';
@@ -41,6 +41,17 @@ describe('card tricks', () => {
   it.each(originals.map((p) => [p.name, p.config as BladeConfig] as const))('%s shows its idea', (_, config) => {
     expect(trickFor(config)).not.toBeNull();
     expect(difference(config)).toBeGreaterThan(1.5);
+  });
+
+  // These move by themselves.
+  const alone = ['Lava Blobs', 'S O S', 'Hologram', 'Northern Lights', "Jacob's Ladder", 'Silver Screen', 'Code Rain'];
+  it.each(CODED_PRESETS.filter((p) => !alone.includes(p.name)).map((p) => [p.name, p.config as unknown as BladeConfig] as const))('%s, written in code, shows its idea', (_, config) => {
+    expect(trickFor(config)).not.toBeNull();
+    expect(difference(config)).toBeGreaterThan(1.5);
+  });
+
+  it('leaves blades in code that react to nothing alone', () => {
+    expect(CODED_PRESETS.filter((p) => trickFor(p.config as unknown as BladeConfig) === null).map((p) => p.name).sort()).toEqual([...alone].sort());
   });
 
   it('shows an effect look when a blade does nothing else', () => {

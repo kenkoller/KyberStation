@@ -15,6 +15,11 @@ const cache = new WeakMap<BladeConfig, DeliveryLabel>();
 export function deliveryLabel(config: BladeConfig): DeliveryLabel {
   const known = cache.get(config);
   if (known) return known;
+  if (config.importedRawCode) {
+    const result: DeliveryLabel = { label: 'Needs firmware', detail: 'This blade is written in ProffieOS code. An SD card can’t carry that, so it has to be flashed.' };
+    cache.set(config, result);
+    return result;
+  }
   const { knobs } = getDeliverability(config, 'proffie_runtime', { runtimeUseAdvancedVerb: true });
   const customized = customizedKnobs(config);
   const lost = knobs.some((k) => CHARACTER.has(k.knob) && k.capability === 'dropped-silently' && customized.has(k.knob));
