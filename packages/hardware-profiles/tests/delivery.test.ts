@@ -69,7 +69,7 @@ describe('getDeliveryGuidance', () => {
     const g = getDeliveryGuidance(SABERS89_V3_9_BT);
     expect(g.badge).toBe('SD CARD PRESETS');
     expect(g.flashKnownToFail).toBe(false);
-    expect(g.summary).toMatch(/works too.*Back up first/);
+    expect(g.summary).toMatch(/also works.*Back up first/);
   });
 
   it('a chassis that fails custom firmware says so', () => {

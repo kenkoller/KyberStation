@@ -56,7 +56,7 @@ describe('CardWriter chassis-aware defaults', () => {
     render(<CardWriter />);
     expect(boardSelect().value).toBe('proffie_runtime');
     expect((screen.getByLabelText('Use my colors and blade style') as HTMLInputElement).checked).toBe(true);
-    expect(screen.getByText(/Picked for your 89sabers V3\.9-BT/).textContent).toMatch(/no firmware flash needed/);
+    expect(screen.getByText(/Picked for your 89sabers V3\.9-BT/).textContent).toMatch(/no flashing needed/);
   });
 
   it('V3.9-BT: a config.h export gets no warning, because custom firmware works', () => {

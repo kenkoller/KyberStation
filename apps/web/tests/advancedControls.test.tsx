@@ -49,7 +49,7 @@ describe('Use the controls', () => {
     importStyle('duality');
     render(<ImportStatusBanner />);
     press(/^Use the controls/);
-    expect(screen.getByRole('alert').textContent).toMatch(/loses parts of this style.*AlphaL/);
+    expect(screen.getByRole('alert').textContent).toMatch(/would be lost.*AlphaL/);
     press('Keep the original code');
     expect(screen.queryByRole('alert')).toBeNull();
     expect(config().importedRawCode).toBeTruthy();

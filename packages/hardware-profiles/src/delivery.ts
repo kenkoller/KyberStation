@@ -34,9 +34,9 @@ export function getDeliveryGuidance(profile: HardwareProfile): DeliveryGuidance 
   if (path === 'runtime-presets') {
     summary =
       customFirmware === 'fails'
-        ? 'Write presets to the SD card. Your own firmware has never started on this one.'
+        ? 'Write presets to the SD card. Custom firmware has never started on this one.'
         : customFirmware === 'works'
-          ? 'Write presets to the SD card, no new software needed. Your own firmware works too, tried on a real one. Back up first.'
+          ? 'Write presets to the SD card, no flashing needed. Custom firmware also works, tried on a real one. Back up first.'
           : 'Write presets to the SD card. No flashing needed.';
   } else if (path === 'custom-paste') {
     summary = 'Paste the config.h your shop gave you, so everything fits your saber. Without it, this is only a starting point.';
