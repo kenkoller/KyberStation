@@ -23,6 +23,7 @@
 import { useState, useMemo } from 'react';
 import { useVisualizationStore } from '@/stores/visualizationStore';
 import { useUIStore } from '@/stores/uiStore';
+import { liveSwing } from '@/lib/liveSwing';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { LayerCanvas, computeLayerReadout } from '@/components/editor/VisualizationStack';
@@ -296,7 +297,6 @@ function LayerReadout({
   isPaused: boolean;
 }) {
   const brightness = useUIStore((s) => s.brightness);
-  const swing = useBladeStore((s) => s.motionSim.swing);
   const bladeState = useBladeStore((s) => s.bladeState);
   const rgbLumaChannels = useVisualizationStore((s) => s.rgbLumaChannels);
   const audioAnalyser = useAudioAnalyser();
@@ -307,7 +307,7 @@ function LayerReadout({
     () => {
       const next = computeLayerReadout(layerId, pixels, pixelCount, {
         brightness,
-        swingSpeed: swing / 100,
+        swingSpeed: liveSwing(),
         bladeState: bladeState as string,
         rgbLumaChannels,
         audioWaveform: layerId === 'audio-waveform' ? audioAnalyser.getLatest() : null,

@@ -3,6 +3,7 @@
 import { useRef, useEffect, useCallback } from 'react';
 import { useVisualizationStore } from '@/stores/visualizationStore';
 import { useUIStore } from '@/stores/uiStore';
+import { liveSwing } from '@/lib/liveSwing';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useAnimationFrame } from '@/hooks/useAnimationFrame';
@@ -709,7 +710,6 @@ export function LayerCanvas({ layerId, pixels, pixelCount, height, isPaused, red
   const sizeRef = useRef({ w: 0, h: 0, dpr: 1 });
   const brightness = useUIStore((s) => s.brightness);
   const bladeStartFrac = useUIStore((s) => s.bladeStartFrac);
-  const motionSim = useBladeStore((s) => s.motionSim);
   const bladeState = useBladeStore((s) => s.bladeState);
   const ledCount = useBladeStore((s) => s.config.ledCount);
   const rgbLumaChannels = useVisualizationStore((s) => s.rgbLumaChannels);
@@ -777,7 +777,7 @@ export function LayerCanvas({ layerId, pixels, pixelCount, height, isPaused, red
         renderEffectOverlayLayer(ctx, pixels ?? [], leds, cw, ch, dpr);
         break;
       case 'swing-response':
-        renderSwingResponseLayer(ctx, cw, ch, motionSim.swing / 100, dpr, ledCount);
+        renderSwingResponseLayer(ctx, cw, ch, liveSwing(), dpr, ledCount);
         break;
       case 'transition-progress':
         renderTransitionProgressLayer(ctx, cw, ch, bladeState as string, dpr, ledCount);
@@ -793,7 +793,7 @@ export function LayerCanvas({ layerId, pixels, pixelCount, height, isPaused, red
       default:
         break;
     }
-  }, [layerId, pixels, pixelCount, brightness, bladeStartFrac, motionSim.swing, bladeState, ledCount, rgbLumaChannels, audioAnalyser, reducedMotion]);
+  }, [layerId, pixels, pixelCount, brightness, bladeStartFrac, bladeState, ledCount, rgbLumaChannels, audioAnalyser, reducedMotion]);
 
   useAnimationFrame(draw, {
     enabled: !isPaused,
