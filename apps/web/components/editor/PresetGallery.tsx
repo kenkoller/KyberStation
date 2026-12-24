@@ -29,7 +29,7 @@ import {
 import { eraGlyph, factionGlyph } from '@/components/shared/StatusSignal';
 import { FilenameReveal } from '@/hooks/useFilenameReveal';
 import { GalleryMarquee } from './GalleryMarquee';
-import { styleName } from '@/lib/designNames';
+import { ignitionName, retractionName, styleName } from '@/lib/designNames';
 
 // ─── Helpers used by PresetDetail ───
 
@@ -181,12 +181,12 @@ export function PresetDetail({
         <div>
           <span className="text-text-secondary font-medium">Ignition</span>
           <br />
-          {preset.config.ignition} ({preset.config.ignitionMs}ms)
+          {ignitionName(preset.config.ignition)}, {preset.config.ignitionMs} ms
         </div>
         <div>
           <span className="text-text-secondary font-medium">Retraction</span>
           <br />
-          {preset.config.retraction} ({preset.config.retractionMs}ms)
+          {retractionName(preset.config.retraction)}, {preset.config.retractionMs} ms
         </div>
       </div>
 

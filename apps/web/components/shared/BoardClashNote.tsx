@@ -22,7 +22,7 @@ export function useBoardClash(chassisId?: string | null): { clash: BoardClash | 
   const settle = () => {
     if (!clash) return;
     if (saber) updateProfile(saber.id, { boardType: boardLabel(clash.version) });
-    if (boardId === PICKED_V2 && clash.version === 'V3') setBoardId(PICKED_V3);
+    setBoardId(clash.version === 'V2' ? PICKED_V2 : PICKED_V3);
   };
   return { clash, settle };
 }

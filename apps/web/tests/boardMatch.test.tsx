@@ -7,8 +7,11 @@ vi.mock('@/lib/uiSounds', () => ({ playUISound: () => {} }));
 import { ALL_PROFILES } from '@kyberstation/hardware-profiles';
 import { ExportGuide } from '@/components/editor/output/ExportGuide';
 import { ChassisPicker } from '@/components/layout/ChassisPicker';
+import { BOARDS, SaberWizard } from '@/components/onboarding/SaberWizard';
 import { SaberPanel } from '@/components/simple/SaberPanel';
+import { readStoredBoardId } from '@/hooks/useBoardProfile';
 import { boardClash, chassisBoard, configBoard } from '@/lib/boardMatch';
+import { getBoardProfile } from '@/lib/boardProfiles';
 import { buildChassisConfigFile, configPreset, saberChoices } from '@/lib/chassisConfig';
 import { DEFAULT_CONFIG } from '@/stores/bladeStore';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
@@ -70,6 +73,19 @@ describe('where it is chosen and where the file is taken', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/down as a Proffie V2.*has a Proffieboard V3/);
     press('It has a V3. Save');
     expect(saber()).toMatchObject({ boardType: 'Proffie V3', hardwareProfileId: V3 });
+  });
+
+  it('the wizard sets the board of the saber and the one the pages show', () => {
+    for (const b of BOARDS) if (b.profileId) expect(getBoardProfile(b.profileId), b.label).toBeTruthy();
+    render(<SaberWizard open onClose={() => {}} />);
+    press(/^Proffie V2/);
+    press(/Continue/);
+    press(/^Jedi/);
+    press(/Obi-Wan Blue/);
+    press(/^Glitchy/);
+    press('Create saber');
+    expect(saber().boardType).toBe('Proffie V2');
+    expect(readStoredBoardId()).toBe('proffie-v2.2');
   });
 
   it('a new saber gets the board of its chassis', () => {

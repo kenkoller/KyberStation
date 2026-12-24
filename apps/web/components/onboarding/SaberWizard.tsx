@@ -10,7 +10,9 @@ import { useState, useCallback } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { playUISound } from '@/lib/uiSounds';
+import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { useModalDialog } from '@/hooks/useModalDialog';
+import { ignitionName } from '@/lib/designNames';
 import { inferBladeInches } from '@/lib/bladeRenderMetrics';
 import {
   BLADE_LENGTHS as CANONICAL_BLADE_LENGTHS,
@@ -78,6 +80,8 @@ export interface BoardOption {
   // Persisted on SaberProfile.boardType. CodeOutput.tsx maps these strings
   // back to proffieboard_v{2,3} when generating config.h headers.
   storeValue: string;
+  /** The same board in the board picker (lib/boardProfiles), if it is there. */
+  profileId?: string;
   compatibility: BoardCompatibility;
   tagline: string;
 }
@@ -87,6 +91,7 @@ export const BOARDS: BoardOption[] = [
     id: 'proffie-v3',
     label: 'Proffie V3',
     storeValue: 'Proffie V3',
+    profileId: 'proffie-v3.9',
     compatibility: 'untested',
     tagline: 'Recommended. Confirmed on two 89sabers boards, not yet on a stock one.',
   },
@@ -94,6 +99,7 @@ export const BOARDS: BoardOption[] = [
     id: 'proffie-v2',
     label: 'Proffie V2',
     storeValue: 'Proffie V2',
+    profileId: 'proffie-v2.2',
     compatibility: 'untested',
     tagline: 'Not tried on a saber yet. You paste the config.h of your shop, except for a Sabertrio.',
   },
@@ -101,6 +107,7 @@ export const BOARDS: BoardOption[] = [
     id: 'cfx',
     label: 'CFX',
     storeValue: 'CFX',
+    profileId: 'cfx',
     compatibility: 'reference',
     tagline: 'Design here as a reference, then set your CFX up with its own app.',
   },
@@ -115,6 +122,7 @@ export const BOARDS: BoardOption[] = [
     id: 'gh-v3',
     label: 'GH V3',
     storeValue: 'GH V3',
+    profileId: 'golden-harvest-v3',
     compatibility: 'reference',
     tagline: 'Design here as a reference, then use the app of your saber\'s maker.',
   },
@@ -122,6 +130,7 @@ export const BOARDS: BoardOption[] = [
     id: 'xenopixel-v3',
     label: 'Xenopixel V3',
     storeValue: 'Xenopixel V3',
+    profileId: 'xenopixel',
     compatibility: 'reference',
     tagline: 'Design here as a reference. Xenopixel plays its own preloaded effects.',
   },
@@ -129,6 +138,7 @@ export const BOARDS: BoardOption[] = [
     id: 'xenopixel-v2',
     label: 'Xenopixel V2',
     storeValue: 'Xenopixel V2',
+    profileId: 'xenopixel',
     compatibility: 'reference',
     tagline: 'Design here as a reference. Xenopixel plays its own preloaded effects.',
   },
@@ -332,6 +342,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [bladeLength, setBladeLength] = useState<BladeLengthOption>(initialBladeLength);
   const [boardId, setBoardId] = useState<BoardId>(initialBoardId);
+  const { setBoardId: setPickedBoard } = useBoardProfile();
   // Tracks whether the user explicitly Continued past the hardware step.
   // Skip leaves this false so apply() won't write ledCount or boardType.
   const [applyHardware, setApplyHardware] = useState(false);
@@ -399,6 +410,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
         } else {
           createProfileFn('My Saber', '', board.storeValue);
         }
+        if (board.profileId) setPickedBoard(board.profileId);
       }
     }
 
@@ -417,6 +429,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
     activeProfile,
     updateProfileFn,
     createProfileFn,
+    setPickedBoard,
   ]);
 
   // Modal a11y: ESC-to-close, focus trap, initial + restore focus.
@@ -436,7 +449,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
       aria-labelledby="saber-wizard-title"
       aria-describedby="saber-wizard-step-label"
       className="fixed inset-0 z-[50] flex items-center justify-center p-4"
-      style={{ background: 'rgba(var(--bg-deep), 0.85)' }}
+      style={{ background: 'rgb(var(--bg-deep) / 0.85)' }}
     >
       <div className="w-full max-w-2xl bg-bg-surface border border-border-light rounded-panel shadow-2xl">
         {/* Header */}
@@ -803,8 +816,8 @@ function Step4Vibe({
           >
             <div className="text-ui-base font-semibold">{v.label}</div>
             <p className="text-ui-xs text-text-muted mt-1">{v.desc}</p>
-            <p className="text-ui-xs text-text-muted mt-2 font-mono">
-              {v.ignition} · {v.ignitionMs}ms · shimmer {Math.round(v.shimmer * 100)}%
+            <p className="text-ui-xs text-text-muted mt-2">
+              {ignitionName(v.ignition)}, {v.ignitionMs} ms, shimmer {Math.round(v.shimmer * 100)}%
             </p>
           </button>
         ))}
