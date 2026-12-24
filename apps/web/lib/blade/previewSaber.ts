@@ -1,5 +1,5 @@
-// What the saber in the preview looks like: its hilt, tube and width. None of
-// it is exported. Chosen on the Hardware page, kept in previewSaberStore.
+// What the saber in the preview looks like: its hilt and its blade's tube. None
+// of it is exported. Kept in previewSaberStore, and with each saved saber.
 
 // ─── Hilt variations ───
 
@@ -79,3 +79,77 @@ export const BLADE_DIAMETERS = [
   { label: '7/8" (usual)', inches: 0.875, coreScale: 1.0 },
   { label: '1" (for dueling)', inches: 1.0, coreScale: 1.15 },
 ];
+
+// ─── Tips ───
+
+export type TipId = 'parabolic' | 'bullet' | 'round' | 'pointed' | 'flat';
+
+export interface BladeTip {
+  id: TipId;
+  label: string;
+  /** From where the tube starts to narrow to the end, in tube widths. */
+  length: number;
+  /** How wide the tip is, as a share of the tube, `t` of the way to its end (0-1). */
+  profile: (t: number) => number;
+}
+
+export const BLADE_TIPS: readonly BladeTip[] = [
+  { id: 'parabolic', label: 'Parabolic (usual)', length: 1.1, profile: (t) => Math.sqrt(1 - t) },
+  { id: 'bullet', label: 'Bullet', length: 1.5, profile: (t) => Math.sqrt(1 - t * t) },
+  { id: 'round', label: 'Round', length: 0.5, profile: (t) => Math.sqrt(1 - t * t) },
+  { id: 'pointed', label: 'Pointed', length: 1.9, profile: (t) => 1 - t },
+  { id: 'flat', label: 'Flat', length: 0.12, profile: (t) => 1 - 0.4 * t * t },
+];
+
+export const bladeTip = (id: string | undefined): BladeTip => BLADE_TIPS.find((t) => t.id === id) ?? BLADE_TIPS[0]!;
+
+// ─── Shapes ───
+
+/** `round` is a tube; `sword` is a flat blade, as on a Darksaber or a katana. */
+export type BladeShape = 'round' | 'sword';
+
+export const BLADE_SHAPES: ReadonlyArray<{ id: BladeShape; label: string }> = [
+  { id: 'round', label: 'Round tube' },
+  { id: 'sword', label: 'Flat, like a sword' },
+];
+
+// ─── All of it together ───
+
+export interface PreviewSaber {
+  /** An id from HILT_STYLES, or `mine-…` for one the user built. */
+  hilt: string;
+  /** An id from DIFFUSION_TYPES. */
+  tube: string;
+  /** Outer width of the tube in inches. */
+  width: number;
+  tip: TipId;
+  shape: BladeShape;
+  /** Draw the plastic tube while the blade is off. */
+  showTube: boolean;
+}
+
+export const USUAL_SABER: PreviewSaber = {
+  hilt: 'minimal',
+  tube: 'medium',
+  width: 0.875,
+  tip: 'parabolic',
+  shape: 'round',
+  showTube: false,
+};
+
+/** Hilts the user built have ids that start with this. */
+export const OWN_HILT = 'mine-';
+
+/** Saved choices, with anything missing or no longer offered set to the usual. */
+export function readPreviewSaber(saved: unknown): PreviewSaber {
+  const s = (typeof saved === 'object' && saved !== null ? saved : {}) as Partial<PreviewSaber>;
+  const known = <T>(list: ReadonlyArray<{ id: T }>, id: unknown): id is T => list.some((x) => x.id === id);
+  return {
+    hilt: typeof s.hilt === 'string' && (known(HILT_STYLES, s.hilt) || /^mine-[\w-]{1,64}$/.test(s.hilt)) ? s.hilt : USUAL_SABER.hilt,
+    tube: known(DIFFUSION_TYPES, s.tube) ? s.tube : USUAL_SABER.tube,
+    width: BLADE_DIAMETERS.some((d) => d.inches === s.width) ? s.width! : USUAL_SABER.width,
+    tip: known(BLADE_TIPS, s.tip) ? s.tip : USUAL_SABER.tip,
+    shape: known(BLADE_SHAPES, s.shape) ? s.shape : USUAL_SABER.shape,
+    showTube: s.showTube === true,
+  };
+}
