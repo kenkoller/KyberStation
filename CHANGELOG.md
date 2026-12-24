@@ -7,7 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [0.24.0] — 2026-12-24
+
+**Blades that react.** The largest release so far, in short:
+
+- **A simple editor** for new visitors, and an Advanced one with layers, reactions, phases, live routing, your own ignitions and Live code.
+- **79 more presets**, most of them blades that react to how you move, 534 in all.
+- **The preview runs the code your saber gets**, and one light model draws the blade on every screen.
+- **Custom firmware works** on the 89sabers V3.9 and V3.9-BT, tried on one board of each. Every other board is untested.
+- **Safer SD cards:** the app backs up the files it replaces, checks the copy, and only then writes.
+- **Four guides**, and a help text for every control in Advanced.
+
+The parts below follow the work, newest first. Most of the new functions have not been tried on a saber yet; where one has, it says so.
 
 ### A clearer app, and presets that say what they do (2026-12-23)
 

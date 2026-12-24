@@ -184,8 +184,8 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 
 ![KyberStation editor, workbench with blade preview, sidebar, and analysis rail](apps/web/public/og-hero.png)
 
-The latest tagged release is v0.23.1 (2026-05-17). Work since then is listed under
-"Unreleased" in the [CHANGELOG](CHANGELOG.md), along with the full history.
+The latest release is v0.24.0 (2026-12-24). The [CHANGELOG](CHANGELOG.md) has what is new
+in it, along with the full history.
 
 **What has run on a real saber:** KyberStation firmware configs on an 89sabers V3.9 and
 an 89sabers V3.9-BT (one board of each, 11 presets, 2026-12-23), a deck of 30 designs on the
