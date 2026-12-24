@@ -1,6 +1,6 @@
 # Release plan
 
-**Written:** 2026-12-23 · **Status:** approved 2026-12-23. Steps 1–10 and 12 are done: v0.24.0 went live on 2026-12-24. Step 11 comes next.
+**Written:** 2026-12-23 · **Status:** approved 2026-12-23. Steps 1–10 and 12 are done: v0.24.0 went live on 2026-12-24. 0.25 follows ([its plan](RELEASE_PLAN_0.25.md)), then step 11.
 
 **How this was checked:** the live site and a local build were used as a first-time visitor, a casual user and an advanced user, on a desktop, a laptop, a tablet and a phone size, with automated checks for text size, contrast and speed. Blade ideas were compiled and run against ProffieOS 7.12's own code. No saber was touched.
 

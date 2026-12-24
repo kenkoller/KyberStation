@@ -82,7 +82,7 @@ New in 0.24. It is compiled for a real board and compared with ProffieOS's own r
 > **Use the `dfu-util` command-line workflow** in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md). It starts with a backup of the software your saber came with, which is your way back if something goes wrong. Plan some time for it the first time.
 
 **Quick overview of the dfu-util path:**
-1. Design your saber in KyberStation, export `config.h` from the OUTPUT panel.
+1. Design your saber in KyberStation, download `config.h` from the Export page.
 2. Drop it into a ProffieOS source tree, point `ProffieOS.ino` at it, compile with `arduino-cli`.
 3. Take `ProffieOS.ino.dfu` from the build folder (not the `.iap`, which won't boot), enter DFU mode, **back up your existing firmware**, flash with `dfu-util`.
 
@@ -97,8 +97,10 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 **Help us improve hardware coverage.** If you flash your saber and hit anything unexpected, please file a [hardware report](https://github.com/kenkoller/KyberStation/issues/new?template=hardware_report.md) with your saber vendor, board variant, OS, and what happened.
 
 ### Blade Topologies
-- Single, Staff, Crossguard, Triple, Quad-Star, Inquisitor Ring, Split Blade, Accent LEDs
-- Per-segment effect scoping, ring rotation, configurable blade lengths (20"–40")
+- One blade, a staff, a crossguard, or a flat blade with the strip folded at the tip, each with the ways makers wire them
+- A look of its own for each blade of a staff or crossguard, and for a crystal chamber
+- Blades picked from a list of real ones, or by length, LEDs and tip. Part of a blade can stay dark
+- None of these has been tried on a saber yet, except the single blade
 
 ### Sound System
 - Sound font parser and Web Audio playback engine
@@ -178,17 +180,18 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 
 ## Status
 
-![KyberStation editor, workbench with blade preview, sidebar, and analysis rail](apps/web/public/og-hero.png)
+![The Advanced editor: the blade at the top, its color, style, ignition and retraction in a row below, and the list of styles](apps/web/public/guides/advanced/editor.webp)
 
-The latest release is v0.24.0 (2026-12-24). The [CHANGELOG](CHANGELOG.md) has what is new
+The latest release is v0.25.0 (2026-12-24). The [CHANGELOG](CHANGELOG.md) has what is new
 in it, along with the full history.
 
 **What has run on a real saber:** KyberStation firmware configs on an 89sabers V3.9 and
 an 89sabers V3.9-BT (one board of each, 11 presets, 2026-12-23), a deck of 30 designs on the
 V3.9-BT, and runtime presets from the SD card on the V3.9-BT.
 Everything else is checked by compiling it or by automated tests, not on a saber. That
-includes every other board, and layers, reactions, phases, routing, built ignitions, the
-newer ignitions and effect looks, and Live code. The
+includes every other board, staffs, crossguards and flat blades, a crystal's own look,
+layers, reactions, phases, routing, built ignitions, the newer ignitions and effect looks,
+and Live code. The
 [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and reports from
 other sabers are very welcome.
 

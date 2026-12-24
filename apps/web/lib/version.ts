@@ -10,6 +10,6 @@
  *   - `apps/web/components/landing/LandingReleaseStrip.tsx` (landing page)
  *   - `apps/web/components/layout/WorkbenchLayout.tsx` (editor header)
  */
-export const LATEST_VERSION = '0.24.0';
-export const LATEST_CODENAME = 'Blades That React';
+export const LATEST_VERSION = '0.25.0';
+export const LATEST_CODENAME = 'Your Own Saber';
 export const LATEST_DATE = '2026-12-24';

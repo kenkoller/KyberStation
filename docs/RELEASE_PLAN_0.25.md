@@ -2,7 +2,7 @@
 
 Written 2026-12-24. Every note Ken sent, numbered, with what we found and what gets done.
 
-**Status (2026-12-24): all 36 are built, on `feat/release-0.25`, not released.** Seen working in the app; the exports compile with the ARM toolchain and were compared with ProffieOS's own code. Still to do on a saber: a staff or crossguard, part of a blade, the crystal's own look, the new ignitions and retractions, a sound of your choice from the card, and installing from the browser (22).
+**Status (2026-12-24): all 36 are built, and version 0.25.0 is prepared. It goes live when its pull request is merged.** Seen working in the app; the exports compile with the ARM toolchain and were compared with ProffieOS's own code. Still to do on a saber: a staff or crossguard, part of a blade, the crystal's own look, the new ignitions and retractions, a sound of your choice from the card, and installing from the browser (22).
 
 Done differently than planned:
 - 11: the triple and inquisitor shapes are gone. They were only a picture.
@@ -27,6 +27,8 @@ Done differently than planned:
 | Quick controls don't convince | A row under the blade, and a Fine tuning page |
 
 New on the list to try on a saber: a staff and a crossguard with a different look on each blade, and the new Duality.
+
+A test deck for the gray saber (`backups/gray-0.25-2026-12-24`, 46 presets) covers the new Duality, the 26 ignitions and retractions, part of a blade, the crystal's own look, and what 0.24 left untried. It can't test a staff or crossguard, a sound from the card or the browser installer.
 
 **Rules for this release**
 - Same as always: what the preview shows must be what the exported code does. A picture-only choice (hilt, tip, tube) says so.

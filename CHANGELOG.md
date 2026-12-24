@@ -7,9 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [0.25.0] — 2026-12-24
 
-**Your own saber on the screen.** Nearly all of this answers notes from trying 0.24.0. The new exports compile with the real toolchain and were compared with ProffieOS's own code; none of them has been on a saber yet.
+**Your own saber on the screen.** Nearly all of this answers notes from trying 0.24.0. In short:
+
+- **Your saber is saved with its blade, battery and hilt**, and the preview, the power numbers and the exports all use it. Staffs, crossguards and flat blades reach the firmware config.
+- **A look for each blade** of a staff or crossguard, and one for a crystal chamber.
+- **Hilts:** 40 ready ones, and a builder with 121 parts, in 2D and 3D.
+- **26 more ways to light up and go out**, and a button that plays everything your blade does.
+- **Advanced uses the whole width**, and the main choices sit in a row under the blade.
+- **A guide to update mode**, with a drawing of the two buttons.
+
+The new exports compile with the real toolchain and were compared with ProffieOS's own code. None of them has been on a saber yet.
 
 ### Your saber
 
