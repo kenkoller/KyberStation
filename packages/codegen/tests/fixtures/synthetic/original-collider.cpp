@@ -28,29 +28,47 @@ StylePtr<
     >,
     AlphaL<
       Rgb<30,4,80>,
-      HoldPeakF<
-        ThresholdPulseF<
-          Saw<
-            Int<15>
+      ClampF<
+        HoldPeakF<
+          IntSelect<
+            ThresholdPulseF<
+              Saw<
+                Int<15>
+              >,
+              Int<16384>
+            >,
+            0,
+            0,
+            3227648
           >,
-          Int<16384>
+          Int<0>,
+          Int<1638400>
         >,
-        Int<1950>,
-        Int<1638400>
+        0,
+        32768
       >
     >,
     AlphaL<
       Rgb<150,40,255>,
       Mult<
-        HoldPeakF<
-          ThresholdPulseF<
-            Saw<
-              Int<15>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              ThresholdPulseF<
+                Saw<
+                  Int<15>
+                >,
+                Int<16384>
+              >,
+              0,
+              0,
+              34079
             >,
-            Int<16384>
+            Int<0>,
+            Int<21845>
           >,
-          Int<60>,
-          Int<21845>
+          0,
+          32768
         >,
         Bump<
           Int<16384>,
@@ -61,15 +79,24 @@ StylePtr<
     AlphaL<
       Rgb<255,210,160>,
       Mult<
-        HoldPeakF<
-          ThresholdPulseF<
-            Saw<
-              Int<15>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              ThresholdPulseF<
+                Saw<
+                  Int<15>
+                >,
+                Int<16384>
+              >,
+              0,
+              0,
+              37683
             >,
-            Int<16384>
+            Int<0>,
+            Int<32768>
           >,
-          Int<150>,
-          Int<32768>
+          0,
+          32768
         >,
         SparkleF<700,1500>
       >
@@ -92,15 +119,24 @@ StylePtr<
     AlphaL<
       Rgb<255,255,255>,
       Mult<
-        HoldPeakF<
-          ThresholdPulseF<
-            Saw<
-              Int<15>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              ThresholdPulseF<
+                Saw<
+                  Int<15>
+                >,
+                Int<16384>
+              >,
+              0,
+              0,
+              37449
             >,
-            Int<16384>
+            Int<0>,
+            Int<93623>
           >,
-          Int<50>,
-          Int<93623>
+          0,
+          32768
         >,
         Bump<
           Int<16384>,

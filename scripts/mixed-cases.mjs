@@ -1,6 +1,7 @@
 // Designs that mix everything at random: phases, layers, reactions, looks,
 // routes, own ignitions, sound matching. For compile-check and preview-check.
-// The same seed always gives the same designs.
+// The same seed always gives the same designs. Phases never switch by chance:
+// the saber and the preview would then show different looks.
 const PLACES = ['spot', 'new', 'all'];
 
 function random(seed) {
@@ -95,7 +96,7 @@ export function mixedDesign(codegen, styles, base, seed) {
   if (!chance(0.5)) return { ...first, ...turning };
   const looks = [first, ...some(3, look)];
   return {
-    ...first, ...turning, phase: 0, phaseSwitch: { by: one(PHASE_TRIGGERS).id, fadeMs: one([0, 300, 2000]) },
+    ...first, ...turning, phase: 0, phaseSwitch: { by: one(PHASE_TRIGGERS.filter((x) => x.id !== 'random')).id, fadeMs: one([0, 300, 2000]) },
     phases: looks.map((x, i) => ({ id: `p${i}`, look: lookOf({ ...base, ...x }) })),
   };
 }

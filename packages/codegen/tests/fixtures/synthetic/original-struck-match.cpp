@@ -19,10 +19,19 @@ StylePtr<
         3,
         FireConfig<100,2000,5>
       >,
-      HoldPeakF<
-        LockupPulseF<SaberBase::LOCKUP_DRAG>,
-        Int<5000>,
-        Int<10923>
+      ClampF<
+        HoldPeakF<
+          IntSelect<
+            LockupPulseF<SaberBase::LOCKUP_DRAG>,
+            0,
+            0,
+            87381
+          >,
+          Int<0>,
+          Int<10923>
+        >,
+        0,
+        32768
       >
     >,
     BlastL<

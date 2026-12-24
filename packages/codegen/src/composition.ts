@@ -11,6 +11,7 @@
 import type { BladeConfig, RGB } from './ASTBuilder.js';
 import { reactionLook, REACTION_LOOKS, type ReactionLook } from './effectLooks.js';
 import { FULL, int, part, t } from './motionStyles.js';
+import { holdThenFade, quietFor } from './timers.js';
 import type { StyleNode } from './types.js';
 
 export type LayerMovement = 'none' | 'drift' | 'up' | 'down' | 'tilt' | 'twist' | 'swing' | 'sound';
@@ -239,7 +240,7 @@ export function eventPulse(when: ReactionTrigger, amount: number): StyleNode {
 function stateOf(when: ReactionTrigger, amount: number): StyleNode {
   switch (when) {
     case 'swing': return greater(t('SwingSpeed', amount), part(0.99));
-    case 'still': return t('IsLessThan', t('HoldPeakF', t('SwingSpeed', 100), int(amount * 1000), part(1)), part(0.3));
+    case 'still': return quietFor(greater(t('SwingSpeed', 100), part(0.3)), amount * 1000);
     // 0 is straight down, 1 straight up. A sixth of that is 30 degrees.
     case 'up': return greater(t('BladeAngle'), part(5 / 6));
     case 'down': return t('IsLessThan', t('BladeAngle'), part(1 / 6));
@@ -305,7 +306,7 @@ function reactionLayer(config: BladeConfig, r: Partial<Reaction>, buildStyle: Bu
   }
 
   // Jumps up at once, stays, then fades: units per second, so a full fade takes `fade`.
-  const level = t('HoldPeakF', happens, int(hold), int((FULL * 1000) / fade));
+  const level = gradual ? t('HoldPeakF', happens, int(hold), int((FULL * 1000) / fade)) : holdThenFade(happens, hold, fade);
   const strength = strengthOf(r.strength);
   if (action.id === 'fill') {
     return [t('AlphaL', color, mult([t('SmoothStep', t('Scale', level, part(-0.08), part(1.08)), part(-0.14)), strength]))];

@@ -31,23 +31,40 @@ StylePtr<
     AlphaL<
       Rgb<16,6,24>,
       Mult<
-        HoldPeakF<
-          Mult<
-            IsLessThan<
-              HoldPeakF<
-                SwingSpeed<100>,
-                Int<1000>,
-                Int<32768>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              Mult<
+                IsLessThan<
+                  HoldPeakF<
+                    IntSelect<
+                      IsGreaterThan<
+                        SwingSpeed<100>,
+                        Int<9830>
+                      >,
+                      0,
+                      0,
+                      1000000
+                    >,
+                    Int<0>,
+                    Int<1000000>
+                  >,
+                  Int<1>
+                >,
+                IsLessThan<
+                  BladeAngle<>,
+                  Int<5461>
+                >
               >,
-              Int<9830>
+              0,
+              0,
+              54193
             >,
-            IsLessThan<
-              BladeAngle<>,
-              Int<5461>
-            >
+            Int<0>,
+            Int<12603>
           >,
-          Int<1700>,
-          Int<12603>
+          0,
+          32768
         >,
         Int<31457>
       >
@@ -55,23 +72,40 @@ StylePtr<
     AlphaL<
       Rgb<255,0,130>,
       Mult<
-        HoldPeakF<
-          Mult<
-            IsLessThan<
-              HoldPeakF<
-                SwingSpeed<100>,
-                Int<1000>,
-                Int<32768>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              Mult<
+                IsLessThan<
+                  HoldPeakF<
+                    IntSelect<
+                      IsGreaterThan<
+                        SwingSpeed<100>,
+                        Int<9830>
+                      >,
+                      0,
+                      0,
+                      1000000
+                    >,
+                    Int<0>,
+                    Int<1000000>
+                  >,
+                  Int<1>
+                >,
+                IsLessThan<
+                  BladeAngle<>,
+                  Int<5461>
+                >
               >,
-              Int<9830>
+              0,
+              0,
+              52429
             >,
-            IsLessThan<
-              BladeAngle<>,
-              Int<5461>
-            >
+            Int<0>,
+            Int<13107>
           >,
-          Int<1500>,
-          Int<13107>
+          0,
+          32768
         >,
         SparkleF<700,1500>
       >
@@ -79,23 +113,40 @@ StylePtr<
     AlphaL<
       Rgb<255,200,0>,
       Mult<
-        HoldPeakF<
-          Mult<
-            IsLessThan<
-              HoldPeakF<
-                SwingSpeed<100>,
-                Int<1000>,
-                Int<32768>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              Mult<
+                IsLessThan<
+                  HoldPeakF<
+                    IntSelect<
+                      IsGreaterThan<
+                        SwingSpeed<100>,
+                        Int<9830>
+                      >,
+                      0,
+                      0,
+                      1000000
+                    >,
+                    Int<0>,
+                    Int<1000000>
+                  >,
+                  Int<1>
+                >,
+                IsLessThan<
+                  BladeAngle<>,
+                  Int<5461>
+                >
               >,
-              Int<9830>
+              0,
+              0,
+              52429
             >,
-            IsLessThan<
-              BladeAngle<>,
-              Int<5461>
-            >
+            Int<0>,
+            Int<13107>
           >,
-          Int<1500>,
-          Int<13107>
+          0,
+          32768
         >,
         SparkleF<700,1500>
       >
@@ -103,23 +154,40 @@ StylePtr<
     AlphaL<
       Rgb<0,130,255>,
       Mult<
-        HoldPeakF<
-          Mult<
-            IsLessThan<
-              HoldPeakF<
-                SwingSpeed<100>,
-                Int<1000>,
-                Int<32768>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              Mult<
+                IsLessThan<
+                  HoldPeakF<
+                    IntSelect<
+                      IsGreaterThan<
+                        SwingSpeed<100>,
+                        Int<9830>
+                      >,
+                      0,
+                      0,
+                      1000000
+                    >,
+                    Int<0>,
+                    Int<1000000>
+                  >,
+                  Int<1>
+                >,
+                IsLessThan<
+                  BladeAngle<>,
+                  Int<5461>
+                >
               >,
-              Int<9830>
+              0,
+              0,
+              52429
             >,
-            IsLessThan<
-              BladeAngle<>,
-              Int<5461>
-            >
+            Int<0>,
+            Int<13107>
           >,
-          Int<1500>,
-          Int<13107>
+          0,
+          32768
         >,
         SparkleF<700,1500>
       >

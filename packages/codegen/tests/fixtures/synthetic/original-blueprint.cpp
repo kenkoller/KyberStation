@@ -111,10 +111,19 @@ StylePtr<
       Rgb<0,24,130>,
       SmoothStep<
         Scale<
-          HoldPeakF<
-            EffectPulseF<EFFECT_CLASH>,
-            Int<500>,
-            Int<13653>
+          ClampF<
+            HoldPeakF<
+              IntSelect<
+                EffectPulseF<EFFECT_CLASH>,
+                0,
+                0,
+                39595
+              >,
+              Int<0>,
+              Int<13653>
+            >,
+            0,
+            32768
           >,
           Int<-2621>,
           Int<35389>

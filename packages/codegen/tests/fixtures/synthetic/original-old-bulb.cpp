@@ -41,10 +41,19 @@ StylePtr<
         AlphaL<
           Rgb<120,12,0>,
           Mult<
-            HoldPeakF<
-              EffectPulseF<EFFECT_CLASH>,
-              Int<100>,
-              Int<20480>
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  EffectPulseF<EFFECT_CLASH>,
+                  0,
+                  0,
+                  34816
+                >,
+                Int<0>,
+                Int<20480>
+              >,
+              0,
+              32768
             >,
             Int<29491>
           >
@@ -52,10 +61,19 @@ StylePtr<
         AlphaL<
           Rgb<120,12,0>,
           Mult<
-            HoldPeakF<
-              EffectPulseF<EFFECT_IGNITION>,
-              Int<1500>,
-              Int<13107>
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  EffectPulseF<EFFECT_IGNITION>,
+                  0,
+                  0,
+                  52429
+                >,
+                Int<0>,
+                Int<13107>
+              >,
+              0,
+              32768
             >,
             Int<29491>
           >
@@ -95,15 +113,24 @@ StylePtr<
         AlphaL<
           Rgb<255,150,40>,
           Mult<
-            HoldPeakF<
-              ThresholdPulseF<
-                SlowNoise<
-                  Int<1860>
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  ThresholdPulseF<
+                    SlowNoise<
+                      Int<1860>
+                    >,
+                    Int<26214>
+                  >,
+                  0,
+                  0,
+                  47104
                 >,
-                Int<26214>
+                Int<0>,
+                Int<204800>
               >,
-              Int<70>,
-              Int<204800>
+              0,
+              32768
             >,
             Int<27853>
           >
@@ -111,15 +138,24 @@ StylePtr<
         AlphaL<
           Black,
           Mult<
-            HoldPeakF<
-              ThresholdPulseF<
-                SlowNoise<
-                  Int<1460>
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  ThresholdPulseF<
+                    SlowNoise<
+                      Int<1460>
+                    >,
+                    Int<26214>
+                  >,
+                  0,
+                  0,
+                  92843
                 >,
-                Int<26214>
+                Int<0>,
+                Int<546133>
               >,
-              Int<110>,
-              Int<546133>
+              0,
+              32768
             >,
             Int<28836>
           >
@@ -127,10 +163,19 @@ StylePtr<
         AlphaL<
           Black,
           Mult<
-            HoldPeakF<
-              EffectPulseF<EFFECT_CLASH>,
-              Int<350>,
-              Int<273067>
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  EffectPulseF<EFFECT_CLASH>,
+                  0,
+                  0,
+                  128341
+                >,
+                Int<0>,
+                Int<273067>
+              >,
+              0,
+              32768
             >,
             Int<31130>
           >

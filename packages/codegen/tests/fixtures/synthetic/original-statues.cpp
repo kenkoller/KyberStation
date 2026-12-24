@@ -51,25 +51,43 @@ StylePtr<
         >,
         AlphaL<
           Rgb<255,150,0>,
-          HoldPeakF<
-            IsGreaterThan<
-              SwingSpeed<130>,
-              Int<32440>
+          ClampF<
+            HoldPeakF<
+              IntSelect<
+                IsGreaterThan<
+                  SwingSpeed<130>,
+                  Int<32440>
+                >,
+                0,
+                0,
+                131072
+              >,
+              Int<0>,
+              Int<109227>
             >,
-            Int<900>,
-            Int<109227>
+            0,
+            32768
           >
         >,
         AlphaL<
           Rgb<255,255,255>,
           Mult<
-            HoldPeakF<
-              IsGreaterThan<
-                SwingSpeed<130>,
-                Int<32440>
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  IsGreaterThan<
+                    SwingSpeed<130>,
+                    Int<32440>
+                  >,
+                  0,
+                  0,
+                  131072
+                >,
+                Int<0>,
+                Int<109227>
               >,
-              Int<900>,
-              Int<109227>
+              0,
+              32768
             >,
             RandomF
           >

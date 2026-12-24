@@ -212,15 +212,24 @@ StylePtr<
     AlphaL<
       Rgb<255,255,255>,
       Mult<
-        HoldPeakF<
-          ThresholdPulseF<
-            Saw<
-              Int<8>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              ThresholdPulseF<
+                Saw<
+                  Int<8>
+                >,
+                Int<16384>
+              >,
+              0,
+              0,
+              37137
             >,
-            Int<16384>
+            Int<0>,
+            Int<72818>
           >,
-          Int<60>,
-          Int<72818>
+          0,
+          32768
         >,
         Bump<
           Int<16384>,

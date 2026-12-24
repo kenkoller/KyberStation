@@ -16,16 +16,25 @@ StylePtr<
                     HoldPeakF<
                       ThresholdPulseF<
                         Mult<
-                          IsGreaterThan<
-                            HoldPeakF<
-                              IsGreaterThan<
-                                SwingSpeed<320>,
-                                Int<32113>
+                          Scale<
+                            IsLessThan<
+                              HoldPeakF<
+                                IntSelect<
+                                  IsGreaterThan<
+                                    SwingSpeed<320>,
+                                    Int<32113>
+                                  >,
+                                  0,
+                                  0,
+                                  250000
+                                >,
+                                Int<0>,
+                                Int<1000000>
                               >,
-                              Int<200>,
-                              Int<655360>
+                              Int<1>
                             >,
-                            Int<1000>
+                            Int<32768>,
+                            Int<0>
                           >,
                           IsLessThan<
                             SwingSpeed<320>,
@@ -54,16 +63,25 @@ StylePtr<
                     HoldPeakF<
                       ThresholdPulseF<
                         Mult<
-                          IsGreaterThan<
-                            HoldPeakF<
-                              IsGreaterThan<
-                                SwingSpeed<320>,
-                                Int<32113>
+                          Scale<
+                            IsLessThan<
+                              HoldPeakF<
+                                IntSelect<
+                                  IsGreaterThan<
+                                    SwingSpeed<320>,
+                                    Int<32113>
+                                  >,
+                                  0,
+                                  0,
+                                  250000
+                                >,
+                                Int<0>,
+                                Int<1000000>
                               >,
-                              Int<200>,
-                              Int<655360>
+                              Int<1>
                             >,
-                            Int<1000>
+                            Int<32768>,
+                            Int<0>
                           >,
                           IsLessThan<
                             SwingSpeed<320>,
@@ -90,16 +108,25 @@ StylePtr<
             HoldPeakF<
               ThresholdPulseF<
                 Mult<
-                  IsGreaterThan<
-                    HoldPeakF<
-                      IsGreaterThan<
-                        SwingSpeed<320>,
-                        Int<32113>
+                  Scale<
+                    IsLessThan<
+                      HoldPeakF<
+                        IntSelect<
+                          IsGreaterThan<
+                            SwingSpeed<320>,
+                            Int<32113>
+                          >,
+                          0,
+                          0,
+                          250000
+                        >,
+                        Int<0>,
+                        Int<1000000>
                       >,
-                      Int<200>,
-                      Int<655360>
+                      Int<1>
                     >,
-                    Int<1000>
+                    Int<32768>,
+                    Int<0>
                   >,
                   IsLessThan<
                     SwingSpeed<320>,
@@ -118,16 +145,25 @@ StylePtr<
           HoldPeakF<
             ThresholdPulseF<
               Mult<
-                IsGreaterThan<
-                  HoldPeakF<
-                    IsGreaterThan<
-                      SwingSpeed<320>,
-                      Int<32113>
+                Scale<
+                  IsLessThan<
+                    HoldPeakF<
+                      IntSelect<
+                        IsGreaterThan<
+                          SwingSpeed<320>,
+                          Int<32113>
+                        >,
+                        0,
+                        0,
+                        250000
+                      >,
+                      Int<0>,
+                      Int<1000000>
                     >,
-                    Int<200>,
-                    Int<655360>
+                    Int<1>
                   >,
-                  Int<1000>
+                  Int<32768>,
+                  Int<0>
                 >,
                 IsLessThan<
                   SwingSpeed<320>,
@@ -154,16 +190,25 @@ StylePtr<
             HoldPeakF<
               ThresholdPulseF<
                 Mult<
-                  IsGreaterThan<
-                    HoldPeakF<
-                      IsGreaterThan<
-                        SwingSpeed<320>,
-                        Int<32113>
+                  Scale<
+                    IsLessThan<
+                      HoldPeakF<
+                        IntSelect<
+                          IsGreaterThan<
+                            SwingSpeed<320>,
+                            Int<32113>
+                          >,
+                          0,
+                          0,
+                          250000
+                        >,
+                        Int<0>,
+                        Int<1000000>
                       >,
-                      Int<200>,
-                      Int<655360>
+                      Int<1>
                     >,
-                    Int<1000>
+                    Int<32768>,
+                    Int<0>
                   >,
                   IsLessThan<
                     SwingSpeed<320>,
@@ -182,16 +227,25 @@ StylePtr<
                 HoldPeakF<
                   ThresholdPulseF<
                     Mult<
-                      IsGreaterThan<
-                        HoldPeakF<
-                          IsGreaterThan<
-                            SwingSpeed<320>,
-                            Int<32113>
+                      Scale<
+                        IsLessThan<
+                          HoldPeakF<
+                            IntSelect<
+                              IsGreaterThan<
+                                SwingSpeed<320>,
+                                Int<32113>
+                              >,
+                              0,
+                              0,
+                              250000
+                            >,
+                            Int<0>,
+                            Int<1000000>
                           >,
-                          Int<200>,
-                          Int<655360>
+                          Int<1>
                         >,
-                        Int<1000>
+                        Int<32768>,
+                        Int<0>
                       >,
                       IsLessThan<
                         SwingSpeed<320>,

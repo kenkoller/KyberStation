@@ -7,10 +7,19 @@ StylePtr<
     AlphaL<
       Rgb<255,90,0>,
       Mult<
-        HoldPeakF<
-          EffectPulseF<EFFECT_CLASH>,
-          Int<3500>,
-          Int<46811>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              EffectPulseF<EFFECT_CLASH>,
+              0,
+              0,
+              196608
+            >,
+            Int<0>,
+            Int<46811>
+          >,
+          0,
+          32768
         >,
         Mult<
           BrownNoiseF<
@@ -25,19 +34,37 @@ StylePtr<
         Rgb<0,130,80>,
         Rgb<0,70,150>
       >,
-      HoldPeakF<
-        EffectPulseF<EFFECT_CLASH>,
-        Int<2900>,
-        Int<3276800>
+      ClampF<
+        HoldPeakF<
+          IntSelect<
+            EffectPulseF<EFFECT_CLASH>,
+            0,
+            0,
+            9535488
+          >,
+          Int<0>,
+          Int<3276800>
+        >,
+        0,
+        32768
       >
     >,
     AlphaL<
       Rgb<255,130,0>,
       Mult<
-        HoldPeakF<
-          EffectPulseF<EFFECT_CLASH>,
-          Int<1750>,
-          Int<54613>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              EffectPulseF<EFFECT_CLASH>,
+              0,
+              0,
+              128341
+            >,
+            Int<0>,
+            Int<54613>
+          >,
+          0,
+          32768
         >,
         BrownNoiseF<
           Int<6000>
@@ -49,19 +76,37 @@ StylePtr<
         Rgb<0,130,80>,
         Rgb<0,70,150>
       >,
-      HoldPeakF<
-        EffectPulseF<EFFECT_CLASH>,
-        Int<1200>,
-        Int<3276800>
+      ClampF<
+        HoldPeakF<
+          IntSelect<
+            EffectPulseF<EFFECT_CLASH>,
+            0,
+            0,
+            3964928
+          >,
+          Int<0>,
+          Int<3276800>
+        >,
+        0,
+        32768
       >
     >,
     AlphaL<
       Rgb<255,190,40>,
       Mult<
-        HoldPeakF<
-          EffectPulseF<EFFECT_CLASH>,
-          Int<250>,
-          Int<65536>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              EffectPulseF<EFFECT_CLASH>,
+              0,
+              0,
+              49152
+            >,
+            Int<0>,
+            Int<65536>
+          >,
+          0,
+          32768
         >,
         BrownNoiseF<
           Int<6000>

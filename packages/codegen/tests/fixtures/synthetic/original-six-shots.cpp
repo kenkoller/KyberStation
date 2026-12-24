@@ -14,19 +14,37 @@ StylePtr<
         >,
         AlphaL<
           Rgb<255,60,0>,
-          HoldPeakF<
-            EffectPulseF<EFFECT_BLAST>,
-            Int<150>,
-            Int<20480>
+          ClampF<
+            HoldPeakF<
+              IntSelect<
+                EffectPulseF<EFFECT_BLAST>,
+                0,
+                0,
+                35840
+              >,
+              Int<0>,
+              Int<20480>
+            >,
+            0,
+            32768
           >
         >,
         AlphaL<
           Rgb<255,210,90>,
           Mult<
-            HoldPeakF<
-              EffectPulseF<EFFECT_BLAST>,
-              Int<350>,
-              Int<36409>
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  EffectPulseF<EFFECT_BLAST>,
+                  0,
+                  0,
+                  45511
+                >,
+                Int<0>,
+                Int<36409>
+              >,
+              0,
+              32768
             >,
             BrownNoiseF<
               Int<6000>
@@ -65,10 +83,19 @@ StylePtr<
         AlphaL<
           Rgb<255,255,255>,
           Mult<
-            HoldPeakF<
-              EffectPulseF<EFFECT_BLAST>,
-              Int<60>,
-              Int<93623>
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  EffectPulseF<EFFECT_BLAST>,
+                  0,
+                  0,
+                  38385
+                >,
+                Int<0>,
+                Int<93623>
+              >,
+              0,
+              32768
             >,
             Bump<
               Int<5243>,
@@ -111,10 +138,19 @@ StylePtr<
         AlphaL<
           Rgb<255,255,255>,
           Mult<
-            HoldPeakF<
-              EffectPulseF<EFFECT_BLAST>,
-              Int<60>,
-              Int<93623>
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  EffectPulseF<EFFECT_BLAST>,
+                  0,
+                  0,
+                  38385
+                >,
+                Int<0>,
+                Int<93623>
+              >,
+              0,
+              32768
             >,
             Bump<
               Int<10813>,
@@ -170,10 +206,19 @@ StylePtr<
         AlphaL<
           Rgb<255,255,255>,
           Mult<
-            HoldPeakF<
-              EffectPulseF<EFFECT_BLAST>,
-              Int<60>,
-              Int<93623>
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  EffectPulseF<EFFECT_BLAST>,
+                  0,
+                  0,
+                  38385
+                >,
+                Int<0>,
+                Int<93623>
+              >,
+              0,
+              32768
             >,
             Bump<
               Int<16384>,
@@ -242,10 +287,19 @@ StylePtr<
         AlphaL<
           Rgb<255,255,255>,
           Mult<
-            HoldPeakF<
-              EffectPulseF<EFFECT_BLAST>,
-              Int<60>,
-              Int<93623>
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  EffectPulseF<EFFECT_BLAST>,
+                  0,
+                  0,
+                  38385
+                >,
+                Int<0>,
+                Int<93623>
+              >,
+              0,
+              32768
             >,
             Bump<
               Int<21955>,
@@ -327,10 +381,19 @@ StylePtr<
         AlphaL<
           Rgb<255,255,255>,
           Mult<
-            HoldPeakF<
-              EffectPulseF<EFFECT_BLAST>,
-              Int<60>,
-              Int<93623>
+            ClampF<
+              HoldPeakF<
+                IntSelect<
+                  EffectPulseF<EFFECT_BLAST>,
+                  0,
+                  0,
+                  38385
+                >,
+                Int<0>,
+                Int<93623>
+              >,
+              0,
+              32768
             >,
             Bump<
               Int<27525>,

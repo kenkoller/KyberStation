@@ -63,20 +63,29 @@ StylePtr<
         >,
         AlphaL<
           Rgb<255,150,40>,
-          HoldPeakF<
-            Mult<
-              EffectPulseF<EFFECT_CLASH>,
-              IsLessThan<
-                EffectIncrementF<
-                  EFFECT_CLASH,
-                  Int<3>,
-                  Int<1>
+          ClampF<
+            HoldPeakF<
+              IntSelect<
+                Mult<
+                  EffectPulseF<EFFECT_CLASH>,
+                  IsLessThan<
+                    EffectIncrementF<
+                      EFFECT_CLASH,
+                      Int<3>,
+                      Int<1>
+                    >,
+                    Int<1>
+                  >
                 >,
-                Int<1>
-              >
+                0,
+                0,
+                41194
+              >,
+              Int<0>,
+              Int<9362>
             >,
-            Int<900>,
-            Int<9362>
+            0,
+            32768
           >
         >,
         TransitionPulseL<
@@ -101,20 +110,29 @@ StylePtr<
         >,
         AlphaL<
           Rgb<255,255,255>,
-          HoldPeakF<
-            Mult<
-              EffectPulseF<EFFECT_CLASH>,
-              IsLessThan<
-                EffectIncrementF<
-                  EFFECT_CLASH,
-                  Int<3>,
-                  Int<1>
+          ClampF<
+            HoldPeakF<
+              IntSelect<
+                Mult<
+                  EffectPulseF<EFFECT_CLASH>,
+                  IsLessThan<
+                    EffectIncrementF<
+                      EFFECT_CLASH,
+                      Int<3>,
+                      Int<1>
+                    >,
+                    Int<1>
+                  >
                 >,
-                Int<1>
-              >
+                0,
+                0,
+                50972
+              >,
+              Int<0>,
+              Int<36409>
             >,
-            Int<500>,
-            Int<36409>
+            0,
+            32768
           >
         >
       >,

@@ -8,10 +8,19 @@ StylePtr<
       Rgb<0,40,30>,
       SmoothStep<
         Scale<
-          HoldPeakF<
-            EffectPulseF<EFFECT_STAB>,
-            Int<700>,
-            Int<6554>
+          ClampF<
+            HoldPeakF<
+              IntSelect<
+                EffectPulseF<EFFECT_STAB>,
+                0,
+                0,
+                37356
+              >,
+              Int<0>,
+              Int<6554>
+            >,
+            0,
+            32768
           >,
           Int<-2621>,
           Int<35389>
@@ -22,10 +31,19 @@ StylePtr<
     AlphaL<
       Rgb<200,255,60>,
       Mult<
-        HoldPeakF<
-          EffectPulseF<EFFECT_STAB>,
-          Int<700>,
-          Int<29789>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              EffectPulseF<EFFECT_STAB>,
+              0,
+              0,
+              53620
+            >,
+            Int<0>,
+            Int<29789>
+          >,
+          0,
+          32768
         >,
         Mult<
           Bump<

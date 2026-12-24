@@ -150,8 +150,6 @@ export function playTrick(engine: BladeEngine, trick: Trick, ms: number, dt: num
       break;
     case 'stopShort':
       motion.targetSwing = ms % 2400 < 700 ? 1 : 0;
-      // A hand stops a swing faster than the simulated one runs out.
-      if (due(700, 2400)) motion.swingSpeed = 0;
       break;
   }
 }

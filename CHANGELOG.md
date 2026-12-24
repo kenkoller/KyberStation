@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Timing you can trust, and 14 more originals (2026-12-23)
+
+- **Fourteen new original blades** built around an ignition or an effect look, among them Lift-Off, Pinball, Tug of War and Struck Match. The gallery now has 510 presets.
+- **Sixteen of the first 24 originals are stronger:** Bad Reception has no black gaps, Statues always moves, Old Bulb has a loose contact, and Thin Ice cracks when hit.
+- Gallery cards also show drag, melt, lightning and lockup looks.
+- **Fixed: "hold still" and reactions keep their time.** ProffieOS runs a hold from its first moment, so a reaction could end early after a long swing, and "hold still for 3 seconds" could come sooner. Every swing or hit now starts the time again.
+- **Fixed: Whip crack and the shake gesture** worked only sometimes, for the same reason.
+- **Fixed: simulated motion** ran twice as fast on a 120 Hz screen, and a swing stopped slower than a hand stops it.
+- Slow countdowns in the preview take as long as on the saber.
+- Designs with the new ignitions no longer get a false "Unknown template" warning.
+
 ### Every control does something, or says it doesn't (2026-12-23)
 
 Every control of both editors was followed to the files you take away. What we found is in `docs/research/CONTROL_AUDIT_2026-12.md`, and a test now fails when a new control leads nowhere.

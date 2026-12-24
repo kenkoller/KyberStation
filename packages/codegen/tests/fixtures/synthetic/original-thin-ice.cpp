@@ -70,13 +70,22 @@ StylePtr<
     AlphaL<
       Rgb<230,250,255>,
       Mult<
-        HoldPeakF<
-          IsGreaterThan<
-            SwingSpeed<330>,
-            Int<32440>
+        ClampF<
+          HoldPeakF<
+            IntSelect<
+              IsGreaterThan<
+                SwingSpeed<330>,
+                Int<32440>
+              >,
+              0,
+              0,
+              35577
+            >,
+            Int<0>,
+            Int<46811>
           >,
-          Int<60>,
-          Int<46811>
+          0,
+          32768
         >,
         SparkleF<700,1500>
       >
