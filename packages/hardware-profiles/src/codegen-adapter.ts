@@ -1,3 +1,4 @@
+import { saberBlades, sharesPower, type SaberSetup } from './layout.js';
 import type { HardwareProfile } from './types.js';
 
 /**
@@ -29,6 +30,7 @@ export interface CodegenConfigOptionsLike {
   orientation?: 'USB_TOWARDS_BLADE' | 'USB_TOWARDS_POMMEL' | 'USB_PORT_TOWARDS_BLADE';
   motionTimeoutMs?: number;
   enableSerial?: boolean;
+  sharedPowerPins?: boolean;
 }
 
 /** Local mirror of `PresetEntry` from `@kyberstation/codegen`. */
@@ -48,6 +50,7 @@ export interface CodegenBladeHardwareConfigLike {
   powerPins?: string[];
   subBladeStart?: number;
   subBladeEnd?: number;
+  reverse?: boolean;
 }
 
 /**
@@ -89,33 +92,36 @@ export function padPresetStyles<P extends { styleCodes: string[] }>(
 export function profileToConfigOptions(
   profile: HardwareProfile,
   presets: CodegenPresetEntryLike[],
+  /** What the owner added to the maker's wiring. */
+  setup: SaberSetup = {},
 ): CodegenConfigOptionsLike {
   const boardType: CodegenConfigOptionsLike['boardType'] =
     profile.boardId === 'proffieboard-v2' ? 'proffieboard_v2' : 'proffieboard_v3';
 
-  const maxLedsPerStrip = profile.blades.reduce(
-    (max, blade) => Math.max(max, blade.ledCount),
-    0,
-  );
+  const blades = saberBlades(profile, setup);
+  const maxLedsPerStrip = Math.max(0, ...blades.map((blade) => blade.part?.of ?? blade.leds));
 
   const options: CodegenConfigOptionsLike = {
     boardType,
     propFile: profile.propFile,
-    numBlades: profile.numBlades,
+    numBlades: blades.length,
     numButtons: profile.numButtons,
     volume: profile.defaultVolume,
     clashThresholdG: profile.clashThresholdG,
     maxClashStrength: 16,
     maxLedsPerStrip: maxLedsPerStrip > 0 ? maxLedsPerStrip : undefined,
     fett263Defines: profile.propDefines.length > 0 ? profile.propDefines : undefined,
-    presets: padPresetStyles(presets, profile.numBlades),
-    bladeConfig: profile.blades.map((blade) => ({
-      type: 'ws281x',
-      ledCount: blade.ledCount,
-      pin: blade.dataPin,
-      colorOrder: blade.colorOrder ?? 'Color8::GRB',
-      powerPins: blade.powerPins,
+    presets: padPresetStyles(presets, blades.length),
+    bladeConfig: blades.map(({ leds, dataPin, colorOrder, powerPins, part }) => ({
+      type: part ? 'subblade' : 'ws281x',
+      ledCount: part?.of ?? leds,
+      pin: dataPin,
+      colorOrder: colorOrder ?? 'Color8::GRB',
+      powerPins: [...powerPins],
+      ...(part && { subBladeStart: part.first, subBladeEnd: part.last }),
+      ...(part?.reverse && { reverse: true }),
     })),
+    ...(sharesPower(blades) && { sharedPowerPins: true }),
     motionTimeoutMs: profile.motionTimeoutMs,
     enableSerial: profile.enableSerial,
   };
