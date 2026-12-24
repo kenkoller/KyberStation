@@ -185,7 +185,7 @@ export default function OnYourSaberGuide() {
           </li>
           <li>
             Press <strong>Use design</strong> next to a preset to give it your blade. It keeps its name and sounds. Or
-            press <strong>Add design as a new preset</strong> to put your blade at the end of the list.
+            press <strong>Add it as a new preset</strong> to put your blade at the end of the list.
           </li>
           <li>Change names and sounds if you like. The arrows change the order.</li>
           <li>

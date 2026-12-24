@@ -1,8 +1,8 @@
-# Recipes
+# Ready-made routes
 
-Press one in **Reactivity → Routing** to add its routes, then change them as you like. They all run live on the saber.
+In **Advanced**, open **Reactivity → Routing** and press one under **Ready-made routes** to add its routes, then change them as you like. The saber works them out itself, but nobody has tried them on a real one yet.
 
-| Recipe | Routes | What it does |
+| Name | Routes | What it does |
 |---|---|---|
 | **Reactive Shimmer** | Swing → Shimmer, add 60% | The faster you swing, the more the blade shimmers |
 | **Raise to Glow** | Angle → Emitter Flare, add 50% | Raise the blade and the glow at the hilt grows |

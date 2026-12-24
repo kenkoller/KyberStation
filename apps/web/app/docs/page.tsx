@@ -9,7 +9,7 @@ import { pageMetadata } from '@/lib/marketing/pageMetadata';
 export const metadata = pageMetadata({
   title: 'Guides and reference',
   description:
-    'Three short guides to design a blade and put it on your saber, and a reference you can search: styles, effects, ignitions, shortcuts and fixes.',
+    'Guides to design a blade and put it on your saber, step by step, and a reference you can search: styles, effects, ignitions, shortcuts and fixes.',
   path: '/docs',
 });
 

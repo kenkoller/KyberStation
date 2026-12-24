@@ -1,63 +1,42 @@
-# Ignition Styles
+# Ignitions and retractions
 
-Ignition style picks **how** the blade lights up — the visual choreography of the wipe from hilt to tip. KyberStation ships 19 ignition styles, from clean defaults to motion-shaped specials.
+The ignition is how the blade turns on, the retraction how it goes out. Choose both in **Advanced**, under **Design → Ignition & Retraction**. In **Simple** there is a shorter list under **Ignition**.
 
-The picker lives in **DESIGN → Ignition & Retraction**. Hover any tile to see a preview GIF.
+The [reference](https://kenkoller.github.io/KyberStation/docs#ignition) lists all of them with a line about each.
 
----
+## Which one?
 
-## Defaults
-
-| ID | Behavior |
+| You want | Try |
 |---|---|
-| `standard` | Smooth hilt-to-tip wipe. The everyday default. |
-| `wipe` | Soft-edged sweep. Slightly slower, slightly more deliberate. |
-| `center` | Lights from the middle outward in both directions. |
-| `scroll` | Crisp marching wave. Reads as mechanical / synthetic. |
+| The blade from the films | Standard |
+| A quick, bright start | Spark, or a shorter time |
+| An unstable or damaged saber | Crackle, Stutter, Misfire |
+| Something slow and grand | Fuse, Count In, Overpressure |
+| It to depend on how you hold the hilt | Gravity (up or down), Fulcrum (twist), Whip Crack (swing) |
+| Your own | Build Your Own: put steps on a timeline |
 
-If you don't have a strong preference, leave it on `standard`. Most canonical Star Wars sabers ignite this way.
+These start with the ignite button like any other. Moving the hilt only changes how they look.
 
-## Stylized
+## Some look simpler on the saber
 
-| ID | Behavior |
+A few of the older ones are richer on the screen than in the exported code. The page says so when you pick one.
+
+| Ignition | On the saber |
 |---|---|
-| `spark` | Bright leading edge with a glowing trail. Energetic. |
-| `crackle` | Random segments flicker in as the fill advances — reads as unstable. |
-| `fracture` | Cracks radiate from points along the blade. |
-| `flashfill` | Whole blade flashes white, then resolves to color. |
-| `pulsewave` | Sequential building waves layer on top of each other. |
-| `dripup` | Fluid upward flow, like liquid filling a tube. |
-| `glitch` | Digital glitch pattern on the leading edge. |
-| `stutter` | Stop-and-start fill — used for older / damaged sabers. |
-| `stab` | Rapid center-out burst. Read more punchy than ignite. |
+| Wipe, Twist, Fracture, Summon, Seismic | A plain wipe, like Standard |
+| Stab | The same as Center Out |
+| Drip Up | A plain fade |
 
-## Motion-shaped
+| Retraction | On the saber |
+|---|---|
+| Shatter, Dissolve, Unravel, Evaporate | A plain fade, like Fade Out |
+| Spaghettify | A plain fade that snaps off at the end |
+| Implode | The same as Center In |
 
-These read motion data while ignition runs. They don't *trigger* on motion — your standard ignition button still starts them — but the animation **shape** depends on what the saber's doing.
+## How long, and how it gets going
 
-### `swing`
+- The time next to the ignition sets how long it takes, in thousandths of a second.
+- **As long as the sound** stretches the light to fit the sound the saber plays.
+- **Pace** makes it start slow, start fast or bounce first.
 
-Faster swing speed pushes the fill further ahead of the time-based progress, with a leading-edge spark that brightens with speed. Hold the saber still and it ignites smoothly; ignite mid-swing and the wipe accelerates and sparks.
-
-### `twist`
-
-A **spiral pattern** layers over the basic hilt-to-tip wipe. The spiral's phase depends on `twistAngle` — the rotation of the saber around its long axis — so rolling your wrist as the blade ignites shifts where the spiral peaks fall.
-
-- **Driven by:** `twist` only (not `twist + angle`). The blade's tilt off-vertical doesn't affect it.
-- **What it looks like:** a hilt-to-tip wipe with a wobble traveling along the blade. The wobble peaks shift up or down the blade as you twist.
-- **Real-saber gesture:** twist your wrist before hitting ignite (or during, if your prop file allows mid-ignition input). On a still saber it still has the spiral pattern — twist input just adds another knob to shape it.
-- **Pairs well with:** Sith / Inquisitor presets where the kyber crystal is "cracked" and reads as energy spiraling out of containment. Less natural fit for clean Jedi defaults.
-
-> **One thing to note:** ignition still completes on its own time (per `ignitionMs`). Twist doesn't speed it up or slow it down — it only shapes the pattern. If you want the gesture itself to *start* ignition, that's a button-routing setup, not an ignition style.
-
----
-
-## Picking an ignition
-
-- **First saber?** `standard` (or whatever your preset's default is). You can always change it later.
-- **Want it to feel fast?** `spark` or `swing`.
-- **Want it to feel haunted / unstable?** `crackle` or `fracture`.
-- **Want it to feel ceremonial?** `wipe` or `dripup`.
-- **Want it to react to how you hold the saber?** `swing` or `twist`.
-
-The retraction tab next to it works the same way — pick the visual choreography for the blade pulling back.
+SD card presets come with an ignition of their own, so yours is left out. It needs firmware, see [Put it on your saber](https://kenkoller.github.io/KyberStation/docs/on-your-saber). The ignitions from Gravity on in the list, the timeline, the pace and the sound matching are new, and nobody has tried them on a real saber yet.

@@ -13,10 +13,16 @@ export const GUIDES = [
     summary: 'Find out which saber you have, choose between SD card and firmware, and fix common problems.',
   },
   {
+    slug: 'how-to',
+    title: 'How do I…?',
+    minutes: 10,
+    summary: 'Short steps for one thing at a time: a blade that changes after five hits, your own ignition, a second style on top, swings that sound different.',
+  },
+  {
     slug: 'advanced',
     title: 'Go further',
     minutes: 20,
-    summary: 'Layers, motion, gestures, importing a config, and how the exported code works.',
+    summary: 'For people who flash their own Proffieboard: importing a config, writing code, and how the exported code works.',
   },
 ] as const;
 

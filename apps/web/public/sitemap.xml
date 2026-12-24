@@ -56,6 +56,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://kenkoller.github.io/KyberStation/docs/how-to</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://kenkoller.github.io/KyberStation/docs/advanced</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
