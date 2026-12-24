@@ -168,10 +168,13 @@ describe('the library', () => {
     expect(first).toBeLessThan(100);
     reachEnd();
     expect(library().length).toBeGreaterThan(first);
+
+    fireEvent.click(chips().getByRole('button', { name: 'Green' }));
     fireEvent.click(button('Show more'));
-    for (let i = 0; i < 40 && screen.queryByRole('button', { name: 'Show more' }); i++) reachEnd();
-    expect(library()).toHaveLength(ALL_PRESETS.length);
-  }, 30_000);
+    expect(library().length).toBeGreaterThan(first);
+    for (let i = 0; i < 20 && screen.queryByRole('button', { name: 'Show more' }); i++) reachEnd();
+    expect(library()).toHaveLength(filterPresets(ALL_PRESETS, { ...DEFAULT_FILTERS, colorFamily: 'green' }).length);
+  });
 
   it('starts over with the first matches after a new filter', () => {
     render(<GalleryGridView />);

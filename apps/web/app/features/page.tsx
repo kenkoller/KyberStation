@@ -271,7 +271,7 @@ export default function FeaturesPage() {
               What KyberStation does
             </h1>
             <p className="font-sans text-[15px] md:text-base leading-relaxed text-text-secondary max-w-2xl mx-auto">
-              What it does, with a bit of the ProffieOS code it writes.
+              The main parts, with a bit of the ProffieOS code it writes.
             </p>
           </ScrollReveal>
         </div>

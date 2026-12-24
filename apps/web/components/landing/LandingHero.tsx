@@ -11,7 +11,7 @@ const SECOND_CTA =
  */
 export function LandingHero() {
   return (
-    <section className="relative flex flex-col items-center gap-4 overflow-hidden pt-9 lg:gap-6 lg:pt-10">
+    <section className="relative flex flex-col items-center gap-4 overflow-x-clip pt-9 lg:gap-6 lg:pt-10">
       <div
         className="absolute inset-0 particle-drift pointer-events-none"
         aria-hidden="true"
