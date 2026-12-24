@@ -15,8 +15,8 @@
 #
 # Requirements:
 #   - dfu-util 0.11+ in PATH
-#   - Saber in DFU mode — hold POWER+AUX (89sabers/KR/Saberbay) while
-#     plugging in USB, then verify with `dfu-util -l`. See FLASH_GUIDE.md §6.
+#   - Saber in DFU mode: `proffie-serial.sh RebootDFU`, or the BOOT and RESET
+#     buttons on the board. Verify with `dfu-util -l`. See FLASH_GUIDE.md §6.
 #
 # Output structure (mirrors backups/89sabers-firmware-recovery-2026-04-30/):
 #   bank1-pre.bin           256 KiB at 0x08000000
@@ -38,8 +38,9 @@ echo "==> Verifying dfu-util sees the saber..."
 if ! grep -q "0483:df11" <<< "$(dfu-util -l 2>&1)"; then
     echo
     echo "ERROR: No DFU device at 0483:df11."
-    echo "  - Is the saber in DFU mode? Hold POWER+AUX while plugging in USB."
-    echo "  - See docs/FLASH_GUIDE.md §6 for vendor-specific button combos."
+    echo "  - Is the saber in DFU mode? Run proffie-serial.sh RebootDFU, or hold"
+    echo "    BOOT on the board, press and release RESET, then release BOOT."
+    echo "  - See docs/FLASH_GUIDE.md §6."
     echo "  - Then re-run this script."
     exit 1
 fi

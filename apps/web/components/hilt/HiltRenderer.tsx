@@ -1,172 +1,131 @@
 'use client';
-import { useMemo } from 'react';
+import { memo, useId, type CSSProperties } from 'react';
+import type { RGB } from '@kyberstation/engine';
 
-import {
-  PART_CATALOG,
-  getAssembly,
-  resolveAssembly,
-  type ComposedHilt,
-  type HiltAssembly,
-  type HiltPart,
-  type PartPlacement,
-} from '@/lib/hilts';
-
-/**
- * Default stroke colour for detail line-art. Near-white with enough
- * contrast against the metal-body gradient to read clearly at small
- * sizes. Matches docs/HILT_PART_SPEC.md §4.
- */
-const DEFAULT_DETAIL_STROKE = '#e4e4e8';
-const DEFAULT_DETAIL_STROKE_WIDTH = 1.5;
-
-type HiltOrientation = 'vertical' | 'horizontal';
+import { drawHilt, getAssembly, pictureWidth, type HiltDesign, type HiltDrawing, type Layer, type Paint } from '@/lib/hilts';
 
 interface HiltRendererProps {
-  /** Assembly id (looked up in the default catalog) OR a pre-composed assembly */
+  /** A hilt that comes with KyberStation. */
   assemblyId?: string;
-  /** Direct assembly override (takes precedence over assemblyId) */
-  assembly?: HiltAssembly;
-  /** Part catalog override — defaults to the shipped catalog */
-  partCatalog?: Record<string, HiltPart>;
-  /**
-   * Rendered size along the hilt's long axis, in CSS pixels.
-   * - vertical: this is the height (hilt is tall)
-   * - horizontal: this is the width (hilt is long)
-   * The short axis scales to preserve aspect.
-   */
+  /** Any other hilt; wins over `assemblyId`. Keep it the same object while it doesn't change. */
+  assembly?: HiltDesign & { displayName?: string };
+  /** Length in CSS pixels, from the blade end to the other end. */
   longAxisSize?: number;
-  /**
-   * Orientation. Vertical = emitter at top (natural SVG), horizontal =
-   * emitter at right (90° CW rotation applied inside the SVG viewBox so
-   * the outer element's CSS box is correctly sized post-rotation).
-   */
-  orientation?: HiltOrientation;
-  /** Optional accent colour override (applied to all parts' accentFill) */
+  /** Upright with the blade end up, or lying down with the blade end to the right. */
+  orientation?: 'vertical' | 'horizontal';
+  /** One color for all clamps, bands and buttons. */
   accentOverride?: string;
+  /**
+   * What the crystal chamber shows, as an LED would: black or null is off. To
+   * change it many times a second, set `--hilt-crystal` (a color) and
+   * `--hilt-crystal-level` (0-1) on the svg instead of rendering again.
+   */
+  crystalLight?: RGB | null;
   className?: string;
-  /** ARIA label — defaults to assembly.displayName */
+  /** Default is the hilt's name. Empty hides the picture from screen readers. */
   ariaLabel?: string;
 }
 
-/**
- * Deterministic gradient id for the metal-body fill. A single instance
- * in the rendered SVG's <defs> serves every part's bodyPath reference.
- */
-const METAL_BODY_ID = 'kyber-hilt-metal-body';
-
-/**
- * Renders a composed hilt assembly as a single inline SVG. Each part's
- * bodyPath + optional accentPath + detailPath is rendered in an
- * absolute-positioned `<g>`, stacked according to the composer output.
- */
+/** A hilt as one SVG, drawn from its parts. */
 export function HiltRenderer({
   assemblyId,
-  assembly: assemblyProp,
-  partCatalog = PART_CATALOG,
+  assembly,
   longAxisSize = 96,
   orientation = 'vertical',
   accentOverride,
+  crystalLight,
   className,
   ariaLabel,
 }: HiltRendererProps) {
-  const composed = useMemo<ComposedHilt | null>(() => {
-    const assembly = assemblyProp ?? (assemblyId ? getAssembly(assemblyId) : undefined);
-    if (!assembly) return null;
-    const { hilt } = resolveAssembly(assembly, partCatalog, 'strict');
-    return hilt;
-  }, [assemblyId, assemblyProp, partCatalog]);
+  const id = useId().replace(/\W/g, '');
+  const named = assembly ?? (assemblyId ? getAssembly(assemblyId) : undefined);
+  const drawing = named && drawHilt(named, longAxisSize, accentOverride);
+  if (!drawing) return null;
 
-  if (!composed) {
-    return null;
-  }
-
-  const { totalWidth, totalHeight, placements } = composed;
-  const isHorizontal = orientation === 'horizontal';
-
-  // Short-axis (perpendicular to long axis) size in CSS pixels.
-  const shortAxisSize = longAxisSize * (totalWidth / totalHeight);
-
-  // Outer CSS box dimensions — swap when horizontal so layout is correct post-rotation.
-  const outerCssWidth = isHorizontal ? longAxisSize : shortAxisSize;
-  const outerCssHeight = isHorizontal ? shortAxisSize : longAxisSize;
-
-  // Inner viewBox — swap dimensions when horizontal so rotated content fits.
-  const viewBox = isHorizontal
-    ? `0 0 ${totalHeight} ${totalWidth}`
-    : `0 0 ${totalWidth} ${totalHeight}`;
-
-  // Clockwise 90° rotation matrix — maps (x, y) → (totalHeight - y, x).
-  // Keeps content in positive quadrant after rotation: emitter (originally top)
-  // ends up at the right side of the horizontal viewBox.
-  const contentTransform = isHorizontal
-    ? `matrix(0 1 -1 0 ${totalHeight} 0)`
-    : undefined;
-
-  const displayName =
-    assemblyProp?.displayName
-    ?? (assemblyId ? getAssembly(assemblyId)?.displayName : undefined)
-    ?? 'Hilt';
-
-  // When ariaLabel is explicitly empty, treat the SVG as decorative —
-  // a parent has the accessible name and a redundant role/label here would
-  // double-announce in screen readers and trip axe's svg-img-alt rule.
-  const decorative = ariaLabel === '';
+  const across = pictureWidth(drawing);
+  const { height } = drawing;
+  const lying = orientation === 'horizontal';
+  const size = { long: longAxisSize, short: (longAxisSize * across) / height };
+  const level = crystalLight ? Math.max(crystalLight.r, crystalLight.g, crystalLight.b) / 255 : 0;
+  const full = (c: number) => Math.round(c / (level || 1));
+  const light = crystalLight && level > 0
+    ? { '--hilt-crystal': `rgb(${full(crystalLight.r)},${full(crystalLight.g)},${full(crystalLight.b)})`, '--hilt-crystal-level': level.toFixed(3) }
+    : {};
 
   return (
     <svg
-      viewBox={viewBox}
-      width={outerCssWidth}
-      height={outerCssHeight}
+      viewBox={lying ? `0 0 ${height} ${across}` : `0 0 ${across} ${height}`}
+      width={lying ? size.long : size.short}
+      height={lying ? size.short : size.long}
       className={className}
-      {...(decorative
+      style={light as CSSProperties}
+      {...(ariaLabel === ''
         ? { 'aria-hidden': true, role: 'presentation' as const }
-        : { role: 'img' as const, 'aria-label': ariaLabel ?? `${displayName} hilt` })}
+        : { role: 'img' as const, 'aria-label': ariaLabel ?? `${named.displayName ?? 'Your'} hilt` })}
     >
-      <defs>
-        <linearGradient id={METAL_BODY_ID} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#3a3a3e" />
-          <stop offset="60%" stopColor="#26262a" />
-          <stop offset="100%" stopColor="#16161a" />
-        </linearGradient>
-      </defs>
-      <g transform={contentTransform}>
-        {placements.map((placement, idx) => (
-          <PartLayer
-            key={`${placement.part.id}-${idx}`}
-            placement={placement}
-            accentOverride={accentOverride}
-          />
-        ))}
-      </g>
+      <Picture id={id} drawing={drawing} place={lying ? `matrix(0 1 -1 0 ${height} ${across / 2})` : `translate(${across / 2} 0)`} />
     </svg>
   );
 }
 
-interface PartLayerProps {
-  placement: PartPlacement;
-  accentOverride?: string;
-}
-
-function PartLayer({ placement, accentOverride }: PartLayerProps) {
-  const { part, y, accentColor } = placement;
-  const { svg } = part;
-  const accentFill = accentOverride ?? accentColor ?? svg.accentFill;
-  const detailStroke = svg.detailStroke ?? DEFAULT_DETAIL_STROKE;
-
-  return (
-    <g transform={`translate(0, ${y})`} data-part-id={part.id} data-part-type={part.type}>
-      <path d={svg.bodyPath} fill={`url(#${METAL_BODY_ID})`} />
-      {svg.accentPath && accentFill ? (
-        <path d={svg.accentPath} fill={accentFill} />
-      ) : null}
-      <path
-        d={svg.detailPath}
-        fill="none"
-        stroke={detailStroke}
-        strokeWidth={DEFAULT_DETAIL_STROKE_WIDTH}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </g>
+/** Everything but the crystal's light, so a change of that light leaves it alone. */
+const Picture = memo(function Picture({ id, drawing, place }: { id: string; drawing: HiltDrawing; place: string }) {
+  const paint = (fill: string | undefined) => (fill?.startsWith('@') ? `url(#${id}-${fill.slice(1)})` : fill ?? 'none');
+  const shape = (layer: Layer, key: number) => (
+    <path key={key} d={layer.d} fill={paint(layer.fill)} opacity={layer.opacity}
+      {...(layer.line ? { stroke: layer.line, strokeWidth: layer.width, strokeLinecap: 'round' as const } : {})} />
   );
+  return (
+    <>
+      <defs>
+        {drawing.paints.map(([name, p]) => <Gradient key={name} id={`${id}-${name}`} paint={p} />)}
+        {drawing.groups.some((g) => g.crystals.length > 0) && (
+          <radialGradient id={`${id}-crystal`}>
+            {GLOW.map(([at, opacity]) => <stop key={at} offset={at} style={{ stopColor: CRYSTAL, stopOpacity: opacity }} />)}
+          </radialGradient>
+        )}
+      </defs>
+      <g transform={place}>
+        {drawing.groups.map((g, i) => (
+          <g key={i} transform={g.transform}>
+            {g.layers.map(shape)}
+            {g.crystals.map((c, k) => (
+              <g key={`c${k}`}>
+                <g style={LIT}>
+                  <path d={c.room} fill={`url(#${id}-crystal)`} opacity={0.9} />
+                  <path d={c.shape} style={{ fill: CRYSTAL }} />
+                  <path d={c.core} fill="#fff" opacity={0.82} />
+                </g>
+                {c.front.map(shape)}
+                <g style={LIT}>
+                  {c.rim && <path d={c.room} style={{ stroke: CRYSTAL }} fill="none" strokeWidth={0.8} opacity={0.75} />}
+                  <ellipse cx={0} cy={c.halo.cy} rx={c.halo.rx} ry={c.halo.ry} fill={`url(#${id}-crystal)`} opacity={0.42} />
+                </g>
+              </g>
+            ))}
+          </g>
+        ))}
+      </g>
+    </>
+  );
+});
+
+const CRYSTAL = 'var(--hilt-crystal, #fff)';
+/** Light gets weaker quickly at first, then slowly, so the glow has no edge. */
+const GLOW = [[0, 1], [0.15, 0.78], [0.3, 0.5], [0.5, 0.22], [0.7, 0.08], [0.85, 0.025], [1, 0]] as const;
+const LIT = { opacity: 'var(--hilt-crystal-level, 0)' };
+
+function Gradient({ id, paint: { kind, stops } }: { id: string; paint: Paint }) {
+  if (kind === 'lines') {
+    return (
+      <pattern id={id} width={60} height={4.7} patternUnits="userSpaceOnUse">
+        <path d="M0 .3h60v.2h-60zM0 1.7h60v.3h-60zM0 3.6h60v.2h-60z" fill="#fff" opacity={0.09} />
+        <path d="M0 1h60v.25h-60zM0 2.6h60v.2h-60zM0 4.2h60v.3h-60z" fill="#000" opacity={0.08} />
+      </pattern>
+    );
+  }
+  const all = stops.map(([at, color, opacity]) => <stop key={at} offset={at} stopColor={color} stopOpacity={opacity} />);
+  return kind === 'dome'
+    ? <radialGradient id={id} cx={0.5} cy={0.5} r={0.56} fx={0.34} fy={0.3}>{all}</radialGradient>
+    : <linearGradient id={id} x1={0} y1={0} {...(kind === 'across' ? { x2: 1, y2: 0 } : { x2: 0, y2: 1 })}>{all}</linearGradient>;
 }

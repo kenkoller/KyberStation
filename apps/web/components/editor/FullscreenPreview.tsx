@@ -135,19 +135,9 @@ export function FullscreenPreview({ engineRef, onTriggerEffect }: FullscreenPrev
     >
       {/* ── Blade Canvas ─────────────────────────────────────────── */}
       <div
-        className="w-full h-full flex items-center justify-center"
-        style={
-          isVertical
-            ? { transform: 'rotate(90deg)', transformOrigin: 'center center' }
-            : undefined
-        }
+        className="w-full h-full"
       >
-        <BladeCanvas
-          engineRef={engineRef}
-          vertical={false}
-          renderMode="photorealistic"
-          panelMode
-        />
+        <BladeCanvas engineRef={engineRef} vertical={isVertical} />
       </div>
 
       {/* ── Crystal reveal 3D overlay ────────────────────────────── */}

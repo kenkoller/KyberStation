@@ -1,20 +1,7 @@
 'use client';
 
-// ─── GalleryPage — Phase 4 A/B + Grid View toggle (2026-04-29) ──────────────
-//
-// Full-screen Gallery page (route: /gallery). Default view is now the
-// large card grid (`GalleryGridView`) showing all ~305 presets. Users
-// can toggle to the legacy A/B sidebar layout (`GalleryAB`) via the
-// `[ Grid | List ]` switch in the header. Their last selection persists
-// across sessions via `uiStore.galleryView`.
-//
-// The page itself remains a thin shell: top-level nav header at the top
-// (with Grid/List toggle), the active gallery view in the middle, footer
-// chrome at the bottom — same as /editor for visual continuity.
-//
-// Pre-A/B history: this file used to host its own filter bar + portrait
-// card grid. The intermediate Phase 4 A/B layout still ships as the
-// "List" view; the new grid view replaces it as default.
+// The page at /gallery: a header with the Grid | List switch, and the chosen
+// view. The choice is kept in `uiStore.galleryView`.
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -154,7 +141,7 @@ function GalleryViewToggle({
         onClick={() => onChange('grid')}
         label="Grid"
         testId="gallery-view-toggle-grid"
-        title="Show all presets as a card grid (default)"
+        title="Blades as cards, on one page"
       />
       <ToggleButton
         active={current === 'list'}

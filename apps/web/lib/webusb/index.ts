@@ -44,3 +44,5 @@ export {
   type FirmwareImage,
   type FirmwareImageKind,
 } from './firmwareImage';
+
+export { canSwitchToUpdateMode, switchToUpdateMode } from './updateMode';

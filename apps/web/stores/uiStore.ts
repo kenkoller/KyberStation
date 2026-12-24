@@ -30,6 +30,7 @@ export type SectionId =
   // SETUP — what saber are you designing for?
   | 'my-saber'
   | 'hardware'
+  | 'hilt'
   // DESIGN — how does it look?
   | 'blade-style'
   | 'color'
@@ -123,19 +124,8 @@ export interface UIStore {
   hiltMode: boolean;
   /** Orientation of the blade in fullscreen preview */
   fullscreenOrientation: FullscreenOrientation;
-  /**
-   * Edit Mode — when true, clicking the blade canvas places an effect's
-   * spatial position (see `editTarget`) and the Fett263 Edit Mode define
-   * wraps emitted code in RgbArg/IntArg argument templates. Unified flag
-   * shared by canvas, output panel, and any future direct-manipulation
-   * surfaces.
-   */
+  /** The exported code can be changed on the saber, through the Fett263 prop's Edit Mode. */
   editMode: boolean;
-  /**
-   * Which effect Edit Mode clicks place. When `editMode` is false this is
-   * ignored. Added in v0.3.0 for spatial blast alongside lockup.
-   */
-  editTarget: 'lockup' | 'blast';
 
   /**
    * Hot-mod hover identity — the id of the modulator row the user is
@@ -323,7 +313,6 @@ export interface UIStore {
   toggleEditMode: () => void;
   /** Sprint 5E (2026-05-02): set/clear the recently-imported multi-preset batch (drives the switcher dropdown in ImportStatusBanner). */
   setRecentImportBatch: (batch: Array<{ id: string; name: string }> | null) => void;
-  setEditTarget: (target: 'lockup' | 'blast') => void;
   setHoveredModulator: (id: string | null) => void;
   setHoveredParameterPath: (path: string | null) => void;
   setArmedModulatorId: (id: string | null) => void;
@@ -371,7 +360,7 @@ export interface UIStore {
 export const REGION_LIMITS = {
   analysisRailWidth: { min: 140, max: 320, default: 200 },
   inspectorWidth:    { min: 280, max: 520, default: 340 },
-  section2Height:    { min: 220, max: 520, default: 320 },
+  section2Height:    { min: 220, max: 900, default: 320 },
   // Its title row takes 32; less than 48 would hide the LEDs.
   pixelStripHeight:  { min: 48, max: 300, default: 60 },
   expandedSlotHeight:{ min: 40, max: 400, default: 110 },
@@ -393,7 +382,7 @@ export const REGION_LIMITS = {
    * loss. 180 → 0.18 → hilt zone spans the leftmost 18% of the
    * panel, blade + strip + waveform all render to the right of it.
    */
-  bladeStartFrac:    { min: 80, max: 350, default: 180 },
+  bladeStartFrac:    { min: 80, max: 350, default: 210 },
 } as const;
 
 const OV11_STORAGE_KEY = 'kyberstation-ui-layout';
@@ -471,7 +460,7 @@ const SIDEBAR_COLLAPSE_STORAGE_KEY = 'kyberstation-sidebar-collapse';
 
 const VALID_SECTION_IDS: ReadonlyArray<SectionId> = [
   // SETUP
-  'my-saber', 'hardware',
+  'my-saber', 'hardware', 'hilt',
   // DESIGN
   'blade-style', 'color', 'ignition-retraction', 'combat-effects', 'layer-compositor', 'phases',
   // REACTIVITY
@@ -694,7 +683,6 @@ export const useUIStore = create<UIStore>((set) => ({
   hiltMode: false,
   fullscreenOrientation: 'horizontal',
   editMode: false,
-  editTarget: 'lockup',
   hoveredModulatorId: null,
   hoveredParameterPath: null,
   armedModulatorId: null,
@@ -725,7 +713,10 @@ export const useUIStore = create<UIStore>((set) => ({
   ),
   bladeStartFrac: clampRegion(
     'bladeStartFrac',
-    storedLayout.bladeStartFrac ?? REGION_LIMITS.bladeStartFrac.default,
+    // 180 was the default until 0.25, too close to the edge for a whole hilt.
+    storedLayout.bladeStartFrac && storedLayout.bladeStartFrac !== 180
+      ? storedLayout.bladeStartFrac
+      : REGION_LIMITS.bladeStartFrac.default,
   ),
   columnAWidth: clampRegion(
     'columnAWidth',
@@ -819,7 +810,6 @@ export const useUIStore = create<UIStore>((set) => ({
     set({ recentImportBatch });
   },
   toggleEditMode: () => set((state) => ({ editMode: !state.editMode })),
-  setEditTarget: (editTarget) => set({ editTarget }),
   setHoveredModulator: (hoveredModulatorId) => set({ hoveredModulatorId }),
   setHoveredParameterPath: (hoveredParameterPath) => set({ hoveredParameterPath }),
   setArmedModulatorId: (armedModulatorId) => set({ armedModulatorId }),

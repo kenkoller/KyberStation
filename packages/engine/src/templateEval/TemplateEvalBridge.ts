@@ -16,7 +16,7 @@ import type {
   EffectType as TemplateEffectType,
   LockupType as TemplateLockupType,
 } from '@kyberstation/template-eval';
-import { ColorChangeTemplate, InOutTrLTemplate } from '@kyberstation/template-eval';
+import { ColorChangeTemplate, DelayedTemplate, InOutTrLTemplate } from '@kyberstation/template-eval';
 import type { LEDArray } from '../LEDArray.js';
 import type { EffectType as EngineEffectType, UserAbility } from '../types.js';
 
@@ -98,6 +98,8 @@ export class TemplateEvalBridge {
   private currentTemplateStr = '';
   private elapsedMs = 0;
   private inOut: InOutTrLTemplate | null = null;
+  /** An IgnitionDelay or RetractionDelay around the InOutTrL, which then follows that. */
+  private delay: DelayedTemplate | null = null;
   /** See `liveTransitions`. */
   private live = false;
   /** Effects since the last frame. They start with the next one. */
@@ -121,8 +123,9 @@ export class TemplateEvalBridge {
       this.template = evaluateTemplateString(templateStr);
       this.currentTemplateStr = templateStr;
       this.inOut = findTemplate(this.template, (n) => n instanceof InOutTrLTemplate) as InOutTrLTemplate | null;
+      this.delay = findTemplate(this.template, (n) => n instanceof DelayedTemplate) as DelayedTemplate | null;
       // The blade may be on already: a changed design doesn't ignite again.
-      this.inOut?.settle(this.wasOn);
+      this.settle(this.wasOn);
       this.failed = null;
       return true;
     } catch (error) {
@@ -141,6 +144,12 @@ export class TemplateEvalBridge {
     this.template = null;
     this.currentTemplateStr = '';
     this.inOut = null;
+    this.delay = null;
+  }
+
+  private settle(on: boolean): void {
+    this.inOut?.settle(on);
+    this.delay?.settle(on);
   }
 
   /**
@@ -168,7 +177,7 @@ export class TemplateEvalBridge {
 
   /** With `liveTransitions`: an ignition or retraction is under way. */
   get transitioning(): boolean {
-    return this.live && (this.inOut?.running ?? false);
+    return this.live && ((this.inOut?.running ?? false) || (this.delay?.waiting ?? false));
   }
 
   /** Whether the template has an InOutTrL that could run live. */
@@ -179,13 +188,13 @@ export class TemplateEvalBridge {
   /** Forget that the blade was on, so that it ignites once more. */
   switchOff(): void {
     this.wasOn = false;
-    this.inOut?.settle(false);
+    this.settle(false);
   }
 
   /** As if the blade had been lit for a while, so that it can retract. */
   switchOn(): void {
     this.wasOn = true;
-    this.inOut?.settle(true);
+    this.settle(true);
   }
 
   /**
@@ -221,7 +230,7 @@ export class TemplateEvalBridge {
     if (isOn !== this.wasOn) {
       const effect = isOn ? 'EFFECT_IGNITION' : 'EFFECT_RETRACTION';
       this.effects.triggerEffectAt(effect, this.elapsedMs, 0, this.onOffSoundMs);
-      this.inOut?.switchTo(isOn);
+      if (!this.delay) this.inOut?.switchTo(isOn);
       this.wasOn = isOn;
     }
     for (const { type, location, soundMs } of this.pending) {
@@ -321,6 +330,7 @@ export class TemplateEvalBridge {
     this.template = null;
     this.currentTemplateStr = '';
     this.inOut = null;
+    this.delay = null;
     this.failed = null;
     this.effects.clear();
     this.pending = [];

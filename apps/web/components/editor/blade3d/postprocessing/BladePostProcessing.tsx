@@ -90,7 +90,7 @@ export interface PostProcessingConfig {
   motionBlur: { enabled: boolean };
 }
 
-export const BASE_BLOOM_INTENSITY = 0.8;
+export const BASE_BLOOM_INTENSITY = 1.3;
 export const BASE_DIFFUSION_INTENSITY = 0.5;
 
 export function resolvePostProcessingConfig(
@@ -167,7 +167,7 @@ function BladeComposer({
   const dpr = useThree((s) => s.viewport.dpr);
 
   const { composer, bloom, diffusion, motionBlur } = useMemo(() => {
-    const bloom = createBladeBloom(0);
+    const bloom = createBladeBloom(scene, camera, 0);
     const diffusion = new PolycarbonateDiffusionEffect();
     const motionBlur = new BladeMotionBlurEffect();
     // Half floats keep dark, wide halos free of visible steps.

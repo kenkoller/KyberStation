@@ -168,6 +168,12 @@ function buildConfigTop(options: ConfigOptions): string {
   if (options.motionTimeoutMs !== undefined && options.motionTimeoutMs > 0) {
     lines.push(`#define MOTION_TIMEOUT ${options.motionTimeoutMs}`);
   }
+  if (options.sharedPowerPins) {
+    lines.push('#define SHARED_POWER_PINS');
+  }
+  if (options.idleOffMs) {
+    lines.push(`#define IDLE_OFF_TIME ${options.idleOffMs}`);
+  }
 
   // Prop file
   if (options.propFile) {
@@ -264,12 +270,11 @@ function formatBladePtr(blade: BladeHardwareConfig, previous?: BladeHardwareConf
   const powerStr = powerPins.join(', ');
 
   if (isSubBlade(blade)) {
+    const part = `${blade.reverse ? 'SubBladeReverse' : 'SubBlade'}(${blade.subBladeStart}, ${blade.subBladeEnd}`;
     // Only the first SubBlade of a strip defines it, the rest pass NULL
     // (`blades/sub_blade.h`); a second definition would claim the pin twice.
-    if (isSubBlade(previous) && previous?.pin === blade.pin) {
-      return `SubBlade(${blade.subBladeStart}, ${blade.subBladeEnd}, NULL)`;
-    }
-    return `SubBlade(${blade.subBladeStart}, ${blade.subBladeEnd}, WS281XBladePtr<${blade.ledCount}, ${blade.pin}, ${colorOrder}, PowerPINS<${powerStr}>>())`;
+    if (isSubBlade(previous) && previous?.pin === blade.pin) return `${part}, NULL)`;
+    return `${part}, WS281XBladePtr<${blade.ledCount}, ${blade.pin}, ${colorOrder}, PowerPINS<${powerStr}>>())`;
   }
 
   return `WS281XBladePtr<${blade.ledCount}, ${blade.pin}, ${colorOrder}, PowerPINS<${powerStr}>>()`;

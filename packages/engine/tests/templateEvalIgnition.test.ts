@@ -109,12 +109,10 @@ const TWO_PARTS: BladeTopology = {
 };
 
 describe('shared ignition resolution', () => {
-  it('honours easing, dual-mode ignition and custom curves in masks too', () => {
-    // A blade in two parts gets masks; one in one part runs the code (pace.test.ts).
+  it('draws the masks of a tilted hilt on every blade of the saber', () => {
+    // Ignitions with a pace run as code on each blade; see severalBlades.test.ts.
     const cases: Array<Partial<BladeConfig>> = [
-      { ignition: 'standard', ignitionEasing: { type: 'preset', name: 'ease-in-cubic' } },
       { dualModeIgnition: true, ignitionUp: 'center', ignitionDown: 'spark' },
-      { ignition: 'custom-curve', ignitionCurve: [0.9, 0.1, 0.1, 0.9] },
     ];
     for (const overrides of cases) {
       const config = makeConfig(overrides);

@@ -46,6 +46,11 @@ export type { IgnitionStep, StepInfo, StepKind, StepPace, StepPlace } from './ig
 export { SIGNATURE_IGNITIONS, SIGNATURE_RETRACTIONS } from './signatureTransitions.js';
 export { DEFAULT_CURVE, OLDER_PACES, PACES, paceAt } from './pace.js';
 export type { CurvePoints, Easing, Pace } from './pace.js';
+export { litPartOf, SHORTEST_LIT_PART, shortenCode } from './litPart.js';
+export { CRYSTAL_IDLE_MS, CRYSTAL_LOOKS, crystalLookOf } from './crystal.js';
+export type { CrystalLook } from './crystal.js';
+export { LONGEST_DELAY_MS, otherBladesDelay } from './bladeStyles.js';
+export type { BladeUse, OtherBlades } from './bladeStyles.js';
 export { readSoundMatch, stretchToSound, SHORTEST_SOUND_MS } from './soundMatch.js';
 export type { SoundMatch } from './soundMatch.js';
 export { buildConfigFile, buildPresetsArray } from './ConfigBuilder.js';
@@ -195,6 +200,8 @@ import type { EmitOptions } from './types.js';
 import type { BladeConfig, BuildOptions } from './ASTBuilder.js';
 import { buildAST } from './ASTBuilder.js';
 import { emitCode } from './CodeEmitter.js';
+import { bladeStyle, type BladeUse } from './bladeStyles.js';
+import { litPartOf, shortenCode } from './litPart.js';
 import { routeComment } from './routes.js';
 
 export {
@@ -248,6 +255,10 @@ export function generateStyleCode(
   return options?.comments === false ? code : routeComment(config) + code;
 }
 
+/** The code for one of the saber's blades, which has `leds` LEDs. */
+export const bladeStyleCode = (config: BladeConfig, use: BladeUse, leds: number, options?: EmitOptions & BuildOptions): string =>
+  bladeStyle(generateStyleCode, config, use, leds, options);
+
 // ─── Import-preservation helpers (Phase 2A) ──────────────────────────
 
 /**
@@ -266,7 +277,9 @@ function buildImportedRawCodeOutput(
   config: BladeConfig,
   options?: EmitOptions & BuildOptions,
 ): string {
-  const raw = config.importedRawCode!;
+  const part = litPartOf(config);
+  const shortened = shortenCode(config.importedRawCode!, part);
+  const raw = shortened ?? config.importedRawCode!;
   // One line: anything after a line break would be compiled.
   const source = (config.importedSource ?? 'external source').replace(/\s+/g, ' ');
   const importedAtIso = formatImportedAt(config.importedAt);
@@ -284,6 +297,12 @@ function buildImportedRawCodeOutput(
       ? '// Exported exactly as written there; the controls are not part of it.'
       : '// Original ProffieOS code preserved verbatim — regenerated structure suppressed.',
   ];
+
+  if (part < 1) {
+    lines.push(shortened
+      ? `// KyberStation wrapped it so that it uses ${Math.round(part * 100)}% of the blade.`
+      : '// It is not a StylePtr<…>(), so it uses the whole blade.');
+  }
 
   // Modulation-bindings warning (suppressed under comments: false to keep
   // the preset-array path clean). Surface once per emit, not per binding.

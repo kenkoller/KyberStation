@@ -115,38 +115,28 @@ beforeEach(() => {
 // ── (a) GalleryGridView render contract ───────────────────────────────
 
 describe('GalleryGridView, whole library — render contract', () => {
-  it('renders a card per preset with the canonical id pattern', () => {
-    const markup = renderToStaticMarkup(createElement(GalleryGridView, { startWithAll: true }));
+  it('starts the library with its first cards, not all of them at once', () => {
+    const markup = renderToStaticMarkup(createElement(GalleryGridView));
     expect(markup).toContain('data-testid="gallery-grid-view"');
-    // Sanity: at least the first 10 presets surface their cards.
+    const library = markup.slice(markup.indexOf('data-testid="gallery-grid-list"'));
     for (const p of ALL_PRESETS.slice(0, 10)) {
-      expect(markup).toContain(`gallery-grid-card-${p.id}`);
+      expect(library).toContain(`gallery-grid-card-${p.id}`);
     }
-    // Card count matches the full library on default filters.
-    const cardMatches = markup.match(/data-testid="gallery-grid-card-/g) ?? [];
-    expect(cardMatches.length).toBe(ALL_PRESETS.length);
+    const cards = library.match(/data-testid="gallery-grid-card-/g) ?? [];
+    expect(cards.length).toBeGreaterThan(20);
+    expect(cards.length).toBeLessThan(100);
   });
 
-  it('renders the filter toolbar with search input + filter groups', () => {
-    const markup = renderToStaticMarkup(createElement(GalleryGridView, { startWithAll: true }));
+  it('shows search and filters from the start, and no totals', () => {
+    const markup = renderToStaticMarkup(createElement(GalleryGridView));
     expect(markup).toContain('data-testid="gallery-grid-filters"');
-    expect(markup).toContain(`Search ${ALL_PRESETS.length} presets`);
-    // 6 filter rows: era / faction / color / style / continuity (label
-    // 'Source') — and a search field.
-    const groupMatches = markup.match(/role="group"/g) ?? [];
-    expect(groupMatches.length).toBeGreaterThanOrEqual(5);
-  });
-
-  it('renders the count + shuffle controls in the toolbar', () => {
-    const markup = renderToStaticMarkup(createElement(GalleryGridView, { startWithAll: true }));
-    expect(markup).toContain('data-testid="gallery-grid-count"');
-    expect(markup).toContain(`${ALL_PRESETS.length} / ${ALL_PRESETS.length}`);
+    expect(markup).toContain('placeholder="Search by name or character"');
     expect(markup).toContain('data-testid="gallery-grid-shuffle"');
-    expect(markup).toContain('Shuffle');
+    expect(markup).not.toContain(String(ALL_PRESETS.length));
   });
 
   it('mounts each card with hover-to-tick performance attributes', () => {
-    const markup = renderToStaticMarkup(createElement(GalleryGridView, { startWithAll: true }));
+    const markup = renderToStaticMarkup(createElement(GalleryGridView));
     // Cards carry a data-preset-id for click-to-detail wiring.
     for (const p of ALL_PRESETS.slice(0, 5)) {
       expect(markup).toContain(`data-preset-id="${p.id}"`);
@@ -154,17 +144,6 @@ describe('GalleryGridView, whole library — render contract', () => {
     // Each card has an "Open ... details" button (modal trigger).
     expect(markup).toContain('Open ');
     expect(markup).toContain('details');
-  });
-
-  it('renders the empty state when no preset matches the filters', () => {
-    // We can't drive filters from outside the component, but the empty-
-    // state markup is reachable on shadow conditions. Fallback: confirm
-    // the empty-state testid string exists in the source so a future
-    // refactor doesn't silently delete it.
-    const markup = renderToStaticMarkup(createElement(GalleryGridView, { startWithAll: true }));
-    // The component contains the conditional empty-state branch — assert
-    // the test sees the populated-state path on default filters.
-    expect(markup).toContain('data-testid="gallery-grid-list"');
   });
 });
 
@@ -201,7 +180,7 @@ describe('GalleryDetailModal — render contract', () => {
     expect(markup).toContain('data-testid="gallery-detail-modal-backdrop"');
   });
 
-  it('mounts the MiniSaber stub for the hero blade preview', () => {
+  it('shows the blade with buttons to try it', () => {
     const preset = ALL_PRESETS[0];
     const markup = renderToStaticMarkup(
       createElement(GalleryDetailModal, {
@@ -209,7 +188,7 @@ describe('GalleryDetailModal — render contract', () => {
         onClose: () => {},
       }),
     );
-    expect(markup).toContain('data-testid="mini-saber-stub"');
+    expect(markup).toContain('data-testid="gallery-try-out"');
     expect(markup).toContain(`${preset.name} blade preview`);
   });
 

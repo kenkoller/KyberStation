@@ -10,6 +10,9 @@ import {
   type EffectLooks, type EffectLookSettings, type LookEffect,
 } from './effectLooks.js';
 import { BUILT, buildSteps, onlyWhen, usesSteps, type IgnitionStep } from './ignitionBuilder.js';
+import type { CrystalLook } from './crystal.js';
+import type { OtherBlades } from './bladeStyles.js';
+import { litPartOf, shortenStyle } from './litPart.js';
 import { endLayers, refineBase, shadingLayers, swingAmount } from './refinements.js';
 import { dial, isOn, live, withColorRoutes } from './routes.js';
 import { matchEffectSounds, readSoundMatch, stretchToSound, type SoundMatch } from './soundMatch.js';
@@ -109,6 +112,12 @@ interface BladeConfig {
   importedRawCode?: string;
   importedAt?: number;
   importedSource?: string;
+  // How much of the blade lights up, 0.2-1; see litPart.ts
+  litPart?: number;
+  // The crystal chamber's own light; see crystal.ts
+  crystal?: CrystalLook;
+  // A second blade or crossguard blades that differ from the main one; see bladeStyles.ts
+  otherBlades?: OtherBlades;
   [key: string]: unknown;
 }
 
@@ -1346,7 +1355,7 @@ export function buildAST(config: BladeConfig, options?: BuildOptions): StyleNode
     type: 'wrapper',
     name: 'StylePtr',
     // Edit Mode has one set of colors, so with phases they stay as designed.
-    args: [options?.editMode && !phases ? wrapEditModeArgs(layersNode, config) : layersNode],
+    args: [shortenStyle(options?.editMode && !phases ? wrapEditModeArgs(layersNode, config) : layersNode, litPartOf(config))],
   };
 }
 

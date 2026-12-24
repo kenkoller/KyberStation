@@ -6,15 +6,6 @@ export function clamp(v: number, lo: number, hi: number): number {
 }
 
 /**
- * Linear lerp from `channel` toward 255 by `t` ∈ [0,1].
- *
- * Used by the Angle View cross-section. The blade body uses `light.ts`.
- */
-export function lerpToWhite(channel: number, t: number): number {
-  return channel + (255 - channel) * t;
-}
-
-/**
  * Boost saturation of an RGB color by `amount`. Output channels stay
  * clamped to `[0, 255]`. Used for the light a blade casts on the hilt and
  * background.

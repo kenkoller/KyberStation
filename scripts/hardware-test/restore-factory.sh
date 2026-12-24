@@ -20,8 +20,8 @@
 #
 # Requirements:
 #   - dfu-util 0.11+ in PATH
-#   - Saber in DFU mode (POWER+AUX while plugging in USB, or hardware
-#     BOOT+RESET on the board). See docs/FLASH_GUIDE.md §6.
+#   - Saber in DFU mode (`proffie-serial.sh RebootDFU`, or the BOOT and RESET
+#     buttons on the board). See docs/FLASH_GUIDE.md §6.
 #   - The backup dir must contain bank1-pre.bin, bank2-pre.bin, and
 #     SHA256SUMS.txt with matching hashes.
 #
@@ -111,8 +111,8 @@ echo
 echo "==> Confirming saber is in DFU mode..."
 if ! grep -q "0483:df11" <<< "$(dfu-util -l 2>&1)"; then
     echo "ERROR: No DFU device at 0483:df11."
-    echo "  Enter DFU mode (POWER+AUX while plugging in USB, or BOOT+RESET"
-    echo "  on the board itself), then re-run."
+    echo "  Enter DFU mode: hold BOOT on the board, press and release RESET,"
+    echo "  then release BOOT. Then re-run."
     exit 1
 fi
 

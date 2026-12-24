@@ -1,0 +1,167 @@
+// A saber with more than one blade: ProffieOS runs a style on each of them,
+// on that blade's own LEDs.
+
+import { describe, expect, it } from 'vitest';
+import { BladeEngine, CROSSGUARD_TOPOLOGY, saberTopology, STAFF_TOPOLOGY, withMainLeds, type BladeConfig } from '../src/index';
+
+const design = (overrides: Partial<BladeConfig> = {}): BladeConfig => ({
+  baseColor: { r: 0, g: 0, b: 255 },
+  clashColor: { r: 255, g: 255, b: 255 },
+  lockupColor: { r: 255, g: 200, b: 80 },
+  blastColor: { r: 255, g: 255, b: 255 },
+  style: 'stable', ignition: 'standard', retraction: 'standard',
+  ignitionMs: 300, retractionMs: 300, shimmer: 0, ledCount: 132,
+  ...overrides,
+});
+
+const STYLE = 'StylePtr<Layers<Rgb<0,0,255>,InOutTrL<TrWipe<300>,TrWipeIn<300>>>>()';
+const lit = (engine: BladeEngine, first: number, last: number) => {
+  let n = 0;
+  for (let i = first; i <= last; i++) if (engine.leds.getR(i) + engine.leds.getG(i) + engine.leds.getB(i) > 30) n++;
+  return n;
+};
+const run = (engine: BladeEngine, config: BladeConfig, ms: number) => {
+  for (let t = 0; t < ms; t += 10) engine.update(10, config);
+};
+
+describe('several blades', () => {
+  it('both ends of a staff light up together, hilt first', () => {
+    const engine = new BladeEngine(STAFF_TOPOLOGY);
+    engine.setPreviewTemplate(STYLE);
+    engine.ignite();
+    run(engine, design(), 150);
+    expect(engine.lastRenderPath).toBe('template-eval');
+    const [one, two] = [lit(engine, 0, 131), lit(engine, 132, 263)];
+    expect(one).toBeGreaterThan(50);
+    expect(one).toBeLessThan(80);
+    expect(two).toBe(one);
+    expect(engine.leds.getB(132)).toBeGreaterThan(200);
+    expect(engine.leds.getB(263)).toBe(0);
+  });
+
+  it('the other blade can have a style of its own', () => {
+    const engine = new BladeEngine(STAFF_TOPOLOGY);
+    engine.setPreviewTemplate(STYLE);
+    engine.setOtherBladesTemplate(STYLE.replace('0,0,255', '255,0,0'));
+    engine.ignite();
+    run(engine, design(), 500);
+    expect([engine.leds.getB(60), engine.leds.getR(200), engine.leds.getB(200)]).toEqual([255, 255, 0]);
+  });
+
+  for (const [name, ignition] of [['a drawn', 'standard'], ['a coded', 'built']] as const) {
+    it(`side blades wait and then take the whole time: ${name} ignition`, () => {
+      const engine = new BladeEngine(CROSSGUARD_TOPOLOGY);
+      const config = design({ ignition, ignitionMs: 300, otherBlades: { afterMain: true } });
+      engine.setPreviewTemplate(STYLE);
+      engine.setOtherBladesTemplate(STYLE.replace('<Layers', '<IgnitionDelay<300,Layers').replace('>>()', '>>>()'));
+      engine.ignite();
+      run(engine, config, 280);
+      expect(lit(engine, 132, 143)).toBe(0);
+      run(engine, config, 170);
+      expect(engine.state).toBe('on');
+      expect(lit(engine, 0, 131)).toBe(132);
+      expect(lit(engine, 132, 137)).toBeGreaterThan(1);
+      expect(lit(engine, 132, 137)).toBeLessThan(6);
+      run(engine, config, 300);
+      expect(lit(engine, 132, 143)).toBe(12);
+      engine.retract();
+      run(engine, config, 150);
+      expect(lit(engine, 132, 137)).toBeLessThan(6);
+      run(engine, config, 300);
+      expect(lit(engine, 0, 143)).toBe(0);
+    });
+  }
+
+  it('a clash reaches every blade once', () => {
+    const engine = new BladeEngine(CROSSGUARD_TOPOLOGY);
+    engine.setPreviewTemplate('StylePtr<Layers<Rgb<0,0,255>,SimpleClashL<Rgb<255,0,0>,200>>>()');
+    engine.ignite();
+    run(engine, design(), 500);
+    engine.triggerEffect('clash');
+    engine.update(10, design());
+    expect([engine.leds.getR(5), engine.leds.getR(135), engine.leds.getR(140)]).toEqual([255, 255, 255]);
+  });
+});
+
+describe('part of the blade', () => {
+  for (const mode of ['proffie', 'template-eval'] as const) {
+    it(`${mode}: light ends where the part ends, and gets there in the set time`, () => {
+      const engine = new BladeEngine();
+      engine.setRenderMode(mode);
+      engine.setPreviewTemplate(mode === 'proffie' ? null
+        : 'StylePtr<Layers<Black,AlphaL<Remap<Scale<RampF,Int<0>,Int<65536>>,Layers<Rgb<0,0,255>,InOutTrL<TrWipe<300>,TrWipeIn<300>>>>,LinearSectionF<Int<0>,Int<32768>>>>>()');
+      const config = design({ litPart: 0.5 });
+      engine.ignite();
+      run(engine, config, 150);
+      expect(lit(engine, 0, 131)).toBeGreaterThan(25);
+      expect(lit(engine, 0, 131)).toBeLessThan(42);
+      run(engine, config, 200);
+      expect(lit(engine, 0, 65)).toBe(66);
+      expect(lit(engine, 67, 131)).toBe(0);
+    });
+  }
+
+  it('the preon stops there too', () => {
+    const engine = new BladeEngine();
+    const config = design({ litPart: 0.5, preonEnabled: true, preonMs: 200 });
+    engine.ignite(config);
+    run(engine, config, 100);
+    expect(engine.state).toBe('preon');
+    expect([lit(engine, 0, 65), lit(engine, 66, 131)]).toEqual([66, 0]);
+  });
+});
+
+describe('the crystal chamber', () => {
+  it('copies the blade until it has a style of its own', () => {
+    const engine = new BladeEngine();
+    engine.setPreviewTemplate(STYLE);
+    engine.ignite();
+    run(engine, design(), 500);
+    expect(engine.crystalColor.b).toBeCloseTo(255, 0);
+  });
+
+  it('goes dark with the blade, or glows on', () => {
+    for (const always of [false, true]) {
+      const engine = new BladeEngine();
+      engine.setPreviewTemplate(STYLE);
+      engine.setCrystalTemplate(always ? 'StylePtr<Rgb<0,255,0>>()' : 'StylePtr<Layers<Rgb<0,255,0>,InOutTrL<TrFade<300>,TrFade<500>>>>()');
+      run(engine, design(), 50);
+      expect(engine.crystalColor.g > 200).toBe(always);
+      engine.ignite();
+      run(engine, design(), 600);
+      expect(engine.crystalColor.g).toBeGreaterThan(200);
+      engine.retract();
+      run(engine, design(), 900);
+      expect(engine.crystalColor.g > 200).toBe(always);
+    }
+  });
+
+  it('side blades soldered to the main one show what its first LEDs show', () => {
+    const engine = new BladeEngine(saberTopology('crossguard', { mainLeds: 118, otherLeds: 20, copies: true }));
+    engine.setPreviewTemplate(STYLE);
+    engine.setOtherBladesTemplate(STYLE.replace('0,0,255', '255,0,0'));
+    engine.ignite();
+    run(engine, design({ ledCount: 118 }), 60);
+    const main = engine.bladeLeds(0);
+    const side = engine.bladeLeds(1);
+    expect([main.count, side.count]).toEqual([118, 20]);
+    for (let i = 0; i < 20; i++) expect([side.getR(i), side.getB(i)]).toEqual([main.getR(i), main.getB(i)]);
+    // 60 of 300 ms is a fifth of the main blade, which is more than a whole side blade.
+    expect(side.getB(19)).toBeGreaterThan(200);
+  });
+});
+
+describe('the shape of a saber', () => {
+  it('puts the blades after each other', () => {
+    const cross = saberTopology('crossguard', { mainLeds: 118, otherLeds: 26 });
+    expect(cross.segments.map((s) => [s.startLED, s.endLED])).toEqual([[0, 117], [118, 143], [144, 169]]);
+    expect(cross.totalLEDs).toBe(170);
+  });
+
+  it('follows the main blade’s number of LEDs', () => {
+    expect(withMainLeds(saberTopology('single', { mainLeds: 144 }), 100).totalLEDs).toBe(100);
+    expect(withMainLeds(saberTopology('staff', { mainLeds: 144 }), 100).totalLEDs).toBe(200);
+    expect(withMainLeds(saberTopology('staff', { mainLeds: 144, otherLeds: 60 }), 100).segments.map((s) => s.endLED)).toEqual([99, 159]);
+    expect(withMainLeds(saberTopology('crossguard', { mainLeds: 144, otherLeds: 20 }), 100).totalLEDs).toBe(140);
+  });
+});

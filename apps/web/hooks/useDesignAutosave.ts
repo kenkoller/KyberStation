@@ -25,7 +25,12 @@ export function readWorkingDesign(): BladeConfig | null {
   }
 }
 
-function writeWorkingDesign(config: BladeConfig): void {
+/**
+ * Write down the open design now. For pages without the editor, which open a
+ * design and then go there: a full page load on the way would lose it.
+ */
+export function saveWorkingDesign(): void {
+  const { config } = useBladeStore.getState();
   try {
     // Cleared first: if the design below doesn't fit, no stale link is left.
     localStorage.removeItem(WORKING_PRESET_KEY);
@@ -61,7 +66,7 @@ export function useDesignAutosave(): void {
       if (timer === undefined) return;
       clearTimeout(timer);
       timer = undefined;
-      writeWorkingDesign(store.getState().config);
+      saveWorkingDesign();
     };
     const schedule = () => {
       clearTimeout(timer);

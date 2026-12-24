@@ -1,6 +1,8 @@
 // What the saber in the preview looks like: its hilt and its blade's tube. None
 // of it is exported. Kept in previewSaberStore, and with each saved saber.
 
+import { ASSEMBLY_CATALOG } from '@/lib/hilts/assemblies';
+
 // ─── Hilt variations ───
 
 export interface HiltStyle {
@@ -42,8 +44,17 @@ export const HILT_STYLES: HiltStyle[] = [
   { id: 'fulcrum-pair-svg', label: 'Fulcrum', pommelW: 18, gripW: 90, shroudW: 14, emitterW: 22, hiltH: 22, shroudInset: 3, emitterFlare: 2, ribSpacing: 5, hasButton: true, hasWindowPort: false, metalTint: '' },
 ];
 
-/** Hilt style ids whose rendering is delegated to the modular SVG HiltRenderer overlay */
+/** The built-in hilt behind each of these. Other ids are a built-in hilt's own id; `resolveHilt` in lib/hilts/choices.ts knows them all. */
 export const SVG_HILT_STYLE_TO_ASSEMBLY: Record<string, string> = {
+  minimal: 'minimal',
+  classic: 'classic',
+  graflex: 'flash-handle',
+  'thin-neck': 'luke-rotj',
+  maul: 'maul-staff',
+  dooku: 'dooku-canon',
+  kylo: 'kylo',
+  ahsoka: 'ahsoka-fulcrum',
+  cal: 'cal-kestis',
   'graflex-svg': 'graflex',
   'mpp-svg': 'mpp',
   'negotiator-svg': 'negotiator',
@@ -75,10 +86,14 @@ export const DIFFUSION_TYPES: DiffusionType[] = [
 // ─── Blade diameter options ───
 
 export const BLADE_DIAMETERS = [
-  { label: '3/4" (thin)', inches: 0.75, coreScale: 0.75 },
-  { label: '7/8" (usual)', inches: 0.875, coreScale: 1.0 },
-  { label: '1" (for dueling)', inches: 1.0, coreScale: 1.15 },
+  { label: '3/4" (thin)', inches: 0.75 },
+  { label: '7/8" (usual)', inches: 0.875 },
+  { label: '1" (for dueling)', inches: 1.0 },
 ];
+
+/** How milky a tube is, 0 (clear) to 1. */
+export const milkyTube = (id: string): number =>
+  Math.min(1, (DIFFUSION_TYPES.find((d) => d.id === id)?.blurKernel ?? 3.5) / 6);
 
 // ─── Tips ───
 
@@ -94,7 +109,9 @@ export interface BladeTip {
 }
 
 export const BLADE_TIPS: readonly BladeTip[] = [
-  { id: 'parabolic', label: 'Parabolic (usual)', length: 1.1, profile: (t) => Math.sqrt(1 - t) },
+  // A finished 35 3/8" blade is sold with a 34 1/2" tube, which leaves 7/8".
+  // The other lengths are ours: shops don't publish them.
+  { id: 'parabolic', label: 'Parabolic (usual)', length: 0.95, profile: (t) => Math.sqrt(1 - t) },
   { id: 'bullet', label: 'Bullet', length: 1.5, profile: (t) => Math.sqrt(1 - t * t) },
   { id: 'round', label: 'Round', length: 0.5, profile: (t) => Math.sqrt(1 - t * t) },
   { id: 'pointed', label: 'Pointed', length: 1.9, profile: (t) => 1 - t },
@@ -113,10 +130,17 @@ export const BLADE_SHAPES: ReadonlyArray<{ id: BladeShape; label: string }> = [
   { id: 'sword', label: 'Flat, like a sword' },
 ];
 
+/** A flat blade is much wider than a tube: 1.5 to 1.7 inches on the ones sold. */
+const SWORD_WIDTH = 1.5;
+
+/** How wide the blade is seen from the side, in inches. */
+export const bladeWidth = ({ width, shape }: Pick<PreviewSaber, 'width' | 'shape'>): number =>
+  shape === 'sword' ? SWORD_WIDTH : width;
+
 // ─── All of it together ───
 
 export interface PreviewSaber {
-  /** An id from HILT_STYLES, or `mine-…` for one the user built. */
+  /** An id from HILT_STYLES or of a built-in hilt, or `mine-…` for one the user built. */
   hilt: string;
   /** An id from DIFFUSION_TYPES. */
   tube: string;
@@ -145,7 +169,7 @@ export function readPreviewSaber(saved: unknown): PreviewSaber {
   const s = (typeof saved === 'object' && saved !== null ? saved : {}) as Partial<PreviewSaber>;
   const known = <T>(list: ReadonlyArray<{ id: T }>, id: unknown): id is T => list.some((x) => x.id === id);
   return {
-    hilt: typeof s.hilt === 'string' && (known(HILT_STYLES, s.hilt) || /^mine-[\w-]{1,64}$/.test(s.hilt)) ? s.hilt : USUAL_SABER.hilt,
+    hilt: typeof s.hilt === 'string' && (known(HILT_STYLES, s.hilt) || Object.hasOwn(ASSEMBLY_CATALOG, s.hilt) || /^mine-[\w-]{1,64}$/.test(s.hilt)) ? s.hilt : USUAL_SABER.hilt,
     tube: known(DIFFUSION_TYPES, s.tube) ? s.tube : USUAL_SABER.tube,
     width: BLADE_DIAMETERS.some((d) => d.inches === s.width) ? s.width! : USUAL_SABER.width,
     tip: known(BLADE_TIPS, s.tip) ? s.tip : USUAL_SABER.tip,

@@ -15,6 +15,7 @@ import { useSeen } from '@/hooks/useSeen';
 import { DeliveryBadge } from './DeliveryBadge';
 import { FavoriteButton } from './FavoriteButton';
 import { presetContinuity } from './galleryAB.types';
+import { useDrawTurn } from './useDrawTurn';
 
 interface GalleryCardProps {
   preset: Preset;
@@ -41,7 +42,8 @@ export const GalleryCard = memo(function GalleryCard({
   small = false,
 }: GalleryCardProps): JSX.Element {
   const cardRef = useRef<HTMLLIElement>(null);
-  const { inView, seen } = useSeen(cardRef);
+  const { inView } = useSeen(cardRef);
+  const mayDraw = useDrawTurn(inView);
   const bladeLength = small ? 140 : 220;
   const hiltLength = small ? 44 : 64;
 
@@ -104,7 +106,7 @@ export const GalleryCard = memo(function GalleryCard({
         className="relative flex items-end justify-center w-full pt-5"
         style={{ minHeight: bladeLength + hiltLength }}
       >
-        {seen ? (
+        {mayDraw ? (
           <MiniSaber
             config={preset.config as BladeConfig}
             hiltId="graflex"

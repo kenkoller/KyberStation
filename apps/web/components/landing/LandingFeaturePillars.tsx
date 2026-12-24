@@ -1,30 +1,25 @@
 import { COUNTS } from '@/lib/marketing/counts';
+import { FeatureIcon, type FeatureIconName } from '@/components/marketing/FeatureIcon';
 
 interface PillarProps {
-  glyph: string;
+  icon: FeatureIconName;
   title: string;
   description: string;
 }
 
 /**
- * Individual feature pillar card. Glyph + uppercase mono title +
+ * Individual feature pillar card. Icon + uppercase mono title +
  * relaxed-leading body copy. Top border-accent so the eight cards
  * read as a clear ledger when stacked. Sits inside a responsive grid
  * (1 → 2 → 4 columns by viewport). All-tokenized colors.
  */
-function Pillar({ glyph, title, description }: PillarProps) {
+function Pillar({ icon, title, description }: PillarProps) {
   return (
     <div
       className="relative pt-5 pl-5 pr-5 pb-6 border border-border-subtle bg-bg-deep/40 transition-colors hover:border-border-light"
       style={{ borderRadius: 'var(--r-chrome, 2px)' }}
     >
-      <div
-        className="font-mono text-xl mb-3 leading-none"
-        style={{ color: 'rgb(var(--accent))' }}
-        aria-hidden="true"
-      >
-        {glyph}
-      </div>
+      <FeatureIcon name={icon} className="mb-3 h-7 w-7 text-accent" />
       <h3 className="font-sans text-[13px] tracking-[0.16em] font-semibold uppercase mb-2 text-text-primary">
         {title}
       </h3>
@@ -37,49 +32,49 @@ function Pillar({ glyph, title, description }: PillarProps) {
 
 const PILLARS: PillarProps[] = [
   {
-    glyph: '◇',
+    icon: 'blade',
     title: `${COUNTS.styles} Blade Styles`,
     description:
       `Stable, Unstable, Fire, Plasma, Crystal Shatter, Aurora, Helix, Candle, and ${COUNTS.styles - 8} more. Mix layers, stack effects, make something of your own.`,
   },
   {
-    glyph: '★',
-    title: `${COUNTS.presets} Presets`,
+    icon: 'presets',
+    title: 'Ready-made Blades',
     description:
-      `${COUNTS.starWarsPresets} from Star Wars, ${COUNTS.otherWorldPresets} from other worlds (LOTR, Marvel, Zelda, Final Fantasy, anime, myths) and ${COUNTS.ownPresets} of our own. Pick one, then make it yours.`,
+      'Blades from Star Wars, from other worlds (LOTR, Marvel, Zelda, Final Fantasy, anime, myths), and our own ideas. Pick one, then make it yours.',
   },
   {
-    glyph: '⚡',
+    icon: 'effects',
     title: `${COUNTS.effectLooks} Effect Looks`,
     description:
-      'Clash, Lockup, Blast, Drag, Melt, Lightning, Stab, Force and swings. A clash that cracks the blade, a lockup that builds heat, a swing that leaves an afterimage. The new ones have not been tried on a saber yet.',
+      'Clash, Lockup, Blast, Drag, Melt, Lightning, Stab, Force and swings. A clash that cracks the blade, a lockup that builds heat, a swing that leaves an afterimage.',
   },
   {
-    glyph: '↯',
+    icon: 'ignition',
     title: 'Ignitions',
     description:
-      `${COUNTS.ignitions} ways to turn the blade on and ${COUNTS.retractions} to turn it off, or build your own. It can use another one when the saber points up. The newer ones have not been tried on a saber yet.`,
+      `${COUNTS.ignitions} ways to turn the blade on and ${COUNTS.retractions} to turn it off, or build your own. It can use another one when the saber points up.`,
   },
   {
-    glyph: '◈',
+    icon: 'routing',
     title: 'Routing',
     description:
-      'Let a swing, the sound, a tilt, a twist or a clash move a slider while the blade is lit. The saber works it out itself, with new software on a Proffieboard. Not tried on a saber yet.',
+      'Let a swing, the sound, a tilt, a twist or a clash move a slider while the blade is lit. The saber works it out itself, with new software on a Proffieboard.',
   },
   {
-    glyph: '∷',
+    icon: 'code',
     title: 'ProffieOS Code',
     description:
       'A whole config.h with all your presets, checked by compiling it with the real tools for ProffieOS 7.12. It fits your saber when you pick its chassis, or paste the config.h the shop gave you.',
   },
   {
-    glyph: '♪',
+    icon: 'sound',
     title: 'Sound Font Manager',
     description:
       'Recognizes Proffie and CFX font folders. Plays the swing sounds. Gives each preset its font. Reads folders in Chrome and Edge; Brave needs a setting turned on.',
   },
   {
-    glyph: '◐',
+    icon: 'picture',
     title: 'Links and Pictures',
     description:
       'Share a blade as a link that holds the whole design. Or as a picture or an animated GIF: that part is still rough, and you turn it on in the settings.',
@@ -116,6 +111,10 @@ export function LandingFeaturePillars() {
             <Pillar key={pillar.title} {...pillar} />
           ))}
         </div>
+        <p className="mx-auto mt-6 max-w-2xl text-balance text-center text-[14px] leading-relaxed text-text-secondary">
+          Routing, the newer looks and ignitions, and the ones you build have been checked on a computer, but not tried
+          on a saber yet.
+        </p>
       </div>
     </section>
   );

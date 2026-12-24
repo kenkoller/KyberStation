@@ -15,21 +15,20 @@
 // Reuses `useModalDialog` for focus-trap + Escape-to-close + autofocus
 // on the primary action (matching the rest of the app's modal idiom).
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Preset } from '@kyberstation/presets';
 import type { BladeConfig } from '@kyberstation/engine';
-import { onThisSaber } from '@/lib/onThisSaber';
-import { useBladeStore } from '@/stores/bladeStore';
+import { openGalleryBlade } from '@/lib/openInEditor';
 import { editorShareUrl } from '@/lib/basePath';
 import { encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
 import { deliveryLabel } from '@/lib/deliveryLabel';
 import { playUISound } from '@/lib/uiSounds';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { useModalDialog } from '@/hooks/useModalDialog';
-import { MiniSaber } from '@/components/shared/MiniSaber';
 import { readableOn } from '@/lib/readableOn';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
+import { TryOutButtons, TryOutSaber, useBladeTryOut } from './BladeTryOut';
 import { DeliveryBadge } from './DeliveryBadge';
 import { SourceBadge } from './SourceBadge';
 import { FavoriteButton } from './FavoriteButton';
@@ -46,22 +45,28 @@ export function GalleryDetailModal({
   onClose,
 }: GalleryDetailModalProps): JSX.Element {
   const router = useRouter();
-  const loadPreset = useBladeStore((s) => s.loadPreset);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>(
     'idle',
   );
 
-  const reducedMotion = useReducedMotion();
+  // Shorter on a phone, so the blade and its buttons fit on the screen together.
+  const { isMobile } = useBreakpoint();
+  const tryOut = useBladeTryOut(preset.config as BladeConfig, isMobile ? 220 : 420);
   const { dialogRef } = useModalDialog<HTMLDivElement>({
     isOpen: true,
     onClose,
   });
 
+  // The focused button is at the bottom; start at the top all the same.
+  useEffect(() => {
+    if (dialogRef.current) dialogRef.current.scrollTop = 0;
+  }, [dialogRef]);
+
   const handleOpenInWorkbench = useCallback(() => {
-    loadPreset(onThisSaber(preset.config as BladeConfig));
+    openGalleryBlade(preset);
     playUISound('preset-loaded');
     router.push('/editor');
-  }, [loadPreset, preset.config, router]);
+  }, [preset, router]);
 
   const handleShare = useCallback(async () => {
     try {
@@ -93,7 +98,7 @@ export function GalleryDetailModal({
         // a bubbled click from inside the dialog content.
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm phone:pb-[72px]"
     >
       <div
         ref={dialogRef}
@@ -102,7 +107,7 @@ export function GalleryDetailModal({
         aria-labelledby={titleId}
         data-testid="gallery-detail-modal"
         data-preset-id={preset.id}
-        className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-lg border border-border-subtle bg-bg-deep shadow-2xl"
+        className="relative w-full max-w-4xl max-h-full overflow-y-auto rounded-lg border border-border-subtle bg-bg-deep shadow-2xl"
       >
         {/* Close (X) button — top-right */}
         <button
@@ -118,8 +123,7 @@ export function GalleryDetailModal({
         <div className="flex flex-col md:flex-row">
           {/* Hero blade column */}
           <div
-            className="relative shrink-0 flex items-center justify-center px-6 py-8"
-            style={{ width: 240, minHeight: 480 }}
+            className="relative flex shrink-0 items-center justify-center px-6 pb-0 pt-8 md:min-h-[480px] md:w-[240px] md:pb-8"
           >
             {/* Soft accent glow backer */}
             <div
@@ -131,23 +135,11 @@ export function GalleryDetailModal({
                 filter: 'blur(28px)',
               }}
             />
-            <MiniSaber
-              config={preset.config as BladeConfig}
-              hiltId="graflex"
-              orientation="vertical"
-              bladeLength={420}
-              bladeThickness={6}
-              hiltLength={88}
-              controlledIgnited={true}
-              animated={!reducedMotion}
-              trick
-              fps={30}
-              ariaLabel={`${preset.name} blade preview`}
-            />
+            <TryOutSaber tryOut={tryOut} hiltLength={isMobile ? 48 : 88} label={`${preset.name} blade preview`} />
           </div>
 
           {/* Metadata + actions column */}
-          <div className="flex-1 min-w-0 px-6 py-8 space-y-5">
+          <div className="flex-1 min-w-0 px-6 py-6 space-y-5 md:py-8">
             {/* Header — title + character + badges */}
             <header className="space-y-2">
               <h1
@@ -176,6 +168,8 @@ export function GalleryDetailModal({
                 <span>{deliveryLabel(preset.config as BladeConfig).detail}</span>
               </div>
             </header>
+
+            <TryOutButtons tryOut={tryOut} />
 
             {/* Description */}
             {preset.description && (

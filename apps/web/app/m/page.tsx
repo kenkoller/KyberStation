@@ -156,7 +156,7 @@ function MobileCompanionContent() {
 
       {/* ── Blade preview (fills remaining height) ──────────────────── */}
       <div className="flex-1 relative overflow-hidden">
-        <BladeCanvas engineRef={engineRef} vertical={true} mobileFullscreen />
+        <BladeCanvas engineRef={engineRef} vertical />
         {/* Swipe affordance arrows */}
         {index > 0 && (
           <button

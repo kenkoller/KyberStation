@@ -7,6 +7,7 @@ import { EFFECT_LOOKS, generateStyleCode, LOOK_EFFECTS, PACES } from '@kyberstat
 import type { BladeConfig } from '@kyberstation/engine';
 import AdvancedGuide from '@/app/docs/advanced/page';
 import FirstBladeGuide from '@/app/docs/first-blade/page';
+import UpdateModeGuide from '@/app/docs/update-mode/page';
 import HowToGuide from '@/app/docs/how-to/page';
 import OnYourSaberGuide from '@/app/docs/on-your-saber/page';
 import DocsPage from '@/app/docs/page';
@@ -24,6 +25,7 @@ const guideRoutes = GUIDES.map((g) => `/docs/${g.slug}`);
 const GUIDE_PAGES: Record<GuideSlug, () => JSX.Element> = {
   'first-blade': FirstBladeGuide,
   'on-your-saber': OnYourSaberGuide,
+  'update-mode': UpdateModeGuide,
   'how-to': HowToGuide,
   advanced: AdvancedGuide,
 };

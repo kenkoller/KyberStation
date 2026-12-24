@@ -19,7 +19,7 @@ describe('isKnownDataPin', () => {
   });
 
   it('rejects unknown macros', () => {
-    expect(isKnownDataPin('blade4Pin')).toBe(false);
+    expect(isKnownDataPin('blade9Pin')).toBe(false);
     expect(isKnownDataPin('')).toBe(false);
     expect(isKnownDataPin('bladepin')).toBe(false);
   });

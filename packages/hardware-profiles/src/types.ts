@@ -75,10 +75,10 @@ export type DeliveryPath = 'compile-flash' | 'runtime-presets' | 'custom-paste';
 export type CustomFirmwareStatus = 'untested' | 'fails' | 'works';
 
 /** Which physical role this blade plays in a multi-blade chassis. */
-export type BladeRole = 'main' | 'crystal' | 'accent' | 'pommel';
+export type BladeRole = 'main' | 'second' | 'side' | 'crystal' | 'accent' | 'pommel';
 
-/** WS281x data pin macros recognized by ProffieOS V3 boards. */
-export type WS2811DataPin = 'bladePin' | 'blade2Pin' | 'blade3Pin';
+/** WS281x data pin macros that both V2 and V3 boards have. */
+export type WS2811DataPin = 'bladePin' | 'blade2Pin' | 'blade3Pin' | 'blade4Pin';
 
 /** Driver type for a blade. WS281X covers the overwhelming majority of cases. */
 export type BladeDriverType = 'ws281x' | 'simple-pwm' | 'cree-xpe2';

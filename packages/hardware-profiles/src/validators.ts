@@ -9,6 +9,7 @@ const KNOWN_DATA_PINS: ReadonlySet<WS2811DataPin> = new Set([
   'bladePin',
   'blade2Pin',
   'blade3Pin',
+  'blade4Pin',
 ]);
 
 /** Returns true if the value is a recognized WS281X data pin macro. */

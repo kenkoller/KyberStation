@@ -2,6 +2,7 @@
 
 import { BladeLookSwitch } from '@/components/shared/BladeLookSwitch';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAnimationFrame } from '@/hooks/useAnimationFrame';
 import { useBladeEngine } from '@/hooks/useBladeEngine';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useTimelinePlayback } from '@/hooks/useTimelinePlayback';
@@ -78,6 +79,9 @@ import { useRouter } from 'next/navigation';
 // Proffie-specific technical shorthand, and a few ambient flavor
 // lines. Expanding the pool also makes the seamless loop less
 // repetitive to the eye (longer content → loop period stretches).
+/** Room for the blade and nine rows under it. */
+const ALL_STATES_HEIGHT = 330;
+
 const HUD_TICKER_MESSAGES = [
   'SYSTEMS NOMINAL',
   'BLADE CALIBRATED',
@@ -365,13 +369,10 @@ export function WorkbenchLayout() {
   }, [activeSection, canvasTheme, ledCount]);
 
   // ── Pixel buffer for VisualizationStack ──
-  // Capture the engine's live Uint8Array once after mount. getPixels() returns
-  // the same buffer reference every call (mutated in place each frame), so
-  // LayerCanvas draw calls will always read the latest pixel values.
-  const pixelBufRef = useRef<Uint8Array | null>(null);
-  useEffect(() => {
-    pixelBufRef.current = engineRef.current?.getPixels() ?? null;
-  }, [engineRef]);
+  // The engine writes every frame into the same buffer, and takes a new one when
+  // the number of LEDs changes. Setting the same buffer again renders nothing.
+  const [pixels, setPixels] = useState<Uint8Array | null>(null);
+  useAnimationFrame(() => setPixels(engineRef.current?.getPixels() ?? null), { maxFps: 4 });
 
   // ── Audio-wrapped toggle + effects ──
   const toggleWithAudio = useCallback(() => {
@@ -912,7 +913,11 @@ export function WorkbenchLayout() {
        * ════════════════════════════════════════════════════ */}
       <section
         className="shrink-0 bg-bg-primary flex overflow-hidden"
-        style={{ height: section2Height }}
+        style={{
+          // Never so tall that the panels below are out of reach, and with
+          // "All states" on, never too low for all nine.
+          height: `min(${showStateGrid ? Math.max(section2Height, ALL_STATES_HEIGHT) : section2Height}px, calc(100vh - 220px))`,
+        }}
         role="region"
         aria-label="Your blade"
       >
@@ -967,7 +972,7 @@ export function WorkbenchLayout() {
             ) : (
               <CanvasLayout
                 engineRef={engineRef}
-                pixels={pixelBufRef.current}
+                pixels={pixels}
                 pixelCount={ledCount}
                 onToggleBlade={toggleWithAudio}
                 onTriggerEffect={triggerEffectWithAudio}
@@ -1047,7 +1052,7 @@ export function WorkbenchLayout() {
             existing rail with RGB + Luma / Power / Hue / etc.). Width
             still clamped via `analysisRailWidth` / REGION_LIMITS. */}
         <RightRail
-          pixels={pixelBufRef.current}
+          pixels={pixels}
           pixelCount={ledCount}
           onExpand={setExpandedLayerId}
           expandedLayerId={expandedLayerId}
@@ -1094,7 +1099,7 @@ export function WorkbenchLayout() {
         aria-label="Graphs below the blade"
       >
         <VisualizationStack
-          pixelData={pixelBufRef.current}
+          pixelData={pixels}
           pixelCount={ledCount}
         />
       </div>

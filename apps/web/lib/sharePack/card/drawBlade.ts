@@ -19,6 +19,7 @@
 // re-enable. It still uses the Wave 1 synthetic halo stack since it
 // has no LED buffer to feed the workbench pipeline.
 
+import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import type { CardContext, Ctx } from './cardTypes';
 import type { RGB } from '@kyberstation/engine';
 import { BladeEngine } from '@kyberstation/engine';
@@ -87,11 +88,13 @@ function drawBladeHorizontalWorkbench(
   // The lit tube is slimmer than the layout's blade slot.
   const coreH = thickness * 0.8;
 
+  const { tip, shape } = usePreviewSaberStore.getState();
   drawWorkbenchBlade(ctx, engine.leds, {
     bladeStartPx: bladeStartX,
     bladeLenPx: length,
     bladeYPx: cy,
     coreH,
+    tip, shape,
     cw: canvasW,
     ch: canvasH,
     // Theme declares its own preference — `'lighter'` for dark

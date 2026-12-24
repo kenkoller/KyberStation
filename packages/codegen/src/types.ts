@@ -115,6 +115,10 @@ export interface ConfigOptions {
    * external serial peripheral on UART3. Default is `false`.
    */
   enableSerial?: boolean;
+  /** Two blades use one power pin: `SHARED_POWER_PINS`, or one switches the other off. */
+  sharedPowerPins?: boolean;
+  /** Turn blades that stay lit while the saber is off dark after this many ms (`IDLE_OFF_TIME`). */
+  idleOffMs?: number;
 }
 
 export interface PresetEntry {
@@ -130,12 +134,15 @@ export interface PresetEntry {
 
 export interface BladeHardwareConfig {
   type: 'ws281x' | 'subblade';
+  /** LEDs on the whole strip, also for a part of one. */
   ledCount: number;
   pin: string;
   colorOrder?: string;
   powerPins?: string[];
   subBladeStart?: number;
   subBladeEnd?: number;
+  /** This part of the strip runs back toward the hilt (`SubBladeReverse`). */
+  reverse?: boolean;
 }
 
 // ─── Template Definition ───

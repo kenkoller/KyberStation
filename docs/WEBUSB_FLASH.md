@@ -1,9 +1,11 @@
 # WebUSB Flash — technical reference
 
 KyberStation can write firmware you compiled yourself to a Proffieboard's
-STM32 DFU bootloader straight from the browser. This is experimental: it worked
-once on one 89sabers V3.9 in April 2026, later attempts had a problem finishing,
-and it has not been tried again since. `docs/FLASH_GUIDE.md` is the tested way.
+STM32 DFU bootloader straight from the browser. It worked on one 89sabers V3.9
+on 2026-04-20 (two writes). The failure of 2026-04-29 used a `.iap` file, which
+has no boot block and fails with `dfu-util` too. The last step, the backup and
+the switch to update mode were rebuilt on 2026-12-24 and have not been tried on
+a saber. `docs/FLASH_GUIDE.md` is the way that worked on both bench boards.
 This document explains how the pipeline works end-to-end, what can go wrong, and
 how to recover.
 
@@ -19,9 +21,9 @@ steps.
 ```
 User opens "Install from the browser"
             ▼
-Three confirmations (kept until the tab closes)
+Choose the ProffieOS.ino.dfu they compiled, or a backup (a .iap is refused)
             ▼
-Choose the ProffieOS.ino.dfu they compiled (a .iap is refused)
+switchToUpdateMode()  (optional, Web Serial: sends `RebootDFU`)
             ▼
 connectProffieboardDfu()
   ├─ navigator.usb.requestDevice({ filters: [STM32 VID/PID] })
@@ -29,6 +31,8 @@ connectProffieboardDfu()
   ├─ findDfuInterface → claimInterface
   ├─ read DfuSe alternate strings (e.g. "@Internal Flash /0x08000000/256*0002Kg")
   └─ selectAlternate(flash-capable)
+            ▼
+DfuSeFlasher.readAll()  → saber-backup-<date>-<serial>.bin
             ▼
 DfuSeFlasher.flash(firmware)
   ├─ ensureIdle       (clear DFU errors from a previous attempt)
@@ -39,7 +43,9 @@ DfuSeFlasher.flash(firmware)
   ├─ for each chunk:
   │     DNLOAD block (i+2) = chunk_data          ← DNLOAD
   │     GET_STATUS poll until dfuDNLOAD_IDLE
-  └─ DNLOAD block 0 = []                         ← MANIFEST
+  ├─ UPLOAD every block and compare
+  ├─ DNLOAD block 0 = [0x21, base_addr_le]      ← SET_ADDRESS
+  └─ DNLOAD block 2 = [], one GET_STATUS         ← leave, as dfu-util does
             ▼
 Board detaches USB → reboots into new firmware
 User reconnects SD card (if removed) → blade boots on their config.h
@@ -190,12 +196,10 @@ sudo udevadm trigger
 If a flash is interrupted mid-write the board is left with an incomplete
 firmware image. The STM32's BOOT-pin DFU path is your safety net:
 
-1. Unplug the USB cable.
-2. Hold the **BOOT** button on the Proffieboard's PCB.
-3. Re-plug USB while holding BOOT.
-4. Release BOOT a second after the board enumerates.
-5. In KyberStation's Flash panel, click **Connect Proffieboard (DFU
-   mode)** and retry the flash.
+1. Plug USB in.
+2. Hold **BOOT**, press **RESET** and let it go, then let go of **BOOT**.
+3. In KyberStation, open **Install from the browser**, press **Connect** and
+   write the file or your backup again.
 
 The ROM bootloader always honours the BOOT-pin DFU path — it cannot
 be overwritten by bad firmware, because it lives in a separate,
@@ -208,17 +212,17 @@ Compile again and choose `ProffieOS.ino.dfu`, or restore your backup.
 
 ## Known protocol quirks
 
-### Manifest GET_STATUS may be stalled
+### Leaving update mode
 
-STM32 DfuSe bootloaders reset the USB pipe as part of manifestation
-(`bitManifestationTolerant = 0`) rather than returning
-`dfuMANIFEST_WAIT_RESET` cleanly. The final `GET_STATUS` poll can
-surface as a "device disconnected" error or a raw `DOMException`
-(Chrome's WebUSB API's way of saying the pipe went away), but the
-flash itself has already succeeded. `DfuSeFlasher.waitForManifestComplete`
-catches *any* error during the post-manifest poll and treats it as
-success. Seen on a Proffieboard V3.9 on 2026-04-20. In other attempts the board
-stayed in DFU mode after the write, and the cause is not known.
+The bootloader restarts without waiting to answer, so the last `GET_STATUS` can
+fail with a raw `DOMException` ("device disconnected"). That is the normal end.
+`DfuSeFlasher.leaveUpdateMode` sends what `dfu-util`'s `:leave` sends:
+SET_ADDRESS to the start of the image, an empty DNLOAD at block 2, one
+GET_STATUS. Until 2026-12-24 we sent an empty DNLOAD at block 0 after an ABORT,
+without setting the address; on 2026-04-20 the saber started after a replug.
+
+The image is written and checked by then, so a refused leave is not a failed
+install: the panel asks the person to turn the saber off and on.
 
 ### DFU state-machine transitions around UPLOAD verify
 
@@ -232,11 +236,9 @@ diagram on two transitions that caused real-hardware STALLs on
    intervening `abort()` to return to `dfuIDLE`, the first UPLOAD
    stalls. Fixed in `DfuSeFlasher.verifyFlash`.
 
-2. **Manifest's zero-length DNLOAD must come from `dfuIDLE`, not
-   `dfuUPLOAD_IDLE`.** After the UPLOAD verify loop the device is in
-   `dfuUPLOAD_IDLE`, but the manifest command requires `dfuIDLE`. An
-   `abort()` between verify and manifest is required. Fixed in
-   `DfuSeFlasher.flash`.
+2. **After the UPLOAD check the device is in `dfuUPLOAD_IDLE` and refuses
+   every DNLOAD.** An `abort()` comes first. Fixed in
+   `DfuSeFlasher.leaveUpdateMode`.
 
 Neither STALL was reproducible against the (too permissive) mock in
 `apps/web/tests/webusb/mockUsbDevice.ts`; tightening the mock to
@@ -271,11 +273,12 @@ that offset puts the first 2 KiB of firmware at the wrong address.
   refuse to upload.
 - Per-region fit check — refuses if firmware doesn't fit the advertised
   sector count × sector size.
-- First-time disclaimer gated by a sessionStorage flag; cannot be
-  clicked past without an explicit checkbox acknowledgement.
-- AbortSignal plumbed through `DfuSeFlasher.flash` — the Cancel button
-  tears down the flash cleanly rather than leaving the board in an
-  indeterminate state.
+- A backup before the first write: the panel reads the whole flash into a
+  file, and only counts it if it could be written back. It belongs to one
+  board serial, so connecting another saber asks again.
+- A checkbox for the risk, every time the panel is opened.
+- No Cancel during a real write, and the browser asks before it closes the
+  page. Cancel is there for the practice run.
 
 ---
 
