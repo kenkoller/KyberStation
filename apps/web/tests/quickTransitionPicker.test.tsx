@@ -28,6 +28,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
+import { IGNITION_REGISTRY, RETRACTION_REGISTRY } from '../../../packages/engine/src/ignition';
 
 // ── Hoisted mock state — mutate before each render ───────────────────
 
@@ -149,12 +150,12 @@ describe('QuickTransitionPicker — pure helpers', () => {
 // ─── Catalog shape ────────────────────────────────────────────────────
 
 describe('Quick{Ignition,Retraction} — catalogs', () => {
-  it('ignition catalog contains 32 entries (matches engine catalog)', () => {
-    expect(QUICK_IGNITION_STYLES.length).toBe(32);
+  it('ignition catalog has every ignition of the engine', () => {
+    expect(QUICK_IGNITION_STYLES.map((s) => s.id).sort()).toEqual(Object.keys(IGNITION_REGISTRY).sort());
   });
 
-  it('retraction catalog contains 23 entries (matches engine catalog)', () => {
-    expect(QUICK_RETRACTION_STYLES.length).toBe(23);
+  it('retraction catalog has every retraction of the engine', () => {
+    expect(QUICK_RETRACTION_STYLES.map((s) => s.id).sort()).toEqual(Object.keys(RETRACTION_REGISTRY).sort());
   });
 
   it('ignition catalog includes the "standard" default', () => {
