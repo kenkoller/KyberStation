@@ -5,8 +5,7 @@
 //
 //   • drawBackdrop's grid-dot lattice, blueprint details, corner
 //     brackets, edge vignette, and scanlines.
-//   • drawBlade's delegation to `drawWorkbenchBlade` (capsule rasterizer
-//     + 3-mip bloom), theme-aware composite mode, and engine → LED
+//   • drawBlade's use of `BladeLight`, theme-aware composite mode, and engine → LED
 //     buffer capture path.
 //
 // What this DOES NOT cover (text-heavy drawers):
@@ -53,7 +52,9 @@ import type {
   CardTheme,
   CardSnapshotOptions,
 } from '@/lib/sharePack/card/cardTypes';
-import type { BladeConfig } from '@kyberstation/engine';
+import { saberTopology, type BladeConfig } from '@kyberstation/engine';
+import { cardSaber } from '@/lib/sharePack/card/cardSaber';
+import { useBladeStore } from '@/stores/bladeStore';
 import { createTestCanvas, installCanvasGlobals } from './setup';
 import { hashCanvas, hashCanvasCoarse } from './hash';
 
@@ -342,20 +343,40 @@ describe('card catalog sanity', () => {
       expect(layout.height).toBeGreaterThan(0);
       expect(layout.headerH).toBeGreaterThan(0);
       expect(layout.footerH).toBeGreaterThan(0);
-      expect(layout.bladeThickness).toBeGreaterThan(0);
       expect(layout.id).toBe(id);
-      // Horizontal layouts must have valid blade X span.
-      // Vertical layouts have bladeStartX/bladeEndX = 0 by convention
-      // and use bladeY1/bladeY2 instead.
-      if (layout.saberOrientation !== 'vertical') {
-        expect(layout.bladeStartX).toBeGreaterThan(0);
-        expect(layout.bladeEndX).toBeGreaterThan(layout.bladeStartX);
-      } else {
-        expect(layout.bladeY1).toBeDefined();
-        expect(layout.bladeY2).toBeDefined();
-        expect(layout.bladeY2!).toBeGreaterThan(layout.bladeY1!);
-      }
+      const end = layout.saberOrientation === 'vertical' ? layout.height : layout.width;
+      expect(layout.saberFrom).toBeGreaterThan(0);
+      expect(layout.saberTo).toBeGreaterThan(layout.saberFrom);
+      expect(layout.saberTo).toBeLessThan(end);
     }
+  });
+
+  describe('the saber on the card', () => {
+    const card = (layout: CardLayout, ledCount = 144) => ({ layout, options: { config: { ...OBI_WAN_BLUE, ledCount }, glyph: 'x' } });
+    afterEach(() => useBladeStore.getState().setTopology(saberTopology('single', { mainLeds: 144 })));
+
+    it.each(Object.values(LAYOUT_CATALOG).flatMap((l) => (['single', 'staff', 'crossguard'] as const).map((shape) => [l.id, shape, l] as const)))(
+      '%s: a %s fits, side blades too', (_id, shape, layout) => {
+        useBladeStore.getState().setTopology(saberTopology(shape, { mainLeds: 144 }));
+        const { startX, centerY, inch, behind, inches, blades, width, height } = cardSaber(card(layout));
+        const upright = layout.saberOrientation === 'vertical';
+        expect(startX - behind * inch).toBeGreaterThanOrEqual(upright ? height * 0 : layout.saberFrom - 0.01);
+        expect(startX + inches * inch).toBeLessThanOrEqual(width - 40);
+        for (const b of blades) {
+          if (b.heading !== 'up' && b.heading !== 'down') continue;
+          const tip = centerY + b.y * inch + (b.heading === 'up' ? -1 : 1) * b.length * inch;
+          expect(tip).toBeGreaterThanOrEqual(upright ? 0 : layout.heroY - 0.01);
+          expect(tip).toBeLessThanOrEqual(upright ? height : layout.heroY + layout.heroH + 0.01);
+        }
+      });
+
+    it('keeps the real proportions of hilt and blade', () => {
+      const long = cardSaber(card(DEFAULT_LAYOUT, 144));
+      const short = cardSaber(card(DEFAULT_LAYOUT, 73));
+      expect(short.inches).toBeLessThan(long.inches);
+      expect(short.hiltInches).toBe(long.hiltInches);
+      expect(short.inch).toBeGreaterThanOrEqual(long.inch);
+    });
   });
 
   it('every theme fills all CardTheme tokens', () => {
@@ -374,7 +395,6 @@ describe('card catalog sanity', () => {
       'archiveStampBg',
       'archiveStampText',
       'vignetteColor',
-      'hiltAccent',
       'bladeComposite',
       'headerBand',
       'headerText',

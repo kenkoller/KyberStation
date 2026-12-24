@@ -32,11 +32,6 @@ export interface CardSnapshotOptions {
 }
 
 // ─── Layout — positions and sizes in logical card coordinates ───
-//
-// Most layouts are "horizontal-saber" (hilt left, blade extending right).
-// A vertical-saber variant is supported via `saberOrientation: 'vertical'`
-// + the `bladeY1`/`bladeY2`/`hiltY` fields below. Drawers check the
-// orientation flag and consult the appropriate coordinate set.
 
 export type SaberOrientation = 'horizontal' | 'vertical';
 
@@ -58,21 +53,9 @@ export interface CardLayout {
   /** Hero area height. */
   heroH: number;
 
-  /** Hilt bounding box (left X). Horizontal: grip left edge. Vertical:
-   *  hilt X-center anchor (combined with hiltW for horizontal width). */
-  hiltX: number;
-  /** Hilt bounding box width (long-axis when horizontal). */
-  hiltW: number;
-  /** Hilt bounding box height (short-axis when horizontal). */
-  hiltH: number;
-
-  /** Blade start X (typically hiltX + hiltW + emitterOffset). Used for
-   *  horizontal sabers only. */
-  bladeStartX: number;
-  /** Blade end X (tip). Used for horizontal sabers only. */
-  bladeEndX: number;
-  /** Blade core thickness (perpendicular to the long axis). */
-  bladeThickness: number;
+  /** The saber lies between these: left and right, or top and bottom when it stands. */
+  saberFrom: number;
+  saberTo: number;
 
   /** QR panel size (square). */
   qrSize: number;
@@ -90,15 +73,8 @@ export interface CardLayout {
   /** Metadata column max width (used for truncation). */
   metadataMaxWidth: number;
 
-  // ─── Vertical-saber fields (optional; unused when horizontal) ───
-  /** Saber orientation on this layout. Defaults to 'horizontal'. */
+  /** Defaults to 'horizontal'. A standing saber has its tip at the top. */
   saberOrientation?: SaberOrientation;
-  /** Blade tip Y (top) — used when saberOrientation === 'vertical'. */
-  bladeY1?: number;
-  /** Blade emitter Y (bottom) — used when saberOrientation === 'vertical'. */
-  bladeY2?: number;
-  /** Hilt top Y — used when saberOrientation === 'vertical'. */
-  hiltY?: number;
 }
 
 // ─── Theme — color palette tokens ───
@@ -135,7 +111,6 @@ export interface CardTheme {
   /** Accent color override applied to the SVG hilt assembly. Default
    *  themes use a neutral chrome silver; faction themes can override
    *  (warm gold for Jedi parchment, crimson for Imperial, etc.). */
-  hiltAccent: string;
 
   // ─── Blade ───
   /**

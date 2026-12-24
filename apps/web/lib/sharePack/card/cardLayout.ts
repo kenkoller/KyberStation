@@ -17,22 +17,8 @@ export const DEFAULT_LAYOUT: CardLayout = {
   footerH: 40,
   heroY: 72,
   heroH: 220,
-  hiltX: 80,
-  // Hilt-to-blade WIDTH ratio matches the workbench's bladeStartFrac
-  // default (~18% of canvas width = 1:4.5 hilt:blade). Previous 260/774
-  // = 1:2.98 read as a chunky hilt — recipients saw a different
-  // proportion than the editor preview. 195/839 = 1:4.30 keeps the
-  // hilt readable while letting the blade dominate the hero band.
-  hiltW: 195,
-  // Fallback only — drawHilt.ts uses the SVG's natural aspect when
-  // the rendered image dimensions are known (which they are, post
-  // svgStringToImage). The Graflex assembly's natural aspect renders
-  // ~47 px tall at 195 px wide → hilt:blade thickness 47/26 = 1.81,
-  // within real Graflex's 1.5–1.8× range.
-  hiltH: 30,
-  bladeStartX: 281, // hiltX + hiltW + 6
-  bladeEndX: 1120,
-  bladeThickness: 26,
+  saberFrom: 80,
+  saberTo: 1120,
   qrSize: 168,
   qrX: 992,
   qrY: 451,
@@ -55,14 +41,8 @@ export const OG_LAYOUT: CardLayout = {
   footerH: 36,
   heroY: 64,
   heroH: 200,
-  hiltX: 80,
-  // Workbench-parity 1:4.5 hilt:blade WIDTH ratio. See DEFAULT_LAYOUT
-  // comment for the rationale.
-  hiltW: 180,
-  hiltH: 28,
-  bladeStartX: 266,
-  bladeEndX: 1120,
-  bladeThickness: 24,
+  saberFrom: 80,
+  saberTo: 1120,
   qrSize: 150,
   qrX: 1010,
   qrY: 420,
@@ -86,13 +66,8 @@ export const INSTAGRAM_LAYOUT: CardLayout = {
   footerH: 48,
   heroY: 300,
   heroH: 240,
-  hiltX: 80,
-  // Workbench-parity 1:4.5 hilt:blade WIDTH ratio.
-  hiltW: 165,
-  hiltH: 30,
-  bladeStartX: 251,
-  bladeEndX: 1000,
-  bladeThickness: 26,
+  saberFrom: 80,
+  saberTo: 1000,
   qrSize: 180,
   qrX: 860,
   qrY: 820,
@@ -115,13 +90,8 @@ export const STORY_LAYOUT: CardLayout = {
   footerH: 52,
   heroY: 540,
   heroH: 260,
-  hiltX: 80,
-  // Workbench-parity 1:4.5 hilt:blade WIDTH ratio.
-  hiltW: 165,
-  hiltH: 33,
-  bladeStartX: 251,
-  bladeEndX: 1000,
-  bladeThickness: 28,
+  saberFrom: 80,
+  saberTo: 1000,
   qrSize: 220,
   qrX: 820,
   qrY: 1620,
@@ -148,14 +118,8 @@ export const VERTICAL_LAYOUT: CardLayout = {
   // Hero band covers the saber silhouette zone.
   heroY: 64,
   heroH: 900,
-  // Horizontal fields left at safe defaults — drawers ignore them when
-  // saberOrientation === 'vertical'.
-  hiltX: 245,
-  hiltW: 185,
-  hiltH: 44,
-  bladeStartX: 0,
-  bladeEndX: 0,
-  bladeThickness: 28,
+  saberFrom: 80,
+  saberTo: 950,
   // QR + metadata + footer.
   qrSize: 140,
   qrX: 495,
@@ -166,9 +130,6 @@ export const VERTICAL_LAYOUT: CardLayout = {
   metadataMaxWidth: 563,
   // Vertical-saber fields — the real geometry.
   saberOrientation: 'vertical',
-  bladeY1: 80,   // tip at top (just under header)
-  bladeY2: 820,  // emitter meets hilt
-  hiltY: 820,    // hilt starts where blade ends
 };
 
 // ─── Catalog + lookup ───
