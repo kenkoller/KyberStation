@@ -67,6 +67,13 @@ export interface FirmwareSpace {
   verdict: 'fits' | 'close' | 'over';
 }
 
+/**
+ * Bytes for a blade the owner added, besides its style. From the `saber-` builds
+ * of scripts/compile-check on 2026-12-24: 1400 to 3000 for one, 3500 to 4200 for two.
+ */
+const ADDED_BLADE = 1900;
+const ADDED_BLADE_MARGIN = 1100;
+
 /** The blades a style is written for. Undefined: the main one is all there is. */
 function bladesOf({ hardwareProfileId, setup }: Chassis): SaberBlade[] | undefined {
   if (hardwareProfileId === 'custom-paste') return undefined;
@@ -81,10 +88,12 @@ export function firmwareSpace(designs: readonly BladeConfig[], current: BladeCon
   const { prop } = resolveProp(propChoice(current), profile);
   const defines = propOptions({ ...propChoice(current), screen: chassis.screen }, profile, editMode).fett263Defines ?? [];
   // Without a chassis the export takes the stock board's settings.
-  const base = flashBase({ profileId: profile?.id, propId: prop?.id, defines, boardV2 });
+  const blades = bladesOf(chassis);
+  const added = blades ? blades.length - (profile ?? STOCK_PROFFIEBOARD_V3).blades.length : 0;
+  const base = flashBase({ profileId: profile?.id, propId: prop?.id, defines, boardV2 }) + added * ADDED_BLADE;
   const limit = flashLimit(boardV2);
-  const styles = costOfDesigns(designs, editMode, bladesOf(chassis));
-  const margin = flashMargin(styles, designs.some((d) => d.importedRawCode));
+  const styles = costOfDesigns(designs, editMode, blades);
+  const margin = flashMargin(styles, designs.some((d) => d.importedRawCode)) + added * ADDED_BLADE_MARGIN;
   const total = base + styles;
   return {
     base, styles, margin, limit,

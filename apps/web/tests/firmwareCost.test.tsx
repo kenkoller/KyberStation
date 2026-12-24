@@ -52,6 +52,16 @@ describe('firmware space', () => {
     expect(styles({ layout: { shape: 'staff' } }, { ...DEFAULT_CONFIG, otherBlades: { color: { r: 255, g: 0, b: 0 } } })).toBeGreaterThan(one);
   });
 
+  it('counts the blades somebody added, not those the maker’s firmware has', () => {
+    const space = (chassis: Parameters<typeof firmwareSpace>[2]) => firmwareSpace([DEFAULT_CONFIG], DEFAULT_CONFIG, chassis);
+    const guard = { layout: { shape: 'crossguard' as const, otherLeds: 12 } };
+    expect(space({ setup: { layout: { shape: 'staff' } } }).base - space({}).base).toBe(1900);
+    expect(space({ setup: guard }).base - space({}).base).toBe(3800);
+    expect(space({ setup: guard }).margin).toBeGreaterThan(space({}).margin);
+    const gray = { hardwareProfileId: '89sabers-v3.9-bt' };
+    expect(space({ ...gray, setup: { crystal: { leds: 30 } } }).base).toBe(space(gray).base);
+  });
+
   it('counts the menu that Edit Mode needs', () => {
     const chassis = { hardwareProfileId: '89sabers-v3.9' };
     expect(firmwareSpace([DEFAULT_CONFIG], DEFAULT_CONFIG, chassis, true).base)
