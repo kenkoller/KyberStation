@@ -172,6 +172,11 @@ export default function AdvancedGuidePage() {
           at the top of each page shows which phase you are editing.
         </p>
         <p>
+          On a staff or a crossguard, a second bar shows <strong>which blade</strong> you are editing. Every blade can have
+          a look of its own. In <code>config.h</code> each gets its own style in the preset, so different looks take more
+          firmware space than blades that look the same.
+        </p>
+        <p>
           <strong>Routing</strong> lets the saber move a slider for you, while the blade is lit. Pick a source, such
           as swing speed, tilt, twist, sound, battery, a clash or a blaster block, and a slider. The saber works it out
           itself, so what you see in the preview is what it does.
@@ -430,7 +435,7 @@ export default function AdvancedGuidePage() {
           </li>
           <li>
             <strong>SD card presets</strong> (confirmed on the V3.9-BT): colors and a simple look carry over. Routing,
-            the interactive blades and your own code need firmware.
+            the interactive blades, your own code and looks for a second blade or side blades need firmware.
           </li>
           <li>
             <strong>Xenopixel, CFX and Golden Harvest:</strong> they don&apos;t run ProffieOS code. Xenopixel gets its

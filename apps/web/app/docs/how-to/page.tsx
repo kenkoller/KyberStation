@@ -13,6 +13,7 @@ const CONTENTS = [
   { id: 'phases', title: 'Make the blade change after five hits' },
   { id: 'reactions', title: 'Make the blade answer to something else' },
   { id: 'layers', title: 'Put a second style on the blade' },
+  { id: 'blades', title: 'Give each blade of my saber its own look' },
   { id: 'colors', title: 'Use two colors on one blade' },
   { id: 'clash', title: 'Change how a clash looks' },
   { id: 'ignition', title: 'Build my own ignition' },
@@ -142,6 +143,37 @@ export default function HowToPage() {
           The top of the list covers what is below it. Clashes and other effects always stay on top. To mix a second
           style through the whole blade, use <strong>Blend &amp; Layer</strong> under <strong>More sliders</strong>, in
           Quick Controls.
+        </p>
+      </GuideSection>
+
+      <GuideSection id="blades" title="Give each blade of my saber its own look">
+        <p>
+          The second blade of a staff and the side blades of a crossguard follow the main blade until you change them.
+          Each can have its own style, colors, ignition, retraction and effects.
+        </p>
+        <ol>
+          <li>
+            Open <strong>Hardware</strong>, under Your saber, and pick <strong>Staff</strong> or <strong>Crossguard</strong>{' '}
+            as the shape.
+          </li>
+          <li>
+            Go to <strong>Blade Style</strong>. A bar at the top now shows your blades. Press the one you want to change.
+          </li>
+          <li>
+            Change what you like, on any page under Design and Reactivity. The preview shows every blade at once.
+          </li>
+          <li>
+            Press <strong>Main blade</strong> in the bar when you are done with the other one.
+          </li>
+        </ol>
+        <p>
+          <strong>Look of this blade</strong>, in the same bar, copies the main blade&apos;s look, takes one from your own
+          blades or the gallery, swaps two blades, or makes the blade follow the main one again. The Hardware page sets
+          when each blade lights up: together, a moment later, or when the main blade is out.
+        </p>
+        <p>
+          Phases belong to the main blade. A blade with a look of its own keeps it in every phase. Blades that are soldered
+          to the same data wire can only show the same, and the Hardware page tells you when that is so.
         </p>
       </GuideSection>
 
