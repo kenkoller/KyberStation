@@ -17,6 +17,13 @@ export interface PickedSound {
   data: ArrayBuffer;
 }
 
+/** A recording that says a preset's name, as the WAV that goes on the card. */
+export interface NameRecording {
+  id: string;
+  data: ArrayBuffer;
+  savedAt: number;
+}
+
 export interface AppSetting {
   key: string;
   value: string;
@@ -149,6 +156,33 @@ export async function loadPickedSound(folder: string, part: string): Promise<Arr
 
 export async function deletePickedSound(folder: string, part: string): Promise<void> {
   await (await openDB()).pickedSounds.delete(pickId(folder, part));
+}
+
+// ─── Recordings of preset names ───
+
+/** Keeps a recording and returns its id. Recordings never change: a new one gets a new id. */
+export async function saveNameRecording(data: ArrayBuffer): Promise<string> {
+  const id = crypto.randomUUID();
+  await (await openDB()).nameRecordings.put({ id, data, savedAt: Date.now() });
+  return id;
+}
+
+export async function loadNameRecording(id: string): Promise<ArrayBuffer | null> {
+  return (await (await openDB()).nameRecordings.get(id))?.data ?? null;
+}
+
+/** The ones of `ids` that are in this browser. */
+export async function nameRecordingsHere(ids: readonly string[]): Promise<string[]> {
+  return (await openDB()).nameRecordings.where('id').anyOf([...ids]).primaryKeys();
+}
+
+/** Recordings made before `time`. */
+export async function nameRecordingsBefore(time: number): Promise<string[]> {
+  return (await openDB()).nameRecordings.where('savedAt').below(time).primaryKeys();
+}
+
+export async function deleteNameRecordings(ids: readonly string[]): Promise<void> {
+  await (await openDB()).nameRecordings.bulkDelete([...ids]);
 }
 
 // ─── User Preset persistence ───
