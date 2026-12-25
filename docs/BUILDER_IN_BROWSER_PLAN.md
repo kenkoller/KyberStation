@@ -1,6 +1,6 @@
 # A builder inside the app
 
-**Status (2026-12-25):** the first test passed on Ken's Mac. Nothing has run in a browser or on a saber yet.
+**Status (2026-12-25):** a browser page on Ken's Mac built the 15-preset deck by itself, in 15 seconds. What it made has not been on a saber yet.
 
 The idea: the visitor's own browser makes the software for the saber. No server, no account, no bill, and nobody's settings leave their computer. The alternative is [`BUILDER_ONLINE_PLAN.md`](BUILDER_ONLINE_PLAN.md).
 
@@ -18,6 +18,27 @@ It can, with two one-line changes (below). All four decks compile:
 | 99 designs | 448 KB | does not fit, 62 KB too much | probably still too big | 13 s | 0.8 GB |
 
 A V3 holds 508 KB. A V2 holds 262 KB and was not tested; it will hold fewer presets than with the usual build. Times are for this Mac without a browser; in a browser it will be slower.
+
+## In a real browser page
+
+`@silinx/clang-arm` in a page (Chromium 156, a worker), the 15 showpieces:
+
+- First build 14.8 s, the next one 11.5 s, joining 0.1 s. The builder on the same Mac takes 20 s.
+- **303 KB**, 11% more than the usual build. Its linker merges identical functions (`--icf=safe`).
+- To download once: the compiler 16 to 20 MB compressed, ProffieOS and the board's files 1 MB, the parts made beforehand 1.7 MB.
+- Memory: about 1.3 GB for the whole program in Node, most of it the compiler itself. Too much for many phones; not tried on one.
+- Decks with 46 and 99 presets: not known. The Mac was busy with other work when they ran, so those times say nothing.
+
+What had to be solved:
+
+- **78 s became 15 s** by fixing the wrapper around the compiler (`WriteStream.write` in `bundle.js`): it copied the whole output file at every small write. Growing by doubling cures it.
+- The board's library (`libstm32l452.a`) can only be read by GCC. It is made once by GCC without `-flto`, together with the 29 other files.
+- Two routines that write to flash can land in `.rodata2`, at address 0, and would probably crash the saber at start. The memory map now refuses such a build (`ASSERT`), and also a start-up block that isn't 1,024 bytes.
+- The memory map needs `SRAM2` declared, and `. = ADDR(.boot) + 1024` in place of `. = 1024` (the same for 460 and 512 in `.text`).
+- **The start-up block (first 1,024 bytes) is the same in every deck built so far. Copy the proven one over the new one before writing it to a saber.** Not done in the test yet.
+- `objcopy` doesn't work there; reading the parts out of the joined file is a few lines (`elf.mjs`).
+
+The test's files are in `backups/browser-builder-2026-12-25` of the main checkout (not in git).
 
 ## Which devices could do what
 
@@ -43,7 +64,7 @@ Sources: [WebUSB](https://developer.mozilla.org/en-US/docs/Web/API/USB), [Web Se
 
 ## Steps
 
-1. Run that compiler with ProffieOS, first in Node, then in Chrome. Decides: does it work, how long, how much memory, how big is the result really.
+1. Run that compiler with ProffieOS, first in Node, then in a browser. **Done for 15 presets.** Open: bigger decks on a quiet Mac, memory, a phone.
 2. Put one such build on the gray saber and compare: every blade, sounds, taps, and how smoothly it runs. Clang's software has never run on a saber.
 3. Our own copy of the compiler, built by GitHub. Everything the visitor's browser needs is kept after the first time.
 4. The one button uses it. The size estimate (`flashCost.ts`) is measured again for clang.
