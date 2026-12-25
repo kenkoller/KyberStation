@@ -1,6 +1,6 @@
 # A builder inside the app
 
-**Status (2026-12-25):** a browser page on Ken's Mac built the 15-preset deck by itself, in 15 seconds. That first file had two faults and would not have started a saber ([what they were](OWN_COMPILER_PLAN.md)). They are cured; the new one has not been on a saber yet.
+**Status (2026-12-25):** a browser page on Ken's Mac built the 15-preset deck by itself, in 15 seconds. That first file had two faults and would not have started a saber ([what they were](OWN_COMPILER_PLAN.md)). They are cured, and the new one runs on the gray saber since 2026-12-25, slower than the usual software because it was built as small as possible.
 
 The idea: the visitor's own browser makes the software for the saber. No server, no account, no bill, and nobody's settings leave their computer. The alternative is [`BUILDER_ONLINE_PLAN.md`](BUILDER_ONLINE_PLAN.md). How we get a faster compiler of our own: [`OWN_COMPILER_PLAN.md`](OWN_COMPILER_PLAN.md).
 

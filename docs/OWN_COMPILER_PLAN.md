@@ -1,6 +1,6 @@
 # Our own compiler for the browser
 
-**Status (2026-12-25): started.** GitHub builds four versions of the compiler in [kyberstation-compiler](https://github.com/kenkoller/kyberstation-compiler) (step 2 and part of 3). Our own shell runs (part of step 4). A browser-built deck for the gray saber is ready but not on it yet (step 0). This follows on from [`BUILDER_IN_BROWSER_PLAN.md`](BUILDER_IN_BROWSER_PLAN.md), where a browser page built a whole deck with somebody else's copy of clang.
+**Status (2026-12-25): started.** GitHub builds four versions of the compiler in [kyberstation-compiler](https://github.com/kenkoller/kyberstation-compiler) (step 2 and part of 3). Our own shell runs (part of step 4). A browser-built deck runs on the gray saber since 2026-12-25 (step 0): all 15 presets load, light and take a tap, but it runs slower than the usual software (see "How fast it runs on the saber"). A build made for speed is packed and not tried yet. This follows on from [`BUILDER_IN_BROWSER_PLAN.md`](BUILDER_IN_BROWSER_PLAN.md), where a browser page built a whole deck with somebody else's copy of clang.
 
 "Our own" means our own edition of clang and its linker lld, not a compiler written from scratch. Clang is free to change and to pass on. We take its source, leave out what a saber never needs, tune it for speed, and wrap it in a small shell of our own that behaves the same in every browser.
 
@@ -57,6 +57,32 @@ Found on 2026-12-25 by comparing the browser's software with the normal build, b
 Smaller: `crtfastmath.o` was missing, and data in `.iap_info` and `.iap_prefix` that the normal build drops. Since then the start-up block is the proven one byte for byte without copying it over, the table has the same 79 entries in the same places, and all 215 types that can be compared have the same size.
 
 **So a new board pack is only good after this comparison**, not because it links. The scripts are in `backups/browser-builder-2026-12-25/checks` of the main checkout and belong in the project's tests.
+
+## How fast it runs on the saber
+
+Read from the gray saber with ProffieOS's `top` on 2026-12-25, the same 15 presets, each measured once for about 0.4 seconds after a tap. The numbers are rounds of the main loop per second; the blade is worked out at most once a round.
+
+| Preset | Usual software | Browser, smallest setting |
+|---|---|---|
+| Duality | 966 | 518 |
+| Hourglass | 2643 | 2034 |
+| Split Light | 930 | 405 |
+| Light Painter | 1314 | 499 |
+| Fireworks | 5811 | 5479 |
+| Sundial | 556 | 394 |
+| Mended | 859 | 398 |
+| Hit Points | 1064 | 519 |
+| Death of a Star | 636 | 336 |
+| Thin Ice | 579 | 367 |
+| Siphon | 693 | 442 |
+| Pinball | 547 | 430 |
+| Darksaber | 244 | 207 |
+| Forge | 296 | 126 |
+| Arcade | 5284 | 4974 |
+
+The middle value is 63% of the usual speed, the worst 38% (Light Painter). The slowest preset, Forge, still does 126 rounds a second. No new errors, and the audio messages are the same as before.
+
+The likely reason is the setting: this deck was built with `-Oz`, the smallest. The same deck is 344 KB with `-Os`, 392 KB with `-O2` and 406 KB with `-O3` (`-Oz` 305 KB, usual build 274 KB, limit 508 KB), and building takes as long. **So the builder should pick the setting by the room there is:** speed for normal decks, the smallest only when a deck would not fit otherwise. To be confirmed with the `-O2` deck on the saber.
 
 ## How it is made
 
@@ -150,7 +176,7 @@ Each has a point where we can stop without having lost much.
 | 7 | V2 pack | tried on a V2 | a V2, or a tester |
 | 8 | Live | | his OK |
 
-**Step 0 comes first on purpose.** Nothing made by clang has ever run on a saber. If it stutters or misbehaves there, all tuning would be for nothing.
+**Step 0 comes first on purpose.** Nothing made by clang had run on a saber before 2026-12-25. If it stutters or misbehaves there, all tuning would be for nothing.
 
 Steps 4 and 5 don't depend on 2 and 3: the button can work with the copy we have, and get ours when it is ready.
 
