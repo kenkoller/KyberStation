@@ -422,7 +422,7 @@ The editor can write a `ProffieOS.ino.dfu` you built to the board, in Chrome or 
 
 - **What we know:** on 2026-04-20 it wrote our firmware to an 89sabers V3.9 twice, and the blade lit up after unplugging and plugging in again.
 - **The "problem finishing":** on 2026-04-29 the saber stayed dark after a write that reported success. That file was a `.iap`, which has no boot block, and it failed the same way with `dfu-util` (see [§11](#11-vendor-customized-boards)). The panel refuses such files now.
-- **What is new and untested on a saber:** it saves a backup before it writes, it can switch a working saber to DFU mode, and it restarts the saber with the same requests as `dfu-util ... :leave`.
+- **What is new, and worked on one 89sabers V3.9-BT on 2026-12-25:** it saves a backup before it writes, it can switch a working saber to DFU mode, and it restarts the saber with the same requests as `dfu-util ... :leave`.
 
 The `dfu-util` steps in this guide have worked on both of our bench boards, so they are still the way we recommend. If the browser leaves your saber dark, [§12](#12-recovery--restoring-from-backup) brings it back.
 

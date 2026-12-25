@@ -165,7 +165,7 @@ export default function OnYourSaberGuide() {
         </GuideNote>
         <p>
           The editor can also install the firmware you built, in Chrome or Edge, and it saves a backup first. That worked
-          on one of our sabers in April 2026. We have improved it since, and the new version is untested on a saber. The
+          on two of our sabers, an 89sabers V3.9 in April 2026 and, improved since, a V3.9-BT in December. The
           Flash Guide’s commands have worked on both of ours.
         </p>
         <h3>Do I need DFU mode?</h3>

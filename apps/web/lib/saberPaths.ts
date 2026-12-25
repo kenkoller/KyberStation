@@ -228,7 +228,12 @@ export function describeWay(
                 ? 'Over the USB cable, with everything in your design.'
                 : 'Over the USB cable. Made from the settings file you pasted, with your presets put in.',
           tested: tested
-            ? { yes: true, text: `The software is tested on a real ${hardware.vendor} ${hardware.model}. Putting it on from this page is new.` }
+            ? {
+                yes: true,
+                text: bluetooth
+                  ? `Tested from this page on a real ${hardware.vendor} ${hardware.model}.`
+                  : `The software is tested on a real ${hardware.vendor} ${hardware.model}. Putting it on from this page has only been tried on a V3.9-BT.`,
+              }
             : { yes: false, text: 'Not tested on this saber yet. A copy of its old software is your way back.' },
         };
       }
