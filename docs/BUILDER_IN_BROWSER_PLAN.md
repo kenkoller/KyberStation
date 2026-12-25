@@ -2,7 +2,7 @@
 
 **Status (2026-12-25):** a browser page on Ken's Mac built the 15-preset deck by itself, in 15 seconds. What it made has not been on a saber yet.
 
-The idea: the visitor's own browser makes the software for the saber. No server, no account, no bill, and nobody's settings leave their computer. The alternative is [`BUILDER_ONLINE_PLAN.md`](BUILDER_ONLINE_PLAN.md).
+The idea: the visitor's own browser makes the software for the saber. No server, no account, no bill, and nobody's settings leave their computer. The alternative is [`BUILDER_ONLINE_PLAN.md`](BUILDER_ONLINE_PLAN.md). How we get a faster compiler of our own: [`OWN_COMPILER_PLAN.md`](OWN_COMPILER_PLAN.md).
 
 ## What was tested
 
@@ -27,7 +27,8 @@ A V3 holds 508 KB. A V2 holds 262 KB and was not tested; it will hold fewer pres
 - **303 KB**, 11% more than the usual build. Its linker merges identical functions (`--icf=safe`).
 - To download once: the compiler 16 to 20 MB compressed, ProffieOS and the board's files 1 MB, the parts made beforehand 1.7 MB.
 - Memory: about 1.3 GB for the whole program in Node, most of it the compiler itself. Too much for many phones; not tried on one.
-- Decks with 46 and 99 presets: not known. The Mac was busy with other work when they ran, so those times say nothing.
+- Bigger decks, measured later the same day in Node: 46 presets 13 s and 387 KB, 99 designs 19 to 22 s and 505 KB. **All fit**, the last one just.
+- Safari's engine by itself builds the 15 showpieces as well, in 10 s with 1.2 GB.
 
 What had to be solved:
 
@@ -51,7 +52,7 @@ From the browsers' own support lists, not tried unless it says so.
 | Linux, Chromebook, Chrome | yes | likely | should. Linux needs a udev rule once |
 | Android, Chrome | yes | depends on the phone's memory | should, with a USB cable. Not tried |
 | Firefox on a computer | yes | likely | no USB writing. It can talk to the saber since version 151 |
-| Safari on a Mac | yes | likely | no |
+| Safari on a Mac | yes | likely, its engine does it | no |
 | iPhone, iPad, any browser | yes | uncertain | no |
 
 Where it says no, the browser doesn't let any website do it. There the app should hand the design over: a link or a code to scan that opens it in Chrome on a computer or an Android phone.
@@ -64,9 +65,9 @@ Sources: [WebUSB](https://developer.mozilla.org/en-US/docs/Web/API/USB), [Web Se
 
 ## Steps
 
-1. Run that compiler with ProffieOS, first in Node, then in a browser. **Done for 15 presets.** Open: bigger decks on a quiet Mac, memory, a phone.
+1. Run that compiler with ProffieOS, first in Node, then in a browser. **Done.** Open: a phone.
 2. Put one such build on the gray saber and compare: every blade, sounds, taps, and how smoothly it runs. Clang's software has never run on a saber.
-3. Our own copy of the compiler, built by GitHub. Everything the visitor's browser needs is kept after the first time.
+3. Our own copy of the compiler: [`OWN_COMPILER_PLAN.md`](OWN_COMPILER_PLAN.md).
 4. The one button uses it. The size estimate (`flashCost.ts`) is measured again for clang.
 5. The hand-over for browsers without USB, and tests on Windows, Android and Linux.
 

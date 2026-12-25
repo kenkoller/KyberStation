@@ -1,0 +1,165 @@
+# Our own compiler for the browser
+
+**Status (2026-12-25): a plan. Nothing of it is built.** It follows on from [`BUILDER_IN_BROWSER_PLAN.md`](BUILDER_IN_BROWSER_PLAN.md), where a browser page built a whole deck with somebody else's copy of clang.
+
+"Our own" means our own edition of clang and its linker lld, not a compiler written from scratch. Clang is free to change and to pass on. We take its source, leave out what a saber never needs, tune it for speed, and wrap it in a small shell of our own that behaves the same in every browser.
+
+## What it should reach
+
+| | Today's test version | Goal |
+| --- | --- | --- |
+| 15 presets, on Ken's Mac | 9 to 10 s | 5 to 6 s |
+| 99 designs, on Ken's Mac | 19 to 22 s | 10 to 12 s |
+| To download the first time | 20 MB, plus 3 MB of ProffieOS and board files | 8 MB, plus 3 MB |
+| Most memory used, 15 presets | 1.2 GB (Safari's engine), 1.4 GB (Chrome's) | under 0.7 GB |
+| Works in | Chrome's and Safari's engines | those and Firefox's, on every system below |
+| Result | 11% bigger than the usual build | no bigger than that |
+
+The time goals have a floor. The same work as a normal Mac program, with the Mac's own clang, takes 3.3 s for 15 presets and 6.9 s for 99 designs. A browser version will not get below that by tuning alone.
+
+## What was measured for this plan
+
+All on 2026-12-25, on an M1 Max on mains power that was also busy with other things. Good enough to choose a direction, not to promise seconds.
+
+**It runs in Safari's engine.** Tried in the engine by itself (JavaScriptCore), not in a Safari window: 9.9 s, a result of the same size. Firefox's engine is not tried; it isn't on this Mac.
+
+**All decks fit.** With the browser's own linker: 15 presets 303 KB, 46 presets 387 KB, 99 designs 505 KB of the V3's 508 KB (520,192 bytes). The last one just fits. The earlier "does not fit" was with GCC's linker, which can't merge identical functions.
+
+**Most of the compiler is never used.** It has 117,868 functions, 57 MB. Five very different decks used 23,412 of them, 15.5 MB, and nearly the same ones each time:
+
+| Deck | Functions used | Not used by the decks before it |
+| --- | --- | --- |
+| 15 showpieces | 23,391 | |
+| 46 presets | 23,398 | 11 |
+| 11 simple ones | 23,255 | 4 |
+| feature test | 23,390 | 0 |
+| 99 designs | 23,358 | 6 |
+
+**A cut-down copy works, but cutting alone is not safe.** With everything unused by the first three decks emptied out:
+
+- The file went from 66 MB to 25 MB, and from 20 MB to 8 MB compressed.
+- The 15 showpieces came out the same, byte for byte (apart from the date and time written into it).
+- Safari's engine needed 0.9 GB in place of 1.2 GB, Chrome's 1.2 GB in place of 1.4 GB.
+- It was not faster in Chrome's engine (9.1 s, before 9.2 s). In Safari's it took 8.4 s, before 9.9 s.
+- **The 99 designs stopped with an error**, because they needed six functions that were gone. It stopped; it did not make a wrong file. So the rest must stay within reach (see "Two parts").
+
+**Where the 9 seconds go**, 15 presets: reading the code 1.9 s, translating it 2.1 s, making it small and writing it out 5.2 s. Joining takes 0.1 s.
+
+## How it is made
+
+### 1. The compiler
+
+Clang and lld from LLVM 22.1, for ARM only, made for the web with [YoWASP's changes](https://github.com/YoWASP/clang) as [`clang-arm`](https://github.com/pmnmalo/clang-arm) does. What we do differently:
+
+| Change | Why | How sure |
+| --- | --- | --- |
+| Built for speed, not for size | Theirs is built to be small. We win the size back with the two parts | Likely the biggest gain in time. Not measured |
+| The browser's wide number instructions (SIMD) | LLVM's lookup tables have code for processors that have them | Perhaps a little. Measure, keep only if it helps |
+| `wasm-opt` over the finished file | Tightens it once more | Perhaps a little. Can be tried first, on their file |
+| Only what we need: clang and lld | No other tools, no code checker, no debug output, no libraries (we bring GCC's) | Certain, smaller |
+| Two parts | Less to download and less memory | Measured, above |
+
+**Two parts.** The first has the 23,000 functions that every deck uses. The second has the rest and is only fetched when something from it is needed. Binaryen's [`wasm-split`](https://emscripten.org/docs/optimizing/Module-Splitting.html) does this from a record of what was used; its makers say it is still changing. If it gives trouble, the simple way works too: when the small one stops, the whole one does the build again.
+
+### 2. The shell around it
+
+Theirs is made for any program and any kind of file system. It caused the 78 seconds, and everything passes through it. Ours is small and does this:
+
+- Runs in the background (a worker), so the page never freezes. Can be stopped.
+- Keeps files in memory, and hands over whole files.
+- Reports how far it is, in words for the button.
+- Turns an error into one sentence and the name of the preset, where that can be known.
+- Reads the software out of the joined file, refuses it if a safety check fails, and puts the proven start-up block in place.
+
+It may start as soon as the button's window opens. Plugging in the saber takes longer than the build, so most people would not wait for it at all.
+
+### 3. Board packs
+
+One file per board with everything that doesn't change with a design: ProffieOS, the parts GCC made beforehand, the memory map.
+
+| Pack | State |
+| --- | --- |
+| V3.9, with the card as a drive | made in the test |
+| V3.9, without it | to make |
+| V2.2 | to make. It has half the room (262 KB), so 11% more matters. To try there: joining everything as one piece (LTO), which the usual build does as well |
+
+## Where it has to run
+
+Built from things that all these browsers have. The oldest that will do: **Chrome, Edge and other Chromium browsers 91, Firefox 114, Safari 16.4**, also on phones.
+
+Left out on purpose, because one of them would be missing or because GitHub's website can't offer it: several threads in one compiler, the newest error handling (Safari has it since 18.4), waiting inside the compiler (JSPI: Firefox since 153, Safari since 27). Their recipe also allows "extended constants" (Safari since 17.4); ours must not, or older iPhones and Macs drop out. Sources: [WebAssembly features](https://webassembly.org/features/), [workers](https://developer.mozilla.org/en-US/docs/Web/API/Worker/Worker), [unpacking](https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream).
+
+| Where | Build | Put it on the saber | What the app does |
+| --- | --- | --- | --- |
+| Mac, Windows, Linux, Chromebook: Chrome, Edge, Brave, Opera | must work | yes | the one button. Windows and Linux need their one-time setup |
+| Android: Chrome, Samsung Internet | should work, if the memory is enough | yes, with a USB cable | the one button. If the memory isn't enough: hand it over |
+| Mac: Safari. Any computer: Firefox | should work | not possible | hands it over, or saves the finished file |
+| iPhone, iPad: every browser | not needed | not possible | hands it over |
+| Browsers inside other apps (Instagram, Facebook) | not needed | not possible | hands it over |
+
+**Handing over** is a link or a code to scan, which opens the same list in Chrome on a computer or an Android phone. No compiler can change the "not possible" rows: those browsers let no website write over USB.
+
+This also says where to put the effort. An iPhone never has to build anything, because it can't reach the saber anyway. The device that needs the low memory is the Android phone.
+
+**Memory on phones** is the biggest unknown. There is no official number for what a page may use. Reports for recent iPhones speak of [about 2 GB for a page](https://github.com/microsoft/onnxruntime/issues/33793). For Android I found none. Only trying it will tell.
+
+## How it reaches people
+
+From the same place as the app, GitHub Pages, for nothing:
+
+- It compresses these files by itself, so a browser can start on them while they arrive, and [Chrome keeps the prepared version](https://v8.dev/blog/wasm-code-caching) for next time.
+- 100 GB a month is its [soft limit](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). At 11 MB that is about 9,000 first visits to the button a month, before that 4,300.
+- Fetched only when somebody opens the button, never with the app itself. Kept in the browser under its version. [Safari throws it away](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/) after seven days of use without a visit; then it is fetched again.
+
+## How we know it is right
+
+A wrong compiler could make software that misbehaves on somebody's saber. So:
+
+1. **Same input, same bytes**: Chrome's, Safari's and Firefox's engine must make identical files. Checked by GitHub at every change of the compiler.
+2. **Everything we can generate must compile**: the cases of `scripts/compile-check` and the random mixes, with this compiler too. GCC's check stays, as the reference.
+3. **Safety checks at every build**, on the visitor's computer: start-up block exactly 1,024 bytes and the proven one, nothing at address 0, the size fits.
+4. **On sabers**: one deck per board pack before it is offered. Until then the button says so and does not offer that board.
+5. Versions are fixed. A new LLVM or ProffieOS goes through all of this again.
+
+## Steps
+
+Each has a point where we can stop without having lost much.
+
+| | Step | Done when | Needs from Ken |
+| --- | --- | --- | --- |
+| 0 | **A browser-built deck on the gray saber** | it behaves like the usual one: blades, sounds, taps, no stutter | his saber and a few minutes. The old software goes back with one click or command |
+| 1 | Try `wasm-opt` and `wasm-split` on the copy we have | we know what they bring, without building anything | OK to download Binaryen (7 MB) |
+| 2 | Build clang ourselves, unchanged | it makes the same bytes as theirs | OK for a public project on GitHub that does the building |
+| 3 | Tune: speed, SIMD, leaving out, two parts | the goals above, or we know why not | |
+| 4 | Our shell and the V3 packs | works in all three engines | |
+| 5 | The one button uses it, still on a branch | a whole install on the gray saber from the page alone | the saber again |
+| 6 | Handing over, then Windows, Android, Linux | tried on a real one of each | devices, or testers from the community |
+| 7 | V2 pack | tried on a V2 | a V2, or a tester |
+| 8 | Live | | his OK |
+
+**Step 0 comes first on purpose.** Nothing made by clang has ever run on a saber. If it stutters or misbehaves there, all tuning would be for nothing.
+
+Steps 4 and 5 don't depend on 2 and 3: the button can work with the copy we have, and get ours when it is ready.
+
+## Where to build it
+
+| | GitHub | Ken's Mac |
+| --- | --- | --- |
+| First time | [about 2.5 to 3 hours](https://github.com/pmnmalo/clang-arm/actions), going by their builds | not known; 10 cores against GitHub's 4 |
+| After small changes | about 25 minutes | |
+| Downloads to the Mac | none, only the result | about 380 MB: LLVM's source (167 MB), the web toolkit wasi-sdk 29 (111 MB), CMake (93 MB), Binaryen (7 MB), Ninja |
+| Room | not our problem | 14 GB free, which is tight |
+| Seen by others | the recipe is public | no |
+| Costs | [nothing for public projects](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) | nothing |
+
+**Recommended: GitHub**, in a project of its own, so the app's repository stays as it is. The recipe holds nothing private: no designs, no sound fonts, no keys. Public also means that anybody can check how the compiler was made, which is right for something that writes to other people's sabers.
+
+## If it falls short
+
+- **Slow on weak computers**: share the presets of a big deck among two to four copies at once. Costs memory, so only on computers, and ProffieOS would have to be cut into pieces for it. Reading the unchanging part of the code once and keeping it saves at most part of the 1.9 s.
+- **Too much memory on phones**: they hand over to a computer.
+- **Software from clang misbehaves on the saber**: back to the online builder, [`BUILDER_ONLINE_PLAN.md`](BUILDER_ONLINE_PLAN.md). Everything around the button is the same for both.
+
+## Licenses
+
+LLVM is under Apache 2.0 with its own exception: we may change it and pass it on, with its license text. The package we start from lists Apache 2.0, ISC and BSD licenses for its parts; each is checked again when we take something over. ProffieOS stays GPL 3, and its source is in the board pack. All of them go on the credits page.
