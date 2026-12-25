@@ -332,9 +332,9 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 
 ---
 
-## Current State (2026-12-24, release 0.25.0 prepared)
+## Current State (2026-12-25, release 0.25.0 live)
 
-**What is open: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md), "Open now".** What we learned the hard way: [`docs/archive/SESSION_LEARNINGS_2026-12-24.md`](docs/archive/SESSION_LEARNINGS_2026-12-24.md). Release 0.25 answers Ken's notes: [`docs/RELEASE_PLAN_0.25.md`](docs/RELEASE_PLAN_0.25.md) says what is built. It is live once its pull request is merged; the tag `v0.25.0` follows the merge. Plans: [`docs/RELEASE_PLAN.md`](docs/RELEASE_PLAN.md) (its Status line says what is done) and [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md). Treat this section as a snapshot and re-verify against the code before relying on it.
+**What is open: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md), "Open now".** What we learned the hard way: [`docs/archive/SESSION_LEARNINGS_2026-12-24.md`](docs/archive/SESSION_LEARNINGS_2026-12-24.md). Release 0.25 answers Ken's notes: [`docs/RELEASE_PLAN_0.25.md`](docs/RELEASE_PLAN_0.25.md) says what is built. It is live since 2026-12-24 (#380); the tag `v0.25.0` is not made yet (pushing it publishes the GitHub release, so ask first). Plans: [`docs/RELEASE_PLAN.md`](docs/RELEASE_PLAN.md) (its Status line says what is done) and [`docs/DEVELOPMENT_PLAN_2026-12.md`](docs/DEVELOPMENT_PLAN_2026-12.md). Treat this section as a snapshot and re-verify against the code before relying on it.
 
 **Releases** (detail in CHANGELOG.md). **v0.25.0** "Your Own Saber" (2026-12-24): saved sabers with blade, battery and hilt, a look per blade, the hilt builder, 26 ignitions and retractions, Play all, Advanced at full width. **v0.24.0** (2026-12-24, merged in #379): the September and December sprints, Layers, Reactions, Routing, Phases, ignition builder, looks, Live code, costs, the clearer app. Most of its new functions have not been tried on a saber yet.
 
