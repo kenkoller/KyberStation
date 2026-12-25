@@ -7,6 +7,8 @@ import { useUIStore } from '@/stores/uiStore';
 import { saberChoices, type ChassisConfigSource } from '@/lib/chassisConfig';
 import { BoardClashNote } from '@/components/shared/BoardClashNote';
 import { CONFIG_FILES, hasExtras } from '@/lib/fontFolderFiles';
+import { aboutLeftOut, NAMES_README, type NamesForCard } from '@/lib/namesForCard';
+import { NAME_FILE } from '@/lib/spokenNames';
 import { useFontExtrasStore } from '@/stores/fontExtrasStore';
 import { SaberVolume } from './output/SaberVolume';
 import { TapSensitivity } from './output/TapSensitivity';
@@ -173,6 +175,11 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
     setStatusMessages([]);
   }, []);
 
+  const sayLeftOut = useCallback(({ leftOut }: NamesForCard) => {
+    const text = aboutLeftOut(leftOut);
+    if (text) addStatus({ type: 'warning', text });
+  }, [addStatus]);
+
   const fontsWithExtras = useFontExtrasStore((s) => s.fonts);
   /** Fonts whose settings or screen pictures were changed here. */
   const fontExtras = useMemo(
@@ -234,6 +241,13 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
     return queuedDesigns(profile)?.map((e) => ({ ...e, style: styleOf(e.config) })) ?? null;
   }, [onlyOpenDesignFor, activeProfileId, profiles]);
 
+  const forProffie = boardId === 'proffie' || boardId === 'proffie_runtime';
+  /** Folders with the spoken names of the presets, as far as they have one. */
+  const nameFolders = useMemo(
+    () => [...new Map((resolvedEntries ?? []).flatMap((e) => (e.spokenName ? [[e.spokenName.folder, e.presetName] as const] : [])))],
+    [resolvedEntries],
+  );
+
   /** The chosen presets as designed. Exports go through `buildExportPresets`. */
   const listPresets = useCallback((): ExportPreset[] => {
     if (resolvedEntries) {
@@ -241,6 +255,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         name: entry.presetName,
         config: entry.config,
         fontName: entry.fontName,
+        spokenName: entry.spokenName,
       }));
     }
     // Fallback: single-preset from current editor config
@@ -346,6 +361,21 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       );
     }
 
+    if (nameFolders.length > 0) {
+      const named = presets.filter((p) => p.spokenName).length;
+      const some = named < presets.length ? ` ${named} of your ${presets.length} presets ${named === 1 ? 'has' : 'have'} a recording. The others play the sound of their font.` : '';
+      notices.push(
+        !forProffie
+          ? { type: 'warning', text: 'The spoken names of your presets are for Proffie sabers. They are not in this export.' }
+          : outputMethod === 'card'
+            ? { type: 'info', text: `The spoken names go on the card too, each in a small folder of its own.${some}` }
+            : {
+                type: 'warning',
+                text: `Copy the folders that start with KName to the card too. They hold the spoken names, and the saber says "font directory not found" at a preset when its folder is missing.${some}`,
+              },
+      );
+    }
+
     // Runtime-preset-specific notices.
     if (boardId === 'proffie_runtime') {
       // Preset count cap: factory firmware compiles a fixed bank of
@@ -407,7 +437,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
     }
 
     return notices;
-  }, [buildExportPresets, boardId, outputMethod, discoveredInstallTime, useAdvancedRuntimeVerb, chassis, fontExtras]);
+  }, [buildExportPresets, boardId, outputMethod, discoveredInstallTime, useAdvancedRuntimeVerb, chassis, fontExtras, nameFolders, forProffie]);
 
   // ─── Config Summary ───
 
@@ -468,6 +498,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         boardId,
         chassis: chassisSource,
         fontExtras,
+        onNames: sayLeftOut,
         // ZIP path uses the placeholder when there's nothing discovered yet.
         runtimeInstallTime: discoveredInstallTime ?? undefined,
         runtimeNumBlades,
@@ -498,7 +529,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         text: `Failed to create ZIP: ${err instanceof Error ? err.message : String(err)}`,
       });
     }
-  }, [buildExportPresets, boardId, addStatus, clearStatus, discoveredInstallTime, runtimeNumBlades, useAdvancedRuntimeVerb, chassisSource, fontExtras]);
+  }, [buildExportPresets, boardId, addStatus, clearStatus, discoveredInstallTime, runtimeNumBlades, useAdvancedRuntimeVerb, chassisSource, fontExtras, sayLeftOut]);
 
   // ─── Write to Card ───
 
@@ -646,6 +677,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         fontExtras,
         readFromCard: (path) => readFileBytesIfExists(dirHandle, path),
         listOnCard: (folder) => listFolderOnCard(dirHandle, folder),
+        onNames: sayLeftOut,
         runtimeInstallTime: runtimeInstallTimeToUse,
         runtimeNumBlades,
         runtimeUseAdvancedVerb:
@@ -780,7 +812,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
         text: `Write failed: ${err instanceof Error ? err.message : String(err)}`,
       });
     }
-  }, [buildExportPresets, boardId, autoBackup, addStatus, clearStatus, runtimeNumBlades, useAdvancedRuntimeVerb, chassisSource, fontExtras]);
+  }, [buildExportPresets, boardId, autoBackup, addStatus, clearStatus, runtimeNumBlades, useAdvancedRuntimeVerb, chassisSource, fontExtras, sayLeftOut]);
 
   // ─── Preset toggle ───
 
@@ -1183,14 +1215,16 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
                 <span className="text-text-secondary">KYBERSTATION_README.txt</span>
                 <span className="text-text-muted">install instructions</span>
               </div>
+              <NameFolders folders={nameFolders} inZip={outputMethod === 'zip'} />
               <p className="text-ui-xs text-text-muted mt-2 px-1 font-sans">
                 Both preset files go on the top level of the SD card. The saber can
                 read either one, so both must be the same. Otherwise an old copy
                 could bring your previous presets back.
               </p>
               <p className="text-ui-xs text-text-muted mt-1 px-1 font-sans">
-                There are no sound folders, because the sounds are already on your
-                saber&apos;s card.
+                {nameFolders.length > 0
+                  ? 'There are no other sound folders, because the sounds are already on your saber’s card.'
+                  : 'There are no sound folders, because the sounds are already on your saber’s card.'}
               </p>
             </div>
           ) : (
@@ -1214,6 +1248,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
                       <span className="text-text-muted">{boardId === 'xenopixel' ? p.name : 'sound folder'}</span>
                     </div>
                   ))}
+                  {forProffie && <NameFolders folders={nameFolders} inZip={outputMethod === 'zip'} />}
                   <div className="flex items-center gap-2 text-ui-sm font-mono mt-1 pt-1 border-t border-border-subtle">
                     <span className="text-text-muted">/</span>
                     <span className="text-accent">
@@ -1368,7 +1403,9 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
                     ))}
                   </div>
                   <span className="text-text-muted block mt-1">
-                    No sound folders: the saber already has its sounds.
+                    {nameFolders.length > 0
+                      ? 'And the folders with the spoken names. The saber already has its other sounds.'
+                      : 'No sound folders: the saber already has its sounds.'}
                   </span>
                 </div>
               </>
@@ -1529,6 +1566,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
                     <span className="font-mono">installed=</span> line (see KYBERSTATION_README.txt)
                   </li>
                   <li>Copy both files to the top level of the SD card, replacing the old ones</li>
+                  {nameFolders.length > 0 && COPY_NAMES}
                   <li>Safely eject the SD card</li>
                   <li>Put it back and turn the saber on</li>
                 </>
@@ -1560,6 +1598,7 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
                     Put the result on the saber. Use the file ending in .dfu, never the .iap one next to it
                   </li>
                   <li>Copy your sound files into each sound folder on the SD card</li>
+                  {nameFolders.length > 0 && outputMethod === 'zip' && COPY_NAMES}
                 </>
               ) : boardId === 'cfx' || boardId === 'golden_harvest' ? (
                 <li>Open the notes and enter the values in the app that came with your saber</li>
@@ -1604,6 +1643,36 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
             : 'Writes the files to your SD card. Needs Chrome or Edge on a computer.'}
       </p>
     </div>
+  );
+}
+
+const COPY_NAMES = (
+  <li>
+    Copy every folder that starts with <span className="font-mono">KName</span> to the top level of the SD card. They hold the
+    spoken names of your presets
+  </li>
+);
+
+/** The folders with the spoken names, in the list of files. */
+function NameFolders({ folders, inZip }: { folders: ReadonlyArray<readonly [folder: string, name: string]>; inZip: boolean }) {
+  if (folders.length === 0) return null;
+  return (
+    <>
+      {folders.map(([folder, name]) => (
+        <div key={folder} className="flex items-center gap-2 text-ui-sm font-mono">
+          <span className="text-text-muted">/</span>
+          <span className="text-text-secondary">{folder}/{NAME_FILE}</span>
+          <span className="min-w-0 truncate text-text-muted">says {name}</span>
+        </div>
+      ))}
+      {inZip && (
+        <div className="flex items-center gap-2 text-ui-sm font-mono">
+          <span className="text-text-muted">/</span>
+          <span className="text-text-secondary">{NAMES_README}</span>
+          <span className="text-text-muted">which folder is which</span>
+        </div>
+      )}
+    </>
   );
 }
 

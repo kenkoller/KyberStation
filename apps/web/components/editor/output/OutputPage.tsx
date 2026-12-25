@@ -19,7 +19,7 @@ export type OpenTool = (tool: OutputTool, board?: BoardId) => void;
 export function OutputPage({ tool, board, onOpen }: { tool: OutputTool; board?: BoardId; onOpen: OpenTool }) {
   switch (tool) {
     case 'generate-code':
-      return <CodeOutput />;
+      return <CodeOutput onFiles={() => onOpen('export-card', 'proffie')} />;
     case 'cost':
       return <CostPage />;
     case 'config-summary':

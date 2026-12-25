@@ -182,6 +182,7 @@ const HELP_TOPICS = {
   'saber-switch': { text: 'One of your sabers. Press it to work on that one: its board, its blade and its list of presets.' },
   'saber-pick': { name: 'Pick your saber', text: 'Choose the saber you have from the list, so the export fits it.' },
   'saber-list': { name: 'Presets for your saber', text: 'The blades that go on your saber, in the order it plays them. Take one off, move it, rename it, or open it. Tick several to remove them together. Undo brings back what you took off.' },
+  'spoken-names': { name: 'Spoken names', text: 'When you switch presets, a Proffie saber plays a sound. Record the name of a preset, or choose a sound file, and it says that name instead. Quiet parts at both ends are cut off. The recordings go on the card with the SD card files, not with config.h alone.' },
   'add-to-saber': { name: 'Add to saber', text: 'Puts the open design on the list for your saber, or takes it off again. When you changed it since, the button puts the new one in its place.' },
   'on-saber': { name: 'On my saber', text: 'Puts this blade on the list for your saber without opening it. Press it again to take it off.' },
   'list-file': { name: 'A list from a file', text: 'Adds the presets of a list you saved here before.' },

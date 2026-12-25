@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { CardWriterModal } from '@/components/editor/CardWriterModal';
 import { DeckEditor } from '@/components/editor/DeckEditor';
+import { NamesNote, WITH_NAMES } from '@/components/editor/output/NamesNote';
 import { BoardClashNote, useBoardClash } from '@/components/shared/BoardClashNote';
 import { FitsYourSaber } from '@/components/shared/FitsYourSaber';
 import { guideHref } from '@/components/guides/guides';
@@ -44,7 +45,7 @@ export function SaberPanel() {
   const config = useWholeDesign();
   const profile = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
   const [picked, setPicked] = useState<SaberId | null>(null);
-  const [open, setOpen] = useState<'card' | 'xenopixel' | null>(null);
+  const [open, setOpen] = useState<'card' | 'xenopixel' | 'proffie' | null>(null);
   const known = knownSaber(profile);
   const saber = picked ?? known;
   const setLevel = useEditorLevelStore((s) => s.setLevel);
@@ -126,6 +127,20 @@ export function SaberPanel() {
           </Link>
         </Next>
       )}
+      {way === 'software' && clash === null && (
+        <NamesNote list={designs}>
+          <button
+            type="button"
+            className={styles.textLink}
+            onClick={() => {
+              rememberSaber(saber);
+              setOpen('proffie');
+            }}
+          >
+            {WITH_NAMES}
+          </button>
+        </NamesNote>
+      )}
       {info && way === 'paste-config' && (
         <Next title={info.title} about={`${info.about} You can paste it in Advanced, under Export.`}>
           <button type="button" className={styles.go} onClick={() => setLevel('advanced')}>
@@ -154,7 +169,12 @@ export function SaberPanel() {
       </Link>
 
       {open === 'card' && <CardDialog listed={listed} onClose={() => setOpen(null)} />}
-      <CardWriterModal isOpen={open === 'xenopixel'} onClose={() => setOpen(null)} board="xenopixel" wholeList={listed !== null} />
+      <CardWriterModal
+        isOpen={open === 'xenopixel' || open === 'proffie'}
+        onClose={() => setOpen(null)}
+        board={open === 'proffie' ? 'proffie' : 'xenopixel'}
+        wholeList={listed !== null}
+      />
     </>
   );
 }
@@ -192,7 +212,7 @@ function CardDialog({ listed, onClose: close }: { listed: NamedDesign[] | null; 
               ))}
             </ol>
             <div className={styles.deck}>
-              <DeckEditor designs={[{ name: config.name ?? 'My blade', config, fontName: '' }, ...(listed ?? []).map((d) => ({ name: d.presetName, config: d.config, fontName: d.fontName }))]} intro={null} canEditLook={false} />
+              <DeckEditor designs={[{ name: config.name ?? 'My blade', config, fontName: '' }, ...(listed ?? []).map((d) => ({ name: d.presetName, config: d.config, fontName: d.fontName, spokenName: d.spokenName }))]} intro={null} canEditLook={false} />
             </div>
           </>
         ) : (
