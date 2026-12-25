@@ -1,6 +1,6 @@
 # Our own compiler for the browser
 
-**Status (2026-12-25): a plan. Nothing of it is built.** It follows on from [`BUILDER_IN_BROWSER_PLAN.md`](BUILDER_IN_BROWSER_PLAN.md), where a browser page built a whole deck with somebody else's copy of clang.
+**Status (2026-12-25): started.** GitHub builds four versions of the compiler in [kyberstation-compiler](https://github.com/kenkoller/kyberstation-compiler) (step 2 and part of 3). Our own shell runs (part of step 4). A browser-built deck for the gray saber is ready but not on it yet (step 0). This follows on from [`BUILDER_IN_BROWSER_PLAN.md`](BUILDER_IN_BROWSER_PLAN.md), where a browser page built a whole deck with somebody else's copy of clang.
 
 "Our own" means our own edition of clang and its linker lld, not a compiler written from scratch. Clang is free to change and to pass on. We take its source, leave out what a saber never needs, tune it for speed, and wrap it in a small shell of our own that behaves the same in every browser.
 
@@ -23,7 +23,7 @@ All on 2026-12-25, on an M1 Max on mains power that was also busy with other thi
 
 **It runs in Safari's engine.** Tried in the engine by itself (JavaScriptCore), not in a Safari window: 9.9 s, a result of the same size. Firefox's engine is not tried; it isn't on this Mac.
 
-**All decks fit.** With the browser's own linker: 15 presets 303 KB, 46 presets 387 KB, 99 designs 505 KB of the V3's 508 KB (520,192 bytes). The last one just fits. The earlier "does not fit" was with GCC's linker, which can't merge identical functions.
+**All decks fit.** With the browser's own linker: 15 presets 305 KB, 46 presets 389 KB, 99 designs 506 KB of the V3's 508 KB (507,904 bytes). The last one fits with 1.7 KB to spare. The earlier "does not fit" was with GCC's linker, which can't merge identical functions.
 
 **Most of the compiler is never used.** It has 117,868 functions, 57 MB. Five very different decks used 23,412 of them, 15.5 MB, and nearly the same ones each time:
 
@@ -44,6 +44,19 @@ All on 2026-12-25, on an M1 Max on mains power that was also busy with other thi
 - **The 99 designs stopped with an error**, because they needed six functions that were gone. It stopped; it did not make a wrong file. So the rest must stay within reach (see "Two parts").
 
 **Where the 9 seconds go**, 15 presets: reading the code 1.9 s, translating it 2.1 s, making it small and writing it out 5.2 s. Joining takes 0.1 s.
+
+**Our own shell** (`shell/wasi.mjs` in the compiler's project) gives the same bytes as theirs and brings Chrome's engine from 1.4 GB down to 1.1 GB. It takes as long.
+
+## Two faults that would have stopped a saber
+
+Found on 2026-12-25 by comparing the browser's software with the normal build, before anything was written to a saber. The size and the speed had looked fine. Both come from the way clang's linker treats sections that GCC's keeps:
+
+1. **The table of interrupt routines was mostly empty** (30 of 79). The board's start-up file never says that the table belongs in the software (`.isr_vector` without the "allocate" flag). Clang's linker then handles it like debug information and throws away what only the table uses. Cure: set the flag when the part is made (`objcopy --set-section-flags .isr_vector=alloc,load,readonly,data`).
+2. **Memory for things made while running began at address 0.** The memory map marks `.heap` as `COPY`, which clang's linker puts at address 0. Cure: work out `__HeapBase` and the others in the memory map, and leave those sections out.
+
+Smaller: `crtfastmath.o` was missing, and data in `.iap_info` and `.iap_prefix` that the normal build drops. Since then the start-up block is the proven one byte for byte without copying it over, the table has the same 79 entries in the same places, and all 215 types that can be compared have the same size.
+
+**So a new board pack is only good after this comparison**, not because it links. The scripts are in `backups/browser-builder-2026-12-25/checks` of the main checkout and belong in the project's tests.
 
 ## How it is made
 
@@ -117,7 +130,7 @@ A wrong compiler could make software that misbehaves on somebody's saber. So:
 
 1. **Same input, same bytes**: Chrome's, Safari's and Firefox's engine must make identical files. Checked by GitHub at every change of the compiler.
 2. **Everything we can generate must compile**: the cases of `scripts/compile-check` and the random mixes, with this compiler too. GCC's check stays, as the reference.
-3. **Safety checks at every build**, on the visitor's computer: start-up block exactly 1,024 bytes and the proven one, nothing at address 0, the size fits.
+3. **Safety checks at every build**, on the visitor's computer: start-up block exactly 1,024 bytes and the proven one, the table of interrupt routines filled in the same places as in the normal build, the heap after the fixed data, nothing at address 0, the size fits.
 4. **On sabers**: one deck per board pack before it is offered. Until then the button says so and does not offer that board.
 5. Versions are fixed. A new LLVM or ProffieOS goes through all of this again.
 
