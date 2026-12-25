@@ -14,6 +14,7 @@ import { parseBladeLeds } from '@/lib/bladeLeds';
 import { boardLabel, chassisBoard } from '@/lib/boardMatch';
 import { showBoardOf } from '@/lib/saberBoard';
 import { parseVolume } from '@/lib/saberVolume';
+import { readSpokenName, type SpokenName } from '@/lib/spokenNames';
 import { parseTapThreshold } from '@/lib/tapSensitivity';
 import { toast } from '@/lib/toastManager';
 
@@ -31,12 +32,16 @@ export interface CardPresetEntry {
   config: BladeConfig;
   fontAssociation?: string;
   mixerPreset?: string;
+  /** A recording with its name. Only used while the list's `sayNames` is on. */
+  spokenName?: SpokenName;
 }
 
 export interface CardConfig {
   id: string;
   name: string;
   entries: CardPresetEntry[];
+  /** The saber says the name of a preset when it changes to it. */
+  sayNames?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -158,6 +163,7 @@ interface SaberProfileStore {
   duplicateCardConfig: (profileId: string, configId: string) => string;
   setActiveCardConfig: (profileId: string, configId: string) => void;
   getActiveCardConfig: (profileId: string) => CardConfig | null;
+  setSayNames: (profileId: string, configId: string, on: boolean) => void;
 
   // Card preset entry actions
   addCardEntry: (profileId: string, configId: string, entry: Omit<CardPresetEntry, 'id' | 'order'>) => string;
@@ -168,7 +174,7 @@ interface SaberProfileStore {
   reorderCardEntries: (profileId: string, configId: string, fromIndex: number, toIndex: number) => void;
 }
 
-const STORAGE_KEY = 'kyberstation-saber-profiles';
+export const STORAGE_KEY = 'kyberstation-saber-profiles';
 
 /** Presets in an imported profile file that `importProfile` has to leave out. */
 function countUnusableEntries(data: { presetEntries?: unknown; cardConfigs?: unknown }): number {
@@ -492,6 +498,7 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
               .map((c: CardConfig) => ({
                 ...c,
                 name: String(c.name).slice(0, 100),
+                sayNames: c.sayNames === true || undefined,
                 entries: Array.isArray(c.entries)
                   ? c.entries
                       .filter((e: unknown): e is CardPresetEntry =>
@@ -501,7 +508,7 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
                         validateBladeConfig((e as Record<string, unknown>).config),
                       )
                       .slice(0, 200)
-                      .map((e) => ({ ...e, fontName: typeof e.fontName === 'string' ? e.fontName : '' }))
+                      .map((e) => ({ ...e, fontName: typeof e.fontName === 'string' ? e.fontName : '', spokenName: readSpokenName(e.spokenName) }))
                   : [],
               }))
           : [{
@@ -659,6 +666,18 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
     if (!profile) return null;
     return profile.cardConfigs.find((c) => c.id === profile.activeCardConfigId) ?? profile.cardConfigs[0] ?? null;
   },
+
+  setSayNames: (profileId, configId, on) =>
+    set((state) => {
+      const updatedAt = new Date().toISOString();
+      const profiles = state.profiles.map((p) =>
+        p.id === profileId
+          ? { ...p, cardConfigs: p.cardConfigs.map((c) => (c.id === configId ? { ...c, sayNames: on || undefined, updatedAt } : c)), updatedAt }
+          : p,
+      );
+      saveToStorage(profiles, state.activeProfileId);
+      return { profiles };
+    }),
 
   // ─── Card Preset Entry actions ───
 

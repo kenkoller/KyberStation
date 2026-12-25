@@ -218,8 +218,8 @@ export default function OnYourSaberGuide() {
       <GuideSection id="sounds" title="Sounds">
         <p>
           A <strong>sound font</strong> is a folder with all the sounds for one saber: the hum, the swings, the clashes.
-          KyberStation doesn’t put sounds on your saber. What you hear in the editor is only a preview, with one exception:
-          the swing settings in Advanced, see below.
+          KyberStation doesn’t put a sound font on your saber. What you hear in the editor is only a preview. Two things do
+          go on the card: the swing settings in Advanced, and spoken names, see below.
         </p>
         <ul>
           <li>
@@ -237,6 +237,13 @@ export default function OnYourSaberGuide() {
             software already on your saber: two small text files go into the font’s folder, and the sounds stay as they
             are.
           </li>
+          <li>
+            <strong>Spoken names, on Proffie sabers:</strong> your saber can say the name of a preset when you switch to it.
+            Open your saber list, tick <strong>Say the name of each preset</strong>, then record each name or choose a sound
+            file. Each recording goes on the card in a small folder of its own, with a name that starts with{' '}
+            <code>KName</code>. <strong>Write to Card</strong> puts them there. From a ZIP, copy them yourself, all of them.
+            A <code>config.h</code> alone leaves them out. We haven’t tried this on a saber from the app yet.
+          </li>
         </ul>
       </GuideSection>
 
@@ -245,6 +252,12 @@ export default function OnYourSaberGuide() {
         <p>
           Try another SD card first. One of our sabers stuttered because its card was too slow. With a different card, the
           same saber played well.
+        </p>
+        <h3>The saber says “font directory not found” when you switch presets</h3>
+        <p>
+          That preset looks for a folder that isn’t on the card. Its other sounds still play. If the missing folder starts
+          with <code>KName</code>, it holds a spoken name: write to the card again from KyberStation, or copy the folder from
+          your ZIP. Otherwise copy the missing sound font to the top level of the card.
         </p>
         <h3>The app says “No preset list found here”</h3>
         <p>

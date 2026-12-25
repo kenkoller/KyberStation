@@ -8,15 +8,23 @@
 
 import { mapBladeConfigToRuntimeStyle, isValidRuntimeStyleString } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
-import { bytesEqual, readFileBytesIfExists, writeFileToDirectory } from './cardDetector';
+import {
+  backupFilesBeforeWrite,
+  bytesEqual,
+  ensureDirectory,
+  readFileBytesIfExists,
+  verifyFileContents,
+  writeFileToDirectory,
+} from './cardDetector';
+import type { FontFolderFile } from './fontFolderFiles';
 import {
   backupRuntimePresetFiles,
   extractFirmwarePayload,
   RUNTIME_PRESET_FILES,
   verifyRuntimePresetFiles,
-  type RuntimePresetBackup,
   type RuntimePresetFileName,
 } from './runtimePresetIO';
+import { splitNameFolder } from './spokenNames';
 
 export interface DeckPreset {
   name: string;
@@ -174,13 +182,17 @@ export function deckProblem(deck: Deck): string | null {
  * Save an edited deck. Stops, with the card untouched, if the files changed
  * since they were read or the backup fails. Returns the backups and the deck
  * as it now is on the card.
+ *
+ * `nameFiles` are the spoken names that `presets` refers to. They go first, so
+ * the deck never names a folder that isn't there.
  */
 export async function saveCardDeck(
   dir: FileSystemDirectoryHandle,
   loaded: CardDeck,
   presets: DeckPreset[],
   stamp: string,
-): Promise<{ backups: RuntimePresetBackup[]; deck: CardDeck }> {
+  nameFiles: readonly FontFolderFile[] = [],
+): Promise<{ backups: Array<{ from: string; to: string }>; deck: CardDeck }> {
   const next: Deck = { installTime: loaded.installTime, presets };
   const problem = deckProblem(next);
   if (problem) throw new Error(problem);
@@ -193,7 +205,14 @@ export async function saveCardDeck(
     if (!same) throw new Error(`${name} on the card has changed since you opened it. Open the card again.`);
   }
 
-  const backups = await backupRuntimePresetFiles(dir, stamp);
+  const backups: Array<{ from: string; to: string }> = await backupRuntimePresetFiles(dir, stamp);
+  const oldNames = await backupFilesBeforeWrite(dir, [...nameFiles], stamp);
+  if (oldNames) backups.push(...oldNames.paths.map((path) => ({ from: path, to: `${oldNames.folder}/${path}` })));
+  for (const { path, content } of nameFiles) {
+    const [folder, file] = path.split('/') as [string, string];
+    await writeFileToDirectory(await ensureDirectory(dir, folder), file, content as Uint8Array<ArrayBuffer>);
+    if (!(await verifyFileContents(dir, path, content))) throw new Error(`${path} did not save correctly, so the deck stayed as it was.`);
+  }
   const content = serializeDeck(next);
   // presets.ini first: until presets.tmp is replaced too, the saber loads
   // either the whole old deck or the whole new one.
@@ -230,13 +249,14 @@ export function applyDesign(preset: DeckPreset, config: BladeConfig): DeckPreset
   };
 }
 
-/** Change the main font folder and keep the rest of the search path (`;common`). */
+/** Change the main font folder and keep the rest of the search path: `;common`, and its spoken name in front. */
 export function withFont(preset: DeckPreset, folder: string): DeckPreset {
-  return { ...preset, font: [folder, ...preset.font.split(';').slice(1)].join(';') };
+  const { nameFolder, font } = splitNameFolder(preset.font);
+  return { ...preset, font: [...(nameFolder ? [nameFolder] : []), folder, ...font.split(';').slice(1)].join(';') };
 }
 
 export function mainFont(preset: DeckPreset): string {
-  return preset.font.split(';')[0].trim();
+  return splitNameFolder(preset.font).font.split(';')[0].trim();
 }
 
 /** A new preset for this deck, with its blade count and shared font folders. */
@@ -244,7 +264,7 @@ export function newDeckPreset(deck: Deck, name: string, folder: string, config: 
   const like = deck.presets[0];
   const { styleString } = mapBladeConfigToRuntimeStyle(config);
   return {
-    ...withFont({ name, font: like.font, track: '', styles: [], variation: 0 }, folder),
+    ...withFont({ name, font: splitNameFolder(like.font).font, track: '', styles: [], variation: 0 }, folder),
     track: `tracks/${folder}.wav`,
     styles: like.styles.map(() => styleString),
   };

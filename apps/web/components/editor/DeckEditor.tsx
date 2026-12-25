@@ -6,7 +6,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
+import { listFolderOnCard } from '@/lib/cardDetector';
+import { aboutLeftOut, namesForCard } from '@/lib/namesForCard';
 import { listAvailableFonts } from '@/lib/soundFontValidation';
+import { isNameFolder, splitNameFolder, type SpokenName } from '@/lib/spokenNames';
 import { setUnsavedDeck } from '@/lib/unsavedDeck';
 import type { ExportPreset } from '@/lib/zipExporter';
 import {
@@ -27,6 +30,8 @@ import { toCss } from '@/lib/ledColor';
 interface Row {
   id: number;
   preset: DeckPreset;
+  /** Comes along from the list, and goes on the card with the deck. */
+  spokenName?: SpokenName;
 }
 
 interface Message {
@@ -141,14 +146,23 @@ export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO, canEd
   };
 
   const save = async () => {
-    if (!deck || !dirRef.current) return;
+    const dir = dirRef.current;
+    if (!deck || !dir) return;
     setBusy(true);
     setMessages([{ type: 'info', text: 'Backing up and saving…' }]);
     try {
       const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const saved = await saveCardDeck(dirRef.current, deck, presets, stamp);
+      const names = await namesForCard(
+        rows.map(({ preset, spokenName }) => ({ name: preset.name, font: preset.font, spokenName })),
+        { foldersOnCard: fonts, listOnCard: (folder) => listFolderOnCard(dir, folder) },
+      );
+      const named = presets.map((p, i) => ({ ...p, font: names.fonts[i]! }));
+      const saved = await saveCardDeck(dir, deck, named, stamp, names.files);
       show(saved.deck);
+      if (names.files.length > 0) setFonts(await listAvailableFonts(dir));
+      const leftOut = aboutLeftOut(names.leftOut);
       setMessages([
+        ...(leftOut ? [{ type: 'warning' as const, text: leftOut }] : []),
         ...saved.backups.map((b) => ({ type: 'info' as const, text: `Backed up ${b.from} as ${b.to}.` })),
         {
           type: 'success',
@@ -208,10 +222,11 @@ export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO, canEd
             </p>
 
             <ol className="space-y-1.5">
-              {rows.map(({ id, preset }, i) => {
+              {rows.map(({ id, preset, spokenName }, i) => {
                 const look = describeStyle(preset.styles[0] ?? '');
                 const folder = mainFont(preset);
                 const onCard = fonts.find((f) => f.toLowerCase() === folder.toLowerCase());
+                const { nameFolder } = splitNameFolder(preset.font);
                 return (
                   <li key={id} className="rounded bg-bg-primary/30 p-2 space-y-1.5">
                     <div className="flex items-center gap-2">
@@ -236,7 +251,7 @@ export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO, canEd
                         disabled={locked}
                       >
                         {!onCard && <option value={folder}>{folder} (not on card)</option>}
-                        {fonts.map((f) => (
+                        {fonts.filter((f) => !isNameFolder(f) || f === onCard).map((f) => (
                           <option key={f} value={f}>
                             {f}
                           </option>
@@ -244,7 +259,16 @@ export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO, canEd
                       </select>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 pl-7">
-                      <span className="text-ui-xs text-text-muted flex-1 min-w-[6rem]">{look.label}</span>
+                      <span className="text-ui-xs text-text-muted flex-1 min-w-[6rem]">
+                        {look.label}
+                        {(spokenName || nameFolder) && (
+                          <span className="block" title={spokenName ? 'Its recording from your list goes on the card when you save the deck' : `The recording is in the folder ${nameFolder}`}>
+                            {spokenName || fonts.some((f) => f.toLowerCase() === nameFolder?.toLowerCase())
+                              ? 'Has a spoken name'
+                              : `The folder of its spoken name, ${nameFolder}, is not on this card`}
+                          </span>
+                        )}
+                      </span>
                       <button type="button" className={BUTTON} disabled={locked}
                         aria-label={`Use design on ${preset.name}`}
                         onClick={() => edit(id, (p) => applyDesign(p, design.config))}>
@@ -283,7 +307,7 @@ export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO, canEd
                   const wanted = design.fontName?.split(';')[0].toLowerCase();
                   const folder = fonts.find((f) => f.toLowerCase() === wanted) ?? mainFont(deck.presets[0]);
                   const preset = newDeckPreset(deck, design.name, folder, design.config);
-                  setRows((all) => [...all, { id: nextId.current++, preset }]);
+                  setRows((all) => [...all, { id: nextId.current++, preset, spokenName: design.spokenName }]);
                 }}>
                 Add it as a new preset
               </button>
@@ -302,7 +326,7 @@ export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO, canEd
               </p>
             )}
             <p className="text-ui-xs text-text-muted">
-              Both preset files are backed up on the card first. Designs use the closest style the saber can run
+              Whatever is replaced is backed up on the card first. Designs use the closest style the saber can run
               without new firmware, so some animations are simplified.
             </p>
           </>

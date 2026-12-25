@@ -14,6 +14,7 @@ import { useAurebesh } from '@/hooks/useAurebesh';
 import { usePauseSystem } from '@/hooks/usePauseSystem';
 import { CompactShell, WorkbenchLayout } from '@/components/layout/lazyShells';
 import { SimpleEditor } from '@/components/simple/SimpleEditor';
+import { clearOutRecordings } from '@/lib/nameRecordings';
 import { adoptOldList } from '@/lib/saberList';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
 import { HelpMode } from '@/components/shared/HelpMode';
@@ -32,6 +33,7 @@ export function AppShell() {
   useAurebesh();
   usePauseSystem();
   useEffect(adoptOldList, []);
+  useEffect(clearOutRecordings, []);
   // Here rather than in one editor, so changing level keeps the undo steps.
   useHistoryTracking();
   const level = useEditorLevelStore((s) => s.level);

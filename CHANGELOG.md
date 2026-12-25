@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Your saber can say the name of each preset** when you switch to it. Tick "Say the name of each preset" on your saber list, then record the names with your microphone or choose sound files. KyberStation cuts off the quiet parts, evens out the volume, and puts each recording on the card in a small folder of its own: with Write to Card, in the ZIP, and when you add a preset to the deck on your card. For Proffie sabers. A config.h alone leaves the names out, because a saber that can't find such a folder says "font directory not found" at every preset. Not tried on a saber from the app yet.
+
 ### Changed
 
 - **The Darksaber moves.** Its white ends waver, a faint light runs through the black, and it crackles when you swing or hit. Every preset with this style changes with it, the black swords from games and anime too.

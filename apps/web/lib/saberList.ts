@@ -6,6 +6,7 @@ import type { BladeConfig } from '@kyberstation/engine';
 import { activeCard } from '@/lib/activeCard';
 import { sameDesign } from '@/lib/addToQueue';
 import { sanitizeFontName } from '@/lib/fontNames';
+import type { SpokenName } from '@/lib/spokenNames';
 import { didProfilesPersist, useSaberProfileStore, type CardConfig, type CardPresetEntry } from '@/stores/saberProfileStore';
 
 const NONE: CardPresetEntry[] = [];
@@ -19,12 +20,13 @@ function activeList() {
 const never = () => () => {};
 
 /** The list of the saber in use. */
-export function useSaberList(): { saberName: string | undefined; entries: CardPresetEntry[] } {
+export function useSaberList(): { saberName: string | undefined; boardType: string | undefined; entries: CardPresetEntry[]; sayNames: boolean } {
   const stored = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
   // The page as it is sent knows no sabers, and the first picture has to match it.
   const here = useSyncExternalStore(never, () => true, () => false);
   const saber = here ? stored : undefined;
-  return { saberName: saber?.name, entries: (saber && activeCard(saber)?.entries) ?? NONE };
+  const card = saber && activeCard(saber);
+  return { saberName: saber?.name, boardType: saber?.boardType, entries: card?.entries ?? NONE, sayNames: card?.sayNames === true };
 }
 
 // ─── Changes, and taking the last one back ───
@@ -91,6 +93,22 @@ export function setPresetSounds(id: string, folder: string): void {
 export function updatePreset(id: string, config: BladeConfig): void {
   const old = activeList()?.card.entries.find((e) => e.id === id);
   if (old) change(`Changed "${old.presetName}" on the list`, (entries) => entries.map((e) => (e.id === id ? { ...e, config, source: { type: 'inline' } } : e)));
+}
+
+// ─── Spoken names ───
+
+/** Whether the saber says the names. The recordings stay when it is turned off. */
+export function setSayNames(on: boolean): void {
+  const list = activeList();
+  if (list) useSaberProfileStore.getState().setSayNames(list.saber.id, list.card.id, on);
+}
+
+/** Only `lib/nameRecordings.ts` gives one: the recording has to be kept first. */
+export function setSpokenName(id: string, spokenName: SpokenName | undefined): void {
+  const old = activeList()?.card.entries.find((e) => e.id === id);
+  if (!old) return;
+  const says = !old.spokenName ? null : spokenName ? `Replaced the recording for "${old.presetName}"` : `Removed the recording for "${old.presetName}"`;
+  change(says, (entries) => entries.map((e) => (e.id === id ? { ...e, spokenName } : e)));
 }
 
 // ─── The open design ───

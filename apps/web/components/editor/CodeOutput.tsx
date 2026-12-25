@@ -8,6 +8,7 @@ import { DEFAULT_TAP_THRESHOLD } from '@/lib/tapSensitivity';
 import { SaberVolume } from './output/SaberVolume';
 import { TapSensitivity } from './output/TapSensitivity';
 import { useQueuedDesigns } from '@/hooks/useQueuedDesigns';
+import { NamesNote, WITH_NAMES } from './output/NamesNote';
 import { resolveExportFont } from '@/lib/fontNames';
 import { useBlades, useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -254,7 +255,7 @@ const ENGINE_ONLY_STYLE_IDS = new Set<string>(ENGINE_ONLY_STYLE_IDS_LIST);
 
 const NO_PRESETS: ReturnType<typeof useQueuedDesigns> = [];
 
-export function CodeOutput() {
+export function CodeOutput({ onFiles }: { /** Opens the page that makes files for the card. */ onFiles?: () => void } = {}) {
   const config = useWholeDesign();
   const blades = useBlades().count;
   const loadPreset = useBladeStore((s) => s.loadPreset);
@@ -535,6 +536,16 @@ export function CodeOutput() {
           ))}
         </pre>
       </div>
+
+      {isMultiPreset && isProffie && (
+        <NamesNote list={presetListEntries}>
+          {onFiles && (
+            <button type="button" className="min-h-8 text-ui-sm font-medium text-accent underline underline-offset-4" onClick={onFiles}>
+              {WITH_NAMES}
+            </button>
+          )}
+        </NamesNote>
+      )}
 
       <p className="text-ui-xs text-text-muted mt-2">
         {!hasCodegen ? (

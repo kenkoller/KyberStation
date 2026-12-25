@@ -9,6 +9,7 @@ import { useState, type ReactNode } from 'react';
 import { separateBlades } from '@kyberstation/hardware-profiles';
 import { guideHref } from '@/components/guides/guides';
 import { BoardClashNote, useBoardClash } from '@/components/shared/BoardClashNote';
+import { NamesNote, WITH_NAMES } from './NamesNote';
 import { OpenDesignNote } from './OpenDesignNote';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import {
@@ -223,6 +224,20 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
             </p>
           )}
           {(way === 'software' || way === 'xenopixel' || way === 'notes') && queued && <OpenDesignNote list={queued} />}
+          {way === 'software' && !clash && (
+            <NamesNote list={designs}>
+              <button
+                type="button"
+                className="min-h-8 text-ui-sm font-medium text-accent underline underline-offset-4"
+                onClick={() => {
+                  rememberSaber(saber);
+                  onOpen('export-card', 'proffie');
+                }}
+              >
+                {WITH_NAMES}
+              </button>
+            </NamesNote>
+          )}
           {buttonWarnings.map((text) => (
             <p key={text} role="note" className="mt-2 text-ui-base text-text-primary">
               <span aria-hidden="true">⚠</span> {text}
