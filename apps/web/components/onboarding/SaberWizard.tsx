@@ -25,7 +25,7 @@ import { changeSaber } from '@/lib/changeSaber';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import { MiniSaber } from '@/components/shared/MiniSaber';
 import { useHilt } from '@/lib/hilts/choices';
-import { ALL_SABERS, describeWay, knownBladeLeds, knownSaber, recommendedWay, setUpSaber, type SaberId } from '@/lib/saberPaths';
+import { ALL_SABERS, describeWay, knownBladeLeds, knownSaber, recommendedWay, setUpSaber, softwareBoard, type SaberId } from '@/lib/saberPaths';
 import type { BladeConfig } from '@kyberstation/engine';
 import { forLeds, toCss } from '@/lib/ledColor';
 
@@ -480,7 +480,7 @@ function Step1Hardware({
   profile: SaberProfile | null;
   config: BladeConfig;
 }) {
-  const canBuild = useBuilder();
+  const canBuild = useBuilder(softwareBoard(saber, profile));
   const info = saber && describeWay(recommendedWay(saber, profile, canBuild), saber, profile, config, canBuild);
   const choices = knownSaber(profile) === 'mine' ? [{ id: 'mine' as const, name: profile!.name }, ...ALL_SABERS] : ALL_SABERS;
   return (

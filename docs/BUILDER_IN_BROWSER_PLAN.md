@@ -1,6 +1,8 @@
 # A builder inside the app
 
-**Status (2026-12-25):** a browser page on Ken's Mac built the 15-preset deck by itself, in 15 seconds. That first file had two faults and would not have started a saber ([what they were](OWN_COMPILER_PLAN.md)). They are cured, and the new one runs on the gray saber since 2026-12-25, faster than the usual software when built for speed.
+**Status (2026-12-25): built into the app** (`apps/web/lib/install/browser/`), on this computer, not live. What it took and what is left: "In the app" below.
+
+Before that, a test page on Ken's Mac built the 15-preset deck by itself, in 15 seconds. That first file had two faults and would not have started a saber ([what they were](OWN_COMPILER_PLAN.md)). They are cured, and the new one runs on the gray saber since 2026-12-25, faster than the usual software when built for speed.
 
 The idea: the visitor's own browser makes the software for the saber. No server, no account, no bill, and nobody's settings leave their computer. The alternative is [`BUILDER_ONLINE_PLAN.md`](BUILDER_ONLINE_PLAN.md). How we get a faster compiler of our own: [`OWN_COMPILER_PLAN.md`](OWN_COMPILER_PLAN.md).
 
@@ -40,6 +42,23 @@ What had to be solved:
 - `objcopy` doesn't work there; reading the parts out of the joined file is a few lines (`elf.mjs`).
 
 The test's files are in `backups/browser-builder-2026-12-25` of the main checkout (not in git).
+
+## In the app
+
+"Put it on my saber" builds in the browser when the site has the files for the saber's board. Checked on 2026-12-25:
+
+- **The page makes the same bytes as Node**, for the 15 showpieces, the 46 presets and the 99 designs, at the same clock time. And Node makes the same bytes as the software that runs on the gray saber.
+- **Times in the page**, on the same Mac: one preset 5 s, 15 presets 10 s, 46 presets 14 s, 99 designs 35 s (that one is built twice, because it doesn't fit when built for speed). The 46 presets fit built for speed, with 16 KB to spare.
+- **The whole way** from the button to a saber that says what it runs, with the tests' pretend saber: also in the finished site, with its security rules and under `/KyberStation`, starting with an empty browser.
+- **All 47 compile-check configs for a V3 pass clang**, and 32 varied ones were built completely, with every button layout. That found one more line to change: ProffieOS's screen code (`ssd1306.h`) marks two functions `override` that override nothing. GCC lets it pass.
+
+Not done:
+
+- Putting it on a real saber from the page this way. Ken's hand is needed for that.
+- **The live site.** The files are not in git. The workflow that publishes the site has to fetch them, for example from a release of the compiler's project.
+- A pack for the V2. Nobody here has one to try it on, so for a V2 the app shows the steps as before.
+- Trying it in Firefox, Safari, Windows, Linux and on a phone.
+- The licenses of the compiler and the libraries on a page of the site.
 
 ## Which devices could do what
 

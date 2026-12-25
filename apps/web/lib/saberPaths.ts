@@ -10,7 +10,7 @@ import { byId, type HardwareProfile } from '@kyberstation/hardware-profiles';
 import { writeStoredBoardId } from '@/hooks/useBoardProfile';
 import { activeCard } from '@/lib/activeCard';
 import { exportedBladeLeds } from '@/lib/bladeLeds';
-import { boardLabel, chassisBoard } from '@/lib/boardMatch';
+import { boardLabel, chassisBoard, configBoard, type ProffieVersion } from '@/lib/boardMatch';
 import { buildChassisConfigFile, configPreset, saberChoices } from '@/lib/chassisConfig';
 import { customizedKnobs, getDeliverability, humanizeKnob } from '@/lib/deliverability';
 import { resolveExportFont } from '@/lib/fontNames';
@@ -75,6 +75,12 @@ function hardwareFor(saber: SaberId, profile: SaberProfile | null | undefined): 
 /** The chassis behind a choice, as far as the app knows it. */
 export const chassisOf = (saber: SaberId | null, profile: SaberProfile | null | undefined): string | null =>
   (saber && hardwareFor(saber, profile)?.id) ?? null;
+
+/** The Proffieboard that new software for this saber would be made for, or null when we make none. */
+export const softwareBoard = (saber: SaberId | null, profile: SaberProfile | null | undefined): ProffieVersion | null =>
+  (saber === 'mine' || saber === 'shop-proffieboard') && profile?.hardwareProfileId === CUSTOM_PASTE
+    ? configBoard(profile.customPasteConfig ?? '')
+    : chassisBoard(chassisOf(saber, profile));
 
 /** Keep the chosen saber as the one the rest of the app makes files for. */
 export function rememberSaber(saber: SaberId | null): void {

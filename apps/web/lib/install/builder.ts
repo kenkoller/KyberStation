@@ -1,32 +1,22 @@
-// The builder (services/builder) turns a config.h into software for the saber.
-// Without one the app shows how to do that yourself.
+// Who makes the software for a saber from a config.h: the visitor's own
+// browser (browser/), or a builder on the computer (services/builder), which
+// is for boards the browser has no files for and for trying things out.
+// Without either, the app shows how to do that yourself.
 
 import { FIRMWARE_MAX_BYTES } from '@/lib/webusb';
+import { configBoard, type ProffieVersion } from '@/lib/boardMatch';
+import { boardsInBrowser, buildInBrowser, prepareBrowser, type BuildWatch } from './browser';
+import { BuildProblem, type BuildTrouble } from './buildProblem';
+
+export { BuildProblem, type BuildTrouble } from './buildProblem';
 
 const URL_OF_BUILDER =
   process.env.NEXT_PUBLIC_BUILDER_URL || (process.env.NODE_ENV === 'development' ? 'http://127.0.0.1:4410' : '');
 
-export type BuildTrouble =
-  /** Nobody there. */
-  | 'unreachable'
-  | 'busy'
-  | 'too-slow'
-  /** More presets than fit on the board. */
-  | 'too-big'
-  /** Something in the file that the builder doesn't take. */
-  | 'not-allowed'
-  | 'compile'
-  | 'broken';
-
-export class BuildProblem extends Error {
-  constructor(readonly trouble: BuildTrouble, readonly lines: readonly string[] = []) {
-    super(trouble);
-    this.name = 'BuildProblem';
-  }
-}
+const ids = { V2: 'v2', V3: 'v3' } as const;
 
 /** Whether a builder answers. It may need a few seconds to wake up. */
-export async function builderReady(): Promise<boolean> {
+async function builderReady(): Promise<boolean> {
   if (!URL_OF_BUILDER) return false;
   try {
     return (await fetch(URL_OF_BUILDER, { signal: AbortSignal.timeout(10_000) })).ok;
@@ -35,10 +25,27 @@ export async function builderReady(): Promise<boolean> {
   }
 }
 
+/** The boards we can make software for, here and now. */
+export async function boardsWeBuildFor(): Promise<ProffieVersion[]> {
+  const [here, builder] = await Promise.all([boardsInBrowser(), builderReady()]);
+  return (['V2', 'V3'] as const).filter((version) => builder || here.includes(ids[version]));
+}
+
+/** For somebody who is about to need it: gets the large files early. */
+export async function getReadyToBuild(version: ProffieVersion | null): Promise<void> {
+  if (version && (await boardsInBrowser()).includes(ids[version])) prepareBrowser(ids[version]);
+}
+
+/** Software for the saber with this config.h. */
+export async function buildSoftware(configH: string, watch: BuildWatch = {}): Promise<Uint8Array> {
+  const version = configBoard(configH);
+  if (version && (await boardsInBrowser()).includes(ids[version])) return buildInBrowser(ids[version], configH, watch);
+  return askBuilder(configH);
+}
+
 const TROUBLES: readonly BuildTrouble[] = ['busy', 'too-slow', 'too-big', 'not-allowed', 'compile'];
 
-/** ProffieOS.ino.dfu for this config.h. */
-export async function buildSoftware(configH: string): Promise<Uint8Array> {
+async function askBuilder(configH: string): Promise<Uint8Array> {
   let answer: Response;
   try {
     answer = await fetch(`${URL_OF_BUILDER}/build`, {

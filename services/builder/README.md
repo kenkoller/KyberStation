@@ -1,8 +1,10 @@
 # The builder
 
-The app can design a blade and write software to a saber, but a browser can't
-compile ProffieOS. This small server does that one step: it takes a `config.h`
-and answers with `ProffieOS.ino.dfu`.
+The app builds software for a saber in the browser
+([`scripts/browser-builder`](../../scripts/browser-builder/README.md)). This small
+server does the same step with the usual compiler, for a board the browser has
+no files for (a V2) and to compare: it takes a `config.h` and answers with
+`ProffieOS.ino.dfu`.
 
 ```bash
 node services/builder/server.mjs
@@ -14,8 +16,7 @@ start fetches ProffieOS 7.12. A build takes about 20 seconds, and the same
 `config.h` again takes none.
 
 The app finds it at `NEXT_PUBLIC_BUILDER_URL`. A development server looks at
-`http://127.0.0.1:4410`, the default address. Without a builder the app shows
-the steps for doing it yourself.
+`http://127.0.0.1:4410`, the default address.
 
 | File | What it does |
 | --- | --- |

@@ -9,10 +9,10 @@ import { create } from 'zustand';
 import { activeCard } from '@/lib/activeCard';
 import { backupFilesBeforeWrite, listFolderOnCard, verifyFileContents, writeFileToDirectory } from '@/lib/cardDetector';
 import { loadNameRecording, loadSaberBackup, saveSaberBackup } from '@/lib/fontDB';
-import { BuildProblem, buildSoftware, buildTimes, type BuildTrouble } from '@/lib/install/builder';
+import { BuildProblem, buildSoftware, buildTimes, getReadyToBuild, type BuildTrouble } from '@/lib/install/builder';
 import { askCardInUse, askSaber, askVersion, openTalk, type NameToFind, type SaberFacts, type SaberTalk } from '@/lib/install/saberTalk';
 import { namesForCard } from '@/lib/namesForCard';
-import type { NamedDesign } from '@/lib/saberPaths';
+import { knownSaber, softwareBoard, type NamedDesign } from '@/lib/saberPaths';
 import { saveFile } from '@/lib/saveFile';
 import { listAvailableFonts } from '@/lib/soundFontValidation';
 import { splitNameFolder } from '@/lib/spokenNames';
@@ -33,7 +33,8 @@ import {
 import { useSaberProfileStore, type OnItsCard } from './saberProfileStore';
 import { useWebusbStore } from './webusbStore';
 
-export type InstallStep = 'build' | 'update-mode' | 'backup' | 'write' | 'check';
+/** `download`: what the browser needs to build, the first time. */
+export type InstallStep = 'download' | 'build' | 'update-mode' | 'backup' | 'write' | 'check';
 
 export interface InstallTrouble {
   title: string;
@@ -93,7 +94,7 @@ interface InstallStore {
 // ─── Words ───
 
 const BUILD_TROUBLE: Record<BuildTrouble, InstallTrouble> = {
-  unreachable: { title: "The builder didn't answer", text: 'Check your internet connection and try again.' },
+  unreachable: { title: "What we need for building didn't load", text: 'Check your internet connection and try again.' },
   busy: { title: 'Many people are building right now', text: 'Try again in a minute.' },
   'too-slow': { title: 'Building took too long', text: 'Try again. If it keeps happening, take some presets off the list.' },
   'too-big': {
@@ -108,7 +109,11 @@ const BUILD_TROUBLE: Record<BuildTrouble, InstallTrouble> = {
     title: "The software couldn't be built",
     text: 'One of the designs has a mistake in it. If you wrote code of your own, look there first. If not, it is our mistake, and we would like to hear about it.',
   },
-  broken: { title: 'Something went wrong while building', text: 'Try again in a minute.' },
+  'no-memory': {
+    title: 'There is not enough memory free',
+    text: 'Building takes about 1 GB of memory for a moment. Close other tabs and programs and try again, or use a computer with more memory.',
+  },
+  broken: { title: 'Something went wrong while building', text: 'Try again. If it keeps happening, restart your browser.' },
 };
 
 const NOTHING_CHANGED = 'Nothing on your saber was changed.';
@@ -246,6 +251,13 @@ export const useInstallStore = create<InstallStore>((set, get) => {
     });
   }
 
+  let building: AbortController | null = null;
+  /** The large files can come in while the list is looked over. */
+  const getReady = () => {
+    const saber = useSaberProfileStore.getState().getActiveProfile();
+    void getReadyToBuild(softwareBoard(knownSaber(saber), saber));
+  };
+
   let goOnAnyway = false;
   /**
    * A restart takes the card away from a computer that has it open as a drive,
@@ -377,12 +389,12 @@ export const useInstallStore = create<InstallStore>((set, get) => {
     try {
       set({ state: await work(mine) });
     } catch (err) {
-      if (err instanceof Stopped) return;
+      if (err instanceof Stopped || mine !== current) return;
       const dark = writing;
       const trouble = err instanceof Trouble
         ? err.trouble
         : err instanceof BuildProblem
-          ? { ...BUILD_TROUBLE[err.trouble], lines: err.lines }
+          ? { ...BUILD_TROUBLE[err.trouble], text: `${BUILD_TROUBLE[err.trouble].text} ${NOTHING_CHANGED}`, lines: err.lines }
           : dark
             ? {
                 title: 'The connection was lost while writing',
@@ -439,6 +451,7 @@ export const useInstallStore = create<InstallStore>((set, get) => {
       const quietly = get().saber?.mode === 'on';
       if (!quietly) set({ state: { at: 'connecting' } });
       const facts = await askFacts(port).catch(() => null);
+      if (facts && !quietly) getReady();
       const { at } = get().state;
       if (at === (quietly ? 'idle' : 'connecting')) set({ state: { at: 'idle' }, saber: facts && { mode: 'on', facts } });
     },
@@ -460,6 +473,7 @@ export const useInstallStore = create<InstallStore>((set, get) => {
       set({ state: { at: 'connecting' } });
       try {
         const facts = await askFacts(port);
+        if (facts) getReady();
         set({
           state: { at: 'idle' },
           saber: facts && { mode: 'on', facts },
@@ -520,12 +534,17 @@ export const useInstallStore = create<InstallStore>((set, get) => {
 
         working('build');
         await ejectFirst(mine);
+        if (mine !== current) throw new Stopped();
         working('build');
         const file = makeFile(named);
         if (!file) {
           throw new Trouble({ title: "This saber isn't set up yet", text: 'Choose it from the saber list first.' });
         }
-        const built = await buildSoftware(file);
+        building = new AbortController();
+        const built = await buildSoftware(file, {
+          signal: building.signal,
+          onPart: (part) => mine === current && (part === null ? working('build') : working('download', part)),
+        });
         if (mine !== current) throw new Stopped();
         const image = inspectFirmwareImage(built);
         if (image.kind !== 'full') throw new BuildProblem('broken');
@@ -583,9 +602,12 @@ export const useInstallStore = create<InstallStore>((set, get) => {
     goOn: () => void (goOnAnyway = true),
 
     stop() {
-      const { at } = get().state;
-      if (at !== 'choose' && at !== 'eject' && at !== 'power' && at !== 'done' && at !== 'trouble') return;
+      const { state } = get();
+      const { at } = state;
+      const stillBuilding = at === 'working' && (state.step === 'download' || state.step === 'build');
+      if (!stillBuilding && at !== 'choose' && at !== 'eject' && at !== 'power' && at !== 'done' && at !== 'trouble') return;
       current++;
+      building?.abort();
       // It was restarted for the update, and stays like that until its power goes off.
       set({ state: { at: 'idle' }, hint: null, ...(at === 'choose' && { saber: { mode: 'update', facts: get().saber?.facts } }) });
       if (at !== 'choose') void get().look();

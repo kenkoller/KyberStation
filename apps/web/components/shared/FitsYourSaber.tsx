@@ -4,7 +4,7 @@ import { useDeferredValue, useMemo } from 'react';
 import type { BladeConfig } from '@kyberstation/engine';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { fitsYourSaber, type Fit } from '@/lib/fitsYourSaber';
-import { queuedDesigns } from '@/lib/saberPaths';
+import { knownSaber, queuedDesigns, softwareBoard } from '@/lib/saberPaths';
 import { useWholeDesign } from '@/lib/blades';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
 import { useBuilder } from '@/stores/builderStore';
@@ -26,7 +26,7 @@ export function useFit(design?: BladeConfig): Fit {
   const saber = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
   const editMode = useUIStore((s) => s.editMode);
   const { boardId } = useBoardProfile();
-  const canBuild = useBuilder();
+  const canBuild = useBuilder(softwareBoard(knownSaber(saber), saber));
   return useMemo(() => {
     const others = design ? undefined : queuedDesigns(saber)?.map((d) => d.config);
     return fitsYourSaber({ config, saber, boardId, others, editMode, canBuild });

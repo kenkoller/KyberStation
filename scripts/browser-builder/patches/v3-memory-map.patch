@@ -1,0 +1,88 @@
+--- a/variants/STM32L452RE-ProffieboardV3/linker_scripts/STM32L452RE_FLASH.ld
++++ b/variants/STM32L452RE-ProffieboardV3/linker_scripts/STM32L452RE_FLASH.ld
+@@ -62,6 +62,7 @@
+ {
+    FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 512K
+    SRAM1 (rwx) : ORIGIN = 0x20000000, LENGTH = 160k
++   SRAM2 (rwx) : ORIGIN = 0x10000000, LENGTH = 32k
+ }
+ 
+ ENTRY(Reset_Handler)
+@@ -74,16 +75,14 @@
+        KEEP(*(.bootcode .bootcode*))
+        KEEP(boot_stm32l433.o(.text .text*))
+        KEEP(boot_stm32l433.o(.rodata .rodata*))
+-       KEEP(*(.iap_prefix));
+-       . = 1024;
+-   } > FLASH
++       . = ADDR(.boot) + 1024;
++   } > FLASH =0
+ 
+    .text :
+    {
+        KEEP(*(.isr_vector));
+-       . = 460;
+-       KEEP(*(.iap_info));
+-       . = 512;
++       . = ADDR(.text) + 460;
++       . = ADDR(.text) + 512;
+ 
+        *(.text .text.* .gnu.linkonce.t.*)
+ 
+@@ -144,7 +143,7 @@
+        LONG (__bss2_end__ - __bss2_start__)
+      __zero_table_end__ = .;
+        . = ALIGN(8);
+-   } > FLASH
++   } > FLASH =0
+ 
+    .ARM.extab :
+    {
+@@ -186,29 +185,17 @@
+        . = ALIGN(8);
+    } > SRAM1
+ 
+-   .heap (COPY):
+-   {
+-     __end__ = . ;
+-       PROVIDE(end = .);
+-       *(.heap*)
+-       . = ALIGN(8);
+-     __HeapLimit = .;
+-   } > SRAM1
+-
+-   /* .stack_dummy section doesn't contains any symbols. It is only
+-    * used for linker to calculate size of stack sections, and assign
+-    * values to stack symbols later */
+-   .stack_dummy (COPY):
+-   {
+-       *(.stack*)
+-   } > SRAM1
+-
+-   /* Set stack top to end of RAM, and stack limit move down by
+-    * size of stack_dummy section */
++   /* Clang's linker puts sections marked COPY at address 0, and the heap with
++    * them. So the places are worked out here, and the sections left out. */
++   /DISCARD/ : { *(.heap*) *(.stack*) }
++   __end__ = ALIGN(ADDR(.noinit) + SIZEOF(.noinit), 8);
++   PROVIDE(end = __end__);
++   __HeapBase = __end__;
++   __HeapLimit = __end__;
+    __StackTop = ORIGIN(SRAM1) + LENGTH(SRAM1);
+-   __StackLimit = __StackTop - SIZEOF(.stack_dummy);
++   __StackLimit = __StackTop - 1024;
+    PROVIDE(__stack = __StackTop);
+-        
++
+    /* Check if data + heap + stack exceeds RAM limit */
+    ASSERT(__StackLimit >= __HeapLimit, "region RAM overflowed with stack")
+ 
+@@ -297,4 +284,8 @@
+    .ARM.attributes 0 : { KEEP (*(.ARM.attributes)) KEEP (*(.gnu.attributes)) }
+    .note.gnu.arm.ident 0 : { KEEP (*(.note.gnu.arm.ident)) }
+    /DISCARD/ : { *(.note.GNU-stack) *(.gnu_debuglink) *(.gnu.lto_*) }
++   ASSERT(SIZEOF(.rodata2) + SIZEOF(.data2) + SIZEOF(.bss2) + SIZEOF(.backup) == 0, "something landed in SRAM2")
++   ASSERT(__HeapBase >= __bss_end__ && __HeapBase >= __data_end__ && __HeapBase > ORIGIN(SRAM1), "the heap is in the wrong place")
++   ASSERT(ADDR(.text) == ORIGIN(FLASH) + 1024, "ProffieOS starts in the wrong place")
++   ASSERT(SIZEOF(.boot) == 1024, "the start-up block has changed")
+ }

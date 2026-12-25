@@ -31,6 +31,7 @@ const TAPS = [
 ] as const;
 
 const STEPS: Record<InstallStep, string> = {
+  download: 'Get ready to build',
   build: 'Make the software',
   'update-mode': 'Switch your saber to update mode',
   backup: 'Copy the software it has now',
@@ -40,7 +41,8 @@ const STEPS: Record<InstallStep, string> = {
 
 /** What the step in progress is doing, in more words. */
 const NOW: Record<InstallStep, string> = {
-  build: 'This takes about 20 seconds, longer when others are building too.',
+  download: 'Only the first time: a download of about 25 MB. It stays in this browser after that.',
+  build: 'Your browser does this by itself. It takes about 20 seconds, and longer on an older computer or with many presets.',
   'update-mode': 'Your saber goes dark and silent for a moment. That is normal.',
   backup: 'So you can always go back. The copy is kept here and goes to your downloads. Leave the cable in.',
   write: 'Leave the cable in and keep this page open.',
@@ -127,7 +129,7 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
 
   if (at === 'working') {
     const steps = (Object.keys(STEPS) as InstallStep[]).filter(
-      (s) => s === state.step || (state.job === 'put-back' ? s !== 'build' && s !== 'backup' : s !== 'backup' || !canGoBack),
+      (s) => s === state.step || (s !== 'download' && (state.job === 'put-back' ? s !== 'build' && s !== 'backup' : s !== 'backup' || !canGoBack)),
     );
     const here = steps.indexOf(state.step);
     return (
@@ -144,6 +146,11 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
         </ol>
         <Bar label={STEPS[state.step]} part={state.part} />
         <p role="status" className="text-ui-base text-text-secondary">{NOW[state.step]}</p>
+        {(state.step === 'download' || state.step === 'build') && state.job === 'install' && (
+          <Row>
+            <button type="button" className={PLAIN} data-help="install-stop" onClick={stop}>Stop</button>
+          </Row>
+        )}
       </Box>
     );
   }

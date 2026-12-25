@@ -161,7 +161,24 @@ describe('putting it on the saber', () => {
       throw new TypeError('Failed to fetch');
     });
     await store().install(job);
-    expect(store().state).toMatchObject({ trouble: { title: "The builder didn't answer" } });
+    expect(store().state).toMatchObject({ trouble: { title: "What we need for building didn't load" } });
+  });
+
+  it('can be stopped while it builds, and leaves the saber as it was', async () => {
+    let finish = (_: Response) => {};
+    builder.mockImplementation(() => new Promise<Response>((r) => (finish = r)));
+    await store().connect();
+    const done = store().install(job);
+    await vi.waitFor(() => expect(builder).toHaveBeenCalled());
+    expect(store().state).toMatchObject({ at: 'working', step: 'build' });
+    store().stop();
+    expect(store().state.at).not.toBe('working');
+    // It comes too late.
+    finish(new Response(software(NEW) as BodyInit));
+    await done;
+    await vi.waitFor(() => expect(store().state).toEqual({ at: 'idle' }));
+    expect(saber.heard).not.toContain('RebootDFU');
+    expect(saber.mode).toBe('on');
   });
 
   it('refuses software without its boot block', async () => {

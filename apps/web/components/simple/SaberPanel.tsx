@@ -20,6 +20,7 @@ import {
   openDesign,
   queuedDesigns,
   recommendedWay,
+  softwareBoard,
   rememberSaber,
   soundFolders,
   ALL_SABERS,
@@ -56,7 +57,7 @@ export function SaberPanel({ picked, onPick }: SaberPanelProps) {
   const known = knownSaber(profile);
   const saber = picked ?? known;
   const setLevel = useEditorLevelStore((s) => s.setLevel);
-  const canBuild = useBuilder();
+  const canBuild = useBuilder(softwareBoard(saber, profile));
   const way = saber && recommendedWay(saber, profile, canBuild);
   const info = saber && way && describeWay(way, saber, profile, config, canBuild);
   const oneButton = way === 'software' && canBuild;

@@ -23,6 +23,7 @@ Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-12.m
 | Item | Size | Notes |
 |---|---|---|
 | **Try the new features on a saber** | M | Layers, reactions, phases, routing, built ignitions, newer ignitions and effect looks, Live code, the newest original presets, volume and swing tuning files, screen pictures, a changed LED count, Image Scroll, buttons other than Fett263. New in 0.25: a staff or crossguard, with one look and with a look for each blade, the new Duality, part of a blade, the crystal's own look, 26 more ignitions and retractions, another sound for an effect. None has run on one. |
+| **Building in the browser: what is left** | M | Works on this computer ([what and how](BUILDER_IN_BROWSER_PLAN.md#in-the-app)). Open: a real saber from the page, putting the files on the live site, other browsers and systems, a V2 pack, the licenses page, our own smaller compiler, guides that describe the new way. |
 | **A stock Proffieboard** (V3.9 or V2.2) | — | Never tried. Files compile, routing on a V2 included. Needs a board or a report. |
 | **Xenopixel V3 on a real saber** | — | A published manual (2023 and 2024 editions) numbers the effects and ignitions differently from our tables, so files may pick another look. Needs a board or the maker's own config file. |
 | **Installing from the browser, new version** | S | Worked once, in April 2026. The new one makes a backup, switches a working saber to update mode and leaves it like dfu-util; none of that has met a board. The black board is the one to try it on. |

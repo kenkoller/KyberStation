@@ -24,6 +24,7 @@ import {
   openDesign,
   queuedDesigns,
   recommendedWay,
+  softwareBoard,
   rememberSaber,
   soundFolders,
   stepsFor,
@@ -68,7 +69,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
 
   const known = knownSaber(profile, ALL_SABERS);
   const saber = picked ?? saberFromBoard(boardId) ?? known;
-  const canBuild = useBuilder();
+  const canBuild = useBuilder(softwareBoard(saber, profile));
   const recommended = saber && recommendedWay(saber, profile, canBuild);
   const other = saber && alternativeWay(saber, profile, canBuild);
   const onOtherWay = other !== null && otherWayFor === saber;

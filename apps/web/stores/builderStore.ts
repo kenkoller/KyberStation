@@ -1,24 +1,26 @@
-// Whether there is a builder to make software for a saber. The pages that put
-// a design on a saber show another way without one.
+// The boards we can make software for. The pages that put a design on a saber
+// show another way for a saber with another board.
 
 import { useEffect } from 'react';
 import { create } from 'zustand';
-import { builderReady } from '@/lib/install/builder';
+import type { ProffieVersion } from '@/lib/boardMatch';
+import { boardsWeBuildFor } from '@/lib/install/builder';
 
-export const useBuilderStore = create<{ ready: boolean }>(() => ({ ready: false }));
+export const useBuilderStore = create<{ boards: readonly ProffieVersion[] }>(() => ({ boards: [] }));
 
 let asked = false;
 
-export function useBuilder(): boolean {
-  const ready = useBuilderStore((s) => s.ready);
+/** Whether we can make software for a saber with this board. See `softwareBoard` in lib/saberPaths.ts. */
+export function useBuilder(board: ProffieVersion | null): boolean {
+  const boards = useBuilderStore((s) => s.boards);
   useEffect(() => {
     if (asked) return;
     asked = true;
-    void builderReady().then((yes) => {
-      if (yes) useBuilderStore.setState({ ready: true });
-      // It may only be asleep: the next page asks again.
+    void boardsWeBuildFor().then((found) => {
+      if (found.length > 0) useBuilderStore.setState({ boards: found });
+      // The connection may only be gone for a moment: the next page asks again.
       else asked = false;
     });
   }, []);
-  return ready;
+  return board !== null && boards.includes(board);
 }
