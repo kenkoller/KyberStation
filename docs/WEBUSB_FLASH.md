@@ -141,11 +141,12 @@ Parsed by
 
 | Browser         | OS          | WebUSB | Notes                          |
 |-----------------|-------------|--------|--------------------------------|
-| Chrome          | macOS       | ✅     | Not tried with a board         |
+| Chrome          | macOS       | ✅     | Used with the gray board (2026-12-25) |
 | Chrome          | Windows     | ✅     | Not tried with a board. The board may need the WinUSB driver |
 | Chrome          | Linux       | ✅     | Not tried with a board. Needs udev rule (below) |
 | Edge            | Win / Mac   | ✅     | Not tried with a board         |
-| Brave           | macOS       | ✅     | The only one used with a board (2026-04-20) |
+| Brave           | macOS       | ✅     | Used with a board (2026-04-20) |
+| Chrome          | Android     | ✅     | Not tried with a board. Needs a USB cable from the phone to the saber |
 | Arc             | macOS       | ✅     | Not tried with a board         |
 | Safari          | macOS / iOS | ❌     | Apple does not ship WebUSB     |
 | Firefox         | any         | ❌     | Mozilla declined to implement  |
@@ -159,7 +160,7 @@ The flash flow relies on the STM32 DfuSe ROM bootloader, which is identical acro
 | Board | OS | Browser | Status | Last verified |
 |---|---|---|---|---|
 | Proffieboard V3.9 (89sabers non-BT) | macOS 15 (Sonoma) | Brave | 🟡 worked on one day: connect → dry-run → flash → verify → re-flash. The board works again since 2026-12-23, but the in-browser flash has not been retried on it. | 2026-04-20 |
-| Proffieboard V3.9-BT (89sabers, current bench) | macOS | any Chromium | 🟡 custom firmware works from the command line (2026-12-23); the in-browser flash has not been tried with a correct image. The May 2026 failures used files without a boot block. | 2026-12-23 |
+| Proffieboard V3.9-BT (89sabers, current bench) | macOS | Chrome | ✅ the one button put three presets on it and the old software back. The May 2026 failures used files without a boot block. | 2026-12-25 |
 | Stock Proffieboard V3.9 (Fredrik direct) | any | any Chromium | 🟡 untested — would be the cleanest validation reference; no test board in hand | — |
 | Proffieboard V3.9 | Windows 10/11 | any Chromium | 🟡 untested (WinUSB driver path) | — |
 | Proffieboard V3.9 | Linux | Chrome / Brave | 🟡 untested (udev rule required) | — |

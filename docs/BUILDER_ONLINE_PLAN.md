@@ -27,7 +27,7 @@ Costs a month, by our own sums from the providers' prices on 2026-12-25.
 | Fly.io, 2 GB, always on | $18 | $18 | $18 | Hardly. We found no spending stop on its price page |
 | Cloudflare Containers | about $8 | about $23 | about $41 | Needs a limit of our own. Assumes it stays awake 2 minutes after a build |
 
-Left out: Hetzner (its cheap servers were often sold out, and the American ones cost more than DigitalOcean's), GitHub Actions (every visitor would need a GitHub account, or we would have to give away a key), and compiling inside the visitor's browser (no server at all, but nobody has made this compiler run there; a research project).
+Left out: Hetzner (its cheap servers were often sold out, and the American ones cost more than DigitalOcean's), GitHub Actions (every visitor would need a GitHub account, or we would have to give away a key), and compiling inside the visitor's browser, which has its own plan since a first test went well: [`BUILDER_IN_BROWSER_PLAN.md`](BUILDER_IN_BROWSER_PLAN.md).
 
 Prices: [Cloud Run](https://cloud.google.com/run/pricing), [its free part](https://docs.cloud.google.com/free/docs/free-cloud-features), [spending stop](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps), [Hugging Face](https://huggingface.co/pricing), [Spaces need PRO](https://huggingface.co/docs/hub/spaces-overview), [DigitalOcean](https://www.digitalocean.com/pricing/droplets), [Fly.io](https://fly.io/pricing-update/), [Cloudflare](https://developers.cloudflare.com/containers/platform/pricing/), [Hetzner's stock](https://www.bitdoze.com/hetzner-cloud-cost-optimized-plans/).
 
