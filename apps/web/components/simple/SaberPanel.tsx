@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { CardWriterModal } from '@/components/editor/CardWriterModal';
 import { DeckEditor } from '@/components/editor/DeckEditor';
-import { NamesNote, WITH_NAMES } from '@/components/editor/output/NamesNote';
+import { NO_NAMES, WHY_NO_NAMES, WITH_NAMES } from '@/components/editor/output/NamesNote';
 import { BoardClashNote, useBoardClash } from '@/components/shared/BoardClashNote';
 import { FitsYourSaber } from '@/components/shared/FitsYourSaber';
 import { guideHref } from '@/components/guides/guides';
@@ -127,8 +127,8 @@ export function SaberPanel() {
           </Link>
         </Next>
       )}
-      {way === 'software' && clash === null && (
-        <NamesNote list={designs}>
+      {way === 'software' && clash === null && designs.some((d) => d.spokenName) && (
+        <Next title={NO_NAMES} about={WHY_NO_NAMES}>
           <button
             type="button"
             className={styles.textLink}
@@ -139,7 +139,7 @@ export function SaberPanel() {
           >
             {WITH_NAMES}
           </button>
-        </NamesNote>
+        </Next>
       )}
       {info && way === 'paste-config' && (
         <Next title={info.title} about={`${info.about} You can paste it in Advanced, under Export.`}>

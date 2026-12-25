@@ -32,7 +32,7 @@ export function SayNamesOption({ missing }: { missing?: ReadonlySet<string> }) {
   if (entries.length === 0 || !saysNames(boardType)) return null;
   const count = entries.filter((e) => e.spokenName && !missing?.has(e.spokenName.recording)).length;
   return (
-    <div data-help="spoken-names" className="rounded-interactive border border-border-subtle px-2.5 py-1.5">
+    <div data-help="spoken-names" className="rounded-interactive border border-border-subtle px-2.5 py-1.5 text-left">
       <label className="flex min-h-7 cursor-pointer items-center gap-2 text-ui-sm text-text-primary">
         <input type="checkbox" checked={sayNames} onChange={(e) => setSayNames(e.target.checked)} className="h-3.5 w-3.5 shrink-0 accent-accent" />
         Say the name of each preset
@@ -45,7 +45,7 @@ export function SayNamesOption({ missing }: { missing?: ReadonlySet<string> }) {
             : count < entries.length
               ? `${count} of ${entries.length} presets ${count === 1 ? 'has' : 'have'} a recording. The others play the sound of their font.`
               : 'Every preset has its recording.'}
-        {sayNames && ' The recordings are kept in this browser, and go on the card with the SD card files. Nobody has tried this on a saber from here yet.'}
+        {sayNames && ' The recordings are kept in this browser, and go on the card with the SD card files. Not tried on a saber from this app yet.'}
       </p>
     </div>
   );
@@ -69,7 +69,7 @@ export function SpokenNameLine({ entry, names: { recorder, missing } }: { entry:
   const gone = spokenName !== undefined && missing.has(spokenName.recording);
   const sources = NAME_SOURCES.filter((s) => s.available());
   const button = (source: NameSource) => {
-    const label = spokenName ? source.again : source.label;
+    const label = (spokenName && source.again) || source.label;
     return (
       <button key={source.id} type="button" className={BUTTON} aria-label={`${label}: ${name}`} title={source.hint} onClick={() => {
           silence();

@@ -127,7 +127,7 @@ export function namesReadme(folders: NamesForCard['folders']): string {
     'switch to that preset. Its other sounds still play. The same happens after',
     'you change to another SD card without copying these folders to it.',
     '',
-    'New in KyberStation, and not tried on a saber from here yet.',
+    'New in KyberStation, and not tried on a saber from the app yet.',
     '',
   ].join('\n');
 }

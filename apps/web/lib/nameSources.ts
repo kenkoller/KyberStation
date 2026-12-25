@@ -19,9 +19,10 @@ export interface NameTake {
 
 export interface NameSource {
   id: string;
-  /** On its button. `again` is for a preset that has a recording already. */
+  /** On its button. */
   label: string;
-  again: string;
+  /** On its button when the preset has a recording already. */
+  again?: string;
   hint: string;
   available: () => boolean;
   /** The browser may ask for permission first. */
@@ -90,7 +91,6 @@ const microphone: NameSource = {
 const file: NameSource = {
   id: 'file',
   label: 'Choose a file',
-  again: 'Choose another file',
   hint: 'Use a sound file from this computer: WAV, MP3 or whatever else your browser can play',
   available: () => true,
   start: async () => {
