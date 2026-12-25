@@ -1,6 +1,6 @@
 # Our own compiler for the browser
 
-**Status (2026-12-25): started.** GitHub builds four versions of the compiler in [kyberstation-compiler](https://github.com/kenkoller/kyberstation-compiler) (step 2 and part of 3). Our own shell runs (part of step 4). A browser-built deck runs on the gray saber since 2026-12-25 (step 0): all 15 presets load, light and take a tap, but it runs slower than the usual software (see "How fast it runs on the saber"). A build made for speed is packed and not tried yet. This follows on from [`BUILDER_IN_BROWSER_PLAN.md`](BUILDER_IN_BROWSER_PLAN.md), where a browser page built a whole deck with somebody else's copy of clang.
+**Status (2026-12-25): started.** GitHub builds four versions of the compiler in [kyberstation-compiler](https://github.com/kenkoller/kyberstation-compiler) (step 2 and part of 3). Our own shell runs (part of step 4). A browser-built deck runs on the gray saber since 2026-12-25 (step 0): all 15 presets load, light and take a tap, and built for speed it runs faster than the usual software (see "How fast it runs on the saber"). Not tried by hand yet. This follows on from [`BUILDER_IN_BROWSER_PLAN.md`](BUILDER_IN_BROWSER_PLAN.md), where a browser page built a whole deck with somebody else's copy of clang.
 
 "Our own" means our own edition of clang and its linker lld, not a compiler written from scratch. Clang is free to change and to pass on. We take its source, leave out what a saber never needs, tune it for speed, and wrap it in a small shell of our own that behaves the same in every browser.
 
@@ -62,27 +62,27 @@ Smaller: `crtfastmath.o` was missing, and data in `.iap_info` and `.iap_prefix` 
 
 Read from the gray saber with ProffieOS's `top` on 2026-12-25, the same 15 presets, each measured once for about 0.4 seconds after a tap. The numbers are rounds of the main loop per second; the blade is worked out at most once a round.
 
-| Preset | Usual software | Browser, smallest setting |
-|---|---|---|
-| Duality | 966 | 518 |
-| Hourglass | 2643 | 2034 |
-| Split Light | 930 | 405 |
-| Light Painter | 1314 | 499 |
-| Fireworks | 5811 | 5479 |
-| Sundial | 556 | 394 |
-| Mended | 859 | 398 |
-| Hit Points | 1064 | 519 |
-| Death of a Star | 636 | 336 |
-| Thin Ice | 579 | 367 |
-| Siphon | 693 | 442 |
-| Pinball | 547 | 430 |
-| Darksaber | 244 | 207 |
-| Forge | 296 | 126 |
-| Arcade | 5284 | 4974 |
+| Preset | Usual software | Browser, `-Oz` | Browser, `-O2` |
+|---|---|---|---|
+| Duality | 966 | 518 | 1433 |
+| Hourglass | 2643 | 2034 | 3147 |
+| Split Light | 930 | 405 | 1052 |
+| Light Painter | 1314 | 499 | 1337 |
+| Fireworks | 5811 | 5479 | 7045 |
+| Sundial | 556 | 394 | 648 |
+| Mended | 859 | 398 | 1007 |
+| Hit Points | 1064 | 519 | 1294 |
+| Death of a Star | 636 | 336 | 957 |
+| Thin Ice | 579 | 367 | 790 |
+| Siphon | 693 | 442 | 1181 |
+| Pinball | 547 | 430 | 674 |
+| Darksaber | 244 | 207 | 330 |
+| Forge | 296 | 126 | 293 |
+| Arcade | 5284 | 4974 | 6456 |
 
-The middle value is 63% of the usual speed, the worst 38% (Light Painter). The slowest preset, Forge, still does 126 rounds a second. No new errors, and the audio messages are the same as before.
+**Built for speed (`-O2`), the browser's software is faster than the usual one**: 1.2 times in the middle, 1.7 at best (Siphon), the same on Forge. Built as small as possible (`-Oz`) it reaches 63% in the middle and 38% at worst. No new errors with either, and the audio messages are the same as before. One short measurement each, so small differences mean nothing.
 
-The likely reason is the setting: this deck was built with `-Oz`, the smallest. The same deck is 344 KB with `-Os`, 392 KB with `-O2` and 406 KB with `-O3` (`-Oz` 305 KB, usual build 274 KB, limit 508 KB), and building takes as long. **So the builder should pick the setting by the room there is:** speed for normal decks, the smallest only when a deck would not fit otherwise. To be confirmed with the `-O2` deck on the saber.
+Sizes of this deck: `-Oz` 305 KB, `-Os` 344 KB, `-O2` 392 KB, `-O3` 406 KB, usual build 274 KB, limit 508 KB. Building takes as long with each. **So the builder picks the setting by the room there is:** `-O2` for normal decks, a smaller one only when a deck would not fit otherwise.
 
 ## How it is made
 
