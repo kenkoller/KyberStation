@@ -25,8 +25,10 @@ import type { ConfigOptions } from '@kyberstation/codegen';
 import { buildChassisConfigFile, configPreset, plainBladeOptions, propOptions, type ChassisConfigSource } from './chassisConfig';
 import { DEFAULT_VOLUME } from './saberVolume';
 import { DEFAULT_TAP_THRESHOLD } from './tapSensitivity';
-import { fontNameOrDefault, primaryFontFolder, resolveExportFont, type ExportFont } from './fontNames';
+import { fontNameOrDefault, primaryFontFolder, resolveExportFont } from './fontNames';
 import { fontFolderFiles, type FontExtras } from './fontFolderFiles';
+import { namesForCard, namesReadme, NAMES_README, type NamesForCard } from './namesForCard';
+import type { SpokenName } from './spokenNames';
 import { useXenopixelSettingsStore } from '@/stores/xenopixelSettingsStore';
 import { ensureDirectory, writeFileToDirectory } from './cardDetector';
 import {
@@ -73,6 +75,8 @@ export interface ExportPreset {
   config: BladeConfig;
   fontName?: string;
   soundFiles?: File[];
+  /** A recording that says its name. ProffieOS cards only. */
+  spokenName?: SpokenName;
 }
 
 export interface ExportOptions {
@@ -114,6 +118,8 @@ export interface MultiExportOptions {
   readFromCard?: (path: string) => Promise<Uint8Array | null>;
   /** The files in a font's folder on the card, as paths inside it. */
   listOnCard?: (folder: string) => Promise<string[]>;
+  /** Told which spoken names are in this export, and which had to stay behind. */
+  onNames?: (names: NamesForCard) => void;
   runtimeInstallTime?: string;
   runtimeNumBlades?: 1 | 2 | 3 | 4;
   runtimeUseAdvancedVerb?: boolean;
@@ -131,7 +137,7 @@ function rgbToCfxHex(r: number, g: number, b: number): string {
 
 function generateProffieConfig(
   presets: ExportPreset[],
-  fonts: ExportFont[],
+  fonts: string[],
   boardOptions?: ConfigOptions,
   chassis?: ChassisConfigSource,
 ): string {
@@ -141,7 +147,7 @@ function generateProffieConfig(
 
   // Build a minimal config.h from presets
   const presetEntries = presets.map((p, i) =>
-    configPreset(p.config, { fontName: fonts[i].configName, presetName: p.name }, chassis?.editMode),
+    configPreset(p.config, { fontName: fonts[i], presetName: p.name }, chassis?.editMode),
   );
 
   const chassisConfig = chassis ? buildChassisConfigFile(chassis, presetEntries) : null;
@@ -785,6 +791,7 @@ export async function exportMultiPresetZip(options: MultiExportOptions): Promise
     fontExtras = [],
     readFromCard,
     listOnCard,
+    onNames,
     runtimeInstallTime,
     runtimeNumBlades,
     runtimeUseAdvancedVerb,
@@ -798,11 +805,29 @@ export async function exportMultiPresetZip(options: MultiExportOptions): Promise
     }
   }
 
+  /**
+   * The fonts of the presets, with the folder that says the name in front.
+   * Those folders go in here, before the file that names them, so a write that
+   * breaks off never leaves a name without its folder.
+   */
+  const withNames = async (fonts: string[]): Promise<string[]> => {
+    const names = await namesForCard(
+      presets.map((p, i) => ({ name: p.name, font: fonts[i], spokenName: p.spokenName })),
+      { foldersOnCard, listOnCard },
+    );
+    for (const file of names.files) zip.file(file.path, file.content);
+    // Written straight to a card, they are where they belong already.
+    if (names.folders.length > 0 && !foldersOnCard) zip.file(NAMES_README, namesReadme(names.folders));
+    onNames?.(names);
+    return names.fonts;
+  };
+
   switch (boardId) {
     case 'proffie': {
       // config.h at root
       const fonts = presets.map((p, i) => resolveExportFont(p.fontName, i, foldersOnCard));
-      const configH = generateProffieConfig(presets, fonts, boardOptions, chassis);
+      const fontPaths = fonts.map((f) => f.configName);
+      const configH = generateProffieConfig(presets, boardOptions ? fontPaths : await withNames(fontPaths), boardOptions, chassis);
       zip.file('config.h', configH);
 
       // One folder per font, named exactly as config.h refers to it.
@@ -823,6 +848,9 @@ export async function exportMultiPresetZip(options: MultiExportOptions): Promise
           : PROFFIE_RUNTIME_INSTALL_TIME_PLACEHOLDER;
       const numBlades = runtimeNumBlades ?? 1;
       const useAdvancedVerb = runtimeUseAdvancedVerb === true;
+      // Folders that are already on the card, so they aren't rewritten.
+      const fonts = presets.map((p, i) => fontNameOrDefault(p.fontName, i));
+      const fontPaths = await withNames(fonts);
 
       const content = buildRuntimePresetsFile({
         installTime,
@@ -830,8 +858,9 @@ export async function exportMultiPresetZip(options: MultiExportOptions): Promise
         useAdvancedVerb,
         presets: presets.map((p, i) => ({
           presetName: p.name,
-          // Names a folder that is already on the card, so it isn't rewritten.
-          fontName: fontNameOrDefault(p.fontName, i),
+          fontName: fontPaths[i],
+          // The music is found by the name of the font, not of the spoken name.
+          trackFile: `tracks/${fonts[i]}.wav`,
           builtinPresetIndex: i,
           // Phase C ("Custom styles"): map the design's style to the
           // closest ProffieOS 7.12 runtime verb so the blade animation —

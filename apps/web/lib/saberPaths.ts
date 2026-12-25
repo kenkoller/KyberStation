@@ -16,6 +16,7 @@ import { customizedKnobs, getDeliverability, humanizeKnob } from '@/lib/delivera
 import { resolveExportFont } from '@/lib/fontNames';
 import { useSaberProfileStore, type SaberProfile } from '@/stores/saberProfileStore';
 import type { PropChoice } from './propFiles';
+import type { SpokenName } from './spokenNames';
 
 export const FLASH_GUIDE_URL = 'https://github.com/kenkoller/KyberStation/blob/main/docs/FLASH_GUIDE.md';
 
@@ -314,6 +315,11 @@ export interface NamedDesign {
   presetName: string;
   fontName: string;
   config: BladeConfig;
+  /**
+   * Says its name on the saber. Only for exports that bring the recording along
+   * (`lib/namesForCard.ts`): config.h alone leaves it out.
+   */
+  spokenName?: SpokenName;
 }
 
 const fontFolder = (name: string | undefined) =>
@@ -325,9 +331,15 @@ export function openDesign(config: BladeConfig): NamedDesign {
 
 /** The presets an export carries: the saber's list. Null when it is empty and only the open design is left. */
 export function queuedDesigns(profile: SaberProfile | null | undefined): Array<NamedDesign & { id: string }> | null {
-  const entries = (profile && activeCard(profile)?.entries) ?? [];
-  if (entries.length === 0) return null;
-  return entries.map(({ id, presetName, fontName, config }) => ({ id, presetName, fontName, config }));
+  const card = profile && activeCard(profile);
+  if (!card?.entries.length) return null;
+  return card.entries.map(({ id, presetName, fontName, config, spokenName }) => ({
+    id,
+    presetName,
+    fontName,
+    config,
+    ...(card.sayNames && spokenName && { spokenName }),
+  }));
 }
 
 export function soundFolders(designs: readonly NamedDesign[]): string[] {
