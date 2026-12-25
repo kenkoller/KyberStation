@@ -97,16 +97,20 @@ export async function askVersion(talk: SaberTalk): Promise<Pick<SaberFacts, 'sof
 export async function askSaber(talk: SaberTalk, wanted: readonly NameToFind[] = []): Promise<SaberFacts | null> {
   const version = await askVersion(talk);
   if (!version) return null;
-  // Looking through a full card takes a moment.
-  const folders = await talk.ask('list_fonts', 10_000);
+  // It opens every folder on the card: 10 seconds for one with 280 of them.
+  const folders = await talk.ask('list_fonts', 60_000);
   if (folders.some((l) => /^(SD card is busy|Failed to mount|Whut)/.test(l))) return { ...version, sounds: null, common: null, names: null };
-  const sounds = folders.filter((l) => !NOT_A_FOLDER.test(l));
+  const found = folders.filter((l) => !NOT_A_FOLDER.test(l));
+  // `common` is in this list when it has a hum of its own, but it isn't the sound of a blade.
+  const isCommon = (folder: string) => folder.toLowerCase() === 'common';
+  const sounds = found.filter((f) => !isCommon(f)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' }));
+  const listed = found.some(isCommon);
   const common = await talk.ask('dir common');
-  if (common.some((l) => l.startsWith('Whut'))) return { ...version, sounds, common: null, names: null };
+  if (common.some((l) => l.startsWith('Whut'))) return { ...version, sounds, common: listed || null, names: null };
   const names: string[] = [];
   for (const { folder, bytes } of wanted) {
     // An older recording has another length, and has to be written again.
     if ((await talk.ask(`dir ${folder}`)).some((l) => l.toLowerCase() === `font.wav ${bytes}`)) names.push(folder);
   }
-  return { ...version, sounds, common: common.includes('Done listing files.'), names };
+  return { ...version, sounds, common: listed || common.includes('Done listing files.'), names };
 }

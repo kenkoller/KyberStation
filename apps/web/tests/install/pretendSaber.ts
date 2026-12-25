@@ -70,7 +70,10 @@ export class PretendSaber {
       case 'version':
         return ['v7.12', 'config/kyberstation.h', 'prop: SaberFett263Buttons', 'buttons: 2', `installed: ${this.installed()}`];
       case 'list_fonts':
-        return this.cardInUse ? ['SD card is busy, flags=  medium'] : this.sounds;
+        // Every folder with a hum, `common` too when it has one, and a message once it is done.
+        return this.cardInUse
+          ? ['SD card is busy, flags=  medium']
+          : [...Object.keys(this.folders).filter((f) => 'hum.wav' in this.folders[f]!), ...this.sounds, 'Unmounting SD Card.'];
       case 'RebootDFU':
         this.mode = 'update';
         void this.device.reset();

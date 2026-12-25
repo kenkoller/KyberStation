@@ -12,7 +12,7 @@ const words = (name: string): string[] =>
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .toLowerCase()
     .split(/[^a-z]+/)
-    .filter((w) => w.length > 2 && !['the', 'and', 'font', 'saber'].includes(w));
+    .filter((w) => w.length > 2 && !['the', 'and', 'font', 'saber', 'darth'].includes(w));
 
 /** The preset's own folder, as it is called on the card. */
 const ownFolder = (fontName: string, onCard: readonly string[]) => {

@@ -234,7 +234,7 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
               {at === 'connecting' ? 'Talking to your saber…' : 'Connect my saber'}
             </button>
           </Row>
-          <Hint text={hint} />
+          <Hint text={at === 'connecting' ? 'We ask it which sounds are on its card. A full card takes about 10 seconds.' : hint} />
           <details>
             <summary data-help="install-dark" className={`cursor-pointer ${LINK}`}>It isn&apos;t in the list, or it is dark and silent</summary>
             <p className="max-w-[62ch] pb-2 text-ui-base text-text-secondary">

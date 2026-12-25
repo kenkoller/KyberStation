@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_CONFIG } from '@/stores/bladeStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { createMemoryDirectory } from '../fixtures/runtimePresets/memoryDirectoryHandle';
+import { soundsFor } from '@/lib/install/sounds';
+import { askSaber } from '@/lib/install/saberTalk';
 import { PretendSaber, software } from './pretendSaber';
 
 const kept = vi.hoisted(() => new Map<string, { saber: string; data: ArrayBuffer; savedAt: number }>());
@@ -69,7 +71,7 @@ describe('finding the saber', () => {
     await store().connect();
     expect(store().saber).toEqual({
       mode: 'on',
-      facts: { software: 'v7.12', installed: OLD, sounds: ['Vader_KP_R1', 'Ahsoka_KP', 'Rey'], common: false, names: [] },
+      facts: { software: 'v7.12', installed: OLD, sounds: ['Ahsoka_KP', 'Rey', 'Vader_KP_R1'], common: false, names: [] },
     });
 
     // Next time nobody has to be asked.
@@ -195,6 +197,23 @@ describe('putting it on the saber', () => {
     expect(builder.mock.calls[0]![1]).toMatchObject({ body: 'Vader_KP_R1;common' });
   });
 
+  it('knows that folder from the list of sounds, and never offers it as one', async () => {
+    saber.folders = { common: { 'hum.wav': 1 } };
+    saber.canDir = false;
+    await store().connect();
+    expect(store().saber).toMatchObject({ facts: { sounds: ['Ahsoka_KP', 'Rey', 'Vader_KP_R1'], common: true } });
+  });
+
+  it('waits for a full card, which took a real saber 10 seconds', async () => {
+    const waits: Record<string, number | undefined> = {};
+    const ask = async (command: string, waitMs?: number) => {
+      waits[command] = waitMs;
+      return command === 'version' ? ['v7.12', `installed: ${OLD}`] : [];
+    };
+    await askSaber({ ask, close: async () => {} });
+    expect(waits.list_fonts).toBeGreaterThanOrEqual(30_000);
+  });
+
   it('says it stays dark when the cable comes loose while writing, and can go on from there', async () => {
     plugIn(new PretendSaber(OLD, { failOnDnload: 7 }));
     saber.allowed.usb = true;
@@ -308,5 +327,13 @@ describe('spoken names', () => {
     }
     await store().install({ ...job, designs });
     expect(builder.mock.calls[0]![1]).toMatchObject({ body: 'Vader_KP_R1' });
+  });
+});
+
+describe('sounds for each preset', () => {
+  it('goes by the name that tells them apart, not by "Darth"', () => {
+    const onCard = ['Darth_KP', 'Maul', 'Vader'];
+    const named = (presetName: string) => ({ presetName, fontName: 'NotThere' });
+    expect(soundsFor([named('Darth Vader'), named('Darth Maul')], onCard)).toEqual(['Vader', 'Maul']);
   });
 });
