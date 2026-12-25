@@ -26,7 +26,8 @@ the steps for doing it yourself.
 
 ## Before this goes online
 
-It has only run on one computer so far. A public one also needs:
+It has only run on one computer so far. Where it could run and what that costs:
+[`docs/BUILDER_ONLINE_PLAN.md`](../../docs/BUILDER_ONLINE_PLAN.md). A public one also needs:
 
 - its own container without secrets, with a memory limit (the guard is one
   layer, not the only one);
