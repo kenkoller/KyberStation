@@ -8,7 +8,7 @@ import { useSaberPicture } from '@/hooks/useSaberPicture';
 import { useSwingByDrag } from '@/hooks/useSwingByDrag';
 import { BladeLight } from '@/lib/blade/light';
 import { bladeBody, milkyTube, tubeReach } from '@/lib/blade/previewSaber';
-import { inchesAside, turnedTo } from '@/lib/blade/saberLayout';
+import { areaSeen, inchesAside, turnedTo } from '@/lib/blade/saberLayout';
 import { drawShell } from '@/lib/blade/shell';
 import { HILT_INCHES, MAX_BLADE_INCHES } from '@/lib/bladeRenderMetrics';
 import { crystalGlow } from '@/lib/ledColor';
@@ -147,8 +147,12 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
             tintMiddle(small, leds, body);
             small.restore();
           });
+          // The light is painted over all of the picture that shows, however far the blade is turned.
+          const area = areaSeen(place, w, h);
+          scene.translate(area.x, area.y);
           (b.lights[i] ??= new BladeLight()).draw(scene, leds, {
-            ...body, look, reach: tubeReach(tube), back: flat && engine.backEdge, showCover: showTube, width: turned.width, height: turned.height, haloScale: reduceBloom ? 0.4 : 1, haloSpots: glowSpots(),
+            ...body, startX: bladeX - area.x, centerY: bladeY - area.y, width: area.width, height: area.height,
+            look, reach: tubeReach(tube), back: flat && engine.backEdge, showCover: showTube, haloScale: reduceBloom ? 0.4 : 1, haloSpots: glowSpots(),
           });
           scene.restore();
         });
@@ -162,13 +166,21 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         small.drawImage(b.scene, 0, 0, w, h);
         // On camera the middle is white because it is too bright. Its weaker mirror image isn't, so it has the color of the LEDs.
         if (look === 'camera') mirrored.forEach((tint) => tint());
+        // It gets brighter away from the edge of the floor, or that edge shows as a line through the glow.
+        const shift = floor > lowest ? h * 0.16 : 0;
+        const nearFloor = small.createLinearGradient(0, floor - shift, 0, floor - shift - h * 0.1);
+        nearFloor.addColorStop(0, 'rgba(0,0,0,0)');
+        nearFloor.addColorStop(1, '#000');
+        small.globalCompositeOperation = 'destination-in';
+        small.fillStyle = nearFloor;
+        small.fillRect(0, 0, w, h);
         ctx.save();
         ctx.beginPath();
         ctx.rect(0, floor, w, h - floor);
         ctx.clip();
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = reduceBloom ? 0.12 : 0.3;
-        ctx.translate(0, floor * 2 - (floor > lowest ? h * 0.16 : 0));
+        ctx.translate(0, floor * 2 - shift);
         ctx.scale(1, -1);
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(b.small, 0, 0, w, h);

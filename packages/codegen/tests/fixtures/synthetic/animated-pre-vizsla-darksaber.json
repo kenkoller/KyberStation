@@ -14,8 +14,15 @@
     "g": 180,
     "r": 160
   },
-  "ignition": "wipe",
-  "ignitionMs": 200,
+  "effectLooks": {
+    "blast": "returnFire",
+    "clash": "fracture",
+    "lightning": "crawl",
+    "lockup": "overload",
+    "swing": "whip"
+  },
+  "ignition": "sparks-first",
+  "ignitionMs": 600,
   "ledCount": 144,
   "lockupColor": {
     "b": 200,
@@ -23,8 +30,13 @@
     "r": 100
   },
   "name": "Darksaber",
-  "retraction": "standard",
-  "retractionMs": 300,
+  "retraction": "squeeze",
+  "retractionMs": 700,
   "shimmer": 0,
-  "style": "darksaber"
+  "style": "darksaber",
+  "swingLookColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  }
 }

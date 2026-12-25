@@ -47,14 +47,20 @@ import {
 } from '@kyberstation/engine';
 import { createTestCanvas, installCanvasGlobals } from './setup';
 import { hashCanvas } from './hash';
+import { installSeededRandom, type SeededRandom } from '../presetRenderHarness';
 
 // ─── Canvas globals: install once for the whole suite ───────────────
 
 let restoreGlobals: () => void;
+// The Darksaber's ends and crackle move at random: the same chance every run.
+let rng: SeededRandom;
+let restoreRandom: () => void;
 beforeAll(() => {
   restoreGlobals = installCanvasGlobals();
+  ({ rng, restore: restoreRandom } = installSeededRandom());
 });
 afterAll(() => {
+  restoreRandom?.();
   restoreGlobals?.();
 });
 
@@ -102,10 +108,9 @@ const CASES: RendererCase[] = [
   { id: 'rey-yellow-stable :: on',       config: { ...BASE_CONFIG, baseColor: { r: 255, g: 210, b: 40  } },                   state: BladeState.ON, progress: 1 },
   { id: 'yoda-green-stable :: on',       config: { ...BASE_CONFIG, baseColor: { r: 30,  g: 255, b: 30  } },                   state: BladeState.ON, progress: 1 },
 
-  // Darksaber — the Gradient<White, Rgb<5,5,5>, Rgb<5,5,5>, White>
-  // engine class produces a fundamentally different LED pattern. Hash
-  // protects the renderer's response to the dim-body + bright-cap
-  // distribution.
+  // Darksaber — a near-black body between two white ends, a
+  // fundamentally different LED pattern. Hash protects the renderer's
+  // response to the dim-body + bright-cap distribution.
   { id: 'darksaber :: on',               config: { ...BASE_CONFIG, baseColor: { r: 80,  g: 80,  b: 80  }, style: 'darksaber' }, state: BladeState.ON, progress: 1 },
 
   // ─── Additional glow-profile branches ────────────────────────────
@@ -197,6 +202,7 @@ describe('renderer golden hash — drawWorkbenchBlade', () => {
       ctx.fillStyle = '#0a0e14';
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
+      rng.seed(1);
       const buffer = engine.captureStateFrame(
         c.state,
         c.config,

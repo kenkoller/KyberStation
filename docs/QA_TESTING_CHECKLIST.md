@@ -422,7 +422,7 @@ Run sessions 1.1–1.3 on each browser. Note any rendering differences.
 - [ ] Load "Kylo Ren" — should look red + unstable
 - [ ] Load "Yoda" — should look green + stable
 - [ ] Load "Mace Windu" — should look purple
-- [ ] Load "Darksaber" — should look black-body with white core (Gradient<White, Rgb<5,5,5>>)
+- [ ] Load "Darksaber" — should look black with white ends that waver, and crackle when swung
 - [ ] Load "Inferno" — should look orange + fire
 - [ ] Load "Aurora" — should look gradient-flowing green
 

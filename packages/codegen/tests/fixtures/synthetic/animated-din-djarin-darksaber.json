@@ -14,8 +14,15 @@
     "g": 255,
     "r": 255
   },
-  "ignition": "stutter",
-  "ignitionMs": 500,
+  "effectLooks": {
+    "blast": "crater",
+    "clash": "shrapnel",
+    "lightning": "strikes",
+    "lockup": "heat",
+    "swing": "slosh"
+  },
+  "ignition": "misfire",
+  "ignitionMs": 1500,
   "ledCount": 144,
   "lockupColor": {
     "b": 200,
@@ -23,8 +30,13 @@
     "r": 180
   },
   "name": "DinDarksaber",
-  "retraction": "standard",
-  "retractionMs": 400,
+  "retraction": "slosh",
+  "retractionMs": 1100,
   "shimmer": 0,
-  "style": "darksaber"
+  "style": "darksaber",
+  "swingLookColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  }
 }

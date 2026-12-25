@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { saberTopology } from '@kyberstation/engine';
-import { bladeStartFor, inchPx, inchesAside, inchesBehind, placeBlades, turnedTo, type Heading } from '@/lib/blade/saberLayout';
+import { areaSeen, bladeStartFor, inchPx, inchesAside, inchesBehind, placeBlades, turnedTo, type Heading } from '@/lib/blade/saberLayout';
 import { AUTO_FIT_FILL, computeBladeRenderMetrics } from '@/lib/bladeRenderMetrics';
 import { inferBladeInches } from '@/lib/bladeLengths';
 import { allAssemblies, hiltSize, type HiltSize } from '@/lib/hilts';
@@ -101,5 +101,31 @@ describe('turning the picture for a blade that points another way', () => {
     const [x1, y1] = back(0, 0);
     const [x2, y2] = back(width, height);
     expect([Math.min(x1!, x2!), Math.max(x1!, x2!), Math.min(y1!, y2!), Math.max(y1!, y2!)]).toEqual([0, 300, 0, 100]);
+  });
+});
+
+describe('the part of a turned blade that shows', () => {
+  const turned = (degrees: number, x: number, y: number) => {
+    const [cos, sin] = [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)];
+    // Turned around x, y, as Simple turns the saber around the end of its hilt.
+    return { a: cos, b: sin, c: -sin, d: cos, e: x - cos * x + sin * y, f: y - sin * x - cos * y };
+  };
+
+  it('is the canvas itself when nothing is turned, to the pixel', () => {
+    expect(areaSeen(turned(0, 200, 170), 1100, 376)).toEqual({ x: 0, y: 0, width: 1100, height: 376 });
+  });
+
+  it.each([-13, -4, 5, 13, 90, 180])('covers every corner of the canvas at %f degrees', (degrees) => {
+    const m = turned(degrees, 200, 170);
+    const area = areaSeen(m, 1100, 376);
+    for (const [px, py] of [[0, 0], [1100, 0], [0, 376], [1100, 376]] as const) {
+      // Back from the canvas into the drawing: the inverse of a rotation.
+      const x = m.a * (px - m.e) + m.b * (py - m.f);
+      const y = m.c * (px - m.e) + m.d * (py - m.f);
+      expect(x).toBeGreaterThan(area.x - 0.001);
+      expect(x).toBeLessThan(area.x + area.width + 0.001);
+      expect(y).toBeGreaterThan(area.y - 0.001);
+      expect(y).toBeLessThan(area.y + area.height + 0.001);
+    }
   });
 });

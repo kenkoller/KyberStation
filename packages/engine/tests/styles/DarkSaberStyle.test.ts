@@ -1,111 +1,64 @@
 import { describe, it, expect } from 'vitest';
 import { createStyle, DarkSaberStyle } from '../../src/styles/index';
-import { darksaberColorAt } from '../../src/styles/DarkSaberStyle';
-import type { BladeConfig, StyleContext, RGB } from '../../src/types';
+import type { StyleContext, RGB } from '../../src/types';
 
-function makeConfig(): BladeConfig {
-  return {
-    baseColor: { r: 255, g: 255, b: 255 },
-    clashColor: { r: 160, g: 180, b: 255 },
-    lockupColor: { r: 100, g: 120, b: 200 },
-    blastColor: { r: 200, g: 210, b: 255 },
-    style: 'darksaber',
-    ignition: 'standard',
-    retraction: 'standard',
-    ignitionMs: 300,
-    retractionMs: 400,
-    shimmer: 0.0,
-    ledCount: 144,
-  };
-}
+const config = { baseColor: { r: 200, g: 50, b: 100 }, style: 'darksaber', ledCount: 144 };
+const at = (time: number, more: Partial<StyleContext> = {}) =>
+  ({ time, swingSpeed: 0, bladeAngle: 0, twistAngle: 0, soundLevel: 0, batteryLevel: 1, clashCount: 0, blastCount: 0, config, ...more }) as StyleContext;
+const light = (c: RGB) => c.r + c.g + c.b;
 
-function makeCtx(): StyleContext {
-  return {
-    time: 0,
-    swingSpeed: 0,
-    bladeAngle: 0,
-    twistAngle: 0,
-    soundLevel: 0,
-    batteryLevel: 1.0,
-    config: makeConfig(),
-  };
-}
-
-function brightness(c: RGB): number {
-  return c.r + c.g + c.b;
+/** The mean light of the middle third over `ms`, after `before` ms. */
+function middle(before: number, ms: number, during: (t: number) => Partial<StyleContext>) {
+  const style = new DarkSaberStyle();
+  let sum = 0, n = 0;
+  for (let t = 0; t < before + ms; t += 10) {
+    const context = at(t, during(t));
+    for (let p = 0.35; p <= 0.65; p += 0.02) {
+      const c = light(style.getColor(p, t, context));
+      if (t >= before) { sum += c; n++; }
+    }
+  }
+  return sum / n;
 }
 
 describe('DarkSaberStyle', () => {
-  it('is registered in the style registry under id "darksaber"', () => {
-    const style = createStyle('darksaber');
-    expect(style).toBeInstanceOf(DarkSaberStyle);
-    expect(style.id).toBe('darksaber');
+  it('is registered under "darksaber"', () => {
+    expect(createStyle('darksaber')).toBeInstanceOf(DarkSaberStyle);
   });
 
-  it('position 0.0 returns pure white (emitter flare)', () => {
-    const s = new DarkSaberStyle();
-    const c = s.getColor(0, 0, makeCtx());
-    expect(c.r).toBe(255);
-    expect(c.g).toBe(255);
-    expect(c.b).toBe(255);
-  });
-
-  it('position 0.5 returns near-black body (r,g,b all <= 10)', () => {
-    const s = new DarkSaberStyle();
-    const c = s.getColor(0.5, 0, makeCtx());
-    expect(c.r).toBeLessThanOrEqual(10);
-    expect(c.g).toBeLessThanOrEqual(10);
-    expect(c.b).toBeLessThanOrEqual(10);
-  });
-
-  it('position 1.0 returns pure white (tip flare)', () => {
-    const s = new DarkSaberStyle();
-    const c = s.getColor(1.0, 0, makeCtx());
-    expect(c.r).toBe(255);
-    expect(c.g).toBe(255);
-    expect(c.b).toBe(255);
-  });
-
-  it('transition from 0.03 → 0.08 is monotonically decreasing in brightness', () => {
-    const samples = 20;
-    let prev = Infinity;
-    for (let i = 0; i <= samples; i++) {
-      const p = 0.03 + (0.08 - 0.03) * (i / samples);
-      const c = darksaberColorAt(p);
-      const b = brightness(c);
-      // Allow equality at the two clamped endpoints (white plateau / body plateau)
-      expect(b).toBeLessThanOrEqual(prev);
-      prev = b;
+  it('keeps both ends white, still or swinging', () => {
+    const style = new DarkSaberStyle();
+    for (let t = 0; t < 4000; t += 10) {
+      const context = at(t, { swingSpeed: t > 2000 ? 1 : 0 });
+      expect(style.getColor(0, t, context)).toEqual({ r: 255, g: 255, b: 255 });
+      expect(style.getColor(1, t, context)).toEqual({ r: 255, g: 255, b: 255 });
     }
   });
 
-  it('pattern is symmetric: color at p ≈ color at 1 - p', () => {
-    const samples = [0, 0.02, 0.05, 0.08, 0.2, 0.4, 0.5];
-    for (const p of samples) {
-      const forward = darksaberColorAt(p);
-      const mirror = darksaberColorAt(1 - p);
-      expect(Math.abs(forward.r - mirror.r)).toBeLessThanOrEqual(0.01);
-      expect(Math.abs(forward.g - mirror.g)).toBeLessThanOrEqual(0.01);
-      expect(Math.abs(forward.b - mirror.b)).toBeLessThanOrEqual(0.01);
+  it('is nearly black in between at rest, never off, and without the blade color', () => {
+    const style = new DarkSaberStyle();
+    let sum = 0;
+    for (let t = 0; t < 8000; t += 10) {
+      const c = style.getColor(0.5, t, at(t));
+      expect(light(c)).toBeGreaterThan(0);
+      expect(c.b).toBeGreaterThanOrEqual(c.r);
+      sum += light(c) / 800;
     }
+    expect(sum).toBeLessThan(60);
   });
 
-  it('body zone (0.08..0.92) is uniformly near-black', () => {
-    const samples = [0.08, 0.2, 0.3, 0.5, 0.7, 0.85, 0.92];
-    for (const p of samples) {
-      const c = darksaberColorAt(p);
-      expect(c.r).toBeLessThanOrEqual(10);
-      expect(c.g).toBeLessThanOrEqual(10);
-      expect(c.b).toBeLessThanOrEqual(10);
-    }
+  it('has ends that waver', () => {
+    const style = new DarkSaberStyle();
+    const seen = new Set<number>();
+    for (let t = 0; t < 4000; t += 10) seen.add(Math.round(light(style.getColor(0.06, t, at(t))) / 50));
+    expect(seen.size).toBeGreaterThan(4);
   });
 
-  it('output is never pure {0,0,0} — real LEDs need a minimum floor', () => {
-    const samples = [0.1, 0.3, 0.5, 0.7, 0.9];
-    for (const p of samples) {
-      const c = darksaberColorAt(p);
-      // At least one channel non-zero so the LED isn't fully off
-      expect(c.r + c.g + c.b).toBeGreaterThan(0);
-    }
+  it('wakes up when swung and after a hit, and calms down again', () => {
+    const rest = middle(0, 6000, () => ({}));
+    expect(middle(1000, 2000, () => ({ swingSpeed: 1 }))).toBeGreaterThan(rest * 3);
+    const hit = (t: number) => ({ clashCount: t >= 1000 ? 1 : 0 });
+    expect(middle(1000, 250, hit)).toBeGreaterThan(rest * 3);
+    expect(middle(3000, 6000, hit)).toBeLessThan(rest * 2);
   });
 });

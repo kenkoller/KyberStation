@@ -87,10 +87,13 @@ const LIT_FRACTION: Readonly<Record<string, number>> = {
   cascade: 0.35, // between its falling bands
 };
 /**
- * Candle light wanders at random, so two blades that heard different events
- * stay a little apart (RGB steps per LED), and it can brighten while retracting.
+ * Candle light and the ends of the Darksaber wander at random, so two blades
+ * that heard different events stay a little apart (RGB steps per LED). Each end
+ * of the Darksaber moves over 5% of the blade: at most 2 × 0.05 × 765. A lockup
+ * that stayed would be hundreds per LED.
  */
-const CANDLE_DRIFT_PER_LED = 6;
+const DRIFT_PER_LED: Readonly<Record<string, number>> = { candle: 6, darksaber: 76 };
+/** Candle light can brighten while retracting. */
 const CANDLE_FLARE = 1.25;
 /** Transitions with a light of their own, which can outshine the blade halfway. */
 const TRANSITION_GLOW: Readonly<Record<string, number>> = {
@@ -98,6 +101,9 @@ const TRANSITION_GLOW: Readonly<Record<string, number>> = {
   smoulder: 1.35, // the blade burns down to embers
   sever: 1.15, // the cut ends glow
 };
+/** White sparks and flashes: over a black blade they are brighter than the lit blade itself. */
+const WHITE_TRANSITIONS: ReadonlySet<string> = new Set(['sparks-first', 'ping-pong', 'squeeze']);
+const outshinesTheBlade = (m: Measurement, transition: string) => m.config.style === 'darksaber' && WHITE_TRANSITIONS.has(transition);
 /**
  * Collider's sparks meet every four seconds, and Statues changes color at
  * random. Two of them drift apart, and one can flash while it turns off.
@@ -407,7 +413,7 @@ describe(`preset render gate — ${ALL_PRESETS.length} presets through codegen �
 
   it('the ignition is drawn (mid-ignition blade is not fully lit)', () => {
     const bad = offenders((m) => {
-      if (SPARSE_PARTICLE_PRESETS.has(m.preset.id)) return null;
+      if (SPARSE_PARTICLE_PRESETS.has(m.preset.id) || outshinesTheBlade(m, m.config.ignition)) return null;
       if (m.midIgnitionRatio === null) return `no mid-ignition frame observed (ignitionMs=${m.config.ignitionMs})`;
       // Both must look fully lit: a pulsing style can be brighter with half
       // its LEDs on than it is, lit end to end, at the bottom of a pulse.
@@ -434,7 +440,7 @@ describe(`preset render gate — ${ALL_PRESETS.length} presets through codegen �
     const hueFollowsSound = (m: Measurement) =>
       (m.config.modulation as ModulationPayload | undefined)?.bindings.some((b) => b.source === 'sound' && b.target === 'colorHueShiftSpeed') ?? false;
     const bad = offenders((m) =>
-      !isCode(m) && !hueFollowsSound(m) && !CHANGES_BY_ITSELF.has(m.preset.id) && m.lockupResidue > (m.config.style === 'candle' ? (m.on?.count ?? 0) * CANDLE_DRIFT_PER_LED : 0) ? `lockup residue ${m.lockupResidue} after ${RELEASE_FRAMES * DT} ms` : null,
+      !isCode(m) && !hueFollowsSound(m) && !CHANGES_BY_ITSELF.has(m.preset.id) && m.lockupResidue > (m.on?.count ?? 0) * (DRIFT_PER_LED[m.config.style] ?? 0) ? `lockup residue ${m.lockupResidue} after ${RELEASE_FRAMES * DT} ms` : null,
     );
     expect(bad, bad.join('\n')).toEqual([]);
   });
@@ -443,7 +449,7 @@ describe(`preset render gate — ${ALL_PRESETS.length} presets through codegen �
     const bad = offenders((m) => {
       if (!m.reachedOff) return 'never reached OFF';
       if (m.offBrightness !== 0) return `OFF blade not dark (brightness ${m.offBrightness})`;
-      if (isCode(m) || SPARSE_PARTICLE_PRESETS.has(m.preset.id) || CHANGES_BY_ITSELF.has(m.preset.id)) return null;
+      if (isCode(m) || SPARSE_PARTICLE_PRESETS.has(m.preset.id) || CHANGES_BY_ITSELF.has(m.preset.id) || outshinesTheBlade(m, m.config.retraction)) return null;
       const flare = Math.max(m.config.style === 'candle' ? CANDLE_FLARE : 1, TRANSITION_GLOW[m.config.retraction] ?? 1);
       if (m.midRetractionRatio === null || m.midRetractionRatio >= MID_TRANSITION_MAX_RATIO * flare) {
         return `mid-retraction brightness ${fmt(m.midRetractionRatio)}× ON (retraction '${m.config.retraction}')`;

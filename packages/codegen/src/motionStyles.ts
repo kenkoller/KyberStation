@@ -381,11 +381,24 @@ export function gravity(base: RGB): StyleNode {
   return t('Layers', dim(base, 0.08), spot(base, pool, 1.2));
 }
 
-/** DarkSaberStyle: a near-black blade with white ends. */
+/** DarkSaberStyle: near black with restless white ends. Light runs along it; swings and hits make it crackle. */
 export function darksaber(): StyleNode {
-  const end = (position: number, softness: number) =>
-    t('AlphaL', 'White', t('SmoothStep', part(position), part(softness)));
-  return t('Layers', { r: 5, g: 5, b: 5 }, end(0.055, -0.05), end(0.945, 0.05));
+  const awake = () => t('ClampF', t('Sum', swingLevel(), t('Trigger', 'EFFECT_CLASH', int(0), int(250), int(1600))), 0, FULL);
+  const run = t('Saw', t('Scale', swingLevel(), int(16), int(120)), part(-0.12), part(1.13));
+  const strength = t('Scale', swingLevel(), t('Scale', t('SlowNoise', int(500)), int(0), int(14100)), int(FULL));
+  /** From 3.4 to 8.4% of the blade at rest, 21% more in a fast swing. */
+  const end = (hilt: boolean) => {
+    const at = (x: number) => part(hilt ? x : 1 - x);
+    const further = part(hilt ? 0.21 : -0.21);
+    return t('AlphaL', 'White', t('SmoothStep',
+      t('Sum', t('Scale', t('SlowNoise', int(900)), at(0.034), at(0.084)), t('Scale', swingLevel(), int(0), further)),
+      int(hilt ? -1600 : 1600)));
+  };
+  return t('Layers', rgb(5, 5, 5),
+    t('AlphaL', rgb(120, 150, 255), t('Mult', awake(), t('Mult', t('BrownNoiseF', int(5000)), int(20000)))),
+    t('AlphaL', 'White', t('Mult', awake(), t('SparkleF', 120, 1600))),
+    t('AlphaL', rgb(190, 205, 255), t('Mult', t('Bump', run, int(5900)), strength)),
+    end(true), end(false));
 }
 
 /** DataStreamStyle: packets racing to the tip at different speeds. */

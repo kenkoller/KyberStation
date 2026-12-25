@@ -1,10 +1,8 @@
 // ─── Darksaber preset hardware-fidelity drift sentinel ───────────────────
 //
-// The `darksaber` engine style hardcodes the body to {r:5,g:5,b:5} and the
-// emitter+tip to white {r:255,255,255}. The codegen emits
-// `Gradient<White, Rgb<5,5,5>, Rgb<5,5,5>, White>` directly, with NO
-// AudioFlicker wrap — so `baseColor` and `shimmer` on a darksaber-style
-// preset are dead fields (engine + codegen ignore them).
+// The `darksaber` style brings its own black and white, in the engine and in
+// the generated code, so `baseColor` and `shimmer` on a darksaber-style preset
+// are dead fields.
 //
 // This sentinel pins the audit done on 2026-05-01:
 //   - Every `style: 'darksaber'` preset has the canonical `baseColor`

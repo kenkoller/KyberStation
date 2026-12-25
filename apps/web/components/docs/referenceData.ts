@@ -27,7 +27,7 @@ const STYLE_TEXT: Record<string, string> = {
   prism: 'The whole rainbow, moving along the blade. It ignores the blade color.',
   imageScroll: 'Shows a picture one column at a time, for photos with a long exposure. The saber shows it as 24 columns of 16 colors at most, and it takes about 20 KB of the firmware.',
   sithFlicker: 'The whole blade drops to almost dark, several times a second.',
-  darksaber: 'Bright at the hilt and the tip, almost black in between. It ignores the blade color.',
+  darksaber: 'Almost black, with restless white light at the hilt and the tip. A faint light runs through it, and it crackles when you swing or hit. It ignores the blade color.',
 };
 
 const interactive = new Set(INTERACTIVE_STYLES.map((s) => s.id));

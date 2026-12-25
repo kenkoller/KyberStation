@@ -52,7 +52,7 @@ export const STYLE_MORE: Readonly<Record<string, string>> = {
   sithFlicker: 'You set how fast it flickers and how dark it gets.',
   bladeCharge: 'Held still it is one plain color.',
   tempoLock: 'Set it to the music you perform to.',
-  darksaber: 'It brings its own black and white, so your blade color doesn’t show.',
+  darksaber: 'Held still, a faint light runs through the black. It brings its own black and white, so your blade color doesn’t show.',
   rollingStar: 'Hold it level and the star stays where it is.',
   fury: 'Stop, and it cools down again.',
   kyberDial: 'Every angle has its own color, and the tip follows a moment later.',

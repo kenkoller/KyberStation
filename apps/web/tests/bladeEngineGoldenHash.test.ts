@@ -166,7 +166,7 @@ describe('blade engine golden hashes', () => {
 const TEMPLATE_EVAL_GOLDEN_PRESETS = [
   'prequel-obi-wan-ep3', // stable · standard / standard
   'st-kylo-ren', // unstable (StyleFire) · crackle / flickerOut
-  'animated-din-djarin-darksaber', // darksaber gradient · stutter / standard
+  'animated-din-djarin-darksaber', // darksaber · misfire / slosh
   'animated-grogu', // pulse · spark / scroll
   'animated-grand-inquisitor-red', // unstable · center / dissolve
   'showcase-living-force', // spatial ResponsiveLockupL + modulation · spark / fadeout
@@ -230,8 +230,7 @@ describe('blade engine golden hashes — template-eval', () => {
 
       // Each transient checkpoint must differ from steady ON — dropping the
       // ignition / retraction mask or the lockup would collapse it onto ON.
-      // (Two transients may legitimately coincide on a static style, e.g.
-      // the darksaber gradient mid-stutter vs mid-standard-retraction.)
+      // (Two transients may legitimately coincide on a static style.)
       expect(hashes['igniting-40']).not.toBe(hashes.on);
       expect(hashes['lockup-held']).not.toBe(hashes.on);
       expect(hashes['retracting-50']).not.toBe(hashes.on);

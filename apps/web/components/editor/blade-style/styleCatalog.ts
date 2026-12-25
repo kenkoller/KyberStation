@@ -80,7 +80,7 @@ export const BLADE_STYLES: ReadonlyArray<BladeStyleCatalogEntry> = [
   { id: 'sithFlicker',    label: 'Sith Flicker',    desc: 'Drops to almost dark several times a second, like an angry Sith blade' },
   { id: 'bladeCharge',    label: 'Blade Charge',    desc: 'The color gathers at the tip as you swing faster' },
   { id: 'tempoLock',      label: 'Tempo Lock',      desc: 'Pulses at a tempo you set in beats per minute' },
-  { id: 'darksaber',      label: 'Darksaber',       desc: 'Bright at the hilt and the tip, almost black in between' },
+  { id: 'darksaber',      label: 'Darksaber',       desc: 'Almost black with restless white ends. Crackles when you swing or hit' },
   ...INTERACTIVE_STYLES,
 ];
 
