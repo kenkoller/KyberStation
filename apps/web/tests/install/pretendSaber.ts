@@ -31,6 +31,10 @@ export class PretendSaber {
   canDir = true;
   /** The computer has the card open as a drive. */
   cardInUse = false;
+  /** Which lines get lost after every opening, counted from 1. */
+  loses: number[] = [];
+  /** It restarted while the computer had the card open. */
+  tornOff = false;
   /** The browser's windows were answered before. */
   allowed = { serial: false, usb: false };
   /** Whether it starts by itself after the write, as opposed to needing a hand. */
@@ -61,8 +65,10 @@ export class PretendSaber {
 
   private answer(command: string): string[] {
     this.heard.push(command);
+    const busy = 'SD card is busy, flags=  scsi medium';
     const folder = /^dir (.+)$/.exec(command)?.[1];
     if (folder && this.canDir) {
+      if (this.cardInUse) return [busy, 'No such directory.'];
       const files = this.folders[folder];
       return files ? [...Object.entries(files).map(([name, size]) => `${name} ${size}`), 'Done listing files.'] : ['No such directory.'];
     }
@@ -72,9 +78,12 @@ export class PretendSaber {
       case 'list_fonts':
         // Every folder with a hum, `common` too when it has one, and a message once it is done.
         return this.cardInUse
-          ? ['SD card is busy, flags=  medium']
+          ? [busy]
           : [...Object.keys(this.folders).filter((f) => 'hum.wav' in this.folders[f]!), ...this.sounds, 'Unmounting SD Card.'];
+      case 'list_current_tracks':
+        return this.cardInUse ? [busy] : [];
       case 'RebootDFU':
+        this.tornOff ||= this.cardInUse;
         this.mode = 'update';
         void this.device.reset();
         return [];
@@ -100,6 +109,7 @@ export class PretendSaber {
         if (this.mode !== 'on') throw new DOMException('Failed to open serial port.', 'NetworkError');
         readable = new ReadableStream({ start: (c) => void (out = c) });
         let rest = '';
+        let count = 0;
         writable = new WritableStream({
           write: (chunk) => {
             rest += new TextDecoder().decode(chunk);
@@ -107,6 +117,7 @@ export class PretendSaber {
             rest = lines.pop()!;
             // In pieces, with a message of its own in between, as it happens on a real one.
             for (const line of lines.filter(Boolean)) {
+              if (this.loses.includes(++count)) continue;
               if (line.startsWith('#')) say(`${line}\r\n`);
               else for (const l of this.answer(line)) say(`${l.slice(0, 3)}`), say(`${l.slice(3)}\r\n`);
             }

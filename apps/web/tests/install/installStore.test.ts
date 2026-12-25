@@ -80,6 +80,14 @@ describe('finding the saber', () => {
     expect(store().saber?.mode).toBe('on');
   });
 
+  it('asks again when a line gets lost', async () => {
+    // The first hello, and the first question with its end.
+    saber.loses = [1, 3, 4];
+    await store().connect();
+    expect(store().saber).toMatchObject({ mode: 'on', facts: { installed: OLD } });
+    expect(saber.heard[0]).toBe('version');
+  });
+
   it("can't see the sounds while the computer uses the card", async () => {
     saber.cardInUse = true;
     await store().connect();
@@ -195,6 +203,47 @@ describe('putting it on the saber', () => {
     void store().install(job);
     await vi.waitFor(() => expect(builder).toHaveBeenCalled());
     expect(builder.mock.calls[0]![1]).toMatchObject({ body: 'Vader_KP_R1;common' });
+  });
+
+  it('has the card ejected before the saber restarts, both ways', async () => {
+    saber.allowed.usb = true;
+    await store().connect();
+    saber.cardInUse = true;
+    const done = store().install(job);
+    await until('eject');
+    expect(store().state).toEqual({ at: 'eject', why: 'restart' });
+    expect(builder).not.toHaveBeenCalled();
+    saber.cardInUse = false;
+    await done;
+    expect(store().state).toEqual({ at: 'done', what: 'installed' });
+
+    store().stop();
+    await vi.waitFor(() => expect(store().saber?.mode).toBe('on'));
+    saber.cardInUse = true;
+    const back = store().putBack();
+    await until('eject');
+    saber.cardInUse = false;
+    await back;
+    expect(store().state).toEqual({ at: 'done', what: 'put-back' });
+    expect(saber.tornOff).toBe(false);
+  });
+
+  it('goes on without that when there is nothing to eject, and can be stopped', async () => {
+    saber.allowed.usb = true;
+    await store().connect();
+    saber.cardInUse = true;
+    const stopped = store().install(job);
+    await until('eject');
+    store().stop();
+    await stopped;
+    expect(store().state.at).toBe('idle');
+    expect(saber.mode).toBe('on');
+
+    const done = store().install(job);
+    await until('eject');
+    store().goOn();
+    await done;
+    expect(store().state).toEqual({ at: 'done', what: 'installed' });
   });
 
   it('knows that folder from the list of sounds, and never offers it as one', async () => {

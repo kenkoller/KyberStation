@@ -27,6 +27,8 @@ vi.mock('@/lib/fontDB', async (original) => ({
   getLastUsedFontName: async () => null,
   loadLibraryFonts: async () => [],
   loadLibraryHandle: async () => null,
+  // There is a copy to go back to.
+  lastSaberBackup: async () => 1,
 }));
 vi.mock('@/components/simple/SimpleStage', () => ({ SimpleStage: () => null }));
 vi.mock('@/components/simple/LookThumb', () => ({ LookThumb: () => null }));
@@ -52,9 +54,6 @@ import { useEditorLevelStore, type EditorLevel } from '@/stores/editorLevelStore
 import { useHelpStore } from '@/stores/helpStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore, type SectionId } from '@/stores/uiStore';
-
-// There is a copy to go back to.
-vi.mock('@/lib/fontDB', async (original) => ({ ...(await original<typeof import('@/lib/fontDB')>()), lastSaberBackup: async () => ({}) }));
 
 const SELF_EVIDENT = [
   'Back', 'Cancel', 'Close', 'Close board picker', 'Close menu', 'Close settings', 'Close wizard', 'Continue →', 'Done',
@@ -245,7 +244,8 @@ describe('everything has an explanation', () => {
       { state: { at: 'trouble', trouble, dark: false }, saber: { mode: 'on', facts } },
       { state: { at: 'working', job: 'install', step: 'write', part: 0.5 } },
       { state: { at: 'choose' } },
-      { state: { at: 'eject' } },
+      { state: { at: 'eject', why: 'names' } },
+      { state: { at: 'eject', why: 'restart' } },
       { state: { at: 'power' } },
       { state: { at: 'done', what: 'installed' } },
     ];

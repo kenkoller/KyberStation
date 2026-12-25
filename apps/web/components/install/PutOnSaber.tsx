@@ -55,7 +55,7 @@ export interface PutOnSaberProps {
 }
 
 export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
-  const { state, saber, hint, look, connect, startInUpdateMode, putNames, install, putBack, choose, stop } = useInstallStore();
+  const { state, saber, hint, look, connect, startInUpdateMode, putNames, install, putBack, choose, goOn, stop } = useInstallStore();
   const config = useWholeDesign();
   const editMode = useUIStore((s) => s.editMode);
   const profile = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
@@ -164,6 +164,22 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
     );
   }
 
+  if (at === 'eject' && state.why === 'restart') {
+    return (
+      <Box title="First, eject the card on this computer">
+        <p role="status" className="max-w-[62ch] text-ui-base text-text-secondary">
+          The card in your saber is open here as a drive, often called NO NAME. It can take a minute to show up. On a Mac,
+          press the eject arrow next to it in the Finder. On Windows, right-click it and choose Eject. Leave the cable in and
+          the card in the saber. The rest then goes by itself.
+        </p>
+        <Row>
+          <button type="button" className={PLAIN} data-help="install-stop" onClick={stop}>Stop</button>
+          <button type="button" className={PLAIN} data-help="install-go-on" onClick={goOn}>Go on without ejecting</button>
+        </Row>
+      </Box>
+    );
+  }
+
   if (at === 'names' || at === 'eject') {
     return (
       <Box title={at === 'names' ? 'Writing the names to the card' : 'The names are on the card'}>
@@ -206,7 +222,7 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
       <Box title={state.what === 'put-back' ? 'Your saber has its old software back' : `Your saber has ${designs.length === 1 ? what : `your ${what}`}`} good>
         <p role="status" className="max-w-[62ch] text-ui-base text-text-secondary">
           {state.what === 'already' ? 'It had exactly this already, so there was nothing to do. ' : 'It told us so itself. '}
-          Unplug the cable and press the ignite button.
+          If your saber&apos;s card shows up as a drive here, eject it. Then unplug the cable and press the ignite button.
         </p>
         <Row>
           <button type="button" className={PLAIN} data-help="install-again" onClick={stop}>Change something</button>

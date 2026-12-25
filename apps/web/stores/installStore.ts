@@ -10,7 +10,7 @@ import { activeCard } from '@/lib/activeCard';
 import { backupFilesBeforeWrite, listFolderOnCard, verifyFileContents, writeFileToDirectory } from '@/lib/cardDetector';
 import { loadNameRecording, loadSaberBackup, saveSaberBackup } from '@/lib/fontDB';
 import { BuildProblem, buildSoftware, buildTimes, type BuildTrouble } from '@/lib/install/builder';
-import { askSaber, askVersion, openTalk, type NameToFind, type SaberFacts, type SaberTalk } from '@/lib/install/saberTalk';
+import { askCardInUse, askSaber, askVersion, openTalk, type NameToFind, type SaberFacts, type SaberTalk } from '@/lib/install/saberTalk';
 import { namesForCard } from '@/lib/namesForCard';
 import type { NamedDesign } from '@/lib/saberPaths';
 import { saveFile } from '@/lib/saveFile';
@@ -48,8 +48,8 @@ export type InstallState =
   | { at: 'working'; job: 'install' | 'put-back'; step: InstallStep; part: number | null }
   /** Writing the spoken names to the card. */
   | { at: 'names' }
-  /** The names are on the card, and the computer has to let go of it. */
-  | { at: 'eject' }
+  /** The computer has to let go of the card: the names are on it, or the saber is about to restart. */
+  | { at: 'eject'; why: 'names' | 'restart' }
   /** The browser only shows its window for a saber in update mode after a click. */
   | { at: 'choose' }
   /** Written, but the saber didn't come back by itself. */
@@ -84,6 +84,8 @@ interface InstallStore {
   putBack: () => Promise<void>;
   /** From a click, in `choose` and `power`. */
   choose: () => Promise<void>;
+  /** From `eject`, before a restart: goes on with the card still open on the computer. */
+  goOn: () => void;
   /** Stops waiting. Only while nothing is being written. */
   stop: () => void;
 }
@@ -242,6 +244,25 @@ export const useInstallStore = create<InstallStore>((set, get) => {
       common: folders.some((f) => f.toLowerCase() === 'common'),
       names: files.map(({ path, content }) => ({ folder: path.split('/')[0]!, bytes: content.byteLength })),
     });
+  }
+
+  let goOnAnyway = false;
+  /**
+   * A restart takes the card away from a computer that has it open as a drive,
+   * which then complains, and could lose what it was writing. Asked before
+   * anything else, so the rest goes by itself.
+   */
+  async function ejectFirst(mine: number): Promise<void> {
+    if (get().saber?.mode !== 'on') return;
+    goOnAnyway = false;
+    const inUse = async () => {
+      const port = await knownSaberPort();
+      return port && talkTo(port, askCardInUse).catch(() => null);
+    };
+    if (!(await inUse())) return;
+    if (mine !== current) throw new Stopped();
+    set({ state: { at: 'eject', why: 'restart' }, hint: null });
+    await until(mine, async () => (goOnAnyway || (await inUse()) === false ? true : null));
   }
 
   async function reachUpdateMode(mine: number): Promise<ConnectedProffieboard> {
@@ -474,7 +495,7 @@ export const useInstallStore = create<InstallStore>((set, get) => {
           });
         }
         // Restarting the saber while the computer still writes could damage the card.
-        set({ state: { at: 'eject' } });
+        set({ state: { at: 'eject', why: 'names' } });
         const facts = await until(mine, async () => {
           const port = await knownSaberPort();
           const now = port && (await askFacts(port).catch(() => null));
@@ -497,6 +518,8 @@ export const useInstallStore = create<InstallStore>((set, get) => {
           return { ...d, fontName: path.join(';') };
         });
 
+        working('build');
+        await ejectFirst(mine);
         working('build');
         const file = makeFile(named);
         if (!file) {
@@ -523,6 +546,8 @@ export const useInstallStore = create<InstallStore>((set, get) => {
       run(async (mine) => {
         job = 'put-back';
         let times: string[] = [];
+        working('update-mode');
+        await ejectFirst(mine);
         await inUpdateMode(mine, async (board) => {
           const copy = await loadSaberBackup(board.device.serialNumber ?? '').catch(() => null);
           if (!copy) {
@@ -554,6 +579,8 @@ export const useInstallStore = create<InstallStore>((set, get) => {
         });
       }
     },
+
+    goOn: () => void (goOnAnyway = true),
 
     stop() {
       const { at } = get().state;

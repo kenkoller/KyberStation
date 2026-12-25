@@ -6,10 +6,13 @@
 import type { SerialPort } from '@/lib/webusb';
 
 export interface SaberTalk {
-  /** The lines the saber answers with. What it said so far when it takes too long. */
+  /** The lines the saber answers with. What it said so far when it takes too long. Only for questions: it may ask twice. */
   ask(command: string, waitMs?: number): Promise<string[]>;
   close(): Promise<void>;
 }
+
+/** A saber that is busy starting up needs a few seconds. */
+const HELLOS = 3;
 
 export async function openTalk(port: SerialPort): Promise<SaberTalk> {
   await port.open({ baudRate: 115200 });
@@ -28,23 +31,42 @@ export async function openTalk(port: SerialPort): Promise<SaberTalk> {
     // Unplugged: whoever is asking gets what there is when the time is up.
   })().catch(() => undefined);
 
+  const lines = () => text.split(/\r?\n/);
+  /** Sends something that ends with this line, and waits until the line comes back. */
+  const send = async (what: string, end: string, waitMs: number) => {
+    text = '';
+    const answered = new Promise<boolean>((resolve) => {
+      const timer = setTimeout(() => resolve(false), waitMs);
+      heard = () => {
+        if (!lines().includes(end)) return;
+        clearTimeout(timer);
+        resolve(true);
+      };
+    });
+    await writer.write(new TextEncoder().encode(what));
+    const inTime = await answered;
+    heard = () => {};
+    return inTime;
+  };
+
+  // Lines get lost now and then (seen on a real saber while another program had
+  // the port open too), and silence would look like an answer. So it says hello
+  // until that comes back, and repeats a question that wasn't answered.
+  let echoes = false;
+  for (let i = 1; i <= HELLOS && !echoes; i++) {
+    const hello = `#kyberstation hello ${i}`;
+    echoes = await send(`${hello}\n`, hello, 1000);
+  }
+
   let asked = 0;
   return {
     async ask(command, waitMs = 3000) {
-      const end = `#kyberstation ${++asked}`;
-      text = '';
-      const lines = () => text.split(/\r?\n/);
-      const answered = new Promise<void>((resolve) => {
-        const timer = setTimeout(resolve, waitMs);
-        heard = () => {
-          if (!lines().includes(end)) return;
-          clearTimeout(timer);
-          resolve();
-        };
-      });
-      await writer.write(new TextEncoder().encode(`${command}\n${end}\n`));
-      await answered;
-      heard = () => {};
+      let end = '';
+      for (let tries = echoes ? 2 : 1; tries > 0; tries--) {
+        end = `#kyberstation ${++asked}`;
+        // Software that sends nothing back takes the whole time for every question.
+        if (await send(`${command}\n${end}\n`, end, echoes ? waitMs : Math.min(waitMs, 12_000))) break;
+      }
       const all = lines();
       const at = all.indexOf(end);
       return (at < 0 ? all : all.slice(0, at)).map((l) => l.trim()).filter(Boolean);
@@ -91,6 +113,19 @@ export async function askVersion(talk: SaberTalk): Promise<Pick<SaberFacts, 'sof
   const installed = lines.map((l) => /^installed: (.+)$/.exec(l)?.[1]).find(Boolean);
   const software = lines.find((l) => /^v?\d+\.\w/.test(l));
   return installed || software ? { software: software ?? 'ProffieOS', installed: installed ?? null } : null;
+}
+
+/**
+ * Whether the computer has its card open as a drive. Asked with something short
+ * that needs the card; a saber that knows neither question counts as free.
+ */
+export async function askCardInUse(talk: SaberTalk): Promise<boolean> {
+  for (const question of ['list_current_tracks', 'dir common']) {
+    const answer = await talk.ask(question);
+    if (answer.some((l) => l.startsWith('SD card is busy'))) return true;
+    if (!answer.some((l) => l.startsWith('Whut'))) return false;
+  }
+  return false;
 }
 
 /** What the saber says about itself. Null when it doesn't answer. */

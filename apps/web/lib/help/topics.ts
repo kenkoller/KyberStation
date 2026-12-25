@@ -223,6 +223,7 @@ const HELP_TOPICS = {
   'install-go': { name: 'Put it on my saber', text: 'Builds the software with your presets, copies what is on the saber now, and puts the new one on it over the cable. In the end your saber is asked whether it runs it.' },
   'install-choose': { name: 'Choose STM32 BOOTLOADER', text: 'Opens a window of your browser. In update mode your saber goes by the name of its chip. You pick it once, and your browser remembers it.' },
   'install-find': { name: 'Find my saber', text: 'Opens the list of sabers on your USB ports, to ask yours whether the new software runs.' },
+  'install-go-on': { name: 'Go on without ejecting', text: 'For when you see no drive to eject. If there is one, your computer will complain that it went away, and something it was still writing to the card could be lost.' },
   'install-stop': { name: 'Stop', text: 'Stops waiting. While we wait here, nothing is being written to your saber.' },
   'install-again': { name: 'Change something', text: 'Goes back to the sounds and settings, to put another version on your saber.' },
   'install-more': { name: 'More', text: 'The way back to the software your saber had, and the settings file this one is built from.' },
