@@ -42,6 +42,8 @@ import { HelpHint } from '@/components/simple/HelpHint';
 import { SaveDialog } from '@/components/simple/SaveDialog';
 import { STARTERS, newLayer, newReaction } from '@/lib/composition';
 import { CONTROL, explain, nameOf } from '@/lib/help/explain';
+import { PutOnSaber } from '@/components/install/PutOnSaber';
+import { useInstallStore } from '@/stores/installStore';
 import { helpTopic, topicIdsByName, TOPIC_IDS } from '@/lib/help/topics';
 import { PHASE_SETS, withPhaseSet } from '@/lib/phases';
 import { SECTION_HELP } from '@/lib/sectionHelp';
@@ -50,6 +52,9 @@ import { useEditorLevelStore, type EditorLevel } from '@/stores/editorLevelStore
 import { useHelpStore } from '@/stores/helpStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore, type SectionId } from '@/stores/uiStore';
+
+// There is a copy to go back to.
+vi.mock('@/lib/fontDB', async (original) => ({ ...(await original<typeof import('@/lib/fontDB')>()), lastSaberBackup: async () => ({}) }));
 
 const SELF_EVIDENT = [
   'Back', 'Cancel', 'Close', 'Close board picker', 'Close menu', 'Close settings', 'Close wizard', 'Continue →', 'Done',
@@ -229,6 +234,31 @@ describe('everything has an explanation', () => {
     render(dialog);
     expect(await everythingWithoutWords()).toEqual([]);
   }, 60_000);
+
+  it('putting it on the saber, from the cable to the end', async () => {
+    // A browser that can talk to sabers.
+    Object.assign(navigator, { serial: {}, usb: {} });
+    const facts = { software: 'v7.12', installed: null, sounds: ['Rey'], common: false, names: [] };
+    const trouble = { title: 'No', text: 'It went wrong.', lines: ['error'] };
+    const states: Partial<ReturnType<typeof useInstallStore.getState>>[] = [
+      { state: { at: 'idle' }, saber: null },
+      { state: { at: 'trouble', trouble, dark: false }, saber: { mode: 'on', facts } },
+      { state: { at: 'working', job: 'install', step: 'write', part: 0.5 } },
+      { state: { at: 'choose' } },
+      { state: { at: 'eject' } },
+      { state: { at: 'power' } },
+      { state: { at: 'done', what: 'installed' } },
+    ];
+    const spokenName = { recording: 'a', folder: 'KNameaaaa', seconds: 1, says: 'Rey' };
+    useInstallStore.setState({ ...states[0], look: async () => {} });
+    render(<PutOnSaber designs={[{ presetName: 'Rey', fontName: 'Rey', config: DEFAULT_CONFIG, spokenName }]} onUse={none} />);
+    for (const state of states) {
+      act(() => useInstallStore.setState(state));
+      expect(await everythingWithoutWords()).toEqual([]);
+    }
+    delete (navigator as { serial?: object }).serial;
+    delete (navigator as { usb?: object }).usb;
+  });
 
   it('every topic is used somewhere', () => {
     const code = ['components', 'lib', 'app'].flatMap((dir) =>

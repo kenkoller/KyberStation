@@ -311,6 +311,20 @@ describe('SimpleEditor', () => {
     expect(screen.getByRole('dialog', { name: 'Copy to your SD card' })).toBeTruthy();
   }, 30_000);
 
+  it('keeps the chosen saber when you look at another tab, and gives it the list', async () => {
+    render(<Editor />);
+    openTab('Put it on my saber');
+    await screen.findByRole('button', { name: '89sabers V3.9' }, { timeout: 20_000 });
+    press('89sabers V3.9-BT');
+    openTab('Pick a look');
+    openTab('Put it on my saber');
+    expect(screen.getByRole('button', { name: '89sabers V3.9-BT' }).getAttribute('aria-pressed')).toBe('true');
+    press(/Add to saber/);
+    const saber = useSaberProfileStore.getState().getActiveProfile()!;
+    expect(saber.hardwareProfileId).toBe('89sabers-v3.9-bt');
+    expect(saber.cardConfigs[0]!.entries).toHaveLength(1);
+  }, 30_000);
+
   it('downloads a config.h made for the chosen saber', async () => {
     let file: Blob | undefined;
     URL.createObjectURL = vi.fn((b: Blob) => ((file = b), 'blob:x')) as never;

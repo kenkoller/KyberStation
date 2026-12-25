@@ -210,6 +210,14 @@ export class DfuSeFlasher {
     return out;
   }
 
+  /** Starts the software that is on the chip, when nothing was written. Returns whether the chip left update mode. */
+  async leave(): Promise<boolean> {
+    const region = findInternalFlash(this.getActiveLayout() ?? []);
+    if (!region) return false;
+    await this.ensureIdle();
+    return this.leaveUpdateMode(region.startAddress);
+  }
+
   /**
    * Read every block we just wrote and compare to the source firmware.
    * DfuSe reuses the block-number scheme from DNLOAD: block N ≥ 2 reads

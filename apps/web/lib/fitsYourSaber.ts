@@ -35,11 +35,13 @@ export interface FitQuestion {
   /** The other designs that go into the same firmware. */
   others?: readonly BladeConfig[];
   editMode?: boolean;
+  /** The app makes the software itself. */
+  canBuild?: boolean;
 }
 
-function wayFor(saber: SaberProfile | null | undefined, boardId: string): DeliveryWay {
+function wayFor(saber: SaberProfile | null | undefined, boardId: string, canBuild?: boolean): DeliveryWay {
   const known = saber ? knownSaber(saber) : null;
-  if (known) return recommendedWay(known, saber);
+  if (known) return recommendedWay(known, saber, canBuild);
   if (boardId.startsWith('xenopixel')) return 'xenopixel';
   return boardId.startsWith('proffie') ? 'find-out' : 'notes';
 }
@@ -95,7 +97,7 @@ export function fitsYourSaber(asked: FitQuestion): Fit {
   if (clash) return { verdict: 'no', headline: 'Check your board first', points: [clash.text], notes: [] };
 
   const notes = goodToKnow(question);
-  const way = wayFor(saber, boardId);
+  const way = wayFor(saber, boardId, question.canBuild);
   switch (way) {
     case 'find-out':
       return { verdict: 'ask', headline: 'Pick your saber to see if this fits', points: [], notes: [] };

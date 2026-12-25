@@ -8,6 +8,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useWholeDesign } from '@/lib/blades';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
+import { useBuilder } from '@/stores/builderStore';
 import { useSaberProfileStore, type SaberProfile } from '@/stores/saberProfileStore';
 import { onThisSaber } from '@/lib/onThisSaber';
 import { useModalDialog } from '@/hooks/useModalDialog';
@@ -479,7 +480,8 @@ function Step1Hardware({
   profile: SaberProfile | null;
   config: BladeConfig;
 }) {
-  const info = saber && describeWay(recommendedWay(saber, profile), saber, profile, config);
+  const canBuild = useBuilder();
+  const info = saber && describeWay(recommendedWay(saber, profile, canBuild), saber, profile, config, canBuild);
   const choices = knownSaber(profile) === 'mine' ? [{ id: 'mine' as const, name: profile!.name }, ...ALL_SABERS] : ALL_SABERS;
   return (
     <div className="space-y-4">

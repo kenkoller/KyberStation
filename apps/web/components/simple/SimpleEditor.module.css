@@ -126,6 +126,9 @@
 .next { display: flex; justify-content: space-between; gap: 32px; align-items: center; max-width: 900px; width: 100%; padding-top: 16px; border-top: 1px solid var(--line); }
 .next h3 { font-size: 18px; margin-bottom: 4px; }
 .next p { color: var(--soft); max-width: 62ch; }
+.install { max-width: 900px; width: 100%; padding-top: 16px; border-top: 1px solid var(--line); }
+.install > h3 { font-size: 18px; margin-bottom: 4px; }
+.install > p { color: var(--soft); max-width: 62ch; margin-bottom: 16px; }
 .nextButtons { flex: none; display: grid; justify-items: center; gap: 4px; }
 .editor .go { min-height: 48px; padding: 0 22px; border-radius: 10px; background: var(--text); color: rgb(var(--bg-primary)); font-weight: 600; }
 .editor .go:hover:not(:disabled) { background: #fff; }

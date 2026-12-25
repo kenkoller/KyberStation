@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { AppSetting, LibraryFontEntry, NameRecording, PickedSound, StoredFont, StoredLibraryHandle, UserPreset } from './fontDB';
+import type { AppSetting, LibraryFontEntry, NameRecording, PickedSound, SaberBackup, StoredFont, StoredLibraryHandle, UserPreset } from './fontDB';
 
 // ─── Database definition ───
 
@@ -11,6 +11,7 @@ export class KyberStationDB extends Dexie {
   libraryFonts!: Table<LibraryFontEntry, string>;
   pickedSounds!: Table<PickedSound, string>;
   nameRecordings!: Table<NameRecording, string>;
+  saberBackups!: Table<SaberBackup, string>;
 
   constructor() {
     super('kyberstation-fonts');
@@ -32,5 +33,6 @@ export class KyberStationDB extends Dexie {
     });
     this.version(4).stores({ pickedSounds: 'id' });
     this.version(5).stores({ nameRecordings: 'id, savedAt' });
+    this.version(6).stores({ saberBackups: 'saber, savedAt' });
   }
 }

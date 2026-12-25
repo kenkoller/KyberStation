@@ -89,6 +89,11 @@ export function setPresetSounds(id: string, folder: string): void {
   if (folder.trim()) change(null, (entries) => entries.map((e) => (e.id === id ? { ...e, fontName: sanitizeFontName(folder) } : e)));
 }
 
+/** Gives each preset a folder that is on the card, under exactly the name it has there. */
+export function setSoundsOnCard(folders: ReadonlyMap<string, string>): void {
+  change(null, (entries) => entries.map((e) => (folders.has(e.id) ? { ...e, fontName: folders.get(e.id)! } : e)));
+}
+
 /** Puts the design as it is now in the place of the one on the list. */
 export function updatePreset(id: string, config: BladeConfig): void {
   const old = activeList()?.card.entries.find((e) => e.id === id);

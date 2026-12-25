@@ -29,6 +29,8 @@ import {
 import { toast } from '@/lib/toastManager';
 import { mayDropDeck } from '@/lib/unsavedDeck';
 import { useWholeDesign } from '@/lib/blades';
+import { PutOnSaber } from '@/components/install/PutOnSaber';
+import { useBuilder } from '@/stores/builderStore';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { Choice, Group } from './parts';
@@ -41,16 +43,23 @@ import { onList } from '@/lib/saberList';
 
 const LIST_BUTTON = 'inline-flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border px-4';
 
-export function SaberPanel() {
+interface SaberPanelProps {
+  /** The saber chosen here; null follows the one already set up. It is only remembered once something is done for it. */
+  picked: SaberId | null;
+  onPick: (saber: SaberId) => void;
+}
+
+export function SaberPanel({ picked, onPick }: SaberPanelProps) {
   const config = useWholeDesign();
   const profile = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
-  const [picked, setPicked] = useState<SaberId | null>(null);
   const [open, setOpen] = useState<'card' | 'xenopixel' | 'proffie' | null>(null);
   const known = knownSaber(profile);
   const saber = picked ?? known;
   const setLevel = useEditorLevelStore((s) => s.setLevel);
-  const way = saber && recommendedWay(saber, profile);
-  const info = saber && way && describeWay(way, saber, profile, config);
+  const canBuild = useBuilder();
+  const way = saber && recommendedWay(saber, profile, canBuild);
+  const info = saber && way && describeWay(way, saber, profile, config, canBuild);
+  const oneButton = way === 'software' && canBuild;
   const design = openDesign(config);
   const listed = queuedDesigns(profile);
   const designs = listed ?? [design];
@@ -72,10 +81,10 @@ export function SaberPanel() {
     <>
       <Group title="Which saber do you have?" help="which-saber">
         {known === 'mine' && (
-          <Choice name={profile?.name ?? 'My saber'} selected={saber === 'mine'} onPick={() => setPicked('mine')} />
+          <Choice name={profile?.name ?? 'My saber'} selected={saber === 'mine'} onPick={() => onPick('mine')} />
         )}
         {ALL_SABERS.map((s) => (
-          <Choice key={s.id} name={s.name} selected={saber === s.id} onPick={() => setPicked(s.id)} />
+          <Choice key={s.id} name={s.name} selected={saber === s.id} onPick={() => onPick(s.id)} />
         ))}
       </Group>
 
@@ -91,7 +100,10 @@ export function SaberPanel() {
                 : 'The whole list goes on your saber. The blade you have open is not on it yet.'
           }
         >
-          <AddToQueueButton className={LIST_BUTTON} />
+          {/* The list belongs to the saber that was picked. */}
+          <span className="contents" onClickCapture={() => rememberSaber(saber)}>
+            <AddToQueueButton className={LIST_BUTTON} />
+          </span>
           {listed && <SaberListButton className={`${LIST_BUTTON} border-border-light text-text-primary hover:border-accent`} />}
         </Next>
       )}
@@ -110,7 +122,14 @@ export function SaberPanel() {
           </button>
         </Next>
       )}
-      {info && way === 'software' && (
+      {info && oneButton && (
+        <div className={styles.install}>
+          <h3>{info.title}</h3>
+          <p>{info.about} {info.tested?.text}</p>
+          {clash === null && <PutOnSaber designs={designs} onUse={() => rememberSaber(saber)} />}
+        </div>
+      )}
+      {info && way === 'software' && !canBuild && (
         <Next
           title={info.title}
           about={`${info.about} ${info.tested?.text ?? ''} The settings file replaces the presets on your saber with ${listed ? `the ${presets(listed.length)} on your list` : 'this one blade'}, and looks for ${soundFolders(designs).length > 1 ? `their sounds in these folders: ${soundFolders(designs).join(', ')}` : `its sounds in a folder named ${soundFolders(designs)[0]}`}.`}
@@ -127,7 +146,7 @@ export function SaberPanel() {
           </Link>
         </Next>
       )}
-      {way === 'software' && clash === null && designs.some((d) => d.spokenName) && (
+      {way === 'software' && !canBuild && clash === null && designs.some((d) => d.spokenName) && (
         <Next title={NO_NAMES} about={WHY_NO_NAMES}>
           <button
             type="button"

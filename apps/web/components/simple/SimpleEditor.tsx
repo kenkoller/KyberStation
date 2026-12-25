@@ -37,6 +37,7 @@ import { ColorPanel, IgnitionPanel, LookPanel, ReactPanel } from './panels';
 import { SaveDialog } from './SaveDialog';
 import { SimpleActions, useDemoMotion } from './SimpleActions';
 import { SimpleStage } from './SimpleStage';
+import type { SaberId } from '@/lib/saberPaths';
 import styles from './SimpleEditor.module.css';
 
 const TABS = [
@@ -66,6 +67,8 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
   const [saving, setSaving] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [wizard, setWizard] = useState(false);
+  /** Kept here, so it survives a look at another tab. */
+  const [pickedSaber, setPickedSaber] = useState<SaberId | null>(null);
   useWizardLink(() => setWizard(true));
   const wizardOpened = useOpened(wizard);
   useEffect(() => whenIdle(ShareDialog.preload), []);
@@ -214,7 +217,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         {tab === 'color' && !locked && <ColorPanel />}
         {tab === 'ignition' && !locked && <IgnitionPanel replay={replay} />}
         {tab === 'reacts' && !locked && <ReactPanel swing={() => swing('Swing')} clash={clash} />}
-        {tab === 'saber' && <SaberPanel />}
+        {tab === 'saber' && <SaberPanel picked={pickedSaber} onPick={setPickedSaber} />}
       </section>
       </div>
 

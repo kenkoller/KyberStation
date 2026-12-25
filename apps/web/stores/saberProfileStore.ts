@@ -46,6 +46,15 @@ export interface CardConfig {
   updatedAt: string;
 }
 
+export interface OnItsCard {
+  /** Folders with a sound font. */
+  sounds?: string[];
+  /** There is a folder `common`, for sounds every preset shares. */
+  common?: boolean;
+  /** Folders with the recording of a preset's name, and how long the file is. */
+  names?: { folder: string; bytes: number }[];
+}
+
 export interface SaberProfile {
   id: string;
   name: string;
@@ -84,6 +93,8 @@ export interface SaberProfile {
   volume?: number;
   /** The hilt has a 128 by 32 screen, so config.h has to turn it on. */
   hasScreen?: boolean;
+  /** What was on its card the last time the saber or this computer looked. */
+  onItsCard?: OnItsCard;
   /** LEDs in the main blade, for config.h. Unset keeps the chassis's own number. */
   bladeLeds?: number;
   /** The blade in it: which one, how long, how many strips. Unset: not told. */

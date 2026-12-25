@@ -46,4 +46,6 @@ jobs:
             https://profezzorn.github.io/arduino-proffieboard/package_proffieboard_index.json
           arduino-cli core update-index
           arduino-cli core install proffieboard:stm32l4@4.6
+      - name: Test the builder
+        run: node --test services/builder/*.test.mjs
       - run: scripts/compile-check/run.sh

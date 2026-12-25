@@ -31,6 +31,8 @@ import {
 } from '@/lib/saberPaths';
 import { toast } from '@/lib/toastManager';
 import { useWholeDesign } from '@/lib/blades';
+import { PutOnSaber } from '@/components/install/PutOnSaber';
+import { useBuilder } from '@/stores/builderStore';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -66,12 +68,15 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
 
   const known = knownSaber(profile, ALL_SABERS);
   const saber = picked ?? saberFromBoard(boardId) ?? known;
-  const recommended = saber && recommendedWay(saber, profile);
-  const other = saber && alternativeWay(saber, profile);
+  const canBuild = useBuilder();
+  const recommended = saber && recommendedWay(saber, profile, canBuild);
+  const other = saber && alternativeWay(saber, profile, canBuild);
   const onOtherWay = other !== null && otherWayFor === saber;
   const way = onOtherWay ? other : recommended;
-  const info = saber && way && describeWay(way, saber, profile, config);
-  const otherInfo = saber && other && describeWay(other, saber, profile, config);
+  const info = saber && way && describeWay(way, saber, profile, config, canBuild);
+  const otherInfo = saber && other && describeWay(other, saber, profile, config, canBuild);
+  /** The app does it all; the steps are for who wants to do it by hand. */
+  const oneButton = way === 'software' && canBuild;
 
   const chassisId = chassisOf(saber, profile);
   const { clash } = useBoardClash(chassisId);
@@ -177,6 +182,19 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
     );
   }
 
+  const byHand = (
+    <>
+      {steps.length > 0 && (
+        <ol className="mt-4 list-decimal pl-5 space-y-1.5 text-ui-base text-text-primary max-w-[70ch]">
+          {steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      )}
+      {action && <div className="mt-4 flex flex-wrap items-center gap-4">{action}</div>}
+    </>
+  );
+
   return (
     <div className="max-w-3xl space-y-6">
       <div role="group" aria-label="What do you have?" data-help="which-saber">
@@ -224,7 +242,7 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
             </p>
           )}
           {(way === 'software' || way === 'xenopixel' || way === 'notes') && queued && <OpenDesignNote list={queued} />}
-          {way === 'software' && !clash && (
+          {way === 'software' && !oneButton && !clash && (
             <NamesNote list={designs}>
               <button
                 type="button"
@@ -244,15 +262,22 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
             </p>
           ))}
           <BoardClashNote chassisId={chassisId} onOther={onLeave} className="mt-3" />
-          {steps.length > 0 && (
-            <ol className="mt-4 list-decimal pl-5 space-y-1.5 text-ui-base text-text-primary max-w-[70ch]">
-              {steps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
+          {oneButton && !clash && (
+            <div className="mt-5 border-t border-border-subtle pt-5">
+              <PutOnSaber designs={designs} onUse={() => rememberSaber(saber)} />
+            </div>
           )}
-          {action && <div className="mt-4 flex flex-wrap items-center gap-4">{action}</div>}
+          {!oneButton && byHand}
         </section>
+      )}
+
+      {oneButton && (
+        <details>
+          <summary data-help="export-by-hand" className="min-h-11 inline-flex items-center cursor-pointer text-ui-base text-text-primary underline underline-offset-4">
+            Build it yourself instead
+          </summary>
+          {byHand}
+        </details>
       )}
 
       <details className="group">

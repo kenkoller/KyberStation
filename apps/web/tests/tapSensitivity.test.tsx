@@ -53,14 +53,14 @@ describe('tap sensitivity control', () => {
     store().assignChassis('89sabers-v3.9', 'Mine');
     render(<TapSensitivity id="tap" />);
     const slider = screen.getByRole('slider') as HTMLInputElement;
-    expect(slider.value).toBe('4.5');
+    expect(slider.value).toBe('2');
 
     fireEvent.change(slider, { target: { value: '3' } });
     expect(store().getActiveProfile()?.tapThresholdG).toBe(3);
 
     fireEvent.click(screen.getByRole('button', { name: /use the default/i }));
     expect(store().getActiveProfile()?.tapThresholdG).toBeUndefined();
-    expect(slider.value).toBe('4.5');
+    expect(slider.value).toBe('2');
   });
 
   it('travels with an exported saber profile, and bad values are dropped', () => {

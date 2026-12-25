@@ -16,6 +16,7 @@ import { customizedKnobs, getDeliverability, humanizeKnob } from '@/lib/delivera
 import { resolveExportFont } from '@/lib/fontNames';
 import { useSaberProfileStore, type SaberProfile } from '@/stores/saberProfileStore';
 import type { PropChoice } from './propFiles';
+import { saveFile } from './saveFile';
 import type { SpokenName } from './spokenNames';
 
 export const FLASH_GUIDE_URL = 'https://github.com/kenkoller/KyberStation/blob/main/docs/FLASH_GUIDE.md';
@@ -139,7 +140,8 @@ export interface WayInfo {
   tested: { yes: boolean; text: string } | null;
 }
 
-export function recommendedWay(saber: SaberId, profile: SaberProfile | null | undefined): DeliveryWay {
+/** `canBuild`: the app makes the software itself, so nobody has to choose the simpler way to avoid that. */
+export function recommendedWay(saber: SaberId, profile: SaberProfile | null | undefined, canBuild = false): DeliveryWay {
   switch (saber) {
     case 'xenopixel':
       return 'xenopixel';
@@ -153,7 +155,7 @@ export function recommendedWay(saber: SaberId, profile: SaberProfile | null | un
   }
   switch (hardwareFor(saber, profile)?.recommendedDelivery) {
     case 'runtime-presets':
-      return 'sd-card';
+      return canBuild ? 'software' : 'sd-card';
     case 'compile-flash':
       return 'software';
     default:
@@ -162,8 +164,8 @@ export function recommendedWay(saber: SaberId, profile: SaberProfile | null | un
 }
 
 /** The other way a Proffie saber can take a design, if there is one. */
-export function alternativeWay(saber: SaberId, profile: SaberProfile | null | undefined): DeliveryWay | null {
-  switch (recommendedWay(saber, profile)) {
+export function alternativeWay(saber: SaberId, profile: SaberProfile | null | undefined, canBuild = false): DeliveryWay | null {
+  switch (recommendedWay(saber, profile, canBuild)) {
     case 'sd-card':
       return 'software';
     case 'software':
@@ -187,6 +189,7 @@ export function describeWay(
   saber: SaberId,
   profile: SaberProfile | null | undefined,
   config: BladeConfig,
+  canBuild = false,
 ): WayInfo {
   const hardware = hardwareFor(saber, profile);
   switch (way) {
@@ -213,6 +216,22 @@ export function describeWay(
     case 'software': {
       const tested = hardware?.customFirmware === 'works';
       const bluetooth = hardware?.recommendedDelivery === 'runtime-presets';
+      if (canBuild) {
+        return {
+          way,
+          title: 'Put it on your saber',
+          about: bluetooth
+            ? 'Over the USB cable, with everything in your design, moving styles included. It replaces the software from the shop and its presets, and controlling the saber from a phone app is untested afterwards.'
+            : hardware?.id === 'stock-proffieboard-v3'
+              ? 'Over the USB cable, with everything in your design. This is for a plain Proffieboard V3, not the older V2. If a shop built your saber, it needs that shop’s own settings.'
+              : hardware
+                ? 'Over the USB cable, with everything in your design.'
+                : 'Over the USB cable. Made from the settings file you pasted, with your presets put in.',
+          tested: tested
+            ? { yes: true, text: `The software is tested on a real ${hardware.vendor} ${hardware.model}. Putting it on from this page is new.` }
+            : { yes: false, text: 'Not tested on this saber yet. A copy of its old software is your way back.' },
+        };
+      }
       return {
         way,
         title: 'Build new software for your saber',
@@ -346,10 +365,13 @@ export function soundFolders(designs: readonly NamedDesign[]): string[] {
   return [...new Set(designs.map((d, i) => resolveExportFont(d.fontName, i).folder))];
 }
 
-/** A complete config.h for the active saber, or null when it isn't set up. */
+/**
+ * A complete config.h for the active saber, or null when it isn't set up.
+ * Folders in `foldersOnCard` keep their exact names.
+ */
 export function buildSettingsFile(
   designs: readonly NamedDesign[],
-  options: { editMode?: boolean } & PropChoice = {},
+  { foldersOnCard, ...options }: { editMode?: boolean; foldersOnCard?: readonly string[] } & PropChoice = {},
 ): string | null {
   const saber = useSaberProfileStore.getState().getActiveProfile();
   return buildChassisConfigFile(
@@ -360,18 +382,11 @@ export function buildSettingsFile(
     designs.map((d, i) =>
       configPreset(
         d.config,
-        { fontName: resolveExportFont(d.fontName, i).configName, presetName: d.presetName },
+        { fontName: resolveExportFont(d.fontName, i, foldersOnCard).configName, presetName: d.presetName },
         options.editMode,
       ),
     ),
   );
 }
 
-export function downloadText(text: string, fileName: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  URL.revokeObjectURL(url);
-}
+export const downloadText = (text: string, fileName: string): void => saveFile(text, fileName, 'text/plain');

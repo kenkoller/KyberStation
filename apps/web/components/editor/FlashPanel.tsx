@@ -20,6 +20,7 @@ import {
 import { BoardButtons, ButtonOrder } from '@/components/guides/BoardButtons';
 import { guideHref } from '@/components/guides/guides';
 import { FLASH_GUIDE_URL } from '@/lib/saberPaths';
+import { saveFile } from '@/lib/saveFile';
 import { useWebusbStore } from '@/stores/webusbStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { byId, getDeliveryGuidance } from '@kyberstation/hardware-profiles';
@@ -46,15 +47,6 @@ function connectProblem(err: unknown): string {
     return "The computer sees the saber but can't open it. Close other programs that use it. On Windows, run proffie-dfu-setup once; on Linux, add the Proffieboard USB rules. The Proffieboard setup page has both.";
   }
   return err instanceof Error ? err.message : "Couldn't connect to the saber.";
-}
-
-function saveFile(bytes: Uint8Array, name: string) {
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/octet-stream' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────

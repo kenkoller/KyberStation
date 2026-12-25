@@ -100,7 +100,7 @@ describe('where it is chosen and where the file is taken', () => {
 
   it('nor does Simple', () => {
     setUp('Proffie V2', V3);
-    render(<SaberPanel />);
+    render(<SaberPanel picked={null} onPick={() => {}} />);
     const download = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Download the file' });
     expect(download().disabled).toBe(true);
     press('It has a V3');

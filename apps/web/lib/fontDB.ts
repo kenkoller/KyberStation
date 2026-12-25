@@ -24,6 +24,14 @@ export interface NameRecording {
   savedAt: number;
 }
 
+/** What was on a saber before the app put something else on it. */
+export interface SaberBackup {
+  /** The serial number of its chip. */
+  saber: string;
+  data: ArrayBuffer;
+  savedAt: number;
+}
+
 export interface AppSetting {
   key: string;
   value: string;
@@ -183,6 +191,21 @@ export async function nameRecordingsBefore(time: number): Promise<string[]> {
 
 export async function deleteNameRecordings(ids: readonly string[]): Promise<void> {
   await (await openDB()).nameRecordings.bulkDelete([...ids]);
+}
+
+// ─── Copies of a saber's software ───
+
+export async function saveSaberBackup(saber: string, data: ArrayBuffer): Promise<void> {
+  await (await openDB()).saberBackups.put({ saber, data, savedAt: Date.now() });
+}
+
+export async function loadSaberBackup(saber: string): Promise<SaberBackup | null> {
+  return (await (await openDB()).saberBackups.get(saber)) ?? null;
+}
+
+/** When the newest copy was made, or null when there is none. */
+export async function lastSaberBackup(): Promise<number | null> {
+  return (await (await openDB()).saberBackups.orderBy('savedAt').last())?.savedAt ?? null;
 }
 
 // ─── User Preset persistence ───

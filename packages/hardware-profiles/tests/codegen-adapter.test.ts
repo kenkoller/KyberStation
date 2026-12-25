@@ -128,9 +128,9 @@ describe('profileToConfigOptions — 89sabers-v3.9', () => {
     expect(options.fett263Defines).toContain('DISABLE_DIAGNOSTIC_COMMANDS');
   });
 
-  it('uses VOLUME 1800 and CLASH_THRESHOLD_G 4.5', () => {
+  it('uses VOLUME 1800 and CLASH_THRESHOLD_G 2', () => {
     expect(options.volume).toBe(1800);
-    expect(options.clashThresholdG).toBe(4.5);
+    expect(options.clashThresholdG).toBe(2);
   });
 });
 

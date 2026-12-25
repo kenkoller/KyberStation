@@ -291,7 +291,7 @@ describe('config.h on its own', () => {
   });
 
   it('says so in Simple, and leads there too', async () => {
-    render(<SaberPanel />);
+    render(<SaberPanel picked={null} onPick={() => {}} />);
     expect(screen.getByText(NOTE)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Get the files with the names' }));
     expect(((await screen.findByLabelText('Target Board')) as HTMLSelectElement).value).toBe('proffie');
