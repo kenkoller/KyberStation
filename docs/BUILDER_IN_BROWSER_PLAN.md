@@ -1,6 +1,6 @@
 # A builder inside the app
 
-**Status (2026-12-26): built into the app** (`apps/web/lib/install/browser/`) and used on a real saber from the page. Everything for the live site is ready on this computer, nothing is online yet: "Going live" below. What it took and what is left: "In the app" below.
+**Status (2026-12-26): built into the app** (`apps/web/lib/install/browser/`) and used on a real saber from the page. Part of release 0.26.0. How the live site gets its files: "Going live" below. What it took and what is left: "In the app" below.
 
 Before that, a test page on Ken's Mac built the 15-preset deck by itself, in 15 seconds. That first file had two faults and would not have started a saber ([what they were](OWN_COMPILER_PLAN.md)). They are cured, and the new one runs on the gray saber since 2026-12-25, faster than the usual software when built for speed.
 

@@ -182,7 +182,7 @@ This way has worked on both of our boards, an 89sabers V3.9 and a V3.9-BT. The [
 
 ![The Advanced editor: the blade at the top, its color, style, ignition and retraction in a row below, and the list of styles](apps/web/public/guides/advanced/editor.webp)
 
-The latest release is v0.25.0 (2026-12-24). The [CHANGELOG](CHANGELOG.md) has what is new
+The latest release is v0.26.0 (2026-12-26). The [CHANGELOG](CHANGELOG.md) has what is new
 in it, along with the full history.
 
 **What has run on a real saber:** KyberStation firmware configs on an 89sabers V3.9 and

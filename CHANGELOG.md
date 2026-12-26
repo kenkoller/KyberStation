@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [0.26.0] — 2026-12-26
+
+**From the screen to your saber with one button, and words written in the air.** In short:
+
+- **Put it on my saber:** one button and a USB cable. Your browser builds the software itself, and the old software is copied first, so you can go back.
+- **Light painting:** press the blast button, swing once, and the blade writes a word or a picture for a photo with a long exposure.
+- **Your saber can say the name of each preset**, in your own voice.
+- **A clearer app:** a new home page, one way to each thing, and one row on top on phones.
+
+The button and the word HELLO THERE worked on our own 89sabers V3.9-BT. No other saber has tried them yet. If you do, please tell us how it went.
+
 ### Added
 
 - **One button from the app to the saber.** "Put it on my saber" does everything over the USB cable: it asks the saber which sounds are on its card and gives each preset one of them, builds the software, switches the saber to update mode, copies the old software so you can put it back, writes the new one, and asks the saber whether it runs it. Your browser asks which saber it is the first time and remembers it. In Chrome and Edge on a computer. It worked on a real 89sabers V3.9-BT: 19 presets in under a minute on 2026-12-26, and the old software put back on 2026-12-25. If your computer has the saber's card open as a drive, the app asks you to eject it. With the new software that happens only the first time: the saber keeps its card to itself, and "Open its card on this computer" lends it to you when you want to copy sound fonts.
