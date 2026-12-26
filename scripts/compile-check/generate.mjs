@@ -317,6 +317,10 @@ for (const shape of ['staff', 'crossguard']) {
   );
 }
 
+// What the page builds for both boards: with the commands for files over the cable.
+files['cable-v3'] = codegen.withCable(files['own-saber']);
+files['cable-v2'] = codegen.withCable(stockConfig([entry('one', BASE)], 'proffieboard_v2'));
+
 for (const [name, contents] of Object.entries(files)) {
   writeFileSync(join(outDir, `${name}.h`), contents);
 }

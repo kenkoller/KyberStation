@@ -12,6 +12,9 @@ export const db = {
     kept.set(id, { data, savedAt: Date.now() });
     return id;
   },
+  bringNameRecording: async (id: string, data: ArrayBuffer) => {
+    if (!kept.has(id)) kept.set(id, { data, savedAt: Date.now() });
+  },
   loadNameRecording: async (id: string) => kept.get(id)?.data ?? null,
   nameRecordingsHere: async (ids: readonly string[]) => ids.filter((id) => kept.has(id)),
   nameRecordingsBefore: async (time: number) => [...kept].filter(([, r]) => r.savedAt < time).map(([id]) => id),

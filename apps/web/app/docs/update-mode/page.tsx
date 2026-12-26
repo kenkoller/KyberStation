@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { BoardButtons, ButtonOrder } from '@/components/guides/BoardButtons';
 import { Guide, GuideNote, GuideSection } from '@/components/guides/Guide';
-import { FLASH_GUIDE_URL } from '@/components/guides/guides';
+import { FLASH_GUIDE_URL, PROFFIEBOARD_SETUP_URL } from '@/components/guides/guides';
 import { pageMetadata } from '@/lib/marketing/pageMetadata';
 
 export const metadata = pageMetadata({
@@ -36,7 +36,7 @@ const PROBLEMS: ReadonlyArray<{ see: string; why: string; fix: ReactNode }> = [
     fix: (
       <>
         Do the steps again. On Windows, run proffie-dfu-setup once, from the{' '}
-        <Out href="https://pod.hubbe.net/proffieboard-setup.html">Proffieboard setup page</Out>.
+        <Out href={PROFFIEBOARD_SETUP_URL}>Proffieboard setup page</Out>.
       </>
     ),
   },
@@ -104,7 +104,8 @@ export default function UpdateModeGuide() {
             Use a USB cable that carries data. If your computer can see the saber as a drive or a port, the cable is fine.
           </li>
           <li>
-            If the saber’s card shows up as a drive, eject it. Otherwise the files on it can get damaged.
+            If the saber’s card shows up as a drive, eject it. Otherwise the files on it can get damaged. With software from
+            the app it only does so when you ask for it.
           </li>
           <li>
             Leave the battery as it is. Never put one in or take one out while USB is plugged in: the board isn’t protected

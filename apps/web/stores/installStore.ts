@@ -1,20 +1,19 @@
 // Putting the list on the saber, from the design to a running saber: build the
-// software, switch the saber to update mode, copy what is on it, write, and ask
-// the saber whether it runs the new software.
+// software, switch the saber to update mode, copy what is on it, write, ask the
+// saber whether it runs the new software, and send the spoken names to its card.
 //
 // It lives in a store, so it goes on when its page is closed, and the page
 // shows where it is when it is opened again.
 
 import { create } from 'zustand';
-import { activeCard } from '@/lib/activeCard';
-import { backupFilesBeforeWrite, listFolderOnCard, verifyFileContents, writeFileToDirectory } from '@/lib/cardDetector';
-import { loadNameRecording, loadSaberBackup, saveSaberBackup } from '@/lib/fontDB';
+import { withCable } from '@kyberstation/codegen';
+import { lastSaberBackup, loadSaberBackup, saveSaberBackup } from '@/lib/fontDB';
 import { BuildProblem, buildSoftware, buildTimes, getReadyToBuild, type BuildTrouble } from '@/lib/install/builder';
-import { askCardInUse, askSaber, askVersion, openTalk, type NameToFind, type SaberFacts, type SaberTalk } from '@/lib/install/saberTalk';
-import { namesForCard } from '@/lib/namesForCard';
+import { cardShared, CardProblem, putOnCard, shareCard, type CardFile } from '@/lib/install/cable';
+import { askCardInUse, askSaber, askVersion, openTalk, type SaberFacts, type SaberTalk } from '@/lib/install/saberTalk';
+import { aboutLeftOut, namesForCard } from '@/lib/namesForCard';
 import { knownSaber, softwareBoard, type NamedDesign } from '@/lib/saberPaths';
 import { saveFile } from '@/lib/saveFile';
-import { listAvailableFonts } from '@/lib/soundFontValidation';
 import { splitNameFolder } from '@/lib/spokenNames';
 import {
   chooseDfuDevice,
@@ -33,8 +32,8 @@ import {
 import { useSaberProfileStore, type OnItsCard, type SaberProfile } from './saberProfileStore';
 import { useWebusbStore } from './webusbStore';
 
-/** `download`: what the browser needs to build, the first time. */
-export type InstallStep = 'download' | 'build' | 'update-mode' | 'backup' | 'write' | 'check';
+/** `download`: what the browser needs to build, the first time. `names`: the spoken ones, onto the card. */
+export type InstallStep = 'download' | 'build' | 'names' | 'update-mode' | 'backup' | 'write' | 'check';
 
 export interface InstallTrouble {
   title: string;
@@ -46,16 +45,23 @@ export interface InstallTrouble {
 export type InstallState =
   | { at: 'idle' }
   | { at: 'connecting' }
-  | { at: 'working'; job: 'install' | 'put-back'; step: InstallStep; part: number | null }
-  /** Writing the spoken names to the card. */
-  | { at: 'names' }
-  /** The computer has to let go of the card: the names are on it, or the saber is about to restart. */
-  | { at: 'eject'; why: 'names' | 'restart' }
+  | { at: 'working'; /** All of them, in order. */ steps: readonly InstallStep[]; step: InstallStep; part: number | null }
+  /** The computer has to let go of the card before the saber restarts. Only with software that isn't ours. */
+  | { at: 'eject' }
+  /** The card is open on the computer as a drive, because somebody asked for it. */
+  | { at: 'card' }
   /** The browser only shows its window for a saber in update mode after a click. */
   | { at: 'choose' }
   /** Written, but the saber didn't come back by itself. */
   | { at: 'power' }
-  | { at: 'done'; what: 'installed' | 'already' | 'put-back' }
+  | {
+      at: 'done';
+      what: 'installed' | 'already' | 'put-back';
+      /** Why the spoken names aren't on the card. Without them the saber complains at every preset. */
+      unsent?: 'full' | 'lost';
+      /** About names that had to stay behind. */
+      note?: string;
+    }
   | { at: 'trouble'; trouble: InstallTrouble; /** It has no complete software now. */ dark: boolean };
 
 /** The saber on the cable. In update mode it can't answer questions. */
@@ -78,14 +84,16 @@ interface InstallStore {
   connect: () => Promise<void>;
   /** For a saber that is in update mode already, or doesn't start. */
   startInUpdateMode: () => void;
-  /** From a click: asks for the card, a drive of this computer now, and puts the spoken names on it. */
-  putNames: (designs: readonly NamedDesign[]) => Promise<void>;
   install: (job: InstallJob) => Promise<void>;
+  /** Tries once more what `done` says is unsent. */
+  sendNames: () => Promise<void>;
+  /** Opens the saber's card as a drive of this computer, until it is ejected there. Only with our software. */
+  openCard: () => Promise<void>;
   /** Puts back what was on the saber before the first time. */
   putBack: () => Promise<void>;
   /** From a click, in `choose` and `power`. */
   choose: () => Promise<void>;
-  /** From `eject`, before a restart: goes on with the card still open on the computer. */
+  /** From `eject`: goes on with the card still open on the computer. */
   goOn: () => void;
   /** Stops waiting. Only while nothing is being written. */
   stop: () => void;
@@ -118,6 +126,17 @@ const BUILD_TROUBLE: Record<BuildTrouble, InstallTrouble> = {
 
 const NOTHING_CHANGED = 'Nothing on your saber was changed.';
 
+const NAMES_TROUBLE: Record<CardProblem['why'], InstallTrouble> = {
+  full: {
+    title: "The spoken names don't fit on your saber's card",
+    text: 'Take something off the card, or untick “Say the name of each preset” on your list. Its software was not changed.',
+  },
+  lost: {
+    title: 'Your saber stopped answering',
+    text: 'We were sending the spoken names to its card. Unplug the cable, turn the saber off and on, plug it in again and try once more. Its software was not changed.',
+  },
+};
+
 class Trouble extends Error {
   constructor(readonly trouble: InstallTrouble) {
     super(trouble.title);
@@ -135,7 +154,7 @@ function whyNotOpen(err: unknown): InstallTrouble {
   if (['SecurityError', 'NetworkError', 'InvalidStateError'].includes(nameOfError(err))) {
     return {
       title: "The computer sees your saber but can't open it",
-      text: 'Close other programs and browser tabs that use it. On Windows, the saber needs a driver once: run proffie-dfu-setup, then try again.',
+      text: 'Close other programs and browser tabs that use it. On Windows, it needs a driver once: run proffie-dfu-setup from the Proffieboard setup page, then try again.',
     };
   }
   return { title: "Your saber didn't answer", text: 'Unplug the cable, plug it in again, and try once more.' };
@@ -153,17 +172,6 @@ export const PATIENCE = {
 };
 
 const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
-
-/** The recordings of the list, to ask the saber whether they are on its card. */
-async function namesOfTheList(): Promise<NameToFind[]> {
-  const saber = useSaberProfileStore.getState().getActiveProfile();
-  const names: NameToFind[] = [];
-  for (const { spokenName } of (saber && activeCard(saber)?.entries) ?? []) {
-    const sound = spokenName && (await loadNameRecording(spokenName.recording).catch(() => null));
-    if (sound) names.push({ folder: spokenName.folder, bytes: sound.byteLength });
-  }
-  return names;
-}
 
 /** The saved saber that runs the software built then, if it came from here. */
 export const saberWithSoftware = (profiles: readonly SaberProfile[], built: string | null | undefined): SaberProfile | undefined =>
@@ -218,8 +226,15 @@ let chosenPort: SerialPort | null = null;
 export const useInstallStore = create<InstallStore>((set, get) => {
   /** True from the first erased page until everything is written and checked. */
   let writing = false;
-  let job: 'install' | 'put-back' = 'install';
-  const working = (step: InstallStep, part: number | null = null) => set({ state: { at: 'working', job, step, part }, hint: null });
+  let steps: InstallStep[] = [];
+  const working = (step: InstallStep, part: number | null = null) => {
+    // Two of them only turn out to be needed on the way.
+    if (!steps.includes(step)) {
+      const at = step === 'backup' ? steps.indexOf('write') : 0;
+      steps = [...steps.slice(0, at), step, ...steps.slice(at)];
+    }
+    set({ state: { at: 'working', steps, step, part }, hint: null });
+  };
 
   /** Looks again and again until something is found, the time is up or somebody stops it. */
   async function until<T>(mine: number, look: () => Promise<T | null>, ms = Infinity): Promise<T | null> {
@@ -234,44 +249,33 @@ export const useInstallStore = create<InstallStore>((set, get) => {
   }
 
   async function askFacts(port: SerialPort): Promise<SaberFacts | null> {
-    const wanted = await namesOfTheList();
-    const facts = await talkTo(port, (talk) => askSaber(talk, wanted));
+    const facts = await talkTo(port, askSaber);
     if (!facts) return null;
     const itself = whichIsThis(facts.installed);
+    if (facts.sounds) remember({ sounds: facts.sounds, ...(facts.common !== null && { common: facts.common }) }, itself);
     // What it can't say itself, we may have seen before.
-    const known = itself?.onItsCard ?? {};
-    if (facts.sounds) {
-      remember({
-        sounds: facts.sounds,
-        ...(facts.common !== null && { common: facts.common }),
-        ...(facts.names && { names: wanted.filter((n) => facts.names!.includes(n.folder)) }),
-      }, itself);
-    }
-    return {
-      ...facts,
-      common: facts.common ?? known.common ?? false,
-      names: facts.names ?? wanted.filter((n) => known.names?.some((k) => k.folder === n.folder && k.bytes === n.bytes)).map((n) => n.folder),
-    };
+    return { ...facts, common: facts.common ?? itself?.onItsCard?.common ?? false };
   }
 
-  /** Writes the recordings to the card, after a copy of any older ones. */
-  async function writeNames(designs: readonly NamedDesign[], card: FileSystemDirectoryHandle): Promise<void> {
-    const folders = await listAvailableFonts(card);
-    const { files } = await namesForCard(
-      designs.map((d) => ({ name: d.presetName, font: splitNameFolder(d.fontName).font, spokenName: d.spokenName })),
-      { foldersOnCard: folders, listOnCard: (folder) => listFolderOnCard(card, folder) },
-    );
-    await backupFilesBeforeWrite(card, files, new Date().toISOString().replace(/[:.]/g, '-'));
-    for (const { path, content } of files) {
-      const [folder, file] = path.split('/') as [string, string];
-      const dir = await card.getDirectoryHandle(folder, { create: true });
-      await writeFileToDirectory(dir, file, content as Uint8Array<ArrayBuffer>);
-      if (!(await verifyFileContents(dir, file, content))) throw new Error('not written');
+  /** What is still to go on the card, for another try. */
+  let unsent: readonly CardFile[] = [];
+  /** @param aloud it just started without them, so it says the name of its preset once they are there. */
+  async function sendFiles(files: readonly CardFile[], aloud: boolean): Promise<void> {
+    working('names', 0);
+    unsent = files;
+    try {
+      const port = await knownSaberPort();
+      if (!port) throw new CardProblem('lost');
+      await talkTo(port, async (talk) => {
+        await putOnCard(talk, files, (part) => working('names', part));
+        if (!aloud) return;
+        const preset = (await talk.ask('get_preset')).find((l) => /^\d+$/.test(l));
+        if (preset) await talk.ask(`set_preset ${preset}`);
+      });
+      unsent = [];
+    } catch (err) {
+      throw err instanceof CardProblem ? err : new CardProblem('lost');
     }
-    remember({
-      common: folders.some((f) => f.toLowerCase() === 'common'),
-      names: files.map(({ path, content }) => ({ folder: path.split('/')[0]!, bytes: content.byteLength })),
-    });
   }
 
   let building: AbortController | null = null;
@@ -290,14 +294,16 @@ export const useInstallStore = create<InstallStore>((set, get) => {
   async function ejectFirst(mine: number): Promise<void> {
     if (get().saber?.mode !== 'on') return;
     goOnAnyway = false;
-    const inUse = async () => {
+    const ask = async <T>(question: (talk: SaberTalk) => Promise<T>) => {
       const port = await knownSaberPort();
-      return port && talkTo(port, askCardInUse).catch(() => null);
+      return port && talkTo(port, question).catch(() => null);
     };
-    if (!(await inUse())) return;
+    if (!(await ask(askCardInUse))) return;
     if (mine !== current) throw new Stopped();
-    set({ state: { at: 'eject', why: 'restart' }, hint: null });
-    await until(mine, async () => (goOnAnyway || (await inUse()) === false ? true : null));
+    set({ state: { at: 'eject' }, hint: null });
+    await until(mine, async () => (goOnAnyway || (await ask(askCardInUse)) === false ? true : null));
+    // Our own software can take the card back.
+    if (goOnAnyway && get().saber?.facts?.cable) await ask((talk) => shareCard(talk, false));
   }
 
   async function reachUpdateMode(mine: number): Promise<ConnectedProffieboard> {
@@ -381,8 +387,12 @@ export const useInstallStore = create<InstallStore>((set, get) => {
     await saveSaberBackup(saber, data.slice().buffer).catch(() => undefined);
   }
 
-  /** Whether the saber runs software built at one of these times. Asks until it answers, and says what it runs. */
-  async function checkIt(mine: number, times: readonly string[]): Promise<string | null> {
+  /**
+   * Whether the saber runs software built at one of these times. Asks until it
+   * answers, and says what it runs.
+   * @param cable whether that software has our commands
+   */
+  async function checkIt(mine: number, times: readonly string[], cable: boolean): Promise<string | null> {
     working('check');
     chosenPort = null;
     const answer = async () => {
@@ -395,8 +405,8 @@ export const useInstallStore = create<InstallStore>((set, get) => {
       set({ state: { at: 'power' }, hint: null });
       version = await until(mine, answer);
     }
-    const before = get().saber?.facts ?? { sounds: null, common: false, names: [] };
-    set({ saber: { mode: 'on', facts: { ...before, ...version! } } });
+    const before = get().saber?.facts ?? { sounds: null, common: false };
+    set({ saber: { mode: 'on', facts: { ...before, ...version!, cable } } });
     if (version!.installed && times.length > 0 && !times.includes(version!.installed)) {
       throw new Trouble({
         title: 'Your saber still runs the software it had',
@@ -511,86 +521,110 @@ export const useInstallStore = create<InstallStore>((set, get) => {
 
     startInUpdateMode: () => set({ saber: { mode: 'update' }, hint: null }),
 
-    putNames: (designs) =>
-      run(async (mine) => {
-        const before = get().state;
-        let card: FileSystemDirectoryHandle;
-        try {
-          card = await (
-            window as unknown as { showDirectoryPicker(o: { mode: 'readwrite' }): Promise<FileSystemDirectoryHandle> }
-          ).showDirectoryPicker({ mode: 'readwrite' });
-        } catch {
-          set({ hint: 'No card was chosen.' });
-          return before;
-        }
-        set({ state: { at: 'names' }, hint: null });
-        try {
-          await writeNames(designs, card);
-        } catch {
-          throw new Trouble({
-            title: "The spoken names couldn't be written to the card",
-            text: "Check that the card isn't full and still shows up as a drive on this computer. Then try again.",
-          });
-        }
-        // Restarting the saber while the computer still writes could damage the card.
-        set({ state: { at: 'eject', why: 'names' } });
-        const facts = await until(mine, async () => {
-          const port = await knownSaberPort();
-          const now = port && (await askFacts(port).catch(() => null));
-          return now?.sounds ? now : null;
-        });
-        set({ saber: { mode: 'on', facts: facts! } });
-        return { at: 'idle' };
-      }),
-
     install: ({ designs, makeFile }) =>
       run(async (mine) => {
-        job = 'install';
         const { saber } = get();
-        // A folder that isn't on the card would make the saber complain at every preset.
-        const { names, common } = saber?.facts ?? {};
-        const named = designs.map((d) => {
-          const font = splitNameFolder(d.fontName).font;
-          const path = [...(d.spokenName && names?.includes(d.spokenName.folder) ? [d.spokenName.folder] : []), font];
-          if (common && !font.split(';').some((f) => f.toLowerCase() === 'common')) path.push('common');
-          return { ...d, fontName: path.join(';') };
-        });
+        const { common, sounds, cable = false } = saber?.facts ?? {};
+        const { fonts, files, leftOut } = await namesForCard(
+          designs.map((d) => {
+            const { font } = splitNameFolder(d.fontName);
+            const shared = common && !font.split(';').some((f) => f.toLowerCase() === 'common');
+            return { name: d.presetName, font: shared ? `${font};common` : font, spokenName: d.spokenName };
+          }),
+          { foldersOnCard: sounds ?? [] },
+        );
+        // A folder that isn't on the card makes the saber complain at every
+        // preset. Software with our commands can take them before it is replaced.
+        const first = files.length > 0 && saber?.mode === 'on' && cable;
+        const copied = (await lastSaberBackup().catch(() => null)) !== null;
+        steps = [
+          'build',
+          ...(first ? (['names'] as const) : []),
+          'update-mode',
+          ...(copied ? [] : (['backup'] as const)),
+          'write',
+          'check',
+          ...(files.length > 0 && !first ? (['names'] as const) : []),
+        ];
 
         working('build');
         await ejectFirst(mine);
         if (mine !== current) throw new Stopped();
         working('build');
-        const file = makeFile(named);
+        const file = makeFile(designs.map((d, i) => ({ ...d, fontName: fonts[i]! })));
         if (!file) {
           throw new Trouble({ title: "This saber isn't set up yet", text: 'Choose it from the saber list first.' });
         }
         building = new AbortController();
-        const built = await buildSoftware(file, {
+        const built = await buildSoftware(withCable(file), {
           signal: building.signal,
           onPart: (part) => mine === current && (part === null ? working('build') : working('download', part)),
         });
         if (mine !== current) throw new Stopped();
         const image = inspectFirmwareImage(built);
         if (image.kind !== 'full') throw new BuildProblem('broken');
+
+        if (first) {
+          await sendFiles(files, false).catch((err: CardProblem) => {
+            throw new Trouble(NAMES_TROUBLE[err.why]);
+          });
+        }
         const times = buildTimes(image.bytes);
         const now = saber?.mode === 'on' ? saber.facts.installed : null;
-        if (now && times.includes(now)) {
+        const already = now !== null && times.includes(now);
+        if (already) {
           itRuns(now, now);
-          return { at: 'done', what: 'already' };
+        } else {
+          await inUpdateMode(mine, async (board) => {
+            checkBoard(board, image.bytes);
+            await keepACopy(board, saber?.mode === 'on');
+            await write(board, image.bytes);
+          });
+          itRuns(await checkIt(mine, times, true), now);
         }
+        const done = { at: 'done', what: already ? 'already' : 'installed', note: aboutLeftOut(leftOut) ?? undefined } as const;
+        if (first || files.length === 0) return done;
+        // It has its software already, so this is no reason to call it a failure.
+        return sendFiles(files, true).then(
+          () => done,
+          (err: CardProblem) => ({ ...done, unsent: err.why }),
+        );
+      }),
 
-        await inUpdateMode(mine, async (board) => {
-          checkBoard(board, image.bytes);
-          await keepACopy(board, saber?.mode === 'on');
-          await write(board, image.bytes);
+    sendNames: () =>
+      run(async () => {
+        const { state } = get();
+        if (state.at !== 'done') return state;
+        const { unsent: _, ...done } = state;
+        steps = ['names'];
+        return sendFiles(unsent, true).then(
+          () => done,
+          (err: CardProblem) => ({ ...done, unsent: err.why }),
+        );
+      }),
+
+    openCard: () =>
+      run(async (mine) => {
+        const port = await knownSaberPort();
+        if (!port) throw new Trouble(whyNotOpen(null));
+        await talkTo(port, (talk) => shareCard(talk, true)).catch((err: unknown) => {
+          throw new Trouble(whyNotOpen(err));
         });
-        itRuns(await checkIt(mine, times), now);
-        return { at: 'done', what: 'installed' };
+        set({ state: { at: 'card' }, hint: null });
+        // Only ever this one question: the saber answers it without touching the card.
+        const back = await until(mine, async () => {
+          const now = await knownSaberPort();
+          return now && (await talkTo(now, cardShared).catch(() => null)) === false ? now : null;
+        });
+        set({ state: { at: 'connecting' } });
+        const facts = await askFacts(back!).catch(() => null);
+        set({ saber: facts && { mode: 'on', facts } });
+        return { at: 'idle' };
       }),
 
     putBack: () =>
       run(async (mine) => {
-        job = 'put-back';
+        steps = ['update-mode', 'write', 'check'];
         let times: string[] = [];
         working('update-mode');
         await ejectFirst(mine);
@@ -608,7 +642,7 @@ export const useInstallStore = create<InstallStore>((set, get) => {
         });
         // The shop puts the same software on many sabers, so it doesn't say which one this is.
         const before = get().saber?.facts?.installed;
-        await checkIt(mine, times);
+        await checkIt(mine, times, false);
         itRuns(null, before);
         return { at: 'done', what: 'put-back' };
       }),
@@ -635,9 +669,10 @@ export const useInstallStore = create<InstallStore>((set, get) => {
       const { state } = get();
       const { at } = state;
       const stillBuilding = at === 'working' && (state.step === 'download' || state.step === 'build');
-      if (!stillBuilding && at !== 'choose' && at !== 'eject' && at !== 'power' && at !== 'done' && at !== 'trouble') return;
+      if (!stillBuilding && !['choose', 'eject', 'card', 'power', 'done', 'trouble'].includes(at)) return;
       current++;
       building?.abort();
+      if (at === 'card') void knownSaberPort().then((port) => port && talkTo(port, (talk) => shareCard(talk, false)));
       // It was restarted for the update, and stays like that until its power goes off.
       set({ state: { at: 'idle' }, hint: null, ...(at === 'choose' && { saber: { mode: 'update', facts: get().saber?.facts } }) });
       if (at !== 'choose') void get().look();

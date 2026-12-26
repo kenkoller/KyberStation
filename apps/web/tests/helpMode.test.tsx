@@ -237,17 +237,17 @@ describe('everything has an explanation', () => {
   it('putting it on the saber, from the cable to the end', async () => {
     // A browser that can talk to sabers.
     Object.assign(navigator, { serial: {}, usb: {} });
-    const facts = { software: 'v7.12', installed: null, sounds: ['Rey'], common: false, names: [] };
+    const facts = { software: 'v7.12', installed: null, sounds: ['Rey'], common: false, cable: true };
     const trouble = { title: 'No', text: 'It went wrong.', lines: ['error'] };
     const states: Partial<ReturnType<typeof useInstallStore.getState>>[] = [
       { state: { at: 'idle' }, saber: null },
       { state: { at: 'trouble', trouble, dark: false }, saber: { mode: 'on', facts } },
-      { state: { at: 'working', job: 'install', step: 'write', part: 0.5 } },
+      { state: { at: 'working', steps: ['build', 'write', 'check'], step: 'write', part: 0.5 } },
       { state: { at: 'choose' } },
-      { state: { at: 'eject', why: 'names' } },
-      { state: { at: 'eject', why: 'restart' } },
+      { state: { at: 'eject' } },
+      { state: { at: 'card' } },
       { state: { at: 'power' } },
-      { state: { at: 'done', what: 'installed' } },
+      { state: { at: 'done', what: 'installed', unsent: 'lost' } },
     ];
     const spokenName = { recording: 'a', folder: 'KNameaaaa', seconds: 1, says: 'Rey' };
     useInstallStore.setState({ ...states[0], look: async () => {} });

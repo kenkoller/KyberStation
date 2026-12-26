@@ -36,11 +36,15 @@ export async function getReadyToBuild(version: ProffieVersion | null): Promise<v
   if (version && (await boardsInBrowser()).includes(ids[version])) prepareBrowser(ids[version]);
 }
 
+/** What the browser built last, so another try doesn't start all over. */
+let last: { configH: string; software: Uint8Array } | null = null;
+
 /** Software for the saber with this config.h. */
 export async function buildSoftware(configH: string, watch: BuildWatch = {}): Promise<Uint8Array> {
   const version = configBoard(configH);
-  if (version && (await boardsInBrowser()).includes(ids[version])) return buildInBrowser(ids[version], configH, watch);
-  return askBuilder(configH);
+  if (!version || !(await boardsInBrowser()).includes(ids[version])) return askBuilder(configH);
+  if (last?.configH !== configH) last = { configH, software: await buildInBrowser(ids[version], configH, watch) };
+  return last.software;
 }
 
 const TROUBLES: readonly BuildTrouble[] = ['busy', 'too-slow', 'too-big', 'not-allowed', 'compile'];

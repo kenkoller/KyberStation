@@ -16,10 +16,12 @@ vi.mock('@/lib/saveFile', () => ({ saveFile: () => {} }));
 
 import { PutOnSaber } from '@/components/install/PutOnSaber';
 import { queuedDesigns, rememberSaber, type NamedDesign } from '@/lib/saberPaths';
+import { SILENCE } from '@/lib/install/saberTalk';
 import { PATIENCE, useInstallStore } from '@/stores/installStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 
 Object.assign(PATIENCE, { lookEvery: 5, updateMode: 40, restart: 40 });
+Object.assign(SILENCE, { answered: 1, unanswered: 5 });
 
 const start = useInstallStore.getState();
 const builder = vi.fn(async (_url: string, _request?: RequestInit) => new Response(software('Dec 25 2026 14:14:21') as BodyInit));
@@ -125,6 +127,45 @@ describe('putting it on the saber', () => {
     render(<Page />);
     await screen.findByText('Your saber is connected.');
     expect((screen.getByRole('button', { name: 'Put 3 presets on my saber' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('takes the spoken names along, and helps when they did not arrive', async () => {
+    const spokenName = { folder: 'KNameab12', recording: 'one', seconds: 1, says: 'My blade' };
+    saber.allowed = { serial: true, usb: true };
+    saber.refuses = ['full'];
+    render(<Page open={[{ presetName: 'My blade', fontName: 'Rey', config: DEFAULT_CONFIG, spokenName }]} />);
+    expect(await screen.findByText(/The spoken names go along/)).toBeTruthy();
+    await press('Put My blade on my saber');
+    expect((await screen.findByRole('alert')).textContent).toMatch(/not on it yet.*don't fit on its card.*font directory not found/);
+    await press('Send the names again');
+    await screen.findByText(/Unplug the cable and press the ignite button/);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(saber.files.has('KNameab12/font.wav')).toBe(true);
+  });
+
+  it('opens the card on the computer for new sounds, and shows them once it is ejected', async () => {
+    saber.allowed.serial = true;
+    saber.cable = true;
+    render(<Page />);
+    await press('Open its card on this computer');
+    await screen.findByText('Its card opens on this computer now');
+    saber.sounds.push('Malgus');
+    saber.cardInUse = false;
+    await waitFor(() => expect(screen.getAllByRole('option', { name: 'Malgus' })).toHaveLength(3));
+  });
+
+  it('has no such button for software that opens the card by itself', async () => {
+    saber.allowed.serial = true;
+    render(<Page />);
+    await screen.findByText('Your saber is connected.');
+    expect(screen.queryByRole('button', { name: 'Open its card on this computer' })).toBeNull();
+  });
+
+  it('says what Windows needs before the first time', async () => {
+    saber.allowed.serial = true;
+    vi.stubGlobal('navigator', { ...saber.navigator, userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+    render(<Page />);
+    expect((await screen.findByRole('link', { name: 'Proffieboard setup page' })).closest('p')!.textContent).toMatch(/needs a driver before the first time/);
   });
 
   it('picks a sound for the open design, which is on no list', async () => {

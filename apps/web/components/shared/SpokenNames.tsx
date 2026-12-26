@@ -45,7 +45,7 @@ export function SayNamesOption({ missing }: { missing?: ReadonlySet<string> }) {
             : count < entries.length
               ? `${count} of ${entries.length} presets ${count === 1 ? 'has' : 'have'} a recording. The others play the sound of their font.`
               : 'Every preset has its recording.'}
-        {sayNames && ' The recordings are kept in this browser, and go on the card with the SD card files. Not tried on a saber from this app yet.'}
+        {sayNames && ' The recordings are kept in this browser, and go to your saber along with the list. Not tried on a saber from this app yet.'}
       </p>
     </div>
   );

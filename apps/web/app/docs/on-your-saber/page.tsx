@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Guide, GuideNote, GuidePicture, GuideSection } from '@/components/guides/Guide';
-import { FLASH_GUIDE_URL, ISSUES_URL, guideHref } from '@/components/guides/guides';
+import { FLASH_GUIDE_URL, ISSUES_URL, PROFFIEBOARD_SETUP_URL, guideHref } from '@/components/guides/guides';
 import { pageMetadata } from '@/lib/marketing/pageMetadata';
 
 export const metadata = pageMetadata({
@@ -148,7 +148,9 @@ export default function OnYourSaberGuide() {
       <GuideSection id="one-button" title="Over USB, step by step">
         <p>
           For sabers with a Proffieboard V3. You need Chrome or Edge on a computer, and a USB cable that carries data. Many
-          only charge. It takes about two minutes, and there is nothing to install.
+          only charge. It takes a minute or two, and there is nothing to install on a Mac. Windows needs a driver once: run
+          proffie-dfu-setup from the{' '}
+          <TextLink href={PROFFIEBOARD_SETUP_URL}>Proffieboard setup page</TextLink> before you start.
         </p>
         <ol>
           <li>
@@ -177,8 +179,19 @@ export default function OnYourSaberGuide() {
           </li>
         </ol>
         <p>
-          In between, your saber goes dark and silent. That is normal. If the app asks you to eject the card first, do that on
-          the computer and leave the card in the saber.
+          In between, your saber goes dark and silent. That is normal. The first time, the app may ask you to eject the
+          saber’s card. Do that on the computer, and leave the card in the saber.
+        </p>
+        <p>
+          <strong>Spoken names go along.</strong> If your list has them, they go to the card over the cable. The first time,
+          the saber starts before they are on it, and may say “font directory not found” once. After that it says the name
+          of your preset.
+        </p>
+        <h3>Your saber keeps its card to itself</h3>
+        <p>
+          Many sabers open their card as a drive each time you plug them in, and wait until you eject it. With the software
+          from the app that no longer happens. To copy sounds to the card, connect your saber and press{' '}
+          <strong>Open its card on this computer</strong>. Eject the drive when you are done, and the saber has its card back.
         </p>
         <p>
           <strong>To go back:</strong> connect your saber again, open <strong>More</strong> and press{' '}
@@ -261,8 +274,8 @@ export default function OnYourSaberGuide() {
           </li>
           <li>
             <strong>With new software:</strong> once your saber is connected, choose for each preset one of the folders on its
-            card. If the app can’t see them, it tells you the folder name it expects. Put your sounds in a folder with exactly
-            that name, at the top level of the card.
+            card. To add a sound font, copy its folder to the top level of the card. A saber with software from the app
+            opens its card on the computer when you ask for it, see above.
           </li>
           <li>
             <strong>How the swings sound:</strong> in Advanced, open <strong>Audio</strong>, then{' '}
@@ -274,8 +287,8 @@ export default function OnYourSaberGuide() {
             <strong>Spoken names, on Proffie sabers:</strong> your saber can say the name of a preset when you switch to it.
             Open your saber list, tick <strong>Say the name of each preset</strong>, then record each name or choose a sound
             file. Each recording goes on the card in a small folder of its own, with a name that starts with{' '}
-            <code>KName</code>. <strong>Put the names on the card</strong> does that, once your saber is connected. So does{' '}
-            <strong>Write to Card</strong> in Advanced. From a ZIP, copy them yourself, all of them.
+            <code>KName</code>. Over USB they go along by themselves. <strong>Write to Card</strong> in Advanced writes them
+            too. From a ZIP, copy them yourself, all of them.
             A <code>config.h</code> alone leaves them out. We haven’t tried this on a saber from the app yet.
           </li>
         </ul>
@@ -290,8 +303,8 @@ export default function OnYourSaberGuide() {
         <h3>The saber says “font directory not found” when you switch presets</h3>
         <p>
           That preset looks for a folder that isn’t on the card. Its other sounds still play. If the missing folder starts
-          with <code>KName</code>, it holds a spoken name: write to the card again from KyberStation, or copy the folder from
-          your ZIP. Otherwise copy the missing sound font to the top level of the card.
+          with <code>KName</code>, it holds a spoken name: put your list on the saber again, write to the card again, or copy
+          the folder from your ZIP. Otherwise copy the missing sound font to the top level of the card.
         </p>
         <h3>The app says “No preset list found here”</h3>
         <p>

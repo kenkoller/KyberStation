@@ -5,6 +5,7 @@
 // show this page.
 
 import { useEffect, useId, useState, type ReactNode } from 'react';
+import { PROFFIEBOARD_SETUP_URL } from '@/components/guides/guides';
 import { propChoice } from '@/lib/propFiles';
 import { soundsFor } from '@/lib/install/sounds';
 import { useWholeDesign } from '@/lib/blades';
@@ -33,6 +34,7 @@ const TAPS = [
 const STEPS: Record<InstallStep, string> = {
   download: 'Get ready to build',
   build: 'Make the software',
+  names: 'Put the spoken names on its card',
   'update-mode': 'Switch your saber to update mode',
   backup: 'Copy the software it has now',
   write: 'Put the new software on it',
@@ -43,10 +45,19 @@ const STEPS: Record<InstallStep, string> = {
 const NOW: Record<InstallStep, string> = {
   download: 'Only the first time: a download of about 25 MB. It stays in this browser after that.',
   build: 'Your browser does this by itself. It takes about 20 seconds, and longer on an older computer or with many presets.',
+  names: 'They go over the cable. Leave it in.',
   'update-mode': 'Your saber goes dark and silent for a moment. That is normal.',
   backup: 'So you can always go back. The copy is kept here and goes to your downloads. Leave the cable in.',
   write: 'Leave the cable in and keep this page open.',
   check: 'It starts by itself, and we ask it which software it runs.',
+};
+
+const HOW_TO_EJECT =
+  'On a Mac, press the eject arrow next to it in the Finder. On Windows, right-click it and choose Eject.';
+
+const UNSENT = {
+  full: "They don't fit on its card. Take something off it, then send them again.",
+  lost: 'Your saber stopped answering. Unplug the cable, turn the saber off and on, plug it in again and send them once more.',
 };
 
 export interface PutOnSaberProps {
@@ -57,7 +68,7 @@ export interface PutOnSaberProps {
 }
 
 export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
-  const { state, saber, hint, look, connect, startInUpdateMode, putNames, install, putBack, choose, goOn, stop } = useInstallStore();
+  const { state, saber, hint, look, connect, startInUpdateMode, install, sendNames, openCard, putBack, choose, goOn, stop } = useInstallStore();
   const config = useWholeDesign();
   const editMode = useUIStore((s) => s.editMode);
   const profile = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
@@ -68,6 +79,8 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
   const id = useId();
   /** For the open design, which has no list to keep it in. */
   const [ownSound, setOwnSound] = useState<string | null>(null);
+  /** Null until the list of sounds was opened or closed by hand. */
+  const [soundsOpen, setSoundsOpen] = useState<boolean | null>(null);
   const [canGoBack, setCanGoBack] = useState(false);
 
   const facts = saber?.facts;
@@ -76,8 +89,9 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
   const wanted = designs.map((d) => ({ ...d, fontName: ownSound && !d.id ? ownSound : splitNameFolder(d.fontName).font }));
   const sounds = soundsFor(wanted, onCard);
   const ready = wanted.map((d, i) => ({ ...d, fontName: sounds[i]! }));
-  const spoken = designs.filter((d) => d.spokenName);
-  const unheard = spoken.filter((d) => !facts?.names?.includes(d.spokenName!.folder));
+  /** How many presets get another sound, because the one they ask for isn't on the card. */
+  const swapped = ready.filter((d, i) => d.fontName.toLowerCase() !== wanted[i]!.fontName.split(';')[0]!.trim().toLowerCase()).length;
+  const spoken = designs.some((d) => d.spokenName);
   const what = designs.length === 1 ? designs[0]!.presetName : `${designs.length} presets`;
   const { at } = state;
 
@@ -131,9 +145,7 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
   }
 
   if (at === 'working') {
-    const steps = (Object.keys(STEPS) as InstallStep[]).filter(
-      (s) => s === state.step || (s !== 'download' && (state.job === 'put-back' ? s !== 'build' && s !== 'backup' : s !== 'backup' || !canGoBack)),
-    );
+    const { steps } = state;
     const here = steps.indexOf(state.step);
     return (
       <Box>
@@ -149,7 +161,7 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
         </ol>
         <Bar label={STEPS[state.step]} part={state.part} />
         <p role="status" className="text-ui-base text-text-secondary">{NOW[state.step]}</p>
-        {(state.step === 'download' || state.step === 'build') && state.job === 'install' && (
+        {(state.step === 'download' || state.step === 'build') && (
           <Row>
             <button type="button" className={PLAIN} data-help="install-stop" onClick={stop}>Stop</button>
           </Row>
@@ -174,13 +186,13 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
     );
   }
 
-  if (at === 'eject' && state.why === 'restart') {
+  if (at === 'eject') {
     return (
       <Box title="First, eject the card on this computer">
         <p role="status" className="max-w-[62ch] text-ui-base text-text-secondary">
-          The card in your saber is open here as a drive, often called NO NAME. It can take a minute to show up. On a Mac,
-          press the eject arrow next to it in the Finder. On Windows, right-click it and choose Eject. Leave the cable in and
-          the card in the saber. The rest then goes by itself.
+          The card in your saber is open here as a drive, often called NO NAME. {HOW_TO_EJECT} Leave the cable in and the
+          card in the saber. The rest then goes by itself.{' '}
+          {!facts?.cable && 'With the new software you won’t have to do this again.'}
         </p>
         <Row>
           <button type="button" className={PLAIN} data-help="install-stop" onClick={stop}>Stop</button>
@@ -190,19 +202,19 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
     );
   }
 
-  if (at === 'names' || at === 'eject') {
+  if (at === 'card') {
     return (
-      <Box title={at === 'names' ? 'Writing the names to the card' : 'The names are on the card'}>
+      <Box title="Its card opens on this computer now">
         <p role="status" className="max-w-[62ch] text-ui-base text-text-secondary">
-          {at === 'names'
-            ? 'Leave the card where it is.'
-            : 'Now eject it on this computer, so your saber can read it again. The card can stay in the saber. If you took it out, put it back and turn the saber on. This page notices by itself.'}
+          It shows up as a drive, often called NO NAME. That can take a minute. Copy your sound folders to it, straight onto
+          the drive and not into another folder.
         </p>
-        {at === 'eject' && (
-          <Row>
-            <button type="button" className={PLAIN} data-help="install-stop" onClick={stop}>Stop waiting</button>
-          </Row>
-        )}
+        <p className="max-w-[62ch] text-ui-base text-text-primary">
+          Then eject it. {HOW_TO_EJECT} This page notices, and your sounds appear here.
+        </p>
+        <Row>
+          <button type="button" className={PLAIN} data-help="install-no-drive" onClick={stop}>No drive shows up</button>
+        </Row>
       </Box>
     );
   }
@@ -231,10 +243,21 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
     return (
       <Box title={state.what === 'put-back' ? 'Your saber has its old software back' : `Your saber has ${designs.length === 1 ? what : `your ${what}`}`} good>
         <p role="status" className="max-w-[62ch] text-ui-base text-text-secondary">
-          {state.what === 'already' ? 'It had exactly this already, so there was nothing to do. ' : 'It told us so itself. '}
-          If your saber&apos;s card shows up as a drive here, eject it. Then unplug the cable and press the ignite button.
+          {state.what === 'already' ? 'It had exactly this already. ' : 'It told us so itself. '}
+          {!state.unsent && 'Unplug the cable and press the ignite button.'}
+          {state.what === 'put-back' && ' If its card shows up as a drive here, eject that first.'}
         </p>
+        {state.unsent && (
+          <div role="alert" className="max-w-[62ch] space-y-2 rounded-lg border border-border-light bg-bg-surface p-4 text-ui-base">
+            <p className="font-semibold text-text-primary">The spoken names are not on it yet</p>
+            <p className="text-text-secondary">
+              {UNSENT[state.unsent]} Until then your saber says “font directory not found” when you switch presets.
+            </p>
+          </div>
+        )}
+        {state.note && <p className="max-w-[62ch] text-ui-base text-text-secondary">{state.note}</p>}
         <Row>
+          {state.unsent && <button type="button" className={GO} data-help="install-names" onClick={() => void sendNames()}>Send the names again</button>}
           <button type="button" className={PLAIN} data-help="install-again" onClick={stop}>Change something</button>
         </Row>
       </Box>
@@ -299,43 +322,45 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
 
           <Part title={designs.length === 1 ? 'Its sounds' : 'The sounds of each preset'}>
             {onCard.length > 0 ? (
-              <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+              <details open={soundsOpen ?? swapped > 0} onToggle={(e) => e.currentTarget.open !== (soundsOpen ?? swapped > 0) && setSoundsOpen(e.currentTarget.open)}>
+                <summary data-help="install-sounds" className="cursor-pointer py-2.5 text-ui-base text-text-primary">
+                  {swapped === 0
+                    ? `${designs.length === 1 ? 'They are' : 'All of them are'} on its card.`
+                    : `${swapped === 1 ? 'One is' : `${swapped} are`} not on its card, so we picked another. Change it here if you like.`}
+                  {swapped === 0 && <span className="ml-2 text-accent underline underline-offset-4">Change</span>}
+                </summary>
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-x-6 gap-y-2 pt-2">
                 {ready.map((d, i) => (
                   <li key={d.id ?? i} className="flex items-center gap-3">
                     <label htmlFor={`${id}-${i}`} className="min-w-0 flex-1 truncate text-ui-base text-text-primary" title={d.presetName}>{d.presetName}</label>
                     <select id={`${id}-${i}`} data-help="install-sound" value={d.fontName}
-                      onChange={(e) => (d.id ? setSoundsOnCard(new Map([[d.id, e.target.value]])) : setOwnSound(e.target.value))}
+                      onChange={(e) => {
+                        setSoundsOpen(true);
+                        if (d.id) setSoundsOnCard(new Map([[d.id, e.target.value]]));
+                        else setOwnSound(e.target.value);
+                      }}
                       className="min-h-11 w-44 rounded-lg border border-border-light bg-bg-deep px-3 text-ui-base text-text-primary">
                       {onCard.map((folder) => <option key={folder}>{folder}</option>)}
                     </select>
                   </li>
                 ))}
               </ul>
+              </details>
             ) : (
               <p role="status" className="max-w-[62ch] text-ui-base text-text-secondary">
                 {cardInUse
                   ? "Your computer has the saber's card open, so the saber can't tell which sounds are on it. Eject the card on this computer. It stays in the saber, and your sounds appear here."
                   : saber.mode === 'on'
-                    ? 'There are no sounds on its card. Copy a sound font to the card, or your saber lights up without sound.'
+                    ? 'There are no sounds on its card. Copy a sound font to it, or your saber lights up without sound.'
                     : `In update mode it can't tell which sounds are on its card. It will look for ${ready.length === 1 ? 'a folder' : 'folders'} named ${ready.map((d) => d.fontName).join(', ')}.`}
               </p>
             )}
+            {saber.mode === 'on' && saber.facts.cable && (
+              <button type="button" className={LINK} data-help="install-card" onClick={() => void openCard()}>
+                Open its card on this computer
+              </button>
+            )}
           </Part>
-
-          {unheard.length > 0 && (
-            <Part title="The spoken names">
-              <p className="max-w-[62ch] text-ui-base text-text-secondary">
-                {saber.mode === 'on'
-                  ? `${unheard.length === 1 ? 'One name is' : `${unheard.length} names are`} not on the saber's card yet, and would be left out. If the card shows up as a drive on this computer, press the button and choose it. No drive? Unplug the cable and plug it in again, or put the card in this computer.`
-                  : "In update mode your saber can't tell whether the names are on its card, so they are left out."}
-              </p>
-              {saber.mode === 'on' && (
-                <Row>
-                  <button type="button" className={PLAIN} data-help="install-names" onClick={() => void putNames(ready)}>Put the names on the card</button>
-                </Row>
-              )}
-            </Part>
-          )}
 
           <Part title="How hard you have to tap for a clash">
             <div role="group" aria-label="How hard you have to tap for a clash" className="flex flex-wrap gap-2" data-help="install-tap">
@@ -355,9 +380,16 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
               {at === 'trouble' ? 'Try again' : `Put ${what} on my saber`}
             </button>
             <p className="max-w-[62ch] text-ui-sm text-text-secondary">
-              Takes about two minutes, and replaces the presets on your saber now. The first time, we copy its old software
-              before anything is changed, so you can always go back.
+              Takes a minute or two, and replaces the presets on your saber now.
+              {spoken && ' The spoken names go along.'}
+              {!canGoBack && ' First we copy its old software, so you can always go back.'}
             </p>
+            {!canGoBack && /Windows/.test(navigator.userAgent) && (
+              <p role="note" className="max-w-[62ch] text-ui-base text-text-primary">
+                Windows needs a driver before the first time. Run proffie-dfu-setup from the{' '}
+                <a href={PROFFIEBOARD_SETUP_URL} target="_blank" rel="noreferrer" className="text-accent underline">Proffieboard setup page</a>, then come back here.
+              </p>
+            )}
             <Hint text={hint} />
           </div>
         </>

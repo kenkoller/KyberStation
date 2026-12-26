@@ -4,9 +4,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_CONFIG } from '@/stores/bladeStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
-import { createMemoryDirectory } from '../fixtures/runtimePresets/memoryDirectoryHandle';
 import { soundsFor } from '@/lib/install/sounds';
-import { askSaber } from '@/lib/install/saberTalk';
+import { CABLE_PIECE } from '@kyberstation/codegen';
+import { askSaber, openTalk, SILENCE } from '@/lib/install/saberTalk';
+import { cardShared, putOnCard } from '@/lib/install/cable';
 import { PretendSaber, software } from './pretendSaber';
 
 const kept = vi.hoisted(() => new Map<string, { saber: string; data: ArrayBuffer; savedAt: number }>());
@@ -14,14 +15,17 @@ vi.mock('@/lib/fontDB', () => ({
   loadSaberBackup: async (saber: string) => kept.get(saber) ?? null,
   saveSaberBackup: async (saber: string, data: ArrayBuffer) => void kept.set(saber, { saber, data, savedAt: 1 }),
   lastSaberBackup: async () => (kept.size ? 1 : null),
-  loadNameRecording: async () => new Uint8Array([1, 2, 3]).buffer,
+  loadNameRecording: async (id: string) => (id === 'gone' ? null : recording.slice().buffer),
 }));
+/** Longer than what a saber takes at once, with line ends and every other value in it. */
+const recording = vi.hoisted(() => Uint8Array.from({ length: 40_000 }, (_, i) => (i * 7) & 255));
 const saved = vi.hoisted(() => [] as string[]);
 vi.mock('@/lib/saveFile', () => ({ saveFile: (_: unknown, name: string) => void saved.push(name) }));
 
 import { PATIENCE, useInstallStore, type InstallJob } from '@/stores/installStore';
 
 Object.assign(PATIENCE, { lookEvery: 5, updateMode: 40, restart: 40 });
+Object.assign(SILENCE, { answered: 1, unanswered: 5 });
 
 const OLD = 'Dec 24 2026 10:00:00';
 const NEW = 'Dec 25 2026 14:14:21';
@@ -71,7 +75,7 @@ describe('finding the saber', () => {
     await store().connect();
     expect(store().saber).toEqual({
       mode: 'on',
-      facts: { software: 'v7.12', installed: OLD, sounds: ['Ahsoka_KP', 'Rey', 'Vader_KP_R1'], common: false, names: [] },
+      facts: { software: 'v7.12', installed: OLD, sounds: ['Ahsoka_KP', 'Rey', 'Vader_KP_R1'], common: false, cable: false },
     });
 
     // Next time nobody has to be asked.
@@ -136,7 +140,7 @@ describe('putting it on the saber', () => {
     expect(seen).toEqual(['build', 'update-mode', 'choose', 'update-mode', 'backup', 'write', 'check', 'done']);
     expect(store().state).toEqual({ at: 'done', what: 'installed' });
     expect(store().saber).toMatchObject({ facts: { installed: NEW } });
-    expect(builder.mock.calls[0]![1]).toMatchObject({ method: 'POST', body: 'Vader_KP_R1' });
+    expect(builder.mock.calls[0]![1]).toMatchObject({ method: 'POST', body: expect.stringMatching(/^Vader_KP_R1\n[^]*class KyberCable/) });
     // The copy is of what was on it before.
     expect(new Uint8Array(kept.get('MOCK0001')!.data).slice(0, 8192)).toEqual(software(OLD));
     expect(saved).toEqual([expect.stringMatching(/^saber-backup-\d{4}-\d\d-\d\d-MOCK0001\.bin$/)]);
@@ -240,7 +244,7 @@ describe('putting it on the saber', () => {
     await store().connect();
     void store().install(job);
     await vi.waitFor(() => expect(builder).toHaveBeenCalled());
-    expect(builder.mock.calls[0]![1]).toMatchObject({ body: 'Vader_KP_R1;common' });
+    expect(builder.mock.calls[0]![1]).toMatchObject({ body: expect.stringMatching(/^Vader_KP_R1;common\n/) });
   });
 
   it('has the card ejected before the saber restarts, both ways', async () => {
@@ -249,7 +253,7 @@ describe('putting it on the saber', () => {
     saber.cardInUse = true;
     const done = store().install(job);
     await until('eject');
-    expect(store().state).toEqual({ at: 'eject', why: 'restart' });
+    expect(store().state).toEqual({ at: 'eject' });
     expect(builder).not.toHaveBeenCalled();
     saber.cardInUse = false;
     await done;
@@ -293,8 +297,8 @@ describe('putting it on the saber', () => {
 
   it('waits for a full card, which took a real saber 10 seconds', async () => {
     const waits: Record<string, number | undefined> = {};
-    const ask = async (command: string, waitMs?: number) => {
-      waits[command] = waitMs;
+    const ask = async (command: string, options?: { waitMs?: number }) => {
+      waits[command] = options?.waitMs;
       return command === 'version' ? ['v7.12', `installed: ${OLD}`] : [];
     };
     await askSaber({ ask, close: async () => {} });
@@ -374,60 +378,146 @@ describe('putting it on the saber', () => {
 describe('spoken names', () => {
   const spokenName = { folder: 'KNameab12', recording: 'one', seconds: 1, says: 'Darth Vader' };
   const designs = [{ ...job.designs[0]!, spokenName }];
+  const PATH = 'KNameab12/font.wav';
+  const LATER = 'Dec 26 2026 09:00:00';
+  const inTheSoftware = (call = 0) => (builder.mock.calls[call]![1] as RequestInit).body as string;
 
-  beforeEach(() => {
-    const profiles = useSaberProfileStore.getState();
-    const profile = profiles.createProfile('Mine');
-    profiles.switchProfile(profile.id);
-    profiles.addCardEntry(profile.id, profile.cardConfigs[0]!.id, { ...designs[0]!, source: { type: 'inline' } });
+  beforeEach(async () => {
     saber.allowed.usb = true;
+    await store().connect();
   });
 
-  it('go on the card, and into the software once the saber has seen them', async () => {
-    const card = createMemoryDirectory();
-    vi.stubGlobal('showDirectoryPicker', async () => card.handle);
-    saber.cardInUse = true;
+  it('go on the card by themselves, the first time after the software that can take them', async () => {
+    const seen = watch();
+    await store().install({ ...job, designs });
+    expect(seen).toEqual(['build', 'update-mode', 'backup', 'write', 'check', 'names', 'done']);
+    expect(store().state).toEqual({ at: 'done', what: 'installed' });
+    expect(inTheSoftware()).toMatch(/^KNameab12;Vader_KP_R1\n/);
+    expect(saber.files.get(PATH)).toEqual(recording);
+    // It started without them, so now it says the name.
+    expect(saber.heard.at(-1)).toBe('set_preset 0');
+
+    // From then on they are there before the software that looks for them.
+    builder.mockImplementation(async () => new Response(software(LATER) as BodyInit));
+    seen.length = 0;
+    saber.heard.length = 0;
+    await store().install({ ...job, designs });
+    expect(seen).toEqual(['build', 'names', 'update-mode', 'write', 'check', 'done']);
+    expect(saber.heard.some((line) => line.startsWith('set_preset'))).toBe(false);
+  });
+
+  it('are sent again in pieces that arrived damaged', async () => {
+    saber.refuses = ['again', 'late', 'again'];
+    await store().install({ ...job, designs });
+    expect(store().state).toEqual({ at: 'done', what: 'installed' });
+    expect(saber.files.get(PATH)).toEqual(recording);
+  });
+
+  it('can be sent once more when that went wrong, with the software on the saber already', async () => {
+    saber.refuses = ['full'];
+    await store().install({ ...job, designs });
+    expect(store().state).toEqual({ at: 'done', what: 'installed', unsent: 'full' });
+    saber.refuses = ['again', 'again', 'again', 'again'];
+    await store().sendNames();
+    expect(store().state).toEqual({ at: 'done', what: 'installed', unsent: 'lost' });
+    await store().sendNames();
+    expect(store().state).toEqual({ at: 'done', what: 'installed' });
+    expect(saber.files.get(PATH)).toEqual(recording);
+  });
+
+  it('stop everything when they do not fit and the software would look for them', async () => {
+    saber.cable = true;
+    await store().look();
+    saber.refuses = ['full'];
+    await store().install({ ...job, designs });
+    expect(store().state).toMatchObject({ at: 'trouble', dark: false, trouble: { title: expect.stringMatching(/don't fit/) } });
+    expect(saber.heard).not.toContain('RebootDFU');
+  });
+
+  it('stay out of the software when the recording is gone, which is said in the end', async () => {
+    await store().install({ ...job, designs: [{ ...designs[0]!, spokenName: { ...spokenName, recording: 'gone' } }] });
+    expect(inTheSoftware()).toMatch(/^Vader_KP_R1\n/);
+    expect(store().state).toMatchObject({ at: 'done', note: expect.stringMatching(/recording for Darth Vader/) });
+  });
+});
+
+describe('the card of a saber with our software', () => {
+  beforeEach(async () => {
+    saber.cable = true;
+    saber.allowed.usb = true;
     await store().connect();
-    const done = store().putNames(designs);
-    await until('eject');
-    expect(card.dirs.get('KNameab12')!.files.get('font.wav')).toHaveLength(3);
-    saber.folders = { KNameab12: { 'font.wav': 3 } };
+  });
+
+  it('never has to be ejected', async () => {
+    const seen = watch();
+    await store().install(job);
+    await store().install({ ...job, designs: [] });
+    expect(seen).not.toContain('eject');
+  });
+
+  it('opens on the computer when asked for, until it is ejected there', async () => {
+    const done = store().openCard();
+    await until('card');
+    expect(saber.cardInUse).toBe(true);
+    const before = saber.heard.length;
+    await new Promise((r) => setTimeout(r, 60));
+    // Reading the card while the computer opens it could make the saber hang.
+    expect(new Set(saber.heard.slice(before))).toEqual(new Set(['kyber_card']));
+    saber.sounds.push('Malgus');
     saber.cardInUse = false;
     await done;
     expect(store().state.at).toBe('idle');
-    expect(store().saber).toMatchObject({ facts: { names: ['KNameab12'] } });
-
-    await store().install({ ...job, designs });
-    expect(builder.mock.calls[0]![1]).toMatchObject({ body: 'KNameab12;Vader_KP_R1' });
+    expect(store().saber).toMatchObject({ facts: { sounds: ['Ahsoka_KP', 'Malgus', 'Rey', 'Vader_KP_R1'], cable: true } });
   });
 
-  it('are remembered for a saber that has no command to look for them', async () => {
-    const card = createMemoryDirectory();
-    vi.stubGlobal('showDirectoryPicker', async () => card.handle);
-    saber.canDir = false;
-    await store().connect();
-    expect(store().saber).toMatchObject({ facts: { names: [], common: false } });
-    await store().putNames(designs);
-    expect(store().saber).toMatchObject({ facts: { names: ['KNameab12'] } });
-
-    // The next visit too, until the recording is another one.
-    useInstallStore.setState(start, true);
-    await store().look();
-    expect(store().saber).toMatchObject({ facts: { names: ['KNameab12'] } });
-    const { getActiveProfile, updateProfile } = useSaberProfileStore.getState();
-    updateProfile(getActiveProfile()!.id, { onItsCard: { names: [{ folder: 'KNameab12', bytes: 4 }] } });
-    await store().look();
-    expect(store().saber).toMatchObject({ facts: { names: [] } });
+  it('goes back to the saber when no drive shows up', async () => {
+    const done = store().openCard();
+    await until('card');
+    store().stop();
+    await done;
+    await vi.waitFor(() => expect(saber.cardInUse).toBe(false));
+    expect(store().state.at).not.toBe('card');
   });
 
-  it('stay out of the software while they are not on the card, or an older one is', async () => {
-    for (const folders of [{}, { KNameab12: { 'font.wav': 99 } }] as (typeof saber.folders)[]) {
-      saber.folders = folders;
-      await store().connect();
-      expect(store().saber).toMatchObject({ facts: { names: [] } });
-    }
-    await store().install({ ...job, designs });
-    expect(builder.mock.calls[0]![1]).toMatchObject({ body: 'Vader_KP_R1' });
+  it('is taken back when somebody goes on without ejecting', async () => {
+    saber.cardInUse = true;
+    const done = store().install(job);
+    await until('eject');
+    store().goOn();
+    await done;
+    expect(saber.tornOff).toBe(false);
+    expect(store().state).toEqual({ at: 'done', what: 'installed' });
+  });
+});
+
+describe('a talk with the saber', () => {
+  it('ends only when the saber is silent, also after a question that took too long', async () => {
+    saber.allowed.serial = true;
+    const [port] = await saber.navigator.serial.getPorts();
+    const said: string[] = [];
+    Object.assign(SILENCE, { answered: 20, unanswered: 80 });
+    const talk = await openTalk(port!);
+    saber.stutters = [30, 60, 90];
+    said.push(...(await talk.ask('version', { waitMs: 10 })));
+    await talk.close();
+    expect(saber.cutOff).toBe(false);
+    expect(said).toEqual([]);
+    Object.assign(SILENCE, { answered: 1, unanswered: 5 });
+  });
+
+  it('sends a file in pieces, and leaves out what is on the card', async () => {
+    saber.cable = true;
+    saber.allowed.serial = true;
+    const [port] = await saber.navigator.serial.getPorts();
+    const talk = await openTalk(port!);
+    expect(await cardShared(talk)).toBe(false);
+    const file = { path: 'Font One/hum.wav', content: recording };
+    const parts: number[] = [];
+    await putOnCard(talk, [file], (part) => parts.push(part));
+    expect(parts).toHaveLength(Math.ceil(recording.length / CABLE_PIECE));
+    expect(parts.at(-1)).toBe(1);
+    await putOnCard(talk, [file], () => expect.unreachable());
+    await talk.close();
   });
 });
 

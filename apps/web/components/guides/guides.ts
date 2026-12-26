@@ -37,4 +37,6 @@ export type GuideSlug = (typeof GUIDES)[number]['slug'];
 export const guideHref = (slug: GuideSlug) => `/docs/${slug}`;
 
 export const FLASH_GUIDE_URL = 'https://github.com/kenkoller/KyberStation/blob/main/docs/FLASH_GUIDE.md';
+/** Drivers for Windows, and the rules for Linux. */
+export const PROFFIEBOARD_SETUP_URL = 'https://pod.hubbe.net/proffieboard-setup.html';
 export const ISSUES_URL = 'https://github.com/kenkoller/KyberStation/issues';

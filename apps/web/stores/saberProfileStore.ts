@@ -51,8 +51,6 @@ export interface OnItsCard {
   sounds?: string[];
   /** There is a folder `common`, for sounds every preset shares. */
   common?: boolean;
-  /** Folders with the recording of a preset's name, and how long the file is. */
-  names?: { folder: string; bytes: number }[];
 }
 
 export interface SaberProfile {

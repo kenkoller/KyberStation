@@ -175,6 +175,12 @@ export async function saveNameRecording(data: ArrayBuffer): Promise<string> {
   return id;
 }
 
+/** A recording from a file, under the id it had. One that is here already stays. */
+export async function bringNameRecording(id: string, data: ArrayBuffer): Promise<void> {
+  const { nameRecordings } = await openDB();
+  if (!(await nameRecordings.get(id))) await nameRecordings.put({ id, data, savedAt: Date.now() });
+}
+
 export async function loadNameRecording(id: string): Promise<ArrayBuffer | null> {
   return (await (await openDB()).nameRecordings.get(id))?.data ?? null;
 }

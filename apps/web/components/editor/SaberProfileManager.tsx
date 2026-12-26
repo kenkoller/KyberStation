@@ -8,7 +8,9 @@ import { activeCard } from '@/lib/activeCard';
 import { effectiveSettings } from '@/lib/fontFolderFiles';
 import { primaryFontFolder } from '@/lib/fontNames';
 import { resolveProp } from '@/lib/propFiles';
+import { MAX_SABER_FILE_BYTES, openSaberFile, saberFile } from '@/lib/saberFile';
 import { ALL_SABERS, setUpSaber, type SaberId } from '@/lib/saberPaths';
+import { saveFile } from '@/lib/saveFile';
 import { useFontExtrasStore } from '@/stores/fontExtrasStore';
 import { useUIStore } from '@/stores/uiStore';
 import type { SaberProfile, CardPresetEntry } from '@/stores/saberProfileStore';
@@ -803,8 +805,6 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
   const createProfile = useSaberProfileStore((s) => s.createProfile);
   const duplicateProfile = useSaberProfileStore((s) => s.duplicateProfile);
   const deleteProfile = useSaberProfileStore((s) => s.deleteProfile);
-  const exportProfile = useSaberProfileStore((s) => s.exportProfile);
-  const importProfile = useSaberProfileStore((s) => s.importProfile);
   const copyPresetsToProfile = useSaberProfileStore((s) => s.copyPresetsToProfile);
   const fallbackConfig = useWholeDesign();
 
@@ -829,41 +829,25 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
     setShowCreate(false);
   };
 
-  const handleExport = (id: string) => {
-    const json = exportProfile(id);
-    if (!json) return;
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const profile = profiles.find((p) => p.id === id);
-    a.href = url;
-    a.download = `${profile?.name ?? 'saber-profile'}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleExport = async (id: string) => {
+    const file = await saberFile(id);
+    if (file) saveFile(file, `${profiles.find((p) => p.id === id)?.name ?? 'saber'}.json`, 'application/json');
   };
 
-  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Nothing was added: the file is larger than 5 MB');
-      e.target.value = '';
+    if (file.size > MAX_SABER_FILE_BYTES) {
+      toast.error('Nothing was added: the file is too large to be a saber');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = importProfile(reader.result as string);
-      if (!result) {
-        toast.error('Nothing was added: this is not a saber saved with KyberStation');
-      } else {
-        toast.success(`Added “${result.name}”`);
-      }
-    };
-    reader.onerror = () => {
-      toast.error('Nothing was added: the file could not be read');
-    };
-    reader.readAsText(file);
-    e.target.value = '';
+    const text = await file.text().catch(() => null);
+    const saber = text === null ? null : await openSaberFile(text);
+    if (saber) {
+      switchProfile(saber.id);
+      toast.success(`Added “${saber.name}”, and it is open now`);
+    } else toast.error(`Nothing was added: ${text === null ? 'the file could not be read' : 'this is not a saber saved with KyberStation'}`);
   };
 
   const handleDelete = (id: string) => {

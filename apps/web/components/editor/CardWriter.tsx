@@ -1642,6 +1642,12 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
             ? 'Downloads a ZIP with the files and empty sound folders.'
             : 'Writes the files to your SD card. Needs Chrome or Edge on a computer.'}
       </p>
+      {profiles.find((p) => p.id === activeProfileId)?.softwareBuilt && (
+        <p className="text-ui-xs text-text-muted mt-2">
+          Is the card in your saber? With the software from here, the saber keeps it to itself. On the page Step by step,
+          connect the saber and press “Open its card on this computer”.
+        </p>
+      )}
     </div>
   );
 }

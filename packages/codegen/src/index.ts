@@ -44,6 +44,7 @@ export {
   chosenLook, DEFAULT_FORCE_COLOR, DEFAULT_SWING_COLOR, EFFECT_LOOKS, LOOK_EFFECTS, lookSettings, PLAIN_LOOKS,
 } from './effectLooks.js';
 export type { EffectLook, EffectLooks, EffectLookSettings, LookEffect, LookSlider } from './effectLooks.js';
+export { CABLE_PIECE, withCable } from './cable.js';
 export { MAX_LAYERS, MAX_REACTIONS, REACTION_ACTIONS, REACTION_TRIGGERS } from './composition.js';
 export type { LayerMovement, Reaction, ReactionAction, ReactionTrigger, StyleLayer, TriggerInfo } from './composition.js';
 export { BUILT, buildSteps, IGNITION_STEPS, MAX_STEPS, readSteps, SHORTEST_STEP } from './ignitionBuilder.js';
