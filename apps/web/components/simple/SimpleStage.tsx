@@ -120,7 +120,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         const hilt = hiltRef.current;
         const hiltLength = hiltInches * inch;
         const hiltHeight = hilt?.naturalWidth ? (hiltLength * hilt.naturalHeight) / hilt.naturalWidth : 0;
-        const centerY = h * (phone ? 0.5 : 0.46);
+        const centerY = h * (phone ? 0.55 : 0.46);
 
         scene.setTransform(1, 0, 0, 1, 0, 0);
         scene.fillStyle = BACKGROUND;

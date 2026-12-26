@@ -12,14 +12,17 @@ vi.mock('@/components/shared/MiniSaber', () => ({
   ),
 }));
 
+import { BladeFit, FitForMySaber } from '@/components/gallery/BladeFit';
 import { GalleryGridView } from '@/components/gallery/GalleryGridView';
-import { DEFAULT_FILTERS, filterPresets } from '@/components/gallery/galleryAB.types';
+import { DEFAULT_FILTERS, filterPresets, MAIN_FILTERS, MORE_FILTERS } from '@/components/gallery/galleryAB.types';
 import { SourceBadge } from '@/components/gallery/SourceBadge';
 import { GALLERY_SHELVES } from '@/lib/galleryShelves';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { FAVORITES_KEY, useFavoritesStore } from '@/stores/favoritesStore';
 import { useOpenPresetStore } from '@/stores/openPresetStore';
+import { useBuilderStore } from '@/stores/builderStore';
+import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
 
 /** Every card is on screen. The end of the list is not, until `reachEnd`. */
@@ -51,8 +54,14 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const library = () => screen.getByTestId('gallery-grid-list').children;
 const count = () => screen.getByTestId('gallery-grid-count').textContent;
 /** Both filter bars are in the page; CSS shows the one that fits. */
-const chips = () => within(screen.getByTestId('gallery-grid-filters'));
-const phoneFilters = () => within(screen.getByTestId('gallery-grid-filters-phone'));
+const chips = () => within(screen.getByTestId('gallery-filters'));
+const phoneFilters = () => within(screen.getByTestId('gallery-filters-phone'));
+const openMore = () => fireEvent.click(chips().getByRole('button', { name: /^More filters/ }));
+const more = () => within(screen.getByRole('group', { name: 'More filters' }));
+const goTo = (hash: string) => act(() => {
+  window.location.hash = hash;
+  window.dispatchEvent(new Event('hashchange'));
+});
 
 beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', Sees);
@@ -60,6 +69,8 @@ beforeEach(() => {
   Object.defineProperty(window, 'innerWidth', { value: 1280, configurable: true });
   localStorage.clear();
   push.mockClear();
+  window.history.replaceState(null, '', '/gallery');
+  useSaberProfileStore.setState({ profiles: [], activeProfileId: null });
   useFavoritesStore.setState({ ids: [] });
   useAccessibilityStore.setState({ reducedMotion: false });
   useUserPresetStore.setState({ presets: [], isLoading: false, hydrate: async () => {} });
@@ -77,7 +88,6 @@ describe('the shelves', () => {
   it('come before the library, on the same page', () => {
     render(<GalleryGridView />);
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      'My blades',
       'Featured',
       'Surprise Me',
       'The whole library',
@@ -102,7 +112,7 @@ describe('the shelves', () => {
     expect(screen.getByTestId('gallery-grid-card-interactive-hourglass')).toBeTruthy();
     expect(screen.queryByTestId('gallery-shelves')).toBeNull();
     expect(screen.getByRole('searchbox')).toBe(search);
-    fireEvent.click(button('Clear'));
+    fireEvent.click(button('Clear search'));
     expect(screen.getByTestId('gallery-shelves')).toBeTruthy();
   });
 
@@ -122,14 +132,92 @@ describe('the shelves', () => {
     expect(moving()).toEqual([]);
   });
 
-  it('say how each blade reaches a saber', () => {
+  it('start with our own designs, and lead to all of them', () => {
     render(<GalleryGridView />);
-    expect(featured('Interactive').getAllByText('Needs firmware')).toHaveLength(8);
-    expect(featured('Favorites from the films').getAllByText('SD card').length).toBeGreaterThan(5);
+    for (const { ids } of GALLERY_SHELVES.slice(0, 2)) {
+      for (const id of ids) expect(ALL_PRESETS.find((p) => p.id === id)?.continuity, id).toBe('creative');
+    }
+    fireEvent.click(button('Show all our own designs'));
+    expect(count()).toBe(`${filterPresets(ALL_PRESETS, { ...DEFAULT_FILTERS, continuity: 'creative' }).length} blades`);
+    expect(chips().getByRole('button', { name: 'More filters (1)' })).toBeTruthy();
+  });
+});
+
+describe('a note about the saber', () => {
+  const inGallery = () => render(<FitForMySaber><GalleryGridView /></FitForMySaber>);
+  const haveSaber = (hardwareProfileId?: string, boardType?: string) => {
+    const { createProfile, switchProfile, updateProfile } = useSaberProfileStore.getState();
+    const { id } = createProfile('Saber', '', boardType ?? 'Proffie V3');
+    switchProfile(id);
+    updateProfile(id, { hardwareProfileId });
+  };
+  const opened = (id: string) => {
+    cleanup();
+    render(<BladeFit config={ALL_PRESETS.find((p) => p.id === id)!.config as BladeConfig} />);
+    return document.body.textContent;
+  };
+  beforeEach(() => useBuilderStore.setState({ boards: [] }));
+
+  it('is not there without a saved saber; the opened blade says what it needs', () => {
+    inGallery();
+    expect(screen.queryAllByTestId('fit-note')).toEqual([]);
+    expect(screen.queryByTestId('saber-trouble')).toBeNull();
+    expect(opened('interactive-duality')).toMatch(/needs new software/);
+    expect(opened('ot-vader')).toBe('');
+  });
+
+  it('is on the blades an SD card can’t carry, and on no others', () => {
+    haveSaber('89sabers-v3.9-bt');
+    inGallery();
+    expect(featured('Interactive').getAllByText('Your saber needs new software for this one.')).toHaveLength(8);
+    expect(featured('Favorites from the films').queryAllByTestId('fit-note')).toEqual([]);
+    expect(opened('interactive-duality')).toMatch(/From the SD card your saber can’t do/);
+  });
+
+  it('goes away when the app makes the software', () => {
+    useBuilderStore.setState({ boards: ['V3'] });
+    haveSaber('89sabers-v3.9-bt');
+    inGallery();
+    expect(screen.queryAllByTestId('fit-note')).toEqual([]);
+  });
+
+  it('names what a Xenopixel does instead', () => {
+    haveSaber(undefined, 'Xenopixel V3');
+    inGallery();
+    expect(featured('Interactive').getAllByText('Your Xenopixel shows it as a steady blade.').length).toBeGreaterThan(3);
+    expect(library().length).toBeGreaterThan(20);
+  });
+
+  it('is said once when it is about the board, not on every card', () => {
+    haveSaber(undefined, 'CFX');
+    inGallery();
+    expect(screen.getByTestId('saber-trouble').textContent).toMatch(/can’t make files/);
+    expect(screen.queryAllByTestId('fit-note')).toEqual([]);
   });
 });
 
 describe('My blades', () => {
+  it('is hidden while there are none', () => {
+    render(<GalleryGridView />);
+    expect(screen.queryByRole('heading', { name: 'My blades' })).toBeNull();
+  });
+
+  it('says so when the menu leads there, also from the page itself', () => {
+    render(<GalleryGridView />);
+    fireEvent.click(chips().getByRole('button', { name: 'Green' }));
+    goTo('my-blades');
+    const own = document.getElementById('my-blades')!;
+    expect(within(own).getByText(/Nothing here yet/)).toBeTruthy();
+    expect(within(own).getByRole('link', { name: 'Design a blade' }).getAttribute('href')).toBe('/editor');
+    expect(within(own).getByRole('button', { name: 'Import' })).toBeTruthy();
+
+    // Looking at other blades takes it off the address, so the menu's link works again.
+    fireEvent.click(chips().getByRole('button', { name: 'Green' }));
+    expect(window.location.hash).toBe('');
+    fireEvent.click(button('Clear filters'));
+    expect(document.getElementById('my-blades')).toBeNull();
+  });
+
   it('opens a saved blade in the editor and remembers which one it was', () => {
     useUserPresetStore.setState({ presets: [saved] });
     render(<GalleryGridView />);
@@ -148,13 +236,13 @@ describe('My blades', () => {
     useFavoritesStore.setState({ ids: [] });
     render(<GalleryGridView />);
     fireEvent.click(shelf('My blades').getByRole('button', { name: 'Favorite Nyan Saber' }));
-    expect(shelf('My blades').queryByRole('listitem')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'My blades' })).toBeNull();
   });
 
   it('survives a damaged or outdated favorites list', () => {
     localStorage.setItem(FAVORITES_KEY, '["gone-from-library", 4]');
     render(<GalleryGridView />);
-    expect(shelf('My blades').queryByRole('listitem')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'My blades' })).toBeNull();
     localStorage.setItem(FAVORITES_KEY, '{oops');
     act(() => useFavoritesStore.getState().load());
     expect(useFavoritesStore.getState().ids).toEqual([]);
@@ -186,12 +274,44 @@ describe('the library', () => {
 });
 
 describe('filters', () => {
-  it('use full words, and are open from the start', () => {
+  it('show color, side and kind from the start, and the rest on request', () => {
     render(<GalleryGridView />);
-    const era = within(chips().getByRole('group', { name: 'Era' }));
-    expect(era.getAllByRole('button').map((b) => b.textContent)).toEqual([
-      'All', 'Prequels', 'Original trilogy', 'Sequels', 'Animated', 'Expanded universe',
+    expect(chips().getAllByRole('group').map((g) => g.getAttribute('aria-label'))).toEqual(['Color', 'Side', 'Kind']);
+    expect(screen.queryByRole('group', { name: 'Era' })).toBeNull();
+    openMore();
+    expect(within(more().getByRole('group', { name: 'Era' })).getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Prequels', 'Original trilogy', 'Sequels', 'Animated series', 'Expanded universe',
     ]);
+    expect(more().getByRole('group', { name: 'Source' })).toBeTruthy();
+    expect(more().getByRole('checkbox', { name: 'Star Wars only' })).toBeTruthy();
+  });
+
+  it('never use one word for two things', () => {
+    const words = [...MAIN_FILTERS, ...MORE_FILTERS].flatMap((f) => [f.label, ...f.options.filter((o) => o.id !== 'all').map((o) => o.label)]);
+    // "Other" is a side only, and belongs to its group.
+    expect(words.filter((w, i) => words.indexOf(w) !== i)).toEqual([]);
+  });
+
+  it('each find the blades they are for, with one way back', () => {
+    render(<GalleryGridView />);
+    openMore();
+    for (const { key, label, options } of [...MAIN_FILTERS, ...MORE_FILTERS]) {
+      const group = within(screen.getByRole('group', { name: label }));
+      for (const { id, label: name } of options) {
+        if (id === 'all') continue;
+        expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull();
+        fireEvent.click(group.getByRole('button', { name }));
+        const matches = filterPresets(ALL_PRESETS, { ...DEFAULT_FILTERS, [key]: id });
+        expect(matches.length, name).toBeGreaterThan(0);
+        expect(count(), name).toBe(`${matches.length} ${matches.length === 1 ? 'blade' : 'blades'}`);
+        // Once with the button for all of them, once by pressing the filter again.
+        fireEvent.click(id === options[1].id ? button('Clear filters') : group.getByRole('button', { name }));
+        expect(count()).toBe('');
+      }
+    }
+    fireEvent.click(more().getByRole('checkbox', { name: 'Star Wars only' }));
+    expect(count()).toBe(`${filterPresets(ALL_PRESETS, { ...DEFAULT_FILTERS, starWarsOnly: true }).length} blades`);
+    expect(chips().getByRole('button', { name: 'More filters (1)' }).getAttribute('aria-expanded')).toBe('true');
   });
 
   it('go straight to the results and say how many there are', () => {
@@ -207,7 +327,8 @@ describe('filters', () => {
 
   it('are menus on a phone, tied to the same filters', () => {
     render(<GalleryGridView />);
-    fireEvent.change(phoneFilters().getByRole('combobox', { name: 'Era' }), { target: { value: 'original-trilogy' } });
+    openMore();
+    fireEvent.change(more().getByRole('combobox', { name: 'Era' }), { target: { value: 'original-trilogy' } });
     fireEvent.change(phoneFilters().getByRole('combobox', { name: 'Side' }), { target: { value: 'sith' } });
     const matches = filterPresets(ALL_PRESETS, { ...DEFAULT_FILTERS, era: 'original-trilogy', faction: 'sith' });
     expect(count()).toBe(`${matches.length} blades`);

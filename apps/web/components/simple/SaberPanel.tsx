@@ -265,7 +265,7 @@ function CardDialog({ listed, onClose: close }: { listed: NamedDesign[] | null; 
             }}>
             More options in Advanced
           </button>
-          <button type="button" className={styles.go} onClick={onClose}>
+          <button type="button" className={styles.quiet} onClick={onClose}>
             Close
           </button>
         </div>

@@ -28,7 +28,6 @@ export function GalleryAB(): JSX.Element {
       filtered={filtered}
       selectedId={shown?.id ?? null}
       onSelect={setSelectedId}
-      small={small}
     />
   );
   if (small) {

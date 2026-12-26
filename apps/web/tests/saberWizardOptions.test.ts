@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-// ─── Contract test: SaberWizard options ───
+// ─── Contract test: what the setup offers ───
 //
-// The wizard's first step writes BladeConfig.ledCount and which saber this is.
+// Its first step writes BladeConfig.ledCount and which saber this is.
 // This test guards the values behind those choices, so an edit to the LED
 // counts doesn't desync from inferBladeInches, and every saber on the list
 // is the same one on every page afterwards.
@@ -25,30 +25,17 @@ describe('SaberWizard BLADE_LENGTHS', () => {
     expect(BLADE_LENGTHS.map((b) => b.inches)).toEqual([20, 24, 28, 32, 36, 40]);
   });
 
-  it('every entry has a positive ledCount and a vendor-reality caption', () => {
-    // Labels were originally bare inches (`20"`, `24"`, ...). The
-    // 2026-04-29 hardware audit replaced them with vendor-reality
-    // captions (`Shoto / Yoda (20")`, `Combat (24")`, `Standard (36")`)
-    // sourced from `lib/bladeLengths.ts::BLADE_LENGTH_CAPTIONS` so the
-    // wizard's picker matches what real Neopixel saber vendors sell.
+  it('every entry has LEDs and starts with its length', () => {
     for (const b of BLADE_LENGTHS) {
       expect(b.ledCount).toBeGreaterThan(0);
-      // Caption must contain the bare inches token (e.g. `(36")`) so
-      // a screen reader always announces the dimension.
-      expect(b.label).toContain(`${b.inches}"`);
+      expect(b.label).toMatch(new RegExp(`^${b.inches} inches`));
     }
   });
 
-  it('labels 36" as the Standard length (de-facto Neopixel standard)', () => {
-    const long = BLADE_LENGTHS.find((b) => b.inches === 36);
-    expect(long?.label).toBe('Standard (36")');
-  });
-
-  it('labels 32" as Medium, not Standard (vendor-reality fix)', () => {
-    // Pre-audit, 32" was mislabeled "Standard (32")" while 36" got
-    // "Long (36")", which inverted the actual vendor reality.
-    const medium = BLADE_LENGTHS.find((b) => b.inches === 32);
-    expect(medium?.label).toBe('Medium (32")');
+  it('calls 36 inches the standard, as the shops do', () => {
+    const label = (inches: number) => BLADE_LENGTHS.find((b) => b.inches === inches)?.label;
+    expect(label(36)).toMatch(/standard/);
+    expect(label(32)).toMatch(/medium/);
   });
 
   it('every ledCount reverse-maps to its inches via inferBladeInches', () => {
@@ -184,7 +171,7 @@ describe('SaberWizard VIBES', () => {
 // PR #99 flipped the engine canonical to 36"=144 LEDs, but the wizard
 // had a stale 132 fallback that this audit fixed.
 
-describe('SaberWizard defaults', () => {
+describe('Setup defaults', () => {
   it('default LED count for 36" matches the canonical BLADE_LENGTHS entry', () => {
     const thirtysSix = BLADE_LENGTHS.find((b) => b.inches === 36);
     expect(thirtysSix).toBeDefined();

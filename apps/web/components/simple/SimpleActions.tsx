@@ -78,7 +78,7 @@ export const SimpleActions = memo(function SimpleActions({ engineRef, toggle, tr
   return (
     <div className={styles.actions} role="group" aria-label="Try your blade">
       <button type="button" className={styles.power} data-help="ignite" onClick={toggle}>
-        {isOn ? 'Turn off' : 'Ignite'}
+        {isOn ? 'Turn off' : 'Turn on'}
       </button>
       <button
         type="button"

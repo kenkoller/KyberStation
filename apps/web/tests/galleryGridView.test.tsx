@@ -126,7 +126,7 @@ describe('GalleryGridView, whole library — render contract', () => {
 
   it('shows search and filters from the start, and no totals', () => {
     const markup = renderToStaticMarkup(createElement(GalleryGridView));
-    expect(markup).toContain('data-testid="gallery-grid-filters"');
+    expect(markup).toContain('data-testid="gallery-filters"');
     expect(markup).toContain('placeholder="Search by name or character"');
     expect(markup).toContain('data-testid="gallery-grid-shuffle"');
     expect(markup).not.toContain(String(ALL_PRESETS.length));

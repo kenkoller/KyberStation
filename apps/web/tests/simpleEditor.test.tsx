@@ -267,7 +267,7 @@ describe('SimpleEditor', () => {
       expect(screen.getByText(`${matches} ${matches === 1 ? 'blade' : 'blades'}`)).toBeTruthy();
       search('no such blade');
       expect(screen.getByText(/^No blades match/)).toBeTruthy();
-      press('Clear');
+      press('Clear filters');
       expect(cards()).toHaveLength(all);
       press('Show more');
       expect(cards().length).toBeGreaterThan(all);

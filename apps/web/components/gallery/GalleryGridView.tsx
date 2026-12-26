@@ -9,27 +9,19 @@
 // A click on a card opens `GalleryDetailModal`; it does NOT load the preset,
 // which would replace unsaved work. Loading happens only from the modal.
 
-import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ALL_PRESETS, type Preset } from '@kyberstation/presets';
-import { guideHref } from '@/components/guides/guides';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { asksForMyBlades, leaveMyBlades, MY_BLADES } from '@/lib/galleryAddress';
 import { GALLERY_SHELVES, presetsById } from '@/lib/galleryShelves';
 import { useFavoritesStore } from '@/stores/favoritesStore';
-import {
-  COLOR_OPTIONS,
-  countFilters,
-  DEFAULT_FILTERS,
-  ERA_OPTIONS,
-  FACTION_OPTIONS,
-  filterPresets,
-  SOURCE_OPTIONS,
-  STYLE_OPTIONS,
-  type GalleryFilters,
-} from './galleryAB.types';
+import { SaberTrouble } from './BladeFit';
+import { countFilters, DEFAULT_FILTERS, filterPresets, type GalleryFilters } from './galleryAB.types';
 import { GalleryCard } from './GalleryCard';
 import { GalleryDetailModal } from './GalleryDetailModal';
+import { ClearFilters, GalleryFilterRows } from './GalleryFilterRows';
 import { GallerySaberList } from './GallerySaberList';
+import { GalleryViewToggle } from './GalleryViewToggle';
 import { SurpriseShelf } from './SurpriseShelf';
 import { YoursShelf } from './YoursShelf';
 
@@ -37,7 +29,7 @@ import { YoursShelf } from './YoursShelf';
 const STEP = 24;
 
 const BUTTON =
-  'inline-flex min-h-9 shrink-0 items-center gap-1 rounded border border-border-light px-3 text-ui-sm text-text-secondary transition-colors hover:text-text-primary';
+  'inline-flex min-h-9 shrink-0 items-center gap-1 rounded border border-border-light px-3 text-ui-sm text-text-secondary transition-colors hover:text-text-primary phone:min-h-11';
 
 export function GalleryGridView(): JSX.Element {
   const [filters, setFilters] = useState<GalleryFilters>(DEFAULT_FILTERS);
@@ -62,7 +54,28 @@ export function GalleryGridView(): JSX.Element {
     setShown(STEP);
     // Shuffling mixes the library, wherever they are on the page; anything else shows its first matches.
     if (next.shuffleSeed === filters.shuffleSeed && scrollRef.current) scrollRef.current.scrollTop = 0;
+    leaveMyBlades();
   };
+
+  // The menu's "My blades" leads here, also from this page itself. They are the first shelf.
+  useEffect(() => {
+    const show = () => {
+      if (!asksForMyBlades()) return;
+      setFilters(({ shuffleSeed }) => ({ ...DEFAULT_FILTERS, shuffleSeed }));
+      if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    };
+    // With the address there already, pressing the link changes nothing, so its press counts too.
+    const pressed = (e: MouseEvent) => {
+      if ((e.target as Element).closest?.(`a[href$="#${MY_BLADES}"]`)) show();
+    };
+    show();
+    window.addEventListener('hashchange', show);
+    document.addEventListener('click', pressed);
+    return () => {
+      window.removeEventListener('hashchange', show);
+      document.removeEventListener('click', pressed);
+    };
+  }, []);
 
   // Seen again after each step, as long as the end is still near the screen.
   useEffect(() => {
@@ -108,7 +121,8 @@ export function GalleryGridView(): JSX.Element {
         results={narrowed ? filtered.length : null}
       />
 
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto phone:pb-16" data-testid="gallery-grid-scroll">
+      <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto" data-testid="gallery-grid-scroll">
+        <SaberTrouble className="px-4 pt-4" />
         {!narrowed && (
           <div data-testid="gallery-shelves">
             <YoursShelf
@@ -118,7 +132,7 @@ export function GalleryGridView(): JSX.Element {
               onDeactivate={onDeactivate}
               favorites={presetsById(favoriteIds).map((p) => card(p, 'yours'))}
             />
-            <FeaturedShelf card={card} />
+            <FeaturedShelf card={card} onSeeOurs={() => onFiltersChange({ ...DEFAULT_FILTERS, continuity: 'creative' })} />
             <SurpriseShelf activeKey={activeKey} still={still} onActivate={setActiveKey} onDeactivate={onDeactivate} />
           </div>
         )}
@@ -168,7 +182,7 @@ export function GalleryGridView(): JSX.Element {
 // ─── Featured ─────────────────────────────────────────────────────────────
 
 /** One shelf at a time, so the library below starts near the top of the page. */
-function FeaturedShelf({ card }: { card: (preset: Preset, place: string) => JSX.Element }): JSX.Element {
+function FeaturedShelf({ card, onSeeOurs }: { card: (preset: Preset, place: string) => JSX.Element; onSeeOurs: () => void }): JSX.Element {
   const [open, setOpen] = useState(0);
   const { title, about, presets } = GALLERY_SHELVES[open];
   return (
@@ -183,6 +197,9 @@ function FeaturedShelf({ card }: { card: (preset: Preset, place: string) => JSX.
               {shelf.title}
             </Chip>
           ))}
+          <button type="button" onClick={onSeeOurs} className="min-h-7 px-2 text-ui-sm text-accent underline underline-offset-4 phone:min-h-11 phone:px-0">
+            Show all our own designs
+          </button>
         </div>
         <p className="w-full text-ui-sm text-text-secondary">{about}</p>
       </div>
@@ -227,110 +244,28 @@ function ShuffleButtons({ filters, onFiltersChange }: FilterProps): JSX.Element 
   );
 }
 
-const FILTER_ROWS = [
-  { key: 'era', label: 'Era', options: ERA_OPTIONS },
-  { key: 'faction', label: 'Side', options: FACTION_OPTIONS },
-  { key: 'colorFamily', label: 'Color', options: COLOR_OPTIONS },
-  { key: 'styleFamily', label: 'Style', options: STYLE_OPTIONS },
-  { key: 'continuity', label: 'Source', options: SOURCE_OPTIONS },
-] as const;
-
 /** Always in sight. `results` is how many match, or null while nothing is narrowed down. */
 function GalleryToolbar({ filters, onFiltersChange, results }: FilterProps & { results: number | null }): JSX.Element {
-  const starWarsOnly = (
-    <label
-      className="flex min-h-6 shrink-0 cursor-pointer select-none items-center gap-2 text-ui-sm text-text-secondary hover:text-text-primary"
-      title="Hide blades from other films and games, from myths, and our demos"
-    >
-      <input
-        type="checkbox"
-        checked={filters.starWarsOnly}
-        onChange={(e) => onFiltersChange({ ...filters, starWarsOnly: e.target.checked })}
-        className="accent-accent"
-      />
-      Star Wars only
-    </label>
-  );
-
   return (
-    <div className="shrink-0 space-y-2.5 border-b border-border-subtle bg-bg-deep/50 px-4 py-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <input
-          type="search"
-          value={filters.search}
-          onChange={(e) => onFiltersChange({ ...filters, search: e.target.value })}
-          placeholder="Search by name or character"
-          className="min-h-9 min-w-[180px] flex-1 rounded border border-border-light bg-bg-surface px-3 text-ui-md text-text-primary outline-none placeholder:text-text-muted focus:border-accent-border sm:max-w-[320px]"
-          aria-label="Search the gallery"
-        />
+    <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-border-subtle bg-bg-deep/50 px-4 py-3 phone:gap-x-2 phone:gap-y-2">
+      <input
+        type="search"
+        value={filters.search}
+        onChange={(e) => onFiltersChange({ ...filters, search: e.target.value })}
+        placeholder="Search by name or character"
+        className="min-h-9 min-w-[180px] flex-1 rounded border border-border-light bg-bg-surface px-3 text-ui-md text-text-primary outline-none placeholder:text-text-muted focus:border-accent-border sm:max-w-[320px] phone:min-h-11"
+        aria-label="Search the gallery"
+        data-help="filter"
+      />
+      <div className={results === null ? 'sr-only' : 'flex items-center gap-3 phone:order-4 phone:w-full'}>
         <span className="text-ui-sm tabular-nums text-text-secondary" aria-live="polite" data-testid="gallery-grid-count">
           {results !== null && `${results} ${results === 1 ? 'blade' : 'blades'}`}
         </span>
-        {results !== null && (
-          <button
-            type="button"
-            className="min-h-6 text-ui-sm text-accent underline underline-offset-4"
-            onClick={() => onFiltersChange({ ...DEFAULT_FILTERS, shuffleSeed: filters.shuffleSeed })}
-          >
-            Clear
-          </button>
-        )}
-        <GallerySaberList
-          wrapperClassName="ml-auto"
-          className="inline-flex min-h-9 items-center whitespace-nowrap rounded border border-border-light bg-bg-surface px-3 text-ui-sm text-text-primary hover:border-accent-border"
-        />
-        <Link
-          href={guideHref('first-blade')}
-          className="inline-flex min-h-6 items-center text-ui-sm text-text-secondary underline underline-offset-4 hover:text-text-primary phone:hidden"
-        >
-          Guide
-        </Link>
+        <ClearFilters filters={filters} onFiltersChange={onFiltersChange} />
       </div>
-
-      {/* On a phone one row to swipe, so the blades keep the screen. */}
-      <div
-        className="-mx-4 hidden items-center gap-2 overflow-x-auto px-4 phone:flex"
-        role="group"
-        aria-label="Filters"
-        data-testid="gallery-grid-filters-phone"
-      >
-        {FILTER_ROWS.map(({ key, label, options }) => (
-          <select
-            key={key}
-            aria-label={label}
-            value={filters[key]}
-            onChange={(e) => onFiltersChange({ ...filters, [key]: e.target.value })}
-            className={`min-h-9 shrink-0 rounded border bg-bg-surface px-2 text-ui-sm ${
-              filters[key] === 'all' ? 'border-border-light text-text-secondary' : 'border-accent-border text-accent'
-            }`}
-          >
-            {options.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.id === 'all' ? label : o.label}
-              </option>
-            ))}
-          </select>
-        ))}
-        {starWarsOnly}
-      </div>
-      <div
-        className="flex flex-wrap items-center gap-x-6 gap-y-2 phone:hidden"
-        role="group"
-        aria-label="Filters"
-        data-testid="gallery-grid-filters"
-      >
-        {FILTER_ROWS.map(({ key, label, options }) => (
-          <div key={key} className="flex flex-wrap items-center gap-1" role="group" aria-label={label}>
-            <span className="mr-1 text-ui-sm text-text-muted">{label}</span>
-            {options.map((o) => (
-              <Chip key={o.id} on={filters[key] === o.id} onClick={() => onFiltersChange({ ...filters, [key]: o.id })}>
-                {o.label}
-              </Chip>
-            ))}
-          </div>
-        ))}
-        {starWarsOnly}
-      </div>
+      <GalleryViewToggle className="ml-auto" />
+      <GallerySaberList wrapperClassName="phone:order-2 phone:ml-auto" className="inline-flex min-h-9 items-center whitespace-nowrap rounded border border-border-light bg-bg-surface px-3 text-ui-sm text-text-primary hover:border-accent-border phone:min-h-11" />
+      <GalleryFilterRows filters={filters} onFiltersChange={onFiltersChange} />
     </div>
   );
 }
@@ -341,7 +276,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`min-h-6 rounded border px-2 text-ui-sm transition-colors ${
+      className={`min-h-7 rounded border px-2 text-ui-sm transition-colors phone:min-h-11 phone:px-3 ${
         on
           ? 'border-accent-border bg-accent-dim text-accent'
           : 'border-border-subtle text-text-secondary hover:border-border-light hover:text-text-primary'

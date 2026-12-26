@@ -11,12 +11,10 @@ import type { Preset } from '@kyberstation/presets';
 import type { BladeConfig } from '@kyberstation/engine';
 import { MiniSaber } from '@/components/shared/MiniSaber';
 import { smallSaber } from '@/lib/blade/smallSaber';
-import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
 import { useSeen } from '@/hooks/useSeen';
-import { DeliveryBadge } from './DeliveryBadge';
+import { FitNote } from './BladeFit';
 import { OnSaberButton } from '@/components/shared/OnSaberButton';
 import { FavoriteButton } from './FavoriteButton';
-import { presetContinuity } from './galleryAB.types';
 import { useDrawTurn } from './useDrawTurn';
 import { onScreen } from '@/lib/ledColor';
 
@@ -51,8 +49,6 @@ export const GalleryCard = memo(function GalleryCard({
 
   const { r, g, b } = onScreen(preset.config.baseColor);
   const accentCss = `rgb(${r}, ${g}, ${b})`;
-  const continuity = presetContinuity(preset);
-  const isLegends = continuity === 'legends';
 
   // Hover treatment: brighter accent border + outer halo. Inset shadow
   // simulates a 2px border without changing the actual border thickness
@@ -89,8 +85,8 @@ export const GalleryCard = memo(function GalleryCard({
         className="absolute inset-0 z-10 cursor-pointer focus:outline-none"
         aria-label={`Open ${preset.name} details`}
       />
-      <FavoriteButton preset={preset} className="absolute right-1.5 top-1.5 z-20" />
-      <OnSaberButton name={preset.name} config={preset.config as BladeConfig} source={{ type: 'builtin', presetId: preset.id }} className="absolute left-1.5 top-1.5 z-20" />
+      <FavoriteButton preset={preset} className="absolute right-1.5 top-1.5 z-20 phone:h-11 phone:w-11" />
+      <OnSaberButton name={preset.name} config={preset.config as BladeConfig} source={{ type: 'builtin', presetId: preset.id }} className="absolute left-1.5 top-1.5 z-20 phone:h-11 phone:w-11" />
 
       {/* Decorative accent halo — purely cosmetic */}
       <div
@@ -133,16 +129,12 @@ export const GalleryCard = memo(function GalleryCard({
         <div className="font-cinematic text-ui-base font-bold tracking-[0.06em] text-text-primary line-clamp-3 break-words text-balance">
           {preset.name}
         </div>
-        <div className="text-ui-xs text-text-muted mt-0.5 line-clamp-2">
-          {preset.character}
-        </div>
-        <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
-          <DeliveryBadge config={preset.config as BladeConfig} />
-          <span className="inline-flex gap-1" aria-hidden="true">
-            <EraBadge era={preset.era} legends={isLegends} size="sm" />
-            <FactionBadge faction={preset.affiliation} size="sm" />
-          </span>
-        </div>
+        {preset.character !== preset.name && (
+          <div className="text-ui-xs text-text-muted mt-0.5 line-clamp-2">
+            {preset.character}
+          </div>
+        )}
+        <FitNote config={preset.config as BladeConfig} className="mt-1.5" />
       </div>
     </li>
   );

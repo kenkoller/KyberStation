@@ -1,28 +1,19 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import type { BladeConfig } from '@kyberstation/engine';
 import type { Preset } from '@kyberstation/presets';
 import { OnSaberButton } from '@/components/shared/OnSaberButton';
 import { OptionList } from '@/components/shared/OptionList';
-import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
 import { toCss } from '@/lib/ledColor';
 import { openOwnBlade } from '@/lib/openInEditor';
 import { toast } from '@/lib/toastManager';
 import { useUserPresetStore, type UserPreset } from '@/stores/userPresetStore';
-import {
-  COLOR_OPTIONS,
-  DEFAULT_FILTERS,
-  ERA_OPTIONS,
-  FACTION_OPTIONS,
-  SOURCE_OPTIONS,
-  STYLE_OPTIONS,
-  countFilters,
-  presetContinuity,
-  type GalleryFilters,
-} from './galleryAB.types';
+import { countFilters, type GalleryFilters } from './galleryAB.types';
+import { ClearFilters, GalleryFilterRows } from './GalleryFilterRows';
 import { GallerySaberList } from './GallerySaberList';
+import { GalleryViewToggle } from './GalleryViewToggle';
 
 export interface GalleryColumnAProps {
   filters: GalleryFilters;
@@ -30,17 +21,12 @@ export interface GalleryColumnAProps {
   filtered: readonly Preset[];
   selectedId: string | null;
   onSelect: (id: string) => void;
-  /** On a phone the filters start folded, so the blades keep the screen. */
-  small?: boolean;
 }
 
-const SMALL_BUTTON = 'min-h-7 rounded border border-border-subtle px-2 text-ui-xs text-text-secondary transition-colors hover:border-border-light hover:text-text-primary';
+const SMALL_BUTTON = 'min-h-9 rounded border border-border-light px-2.5 text-ui-sm text-text-secondary transition-colors hover:border-border-light hover:text-text-primary phone:min-h-11';
 
 /** The List view's filters, and a row for every blade. */
-export function GalleryColumnA({ filters, onFiltersChange, filtered, selectedId, onSelect, small = false }: GalleryColumnAProps): JSX.Element {
-  // Theirs once pressed; before that the size of the screen decides.
-  const [chosen, setChosen] = useState<boolean | null>(null);
-  const open = chosen ?? !small;
+export function GalleryColumnA({ filters, onFiltersChange, filtered, selectedId, onSelect }: GalleryColumnAProps): JSX.Element {
   const ownBlades = useUserPresetStore((s) => s.presets);
   const hydrate = useUserPresetStore((s) => s.hydrate);
   useEffect(() => {
@@ -48,68 +34,40 @@ export function GalleryColumnA({ filters, onFiltersChange, filtered, selectedId,
   }, [hydrate]);
 
   const update = <K extends keyof GalleryFilters>(key: K, value: GalleryFilters[K]) => onFiltersChange({ ...filters, [key]: value });
-  const count = countFilters(filters);
-  const narrowed = count > 0 || filters.search.trim() !== '';
+  const narrowed = countFilters(filters) > 0 || filters.search.trim() !== '';
   const mixed = filters.shuffleSeed !== null;
 
   return (
     <div className="flex h-full flex-col" data-testid="gallery-column-a">
-      <div className="shrink-0 space-y-2 border-b border-border-subtle bg-bg-deep/50 px-3 py-2" data-testid="gallery-column-a-filters">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border-subtle bg-bg-deep/50 px-3 py-2.5" data-testid="gallery-column-a-filters">
         <input
           type="search"
           value={filters.search}
           onChange={(e) => update('search', e.target.value)}
           placeholder="Search by name or character"
-          className="min-h-9 w-full rounded border border-border-light bg-bg-surface px-2.5 text-ui-sm text-text-primary outline-none placeholder:text-text-muted focus:border-accent-border"
+          data-help="filter"
+          className="min-h-9 w-full rounded border border-border-light bg-bg-surface px-2.5 text-ui-sm text-text-primary outline-none phone:w-auto phone:min-w-[180px] phone:flex-1 placeholder:text-text-muted focus:border-accent-border phone:min-h-11"
           aria-label="Search presets"
         />
-        <div className="flex flex-wrap items-center gap-1.5">
+        <GalleryFilterRows filters={filters} onFiltersChange={onFiltersChange} narrow />
+        <GalleryViewToggle />
+        <GallerySaberList wrapperClassName="ml-auto phone:order-2" className={`${SMALL_BUTTON} inline-flex items-center whitespace-nowrap`} />
+        <div className="flex w-full items-center gap-3 phone:order-4">
+          {!narrowed && <span className="text-ui-sm text-text-secondary">All blades</span>}
+          <span className="text-ui-sm tabular-nums text-text-secondary" aria-live="polite" data-testid="gallery-column-a-count">
+            {narrowed && `${filtered.length} ${filtered.length === 1 ? 'blade' : 'blades'}`}
+          </span>
+          <ClearFilters filters={filters} onFiltersChange={onFiltersChange} />
           <button
             type="button"
-            onClick={() => setChosen(!open)}
-            className={SMALL_BUTTON}
-            aria-expanded={open}
-            aria-controls="gallery-column-a-filter-rows"
-            data-testid="gallery-column-a-filters-toggle"
-          >
-            Filters{count > 0 && `: ${count}`} <span aria-hidden="true">{open ? '▴' : '▾'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => update('shuffleSeed', Date.now())}
-            className={`${SMALL_BUTTON} ${mixed ? '!border-accent-border !text-accent' : ''}`}
-            title={mixed ? 'Another random order' : 'Random order'}
+            onClick={() => onFiltersChange({ ...filters, shuffleSeed: mixed ? null : Date.now() })}
+            className={`${SMALL_BUTTON} ml-auto ${mixed ? '!border-accent-border !text-accent' : ''}`}
+            title={mixed ? 'Go back to the usual order' : 'Mix up the order'}
             aria-pressed={mixed}
           >
             Shuffle
           </button>
-          {(narrowed || mixed) && (
-            <button type="button" onClick={() => onFiltersChange(DEFAULT_FILTERS)} className="min-h-7 px-1 text-ui-xs text-accent underline underline-offset-4" title="All blades, in the usual order">
-              Clear
-            </button>
-          )}
-          <span className="text-ui-xs tabular-nums text-text-muted" aria-live="polite" data-testid="gallery-column-a-count">
-            {narrowed && `${filtered.length} ${filtered.length === 1 ? 'blade' : 'blades'}`}
-          </span>
-          <GallerySaberList wrapperClassName="ml-auto" className={`${SMALL_BUTTON} inline-flex items-center whitespace-nowrap`} />
         </div>
-
-        {open && (
-          <div id="gallery-column-a-filter-rows" className="space-y-2">
-            <FilterRow label="Era" value={filters.era} options={ERA_OPTIONS} onChange={(v) => update('era', v)} />
-            <FilterRow label="Side" value={filters.faction} options={FACTION_OPTIONS} onChange={(v) => update('faction', v)} />
-            <FilterRow label="Color" value={filters.colorFamily} options={COLOR_OPTIONS} onChange={(v) => update('colorFamily', v)} />
-            <FilterRow label="Style" value={filters.styleFamily} options={STYLE_OPTIONS} onChange={(v) => update('styleFamily', v)} />
-            <FilterRow label="Source" value={filters.continuity} options={SOURCE_OPTIONS} onChange={(v) => update('continuity', v)} />
-            <label
-              className="flex min-h-6 cursor-pointer select-none items-center gap-2 text-ui-xs text-text-secondary hover:text-text-primary"
-              title="Hide designs from other films, games and myths, and our own"
-            >
-              <input type="checkbox" checked={filters.starWarsOnly} onChange={(e) => update('starWarsOnly', e.target.checked)} className="accent-accent" />
-              Star Wars only
-            </label>
-          </div>
-        )}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -124,7 +82,7 @@ export function GalleryColumnA({ filters, onFiltersChange, filtered, selectedId,
 
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-3 py-6 text-center">
-            <span className="text-ui-sm font-medium text-text-secondary">No presets match</span>
+            <span className="text-ui-sm font-medium text-text-secondary">No blades match</span>
             <span className="max-w-[240px] text-ui-xs leading-relaxed text-text-muted">Take away a filter or try another word.</span>
           </div>
         ) : (
@@ -139,34 +97,6 @@ export function GalleryColumnA({ filters, onFiltersChange, filtered, selectedId,
           </OptionList>
         )}
       </div>
-    </div>
-  );
-}
-
-function FilterRow<T extends string>({ label, value, options, onChange }: {
-  label: string;
-  value: T;
-  options: ReadonlyArray<{ id: T; label: string }>;
-  onChange: (v: T) => void;
-}): JSX.Element {
-  return (
-    <div className="flex flex-wrap items-center gap-1" role="group" aria-label={label}>
-      <span className="w-12 shrink-0 text-ui-xs text-text-muted">{label}</span>
-      {options.map((opt) => (
-        <button
-          key={opt.id}
-          type="button"
-          onClick={() => onChange(opt.id)}
-          aria-pressed={value === opt.id}
-          className={`min-h-6 rounded border px-1.5 text-ui-xs transition-colors ${
-            value === opt.id
-              ? 'border-accent-border bg-accent-dim text-accent'
-              : 'border-border-subtle text-text-muted hover:border-border-light hover:text-text-primary'
-          }`}
-        >
-          {opt.label}
-        </button>
-      ))}
     </div>
   );
 }
@@ -200,10 +130,6 @@ function PresetRow({ preset, isSelected, onSelect }: { preset: Preset; isSelecte
         {preset.character !== preset.name && (
           <div className="truncate text-ui-xs text-text-muted" title={preset.character}>{preset.character}</div>
         )}
-      </div>
-      <div className="inline-flex shrink-0 items-center gap-1" aria-hidden="true">
-        <EraBadge era={preset.era} legends={presetContinuity(preset) === 'legends'} size="sm" />
-        <FactionBadge faction={preset.affiliation} size="sm" />
       </div>
     </li>
   );

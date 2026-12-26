@@ -149,7 +149,7 @@ export function TryOutSaber({ tryOut, label }: { tryOut: TryOut; label: string }
 }
 
 const BUTTON =
-  'min-h-9 select-none rounded border px-3 text-ui-sm transition-colors hover:border-accent-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ';
+  'min-h-9 select-none rounded border px-3 text-ui-sm transition-colors phone:min-h-11 hover:border-accent-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ';
 const QUIET = 'border-border-light text-text-secondary hover:text-text-primary';
 const LOUD = 'border-accent-border bg-accent-dim text-accent';
 
@@ -166,7 +166,7 @@ export function TryOutButtons({ tryOut }: { tryOut: TryOut }): JSX.Element {
           className={`${BUTTON} ${LOUD} min-w-[88px]`}
           onClick={() => act((demo) => demo.power(!isOn))}
         >
-          {isOn ? 'Retract' : 'Ignite'}
+          {isOn ? 'Turn off' : 'Turn on'}
         </button>
         {actions.filter((a) => !a.stop).map((action) => (
           <button key={action.id} type="button" title={action.about} className={BUTTON + QUIET} onClick={() => act((demo) => demo.press(action))}>

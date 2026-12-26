@@ -1,9 +1,9 @@
 'use client';
 
-// ─── Saber Wizard ───
+// ─── Set up my saber ───
 //
-// A guided 4-step flow for new users: saber, kind, color, mood.
-// Combines into a fully-formed BladeConfig and loads it into the store.
+// Four steps for new users: saber, kind, color, mood. Together they make a
+// new blade, and the saved saber it is for.
 
 import { useState, useCallback, useMemo } from 'react';
 import { useWholeDesign } from '@/lib/blades';
@@ -12,29 +12,32 @@ import { useBuilder } from '@/stores/builderStore';
 import { useSaberProfileStore, type SaberProfile } from '@/stores/saberProfileStore';
 import { onThisSaber } from '@/lib/onThisSaber';
 import { useModalDialog } from '@/hooks/useModalDialog';
-import { ignitionName } from '@/lib/designNames';
+import { usualBladeLeds } from '@/lib/bladeLeds';
 import {
   BLADE_LENGTHS as CANONICAL_BLADE_LENGTHS,
+  inferBladeInches,
   type BladeLengthOption as CanonicalBladeLengthOption,
 } from '@/lib/bladeLengths';
 import { BladePicker } from '@/components/editor/hardware/BladePicker';
 import { BatteryPicker } from '@/components/editor/hardware/BatteryPicker';
+import { WhichSaber } from '@/components/shared/WhichSaber';
 import { oldBattery, type SaberBattery } from '@/lib/batteryTypes';
 import { stripTypeOf, type BladeChoice } from '@/lib/bladeCatalogue';
 import { changeSaber } from '@/lib/changeSaber';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import { MiniSaber } from '@/components/shared/MiniSaber';
 import { useHilt } from '@/lib/hilts/choices';
-import { ALL_SABERS, describeWay, knownBladeLeds, knownSaber, recommendedWay, setUpSaber, softwareBoard, type SaberId } from '@/lib/saberPaths';
+import { describeWay, knownBladeLeds, knownSaber, recommendedWay, setUpSaber, softwareBoard, type SaberId } from '@/lib/saberPaths';
 import type { BladeConfig } from '@kyberstation/engine';
 import { forLeds, toCss } from '@/lib/ledColor';
+import { sameColor } from '@/lib/simple/design';
 
 interface SaberWizardProps {
   open: boolean;
   onClose: () => void;
 }
 
-// ─── Step 1: Hardware (blade length + board) ─────────────────────────
+// ─── Step 1: The saber, and the blade in it ──────────────────────────
 
 export interface BladeLengthOption {
   inches: number;
@@ -85,7 +88,7 @@ const ARCHETYPES: ArchetypeOption[] = [
     id: 'grey',
     label: 'Grey Jedi',
     tagline: 'Purple, yellow or white, steady and bright.',
-    defaultColor: forLeds({ r: 180, g: 0, b: 255 }),
+    defaultColor: forLeds({ r: 128, g: 0, b: 255 }),
     defaultStyle: 'stable',
   },
   {
@@ -198,6 +201,8 @@ export const VIBES: VibeOption[] = [
 
 // ─── Component ───────────────────────────────────────────────────────
 
+const onwardClass = 'touch-target px-4 py-2 rounded text-ui-base font-semibold bg-accent text-bg-deep hover:bg-accent/90';
+
 export function SaberWizard({ open, onClose }: SaberWizardProps) {
   const loadPreset = useBladeStore((s) => s.loadPreset);
   const currentConfig = useWholeDesign();
@@ -206,9 +211,6 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
 
   const activeProfile = profiles.find((p) => p.id === activeProfileId) ?? null;
 
-  // Pre-select hardware defaults from current config + active profile so
-  // a user with existing setup sees their values reflected, and a fresh
-  // user sees sensible canon defaults (144 LEDs / 36" / Proffie V3).
   const initialSaber = knownSaber(activeProfile);
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -221,7 +223,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
   const [applyHardware, setApplyHardware] = useState(false);
   const [archetype, setArchetype] = useState<Archetype | null>(null);
   const [color, setColor] = useState<{ r: number; g: number; b: number } | null>(null);
-  const [vibe, setVibe] = useState<VibeOption | null>(null);
+  const [vibe, setVibe] = useState<VibeOption>(VIBES[0]!);
 
   const reset = useCallback(() => {
     setStep(1);
@@ -231,7 +233,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
     setApplyHardware(false);
     setArchetype(null);
     setColor(null);
-    setVibe(null);
+    setVibe(VIBES[0]!);
   }, [initialSaber]);
 
   const close = useCallback(() => {
@@ -244,17 +246,19 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
   const next = useMemo((): BladeConfig => {
     const base = color ?? DEFAULT_CONFIG.baseColor;
     const leds = blade?.leds ?? knownBladeLeds(saber, activeProfile);
-    const { ignition, retraction, ignitionMs, retractionMs, shimmer } = vibe ?? VIBES[0]!;
+    const { ignition, retraction, ignitionMs, retractionMs, shimmer } = vibe;
+    const kind = ARCHETYPES.find((a) => a.id === archetype);
+    const swatch = archetype && COLOR_SWATCHES[archetype].find((c) => sameColor(c.color, base));
     return {
       ...onThisSaber(DEFAULT_CONFIG, currentConfig),
-      name: 'Wizard Saber',
+      name: swatch?.label ?? kind?.label ?? 'My blade',
       ...(applyHardware && leds && { ledCount: leds }),
       ...(applyHardware && blade?.blade.strips && { stripType: stripTypeOf(blade.blade.strips) }),
       baseColor: base,
       clashColor: isHotColor(base) ? { r: 255, g: 255, b: 255 } : { r: 255, g: 200, b: 80 },
       lockupColor: { r: 255, g: 200, b: 80 },
       blastColor: { r: 255, g: 255, b: 255 },
-      style: ARCHETYPES.find((a) => a.id === archetype)?.defaultStyle ?? 'stable',
+      style: kind?.defaultStyle ?? 'stable',
       ignition,
       retraction,
       ignitionMs,
@@ -264,7 +268,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
   }, [archetype, color, vibe, blade, saber, applyHardware, activeProfile, currentConfig]);
 
   const apply = useCallback(() => {
-    if (!archetype || !color || !vibe) return;
+    if (!archetype || !color) return;
     loadPreset(next);
 
     if (applyHardware) {
@@ -275,7 +279,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
       if (battery) changeSaber({ battery });
     }
     close();
-  }, [archetype, color, vibe, next, loadPreset, close, applyHardware, blade, battery, saber]);
+  }, [archetype, color, next, loadPreset, close, applyHardware, blade, battery, saber]);
 
   // Modal a11y: ESC-to-close, focus trap, initial + restore focus.
   // Hook is always called (rules-of-hooks); it no-ops when `open` is false.
@@ -301,7 +305,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
         <div className="flex items-center justify-between px-4 py-3 border-b border-border-subtle">
           <div>
             <h2 id="saber-wizard-title" className="text-ui-base font-semibold text-text-primary">
-              Saber Wizard
+              Set up my saber
             </h2>
             <p id="saber-wizard-step-label" className="text-ui-xs text-text-muted">
               Step {step} of 4 ·{' '}
@@ -316,7 +320,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
           </div>
           <button
             onClick={close}
-            aria-label="Close wizard"
+            aria-label="Close"
             className="touch-target text-text-muted hover:text-text-primary px-2 py-1"
           >
             ×
@@ -339,18 +343,22 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
           ))}
         </div>
 
-        {step > 1 && <BladeSoFar key={vibe?.id} config={next} />}
+        {step > 1 && <BladeSoFar key={vibe.id} config={next} />}
 
         {/* Content */}
         <div className="min-h-[200px] flex-1 overflow-y-auto p-4" data-help="wizard-step">
           {step === 1 && (
-            <Step1Hardware
+            <YourSaber
               blade={blade}
               battery={battery}
               saber={saber}
               onBlade={(next) => setBlade((now) => ({ blade: next.blade, leds: next.leds ?? now?.leds, look: { ...now?.look, ...next.look } }))}
               onBattery={setBattery}
-              onSaber={setSaber}
+              onSaber={(id) => {
+                // Another saber has another blade in it.
+                if (id !== saber) setBlade(null);
+                setSaber(id);
+              }}
               profile={activeProfile}
               config={currentConfig}
             />
@@ -382,9 +390,7 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
           {step === 4 && (
             <Step4Vibe
               selected={vibe}
-              onSelect={(v) => {
-                setVibe(v);
-              }}
+              onSelect={setVibe}
             />
           )}
         </div>
@@ -394,8 +400,8 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
           <button
             onClick={() => {
               if (step === 1) {
-                // Skip hardware setup — applyHardware stays false so apply()
-                // won't touch ledCount or boardType. User can revisit later.
+                // The saber stays as it is, even after going back and forth.
+                setApplyHardware(false);
                 setStep(2);
               } else {
                 setStep((s) => (s === 4 ? 3 : s === 3 ? 2 : 1) as 1 | 2 | 3 | 4);
@@ -403,38 +409,27 @@ export function SaberWizard({ open, onClose }: SaberWizardProps) {
             }}
             className="touch-target px-3 py-1 text-ui-sm text-text-muted hover:text-text-primary"
           >
-            {step === 1 ? 'Skip for now' : '← Back'}
+            {step === 1 ? 'Skip for now' : 'Back'}
           </button>
-          {step === 1 ? (
-            <button
-              onClick={() => {
-                setApplyHardware(true);
-                setStep(2);
-              }}
-              className="touch-target px-4 py-1 rounded text-ui-sm font-medium bg-accent text-bg-deep"
-            >
-              Continue →
-            </button>
-          ) : step === 4 ? (
-            <button
-              onClick={apply}
-              disabled={!archetype || !color || !vibe}
-              className="touch-target px-4 py-1 rounded text-ui-sm font-medium bg-accent text-bg-deep disabled:opacity-40 disabled:cursor-not-allowed"
-            >
+          {step === 4 ? (
+            <button onClick={apply} className={onwardClass}>
               Create saber
             </button>
-          ) : (step === 2 ? archetype : color) ? (
+          ) : (step === 1 ? saber : step === 2 ? archetype : color) ? (
             // Something is picked already, so there is a way on without picking it again.
             <button
               onClick={() => {
-                setStep(step === 2 ? 3 : 4);
+                if (step === 1) setApplyHardware(true);
+                setStep(step === 1 ? 2 : step === 2 ? 3 : 4);
               }}
-              className="touch-target px-4 py-1 rounded text-ui-sm font-medium bg-accent text-bg-deep"
+              className={onwardClass}
             >
-              Continue →
+              Continue
             </button>
           ) : (
-            <div />
+            <span className="text-right text-ui-sm text-text-muted">
+              {step === 1 ? 'Pick your saber, or skip this for now.' : 'Pick one to go on.'}
+            </span>
           )}
         </div>
       </div>
@@ -454,14 +449,16 @@ function BladeSoFar({ config }: { config: BladeConfig }) {
   );
 }
 
-const pickClass = (selected: boolean) =>
-  `touch-target px-3 py-2 rounded-panel border text-ui-sm transition-colors ${
-    selected
-      ? 'bg-accent-dim border-accent text-accent'
-      : 'bg-bg-deep border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
-  }`;
+/** "36 inch blade, 128 LEDs, 7/8 inch thick" */
+function describeBlade(inches: number, leds: number, width: number): string {
+  const thick = width === 1 ? '1' : width === 0.75 ? '3/4' : '7/8';
+  return `${inches} inch blade, ${leds} LEDs, ${thick} inch thick`;
+}
 
-function Step1Hardware({
+/** Sabers that need a word before you go on: there is more to it, or less that we can do. */
+const NEEDS_A_WORD: ReadonlySet<SaberId> = new Set<SaberId>(['shop-proffieboard', 'xenopixel', 'other-board', 'unsure']);
+
+function YourSaber({
   blade,
   battery,
   saber,
@@ -480,68 +477,67 @@ function Step1Hardware({
   profile: SaberProfile | null;
   config: BladeConfig;
 }) {
+  const [changing, setChanging] = useState(false);
+  const shownWidth = usePreviewSaberStore((s) => s.width);
   const canBuild = useBuilder(softwareBoard(saber, profile));
   const info = saber && describeWay(recommendedWay(saber, profile, canBuild), saber, profile, config, canBuild);
-  const choices = knownSaber(profile) === 'mine' ? [{ id: 'mine' as const, name: profile!.name }, ...ALL_SABERS] : ALL_SABERS;
+  const mine = saber !== null && knownSaber(profile) === saber ? profile : null;
+  const leds = blade?.leds ?? knownBladeLeds(saber, profile) ?? config.ledCount;
+  const owned = blade ? blade.blade : mine?.blade;
   return (
     <div className="space-y-4">
-      <p className="text-ui-sm text-text-muted">
-        So the preview and the files fit your saber. No saber yet, or not sure?
-        Press &ldquo;Skip for now&rdquo;. You can change this at any time.
-      </p>
+      <WhichSaber saber={saber} onPick={onSaber} look={false} />
 
-      <div className="grid items-start gap-6 desktop:grid-cols-2">
-      <div className="space-y-5">
-      <div role="group" aria-labelledby="wizard-saber">
-        <h3 id="wizard-saber" className="mb-2 text-ui-sm font-semibold text-text-primary">
-          Which saber do you have?
-        </h3>
-        <div className="flex flex-wrap gap-2">
-          {choices.map((s, i) => (
+      {saber === null ? (
+        <p className="text-ui-base text-text-secondary">
+          Then the blade on the screen and the files fit your saber. No saber yet? Skip this for now. You can set it up at any time.
+        </p>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-x-2 text-ui-base">
+            <span className="text-text-secondary">{owned ? 'Your blade:' : 'We assume:'}</span>
+            <strong className="font-semibold text-text-primary" data-testid="setup-blade">
+              {describeBlade(owned?.inches ?? inferBladeInches(leds), leds, blade?.look?.width ?? shownWidth)}
+            </strong>
             <button
-              key={s.id}
               type="button"
-              onClick={() => onSaber(s.id)}
-              aria-pressed={s.id === saber}
-              {...((saber ? s.id === saber : i === 0) ? { 'data-autofocus': true } : {})}
-              className={pickClass(s.id === saber)}
+              aria-expanded={changing}
+              aria-label="Change the blade or the battery"
+              data-help="which-blade"
+              onClick={() => setChanging(!changing)}
+              className="inline-flex min-h-11 items-center px-2 text-accent underline underline-offset-4 phone:px-0"
             >
-              {s.name}
+              {changing ? 'Hide' : 'Change'}
             </button>
-          ))}
-        </div>
-        {info && (
-          <p className="mt-3 text-ui-sm text-text-secondary" aria-live="polite">
-            {saber === 'unsure' ? (
-              info.about
-            ) : (
-              <>
-                How your blade gets there later: <b className="font-medium text-text-primary">{info.title}</b>. {info.tested?.text}
-              </>
-            )}
-          </p>
-        )}
-      </div>
+          </div>
 
-      <details>
-        <summary className="min-h-[28px] cursor-pointer text-ui-sm font-semibold text-text-primary">Which battery? (for the running time)</summary>
-        <div className="mt-2">
-          <BatteryPicker battery={battery ?? (profile ? profile.battery : oldBattery())} onPick={onBattery} />
-        </div>
-      </details>
-      </div>
+          {info && NEEDS_A_WORD.has(saber) && (
+            <p className="max-w-[65ch] text-ui-base text-text-secondary">
+              {saber === 'unsure' && 'That’s fine, the usual blade is a good start. '}
+              {info.about}
+            </p>
+          )}
 
-      <div role="group" aria-labelledby="wizard-blade">
-        <h3 id="wizard-blade" className="mb-2 text-ui-sm font-semibold text-text-primary">
-          Which blade is in it?
-        </h3>
-        <BladePicker blade={blade ? blade.blade : profile?.blade} leds={blade?.leds ?? knownBladeLeds(saber, profile) ?? config.ledCount} onPick={onBlade} />
-      </div>
-      </div>
-
-      <p className="text-ui-xs text-text-muted">
-        A staff, a crossguard or a crystal chamber that lights up? Set those up afterward: in Advanced, under Your saber, open Hardware.
-      </p>
+          {changing && (
+            <div className="grid items-start gap-6 border-t border-border-subtle pt-4 desktop:grid-cols-2">
+              <div role="group" aria-label="Which blade is in it?">
+                <BladePicker
+                  blade={owned}
+                  leds={leds}
+                  usual={usualBladeLeds(mine ?? { hardwareProfileId: saber })}
+                  onPick={onBlade}
+                />
+              </div>
+              <div className="space-y-4">
+                <BatteryPicker battery={battery ?? (profile ? profile.battery : oldBattery())} onPick={onBattery} />
+                <p className="text-ui-sm text-text-muted">
+                  A staff, a crossguard or a crystal chamber that lights up? Set those up afterward: in Advanced, under Your saber, open Hardware.
+                </p>
+              </div>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
@@ -609,15 +605,12 @@ function Step3Color({
       <div className="grid grid-cols-2 tablet:grid-cols-3 desktop:grid-cols-5 gap-2">
         {swatches.map((s) => {
           const isSelected =
-            selected &&
-            selected.r === s.color.r &&
-            selected.g === s.color.g &&
-            selected.b === s.color.b;
+            selected !== null && sameColor(selected, s.color);
           return (
             <button
               key={s.id}
               onClick={() => onSelect(s.color)}
-              aria-pressed={!!isSelected}
+              aria-pressed={isSelected}
               aria-label={s.label}
               className={`flex items-center gap-2 p-2 rounded-panel border transition-colors ${
                 isSelected
@@ -651,7 +644,7 @@ function Step4Vibe({
   selected,
   onSelect,
 }: {
-  selected: VibeOption | null;
+  selected: VibeOption;
   onSelect: (v: VibeOption) => void;
 }) {
   return (
@@ -666,19 +659,16 @@ function Step4Vibe({
           <button
             key={v.id}
             onClick={() => onSelect(v)}
-            aria-pressed={selected?.id === v.id}
+            aria-pressed={selected.id === v.id}
             aria-label={`${v.label}: ${v.desc}`}
             className={`text-left p-3 rounded-panel border transition-colors ${
-              selected?.id === v.id
+              selected.id === v.id
                 ? 'bg-accent-dim border-accent text-accent'
                 : 'bg-bg-deep border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
             }`}
           >
             <div className="text-ui-base font-semibold">{v.label}</div>
             <p className="text-ui-xs text-text-muted mt-1">{v.desc}</p>
-            <p className="text-ui-xs text-text-muted mt-2">
-              {ignitionName(v.ignition)}, {v.ignitionMs} ms, shimmer {Math.round(v.shimmer * 100)}%
-            </p>
           </button>
         ))}
       </div>

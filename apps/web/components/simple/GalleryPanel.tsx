@@ -4,9 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BladeConfig } from '@kyberstation/engine';
 import { ALL_PRESETS, type Preset } from '@kyberstation/presets';
-import {
-  COLOR_OPTIONS, countFilters, DEFAULT_FILTERS, ERA_OPTIONS, FACTION_OPTIONS, filterPresets, STYLE_OPTIONS, type GalleryFilters,
-} from '@/components/gallery/galleryAB.types';
+import { countFilters, DEFAULT_FILTERS, filterPresets, MAIN_FILTERS, MORE_FILTERS, type GalleryFilters } from '@/components/gallery/galleryAB.types';
 import { showsLook } from '@/lib/simple/design';
 import { useBladeStore } from '@/stores/bladeStore';
 import { Card } from './parts';
@@ -18,17 +16,12 @@ const STEP = 24;
 /** The name on the card, not the short one the design carries for the saber's card. */
 const LIBRARY: Preset[] = ALL_PRESETS.map((p) => ({ ...p, config: { ...p.config, name: p.name } }));
 
-const FILTERS = [
-  { key: 'colorFamily', label: 'Color', options: COLOR_OPTIONS },
-  { key: 'styleFamily', label: 'Style', options: STYLE_OPTIONS },
-  { key: 'faction', label: 'Side', options: FACTION_OPTIONS },
-  { key: 'era', label: 'Era', options: ERA_OPTIONS },
-] as const;
-
 function aboutBlade({ name, character, config }: Preset): string | undefined {
   if ((config as BladeConfig).importedRawCode) return 'Written in code, so it stays as it is';
   return character === name ? undefined : character;
 }
+
+const FILTERS = [...MAIN_FILTERS, ...MORE_FILTERS.filter((f) => f.key === 'era')];
 
 interface Props {
   filters: GalleryFilters;
@@ -88,7 +81,7 @@ export function GalleryPanel({ filters, onFilters, onPick, onClose, takeFocus }:
           type="search"
           value={filters.search}
           onChange={(e) => change({ search: e.target.value })}
-          placeholder="Search by name or character"
+          placeholder="Name or character"
           aria-label="Search the gallery"
           data-help="filter"
         />
@@ -108,12 +101,12 @@ export function GalleryPanel({ filters, onFilters, onPick, onClose, takeFocus }:
               ))}
             </select>
           ))}
-          {narrowed && (
-            <button type="button" className={styles.textLink} onClick={() => change(DEFAULT_FILTERS)}>
-              Clear
-            </button>
-          )}
         </div>
+        {narrowed && (
+          <button type="button" className={styles.textLink} data-help="gallery-filters" onClick={() => change(DEFAULT_FILTERS)}>
+            {countFilters(filters) > 0 ? 'Clear filters' : 'Clear search'}
+          </button>
+        )}
         <span className={styles.count} aria-live="polite">
           {narrowed && `${found.length} ${found.length === 1 ? 'blade' : 'blades'}`}
         </span>

@@ -57,7 +57,7 @@ export const ERA_NAMES: Readonly<Record<Preset['era'], string>> = {
   prequel: 'Prequels',
   'original-trilogy': 'Original trilogy',
   sequel: 'Sequels',
-  animated: 'Animated',
+  animated: 'Animated series',
   'expanded-universe': 'Expanded universe',
 };
 
@@ -91,10 +91,10 @@ export const COLOR_OPTIONS: FilterOption<ColorFilter>[] = [
 export const STYLE_OPTIONS: FilterOption<StyleFilter>[] = [
   { id: 'all', label: 'All' },
   { id: 'steady', label: 'Steady' },
-  { id: 'animated', label: 'Animated' },
+  { id: 'animated', label: 'Flickering' },
   { id: 'particle', label: 'Particles' },
-  { id: 'color', label: 'Color' },
-  { id: 'kinetic', label: 'Motion' },
+  { id: 'color', label: 'Many colors' },
+  { id: 'kinetic', label: 'Reacts to you' },
 ];
 
 export type Continuity = NonNullable<Preset['continuity']>;
@@ -102,7 +102,7 @@ export type Continuity = NonNullable<Preset['continuity']>;
 export const SOURCE_NAMES: Readonly<Record<Continuity, string>> = {
   canon: 'Canon',
   legends: 'Legends',
-  creative: 'Creative',
+  creative: 'Our own',
   'pop-culture': 'Pop culture',
   mythology: 'Mythology',
   showcase: 'Showcase',
@@ -112,6 +112,19 @@ export const SOURCE_OPTIONS: FilterOption<ContinuityFilter>[] = [
   { id: 'all', label: 'All' },
   ...(Object.keys(SOURCE_NAMES) as Continuity[]).map((id) => ({ id, label: SOURCE_NAMES[id] })),
 ];
+
+/** In sight from the start. */
+export const MAIN_FILTERS = [
+  { key: 'colorFamily', label: 'Color', options: COLOR_OPTIONS },
+  { key: 'faction', label: 'Side', options: FACTION_OPTIONS },
+  { key: 'styleFamily', label: 'Kind', options: STYLE_OPTIONS },
+] as const;
+
+/** Behind "More filters", together with "Star Wars only". */
+export const MORE_FILTERS = [
+  { key: 'era', label: 'Era', options: ERA_OPTIONS },
+  { key: 'continuity', label: 'Source', options: SOURCE_OPTIONS },
+] as const;
 
 export interface GalleryFilters {
   era: EraFilter;
@@ -157,6 +170,11 @@ export function presetContinuity(preset: Preset): Continuity {
 export function countFilters(filters: GalleryFilters): number {
   const { era, faction, colorFamily, styleFamily, continuity, starWarsOnly } = filters;
   return [era, faction, colorFamily, styleFamily, continuity].filter((v) => v !== 'all').length + (starWarsOnly ? 1 : 0);
+}
+
+/** How many of the filters behind "More filters" are on. */
+export function countMore({ era, continuity, starWarsOnly }: GalleryFilters): number {
+  return [era !== 'all', continuity !== 'all', starWarsOnly].filter(Boolean).length;
 }
 
 /** Pure filter — used by both the wrapper and tests. */

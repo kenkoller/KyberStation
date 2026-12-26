@@ -20,8 +20,8 @@ const SHELF_IDS = [
     ],
   },
   {
-    title: 'One idea each',
-    about: 'Original blades. Read what sets them off, then try it.',
+    title: 'Our originals',
+    about: 'One idea each. Read what sets a blade off, then try it.',
     ids: [
       'original-thin-ice',
       'original-pinball',

@@ -14,7 +14,7 @@ import { openGalleryBlade } from '@/lib/openInEditor';
 import { randomDesigns, type ThemeId } from '@/lib/surprise';
 import { toast } from '@/lib/toastManager';
 import { useUserPresetStore } from '@/stores/userPresetStore';
-import { DeliveryBadge } from './DeliveryBadge';
+import { FitNote } from './BladeFit';
 
 const HOW_MANY = 8;
 
@@ -40,7 +40,7 @@ export function SurpriseShelf(props: SurpriseShelfProps): JSX.Element {
         <button
           type="button"
           onClick={() => roll(theme)}
-          className="min-h-9 rounded border border-accent-border bg-accent-dim px-4 text-ui-sm font-medium text-accent transition-colors hover:border-accent"
+          className="min-h-9 rounded border border-accent-border px-4 text-ui-sm font-medium text-accent transition-colors hover:border-accent phone:min-h-11"
         >
           New blades
         </button>
@@ -97,10 +97,10 @@ function RandomCard({ design, name, activeKey, still, onActivate, onDeactivate }
         <span className="mt-2 w-full text-ui-md font-semibold text-text-primary line-clamp-2">{title}</span>
         <span className="w-full text-ui-xs text-text-secondary line-clamp-2">{styleName(design.style)}, {ignitionName(design.ignition)}</span>
       </button>
-      <OnSaberButton name={title} config={design} className="absolute left-1.5 top-1.5 z-20" />
+      <OnSaberButton name={title} config={design} className="absolute left-1.5 top-1.5 z-20 phone:h-11 phone:w-11" />
       <div className="flex items-center justify-between gap-2 p-3">
-        <DeliveryBadge config={design} />
-        <button type="button" onClick={save} disabled={saved} aria-label={`Save ${title}`} className="min-h-6 rounded px-1 text-ui-xs text-accent disabled:text-text-muted">
+        <FitNote config={design} />
+        <button type="button" onClick={save} disabled={saved} aria-label={`Save ${title}`} className="ml-auto min-h-7 rounded px-1 text-ui-sm text-accent disabled:text-text-muted phone:min-h-11 phone:min-w-11">
           {saved ? 'Saved' : 'Save'}
         </button>
       </div>
