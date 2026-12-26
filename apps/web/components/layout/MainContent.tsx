@@ -191,7 +191,7 @@ export function MainContent({
     return (
       <main
         className={[
-          'flex-1 min-w-0 min-h-0 flex flex-col bg-bg-deep overflow-hidden',
+          'group/page flex-1 min-w-0 min-h-0 flex flex-col bg-bg-deep overflow-hidden',
           className ?? '',
         ].join(' ')}
         role="main"
@@ -209,7 +209,7 @@ export function MainContent({
   return (
     <main
       className={[
-        'flex-1 min-w-0 min-h-0 flex flex-col bg-bg-deep overflow-hidden',
+        'group/page flex-1 min-w-0 min-h-0 flex flex-col bg-bg-deep overflow-hidden',
         className ?? '',
       ].join(' ')}
       role="main"

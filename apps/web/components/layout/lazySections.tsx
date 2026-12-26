@@ -20,6 +20,9 @@ export const BladeStyleAB = lazyPart(
           columnA={<BladeStyleColumnA />}
           columnB={<BladeStyleColumnB />}
           resizeLabel="Style list width"
+          listName="Styles"
+          settingsName="Settings of this style"
+          browse
         />
       );
     };
@@ -35,6 +38,8 @@ export const ColorAB = lazyPart(
           columnA={<ColorColumnA />}
           columnB={<ColorColumnB />}
           resizeLabel="Color preset list width"
+          listName="Ready-made colors"
+          settingsName="Mix your own color"
         />
       );
     };

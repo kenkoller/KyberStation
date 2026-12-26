@@ -13,7 +13,7 @@ import { OutputColumnB } from './OutputColumnB';
 import { OutputPage } from './OutputPage';
 
 export function OutputAB(): JSX.Element {
-  const { part, board, open } = useSaberPageStore();
+  const { part, board, opened, open } = useSaberPageStore();
   const [saber, setSaber] = useState<SaberId | null>(null);
 
   return (
@@ -29,6 +29,9 @@ export function OutputAB(): JSX.Element {
         </OutputColumnB>
       }
       resizeLabel="Width of the list of ways"
+      listName="Other ways and tools"
+      startOn="settings"
+      opens={opened}
     />
   );
 }

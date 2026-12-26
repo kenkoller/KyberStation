@@ -9,7 +9,6 @@
 // section is `ignition-retraction` AND useABLayout is true.
 
 import { useState } from 'react';
-import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { MainContentABLayout } from '@/components/layout/MainContentABLayout';
 import { IgnitionRetractionColumnA } from './IgnitionRetractionColumnA';
 import { IgnitionRetractionColumnB } from './IgnitionRetractionColumnB';
@@ -23,15 +22,15 @@ export function IgnitionRetractionAB(): JSX.Element {
     DEFAULT_IGNITION_RETRACTION_TAB,
   );
 
-  const { isMobile } = useBreakpoint();
-  const list = <IgnitionRetractionColumnA activeTab={activeTab} onTabChange={setActiveTab} />;
 
   return (
     <MainContentABLayout
-      // A short list on a phone leaves room for the timeline under it.
-      columnA={isMobile ? <div className="h-44">{list}</div> : list}
+      columnA={<IgnitionRetractionColumnA activeTab={activeTab} onTabChange={setActiveTab} />}
       columnB={<IgnitionRetractionColumnB activeTab={activeTab} />}
       resizeLabel="Animation list width"
+      listName="Ignitions and retractions"
+      settingsName="Speed and other settings"
+      browse
     />
   );
 }

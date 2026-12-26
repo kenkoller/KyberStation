@@ -11,7 +11,8 @@ export function SectionHeader({ section, isXenopixel }: { section: SectionId; is
   return (
     <header className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-3 border-b border-border-subtle bg-bg-deep/50 px-4 py-1.5">
       <h2 data-help={`page:${section}`} className="shrink-0 text-ui-sm font-semibold text-text-primary">{label}</h2>
-      <p className="order-last w-full min-w-0 text-ui-xs text-text-secondary md:order-none md:w-auto md:flex-1">
+      {/* Read once, on the list. The settings of a phone need the room. */}
+      <p className="group-has-[[data-showing=settings]]/page:hidden order-last w-full min-w-0 text-ui-xs text-text-secondary md:order-none md:w-auto md:flex-1">
         {own ?? about}
         {untried && ' New, and not tried on a real saber yet.'}
       </p>

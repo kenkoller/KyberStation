@@ -39,6 +39,8 @@ export function RoutingAB(): JSX.Element {
         />
       }
       resizeLabel="Route list width"
+      listName="Routes"
+      opens={selectedBindingId}
     />
   );
 }

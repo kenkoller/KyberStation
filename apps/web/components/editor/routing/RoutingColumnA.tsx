@@ -36,6 +36,7 @@ export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindings
           type="button"
           onClick={() => onSelect(null)}
           data-help="route-new"
+          data-opens-settings
           className={[
             'w-full min-h-[28px] px-2 rounded text-ui-xs border transition-colors',
             selectedBindingId === null
@@ -50,7 +51,7 @@ export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindings
 
       {bindings.length === 0 ? (
         <p className="px-3 py-4 text-ui-xs text-text-muted text-center leading-relaxed">
-          No routes yet. Fill in the form, or add a ready-made one.
+          No routes yet. Make a new one, or add a ready-made one.
         </p>
       ) : (
         <OptionList aria-label="Routes" data-help="route-row" className="divide-y divide-border-subtle shrink-0">

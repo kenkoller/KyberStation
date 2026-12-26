@@ -53,11 +53,8 @@ import { MobileSidebarDrawer } from '@/components/layout/MobileSidebarDrawer';
 import { MobileActionBar } from '@/components/layout/mobile/MobileActionBar';
 import { MobileSectionTabs } from '@/components/layout/mobile/MobileSectionTabs';
 import { MobileStatusBarStrip } from '@/components/layout/mobile/MobileStatusBarStrip';
-import { ParameterSheetHost } from '@/components/layout/mobile/ParameterSheetHost';
 import { MobileInspectHUD } from '@/components/layout/mobile/MobileInspectHUD';
 import { useInspectModeStore } from '@/stores/inspectModeStore';
-import { ColorRail } from '@/components/layout/mobile/ColorRail';
-import { ColorQuickControls } from '@/components/layout/mobile/QuickControls';
 import type { SoundSwitch } from '@/hooks/useSoundSwitch';
 
 interface MobileShellProps {
@@ -82,7 +79,6 @@ export function MobileShell({
   sound,
 }: MobileShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const activeSection = useUIStore((s) => s.activeSection);
 
   // The Quick tab shows QuickPanel. Every section,
   // Saber Profiles too, renders its MainContent panel.
@@ -451,27 +447,12 @@ export function MobileShell({
         {isHome ? (
           <QuickPanel className="flex-1 min-h-0 w-full" />
         ) : (
-          <>
-            {/* ── Phase 4.3 quick-controls header ───────────────────
-                For each editing tab, render the section's color-rail
-                (when relevant) + 2-col MiniSlider grid above the deep
-                editor panel. Color is the only fully-wired variant
-                today; other tabs (style/motion/fx/hardware/routing)
-                will get their own QuickControls primitives in the
-                follow-up Phase 4.3.x PRs. */}
-            {activeSection === 'color' && (
-              <>
-                <ColorRail />
-                <ColorQuickControls />
-              </>
-            )}
-            <MainContent
-              className="flex-1 min-h-0"
-              style={{ width: '100%' }}
-              triggerEffect={triggerEffectWithAudio}
-              releaseEffect={releaseEffect}
-            />
-          </>
+          <MainContent
+            className="flex-1 min-h-0"
+            style={{ width: '100%' }}
+            triggerEffect={triggerEffectWithAudio}
+            releaseEffect={releaseEffect}
+          />
         )}
       </div>
 
@@ -489,12 +470,6 @@ export function MobileShell({
       {/* Modals + overlays */}
       {showA11yPanel && <AccessibilityPanel onClose={() => setShowA11yPanel(false)} />}
       <FullscreenPreview engineRef={engineRef} onTriggerEffect={triggerEffectWithAudio} />
-      {/* ParameterSheetHost — subscribes to parameterSheetStore. Any
-          slider's long-press dispatches `open(spec)` to the store; this
-          host mounts the ParameterSheet primitive against the active
-          spec. Rendered at the shell root so the portal escapes any
-          overflow contexts in the body. */}
-      <ParameterSheetHost />
     </div>
   );
 }

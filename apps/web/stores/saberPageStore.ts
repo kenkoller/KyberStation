@@ -11,13 +11,16 @@ interface SaberPageStore {
   part: OutputStepId;
   /** The kind of saber the SD card page starts on. */
   board?: BoardId;
+  /** Counts up each time something opens a part, for phones, which show the list or the part. */
+  opened: number;
   open: (part: OutputStepId, board?: BoardId) => void;
 }
 
 export const useSaberPageStore = create<SaberPageStore>((set) => ({
   part: 'start',
+  opened: 0,
   open: (part, board) => {
-    if (mayDropDeck()) set({ part, board });
+    if (mayDropDeck()) set((s) => ({ part, board, opened: s.opened + 1 }));
   },
 }));
 
