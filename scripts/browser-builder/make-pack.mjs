@@ -3,7 +3,7 @@
 //
 //   compiler.json          what there is, its sizes and checksums, and how to use it
 //   llvm-<sum>.wasm        clang and its linker, from github.com/kenkoller/kyberstation-compiler
-//   headers-<sum>.pack     the compiler's own headers
+//   headers-<sum>.pack     the compiler's own headers, those that a saber needs
 //   v3-<sum>.pack          ProffieOS 7.12 and everything that is the same for every design
 //
 //   COMPILER=<folder with llvm.wasm and headers.tar> node scripts/browser-builder/make-pack.mjs
@@ -23,6 +23,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { gzipSync } from 'node:zlib';
+import { headersFrom } from './headers.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -279,7 +280,7 @@ const list = {
   version: 1,
   proffieos: REF.slice(1),
   compiler: { ...put('llvm', '.wasm', wasm), download: packed(wasm).length },
-  headers: put('headers', '.pack', packed(readFileSync(join(COMPILER, 'headers.tar')))),
+  headers: put('headers', '.pack', packed(tar(headersFrom(readFileSync(join(COMPILER, 'headers.tar')))))),
   boards: {},
 };
 for (const [id, board] of Object.entries(BOARDS)) {

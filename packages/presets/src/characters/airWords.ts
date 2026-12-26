@@ -6,7 +6,7 @@ import { EFFECTS, rgb, timing, WHITE, type Look } from './originals.js';
  * Light painting: blades that write in the air, for photos with a long exposure. Held still
  * they are dark, and the blast button starts the painting. `air` is AirDesign in packages/codegen/src/air/index.ts.
  *
- * Checked against ProffieOS's own code. Not tried on a saber yet.
+ * Checked against ProffieOS's own code. Hello There was swung on our 89sabers V3.9-BT on 2026-12-26.
  */
 
 const inTheAir = (id: string, name: string, description: string, air: object, look: Look): Preset => ({

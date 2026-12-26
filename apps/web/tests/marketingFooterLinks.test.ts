@@ -40,7 +40,7 @@ describe('the footer', () => {
 
   it('has every page that is not in the menu', () => {
     const own = others.map((l) => l.href);
-    for (const href of ['/changelog', '/community', '/faq', '/m', 'https://github.com/kenkoller/KyberStation/issues']) {
+    for (const href of ['/changelog', '/community', '/faq', '/licenses', '/m', 'https://github.com/kenkoller/KyberStation/issues']) {
       expect(own, href).toContain(href);
     }
   });

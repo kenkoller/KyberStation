@@ -179,7 +179,7 @@ export default function HowToPage() {
         <p>
           <strong>Want it over your usual blade?</strong> Open <strong>Layers</strong> and press <strong>Add light painting</strong>.
           The word then lies on top of your style, on the next swing after a blast. Each word or picture takes room of its own on the saber,
-          and the page says how much. This is new: we checked it against ProffieOS on a computer, not on a real saber.
+          and the page says how much. This is new: our own 89sabers V3.9-BT has written its first words, pictures have not been tried yet.
         </p>
       </GuideSection>
 

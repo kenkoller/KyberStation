@@ -122,19 +122,18 @@ One file per board with everything that doesn't change with a design: ProffieOS,
 | V3.9, without it | to make |
 | V2.2 | to make. It has half the room (262 KB), so 11% more matters. To try there: joining everything as one piece (LTO), which the usual build does as well |
 
-### Which edition to use (2026-12-25)
+### Which edition to use: `small` (2026-12-26)
 
-The public project builds four editions. Two are done, and both were compared with the one in the app now:
+The public project builds four editions, all done. All make the same bytes, so the smallest download won. Compared with the one the app had until then:
 
 | Edition | Download | 15 showpieces | Software it makes |
 |---|---|---|---|
-| In the app now (`@silinx/clang-arm`) | 20.3 MB | 10.8 and 11.3 s | |
+| In the app before (`@silinx/clang-arm`) | 20.3 MB | 10.8 and 11.3 s | |
 | `small` | 19.1 MB | 11.0 and 11.8 s | the same bytes |
 | `fast-plain` | 25.4 MB | 10.6 and 10.7 s | the same bytes |
+| `fast`, `fast-simd` | 28.9 MB | 13 presets: 11.5 and 11.9 s, against 8.9 s for `small` | the same bytes |
 
-`small` was also tried on 27 decks and test files: 21 came out byte for byte the same, and both editions refused the same 6 as too big. The time for all of them together was equal (353 s).
-
-`fast` and `fast-simd` stopped while everything was being joined, most likely for lack of memory. They are being built again with more of it. Swap once, when all four can be compared. `small` is kept in `backups/browser-builder-2026-12-25/compiler-small` of the main checkout.
+`small` and the one before were compared on all 52 compile-check configs with the clock at the same time: 46 came out byte for byte the same, both refused the same 5 as too big, and one is for a V2. So no new test on a saber was needed. The app uses `small` since 2026-12-26, with only the 31 headers ProffieOS asks for (`scripts/browser-builder/headers.mjs`).
 
 ## Where it has to run
 
@@ -215,4 +214,4 @@ Steps 4 and 5 don't depend on 2 and 3: the button can work with the copy we have
 
 ## Licenses
 
-LLVM is under Apache 2.0 with its own exception: we may change it and pass it on, with its license text. The package we start from lists Apache 2.0, ISC and BSD licenses for its parts; each is checked again when we take something over. ProffieOS stays GPL 3, and its source is in the board pack. All of them go on the credits page.
+LLVM is under Apache 2.0 with its own exception: we may change it and pass it on, with its license text. The package we start from lists Apache 2.0, ISC and BSD licenses for its parts; each is checked again when we take something over. ProffieOS stays GPL 3, and its source is in the board pack. All of them are on the site's page `/licenses`.

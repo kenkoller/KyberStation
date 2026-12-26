@@ -1,0 +1,25 @@
+{
+  "release": "proffieos-7.12-1",
+  "files": [
+    {
+      "name": "compiler.json",
+      "bytes": 3244,
+      "sha256": "f6f5c3edfe8fbdcdba05deb6de8ee09726c77553f2064d70afd7d7992b32ed10"
+    },
+    {
+      "name": "headers-ac3b9c57f152.pack",
+      "bytes": 19951,
+      "sha256": "ac3b9c57f152aebc6e196c5ef00830407feaa93023c8abc5b533fcdb08bd2cb5"
+    },
+    {
+      "name": "llvm-ae3122d1bc4f.wasm",
+      "bytes": 62060197,
+      "sha256": "ae3122d1bc4fa5871a212b7b4b9bcf5d01520411983bb925317284fc3aca651c"
+    },
+    {
+      "name": "v3-8bc2b573148b.pack",
+      "bytes": 4052936,
+      "sha256": "8bc2b573148b3f6f6b2d367e70a263a1c84047100ee2c59fb69f9a3a59fc4c6f"
+    }
+  ]
+}

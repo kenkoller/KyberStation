@@ -44,7 +44,7 @@ export const FOOTER_GROUPS: ReadonlyArray<{ title: string; links: readonly Foote
       { label: 'Saber on your phone', href: '/m' },
       { label: 'Community', href: '/community' },
       { label: 'Source code', href: REPO },
-      { label: 'License', href: `${REPO}/blob/main/LICENSE` },
+      { label: 'Licenses', href: '/licenses' },
     ],
   },
 ];

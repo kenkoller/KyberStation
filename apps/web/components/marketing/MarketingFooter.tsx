@@ -36,9 +36,9 @@ export function MarketingFooter() {
 
         <div className="mt-10 max-w-3xl space-y-3 text-[13px] leading-relaxed text-text-secondary">
           <p>
-            KyberStation source is MIT-licensed. ProffieOS, the firmware it writes
-            code for, is GPL-3.0 and not part of this app. Firmware you build with
-            the two falls under the GPL-3.0.
+            KyberStation source is MIT-licensed. ProffieOS, the software on the
+            saber, is a project of its own under the GPL-3.0, and so is whatever
+            you build with it.
           </p>
           <p>
             ProffieOS and Proffieboard are community projects, not affiliated

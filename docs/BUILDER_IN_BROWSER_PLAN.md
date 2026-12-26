@@ -1,6 +1,6 @@
 # A builder inside the app
 
-**Status (2026-12-25): built into the app** (`apps/web/lib/install/browser/`), on this computer, not live. What it took and what is left: "In the app" below.
+**Status (2026-12-26): built into the app** (`apps/web/lib/install/browser/`) and used on a real saber from the page. Everything for the live site is ready on this computer, nothing is online yet: "Going live" below. What it took and what is left: "In the app" below.
 
 Before that, a test page on Ken's Mac built the 15-preset deck by itself, in 15 seconds. That first file had two faults and would not have started a saber ([what they were](OWN_COMPILER_PLAN.md)). They are cured, and the new one runs on the gray saber since 2026-12-25, faster than the usual software when built for speed.
 
@@ -54,11 +54,17 @@ The test's files are in `backups/browser-builder-2026-12-25` of the main checkou
 
 Not done:
 
-- Putting it on a real saber from the page this way. Ken's hand is needed for that.
-- **The live site.** The files are not in git. The workflow that publishes the site has to fetch them, for example from a release of the compiler's project.
 - A pack for the V2. Nobody here has one to try it on, so for a V2 the app shows the steps as before.
 - Trying it in Firefox, Safari, Windows, Linux and on a phone.
-- The licenses of the compiler and the libraries on a page of the site.
+
+### Going live
+
+The files are too big for git (66 MB, 23 MB on the way to the visitor; GitHub Pages squeezes the big one by itself).
+
+1. `scripts/browser-builder/make-pack.mjs` makes them. Build the compile-check configs with the old and the new pack and compare; a pack that makes other bytes has to run on a saber first.
+2. Put them on a release of [kyberstation-compiler](https://github.com/kenkoller/kyberstation-compiler/releases). `fetch-pack.mjs --note <release> <folder>` writes down in `scripts/browser-builder/live-pack.json` which files they are.
+3. `deploy.yml` fetches them before it builds the site and checks each one. If one is missing or differs, nothing is published and the site stays as it was.
+4. The site's page `/licenses` names what we pass on, with the license texts in `apps/web/public/licenses`.
 
 ## Which devices could do what
 
@@ -92,7 +98,7 @@ Sources: [WebUSB](https://developer.mozilla.org/en-US/docs/Web/API/USB), [Web Se
 
 If step 1 or 2 fails, the online builder stays the way to go. Everything else around the button is the same for both.
 
-To keep an eye on: GitHub Pages has a soft limit of 100 GB a month, about 3,500 first visits to the button at 28 MB each. The licenses of clang and its libraries go on the credits page; ProffieOS stays GPL 3.
+To keep an eye on: GitHub Pages has a soft limit of 100 GB a month, about 4,000 first visits to the button at 23 MB each.
 
 ## The recipe
 

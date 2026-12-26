@@ -36,7 +36,7 @@ The [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and 
 ### Blade Engine
 
 - **Blade styles**. Twenty-four react to how you hold, swing and hit: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat, Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon's Breath, Ghost, Rainbow Rings, Two Spells, Fuel Gauge, Combo and Echo (the last four haven't been tried on a saber yet). The rest: Stable, Unstable, Fire, Pulse, Rotoscope, Gradient, Photon, Plasma, Crystal Shatter, Aurora, Cinder, Prism, Painted, Light Painting, Gravity, Data Stream, Ember, Automata, Helix, Candle, Shatter, Neutron, Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage, Darksaber, Sith Flicker, Blade Charge, Tempo Lock
-- **Light painting**, words and pictures in the air. Type a word or pick a picture, press the blast button, and the next swing writes it for a photo with a long exposure in a dark place. Until then the blade stays dark. The preview shows that photo, from the same dots and the same angle rule as on the saber (checked against ProffieOS, not tried on a saber yet)
+- **Light painting**, words and pictures in the air. Type a word or pick a picture, press the blast button, and the next swing writes it for a photo with a long exposure in a dark place. Until then the blade stays dark. The preview shows that photo, from the same dots and the same angle rule as on the saber (our 89sabers V3.9-BT wrote HELLO THERE on 2026-12-26; pictures not tried yet)
 - **Looks for effects and swings**. Clash, Blast, Stab, Force, Lockup, Drag, Melt, Lightning and swings each have a plain version and a choice of others: a clash that cracks the blade and heals, a blast that bounces between hilt and tip, a lockup that builds heat and vents it, a swing that leaves an afterimage (none tried on a saber yet)
 - **Ignitions and retractions** at seven paces or one you draw, as long as your font's sound if you like, or built from your own steps on a timeline (the newer ones haven't been tried on a saber yet)
 - Multi-directional layer compositing with per-segment effect scoping
@@ -296,9 +296,11 @@ if you can't submit a PR yet. This project follows a [Code of Conduct](CODE_OF_C
 ### Upstream acknowledgements
 
 - **ProffieOS** (the firmware this tool targets) is licensed under
-  [GNU GPL-3.0](LICENSES/ProffieOS-GPL-3.0.txt). KyberStation does not
-  contain any ProffieOS source code; it emits C++ configs intended to be
-  compiled *into* ProffieOS. When a user compiles a generated config and
+  [GNU GPL-3.0](LICENSES/ProffieOS-GPL-3.0.txt). This repository
+  does not contain ProffieOS; it emits C++ configs intended to be compiled
+  *into* ProffieOS. The site can do that itself: the browser then downloads
+  ProffieOS's sources and a compiler, listed with their licenses on
+  [the licenses page](https://kenkoller.github.io/KyberStation/licenses). When a user compiles a generated config and
   distributes the resulting firmware, GPL-3.0 obligations apply to that
   combined work, most importantly, the Corresponding Source (including
   the generated config) must be made available to recipients.
