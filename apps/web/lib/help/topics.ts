@@ -204,6 +204,7 @@ const HELP_TOPICS = {
   // The saber
   'saber-add': { name: 'Add your saber', text: 'Tell KyberStation which board and blade you have. Exports then get the right settings, and you can collect the blades you want on it.' },
   'power-count': { text: 'Shows the numbers behind the power estimate, and what it takes for granted.' },
+  'saber-remove': { name: 'Remove this saber', text: 'Takes this saber and its presets out of the app. Nothing changes on the real one. Undo is there for a few seconds. To keep a copy, press Save as file first.' },
   'saber-switch': { text: 'One of your sabers. Press it to work on that one: its board, its blade and its list of presets.' },
   'saber-pick': { name: 'Pick your saber', text: 'Choose the saber you have from the list, so the export fits it.' },
   'saber-list': { name: 'Presets for your saber', text: 'The blades that go on your saber, in the order it plays them. Take one off, move it, rename it, or open it. Tick several to remove them together. Undo brings back what you took off.' },

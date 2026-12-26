@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Six blades for light painting** in the gallery, five of them in Simple too: Hello There, There Is No Try, Burning Word, Your Name in Lights, a heart and a planet with a ring.
 
 - **A saber saved as a file takes its spoken names along**, so you can go on with it on another computer. When you open such a file, that saber is the one in use right away.
+- **Remove a saber from your list.** Every saber has a small cross, on My sabers and in the bar at the bottom. If presets would go with it, the app asks first, and Undo brings everything back, recorded names included. Your real saber stays as it is.
 
 ### Changed
 

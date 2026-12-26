@@ -12,6 +12,8 @@ export interface Toast {
   type: ToastType;
   message: string;
   duration: number; // ms
+  /** One thing to press on it, such as Undo. */
+  action?: { label: string; run: () => void };
 }
 
 type ToastListener = (toasts: Toast[]) => void;
@@ -40,10 +42,10 @@ class ToastManager {
   }
 
   /** Add a toast. Returns its id for programmatic removal. */
-  addToast(type: ToastType, message: string, duration?: number): string {
+  addToast(type: ToastType, message: string, duration?: number, action?: Toast['action']): string {
     const id = uniqueId();
     const ms = duration ?? DEFAULT_DURATION;
-    const entry: Toast = { id, type, message, duration: ms };
+    const entry: Toast = { id, type, message, duration: ms, ...(action && { action }) };
 
     this.toasts = [...this.toasts, entry];
 

@@ -16,6 +16,10 @@
 // blade-style / color / ignition-retraction A/B columns:
 //   `bg-accent-dim border-l-2 border-accent text-accent`.
 //
+// Each row ends in a cross that removes the saber. A list of options may hold
+// nothing else to press, so this is a plain list with buttons; Tab still stops
+// at the sabers once, and the arrow keys go through them.
+//
 // Per the Phase 4c prompt: the row preview is a static colored swatch,
 // NOT a live <MiniSaber>. Mounting one BladeEngine per row would add
 // real CPU cost on every profile list render; the swatch reads as
@@ -27,7 +31,10 @@ import { useMemo } from 'react';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import type { SaberProfile } from '@/stores/saberProfileStore';
 import { ALL_SABERS, knownSaber } from '@/lib/saberPaths';
-import { OptionList } from '@/components/shared/OptionList';
+import { RemoveSaberButton, RemoveSaberQuestion, useRemoveSaber } from '@/components/shared/RemoveSaber';
+import { presets } from '@/components/shared/SaberList';
+import { useOneStop } from '@/hooks/useOneStop';
+import { presetsOn } from '@/lib/removeSaber';
 import { toCss } from '@/lib/ledColor';
 
 /** Compact summary of the data Column A needs to render one row. */
@@ -37,7 +44,9 @@ interface ProfileRow {
   chassisType: string;
   boardType: string;
   ledCount: number | null;
+  presets: number;
   bladeColorCss: string;
+  saber: SaberProfile;
 }
 
 function summariseProfile(profile: SaberProfile): ProfileRow {
@@ -66,7 +75,9 @@ function summariseProfile(profile: SaberProfile): ProfileRow {
     chassisType: modelOf(profile),
     boardType: profile.boardType,
     ledCount,
+    presets: presetsOn(profile),
     bladeColorCss,
+    saber: profile,
   };
 }
 
@@ -120,60 +131,61 @@ export function MySaberColumnA(): JSX.Element {
     switchProfile(id);
   };
 
+  const list = useOneStop<HTMLUListElement>('[data-row]', '[aria-current="true"]');
+  const remove = useRemoveSaber();
+
   return (
     <div className="flex flex-col h-full" data-testid="my-saber-column-a">
-        <OptionList
-          aria-label="Saber profile"
-          aria-activedescendant={
-            activeProfileId ? `my-saber-row-${activeProfileId}` : undefined
-          }
-          className="flex-1 min-h-0 overflow-y-auto"
-        >
-          {rows.map((row) => {
-            const isActive = row.id === activeProfileId;
-            return (
-              <li
-                key={row.id}
-                id={`my-saber-row-${row.id}`}
-                role="option"
-                aria-selected={isActive}
-                tabIndex={0}
-                onClick={() => handleSelect(row.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleSelect(row.id);
-                  }
-                }}
+      <ul ref={list.ref} onKeyDown={list.onKeyDown} aria-label="Your sabers" className="flex-1 min-h-0 overflow-y-auto">
+        {rows.map((row) => {
+          const isActive = row.id === activeProfileId;
+          return (
+            <li key={row.id}>
+              <div
                 className={[
-                  'flex items-start gap-2.5 px-3 py-2 cursor-pointer outline-none border-l-2 transition-colors',
-                  'focus-visible:bg-bg-surface/80',
-                  isActive
-                    ? 'bg-accent-dim border-accent text-accent'
-                    : 'border-transparent text-text-secondary hover:bg-bg-surface/50 hover:text-text-primary',
+                  'flex items-center border-l-2 pr-1 transition-colors',
+                  isActive ? 'bg-accent-dim border-accent' : 'border-transparent hover:bg-bg-surface/50',
                 ].join(' ')}
               >
-                <BladeSwatch colorCss={row.bladeColorCss} />
-                <div className="flex-1 min-w-0 pt-0.5">
-                  <div
-                    className={[
-                      'text-ui-sm font-medium truncate',
-                      isActive ? 'text-accent' : 'text-text-primary',
-                    ].join(' ')}
-                  >
-                    {row.name}
-                  </div>
-                  {row.chassisType && <div className="text-ui-xs text-text-muted truncate">{row.chassisType}</div>}
-                  <div className="text-ui-xs text-text-muted font-mono tabular-nums truncate">
-                    {row.ledCount != null ? `${row.ledCount} LEDs` : 'No presets yet'}
-                    {' · '}
-                    {row.boardType}
-                  </div>
+                <button
+                  type="button"
+                  id={`my-saber-row-${row.id}`}
+                  data-row
+                  data-help="saber-switch"
+                  aria-current={isActive}
+                  onClick={() => handleSelect(row.id)}
+                  className="flex min-w-0 flex-1 items-start gap-2.5 px-3 py-2 text-left focus-visible:bg-bg-surface/80"
+                >
+                  <BladeSwatch colorCss={row.bladeColorCss} />
+                  <span className="min-w-0 flex-1 pt-0.5">
+                    <span
+                      className={[
+                        'block truncate text-ui-sm font-medium',
+                        isActive ? 'text-accent' : 'text-text-primary',
+                      ].join(' ')}
+                    >
+                      {row.name}
+                    </span>
+                    {row.chassisType && <span className="block truncate text-ui-xs text-text-muted">{row.chassisType}</span>}
+                    <span className="block truncate text-ui-xs text-text-muted">
+                      {row.presets > 0 ? presets(row.presets) : 'No presets yet'}
+                      {row.ledCount != null && ` · ${row.ledCount} LEDs`}
+                      {' · '}
+                      {row.boardType}
+                    </span>
+                  </span>
+                </button>
+                <RemoveSaberButton saber={row.saber} onPress={() => remove.start(row.saber)} />
+              </div>
+              {remove.asking === row.id && (
+                <div className="px-2 py-2">
+                  <RemoveSaberQuestion saber={row.saber} onDone={remove.stop} />
                 </div>
-              </li>
-            );
-          })}
-        </OptionList>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

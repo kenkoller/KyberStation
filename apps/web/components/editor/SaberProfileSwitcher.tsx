@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { RemoveSaberButton, RemoveSaberQuestion, useRemoveSaber } from '@/components/shared/RemoveSaber';
+import { presets } from '@/components/shared/SaberList';
 import { activeCard } from '@/lib/activeCard';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
@@ -15,6 +17,7 @@ export function SaberProfileSwitcher() {
   const [showDropdown, setShowDropdown] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState('');
+  const remove = useRemoveSaber();
 
   const active = profiles.find((p) => p.id === activeProfileId);
 
@@ -36,9 +39,8 @@ export function SaberProfileSwitcher() {
         onClick={() => setShowDropdown(!showDropdown)}
         className="flex items-center gap-1.5 whitespace-nowrap rounded-chrome border border-border-subtle px-2 py-1 text-ui-xs text-text-secondary transition-colors hover:border-border-light hover:text-text-primary"
         aria-label={`Your sabers, now ${activeDisplay}`}
-        title="Switch to another of your sabers, or add one"
+        title="Switch to another of your sabers, add one or remove one"
         aria-expanded={showDropdown}
-        aria-haspopup="listbox"
       >
         <span aria-hidden="true" className="text-accent">🗡</span>
         <span className="max-w-[140px] truncate">{activeDisplay}</span>
@@ -47,35 +49,44 @@ export function SaberProfileSwitcher() {
 
       {showDropdown && (
         <div
-          className="absolute bottom-full left-0 z-50 mb-1 w-56 overflow-hidden rounded-lg border border-border-light bg-bg-secondary shadow-xl"
+          className="absolute bottom-full left-0 z-50 mb-1 w-72 max-w-[calc(100vw-1rem)] overflow-hidden rounded-lg border border-border-light bg-bg-secondary shadow-xl"
         >
-          <div className="max-h-48 overflow-y-auto" data-help="saber-switch">
+          <div className="max-h-72 overflow-y-auto" data-help="saber-switch">
             {profiles.length === 0 && (
               <div className="px-3 py-2 text-ui-xs text-text-muted italic">
                 You haven’t added a saber yet.
               </div>
             )}
-            {profiles.map((p) => (
-              <button
-                key={p.id}
-                onClick={() => { switchProfile(p.id); setShowDropdown(false); }}
-                className={`w-full text-left px-3 py-2 text-ui-xs transition-colors flex items-center gap-2 ${
-                  p.id === activeProfileId
-                    ? 'bg-accent-dim text-accent'
-                    : 'text-text-secondary hover:bg-bg-surface hover:text-text-primary'
-                }`}
-                role="option"
-                aria-selected={p.id === activeProfileId}
-              >
-                <span className="flex-1 truncate">
-                  <span className="font-medium">{p.name}</span>
-                  {p.chassisType && (
-                    <span className="text-text-muted ml-1">({p.chassisType})</span>
+            <ul aria-label="Your sabers">
+              {profiles.map((p) => (
+                <li key={p.id}>
+                  <div className={`flex items-center pr-1 transition-colors ${p.id === activeProfileId ? 'bg-accent-dim' : 'hover:bg-bg-surface'}`}>
+                    <button
+                      type="button"
+                      onClick={() => { switchProfile(p.id); setShowDropdown(false); }}
+                      aria-current={p.id === activeProfileId}
+                      className={`flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-ui-xs ${
+                        p.id === activeProfileId ? 'text-accent' : 'text-text-secondary hover:text-text-primary'
+                      }`}
+                    >
+                      <span className="flex-1 truncate">
+                        <span className="font-medium">{p.name}</span>
+                        {p.chassisType && (
+                          <span className="text-text-muted ml-1">({p.chassisType})</span>
+                        )}
+                      </span>
+                      <span className="shrink-0 text-text-muted">{presets(activeCard(p)?.entries.length ?? 0)}</span>
+                    </button>
+                    <RemoveSaberButton saber={p} onPress={() => remove.start(p)} />
+                  </div>
+                  {remove.asking === p.id && (
+                    <div className="p-2">
+                      <RemoveSaberQuestion saber={p} onDone={remove.stop} />
+                    </div>
                   )}
-                </span>
-                <span className="text-text-muted">{activeCard(p)?.entries.length ?? 0} presets</span>
-              </button>
-            ))}
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="border-t border-border-subtle" data-help="saber-add">

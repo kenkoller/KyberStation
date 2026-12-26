@@ -69,12 +69,25 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
         {toast.message}
       </span>
 
+      {toast.action && (
+        <button
+          type="button"
+          onClick={() => {
+            toast.action?.run();
+            handleDismiss();
+          }}
+          className="-my-0.5 min-h-7 shrink-0 rounded px-2 text-ui-sm font-semibold text-accent hover:bg-white/10"
+        >
+          {toast.action.label}
+        </button>
+      )}
+
       {/* Dismiss button */}
       <button
         type="button"
         onClick={handleDismiss}
         className="
-          flex-shrink-0 w-5 h-5 flex items-center justify-center
+          flex-shrink-0 w-6 h-6 flex items-center justify-center
           rounded hover:bg-white/10 transition-colors
         "
         style={{ color: 'rgb(var(--text-secondary))' }}

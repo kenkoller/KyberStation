@@ -5,14 +5,15 @@
 
 import { deleteNameRecordings, nameRecordingsBefore, saveNameRecording } from '@/lib/fontDB';
 import type { NameSound } from '@/lib/nameSound';
+import { useRemovedSabers } from '@/lib/removeSaber';
 import { setSpokenName, useLastListChange } from '@/lib/saberList';
 import { newNameFolder } from '@/lib/spokenNames';
 import { whenIdle } from '@/lib/whenIdle';
 import { useAudioFontStore } from '@/stores/audioFontStore';
-import { STORAGE_KEY, useSaberProfileStore, type CardPresetEntry } from '@/stores/saberProfileStore';
+import { STORAGE_KEY, useSaberProfileStore, type CardPresetEntry, type SaberProfile } from '@/stores/saberProfileStore';
 
-const allEntries = (): CardPresetEntry[] =>
-  useSaberProfileStore.getState().profiles.flatMap((p) => (p.cardConfigs ?? []).flatMap((c) => c.entries));
+const entriesOf = (saber: SaberProfile): CardPresetEntry[] => (saber.cardConfigs ?? []).flatMap((c) => c.entries);
+const allEntries = (): CardPresetEntry[] => useSaberProfileStore.getState().profiles.flatMap(entriesOf);
 
 /** Gives a preset on the list its recording. Fails when the browser can't keep it. */
 export async function keepSpokenName(entryId: string, { wav, seconds }: NameSound): Promise<void> {
@@ -38,7 +39,11 @@ export async function keepSpokenName(entryId: string, { wav, seconds }: NameSoun
 
 /** Recordings on a list, or that Undo would bring back. */
 function inUse(): Set<string> {
-  const entries = [...allEntries(), ...(useLastListChange.getState().change?.before ?? [])];
+  const entries = [
+    ...allEntries(),
+    ...(useLastListChange.getState().change?.before ?? []),
+    ...useRemovedSabers.getState().removed.flatMap(({ saber }) => entriesOf(saber)),
+  ];
   return new Set(entries.flatMap((e) => (e.spokenName ? [e.spokenName.recording] : [])));
 }
 
@@ -79,6 +84,7 @@ export function clearOutRecordings(): () => void {
       later();
     }),
     useLastListChange.subscribe(later),
+    useRemovedSabers.subscribe(later),
     // An hour, so that one being made in another window right now is left alone.
     whenIdle(() => void nameRecordingsBefore(Date.now() - HOUR).then(clearOut).catch(ignore)),
     () => clearTimeout(timer),

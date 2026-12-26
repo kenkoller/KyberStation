@@ -139,6 +139,8 @@ interface SaberProfileStore {
   createProfile: (name: string, chassisType?: string, boardType?: string, cardSize?: string) => SaberProfile;
   duplicateProfile: (id: string) => SaberProfile | null;
   deleteProfile: (id: string) => void;
+  /** One that was removed, back in its place. */
+  putBackProfile: (profile: SaberProfile, at: number, inUse: boolean) => void;
   switchProfile: (id: string) => void;
   updateProfile: (id: string, updates: Partial<Omit<SaberProfile, 'id' | 'createdAt'>>) => void;
   /**
@@ -385,6 +387,17 @@ export const useSaberProfileStore = create<SaberProfileStore>((set, get) => ({
       const activeProfileId = state.activeProfileId === id
         ? (profiles[0]?.id ?? null)
         : state.activeProfileId;
+      saveToStorage(profiles, activeProfileId);
+      return { profiles, activeProfileId };
+    });
+    showBoardOf(get().getActiveProfile() ?? undefined);
+  },
+
+  putBackProfile: (profile, at, inUse) => {
+    set((state) => {
+      if (state.profiles.some((p) => p.id === profile.id)) return state;
+      const profiles = [...state.profiles.slice(0, at), profile, ...state.profiles.slice(at)];
+      const activeProfileId = inUse || state.activeProfileId === null ? profile.id : state.activeProfileId;
       saveToStorage(profiles, activeProfileId);
       return { profiles, activeProfileId };
     });
