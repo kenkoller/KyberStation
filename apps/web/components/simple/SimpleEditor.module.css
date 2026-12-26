@@ -31,7 +31,8 @@
 .header > .toSaber { background: var(--text); color: rgb(var(--bg-primary)); font-weight: 600; white-space: nowrap; }
 .header > .toSaber:hover { background: #fff; }
 .fewWords { display: none; }
-@media (max-width: 940px) { .wideWords { display: none; } .fewWords { display: inline; } }
+/* The header needs 990 px with all its words, 924 px with few. */
+@media (max-width: 1000px) { .wideWords { display: none; } .fewWords { display: inline; } }
 .level { margin-left: 8px; }
 .level button { min-height: 44px; font-size: 15px; }
 
@@ -147,12 +148,13 @@
 .deck button { min-height: 44px; padding: 0 16px; font-size: 15px; color: var(--text); }
 .steps { list-style: decimal; padding-left: 22px; margin-bottom: 16px; color: var(--soft); display: grid; gap: 4px; }
 
-/* An upright tablet: everything still in one line. */
-@media (min-width: 761px) and (max-width: 860px) {
+/* An upright tablet, or half a screen: everything still in one line. */
+@media (min-width: 761px) and (max-width: 930px) {
   .header { gap: 2px; padding-inline: 12px; }
   .mark { margin-right: 6px; }
   .header > button, .tools button, .undo > button { padding: 0 10px; }
 }
+@media (min-width: 761px) and (max-width: 820px) { .mark { display: none; } }
 
 @media (max-width: 760px) {
   .editor { grid-template-rows: auto minmax(140px, 1fr) auto minmax(0, 300px) auto; }

@@ -6,7 +6,7 @@ import { pageMetadata } from '@/lib/marketing/pageMetadata';
 export const metadata = pageMetadata({
   title: 'Put it on your saber',
   description:
-    'Find out which saber you have, choose between the SD card and new firmware, copy your blade to the card step by step, and fix common problems.',
+    'Find out which saber you have, put your blade on it with one button or by way of the SD card, step by step, and fix common problems.',
   path: '/docs/on-your-saber',
 });
 
@@ -14,7 +14,8 @@ const CONTENTS = [
   { id: 'your-own', title: 'Make a blade your own' },
   { id: 'reacts', title: 'How blades react' },
   { id: 'which-saber', title: 'Which saber do I have?' },
-  { id: 'card-or-firmware', title: 'SD card or firmware?' },
+  { id: 'card-or-firmware', title: 'SD card or new software?' },
+  { id: 'one-button', title: 'Over USB, step by step' },
   { id: 'sd-card', title: 'Put it on the SD card, step by step' },
   { id: 'sounds', title: 'Sounds' },
   { id: 'problems', title: 'If something goes wrong' },
@@ -94,19 +95,21 @@ export default function OnYourSaberGuide() {
         </p>
         <ul>
           <li>
-            <strong>89sabers V3.9-BT.</strong> Use the SD card. New firmware also worked on the one we tested.
+            <strong>89sabers V3.9-BT.</strong> Over USB, straight from the app, or by way of the SD card. Both worked on
+            the one we tested.
           </li>
           <li>
-            <strong>89sabers V3.9</strong> (without BT). Use new firmware. It worked on the one we tested.
+            <strong>89sabers V3.9</strong> (without BT). Over USB. Our software worked on the one we tested, but we
+            haven’t put it on from the app yet.
           </li>
           <li>
-            <strong>A plain Proffieboard V3.</strong> Use new firmware. Our files build without errors, but nobody has
-            confirmed them on a real saber yet. They are not for the older V2.
+            <strong>A plain Proffieboard V3.</strong> Over USB. The software builds without errors, but nobody has
+            confirmed it on a real saber yet. It is not for the older V2.
           </li>
           <li>
             <strong>A Proffie saber from another shop.</strong> Each shop wires its sabers differently, so you need the
             shop’s own settings file, <code>config.h</code>. You paste it in <strong>Advanced</strong>, under{' '}
-            <strong>Export</strong>. This is untested.
+            <strong>Put it on my saber</strong>. Then it goes over USB too. This is untested.
           </li>
           <li>
             <strong>Xenopixel V3.</strong> You can download files for the SD card. The blade color and speeds carry over.
@@ -115,65 +118,106 @@ export default function OnYourSaberGuide() {
           </li>
           <li>
             <strong>CFX or Golden Harvest.</strong> We can’t make files these sabers read. In <strong>Advanced</strong>,
-            under <strong>Export</strong>, you can download your colors and timings as notes, and enter them in the app
+            under <strong>Put it on my saber</strong>, you can download your colors and timings as notes, and enter them in the app
             that came with your saber.
           </li>
         </ul>
         <p>Still not sure? Ask the shop before you change anything.</p>
       </GuideSection>
 
-      <GuideSection id="card-or-firmware" title="SD card or firmware?">
+      <GuideSection id="card-or-firmware" title="SD card or new software?">
         <p>
           These are the two ways to change a Proffie saber. The <strong>SD card</strong> is the small memory card in the
           saber. It holds the sounds and, on some sabers, the list of presets. A <strong>preset</strong> is one blade
-          with its sounds, and the whole list is called a <strong>deck</strong>. <strong>Firmware</strong> is the
-          software inside the board. The app just calls it “software”.
+          with its sounds. The <strong>software</strong>, also called firmware, runs on the board and draws the blade.
         </p>
-        <h3>Choose the SD card if you want the easy way</h3>
+        <h3>New software carries the whole blade</h3>
         <p>
-          Your saber keeps its own firmware and its other presets. Plain, gradient, fire and unstable blades should come
+          Everything in your design goes along: the interactive blades, the swing reactions, every ignition. The app makes
+          the software and puts it on your saber over the USB cable. It replaces the software and the presets your saber has
+          now, and the first time the app keeps a copy of them for you.
+        </p>
+        <h3>The SD card leaves the rest of your saber as it is</h3>
+        <p>
+          Your saber keeps its own software and its other presets. Plain, gradient, fire and unstable blades should come
           out close to what you see, though we haven’t compared each one on a real saber. Some details are left out, such
           as shimmer, swing reactions and special ignitions. The interactive blades, like Battle Scars, keep only their
-          colors. They won’t react the way they do on the screen.
+          colors.
         </p>
         <p>
-          We have tested this only on the 89sabers V3.9-BT. Another Proffie saber needs firmware that reads presets from
+          We have tested this only on the 89sabers V3.9-BT. Another Proffie saber needs software that reads presets from
           the card, and not every shop turns that on.
         </p>
         <GuidePicture
           src="/guides/on-your-saber/choose-saber.webp"
-          alt="The Put it on my saber tab. It lists seven choices, and 89sabers V3.9-BT is chosen. The app suggests copying the blade to the SD card and says: It leaves out: how the blade moves and reacts."
+          alt="The Put it on my saber tab for the 89sabers V3.9-BT. It says that your blade goes over the USB cable with everything in it, and that this was tested on a real one. Below is a large button, Connect my saber."
           width={1800}
           height={660}
-          caption="The app tells you what the card can’t carry. Here, Battle Scars would no longer keep its marks."
+          caption="The way over USB. The one with the SD card is further down on the same page."
         />
-        <h3>Choose firmware if you want the whole blade</h3>
+      </GuideSection>
+
+      <GuideSection id="one-button" title="Over USB, step by step">
         <p>
-          You need new firmware for the interactive blades, and for sabers that can’t read presets from the card. It
-          takes more time: you download a settings file, build the firmware on your computer, and copy it to the saber
-          over USB. That last step is called <strong>flashing</strong>. You will type some commands. The{' '}
-          <TextLink href={FLASH_GUIDE_URL}>Flash Guide</TextLink> shows them step by step. A file you download in Simple
-          holds only the blade that is open.
+          For sabers with a Proffieboard V3. You need Chrome or Edge on a computer, and a USB cable that carries data. Many
+          only charge. It takes about two minutes, and there is nothing to install.
+        </p>
+        <ol>
+          <li>
+            Open your blade. Do you want more than one? Open each of them and press <strong>Add to saber</strong>. The whole
+            list then goes on together.
+          </li>
+          <li>
+            Go to <strong>Put it on my saber</strong> and choose your saber.
+          </li>
+          <li>
+            Plug the saber into the computer and turn its power on. Press <strong>Connect my saber</strong> and pick it in the
+            window that opens.
+          </li>
+          <li>Choose which sounds on your card belong to each preset, and how hard you want to tap for a clash.</li>
+          <li>
+            Press the big button. Your browser now builds the software by itself. The first time, it downloads about 25 MB
+            for that.
+          </li>
+          <li>
+            The first time, your browser asks once more. Press <strong>Choose STM32 BOOTLOADER</strong> and pick that name in
+            the window. It is your saber, waiting for new software.
+          </li>
+          <li>
+            Leave the cable in until the app says that your saber has your presets. Then unplug it and press the ignite
+            button.
+          </li>
+        </ol>
+        <p>
+          In between, your saber goes dark and silent. That is normal. If the app asks you to eject the card first, do that on
+          the computer and leave the card in the saber.
+        </p>
+        <p>
+          <strong>To go back:</strong> connect your saber again, open <strong>More</strong> and press{' '}
+          <strong>Put the old software back</strong>. The copy is kept in this browser and is also in your downloads. Keep that
+          file: it is the only sure way back to what the shop put on your saber.
         </p>
         <GuideNote>
           <p>
-            <strong>Make a backup first.</strong> New firmware replaces what is on your saber, including the shop’s
-            presets. The backup is your way back, and the Flash Guide shows how to make it. Only two sabers have been
-            confirmed with our firmware: one 89sabers V3.9 and one V3.9-BT. On the V3.9-BT, we haven’t tested the phone
-            app after flashing.
+            <strong>What we have tried.</strong> In December 2026 the app put three presets on our 89sabers V3.9-BT, from
+            Chrome on a Mac, and then the old software back again. A small program on that Mac still built the software then.
+            Software built by the browser runs on the same saber, but we haven’t done both in one go yet. We also haven’t tried
+            another saber, a computer with Windows or Linux, or the V3.9-BT’s phone app afterwards.
           </p>
         </GuideNote>
-        <p>
-          The editor can also install the firmware you built, in Chrome or Edge, and it saves a backup first. That worked
-          on two of our sabers, an 89sabers V3.9 in April 2026 and, improved since, a V3.9-BT in December. The
-          Flash Guide’s commands have worked on both of ours.
-        </p>
         <h3>Do I need DFU mode?</h3>
         <p>
-          Not for the SD card. For firmware, yes: it is how the board takes in new software. A saber that works can usually
-          be switched from the computer. For the others there are two small buttons on the board.{' '}
+          DFU mode, or update mode, is how the board takes in new software. The app switches your saber to it when it is time.
+          If your saber doesn’t start any more, there are two small buttons on the board for that.{' '}
           <Link href={guideHref('update-mode')}>Update mode (DFU), step by step</Link> shows where they are and what can go
-          wrong.
+          wrong, also on Windows. For the SD card you don’t need it.
+        </p>
+        <h3>If you would rather build it yourself</h3>
+        <p>
+          Or if you have the older Proffieboard V2: the app gives you the settings file, <code>config.h</code>. You build the
+          software on your computer and put it on the saber with typed commands. The{' '}
+          <TextLink href={FLASH_GUIDE_URL}>Flash Guide</TextLink> shows each step. Make a backup first, as it says. This has
+          worked on both of our sabers.
         </p>
       </GuideSection>
 
@@ -228,8 +272,9 @@ export default function OnYourSaberGuide() {
             Proffie, copy its folder to the top level of the card before you press <strong>Open card</strong>.
           </li>
           <li>
-            <strong>With new firmware:</strong> the app tells you the folder name it expects. Put your sounds in a folder
-            with exactly that name, at the top level of the card.
+            <strong>With new software:</strong> once your saber is connected, choose for each preset one of the folders on its
+            card. If the app can’t see them, it tells you the folder name it expects. Put your sounds in a folder with exactly
+            that name, at the top level of the card.
           </li>
           <li>
             <strong>How the swings sound:</strong> in Advanced, open <strong>Audio</strong>, then{' '}
@@ -241,7 +286,8 @@ export default function OnYourSaberGuide() {
             <strong>Spoken names, on Proffie sabers:</strong> your saber can say the name of a preset when you switch to it.
             Open your saber list, tick <strong>Say the name of each preset</strong>, then record each name or choose a sound
             file. Each recording goes on the card in a small folder of its own, with a name that starts with{' '}
-            <code>KName</code>. <strong>Write to Card</strong> puts them there. From a ZIP, copy them yourself, all of them.
+            <code>KName</code>. <strong>Put the names on the card</strong> does that, once your saber is connected. So does{' '}
+            <strong>Write to Card</strong> in Advanced. From a ZIP, copy them yourself, all of them.
             A <code>config.h</code> alone leaves them out. We haven’t tried this on a saber from the app yet.
           </li>
         </ul>
@@ -274,11 +320,13 @@ export default function OnYourSaberGuide() {
           Copy <code>presets.ini</code> and <code>presets.tmp</code> from your backup to the top level of the card. Replace
           both, because the saber can read either one.
         </p>
-        <h3>The saber stays dark after flashing</h3>
+        <h3>The saber stays dark after new software</h3>
         <p>
-          Don’t panic, it isn’t broken. Put it in{' '}
-          <Link href={guideHref('update-mode')}>update mode</Link> with the two buttons on the board, then put your backup
-          back, as shown in the <TextLink href={FLASH_GUIDE_URL}>Flash Guide</TextLink>.
+          Don’t panic, it isn’t broken. Unplug it, turn its power off and on, and try again. Still dark? Put it in{' '}
+          <Link href={guideHref('update-mode')}>update mode</Link> with the two buttons on the board and plug it in. In the
+          app, open the line about a dark saber, under <strong>Connect my saber</strong>. Press{' '}
+          <strong>It is in update mode</strong>, then <strong>More</strong> and <strong>Put the old software back</strong>. The{' '}
+          <TextLink href={FLASH_GUIDE_URL}>Flash Guide</TextLink> shows how to do the same with typed commands.
         </p>
         <p>
           This is a hobby project, and we have tested only two sabers. If something here is wrong, or if it worked on a

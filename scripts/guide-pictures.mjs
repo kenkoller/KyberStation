@@ -59,7 +59,7 @@ const inAdvanced = async (p, name, section) => {
 /** A style someone might have at home, for the page about importing. */
 const IMPORTED = 'StylePtr<Layers<AudioFlicker<Rgb<0,60,255>,Rgb<0,36,153>>,SimpleClashL<White>,InOutTrL<TrWipe<300>,TrWipeIn<500>>>>()';
 /** The open page of Advanced, with its name at the top. */
-const PAGE = 'main:has(> header h2)';
+const PAGE = 'main';
 const WORK_AREA = '[aria-label="Section list"]';
 const belowHeader = (height) => (p) => p.part('main', { height });
 
@@ -121,9 +121,9 @@ const PICTURES = {
     keep: belowHeader(400),
   },
   'on-your-saber/choose-saber': {
-    ...simple(900, 690),
+    ...simple(900, 1300),
     run: async (p) => { await look(p, 'Battle Scars'); await p.press('Put it on my saber'); await sleep(400); await look(p, '89sabers V3.9-BT'); },
-    keep: (p) => p.part('[role=tablist]', { height: 330 }),
+    keep: async (p) => ({ ...(await p.part('[role=tablist]', { width: 900, height: 330 })), x: 0 }),
   },
   'on-your-saber/sd-card': {
     ...simple(900, 690),
@@ -164,15 +164,16 @@ const PICTURES = {
     run: async (p) => {
       await inAdvanced(p, 'Duality', 'Blade Style');
       await look(p, 'Fury');
+      await p.press('Bigger');
       await p.slide('try-motion-swing', 15);
       await sleep(2500);
     },
-    keep: (p) => p.part('canvas', { width: 687, height: 194, scale: 672 / 687 }),
+    keep: (p) => p.part('canvas', { width: 888, height: 240 }),
   },
   'advanced/imported': {
     ...simple(1186, 1000),
     run: async (p) => {
-      await inAdvanced(p, 'Duality', 'Export');
+      await inAdvanced(p, 'Duality', 'Put it on my saber');
       await look(p, 'config.h');
       await p.press('Paste code');
       await sleep(500);
@@ -187,7 +188,7 @@ const PICTURES = {
   },
   'advanced/output': {
     ...simple(1198, 1060),
-    run: async (p) => { await inAdvanced(p, 'Duality', 'Export'); await look(p, '89sabers V3.9'); },
+    run: async (p) => { await inAdvanced(p, 'Duality', 'Put it on my saber'); await look(p, '89sabers V3.9'); },
     keep: (p) => p.part(WORK_AREA, { width: 990, height: 510 }),
   },
 };

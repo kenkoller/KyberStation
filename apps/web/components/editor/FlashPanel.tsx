@@ -334,7 +334,8 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
     <div className="p-4 max-w-3xl">
       <p className="text-ui-base text-text-primary mb-2 max-w-[65ch]">
         This puts software you built yourself on a Proffieboard, over USB. In April 2026 it worked on one of our sabers, an
-        89sabers V3.9. We have improved it since, and nobody has tried the new version on a saber yet. The{' '}
+        89sabers V3.9. We have improved it since. The same steps, with software the app built, worked on our 89sabers
+        V3.9-BT in December 2026. The{' '}
         <a href={FLASH_GUIDE_URL} target="_blank" rel="noreferrer" className="text-accent underline hover:no-underline">
           Flash Guide
         </a>{' '}
@@ -449,7 +450,7 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
           <Step number={3} title="Back up what is on it now">
             <p>
               Installing replaces the software on the saber, with the shop&apos;s presets. A backup is the only sure way to
-              get them back. This only reads the saber, and nobody has tried it on a real one yet.
+              get them back. This only reads the saber.
             </p>
             {hint && board && (
               <p role="alert" className="text-text-primary">

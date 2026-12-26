@@ -586,7 +586,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
           { name: 'The board', text: 'The app warns you above 5 A. That is our own careful limit: the maker of the Proffieboard doesn’t name one.' },
           { name: 'The battery', text: 'Each battery also has its own limit: the amps it gives without a break. Set yours under Hardware. Until then we count on an 18650 with 3000 mAh and 15 A.' },
           { name: 'In the editor', text: 'Hardware shows the estimate for your saber, with every strip, every blade and the crystal. The bar at the bottom warns you when it is too much.' },
-          { name: 'Battery time', text: 'Export, What it costs, plays a typical minute on your blade and works out the hours from it. It lists what it assumes.' },
+          { name: 'Battery time', text: 'Put it on my saber, What it costs, plays a typical minute on your blade and works out the hours from it. It lists what it assumes.' },
           { name: 'maxLedsPerStrip', text: 'This line in config.h reserves memory. It doesn’t limit the power.' },
         ],
       },
@@ -650,13 +650,14 @@ export const REFERENCE: readonly ReferenceSection[] = [
     title: 'Files for your saber',
     parts: [
       {
-        text: ['Export asks which saber you have, then shows the way that fits and its steps.'],
+        text: ['Put it on my saber asks which saber you have, then shows the way that fits and its steps.'],
         links: [{ label: 'Guide: Put it on your saber', href: '/docs/on-your-saber' }],
       },
       {
         items: [
+          { name: 'Over USB', text: 'For a Proffieboard V3. The browser builds the software, copies the old one and puts yours on the saber. It carries the whole design. Needs Chrome or Edge on a computer. It worked on our 89sabers V3.9-BT. No other saber has been tried.' },
           { name: 'SD card', text: 'Changes the presets on the card. The saber keeps its own firmware. It carries the main colors and timing, not every style. Needs Chrome or Edge on a computer.' },
-          { name: 'config.h', text: 'A complete settings file for ProffieOS. It carries the whole design. You build the firmware with it and flash it.' },
+          { name: 'config.h', text: 'A complete settings file for ProffieOS. It carries the whole design. For who builds the software themselves.' },
           { name: 'A shop’s own config.h', text: 'Paste the file that came with your saber. KyberStation changes the presets and keeps the rest.' },
           { name: 'Xenopixel', text: 'Files for the SD card with the closest looks it has. Not tried on a real one yet.' },
           { name: 'CFX, Golden Harvest and others', text: 'Notes with your colors and timing. You enter them yourself.' },
@@ -670,7 +671,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         id: 'firmware-space',
         title: 'Firmware space',
         text: [
-          'Firmware you build yourself has to fit on the board: 508 KB on a Proffieboard V3, 262 KB on a V2. Export, What it costs, estimates how much your design or your whole preset list takes, and how far off that can be. Layers, reactions and routes show their own share.',
+          'New software has to fit on the board: 508 KB on a Proffieboard V3, 262 KB on a V2. Put it on my saber, What it costs, estimates how much your design or your whole preset list takes, and how far off that can be. Layers, reactions and routes show their own share.',
           'The numbers come from real builds of ProffieOS 7.12. Presets on the SD card take no firmware space.',
         ],
       },

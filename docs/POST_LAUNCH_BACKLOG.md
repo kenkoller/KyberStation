@@ -16,24 +16,26 @@ Single index of deferred work as of **2026-04-27 overnight** (post-overnight UI/
 
 ---
 
-## 🧭 Open now (2026-12-24)
+## 🧭 Open now (2026-12-25)
 
 Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-12.md`](DEVELOPMENT_PLAN_2026-12.md).
 
 | Item | Size | Notes |
 |---|---|---|
 | **Try the new features on a saber** | M | Layers, reactions, phases, routing, built ignitions, newer ignitions and effect looks, Live code, the newest original presets, volume and swing tuning files, screen pictures, a changed LED count, Image Scroll, buttons other than Fett263. New in 0.25: a staff or crossguard, with one look and with a look for each blade, the new Duality, part of a blade, the crystal's own look, 26 more ignitions and retractions, another sound for an effect. None has run on one. |
-| **Building in the browser: what is left** | M | Works on this computer ([what and how](BUILDER_IN_BROWSER_PLAN.md#in-the-app)). Open: a real saber from the page, putting the files on the live site, other browsers and systems, a V2 pack, the licenses page, our own smaller compiler, guides that describe the new way. |
+| **Building in the browser: what is left** | M | Works on this computer ([what and how](BUILDER_IN_BROWSER_PLAN.md#in-the-app)). Open: a real saber from the page, putting the files on the live site, other browsers and systems, a V2 pack, the licenses page, our own smaller compiler. |
 | **A stock Proffieboard** (V3.9 or V2.2) | — | Never tried. Files compile, routing on a V2 included. Needs a board or a report. |
 | **Xenopixel V3 on a real saber** | — | A published manual (2023 and 2024 editions) numbers the effects and ignitions differently from our tables, so files may pick another look. Needs a board or the maker's own config file. |
-| **Installing from the browser, new version** | S | Worked once, in April 2026. The new one makes a backup, switches a working saber to update mode and leaves it like dfu-util; none of that has met a board. The black board is the one to try it on. |
+| **Installing a file you built yourself, new version** | S | Worked once, in April 2026. The new one shares its steps with the one button, which worked on the gray board on 2026-12-25. The page for your own file hasn't been tried since. The black board is the one to try it on. |
+| **Screen review, items 7 to 22** | M | Every screen was reviewed on 2026-12-25. Items 1 to 6 (from opening the app to a blade on the saber) are built. The rest waits for Ken's pick. |
+| **A film of the real saber for the home page** | S | Next to the same blade on screen, in `LandingApp.tsx`. Ken records it, a phone video is enough. |
 | **Safari, Firefox, a screen reader, the phone hilt on a phone** | S | Nobody has checked them. |
 | **Bluetooth after flashing our firmware** (V3.9-BT) | — | Not tried. |
 | **No profile for a plain Proffieboard V2** | S | Owners paste their own `config.h`. |
 | **Smooth swing fonts with `lswing`/`hswing`** | S | Their settings live in `font_config.txt`, which we don't write. |
 | **Colors in phases, Force and swing looks** | S | They can't be changed in Edit Mode on the saber. |
 | **Small things from the second round of 0.25** | S | The gradient stops editor shows blue to red for a gradient design without stops of its own (seen on Two Voices). Gallery cards, My blades, the home page demo and the Randomizer always draw the Graflex hilt, and small previews don't show a flat blade's outline or cover. "All states" and GIFs show the same LEDs on both edges of a folded strip. A small dark gap at the angled emitter (Blackline) in 3D. In 3D the hint about dragging lies over a crossguard's upper blade. 3D hilts were not timed on a real phone. |
-| **Remove what nothing uses** | S | `CommunityGallery`, `EasingCurvePreview`, `ColumnGrid`, `useResponsiveColumns`, `uiStore.renderMode`, and the older one-column panels behind `uiStore.useABLayout`, which is always on. |
+| **Remove what nothing uses** | S | `CommunityGallery`, `EasingCurvePreview`, `ColumnGrid`, `useResponsiveColumns`, `uiStore.renderMode`, the color controls that stood above every page on phones (`components/layout/mobile/{ColorRail,QuickControls,MiniSlider,ParameterSheet,ParameterSheetBody,ParameterSheetHost}.tsx`, `stores/parameterSheetStore.ts` and their tests), and the older one-column panels behind `uiStore.useABLayout`, which is always on. |
 | **Deepen the presets' colors?** | M | Since 0.25 the screen shows LED numbers as light, so many built-in presets look paler, as they always did on the saber. `forLeds` would turn their old look on screen into LED numbers. Keep the 13 designs approved on a saber. Needs Ken's pick, after comparing saber and screen. |
 | **The crystal close-up in full screen** | M | `CrystalRevealScene` flies into the hilt, but only for a blade layout the app never offers, so nobody has seen it. Show it for sabers with a crystal chamber, with the real hilt from `blade3d/HiltGeometry3D.ts`, or remove it with `HiltMesh`, `HiltSelector` and `cameraChoreographer`. |
 | **Decisions for Ken** | — | Is 5 A the right power limit (the maker names none)? Keep `OLEDPreview`, and the board profiles only Xenopixel uses? Jedi and Sith badges on pop culture presets? Is "Universal Saber Style Engine" too much? Four showcase names end in symbols. |

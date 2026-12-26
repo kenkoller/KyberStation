@@ -62,6 +62,8 @@ export function SaberPanel({ picked, onPick }: SaberPanelProps) {
   const way = saber && recommendedWay(saber, profile, canBuild);
   const info = saber && way && describeWay(way, saber, profile, config, canBuild);
   const oneButton = way === 'software' && canBuild;
+  /** For who would rather keep the software from the shop. Only on sabers known to read presets from the card. */
+  const byCard = saber && oneButton && describeWay('sd-card', saber, profile, config);
   const design = openDesign(config);
   const listed = queuedDesigns(profile);
   const designs = listed ?? [design];
@@ -113,6 +115,20 @@ export function SaberPanel({ picked, onPick }: SaberPanelProps) {
           {listed && <OpenDesignNote list={listed} />}
           {clash === null && <PutOnSaber designs={designs} onUse={() => rememberSaber(saber)} />}
         </div>
+      )}
+      {byCard && byCard.tested?.yes && (
+        <Next title="Rather keep the software from the shop?" about={`Then copy your blade to the SD card. ${byCard.about}`}>
+          <button
+            type="button"
+            className={styles.textLink}
+            onClick={() => {
+              rememberSaber(saber);
+              setOpen('card');
+            }}
+          >
+            Open the SD card
+          </button>
+        </Next>
       )}
       {info && way === 'software' && !canBuild && (
         <Next

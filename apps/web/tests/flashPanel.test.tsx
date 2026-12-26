@@ -75,7 +75,7 @@ describe('FlashPanel', () => {
     expect(screen.queryByText(/variant/i)).toBeNull();
     // docs/HARDWARE_VALIDATION_TODO.md, Phase C: two writes on 2026-04-20.
     expect(container.textContent).toMatch(/In April 2026 it worked on one of our sabers/);
-    expect(container.textContent).toMatch(/nobody has tried the new version on a saber yet/);
+    expect(container.textContent).toMatch(/worked on our 89sabers V3\.9-BT in December 2026/);
   });
 
   it('writes only with a file, a backup and a yes', async () => {

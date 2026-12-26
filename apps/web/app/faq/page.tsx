@@ -31,17 +31,21 @@ const FAQ: FAQEntry[] = [
       <>
         <p>
           KyberStation is a visual editor for designing lightsaber blade
-          styles. You arrange colors, ignition animations, and combat
-          effects in the browser, preview them on a real-time
-          simulator, and export ProffieOS-compatible C++ code that
-          drops into your Proffieboard config.
+          styles. You choose colors, ignitions and what a hit does in the
+          browser, and see the blade move right away. Then you put it on
+          your own saber.
         </p>
         <p>
-          Think of it as a music studio for sabers. Designing works fully
-          in the browser. To put a design on your saber, some sabers only
-          need a file on the SD card. Others need new firmware, which you
-          build and install with <code>arduino-cli</code> and{' '}
-          <code>dfu-util</code>.
+          Think of it as a music studio for sabers. How a design gets on
+          your saber depends on the saber: over the USB cable, on its SD
+          card, or as notes you enter yourself.{' '}
+          <Link
+            href="/docs/on-your-saber"
+            className="underline decoration-dotted underline-offset-2 hover:text-accent transition-colors"
+          >
+            Put it on your saber
+          </Link>{' '}
+          shows which one is yours.
         </p>
       </>
     ),
@@ -52,13 +56,16 @@ const FAQ: FAQEntry[] = [
     answer: (
       <>
         <p>
-          To <em>design</em>: no. KyberStation runs in the browser. We
-          test it in Chrome and Brave.
+          No. KyberStation runs in the browser. We test it in Chrome and
+          Brave.
         </p>
         <p>
-          To put your own firmware on a saber: yes. You&apos;ll need{' '}
-          <code>arduino-cli</code>, the Proffieboard board manager, and
-          <code> dfu-util</code>. Full setup is documented in the{' '}
+          That also goes for putting a design on a saber with a
+          Proffieboard V3: Chrome or Edge on a computer builds the
+          software and puts it on. If you would rather do that yourself, or
+          have the older V2, you need <code>arduino-cli</code>, the
+          Proffieboard board manager and <code>dfu-util</code>. The setup is
+          in the{' '}
           <a
             href={FLASH_GUIDE_URL}
             target="_blank"
@@ -103,17 +110,29 @@ const FAQ: FAQEntry[] = [
   },
   {
     slug: 'install-from-the-browser',
-    question: 'Can I install from the browser?',
+    question: 'Can I put a design on my saber straight from the browser?',
     answer: (
       <>
         <p>
-          Yes, in Chrome or Edge on a computer. It worked on one of our
-          sabers, an 89sabers V3.9, in April 2026. We have improved it since,
-          and haven&apos;t tried the new version on a saber yet.
+          Yes, if it has a Proffieboard V3 and you use Chrome or Edge on a
+          computer. Plug it in, press Connect my saber, and the app does the
+          rest: it builds the software, keeps a copy of the old one, and
+          puts yours on. It takes about two minutes.{' '}
+          <Link
+            href="/docs/on-your-saber#one-button"
+            className="underline decoration-dotted underline-offset-2 hover:text-accent transition-colors"
+          >
+            Every step
+          </Link>
         </p>
         <p>
-          The way we use ourselves is <code>dfu-util</code>. It has worked on
-          both of our sabers, that V3.9 and a V3.9-BT. The{' '}
+          It is new. It has worked on one saber, our 89sabers V3.9-BT, in
+          December 2026. If it doesn&apos;t work on yours, the copy is the
+          way back to what your saber came with.
+        </p>
+        <p>
+          You can also do it with typed commands. That has worked on both of
+          our sabers, the V3.9-BT and a V3.9. The{' '}
           <a
             href={FLASH_GUIDE_URL}
             target="_blank"
@@ -122,8 +141,7 @@ const FAQ: FAQEntry[] = [
           >
             Flash Guide
           </a>{' '}
-          shows every step. Whichever you choose, make a backup first: it is
-          the sure way back to what your saber came with.
+          shows how. Make a backup first.
         </p>
       </>
     ),
@@ -134,14 +152,13 @@ const FAQ: FAQEntry[] = [
     answer: (
       <>
         <p>
-          Not for blades you copy to the SD card. You only need it to install
-          new firmware. DFU mode is the state in which the board waits for
-          new software.
+          Usually not. DFU mode is the state in which the board waits for new
+          software, and the app switches your saber to it when it is time.
+          For blades you copy to the SD card you don&apos;t need it at all.
         </p>
         <p>
-          A saber that works can usually be switched over from the computer:
-          KyberStation, Arduino or a typed command can do it. The two small
-          buttons on the board are for when it doesn&apos;t answer.{' '}
+          The two small buttons on the board are for a saber that
+          doesn&apos;t answer.{' '}
           <Link
             href="/docs/update-mode"
             className="underline decoration-dotted underline-offset-2 hover:text-accent transition-colors"
@@ -167,8 +184,8 @@ const FAQ: FAQEntry[] = [
         </p>
         <p>
           Phones and tablets get a smaller editor to design, save and
-          share blades. Copying to an SD card or installing from the
-          browser needs Chrome or Edge on a computer.
+          share blades. Putting a blade on a saber needs Chrome or Edge on a
+          computer.
         </p>
       </>
     ),
@@ -258,7 +275,17 @@ const FAQ: FAQEntry[] = [
     answer: (
       <>
         <p>
-          If you took the firmware backup step recommended in the{' '}
+          Almost always it can be brought back. If you used Connect my
+          saber, the app kept a copy of the old software: connect the saber
+          again, open More, and press Put the old software back. If it stays
+          dark, it needs{' '}
+          <Link
+            href="/docs/update-mode"
+            className="underline decoration-dotted underline-offset-2 hover:text-accent transition-colors"
+          >
+            update mode
+          </Link>{' '}
+          first. If you made the backup yourself, the{' '}
           <a
             href={FLASH_GUIDE_URL}
             target="_blank"
@@ -266,13 +293,11 @@ const FAQ: FAQEntry[] = [
             className="underline decoration-dotted underline-offset-2 hover:text-accent transition-colors"
           >
             Flash Guide
-          </a>
-          , you can put it back. The guide&apos;s recovery section has
-          the exact commands.
+          </a>{' '}
+          has the commands to put it back.
         </p>
         <p>
-          If you didn&apos;t back up first: the recovery path depends
-          on your board. If the computer still finds it in DFU mode, you
+          If there is no copy, it depends on your board. If the computer still finds it in DFU mode, you
           can put new software on it. Ask the shop for the software or
           the <code>config.h</code> your saber came with.
         </p>

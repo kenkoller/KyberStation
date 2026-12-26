@@ -27,7 +27,7 @@ The [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and 
 
 > Think "DAW for lightsabers", if GarageBand let you design blade animations instead of music tracks.
 
-> **Still a beta.** KyberStation is a **design tool first**: visual editor + simulator + ProffieOS code generator. To flash a generated config to a real Proffieboard, use the documented `dfu-util` workflow in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md). It can also install from the browser; the Flash section below says how far that has been tested.
+> **Still a beta.** KyberStation is a **design tool first**: visual editor + simulator + ProffieOS code generator. It can also put a design on a Proffieboard V3 straight from the browser. That is new; the part about it below says how far it has been tested.
 
 **Docs:** [Your first blade](https://kenkoller.github.io/KyberStation/docs/first-blade) · [Put it on your saber](https://kenkoller.github.io/KyberStation/docs/on-your-saber) · [Update mode (DFU)](https://kenkoller.github.io/KyberStation/docs/update-mode) · [Go further](https://kenkoller.github.io/KyberStation/docs/advanced) · [Reference](https://kenkoller.github.io/KyberStation/docs) · [Routing](docs/user-guide/README.md) · [Flash Guide](docs/FLASH_GUIDE.md) · [Hardware compatibility](docs/HARDWARE_COMPATIBILITY.md) · [Changelog](CHANGELOG.md)
 
@@ -77,22 +77,22 @@ New in 0.24. It is compiled for a real board and compared with ProffieOS's own r
 - **Battery warning**: pick your battery, and the Hardware panel says when the blade asks for more than it can give
 - **Blade lengths**: makers fit different numbers of LEDs in the same length, so set yours
 
-### Flashing your saber
+### Putting it on your saber
 
-> **Use the `dfu-util` command-line workflow** in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md). It starts with a backup of the software your saber came with, which is your way back if something goes wrong. Plan some time for it the first time.
+**With one button**, for a Proffieboard V3, in Chrome or Edge on a computer. Plug the saber in, press **Connect my saber**, and the app builds the software in your browser, keeps a copy of the old one, and puts yours on. Nothing to install. [Step by step](https://kenkoller.github.io/KyberStation/docs/on-your-saber#one-button).
+- It worked on one saber, our 89sabers V3.9-BT, on 2026-12-25, from Chrome on a Mac. A small program on that Mac built the software then. Software built by the browser runs on the same saber, but the two haven't been done in one go yet. No other saber, and no Windows or Linux computer, has been tried yet.
+- **Put the old software back** brings back what was on it before.
 
-**Quick overview of the dfu-util path:**
-1. Design your saber in KyberStation, download `config.h` from the Export page.
+**On the SD card**, for the 89sabers V3.9-BT and other sabers whose software reads presets from the card. It keeps the software from the shop, and carries colors and simple looks.
+
+**With typed commands**, for the older V2 or if you like to build it yourself:
+1. In Advanced, open **Put it on my saber**, then **Build it yourself instead**, and download `config.h`.
 2. Drop it into a ProffieOS source tree, point `ProffieOS.ino` at it, compile with `arduino-cli`.
-3. Take `ProffieOS.ino.dfu` from the build folder (not the `.iap`, which won't boot), enter DFU mode, **back up your existing firmware**, flash with `dfu-util`.
+3. Take `ProffieOS.ino.dfu` from the build folder (not the `.iap`, which won't boot), enter DFU mode, **back up the software that is on it**, flash with `dfu-util`.
 
-Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, Saberbay), and recovery procedure live in [FLASH_GUIDE.md](docs/FLASH_GUIDE.md). For per-chassis compatibility status (which vendor sabers are bench-confirmed vs TBD vs known-not-working under each delivery path), see the public [hardware compatibility matrix](docs/HARDWARE_COMPATIBILITY.md). **89sabers V3.9-BT owners:** see [`docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md`](docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md) — custom firmware works on this chassis since 2026-12-23 (one board tested; the 11 earlier failures came from our own flashing recipe, see [FLASH_GUIDE §11](docs/FLASH_GUIDE.md#11-vendor-customized-boards)). The runtime-preset Card Writer is easier, keeps the factory firmware, and stays the recommended workflow.
+This way has worked on both of our boards, an 89sabers V3.9 and a V3.9-BT. The [Flash Guide](docs/FLASH_GUIDE.md) has every step, warnings for sabers that shops wire their own way (89sabers, KR, Saberbay), and how to bring a dark saber back. What was tried on which saber is in the [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md).
 
-**Installing from the browser:**
-- The app can also write firmware you compiled to the board over USB, in Chrome or Edge. It saves a backup of the saber first.
-- It worked on one of our sabers, an 89sabers V3.9, on 2026-04-20. It has been improved since, and that version hasn't been tried on a saber yet. The steps above have worked on both of our boards.
-
-**Do I need DFU mode?** Only for new firmware, never for the SD card. A saber that works can be switched by Arduino, by the app or by a command. The two small buttons on the board are for when it doesn't answer: [the guide](https://kenkoller.github.io/KyberStation/docs/update-mode) shows them.
+**Do I need DFU mode?** The one button switches your saber to it by itself. The two small buttons on the board are for a saber that doesn't answer: [the guide](https://kenkoller.github.io/KyberStation/docs/update-mode) shows them.
 
 **Help us improve hardware coverage.** If you flash your saber and hit anything unexpected, please file a [hardware report](https://github.com/kenkoller/KyberStation/issues/new?template=hardware_report.md) with your saber vendor, board variant, OS, and what happened.
 
@@ -163,7 +163,7 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 - **`/faq`**, common questions and answers
 
 ### Looking closer
-- Graphs next to the blade: LED pixels, color channels, power draw, hue, saturation, effects, swing, transition, sound and storage
+- Graphs, turned on under View: LED pixels, color channels, power draw, hue, saturation, effects, swing, transition, sound and storage
 - Per-pixel debug overlay: hover for RGB/hex/HSL/mA/SW color name, click to pin info cards, range selection
 
 ### Fullscreen Preview
@@ -187,7 +187,9 @@ in it, along with the full history.
 
 **What has run on a real saber:** KyberStation firmware configs on an 89sabers V3.9 and
 an 89sabers V3.9-BT (one board of each, 11 presets, 2026-12-23), a deck of 30 designs on the
-V3.9-BT, and runtime presets from the SD card on the V3.9-BT.
+V3.9-BT, and runtime presets from the SD card on the V3.9-BT. The one button that puts a
+design on the saber from the browser has worked on the V3.9-BT (2026-12-25, from Chrome on a
+Mac).
 Everything else is checked by compiling it or by automated tests, not on a saber. That
 includes every other board, staffs, crossguards and flat blades, a crystal's own look,
 layers, reactions, phases, routing, built ignitions, the newer ignitions and effect looks,
@@ -211,8 +213,8 @@ pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser. On
-the home page, click **Open Editor** to start building, **Launch Wizard** for a
-guided setup in four steps, or **Browse Gallery** to look at ready-made blades.
+the home page, click **Design a blade** to start, or **Set up my saber** to say which
+saber you have first.
 
 ## Development
 

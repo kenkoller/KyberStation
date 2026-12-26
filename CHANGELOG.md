@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **One way to your saber, with one name.** "Put it on my saber" is a button at the top of both editors and leads to one page. It asks which saber you have, folds the answer into one line, and shows the next step right under it. "Export" and "Install from the browser" are gone as names. On an 89sabers V3.9-BT you can still choose the SD card instead.
+- **More room in Advanced.** The blade is slim, so the page below starts higher. "Bigger" makes it large again, and View turns on the LEDs, the graphs and the states.
+- **One thing at a time on phones in Advanced.** You see the list first, then the settings of what you picked, with a way back. The color controls that stood above every page are gone from there. The Color page and Quick have them.
+- **A new home page.** Two clear ways in, a menu on top, the editor itself with its three steps, and one table that says what each saber gets and whether anybody has tried it.
+- **The guides describe the new way**, step by step, and say what was tried on which saber. All their pictures are new.
+
 - **The Darksaber moves.** Its white ends waver, a faint light runs through the black, and it crackles when you swing or hit. Every preset with this style changes with it, the black swords from games and anime too.
 - **Three Darksabers, three characters.** Pre Vizsla's lights up behind three sparks and cracks when hit. Sabine Wren's fills with light when hits come quickly. Din Djarin's fails twice before it lights, and after a swing its light sloshes back and forth. Not tried on a saber yet.
 
@@ -24,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Simple fits windows between 760 and 1000 pixels wide.** Its header was a little too wide there, and the page moved sideways.
 - **The saber you pick in Simple stays picked** when you look at another tab, and the list you make belongs to it.
 - **The glow in Simple no longer ends in a straight line** when the blade swings or tilts, and the edge of the mirror image under it is soft.
 

@@ -115,8 +115,9 @@ export default function AdvancedGuidePage() {
       <GuideSection id="editor" title="The Advanced editor">
         <p>
           Press <strong>Advanced</strong> at the top right. It is the same design as in Simple, with more controls. The
-          list on the left goes from setup, to design, to how the blade reacts, to output. The blade stays at the top.
-          It runs the generated ProffieOS code, so you see what you export. Only some of the older ignitions are drawn our
+          list on the left goes from the design, to how the blade reacts, to your saber. The blade stays at the top, slim, so
+          the page has room. <strong>Bigger</strong> makes it large. <strong>View</strong> adds its LEDs one by one, and
+          graphs. The blade runs the generated ProffieOS code, so you see what you export. Only some of the older ignitions are drawn our
           own way. Their page says which ones look simpler on the saber. <strong>Play all</strong> shows everything the
           design does, one after another.
         </p>
@@ -126,7 +127,7 @@ export default function AdvancedGuidePage() {
         </p>
         <GuidePicture
           src="/guides/advanced/editor.webp"
-          alt="The Advanced editor with the Duality blade open: the blade and its row of LEDs at the top, under them a row with the color, style, ignition, retraction and fine tuning, the list of sections on the left, the list of styles in the middle and the style's settings on the right."
+          alt="The Advanced editor with the Duality blade open: the blade at the top, under it a row with the color, style, ignition, retraction and fine tuning, the list of sections on the left, the list of styles in the middle and the style's settings on the right."
           width={2560}
           height={2000}
         />
@@ -263,8 +264,8 @@ export default function AdvancedGuidePage() {
         <GuidePicture
           src="/guides/advanced/fury.webp"
           alt="Fury in the preview at a slow swing: the third of the blade nearest the hilt glows orange, the rest is still blue."
-          width={1344}
-          height={380}
+          width={1776}
+          height={480}
           caption="Fury at a slow swing. The Motion Simulation page has sliders for swing, angle and twist."
         />
         <p>
@@ -306,7 +307,7 @@ export default function AdvancedGuidePage() {
         <h3>Your styles</h3>
         <ol>
           <li>
-            Open <strong>Export</strong>, then <strong>config.h</strong>, and scroll down to{' '}
+            Open <strong>Put it on my saber</strong>, then <strong>config.h</strong>, and scroll down to{' '}
             <strong>Import ProffieOS code</strong>.
           </li>
           <li>
@@ -337,7 +338,7 @@ export default function AdvancedGuidePage() {
         </GuideNote>
         <h3>Your hardware</h3>
         <p>
-          If your saber has no built-in profile, open <strong>Export</strong>, choose{' '}
+          If your saber has no built-in profile, open <strong>Put it on my saber</strong>, choose{' '}
           <strong>A Proffie saber from another shop</strong>, open the saber list and pick the option to paste your{' '}
           <code>config.h</code>. The export then replaces the <code>presets[]</code> array and leaves your blades, pins
           and other settings alone. It only adds a define when a preset, such as Two Spells, can&apos;t work without it. If
@@ -357,15 +358,13 @@ export default function AdvancedGuidePage() {
             and is saved with that saber.
           </li>
           <li>
-            To see if it all fits on the board, open <strong>Export</strong>, then <strong>What it costs</strong>. It
+            To see if it all fits on the board, open <strong>Put it on my saber</strong>, then <strong>What it costs</strong>. It
             estimates firmware space for the whole list, and battery time for the open design.
           </li>
           <li>
-            Open <strong>Export</strong>, then <strong>Put it on my saber</strong>, and choose your saber.
-          </li>
-          <li>
-            On a V3.9-BT, which starts with the SD card way, open <strong>Other ways</strong> and choose{' '}
-            <strong>Build new software for your saber</strong>.
+            Open <strong>Put it on my saber</strong> and choose your saber. For a Proffieboard V3 the app can now do the rest
+            by itself: <Link href="/docs/on-your-saber#one-button">over USB, step by step</Link>. To compile it yourself, open{' '}
+            <strong>Build it yourself instead</strong>.
           </li>
           <li>
             Press <strong>Download config.h</strong>. It replaces the presets on the saber, so compare it with the
@@ -378,14 +377,14 @@ export default function AdvancedGuidePage() {
         </ol>
         <GuidePicture
           src="/guides/advanced/output.webp"
-          alt="The Export page asks What do you have? 89sabers V3.9 is chosen. Below, it recommends building new software, says it was tested on one real 89sabers V3.9, and lists the steps."
+          alt="The page Put it on my saber, with the 89sabers V3.9 chosen. It recommends putting the design on over USB and says what was tested. On the left are the other parts of the page, such as SD card and files, config.h and What it costs."
           width={1980}
           height={1020}
         />
         <p>
           Some settings travel in the sound font&apos;s folder and need no flashing: how the swings sound (
           <strong>Audio</strong>, <strong>Swing and hum</strong>) and the pictures for a screen in the hilt (
-          <strong>Export</strong>, <strong>Small screen</strong>). They come with the ZIP and with{' '}
+          <strong>Put it on my saber</strong>, <strong>Small screen</strong>). They come with the ZIP and with{' '}
           <strong>Write to Card</strong>. The screen itself has to be turned on in <code>config.h</code> once. We have
           not tried it on a real screen.
         </p>
@@ -410,8 +409,9 @@ export default function AdvancedGuidePage() {
           <Out href={FLASH_GUIDE_URL}>Open the Flash Guide</Out>
         </p>
         <p>
-          Flashing from the browser is in the app too, but nobody has confirmed it on a real saber. Please use the Flash
-          Guide.
+          The app can do all of this from the browser as well. Its one button worked on our V3.9-BT in December 2026, and it
+          copies the old software first. For a file you built, use <strong>Install your own file</strong>. An earlier version
+          of it worked on a V3.9 in April 2026. The typed commands in the Flash Guide have worked on both.
         </p>
       </GuideSection>
 

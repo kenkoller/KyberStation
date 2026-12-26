@@ -304,7 +304,7 @@ export default function HowToPage() {
             Turn the sound on at the top, light the blade and press <strong>Swing once</strong>.
           </li>
           <li>
-            Write it to the card: open <strong>Export</strong>, then <strong>SD card and files</strong>.
+            Write it to the card: open <strong>Put it on my saber</strong>, then <strong>SD card and files</strong>.
           </li>
         </ol>
         <p>
@@ -327,7 +327,7 @@ export default function HowToPage() {
             Press <strong>Hear it</strong>.
           </li>
           <li>
-            Write it to the card: open <strong>Export</strong>, then <strong>SD card and files</strong>. The files it replaces
+            Write it to the card: open <strong>Put it on my saber</strong>, then <strong>SD card and files</strong>. The files it replaces
             are first copied to a backup folder on the card.
           </li>
         </ol>
@@ -425,7 +425,7 @@ export default function HowToPage() {
 
       <GuideSection id="fits" title="Check that it fits on my saber">
         <p>
-          Open <strong>Export</strong>, then <strong>What it costs</strong>. The bar shows how much of the board’s memory your
+          Open <strong>Put it on my saber</strong>, then <strong>What it costs</strong>. The bar shows how much of the board’s memory your
           presets take, and what each one adds. Below it is how long the battery lasts with this blade.
         </p>
         <p>
