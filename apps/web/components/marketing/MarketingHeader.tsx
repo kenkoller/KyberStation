@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 interface NavLink {
   href: string;
@@ -6,6 +7,7 @@ interface NavLink {
 }
 
 export const NAV_LINKS: readonly NavLink[] = [
+  { href: '/gallery', label: 'Gallery' },
   { href: '/features', label: 'Features' },
   { href: '/showcase', label: 'Showcase' },
   { href: '/changelog', label: 'Changelog' },
@@ -19,22 +21,34 @@ interface MarketingHeaderProps {
   active?: 'features' | 'showcase' | 'changelog' | 'community' | 'faq' | 'docs';
 }
 
-/**
- * Shared header for marketing pages (`/features`, `/showcase`,
- * `/changelog`, `/community`, `/faq`, `/docs`). The landing route (`/`) renders
- * its own inline hero instead.
- *
- * Visual language: matches the landing — Orbitron wordmark on the
- * left, the sub-route nav links + an "Open Editor" CTA on the right.
- * Mobile collapses the sub-route links into a horizontal scroll row
- * directly under the wordmark.
- */
+/** The pages around the editor. The landing page has it above its title, the others in their header. */
+export function MarketingMenu({ active, className = '', children }: MarketingHeaderProps & { className?: string; children?: ReactNode }) {
+  return (
+    <nav aria-label="Pages" className={`flex flex-wrap items-center gap-x-5 gap-y-2 md:gap-x-6 ${className}`}>
+      {NAV_LINKS.map((link) => {
+        const isActive = active === link.href.slice(1);
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={isActive ? 'page' : undefined}
+            className={`inline-flex min-h-6 items-center text-[15px] transition-colors hover:text-text-primary ${
+              isActive ? 'text-accent' : 'text-text-secondary'
+            }`}
+          >
+            {link.label}
+          </Link>
+        );
+      })}
+      {children}
+    </nav>
+  );
+}
+
+/** The top of every page around the editor, except the landing page, which has its own. */
 export function MarketingHeader({ active }: MarketingHeaderProps) {
   return (
-    <header
-      className="relative border-b border-border-subtle"
-      role="banner"
-    >
+    <header className="relative border-b border-border-subtle" role="banner">
       <div className="max-w-6xl mx-auto px-6 md:px-8 py-4 md:py-5 flex flex-col lg:flex-row gap-4 lg:gap-6 lg:items-center lg:justify-between">
         <Link
           href="/"
@@ -43,44 +57,14 @@ export function MarketingHeader({ active }: MarketingHeaderProps) {
         >
           KYBERSTATION
         </Link>
-
-        <nav
-          aria-label="Marketing navigation"
-          className="flex flex-wrap items-center gap-x-5 gap-y-2 md:gap-x-6"
-        >
-          {NAV_LINKS.map((link) => {
-            const slug = link.href.slice(1);
-            const isActive = active === slug;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={isActive ? 'page' : undefined}
-                className="inline-flex min-h-6 items-center font-sans text-[13px] tracking-[0.08em] uppercase transition-colors"
-                style={{
-                  color: isActive
-                    ? 'rgb(var(--accent))'
-                    : 'rgb(var(--text-secondary))',
-                }}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
+        <MarketingMenu active={active}>
           <Link
             href="/editor"
-            aria-label="Open KyberStation editor"
-            className="font-sans text-[13px] tracking-[0.18em] uppercase px-4 py-1.5 transition-colors"
-            style={{
-              background: 'rgb(var(--accent) / 0.10)',
-              border: '1px solid rgb(var(--accent) / 0.45)',
-              color: 'rgb(var(--accent))',
-              borderRadius: 'var(--r-chrome, 2px)',
-            }}
+            className="inline-flex min-h-9 items-center rounded-interactive bg-accent px-4 text-[15px] font-semibold text-bg-deep transition-colors hover:bg-accent/90"
           >
-            Open Editor
+            Design a blade
           </Link>
-        </nav>
+        </MarketingMenu>
       </div>
     </header>
   );

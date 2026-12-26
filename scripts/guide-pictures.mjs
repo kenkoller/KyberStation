@@ -63,7 +63,12 @@ const PAGE = 'main:has(> header h2)';
 const WORK_AREA = '[aria-label="Section list"]';
 const belowHeader = (height) => (p) => p.part('main', { height });
 
+const scars = async (p) => { await look(p, 'Battle Scars'); for (let i = 0; i < 4; i++) { await p.press('Clash'); await sleep(700); } await sleep(500); };
+
 const PICTURES = {
+  // The home page. Phones get the picture of the app on a phone.
+  'landing/app': { ...simple(1200, 700), run: scars },
+  'landing/app-phone': { ...simple(390, 700), run: scars },
   'first-blade/pick': { ...simple(888, 720), run: (p) => look(p, 'Mace Windu'), keep: () => ({ x: 0, y: 0, width: 888, height: 690 }) },
   'first-blade/ignite': {
     ...simple(888, 720),

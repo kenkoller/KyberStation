@@ -1,12 +1,9 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '@/lib/siteConfig';
 import { LandingHero } from '@/components/landing/LandingHero';
+import { LandingApp } from '@/components/landing/LandingApp';
 import { LandingSaberArray } from '@/components/landing/LandingSaberArray';
-import { LandingValueStrip } from '@/components/landing/LandingValueStrip';
-import { LandingFeaturePillars } from '@/components/landing/LandingFeaturePillars';
-import { LandingTryItNow } from '@/components/landing/LandingTryItNow';
-import { LandingBetaNotice } from '@/components/landing/LandingBetaNotice';
-import { LandingCredits } from '@/components/landing/LandingCredits';
+import { LandingGoodToKnow } from '@/components/landing/LandingGoodToKnow';
 import { LandingReleaseStrip } from '@/components/landing/LandingReleaseStrip';
 import { LandingFooter } from '@/components/landing/LandingFooter';
 
@@ -39,12 +36,9 @@ export default function LandingPage() {
   return (
     <main id="main-content" className="min-h-screen">
       <LandingHero />
+      <LandingApp />
       <LandingSaberArray />
-      <LandingValueStrip />
-      <LandingFeaturePillars />
-      <LandingTryItNow />
-      <LandingBetaNotice />
-      <LandingCredits />
+      <LandingGoodToKnow />
       <LandingReleaseStrip />
       <LandingFooter />
     </main>

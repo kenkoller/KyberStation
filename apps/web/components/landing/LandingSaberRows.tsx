@@ -35,13 +35,14 @@ export function LandingSaberRows({ own, known, className }: LandingSaberRowsProp
       </h2>
 
       <Row blades={own} direction="left" durationS={OWN_ROW_S} trick />
-      <div className="h-6" aria-hidden="true" />
-      <Row blades={known} direction="right" durationS={KNOWN_ROW_S} />
+      {/* One row is enough scrolling on a phone. The upper saber in the title shows the films there. */}
+      <div className="pt-6 phone:hidden">
+        <Row blades={known} direction="right" durationS={KNOWN_ROW_S} />
+      </div>
 
       <div className="mx-auto mt-8 max-w-xl px-6 text-center text-[15px] leading-relaxed text-text-secondary">
         <p className="text-balance">
-          Blades that react when you tilt, swing or hit the saber, and the ones you know from the films. Click one to open
-          it in the editor.
+          Press one to open it in the editor. Many react when you tilt, swing or hit the saber.
         </p>
         <Link
           href="/gallery"

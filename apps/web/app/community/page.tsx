@@ -88,7 +88,7 @@ const RECOGNITIONS: ReadonlyArray<Recognition> = [
   {
     name: 'ProffieOS',
     contribution:
-      'The firmware that runs these designs on a Proffieboard. KyberStation writes code for it and follows its source. ProffieOS is GPL-3.0, and so is firmware you build with it.',
+      'The firmware that runs these designs on a Proffieboard, created and maintained by Fredrik Hübinette. KyberStation writes code for it and follows its source. ProffieOS is GPL-3.0, and so is firmware you build with it.',
     href: 'https://github.com/profezzorn/ProffieOS',
   },
   {
@@ -100,12 +100,17 @@ const RECOGNITIONS: ReadonlyArray<Recognition> = [
   {
     name: 'Fett263 prop file',
     contribution:
-      'The buttons and gestures many sabers use, and the ones KyberStation picks unless you choose others. The list of button sets in the editor rests on work others did to make sabers easy to control.',
+      'The buttons and gestures many sabers use, and the ones KyberStation picks unless you choose others. The Fett263 style library shaped the code KyberStation writes. The list of button sets in the editor rests on work others did to make sabers easy to control.',
   },
   {
     name: 'The Neopixel saber community',
     contribution:
-      'Reddit threads, YouTube tutorials, Discord help channels, forum posts going back years. This project sits on top of a mountain of shared knowledge. It is a fan-made tool, not a replacement for any of it.',
+      'The Crucible forum, Reddit threads, YouTube tutorials, Discord help channels, posts going back years. This project sits on top of a mountain of shared knowledge. It is a fan-made tool, not a replacement for any of it.',
+  },
+  {
+    name: 'Saber and sound font makers',
+    contribution:
+      'The people who build the sabers these designs run on, among them 89sabers, KR Sabers, Saberbay, Vader’s Vault and Genesis Custom Sabers, and the ones who record their sounds, like Kyberphonic and Saber Theory.',
   },
 ];
 
