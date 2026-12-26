@@ -35,8 +35,8 @@ The [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and 
 
 ### Blade Engine
 
-- **Blade styles**. Twenty-four react to how you hold, swing and hit: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat, Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon's Breath, Ghost, Light Painter, Two Spells, Fuel Gauge, Combo and Echo (the last four haven't been tried on a saber yet). The rest: Stable, Unstable, Fire, Pulse, Rotoscope, Gradient, Photon, Plasma, Crystal Shatter, Aurora, Cinder, Prism, Painted, Words in the Air, Gravity, Data Stream, Ember, Automata, Helix, Candle, Shatter, Neutron, Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage, Darksaber, Sith Flicker, Blade Charge, Tempo Lock
-- **Words and pictures in the air**. Type a word or pick a picture, and one swing writes it for a photo with a long exposure in a dark place. The preview shows that photo, from the same dots and the same angle rule as on the saber (checked against ProffieOS, not tried on a saber yet)
+- **Blade styles**. Twenty-four react to how you hold, swing and hit: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat, Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon's Breath, Ghost, Rainbow Rings, Two Spells, Fuel Gauge, Combo and Echo (the last four haven't been tried on a saber yet). The rest: Stable, Unstable, Fire, Pulse, Rotoscope, Gradient, Photon, Plasma, Crystal Shatter, Aurora, Cinder, Prism, Painted, Light Painting, Gravity, Data Stream, Ember, Automata, Helix, Candle, Shatter, Neutron, Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage, Darksaber, Sith Flicker, Blade Charge, Tempo Lock
+- **Light painting**, words and pictures in the air. Type a word or pick a picture, and one swing writes it for a photo with a long exposure in a dark place. The preview shows that photo, from the same dots and the same angle rule as on the saber (checked against ProffieOS, not tried on a saber yet)
 - **Looks for effects and swings**. Clash, Blast, Stab, Force, Lockup, Drag, Melt, Lightning and swings each have a plain version and a choice of others: a clash that cracks the blade and heals, a blast that bounces between hilt and tip, a lockup that builds heat and vents it, a swing that leaves an afterimage (none tried on a saber yet)
 - **Ignitions and retractions** at seven paces or one you draw, as long as your font's sound if you like, or built from your own steps on a timeline (the newer ones haven't been tried on a saber yet)
 - Multi-directional layer compositing with per-segment effect scoping
@@ -53,7 +53,7 @@ The [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and 
 
 ### Build your own (Advanced)
 
-New in 0.24. It is compiled for a real board and compared with ProffieOS's own rendering, but none of it has been tried on a saber yet. The same goes for live sliders above.
+New in 0.24. It is compiled for a real board and compared with ProffieOS's own rendering. Three blades on our 89sabers V3.9-BT use it since 2026-12-25 and work: Hit Points (phases), Collider (layers and reactions) and Gravitas (live sliders). Most of the triggers, actions and signals, the ignition builder and live code have not been tried on a saber yet.
 
 - **Layers**, stack colors and other styles on the blade, still or moving with tilt, sound or swings
 - **Reactions**, plain sentences such as "when it points down, turn red" or "when I hold still, fill up"

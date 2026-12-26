@@ -3,7 +3,7 @@ import { HEART, PICTURE_DEGREES, PLANET } from './airPictures.js';
 import { EFFECTS, rgb, timing, WHITE, type Look } from './originals.js';
 
 /**
- * Blades that write in the air, for photos with a long exposure. Held still
+ * Light painting: blades that write in the air, for photos with a long exposure. Held still
  * they are dark. `air` is AirDesign in packages/codegen/src/air/index.ts.
  *
  * Checked against ProffieOS's own code. Not tried on a saber yet.
@@ -12,7 +12,7 @@ import { EFFECTS, rgb, timing, WHITE, type Look } from './originals.js';
 const inTheAir = (id: string, name: string, description: string, air: object, look: Look): Preset => ({
   id: `air-${id}`,
   name,
-  character: 'Words in the Air',
+  character: 'Light Painting',
   era: 'expanded-universe',
   affiliation: 'other',
   tier: 'detailed',

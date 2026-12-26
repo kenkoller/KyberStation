@@ -51,7 +51,7 @@ const LABELS: Record<string, string> = {
   crystal: 'the crystal',
   otherBlades: 'the other blades',
   litPart: 'the lit part',
-  air: 'the words in the air',
+  air: 'the light painting',
   colorPositions: 'the painted colors',
   ledCount: 'the number of LEDs',
   name: 'the name',

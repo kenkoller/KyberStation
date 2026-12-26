@@ -74,7 +74,7 @@ export const SHELVES: ReadonlyArray<{ title: string; looks: readonly Look[] }> =
     ],
   },
   {
-    title: 'For photos in the dark',
+    title: 'Light painting, for photos in the dark',
     looks: [
       gallery('air-hello-there', 'Hello There', 'Your own word, written in the air'),
       gallery('air-rainbow-name', 'Your Name', 'In all the rainbow’s colors'),

@@ -81,7 +81,7 @@ const NAMED_TRICKS: Readonly<Record<string, Trick>> = {
 
 const codeTrick = (code: string): Trick | null => CODE_TRICKS.find(([cause]) => cause.test(code))?.[1] ?? null;
 
-/** Null for blades that react to nothing. Light Painter is one: its dots only draw rings when the saber itself moves. */
+/** Null for blades that react to nothing. Rainbow Rings is one: its dots only draw rings when the saber itself moves. */
 export function trickFor(config: BladeConfig): Trick | null {
   const named = NAMED_TRICKS[config.name ?? ''];
   if (named) return named;

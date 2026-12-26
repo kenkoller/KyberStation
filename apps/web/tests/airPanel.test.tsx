@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Words in the Air: every control ends up in the saber's code, wherever the
+// Light Painting: every control ends up in the saber's code, wherever the
 // settings are shown, and old picture designs open with their picture.
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { generateStyleCode, readyAir, type AirDesign } from '@kyberstation/codegen';
@@ -85,7 +85,7 @@ describe('as a layer', () => {
   it('writes over the style, and only its own settings count', () => {
     open({ style: 'stable' });
     render(<LayersPanel />);
-    changes(() => press('Add words'));
+    changes(() => press('Add light painting'));
     expect(design().layers?.[0]).toMatchObject({ kind: 'air' });
     changes(() => fireEvent.change(screen.getByLabelText('Text'), { target: { value: 'FORCE' } }));
     expect(screen.getByRole('button', { name: '“FORCE” in the air' })).toBeTruthy();

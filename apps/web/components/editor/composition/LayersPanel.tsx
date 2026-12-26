@@ -31,7 +31,7 @@ const styleName = (id: string) => getBladeStyle(id)?.label ?? id;
 function nameOf(layer: StyleLayer): string {
   if (layer.kind === 'air') {
     const { text, picture } = readyAir(layer.air);
-    return text ? `“${text}” in the air` : picture ? 'A picture in the air' : 'Words in the air';
+    return text ? `“${text}” in the air` : picture ? 'A picture in the air' : 'Light painting';
   }
   const what = layer.kind === 'style' ? styleName(layer.style ?? 'stable') : 'Color';
   const moves = (layer.moves ?? 'none') !== 'none';
@@ -70,7 +70,7 @@ export function LayersPanel() {
     <>
       <Button help="layer-add-color" onClick={() => add(newLayer('color'))} disabled={full}>Add a color</Button>
       <Button help="layer-add-style" onClick={() => add(newLayer('style'))} disabled={full}>Add a style</Button>
-      <Button help="layer-add-air" onClick={() => add(newLayer('air'))} disabled={full}>Add words</Button>
+      <Button help="layer-add-air" onClick={() => add(newLayer('air'))} disabled={full}>Add light painting</Button>
     </>
   );
 

@@ -5,7 +5,7 @@ import type { RGB, StyleContext } from '../types.js';
 /** Dots of color with gaps between them, made to be swung in the dark. */
 export class LightPainterStyle extends BaseStyle {
   readonly id = 'lightPainter';
-  readonly name = 'Light Painter';
+  readonly name = 'Rainbow Rings';
   readonly description = 'Swing it in the dark. The dots draw rainbow rings in the air.';
 
   getColor(position: number, _time: number, context: StyleContext): RGB {

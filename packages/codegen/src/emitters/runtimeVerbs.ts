@@ -464,7 +464,7 @@ const STYLE_LABELS: Record<string, string> = {
   gravity: 'Gravity',
   bladeCharge: 'Blade Charge',
   automata: 'Automata',
-  inTheAir: 'Words in the Air',
+  inTheAir: 'Light Painting',
   rollingStar: 'Rolling Star',
   fury: 'Fury',
   kyberDial: 'Kyber Dial',
@@ -484,7 +484,7 @@ const STYLE_LABELS: Record<string, string> = {
   livingDarksaber: 'Living Darksaber',
   dragonsBreath: "Dragon's Breath",
   ghost: 'Ghost',
-  lightPainter: 'Light Painter',
+  lightPainter: 'Rainbow Rings',
   twoSpells: 'Two Spells',
   fuelGauge: 'Fuel Gauge',
   combo: 'Combo',
@@ -835,7 +835,7 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
         styleString: advancedBlade(cfg, base, base, base),
         verb: 'advanced',
         fidelity: 'colors-only',
-        note: 'Words and pictures in the air can’t be made from the SD card. They need new software on the saber. From the card it shows a solid blade in your base color.',
+        note: 'Light painting can’t be done from the SD card. It needs new software on the saber. From the card it shows a solid blade in your base color.',
       };
 
     default: {

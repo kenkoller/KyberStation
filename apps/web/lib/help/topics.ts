@@ -7,7 +7,7 @@
 //
 // Say what it does on the blade, when someone wants it, and any limit.
 
-import { SECTION_HELP } from '@/lib/sectionHelp';
+import { SECTION_HELP, TRIED } from '@/lib/sectionHelp';
 import type { SectionId } from '@/stores/uiStore';
 
 export interface HelpTopic {
@@ -162,7 +162,7 @@ const HELP_TOPICS = {
   'effect-color': { name: 'Color', text: 'The color of this effect. It shows best when it is far from the color of the blade.' },
   'try-it': { name: 'Try it', text: 'Plays this once on the blade above, so you can see what it does.' },
 
-  // Words and pictures in the air
+  // Light painting: words and pictures in the air
   'air-swing': { name: 'Swing it', text: 'Swings the blade once, slowly, so you can see how the photo comes together. The real swing takes about half a second.' },
   'air-show': { text: 'Whether the blade writes a text or draws a picture.' },
   'air-text': { name: 'Text', text: 'What your photo will say, in up to 24 letters. Short words are the easiest to read.' },
@@ -179,7 +179,7 @@ const HELP_TOPICS = {
   'examples-back': { name: 'See the examples', text: 'Goes back to the ready-made live sliders, each with a small blade that shows what it does.' },
   'layer-add-color': { name: 'Add a color', text: 'Puts a color over a part of the blade, for a white tip or a bright band. It lies on top of your style.' },
   'layer-add-style': { name: 'Add a style', text: 'Puts a second style over the blade or a part of it, such as flames over a steady light. Each one takes memory on the saber.' },
-  'layer-add-air': { name: 'Add words', text: 'Writes a word or a picture in the air over your style whenever you swing. While you hold the blade still, only your style shows.' },
+  'layer-add-air': { name: 'Add light painting', text: 'Writes a word or a picture in the air over your style whenever you swing. While you hold the blade still, only your style shows.' },
   'item-row': { text: 'Press it to open its settings, and again to close them.' },
   'item-on': { text: 'Turns it off without throwing it away, so you can see the blade without it. What is off doesn’t go to your saber.' },
   'move-up': { name: 'Move up', text: 'Moves it one place up in the list. The order matters when two of them light the same part of the blade.' },
@@ -296,7 +296,7 @@ const BY_NAME: Record<string, HelpTopicId> = {
 export function helpTopic(id: string): HelpTopic | undefined {
   if (id.startsWith('page:')) {
     const page = SECTION_HELP[id.slice(5) as SectionId];
-    return page && { name: page.label, text: `${page.about}${page.untried ? ' New, and not tried on a real saber yet.' : ''}` };
+    return page && { name: page.label, text: `${page.about}${page.tried ? ` ${TRIED[page.tried].long}` : ''}` };
   }
   return Object.hasOwn(HELP_TOPICS, id) ? HELP_TOPICS[id as HelpTopicId] : undefined;
 }

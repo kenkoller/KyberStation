@@ -5,7 +5,7 @@ import { pageMetadata } from '@/lib/marketing/pageMetadata';
 export const metadata = pageMetadata({
   title: 'How do I…?',
   description:
-    'Short steps for the Advanced editor: a blade that changes after five hits, a second style on top, a word written in the air, your own ignition, sliders the saber moves, and how swings sound.',
+    'Short steps for the Advanced editor: a blade that changes after five hits, a second style on top, light painting, your own ignition, sliders the saber moves, and how swings sound.',
   path: '/docs/how-to',
 });
 
@@ -30,8 +30,9 @@ export default function HowToPage() {
             <GuideNote>
               <p>
                 <strong>Your saber needs new firmware for this.</strong> Only the sounds work without it. Presets
-                on the SD card can’t hold the rest. Phases, reactions, layers, live sliders, the looks of effects and your own ignitions are
-                new: we check them against ProffieOS on a computer, but nobody has tried them on a real saber yet.
+                on the SD card can’t hold the rest. Phases, reactions, layers and live sliders are new. They work on our saber in three blades, Hit Points,
+                Collider and Gravitas, and we check the rest against ProffieOS on a computer. Nobody has tried the looks of
+                effects and your own ignitions on a real saber yet.
               </p>
             </GuideNote>
           </div>
@@ -127,7 +128,7 @@ export default function HowToPage() {
         </p>
       </GuideSection>
 
-      <GuideSection id="in-the-air" title="Write a word in the air">
+      <GuideSection id="in-the-air" title="Light painting: write a word in the air">
         <p>
           The blade writes a word or a picture while you swing it. To the eye it is only a flicker. A photo with a{' '}
           <strong>long exposure</strong>, taken in a <strong>dark place</strong>, shows it whole. So you need a camera that
@@ -135,8 +136,8 @@ export default function HowToPage() {
         </p>
         <ol>
           <li>
-            Open <strong>Blade Style</strong> and choose <strong>Words in the Air</strong>. In Simple, the looks under{' '}
-            <strong>For photos in the dark</strong> are the same thing.
+            Open <strong>Blade Style</strong> and choose <strong>Light Painting</strong>. In Simple, the looks under{' '}
+            <strong>Light painting</strong> are the same thing.
           </li>
           <li>
             Type your text. Or press <strong>A picture</strong> and choose one of yours: simple shapes with strong colors
@@ -151,7 +152,7 @@ export default function HowToPage() {
         </ol>
         <GuidePicture
           src="/guides/how-to/in-the-air.webp"
-          alt="Words in the Air on the Blade Style page. A photo shows YODA in green letters along the arc of a swing. Below it are the text, the letters and the colors."
+          alt="Light Painting on the Blade Style page. A photo shows YODA in green letters along the arc of a swing. Below it are the text, the letters and the colors."
           width={1342}
           height={1072}
         />
@@ -174,7 +175,7 @@ export default function HowToPage() {
           </li>
         </ol>
         <p>
-          <strong>Want it over your usual blade?</strong> Open <strong>Layers</strong> and press <strong>Add words</strong>.
+          <strong>Want it over your usual blade?</strong> Open <strong>Layers</strong> and press <strong>Add light painting</strong>.
           The word then shows on every swing, on top of your style. Each word or picture takes room of its own on the saber,
           and the page says how much. This is new: we checked it against ProffieOS on a computer, not on a real saber.
         </p>

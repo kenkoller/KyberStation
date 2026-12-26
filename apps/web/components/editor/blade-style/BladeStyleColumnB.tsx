@@ -137,7 +137,7 @@ export function BladeStyleColumnB(): JSX.Element {
         )}
 
         {/* Style-specific parameters. Only renders when the catalog has
-            an entry for this style. Painted and Words in the Air have no sliders:
+            an entry for this style. Painted and Light Painting have no sliders:
             their own section above is all there is to set. */}
         {params && !((showPainted || showAir) && params.length === 0) && (
           <CollapsibleSection

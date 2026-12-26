@@ -11,7 +11,7 @@ import type { RGB, StyleContext } from '../types.js';
  */
 export class InTheAirStyle extends BaseStyle {
   readonly id = 'inTheAir';
-  readonly name = 'Words in the Air';
+  readonly name = 'Light Painting';
   readonly description = 'Writes a word or a picture in the air for a photo with a long exposure';
 
   getColor(_position: number, _time: number, context: StyleContext): RGB {

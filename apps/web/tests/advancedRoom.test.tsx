@@ -93,7 +93,7 @@ describe('the row below the blade', () => {
     expect(screen.getAllByRole('heading', { level: 2 })).toEqual([title]);
     const row = title.closest('header')!;
     expect(within(row).getByRole('link', { name: /^Guide/ })).toBeTruthy();
-    expect(row.textContent).toContain('New, untested');
+    expect(row.textContent).toContain('New, little tested');
     expect(within(row.parentElement!).getByRole('toolbar', { name: 'This blade' })).toBeTruthy();
   });
 

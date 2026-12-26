@@ -34,8 +34,8 @@ const SHELF_IDS = [
     ],
   },
   {
-    title: 'Words in the air',
-    about: 'Swing one in the dark, and a photo with a long exposure shows what it writes.',
+    title: 'Light painting',
+    about: 'Swing one in the dark, and a photo with a long exposure shows the word or picture it paints.',
     ids: ['air-hello-there', 'air-burning-word', 'air-rainbow-name', 'air-heart', 'air-ringed-planet', 'air-no-try'],
   },
   {

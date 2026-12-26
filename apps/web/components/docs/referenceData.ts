@@ -25,7 +25,7 @@ const ROUTING_URL = 'https://github.com/kenkoller/KyberStation/blob/main/docs/us
 const STYLE_TEXT: Record<string, string> = {
   stable: 'One steady color, with a little shimmer if you want it. A good place to start.',
   prism: 'The whole rainbow, moving along the blade. It ignores the blade color.',
-  inTheAir: 'Writes a word or a picture in the air, for photos with a long exposure in a dark place. The blade shows the column of dots that belongs to where it is in the swing, and stays dark while you hold it still. A word takes about 1 KB of the saber’s memory, a picture with colors about 3 KB, and the first one 1.5 KB more. It can also be a layer over another style.',
+  inTheAir: 'Paints with light: it writes a word or a picture in the air, for photos with a long exposure in a dark place. The blade shows the column of dots that belongs to where it is in the swing, and stays dark while you hold it still. A word takes about 1 KB of the saber’s memory, a picture with colors about 3 KB, and the first one 1.5 KB more. It can also be a layer over another style.',
   sithFlicker: 'The whole blade drops to almost dark, several times a second.',
   darksaber: 'Almost black, with restless white light at the hilt and the tip. A faint light runs through it, and it crackles when you swing or hit. It ignores the blade color.',
 };
@@ -291,7 +291,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         text: [
           'Ignition is how the blade turns on, retraction how it turns off. You can mix any two and set how long each takes.',
           'ProffieOS can’t draw all of the older ones, so some are simpler on the saber than here. The lists say which. From Gravity and Last Gasp on, the preview runs the code your saber gets.',
-          'The newer ones have not been tried on a saber yet. They need new software on it: SD card presets keep their own ignition.',
+          'Of the newer ones, only Collision has been tried on a saber. They need new software on it: SD card presets keep their own ignition.',
         ],
       },
       { title: `Ignitions (${IGNITION_STYLES.length})`, items: transitions(IGNITION_STYLES, IGNITION_TEXT) },
@@ -330,7 +330,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
     id: 'layers-and-reactions',
     title: 'Layers, reactions and phases',
     parts: [
-      { text: ['All three are in Advanced and work on top of any style. They are made to run on the saber too, but have not been tried on one yet. They need new software on it: SD card presets leave them out.'] },
+      { text: ['All three are in Advanced and work on top of any style. They run on the saber too: our own plays Hit Points, with its phases, and Collider, with its layers and reactions. Most triggers and actions have not been tried on a real one yet. They need new software on it: SD card presets leave them out.'] },
       {
         title: 'Layers',
         text: [`Up to ${MAX_LAYERS} colors or styles stacked on your blade style. Each has a place, soft edges and a strength.`],
@@ -717,7 +717,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       {
         text: [
           'With a live slider, a signal like swing speed, twist, sound or a clash moves a slider while the blade is lit. They are in Advanced, under Reactivity.',
-          'It is made for a Proffieboard with firmware from KyberStation, and has not been tried on a saber yet. SD card presets leave it out.',
+          'It is made for a Proffieboard with firmware from KyberStation. On our own saber it works in one blade, Gravitas. Most signals and sliders have not been tried on a real one yet. SD card presets leave it out.',
         ],
         links: [
           { label: 'Guide: Let the saber move a slider', href: '/docs/how-to#routing' },

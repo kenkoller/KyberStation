@@ -539,7 +539,7 @@ export const STYLE_THUMBNAILS: Record<string, StyleThumbnailEntry> = {
   },
 
   inTheAir: {
-    label: 'Words in the Air',
+    label: 'Light Painting',
     thumbnail: (
       <Svg>
         {/* A blade at the end of its swing, and the letters it left behind. */}
@@ -810,7 +810,7 @@ export const STYLE_THUMBNAILS: Record<string, StyleThumbnailEntry> = {
   },
 
   lightPainter: {
-    label: 'Light Painter',
+    label: 'Rainbow Rings',
     thumbnail: (
       <Svg>
         {[12, 31, 50, 69, 88].map((x) => (
