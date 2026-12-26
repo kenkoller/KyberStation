@@ -1,4 +1,4 @@
-// Routing in this design:
+// Live sliders in this design:
 //   live: sound -> colorHueShiftSpeed, replace 100%
 //   live: sin(time * 0.0003) * 0.5 + 0.5 -> colorHueShiftSpeed, add 30%
 //   live: swing -> shimmer, replace 70%

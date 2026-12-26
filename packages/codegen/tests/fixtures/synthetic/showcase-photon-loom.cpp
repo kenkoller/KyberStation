@@ -1,4 +1,4 @@
-// Routing in this design:
+// Live sliders in this design:
 //   live: sin(time * 0.0005) * 0.3 + 0.4 -> shimmer, replace 90%
 //   live: clash -> shimmer, add 90%
 //   live: sound -> colorSaturationPulse, replace 60%

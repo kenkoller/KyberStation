@@ -1,4 +1,4 @@
-// Routing in this design:
+// Live sliders in this design:
 //   live: max(angle, 0) * -1 -> baseColor.r, add 100%
 //   live: max(angle, 0) * 0.45 -> baseColor.g, add 100%
 //   live: max(angle, 0) * 0.95 -> baseColor.b, add 100%

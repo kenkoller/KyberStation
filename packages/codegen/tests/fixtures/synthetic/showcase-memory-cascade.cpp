@@ -1,4 +1,4 @@
-// Routing in this design:
+// Live sliders in this design:
 //   live: sound -> shimmer, add 60%
 //   live: sin(time * 0.0002) * 0.5 + 0.5 -> baseColor.b, add 40%
 //   live: swing -> shimmer, add 40%
