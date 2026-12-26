@@ -52,9 +52,9 @@ export default function FirstBladePage() {
         </p>
       </GuideSection>
 
-      <GuideSection id="ignite" title="2. Ignite it">
+      <GuideSection id="ignite" title="2. Turn it on">
         <p>
-          Press <strong>Turn off</strong>, then <strong>Ignite</strong>, and watch the blade come on. To hear it too,
+          Press <strong>Turn off</strong>, then <strong>Turn on</strong>, and watch the blade come on. To hear it too,
           press <strong>Sound off</strong> above the blade and choose the folder of a sound font from your computer.
           KyberStation comes without sounds, and the files stay with you.
         </p>
@@ -114,13 +114,13 @@ export default function FirstBladePage() {
       <GuideSection id="save" title="5. Save it">
         <p>
           Press <strong>Save</strong> at the top, type a name, and press <strong>Save</strong> again. Your blade now
-          appears first under <strong>Pick a look</strong>, and in the Gallery under <strong>My blades</strong>.
+          appears first under <strong>Pick a look</strong>, and under <strong>My blades</strong> in the menu.
         </p>
         <GuideNote>
           <p>
             <strong>Saved blades stay in this browser, on this device.</strong> If you clear the browser’s data, they are
-            gone. To keep a backup, open the <Link className={LINK} href="/gallery">Gallery</Link> and press <strong>Export all</strong>{' '}
-            next to <strong>My blades</strong>. You get one file with all your saved blades. <strong>Import</strong> brings
+            gone. To keep a backup, open <Link className={LINK} href="/gallery#my-blades">My blades</Link> in the menu and press{' '}
+            <strong>Export all</strong>. You get one file with all your saved blades. <strong>Import</strong> brings
             them back, on another computer too.
           </p>
         </GuideNote>
@@ -128,7 +128,7 @@ export default function FirstBladePage() {
           src="/guides/first-blade/yours.webp"
           alt="The My blades shelf in the Gallery with one saved blade called My first blade, and the buttons Export all and Import."
           width={1776}
-          height={700}
+          height={780}
         />
         <p>Select a blade under My blades to open it in the editor again.</p>
       </GuideSection>

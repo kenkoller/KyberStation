@@ -1,4 +1,4 @@
-// The blades on the home page: real presets, by id. Only server components may
+// The blades on the home page and on /m: real presets, by id. Only server components may
 // import this. It reads the whole preset library, and the browser needs just
 // the few configs picked here.
 
@@ -14,7 +14,7 @@ export interface LandingBlade {
   config: BladeConfig;
 }
 
-type Pick = readonly [id: string, about: string];
+export type Pick = readonly [id: string, about: string];
 
 /** Our own blades. The line says what the blade is seen doing on the page. */
 const OWN: readonly Pick[] = [
@@ -74,10 +74,10 @@ const OTHERS: readonly Pick[] = [
 
 const library = new Map(ALL_PRESETS.map((p) => [p.id, p]));
 
-function load(picks: readonly Pick[]): LandingBlade[] {
+export function load(picks: readonly Pick[]): LandingBlade[] {
   return picks.map(([id, about]) => {
     const preset = library.get(id);
-    if (!preset) throw new Error(`Home page: no preset called ${id}`);
+    if (!preset) throw new Error(`No preset called ${id}`);
     // A card is about the blade, not the variant: "Luke Skywalker (ROTJ)" is Luke Skywalker here.
     const name = preset.name.replace(/\s*\([^)]*\)$/, '').replace(/[^\p{L}\p{N}.’']+$/u, '');
     return { id, name, about, config: preset.config as BladeConfig };

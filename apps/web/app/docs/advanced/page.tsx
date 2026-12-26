@@ -7,22 +7,9 @@ import { pageMetadata } from '@/lib/marketing/pageMetadata';
 export const metadata = pageMetadata({
   title: 'Go further',
   description:
-    'For people who flash their own Proffieboard: routing, gestures, interactive blades, importing a config, and how the exported ProffieOS code works.',
+    'For people who flash their own Proffieboard: live sliders, gestures, interactive blades, importing a config, and how the exported ProffieOS code works.',
   path: '/docs/advanced',
 });
-
-const CONTENTS = [
-  { id: 'editor', title: 'The Advanced editor' },
-  { id: 'layers-and-routing', title: 'Layers and routing' },
-  { id: 'gestures', title: 'Gestures and buttons' },
-  { id: 'interactive', title: 'Interactive blades' },
-  { id: 'live-code', title: 'Write the code yourself' },
-  { id: 'import', title: 'Import a config you have' },
-  { id: 'export', title: 'Export and compile' },
-  { id: 'flash', title: 'Back up and flash' },
-  { id: 'boards', title: 'What works on which board' },
-  { id: 'code', title: 'Read and edit the code' },
-];
 
 // The samples below are output of generateStyleCode() and designComment() in
 // packages/codegen. `…` marks what was cut.
@@ -103,7 +90,6 @@ export default function AdvancedGuidePage() {
   return (
     <Guide
       slug="advanced"
-      contents={CONTENTS}
       intro={
         <p>
           This guide is for people who already compile ProffieOS and flash their own Proffieboard. It shows what the
@@ -133,7 +119,7 @@ export default function AdvancedGuidePage() {
         />
       </GuideSection>
 
-      <GuideSection id="layers-and-routing" title="Layers and routing">
+      <GuideSection id="layers-and-routing" title="Layers and live sliders">
         <p>Every design is exported as one stack of ProffieOS layers. This one is Stable, shortened:</p>
         <Code label="The order of layers in an exported style">{LAYER_ORDER}</Code>
         <p>
@@ -178,23 +164,23 @@ export default function AdvancedGuidePage() {
           firmware space than blades that look the same.
         </p>
         <p>
-          <strong>Routing</strong> lets the saber move a slider for you, while the blade is lit. Pick a source, such
+          With <strong>Live sliders</strong> the saber moves a slider for you, while the blade is lit. Pick a source, such
           as swing speed, tilt, twist, sound, battery, a clash or a blaster block, and a slider. The saber works it out
           itself, so what you see in the preview is what it does.
         </p>
         <p>
-          To try it, choose Stable, open Routing and press <strong>Reactive Shimmer</strong>, under{' '}
-          <strong>Ready-made routes</strong>. It adds this layer:
+          To try it, choose Stable, open Live sliders and press <strong>Add</strong> under{' '}
+          <strong>Shimmers when you swing</strong>. It adds this layer:
         </p>
-        <Code label="The shimmer layer with swing routed to it">{ROUTED}</Code>
+        <Code label="The shimmer layer, moved by the swing">{ROUTED}</Code>
         <p>
           The last <code>Scale</code> is the slider. At rest it stays at your setting, 10%. A fast swing adds the
-          route&apos;s 60%. <strong>Combine</strong> decides how the two meet: add, multiply, replace, or the higher or
-          lower one. Several routes can share a slider, and they are worked out from top to bottom.
+          60% of the live slider. <strong>Combine</strong> decides how the two meet: add, multiply, replace, or the higher or
+          lower one. Several signals can move one slider, and they are worked out from top to bottom.
         </p>
         <GuidePicture
           src="/guides/advanced/routing.webp"
-          alt="The Routing page: ready-made routes on the left, with Reactive Shimmer first, and a form on the right with a source, a slider, how to combine them and an amount."
+          alt="The Live sliders page with one in the list: swing moves Shimmer. On the right are its source, its slider, how to combine them and the amount."
           width={1904}
           height={930}
         />
@@ -202,7 +188,7 @@ export default function AdvancedGuidePage() {
           Some things can&apos;t move while the saber runs: the ignition and retraction settings, the size of clash and
           lockup effects, the number of waves, and every color except the base color. The app tells you when you pick
           one. A formula can use any source, but it can&apos;t round, or divide by something that moves. The comment
-          above the code on the <strong>config.h</strong> page lists your routes.
+          above the code on the <strong>config.h</strong> page lists your live sliders.
         </p>
       </GuideSection>
 
@@ -234,7 +220,7 @@ export default function AdvancedGuidePage() {
             We compiled every prop with its switches, but tried only Fett263 on a saber.
           </li>
           <li>
-            The <strong>Routing</strong> tab on this page connects events to a slider. A blade style can see effects,
+            The <strong>Live sliders</strong> tab on this page connects events to a slider. A blade style can see effects,
             not buttons, so &ldquo;Click&rdquo; there means the blaster block that a click sets off, and
             &ldquo;Twist&rdquo; means a quick turn of the hilt. Each row says what sets it off.
           </li>
@@ -266,7 +252,7 @@ export default function AdvancedGuidePage() {
           alt="Fury in the preview at a slow swing: the third of the blade nearest the hilt glows orange, the rest is still blue."
           width={1776}
           height={480}
-          caption="Fury at a slow swing. The Motion Simulation page has sliders for swing, angle and twist."
+          caption="Fury at a slow swing. The page Try it by hand has sliders for swing, angle and twist."
         />
         <p>
           The first twenty were tried on our own 89sabers saber. The last four,{' '}
@@ -350,7 +336,7 @@ export default function AdvancedGuidePage() {
         <ol>
           <li>
             For more than one preset, open each design and press <strong>Add to saber</strong>. The list is on{' '}
-            <strong>Saber Profiles</strong>, where you can change its order. While it is empty, the file holds the open
+            <strong>My sabers</strong>, where you can change its order. While it is empty, the file holds the open
             design only.
           </li>
           <li>
@@ -434,7 +420,7 @@ export default function AdvancedGuidePage() {
             prop file that is not part of ProffieOS.
           </li>
           <li>
-            <strong>SD card presets</strong> (confirmed on the V3.9-BT): colors and a simple look carry over. Routing,
+            <strong>SD card presets</strong> (confirmed on the V3.9-BT): colors and a simple look carry over. Live sliders,
             the interactive blades, your own code and looks for a second blade or side blades need firmware.
           </li>
           <li>

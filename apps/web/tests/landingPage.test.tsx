@@ -16,8 +16,9 @@ const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Nod
 
 it('starts with two ways in, the blade first, and a menu', () => {
   render(<LandingPage />);
-  const links = within(hero()).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')]);
-  expect(links).toContainEqual(['Gallery', '/gallery']);
+  const menu = within(hero()).getByRole('navigation', { name: 'Pages' });
+  expect(within(menu).getAllByRole('link').map((a) => a.textContent)).toEqual(['Gallery', 'Editor', 'Guides', 'My blades']);
+  const links = within(hero()).getAllByRole('link').filter((a) => !menu.contains(a)).map((a) => [a.textContent, a.getAttribute('href')]);
   const ways = links.filter(([, href]) => /^\/editor\/?(\?wizard=1)?$/.test(href!));
   expect(ways.map(([text]) => text)).toEqual(['Design a blade', 'Set up my saber']);
   expect(hero().className).not.toMatch(/min-h-/);

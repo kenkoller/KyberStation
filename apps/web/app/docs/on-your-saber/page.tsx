@@ -10,17 +10,6 @@ export const metadata = pageMetadata({
   path: '/docs/on-your-saber',
 });
 
-const CONTENTS = [
-  { id: 'your-own', title: 'Make a blade your own' },
-  { id: 'reacts', title: 'How blades react' },
-  { id: 'which-saber', title: 'Which saber do I have?' },
-  { id: 'card-or-firmware', title: 'SD card or new software?' },
-  { id: 'one-button', title: 'Over USB, step by step' },
-  { id: 'sd-card', title: 'Put it on the SD card, step by step' },
-  { id: 'sounds', title: 'Sounds' },
-  { id: 'problems', title: 'If something goes wrong' },
-];
-
 /** A link inside a sentence, tall enough to tap. */
 function TextLink({ href, children }: { href: string; children: string }) {
   return (
@@ -34,7 +23,6 @@ export default function OnYourSaberGuide() {
   return (
     <Guide
       slug="on-your-saber"
-      contents={CONTENTS}
       intro={
         <p>
           You have a blade you like on the screen. This guide helps you get it onto a real saber. You don’t need to

@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { MarketingHeader } from '@/components/marketing/MarketingHeader';
+import { HomeLink } from '@/components/shared/HomeLink';
 import { withoutTrailingSlash } from '@/lib/basePath';
 
 /**
@@ -21,27 +23,24 @@ export default function NotFound() {
   if (redirecting) return null;
 
   return (
-    <main
-      id="main-content"
-      className="min-h-screen flex items-center justify-center p-6 bg-bg-deep text-text-primary"
-    >
-      <div className="max-w-md space-y-4">
-        <h1 className="text-ui-lg font-semibold">There&apos;s no page here</h1>
-        <p className="text-ui-base text-text-secondary">
-          The address may be mistyped, or the page may have moved.
-        </p>
-        <div className="flex gap-3">
-          <Link href="/editor" className="px-3 py-1.5 rounded border border-accent-border text-accent">
-            Open the editor
-          </Link>
-          <Link
-            href="/"
-            className="px-3 py-1.5 rounded border border-border-subtle text-text-secondary hover:text-text-primary"
-          >
-            Home
-          </Link>
+    <div className="flex min-h-screen flex-col bg-bg-primary text-text-primary">
+      <MarketingHeader />
+      <main id="main-content" className="flex flex-1 items-center justify-center p-6">
+        <div className="max-w-md space-y-4">
+          <h1 className="text-ui-lg font-semibold">There&apos;s no page here</h1>
+          <p className="text-ui-base text-text-secondary">
+            The address may be mistyped, or the page may have moved.
+          </p>
+          <div className="flex gap-3">
+            <Link href="/editor" className="inline-flex min-h-9 items-center rounded bg-accent px-3 font-semibold text-bg-deep hover:bg-accent/90 phone:min-h-11">
+              Open the editor
+            </Link>
+            <HomeLink className="inline-flex min-h-9 items-center rounded border border-border-light px-3 text-text-secondary hover:text-text-primary phone:min-h-11">
+              Home page
+            </HomeLink>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

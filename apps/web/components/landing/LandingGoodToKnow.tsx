@@ -56,7 +56,7 @@ export function LandingGoodToKnow() {
         </h2>
         <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-text-secondary">
           We have two sabers to try things on, so much of this list is still waiting for its first try. The newest
-          features, such as layers, reactions, phases and routing, haven’t been on a saber yet either.
+          features, such as layers, reactions, phases and live sliders, haven’t been on a saber yet either.
         </p>
 
         <table className="mt-6 block w-full text-left text-[15px] leading-relaxed text-text-secondary md:table">

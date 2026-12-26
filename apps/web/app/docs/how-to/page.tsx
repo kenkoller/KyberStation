@@ -9,25 +9,6 @@ export const metadata = pageMetadata({
   path: '/docs/how-to',
 });
 
-const CONTENTS = [
-  { id: 'phases', title: 'Make the blade change after five hits' },
-  { id: 'reactions', title: 'Make the blade answer to something else' },
-  { id: 'layers', title: 'Put a second style on the blade' },
-  { id: 'blades', title: 'Give each blade of my saber its own look' },
-  { id: 'colors', title: 'Use two colors on one blade' },
-  { id: 'clash', title: 'Change how a clash looks' },
-  { id: 'ignition', title: 'Build my own ignition' },
-  { id: 'match-sound', title: 'Make the ignition as long as its sound' },
-  { id: 'routing', title: 'Let tilt or sound move a slider' },
-  { id: 'swings', title: 'Change how the swings sound' },
-  { id: 'own-sounds', title: 'Use another sound for an effect' },
-  { id: 'buttons', title: 'Choose what the buttons do' },
-  { id: 'phone', title: 'Swing my phone like a saber' },
-  { id: 'sabers', title: 'Keep my sabers apart' },
-  { id: 'hilt', title: 'Build a hilt that looks like mine' },
-  { id: 'fits', title: 'Check that it fits on my saber' },
-];
-
 /** Links in the text, tall enough to tap. */
 const LINK = 'inline-flex min-h-6 items-center';
 
@@ -35,7 +16,6 @@ export default function HowToPage() {
   return (
     <Guide
       slug="how-to"
-      contents={CONTENTS}
       intro={
         <>
           <p>
@@ -50,7 +30,7 @@ export default function HowToPage() {
             <GuideNote>
               <p>
                 <strong>Your saber needs new firmware for this.</strong> Only the sounds work without it. Presets
-                on the SD card can’t hold the rest. Phases, reactions, layers, routes, the looks of effects and your own ignitions are
+                on the SD card can’t hold the rest. Phases, reactions, layers, live sliders, the looks of effects and your own ignitions are
                 new: we check them against ProffieOS on a computer, but nobody has tried them on a real saber yet.
               </p>
             </GuideNote>
@@ -81,11 +61,12 @@ export default function HowToPage() {
           src="/guides/how-to/phases.webp"
           alt="The Phases page with two phases. Under it, Next phase when is set to: it has been hit a few times, and Every to 5 hits."
           width={1902}
-          height={800}
+          height={750}
         />
         <p>
           <strong>Blend over</strong> sets how slowly one phase turns into the next. After the last phase comes the first
-          again. In a hurry? <strong>Anger rises</strong>, at the bottom of the page, is a ready-made set of three.
+          again. In a hurry? Among the examples, <strong>Anger rises</strong> is a ready-made set of three. It puts a new
+          blade in place of yours.
         </p>
         <p>
           <strong>Would you rather switch with a button?</strong> Keep <strong>you use color change on the hilt</strong>.
@@ -99,8 +80,9 @@ export default function HowToPage() {
         </p>
         <ol>
           <li>
-            Open <strong>Reactions</strong>, under Reactivity, and press <strong>Add a reaction</strong>. Or pick a
-            ready-made one under <strong>Start from one of these</strong>.
+            Open <strong>Reactions</strong>, under Reactivity. The examples show what is possible: press a picture to see
+            it move, and <strong>Add</strong> to put it on your blade. For your own, press{' '}
+            <strong>Add a reaction</strong>.
           </li>
           <li>
             Choose what sets it off under <strong>When</strong>, and what the blade does under <strong>Then</strong>. The
@@ -262,21 +244,22 @@ export default function HowToPage() {
 
       <GuideSection id="routing" title="Let tilt or sound move a slider">
         <p>
-          A route connects something the saber feels to a slider. Then the slider moves by itself while the blade is on.
+          A live slider listens to something the saber feels, and moves by itself while the blade is on.
         </p>
         <ol>
           <li>
-            Open <strong>Routing</strong>, under Reactivity.
+            Open <strong>Live sliders</strong>, under Reactivity.
           </li>
           <li>
-            Press a ready-made one. <strong>Raise to Glow</strong> makes the hilt glow as you raise the blade.
+            Press <strong>Add</strong> on a ready-made one. <strong>Raise to glow</strong> makes the hilt glow as you raise
+            the blade.
           </li>
           <li>
-            Or make your own: choose a <strong>Source</strong>, such as Angle, Twist or Sound, then a{' '}
-            <strong>Slider</strong>, and press <strong>Add route</strong>.
+            Or press <strong>New live slider</strong>: choose a <strong>Source</strong>, such as Angle, Twist or Sound, then
+            a <strong>Slider</strong>, and press <strong>Add it</strong>.
           </li>
           <li>
-            Try it on the page <strong>Motion Simulation</strong>. It has sliders for swing, angle and twist.
+            Try it on the page <strong>Try it by hand</strong>. It has sliders for swing, angle and twist.
           </li>
         </ol>
         <p>
@@ -380,7 +363,7 @@ export default function HowToPage() {
         </p>
         <ol>
           <li>
-            Open <strong>Saber Profiles</strong>, under Your saber, and press <strong>New Saber</strong>. Give it a name, choose
+            Open <strong>My sabers</strong>, under Your saber, and press <strong>New Saber</strong>. Give it a name, choose
             its board and press <strong>Create</strong>.
           </li>
           <li>

@@ -46,10 +46,12 @@ export function LandingSaberRows({ own, known, className }: LandingSaberRowsProp
         </p>
         <Link
           href="/gallery"
-          className="mt-3 inline-flex min-h-6 items-center underline underline-offset-4 hover:text-text-primary transition-colors"
-          style={{ color: 'rgb(var(--accent))' }}
+          className="mt-3 inline-flex min-h-6 items-center text-accent underline underline-offset-4 transition-colors hover:text-text-primary phone:min-h-11"
         >
           See the whole gallery
+        </Link>
+        <Link href="/m" className="mt-1 hidden min-h-11 items-center text-accent underline underline-offset-4 phone:inline-flex">
+          Fill your phone’s screen with one
         </Link>
       </div>
     </section>

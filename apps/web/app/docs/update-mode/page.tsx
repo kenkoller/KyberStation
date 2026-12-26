@@ -11,17 +11,6 @@ export const metadata = pageMetadata({
   path: '/docs/update-mode',
 });
 
-const CONTENTS = [
-  { id: 'needed', title: 'Do I need it?' },
-  { id: 'before', title: 'Before you start' },
-  { id: 'switch', title: 'First try: let the computer do it' },
-  { id: 'buttons', title: 'The two small buttons on the board' },
-  { id: 'check', title: 'Did it work?' },
-  { id: 'leave', title: 'How to get out again' },
-  { id: 'wrong', title: 'What can go wrong' },
-  { id: 'never', title: 'What you should never do' },
-];
-
 function Out({ href, children }: { href: string; children: string }) {
   return (
     <a href={href} target="_blank" rel="noreferrer">
@@ -82,7 +71,6 @@ export default function UpdateModeGuide() {
   return (
     <Guide
       slug="update-mode"
-      contents={CONTENTS}
       intro={
         <p>
           Update mode is how a Proffieboard takes in new software over USB. Other pages call it DFU mode, boot mode or the

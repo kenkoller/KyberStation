@@ -1,67 +1,54 @@
-// ─── MarketingFooter <-> MarketingHeader drift sentinel ───────────────────
-//
-// Catches the bug shape that PR #219 introduced (added /community to
-// NAV_LINKS but forgot to add it to PRIMARY_LINKS). Every internal
-// marketing route in NAV_LINKS must also appear in PRIMARY_LINKS so the
-// footer surfaces the full marketing index.
-//
-// External links + non-marketing routes (/editor, /gallery, repo,
-// issues, etc.) are footer-only — those are not part of the drift check.
+// The menu of the site and its footer: the same four places everywhere, and a
+// way to every other page.
 
-import { describe, it, expect } from 'vitest';
-import { NAV_LINKS } from '@/components/marketing/MarketingHeader';
-import { PRIMARY_LINKS } from '@/components/marketing/MarketingFooter';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { MarketingFooter } from '@/components/marketing/MarketingFooter';
+import { MarketingHeader, MarketingMenu, NAV_LINKS } from '@/components/marketing/MarketingHeader';
+import { FOOTER_GROUPS } from '@/components/marketing/siteLinks';
 
-describe('MarketingFooter / MarketingHeader drift sentinel', () => {
-  it('every NAV_LINKS href appears in PRIMARY_LINKS', () => {
-    const footerHrefs = new Set(PRIMARY_LINKS.map((l) => l.href));
-    for (const navLink of NAV_LINKS) {
-      expect(
-        footerHrefs.has(navLink.href),
-        `MarketingHeader has "${navLink.label}" (${navLink.href}) but ` +
-          `MarketingFooter PRIMARY_LINKS does not. Add it to keep the ` +
-          `header + footer marketing-route lists in sync.`,
-      ).toBe(true);
+const links = (markup: string) =>
+  [...markup.matchAll(/<a[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/g)].map((m) => `${m[2]!.replace(/<[^>]+>/g, '')} ${m[1]}`);
+
+describe('the menu of the site', () => {
+  it('has the same four places above the title of the home page and in the footer', () => {
+    const four = NAV_LINKS.map((l) => `${l.label} ${l.href}`);
+    expect(four).toEqual(['Gallery /gallery', 'Editor /editor', 'Guides /docs', 'My blades /gallery#my-blades']);
+    expect(links(renderToStaticMarkup(createElement(MarketingMenu)))).toEqual(four);
+    expect(links(renderToStaticMarkup(createElement(MarketingFooter)))).toEqual(expect.arrayContaining(four));
+  });
+
+  it('leads to the editor once: as a button in the header, or as a word', () => {
+    const toEditor = (button: boolean) =>
+      links(renderToStaticMarkup(createElement(MarketingHeader, { button }))).filter((l) => l.endsWith('/editor'));
+    expect(toEditor(true)).toEqual(['Design a blade /editor']);
+    expect(toEditor(false)).toEqual(['Editor /editor']);
+  });
+
+  it('marks where you are', () => {
+    const markup = renderToStaticMarkup(createElement(MarketingHeader, { active: 'docs' }));
+    expect(markup.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(markup).toMatch(/<a(?=[^>]*aria-current="page")[^>]*href="\/docs"/);
+  });
+});
+
+describe('the footer', () => {
+  const others = FOOTER_GROUPS.flatMap((g) => g.links);
+
+  it('has every page that is not in the menu', () => {
+    const own = others.map((l) => l.href);
+    for (const href of ['/changelog', '/community', '/faq', '/m', 'https://github.com/kenkoller/KyberStation/issues']) {
+      expect(own, href).toContain(href);
     }
   });
 
-  it('every NAV_LINKS label matches PRIMARY_LINKS label for the same href', () => {
-    const footerByHref = new Map(PRIMARY_LINKS.map((l) => [l.href, l.label]));
-    for (const navLink of NAV_LINKS) {
-      const footerLabel = footerByHref.get(navLink.href);
-      expect(
-        footerLabel,
-        `Footer is missing label for ${navLink.href}`,
-      ).toBeDefined();
-      expect(
-        footerLabel,
-        `Footer label mismatch for ${navLink.href}: header says ` +
-          `"${navLink.label}", footer says "${footerLabel}"`,
-      ).toBe(navLink.label);
-    }
-  });
-
-  it('PRIMARY_LINKS preserves NAV_LINKS relative order', () => {
-    // Filter PRIMARY_LINKS down to entries also in NAV_LINKS, then assert
-    // the sequence matches. Footer-only entries (external, /editor, etc.)
-    // can sit anywhere in PRIMARY_LINKS without breaking this check.
-    const navHrefs = new Set(NAV_LINKS.map((l) => l.href));
-    const footerNavOrder = PRIMARY_LINKS.filter((l) => navHrefs.has(l.href)).map(
-      (l) => l.href,
-    );
-    const headerOrder = NAV_LINKS.map((l) => l.href);
-    expect(footerNavOrder).toEqual(headerOrder);
-  });
-
-  it('marketing routes are internal (no `external: true`) in PRIMARY_LINKS', () => {
-    const navHrefs = new Set(NAV_LINKS.map((l) => l.href));
-    for (const link of PRIMARY_LINKS) {
-      if (navHrefs.has(link.href)) {
-        expect(
-          link.external,
-          `${link.href} is a marketing route — must not be marked external`,
-        ).not.toBe(true);
-      }
-    }
+  it('leads only to pages that exist', () => {
+    const missing = [...NAV_LINKS, ...others]
+      .filter((l) => l.href.startsWith('/'))
+      .filter((l) => !existsSync(join(__dirname, '../app', l.href.split('#')[0]!, 'page.tsx')));
+    expect(missing).toEqual([]);
   });
 });

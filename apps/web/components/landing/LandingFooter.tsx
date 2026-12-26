@@ -1,6 +1,2 @@
-// Footer is shared between the landing route and the marketing
-// sub-routes (`/features`, `/showcase`, `/changelog`, `/faq`). The
-// canonical implementation lives in `components/marketing/`. This file
-// re-exports under the legacy `LandingFooter` name to avoid breaking
-// the landing page's existing imports.
+// The home page has the same footer as every other page.
 export { MarketingFooter as LandingFooter } from '@/components/marketing/MarketingFooter';

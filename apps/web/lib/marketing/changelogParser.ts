@@ -6,6 +6,8 @@ export interface ChangelogRelease {
   anchor: string;
   /** Display version (e.g. "0.16.0"). */
   version: string;
+  /** What the release is called, or null when nobody named it. */
+  name: string | null;
   /** Release date string as authored in CHANGELOG.md. */
   date: string;
   /** Pre-rendered HTML body for the release section (everything below the header line). */
@@ -83,9 +85,17 @@ function finalize(input: {
   return {
     anchor,
     version: input.version,
+    name: nameOf(body),
     date: input.date,
     bodyHtml: renderMarkdown(body),
   };
+}
+
+/** A release opens with its name in bold, with "Codename:", or in its first heading. */
+function nameOf(body: string): string | null {
+  const [, name] =
+    /^\*\*Codename:\*\*\s*(.+?)\.(?:\s|$)/.exec(body) ?? /^\*\*([^*]+?)[.:]?\*\*/.exec(body) ?? /^### Added — (.+)/.exec(body) ?? [];
+  return name?.replace(/\s+—\s+/g, ': ').trim() ?? null;
 }
 
 /**
@@ -183,7 +193,8 @@ function renderInline(input: string): string {
 
 function escapeHtml(input: string): string {
   return input
-    .replace(/&/g, '&amp;')
+    // The file writes `&lt;` itself in a few places.
+    .replace(/&(?!(?:amp|lt|gt|quot);)/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 }

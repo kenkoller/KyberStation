@@ -31,9 +31,17 @@ const GUIDE_PAGES: Record<GuideSlug, () => JSX.Element> = {
 };
 const search = (value: string) => fireEvent.change(screen.getByRole('searchbox'), { target: { value } });
 const titles = () => screen.queryAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+/** The list of contents for wide windows. Small ones have the same list in a fold. */
+const contentsBeside = () => {
+  const all = screen.getAllByRole('navigation', { name: 'On this page', hidden: true });
+  return within(all.find((nav) => !nav.closest('details'))!).queryAllByRole('link', { hidden: true });
+};
 const everything = JSON.stringify(REFERENCE);
 const itemsOf = (id: string, part: string) =>
   REFERENCE.find((s) => s.id === id)!.parts.find((p) => p.title?.startsWith(part))!.items!;
+
+// jsdom has none.
+Element.prototype.scrollIntoView = vi.fn();
 
 afterEach(() => {
   cleanup();
@@ -47,10 +55,12 @@ describe('the docs page', () => {
     expect(guides.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(guideRoutes);
   });
 
-  it('shows the whole reference, and its list of sections leads to each one', () => {
+  it('shows the whole reference, and its contents lead to each section', () => {
     render(<DocsPage />);
     expect(titles()).toEqual(REFERENCE.map((s) => s.title));
-    for (const link of within(screen.getByRole('navigation', { name: 'In the reference' })).getAllByRole('link')) {
+    const links = contentsBeside();
+    expect(links.map((a) => a.textContent)).toEqual(['Guides', ...REFERENCE.map((s) => s.title)]);
+    for (const link of links) {
       expect(document.getElementById(link.getAttribute('href')!.slice(1)), link.textContent!).not.toBeNull();
     }
     const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
@@ -71,6 +81,24 @@ describe('the docs page', () => {
     expect(screen.getByRole('status').textContent).toBe('1 result');
     search('');
     await waitFor(() => expect(titles()).toHaveLength(REFERENCE.length));
+  });
+
+  it('folds long lists, opens the one a link leads to, and folds nothing a search finds', async () => {
+    const arrived = new Promise((resolve) => window.addEventListener('hashchange', resolve, { once: true }));
+    window.location.hash = 'pace';
+    render(<DocsPage />);
+    // It comes a moment later, and would clear the search below.
+    await act(async () => { await arrived; });
+    const fold = (id: string) => document.getElementById(id)!.closest('details');
+    expect(fold('pace')!.open).toBe(true);
+    expect(fold('ignition-steps')!.open).toBe(false);
+    expect(fold('shortcuts')).toBeNull();
+    // Everything is in the page, so the browser's own search finds it.
+    expect(fold('ignition-steps')!.querySelectorAll('li').length).toBeGreaterThan(5);
+    search('seismic');
+    await waitFor(() => expect(titles()).toEqual(['Ignition and retraction']));
+    expect(document.querySelectorAll('section details')).toHaveLength(0);
+    expect(contentsBeside().map((a) => a.textContent)).toEqual(['Ignition and retraction']);
   });
 
   it('says when nothing matches', async () => {
@@ -231,11 +259,10 @@ describe.each(GUIDES.map((g) => g.slug))('the guide %s', (slug) => {
   it('lists its own parts, in order', () => {
     const Page = GUIDE_PAGES[slug];
     render(<Page />);
-    const list = screen.queryByRole('navigation', { name: 'In this guide' });
-    const listed = list && within(list).getAllByRole('link').map((a) => `${a.getAttribute('href')} ${a.textContent}`);
+    const listed = contentsBeside().map((a) => `${a.getAttribute('href')} ${a.textContent}`);
     const parts = [...document.querySelectorAll('main section[id]')].map((part) => `#${part.id} ${part.querySelector('h2')?.textContent}`);
     expect(parts.length).toBeGreaterThan(2);
-    if (listed) expect(listed).toEqual(parts);
+    expect(listed).toEqual(parts);
   });
 
   it('has its pictures, in the size it says and with a description', () => {

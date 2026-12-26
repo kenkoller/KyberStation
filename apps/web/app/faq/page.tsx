@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { OpenLinkedFold } from '@/components/guides/OpenLinkedFold';
 import { MarketingHeader } from '@/components/marketing/MarketingHeader';
 import { MarketingFooter } from '@/components/marketing/MarketingFooter';
 import { ScrollReveal } from '@/components/marketing/ScrollReveal';
@@ -242,7 +243,8 @@ const FAQ: FAQEntry[] = [
         </p>
         <p>
           Most codes are a few hundred characters long. Nothing is
-          uploaded: the design itself is in the link.
+          uploaded: the design itself is in the link. Links you made earlier
+          keep working.
         </p>
       </>
     ),
@@ -361,8 +363,10 @@ const FAQ: FAQEntry[] = [
 
 export default function FAQPage() {
   return (
-    <main id="main-content" className="min-h-screen flex flex-col">
-      <MarketingHeader active="faq" />
+    <div className="flex min-h-screen flex-col">
+      <MarketingHeader />
+      <OpenLinkedFold />
+      <main id="main-content" className="flex flex-1 flex-col">
 
       <section
         className="relative border-b border-border-subtle py-16 md:py-20"
@@ -370,12 +374,6 @@ export default function FAQPage() {
       >
         <div className="max-w-4xl mx-auto px-6 md:px-8 text-center">
           <ScrollReveal>
-            <div
-              className="font-mono text-xs tracking-widest mb-4 tabular-nums"
-              style={{ color: 'rgb(var(--accent))' }}
-            >
-              FREQUENTLY / ASKED
-            </div>
             <h1
               className="font-cinematic text-3xl md:text-5xl tracking-[0.08em] font-semibold uppercase text-text-primary mb-5"
               id="faq-page-heading"
@@ -419,9 +417,9 @@ export default function FAQPage() {
                 {entry.answer}
                 <a
                   href={`#${entry.slug}`}
-                  className="inline-flex min-h-6 items-center font-mono text-ui-xs tracking-widest text-text-muted hover:text-accent transition-colors mt-2"
+                  className="mt-2 inline-flex min-h-6 items-center text-ui-xs text-text-muted underline decoration-dotted underline-offset-2 transition-colors hover:text-accent"
                 >
-                  # PERMALINK
+                  Link to this answer
                 </a>
               </div>
             </details>
@@ -449,7 +447,8 @@ export default function FAQPage() {
         </div>
       </section>
 
+      </main>
       <MarketingFooter />
-    </main>
+    </div>
   );
 }

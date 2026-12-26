@@ -17,6 +17,27 @@ const STEPS: ReadonlyArray<{ title: string; text: string }> = [
   },
 ];
 
+const MORE: ReadonlyArray<{ title: string; text: string; href: string; link: string }> = [
+  {
+    title: 'Hear it',
+    text: 'Open the sound fonts you own and hear them with the blade. They stay on your computer.',
+    href: '/docs/on-your-saber#sounds',
+    link: 'About sounds',
+  },
+  {
+    title: 'Show it',
+    text: 'Send a blade as a link, which holds the whole design. Or post it as a picture or a moving GIF.',
+    href: '/docs/first-blade#share',
+    link: 'How to share',
+  },
+  {
+    title: 'Go deeper',
+    text: `One press opens Advanced, with ${COUNTS.styles} blade styles, ${COUNTS.ignitions} ignitions, layers, your own reactions and the code itself.`,
+    href: '/docs#reference',
+    link: 'See everything it can do',
+  },
+];
+
 /** The app itself, and the way through it. */
 export function LandingApp() {
   return (
@@ -50,13 +71,19 @@ export function LandingApp() {
         ))}
       </ol>
 
-      <p className="mt-8 max-w-3xl text-[15px] leading-relaxed text-text-secondary">
-        Want more control? One press opens Advanced, with {COUNTS.styles} blade styles, {COUNTS.ignitions} ignitions,
-        layers, your own reactions and the code itself.{' '}
-        <Link href="/features" className="text-accent underline underline-offset-4 hover:text-text-primary">
-          See everything it can do
-        </Link>
-      </p>
+      <ul className="mt-10 grid gap-x-12 gap-y-6 border-t border-border-subtle pt-8 md:grid-cols-3">
+        {MORE.map(({ title, text, href, link }) => (
+          <li key={title}>
+            <h3 className="text-lg font-semibold text-text-primary">{title}</h3>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-text-secondary">
+              {text}{' '}
+              <Link href={href} className="inline-block text-accent underline underline-offset-4 hover:text-text-primary">
+                {link}
+              </Link>
+            </p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

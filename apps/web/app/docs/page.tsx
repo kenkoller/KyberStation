@@ -17,7 +17,7 @@ export default function DocsPage() {
   return (
     <div className="min-h-screen bg-bg-primary font-sans text-text-primary">
       <MarketingHeader active="docs" />
-      <main id="main-content" className="mx-auto max-w-3xl px-6 py-10">
+      <Reference sections={REFERENCE}>
         <h1 className="text-3xl font-semibold">Guides and reference</h1>
         <p className="mt-4 text-base leading-relaxed text-text-secondary">
           New here? Start with the first guide. To look something up, search the reference below.
@@ -46,8 +46,7 @@ export default function DocsPage() {
         <h2 id="reference" className="mt-12 scroll-mt-6 text-2xl font-semibold">
           Reference
         </h2>
-        <Reference sections={REFERENCE} />
-      </main>
+      </Reference>
       <MarketingFooter />
     </div>
   );
