@@ -180,6 +180,7 @@ describe('everything has an explanation', () => {
     Object.assign(point, { isMobile, isTablet });
     useBladeStore.setState({ config: FULL });
     useEditorLevelStore.setState({ level: 'advanced' });
+    useUIStore.setState({ showPixelPanel: true, showGraphs: true });
     render(<AppShell />);
     await settle();
     expect(document.body.querySelectorAll(CONTROL).length).toBeGreaterThan(25);

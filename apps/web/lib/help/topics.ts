@@ -62,6 +62,8 @@ const HELP_TOPICS = {
   'show-hilt': { text: 'Shows or hides the hilt in this picture. Without it, the blade gets more room.' },
   'show-ruler': { text: 'Shows or hides a ruler in inches behind the blade, to see how far an effect or a band reaches.' },
   'hide-part': { text: 'Hides this part of the screen to make room for the rest. Your blade stays as it is.' },
+  'show-graphs': { text: 'Shows the states of your blade and graphs of its light, to the right of it. Handy to check a gradient or a flicker.' },
+  'blade-size': { name: 'Bigger or smaller blade', text: 'Switches between a slim blade, which leaves more room for the page below, and a bigger one. You can also drag the edge below the blade.' },
   fullscreen: { text: 'Shows only the blade, as large as the screen. Escape brings you back.' },
   'pin-effects': { text: 'Picks which effects get a button above the blade. All of them stay in the design, with or without a button.' },
 
@@ -216,6 +218,7 @@ const HELP_TOPICS = {
   'export-other': { name: 'Other ways', text: 'More ways to get your design out: SD card files, the code to read or paste, and what it costs in memory. The one above is what we suggest for your saber.' },
   'export-by-hand': { name: 'Build it yourself instead', text: 'The steps for who builds ProffieOS on their own computer, with the settings file from here.' },
   'install-connect': { name: 'Connect my saber', text: 'Your browser shows the sabers on your USB ports. Pick yours, and it tells us which sounds are on its card. Nothing on it is changed yet.' },
+  'install-switch': { name: 'Use the saber that is connected', text: 'You have put software on this saber before, so it can say which one it is. This opens its list and its settings instead of those of the other saber.' },
   'install-dark': { name: 'Not in the list', text: 'A saber without working software, or one that waits for an update, stays dark and doesn’t show in the first list. You can still put new software on it from here.' },
   'install-sound': { text: 'The sound folder this preset plays. These are the ones on your saber’s card.' },
   'install-names': { name: 'Put the names on the card', text: 'Writes the recordings that say the names of your presets to the saber’s card. The saber plays them when you switch presets.' },

@@ -27,8 +27,11 @@
 .undo { align-items: center; }
 .header .history { display: inline-flex; align-items: center; margin-left: -10px; padding: 0 8px; }
 .header > button:hover:not(:disabled), .tools button:hover, .undo > button:hover:not(:disabled), .history:hover { background: rgb(var(--bg-surface)); }
-.header > .save { background: var(--text); color: rgb(var(--bg-primary)); font-weight: 600; }
-.header > .save:hover:not(:disabled) { background: #fff; }
+.header > .save { border: 1px solid var(--border-light); }
+.header > .toSaber { background: var(--text); color: rgb(var(--bg-primary)); font-weight: 600; white-space: nowrap; }
+.header > .toSaber:hover { background: #fff; }
+.fewWords { display: none; }
+@media (max-width: 940px) { .wideWords { display: none; } .fewWords { display: inline; } }
 .level { margin-left: 8px; }
 .level button { min-height: 44px; font-size: 15px; }
 
@@ -64,9 +67,10 @@
 
 .panel { display: flex; flex-wrap: wrap; gap: 24px 40px; justify-content: safe center; align-content: flex-start; align-items: flex-start; padding: 16px 24px 24px; overflow: auto; background: rgb(var(--bg-secondary)); }
 .looks { flex-wrap: nowrap; justify-content: flex-start; gap: 32px; }
-/* The saber choices need a second row, and the next step has to show below them. */
+/* Room for the question and the next step. */
 @media (min-width: 761px) { .editor:has(.saber) { grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, min(350px, 45vh)); } }
-.saber { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-items: center; gap: 14px; }
+.saber { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-items: center; gap: 10px; }
+.saber > [role='group'] { max-width: 900px; }
 
 /* Which blade of a staff or crossguard the choices change: a line of its own between the tabs and them. */
 .below { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: rgb(var(--bg-secondary)); }
@@ -109,7 +113,6 @@
 
 .group { max-width: 760px; }
 .half { flex: 1 1 420px; max-width: 620px; display: grid; gap: 20px; }
-.saber .group { max-width: 900px; width: 100%; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .choice { min-height: 46px; padding: 9px 16px; align-content: center; }
 .choice b { font-weight: 500; }
@@ -126,9 +129,8 @@
 .next { display: flex; justify-content: space-between; gap: 32px; align-items: center; max-width: 900px; width: 100%; padding-top: 16px; border-top: 1px solid var(--line); }
 .next h3 { font-size: 18px; margin-bottom: 4px; }
 .next p { color: var(--soft); max-width: 62ch; }
-.install { max-width: 900px; width: 100%; padding-top: 16px; border-top: 1px solid var(--line); }
-.install > h3 { font-size: 18px; margin-bottom: 4px; }
-.install > p { color: var(--soft); max-width: 62ch; margin-bottom: 16px; }
+.install { max-width: 900px; width: 100%; padding-top: 14px; border-top: 1px solid var(--line); }
+.install > p { color: var(--soft); max-width: 76ch; margin-bottom: 14px; }
 .nextButtons { flex: none; display: grid; justify-items: center; gap: 4px; }
 .editor .go { min-height: 48px; padding: 0 22px; border-radius: 10px; background: var(--text); color: rgb(var(--bg-primary)); font-weight: 600; }
 .editor .go:hover:not(:disabled) { background: #fff; }
@@ -154,10 +156,13 @@
 
 @media (max-width: 760px) {
   .editor { grid-template-rows: auto minmax(140px, 1fr) auto minmax(0, 300px) auto; }
+  .editor:has(.saber) { grid-template-rows: auto minmax(140px, 1fr) auto minmax(0, 48dvh) auto; }
   .header { gap: 2px; padding: max(8px, env(safe-area-inset-top)) 10px 8px; }
   .mark { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .name { display: none; }
   .undo { margin-right: auto; }
+  /* Its tab is at the bottom right, always in sight, and stands out instead. */
+  .header > .toSaber { display: none; }
   /* Over the top left of the stage: the header has no room left. */
   .tools { position: absolute; z-index: 1; left: 2px; top: 100%; color: var(--soft); font-size: 14px; }
   .tools button { padding: 0 9px; }
@@ -172,6 +177,8 @@
   .actions { justify-content: flex-start; padding: 10px 12px; }
   .tabs { grid-row: 5; gap: 0; padding: 0 0 env(safe-area-inset-bottom); }
   .tabs button { flex: 1; min-width: 0; padding: 0 2px; font-size: 14px; border-bottom: 0; border-top: 3px solid transparent; }
+  .tabs button:last-child { margin: 6px 4px 6px 2px; border: 0; border-radius: 10px; min-height: 42px; background: var(--text); color: rgb(var(--bg-primary)); font-weight: 600; }
+  .tabs button:last-child[aria-selected='true'] { box-shadow: 0 0 0 2px rgb(var(--bg-secondary)), 0 0 0 4px var(--blade); }
   .long { display: none; }
   .short { display: inline; }
   .below { grid-row: 4; border-top: 1px solid var(--line); }

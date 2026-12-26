@@ -30,7 +30,7 @@ import {
   type ConnectedProffieboard,
   type SerialPort,
 } from '@/lib/webusb';
-import { useSaberProfileStore, type OnItsCard } from './saberProfileStore';
+import { useSaberProfileStore, type OnItsCard, type SaberProfile } from './saberProfileStore';
 import { useWebusbStore } from './webusbStore';
 
 /** `download`: what the browser needs to build, the first time. */
@@ -165,10 +165,32 @@ async function namesOfTheList(): Promise<NameToFind[]> {
   return names;
 }
 
-/** Keeps what we saw on the card, for when the saber can't say. */
-function remember(seen: OnItsCard): void {
-  const { getActiveProfile, updateProfile } = useSaberProfileStore.getState();
+/** The saved saber that runs the software built then, if it came from here. */
+export const saberWithSoftware = (profiles: readonly SaberProfile[], built: string | null | undefined): SaberProfile | undefined =>
+  built ? profiles.find((p) => p.softwareBuilt === built) : undefined;
+
+/** Which saved saber is on the cable. When nobody has said which one is in use, it is this one. */
+function whichIsThis(built: string | null): SaberProfile | null {
+  const { profiles, getActiveProfile, switchProfile } = useSaberProfileStore.getState();
+  const inUse = getActiveProfile();
+  const own = saberWithSoftware(profiles, built);
+  if (!own) return inUse;
+  if (own.id !== inUse?.id && !knownSaber(inUse)) switchProfile(own.id);
+  return own;
+}
+
+/** The saber in use runs this now, and nothing runs what it had. */
+function itRuns(built: string | null, before: string | null | undefined): void {
+  const { profiles, getActiveProfile, updateProfile } = useSaberProfileStore.getState();
+  const had = saberWithSoftware(profiles, before);
+  if (had) updateProfile(had.id, { softwareBuilt: undefined });
   const saber = getActiveProfile();
+  if (saber) updateProfile(saber.id, { softwareBuilt: built ?? undefined });
+}
+
+/** Keeps what we saw on the card, for when the saber can't say. */
+function remember(seen: OnItsCard, saber = useSaberProfileStore.getState().getActiveProfile()): void {
+  const { updateProfile } = useSaberProfileStore.getState();
   if (saber) updateProfile(saber.id, { onItsCard: { ...saber.onItsCard, ...seen } });
 }
 
@@ -215,14 +237,15 @@ export const useInstallStore = create<InstallStore>((set, get) => {
     const wanted = await namesOfTheList();
     const facts = await talkTo(port, (talk) => askSaber(talk, wanted));
     if (!facts) return null;
+    const itself = whichIsThis(facts.installed);
     // What it can't say itself, we may have seen before.
-    const known = useSaberProfileStore.getState().getActiveProfile()?.onItsCard ?? {};
+    const known = itself?.onItsCard ?? {};
     if (facts.sounds) {
       remember({
         sounds: facts.sounds,
         ...(facts.common !== null && { common: facts.common }),
         ...(facts.names && { names: wanted.filter((n) => facts.names!.includes(n.folder)) }),
-      });
+      }, itself);
     }
     return {
       ...facts,
@@ -358,8 +381,8 @@ export const useInstallStore = create<InstallStore>((set, get) => {
     await saveSaberBackup(saber, data.slice().buffer).catch(() => undefined);
   }
 
-  /** Whether the saber runs software built at one of these times. Asks until it answers. */
-  async function checkIt(mine: number, times: readonly string[]): Promise<void> {
+  /** Whether the saber runs software built at one of these times. Asks until it answers, and says what it runs. */
+  async function checkIt(mine: number, times: readonly string[]): Promise<string | null> {
     working('check');
     chosenPort = null;
     const answer = async () => {
@@ -380,6 +403,7 @@ export const useInstallStore = create<InstallStore>((set, get) => {
         text: 'The new one was written and checked, but the saber started another. Unplug the cable, turn the saber off and on, and try again.',
       });
     }
+    return version!.installed;
   }
 
   async function run(work: (mine: number) => Promise<InstallState>): Promise<void> {
@@ -550,14 +574,17 @@ export const useInstallStore = create<InstallStore>((set, get) => {
         if (image.kind !== 'full') throw new BuildProblem('broken');
         const times = buildTimes(image.bytes);
         const now = saber?.mode === 'on' ? saber.facts.installed : null;
-        if (now && times.includes(now)) return { at: 'done', what: 'already' };
+        if (now && times.includes(now)) {
+          itRuns(now, now);
+          return { at: 'done', what: 'already' };
+        }
 
         await inUpdateMode(mine, async (board) => {
           checkBoard(board, image.bytes);
           await keepACopy(board, saber?.mode === 'on');
           await write(board, image.bytes);
         });
-        await checkIt(mine, times);
+        itRuns(await checkIt(mine, times), now);
         return { at: 'done', what: 'installed' };
       }),
 
@@ -572,14 +599,17 @@ export const useInstallStore = create<InstallStore>((set, get) => {
           if (!copy) {
             throw new Trouble({
               title: 'There is no copy of this saber in this browser',
-              text: `${NOTHING_CHANGED} The copy was also saved to your downloads. You can put that file back under Install from the browser.`,
+              text: `${NOTHING_CHANGED} The copy was also saved to your downloads. You can put that file back in Advanced, under Put it on my saber, Install your own file.`,
             });
           }
           const image = inspectFirmwareImage(new Uint8Array(copy.data));
           times = buildTimes(image.bytes);
           await write(board, image.bytes);
         });
+        // The shop puts the same software on many sabers, so it doesn't say which one this is.
+        const before = get().saber?.facts?.installed;
         await checkIt(mine, times);
+        itRuns(null, before);
         return { at: 'done', what: 'put-back' };
       }),
 

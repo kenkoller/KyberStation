@@ -1,36 +1,19 @@
 'use client';
 
-/**
- * CardWriterModal — the Export dialog. It opens on "What do you have?" and
- * the recommended way; with `board` it goes straight to <CardWriter>.
- *
- * The persistent Delivery rail (OV4) surfaces EXPORT at the bottom of
- * every tab. Clicking that segment opens this modal. The existing
- * `<CardWriter>` component stays alive as a panel-renderable consumer
- * (the editor Output tab may still host it via layoutStore); this
- * modal is a second mount point triggered by the rail.
- *
- * Behavior:
- *   - Centered portal dialog, ~960px wide, max 85vh.
- *   - ESC closes, click-backdrop closes, focus trap via useModalDialog.
- *   - Body scrolls internally when CardWriter's state exceeds 85vh.
- *   - Renders nothing while `isOpen` is false (no hidden DOM).
- */
+/** The files for one kind of saber, in a dialog over the simple editor. */
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { CardWriter } from '@/components/editor/CardWriter';
-import { ExportFlow } from '@/components/editor/output/ExportFlow';
 import { mayDropDeck } from '@/lib/unsavedDeck';
 import type { BoardId } from '@/lib/zipExporter';
 
 export interface CardWriterModalProps {
   isOpen: boolean;
   onClose: () => void;
-  /** Export only the open design, for this board. */
-  board?: BoardId;
-  /** With `board`: the presets on the saber's list instead of the open design. */
+  board: BoardId;
+  /** The presets on the saber's list instead of only the open design. */
   wholeList?: boolean;
 }
 
@@ -90,12 +73,12 @@ export function CardWriterModal({ isOpen, onClose: close, board, wholeList }: Ca
             id="cardwriter-modal-heading"
             className="text-ui-lg font-semibold text-text-primary"
           >
-            {board ? 'Get the files' : 'Put it on my saber'}
+            Get the files
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close export modal"
+            aria-label="Close"
             className="text-text-muted hover:text-text-primary transition-colors text-ui-sm px-2 py-1 rounded-chrome border border-border-subtle hover:border-border-light"
           >
             Close · ESC
@@ -104,7 +87,7 @@ export function CardWriterModal({ isOpen, onClose: close, board, wholeList }: Ca
 
         {/* ── Body ── */}
         <div className="flex-1 overflow-y-auto p-4">
-          {board ? (wholeList ? <CardWriter startOn={board} /> : <CardWriter onlyOpenDesignFor={board} />) : <ExportFlow onLeave={onClose} />}
+          {wholeList ? <CardWriter startOn={board} /> : <CardWriter onlyOpenDesignFor={board} />}
         </div>
       </div>
     </div>

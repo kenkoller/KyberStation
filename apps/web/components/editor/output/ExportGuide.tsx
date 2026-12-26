@@ -1,6 +1,6 @@
 'use client';
 
-// "What do you have?", then one recommended way with its steps in order.
+// Which saber you have, then one recommended way with its steps in order.
 // Everything else is under "Other ways". The advice itself is in
 // lib/saberPaths.ts, shared with the simple editor.
 
@@ -9,6 +9,7 @@ import { useState, type ReactNode } from 'react';
 import { separateBlades } from '@kyberstation/hardware-profiles';
 import { guideHref } from '@/components/guides/guides';
 import { BoardClashNote, useBoardClash } from '@/components/shared/BoardClashNote';
+import { WhichSaber } from '@/components/shared/WhichSaber';
 import { NamesNote, WITH_NAMES } from './NamesNote';
 import { OpenDesignNote } from './OpenDesignNote';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
@@ -198,29 +199,13 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div role="group" aria-label="What do you have?" data-help="which-saber">
-        <h3 className="text-ui-lg font-semibold text-text-primary mb-2">What do you have?</h3>
-        <div className="flex flex-wrap gap-2">
-          {[...(known === 'mine' ? [{ id: known, name: profile?.name ?? 'My saber' }] : []), ...ALL_SABERS].map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              aria-pressed={saber === s.id}
-              onClick={() => {
-                setOtherWayFor(null);
-                onPick(s.id);
-              }}
-              className={`min-h-11 px-4 py-2 rounded border text-ui-base transition-colors ${
-                saber === s.id
-                  ? 'border-accent bg-accent-dim text-text-primary'
-                  : 'border-border-subtle bg-bg-surface text-text-secondary hover:text-text-primary hover:border-border-light'
-              }`}
-            >
-              {s.name}
-            </button>
-          ))}
-        </div>
-      </div>
+      <WhichSaber
+        saber={saber}
+        onPick={(id) => {
+          setOtherWayFor(null);
+          onPick(id);
+        }}
+      />
 
       {info && (
         <section aria-label={info.title} className="rounded-panel border border-border-light bg-bg-surface p-5">
@@ -316,8 +301,8 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
                 onOpen={() => onOpen('generate-code')}
               />
               <OtherWay
-                name="Install software from the browser"
-                about="For a Proffieboard and a file you built yourself. It worked on one of our sabers in April. The newest version, which makes a backup first, still has to be tried on one."
+                name="Install a file you built yourself"
+                about="Software for a Proffieboard, over USB. It backs up the saber first."
                 onOpen={() => onOpen('flash-board')}
               />
             </>

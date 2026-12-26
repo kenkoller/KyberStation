@@ -94,7 +94,12 @@ export function UndoRedoButtons({ compact = false }: { compact?: boolean }) {
             <span className="sr-only sm:not-sr-only">History</span>
             <span aria-hidden="true" className="sm:ml-1">▾</span>
           </>
-        ) : undefined}
+        ) : (
+          <>
+            <span className="sr-only [@media(min-width:1200px)]:not-sr-only">History</span>
+            <span aria-hidden="true" className="[@media(min-width:1200px)]:ml-1">▾</span>
+          </>
+        )}
       </HistoryMenu>
     </div>
   );

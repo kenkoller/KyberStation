@@ -48,11 +48,6 @@ export const CardWriterModal = lazyPart(
   { name: 'the export steps', as: 'dialog', onClose: (p) => p.onClose() },
 );
 
-export const FlashPanelModal = lazyPart(
-  () => import('@/components/editor/FlashPanelModal').then((m) => openAfterMount(m.FlashPanelModal)),
-  { name: 'the flash tool', as: 'dialog', onClose: (p) => p.onClose() },
-);
-
 export const ChassisPicker = lazyPart(
   () => import('@/components/layout/ChassisPicker').then((m) => m.ChassisPicker),
   { name: 'the saber list', as: 'dialog', onClose: () => useChassisPickerStore.getState().close() },

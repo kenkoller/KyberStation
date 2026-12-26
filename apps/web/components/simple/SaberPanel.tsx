@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { CardWriterModal } from '@/components/editor/CardWriterModal';
 import { DeckEditor } from '@/components/editor/DeckEditor';
+import { OpenDesignNote } from '@/components/editor/output/OpenDesignNote';
 import { NO_NAMES, WHY_NO_NAMES, WITH_NAMES } from '@/components/editor/output/NamesNote';
 import { BoardClashNote, useBoardClash } from '@/components/shared/BoardClashNote';
-import { FitsYourSaber } from '@/components/shared/FitsYourSaber';
+import { FitsYourSaber, useFit } from '@/components/shared/FitsYourSaber';
+import { WhichSaber } from '@/components/shared/WhichSaber';
 import { guideHref } from '@/components/guides/guides';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import {
@@ -23,7 +25,6 @@ import {
   softwareBoard,
   rememberSaber,
   soundFolders,
-  ALL_SABERS,
   type NamedDesign,
   type SaberId,
 } from '@/lib/saberPaths';
@@ -33,8 +34,8 @@ import { useWholeDesign } from '@/lib/blades';
 import { PutOnSaber } from '@/components/install/PutOnSaber';
 import { useBuilder } from '@/stores/builderStore';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
+import { openSaberPage } from '@/stores/saberPageStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
-import { Choice, Group } from './parts';
 import styles from './SimpleEditor.module.css';
 import { propChoice } from '@/lib/propFiles';
 import { AddToQueueButton } from '@/components/editor/AddToQueueButton';
@@ -66,12 +67,21 @@ export function SaberPanel({ picked, onPick }: SaberPanelProps) {
   const designs = listed ?? [design];
   const chassisId = chassisOf(saber, profile);
   const { clash } = useBoardClash(chassisId);
+  const { verdict } = useFit();
+  const fit = profile && saber === known && <FitsYourSaber />;
+  /** What won't work has to be read first; that it fits can wait. */
+  const doesntFit = verdict === 'no' || verdict === 'partly';
+
+  const openAdvanced = () => {
+    openSaberPage();
+    setLevel('advanced');
+  };
 
   const downloadConfig = () => {
     rememberSaber(saber);
     const file = buildSettingsFile(designs, propChoice(config));
     if (!file) {
-      toast.error("This saber isn't fully set up. Open Advanced, then Export, to finish it.");
+      toast.error("This saber isn't fully set up. Open Advanced, then Put it on my saber, to finish it.");
       return;
     }
     downloadText(file, 'config.h');
@@ -80,34 +90,8 @@ export function SaberPanel({ picked, onPick }: SaberPanelProps) {
 
   return (
     <>
-      <Group title="Which saber do you have?" help="which-saber">
-        {known === 'mine' && (
-          <Choice name={profile?.name ?? 'My saber'} selected={saber === 'mine'} onPick={() => onPick('mine')} />
-        )}
-        {ALL_SABERS.map((s) => (
-          <Choice key={s.id} name={s.name} selected={saber === s.id} onPick={() => onPick(s.id)} />
-        ))}
-      </Group>
-
-      {profile && saber === known && <FitsYourSaber />}
-      {info && way !== 'notes' && way !== 'find-out' && (
-        <Next
-          title={listed ? `${presets(listed.length)} for your saber` : 'Do you want more than one blade on your saber?'}
-          about={
-            !listed
-              ? 'Put the ones you want on a list, and they go on your saber together. Without a list, only the open blade does.'
-              : onList(listed, config)?.same
-                ? 'The whole list goes on your saber, this blade included.'
-                : 'The whole list goes on your saber. The blade you have open is not on it yet.'
-          }
-        >
-          {/* The list belongs to the saber that was picked. */}
-          <span className="contents" onClickCapture={() => rememberSaber(saber)}>
-            <AddToQueueButton className={LIST_BUTTON} />
-          </span>
-          {listed && <SaberListButton className={`${LIST_BUTTON} border-border-light text-text-primary hover:border-accent`} />}
-        </Next>
-      )}
+      <WhichSaber saber={saber} onPick={onPick} />
+      {doesntFit && fit}
       {(way === 'sd-card' || way === 'software') && <BoardClashNote chassisId={chassisId} />}
       {info && way === 'sd-card' && (
         <Next title={info.title} about={info.about}>
@@ -125,8 +109,8 @@ export function SaberPanel({ picked, onPick }: SaberPanelProps) {
       )}
       {info && oneButton && (
         <div className={styles.install}>
-          <h3>{info.title}</h3>
           <p>{info.about} {info.tested?.text}</p>
+          {listed && <OpenDesignNote list={listed} />}
           {clash === null && <PutOnSaber designs={designs} onUse={() => rememberSaber(saber)} />}
         </div>
       )}
@@ -162,8 +146,8 @@ export function SaberPanel({ picked, onPick }: SaberPanelProps) {
         </Next>
       )}
       {info && way === 'paste-config' && (
-        <Next title={info.title} about={`${info.about} You can paste it in Advanced, under Export.`}>
-          <button type="button" className={styles.go} onClick={() => setLevel('advanced')}>
+        <Next title={info.title} about={`${info.about} You can paste it in Advanced.`}>
+          <button type="button" className={styles.go} onClick={openAdvanced}>
             Open Advanced
           </button>
         </Next>
@@ -176,13 +160,32 @@ export function SaberPanel({ picked, onPick }: SaberPanelProps) {
         </Next>
       )}
       {info && way === 'notes' && (
-        <Next title={info.title} about={`${info.about} The download is in Advanced, under Export.`}>
-          <button type="button" className={styles.go} onClick={() => setLevel('advanced')}>
+        <Next title={info.title} about={`${info.about} The download is in Advanced.`}>
+          <button type="button" className={styles.go} onClick={openAdvanced}>
             Open Advanced
           </button>
         </Next>
       )}
       {info && way === 'find-out' && <Next title={info.title} about={info.about} />}
+      {!doesntFit && fit}
+      {info && way !== 'notes' && way !== 'find-out' && (
+        <Next
+          title={listed ? `${presets(listed.length)} for your saber` : 'Do you want more than one blade on your saber?'}
+          about={
+            !listed
+              ? 'Put the ones you want on a list, and they go on your saber together. Without a list, only the open blade does.'
+              : onList(listed, config)?.same
+                ? 'The whole list goes on your saber, this blade included.'
+                : 'The whole list goes on your saber. The blade you have open is not on it yet.'
+          }
+        >
+          {/* The list belongs to the saber that was picked. */}
+          <span className="contents" onClickCapture={() => rememberSaber(saber)}>
+            <AddToQueueButton className={LIST_BUTTON} />
+          </span>
+          {listed && <SaberListButton className={`${LIST_BUTTON} border-border-light text-text-primary hover:border-accent`} />}
+        </Next>
+      )}
 
       <Link className={styles.textLink} href={guideHref('on-your-saber')} target="_blank">
         Guide: Put it on your saber
@@ -239,7 +242,11 @@ function CardDialog({ listed, onClose: close }: { listed: NamedDesign[] | null; 
           <p>This browser can&apos;t write to SD cards. Save or share your blade, then open it in Chrome or Edge on a computer.</p>
         )}
         <div className={styles.buttons}>
-          <button type="button" onClick={() => mayDropDeck() && setLevel('advanced')}>
+          <button type="button" onClick={() => {
+              if (!mayDropDeck()) return;
+              openSaberPage();
+              setLevel('advanced');
+            }}>
             More options in Advanced
           </button>
           <button type="button" className={styles.go} onClick={onClose}>

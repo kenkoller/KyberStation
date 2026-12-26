@@ -4,7 +4,7 @@ import { withBasePath } from '@/lib/basePath';
 import { SECTION_HELP, XENOPIXEL_ABOUT } from '@/lib/sectionHelp';
 import type { SectionId } from '@/stores/uiStore';
 
-/** The top of every page in Advanced: its name, what it is for, and where the guide explains it. */
+/** The top of every page of Advanced on a phone or tablet: its name, what it is for, and where the guide explains it. */
 export function SectionHeader({ section, isXenopixel }: { section: SectionId; isXenopixel: boolean }) {
   const { label, about, guide, untried } = SECTION_HELP[section];
   const own = isXenopixel ? XENOPIXEL_ABOUT[section] : undefined;

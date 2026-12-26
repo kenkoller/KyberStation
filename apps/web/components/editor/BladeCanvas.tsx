@@ -9,7 +9,7 @@ import { paintAmbientTint } from '@/lib/blade/ambientLumaCoupling';
 import { BladeLight } from '@/lib/blade/light';
 import { applyMotionGhost, clearGhost, MOTION_GHOST_SWING_THRESHOLD } from '@/lib/blade/motionGhost';
 import { bladeBody, DIFFUSION_TYPES, inchesUp, milkyTube } from '@/lib/blade/previewSaber';
-import { inchPx, turnedTo } from '@/lib/blade/saberLayout';
+import { inchPx, shareOfWidth, turnedTo } from '@/lib/blade/saberLayout';
 import { drawShell } from '@/lib/blade/shell';
 import { getThemeById, type CanvasTheme } from '@/lib/canvasThemes';
 import { glowSpots, sharpness, useAccessibilityStore } from '@/stores/accessibilityStore';
@@ -55,9 +55,11 @@ interface BladeCanvasProps {
   engineRef: MutableRefObject<BladeEngine | null>;
   /** Stand the saber up, tip at the top. */
   vertical?: boolean;
+  /** Tells how much of the width the saber takes, for what has to line up with it. */
+  onShare?: (share: number) => void;
 }
 
-export function BladeCanvas({ engineRef, vertical = false }: BladeCanvasProps) {
+export function BladeCanvas({ engineRef, vertical = false, onShare }: BladeCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hiltRef = useRef<HTMLDivElement>(null);
@@ -105,8 +107,10 @@ export function BladeCanvas({ engineRef, vertical = false }: BladeCanvasProps) {
 
   // Along the saber and across it. A standing saber is a lying one, turned.
   const [long, across] = vertical ? [box.h, box.w] : [box.w, box.h];
-  const inch = inchPx(long, startFrac);
-  const start = (long * startFrac) / 1000;
+  const share = shareOfWidth(blades, startFrac, long, across);
+  const inch = inchPx(long * share, startFrac);
+  const start = long * ((1 - share) / 2 + (share * startFrac) / 1000);
+  useEffect(() => onShare?.(share), [onShare, share]);
   // In a low picture the saber moves down a little, so a curved blade isn't cut off.
   const middle = across / 2 + Math.max(0, Math.min(across / 4, inchesUp(bladeBody(saber)) * inch + 6 - across / 2));
 

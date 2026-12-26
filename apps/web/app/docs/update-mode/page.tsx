@@ -97,7 +97,8 @@ export default function UpdateModeGuide() {
           </li>
           <li>
             <strong>Putting new software on the saber: yes.</strong> But a saber that works can usually be switched from the
-            computer. Arduino does it by itself when you press Upload.
+            computer. <strong>Connect my saber</strong> in KyberStation does it by itself when it is time, and so does Arduino
+            when you press Upload.
           </li>
           <li>
             <strong>A saber that no longer starts: yes, with the two buttons.</strong> They work even then, because this part
@@ -126,14 +127,16 @@ export default function UpdateModeGuide() {
 
       <GuideSection id="switch" title="First try: let the computer do it">
         <p>
-          This is for a saber that still starts. In Chrome or Edge, open the <strong>Advanced</strong> editor, then{' '}
-          <strong>Export</strong> and <strong>Install from the browser</strong>. Press{' '}
-          <strong>Switch the saber to update mode</strong> and choose your saber.
+          This is for a saber that still starts. If you use <strong>Connect my saber</strong>, there is nothing to do: it
+          switches the saber when it needs to. To switch it yourself, use Chrome or Edge and open the{' '}
+          <strong>Advanced</strong> editor, then <strong>Put it on my saber</strong> and{' '}
+          <strong>Install your own file</strong>. Press <strong>Switch the saber to update mode</strong> and choose your
+          saber.
         </p>
         <p>
-          The button sends one word to the saber: <code>RebootDFU</code>. We have used that command many times on both of our
-          sabers. The button itself is new and hasn’t been tried on a saber yet. You can also type the word yourself in
-          Arduino’s Serial Monitor.
+          Both send one word to the saber: <code>RebootDFU</code>. We have used that command many times on both of our
+          sabers. KyberStation has sent it to one of them, an 89sabers V3.9-BT, and that worked. You can also type the word
+          yourself in Arduino’s Serial Monitor.
         </p>
         <p>Nothing happened? Then use the buttons.</p>
       </GuideSection>

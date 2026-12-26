@@ -153,6 +153,6 @@ describe('OutputAB', () => {
     expect(html).toContain('data-testid="output-column-a"');
     expect(html).toContain('data-testid="output-column-b"');
     expect(html).toMatch(/id="output-step-row-start"[^>]*aria-selected="true"/);
-    expect(html).toContain('What do you have?');
+    expect(html).toContain('Which saber do you have?');
   });
 });

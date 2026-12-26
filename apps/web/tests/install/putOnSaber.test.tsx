@@ -91,6 +91,23 @@ describe('putting it on the saber', () => {
     await screen.findByText('Your saber is connected.');
   });
 
+  it('says which saber it is when it has written to it, and offers that one when another is open', async () => {
+    const { createProfile, switchProfile, updateProfile } = useSaberProfileStore.getState();
+    const mine = profile().id;
+    updateProfile(mine, { name: 'Gray saber', softwareBuilt: 'Dec 24 2026 10:00:00' });
+    saber.allowed.serial = true;
+    render(<Page />);
+    await screen.findByText('Gray saber is connected, with what you put on it before.');
+
+    const other = createProfile('Black saber');
+    updateProfile(other.id, { hardwareProfileId: '89sabers-v3.9' });
+    act(() => switchProfile(other.id));
+    expect(screen.getByRole('note').textContent).toMatch(/^This is Gray saber, and you have Black saber open/);
+    await press('Use Gray saber');
+    expect(profile().id).toBe(mine);
+    expect(screen.queryByRole('note')).toBeNull();
+  });
+
   it('waits for the card while the computer has it open', async () => {
     saber.cardInUse = true;
     saber.allowed.serial = true;

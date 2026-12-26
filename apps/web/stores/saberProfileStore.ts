@@ -95,6 +95,11 @@ export interface SaberProfile {
   hasScreen?: boolean;
   /** What was on its card the last time the saber or this computer looked. */
   onItsCard?: OnItsCard;
+  /**
+   * When the software we put on it was built, in the saber's own words. Every
+   * build has its own second, so a saber that says this is this one.
+   */
+  softwareBuilt?: string;
   /** LEDs in the main blade, for config.h. Unset keeps the chassis's own number. */
   bladeLeds?: number;
   /** The blade in it: which one, how long, how many strips. Unset: not told. */

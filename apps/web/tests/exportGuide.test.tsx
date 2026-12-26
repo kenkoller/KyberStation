@@ -46,7 +46,7 @@ afterEach(() => {
 describe('ExportGuide', () => {
   it('asks first, and shows no steps until it knows the saber', () => {
     render(<ExportFlow />);
-    const question = screen.getByRole('group', { name: 'What do you have?' });
+    const question = screen.getByRole('group', { name: 'Which saber do you have?' });
     expect(within(question).getAllByRole('button').map((b) => b.textContent)).toEqual(ALL_SABERS.map((s) => s.name));
     expect(screen.queryByText('Recommended')).toBeNull();
   });
@@ -63,7 +63,7 @@ describe('ExportGuide', () => {
     expect(screen.getByTestId('card-writer').textContent).toBe('proffie_runtime');
 
     press('← Back to the steps');
-    expect(screen.getByRole('button', { name: '89sabers V3.9-BT' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('group', { name: 'Your saber' }).textContent).toContain('89sabers V3.9-BT');
   });
 
   it('V3.9: download config.h, back up, build, install the .dfu, in that order', async () => {

@@ -78,7 +78,7 @@ const GROUPS: GroupDef[] = [
       { id: 'hilt',             label: 'Hilt' },
       { id: 'gesture-controls', label: 'Buttons & Gestures' },
       { id: 'audio',            label: 'Audio' },
-      { id: 'output',           label: 'Export' },
+      { id: 'output',           label: 'Put it on my saber' },
       { id: 'my-crystal',       label: 'Kyber Crystal', crystalGated: true },
     ],
   },

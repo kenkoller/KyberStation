@@ -97,6 +97,7 @@ export function ViewMenu({ className, simple }: {
               <Tick label="Ruler in inches" checked={s.showGrid} onChange={s.toggleShowGrid} help="show-ruler" />
               <Tick label="Blade" checked={s.showBladePanel} onChange={s.toggleBladePanel} help="hide-part" />
               <Tick label="LEDs, one by one" checked={s.showPixelPanel} onChange={s.togglePixelPanel} help="hide-part" />
+              <Tick label="Graphs and states, beside the blade" checked={s.showGraphs} onChange={s.toggleGraphs} help="show-graphs" />
               <Tick label="All states at once" checked={s.showStateGrid} onChange={s.toggleStateGrid} help="all-states" />
             </>
           )}

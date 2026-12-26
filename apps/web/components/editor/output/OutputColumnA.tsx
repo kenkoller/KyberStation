@@ -9,7 +9,7 @@ export interface OutputColumnAProps {
   onSelect: (stepId: OutputStepId) => void;
 }
 
-/** The list of export pages: the recommended way first, then everything else. */
+/** The recommended way first, then everything else. */
 export function OutputColumnA({ activeStep, onSelect }: OutputColumnAProps): JSX.Element {
   const rows = useRef(new Map<OutputStepId, HTMLLIElement>());
 
@@ -28,7 +28,7 @@ export function OutputColumnA({ activeStep, onSelect }: OutputColumnAProps): JSX
 
   return (
     <div className="flex flex-col h-full" data-testid="output-column-a">
-      <OptionList aria-label="Ways to export" className="flex-1 min-h-0 overflow-y-auto py-1">
+      <OptionList aria-label="Ways to your saber" className="flex-1 min-h-0 overflow-y-auto py-1">
         {OUTPUT_STEPS.map((step, index) => {
           const isActive = step.id === activeStep;
           return [

@@ -239,12 +239,12 @@ export const REFERENCE: readonly ReferenceSection[] = [
         id: 'workbench-layout',
         title: 'Advanced',
         text: [
-          'On a computer, the list on the left opens every part. The row under the blade says what your blade is made of now, and each part of it opens to change it. Right of the blade are its states and graphs. On a tablet or phone, the button at the top left opens the list.',
+          'On a computer, the list on the left opens every part. The row under the blade says what your blade is made of now, and each part of it opens to change it. Bigger, above the blade, gives the blade more room. On a tablet or phone, the button at the top left opens the list.',
         ],
         items: [
           { name: 'Design', text: 'Style, color, ignition, effects, layers, phases, and Live code to write a blade yourself.' },
           { name: 'Reactivity', text: 'Your own reactions, routing, and a motion simulation.' },
-          { name: 'Your saber', text: 'Your sabers, the blade and battery in them, the buttons, the sound, and Export, which puts your designs on them.' },
+          { name: 'Your saber', text: 'Your sabers, the blade and battery in them, the buttons, the sound, and the steps to put your designs on them.' },
         ],
       },
     ],
@@ -479,7 +479,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
       {
         id: 'visualization-stack',
         title: 'The graphs next to the blade',
-        text: ['Advanced can draw what each LED does along the blade.'],
+        text: ['Advanced can draw what each LED does along the blade. Turn them on under View, above the blade.'],
         items: [
           { name: 'LEDs', text: 'The exact color of each LED.' },
           { name: 'Red, green, blue', text: 'How bright each of the three is, and all of them together.' },
@@ -544,7 +544,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
         items: [
           { name: '.kyberstation.json', text: 'One design. Share, then Save as file or Open a file.' },
           { name: '.kyberstation-card.json', text: 'The list of presets for one SD card. Save list and Load list, in Saber Profiles.' },
-          { name: 'config.h', text: 'Files made by KyberStation carry the design in a comment. Paste one back with Paste code, under Export, config.h, to go on with it.' },
+          { name: 'config.h', text: 'Files made by KyberStation carry the design in a comment. Paste one back with Paste code, under Put it on my saber, config.h, to go on with it.' },
         ],
       },
     ],
@@ -681,7 +681,7 @@ export const REFERENCE: readonly ReferenceSection[] = [
           'Read your current firmware from the board and keep the file before you flash. It is your way back.',
           'Flash the file that ends in .dfu. The .iap file next to it doesn’t start the saber.',
           'The board takes in new firmware in update mode (DFU mode). Arduino switches a working saber by itself. For a saber that doesn’t start, press the two small buttons on the board.',
-          'Install from the browser worked on one of our sabers in April 2026. The improved version hasn’t been tried on a saber yet. The commands in the Flash Guide have worked on both of ours.',
+          'Put it on my saber does all of this for you. It worked on one saber, an 89sabers V3.9-BT, in December 2026. Installing a file you built yourself, from the browser, worked on one 89sabers V3.9 in April 2026. The commands in the Flash Guide have worked on both.',
         ],
         links: [
           { label: 'Update mode (DFU), step by step', href: guideHref('update-mode') },

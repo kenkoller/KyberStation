@@ -70,8 +70,8 @@ interface MainContentProps {
    */
   triggerEffect?: (type: string) => void;
   releaseEffect?: (type: string) => void;
-  /** False when the strip above the page already has the blade to edit, and says when code drives it. */
-  editBars?: boolean;
+  /** False when the row above the page has its name, the blade to edit, and says when code drives it. */
+  bars?: boolean;
 }
 
 function renderLegacySection(
@@ -121,7 +121,7 @@ export function MainContent({
   style,
   triggerEffect,
   releaseEffect,
-  editBars = true,
+  bars = true,
 }: MainContentProps) {
   const activeSection = useUIStore((s) => s.activeSection);
   const useABLayout = useUIStore((s) => s.useABLayout);
@@ -185,7 +185,7 @@ export function MainContent({
     }
   }
 
-  const phaseBar = isXenopixel ? null : <>{editBars && BLADE_SECTIONS.includes(activeSection) && <BladeBar />}<PhaseBar /></>;
+  const phaseBar = isXenopixel ? null : <>{bars && BLADE_SECTIONS.includes(activeSection) && <BladeBar />}<PhaseBar /></>;
 
   if (abContent) {
     return (
@@ -198,8 +198,8 @@ export function MainContent({
         aria-label={label}
         style={style}
       >
-        <SectionHeader section={activeSection} isXenopixel={isXenopixel} />
-        {editBars && <DesignSourceBar section={activeSection} />}
+        {bars && <SectionHeader section={activeSection} isXenopixel={isXenopixel} />}
+        {bars && <DesignSourceBar section={activeSection} />}
         {phaseBar}
         {abContent}
       </main>
@@ -216,8 +216,8 @@ export function MainContent({
       aria-label={label}
       style={style}
     >
-      <SectionHeader section={activeSection} isXenopixel={isXenopixel} />
-      {editBars && <DesignSourceBar section={activeSection} />}
+      {bars && <SectionHeader section={activeSection} isXenopixel={isXenopixel} />}
+      {bars && <DesignSourceBar section={activeSection} />}
       {phaseBar}
       <div className="flex-1 min-h-0 overflow-y-auto p-3">
         {renderLegacySection(activeSection, isXenopixel, { triggerEffect, releaseEffect })}

@@ -28,7 +28,7 @@ export function AddToQueueButton({ className = BASE }: { className?: string }) {
   };
 
   const [sign, text, title] = !here
-    ? ['+', 'Add to saber', 'Put this design on the list of presets for your saber. Export then takes the whole list.']
+    ? ['+', 'Add to saber', 'Put this design on the list of presets for your saber. The whole list goes on it together.']
     : here.same
       ? ['✓', 'On your saber', `"${here.entry.presetName}" is on the list for your saber. Press to take it off.`]
       : ['↻', 'Update on saber', `You changed this design after it went on the list. Press to replace the older "${here.entry.presetName}" there.`];

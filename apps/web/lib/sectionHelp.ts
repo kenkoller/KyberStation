@@ -103,8 +103,8 @@ export const SECTION_HELP: Record<SectionId, SectionHelp> = {
     guide: '/docs/how-to#swings',
   },
   'output': {
-    label: 'Export',
-    about: 'Check that your design fits, and put it on your saber.',
+    label: 'Put it on my saber',
+    about: 'The steps for your saber. Files, code and other ways are here too.',
     guide: '/docs/on-your-saber#card-or-firmware',
   },
   'my-crystal': {

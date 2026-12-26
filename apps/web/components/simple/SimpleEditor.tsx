@@ -141,6 +141,23 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         <button type="button" className={styles.save} data-help="save" onClick={() => setSaving(true)}>
           Save
         </button>
+        <button
+          type="button"
+          className={styles.toSaber}
+          data-help="simple-saber"
+          aria-label="Put it on my saber"
+          aria-current={tab === 'saber' ? 'page' : undefined}
+          title="Your blade, or a whole list, on your own saber"
+          onPointerEnter={SaberPanel.preload}
+          onFocus={SaberPanel.preload}
+          onClick={() => {
+            setTab('saber');
+            tabsRef.current?.querySelector<HTMLElement>('#simple-tab-saber')?.focus();
+          }}
+        >
+          <span className={styles.wideWords}>Put it on my saber</span>
+          <span className={styles.fewWords}>My saber</span>
+        </button>
         <EditorLevelSwitch className={styles.level} onIntent={preloadAdvanced} />
       </header>
 

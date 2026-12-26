@@ -115,7 +115,7 @@ function TabletShell({
           </button>
         </div>
       </header>
-      <CompactDesignBar />
+      <CompactDesignBar toSaber />
 
       {/* ── Main Content ────────────────────────────────────────────────── */}
       <div id="main-content" className="flex-1 min-h-0 flex flex-col overflow-hidden">

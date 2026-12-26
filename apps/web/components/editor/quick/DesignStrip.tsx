@@ -31,7 +31,7 @@ import { IGNITION_ITEMS, RETRACTION_ITEMS } from './transitionItems';
 const StyleCards = lazyPart(() => import('./StyleCards').then((m) => m.StyleCards), { name: 'the styles' });
 
 const part =
-  'flex w-full min-w-0 items-center gap-2 rounded-interactive border border-transparent px-2.5 py-1 text-left transition-colors hover:border-border-light hover:bg-bg-surface aria-expanded:border-accent-border aria-expanded:bg-bg-surface';
+  'flex w-full min-w-0 items-center gap-2 rounded-interactive border border-transparent px-1.5 py-1 text-left wide:px-2.5 transition-colors hover:border-border-light hover:bg-bg-surface aria-expanded:border-accent-border aria-expanded:bg-bg-surface';
 
 /** What a part is called, and what it is now. */
 function Now({ name, value, picture }: { name: string; value: ReactNode; picture?: ReactNode }) {
@@ -42,7 +42,7 @@ function Now({ name, value, picture }: { name: string; value: ReactNode; picture
         <span className="block text-ui-xs leading-tight text-text-muted">{name}</span>
         <span className="block truncate text-ui-sm leading-tight text-text-primary">{value}</span>
       </span>
-      <span aria-hidden="true" className="text-ui-xs text-text-muted">▾</span>
+      <span aria-hidden="true" className="hidden text-ui-xs text-text-muted [@media(min-width:1200px)]:inline">▾</span>
     </>
   );
 }

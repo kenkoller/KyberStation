@@ -825,7 +825,7 @@ export function CodeOutput({ onFiles }: { /** Opens the page that makes files fo
                     <>
                       Its blade style is kept exactly as it is. The rest of
                       the file isn&apos;t: to keep your own hardware
-                      settings, paste the file under <strong>Export</strong>,
+                      settings, paste the file under <strong>Put it on my saber</strong>,
                       where you choose your saber.
                     </>
                   )}

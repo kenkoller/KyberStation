@@ -14,7 +14,7 @@ import { buildSettingsFile, downloadText, type NamedDesign } from '@/lib/saberPa
 import { splitNameFolder } from '@/lib/spokenNames';
 import { defaultTapThreshold } from '@/lib/tapSensitivity';
 import { getSerial, getWebUsb } from '@/lib/webusb';
-import { useInstallStore, type InstallStep, type InstallTrouble } from '@/stores/installStore';
+import { saberWithSoftware, useInstallStore, type InstallStep, type InstallTrouble } from '@/stores/installStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
 
@@ -62,6 +62,9 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
   const editMode = useUIStore((s) => s.editMode);
   const profile = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
   const updateProfile = useSaberProfileStore((s) => s.updateProfile);
+  const switchProfile = useSaberProfileStore((s) => s.switchProfile);
+  /** The saved saber on the cable, when its software came from here. */
+  const itself = useSaberProfileStore((s) => saberWithSoftware(s.profiles, saber?.mode === 'on' ? saber.facts.installed : null));
   const id = useId();
   /** For the open design, which has no list to keep it in. */
   const [ownSound, setOwnSound] = useState<string | null>(null);
@@ -277,8 +280,22 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
         <>
           <p className="text-ui-base text-text-primary">
             <span aria-hidden="true" style={{ color: 'rgb(var(--status-ok))' }}>✓</span>{' '}
-            {saber.mode === 'on' ? 'Your saber is connected.' : 'Your saber is in update mode. To use it as it was, unplug it and turn its power off and on.'}
+            {saber.mode !== 'on'
+              ? 'Your saber is in update mode. To use it as it was, unplug it and turn its power off and on.'
+              : itself && itself.id === profile?.id
+                ? `${itself.name} is connected, with what you put on it before.`
+                : 'Your saber is connected.'}
           </p>
+          {itself && itself.id !== profile?.id && (
+            <div role="note" className="flex flex-wrap items-center gap-3 rounded-lg border border-border-light bg-bg-surface p-4">
+              <p className="min-w-0 max-w-[62ch] flex-1 text-ui-base text-text-primary">
+                This is <strong>{itself.name}</strong>, and you have {profile ? <strong>{profile.name}</strong> : 'another saber'} open. Each saber has its own list and its own wiring.
+              </p>
+              <button type="button" className={PLAIN} data-help="install-switch" onClick={() => switchProfile(itself.id)}>
+                Use {itself.name}
+              </button>
+            </div>
+          )}
 
           <Part title={designs.length === 1 ? 'Its sounds' : 'The sounds of each preset'}>
             {onCard.length > 0 ? (

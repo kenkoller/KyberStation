@@ -1,36 +1,34 @@
 'use client';
 
-// The Output section on a computer: pages on the left, the open one on the
-// right. Which page is open and which saber was picked last until you leave.
+// "Put it on my saber" on a computer: its parts on the left, the open one on
+// the right.
 
 import { useState } from 'react';
 import { MainContentABLayout } from '@/components/layout/MainContentABLayout';
 import type { SaberId } from '@/lib/saberPaths';
-import type { BoardId } from '@/lib/zipExporter';
+import { useSaberPageStore } from '@/stores/saberPageStore';
 import { ExportGuide } from './ExportGuide';
 import { OutputColumnA } from './OutputColumnA';
 import { OutputColumnB } from './OutputColumnB';
-import { DEFAULT_OUTPUT_STEP, type OutputStepId } from './outputCatalog';
 import { OutputPage } from './OutputPage';
 
 export function OutputAB(): JSX.Element {
-  const [page, setPage] = useState<{ id: OutputStepId; board?: BoardId }>({ id: DEFAULT_OUTPUT_STEP });
+  const { part, board, open } = useSaberPageStore();
   const [saber, setSaber] = useState<SaberId | null>(null);
-  const open = (id: OutputStepId, board?: BoardId) => setPage({ id, board });
 
   return (
     <MainContentABLayout
-      columnA={<OutputColumnA activeStep={page.id} onSelect={open} />}
+      columnA={<OutputColumnA activeStep={part} onSelect={open} />}
       columnB={
-        <OutputColumnB activeStep={page.id}>
-          {page.id === 'start' ? (
+        <OutputColumnB activeStep={part}>
+          {part === 'start' ? (
             <ExportGuide picked={saber} onPick={setSaber} onOpen={open} />
           ) : (
-            <OutputPage tool={page.id} board={page.board} onOpen={open} />
+            <OutputPage key={`${part}-${board}`} tool={part} board={board} onOpen={open} />
           )}
         </OutputColumnB>
       }
-      resizeLabel="Export list width"
+      resizeLabel="Width of the list of ways"
     />
   );
 }

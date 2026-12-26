@@ -129,7 +129,7 @@ export function fitsYourSaber(asked: FitQuestion): Fit {
     return { verdict: 'partly', headline: 'Fits your saber in part', points: [`From the SD card your saber can’t do: ${lost.join(', ')}. ${all}`], notes };
   }
   if (way === 'paste-config') {
-    const shop = 'Each shop wires its sabers differently, so we need the config.h your saber came with before this can go on it. Paste it on the Export page.';
+    const shop = 'Each shop wires its sabers differently, so we need the config.h your saber came with before this can go on it. Paste it in Advanced, under Put it on my saber.';
     return { verdict: 'partly', headline: 'Needs your shop’s config.h', points: [...software.no, shop, ...software.partly], notes };
   }
   if (software.no.length > 0) return { verdict: 'no', headline: 'Does not fit your saber yet', points: [...software.no, ...software.partly], notes };

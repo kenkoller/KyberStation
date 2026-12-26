@@ -80,6 +80,27 @@ describe('finding the saber', () => {
     expect(store().saber?.mode).toBe('on');
   });
 
+  it('knows one it has written to, and opens it when nobody has said which saber it is', async () => {
+    const { createProfile, updateProfile, switchProfile } = useSaberProfileStore.getState();
+    const mine = createProfile('Gray saber');
+    updateProfile(mine.id, { hardwareProfileId: '89sabers-v3.9-bt', softwareBuilt: OLD });
+    const other = createProfile('Another');
+    switchProfile(other.id);
+    const inUse = () => useSaberProfileStore.getState().getActiveProfile()!;
+    await store().connect();
+    expect(inUse().name).toBe('Gray saber');
+    expect(inUse().onItsCard?.sounds).toContain('Rey');
+
+    // The user said it is another one: that stays, and what is on the card is kept with the right saber.
+    updateProfile(other.id, { hardwareProfileId: '89sabers-v3.9' });
+    switchProfile(other.id);
+    useInstallStore.setState(start, true);
+    await store().look();
+    expect(inUse().name).toBe('Another');
+    expect(inUse().onItsCard).toBeUndefined();
+    useSaberProfileStore.setState({ profiles: [], activeProfileId: null });
+  });
+
   it('asks again when a line gets lost', async () => {
     // The first hello, and the first question with its end.
     saber.loses = [1, 3, 4];
@@ -333,6 +354,20 @@ describe('putting it on the saber', () => {
     await store().putBack();
     expect(store().state).toEqual({ at: 'done', what: 'put-back' });
     expect(store().saber).toMatchObject({ facts: { installed: OLD } });
+  });
+
+  it('remembers what it put on the saber, to know it by, until the old software is back', async () => {
+    const { createProfile, switchProfile } = useSaberProfileStore.getState();
+    switchProfile(createProfile('Gray saber').id);
+    const built = () => useSaberProfileStore.getState().getActiveProfile()!.softwareBuilt;
+    saber.allowed.usb = true;
+    await store().connect();
+    expect(built()).toBeUndefined();
+    await store().install(job);
+    expect(built()).toBe(NEW);
+    await store().putBack();
+    expect(built()).toBeUndefined();
+    useSaberProfileStore.setState({ profiles: [], activeProfileId: null });
   });
 });
 
