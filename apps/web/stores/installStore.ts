@@ -137,6 +137,19 @@ const NAMES_TROUBLE: Record<CardProblem['why'], InstallTrouble> = {
   },
 };
 
+const SILENT =
+  "Your saber is plugged in but doesn't answer. Unplug the cable, turn the saber's power off and on, and plug it in again.";
+
+const OTHER_TAB: InstallTrouble = {
+  title: 'KyberStation is open in another tab',
+  text: 'That tab is putting something on your saber. Go on there, or close it and try again here.',
+};
+
+const STAYED_ON: InstallTrouble = {
+  title: "Your saber didn't switch to update mode",
+  text: `${NOTHING_CHANGED} Unplug the cable, turn the saber's power off and on, plug it in again and try once more. If that doesn't help, the guide “Update mode” shows how to switch it by hand.`,
+};
+
 class Trouble extends Error {
   constructor(readonly trouble: InstallTrouble) {
     super(trouble.title);
@@ -145,6 +158,23 @@ class Trouble extends Error {
 
 /** Somebody pressed Stop. */
 class Stopped extends Error {}
+
+/**
+ * Two tabs that talk to one saber get in each other's way: only one of them can
+ * have it open. So a tab that puts something on it says so to the others.
+ */
+const ONE_TAB = 'kyberstation-saber';
+const locks = () => (typeof navigator === 'undefined' ? undefined : (navigator.locks as LockManager | undefined));
+let thisTabIsBusy = false;
+const otherTabIsBusy = async (): Promise<boolean> =>
+  !thisTabIsBusy && ((await locks()?.query().catch(() => null))?.held?.some((lock) => lock.name === ONE_TAB) ?? false);
+/** Until the promise is over. */
+function tellOtherTabs(over: Promise<void>): void {
+  thisTabIsBusy = true;
+  void Promise.resolve(locks()?.request(ONE_TAB, () => over))
+    .catch(() => undefined)
+    .finally(() => (thisTabIsBusy = false));
+}
 
 const nameOfError = (err: unknown) => (err instanceof DOMException || err instanceof Error ? err.name : '');
 /** What the browser says when its window is closed without choosing. */
@@ -306,28 +336,34 @@ export const useInstallStore = create<InstallStore>((set, get) => {
     if (goOnAnyway && get().saber?.facts?.cable) await ask((talk) => shareCard(talk, false));
   }
 
+  /** Tells a running saber to switch. Null when it did, but this browser may not see it yet. */
+  async function switchOver(mine: number): ReturnType<typeof knownDfuDevice> {
+    const port = await knownSaberPort();
+    if (!port) return null;
+    await lastTalk;
+    const left = await restartInUpdateMode(port).catch((err: unknown) => {
+      throw new Trouble(whyNotOpen(err));
+    });
+    const device = left ? await until(mine, knownDfuDevice, PATIENCE.updateMode) : null;
+    // Asking for a saber in update mode would show an empty window now.
+    if (!device && (await knownSaberPort())) throw new Trouble(STAYED_ON);
+    return device;
+  }
+
   async function reachUpdateMode(mine: number): Promise<ConnectedProffieboard> {
     working('update-mode');
     chosenDevice = null;
-    let device = await knownDfuDevice();
-    if (!device) {
-      const port = await knownSaberPort();
-      if (port) {
-        await lastTalk;
-        await restartInUpdateMode(port).catch((err: unknown) => {
-          throw new Trouble(whyNotOpen(err));
-        });
-        device = await until(mine, knownDfuDevice, PATIENCE.updateMode);
-      }
-    }
-    if (!device) {
+    let device = (await knownDfuDevice()) ?? (await switchOver(mine));
+    while (!device) {
       set({ state: { at: 'choose' }, hint: null });
-      device = await until(mine, async () => chosenDevice ?? (await knownDfuDevice()));
+      const found = await until(mine, async () => chosenDevice ?? (await knownDfuDevice()) ?? ((await knownSaberPort()) && 'on'));
       working('update-mode');
+      // Somebody turned it off and on, so it has to switch once more.
+      device = found === 'on' ? await switchOver(mine) : found;
     }
     useWebusbStore.getState().setStatus('connecting');
     try {
-      const board = await openProffieboardDfu(device!);
+      const board = await openProffieboardDfu(device);
       useWebusbStore.getState().setDevice(board.device.productName ?? null, board.device.vendorId);
       useWebusbStore.getState().setStatus('connected');
       return board;
@@ -346,6 +382,8 @@ export const useInstallStore = create<InstallStore>((set, get) => {
       throw err;
     } finally {
       await disconnectProffieboardDfu(board);
+      // What comes next is said here, not in the status bar.
+      useWebusbStore.getState().reset();
     }
   }
 
@@ -420,7 +458,10 @@ export const useInstallStore = create<InstallStore>((set, get) => {
     const { state } = get();
     if (state.at !== 'idle' && state.at !== 'done' && state.at !== 'trouble') return;
     const mine = ++current;
+    let done = () => {};
     try {
+      if (await otherTabIsBusy()) throw new Trouble(OTHER_TAB);
+      tellOtherTabs(new Promise<void>((resolve) => (done = resolve)));
       set({ state: await work(mine) });
     } catch (err) {
       if (err instanceof Stopped || mine !== current) return;
@@ -437,6 +478,7 @@ export const useInstallStore = create<InstallStore>((set, get) => {
             : { title: 'Something went wrong', text: `${NOTHING_CHANGED} Unplug the cable, plug it in again, and try once more.` };
       set({ state: { at: 'trouble', trouble, dark }, ...(dark && { saber: { mode: 'update', facts: get().saber?.facts } }) });
     } finally {
+      done();
       writing = false;
       useWebusbStore.getState().reset();
     }
@@ -470,6 +512,8 @@ export const useInstallStore = create<InstallStore>((set, get) => {
 
     async look() {
       if (get().state.at !== 'idle') return;
+      // The tab in front asks. One behind it would only be in the way.
+      if (document.visibilityState === 'hidden' || (await otherTabIsBusy())) return;
       if (await knownDfuDevice()) {
         set({ saber: { mode: 'update', facts: get().saber?.facts } });
         return;
@@ -487,7 +531,9 @@ export const useInstallStore = create<InstallStore>((set, get) => {
       const facts = await askFacts(port).catch(() => null);
       if (facts && !quietly) getReady();
       const { at } = get().state;
-      if (at === (quietly ? 'idle' : 'connecting')) set({ state: { at: 'idle' }, saber: facts && { mode: 'on', facts } });
+      if (at === (quietly ? 'idle' : 'connecting')) {
+        set({ state: { at: 'idle' }, saber: facts && { mode: 'on', facts }, ...(!facts && { hint: SILENT }) });
+      }
     },
 
     async connect() {
@@ -511,7 +557,7 @@ export const useInstallStore = create<InstallStore>((set, get) => {
         set({
           state: { at: 'idle' },
           saber: facts && { mode: 'on', facts },
-          hint: facts ? null : "That saber didn't answer. Unplug the cable, plug it in again, and try once more.",
+          hint: facts ? null : SILENT,
         });
       } catch (err) {
         const { title, text } = whyNotOpen(err);
@@ -656,7 +702,7 @@ export const useInstallStore = create<InstallStore>((set, get) => {
         set({
           hint: choseNothing(err)
             ? at === 'choose'
-              ? 'Nothing was chosen. If the list was empty, wait a few seconds and press the button again.'
+              ? 'Nothing was chosen. If the small window was empty, wait a few seconds and press the button again. If it stays empty, turn your saber off and on: we switch it over once more.'
               : 'Nothing was chosen. If the list was empty, the saber is still off or not plugged in.'
             : whyNotOpen(err).text,
         });

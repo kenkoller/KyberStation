@@ -161,8 +161,8 @@ export default function OnYourSaberGuide() {
             Go to <strong>Put it on my saber</strong> and choose your saber.
           </li>
           <li>
-            Plug the saber into the computer and turn its power on. Press <strong>Connect my saber</strong> and pick it in the
-            window that opens.
+            Plug the saber into the computer and turn its power on, as you always do. Don’t put it in DFU mode. Press{' '}
+            <strong>Connect my saber</strong> and pick it in the window that opens.
           </li>
           <li>Choose which sounds on your card belong to each preset, and how hard you want to tap for a clash.</li>
           <li>
@@ -170,8 +170,9 @@ export default function OnYourSaberGuide() {
             for that.
           </li>
           <li>
-            The first time, your browser asks once more. Press <strong>Choose STM32 BOOTLOADER</strong> and pick that name in
-            the window. It is your saber, waiting for new software.
+            The app switches your saber to update mode. The first time, your browser asks once more: press{' '}
+            <strong>Choose STM32 BOOTLOADER</strong>, pick that name in the window and press <strong>Connect</strong>. It is
+            your saber, under the name it has in update mode.
           </li>
           <li>
             Leave the cable in until the app says that your saber has your presets. Then unplug it and press the ignite
@@ -198,18 +199,24 @@ export default function OnYourSaberGuide() {
           <strong>Put the old software back</strong>. The copy is kept in this browser and is also in your downloads. Keep that
           file: it is the only sure way back to what the shop put on your saber.
         </p>
+        <p>
+          <strong>Use one tab.</strong> Only one page at a time can talk to your saber. Close other KyberStation tabs, and
+          programs like Arduino, before you start.
+        </p>
         <GuideNote>
           <p>
-            <strong>What we have tried.</strong> In December 2026 the app put three presets on our 89sabers V3.9-BT, from
-            Chrome on a Mac, and then the old software back again. A small program on that Mac still built the software then.
-            Software built by the browser runs on the same saber, but we haven’t done both in one go yet. We also haven’t tried
-            another saber, a computer with Windows or Linux, or the V3.9-BT’s phone app afterwards.
+            <strong>What we have tried.</strong> In December 2026 the app put 19 presets on our 89sabers V3.9-BT, twice, from
+            Chrome on a Mac. The browser built the software, and the whole way took under a minute. The spoken names reached
+            its card, and the card opened on the computer. Putting the old software back worked the day before. We haven’t
+            tried another saber, a computer with Windows or Linux, or the V3.9-BT’s phone app afterwards.
           </p>
         </GuideNote>
         <h3>Do I need DFU mode?</h3>
         <p>
-          DFU mode, or update mode, is how the board takes in new software. The app switches your saber to it when it is time.
-          If your saber doesn’t start any more, there are two small buttons on the board for that.{' '}
+          Not with a saber that works. DFU mode, or update mode, is how the board takes in new software, and the app switches
+          your saber to it when it is time. Your saber is dark then, and starts by itself when it is done. If you switch it
+          yourself before you connect it, the app can’t find it in the first list. The two small buttons on the board are for
+          a saber that doesn’t start any more.{' '}
           <Link href={guideHref('update-mode')}>Update mode (DFU), step by step</Link> shows where they are and what can go
           wrong, also on Windows. For the SD card you don’t need it.
         </p>

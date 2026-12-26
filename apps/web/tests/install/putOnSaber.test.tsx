@@ -17,10 +17,12 @@ vi.mock('@/lib/saveFile', () => ({ saveFile: () => {} }));
 import { PutOnSaber } from '@/components/install/PutOnSaber';
 import { queuedDesigns, rememberSaber, type NamedDesign } from '@/lib/saberPaths';
 import { SILENCE } from '@/lib/install/saberTalk';
+import { SWITCH } from '@/lib/webusb/updateMode';
 import { PATIENCE, useInstallStore } from '@/stores/installStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 
 Object.assign(PATIENCE, { lookEvery: 5, updateMode: 40, restart: 40 });
+Object.assign(SWITCH, { signalMs: 1, goneMs: 1, helloMs: 40 });
 Object.assign(SILENCE, { answered: 1, unanswered: 5 });
 
 const start = useInstallStore.getState();

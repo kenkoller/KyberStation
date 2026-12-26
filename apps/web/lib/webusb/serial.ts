@@ -5,6 +5,7 @@
 export interface SerialPort {
   open(options: { baudRate: number }): Promise<void>;
   close(): Promise<void>;
+  setSignals?(signals: { dataTerminalReady: boolean }): Promise<void>;
   getInfo?(): { usbVendorId?: number };
   /** Newer browsers also list ports that are not plugged in. */
   readonly connected?: boolean;

@@ -20,35 +20,42 @@ uint32_t millis() {
 }
 extern "C" void armv7m_core_yield(void) { usleep(20); }
 
-// The cable. The board holds 256 bytes, in packets of 64, and spoils none; here it can.
+// The cable. What comes in goes through the board's own code (ring.h, taken out
+// of it by run.sh), also while the saber is busy with its card. A browser cuts
+// what it sends into uneven parts, and so does this.
+#include "ring.h"
 long damage = 0;
 struct Cable : Stream {
-  uint8_t held[256];
-  size_t from = 0, count = 0;
+  uint8_t ring[256];
+  stm32l4_usbd_cdc_t usb = {};
+  stm32l4_usbd_cdc_device_t device = {};
   long passed = 0;
+  int part = 0;
   bool gone = false;
+  Cable() {
+    usb.rx_data = ring;
+    usb.rx_size = usb.rx_wrap = sizeof ring;
+    usb.state = USBD_CDC_STATE_READY;
+    usb.device = &device;
+    device.instances[0] = &usb;
+    stm32l4_usbd_cdc_setrxbuffer(&device);
+  }
   void take() {
-    while (count <= sizeof held - 64) {
+    while (device.rx_busy) {
       pollfd p = {0, POLLIN, 0};
       if (gone || poll(&p, 1, 0) <= 0) return;
-      uint8_t packet[64];
-      ssize_t n = ::read(0, packet, sizeof packet);
+      if (part == 0) part = 1 + rand() % 255;
+      ssize_t n = ::read(0, armed, part < 64 ? part : 64);
       if (n <= 0) { gone = true; return; }
-      for (ssize_t i = 0; i < n; i++) {
-        if (damage && ++passed % damage == 0) packet[i] ^= 0x40;
-        held[(from + count++) % sizeof held] = packet[i];
-      }
+      part -= n;
+      for (ssize_t i = 0; i < n; i++) if (damage && ++passed % damage == 0) armed[i] ^= 0x40;
+      stm32l4_usbd_cdc_rx_ready2(&device, armed, n);
     }
   }
-  int available() override { take(); return count; }
+  int available() override { take(); return usb.rx_count; }
   int read() override { uint8_t c; return read(&c, 1) ? c : -1; }
-  size_t read(uint8_t* b, size_t n) {
-    if (n > count) n = count;
-    for (size_t i = 0; i < n; i++) { b[i] = held[from]; from = (from + 1) % sizeof held; }
-    count -= n;
-    return n;
-  }
-  int peek() override { return count ? held[from] : -1; }
+  size_t read(uint8_t* b, size_t n) { return usb.rx_count ? stm32l4_usbd_cdc_receive(&usb, b, n) : 0; }
+  int peek() override { return usb.rx_count ? ring[usb.rx_read] : -1; }
   void flush() override {}
   size_t write(uint8_t c) override { return ::write(1, &c, 1); }
   size_t write(const uint8_t* b, size_t n) override { return ::write(1, b, n); }
@@ -69,10 +76,13 @@ static int info(void*, uint8_t* type, uint8_t* locked, uint32_t* count, uint32_t
 }
 static int erase(void*, uint32_t, uint32_t) { return F_NO_ERROR; }
 static int get(void*, uint32_t at, uint8_t* to, uint32_t n, bool) {
+  Serial.take();
   return at + n <= blocks && pread(image, to, n * 512, (off_t)at * 512) == n * 512 ? F_NO_ERROR : F_ERR_READ;
 }
 static int put(void*, uint32_t at, const uint8_t* from, uint32_t n, volatile uint8_t* status) {
   if (status) *status = F_NO_ERROR;
+  usleep(300);
+  Serial.take();
   return at + n <= blocks && pwrite(image, from, n * 512, (off_t)at * 512) == n * 512 ? F_NO_ERROR : F_ERR_WRITE;
 }
 static int sync(void*, bool) { return F_NO_ERROR; }
@@ -105,7 +115,7 @@ int main(int argc, char** argv) {
   dosfs_device.interface = &card;
   STDOUT.println("Welcome to ProffieOS v7.12");
   std::string line;
-  while (!Serial.gone || Serial.count) {
+  while (!Serial.gone || Serial.usb.rx_count) {
     if (!Serial.available()) { armv7m_core_yield(); continue; }
     int c = Serial.read();
     if (c != '\n' && c != '\r') { line += (char)c; continue; }

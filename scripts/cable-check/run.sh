@@ -25,8 +25,14 @@ fi
 
 node "$HERE/talk.mjs" commands "$OUT/commands.h"
 
-# Our stand-ins come first; the card's code is the board's own.
+# Our stand-ins come first; the code for the card and for USB is the board's own.
 SYSTEM="$CORE/system/STM32L4xx"
+USB="$SYSTEM/Source/stm32l4_usbd_cdc.c"
+{
+    cat "$HERE/board/usb.h"
+    sed -n '/^static void stm32l4_usbd_cdc_rx_ready2/,/^}/p' "$USB"
+    sed -n '/^unsigned int stm32l4_usbd_cdc_receive(/,/^}/p' "$USB"
+} > "$OUT/ring.h"
 for h in dosfs_core dosfs_device dosfs_api dosfs_config dosfs_port; do cp "$SYSTEM/Include/$h.h" "$OUT/"; done
 cp "$SYSTEM/Source/dosfs_core.c" "$SYSTEM/Source/dosfs_device.c" "$CORE/cores/stm32l4/FS.h" "$CORE/cores/stm32l4/FS.cpp" "$OUT/"
 FLAGS="-O1 -g -w -include stddef.h -fsanitize=address,undefined -fno-sanitize=alignment -I $HERE/board -I $OUT -I $WORK/ProffieOS"

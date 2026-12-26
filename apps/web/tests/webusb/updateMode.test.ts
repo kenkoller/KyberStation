@@ -1,33 +1,43 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SILENCE } from '@/lib/install/saberTalk';
 import { canSwitchToUpdateMode, switchToUpdateMode } from '@/lib/webusb';
+import { SWITCH } from '@/lib/webusb/updateMode';
+import { PretendSaber, SIGNAL } from '../install/pretendSaber';
 
-function fakeSerial() {
-  const sent: Uint8Array[] = [];
-  const port = {
-    open: vi.fn(async () => {}),
-    close: vi.fn(async () => {
-      throw new DOMException('The device has been lost.', 'NetworkError');
-    }),
-    writable: new WritableStream<Uint8Array>({ write: (chunk) => void sent.push(chunk) }),
-  };
-  const requestPort = vi.fn(async (_options: { filters: { usbVendorId: number }[] }) => port);
-  vi.stubGlobal('navigator', { serial: { requestPort } });
-  return { sent, port, requestPort };
-}
+Object.assign(SILENCE, { answered: 1, unanswered: 5 });
+Object.assign(SWITCH, { signalMs: 1, goneMs: 1, helloMs: 40 });
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe('switchToUpdateMode', () => {
-  it('sends the ProffieOS command, and is fine with the saber vanishing', async () => {
-    const { sent, port, requestPort } = fakeSerial();
+  it('gives the board its signal, and is fine with the saber vanishing', async () => {
+    const saber = new PretendSaber('Dec 24 2026 10:00:00');
+    const choose = vi.spyOn(saber.navigator.serial, 'requestPort');
+    vi.stubGlobal('navigator', saber.navigator);
     expect(canSwitchToUpdateMode()).toBe(true);
-    await switchToUpdateMode();
-    // Exactly what scripts/hardware-test/proffie-serial.sh sends: ProffieOS compares the whole word.
-    expect(new TextDecoder().decode(sent[0])).toBe('RebootDFU\r\n');
-    expect(sent).toHaveLength(1);
-    expect(port.close).toHaveBeenCalled();
+    expect(await switchToUpdateMode()).toBe(true);
+    expect(saber.mode).toBe('update');
+    expect(saber.heard).toEqual([SIGNAL]);
     // Only Proffieboards are listed (0x1209 in the Arduino core's boards.txt).
-    expect(requestPort.mock.calls[0]![0]).toEqual({ filters: [{ usbVendorId: 0x1209 }] });
+    expect(choose).toHaveBeenCalledWith({ filters: [{ usbVendorId: 0x1209 }] });
+  });
+
+  it('uses the command of ProffieOS when the signal did nothing', async () => {
+    const saber = new PretendSaber('Dec 24 2026 10:00:00');
+    saber.deaf = 1;
+    vi.stubGlobal('navigator', saber.navigator);
+    expect(await switchToUpdateMode()).toBe(true);
+    expect(saber.mode).toBe('update');
+    // Exactly what scripts/hardware-test/proffie-serial.sh sends: ProffieOS compares the whole word.
+    expect(saber.heard).toEqual([SIGNAL, 'RebootDFU']);
+  });
+
+  it('says so when the saber stays on', async () => {
+    const saber = new PretendSaber('Dec 24 2026 10:00:00');
+    saber.deaf = 99;
+    vi.stubGlobal('navigator', saber.navigator);
+    expect(await switchToUpdateMode()).toBe(false);
+    expect(saber.heard).toEqual([SIGNAL, 'RebootDFU', 'RebootDFU']);
   });
 
   it('is not offered where the browser has no serial ports', async () => {

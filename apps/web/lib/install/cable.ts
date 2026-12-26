@@ -21,7 +21,7 @@ export class CardProblem extends Error {
 }
 
 const TRIES = 4;
-/** A slow card, and 16 KB on their way to it. */
+/** A slow card, writing what it got. */
 const PIECE_MS = 10_000;
 /** It reads the whole file. */
 const SUM_MS = 60_000;
@@ -75,7 +75,7 @@ async function putPiece(talk: SaberTalk, path: string, from: number, bytes: Uint
 
 /** Lets the computer open the card as a drive, or keeps it from doing so. */
 export async function shareCard(talk: SaberTalk, on: boolean): Promise<void> {
-  await talk.ask(`kyber_card ${on ? 'on' : 'off'}`);
+  await talk.ask(`kyber_drive ${on ? 'on' : 'off'}`);
 }
 
 /**
@@ -83,6 +83,6 @@ export async function shareCard(talk: SaberTalk, on: boolean): Promise<void> {
  * when the saber doesn't answer, or its software doesn't have our commands.
  */
 export async function cardShared(talk: SaberTalk): Promise<boolean | null> {
-  const answer = await talk.ask('kyber_card');
-  return answer.includes('kyber_card on') ? true : answer.includes('kyber_card off') ? false : null;
+  const answer = await talk.ask('kyber_drive');
+  return answer.includes('kyber_drive on') ? true : answer.includes('kyber_drive off') ? false : null;
 }

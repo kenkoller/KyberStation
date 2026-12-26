@@ -104,7 +104,9 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
       bus!.addEventListener('connect', again);
       bus!.addEventListener('disconnect', again);
     }
+    document.addEventListener('visibilitychange', again);
     return () => {
+      document.removeEventListener('visibilitychange', again);
       for (const bus of buses) {
         bus!.removeEventListener('connect', again);
         bus!.removeEventListener('disconnect', again);
@@ -172,11 +174,16 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
 
   if (at === 'choose') {
     return (
-      <Box title="Your browser asks once">
+      <Box title="Choose your saber once more">
         <p className="max-w-[62ch] text-ui-base text-text-secondary">
-          Your saber is in update mode now, and shows up under another name. Press the button and pick{' '}
-          <strong className="text-text-primary">STM32 BOOTLOADER</strong> in the window that opens. Next time this goes by itself.
+          Your saber has switched to update mode, and has another name there. It is dark and silent now, and that is right.
+          Your browser asks for it only this time.
         </p>
+        <ol className="max-w-[62ch] list-decimal space-y-1 pl-5 text-ui-base text-text-primary">
+          <li>Press the button below. A small window opens at the top of your browser.</li>
+          <li>Click <strong>STM32 BOOTLOADER</strong> in it. It can take a few seconds to show up.</li>
+          <li>Click <strong>Connect</strong> in the same window.</li>
+        </ol>
         <Row>
           <button type="button" className={GO} data-help="install-choose" onClick={() => void choose()}>Choose STM32 BOOTLOADER</button>
           <button type="button" className={PLAIN} data-help="install-stop" onClick={stop}>Stop</button>
@@ -273,6 +280,10 @@ export function PutOnSaber({ designs, onUse }: PutOnSaberProps) {
         <>
           <p className="max-w-[62ch] text-ui-base text-text-primary">
             Plug your saber into this computer with a USB cable that carries data, and turn its power on.
+          </p>
+          <p className="max-w-[62ch] text-ui-base text-text-secondary">
+            Leave it on as you always do. You don&apos;t need DFU mode or the small buttons on its board: this page switches
+            it over when it is time.
           </p>
           <Row>
             <button type="button" className={GO} data-help="install-connect" disabled={at === 'connecting'}

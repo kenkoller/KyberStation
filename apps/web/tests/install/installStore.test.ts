@@ -6,9 +6,10 @@ import { DEFAULT_CONFIG } from '@/stores/bladeStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { soundsFor } from '@/lib/install/sounds';
 import { CABLE_PIECE } from '@kyberstation/codegen';
-import { askSaber, openTalk, SILENCE } from '@/lib/install/saberTalk';
+import { askSaber, NUDGE, openTalk, SILENCE, TAKES } from '@/lib/install/saberTalk';
+import { SWITCH } from '@/lib/webusb/updateMode';
 import { cardShared, putOnCard } from '@/lib/install/cable';
-import { PretendSaber, software } from './pretendSaber';
+import { PretendSaber, SIGNAL, software } from './pretendSaber';
 
 const kept = vi.hoisted(() => new Map<string, { saber: string; data: ArrayBuffer; savedAt: number }>());
 vi.mock('@/lib/fontDB', () => ({
@@ -26,6 +27,8 @@ import { PATIENCE, useInstallStore, type InstallJob } from '@/stores/installStor
 
 Object.assign(PATIENCE, { lookEvery: 5, updateMode: 40, restart: 40 });
 Object.assign(SILENCE, { answered: 1, unanswered: 5 });
+Object.assign(SWITCH, { signalMs: 1, goneMs: 1, helloMs: 40 });
+Object.assign(TAKES, { ms: 60 });
 
 const OLD = 'Dec 24 2026 10:00:00';
 const NEW = 'Dec 25 2026 14:14:21';
@@ -154,12 +157,54 @@ describe('putting it on the saber', () => {
     expect(new Uint8Array(kept.get('MOCK0001')!.data).slice(0, 8192)).toEqual(software(OLD));
   });
 
+  it('tells the saber again when it missed that it should switch', async () => {
+    saber.allowed.usb = true;
+    saber.deaf = 1;
+    await store().connect();
+    const seen = watch();
+    await store().install(job);
+    expect(seen).toEqual(['build', 'update-mode', 'backup', 'write', 'check', 'done']);
+    expect(saber.heard).toContain('RebootDFU');
+  });
+
+  it('never asks for a saber in update mode while it is still on', async () => {
+    saber.deaf = 99;
+    await store().connect();
+    const seen = watch();
+    await store().install(job);
+    expect(seen).toEqual(['build', 'update-mode', 'trouble']);
+    expect(store().state).toMatchObject({ dark: false, trouble: { title: "Your saber didn't switch to update mode" } });
+  });
+
+  it('switches it once more when somebody turned it off and on in between', async () => {
+    await store().connect();
+    const done = store().install(job);
+    await until('choose');
+    saber.mode = 'on';
+    await vi.waitFor(() => expect(saber.heard.filter((l) => l === SIGNAL)).toHaveLength(2), { timeout: 4000 });
+    await until('choose');
+    await store().choose();
+    await done;
+    expect(store().state).toEqual({ at: 'done', what: 'installed' });
+  });
+
+  it('keeps its hands off while another tab is busy with the saber', async () => {
+    await store().connect();
+    const held = [{ name: 'kyberstation-saber' }];
+    vi.stubGlobal('navigator', { ...saber.navigator, locks: { query: async () => ({ held }), request: async () => {} } });
+    const before = saber.heard.length;
+    await store().look();
+    await store().install(job);
+    expect(store().state).toMatchObject({ trouble: { title: 'KyberStation is open in another tab' } });
+    expect(saber.heard).toHaveLength(before);
+  });
+
   it('leaves a saber alone that runs this software already', async () => {
     builder.mockImplementation(async () => new Response(software(OLD) as BodyInit));
     await store().connect();
     await store().install(job);
     expect(store().state).toEqual({ at: 'done', what: 'already' });
-    expect(saber.heard).not.toContain('RebootDFU');
+    expect(saber.heard).not.toContain(SIGNAL);
   });
 
   it('starts from update mode too', async () => {
@@ -202,7 +247,7 @@ describe('putting it on the saber', () => {
     finish(new Response(software(NEW) as BodyInit));
     await done;
     await vi.waitFor(() => expect(store().state).toEqual({ at: 'idle' }));
-    expect(saber.heard).not.toContain('RebootDFU');
+    expect(saber.heard).not.toContain(SIGNAL);
     expect(saber.mode).toBe('on');
   });
 
@@ -301,7 +346,7 @@ describe('putting it on the saber', () => {
       waits[command] = options?.waitMs;
       return command === 'version' ? ['v7.12', `installed: ${OLD}`] : [];
     };
-    await askSaber({ ask, close: async () => {} });
+    await askSaber({ ask, tell: async () => {}, isThere: async () => true, close: async () => {} });
     expect(waits.list_fonts).toBeGreaterThanOrEqual(30_000);
   });
 
@@ -431,7 +476,7 @@ describe('spoken names', () => {
     saber.refuses = ['full'];
     await store().install({ ...job, designs });
     expect(store().state).toMatchObject({ at: 'trouble', dark: false, trouble: { title: expect.stringMatching(/don't fit/) } });
-    expect(saber.heard).not.toContain('RebootDFU');
+    expect(saber.heard).not.toContain(SIGNAL);
   });
 
   it('stay out of the software when the recording is gone, which is said in the end', async () => {
@@ -462,7 +507,7 @@ describe('the card of a saber with our software', () => {
     const before = saber.heard.length;
     await new Promise((r) => setTimeout(r, 60));
     // Reading the card while the computer opens it could make the saber hang.
-    expect(new Set(saber.heard.slice(before))).toEqual(new Set(['kyber_card']));
+    expect(new Set(saber.heard.slice(before))).toEqual(new Set(['kyber_drive']));
     saber.sounds.push('Malgus');
     saber.cardInUse = false;
     await done;
@@ -494,15 +539,28 @@ describe('a talk with the saber', () => {
   it('ends only when the saber is silent, also after a question that took too long', async () => {
     saber.allowed.serial = true;
     const [port] = await saber.navigator.serial.getPorts();
-    const said: string[] = [];
     Object.assign(SILENCE, { answered: 20, unanswered: 80 });
     const talk = await openTalk(port!);
     saber.stutters = [30, 60, 90];
-    said.push(...(await talk.ask('version', { waitMs: 10 })));
+    await talk.ask('version', { waitMs: 10 });
     await talk.close();
     expect(saber.cutOff).toBe(false);
-    expect(said).toEqual([]);
     Object.assign(SILENCE, { answered: 1, unanswered: 5 });
+  });
+
+  it('gives a saber a word when it keeps the end of an answer to itself', async () => {
+    saber.allowed.serial = true;
+    const [port] = await saber.navigator.serial.getPorts();
+    const before = { ...NUDGE };
+    NUDGE.ms = 20;
+    const talk = await openTalk(port!);
+    saber.keepsBack = 1;
+    const began = performance.now();
+    expect(await talk.ask('get_preset', { waitMs: 60_000 })).toEqual(['0']);
+    expect(performance.now() - began).toBeLessThan(1000);
+    expect(saber.heard.filter((l) => l === 'get_preset')).toHaveLength(1);
+    await talk.close();
+    Object.assign(NUDGE, before);
   });
 
   it('sends a file in pieces, and leaves out what is on the card', async () => {
@@ -516,7 +574,18 @@ describe('a talk with the saber', () => {
     await putOnCard(talk, [file], (part) => parts.push(part));
     expect(parts).toHaveLength(Math.ceil(recording.length / CABLE_PIECE));
     expect(parts.at(-1)).toBe(1);
+    expect(saber.most).toBe(1024);
     await putOnCard(talk, [file], () => expect.unreachable());
+    await talk.close();
+  });
+
+  it('gives up on a saber that hangs, instead of waiting forever', async () => {
+    saber.cable = true;
+    saber.allowed.serial = true;
+    saber.hangsAfter = 20_000;
+    const [port] = await saber.navigator.serial.getPorts();
+    const talk = await openTalk(port!);
+    await expect(putOnCard(talk, [{ path: 'KNone/font.wav', content: recording }])).rejects.toMatchObject({ why: 'lost' });
     await talk.close();
   });
 });

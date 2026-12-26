@@ -11,8 +11,18 @@
 // download. The builder refuses attributes and backslashes in a config; see
 // `services/builder/guard.mjs`.
 
-/** The most a saber takes at once. Every piece is checked, and sent again when it arrived damaged. */
+/** Every piece of a file is checked, and sent again when it arrived damaged. */
 export const CABLE_PIECE = 16 * 1024;
+
+/**
+ * How many bytes of a piece the saber asks for at once. It never gets more than
+ * it asked for, and always asks for as many as it has room for in one go: the
+ * board's own code for USB holds 256 bytes, and when some of them are left
+ * behind while more come in, it loses track, copies a nonsense amount and hangs
+ * until its power goes off (seen on a real saber on 2026-12-26;
+ * `scripts/cable-check` runs that code).
+ */
+const CABLE_BURST = 1024;
 
 const BEGIN = '// ── Files over the cable (KyberStation) ──';
 
@@ -28,9 +38,9 @@ public:
   bool Parse(const char* cmd, const char* arg) override {
     // "on" lets the computer open the card as a drive. Ejecting it there turns
     // that off again. Without an argument it only answers, and leaves the card alone.
-    if (!strcmp(cmd, "kyber_card")) {
+    if (!strcmp(cmd, "kyber_drive")) {
       if (arg) Share(!strcmp(arg, "on"));
-      STDOUT.println(dosfs_device.lock & DOSFS_DEVICE_LOCK_EJECTED ? "kyber_card off" : "kyber_card on");
+      STDOUT.println(dosfs_device.lock & DOSFS_DEVICE_LOCK_EJECTED ? "kyber_drive off" : "kyber_drive on");
       return true;
     }
     if (!strcmp(cmd, "kyber_sum") && arg) {
@@ -93,35 +103,41 @@ private:
     }
   }
 
-  // kyber_put <offset> <bytes> <sum> <file>, and after that line the bytes.
-  // Starting at 0 makes the file anew. All bytes are taken in, also when the
-  // card is full, or the rest would be read as commands.
+  // kyber_put <offset> <bytes> <sum> <file>: puts bytes into that file, and
+  // starting at 0 makes it anew. It asks for them with "next" and how many.
+  // All of them are taken in, also when the card is full.
   void Put(const char* arg) {
     char* rest;
     uint32_t offset = strtoul(arg, &rest, 10);
     uint32_t left = strtoul(rest, &rest, 10);
     uint32_t wanted = strtoul(rest, &rest, 16);
     while (*rest == ' ') rest++;
-    uint8_t part[1024];  // a card writes whole blocks of 512 much faster
+    uint8_t part[${CABLE_BURST}];  // a card writes whole blocks of 512 much faster
     size_t full = 0;
+    size_t due = 0;  // asked for and not here yet
     uint32_t sum = 0xffffffff;
     LOCK_SD(true);
     File f = offset ? LSFS::OpenRW(rest) : LSFS::OpenForWrite(rest);
     bool good = f && (offset == 0 || f.seek(offset));
     uint32_t heard = millis();
     while (left && millis() - heard < 3000) {
-      size_t n = Serial.available();
-      if (n == 0) {
+      if (due == 0) {
+        due = left < sizeof(part) ? left : sizeof(part);
+        STDOUT.print("kyber_put next ");
+        STDOUT.println((uint32_t)due);
+        heard = millis();
+      }
+      if (!Serial.available()) {
         armv7m_core_yield();
         continue;
       }
-      if (n > left) n = left;
-      if (n > sizeof(part) - full) n = sizeof(part) - full;
-      n = Serial.read(part + full, n);
+      // Everything there is: "due" is also the room left in "part".
+      size_t n = Serial.read(part + full, due);
       heard = millis();
       left -= n;
+      due -= n;
       full += n;
-      if (full < sizeof(part) && left) continue;
+      if (due) continue;
       sum = Add(sum, part, full);
       if (good && f.write(part, full) != full) good = false;
       full = 0;

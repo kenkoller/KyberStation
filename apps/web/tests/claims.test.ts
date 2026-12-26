@@ -67,7 +67,7 @@ describe('how many ready-made blades there are', () => {
   /** "534 presets", "over 500 ready-made blades", "300+ designs". */
   const A_COUNT = /\b\d[\d,]*\+? (?:[a-z-]+ ){0,2}(?:presets|blades|designs)\b/gi;
   /** Decks tried on the bench, which don't grow with the library. */
-  const BENCH_DECKS = ['11 presets', '30 designs'];
+  const BENCH_DECKS = ['11 presets', '19 presets', '30 designs'];
   const countsIn = (text: string) =>
     [...(text.match(A_COUNT) ?? []), ...(text.match(new RegExp(`\\b${ALL_PRESETS.length}\\b`, 'g')) ?? [])].filter(
       (found) => !BENCH_DECKS.includes(found),

@@ -81,7 +81,7 @@ New in 0.24. It is compiled for a real board and compared with ProffieOS's own r
 ### Putting it on your saber
 
 **With one button**, for a Proffieboard V3, in Chrome or Edge on a computer. Plug the saber in, press **Connect my saber**, and the app builds the software in your browser, keeps a copy of the old one, and puts yours on. Nothing to install. [Step by step](https://kenkoller.github.io/KyberStation/docs/on-your-saber#one-button).
-- It worked on one saber, our 89sabers V3.9-BT, on 2026-12-25, from Chrome on a Mac. A small program on that Mac built the software then. Software built by the browser runs on the same saber, but the two haven't been done in one go yet. No other saber, and no Windows or Linux computer, has been tried yet.
+- It worked on one saber, our 89sabers V3.9-BT, from Chrome on a Mac: 19 presets, built by the browser, on the saber in under a minute (2026-12-26). No other saber, and no Windows or Linux computer, has been tried yet.
 - **Put the old software back** brings back what was on it before.
 
 **On the SD card**, for the 89sabers V3.9-BT and other sabers whose software reads presets from the card. It keeps the software from the shop, and carries colors and simple looks.
@@ -188,7 +188,7 @@ in it, along with the full history.
 **What has run on a real saber:** KyberStation firmware configs on an 89sabers V3.9 and
 an 89sabers V3.9-BT (one board of each, 11 presets, 2026-12-23), a deck of 30 designs on the
 V3.9-BT, and runtime presets from the SD card on the V3.9-BT. The one button that puts a
-design on the saber from the browser has worked on the V3.9-BT (2026-12-25, from Chrome on a
+design on the saber from the browser has worked on the V3.9-BT (2026-12-26, from Chrome on a
 Mac).
 Everything else is checked by compiling it or by automated tests, not on a saber. That
 includes every other board, staffs, crossguards and flat blades, a crystal's own look,

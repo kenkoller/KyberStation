@@ -10,9 +10,13 @@ export interface SaberTalk {
   /**
    * The lines the saber answers with. What it said so far when it takes too
    * long. Only for what may be asked twice.
-   * @param bytes what goes right behind the command, for one that takes a file
+   * @param bytes for a command that takes them: a few at a time, whenever it asks for more
    */
   ask(command: string, options?: { waitMs?: number; bytes?: Uint8Array }): Promise<string[]>;
+  /** Tells it something and doesn't wait for an answer. */
+  tell(command: string): Promise<void>;
+  /** Whether it still says hello back. */
+  isThere(waitMs: number): Promise<boolean>;
   close(): Promise<void>;
 }
 
@@ -23,6 +27,12 @@ export interface SaberTalk {
  * goes off (seen on 2026-12-25). The tests are less patient.
  */
 export const SILENCE = { answered: 200, unanswered: 1500, atMost: 15_000 };
+
+/** A saber that hangs takes nothing any more, and the browser would wait for it forever. */
+export const TAKES = { ms: 5000 };
+
+/** How long an answer may take before the saber gets a nudge, and then twice as long each time. */
+export const NUDGE = { ms: 1000 };
 
 /** A saber that is busy starting up needs a few seconds. */
 const HELLOS = 3;
@@ -35,6 +45,7 @@ export async function openTalk(port: SerialPort): Promise<SaberTalk> {
   let text = '';
   let heard = () => {};
   let lastHeard = Date.now();
+  let gone = false;
   const listening = (async () => {
     const decoder = new TextDecoder();
     for (;;) {
@@ -44,63 +55,114 @@ export async function openTalk(port: SerialPort): Promise<SaberTalk> {
       lastHeard = Date.now();
       heard();
     }
-    // Unplugged: whoever is asking gets what there is when the time is up.
-  })().catch(() => undefined);
+  })()
+    .catch(() => undefined)
+    // Unplugged or restarted: nobody has to wait for the rest.
+    .finally(() => (gone = true));
 
   const lines = () => text.split(/\r?\n/);
-  let answered = true;
-  /** Sends something and then this line, and waits until the line comes back. */
-  const send = async (command: string, bytes: Uint8Array | undefined, end: string, waitMs: number) => {
-    text = '';
-    const back = new Promise<boolean>((resolve) => {
-      const timer = setTimeout(() => resolve(false), waitMs);
+  /** Waits until it has said something in particular. */
+  const hear = (said: () => boolean, waitMs: number) =>
+    new Promise<boolean>((resolve) => {
+      const timer = setTimeout(() => ((heard = () => {}), resolve(false)), waitMs);
       heard = () => {
-        if (!lines().includes(end)) return;
+        if (!said()) return;
         clearTimeout(timer);
+        heard = () => {};
         resolve(true);
       };
+      heard();
     });
-    if (command) await writer.write(encoder.encode(`${command}\n`));
-    if (bytes) await writer.write(bytes);
-    await writer.write(encoder.encode(`${end}\n`));
-    answered = await back;
-    heard = () => {};
+
+  /** It took or said nothing for a while, so nothing more is sent. */
+  let stuck = false;
+  const send = async (bytes: Uint8Array): Promise<void> => {
+    if (stuck) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const tooLong = new Promise<'stuck'>((resolve) => (timer = setTimeout(() => resolve('stuck'), TAKES.ms)));
+    const written = writer.write(bytes);
+    // It may still fail long after we gave up on it.
+    written.catch(() => undefined);
+    stuck = (await Promise.race([written, tooLong]).finally(() => clearTimeout(timer))) === 'stuck';
+  };
+  const sendLine = (line: string) => send(encoder.encode(`${line}\n`));
+
+  let answered = true;
+  /**
+   * Says something that comes back as it is, and waits for it. Now and then the
+   * board keeps the end of an answer to itself until it has more to say (1 in
+   * 240 on a real saber on 2026-12-26), so it gets a word to send back.
+   */
+  const echo = async (line: string, waitMs: number) => {
+    await sendLine(line);
+    const end = Date.now() + waitMs;
+    answered = false;
+    for (let pause = NUDGE.ms; !answered && !stuck; pause *= 2) {
+      const left = end - Date.now();
+      if (left <= 0) break;
+      answered = await hear(() => lines().includes(line), Math.min(pause, left));
+      if (!answered && left > pause) await sendLine('#still there');
+    }
     return answered;
   };
 
-  // Lines get lost now and then (seen on a real saber while another program had
-  // the port open too), and silence would look like an answer. So it says hello
-  // until that comes back, and repeats a question that wasn't answered.
+  /** The bytes behind a command, no more at once than the saber can hold. */
+  const handOver = async (bytes: Uint8Array, waitMs: number) => {
+    /** How many bytes it asked for, every time that it did. */
+    const asked = () => lines().slice(0, -1).flatMap((l) => /^kyber_put next (\d+)$/.exec(l)?.[1] ?? []);
+    /** It had enough, for better or worse. */
+    const ended = () => lines().slice(0, -1).some((l) => /^(kyber_put (?!next)|Whut)/.test(l));
+    for (let from = 0, times = 0; from < bytes.length; times++) {
+      if (!(await hear(() => asked().length > times || ended(), waitMs)) || ended()) return;
+      const many = Number(asked()[times]);
+      await send(bytes.subarray(from, from + many));
+      if (stuck) return;
+      from += many;
+    }
+    // What marks the end should not come on top of the last ones.
+    await hear(ended, NUDGE.ms);
+  };
+
+  // Lines can get lost when another program has the port open too (seen on a real
+  // saber), and silence would look like an answer. So it says hello until that
+  // comes back, and repeats a question that wasn't answered.
+  let hellos = 0;
+  const hello = (waitMs: number) => echo(`#kyberstation hello ${++hellos}`, waitMs);
   let echoes = false;
-  for (let i = 1; i <= HELLOS && !echoes; i++) {
-    const hello = `#kyberstation hello ${i}`;
-    echoes = await send('', undefined, hello, 1000);
-  }
+  for (let i = 0; i < HELLOS && !echoes && !stuck; i++) echoes = await hello(1000);
 
   let asked = 0;
   return {
     async ask(command, { waitMs = 3000, bytes } = {}) {
       let end = '';
-      for (let tries = echoes ? 2 : 1; tries > 0; tries--) {
+      for (let tries = echoes ? 2 : 1; tries > 0 && !stuck; tries--) {
         end = `#kyberstation ${++asked}`;
+        text = '';
+        await sendLine(command);
+        if (bytes) await handOver(bytes, waitMs);
         // Software that sends nothing back takes the whole time for every question.
-        if (await send(command, bytes, end, echoes ? waitMs : Math.min(waitMs, 12_000))) break;
+        if (await echo(end, echoes ? waitMs : Math.min(waitMs, 12_000))) break;
+        // Slow is fine, but one that doesn't say hello either has hung.
+        if (echoes && !(await hello(3000))) stuck = true;
       }
       const all = lines();
       const at = all.indexOf(end);
-      return (at < 0 ? all : all.slice(0, at)).map((l) => l.trim()).filter(Boolean);
+      return (at < 0 ? all : all.slice(0, at)).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
     },
+    tell: sendLine,
+    isThere: hello,
     async close() {
       const quiet = answered ? SILENCE.answered : SILENCE.unanswered;
       const latest = Date.now() + SILENCE.atMost;
-      for (let left = quiet; left > 0 && Date.now() < latest; left = lastHeard + quiet - Date.now()) {
+      for (let left = quiet; left > 0 && !gone && Date.now() < latest; left = lastHeard + quiet - Date.now()) {
         await new Promise((done) => setTimeout(done, left));
       }
       writer.releaseLock();
       await reader.cancel().catch(() => undefined);
       await listening;
       reader.releaseLock();
-      await port.close().catch(() => undefined);
+      // With bytes that nobody takes, closing can take forever too.
+      await Promise.race([port.close().catch(() => undefined), new Promise((done) => setTimeout(done, TAKES.ms))]);
     },
   };
 }

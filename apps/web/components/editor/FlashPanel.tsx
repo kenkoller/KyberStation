@@ -164,8 +164,11 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
   const handleSwitch = useCallback(async () => {
     setHint(null);
     try {
-      await switchToUpdateMode();
-      setHint('Sent. Give the saber a few seconds, then press Connect. Nothing in the list? Use the two buttons on the board.');
+      setHint(
+        (await switchToUpdateMode())
+          ? 'It has switched. Give it a few seconds, then press Connect.'
+          : "Your saber didn't switch. Turn its power off and on and try again, or use the two buttons on the board.",
+      );
     } catch (err) {
       setHint(
         choseNothing(err)

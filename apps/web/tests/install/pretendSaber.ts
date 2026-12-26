@@ -6,6 +6,9 @@ import { MockUsbDevice, type MockUsbDeviceOptions } from '../webusb/mockUsbDevic
 
 const FLASH = 0x08000000;
 
+/** What it hears when the page tells the board itself to switch to update mode. */
+export const SIGNAL = '(signal)';
+
 /** Software for a saber: a boot block, ProffieOS's start, and when it was built. */
 export function software(built: string, kilobytes = 8): Uint8Array {
   const image = new Uint8Array(kilobytes * 1024).fill(0xaa);
@@ -44,6 +47,14 @@ export class PretendSaber {
   refuses: string[] = [];
   /** Which lines get lost after every opening, counted from 1. */
   loses: number[] = [];
+  /** How often it misses that it should switch to update mode. */
+  deaf = 0;
+  /** It hangs after this many bytes of a file, and takes nothing more until its power goes off. */
+  hangsAfter = Infinity;
+  /** How often it keeps the end of an answer to itself until it has more to say. */
+  keepsBack = 0;
+  /** The most bytes of a file that were on their way to it at once. */
+  most = 0;
   /** It restarted while the computer had the card open. */
   tornOff = false;
   /** The browser's windows were answered before. */
@@ -79,9 +90,9 @@ export class PretendSaber {
     this.heard.push(command);
     const busy = 'SD card is busy, flags=  scsi medium';
     const folder = /^dir (.+)$/.exec(command)?.[1];
-    if (this.cable && command.startsWith('kyber_card')) {
-      if (command !== 'kyber_card') this.cardInUse = command === 'kyber_card on';
-      return [`kyber_card ${this.cardInUse ? 'on' : 'off'}`];
+    if (this.cable && command.startsWith('kyber_drive')) {
+      if (command !== 'kyber_drive') this.cardInUse = command === 'kyber_drive on';
+      return [`kyber_drive ${this.cardInUse ? 'on' : 'off'}`];
     }
     const file = /^kyber_sum (.+)$/.exec(command)?.[1];
     if (file && this.cable) {
@@ -108,13 +119,18 @@ export class PretendSaber {
       case 'list_current_tracks':
         return this.cardInUse ? [busy] : [];
       case 'RebootDFU':
-        this.tornOff ||= this.cardInUse;
-        this.mode = 'update';
-        void this.device.reset();
+        this.switchOver();
         return [];
       default:
         return [`Whut? :${command}`];
     }
+  }
+
+  private switchOver(): void {
+    if (this.deaf-- > 0) return;
+    this.tornOff ||= this.cardInUse;
+    this.mode = 'update';
+    void this.device.reset();
   }
 
   /** Takes the bytes behind a `kyber_put`. */
@@ -132,7 +148,12 @@ export class PretendSaber {
     let out: ReadableStreamDefaultController<Uint8Array>;
     let readable: ReadableStream<Uint8Array> | null = null;
     let writable: WritableStream<Uint8Array> | null = null;
-    const say = (text: string) => out.enqueue(new TextEncoder().encode(text));
+    let baud = 0;
+    let kept = '';
+    const say = (text: string) => {
+      out.enqueue(new TextEncoder().encode(kept + text));
+      kept = '';
+    };
     return {
       getInfo: () => ({ usbVendorId: 0x1209 }),
       get readable() {
@@ -141,25 +162,54 @@ export class PretendSaber {
       get writable() {
         return writable;
       },
-      open: async () => {
+      setSignals: async ({ dataTerminalReady }) => {
+        if (baud !== 1200 || dataTerminalReady) return;
+        this.heard.push(SIGNAL);
+        this.switchOver();
+      },
+      open: async ({ baudRate }) => {
         if (this.mode !== 'on') throw new DOMException('Failed to open serial port.', 'NetworkError');
+        baud = baudRate;
         readable = new ReadableStream({ start: (c) => void (out = c) });
         let rest = new Uint8Array();
         let count = 0;
+        /** A piece of a file it is taking in. */
+        let piece: { line: string; bytes: Uint8Array; length: number; asked: number } | null = null;
+        const next = () => {
+          const many = Math.min(piece!.length - piece!.asked, 1024);
+          piece!.asked += many;
+          say(`kyber_put next ${many}\r\n`);
+        };
         writable = new WritableStream({
           write: (chunk) => {
             rest = new Uint8Array([...rest, ...chunk]);
             for (;;) {
+              if (piece) {
+                this.most = Math.max(this.most, rest.length);
+                if ((this.hangsAfter -= rest.length) < 0) return new Promise<void>(() => {});
+                piece.bytes = new Uint8Array([...piece.bytes, ...rest]);
+                rest = new Uint8Array();
+                if (piece.bytes.length > piece.asked) throw new Error('more than it asked for');
+                if (piece.bytes.length < piece.asked) return;
+                if (piece.asked < piece.length) return next();
+                for (const l of this.take(piece.line, piece.bytes)) say(`${l}\r\n`);
+                piece = null;
+                return;
+              }
               const end = rest.indexOf(10);
               if (end < 0) return;
               const line = new TextDecoder().decode(rest.subarray(0, end)).trim();
-              const bytes = this.cable ? Number(/^kyber_put \d+ (\d+)/.exec(line)?.[1] ?? 0) : 0;
-              // They come right behind the line, but not with it.
-              if (rest.length < end + 1 + bytes) return;
-              const behind = rest.slice(end + 1, end + 1 + bytes);
-              rest = rest.slice(end + 1 + bytes);
+              rest = rest.slice(end + 1);
               if (!line || this.loses.includes(++count)) continue;
-              const answer = bytes ? this.take(line, behind) : line.startsWith('#') ? [] : this.answer(line);
+              const bytes = this.cable ? Number(/^kyber_put \d+ (\d+)/.exec(line)?.[1] ?? 0) : 0;
+              if (bytes) {
+                piece = { line, bytes: new Uint8Array(), length: bytes, asked: 0 };
+                next();
+                continue;
+              }
+              const answer = line.startsWith('#') ? [] : this.answer(line);
+              // It is gone before it could say anything.
+              if (this.mode !== 'on') return void out.close();
               const wait = this.stutters.shift();
               if (wait) {
                 setTimeout(() => {
@@ -168,7 +218,10 @@ export class PretendSaber {
                 }, wait);
                 continue;
               }
-              if (line.startsWith('#')) say(`${line}\r\n`);
+              if (line.startsWith('#')) {
+                if (/^#kyberstation \d/.test(line) && this.keepsBack-- > 0) kept = `${line}\r\n`;
+                else say(`${line}\r\n`);
+              }
               // In pieces, as it happens on a real one.
               for (const l of answer) say(l.slice(0, 3)), say(`${l.slice(3)}\r\n`);
             }
@@ -188,7 +241,7 @@ export class PretendSaber {
   readonly navigator = {
     serial: {
       getPorts: async () => (this.allowed.serial && this.mode === 'on' ? [this.port] : []),
-      requestPort: async () => {
+      requestPort: async (_options?: { filters: { usbVendorId: number }[] }) => {
         if (this.mode !== 'on') throw new DOMException('No port selected by the user.', 'NotFoundError');
         this.allowed.serial = true;
         return this.port;
