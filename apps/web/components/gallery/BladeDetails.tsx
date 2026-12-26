@@ -1,10 +1,13 @@
 'use client';
 
 import { useCallback, useState, type ReactNode } from 'react';
+import { airOf } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import type { Preset } from '@kyberstation/presets';
+import { SwingPhoto } from '@/components/air/SwingPhoto';
 import { OnSaberButton } from '@/components/shared/OnSaberButton';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
+import { writesInTheAir } from '@/lib/air/photo';
 import { editorShareUrl } from '@/lib/basePath';
 import { ignitionName, retractionName, styleOf } from '@/lib/designNames';
 import { onScreen, toCss, toHex } from '@/lib/ledColor';
@@ -75,6 +78,7 @@ export function BladeDetails({ preset, tryOut, titleId, actions }: {
 
       <BladeFit config={config} />
 
+      {writesInTheAir(config) && <SwingPhoto config={config} air={airOf(config)} className="max-w-md" />}
       <TryOutButtons tryOut={tryOut} />
 
       {preset.description && (

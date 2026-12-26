@@ -6,6 +6,7 @@ import type { Preset } from '@kyberstation/presets';
 import { HiltRenderer } from '@/components/hilt/HiltRenderer';
 import { smallBladeWidth } from '@/lib/blade/smallSaber';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { paintWord } from '@/lib/air/paint';
 import { BladeLight } from '@/lib/blade/light';
 import { placeBlades, turnedTo, type Heading } from '@/lib/blade/saberLayout';
 import { topologyOf } from '@/lib/saberSetup';
@@ -73,6 +74,11 @@ export function useBladeTryOut(design: BladeConfig, room: number, shape: Preset[
         haloScale: reduceBloom ? 0.4 : 1,
         fadeAtEdges: true,
       });
+      if (i === 0 && demo.engine.state === BladeState.ON) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const tall = Math.min(h, w * 1.2);
+        paintWord(ctx, design, { look, x: 0, y: Math.max(0, h * 0.35 - tall / 2), width: w, height: tall, haloScale: reduceBloom ? 0.4 : 1 });
+      }
     };
     const draw = () => blades.forEach((_, i) => drawBlade(i));
 

@@ -10,6 +10,7 @@ import { BladeEngine, type BladeConfig, type EffectType } from '@kyberstation/en
 import { IGNITION_REGISTRY, RETRACTION_REGISTRY } from '../../../packages/engine/src/ignition/index';
 import { STYLE_REGISTRY } from '../../../packages/engine/src/styles/index';
 import { installSeededRandom, singleBladeTopology } from './presetRenderHarness';
+import { takePhoto, writesInTheAir } from '@/lib/air/photo';
 import { DEFAULT_CONFIG } from '@/stores/bladeStore';
 
 const LENGTHS = [60, 70, 88, 115, 128, 144, 147];
@@ -61,7 +62,18 @@ function darkLeds(config: BladeConfig, leds: number): number[] {
   return [...lit].flatMap((on, i) => (on ? [] : [i]));
 }
 
+/** Dark while it is held still. A swing must light the same part of every blade. */
+function wrongInTheAir(name: string, config: BladeConfig): string[] {
+  const spans = LENGTHS.map((leds) => takePhoto({ ...config, ledCount: leds })?.lit);
+  const apart = (of: 'low' | 'high') => Math.max(...spans.map((s) => s?.[of] ?? 9)) - Math.min(...spans.map((s) => s?.[of] ?? 0));
+  return [
+    ...LENGTHS.filter((leds) => darkLeds(config, leds).length < leds).map((leds) => `${name}, ${leds} LEDs: lit while it is held still`),
+    ...(apart('low') > 0.05 || apart('high') > 0.05 ? [`${name}: ${spans.map((s) => `${s?.low.toFixed(2)}/${s?.high.toFixed(2)}`).join(' ')}`] : []),
+  ];
+}
+
 function darkPlaces(name: string, config: BladeConfig, byDesign: string | undefined): string[] {
+  if (writesInTheAir(config)) return wrongInTheAir(name, config);
   const dark = LENGTHS.map((leds) => darkLeds(config, leds));
   if (!byDesign) return dark.flatMap((d, i) => (d.length ? [`${name}, ${LENGTHS[i]} LEDs: ${d.length} dark, from ${d[0]} to ${d.at(-1)}`] : []));
   const spans = dark.map((d, i) => {

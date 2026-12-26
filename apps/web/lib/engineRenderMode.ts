@@ -22,7 +22,7 @@ import type {
   RenderMode as EngineRenderMode,
 } from '@kyberstation/engine';
 import {
-  bladeStyleCode, crystalLookOf, designOfBlade, generateStyleCode, litPartOf, looksOf, otherBladesDelay, ownLook, shortenCode, wholeDesign,
+  bladeStyleCode, crystalLookOf, designOfBlade, generateStyleCode, isAirStyle, litPartOf, looksOf, otherBladesDelay, ownLook, shortenCode, wholeDesign,
 } from '@kyberstation/codegen';
 import { previewCode, previewConfig } from '@/lib/liveCode';
 
@@ -104,8 +104,9 @@ export function planEngineRender(
   const config = wholeDesign(design);
   const importedRawCode = config.importedRawCode ?? null;
   const asked = resolveEngineRenderMode({ ...inputs, importedRawCode });
-  // The approximation has no picture of code, on any blade.
-  const coded = asked === 'proffie' && looksOf(config, inputs.topology?.segments.filter((s) => s.role !== 'main-blade').length ?? 0).some((look) => look.importedRawCode);
+  // The approximation has no picture of code, on any blade, nor of words in the air.
+  const coded = asked === 'proffie' && looksOf(config, inputs.topology?.segments.filter((s) => s.role !== 'main-blade').length ?? 0)
+    .some((look) => look.importedRawCode || isAirStyle(look.style) || look.layers?.some((l) => l.kind === 'air' && !l.hidden));
   const mode = coded ? 'template-eval' : asked;
   if (mode === 'xenopixel') return { mode, previewTemplate: null };
   const others = () => {

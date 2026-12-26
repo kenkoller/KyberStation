@@ -392,6 +392,8 @@ describe(`preset render gate â€” ${ALL_PRESETS.length} presets through codegen â
       // Ghost's glow at rest is below the "lit" level, and it can be between glints.
       // Glow Stick lights dark, until you hit something.
       if (m.preset.id === 'coded-glow-stick') return null;
+      // Words in the air show in a swing only. fullLength.test.ts swings them.
+      if (m.config.style === 'inTheAir') return m.on.lit === 0 ? null : `${m.on.lit} LEDs lit while it is held still`;
       if (m.config.style === 'ghost' ? m.on.brightness === 0 : m.on.lit === 0) return 'no LED lit';
       if (!isCode(m) && !SPARSE_PARTICLE_PRESETS.has(m.preset.id) && m.on.lit < m.on.count * (LIT_FRACTION[m.config.style] ?? MIN_LIT_FRACTION)) {
         return `only ${m.on.lit}/${m.on.count} LEDs lit`;

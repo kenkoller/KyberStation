@@ -22,7 +22,7 @@ export const GUIDES = [
     slug: 'how-to',
     title: 'How do I…?',
     minutes: 10,
-    summary: 'Short steps for one thing at a time: a blade that changes after five hits, your own ignition, a second style on top, swings that sound different.',
+    summary: 'Short steps for one thing at a time: a blade that changes after five hits, a word written in the air, your own ignition, swings that sound different.',
   },
   {
     slug: 'advanced',

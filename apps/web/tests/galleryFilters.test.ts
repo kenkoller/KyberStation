@@ -108,8 +108,9 @@ describe('classifyStyleFamily', () => {
     expect(classifyStyleFamily('nebula')).toBe('color');
   });
 
-  it('buckets painted + imageScroll as hand-painted', () => {
+  it('buckets painted blades and words in the air as hand-painted', () => {
     expect(classifyStyleFamily('painted')).toBe('hand-painted');
+    expect(classifyStyleFamily('inTheAir')).toBe('hand-painted');
     expect(classifyStyleFamily('imageScroll')).toBe('hand-painted');
   });
 

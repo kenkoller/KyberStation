@@ -1,4 +1,4 @@
-import { designOfBlade, wholeDesign } from '@kyberstation/codegen';
+import { designOfBlade, updateAir, wholeDesign } from '@kyberstation/codegen';
 import type { BladeConfig, RGB } from '@kyberstation/engine';
 import type { UserPreset } from '@/lib/fontDB';
 import type { CardConfig } from '@/stores/saberProfileStore';
@@ -65,6 +65,9 @@ export function validateBladeConfig(obj: unknown): obj is BladeConfig {
   }
 
   if (c.otherBlades !== undefined && !validOtherBlades(c as BladeConfig)) return false;
+
+  // Words in the air: its details are read with care wherever they are used (codegen's readyAir)
+  if (c.air !== undefined && !isRecord(c.air)) return false;
 
   // Optional name
   if (c.name !== undefined && typeof c.name !== 'string') return false;
@@ -146,7 +149,7 @@ export function deserializeConfig(json: string): BladeConfig {
     throw new Error('Invalid blade configuration: missing or malformed fields');
   }
 
-  return wholeDesign(config);
+  return updateAir(wholeDesign(config));
 }
 
 // ─── File I/O ───

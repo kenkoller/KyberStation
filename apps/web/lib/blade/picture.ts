@@ -1,5 +1,6 @@
 import { BladeEngine } from '@kyberstation/engine';
 import type { BladeConfig } from '@kyberstation/engine';
+import { paintWord } from '@/lib/air/paint';
 import { BladeLight, type BladeLook } from '@/lib/blade/light';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
 import { strikePose } from '@/lib/blade/trick';
@@ -13,7 +14,7 @@ export function drawBladePicture(config: BladeConfig, look: BladeLook): HTMLCanv
   canvas.width = PICTURE_WIDTH;
   canvas.height = PICTURE_HEIGHT;
   const ctx = canvas.getContext('2d');
-  if (ctx) {
+  if (ctx && !paintWord(ctx, config, { look, x: 0, y: 0, width: PICTURE_WIDTH, height: PICTURE_HEIGHT })) {
     const engine = new BladeEngine();
     applyDesign(engine, config);
     lightUp(engine, config);

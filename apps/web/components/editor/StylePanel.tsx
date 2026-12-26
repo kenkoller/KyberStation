@@ -5,12 +5,13 @@
 // are on the Fine tuning page. StylePanel is purely the style
 // picker + style-specific UI per docs/SIDEBAR_IA_AUDIT_2026-04-27.md
 // §6 dedup.
+import { AIR_STYLE } from '@kyberstation/codegen';
 import { useMemo } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { Randomizer } from './Randomizer';
 import { BladePainter } from './BladePainter';
-import { ImageScrollPanel } from './ImageScrollPanel';
+import { AirPanel } from './AirPanel';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { CollapsibleSection } from '@/components/shared/CollapsibleSection';
 import { ScrubField } from '@/components/shared/ScrubField';
@@ -122,7 +123,7 @@ export function StylePanel() {
               />
             ))}
             {config.style === 'painted' && <BladePainter />}
-            {config.style === 'imageScroll' && <ImageScrollPanel />}
+            {config.style === AIR_STYLE && <AirPanel />}
           </div>
         </CollapsibleSection>
       )}

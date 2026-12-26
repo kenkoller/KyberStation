@@ -72,7 +72,7 @@ export const CODEGEN_SUPPORTED_STYLE_IDS: readonly string[] = [
   'aurora',
   'cinder',
   'prism',
-  'imageScroll',
+  'inTheAir',
   'painted',
   'helix',
   'candle',

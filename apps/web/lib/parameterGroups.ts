@@ -31,14 +31,14 @@
 //
 // • `stripType`, `bladeType`, `style`, `ignition`, `retraction`,
 //   `blendMode`, `blendMaskType`, `gradientInterpolation`,
-//   `scrollDirection`, `scrollRepeatMode`, `spatialDirection` — all
+//   `spatialDirection` — all
 //   enum/string fields. Not included (bindings can only target numeric
 //   leaves).
 //
 // • Boolean fields (`preonEnabled`, `dualModeIgnition`,
 //   `stutterFullExtend`) — not included; bindings can't produce booleans.
 //
-// • Structured fields (`imageData`, `imageWidth/Height`, `colorPositions`,
+// • Structured fields (`air`, `colorPositions`,
 //   `ignitionCurve`, `retractionCurve`, `ignitionEasing`,
 //   `retractionEasing`, `motionSwingColorShift`, `customLedCount`) —
 //   not included; these are opt-in structures or arrays.
@@ -183,11 +183,6 @@ const PARAMETER_DESCRIPTORS_ALL: ReadonlyArray<Omit<ParameterDescriptor, 'isModu
   { path: 'tipFade', displayName: 'Tip Fade', group: 'other', range: { min: 0, max: 100 }, default: 50, unit: '' },
   { path: 'emitterFlare', displayName: 'Emitter Flare', group: 'other', range: { min: 0, max: 100 }, default: 0, unit: '' },
   { path: 'emitterFlareWidth', displayName: 'Emitter Flare Width', group: 'other', range: { min: 0, max: 50 }, default: 5, unit: '' },
-
-  // ── Image scroll ─────────────────────────────────────────────────────
-  // scrollSpeed = px/sec per types.ts. imageData / width / height are
-  // structured — not modulatable here.
-  { path: 'scrollSpeed', displayName: 'Scroll Speed', group: 'motion', range: { min: 0, max: 500 }, default: 30, unit: '' },
 
   // ── Ignition / retraction parameter knobs ────────────────────────────
   { path: 'stutterCount', displayName: 'Stutter Count', group: 'timing', range: { min: 5, max: 60 }, default: 30, unit: '' },

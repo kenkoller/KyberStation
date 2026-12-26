@@ -16,6 +16,8 @@ import {
   CLASH_CHOICES, IGNITIONS, RETRACTIONS, RETRACTION_SPEEDS, SHELVES, SHIMMERS, SPEEDS, SWING_CHOICES, type ReactionChoice,
 } from '@/lib/simple/looks';
 import { IGNITION_STYLES, RETRACTION_STYLES } from '@/lib/transitionCatalogs';
+import { AirPanel } from '@/components/editor/AirPanel';
+import { writesInTheAir } from '@/lib/air/photo';
 import { useBladeStore } from '@/stores/bladeStore';
 import { linkOpenPreset } from '@/stores/openPresetStore';
 import { useUserPresetStore } from '@/stores/userPresetStore';
@@ -82,6 +84,12 @@ export function LookPanel({ replay, gallery, onGallery }: LookPanelProps) {
 
   return (
     <>
+      {writesInTheAir(config) && (
+        <section className={styles.air} aria-label="What it writes">
+          <h3>What it writes</h3>
+          <AirPanel simple onChange={edit} />
+        </section>
+      )}
       <section className={styles.more} aria-label="Gallery">
         <h3>Gallery</h3>
         <button

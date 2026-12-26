@@ -104,7 +104,7 @@ const COLOR_STYLES = new Set([
   'nebula',
   'mirage',
 ]);
-const HAND_PAINTED_STYLES = new Set(['painted', 'imageScroll']);
+const HAND_PAINTED_STYLES = new Set(['painted', 'inTheAir', 'imageScroll']);
 // Motion-reactive styles — respond to swing speed, tilt, twist, or simulated
 // gravity. These styles change behavior based on physical input rather than
 // pure time-based animation, so they bucket together under KINETIC for

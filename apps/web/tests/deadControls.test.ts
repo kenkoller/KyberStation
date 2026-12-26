@@ -17,7 +17,6 @@ import { useSaberProfileStore } from '@/stores/saberProfileStore';
 const GREEN = { r: 9, g: 200, b: 77 };
 const RED = { r: 200, g: 0, b: 0 };
 const WAVES = { colorBrightnessWave: 50 };
-const PICTURE = { style: 'imageScroll', imageWidth: 2, imageHeight: 1, imageData: [255, 0, 0, 0, 0, 255] };
 
 /** A change to the setting, and the design it needs to be visible in. */
 const CASES: Record<string, { value: unknown; on?: Record<string, unknown> }> = {
@@ -47,12 +46,9 @@ const CASES: Record<string, { value: unknown; on?: Record<string, unknown> }> = 
   unstableKylo: { value: true },
   gradientStops: { value: [{ position: 0, color: GREEN }, { position: 1, color: RED }], on: { style: 'gradient' } },
   colorPositions: { value: [{ position: 0, color: GREEN, width: 0.5 }], on: { style: 'painted' } },
-  imageData: { value: [0, 255, 0, 0, 0, 255], on: PICTURE },
-  imageWidth: { value: 1, on: PICTURE },
-  imageHeight: { value: 2, on: { ...PICTURE, imageWidth: 1, imageHeight: 1 } },
-  scrollSpeed: { value: 90, on: PICTURE },
-  scrollDirection: { value: 'right-to-left', on: PICTURE },
-  scrollRepeatMode: { value: 'once', on: PICTURE },
+  // Every setting inside it has a test in airPanel.test.tsx.
+  air: { value: { show: 'words', text: 'YODA' }, on: { style: 'inTheAir' } },
+  gradientEnd: { value: GREEN, on: { style: 'inTheAir', air: { show: 'words', fill: 'two' } } },
   spatialDirection: { value: 'tip-to-hilt', on: WAVES },
   importedRawCode: { value: 'StyleNormalPtr<RED,WHITE,300,800>()' },
   layers: { value: [{ id: 'a', kind: 'color', color: GREEN, strength: 100, from: 0, to: 50, softness: 10 }] },
@@ -117,7 +113,7 @@ const base = (on?: Record<string, unknown>) => ({ ...DEFAULT_CONFIG, ...on }) as
 describe('no dead controls', () => {
   it('finds the settings the pages change', () => {
     expect(written.size).toBeGreaterThan(50);
-    for (const key of ['ignitionMs', 'ignitionEasing', 'matchSound', 'noiseScale', 'imageData']) expect(written).toContain(key);
+    for (const key of ['ignitionMs', 'ignitionEasing', 'matchSound', 'noiseScale', 'air']) expect(written).toContain(key);
   });
 
   it('every one is accounted for', () => {

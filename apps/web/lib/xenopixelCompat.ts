@@ -133,7 +133,9 @@ function mapStyleToXenoEffect(style: string): {
 
     // Additional multi-segment styles → Candy Blade
     painted:      { id: 4, reason: 'Painted approximated as Candy Blade: multi-color segments closest to candy' },
-    imageScroll:  { id: 4, reason: 'Image Scroll approximated as Candy Blade: scrolling content closest to candy' },
+    // It doesn't know where in a swing it is, so there is nothing close. A plain blade in the same color.
+    inTheAir:     { id: 1, reason: 'Words in the Air needs ProffieOS: a Xenopixel shows a steady blade' },
+    imageScroll:  { id: 1, reason: 'Words in the Air needs ProffieOS: a Xenopixel shows a steady blade' },
   };
 
   const approx = APPROX_MAP[style];

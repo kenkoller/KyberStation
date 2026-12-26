@@ -25,7 +25,7 @@ const ROUTING_URL = 'https://github.com/kenkoller/KyberStation/blob/main/docs/us
 const STYLE_TEXT: Record<string, string> = {
   stable: 'One steady color, with a little shimmer if you want it. A good place to start.',
   prism: 'The whole rainbow, moving along the blade. It ignores the blade color.',
-  imageScroll: 'Shows a picture one column at a time, for photos with a long exposure. The saber shows it as 24 columns of 16 colors at most, and it takes about 20 KB of the firmware.',
+  inTheAir: 'Writes a word or a picture in the air, for photos with a long exposure in a dark place. The blade shows the column of dots that belongs to where it is in the swing, and stays dark while you hold it still. A word takes about 1 KB of the saber’s memory, a picture with colors about 3 KB, and the first one 1.5 KB more. It can also be a layer over another style.',
   sithFlicker: 'The whole blade drops to almost dark, several times a second.',
   darksaber: 'Almost black, with restless white light at the hilt and the tip. A faint light runs through it, and it crackles when you swing or hit. It ignores the blade color.',
 };

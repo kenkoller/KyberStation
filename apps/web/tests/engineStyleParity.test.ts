@@ -77,6 +77,9 @@ function discoverEngineStyleIds(): string[] {
   return ids.sort();
 }
 
+/** Ids of designs from earlier versions. They export as the style that took their place. */
+const OLD_NAMES = ['imageScroll'];
+
 /**
  * Extract the style IDs `ASTBuilder.buildBaseStyle()` handles by
  * parsing the switch cases. Returns the alphabetically-sorted set of
@@ -103,7 +106,7 @@ function discoverCodegenHandledStyleIds(): string[] {
   const matches = Array.from(fnBody.matchAll(/case\s+['"]([\w-]+)['"]/g)).map(
     (m) => m[1]!,
   );
-  return Array.from(new Set(matches)).sort();
+  return Array.from(new Set(matches)).filter((id) => !OLD_NAMES.includes(id)).sort();
 }
 
 describe('engine-style ↔ codegen-handler parity (audit Finding 3 regression guard)', () => {
