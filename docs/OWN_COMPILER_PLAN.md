@@ -122,6 +122,20 @@ One file per board with everything that doesn't change with a design: ProffieOS,
 | V3.9, without it | to make |
 | V2.2 | to make. It has half the room (262 KB), so 11% more matters. To try there: joining everything as one piece (LTO), which the usual build does as well |
 
+### Which edition to use (2026-12-25)
+
+The public project builds four editions. Two are done, and both were compared with the one in the app now:
+
+| Edition | Download | 15 showpieces | Software it makes |
+|---|---|---|---|
+| In the app now (`@silinx/clang-arm`) | 20.3 MB | 10.8 and 11.3 s | |
+| `small` | 19.1 MB | 11.0 and 11.8 s | the same bytes |
+| `fast-plain` | 25.4 MB | 10.6 and 10.7 s | the same bytes |
+
+`small` was also tried on 27 decks and test files: 21 came out byte for byte the same, and both editions refused the same 6 as too big. The time for all of them together was equal (353 s).
+
+`fast` and `fast-simd` stopped while everything was being joined, most likely for lack of memory. They are being built again with more of it. Swap once, when all four can be compared. `small` is kept in `backups/browser-builder-2026-12-25/compiler-small` of the main checkout.
+
 ## Where it has to run
 
 Built from things that all these browsers have. The oldest that will do: **Chrome, Edge and other Chromium browsers 91, Firefox 114, Safari 16.4**, also on phones.
