@@ -189,10 +189,11 @@ in it, along with the full history.
 an 89sabers V3.9-BT (one board of each, 11 presets, 2026-12-23), a deck of 30 designs on the
 V3.9-BT, and runtime presets from the SD card on the V3.9-BT. The one button that puts a
 design on the saber from the browser has worked on the V3.9-BT (2026-12-26, from Chrome on a
-Mac).
+Mac), and so has light painting, with the words HELLO THERE. Three of the 13 blades on that
+saber use phases, layers, reactions and live sliders.
 Everything else is checked by compiling it or by automated tests, not on a saber. That
 includes every other board, staffs, crossguards and flat blades, a crystal's own look,
-layers, reactions, phases, live sliders, built ignitions, the newer ignitions and effect looks,
+most triggers, actions and signals, built ignitions, the newer ignitions and effect looks,
 and Live code. The
 [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and reports from
 other sabers are very welcome.
