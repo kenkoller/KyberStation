@@ -32,7 +32,7 @@ Sizes: **S** a few hours of work, **M** about a day, **L** several days.
 |---|---|---|---|
 | C1 | **Live link over USB.** Connect the saber, move a color slider, and the real blade follows. Also change presets and set off effects from the app | L | Tests on your saber. The V3.9-BT accepts preset commands over USB; how smoothly it can follow a slider is unknown |
 | C2 (built) | **Match the sound.** Ignition and effects last exactly as long as the sound file on the card | S | One listening test |
-| C3 (built) | **Phone as hilt.** Open your design on a phone and swing the phone. Good for showing a blade to someone without a saber | M | A try on a real phone |
+| C3 (built) | **Phone as hilt.** Open your design on a phone and swing the phone. Good for showing a blade to someone without a saber | M | Works on an Android phone in Brave (2026-12-26); an iPhone is open |
 | C4 (done) | **What it costs.** Firmware space and battery time for each layer and reaction, before you build | M | |
 
 ## Also built

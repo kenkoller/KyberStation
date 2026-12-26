@@ -404,7 +404,13 @@ export default function HowToPage() {
           </li>
         </ol>
         <p>
-          Hold the phone upright: the blade comes out of the top. Tap the screen to block a shot, and keep pressing for a
+          <strong>The blade doesn’t move?</strong> Your browser keeps the motion sensors back. Brave does that until you tap
+          the icon next to the web address and allow them for this site. If you opened the link inside another app, such as
+          Reddit, open it in Chrome or Safari itself.
+        </p>
+        <p>
+          Hold the phone upright: the blade comes out of the top. You see all of it, with its tip and the top of the hilt,
+          drawn thicker than it is so it shows on a small screen. Tap the screen to block a shot, and keep pressing for a
           lockup. Keep a firm grip, and don’t hit anything with it.
         </p>
       </GuideSection>

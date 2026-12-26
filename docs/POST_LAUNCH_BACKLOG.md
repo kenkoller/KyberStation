@@ -30,7 +30,8 @@ Sequencing and the decisions waiting on Ken live in [`DEVELOPMENT_PLAN_2026-12.m
 | **Xenopixel V3 on a real saber** | — | A published manual (2023 and 2024 editions) numbers the effects and ignitions differently from our tables, so files may pick another look. Needs a board or the maker's own config file. |
 | **Installing a file you built yourself, new version** | S | Worked once, in April 2026. The new one shares its steps with the one button, which worked on the gray board on 2026-12-25. The page for your own file hasn't been tried since. The black board is the one to try it on. |
 | **A film of the real saber for the home page** | S | Next to the same blade on screen, in `LandingApp.tsx`. Ken records it, a phone video is enough. |
-| **Safari, Firefox, a screen reader, the phone hilt on a phone** | S | Nobody has checked them. |
+| **Safari, Firefox, a screen reader** | S | Nobody has checked them. |
+| **The phone as hilt on more phones** | S | Works on Ken's Android phone in Brave (2026-12-26), once motion sensors are allowed for the site. Open: the new view with the whole blade on a real phone, Chrome, an iPhone, and a link opened inside the Reddit app. |
 | **Bluetooth after flashing our firmware** (V3.9-BT) | — | Not tried. |
 | **No profile for a plain Proffieboard V2** | S | Owners paste their own `config.h`. |
 | **Smooth swing fonts with `lswing`/`hswing`** | S | Their settings live in `font_config.txt`, which we don't write. |

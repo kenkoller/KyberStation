@@ -1,9 +1,9 @@
 'use client';
 
-import { memo, useCallback, useEffect, useRef, type RefObject } from 'react';
+import { memo, useCallback, useRef, type RefObject } from 'react';
 import type { BladeEngine } from '@kyberstation/engine';
-import { HiltRenderer } from '@/components/hilt/HiltRenderer';
 import { useAnimationFrame } from '@/hooks/useAnimationFrame';
+import { useHiltImage } from '@/hooks/useHiltImage';
 import { useSaberPicture } from '@/hooks/useSaberPicture';
 import { useSwingByDrag } from '@/hooks/useSwingByDrag';
 import { BladeLight } from '@/lib/blade/light';
@@ -48,8 +48,6 @@ function tintMiddle(
 /** The big blade. Dragging it swings it, for the picture and the sound alike. */
 export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef: RefObject<BladeEngine | null> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const hiltBoxRef = useRef<HTMLDivElement>(null);
-  const hiltRef = useRef<HTMLImageElement | null>(null);
   const view = useRef({ tilt: 0, sway: 0, time: 0 });
   const buffers = useRef<{ scene: HTMLCanvasElement; small: HTMLCanvasElement; lights: BladeLight[] } | null>(null);
   const swing = useSwingByDrag();
@@ -61,22 +59,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
   const reduceBloom = useAccessibilityStore((s) => s.reduceBloom);
   const reducedMotion = useAccessibilityStore((s) => s.reducedMotion);
 
-  // Canvas can't draw an SVG element, only an image of one.
-  useEffect(() => {
-    const svg = hiltBoxRef.current?.querySelector('svg');
-    if (!svg) {
-      hiltRef.current = null;
-      return;
-    }
-    const image = new Image();
-    image.onload = () => {
-      hiltRef.current = image;
-    };
-    image.src = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
-    return () => {
-      image.onload = null;
-    };
-  }, [design, crystal]);
+  const { image: hiltImage, source } = useHiltImage(design, crystal);
 
   useAnimationFrame(
     useCallback(
@@ -117,7 +100,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         const saber = usePreviewSaberStore.getState();
         const { showTube, tube } = saber;
         const startX = (w + (behind - inches) * inch) / 2;
-        const hilt = hiltRef.current;
+        const hilt = hiltImage.current;
         const hiltLength = hiltInches * inch;
         const hiltHeight = hilt?.naturalWidth ? (hiltLength * hilt.naturalHeight) / hilt.naturalWidth : 0;
         const centerY = h * (phone ? 0.55 : 0.46);
@@ -191,7 +174,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         ctx.fillStyle = fade;
         ctx.fillRect(0, floor, w, h - floor);
       },
-      [engineRef, look, reduceBloom, reducedMotion, blades, behind, inches, hiltInches],
+      [engineRef, hiltImage, look, reduceBloom, reducedMotion, blades, behind, inches, hiltInches],
     ),
   );
 
@@ -205,9 +188,7 @@ export const SimpleStage = memo(function SimpleStage({ engineRef }: { engineRef:
         className={styles.canvas}
         {...swing}
       />
-      <div ref={hiltBoxRef} hidden>
-        {design && <HiltRenderer assembly={design} orientation="horizontal" longAxisSize={600} crystalLight={crystal} ariaLabel="" />}
-      </div>
+      {source}
     </>
   );
 });

@@ -8,6 +8,8 @@
 // Everything about turning comes from the orientation angles. Browsers don't
 // agree on the axis order of `rotationRate`.
 
+import type { Heading } from './blade/saberLayout';
+
 export interface HiltPose {
   /** 0-1 of a full swing. */
   swing: number;
@@ -80,6 +82,18 @@ export class HiltSensor {
     return Math.abs(jump[1]) > size * 0.9 ? 'stab' : 'clash';
   }
 }
+
+/**
+ * Where the top of the phone is on the page, which turns with the phone unless
+ * that is locked. The blade always comes out of that end.
+ */
+export function topOfPhone(): Heading {
+  const turned = window.screen.orientation?.angle ?? window.orientation ?? 0;
+  return (['up', 'left', 'down', 'right'] as const)[((turned / 90) % 4 + 4) % 4] ?? 'up';
+}
+
+/** Brave says so itself. It keeps the sensors back unless they are allowed for a site. */
+export const isBrave = (): boolean => 'brave' in navigator;
 
 /** Phones and tablets; laptops have the events but no sensors. */
 export const canBeHilt = (): boolean =>

@@ -155,7 +155,7 @@ This way has worked on both of our boards, an 89sabers V3.9 and a V3.9-BT. The [
 - **Simple** opens first: pick a look, a color, an ignition and how it reacts, then put it on your saber
 - **Advanced** has everything else, with a list of pages on the left and the main choices in a row under the blade
 - Switch between them at any time. Undo, Save and Share are in both, on phones and tablets too
-- **Use as hilt** on a phone: the screen is the blade, and it follows your swings (not tried on a real phone yet)
+- **Use as hilt** on a phone: the screen is the blade, and it follows your swings (tried on an Android phone in Brave, not on an iPhone yet)
 
 ### Marketing Pages
 - **`/`**, what the app does, the editor itself, and what each saber gets

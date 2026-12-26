@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The phone as hilt shows the whole blade,** with its tip and the top of your hilt. Double blades and crossguards show all their blades, and it fits when you turn the phone on its side. The buttons moved to the corners. If your browser keeps the motion sensors back, as Brave does, it says how to allow them.
 - **Words in the Air replaces Image Scroll.** The old style moved its picture along by time, so nobody could tell what it was. Designs that used it open with the same picture, now placed by the swing, and it takes a tenth of the room.
 - **One way to your saber, with one name.** "Put it on my saber" is a button at the top of both editors and leads to one page. It asks which saber you have, folds the answer into one line, and shows the next step right under it. "Export" and "Install from the browser" are gone as names. On an 89sabers V3.9-BT you can still choose the SD card instead.
 - **More room in Advanced.** The blade is slim, so the page below starts higher. "Bigger" makes it large again, and View turns on the LEDs, the graphs and the states.
