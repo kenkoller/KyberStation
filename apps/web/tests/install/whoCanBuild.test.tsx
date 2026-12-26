@@ -5,8 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { softwareBoard } from '@/lib/saberPaths';
 import type { SaberProfile } from '@/stores/saberProfileStore';
 
-vi.mock('@/lib/install/builder', () => ({ boardsWeBuildFor: async () => ['V3'] }));
-import { useBuilder } from '@/stores/builderStore';
+const boardsWeBuildFor = vi.hoisted(() => vi.fn(async (): Promise<string[]> => ['V3']));
+vi.mock('@/lib/install/builder', () => ({ boardsWeBuildFor }));
+import { ASK_AGAIN, useBuilder, useBuilderStore } from '@/stores/builderStore';
 
 afterEach(cleanup);
 const pasted = (customPasteConfig: string) => ({ hardwareProfileId: 'custom-paste', customPasteConfig }) as SaberProfile;
@@ -26,5 +27,15 @@ describe('who can build', () => {
     await waitFor(() => expect(v3.result.current).toBe(true));
     expect(renderHook(() => useBuilder('V2')).result.current).toBe(false);
     expect(renderHook(() => useBuilder(null)).result.current).toBe(false);
+  });
+
+  it('asks again by itself when nothing answered', async () => {
+    useBuilderStore.setState({ boards: [] });
+    ASK_AGAIN.splice(0, ASK_AGAIN.length, 5, 5);
+    boardsWeBuildFor.mockClear().mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+    const v3 = renderHook(() => useBuilder('V3'));
+    expect(v3.result.current).toBe(false);
+    await waitFor(() => expect(v3.result.current).toBe(true));
+    expect(boardsWeBuildFor).toHaveBeenCalledTimes(3);
   });
 });
