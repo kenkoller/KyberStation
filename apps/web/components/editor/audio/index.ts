@@ -15,7 +15,6 @@ export {
   AUDIO_SUBTABS,
   DEFAULT_AUDIO_SUBTAB,
   COMPLETENESS_COLORS,
-  FORMAT_LABELS,
   formatBytes,
 } from './audioCatalog';
 export type {

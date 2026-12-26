@@ -8,7 +8,7 @@ export interface Suggestion {
 
 export const KIND_LABEL: Record<CodeKind, string> = {
   color: 'color', function: 'function', transition: 'transition', number: 'number', effect: 'effect name',
-  lockup: 'lockup type', fire: 'fire settings', style: 'whole style', argument: 'Edit Mode place', any: 'value',
+  lockup: 'lockup type', fire: 'fire settings', style: 'whole style', argument: 'Edit Mode place', picture: 'picture', any: 'value',
 };
 
 const ALL: Suggestion[] = [
@@ -62,7 +62,7 @@ export function suggest(code: string, cursor: number, limit = 40): Suggestion[] 
 
 const FIRST: Record<CodeKind, string> = {
   color: 'White', function: 'Int<16384>', transition: 'TrFade<300>', number: '300', effect: 'EFFECT_CLASH',
-  lockup: 'SaberBase::LOCKUP_NORMAL', fire: 'FireConfig<0,2000,2>', style: 'Blue', argument: 'BASE_COLOR_ARG', any: 'Int<0>',
+  lockup: 'SaberBase::LOCKUP_NORMAL', fire: 'FireConfig<0,2000,2>', style: 'Blue', argument: 'BASE_COLOR_ARG', picture: 'AirPicture<8, 8, 0, 4294967295, 4294967295>', any: 'Int<0>',
 };
 
 /** A name with something valid between its brackets, and what to select after inserting it. */

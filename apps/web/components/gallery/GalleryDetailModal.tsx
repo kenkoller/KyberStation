@@ -55,7 +55,7 @@ export function GalleryDetailModal({ preset, onClose }: GalleryDetailModalProps)
           type="button"
           onClick={onClose}
           aria-label="Close detail view"
-          className="absolute top-3 right-3 z-10 w-8 h-8 inline-flex items-center justify-center rounded-full border border-border-subtle text-text-muted hover:text-text-primary hover:border-border-light bg-bg-deep/80 transition-colors"
+          className="absolute top-3 right-3 z-10 h-8 w-8 phone:h-11 phone:w-11 inline-flex items-center justify-center rounded-full border border-border-subtle text-text-muted hover:text-text-primary hover:border-border-light bg-bg-deep/80 transition-colors"
           data-testid="gallery-detail-close"
         >
           <span aria-hidden="true">✕</span>

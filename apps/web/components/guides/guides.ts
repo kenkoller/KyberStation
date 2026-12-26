@@ -22,7 +22,7 @@ export const GUIDES = [
     slug: 'how-to',
     title: 'How do I…?',
     minutes: 10,
-    summary: 'Short steps for one thing at a time: a blade that changes after five hits, your own ignition, a second style on top, swings that sound different.',
+    summary: 'Short steps for one thing at a time: a blade that changes after five hits, light painting, your own ignition, swings that sound different.',
   },
   {
     slug: 'advanced',
@@ -37,4 +37,6 @@ export type GuideSlug = (typeof GUIDES)[number]['slug'];
 export const guideHref = (slug: GuideSlug) => `/docs/${slug}`;
 
 export const FLASH_GUIDE_URL = 'https://github.com/kenkoller/KyberStation/blob/main/docs/FLASH_GUIDE.md';
+/** Drivers for Windows, and the rules for Linux. */
+export const PROFFIEBOARD_SETUP_URL = 'https://pod.hubbe.net/proffieboard-setup.html';
 export const ISSUES_URL = 'https://github.com/kenkoller/KyberStation/issues';

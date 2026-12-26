@@ -18,7 +18,6 @@ const FEATURE_URL =
 const REPO_URL = 'https://github.com/kenkoller/KyberStation';
 
 interface WayIn {
-  index: string;
   title: string;
   description: string;
   bullets: string[];
@@ -26,7 +25,6 @@ interface WayIn {
 
 const WAYS_IN: ReadonlyArray<WayIn> = [
   {
-    index: 'W.01',
     title: 'Report a bug',
     description:
       'Does something look wrong? Does an export not compile, or flashing go wrong on your board? Open an issue with the bug template. The steps that lead to it help more than anything.',
@@ -37,7 +35,6 @@ const WAYS_IN: ReadonlyArray<WayIn> = [
     ],
   },
   {
-    index: 'W.02',
     title: 'Request a feature or preset',
     description:
       'Missing a blade style from a film, show, or game? Wish something in the editor worked differently? Feature requests and preset requests both live in the same issue tracker.',
@@ -48,7 +45,6 @@ const WAYS_IN: ReadonlyArray<WayIn> = [
     ],
   },
   {
-    index: 'W.03',
     title: 'Share your saber',
     description:
       'Every design fits in a link. Post it on Reddit or Discord or send it to a friend: they open it and see exactly what you made.',
@@ -72,7 +68,7 @@ const ROADMAP: ReadonlyArray<RoadmapItem> = [
       'Send a design to a Proffieboard over Bluetooth, from Chrome or Edge on a computer or an Android phone. Apple does not allow this in browsers on the iPhone and iPad.',
   },
   {
-    title: 'More ways to route',
+    title: 'More kinds of live sliders',
     description:
       'Chains of sources, more wave shapes, conditions, chance, and saved snapshots of a whole set of connections.',
   },
@@ -88,7 +84,7 @@ const RECOGNITIONS: ReadonlyArray<Recognition> = [
   {
     name: 'ProffieOS',
     contribution:
-      'The firmware that runs these designs on a Proffieboard. KyberStation writes code for it and follows its source. ProffieOS is GPL-3.0, and so is firmware you build with it.',
+      'The firmware that runs these designs on a Proffieboard, created and maintained by Fredrik Hübinette. KyberStation writes code for it and follows its source. ProffieOS is GPL-3.0, and so is firmware you build with it.',
     href: 'https://github.com/profezzorn/ProffieOS',
   },
   {
@@ -100,19 +96,25 @@ const RECOGNITIONS: ReadonlyArray<Recognition> = [
   {
     name: 'Fett263 prop file',
     contribution:
-      'The buttons and gestures many sabers use, and the ones KyberStation picks unless you choose others. The list of button sets in the editor rests on work others did to make sabers easy to control.',
+      'The buttons and gestures many sabers use, and the ones KyberStation picks unless you choose others. The Fett263 style library shaped the code KyberStation writes. The list of button sets in the editor rests on work others did to make sabers easy to control.',
   },
   {
     name: 'The Neopixel saber community',
     contribution:
-      'Reddit threads, YouTube tutorials, Discord help channels, forum posts going back years. This project sits on top of a mountain of shared knowledge. It is a fan-made tool, not a replacement for any of it.',
+      'The Crucible forum, Reddit threads, YouTube tutorials, Discord help channels, posts going back years. This project sits on top of a mountain of shared knowledge. It is a fan-made tool, not a replacement for any of it.',
+  },
+  {
+    name: 'Saber and sound font makers',
+    contribution:
+      'The people who build the sabers these designs run on, among them 89sabers, KR Sabers, Saberbay, Vader’s Vault and Genesis Custom Sabers, and the ones who record their sounds, like Kyberphonic and Saber Theory.',
   },
 ];
 
 export default function CommunityPage() {
   return (
-    <main id="main-content" className="min-h-screen flex flex-col">
-      <MarketingHeader active="community" />
+    <div className="flex min-h-screen flex-col">
+      <MarketingHeader />
+      <main id="main-content" className="flex flex-1 flex-col">
 
       <section
         className="relative border-b border-border-subtle py-16 md:py-20"
@@ -120,12 +122,6 @@ export default function CommunityPage() {
       >
         <div className="max-w-4xl mx-auto px-6 md:px-8 text-center">
           <ScrollReveal>
-            <div
-              className="font-mono text-xs tracking-widest mb-4 tabular-nums"
-              style={{ color: 'rgb(var(--accent))' }}
-            >
-              01 / COMMUNITY
-            </div>
             <h1
               id="community-page-heading"
               className="font-cinematic text-3xl md:text-5xl tracking-[0.08em] font-semibold uppercase text-text-primary mb-5"
@@ -149,12 +145,6 @@ export default function CommunityPage() {
         <div className="max-w-4xl mx-auto px-6 md:px-8">
           <ScrollReveal>
             <header className="mb-10">
-              <div
-                className="font-mono text-xs tracking-widest mb-3 tabular-nums"
-                style={{ color: 'rgb(var(--accent))' }}
-              >
-                02 / WAYS IN
-              </div>
               <h2
                 id="ways-in-heading"
                 className="font-sans text-xl md:text-2xl tracking-[0.08em] font-semibold uppercase text-text-primary"
@@ -167,16 +157,10 @@ export default function CommunityPage() {
           <div className="grid md:grid-cols-3 gap-5">
             {WAYS_IN.map((way) => (
               <article
-                key={way.index}
+                key={way.title}
                 className="border border-border-subtle bg-bg-surface p-5 md:p-6 flex flex-col"
                 style={{ borderRadius: 'var(--r-chrome, 2px)' }}
               >
-                <div
-                  className="font-mono text-ui-xs tracking-widest mb-3 tabular-nums"
-                  style={{ color: 'rgb(var(--accent))' }}
-                >
-                  {way.index}
-                </div>
                 <h3 className="font-sans text-base tracking-[0.06em] font-semibold uppercase text-text-primary mb-3">
                   {way.title}
                 </h3>
@@ -237,12 +221,6 @@ export default function CommunityPage() {
         <div className="max-w-4xl mx-auto px-6 md:px-8">
           <ScrollReveal>
             <header className="mb-8">
-              <div
-                className="font-mono text-xs tracking-widest mb-3 tabular-nums"
-                style={{ color: 'rgb(var(--accent))' }}
-              >
-                03 / SOURCE + CONTRIBUTIONS
-              </div>
               <h2
                 id="contribution-policy-heading"
                 className="font-sans text-xl md:text-2xl tracking-[0.08em] font-semibold uppercase text-text-primary"
@@ -293,12 +271,6 @@ export default function CommunityPage() {
         <div className="max-w-4xl mx-auto px-6 md:px-8">
           <ScrollReveal>
             <header className="mb-10">
-              <div
-                className="font-mono text-xs tracking-widest mb-3 tabular-nums"
-                style={{ color: 'rgb(var(--accent))' }}
-              >
-                04 / ROADMAP
-              </div>
               <h2
                 id="roadmap-heading"
                 className="font-sans text-xl md:text-2xl tracking-[0.08em] font-semibold uppercase text-text-primary"
@@ -343,12 +315,6 @@ export default function CommunityPage() {
         <div className="max-w-4xl mx-auto px-6 md:px-8">
           <ScrollReveal>
             <header className="mb-8">
-              <div
-                className="font-mono text-xs tracking-widest mb-3 tabular-nums"
-                style={{ color: 'rgb(var(--accent))' }}
-              >
-                05 / STANDING ON SHOULDERS
-              </div>
               <h2
                 id="recognition-heading"
                 className="font-sans text-xl md:text-2xl tracking-[0.08em] font-semibold uppercase text-text-primary"
@@ -427,7 +393,8 @@ export default function CommunityPage() {
         </div>
       </section>
 
+      </main>
       <MarketingFooter />
-    </main>
+    </div>
   );
 }

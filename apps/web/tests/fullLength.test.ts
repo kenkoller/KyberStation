@@ -10,6 +10,7 @@ import { BladeEngine, type BladeConfig, type EffectType } from '@kyberstation/en
 import { IGNITION_REGISTRY, RETRACTION_REGISTRY } from '../../../packages/engine/src/ignition/index';
 import { STYLE_REGISTRY } from '../../../packages/engine/src/styles/index';
 import { installSeededRandom, singleBladeTopology } from './presetRenderHarness';
+import { takePhoto, writesInTheAir } from '@/lib/air/photo';
 import { DEFAULT_CONFIG } from '@/stores/bladeStore';
 
 const LENGTHS = [60, 70, 88, 115, 128, 144, 147];
@@ -61,7 +62,18 @@ function darkLeds(config: BladeConfig, leds: number): number[] {
   return [...lit].flatMap((on, i) => (on ? [] : [i]));
 }
 
+/** Dark while it is held still. A swing must light the same part of every blade. */
+function wrongInTheAir(name: string, config: BladeConfig): string[] {
+  const spans = LENGTHS.map((leds) => takePhoto({ ...config, ledCount: leds })?.lit);
+  const apart = (of: 'low' | 'high') => Math.max(...spans.map((s) => s?.[of] ?? 9)) - Math.min(...spans.map((s) => s?.[of] ?? 0));
+  return [
+    ...LENGTHS.filter((leds) => darkLeds(config, leds).length < leds).map((leds) => `${name}, ${leds} LEDs: lit while it is held still`),
+    ...(apart('low') > 0.05 || apart('high') > 0.05 ? [`${name}: ${spans.map((s) => `${s?.low.toFixed(2)}/${s?.high.toFixed(2)}`).join(' ')}`] : []),
+  ];
+}
+
 function darkPlaces(name: string, config: BladeConfig, byDesign: string | undefined): string[] {
+  if (writesInTheAir(config)) return wrongInTheAir(name, config);
   const dark = LENGTHS.map((leds) => darkLeds(config, leds));
   if (!byDesign) return dark.flatMap((d, i) => (d.length ? [`${name}, ${LENGTHS[i]} LEDs: ${d.length} dark, from ${d[0]} to ${d.at(-1)}`] : []));
   const spans = dark.map((d, i) => {
@@ -134,8 +146,12 @@ describe('the whole blade is used at every length', () => {
 
 describe('a design that uses half of the blade', () => {
   const HALF = 0.5;
+  /** Dark until a blast, and then it takes a swing. */
+  const PAINTS = 'inTheAir';
   const everything: Array<[string, Partial<BladeConfig>, EffectType?]> = [
-    ...Object.keys(STYLE_REGISTRY).map((style): [string, Partial<BladeConfig>, EffectType] => [`style ${style}`, { style }, 'clash']),
+    ...Object.keys(STYLE_REGISTRY).map((style): [string, Partial<BladeConfig>, EffectType] => (style === PAINTS
+      ? [`style ${style}`, { style, air: { show: 'words', text: 'HI', from: 0, to: 100 } }, 'blast']
+      : [`style ${style}`, { style }, 'clash'])),
     ...Object.keys(IGNITION_REGISTRY).map((ignition): [string, Partial<BladeConfig>] => [`ignition ${ignition}`, { ignition }]),
     ...Object.keys(RETRACTION_REGISTRY).map((retraction): [string, Partial<BladeConfig>] => [`retraction ${retraction}`, { retraction }]),
     ...Object.entries(EFFECT_LOOKS).filter(([effect]) => effect !== 'swing').flatMap(([effect, looks]) =>
@@ -170,7 +186,8 @@ describe('a design that uses half of the blade', () => {
           engine.ignite(config);
           play(30);
           if (effect) engine.triggerEffect(effect, { position: 0.9 });
-          play(15);
+          if (config.style === PAINTS) engine.motion.targetSwing = 1;
+          play(config.style === PAINTS ? 60 : 15);
           engine.retract();
           play(20);
           if (outside > 0) wrong.push(`${name}, ${leds} LEDs: light up to LED ${furthest}`);

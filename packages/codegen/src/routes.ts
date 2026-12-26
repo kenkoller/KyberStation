@@ -250,7 +250,7 @@ export const ROUTE_EVENTS: Readonly<Record<string, RouteSource>> = {
   click: BLAST,
   'double-click': TWO_BLASTS,
   'triple-click': { name: '3 blocks in a row', says: 'Three blaster blocks, each within a second of the last.', driver: () => blastsInARow(3) },
-  'long-press': { name: 'Force', says: 'The Force effect. Gesture Controls shows how your buttons set it off.', driver: () => trigger('EFFECT_FORCE', 100, 300, 400) },
+  'long-press': { name: 'Force', says: 'The Force effect. Buttons & Gestures shows how your buttons set it off.', driver: () => trigger('EFFECT_FORCE', 100, 300, 400) },
   hold: HOLD,
   'click-and-hold': LIGHTNING,
   'held-plus-other-click': LIGHTNING,
@@ -452,7 +452,7 @@ const BASE_COLOR = /^baseColor\.([rgb])$/;
 /** Why a setting can't be routed, or null when it can. */
 export function whyNotLive(target: string): string | null {
   if (target in ROUTE_SLIDERS || BASE_COLOR.test(target)) return null;
-  if (/\.[rgb]$/.test(target)) return 'The saber can’t change this color while it runs. Base color can be routed.';
+  if (/\.[rgb]$/.test(target)) return 'The saber can’t change this color while it runs. A live slider can move the base color.';
   if (target === 'spatialWaveFrequency') return 'The saber can’t change the number of stripes while it runs.';
   if (/Ms$|Threshold$|^(stutter|glitch|spark|wipe|shatter)/.test(target)) {
     return 'Ignition and retraction settings are fixed once they are on the saber.';
@@ -501,7 +501,7 @@ function follow(config: BladeConfig, key: string, skipped?: (route: Route, reaso
             ? 'The slider is at 0, and multiplying keeps it there. Turn it up or use Add.'
             : route.combinator === 'min' && value.a === 0
               ? 'The slider is at 0, which is already the lower of the two. Turn it up or use Add.'
-              : 'This route doesn’t move the slider.',
+              : 'This live slider doesn’t move anything here.',
         );
       }
       value = next;
@@ -579,7 +579,7 @@ function colorRoutes(config: BladeConfig, skipped?: (route: Route, reason: strin
     if (!channel || route.bypassed) return [];
     try {
       const driver = driverOf(route, config);
-      if (!driver.node) throw new CannotRoute('This route doesn’t move the color.');
+      if (!driver.node) throw new CannotRoute('This live slider doesn’t move the color.');
       return [{ route, channel, driver, code: emitCode(normalized(driver), { minified: true }) }];
     } catch (error) {
       if (!(error instanceof CannotRoute)) throw error;
@@ -642,5 +642,5 @@ export function routeComment(config: BladeConfig): string {
     const what = `${from} -> ${route.target}, ${route.combinator} ${Math.round(route.amount * 100)}%`;
     return `//   ${runs ? 'live' : 'left out'}: ${oneLine(`${what}${note ? ` (${note})` : ''}`)}`;
   });
-  return ['// Routing in this design:', ...lines, ''].join('\n') + '\n';
+  return ['// Live sliders in this design:', ...lines, ''].join('\n') + '\n';
 }

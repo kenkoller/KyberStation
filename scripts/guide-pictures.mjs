@@ -59,11 +59,16 @@ const inAdvanced = async (p, name, section) => {
 /** A style someone might have at home, for the page about importing. */
 const IMPORTED = 'StylePtr<Layers<AudioFlicker<Rgb<0,60,255>,Rgb<0,36,153>>,SimpleClashL<White>,InOutTrL<TrWipe<300>,TrWipeIn<500>>>>()';
 /** The open page of Advanced, with its name at the top. */
-const PAGE = 'main:has(> header h2)';
+const PAGE = 'main';
 const WORK_AREA = '[aria-label="Section list"]';
 const belowHeader = (height) => (p) => p.part('main', { height });
 
+const scars = async (p) => { await look(p, 'Battle Scars'); for (let i = 0; i < 4; i++) { await p.press('Clash'); await sleep(700); } await sleep(500); };
+
 const PICTURES = {
+  // The home page. Phones get the picture of the app on a phone.
+  'landing/app': { ...simple(1200, 700), run: scars },
+  'landing/app-phone': { ...simple(390, 700), run: scars },
   'first-blade/pick': { ...simple(888, 720), run: (p) => look(p, 'Mace Windu'), keep: () => ({ x: 0, y: 0, width: 888, height: 690 }) },
   'first-blade/ignite': {
     ...simple(888, 720),
@@ -71,7 +76,7 @@ const PICTURES = {
       await look(p, 'Mace Windu');
       await p.press('Turn off');
       await sleep(1800);
-      await p.pressAndFreeze('Ignite', 9);
+      await p.pressAndFreeze('Turn on', 9);
     },
     keep: belowHeader(360),
   },
@@ -99,7 +104,7 @@ const PICTURES = {
       await p.open('/gallery');
       await sleep(1500);
     },
-    keep: (p) => p.part('[data-testid="gallery-yours"]', { height: 350 }),
+    keep: (p) => p.part('[data-testid="gallery-yours"]', { height: 390 }),
   },
   'on-your-saber/color': {
     ...simple(780, 720),
@@ -116,9 +121,9 @@ const PICTURES = {
     keep: belowHeader(400),
   },
   'on-your-saber/choose-saber': {
-    ...simple(900, 690),
+    ...simple(900, 1300),
     run: async (p) => { await look(p, 'Battle Scars'); await p.press('Put it on my saber'); await sleep(400); await look(p, '89sabers V3.9-BT'); },
-    keep: (p) => p.part('[role=tablist]', { height: 330 }),
+    keep: async (p) => ({ ...(await p.part('[role=tablist]', { width: 900, height: 330 })), x: 0 }),
   },
   'on-your-saber/sd-card': {
     ...simple(900, 690),
@@ -133,41 +138,52 @@ const PICTURES = {
       await p.choose('Next phase when', 'it has been hit a few times');
       await p.set('Every', 5);
     },
-    keep: (p) => p.part(PAGE, { height: 400 }),
+    keep: (p) => p.part(PAGE, { height: 375 }),
   },
   'how-to/reaction': {
     ...simple(1159, 1200),
-    run: async (p) => { await inAdvanced(p, 'Mace Windu', 'Reactions'); await look(p, 'Third strike'); },
+    run: async (p) => { await inAdvanced(p, 'Mace Windu', 'Reactions'); await look(p, 'Add: Third strike'); },
     keep: (p) => p.part(PAGE, { height: 500 }),
+  },
+  'how-to/in-the-air': {
+    ...simple(1159, 1200),
+    run: async (p) => {
+      await inAdvanced(p, 'Hello There', 'Style');
+      await p.type('[data-help=air-text]', 'YODA');
+      await p.js(`(() => { const e = document.querySelector('main input[type=color]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, '#40ff50'); e.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+      await sleep(1000);
+    },
+    keep: (p) => p.part('[aria-label="Section detail"]', { height: 536 }),
   },
   'how-to/ignition': {
     ...simple(1159, 1200),
-    run: async (p) => { await inAdvanced(p, 'Mace Windu', 'Ignition & Retraction'); await look(p, 'Build Your Own'); },
+    run: async (p) => { await inAdvanced(p, 'Mace Windu', 'Ignition'); await look(p, 'Build Your Own'); },
     keep: (p) => p.part(PAGE, { height: 500 }),
   },
   'advanced/editor': {
     ...simple(1280, 1000),
-    run: async (p) => { await inAdvanced(p, 'Duality', 'Blade Style'); await look(p, 'Duality'); },
+    run: async (p) => { await inAdvanced(p, 'Duality', 'Style'); await look(p, 'Duality'); },
   },
   'advanced/routing': {
     ...simple(1160, 1000),
-    run: (p) => inAdvanced(p, 'Duality', 'Routing'),
+    run: async (p) => { await inAdvanced(p, 'Duality', 'Live sliders'); await look(p, 'Add: Shimmers when you swing'); },
     keep: (p) => p.part(WORK_AREA, { width: 952, height: 465 }),
   },
   'advanced/fury': {
     ...simple(1096, 1000),
     run: async (p) => {
-      await inAdvanced(p, 'Duality', 'Blade Style');
+      await inAdvanced(p, 'Duality', 'Style');
       await look(p, 'Fury');
+      await p.press('Bigger');
       await p.slide('try-motion-swing', 15);
       await sleep(2500);
     },
-    keep: (p) => p.part('canvas', { width: 687, height: 194, scale: 672 / 687 }),
+    keep: (p) => p.part('canvas', { width: 888, height: 240 }),
   },
   'advanced/imported': {
     ...simple(1186, 1000),
     run: async (p) => {
-      await inAdvanced(p, 'Duality', 'Export');
+      await inAdvanced(p, 'Duality', 'Put it on my saber');
       await look(p, 'config.h');
       await p.press('Paste code');
       await sleep(500);
@@ -182,7 +198,7 @@ const PICTURES = {
   },
   'advanced/output': {
     ...simple(1198, 1060),
-    run: async (p) => { await inAdvanced(p, 'Duality', 'Export'); await look(p, '89sabers V3.9'); },
+    run: async (p) => { await inAdvanced(p, 'Duality', 'Put it on my saber'); await look(p, '89sabers V3.9'); },
     keep: (p) => p.part(WORK_AREA, { width: 990, height: 510 }),
   },
 };

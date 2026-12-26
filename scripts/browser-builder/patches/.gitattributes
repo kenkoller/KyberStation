@@ -1,0 +1,2 @@
+# Exactly as they are: some of the files they change have Windows line endings.
+*.patch -text

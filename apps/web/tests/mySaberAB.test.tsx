@@ -237,7 +237,7 @@ describe('MySaberColumnA — profile list', () => {
     expect(html).toContain('id="my-saber-row-p3"');
   });
 
-  it('marks the active row with aria-selected="true"', () => {
+  it('marks the active row with aria-current="true"', () => {
     mockState.profiles = [
       makeProfile({ id: 'p1', name: 'Active' }),
       makeProfile({ id: 'p2', name: 'Inactive' }),
@@ -247,11 +247,11 @@ describe('MySaberColumnA — profile list', () => {
     const html = renderToStaticMarkup(createElement(MySaberColumnA));
 
     // Active row: aria-selected="true" + accent text class.
-    const activeMatch = html.match(/id="my-saber-row-p1"[^>]*aria-selected="true"/);
+    const activeMatch = html.match(/id="my-saber-row-p1"[^>]*aria-current="true"/);
     expect(activeMatch).not.toBeNull();
 
     // Inactive row: aria-selected="false".
-    const inactiveMatch = html.match(/id="my-saber-row-p2"[^>]*aria-selected="false"/);
+    const inactiveMatch = html.match(/id="my-saber-row-p2"[^>]*aria-current="false"/);
     expect(inactiveMatch).not.toBeNull();
   });
 
@@ -289,7 +289,7 @@ describe('MySaberColumnA — profile list', () => {
     mockState.activeProfileId = 'p1';
 
     const html = renderToStaticMarkup(createElement(MySaberColumnA));
-    expect(html.match(/89sabers V3\.9-BT/g)).toHaveLength(1);
+    expect(html.match(/>89sabers V3\.9-BT</g)).toHaveLength(1);
     expect(html).toMatch(/Vader[\s\S]*?89sabers V3\.9</);
   });
 

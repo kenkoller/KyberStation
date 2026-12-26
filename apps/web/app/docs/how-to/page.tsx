@@ -5,28 +5,9 @@ import { pageMetadata } from '@/lib/marketing/pageMetadata';
 export const metadata = pageMetadata({
   title: 'How do I…?',
   description:
-    'Short steps for the Advanced editor: a blade that changes after five hits, a second style on top, your own ignition, sliders the saber moves, and how swings sound.',
+    'Short steps for the Advanced editor: a blade that changes after five hits, a second style on top, light painting, your own ignition, sliders the saber moves, and how swings sound.',
   path: '/docs/how-to',
 });
-
-const CONTENTS = [
-  { id: 'phases', title: 'Make the blade change after five hits' },
-  { id: 'reactions', title: 'Make the blade answer to something else' },
-  { id: 'layers', title: 'Put a second style on the blade' },
-  { id: 'blades', title: 'Give each blade of my saber its own look' },
-  { id: 'colors', title: 'Use two colors on one blade' },
-  { id: 'clash', title: 'Change how a clash looks' },
-  { id: 'ignition', title: 'Build my own ignition' },
-  { id: 'match-sound', title: 'Make the ignition as long as its sound' },
-  { id: 'routing', title: 'Let tilt or sound move a slider' },
-  { id: 'swings', title: 'Change how the swings sound' },
-  { id: 'own-sounds', title: 'Use another sound for an effect' },
-  { id: 'buttons', title: 'Choose what the buttons do' },
-  { id: 'phone', title: 'Swing my phone like a saber' },
-  { id: 'sabers', title: 'Keep my sabers apart' },
-  { id: 'hilt', title: 'Build a hilt that looks like mine' },
-  { id: 'fits', title: 'Check that it fits on my saber' },
-];
 
 /** Links in the text, tall enough to tap. */
 const LINK = 'inline-flex min-h-6 items-center';
@@ -35,7 +16,6 @@ export default function HowToPage() {
   return (
     <Guide
       slug="how-to"
-      contents={CONTENTS}
       intro={
         <>
           <p>
@@ -50,8 +30,9 @@ export default function HowToPage() {
             <GuideNote>
               <p>
                 <strong>Your saber needs new firmware for this.</strong> Only the sounds work without it. Presets
-                on the SD card can’t hold the rest. Phases, reactions, layers, routes, the looks of effects and your own ignitions are
-                new: we check them against ProffieOS on a computer, but nobody has tried them on a real saber yet.
+                on the SD card can’t hold the rest. Phases, reactions, layers and live sliders are new. They work on our saber in three blades, Hit Points,
+                Collider and Gravitas, and we check the rest against ProffieOS on a computer. Nobody has tried the looks of
+                effects and your own ignitions on a real saber yet.
               </p>
             </GuideNote>
           </div>
@@ -81,11 +62,12 @@ export default function HowToPage() {
           src="/guides/how-to/phases.webp"
           alt="The Phases page with two phases. Under it, Next phase when is set to: it has been hit a few times, and Every to 5 hits."
           width={1902}
-          height={800}
+          height={750}
         />
         <p>
           <strong>Blend over</strong> sets how slowly one phase turns into the next. After the last phase comes the first
-          again. In a hurry? <strong>Anger rises</strong>, at the bottom of the page, is a ready-made set of three.
+          again. In a hurry? Among the examples, <strong>Anger rises</strong> is a ready-made set of three. It puts a new
+          blade in place of yours.
         </p>
         <p>
           <strong>Would you rather switch with a button?</strong> Keep <strong>you use color change on the hilt</strong>.
@@ -99,8 +81,9 @@ export default function HowToPage() {
         </p>
         <ol>
           <li>
-            Open <strong>Reactions</strong>, under Reactivity, and press <strong>Add a reaction</strong>. Or pick a
-            ready-made one under <strong>Start from one of these</strong>.
+            Open <strong>Reactions</strong>, under Reactivity. The examples show what is possible: press a picture to see
+            it move, and <strong>Add</strong> to put it on your blade. For your own, press{' '}
+            <strong>Add a reaction</strong>.
           </li>
           <li>
             Choose what sets it off under <strong>When</strong>, and what the blade does under <strong>Then</strong>. The
@@ -142,6 +125,61 @@ export default function HowToPage() {
         <p>
           The top of the list covers what is below it. Clashes and other effects always stay on top. To mix a second
           style through the whole blade, use <strong>Blend &amp; Layer</strong> on the <strong>Fine tuning</strong> page.
+        </p>
+      </GuideSection>
+
+      <GuideSection id="in-the-air" title="Light painting: write a word in the air">
+        <p>
+          The blade writes a word or a picture while you swing it. To the eye it is only a flicker. A photo with a{' '}
+          <strong>long exposure</strong>, taken in a <strong>dark place</strong>, shows it whole. So you need a camera that
+          can keep looking for a second or two, or a phone with a mode or an app for light trails.
+        </p>
+        <ol>
+          <li>
+            Open <strong>Blade Style</strong> and choose <strong>Light Painting</strong>. In Simple, the looks under{' '}
+            <strong>Light painting</strong> are the same thing.
+          </li>
+          <li>
+            Type your text. Or press <strong>A picture</strong> and choose one of yours: simple shapes with strong colors
+            work best.
+          </li>
+          <li>
+            Choose its colors: one color, two, a rainbow, or the light of another style, such as fire.
+          </li>
+          <li>
+            The picture shows what the photo will look like. <strong>Swing it</strong> plays the swing.
+          </li>
+        </ol>
+        <GuidePicture
+          src="/guides/how-to/in-the-air.webp"
+          alt="Light Painting on the Blade Style page. A photo shows YODA in green letters along the arc of a swing. Below it are the text, the letters and the colors."
+          width={1342}
+          height={1072}
+        />
+        <p>To take the photo:</p>
+        <ol>
+          <li>
+            Put the camera on something firm. Start with <strong>2 seconds, ISO 100 and f/8</strong>, and focus by hand on
+            where you stand.
+          </li>
+          <li>
+            Face the camera. Turn the saber on, lean it out to your right and hold it still for a moment. The blade stays
+            dark.
+          </li>
+          <li>
+            Start the exposure and press the <strong>blast button</strong> on your saber, the one that blocks shots. Swing
+            over to your left in one smooth move of about half a second, with your hands in one place, and stop. Only this
+            one swing paints. For the next photo, press the button again.
+          </li>
+          <li>
+            Too bright? Use f/11 or f/16. Too dark? Use ISO 200 or 400. If the word reads backwards, turn on{' '}
+            <strong>Mirror</strong>.
+          </li>
+        </ol>
+        <p>
+          <strong>Want it over your usual blade?</strong> Open <strong>Layers</strong> and press <strong>Add light painting</strong>.
+          The word then lies on top of your style, on the next swing after a blast. Each word or picture takes room of its own on the saber,
+          and the page says how much. This is new: our own 89sabers V3.9-BT has written its first words, pictures have not been tried yet.
         </p>
       </GuideSection>
 
@@ -262,21 +300,22 @@ export default function HowToPage() {
 
       <GuideSection id="routing" title="Let tilt or sound move a slider">
         <p>
-          A route connects something the saber feels to a slider. Then the slider moves by itself while the blade is on.
+          A live slider listens to something the saber feels, and moves by itself while the blade is on.
         </p>
         <ol>
           <li>
-            Open <strong>Routing</strong>, under Reactivity.
+            Open <strong>Live sliders</strong>, under Reactivity.
           </li>
           <li>
-            Press a ready-made one. <strong>Raise to Glow</strong> makes the hilt glow as you raise the blade.
+            Press <strong>Add</strong> on a ready-made one. <strong>Raise to glow</strong> makes the hilt glow as you raise
+            the blade.
           </li>
           <li>
-            Or make your own: choose a <strong>Source</strong>, such as Angle, Twist or Sound, then a{' '}
-            <strong>Slider</strong>, and press <strong>Add route</strong>.
+            Or press <strong>New live slider</strong>: choose a <strong>Source</strong>, such as Angle, Twist or Sound, then
+            a <strong>Slider</strong>, and press <strong>Add it</strong>.
           </li>
           <li>
-            Try it on the page <strong>Motion Simulation</strong>. It has sliders for swing, angle and twist.
+            Try it on the page <strong>Try it by hand</strong>. It has sliders for swing, angle and twist.
           </li>
         </ol>
         <p>
@@ -304,7 +343,7 @@ export default function HowToPage() {
             Turn the sound on at the top, light the blade and press <strong>Swing once</strong>.
           </li>
           <li>
-            Write it to the card: open <strong>Export</strong>, then <strong>SD card and files</strong>.
+            Write it to the card: open <strong>Put it on my saber</strong>, then <strong>SD card and files</strong>.
           </li>
         </ol>
         <p>
@@ -327,7 +366,7 @@ export default function HowToPage() {
             Press <strong>Hear it</strong>.
           </li>
           <li>
-            Write it to the card: open <strong>Export</strong>, then <strong>SD card and files</strong>. The files it replaces
+            Write it to the card: open <strong>Put it on my saber</strong>, then <strong>SD card and files</strong>. The files it replaces
             are first copied to a backup folder on the card.
           </li>
         </ol>
@@ -368,7 +407,13 @@ export default function HowToPage() {
           </li>
         </ol>
         <p>
-          Hold the phone upright: the blade comes out of the top. Tap the screen to block a shot, and keep pressing for a
+          <strong>The blade doesn’t move?</strong> Your browser keeps the motion sensors back. Brave does that until you tap
+          the icon next to the web address and allow them for this site. If you opened the link inside another app, such as
+          Reddit, open it in Chrome or Safari itself.
+        </p>
+        <p>
+          Hold the phone upright: the blade comes out of the top. You see all of it, with its tip and the top of the hilt,
+          drawn thicker than it is so it shows on a small screen. Tap the screen to block a shot, and keep pressing for a
           lockup. Keep a firm grip, and don’t hit anything with it.
         </p>
       </GuideSection>
@@ -380,7 +425,7 @@ export default function HowToPage() {
         </p>
         <ol>
           <li>
-            Open <strong>Saber Profiles</strong>, under Your saber, and press <strong>New Saber</strong>. Give it a name, choose
+            Open <strong>My sabers</strong>, under Your saber, and press <strong>New Saber</strong>. Give it a name, choose
             its board and press <strong>Create</strong>.
           </li>
           <li>
@@ -425,7 +470,7 @@ export default function HowToPage() {
 
       <GuideSection id="fits" title="Check that it fits on my saber">
         <p>
-          Open <strong>Export</strong>, then <strong>What it costs</strong>. The bar shows how much of the board’s memory your
+          Open <strong>Put it on my saber</strong>, then <strong>What it costs</strong>. The bar shows how much of the board’s memory your
           presets take, and what each one adds. Below it is how long the battery lasts with this blade.
         </p>
         <p>

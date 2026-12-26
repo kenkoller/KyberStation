@@ -1,5 +1,6 @@
 'use client';
 import { useId, type ReactNode } from 'react';
+import { isAirStyle } from '@kyberstation/codegen';
 import type { RGB } from '@kyberstation/engine';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { ScrubField } from '@/components/shared/ScrubField';
@@ -7,7 +8,7 @@ import type { HelpTopicId } from '@/lib/help/topics';
 import { fromHex, toHex } from '@/lib/ledColor';
 import { BLADE_STYLES } from '../blade-style/styleCatalog';
 
-const FIELD = 'min-h-[28px] flex-1 min-w-0 px-2 py-1 rounded text-ui-sm bg-bg-deep border border-border-subtle text-text-primary';
+const FIELD = 'min-h-[28px] phone:min-h-[44px] flex-1 min-w-0 px-2 py-1 rounded text-ui-sm bg-bg-deep border border-border-subtle text-text-primary';
 
 const LABEL = 'w-32 sm:w-36 text-ui-sm text-text-secondary';
 
@@ -48,8 +49,11 @@ export function Pick<T extends string>({ label, help, value, options, onPick }: 
   );
 }
 
+/** Words in the air are a layer of their own kind, because they have settings of their own. */
+const PLAIN_STYLES = BLADE_STYLES.filter((s) => !isAirStyle(s.id));
+
 export function PickStyle({ value, onPick }: { value: string; onPick: (id: string) => void }) {
-  return <Pick label="Style" help={null} value={value} options={BLADE_STYLES} onPick={onPick} />;
+  return <Pick label="Style" help={null} value={value} options={isAirStyle(value) ? BLADE_STYLES : PLAIN_STYLES} onPick={onPick} />;
 }
 
 export function PickColor({ value, onPick }: { value: RGB; onPick: (color: RGB) => void }) {
@@ -57,7 +61,7 @@ export function PickColor({ value, onPick }: { value: RGB; onPick: (color: RGB) 
     <Line label="Color" help={null}>
       {(id) => (
         <input id={id} type="color" value={toHex(value)} onChange={(e) => onPick(fromHex(e.target.value))}
-          className="w-12 h-7 rounded cursor-pointer border border-border-subtle bg-transparent" />
+          className="w-12 h-7 phone:h-11 rounded cursor-pointer border border-border-subtle bg-transparent" />
       )}
     </Line>
   );
@@ -81,7 +85,7 @@ export function Button({ children, onClick, disabled, title, pressed, help }: {
 }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} title={title} aria-pressed={pressed} data-help={help}
-      className={`min-h-[28px] shrink-0 px-3 rounded text-ui-sm border hover:border-accent hover:text-accent transition-colors disabled:opacity-50 ${pressed ? 'border-accent text-accent' : 'border-border-light text-text-primary'}`}>
+      className={`min-h-[28px] phone:min-h-[44px] shrink-0 px-3 rounded text-ui-sm border hover:border-accent hover:text-accent transition-colors disabled:opacity-50 ${pressed ? 'border-accent text-accent' : 'border-border-light text-text-primary'}`}>
       {children}
     </button>
   );
@@ -120,24 +124,27 @@ interface RowProps {
 
 export const ICON = 'w-7 h-7 shrink-0 rounded text-ui-sm text-text-secondary hover:text-accent disabled:opacity-30 disabled:hover:text-text-secondary';
 
+/** The same, big enough for a finger on a phone. */
+export const ROW_ICON = `${ICON} phone:h-11 phone:w-11`;
+
 /** One layer or reaction: a row that opens into its settings. */
 export function ItemRow({ name, color, shown, open, onOpen, onShown, onUp, onDown, onCopy, onRemove, action, children }: RowProps) {
   const id = useId();
   return (
     <li className={`rounded border bg-bg-surface ${open ? 'border-accent' : 'border-border-subtle'}`}>
       <div className="flex flex-wrap items-center justify-end gap-1 px-2 py-1 sm:flex-nowrap">
-        <button type="button" className={ICON} role="switch" aria-checked={shown} data-help="item-on" onClick={onShown}
+        <button type="button" className={ROW_ICON} role="switch" aria-checked={shown} data-help="item-on" onClick={onShown}
           aria-label={`${name} on`} title={shown ? 'Turn off' : 'Turn on'}>{shown ? '◉' : '○'}</button>
         <button type="button" onClick={onOpen} aria-expanded={open} aria-controls={id} data-help="item-row"
-          className={`flex flex-1 basis-[calc(100%-36px)] sm:basis-0 min-w-0 min-h-[calc(var(--row-h)+6px)] items-center gap-2 text-left text-ui-sm ${shown ? 'text-text-primary' : 'text-text-muted line-through'}`}>
+          className={`flex flex-1 basis-[calc(100%-36px)] phone:basis-[calc(100%-56px)] sm:basis-0 min-w-0 min-h-[calc(var(--row-h)+6px)] phone:min-h-[44px] items-center gap-2 text-left text-ui-sm ${shown ? 'text-text-primary' : 'text-text-muted line-through'}`}>
           {color && <span aria-hidden className="w-3 h-3 shrink-0 rounded-full border border-border-light" style={{ backgroundColor: toHex(color) }} />}
           <span className="min-w-0">{name}</span>
         </button>
         {action}
-        <button type="button" className={ICON} onClick={onUp} disabled={!onUp} aria-label={`Move up: ${name}`} title="Move up">▲</button>
-        <button type="button" className={ICON} onClick={onDown} disabled={!onDown} aria-label={`Move down: ${name}`} title="Move down">▼</button>
-        <button type="button" className={ICON} onClick={onCopy} disabled={!onCopy} aria-label={`Duplicate: ${name}`} title="Duplicate">⧉</button>
-        <button type="button" className={ICON} onClick={onRemove} aria-label={`Remove: ${name}`} title="Remove">✕</button>
+        <button type="button" className={ROW_ICON} onClick={onUp} disabled={!onUp} aria-label={`Move up: ${name}`} title="Move up">▲</button>
+        <button type="button" className={ROW_ICON} onClick={onDown} disabled={!onDown} aria-label={`Move down: ${name}`} title="Move down">▼</button>
+        <button type="button" className={ROW_ICON} onClick={onCopy} disabled={!onCopy} aria-label={`Duplicate: ${name}`} title="Duplicate">⧉</button>
+        <button type="button" className={ROW_ICON} onClick={onRemove} aria-label={`Remove: ${name}`} title="Remove">✕</button>
       </div>
       {open && <div id={id} className="space-y-2 border-t border-border-subtle p-3">{children}</div>}
     </li>

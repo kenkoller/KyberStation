@@ -1,6 +1,6 @@
 'use client';
 
-// "What do you have?", then one recommended way with its steps in order.
+// Which saber you have, then one recommended way with its steps in order.
 // Everything else is under "Other ways". The advice itself is in
 // lib/saberPaths.ts, shared with the simple editor.
 
@@ -9,6 +9,8 @@ import { useState, type ReactNode } from 'react';
 import { separateBlades } from '@kyberstation/hardware-profiles';
 import { guideHref } from '@/components/guides/guides';
 import { BoardClashNote, useBoardClash } from '@/components/shared/BoardClashNote';
+import { WhichSaber } from '@/components/shared/WhichSaber';
+import { NamesNote, WITH_NAMES } from './NamesNote';
 import { OpenDesignNote } from './OpenDesignNote';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import {
@@ -23,6 +25,7 @@ import {
   openDesign,
   queuedDesigns,
   recommendedWay,
+  softwareBoard,
   rememberSaber,
   soundFolders,
   stepsFor,
@@ -30,6 +33,8 @@ import {
 } from '@/lib/saberPaths';
 import { toast } from '@/lib/toastManager';
 import { useWholeDesign } from '@/lib/blades';
+import { PutOnSaber } from '@/components/install/PutOnSaber';
+import { useBuilder } from '@/stores/builderStore';
 import { useChassisPickerStore } from '@/stores/chassisPickerStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -65,12 +70,15 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
 
   const known = knownSaber(profile, ALL_SABERS);
   const saber = picked ?? saberFromBoard(boardId) ?? known;
-  const recommended = saber && recommendedWay(saber, profile);
-  const other = saber && alternativeWay(saber, profile);
+  const canBuild = useBuilder(softwareBoard(saber, profile));
+  const recommended = saber && recommendedWay(saber, profile, canBuild);
+  const other = saber && alternativeWay(saber, profile, canBuild);
   const onOtherWay = other !== null && otherWayFor === saber;
   const way = onOtherWay ? other : recommended;
-  const info = saber && way && describeWay(way, saber, profile, config);
-  const otherInfo = saber && other && describeWay(other, saber, profile, config);
+  const info = saber && way && describeWay(way, saber, profile, config, canBuild);
+  const otherInfo = saber && other && describeWay(other, saber, profile, config, canBuild);
+  /** The app does it all; the steps are for who wants to do it by hand. */
+  const oneButton = way === 'software' && canBuild;
 
   const chassisId = chassisOf(saber, profile);
   const { clash } = useBoardClash(chassisId);
@@ -176,31 +184,28 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
     );
   }
 
+  const byHand = (
+    <>
+      {steps.length > 0 && (
+        <ol className="mt-4 list-decimal pl-5 space-y-1.5 text-ui-base text-text-primary max-w-[70ch]">
+          {steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      )}
+      {action && <div className="mt-4 flex flex-wrap items-center gap-4">{action}</div>}
+    </>
+  );
+
   return (
     <div className="max-w-3xl space-y-6">
-      <div role="group" aria-label="What do you have?" data-help="which-saber">
-        <h3 className="text-ui-lg font-semibold text-text-primary mb-2">What do you have?</h3>
-        <div className="flex flex-wrap gap-2">
-          {[...(known === 'mine' ? [{ id: known, name: profile?.name ?? 'My saber' }] : []), ...ALL_SABERS].map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              aria-pressed={saber === s.id}
-              onClick={() => {
-                setOtherWayFor(null);
-                onPick(s.id);
-              }}
-              className={`min-h-11 px-4 py-2 rounded border text-ui-base transition-colors ${
-                saber === s.id
-                  ? 'border-accent bg-accent-dim text-text-primary'
-                  : 'border-border-subtle bg-bg-surface text-text-secondary hover:text-text-primary hover:border-border-light'
-              }`}
-            >
-              {s.name}
-            </button>
-          ))}
-        </div>
-      </div>
+      <WhichSaber
+        saber={saber}
+        onPick={(id) => {
+          setOtherWayFor(null);
+          onPick(id);
+        }}
+      />
 
       {info && (
         <section aria-label={info.title} className="rounded-panel border border-border-light bg-bg-surface p-5">
@@ -223,21 +228,42 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
             </p>
           )}
           {(way === 'software' || way === 'xenopixel' || way === 'notes') && queued && <OpenDesignNote list={queued} />}
+          {way === 'software' && !oneButton && !clash && (
+            <NamesNote list={designs}>
+              <button
+                type="button"
+                className="min-h-8 text-ui-sm font-medium text-accent underline underline-offset-4"
+                onClick={() => {
+                  rememberSaber(saber);
+                  onOpen('export-card', 'proffie');
+                }}
+              >
+                {WITH_NAMES}
+              </button>
+            </NamesNote>
+          )}
           {buttonWarnings.map((text) => (
             <p key={text} role="note" className="mt-2 text-ui-base text-text-primary">
               <span aria-hidden="true">⚠</span> {text}
             </p>
           ))}
           <BoardClashNote chassisId={chassisId} onOther={onLeave} className="mt-3" />
-          {steps.length > 0 && (
-            <ol className="mt-4 list-decimal pl-5 space-y-1.5 text-ui-base text-text-primary max-w-[70ch]">
-              {steps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
+          {oneButton && !clash && (
+            <div className="mt-5 border-t border-border-subtle pt-5">
+              <PutOnSaber designs={designs} onUse={() => rememberSaber(saber)} />
+            </div>
           )}
-          {action && <div className="mt-4 flex flex-wrap items-center gap-4">{action}</div>}
+          {!oneButton && byHand}
         </section>
+      )}
+
+      {oneButton && (
+        <details>
+          <summary data-help="export-by-hand" className="min-h-11 inline-flex items-center cursor-pointer text-ui-base text-text-primary underline underline-offset-4">
+            Build it yourself instead
+          </summary>
+          {byHand}
+        </details>
       )}
 
       <details className="group">
@@ -275,8 +301,8 @@ export function ExportGuide({ picked, onPick, onOpen, onLeave }: ExportGuideProp
                 onOpen={() => onOpen('generate-code')}
               />
               <OtherWay
-                name="Install software from the browser"
-                about="For a Proffieboard and a file you built yourself. It worked on one of our sabers in April. The newest version, which makes a backup first, still has to be tried on one."
+                name="Install a file you built yourself"
+                about="Software for a Proffieboard, over USB. It backs up the saber first."
                 onOpen={() => onOpen('flash-board')}
               />
             </>

@@ -1,9 +1,8 @@
 'use client';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, type CSSProperties } from 'react';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useUIStore, REGION_LIMITS } from '@/stores/uiStore';
 import { useSaberPicture } from '@/hooks/useSaberPicture';
-import { inchesAside, inchPx } from '@/lib/blade/saberLayout';
 import { liveAmps } from '@/lib/livePower';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import { liveSwing } from '@/lib/liveSwing';
@@ -14,6 +13,7 @@ import { ResizeHandle } from '@/components/shared/ResizeHandle';
 import { PlayAllButton } from '@/components/shared/PlayAllButton';
 import { StageNotice } from '@/components/shared/StageNotice';
 import { PauseButton } from '@/components/layout/PauseButton';
+import { TurnOnButton } from '@/components/layout/TurnOnButton';
 import { PinnedEffectChips, EffectsPinDropdown } from '@/components/editor/EffectsPinDropdown';
 import { toggleOrTriggerEffect } from '@/lib/effectToggle';
 import { PreviewErrorNotice } from './PreviewErrorNotice';
@@ -77,9 +77,10 @@ export function CanvasLayout({
 }: CanvasLayoutProps) {
   const showBladePanel = useUIStore((s) => s.showBladePanel);
   const showPixelPanel = useUIStore((s) => s.showPixelPanel);
-  const { startFrac: bladeStartFrac, blades } = useSaberPicture();
-  // Side blades need this much height, as a share of the panel's width. The LED strip gives way.
-  const aside = 2 * inchesAside(blades) * inchPx(1, bladeStartFrac);
+  const { startFrac: bladeStartFrac } = useSaberPicture();
+  // In a low picture a crossguard saber is drawn smaller. What is below it keeps to the same width.
+  const [share, setShare] = useState(1);
+  const asWide: CSSProperties | undefined = bladeView || !showBladePanel || share === 1 ? undefined : { width: `${share * 100}%`, marginInline: 'auto' };
   const setBladeStartFrac = useUIStore((s) => s.setBladeStartFrac);
   const togglePixelPanel = useUIStore((s) => s.togglePixelPanel);
   const isOn = useBladeStore((s) => s.isOn);
@@ -153,17 +154,7 @@ export function CanvasLayout({
           role="toolbar"
           aria-label="Blade actions and effects"
         >
-          <button
-            onClick={onToggleBlade}
-            className={`px-3 py-1 rounded text-ui-xs font-semibold transition-all border ${
-              isOn
-                ? 'bg-red-900/30 border-red-700/50 text-red-400 hover:bg-red-900/50 ignite-btn-on'
-                : 'bg-accent-dim border-accent-border text-accent hover:bg-accent/20 ignite-btn-off'
-            }`}
-            title={isOn ? 'Turn the blade off. Key: Space' : 'Turn the blade on. Key: Space'}
-          >
-            {isOn ? 'Retract' : 'Ignite'}
-          </button>
+          <TurnOnButton isOn={isOn} onClick={onToggleBlade!} className="px-3 py-1 text-ui-xs" />
           <PauseButton speed={false} />
           <PlayAllButton
             engineRef={engineRef}
@@ -180,7 +171,11 @@ export function CanvasLayout({
             triggerHandler={onTriggerEffect!}
             releaseHandler={onReleaseEffect!}
           />
-          <EffectsPinDropdown />
+          <EffectsPinDropdown
+            onToggle={toggleOrTriggerEffect}
+            triggerHandler={onTriggerEffect!}
+            releaseHandler={onReleaseEffect!}
+          />
           <span className="flex-1" />
           {viewControls}
         </div>
@@ -191,12 +186,9 @@ export function CanvasLayout({
         <div className={`flex flex-col overflow-hidden relative shrink-0 ${showStateGrid ? '' : 'grow'}`}>
           <PreviewErrorNotice />
           {/* The blade keeps at least this height; in a small window the graphs below give way. */}
-          <div className="flex grow flex-col [container-type:inline-size]">
-            <div data-help="blade" className={`relative h-0 grow overflow-hidden ${showStateGrid ? 'min-h-[72px]' : 'min-h-24'}`}
-              style={aside > 0 && !showStateGrid && !bladeView ? { minHeight: `calc(${(aside * 100).toFixed(2)}cqw + 28px)` } : undefined}>
-              {bladeView ?? <BladeCanvas engineRef={engineRef} />}
-              <StageNotice />
-            </div>
+          <div data-help="blade" className={`relative h-0 grow overflow-hidden ${showStateGrid ? 'min-h-[72px]' : 'min-h-24'}`}>
+            {bladeView ?? <BladeCanvas engineRef={engineRef} onShare={setShare} />}
+            <StageNotice />
           </div>
         </div>
       )}
@@ -233,11 +225,11 @@ export function CanvasLayout({
               stats (total amperage + avg luma). */}
           {showPixelPanel && (
             <div
-              className={`flex flex-col overflow-hidden relative ${aside > 0 ? 'min-h-12 shrink' : 'min-h-0 shrink-0'}`}
+              className="relative flex min-h-0 shrink-0 flex-col overflow-hidden"
               style={{ height: pixelStripHeight }}
             >
               <PixelStripHeader pixels={pixels} isPaused={isPausedForStats} togglePixelPanel={togglePixelPanel} />
-              <div className="flex-1 min-h-0 overflow-hidden">
+              <div className="flex-1 min-h-0 overflow-hidden" style={asWide}>
                 <PixelStripPanel engineRef={engineRef} />
               </div>
             </div>
@@ -251,7 +243,7 @@ export function CanvasLayout({
 
           {/* ── Expanded Analysis Slot ──
               Populated by AnalysisRail's ↗ affordance; closed at first. */}
-          <ExpandedAnalysisSlot pixels={pixels} pixelCount={pixelCount} />
+          <ExpandedAnalysisSlot pixels={pixels} pixelCount={pixelCount} style={asWide} />
         </>
       )}
 
@@ -270,6 +262,7 @@ export function CanvasLayout({
       {/* A staff fills the width and 3D places the saber itself, so there is nothing to move.
           The line shows while the mouse is on it. */}
       {!bladeView && bladeStartFrac <= REGION_LIMITS.bladeStartFrac.max && (
+        <div className="pointer-events-none absolute inset-0 z-20" style={asWide}>
         <div
           role="separator"
           aria-orientation="vertical"
@@ -282,13 +275,14 @@ export function CanvasLayout({
           onPointerDown={handleDividerPointerDown}
           onKeyDown={handleDividerKeyDown}
           onDoubleClick={handleDividerDoubleClick}
-          className="absolute top-0 bottom-0 w-2 z-20 cursor-col-resize opacity-0 transition-opacity hover:opacity-100 focus-visible:opacity-100 active:opacity-100"
+          className="pointer-events-auto absolute top-0 bottom-0 w-2 cursor-col-resize opacity-0 transition-opacity hover:opacity-100 focus-visible:opacity-100 active:opacity-100"
           style={{
             left: `calc(${bladeStartFrac / 10}% - 4px)`,
             background: 'linear-gradient(to right, transparent 3px, rgb(var(--accent) / 0.7) 3px, rgb(var(--accent) / 0.7) 5px, transparent 5px)',
             touchAction: 'none',
           }}
         />
+        </div>
       )}
 
     </div>
@@ -487,9 +481,11 @@ function ExpandedSlotResizeHandle() {
 function ExpandedAnalysisSlot({
   pixels,
   pixelCount,
+  style,
 }: {
   pixels: Uint8Array | null;
   pixelCount: number;
+  style?: CSSProperties;
 }) {
   const expandedId = useUIStore((s) => s.expandedAnalysisLayerId);
   const setExpandedId = useUIStore((s) => s.setExpandedAnalysisLayerId);
@@ -541,7 +537,7 @@ function ExpandedAnalysisSlot({
           ✕
         </button>
       </div>
-      <div className="flex-1 min-h-0 overflow-hidden">
+      <div className="flex-1 min-h-0 overflow-hidden" style={style}>
         <LayerCanvas
           layerId={expandedId}
           pixels={pixels}

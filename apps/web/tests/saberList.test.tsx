@@ -141,7 +141,7 @@ describe('where it shows', () => {
   });
 
   it('in Simple, where the file then holds the whole list', () => {
-    render(<SaberPanel />);
+    render(<SaberPanel picked={null} onPick={() => {}} />);
     expect(screen.getByRole('heading', { name: '3 presets for your saber' })).toBeTruthy();
     expect(screen.getByText(/The blade you have open is not on it yet/)).toBeTruthy();
     expect(screen.getByText(/with the 3 presets on your list, and looks for their sounds in these folders: one, two, three/)).toBeTruthy();

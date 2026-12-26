@@ -23,7 +23,7 @@ describe('the second color', () => {
 
   it('is offered for every style that has one', () => {
     // These have an editor of their own, and use it only until you change something there.
-    const ownEditor = ['gradient', 'painted', 'imageScroll'];
+    const ownEditor = ['gradient', 'painted'];
     const has = [...CODEGEN_SUPPORTED_STYLE_IDS].filter((style) => !ownEditor.includes(style) && code({ style, gradientEnd: { r: 1, g: 2, b: 3 }, edgeColor: { r: 1, g: 2, b: 3 } }) !== code({ style }));
     expect(has.sort()).toEqual(Object.keys(SECOND_COLORS).sort());
   });

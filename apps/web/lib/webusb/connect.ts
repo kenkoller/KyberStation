@@ -25,8 +25,7 @@ export interface ConnectedProffieboard {
 }
 
 /**
- * Prompt the user to pick a Proffieboard in DFU mode, open it, claim the DFU
- * interface, and return a `DfuDevice` ready for flash operations.
+ * Prompt the user to pick a Proffieboard in DFU mode and open it.
  *
  * Throws:
  *  - `WebUsbUnsupportedError` if the browser lacks WebUSB
@@ -37,14 +36,31 @@ export interface ConnectedProffieboard {
  * DOMException (NotFoundError); callers should handle it as "user cancelled".
  */
 export async function connectProffieboardDfu(): Promise<ConnectedProffieboard> {
+  return openProffieboardDfu(await chooseDfuDevice());
+}
+
+/** The browser's window to pick a saber in update mode. Must be called from a click. */
+export async function chooseDfuDevice(): Promise<USBDevice> {
   const usb = getWebUsb();
   if (!usb) {
     throw new WebUsbUnsupportedError(
       'WebUSB is not available in this browser. Use Chrome, Edge, Brave, or another Chromium-based browser on macOS, Windows, or Linux.',
     );
   }
+  return usb.requestDevice({ filters: [PROFFIEBOARD_DFU_FILTER] });
+}
 
-  const device = await usb.requestDevice({ filters: [PROFFIEBOARD_DFU_FILTER] });
+/** The saber in update mode that was picked here before, so nobody has to pick it again. */
+export async function knownDfuDevice(): Promise<USBDevice | null> {
+  const devices = (await getWebUsb()?.getDevices()) ?? [];
+  const here = devices.filter(
+    (d) => d.vendorId === PROFFIEBOARD_DFU_FILTER.vendorId && d.productId === PROFFIEBOARD_DFU_FILTER.productId,
+  );
+  return here.length === 1 ? here[0]! : null;
+}
+
+/** Open a device in DFU mode, claim the DFU interface, and return a `DfuDevice` ready for flash operations. */
+export async function openProffieboardDfu(device: USBDevice): Promise<ConnectedProffieboard> {
   await device.open();
 
   if (!device.configuration) {

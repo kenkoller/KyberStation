@@ -5,6 +5,7 @@
 //
 // Needs built packages (pnpm build). Imports dist/
 // by path because workspace packages aren't linked for plain Node.
+import { AIR_CASES } from '../air-cases.mjs';
 import { COMPOSITION_CASES } from '../composition-cases.mjs';
 import { effectLookCases } from '../effect-look-cases.mjs';
 import { ignitionCases } from '../ignition-cases.mjs';
@@ -244,6 +245,9 @@ for (const profile of profilesPkg.ALL_PROFILES) {
   files[`profile-${profile.id}`] = codegen.buildConfigFile(options);
 }
 
+// Words and pictures bring their own templates and data in front of the presets.
+files.air = stockConfig(Object.entries(AIR_CASES).map(([name, extra]) => entry(name, { ...BASE, ...extra })));
+
 // Two Spells swaps one of this chassis's own prop defines for the one it needs.
 files['two-spells'] = codegen.buildConfigFile(
   profilesPkg.profileToConfigOptions(profilesPkg.byId('89sabers-v3.9-bt'), [entry('two spells', { ...BASE, style: 'twoSpells' })]),
@@ -312,6 +316,10 @@ for (const shape of ['staff', 'crossguard']) {
     presetsPkg.ALL_PRESETS.filter((p) => p.shape === shape).map((p) => configPreset({ ...BASE, ...p.config }, { fontName: 'font1', presetName: p.name })),
   );
 }
+
+// What the page builds for both boards: with the commands for files over the cable.
+files['cable-v3'] = codegen.withCable(files['own-saber']);
+files['cable-v2'] = codegen.withCable(stockConfig([entry('one', BASE)], 'proffieboard_v2'));
 
 for (const [name, contents] of Object.entries(files)) {
   writeFileSync(join(outDir, `${name}.h`), contents);

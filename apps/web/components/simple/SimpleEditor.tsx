@@ -37,6 +37,7 @@ import { ColorPanel, IgnitionPanel, LookPanel, ReactPanel } from './panels';
 import { SaveDialog } from './SaveDialog';
 import { SimpleActions, useDemoMotion } from './SimpleActions';
 import { SimpleStage } from './SimpleStage';
+import type { SaberId } from '@/lib/saberPaths';
 import styles from './SimpleEditor.module.css';
 
 const TABS = [
@@ -66,6 +67,8 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
   const [saving, setSaving] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [wizard, setWizard] = useState(false);
+  /** Kept here, so it survives a look at another tab. */
+  const [pickedSaber, setPickedSaber] = useState<SaberId | null>(null);
   useWizardLink(() => setWizard(true));
   const wizardOpened = useOpened(wizard);
   useEffect(() => whenIdle(ShareDialog.preload), []);
@@ -138,6 +141,23 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         <button type="button" className={styles.save} data-help="save" onClick={() => setSaving(true)}>
           Save
         </button>
+        <button
+          type="button"
+          className={styles.toSaber}
+          data-help="simple-saber"
+          aria-label="Put it on my saber"
+          aria-current={tab === 'saber' ? 'page' : undefined}
+          title="Your blade, or a whole list, on your own saber"
+          onPointerEnter={SaberPanel.preload}
+          onFocus={SaberPanel.preload}
+          onClick={() => {
+            setTab('saber');
+            tabsRef.current?.querySelector<HTMLElement>('#simple-tab-saber')?.focus();
+          }}
+        >
+          <span className={styles.wideWords}>Put it on my saber</span>
+          <span className={styles.fewWords}>My saber</span>
+        </button>
         <EditorLevelSwitch className={styles.level} onIntent={preloadAdvanced} />
       </header>
 
@@ -193,7 +213,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         id="simple-panel"
         role="tabpanel"
         aria-labelledby={`simple-tab-${tab}`}
-        className={`${styles.panel} ${tab === 'look' && !gallery ? styles.looks : tab === 'saber' ? styles.saber : ''}`}
+        className={`${styles.panel} ${tab === 'look' && !gallery ? styles.looks : tab === 'color' ? styles.colors : tab === 'saber' ? styles.saber : ''}`}
       >
         {advanced && tab !== 'look' && tab !== 'saber' && (
           <div className={styles.advanced}>
@@ -214,7 +234,7 @@ export function SimpleEditor({ audio }: { audio: ReturnType<typeof useAudioEngin
         {tab === 'color' && !locked && <ColorPanel />}
         {tab === 'ignition' && !locked && <IgnitionPanel replay={replay} />}
         {tab === 'reacts' && !locked && <ReactPanel swing={() => swing('Swing')} clash={clash} />}
-        {tab === 'saber' && <SaberPanel />}
+        {tab === 'saber' && <SaberPanel picked={pickedSaber} onPick={setPickedSaber} />}
       </section>
       </div>
 

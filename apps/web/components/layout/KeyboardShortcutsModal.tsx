@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useCallback, useRef } from 'react';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import {
   BLADE_CONTROL_SHORTCUTS,
@@ -8,6 +8,7 @@ import {
   EFFECT_SHORTCUTS,
   type EffectShortcut,
 } from '@/lib/keyboardShortcuts';
+import { SMALL_BUTTON } from './settings/parts';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -24,8 +25,6 @@ interface ShortcutRow {
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
-/** Single keycap — JetBrains Mono for tight monospace rhythm, per
- *  UX North Star. Matches the kbd styling used in SettingsModal. */
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
     <kbd className="px-2 py-0.5 rounded bg-bg-surface border border-border-light text-ui-xs text-text-primary font-mono tabular-nums shrink-0">
@@ -34,86 +33,42 @@ function Kbd({ children }: { children: React.ReactNode }) {
   );
 }
 
-function ShortcutGroup({
-  title,
-  subtitle,
-  rows,
-}: {
-  title: string;
-  subtitle?: string;
-  rows: readonly ShortcutRow[];
-}) {
+function ShortcutGroup({ title, about, rows }: { title: string; about?: string; rows: readonly ShortcutRow[] }) {
   return (
-    <section className="space-y-1.5">
-      <div>
-        <p className="text-ui-xs font-medium text-text-secondary">
-          {title}
-        </p>
-        {subtitle && (
-          <p className="text-ui-xs text-text-muted mt-0.5">{subtitle}</p>
-        )}
-      </div>
-      <div className="space-y-1">
+    <section className="break-inside-avoid pb-5">
+      <h3 className="text-ui-sm font-semibold text-text-primary">{title}</h3>
+      {about && <p className="text-ui-xs text-text-secondary">{about}</p>}
+      <ul className="mt-1.5 divide-y divide-border-subtle rounded-panel border border-border-subtle bg-bg-surface">
         {rows.map((row) => (
-          <div
-            key={`${title}-${row.key}-${row.label}`}
-            className="flex items-center justify-between gap-4 px-3 py-1.5 rounded bg-bg-deep/50 border border-border-subtle"
-          >
-            <div className="min-w-0 flex-1">
-              <p className="text-ui-sm text-text-secondary truncate">
-                {row.label}
-              </p>
-              {row.description && (
-                <p className="text-ui-xs text-text-muted truncate mt-0.5">
-                  {row.description}
-                </p>
-              )}
-            </div>
+          <li key={`${row.key}-${row.label}`} className="flex items-center justify-between gap-4 px-3 py-1.5">
+            <span className="min-w-0">
+              <span className="block text-ui-sm text-text-primary">{row.label}</span>
+              {row.description && <span className="block text-ui-xs text-text-secondary">{row.description}</span>}
+            </span>
             <Kbd>{row.key}</Kbd>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
 
-// ─── Main Component ──────────────────────────────────────────────────────────
+const toRow = ({ key, label }: EffectShortcut): ShortcutRow => ({ key, label });
+const ONCE = EFFECT_SHORTCUTS.filter((s) => !s.sustained).map(toRow);
+const STAY_ON = EFFECT_SHORTCUTS.filter((s) => s.sustained).map(toRow);
 
-/**
- * Keyboard Shortcuts Modal — flat Linear-style overlay listing every
- * shortcut the editor binds. Opened by `?`, `F1`, or the `?` icon
- * button in the header.
- *
- * Sourced from `@/lib/keyboardShortcuts` so the listing stays in sync
- * with the event dispatcher automatically.
- */
-export function KeyboardShortcutsModal({
-  isOpen,
-  onClose,
-}: KeyboardShortcutsModalProps) {
-  const { dialogRef } = useModalDialog<HTMLDivElement>({
-    isOpen,
-    onClose,
-  });
-
-  // Partition effect shortcuts into one-shot vs sustained for display.
-  const { oneShotRows, sustainedRows } = useMemo(() => {
-    const toRow = (s: EffectShortcut): ShortcutRow => ({
-      key: s.key,
-      label: s.label,
-    });
-    return {
-      oneShotRows: EFFECT_SHORTCUTS.filter((s) => !s.sustained).map(toRow),
-      sustainedRows: EFFECT_SHORTCUTS.filter((s) => s.sustained).map(toRow),
-    };
-  }, []);
+/** Every key the editor listens to. The list comes from what listens to the keys, so it can't be out of date. */
+export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsModalProps) {
+  // The dialog takes the focus again when it gets another `onClose`, so it gets one for good.
+  const latestClose = useRef(onClose);
+  latestClose.current = onClose;
+  const { dialogRef } = useModalDialog<HTMLDivElement>({ isOpen, onClose: useCallback(() => latestClose.current(), []) });
 
   if (!isOpen) return null;
-
   return (
     <div
       ref={dialogRef}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -121,67 +76,19 @@ export function KeyboardShortcutsModal({
       aria-modal="true"
       aria-labelledby="keyboard-shortcuts-modal-title"
     >
-      <div className="bg-bg-secondary border border-border-light rounded-lg shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] flex flex-col">
-        {/* ── Header ── */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border-subtle shrink-0">
+      <div className="flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-border-light bg-bg-secondary shadow-2xl">
+        <header className="flex shrink-0 items-center justify-between gap-4 border-b border-border-subtle px-5 py-3">
           <div>
-            <h2
-              id="keyboard-shortcuts-modal-title"
-              className="text-ui-lg font-semibold text-text-primary tracking-wide"
-            >
-              Keyboard Shortcuts
-            </h2>
-            <p className="text-ui-xs text-text-muted mt-0.5">
-              Press <Kbd>?</Kbd> anywhere to open this list
-            </p>
+            <h2 id="keyboard-shortcuts-modal-title" className="text-ui-xl font-semibold text-text-primary">Keyboard shortcuts</h2>
+            <p className="text-ui-xs text-text-secondary">Press <Kbd>?</Kbd> to open this list. The keys rest while you type in a field.</p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded text-text-muted hover:text-text-primary hover:bg-bg-surface transition-colors text-lg"
-            aria-label="Close keyboard shortcuts"
-          >
-            &times;
-          </button>
-        </div>
-
-        {/* ── Scrollable body ── */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          <ShortcutGroup
-            title="Blade control"
-            rows={BLADE_CONTROL_SHORTCUTS}
-          />
-
-          <ShortcutGroup
-            title="Quick effects"
-            subtitle="These play once"
-            rows={oneShotRows}
-          />
-
-          <ShortcutGroup
-            title="Effects that stay on"
-            subtitle="Press once to start, again to stop"
-            rows={sustainedRows}
-          />
-
-          <ShortcutGroup
-            title="Editor"
-            rows={EDITOR_SHORTCUTS}
-          />
-        </div>
-
-        {/* ── Footer ── */}
-        <div className="shrink-0 px-5 py-3 border-t border-border-subtle flex items-center justify-between">
-          <p className="text-ui-xs text-text-muted">
-            These keys do nothing while you type in a field
-          </p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-1.5 rounded border border-border-subtle text-ui-sm font-medium text-text-muted hover:text-text-primary hover:border-border-light transition-colors"
-          >
-            Close
-          </button>
+          <button type="button" onClick={onClose} className={SMALL_BUTTON}>Close</button>
+        </header>
+        <div className="min-h-0 flex-1 gap-6 overflow-y-auto px-5 pt-4 tablet:columns-2 desktop:columns-2">
+          <ShortcutGroup title="Blade" rows={BLADE_CONTROL_SHORTCUTS} />
+          <ShortcutGroup title="Effects that play once" rows={ONCE} />
+          <ShortcutGroup title="Effects that stay on" about="Press once to start, again to stop." rows={STAY_ON} />
+          <ShortcutGroup title="Editor" rows={EDITOR_SHORTCUTS} />
         </div>
       </div>
     </div>

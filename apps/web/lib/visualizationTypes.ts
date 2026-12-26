@@ -169,7 +169,7 @@ export const VISUALIZATION_LAYERS: VisualizationLayer[] = [
     id: 'swing-response',
     label: 'Swing response',
     shortLabel: 'SWING',
-    description: 'How fast the blade is swinging right now. Swing it on the Motion Simulation page to see it move.',
+    description: 'How fast the blade is swinging right now. Swing it on the page Try it by hand to see it move.',
     category: 'extended',
     defaultVisible: true,
     color: '#44ffee',

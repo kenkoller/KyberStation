@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MiniSaber } from '@/components/shared/MiniSaber';
+import { SayNamesOption, SpokenNameLine, useSpokenNames, type SpokenNames } from '@/components/shared/SpokenNames';
 import { useSeen } from '@/hooks/useSeen';
 import { addToQueueWithToast } from '@/lib/addToQueue';
 import { smallSaber } from '@/lib/blade/smallSaber';
@@ -38,6 +39,7 @@ export function SaberList({ title, inEditor = true, onOpen = openHere }: {
   const config = useDeferredValue(design);
   const here = useMemo(() => (inEditor ? onList(entries, config) : null), [inEditor, entries, config]);
   const last = useUndoableChange();
+  const names = useSpokenNames();
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
   const [says, setSays] = useState('');
@@ -94,6 +96,8 @@ export function SaberList({ title, inEditor = true, onOpen = openHere }: {
         </p>
       )}
 
+      <SayNamesOption missing={names?.missing} />
+
       {entries.length === 0 ? (
         <p className="rounded-interactive border border-dashed border-border-subtle px-3 py-4 text-center text-ui-sm text-text-secondary">
           {inEditor ? 'Nothing on the list yet, so only the open design goes on your saber.' : 'Nothing on the list yet. Press + on a blade to add it.'}
@@ -104,6 +108,7 @@ export function SaberList({ title, inEditor = true, onOpen = openHere }: {
             <Row
               key={entry.id}
               entry={entry}
+              names={names}
               at={i}
               last={i === entries.length - 1}
               ticked={ticked.has(entry.id)}
@@ -132,8 +137,9 @@ export function SaberList({ title, inEditor = true, onOpen = openHere }: {
   );
 }
 
-function Row({ entry, at, last, ticked, onTick, state, onOpen, onSave, onRemove, onMove, lineAt, onDrag }: {
+function Row({ entry, names, at, last, ticked, onTick, state, onOpen, onSave, onRemove, onMove, lineAt, onDrag }: {
   entry: CardPresetEntry;
+  names: SpokenNames | null;
   at: number;
   last: boolean;
   ticked: boolean;
@@ -168,7 +174,7 @@ function Row({ entry, at, last, ticked, onTick, state, onOpen, onSave, onRemove,
         e.preventDefault();
         onMove(e.key === 'ArrowUp' ? -1 : 1);
       }}
-      className={`flex flex-wrap items-center gap-x-2 rounded-interactive border px-2 py-1 sm:flex-nowrap ${state ? 'border-accent-border bg-accent-dim' : 'border-border-subtle hover:border-border-light'} ${
+      className={`flex flex-wrap items-center gap-x-2 rounded-interactive border px-2 py-1 ${names ? '' : 'sm:flex-nowrap'} ${state ? 'border-accent-border bg-accent-dim' : 'border-border-subtle hover:border-border-light'} ${
         lineAt === 'above' ? 'shadow-[0_-2px_0_0_rgb(var(--accent))]' : lineAt === 'below' ? 'shadow-[0_2px_0_0_rgb(var(--accent))]' : ''
       }`}
     >
@@ -201,6 +207,7 @@ function Row({ entry, at, last, ticked, onTick, state, onOpen, onSave, onRemove,
           <button type="button" className={`${SMALL} hover:!text-red-400`} aria-label={`Remove ${name}`} title="Take it off the list" onClick={onRemove}><Sign>M3 4.5h10M6.5 4.5v-1h3v1M4.5 4.5l.5 8.5h6l.5-8.5M6.8 7v3.8M9.2 7v3.8</Sign></button>
         </span>
       </span>
+      {names && <SpokenNameLine entry={entry} names={names} />}
     </li>
   );
 }

@@ -43,7 +43,7 @@ The simulation core. 82+ source files, 398+ tests.
 - `MotionSimulator` — IMU emulation. Produces swing speed, blade angle, and twist values for the `StyleContext`.
 
 **Registries:**
-- `STYLE_REGISTRY` — Maps style IDs to constructors. 29 styles: stable, unstable, fire, pulse, rotoscope, gradient, photon, plasma, crystalShatter, aurora, cinder, prism, painted, imageScroll, gravity, dataStream, ember, automata, helix, candle, shatter, neutron, torrent, moire, cascade, vortex, nebula, tidal, mirage.
+- `STYLE_REGISTRY` — Maps style IDs to constructors. 29 styles: stable, unstable, fire, pulse, rotoscope, gradient, photon, plasma, crystalShatter, aurora, cinder, prism, painted, inTheAir (was imageScroll), gravity, dataStream, ember, automata, helix, candle, shatter, neutron, torrent, moire, cascade, vortex, nebula, tidal, mirage.
 - `EFFECT_REGISTRY` — Maps effect type strings to constructors. 21 effects: clash, lockup, blast, drag, melt, lightning, stab, force, shockwave, scatter, fragment, ripple, freeze, overcharge, bifurcate, invert, ghostEcho, splinter, coronary, glitchMatrix, siphon.
 - `IGNITION_REGISTRY` / `RETRACTION_REGISTRY` — 19 ignition animations (standard, scroll, center, spark, wipe, stutter, glitch, twist, swing, stab, custom-curve, crackle, fracture, flash-fill, pulse-wave, drip-up, hyperspace, summon, seismic) + 13 retraction animations (standard, scroll, center, fadeout, shatter, custom-curve, dissolve, flickerOut, unravel, drain, implode, evaporate, spaghettify).
 

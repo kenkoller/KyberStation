@@ -2,14 +2,17 @@
 import { MAX_PHASES, PHASE_FADE_MS, PHASE_TRIGGERS, editedBlade, goToPhase, ownLook, type PhaseTrigger } from '@kyberstation/codegen';
 import { byId as hardwareProfileById } from '@kyberstation/hardware-profiles';
 import type { BladeConfig, Reaction } from '@kyberstation/engine';
-import { PHASE_SETS, addPhase, howToSwitch, movePhase, phaseTabs, removePhase, renamePhase, withPhaseSet } from '@/lib/phases';
+import { addPhase, howToSwitch, movePhase, phaseTabs, removePhase, renamePhase } from '@/lib/phases';
 import { goToBlade } from '@/lib/blades';
 import { AMOUNT_HELP } from '@/lib/composition';
 import { propChoice, propWarnings, resolveProp } from '@/lib/propFiles';
+import { PHASE_EXAMPLES, type PhaseExample } from '@/lib/examples/phases';
 import { toHex } from '@/lib/ledColor';
 import { useBladeStore } from '@/stores/bladeStore';
+import { nameNextStep } from '@/stores/pendingHistory';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
-import { Button, ICON, Pick, Slide } from './parts';
+import { Examples, useFocusNext } from './ExampleCards';
+import { Button, ROW_ICON, Pick, Slide } from './parts';
 import { useTryout, type EffectHandlers } from './useTryout';
 
 export function PhasesPanel(props: EffectHandlers) {
@@ -57,27 +60,40 @@ function Phases(props: EffectHandlers) {
     else castAbility(1);
   };
 
+  const { page, focusNext } = useFocusNext();
+  const empty = tabs.length === 0;
+  const own = (
+    <Button help="phase-add" disabled={tabs.length >= MAX_PHASES}
+      onClick={() => { set(addPhase(config)); focusNext('[data-help="phase-add"]'); }}>
+      {empty ? 'Add a second phase' : 'Add a phase'}
+    </Button>
+  );
+  const start = (example: PhaseExample) => {
+    const { phases: _p, phase: _n, phaseSwitch: _s, ...oneLook } = config;
+    nameNextStep(example.keeps && empty ? `Added ${example.name}` : `Started with ${example.name}`);
+    set(example.on(oneLook as BladeConfig));
+    focusNext('[data-help="phase-add"]');
+  };
+
   return (
-    <div className="space-y-4">
-      <p className="text-ui-sm text-text-secondary">
-        Each phase has its own style, colors, effects, layers, reactions and routing. Ignition and retraction are the same for all.
-      </p>
-      <Button help="phase-add" onClick={() => set(addPhase(config))} disabled={tabs.length >= MAX_PHASES}>
-        {tabs.length === 0 ? 'Add a second phase' : 'Add a phase'}
-      </Button>
-      {tabs.length > 0 && (
+    <div ref={page} className="space-y-4">
+      {!empty && (
         <>
+          <p className="text-ui-sm text-text-secondary">
+            Each phase has its own style, colors, effects, layers, reactions and live sliders. Ignition and retraction are the same for all.
+          </p>
+          {own}
           <ol className="space-y-1.5" aria-label="Phases">
             {tabs.map((t, i) => (
               <li key={t.id} className={`flex flex-wrap items-center gap-2 rounded border bg-bg-surface px-2 py-1.5 ${t.current ? 'border-accent' : 'border-border-subtle'}`}>
                 <span aria-hidden className="h-4 w-4 shrink-0 rounded-full border border-border-light" style={{ backgroundColor: toHex(t.color) }} />
                 <input value={config.phases?.[i]?.name ?? ''} placeholder={`Phase ${i + 1}`} maxLength={24} aria-label={`Name of phase ${i + 1}`}
                   onChange={(e) => set(renamePhase(config, i, e.target.value))}
-                  className="min-h-[28px] min-w-0 flex-1 basis-24 rounded border border-border-subtle bg-bg-deep px-2 text-ui-sm text-text-primary" />
+                  className="min-h-[28px] phone:min-h-[44px] min-w-0 flex-1 basis-24 rounded border border-border-subtle bg-bg-deep px-2 text-ui-sm text-text-primary" />
                 {t.current ? <span className="px-1 text-ui-sm text-accent">Editing</span> : <Button help="phase-edit" onClick={() => set(goToPhase(config, i))}>Edit</Button>}
-                <button type="button" className={ICON} onClick={() => set(movePhase(config, i, -1))} disabled={i === 0} aria-label={`Move up: ${t.name}`} title="Move up">▲</button>
-                <button type="button" className={ICON} onClick={() => set(movePhase(config, i, 1))} disabled={i === tabs.length - 1} aria-label={`Move down: ${t.name}`} title="Move down">▼</button>
-                <button type="button" className={ICON} onClick={() => set(removePhase(config, i))} aria-label={`Remove: ${t.name}`} title="Remove">✕</button>
+                <button type="button" className={ROW_ICON} onClick={() => set(movePhase(config, i, -1))} disabled={i === 0} aria-label={`Move up: ${t.name}`} title="Move up">▲</button>
+                <button type="button" className={ROW_ICON} onClick={() => set(movePhase(config, i, 1))} disabled={i === tabs.length - 1} aria-label={`Move down: ${t.name}`} title="Move down">▼</button>
+                <button type="button" className={ROW_ICON} onClick={() => { set(removePhase(config, i)); focusNext('[data-help="phase-add"]'); }} aria-label={`Remove: ${t.name}`} title="Remove">✕</button>
               </li>
             ))}
           </ol>
@@ -96,16 +112,11 @@ function Phases(props: EffectHandlers) {
           </section>
         </>
       )}
-      <section aria-labelledby="phase-sets" className="space-y-2">
-        <h3 id="phase-sets" className="text-ui-sm font-semibold text-text-primary">Start from one of these</h3>
-        <p className="text-ui-sm text-text-secondary">They take the place of the look you have now. Undo brings it back.</p>
-        <div className="flex flex-wrap gap-2">
-          {PHASE_SETS.map((s) => (
-            <Button key={s.name} onClick={() => set(withPhaseSet(config, s))}
-              title={`${s.looks.map((l) => l.name).join(', ')}. Next phase when: ${PHASE_TRIGGERS.find((t) => t.id === s.by)!.label}.`}>{s.name}</Button>
-          ))}
-        </div>
-      </section>
+      <Examples folded={!empty} own={own} examples={PHASE_EXAMPLES} onAdd={start}
+        addWord={(example) => (example.keeps && empty ? 'Add' : 'Use instead')}
+        note={empty
+          ? 'A phase is another look, and your saber goes from one to the next. “Use instead” replaces the blade you have now.'
+          : 'They take the place of the phases you have now. Undo brings those back.'} />
     </div>
   );
 }

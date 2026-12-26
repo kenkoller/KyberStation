@@ -27,7 +27,7 @@ describe('what the saber draws right now', () => {
     useBladeStore.getState().updateConfig({ stripType: 'single', ledCount: 144 });
   });
 
-  it('counts every strip and every blade, at the brightness that is set', () => {
+  it('counts every strip and every blade, at full brightness as on the saber', () => {
     whiteSaber('single', 100);
     useBladeStore.getState().updateConfig({ stripType: 'single' });
     expect(liveAmps()).toBeCloseTo(6);
@@ -37,8 +37,9 @@ describe('what the saber draws right now', () => {
 
     whiteSaber('staff', 100);
     expect(liveAmps()).toBeCloseTo(24);
+    // That slider is only for the preview.
     useUIStore.setState({ brightness: 50 });
-    expect(liveAmps()).toBeCloseTo(12);
+    expect(liveAmps()).toBeCloseTo(24);
   });
 
   it('is the number in the graphs too', () => {

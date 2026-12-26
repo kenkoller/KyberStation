@@ -116,7 +116,7 @@ function mapStyleToXenoEffect(style: string): {
     livingDarksaber: { id: 2, reason: 'Living Darksaber approximated as Unstable Blade: always crackling, not only when swung' },
     dragonsBreath: { id: 0, reason: "Dragon's Breath approximated as Fire Blade: always burning, not only when swung" },
     ghost: { id: 1, reason: 'Ghost approximated as Steady Blade: always visible' },
-    lightPainter: { id: 4, reason: 'Light Painter approximated as Candy Blade: its own fixed bands' },
+    lightPainter: { id: 4, reason: 'Rainbow Rings approximated as Candy Blade: its own fixed bands' },
     twoSpells: { id: 1, reason: 'Two Spells approximated as Steady Blade: no ice or fire' },
     fuelGauge: { id: 1, reason: 'Fuel Gauge approximated as Steady Blade: no battery meter' },
     combo: { id: 1, reason: 'Combo approximated as Steady Blade: clashes do not change the color' },
@@ -133,7 +133,9 @@ function mapStyleToXenoEffect(style: string): {
 
     // Additional multi-segment styles → Candy Blade
     painted:      { id: 4, reason: 'Painted approximated as Candy Blade: multi-color segments closest to candy' },
-    imageScroll:  { id: 4, reason: 'Image Scroll approximated as Candy Blade: scrolling content closest to candy' },
+    // It doesn't know where in a swing it is, so there is nothing close. A plain blade in the same color.
+    inTheAir:     { id: 1, reason: 'Light Painting needs ProffieOS: a Xenopixel shows a steady blade' },
+    imageScroll:  { id: 1, reason: 'Light Painting needs ProffieOS: a Xenopixel shows a steady blade' },
   };
 
   const approx = APPROX_MAP[style];

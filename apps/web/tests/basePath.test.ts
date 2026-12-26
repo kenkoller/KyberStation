@@ -115,7 +115,17 @@ it('links to our own pages use Link, which adds the path the site is published u
   expect(plain).toEqual([]);
 });
 
-it('the footer adds it too', () => {
-  const footer = readFileSync(path.resolve(__dirname, '../components/marketing/MarketingFooter.tsx'), 'utf8');
-  expect(footer).toMatch(/<Link\s+href=\{link\.href\}/);
+it('the home page is reached through HomeLink: Next asks for a file that GitHub Pages doesn’t have', () => {
+  const root = path.resolve(__dirname, '..');
+  const wrong = ['app', 'components'].flatMap((dir) =>
+    readdirSync(path.join(root, dir), { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.tsx') && /<(Link|SiteLink)\b[^>]*?href=\{?["']\/["']/.test(readFileSync(path.join(root, dir, f), 'utf8'))));
+  expect(wrong).toEqual([]);
+});
+
+it('the menu and the footer add it too', () => {
+  const marketing = (file: string) => readFileSync(path.resolve(__dirname, '../components/marketing', file), 'utf8');
+  expect(marketing('SiteLink.tsx')).toMatch(/<Link\s+href=\{href\}/);
+  expect(marketing('MarketingFooter.tsx')).toMatch(/href\.startsWith\('\/'\) \? \(\s*<SiteLink\s+href=\{href\}/);
+  expect(marketing('MarketingMenu.tsx')).not.toMatch(/<a\b/);
 });

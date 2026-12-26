@@ -365,7 +365,7 @@ const PROFFIE_RUNTIME_PHASE_A_TABLE: KnobTable = {
   ...RUNTIME_NEEDS_SOFTWARE,
   modulation: {
     capability: 'dropped-silently',
-    reason: "SD card presets can't carry routing. It needs new software on the saber.",
+    reason: "SD card presets can't carry live sliders. It needs new software on the saber.",
   },
 };
 
@@ -550,7 +550,7 @@ function buildProffieRuntimeCustomTable(config: BladeConfig): KnobTable {
     ...RUNTIME_NEEDS_SOFTWARE,
     modulation: {
       capability: 'dropped-silently',
-      reason: "SD card presets can't carry routing. It needs new software on the saber.",
+      reason: "SD card presets can't carry live sliders. It needs new software on the saber.",
     },
   };
 }
@@ -616,7 +616,7 @@ const PROFFIE_COMPILE_FLASH_TABLE: KnobTable = {
   previewOnly: NOT_USED,
   modulation: {
     capability: 'deliverable',
-    reason: 'Your routes work live on the saber.',
+    reason: 'Your live sliders work on the saber.',
   },
 };
 
@@ -657,7 +657,7 @@ const XENOPIXEL_TABLE: KnobTable = {
   crystal: { capability: 'dropped-silently', reason: 'Xenopixel presets have no setting for a crystal chamber.' },
   propFile: { capability: 'dropped-silently', reason: 'Xenopixel has its own buttons. Its gestures are on the Buttons & Gestures page.' },
   previewOnly: NOT_USED,
-  modulation: { capability: 'dropped-silently', reason: 'Xenopixel has nothing like routing.' },
+  modulation: { capability: 'dropped-silently', reason: 'Xenopixel has nothing like live sliders.' },
 };
 
 /**
@@ -680,7 +680,7 @@ function routing(config: BladeConfig): KnobTable['modulation'] {
   if (stopped.length === 0) return PROFFIE_COMPILE_FLASH_TABLE.modulation;
   return {
     capability: 'partial',
-    reason: 'Some of your routes can’t run on the saber and are left out. The Routing page says which, and why.',
+    reason: 'Some of your live sliders can’t run on the saber and are left out. The page Live sliders says which, and why.',
   };
 }
 
@@ -875,7 +875,7 @@ const KNOB_LABELS: Record<DesignKnob, string> = {
   crystal: 'crystal chamber',
   propFile: 'buttons and gestures',
   previewOnly: 'preview-only settings',
-  modulation: 'routing',
+  modulation: 'live sliders',
 };
 
 export function humanizeKnob(knob: DesignKnob): string {

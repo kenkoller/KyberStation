@@ -28,10 +28,10 @@ describe('MobileSectionTabs', () => {
     expect(MOBILE_SECTION_TABS.map((t) => t.id)).toEqual([
       'color',
       'blade-style',
-      'motion-simulation',
       'combat-effects',
-      'hardware',
+      'motion-simulation',
       'routing',
+      'hardware',
     ]);
   });
 
@@ -39,10 +39,10 @@ describe('MobileSectionTabs', () => {
     expect(MOBILE_SECTION_TABS.map((t) => t.label)).toEqual([
       'Color',
       'Style',
-      'Motion',
       'Effects',
+      'By hand',
+      'Live sliders',
       'Hardware',
-      'Routing',
     ]);
   });
 
@@ -88,8 +88,8 @@ describe('MobileSectionTabs', () => {
     }
   });
 
-  it('points the tablist at #mobile-section-content via aria-controls', () => {
+  it('points the tablist at #main-content via aria-controls', () => {
     const html = renderToStaticMarkup(createElement(MobileSectionTabs));
-    expect(html).toContain('aria-controls="mobile-section-content"');
+    expect(html).toContain('aria-controls="main-content"');
   });
 });

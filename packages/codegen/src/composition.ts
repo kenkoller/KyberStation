@@ -9,6 +9,7 @@
 // shape of what it reads.
 
 import type { BladeConfig, RGB } from './ASTBuilder.js';
+import { airLayer, isAirStyle, type AirDesign } from './air/index.js';
 import { reactionLook, REACTION_LOOKS, type ReactionLook } from './effectLooks.js';
 import { FULL, int, part, t } from './motionStyles.js';
 import { holdThenFade, quietFor } from './timers.js';
@@ -21,9 +22,13 @@ export interface StyleLayer {
   name?: string;
   /** Hidden layers stay in the design and out of the exported code. */
   hidden?: boolean;
-  kind: 'color' | 'style';
+  kind: 'color' | 'style' | 'air';
   color: RGB;
   style?: string;
+  /** For 'air', a word or a picture in the air; see air/index.ts. It says itself where on the blade it is. */
+  air?: AirDesign;
+  /** The other color of words that change color along the way. */
+  second?: RGB;
   /** 0-100, how much of what is below it covers. */
   strength: number;
   /** Where it starts and ends, 0 (hilt) to 100 (tip). */
@@ -186,9 +191,21 @@ function movingCenter(moves: unknown, speed: number, width: number): StyleNode |
   }
 }
 
+const lighter = ({ r, g, b }: RGB): RGB => ({ r: (r + 255) >> 1, g: (g + 255) >> 1, b: (b + 255) >> 1 });
+
+/** Words over whatever is below them. */
+const airOver = (config: BladeConfig, air: unknown, color: RGB, second: RGB, buildStyle: BuildStyle): StyleNode | null =>
+  airLayer(air, { first: color, second, style: (style) => buildStyle({ ...config, style, baseColor: color }) });
+
 export function customLayers(config: BladeConfig, buildStyle: BuildStyle): StyleNode[] {
   return list<StyleLayer>(config.layers, MAX_LAYERS).flatMap((layer) => {
     if (layer.hidden || num(layer.strength, 100, 0, 100) === 0) return [];
+    if (layer.kind === 'air' || (layer.kind === 'style' && isAirStyle(layer.style))) {
+      const color = rgb(layer.color);
+      const words = airOver(config, layer.air ?? config.air, color, layer.second ? rgb(layer.second) : lighter(color), buildStyle);
+      const strength = strengthOf(layer.strength);
+      return words ? [strength ? t('AlphaL', words, strength) : words] : [];
+    }
     const a = num(layer.from, 0, 0, 100) / 100;
     const b = num(layer.to, 100, 0, 100) / 100;
     const from = Math.min(a, b);
@@ -319,6 +336,7 @@ function reactionLayer(config: BladeConfig, r: Partial<Reaction>, buildStyle: Bu
     : null;
   const what =
     action.id === 'dark' ? 'Black'
+    : action.id === 'style' && isAirStyle(r.style) ? airOver(config, config.air, color, lighter(color), buildStyle) ?? color
     : action.id === 'style' && typeof r.style === 'string' ? buildStyle({ ...config, style: r.style, baseColor: color })
     : color;
   return [t('AlphaL', what, mult([level, where, texture, strength]))];

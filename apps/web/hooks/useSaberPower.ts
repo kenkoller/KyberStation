@@ -6,13 +6,12 @@ import { allLeds, lightsOf, type LightCount } from '@/lib/saberSetup';
 import { useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
-import { useUIStore } from '@/stores/uiStore';
 
 export interface SaberPower {
   battery: Battery;
   /** Every light of the saber in use. */
   lights: LightCount;
-  /** With all of them lit in the design's color. */
+  /** With all of them lit in the design's color. A saber runs at full brightness, whatever the preview is set to. */
   stats: PowerDrawStats;
 }
 
@@ -23,13 +22,12 @@ export function useSaberPower(): SaberPower {
   const config = useWholeDesign();
   const { baseColor, ledCount, stripType } = config;
   const part = litPartOf(config);
-  const brightnessPct = useUIStore((s) => s.brightness);
   const chosen = saber?.battery;
   const battery = useMemo(() => resolveBattery(chosen ?? (saber ? undefined : oldBattery())), [chosen, saber]);
   const lights = useMemo(() => lightsOf(saber, { stripType }), [saber, stripType]);
   const stats = useMemo(
-    () => computePowerDraw({ ledCount, stripType, baseColor, brightnessPct, allLeds: allLeds(topology, lights, part), capacityMah: battery.capacityMah }),
-    [ledCount, stripType, baseColor, brightnessPct, topology, lights, part, battery.capacityMah],
+    () => computePowerDraw({ ledCount, stripType, baseColor, brightnessPct: 100, allLeds: allLeds(topology, lights, part), capacityMah: battery.capacityMah }),
+    [ledCount, stripType, baseColor, topology, lights, part, battery.capacityMah],
   );
   return { battery, lights, stats };
 }

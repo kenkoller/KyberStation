@@ -51,12 +51,12 @@ export interface BladeLengthOption {
  *           vendors as an extra-long option.
  */
 export const BLADE_LENGTH_CAPTIONS: Record<number, string> = {
-  20: 'Shoto / Yoda (20")',
-  24: 'Combat (24")',
-  28: 'Uncommon (28")',
-  32: 'Medium (32")',
-  36: 'Standard (36")',
-  40: 'Extra Long (40")',
+  20: '20 inches (shoto)',
+  24: '24 inches (combat)',
+  28: '28 inches',
+  32: '32 inches (medium)',
+  36: '36 inches (standard)',
+  40: '40 inches (extra long)',
 };
 
 /**

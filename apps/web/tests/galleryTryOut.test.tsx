@@ -36,16 +36,16 @@ afterEach(() => {
 });
 
 it('turns the blade off and on', () => {
-  fireEvent.click(button('Retract'));
-  fireEvent.click(button('Ignite'));
-  expect(button('Retract')).toBeTruthy();
+  fireEvent.click(button('Turn off'));
+  fireEvent.click(button('Turn on'));
+  expect(button('Turn off')).toBeTruthy();
 });
 
 it('an effect lights the blade when it is off', () => {
-  fireEvent.click(button('Retract'));
+  fireEvent.click(button('Turn off'));
   fireEvent.click(button('Force'));
   expect(calls).toEqual(['press force']);
-  expect(button('Retract')).toBeTruthy();
+  expect(button('Turn off')).toBeTruthy();
 });
 
 it('holds with the mouse, a finger or the keyboard', () => {

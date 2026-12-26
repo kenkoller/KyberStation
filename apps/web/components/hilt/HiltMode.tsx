@@ -5,11 +5,18 @@ import { phaseTrigger, wholeDesign } from '@kyberstation/codegen';
 import type { BladeEngine } from '@kyberstation/engine';
 import { useAnimationFrame } from '@/hooks/useAnimationFrame';
 import { useModalDialog } from '@/hooks/useModalDialog';
+import { useHiltImage } from '@/hooks/useHiltImage';
+import { useSaberPicture } from '@/hooks/useSaberPicture';
 import { BladeLight } from '@/lib/blade/light';
-import { askForSensors, canBeHilt, HiltSensor } from '@/lib/hiltSensor';
+import { phoneSaber } from '@/lib/blade/phoneSaber';
+import { bladeBody, milkyTube, tubeReach } from '@/lib/blade/previewSaber';
+import { turnedTo } from '@/lib/blade/saberLayout';
+import { drawShell } from '@/lib/blade/shell';
+import { askForSensors, canBeHilt, HiltSensor, isBrave, topOfPhone } from '@/lib/hiltSensor';
 import { glowSpots, sharpness, useAccessibilityStore } from '@/stores/accessibilityStore';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { useBladeStore } from '@/stores/bladeStore';
+import { usePreviewSaberStore } from '@/stores/previewSaberStore';
 import { useUIStore } from '@/stores/uiStore';
 
 interface HiltModeProps {
@@ -26,6 +33,9 @@ const HOLD_MS = 300;
 const NO_SENSOR_MS = 2000;
 
 type Stage = 'intro' | 'waiting' | 'live' | 'denied' | 'missing';
+
+/** What the buttons take at the bottom, in pixels: one or two rows of them, or their width when the phone lies on its side. */
+const BUTTONS = { one: 92, two: 152, aside: 160 };
 
 const BUTTON = 'min-h-[48px] rounded-full border border-white/30 bg-black/50 px-5 text-ui-base text-white active:border-white';
 
@@ -107,7 +117,7 @@ function OpenHilt({ engineRef, toggle, trigger, release, audio }: HiltModeProps)
 
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Your phone is the hilt" className="fixed inset-0 z-50 select-none overflow-hidden bg-black text-white" style={{ WebkitTouchCallout: 'none' }}>
-      <BladeScreen engineRef={engineRef} />
+      <BladeScreen engineRef={engineRef} rows={phases ? 'two' : 'one'} />
       {listening && (
         <div data-testid="hilt-screen" className="absolute inset-0" style={{ touchAction: 'none' }}
           onPointerDown={onDown} onPointerUp={() => onUp(true)} onPointerCancel={() => onUp(false)} onContextMenu={(e) => e.preventDefault()} />
@@ -118,13 +128,15 @@ function OpenHilt({ engineRef, toggle, trigger, release, audio }: HiltModeProps)
           <button type="button" className={BUTTON} onClick={close}>Close</button>
         </div>
         {listening ? (
-          <div className="pointer-events-auto flex flex-wrap justify-center gap-3">
-            <button type="button" className={BUTTON} onClick={toggle}>{isOn ? 'Turn off' : 'Ignite'}</button>
-            {phases && <button type="button" className={BUTTON} disabled={!isOn} onClick={() => useBladeStore.getState().changeColor()}>Next phase</button>}
-            <button type="button" className={BUTTON} disabled={!isOn} onClick={() => trigger('force')}>Force</button>
+          <div key="buttons" className="flex items-end justify-between">
+            <button type="button" className={`${BUTTON} pointer-events-auto`} onClick={toggle}>{isOn ? 'Turn off' : 'Turn on'}</button>
+            <div className="pointer-events-auto flex flex-col items-end gap-3">
+              {phases && <button type="button" className={BUTTON} disabled={!isOn} onClick={() => useBladeStore.getState().changeColor()}>Next phase</button>}
+              <button type="button" className={BUTTON} disabled={!isOn} onClick={() => trigger('force')}>Force</button>
+            </div>
           </div>
         ) : (
-          <div className="pointer-events-auto mx-auto max-w-sm space-y-3 rounded-xl bg-black/80 p-5 text-ui-base">
+          <div key="words" className="pointer-events-auto mx-auto max-w-sm space-y-3 rounded-xl bg-black/80 p-5 text-ui-base">
             {stage === 'intro' && (
               <>
                 <h2 className="text-ui-lg font-semibold">Your phone is the hilt</h2>
@@ -138,8 +150,7 @@ function OpenHilt({ engineRef, toggle, trigger, release, audio }: HiltModeProps)
                 <button type="button" className={`${BUTTON} w-full`} onClick={start}>Start</button>
               </>
             )}
-            {stage === 'denied' && <p role="alert">Your browser didn&apos;t let KyberStation use the motion sensors. Reload the page and allow them, or check the site settings of your browser.</p>}
-            {stage === 'missing' && <p role="alert">No motion sensors answered. This needs a phone or tablet.</p>}
+            {(stage === 'denied' || stage === 'missing') && <NoSensors />}
           </div>
         )}
       </div>
@@ -147,41 +158,99 @@ function OpenHilt({ engineRef, toggle, trigger, release, audio }: HiltModeProps)
   );
 }
 
-/** The blade from the bottom of the screen to past the top. */
-function BladeScreen({ engineRef }: { engineRef: RefObject<BladeEngine | null> }) {
+/** Why the blade doesn't move, and the way around it. */
+function NoSensors() {
+  return (
+    <div role="alert" className="space-y-3">
+      <h2 className="text-ui-lg font-semibold">Your browser keeps the motion sensors back</h2>
+      {isBrave() ? (
+        <p>Brave does that until you allow them. Tap the icon next to the web address, allow <strong>motion sensors</strong> for this site, then reload the page.</p>
+      ) : (
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Did you open this from another app, such as Reddit? Open the link in Chrome or Safari itself.</li>
+          <li>If your phone asks about motion, choose <strong>Allow</strong>.</li>
+          <li>Otherwise allow <strong>motion sensors</strong> for this site in the settings of your browser.</li>
+        </ul>
+      )}
+      <button type="button" className={`${BUTTON} w-full`} onClick={() => window.location.reload()}>Reload the page</button>
+    </div>
+  );
+}
+
+/** Every blade from the hilt to its tip, and as much of the hilt as there is room for. */
+function BladeScreen({ engineRef, rows }: { engineRef: RefObject<BladeEngine | null>; rows: 'one' | 'two' }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const buffers = useRef<{ scene: HTMLCanvasElement; light: BladeLight } | null>(null);
+  const buffers = useRef<{ scene: HTMLCanvasElement; lights: BladeLight[] } | null>(null);
   const look = useBladeLookStore((s) => s.look);
   const reduceBloom = useAccessibilityStore((s) => s.reduceBloom);
+  const crystal = useBladeStore((s) => (s.isOn ? s.config.baseColor : null));
+  const { hilt, hiltInches, blades, inches } = useSaberPicture();
+  const { image, source } = useHiltImage(hilt, crystal);
 
   useAnimationFrame(useCallback(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     const engine = engineRef.current;
     if (!canvas || !ctx || !engine || canvas.clientWidth === 0) return;
-    const b = (buffers.current ??= { scene: document.createElement('canvas'), light: new BladeLight() });
+    const b = (buffers.current ??= { scene: document.createElement('canvas'), lights: [] });
     const scene = b.scene.getContext('2d');
     if (!scene) return;
     const dpr = sharpness();
     const w = Math.round(canvas.clientWidth * dpr);
     const h = Math.round(canvas.clientHeight * dpr);
+    // The main blade runs to the right, so its picture is turned.
+    const top = topOfPhone();
+    const page = turnedTo(top, w, h);
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
-      // The light runs to the right, so its picture lies on its side.
-      b.scene.width = h;
-      b.scene.height = w;
     }
+    if (b.scene.width !== page.width || b.scene.height !== page.height) {
+      b.scene.width = page.width;
+      b.scene.height = page.height;
+    }
+    const sideways = top === 'left' || top === 'right';
+    const place = phoneSaber(
+      { blades, inches, hiltInches, showsHilt: hilt !== null }, page.width / dpr, page.height / dpr, BUTTONS[sideways ? 'aside' : rows],
+    );
+    const [startX, along, inch] = [place.startX * dpr, place.along * dpr, place.inch * dpr];
+    const centerY = page.height / 2;
+    scene.setTransform(1, 0, 0, 1, 0, 0);
     scene.fillStyle = '#000';
-    scene.fillRect(0, 0, h, w);
-    b.light.draw(scene, engine.leds, {
-      look, startX: -h * 0.03, length: h * 1.1, centerY: w / 2, radius: w * 0.09, width: h, height: w, haloScale: reduceBloom ? 0.4 : 1, haloSpots: glowSpots(),
+    scene.fillRect(0, 0, page.width, page.height);
+    const picture = image.current;
+    if (picture?.naturalWidth) {
+      const long = hiltInches * inch;
+      const across = (long * picture.naturalHeight) / picture.naturalWidth;
+      scene.drawImage(picture, startX - long, centerY - across / 2, long, across);
+    }
+    const saber = usePreviewSaberStore.getState();
+    blades.forEach((blade, i) => {
+      if (blade.segment >= engine.topology.segments.length) return;
+      const view = turnedTo(blade.heading, page.width, page.height);
+      const [bladeX, bladeY] = view.at(startX + blade.x * inch, centerY + blade.y * inch);
+      const { halfWidth, tip, flat } = bladeBody(saber, blade.heading);
+      const isSide = blade.heading === 'up' || blade.heading === 'down';
+      const body = { startX: bladeX, centerY: bladeY, length: blade.length * (isSide ? inch : along), radius: halfWidth * inch * place.wider, tip, flat };
+      scene.save();
+      scene.transform(...view.matrix);
+      if (saber.showTube) drawShell(scene, { ...body, milky: milkyTube(saber.tube) });
+      (b.lights[i] ??= new BladeLight()).draw(scene, engine.bladeLeds(blade.segment), {
+        ...body, width: view.width, height: view.height, look, reach: tubeReach(saber.tube), back: flat && engine.backEdge,
+        showCover: saber.showTube, haloScale: reduceBloom ? 0.4 : 1, haloSpots: glowSpots(),
+      });
+      scene.restore();
     });
-    ctx.setTransform(0, -1, 1, 0, 0, h);
+    ctx.setTransform(...page.matrix);
     ctx.drawImage(b.scene, 0, 0);
-  }, [engineRef, look, reduceBloom]));
+  }, [engineRef, image, look, reduceBloom, rows, hilt, hiltInches, blades, inches]));
 
-  return <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" />;
+  return (
+    <>
+      <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" />
+      {source}
+    </>
+  );
 }
 
 /** Opens it. Nothing on a computer, which has no sensors to swing. */

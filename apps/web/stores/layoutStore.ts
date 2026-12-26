@@ -92,7 +92,7 @@ export const PANEL_DEFINITIONS: PanelDef[] = [
   { id: 'effect-config',       label: 'Effect Config',      description: 'Adjust per-effect colors, durations, and behavior',       tab: 'design',   defaultColumn: 1, defaultOrder: 3, collapsible: true  },
   // Column 2 — layers + motion (behavior-shaping surfaces)
   { id: 'layer-stack',         label: 'Layer Stack',        description: 'Composite multiple styles with blend modes',              tab: 'design',   defaultColumn: 2, defaultOrder: 0, collapsible: true  },
-  { id: 'motion-simulation',   label: 'Motion Simulation',  description: 'Control swing, angle, and twist sensitivity',             tab: 'design',   defaultColumn: 2, defaultOrder: 1, collapsible: true  },
+  { id: 'motion-simulation',   label: 'Try it by hand',     description: 'Control swing, angle, and twist sensitivity',             tab: 'design',   defaultColumn: 2, defaultOrder: 1, collapsible: true  },
   { id: 'gradient-builder',    label: 'Gradient Builder',   description: 'Design multi-stop color gradients for your blade',        tab: 'design',   defaultColumn: 2, defaultOrder: 2, collapsible: true  },
   // Column 3 — ambient / preview
   { id: 'my-crystal',          label: 'My Crystal',         description: 'Live 3D kyber crystal reflecting this saber\'s config',   tab: 'design',   defaultColumn: 3, defaultOrder: 1, collapsible: true  },
@@ -118,7 +118,7 @@ export const PANEL_DEFINITIONS: PanelDef[] = [
   // ── Output ──
   // Column 0: Workflow guide + Saber Profiles (workflow-first layout)
   { id: 'output-workflow',     label: 'Output Workflow',    description: 'Step-by-step guide to export your config',                 tab: 'output',   defaultColumn: 0, defaultOrder: 0, collapsible: true  },
-  { id: 'saber-profiles',      label: 'Saber Profiles',     description: 'Manage saber identities and preset cards',                 tab: 'output',   defaultColumn: 0, defaultOrder: 1, collapsible: false },
+  { id: 'saber-profiles',      label: 'My sabers',          description: 'Manage saber identities and preset cards',                 tab: 'output',   defaultColumn: 0, defaultOrder: 1, collapsible: false },
   // Column 1: Code Output (expanded, primary)
   { id: 'code-output',         label: 'Code Output',        description: 'Generated ProffieOS C++ config code',                      tab: 'output',   defaultColumn: 1, defaultOrder: 0, collapsible: false },
   // Column 2: Storage Budget + Card Writer + Flash to Saber (the export + flash flow)

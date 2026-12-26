@@ -1,4 +1,4 @@
-// Routing in this design:
+// Live sliders in this design:
 //   live: time -> colorHueShiftSpeed, replace 50%
 //   live: angle -> shimmer, add 40%
 //   live: twist -> colorSaturationPulse, replace 70%

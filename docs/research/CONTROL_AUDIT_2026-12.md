@@ -21,7 +21,7 @@ sliders. Also not covered: the "phone as a hilt" mode, which is newer than this 
 
 | Control | What it claims | Preview | Saber | Evidence | Action |
 |---|---|---|---|---|---|
-| Image Scroll: picture, speed, direction, repeat | Shows a picture along the blade | yes | was a plain gradient, now yes | `packages/codegen/src/imageScroll.ts:47`, `ASTBuilder.ts:542` | Real: 24 columns of 16 colors, about 20 KB of firmware. A design without a picture exports as before. |
+| Image Scroll (since 2026-12-25 replaced by Words in the Air, `packages/codegen/src/air/`): picture, speed, direction, repeat | Shows a picture along the blade | yes | was a plain gradient, now yes | `packages/codegen/src/imageScroll.ts:47`, `ASTBuilder.ts:542` | Real: 24 columns of 16 colors, about 20 KB of firmware. A design without a picture exports as before. |
 | Blade Painter | Colors where you paint them | yes | yes once edited; the start picture was not what the saber showed | `BladePainter.tsx`, `ASTBuilder.ts:546` | The page now starts with what the saber shows. |
 | Timeline: duration, strength, easing | Events with a length and a strength | was ignored | no, by nature | `TimelinePanel.tsx:351`, `hooks/useBladeControls.ts` | Duration and clash strength work, also on phones. Easing meant nothing and is gone. Labeled preview only. |
 | Queue, and the preset list of a saber | "Used for code generation and SD card export" | n/a | card yes, `config.h` page no | `CodeOutput.tsx:255`, `lib/saberPaths.ts:286` | The page now shows the whole `config.h` for the list, with a switch for only the open design. |

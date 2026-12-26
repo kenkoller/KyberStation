@@ -80,6 +80,20 @@ export function inspectFirmwareImage(file: Uint8Array): FirmwareImage {
   return { kind: 'missing-boot-block', bytes };
 }
 
+/**
+ * How much flash the board has that this software was built for. ProffieOS
+ * starts its stack at the end of the chip's memory, which gives the chip away.
+ * Undefined for software we don't know.
+ */
+export function flashBytesOfBoard(bytes: Uint8Array): number | undefined {
+  if (bytes.byteLength < BOOT_BLOCK_BYTES + 4) return undefined;
+  const stack = new DataView(bytes.buffer, bytes.byteOffset).getUint32(BOOT_BLOCK_BYTES, true);
+  // From the linker scripts of the Proffieboard core 4.6: V2 has 64 KB of memory, V3 has 160 KB.
+  if (stack === 0x20010000) return 256 * 1024;
+  if (stack === 0x20028000) return 512 * 1024;
+  return undefined;
+}
+
 /** Why an image was refused, in words for the flash panel; null if it's fine. */
 export function firmwareImageProblem(image: FirmwareImage, fileName: string): string | null {
   // The core never puts a boot block in a .iap, so refuse it by name as well.

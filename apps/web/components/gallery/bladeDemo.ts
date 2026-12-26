@@ -23,14 +23,15 @@ const REACTS_TO: Readonly<Record<string, RegExp>> = {
   clash: /\bEFFECT_CLASH\b|ClashL?</,
   // ProffieOS plays a stab as a clash at the tip when the style has no stab of its own.
   stab: /\bEFFECT_(STAB|CLASH)\b|(Stab|Clash)L?</,
-  blast: /\bEFFECT_BLAST\b|Blast(Fadeout|Fade|Wave)?L?</,
+  // Light painting waits for a blast, and paints with the swing after it.
+  blast: /\bEFFECT_BLAST\b|Blast(Fadeout|Fade|Wave)?L?<|\bInTheAir[FL]</,
   lockup: /\bLOCKUP_NORMAL\b|LockupL?</,
   drag: /\bLOCKUP_DRAG\b|\bLockupL?<|DragL?</,
   melt: /\bLOCKUP_MELT\b|MeltL?</,
   lightning: /\bLOCKUP_LIGHTNING_BLOCK\b|LightningBlockL?</,
   force: /\bEFFECT_FORCE\b/,
   // A swing also makes the hum louder, and AudioFlicker follows the sound.
-  swing: /\bSwing(Speed|Acceleration)\w*<|\bAudioFlicker</,
+  swing: /\bSwing(Speed|Acceleration)\w*<|\bAudioFlicker<|\bInTheAir[FL]</,
   angle: /\bBladeAngle\w*</,
   twist: /\bTwistAngle\w*</,
 };

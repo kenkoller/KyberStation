@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Feedback Welcome](https://img.shields.io/badge/feedback-welcome-brightgreen.svg)](https://github.com/kenkoller/KyberStation/issues/new/choose)
 
-**Quick links:** [🚀 Try it](https://kenkoller.github.io/KyberStation/) · [Features](https://kenkoller.github.io/KyberStation/features) · [Showcase](https://kenkoller.github.io/KyberStation/showcase) · [Changelog](https://kenkoller.github.io/KyberStation/changelog) · [FAQ](https://kenkoller.github.io/KyberStation/faq) · [Gallery](https://kenkoller.github.io/KyberStation/gallery)
+**Quick links:** [🚀 Try it](https://kenkoller.github.io/KyberStation/) · [Guides](https://kenkoller.github.io/KyberStation/docs) · [Changelog](https://kenkoller.github.io/KyberStation/changelog) · [FAQ](https://kenkoller.github.io/KyberStation/faq) · [Gallery](https://kenkoller.github.io/KyberStation/gallery)
 
 ![Twelve blade styles in the preview, Stable, Unstable, Fire, Pulse, Plasma, Aurora, and more](apps/web/public/marketing/style-grid.gif)
 
@@ -27,7 +27,7 @@ The [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and 
 
 > Think "DAW for lightsabers", if GarageBand let you design blade animations instead of music tracks.
 
-> **Still a beta.** KyberStation is a **design tool first**: visual editor + simulator + ProffieOS code generator. To flash a generated config to a real Proffieboard, use the documented `dfu-util` workflow in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md). It can also install from the browser; the Flash section below says how far that has been tested.
+> **Still a beta.** KyberStation is a **design tool first**: visual editor + simulator + ProffieOS code generator. It can also put a design on a Proffieboard V3 straight from the browser. That is new; the part about it below says how far it has been tested.
 
 **Docs:** [Your first blade](https://kenkoller.github.io/KyberStation/docs/first-blade) · [Put it on your saber](https://kenkoller.github.io/KyberStation/docs/on-your-saber) · [Update mode (DFU)](https://kenkoller.github.io/KyberStation/docs/update-mode) · [Go further](https://kenkoller.github.io/KyberStation/docs/advanced) · [Reference](https://kenkoller.github.io/KyberStation/docs) · [Routing](docs/user-guide/README.md) · [Flash Guide](docs/FLASH_GUIDE.md) · [Hardware compatibility](docs/HARDWARE_COMPATIBILITY.md) · [Changelog](CHANGELOG.md)
 
@@ -35,7 +35,8 @@ The [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and 
 
 ### Blade Engine
 
-- **Blade styles**. Twenty-four react to how you hold, swing and hit: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat, Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon's Breath, Ghost, Light Painter, Two Spells, Fuel Gauge, Combo and Echo (the last four haven't been tried on a saber yet). The rest: Stable, Unstable, Fire, Pulse, Rotoscope, Gradient, Photon, Plasma, Crystal Shatter, Aurora, Cinder, Prism, Painted, Image Scroll, Gravity, Data Stream, Ember, Automata, Helix, Candle, Shatter, Neutron, Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage, Darksaber, Sith Flicker, Blade Charge, Tempo Lock
+- **Blade styles**. Twenty-four react to how you hold, swing and hit: Rolling Star, Fury, Kyber Dial, Sound Meter, Storm, Resonance, Heartbeat, Duality, Hourglass, High Striker, Kinetic Battery, Battle Scars, Meltdown, Zen, Frequency, Comet, Living Darksaber, Dragon's Breath, Ghost, Rainbow Rings, Two Spells, Fuel Gauge, Combo and Echo (the last four haven't been tried on a saber yet). The rest: Stable, Unstable, Fire, Pulse, Rotoscope, Gradient, Photon, Plasma, Crystal Shatter, Aurora, Cinder, Prism, Painted, Light Painting, Gravity, Data Stream, Ember, Automata, Helix, Candle, Shatter, Neutron, Torrent, Moire, Cascade, Vortex, Nebula, Tidal, Mirage, Darksaber, Sith Flicker, Blade Charge, Tempo Lock
+- **Light painting**, words and pictures in the air. Type a word or pick a picture, press the blast button, and the next swing writes it for a photo with a long exposure in a dark place. Until then the blade stays dark. The preview shows that photo, from the same dots and the same angle rule as on the saber (our 89sabers V3.9-BT wrote HELLO THERE on 2026-12-26; pictures not tried yet)
 - **Looks for effects and swings**. Clash, Blast, Stab, Force, Lockup, Drag, Melt, Lightning and swings each have a plain version and a choice of others: a clash that cracks the blade and heals, a blast that bounces between hilt and tip, a lockup that builds heat and vents it, a swing that leaves an afterimage (none tried on a saber yet)
 - **Ignitions and retractions** at seven paces or one you draw, as long as your font's sound if you like, or built from your own steps on a timeline (the newer ones haven't been tried on a saber yet)
 - Multi-directional layer compositing with per-segment effect scoping
@@ -48,11 +49,11 @@ The [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and 
 - **Click-to-trigger** every effect the saber has from the action bar or the keyboard (`C`, `L`, `B`, `S` and more), each with a choice of looks
 - **Sustained effects** (Lockup, Drag, Melt) hold while the trigger is held, the visualizer shows the live held state
 - **Spatial placement**, blast position + radius, lockup pivot point, drag tail length all configurable
-- **Live routing**, let many sources (swing, tilt, twist, sound, battery, time, clash, lockup, ignition, retraction, blaster and lightning blocks, twist flick, stab and more) move the sliders and the base color on the saber itself: click, drag, or write a formula
+- **Live sliders**, let many sources (swing, tilt, twist, sound, battery, time, clash, lockup, ignition, retraction, blaster and lightning blocks, twist flick, stab and more) move the sliders and the base color on the saber itself: click, drag, or write a formula
 
 ### Build your own (Advanced)
 
-New in 0.24. It is compiled for a real board and compared with ProffieOS's own rendering, but none of it has been tried on a saber yet. The same goes for live routing above.
+New in 0.24. It is compiled for a real board and compared with ProffieOS's own rendering. Three blades on our 89sabers V3.9-BT use it since 2026-12-25 and work: Hit Points (phases), Collider (layers and reactions) and Gravitas (live sliders). Most of the triggers, actions and signals, the ignition builder and live code have not been tried on a saber yet.
 
 - **Layers**, stack colors and other styles on the blade, still or moving with tilt, sound or swings
 - **Reactions**, plain sentences such as "when it points down, turn red" or "when I hold still, fill up"
@@ -71,28 +72,28 @@ New in 0.24. It is compiled for a real board and compared with ProffieOS's own r
 
 ### Boards
 
-- **Proffieboard V3.9 and V2.2**: firmware configs, routing included. A V2 has half the space of a V3
+- **Proffieboard V3.9 and V2.2**: firmware configs, live sliders included. A V2 has half the space of a V3
 - **Xenopixel V3**: pick one of 8 blade effects and 12 ignitions, set the motion controls, and download the files for the SD card. You can also open an existing `fontconfig.ini` and `config.ini`. Clash, lockup and blast colors and shimmer don't carry over. **Not tried on a real one.** Manuals we found number the effects differently from our source, so a file may pick another look on your saber
 - **CFX, Golden Harvest and others**: design here and download notes
 - **Battery warning**: pick your battery, and the Hardware panel says when the blade asks for more than it can give
 - **Blade lengths**: makers fit different numbers of LEDs in the same length, so set yours
 
-### Flashing your saber
+### Putting it on your saber
 
-> **Use the `dfu-util` command-line workflow** in [`docs/FLASH_GUIDE.md`](docs/FLASH_GUIDE.md). It starts with a backup of the software your saber came with, which is your way back if something goes wrong. Plan some time for it the first time.
+**With one button**, for a Proffieboard V3, in Chrome or Edge on a computer. Plug the saber in, press **Connect my saber**, and the app builds the software in your browser, keeps a copy of the old one, and puts yours on. Nothing to install. [Step by step](https://kenkoller.github.io/KyberStation/docs/on-your-saber#one-button).
+- It worked on one saber, our 89sabers V3.9-BT, from Chrome on a Mac: 19 presets, built by the browser, on the saber in under a minute (2026-12-26). No other saber, and no Windows or Linux computer, has been tried yet.
+- **Put the old software back** brings back what was on it before.
 
-**Quick overview of the dfu-util path:**
-1. Design your saber in KyberStation, download `config.h` from the Export page.
+**On the SD card**, for the 89sabers V3.9-BT and other sabers whose software reads presets from the card. It keeps the software from the shop, and carries colors and simple looks.
+
+**With typed commands**, for the older V2 or if you like to build it yourself:
+1. In Advanced, open **Put it on my saber**, then **Build it yourself instead**, and download `config.h`.
 2. Drop it into a ProffieOS source tree, point `ProffieOS.ino` at it, compile with `arduino-cli`.
-3. Take `ProffieOS.ino.dfu` from the build folder (not the `.iap`, which won't boot), enter DFU mode, **back up your existing firmware**, flash with `dfu-util`.
+3. Take `ProffieOS.ino.dfu` from the build folder (not the `.iap`, which won't boot), enter DFU mode, **back up the software that is on it**, flash with `dfu-util`.
 
-Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, Saberbay), and recovery procedure live in [FLASH_GUIDE.md](docs/FLASH_GUIDE.md). For per-chassis compatibility status (which vendor sabers are bench-confirmed vs TBD vs known-not-working under each delivery path), see the public [hardware compatibility matrix](docs/HARDWARE_COMPATIBILITY.md). **89sabers V3.9-BT owners:** see [`docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md`](docs/research/PROFFIE_V39BT_FLASH_FEASIBILITY.md) — custom firmware works on this chassis since 2026-12-23 (one board tested; the 11 earlier failures came from our own flashing recipe, see [FLASH_GUIDE §11](docs/FLASH_GUIDE.md#11-vendor-customized-boards)). The runtime-preset Card Writer is easier, keeps the factory firmware, and stays the recommended workflow.
+This way has worked on both of our boards, an 89sabers V3.9 and a V3.9-BT. The [Flash Guide](docs/FLASH_GUIDE.md) has every step, warnings for sabers that shops wire their own way (89sabers, KR, Saberbay), and how to bring a dark saber back. What was tried on which saber is in the [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md).
 
-**Installing from the browser:**
-- The app can also write firmware you compiled to the board over USB, in Chrome or Edge. It saves a backup of the saber first.
-- It worked on one of our sabers, an 89sabers V3.9, on 2026-04-20. It has been improved since, and that version hasn't been tried on a saber yet. The steps above have worked on both of our boards.
-
-**Do I need DFU mode?** Only for new firmware, never for the SD card. A saber that works can be switched by Arduino, by the app or by a command. The two small buttons on the board are for when it doesn't answer: [the guide](https://kenkoller.github.io/KyberStation/docs/update-mode) shows them.
+**Do I need DFU mode?** The one button switches your saber to it by itself. The two small buttons on the board are for a saber that doesn't answer: [the guide](https://kenkoller.github.io/KyberStation/docs/update-mode) shows them.
 
 **Help us improve hardware coverage.** If you flash your saber and hit anything unexpected, please file a [hardware report](https://github.com/kenkoller/KyberStation/issues/new?template=hardware_report.md) with your saber vendor, board variant, OS, and what happened.
 
@@ -119,7 +120,7 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 - Auto-detects format (Proffie, CFX, Generic), SmoothSwing pairs, completeness
 - Load, pair with presets, and keep the folder for the next visit
 
-### Saber Profiles & Card Presets
+### My sabers and their presets
 - Create named saber profiles with multiple card configs ("Dueling Set", "Display Set")
 - **Inline rename + private workbench notes + description** per profile, keep build journals or vendor notes attached to a saber without exposing them in the generated config
 - **Click-to-rename card presets** in the queue, quick relabel without opening a modal
@@ -135,7 +136,7 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 
 - **Ready-made blades** from canon, Legends and our own ideas, and from other worlds (LOTR, Marvel, DC, Zelda, mythology, anime, gaming, kids' cartoons, Power Rangers, mascots)
 - **One page**: search and filters at the top, featured blades, and the whole library below. Pick a filter and it shows the matches
-- **Try before you open it**: every blade has buttons to ignite it, retract it, and set off the effects it reacts to
+- **Try before you open it**: every blade has buttons to turn it on and off, and set off the effects it reacts to
 - A list view for those who prefer it
 - Surprise Me randomizer pulls from the full ignition + retraction + modulation catalogs
 
@@ -154,16 +155,15 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 - **Simple** opens first: pick a look, a color, an ignition and how it reacts, then put it on your saber
 - **Advanced** has everything else, with a list of pages on the left and the main choices in a row under the blade
 - Switch between them at any time. Undo, Save and Share are in both, on phones and tablets too
-- **Use as hilt** on a phone: the screen is the blade, and it follows your swings (not tried on a real phone yet)
+- **Use as hilt** on a phone: the screen is the blade, and it follows your swings (tried on an Android phone in Brave, not on an iPhone yet)
 
 ### Marketing Pages
-- **`/features`**, what it does, with deep-link anchors and inline ProffieOS code peeks
-- **`/showcase`**, a picked tour grouped JEDI / SITH / STYLE / CROSS, click-through to editor via Kyber Code
+- **`/`**, what the app does, the editor itself, and what each saber gets
 - **`/changelog`**, auto-rendered from `CHANGELOG.md` with per-release anchors
 - **`/faq`**, common questions and answers
 
 ### Looking closer
-- Graphs next to the blade: LED pixels, color channels, power draw, hue, saturation, effects, swing, transition, sound and storage
+- Graphs, turned on under View: LED pixels, color channels, power draw, hue, saturation, effects, swing, transition, sound and storage
 - Per-pixel debug overlay: hover for RGB/hex/HSL/mA/SW color name, click to pin info cards, range selection
 
 ### Fullscreen Preview
@@ -182,15 +182,18 @@ Full step-by-step instructions, vendor-customized-board warnings (89sabers, KR, 
 
 ![The Advanced editor: the blade at the top, its color, style, ignition and retraction in a row below, and the list of styles](apps/web/public/guides/advanced/editor.webp)
 
-The latest release is v0.25.0 (2026-12-24). The [CHANGELOG](CHANGELOG.md) has what is new
+The latest release is v0.26.0 (2026-12-26). The [CHANGELOG](CHANGELOG.md) has what is new
 in it, along with the full history.
 
 **What has run on a real saber:** KyberStation firmware configs on an 89sabers V3.9 and
 an 89sabers V3.9-BT (one board of each, 11 presets, 2026-12-23), a deck of 30 designs on the
-V3.9-BT, and runtime presets from the SD card on the V3.9-BT.
+V3.9-BT, and runtime presets from the SD card on the V3.9-BT. The one button that puts a
+design on the saber from the browser has worked on the V3.9-BT (2026-12-26, from Chrome on a
+Mac), and so has light painting, with the words HELLO THERE. Three of the blades on
+that saber use phases, layers, reactions and live sliders.
 Everything else is checked by compiling it or by automated tests, not on a saber. That
 includes every other board, staffs, crossguards and flat blades, a crystal's own look,
-layers, reactions, phases, routing, built ignitions, the newer ignitions and effect looks,
+most triggers, actions and signals, built ignitions, the newer ignitions and effect looks,
 and Live code. The
 [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and reports from
 other sabers are very welcome.
@@ -211,8 +214,8 @@ pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser. On
-the home page, click **Open Editor** to start building, **Launch Wizard** for a
-guided setup in four steps, or **Browse Gallery** to look at ready-made blades.
+the home page, click **Design a blade** to start, or **Set up my saber** to say which
+saber you have first.
 
 ## Development
 
@@ -294,9 +297,11 @@ if you can't submit a PR yet. This project follows a [Code of Conduct](CODE_OF_C
 ### Upstream acknowledgements
 
 - **ProffieOS** (the firmware this tool targets) is licensed under
-  [GNU GPL-3.0](LICENSES/ProffieOS-GPL-3.0.txt). KyberStation does not
-  contain any ProffieOS source code; it emits C++ configs intended to be
-  compiled *into* ProffieOS. When a user compiles a generated config and
+  [GNU GPL-3.0](LICENSES/ProffieOS-GPL-3.0.txt). This repository
+  does not contain ProffieOS; it emits C++ configs intended to be compiled
+  *into* ProffieOS. The site can do that itself: the browser then downloads
+  ProffieOS's sources and a compiler, listed with their licenses on
+  [the licenses page](https://kenkoller.github.io/KyberStation/licenses). When a user compiles a generated config and
   distributes the resulting firmware, GPL-3.0 obligations apply to that
   combined work, most importantly, the Corresponding Source (including
   the generated config) must be made available to recipients.

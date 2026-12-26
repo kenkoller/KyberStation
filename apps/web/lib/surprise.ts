@@ -116,7 +116,7 @@ export const PARTS: ReadonlyArray<{ id: Part; label: string }> = [
   { id: 'style', label: 'Blade style' },
   { id: 'effects', label: 'Effects' },
   { id: 'timing', label: 'Ignition and retraction' },
-  { id: 'modulation', label: 'Routing' },
+  { id: 'modulation', label: 'Live sliders' },
 ];
 
 const KEEPS: Record<Part, readonly string[]> = {

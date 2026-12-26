@@ -27,7 +27,7 @@ export function ShareButton() {
           <line x1="4.9" y1="7.1" x2="11.1" y2="4.0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           <line x1="4.9" y1="8.9" x2="11.1" y2="12.0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
-        <span className="phone-sm:hidden">Share</span>
+        <span className="phone-sm:hidden desktop:hidden [@media(min-width:1360px)]:inline">Share</span>
       </button>
       {open && <ShareDialog onClose={() => setOpen(false)} />}
     </>

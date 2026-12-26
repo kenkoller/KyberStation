@@ -1,110 +1,47 @@
 'use client';
 
-// ─── MainContentABLayout — Sidebar A/B v2 wrapper (Phase 1) ───────────
-//
-// Generic wrapper for the new "list → details" pattern in the editor's
-// MainContent area. When the active sidebar section provides a Column A
-// list (e.g. 29 blade styles, 24 color presets, 19 ignitions, etc.),
-// this component renders a 280px column-A list + a flex-1 column-B
-// detail editor side-by-side, separated by a draggable resize handle.
-//
-// Per `docs/SIDEBAR_AB_LAYOUT_v2_DESIGN.md`:
-//   - Column A: 280px (resizable 220-400 via REGION_LIMITS.columnAWidth)
-//   - Column B: flex-1 min-w-0 (fills remaining width)
-//   - Below 1024px breakpoint, mobile fallback (Phase 3c) — for now
-//     Phase 1 simply renders both stacked, A on top.
-//
-// Sections that don't provide a Column A list pass `columnA={null}` —
-// the wrapper degrades to a single full-width Column B (no handle, no
-// column-A region rendered). This matches the existing MainContent
-// behavior so unmigrated sections render identically.
-//
-// Phase 1 ships this wrapper UN-CONSUMED. Phase 2 wraps `blade-style`
-// (the largest payoff section) with the wrapper + a real Column A list.
-// The `useABLayout` feature flag in uiStore gates the wrapper at the
-// MainContent dispatch level so consumers don't need to branch.
-
-import { type ReactNode } from 'react';
-import { useUIStore } from '@/stores/uiStore';
+import { useEffect, useRef, useState, type MouseEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { REGION_LIMITS, useUIStore } from '@/stores/uiStore';
 import { ResizeHandle } from '@/components/shared/ResizeHandle';
-import { REGION_LIMITS } from '@/stores/uiStore';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 
 export interface MainContentABLayoutProps {
-  /**
-   * Optional Column A list — typically a scrollable list of styles /
-   * colors / ignitions / etc. with a search filter at top. Pass
-   * `null` (or omit) for sections that don't have a list-of-things;
-   * the wrapper will render full-width Column B.
-   */
+  /** The list to choose from. Without one the settings have the whole width. */
   columnA?: ReactNode | null;
-  /**
-   * Required Column B detail editor — renders the deep editor for
-   * whichever Column A item is currently active.
-   */
+  /** The settings of what is chosen in the list. */
   columnB: ReactNode;
-  /**
-   * Optional descriptive label for the resize handle, surfaced to
-   * screen readers. Defaults to "Column A width".
-   */
   resizeLabel?: string;
+  /** On a phone: what the list is called, for the way back to it. */
+  listName?: string;
+  /** On a phone: a way to the settings that changes nothing, above the list. */
+  settingsName?: string;
+  /** On a phone: what comes first. */
+  startOn?: 'list' | 'settings';
+  /** On a phone: when this changes to something, the settings open. For what is chosen outside the list. */
+  opens?: string | number | null;
+  /** On a phone: go through the list from the settings. For lists where people try one after the other. */
+  browse?: boolean;
 }
 
 /**
- * Shared wrapper. Reads `columnAWidth` from `uiStore` and writes via
- * `setColumnAWidth`. Single source of truth for the Column A / Column
- * B split — every A/B-migrated section consumes this rather than
- * implementing its own column math.
+ * A list with the settings of what is chosen in it: beside each other where
+ * there is room, one at a time on a phone.
  */
-export function MainContentABLayout({
-  columnA,
-  columnB,
-  resizeLabel = 'List width',
-}: MainContentABLayoutProps): JSX.Element {
+export function MainContentABLayout({ columnA, resizeLabel = 'List width', ...rest }: MainContentABLayoutProps): JSX.Element {
   const columnAWidth = useUIStore((s) => s.columnAWidth);
   const setColumnAWidth = useUIStore((s) => s.setColumnAWidth);
   const { isMobile, isTight } = useBreakpoint();
 
-  // Section opted out of A/B (single-panel pattern) — render Column B
-  // at full width with no list, no handle. Same shape as legacy
-  // MainContent for unmigrated sections.
   if (columnA == null) {
     return (
       <div data-mainab-layout="single" className="flex-1 min-h-0 min-w-0">
-        {columnB}
+        {rest.columnB}
       </div>
     );
   }
-
-  // PR A2 (phones and small tablets): stack Column A above Column B vertically.
-  // Each column uses the full viewport width — no sidebar squeeze, no
-  // ResizeHandle. Column A scrolls internally if its content exceeds
-  // its capped height; Column B fills remaining body height. This
-  // replaces the desktop side-by-side split (which crammed Column A
-  // into 280px and gave Column B only 95px on a 380px viewport).
-  if (isMobile || isTight) {
-    return (
-      <div data-mainab-layout="mobile-stacked" className="flex flex-col flex-1 min-h-0 min-w-0">
-        <aside
-          data-mainab-column="a"
-          aria-label="Section list"
-          className="shrink-0 max-h-[40vh] overflow-y-auto border-b border-border-subtle bg-bg-deep/40"
-        >
-          {columnA}
-        </aside>
-        <section
-          data-mainab-column="b"
-          aria-label="Section detail"
-          className="flex-1 min-h-0 overflow-y-auto"
-        >
-          {columnB}
-        </section>
-      </div>
-    );
-  }
+  if (isMobile || isTight) return <OneAtATime columnA={columnA} {...rest} />;
 
   const limits = REGION_LIMITS.columnAWidth;
-
   return (
     <div data-mainab-layout="split" className="flex flex-1 min-h-0 min-w-0">
       <aside
@@ -124,12 +61,124 @@ export function MainContentABLayout({
         onChange={setColumnAWidth}
         ariaLabel={resizeLabel}
       />
+      <section data-mainab-column="b" aria-label="Section detail" className="flex-1 min-w-0 overflow-hidden">
+        {rest.columnB}
+      </section>
+    </div>
+  );
+}
+
+/** The arrow at the end of a row, drawn, so nothing reads it out. */
+const ROW_ARROWS =
+  "[&_[role=option]]:relative [&_[role=option]]:pr-9 [&_[role=option]]:after:absolute [&_[role=option]]:after:right-4 [&_[role=option]]:after:top-1/2 [&_[role=option]]:after:h-2 [&_[role=option]]:after:w-2 [&_[role=option]]:after:-translate-y-1/2 [&_[role=option]]:after:rotate-45 [&_[role=option]]:after:border-r-2 [&_[role=option]]:after:border-t-2 [&_[role=option]]:after:border-text-muted [&_[role=option]]:after:content-['']";
+
+const BAR_BUTTON =
+  'inline-flex min-h-[44px] items-center gap-2 px-4 text-ui-sm font-medium text-accent transition-colors hover:bg-bg-surface/60 disabled:text-text-muted';
+
+const ENTRIES = '[role="option"]';
+
+/** The entry a click or key was meant for, unless it was for a button inside it. */
+function entryAt(target: EventTarget): Element | null {
+  const el = target as Element;
+  const inner = el.closest('button, a, input, select, summary');
+  if (inner?.closest(ENTRIES)) return null;
+  return el.closest(`${ENTRIES}, [data-opens-settings]`);
+}
+
+function OneAtATime({
+  columnA,
+  columnB,
+  listName = 'List',
+  settingsName,
+  startOn = 'list',
+  opens = null,
+  browse = false,
+}: MainContentABLayoutProps): JSX.Element {
+  const [settings, setSettings] = useState(startOn === 'settings');
+  // What measures itself has to be on screen the first time, and stays as it was left after that.
+  const [opened, setOpened] = useState(settings);
+  const list = useRef<HTMLElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
+  const moved = useRef(false);
+
+  const go = (to: 'list' | 'settings') => {
+    moved.current = true;
+    if (to === 'settings') setOpened(true);
+    setSettings(to === 'settings');
+  };
+
+  const last = useRef(opens);
+  useEffect(() => {
+    if (last.current === opens) return;
+    last.current = opens;
+    if (opens !== null) go('settings');
+  }, [opens]);
+
+  // The keyboard and the screen reader come along.
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    if (settings) back.current?.focus();
+    else (list.current?.querySelector<HTMLElement>(`${ENTRIES}[aria-selected="true"]`) ?? list.current?.querySelector<HTMLElement>(ENTRIES))?.focus();
+  }, [settings]);
+
+  const pick = (e: MouseEvent | KeyboardEvent) => {
+    if (entryAt(e.target)) go('settings');
+  };
+  const step = (by: 1 | -1) => {
+    const all = [...(list.current?.querySelectorAll<HTMLElement>(ENTRIES) ?? [])];
+    const at = all.findIndex((el) => el.getAttribute('aria-selected') === 'true');
+    all[(at + by + all.length) % all.length]?.click();
+  };
+
+  return (
+    <div data-mainab-layout="one" data-showing={settings ? 'settings' : 'list'} className="flex flex-1 min-h-0 min-w-0 flex-col">
+      <aside
+        ref={list}
+        data-mainab-column="a"
+        aria-label={listName}
+        className={settings ? 'hidden' : `flex min-h-0 flex-1 flex-col ${ROW_ARROWS}`}
+        onClick={pick}
+        onKeyDown={(e) => {
+          // A button's key becomes a click by itself.
+          if ((e.key === 'Enter' || e.key === ' ') && (e.target as Element).matches(ENTRIES)) pick(e);
+        }}
+      >
+        {settingsName && (
+          <button
+            type="button"
+            data-help="list-settings"
+            onClick={() => go('settings')}
+            className={`${BAR_BUTTON} w-full shrink-0 justify-between border-b border-border-subtle`}
+          >
+            {settingsName}
+            <span aria-hidden="true" className="mr-1 h-2 w-2 rotate-45 border-r-2 border-t-2 border-current" />
+          </button>
+        )}
+        <div className="min-h-0 flex-1 overflow-y-auto">{columnA}</div>
+      </aside>
       <section
         data-mainab-column="b"
-        aria-label="Section detail"
-        className="flex-1 min-w-0 overflow-hidden"
+        aria-label="Settings"
+        className={settings ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}
       >
-        {columnB}
+        <div className="flex shrink-0 items-stretch justify-between border-b border-border-subtle">
+          <button ref={back} type="button" data-help="back-to-list" onClick={() => go('list')} className={BAR_BUTTON}>
+            <span aria-hidden="true" className="h-2 w-2 -rotate-45 border-l-2 border-t-2 border-current" />
+            {listName}
+          </button>
+          {browse && (
+            <span className="flex" data-help="next-in-list">
+              <button type="button" aria-label="The one before" onClick={() => step(-1)} className={`${BAR_BUTTON} min-w-[44px] justify-center`}>
+                <span aria-hidden="true" className="h-2 w-2 translate-y-0.5 rotate-45 border-l-2 border-t-2 border-current" />
+              </button>
+              <button type="button" aria-label="The next one" onClick={() => step(1)} className={`${BAR_BUTTON} min-w-[44px] justify-center`}>
+                <span aria-hidden="true" className="h-2 w-2 -translate-y-0.5 rotate-45 border-b-2 border-r-2 border-current" />
+              </button>
+            </span>
+          )}
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto">{opened && columnB}</div>
       </section>
     </div>
   );

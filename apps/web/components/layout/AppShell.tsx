@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useHistoryTracking } from '@/hooks/useHistoryTracking';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { useUIStore } from '@/stores/uiStore';
@@ -14,6 +14,7 @@ import { useAurebesh } from '@/hooks/useAurebesh';
 import { usePauseSystem } from '@/hooks/usePauseSystem';
 import { CompactShell, WorkbenchLayout } from '@/components/layout/lazyShells';
 import { SimpleEditor } from '@/components/simple/SimpleEditor';
+import { clearOutRecordings } from '@/lib/nameRecordings';
 import { adoptOldList } from '@/lib/saberList';
 import { useEditorLevelStore } from '@/stores/editorLevelStore';
 import { HelpMode } from '@/components/shared/HelpMode';
@@ -32,13 +33,13 @@ export function AppShell() {
   useAurebesh();
   usePauseSystem();
   useEffect(adoptOldList, []);
+  useEffect(clearOutRecordings, []);
   // Here rather than in one editor, so changing level keeps the undo steps.
   useHistoryTracking();
   const level = useEditorLevelStore((s) => s.level);
   const setSidebarWidth = useUIStore((s) => s.setSidebarWidth);
 
   const { isMobile, isTablet } = useBreakpoint();
-  const [showA11yPanel, setShowA11yPanel] = useState(false);
 
   // ── Sidebar resize handling ──
   const sidebarDragRef = useRef<{ startX: number; startWidth: number } | null>(null);
@@ -89,12 +90,7 @@ export function AppShell() {
   // ─── Mobile / Tablet ───
   return (
     <>
-      <CompactShell
-        isMobile={isMobile}
-        audio={audio}
-        showA11yPanel={showA11yPanel}
-        setShowA11yPanel={setShowA11yPanel}
-      />
+      <CompactShell isMobile={isMobile} audio={audio} />
       {HINTS}
     </>
   );

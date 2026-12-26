@@ -20,8 +20,8 @@ const SHELF_IDS = [
     ],
   },
   {
-    title: 'One idea each',
-    about: 'Original blades. Read what sets them off, then try it.',
+    title: 'Our originals',
+    about: 'One idea each. Read what sets a blade off, then try it.',
     ids: [
       'original-thin-ice',
       'original-pinball',
@@ -32,6 +32,11 @@ const SHELF_IDS = [
       'original-struck-match',
       'original-fireflies',
     ],
+  },
+  {
+    title: 'Light painting',
+    about: 'Swing one in the dark, and a photo with a long exposure shows the word or picture it paints.',
+    ids: ['air-hello-there', 'air-burning-word', 'air-rainbow-name', 'air-heart', 'air-ringed-planet', 'air-no-try'],
   },
   {
     title: 'Favorites from the films',

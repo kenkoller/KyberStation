@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { saberTopology } from '@kyberstation/engine';
-import { areaSeen, bladeStartFor, inchPx, inchesAside, inchesBehind, placeBlades, turnedTo, type Heading } from '@/lib/blade/saberLayout';
+import { areaSeen, bladeStartFor, inchPx, inchesAside, inchesBehind, placeBlades, shareOfWidth, turnedTo, type Heading } from '@/lib/blade/saberLayout';
 import { AUTO_FIT_FILL, computeBladeRenderMetrics } from '@/lib/bladeRenderMetrics';
 import { inferBladeInches } from '@/lib/bladeLengths';
 import { allAssemblies, hiltSize, type HiltSize } from '@/lib/hilts';
@@ -52,6 +52,17 @@ describe('how big the saber is drawn', () => {
     const inch = inchPx(1, frac);
     return { left: frac / 1000 - behind * inch, right: frac / 1000 + inches * inch, frac };
   };
+
+  it('makes a saber with side blades smaller in a low picture, until they fit', () => {
+    const blades = placeBlades(guard, 36, HILT);
+    const share = shareOfWidth(blades, 210, 1200, 130);
+    expect(share).toBeLessThan(0.6);
+    expect(2 * inchesAside(blades) * inchPx(1200 * share, 210)).toBeCloseTo(130 - 28, 6);
+    expect(shareOfWidth(blades, 210, 1200, 600)).toBe(1);
+    // One blade, or one at each end, keeps the whole width however low it is.
+    expect(shareOfWidth(placeBlades(single, 36, HILT), 210, 1200, 40)).toBe(1);
+    expect(shareOfWidth(placeBlades(staff, 36, HILT), 210, 1200, 40)).toBe(1);
+  });
 
   it('leaves the blade where the user put it when the hilt fits', () => {
     expect(ends(single, 36, 11).frac).toBe(210);

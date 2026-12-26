@@ -6,7 +6,7 @@ interface PageMetadataInput {
   title: string;
   /** 1-2 sentence description used by SEO + OG. */
   description: string;
-  /** Path under siteConfig.url, e.g. "/features". */
+  /** Path under siteConfig.url, e.g. "/faq". */
   path: string;
 }
 
@@ -52,5 +52,14 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
       description,
       images: [ogImage],
     },
+  };
+}
+
+/** For an old address that sends people on: search engines should show the page it leads to. */
+export function movedMetadata(to: string): Metadata {
+  return {
+    title: siteConfig.name,
+    alternates: { canonical: `${siteConfig.url}${to === '/' ? '' : to}` },
+    robots: { index: false, follow: true },
   };
 }

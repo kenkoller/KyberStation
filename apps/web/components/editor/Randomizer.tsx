@@ -9,7 +9,7 @@ import { changeALittle, keepParts, PARTS, randomDesigns, surpriseMe, takeDesign,
 import { useBladeStore } from '@/stores/bladeStore';
 
 const heading = 'text-ui-xs font-semibold text-text-muted';
-const button = 'min-h-[32px] rounded-interactive border px-3 text-ui-sm transition-colors';
+const button = 'min-h-[32px] rounded-interactive border px-3 text-ui-sm phone:min-h-11 transition-colors';
 const plain = 'border-border-subtle text-text-secondary hover:border-border-light hover:text-text-primary';
 const chosen = 'border-accent-border bg-accent-dim text-accent';
 

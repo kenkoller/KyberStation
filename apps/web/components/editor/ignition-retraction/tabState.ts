@@ -1,16 +1,16 @@
-// ─── Ignition / Retraction tab state — Phase 3 ─────────────────────────
-//
-// Tab state for the A/B `ignition-retraction` section. Owned by the
-// parent `IgnitionRetractionAB` wrapper and threaded into both Column
-// A (which renders the tab buttons + filtered list) and Column B
-// (which reads it to decide whether to expose ignitionMs vs
-// retractionMs sliders + which custom-curve config keys to edit).
-//
-// Deliberately NOT in uiStore — it's a transient view filter that
-// resets when the user navigates away from the section. Persisting it
-// would surprise users who expect "Ignite & Retract" to land them on
-// the Ignition tab on every fresh load.
+// Which half of the Ignition & Retraction page is open. Outside the page,
+// because the row under the blade opens either half from anywhere.
+
+import { create } from 'zustand';
 
 export type IgnitionRetractionTab = 'ignition' | 'retraction';
 
 export const DEFAULT_IGNITION_RETRACTION_TAB: IgnitionRetractionTab = 'ignition';
+
+export const useTransitionTab = create<{
+  tab: IgnitionRetractionTab;
+  setTab: (tab: IgnitionRetractionTab) => void;
+}>((set) => ({
+  tab: DEFAULT_IGNITION_RETRACTION_TAB,
+  setTab: (tab) => set({ tab }),
+}));

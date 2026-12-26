@@ -8,22 +8,6 @@
 //   2. `tierColor` — tier → CSS token mapping.
 //   3. `useStorageBudget` indirectly via saberProfileStore /
 //      presetListStore / audioFontStore defaults.
-//   4. DeliveryRail segment contract — verify the component re-exports
-//      the pieces the host tree depends on.
-//
-// Agent-prompt acceptance items covered:
-//   - STORAGE threshold color changes (green / amber / red):
-//     verified via classifyStorageTier + tierColor tied to the
-//     STORAGE_WARN_FRACTION / STORAGE_ERROR_FRACTION constants.
-//   - EXPORT click opens CardWriter modal: verified structurally by
-//     asserting the modal wrappers exist, are properly exported, and
-//     consume the same isOpen/onClose contract the rail passes. The
-//     component itself is rendered inside WorkbenchLayout which is
-//     covered by higher-level smoke tests + live preview.
-//   - FLASH click opens FlashPanel modal: same pattern.
-//   - PROFILE dropdown selects a profile: exercised via the existing
-//     saberProfileStore tests + SaberProfileSwitcher being re-entered
-//     with variant='compact' (structural check below).
 
 import { describe, it, expect } from 'vitest';
 import {
@@ -90,26 +74,5 @@ describe('DeliveryRail — tierColor mapping', () => {
     expect(tierColor('ok')).toBe('rgb(var(--status-ok) / 1)');
     expect(tierColor('warn')).toBe('rgb(var(--status-warn) / 1)');
     expect(tierColor('error')).toBe('rgb(var(--status-error) / 1)');
-  });
-});
-
-describe('DeliveryRail — modal wrapper contract', () => {
-  // Structural check — can't render in node-only vitest, but we can
-  // verify the modal modules have the expected shape so the rail's
-  // <CardWriterModal isOpen onClose /> and <FlashPanelModal isOpen
-  // onClose /> calls compile against a real export.
-  it('CardWriterModal is exported', async () => {
-    const mod = await import('../components/editor/CardWriterModal');
-    expect(typeof mod.CardWriterModal).toBe('function');
-  });
-
-  it('FlashPanelModal is exported', async () => {
-    const mod = await import('../components/editor/FlashPanelModal');
-    expect(typeof mod.FlashPanelModal).toBe('function');
-  });
-
-  it('DeliveryRail exports a function component', async () => {
-    const mod = await import('../components/layout/DeliveryRail');
-    expect(typeof mod.DeliveryRail).toBe('function');
   });
 });

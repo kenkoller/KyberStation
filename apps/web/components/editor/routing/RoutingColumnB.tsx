@@ -1,6 +1,6 @@
 'use client';
 
-// ─── Routing, right column: a new route, or the one picked on the left ───
+// ─── Live sliders, right column: a new one, or the one picked on the left ───
 
 import { useState } from 'react';
 import type { SerializedBinding } from '@kyberstation/engine';
@@ -49,7 +49,7 @@ function NewRoute({
   return (
     <div className="flex flex-col h-full" data-testid="routing-column-b-empty">
       <header className="px-4 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
-        <h3 className="text-ui-sm text-text-primary">New route</h3>
+        <h3 className="text-ui-sm text-text-primary">New live slider</h3>
       </header>
       <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-3">
         {removed && (
@@ -57,7 +57,7 @@ function NewRoute({
             className="flex items-center gap-2 rounded border border-border-subtle bg-bg-surface px-3 py-2 text-ui-xs text-text-muted"
             role="status"
           >
-            That route is gone.
+            That live slider is gone.
             <button type="button" onClick={onDismiss} className="min-h-[24px] px-1 underline text-text-secondary hover:text-text-primary">
               Dismiss
             </button>
@@ -98,7 +98,7 @@ function EditRoute({ binding, bindings }: { binding: SerializedBinding; bindings
           <button
             type="button"
             onClick={() => toggleBindingBypass(binding.id)}
-            className="flex-1 min-h-[28px] px-3 rounded border border-border-subtle bg-bg-surface text-text-secondary hover:border-border-light transition-colors text-ui-xs"
+            className="flex-1 min-h-[28px] phone:min-h-[44px] px-3 rounded border border-border-subtle bg-bg-surface text-text-secondary hover:border-border-light transition-colors text-ui-xs"
             style={off ? { color: 'rgb(var(--status-warn))', borderColor: 'rgb(var(--status-warn))' } : undefined}
             aria-pressed={off}
           >
@@ -107,7 +107,7 @@ function EditRoute({ binding, bindings }: { binding: SerializedBinding; bindings
           <button
             type="button"
             onClick={() => removeBinding(binding.id)}
-            className="min-h-[28px] px-3 rounded border border-border-subtle bg-bg-surface text-text-muted hover:text-red-400 hover:border-red-400 transition-colors text-ui-xs"
+            className="min-h-[28px] phone:min-h-[44px] px-3 rounded border border-border-subtle bg-bg-surface text-text-muted hover:text-red-400 hover:border-red-400 transition-colors text-ui-xs"
           >
             Remove
           </button>

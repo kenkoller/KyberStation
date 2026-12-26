@@ -49,6 +49,12 @@ export interface BladeState {
   batteryLevel: number;
   /** Variation value for RotateColorsX etc., 0-32768. */
   variation: number;
+  /**
+   * In a swing over the top: degrees from upright toward the side where a word
+   * in the air ends, -180 to 180. Beyond 90 the tip points down. Left out while
+   * the blade is still, and then such words stay dark.
+   */
+  swingAngle?: number;
 }
 
 /**

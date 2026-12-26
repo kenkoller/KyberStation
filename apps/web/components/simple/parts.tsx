@@ -1,10 +1,13 @@
-import { memo, type ReactNode } from 'react';
+import { memo, useState, type ReactNode } from 'react';
 import type { BladeConfig, RGB } from '@kyberstation/engine';
+import { aboutKey } from '@/lib/about';
 import type { HelpTopicId } from '@/lib/help/topics';
 import { fromHex, toHex } from '@/lib/ledColor';
 import { sameColor } from '@/lib/simple/design';
+import type { Turn } from '@/lib/simple/film';
 import { COLORS } from '@/lib/simple/looks';
 import { LookThumb } from './LookThumb';
+import { TurnThumb } from './TurnThumb';
 import styles from './SimpleEditor.module.css';
 
 interface CardProps {
@@ -27,11 +30,11 @@ export const Card = memo(function Card({ name, about, config, selected, onPick }
 });
 
 /** `help` is a topic of lib/help/topics.ts, for the choices that don't explain themselves. */
-export function Group({ title, help, children }: { title: string; help: HelpTopicId; children: ReactNode }) {
+export function Group({ title, help, as = 'row', children }: { title: string; help: HelpTopicId; as?: 'row' | 'cards' | 'line'; children: ReactNode }) {
   return (
-    <div className={styles.group} role="group" aria-label={title} data-help={help}>
+    <div className={`${styles.group} ${as === 'line' ? styles.line : ''}`} role="group" aria-label={title} data-help={help}>
       <h3>{title}</h3>
-      <div className={styles.row}>{children}</div>
+      <div className={as === 'cards' ? styles.cards : styles.row}>{children}</div>
     </div>
   );
 }
@@ -39,17 +42,48 @@ export function Group({ title, help, children }: { title: string; help: HelpTopi
 interface ChoiceProps {
   name: string;
   about?: string;
-  /** Its key in lib/about.ts, to say more when you point at it. */
-  more?: string;
   selected: boolean;
   onPick: () => void;
 }
 
-export function Choice({ name, about, more, selected, onPick }: ChoiceProps) {
+export function Choice({ name, about, selected, onPick }: ChoiceProps) {
   return (
-    <button type="button" className={styles.choice} aria-pressed={selected} data-about={more} data-about-name={more && name} onClick={onPick}>
+    <button type="button" className={styles.choice} aria-pressed={selected} onClick={onPick}>
       <b>{name}</b>
       {about && <span>{about}</span>}
+    </button>
+  );
+}
+
+interface TurnCardProps {
+  turn: Turn;
+  id: string;
+  name: string;
+  about: string;
+  color: RGB;
+  selected: boolean;
+  onPick: (id: string) => void;
+}
+
+/** One way to light up or go out, with a small blade that does it. */
+export function TurnCard({ turn, id, name, about, color, selected, onPick }: TurnCardProps) {
+  const [pointed, setPointed] = useState(false);
+  return (
+    <button
+      type="button"
+      className={styles.card}
+      aria-pressed={selected}
+      data-about={aboutKey(turn, id)}
+      data-about-name={name}
+      onClick={() => onPick(id)}
+      onPointerEnter={(e) => setPointed(e.pointerType === 'mouse')}
+      onPointerLeave={() => setPointed(false)}
+      onKeyUp={() => setPointed(true)}
+      onBlur={() => setPointed(false)}
+    >
+      <TurnThumb turn={turn} id={id} color={color} pointed={pointed} />
+      <b>{name}</b>
+      <span>{about}</span>
     </button>
   );
 }

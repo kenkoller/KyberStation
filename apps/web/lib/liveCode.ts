@@ -65,6 +65,7 @@ const STAND_IN: Record<CodeKind, string> = {
   fire: 'FireConfig<0,0,0>',
   style: 'Black',
   argument: '1',
+  picture: 'AirPicture<1,1,0,0>',
   any: 'Int<0>',
 };
 const effectNames = new Set(codeWords().filter((w) => w.kind === 'effect').map((w) => w.name));

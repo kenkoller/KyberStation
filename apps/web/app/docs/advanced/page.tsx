@@ -7,22 +7,9 @@ import { pageMetadata } from '@/lib/marketing/pageMetadata';
 export const metadata = pageMetadata({
   title: 'Go further',
   description:
-    'For people who flash their own Proffieboard: routing, gestures, interactive blades, importing a config, and how the exported ProffieOS code works.',
+    'For people who flash their own Proffieboard: live sliders, gestures, interactive blades, importing a config, and how the exported ProffieOS code works.',
   path: '/docs/advanced',
 });
-
-const CONTENTS = [
-  { id: 'editor', title: 'The Advanced editor' },
-  { id: 'layers-and-routing', title: 'Layers and routing' },
-  { id: 'gestures', title: 'Gestures and buttons' },
-  { id: 'interactive', title: 'Interactive blades' },
-  { id: 'live-code', title: 'Write the code yourself' },
-  { id: 'import', title: 'Import a config you have' },
-  { id: 'export', title: 'Export and compile' },
-  { id: 'flash', title: 'Back up and flash' },
-  { id: 'boards', title: 'What works on which board' },
-  { id: 'code', title: 'Read and edit the code' },
-];
 
 // The samples below are output of generateStyleCode() and designComment() in
 // packages/codegen. `…` marks what was cut.
@@ -103,7 +90,6 @@ export default function AdvancedGuidePage() {
   return (
     <Guide
       slug="advanced"
-      contents={CONTENTS}
       intro={
         <p>
           This guide is for people who already compile ProffieOS and flash their own Proffieboard. It shows what the
@@ -115,8 +101,9 @@ export default function AdvancedGuidePage() {
       <GuideSection id="editor" title="The Advanced editor">
         <p>
           Press <strong>Advanced</strong> at the top right. It is the same design as in Simple, with more controls. The
-          list on the left goes from setup, to design, to how the blade reacts, to output. The blade stays at the top.
-          It runs the generated ProffieOS code, so you see what you export. Only some of the older ignitions are drawn our
+          list on the left goes from the design, to how the blade reacts, to your saber. The blade stays at the top, slim, so
+          the page has room. <strong>Bigger</strong> makes it large. <strong>View</strong> adds its LEDs one by one, and
+          graphs. The blade runs the generated ProffieOS code, so you see what you export. Only some of the older ignitions are drawn our
           own way. Their page says which ones look simpler on the saber. <strong>Play all</strong> shows everything the
           design does, one after another.
         </p>
@@ -126,13 +113,13 @@ export default function AdvancedGuidePage() {
         </p>
         <GuidePicture
           src="/guides/advanced/editor.webp"
-          alt="The Advanced editor with the Duality blade open: the blade and its row of LEDs at the top, under them a row with the color, style, ignition, retraction and fine tuning, the list of sections on the left, the list of styles in the middle and the style's settings on the right."
+          alt="The Advanced editor with the Duality blade open: the blade at the top, under it a row with the color, style, ignition, retraction and fine tuning, the list of sections on the left, the list of styles in the middle and the style's settings on the right."
           width={2560}
           height={2000}
         />
       </GuideSection>
 
-      <GuideSection id="layers-and-routing" title="Layers and routing">
+      <GuideSection id="layers-and-routing" title="Layers and live sliders">
         <p>Every design is exported as one stack of ProffieOS layers. This one is Stable, shortened:</p>
         <Code label="The order of layers in an exported style">{LAYER_ORDER}</Code>
         <p>
@@ -177,23 +164,23 @@ export default function AdvancedGuidePage() {
           firmware space than blades that look the same.
         </p>
         <p>
-          <strong>Routing</strong> lets the saber move a slider for you, while the blade is lit. Pick a source, such
+          With <strong>Live sliders</strong> the saber moves a slider for you, while the blade is lit. Pick a source, such
           as swing speed, tilt, twist, sound, battery, a clash or a blaster block, and a slider. The saber works it out
           itself, so what you see in the preview is what it does.
         </p>
         <p>
-          To try it, choose Stable, open Routing and press <strong>Reactive Shimmer</strong>, under{' '}
-          <strong>Ready-made routes</strong>. It adds this layer:
+          To try it, choose Stable, open Live sliders and press <strong>Add</strong> under{' '}
+          <strong>Shimmers when you swing</strong>. It adds this layer:
         </p>
-        <Code label="The shimmer layer with swing routed to it">{ROUTED}</Code>
+        <Code label="The shimmer layer, moved by the swing">{ROUTED}</Code>
         <p>
           The last <code>Scale</code> is the slider. At rest it stays at your setting, 10%. A fast swing adds the
-          route&apos;s 60%. <strong>Combine</strong> decides how the two meet: add, multiply, replace, or the higher or
-          lower one. Several routes can share a slider, and they are worked out from top to bottom.
+          60% of the live slider. <strong>Combine</strong> decides how the two meet: add, multiply, replace, or the higher or
+          lower one. Several signals can move one slider, and they are worked out from top to bottom.
         </p>
         <GuidePicture
           src="/guides/advanced/routing.webp"
-          alt="The Routing page: ready-made routes on the left, with Reactive Shimmer first, and a form on the right with a source, a slider, how to combine them and an amount."
+          alt="The Live sliders page with one in the list: swing moves Shimmer. On the right are its source, its slider, how to combine them and the amount."
           width={1904}
           height={930}
         />
@@ -201,7 +188,7 @@ export default function AdvancedGuidePage() {
           Some things can&apos;t move while the saber runs: the ignition and retraction settings, the size of clash and
           lockup effects, the number of waves, and every color except the base color. The app tells you when you pick
           one. A formula can use any source, but it can&apos;t round, or divide by something that moves. The comment
-          above the code on the <strong>config.h</strong> page lists your routes.
+          above the code on the <strong>config.h</strong> page lists your live sliders.
         </p>
       </GuideSection>
 
@@ -233,7 +220,7 @@ export default function AdvancedGuidePage() {
             We compiled every prop with its switches, but tried only Fett263 on a saber.
           </li>
           <li>
-            The <strong>Routing</strong> tab on this page connects events to a slider. A blade style can see effects,
+            The <strong>Live sliders</strong> tab on this page connects events to a slider. A blade style can see effects,
             not buttons, so &ldquo;Click&rdquo; there means the blaster block that a click sets off, and
             &ldquo;Twist&rdquo; means a quick turn of the hilt. Each row says what sets it off.
           </li>
@@ -263,9 +250,9 @@ export default function AdvancedGuidePage() {
         <GuidePicture
           src="/guides/advanced/fury.webp"
           alt="Fury in the preview at a slow swing: the third of the blade nearest the hilt glows orange, the rest is still blue."
-          width={1344}
-          height={380}
-          caption="Fury at a slow swing. The Motion Simulation page has sliders for swing, angle and twist."
+          width={1776}
+          height={480}
+          caption="Fury at a slow swing. The page Try it by hand has sliders for swing, angle and twist."
         />
         <p>
           The first twenty were tried on our own 89sabers saber. The last four,{' '}
@@ -306,7 +293,7 @@ export default function AdvancedGuidePage() {
         <h3>Your styles</h3>
         <ol>
           <li>
-            Open <strong>Export</strong>, then <strong>config.h</strong>, and scroll down to{' '}
+            Open <strong>Put it on my saber</strong>, then <strong>config.h</strong>, and scroll down to{' '}
             <strong>Import ProffieOS code</strong>.
           </li>
           <li>
@@ -337,7 +324,7 @@ export default function AdvancedGuidePage() {
         </GuideNote>
         <h3>Your hardware</h3>
         <p>
-          If your saber has no built-in profile, open <strong>Export</strong>, choose{' '}
+          If your saber has no built-in profile, open <strong>Put it on my saber</strong>, choose{' '}
           <strong>A Proffie saber from another shop</strong>, open the saber list and pick the option to paste your{' '}
           <code>config.h</code>. The export then replaces the <code>presets[]</code> array and leaves your blades, pins
           and other settings alone. It only adds a define when a preset, such as Two Spells, can&apos;t work without it. If
@@ -349,7 +336,7 @@ export default function AdvancedGuidePage() {
         <ol>
           <li>
             For more than one preset, open each design and press <strong>Add to saber</strong>. The list is on{' '}
-            <strong>Saber Profiles</strong>, where you can change its order. While it is empty, the file holds the open
+            <strong>My sabers</strong>, where you can change its order. While it is empty, the file holds the open
             design only.
           </li>
           <li>
@@ -357,15 +344,13 @@ export default function AdvancedGuidePage() {
             and is saved with that saber.
           </li>
           <li>
-            To see if it all fits on the board, open <strong>Export</strong>, then <strong>What it costs</strong>. It
+            To see if it all fits on the board, open <strong>Put it on my saber</strong>, then <strong>What it costs</strong>. It
             estimates firmware space for the whole list, and battery time for the open design.
           </li>
           <li>
-            Open <strong>Export</strong>, then <strong>Put it on my saber</strong>, and choose your saber.
-          </li>
-          <li>
-            On a V3.9-BT, which starts with the SD card way, open <strong>Other ways</strong> and choose{' '}
-            <strong>Build new software for your saber</strong>.
+            Open <strong>Put it on my saber</strong> and choose your saber. For a Proffieboard V3 the app can now do the rest
+            by itself: <Link href="/docs/on-your-saber#one-button">over USB, step by step</Link>. To compile it yourself, open{' '}
+            <strong>Build it yourself instead</strong>.
           </li>
           <li>
             Press <strong>Download config.h</strong>. It replaces the presets on the saber, so compare it with the
@@ -378,14 +363,14 @@ export default function AdvancedGuidePage() {
         </ol>
         <GuidePicture
           src="/guides/advanced/output.webp"
-          alt="The Export page asks What do you have? 89sabers V3.9 is chosen. Below, it recommends building new software, says it was tested on one real 89sabers V3.9, and lists the steps."
+          alt="The page Put it on my saber, with the 89sabers V3.9 chosen. It recommends putting the design on over USB and says what was tested. On the left are the other parts of the page, such as SD card and files, config.h and What it costs."
           width={1980}
           height={1020}
         />
         <p>
           Some settings travel in the sound font&apos;s folder and need no flashing: how the swings sound (
           <strong>Audio</strong>, <strong>Swing and hum</strong>) and the pictures for a screen in the hilt (
-          <strong>Export</strong>, <strong>Small screen</strong>). They come with the ZIP and with{' '}
+          <strong>Put it on my saber</strong>, <strong>Small screen</strong>). They come with the ZIP and with{' '}
           <strong>Write to Card</strong>. The screen itself has to be turned on in <code>config.h</code> once. We have
           not tried it on a real screen.
         </p>
@@ -410,8 +395,9 @@ export default function AdvancedGuidePage() {
           <Out href={FLASH_GUIDE_URL}>Open the Flash Guide</Out>
         </p>
         <p>
-          Flashing from the browser is in the app too, but nobody has confirmed it on a real saber. Please use the Flash
-          Guide.
+          The app can do all of this from the browser as well. Its one button worked on our V3.9-BT in December 2026, and it
+          copies the old software first. For a file you built, use <strong>Install your own file</strong>. An earlier version
+          of it worked on a V3.9 in April 2026. The typed commands in the Flash Guide have worked on both.
         </p>
       </GuideSection>
 
@@ -434,7 +420,7 @@ export default function AdvancedGuidePage() {
             prop file that is not part of ProffieOS.
           </li>
           <li>
-            <strong>SD card presets</strong> (confirmed on the V3.9-BT): colors and a simple look carry over. Routing,
+            <strong>SD card presets</strong> (confirmed on the V3.9-BT): colors and a simple look carry over. Live sliders,
             the interactive blades, your own code and looks for a second blade or side blades need firmware.
           </li>
           <li>

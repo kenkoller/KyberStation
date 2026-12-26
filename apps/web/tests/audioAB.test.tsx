@@ -6,7 +6,7 @@
 //      EFFECT_PRESETS / AUDIO_SUBTABS counts + ids)
 //   2. Column A renders a row per library font + filter input
 //   3. Column A active-row matches `audioFontStore.fontName`
-//   4. Column A surfaces source badge (LIB / USR) for colorblind safety
+//   4. Column A says in words what a font lacks
 //   5. Column B sticky header reflects the loaded font name + manifest
 //      summary
 //   6. Column B sub-tab nav exposes 4 buttons (events / mixer / presets
@@ -377,11 +377,18 @@ describe('AudioColumnA — render contract', () => {
     expect(markup).toContain('No fonts yet. Under Sounds you can open one');
   });
 
-  it('renders the LIB source badge for library entries', () => {
-    mockState.libraryFonts = [SAMPLE_LIBRARY_FONTS[0]];
+  it('leaves the filter out until there are fonts to filter', () => {
+    expect(htmlA()).not.toContain('audio-font-filter');
+  });
+
+  it('says in words what a font lacks, not only with a color', () => {
+    mockState.libraryFonts = [
+      { ...SAMPLE_LIBRARY_FONTS[0], completeness: 'complete', format: 'proffie' },
+      { ...SAMPLE_LIBRARY_FONTS[1], completeness: 'partial', format: 'cfx' },
+    ];
     const markup = htmlA();
-    // Source badge is the colorblind-safe glyph pairing for color signal.
-    expect(markup).toContain('>LIB<');
+    expect(markup.match(/>some sounds missing</g)).toHaveLength(1);
+    expect(markup.match(/>made for CFX</g)).toHaveLength(1);
   });
 });
 

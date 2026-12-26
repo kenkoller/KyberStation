@@ -9,13 +9,69 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [0.26.0] — 2026-12-26
+
+**From the screen to your saber with one button, and words written in the air.** In short:
+
+- **Put it on my saber:** one button and a USB cable. Your browser builds the software itself, and the old software is copied first, so you can go back.
+- **Light painting:** press the blast button, swing once, and the blade writes a word or a picture for a photo with a long exposure.
+- **Your saber can say the name of each preset**, in your own voice.
+- **A clearer app:** a new home page, one way to each thing, and one row on top on phones.
+
+The button and the word HELLO THERE worked on our own 89sabers V3.9-BT. No other saber has tried them yet. If you do, please tell us how it went.
+
+### Added
+
+- **One button from the app to the saber.** "Put it on my saber" does everything over the USB cable: it asks the saber which sounds are on its card and gives each preset one of them, builds the software, switches the saber to update mode, copies the old software so you can put it back, writes the new one, and asks the saber whether it runs it. Your browser asks which saber it is the first time and remembers it. In Chrome and Edge on a computer. It worked on a real 89sabers V3.9-BT: 19 presets in under a minute on 2026-12-26, and the old software put back on 2026-12-25. If your computer has the saber's card open as a drive, the app asks you to eject it. With the new software that happens only the first time: the saber keeps its card to itself, and "Open its card on this computer" lends it to you when you want to copy sound fonts.
+- **Your browser builds the software for your saber.** Nothing to install, no account, and your settings don't leave your computer. The first time it downloads about 25 MB, which it keeps. Building takes about 10 seconds for 15 presets on a fast Mac. It builds for speed, and only makes the software smaller when your list wouldn't fit otherwise. For sabers with a Proffieboard V3; with a V2 the app shows the steps as before. Software made this way runs on a real 89sabers V3.9-BT.
+- **Your saber can say the name of each preset** when you switch to it. Tick "Say the name of each preset" on your saber list, then record the names with your microphone or choose sound files. KyberStation cuts off the quiet parts, evens out the volume, and puts each recording on the card in a small folder of its own. The one button sends them over the cable, checks that they arrived whole, and leaves out what is there already. They also go along with Write to Card, in the ZIP, and when you add a preset to the deck on your card. For Proffie sabers. A config.h alone leaves the names out, because a saber that can't find such a folder says "font directory not found" at every preset. On our 89sabers V3.9-BT, 19 names went over the cable in about 45 seconds and arrived whole.
+- **Light painting: words and pictures in the air.** Pick the style Light Painting, type a word or choose a picture, and one swing writes it. The blade stays dark until you press the blast button, so you can get into place first; the next swing paints, once, and no other flash gets into your photo. If you like, every swing paints instead. You need a dark place and a camera with a long exposure; the page gives the settings to start with. The preview shows the photo you will get, worked out from the same dots and the same angle as on the saber. Letters come in bold, thin and Aurebesh, in one color, two, a rainbow, or lit by another style such as fire. Pictures keep up to 15 colors. Every preset can have its own word, a word can also lie over your usual style as a layer, and the page says how much room it takes. It runs on Proffie sabers with new software. Our own 89sabers V3.9-BT wrote its first words on 2026-12-26; pictures have not been tried yet.
+- **Six blades for light painting** in the gallery, five of them in Simple too: Hello There, There Is No Try, Burning Word, Your Name in Lights, a heart and a planet with a ring.
+
+- **A saber saved as a file takes its spoken names along**, so you can go on with it on another computer. When you open such a file, that saber is the one in use right away.
+- **Remove a saber from your list.** Every saber has a small cross, on My sabers and in the bar at the bottom. If presets would go with it, the app asks first, and Undo brings everything back, recorded names included. Your real saber stays as it is.
+- **A page with the licenses** of everything the app passes on: ProffieOS, the compiler in your browser and the libraries your saber needs.
+
 ### Changed
+
+- **The phone as hilt shows the whole blade,** with its tip and the top of your hilt. Double blades and crossguards show all their blades, and it fits when you turn the phone on its side. The buttons moved to the corners. If your browser keeps the motion sensors back, as Brave does, it says how to allow them.
+- **Light Painting replaces Image Scroll.** The old style moved its picture along by time, so nobody could tell what it was. Designs that used it open with the same picture, now placed by the swing, and it takes a tenth of the room.
+- **One way to your saber, with one name.** "Put it on my saber" is a button at the top of both editors and leads to one page. It asks which saber you have, folds the answer into one line, and shows the next step right under it. "Export" and "Install from the browser" are gone as names. On an 89sabers V3.9-BT you can still choose the SD card instead.
+- **More room in Advanced.** The blade is slim, so the page below starts higher. "Bigger" makes it large again, and View turns on the LEDs, the graphs and the states.
+- **Each thing has one place in Advanced.** The row under the blade opens Color, Style, Ignition, Retraction and Fine tuning, and its small arrows change them on the spot. The list at the side holds all other pages. Settings, theme, shortcuts, guides and "Set up my saber" share one menu.
+- **Phones and tablets have one row on top** where there were three. Undo and Save stay in view, as large as a finger, and the rest is behind the dots.
+- **"Turn on" and "Turn off"**, one button that says what it does. It was "Ignite", also while the blade was on.
+- **Plainer names.** Live sliders was Routing, Try it by hand was Motion Simulation, My sabers was Saber Profiles, and a small wave marks a slider that can move by itself. Blade lengths are written in inches, without "uncommon" and the like.
+- **The button to press next is the same bright one everywhere.**
+- **"+ More" beside the effects plays them too.** Until now it only chose which of them get a button.
+- **Audio, Hilt and Fine tuning start with what you need.** The button for your sound font stands out, the hilt's picture leaves room for the list on a laptop, and sliders in use come first.
+- **One thing at a time on phones in Advanced.** You see the list first, then the settings of what you picked, with a way back. The color controls that stood above every page are gone from there. The Color page and Quick have them.
+- **A new home page.** Two clear ways in, a menu on top, the editor itself with its three steps, and one table that says what each saber gets and whether anybody has tried it.
+- **One menu for the whole site:** Gallery, Editor, Guides and My blades, at the top on a computer and at the bottom on a phone. Everything else is in the footer. What was on Features is on the home page, and Showcase is the gallery; old links lead there.
+- **Simple shows all its looks at once** on a computer. The ways to turn on and off have small moving blades too.
+- **Setting up your saber asks one question at a time.** Say which saber you have and its blade is filled in; "Change" shows the rest. "Classic" is picked already as the first blade.
+- **The gallery has fewer filters in view:** search, color, side and kind. The rest is behind "More filters". A note appears only on blades that don't fit your saber, and My blades once you have saved one.
+- **Reactions, Layers, Phases and Live sliders start with examples.** Each has a small moving blade, one sentence and a button that adds it. "Make your own" opens the form.
+- **Buttons & Gestures is sorted** into turning on, turning off, fighting and everything else. The options of a gesture appear once you tick it.
+- **Settings are on one page**, the same on phones, tablets and computers, with a list to jump to each part.
+- **The power numbers turn red only when something needs doing**, and one line says what. They count full brightness, as on the saber. The brightness slider changes only the preview.
+- **Long pages are folded.** Older releases on this page open when you press them, and guides and reference have a list of contents.
+- **The pocket saber is a small gallery on a computer**, with buttons and arrow keys. It has 18 blades, and your own design stays as it was.
+- **The guides describe the new way**, step by step, and say what was tried on which saber. All their pictures are new.
 
 - **The Darksaber moves.** Its white ends waver, a faint light runs through the black, and it crackles when you swing or hit. Every preset with this style changes with it, the black swords from games and anime too.
 - **Three Darksabers, three characters.** Pre Vizsla's lights up behind three sparks and cracks when hit. Sabine Wren's fills with light when hits come quickly. Din Djarin's fails twice before it lights, and after a swing its light sloshes back and forth. Not tried on a saber yet.
 
+- **The 89sabers V3.9 and V3.9-BT react to a clear tap**, at 2 G instead of the 4.5 G in the shop's own file, which needed a hard hit. The new page has three choices: Light (1.5), Normal (2) and Firm (3).
+
 ### Fixed
 
+- **Advanced with the keyboard.** "Skip to main content" goes there, the list of pages is one stop with the arrow keys inside, the same link skips the menu on the other pages, and a closed menu on a phone is out of the way.
+- **The note of Help mode no longer covers the button you point at**, titles aren't cut off on tablets, and the pages no longer ask for a file that doesn't exist.
+- **Simple fits windows between 760 and 1000 pixels wide.** Its header was a little too wide there, and the page moved sideways.
+- **The saber you pick in Simple stays picked** when you look at another tab, and the list you make belongs to it.
 - **The glow in Simple no longer ends in a straight line** when the blade swings or tilts, and the edge of the mirror image under it is soft.
 
 ---

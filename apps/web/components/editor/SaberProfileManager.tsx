@@ -8,7 +8,9 @@ import { activeCard } from '@/lib/activeCard';
 import { effectiveSettings } from '@/lib/fontFolderFiles';
 import { primaryFontFolder } from '@/lib/fontNames';
 import { resolveProp } from '@/lib/propFiles';
+import { MAX_SABER_FILE_BYTES, openSaberFile, saberFile } from '@/lib/saberFile';
 import { ALL_SABERS, setUpSaber, type SaberId } from '@/lib/saberPaths';
+import { saveFile } from '@/lib/saveFile';
 import { useFontExtrasStore } from '@/stores/fontExtrasStore';
 import { useUIStore } from '@/stores/uiStore';
 import type { SaberProfile, CardPresetEntry } from '@/stores/saberProfileStore';
@@ -20,6 +22,7 @@ import type { BladeConfig, RGB } from '@kyberstation/engine';
 import { CARD_TEMPLATES } from '@kyberstation/presets';
 import type { CardTemplate } from '@kyberstation/presets';
 import { BoardClashNote } from '@/components/shared/BoardClashNote';
+import { RemoveSaberQuestion, useRemoveSaber } from '@/components/shared/RemoveSaber';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { downloadCardTemplate, readCardTemplateFile } from '@/lib/bladeConfigIO';
 import { toast } from '@/lib/toastManager';
@@ -534,12 +537,12 @@ function CharacterSheetActions({
   onCopyPresets,
   onDuplicate,
   onExport,
-  onDelete,
+  onRemove,
 }: {
   onCopyPresets: () => void;
   onDuplicate: () => void;
   onExport: () => void;
-  onDelete: () => void;
+  onRemove: () => void;
 }) {
   return (
     <div className="flex gap-1.5 flex-wrap">
@@ -565,11 +568,12 @@ function CharacterSheetActions({
         Save as file
       </button>
       <button
-        onClick={onDelete}
+        onClick={onRemove}
+        data-help="saber-remove"
         className="px-2 py-1 rounded text-ui-xs border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light transition-colors"
         title="Remove this saber and its presets from the app"
       >
-        Delete
+        Remove
       </button>
     </div>
   );
@@ -802,9 +806,6 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
   const switchProfile = useSaberProfileStore((s) => s.switchProfile);
   const createProfile = useSaberProfileStore((s) => s.createProfile);
   const duplicateProfile = useSaberProfileStore((s) => s.duplicateProfile);
-  const deleteProfile = useSaberProfileStore((s) => s.deleteProfile);
-  const exportProfile = useSaberProfileStore((s) => s.exportProfile);
-  const importProfile = useSaberProfileStore((s) => s.importProfile);
   const copyPresetsToProfile = useSaberProfileStore((s) => s.copyPresetsToProfile);
   const fallbackConfig = useWholeDesign();
 
@@ -816,7 +817,7 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
   const [showCopyModal, setShowCopyModal] = useState<string | null>(null);
   const [selectedPresets, setSelectedPresets] = useState<Set<string>>(new Set());
   const [copyTarget, setCopyTarget] = useState('');
-  const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const remove = useRemoveSaber();
   const importRef = useRef<HTMLInputElement>(null);
 
   const defaultName = `My Saber ${profiles.length + 1}`;
@@ -829,50 +830,25 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
     setShowCreate(false);
   };
 
-  const handleExport = (id: string) => {
-    const json = exportProfile(id);
-    if (!json) return;
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const profile = profiles.find((p) => p.id === id);
-    a.href = url;
-    a.download = `${profile?.name ?? 'saber-profile'}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleExport = async (id: string) => {
+    const file = await saberFile(id);
+    if (file) saveFile(file, `${profiles.find((p) => p.id === id)?.name ?? 'saber'}.json`, 'application/json');
   };
 
-  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Nothing was added: the file is larger than 5 MB');
-      e.target.value = '';
+    if (file.size > MAX_SABER_FILE_BYTES) {
+      toast.error('Nothing was added: the file is too large to be a saber');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = importProfile(reader.result as string);
-      if (!result) {
-        toast.error('Nothing was added: this is not a saber saved with KyberStation');
-      } else {
-        toast.success(`Added “${result.name}”`);
-      }
-    };
-    reader.onerror = () => {
-      toast.error('Nothing was added: the file could not be read');
-    };
-    reader.readAsText(file);
-    e.target.value = '';
-  };
-
-  const handleDelete = (id: string) => {
-    if (deleteConfirm === id) {
-      deleteProfile(id);
-      setDeleteConfirm(null);
-    } else {
-      setDeleteConfirm(id);
-    }
+    const text = await file.text().catch(() => null);
+    const saber = text === null ? null : await openSaberFile(text);
+    if (saber) {
+      switchProfile(saber.id);
+      toast.success(`Added “${saber.name}”, and it is open now`);
+    } else toast.error(`Nothing was added: ${text === null ? 'the file could not be read' : 'this is not a saber saved with KyberStation'}`);
   };
 
   const handleCopyPresets = () => {
@@ -993,33 +969,13 @@ export function SaberProfileManager({ hasList = false }: { hasList?: boolean }) 
                 onCopyPresets={() => setShowCopyModal(activeProfile.id)}
                 onDuplicate={() => duplicateProfile(activeProfile.id)}
                 onExport={() => handleExport(activeProfile.id)}
-                onDelete={() => handleDelete(activeProfile.id)}
+                onRemove={() => remove.start(activeProfile)}
               />
             </div>
 
-            {/* Delete confirmation — tokenised, Linear-flat */}
-            {deleteConfirm === activeProfile.id && (
-              <div
-                className="mt-2 p-2 rounded text-ui-xs flex items-center gap-2 border flex-wrap"
-                style={{
-                  background: 'rgb(var(--status-error) / 0.1)',
-                  borderColor: 'rgb(var(--status-error) / 0.3)',
-                  color: 'rgb(var(--status-error))',
-                }}
-              >
-                <span aria-hidden="true">✕</span>
-                <span>Delete &quot;{activeProfile.name}&quot;? This cannot be undone.</span>
-                <button
-                  onClick={() => handleDelete(activeProfile.id)}
-                  className="px-2 py-0.5 rounded font-medium border"
-                  style={{
-                    background: 'rgb(var(--status-error) / 0.2)',
-                    borderColor: 'rgb(var(--status-error) / 0.5)',
-                  }}
-                >
-                  Confirm
-                </button>
-                <button onClick={() => setDeleteConfirm(null)} className="px-2 py-0.5 rounded border border-border-subtle text-text-muted">Cancel</button>
+            {remove.asking === activeProfile.id && (
+              <div className="mt-2">
+                <RemoveSaberQuestion saber={activeProfile} onDone={remove.stop} />
               </div>
             )}
           </div>

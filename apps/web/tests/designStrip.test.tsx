@@ -43,7 +43,7 @@ describe('the row under the blade', () => {
 
   it('changes a color without leaving the page', () => {
     render(<DesignStrip />);
-    press(/^Color/);
+    press('Change the color here');
     press('Clash');
     press('Set clash color to Red');
     expect(config().clashColor).toEqual(QUICK_COLORS.find((c) => c.id === 'red')!.rgb);
@@ -71,7 +71,7 @@ describe('the row under the blade', () => {
 describe('its small windows', () => {
   it('close on Escape and give the focus back', () => {
     render(<DesignStrip />);
-    const button = screen.getByRole('button', { name: /^Color/ });
+    const button = screen.getByRole('button', { name: 'Change the color here' });
     fireEvent.click(button);
     expect(button.getAttribute('aria-expanded')).toBe('true');
     fireEvent.keyDown(screen.getByRole('dialog', { name: 'Color' }), { key: 'Escape' });
@@ -81,7 +81,7 @@ describe('its small windows', () => {
 
   it('close on a press elsewhere, and there is never more than one', () => {
     render(<><DesignStrip /><ViewMenu className="" /></>);
-    press(/^Color/);
+    press('Change the color here');
     press(/^View/);
     expect(screen.getAllByRole('dialog')).toHaveLength(1);
     expect(screen.getByRole('dialog', { name: 'View' })).toBeTruthy();
@@ -124,7 +124,7 @@ describe('Fine tuning', () => {
     expect(config().tipLength).not.toBe(30);
   });
 
-  it('Routing lists every slider a source can move, and no other', () => {
+  it('Live sliders lists every slider a source can move, and no other', () => {
     render(<RouteTargets />);
     const live = [...new Set(TUNING_GROUPS.flatMap((g) => g.params).filter((p) => p.type === 'slider' && whyNoRoute(p.key) === null).map((p) => p.key))];
     expect(live.length).toBeGreaterThan(5);

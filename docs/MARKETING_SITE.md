@@ -131,9 +131,9 @@ against `apps/web/lib/siteConfig.ts`.
 import { pageMetadata } from '@/lib/marketing/pageMetadata';
 
 export const metadata = pageMetadata({
-  title: 'Features',
+  title: 'Guides and reference',
   description: '...',
-  path: '/features',
+  path: '/docs',
 });
 ```
 

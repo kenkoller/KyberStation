@@ -408,7 +408,7 @@ describe('humanizeKnob', () => {
   it('returns lowercase human-friendly labels', () => {
     expect(humanizeKnob('baseColor')).toBe('base color');
     expect(humanizeKnob('ignitionMs')).toBe('ignition timing');
-    expect(humanizeKnob('modulation')).toBe('routing');
+    expect(humanizeKnob('modulation')).toBe('live sliders');
   });
 });
 

@@ -8,6 +8,7 @@ import { DEFAULT_TAP_THRESHOLD } from '@/lib/tapSensitivity';
 import { SaberVolume } from './output/SaberVolume';
 import { TapSensitivity } from './output/TapSensitivity';
 import { useQueuedDesigns } from '@/hooks/useQueuedDesigns';
+import { NamesNote, WITH_NAMES } from './output/NamesNote';
 import { resolveExportFont } from '@/lib/fontNames';
 import { useBlades, useWholeDesign } from '@/lib/blades';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -254,7 +255,7 @@ const ENGINE_ONLY_STYLE_IDS = new Set<string>(ENGINE_ONLY_STYLE_IDS_LIST);
 
 const NO_PRESETS: ReturnType<typeof useQueuedDesigns> = [];
 
-export function CodeOutput() {
+export function CodeOutput({ onFiles }: { /** Opens the page that makes files for the card. */ onFiles?: () => void } = {}) {
   const config = useWholeDesign();
   const blades = useBlades().count;
   const loadPreset = useBladeStore((s) => s.loadPreset);
@@ -472,8 +473,7 @@ export function CodeOutput() {
           <button
             onClick={handleDownload}
             aria-label="Download generated code as .h file"
-            className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border
-              bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
+            className="touch-target px-3 py-1.5 rounded text-ui-xs font-semibold transition-colors bg-accent text-bg-deep hover:bg-accent/90"
           >
             {isMultiPreset ? 'Download config.h' : 'Download this style'}
           </button>
@@ -483,7 +483,7 @@ export function CodeOutput() {
             className={`touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border ${
               copied
                 ? ''
-                : 'bg-accent-dim border-accent-border text-accent hover:bg-accent/20'
+                : 'bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
             }`}
             style={
               copied
@@ -535,6 +535,16 @@ export function CodeOutput() {
           ))}
         </pre>
       </div>
+
+      {isMultiPreset && isProffie && (
+        <NamesNote list={presetListEntries}>
+          {onFiles && (
+            <button type="button" className="min-h-8 text-ui-sm font-medium text-accent underline underline-offset-4" onClick={onFiles}>
+              {WITH_NAMES}
+            </button>
+          )}
+        </NamesNote>
+      )}
 
       <p className="text-ui-xs text-text-muted mt-2">
         {!hasCodegen ? (
@@ -814,7 +824,7 @@ export function CodeOutput() {
                     <>
                       Its blade style is kept exactly as it is. The rest of
                       the file isn&apos;t: to keep your own hardware
-                      settings, paste the file under <strong>Export</strong>,
+                      settings, paste the file under <strong>Put it on my saber</strong>,
                       where you choose your saber.
                     </>
                   )}

@@ -35,7 +35,9 @@ export const SABERS89_V3_9: HardwareProfile = {
   numBlades: 2,
   numButtons: 2,
   defaultVolume: 1800,
-  clashThresholdG: 4.5,
+  // The shop's own file says 4.5, which needs a hard hit. Tried on a saber on
+  // 2026-12-25: 2.0 and 1.5 both work, and 1.5 felt best.
+  clashThresholdG: 2,
   orientation: 'USB_TOWARDS_BLADE',
   enableSerial: true,
   propFile: 'saber_fett263_buttons.h',

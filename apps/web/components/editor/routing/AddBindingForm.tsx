@@ -1,6 +1,6 @@
 'use client';
 
-// ─── New route: pick a source, a slider and how strongly it moves ───
+// ─── New live slider: pick a source, a slider and how strongly it moves ───
 
 import { useState } from 'react';
 import type { BindingCombinator, SerializedBinding } from '@kyberstation/engine';
@@ -43,7 +43,7 @@ export function AddBindingForm({ onAdded }: { onAdded?: (id: string) => void }) 
     <form
       onSubmit={handleSubmit}
       className="flex flex-col gap-3 p-3 rounded border border-border-subtle bg-bg-deep/40"
-      aria-label="New route"
+      aria-label="New live slider"
       data-help="route-new"
     >
       <SourceField id="binding-source" value={sourceKey} onChange={setSourceKey} />
@@ -52,9 +52,9 @@ export function AddBindingForm({ onAdded }: { onAdded?: (id: string) => void }) 
       <AmountField id="binding-amount" value={amount} onChange={setAmount} />
       <button
         type="submit"
-        className="w-full min-h-[32px] rounded bg-accent/10 hover:bg-accent/20 text-accent border border-accent/40 hover:border-accent transition-colors text-ui-xs"
+        className="w-full min-h-[32px] phone:min-h-[44px] rounded bg-accent/10 hover:bg-accent/20 text-accent border border-accent/40 hover:border-accent transition-colors text-ui-xs"
       >
-        Add route
+        Add it
       </button>
     </form>
   );

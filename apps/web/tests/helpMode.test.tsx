@@ -27,11 +27,12 @@ vi.mock('@/lib/fontDB', async (original) => ({
   getLastUsedFontName: async () => null,
   loadLibraryFonts: async () => [],
   loadLibraryHandle: async () => null,
+  // There is a copy to go back to.
+  lastSaberBackup: async () => 1,
 }));
 vi.mock('@/components/simple/SimpleStage', () => ({ SimpleStage: () => null }));
 vi.mock('@/components/simple/LookThumb', () => ({ LookThumb: () => null }));
 
-import { AccessibilityPanel } from '@/components/editor/AccessibilityPanel';
 import { AppShell } from '@/components/layout/AppShell';
 import { MainContent } from '@/components/layout/MainContent';
 import { SettingsModal } from '@/components/layout/SettingsModal';
@@ -42,11 +43,14 @@ import { HelpHint } from '@/components/simple/HelpHint';
 import { SaveDialog } from '@/components/simple/SaveDialog';
 import { STARTERS, newLayer, newReaction } from '@/lib/composition';
 import { CONTROL, explain, nameOf } from '@/lib/help/explain';
+import { PutOnSaber } from '@/components/install/PutOnSaber';
+import { useInstallStore } from '@/stores/installStore';
 import { helpTopic, topicIdsByName, TOPIC_IDS } from '@/lib/help/topics';
 import { PHASE_SETS, withPhaseSet } from '@/lib/phases';
 import { SECTION_HELP } from '@/lib/sectionHelp';
 import { DEFAULT_CONFIG, useBladeStore } from '@/stores/bladeStore';
 import { useEditorLevelStore, type EditorLevel } from '@/stores/editorLevelStore';
+import { freeSpot } from '@/hooks/useFreeSpot';
 import { useHelpStore } from '@/stores/helpStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { useUIStore, type SectionId } from '@/stores/uiStore';
@@ -176,6 +180,7 @@ describe('everything has an explanation', () => {
     Object.assign(point, { isMobile, isTablet });
     useBladeStore.setState({ config: FULL });
     useEditorLevelStore.setState({ level: 'advanced' });
+    useUIStore.setState({ showPixelPanel: true, showGraphs: true });
     render(<AppShell />);
     await settle();
     expect(document.body.querySelectorAll(CONTROL).length).toBeGreaterThan(25);
@@ -224,11 +229,36 @@ describe('everything has an explanation', () => {
     ['wizard', <SaberWizard key="w" open onClose={none} />],
     ['save', <SaveDialog key="v" onClose={none} />],
     ['settings', <SettingsModal key="e" isOpen onClose={none} />],
-    ['easier to see', <AccessibilityPanel key="a" onClose={none} />],
   ])('dialog %s', async (_, dialog) => {
     render(dialog);
     expect(await everythingWithoutWords()).toEqual([]);
   }, 60_000);
+
+  it('putting it on the saber, from the cable to the end', async () => {
+    // A browser that can talk to sabers.
+    Object.assign(navigator, { serial: {}, usb: {} });
+    const facts = { software: 'v7.12', installed: null, sounds: ['Rey'], common: false, cable: true };
+    const trouble = { title: 'No', text: 'It went wrong.', lines: ['error'] };
+    const states: Partial<ReturnType<typeof useInstallStore.getState>>[] = [
+      { state: { at: 'idle' }, saber: null },
+      { state: { at: 'trouble', trouble, dark: false }, saber: { mode: 'on', facts } },
+      { state: { at: 'working', steps: ['build', 'write', 'check'], step: 'write', part: 0.5 } },
+      { state: { at: 'choose' } },
+      { state: { at: 'eject' } },
+      { state: { at: 'card' } },
+      { state: { at: 'power' } },
+      { state: { at: 'done', what: 'installed', unsent: 'lost' } },
+    ];
+    const spokenName = { recording: 'a', folder: 'KNameaaaa', seconds: 1, says: 'Rey' };
+    useInstallStore.setState({ ...states[0], look: async () => {} });
+    render(<PutOnSaber designs={[{ presetName: 'Rey', fontName: 'Rey', config: DEFAULT_CONFIG, spokenName }]} onUse={none} />);
+    for (const state of states) {
+      act(() => useInstallStore.setState(state));
+      expect(await everythingWithoutWords()).toEqual([]);
+    }
+    delete (navigator as { serial?: object }).serial;
+    delete (navigator as { usb?: object }).usb;
+  });
 
   it('every topic is used somewhere', () => {
     const code = ['components', 'lib', 'app'].flatMap((dir) =>
@@ -372,10 +402,25 @@ describe('Help mode', () => {
     expect(useHelpStore.getState().on).toBe(false);
   });
 
-  it('is remembered for this visit only', () => {
+  it('is off again after a reload', async () => {
     useHelpStore.getState().setOn(true);
-    expect(sessionStorage.getItem('kyberstation-help')).toBe('yes');
-    expect(localStorage.getItem('kyberstation-help')).toBeNull();
+    vi.resetModules();
+    const { useHelpStore: afterReload } = await import('@/stores/helpStore');
+    expect(afterReload.getState().on).toBe(false);
+    expect(afterReload.getState().hinted).toBe(true);
+  });
+
+  it('its bar covers no button of an open window', () => {
+    const at = (left: number, top: number, width: number, height: number) => ({ left, top, right: left + width, bottom: top + height });
+    const bar = { width: 500, height: 44 };
+    const screen = { width: 1440, height: 900 };
+    // A window in the middle leaves room below it.
+    const middle = at(460, 45, 520, 810);
+    expect(freeSpot(bar, screen, [at(900, 810, 60, 32)], middle)).toEqual({ left: 932, top: 848 });
+    // One that fills a phone, with buttons at the top and the bottom: just above the lower ones.
+    const phone = { width: 390, height: 844 };
+    const spot = freeSpot({ width: 374, height: 54 }, phone, [at(300, 10, 80, 44), at(16, 790, 358, 44)], at(0, 0, 390, 844));
+    expect(spot).toEqual({ left: 8, top: 734 });
   });
 
   it('a new visitor hears of it once', () => {
@@ -396,7 +441,9 @@ describe('Help mode', () => {
     useEditorLevelStore.setState({ level });
     render(<AppShell />);
     await settle();
-    press(screen.getByRole('button', { name: 'Help' }));
+    // A phone has it in the menu.
+    if (level === 'advanced' && isMobile) press(screen.getByRole('button', { name: 'More' }));
+    press(screen.getByRole('button', { name: /^Help(: press anything.*)?$/ }));
     expect(screen.getByRole('button', { name: /^Leave Help/ })).toBeTruthy();
   }, 60_000);
 });

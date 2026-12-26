@@ -32,9 +32,13 @@ export interface PropFile {
   /** How its own defines start; none for the props without any. */
   definePrefix?: string;
   defines: readonly PropDefine[];
+  /** What is true of every gesture that turns the blade on. */
+  gestureNote?: string;
   /** By number of buttons. No entry: the prop doesn't work with that many. */
   actions: { 1?: readonly ButtonAction[]; 2: readonly ButtonAction[] };
 }
+
+const SKIPS_PREON = 'A gesture skips the preon, the sound and flash just before the blade lights up.';
 
 const FETT263: PropFile = {
   id: 'fett263',
@@ -87,6 +91,7 @@ const SA22C: PropFile = {
   tagline: 'Hold power to turn off, hold AUX for lockup. Has gestures and Battle Mode.',
   definePrefix: 'SA22C_',
   defines: SA22C_DEFINES,
+  gestureNote: SKIPS_PREON,
   actions: {
     2: [
       ['Click power', 'Turn on', ''],
@@ -127,6 +132,7 @@ const BC: PropFile = {
   tagline: 'By Brian Conner. Buttons do much the same with the blade on or off.',
   definePrefix: 'BC_',
   defines: BC_DEFINES,
+  gestureNote: SKIPS_PREON,
   actions: {
     2: [
       ['Click power', 'Turn on. Pointing up: without preon', 'Blast'],

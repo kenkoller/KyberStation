@@ -9,7 +9,7 @@ import type {
   UserAbility,
 } from '@kyberstation/engine';
 import { DEFAULT_TOPOLOGY, withMainLeds } from '@kyberstation/engine';
-import { wholeDesign } from '@kyberstation/codegen';
+import { updateAir, wholeDesign } from '@kyberstation/codegen';
 
 // BladeConfig with modulation — optional field, additive per v1.1 spec.
 // Stored as the engine's `BladeConfigWithModulation` shape. Friday v1.0
@@ -145,11 +145,12 @@ export const useBladeStore = create<BladeStore>((set) => ({
 
   updateConfig: (partial) =>
     set((state) => {
-      const config = { ...state.config, ...partial };
+      const config = updateAir({ ...state.config, ...partial });
       return { config, topology: followDesign(state.topology, config) };
     }),
 
-  setConfig: (config) => set((state) => ({ config, topology: followDesign(state.topology, config) })),
+  // Designs from before words in the air hold a picture in another form; see codegen's air/index.ts.
+  setConfig: (config) => set((state) => ({ config: updateAir(config), topology: followDesign(state.topology, config) })),
 
   setStyle: (styleId) =>
     set((state) => ({ config: { ...state.config, style: styleId } })),
@@ -189,7 +190,7 @@ export const useBladeStore = create<BladeStore>((set) => ({
 
   loadPreset: (config) => {
     presetLoadCount++;
-    set((state) => ({ config: wholeDesign(config), topology: followDesign(state.topology, config) }));
+    set((state) => ({ config: updateAir(wholeDesign(config)), topology: followDesign(state.topology, config) }));
   },
 
   convertImportToNative: () =>

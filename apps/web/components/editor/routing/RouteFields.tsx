@@ -1,6 +1,6 @@
 'use client';
 
-// ─── The fields of a route, shared by the new-route form and the editor ───
+// ─── The fields of a live slider, shared by the form and the editor ───
 
 import type { ReactNode } from 'react';
 import type { BindingCombinator, SerializedBinding } from '@kyberstation/engine';
@@ -21,7 +21,7 @@ import {
 } from '@/lib/routing';
 
 const SELECT =
-  'w-full min-h-[28px] bg-bg-surface border border-border-subtle rounded px-2 py-1 text-ui-xs text-text-primary focus:outline-none focus:border-accent';
+  'w-full min-h-[28px] phone:min-h-[44px] bg-bg-surface border border-border-subtle rounded px-2 py-1 text-ui-xs text-text-primary focus:outline-none focus:border-accent';
 
 /** How strong a route is. Said the same in the form and in the list. */
 export const AMOUNT_SAYS = 'How much of the slider the source moves. 100% is all the way.';
@@ -71,10 +71,10 @@ export function SourceField({ id, value, onChange }: { id: string; value: string
   );
 }
 
-/** By itself Shimmer only works on some styles. A route adds it to any of them. */
+/** By itself Shimmer only works on some styles. A live slider adds it to any of them. */
 const targetSays = (path: string) =>
   path === 'shimmer'
-    ? 'Small, uneven changes in brightness, so the blade looks alive. In a route it works on every style.'
+    ? 'Small, uneven changes in brightness, so the blade looks alive. A live slider brings it to every style.'
     : SLIDER_HELP[path as SliderKey] ?? 'What the source moves.';
 
 export function TargetField({ id, value, onChange }: { id: string; value: string; onChange: (path: string) => void }) {

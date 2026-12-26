@@ -1,699 +1,61 @@
 'use client';
 
-import { BladeLookSwitch } from '@/components/shared/BladeLookSwitch';
-import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { useModalDialog } from '@/hooks/useModalDialog';
-import { useAurebesh } from '@/hooks/useAurebesh';
-import { useTickerStore } from '@/stores/tickerStore';
-import { type AurebeshMode, type AurebeshVariant } from '@/lib/aurebesh';
-import { useAccessibilityStore, type DensityMode } from '@/stores/accessibilityStore';
-import { useUIStore } from '@/stores/uiStore';
+import { useCallback, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityControls } from '@/components/editor/AccessibilityPanel';
-import { ThemePickerPanel } from '@/components/editor/ThemePickerPanel';
-
-// ─── Tab definitions ─────────────────────────────────────────────────────────
-//
-// v0.14.0 left-rail overhaul: collapse 10 flat sections into 3 grouped tabs.
-// Tabs sit directly under the modal header (matches DesignPanel's pill row at
-// `apps/web/components/editor/DesignPanel.tsx` ~L130–168). Inside each tab
-// body the sections keep their existing `<SectionToggle>` collapsible
-// pattern — multiple sections within a tab can stay expanded together so
-// short tabs don't feel cramped.
-
-type TabId = 'appearance' | 'behavior' | 'advanced';
-
-const TABS: ReadonlyArray<{ id: TabId; label: string }> = [
-  { id: 'appearance', label: 'Appearance' },
-  { id: 'behavior', label: 'Behavior' },
-  { id: 'advanced', label: 'Advanced' },
-];
-
-// ─── Sub-components ───────────────────────────────────────────────────────────
-
-function SectionToggle({
-  label,
-  open,
-  onToggle,
-}: {
-  label: string;
-  open: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      className="w-full flex items-center justify-between px-0 py-1.5 text-ui-sm font-semibold text-text-primary hover:text-accent transition-colors group"
-      aria-expanded={open}
-      data-help="settings-fold"
-    >
-      <span>{label}</span>
-      <span
-        className={`text-text-muted group-hover:text-accent transition-transform duration-150 ${open ? 'rotate-0' : '-rotate-90'}`}
-        aria-hidden="true"
-      >
-        ▾
-      </span>
-    </button>
-  );
-}
-
-function ToggleSwitch({
-  id,
-  checked,
-  onChange,
-  label,
-}: {
-  id: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  label: string;
-}) {
-  return (
-    <button
-      id={id}
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${
-        checked ? 'bg-accent' : 'bg-bg-deep border border-border-subtle'
-      }`}
-    >
-      <span
-        className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
-          checked ? 'translate-x-5' : ''
-        }`}
-      />
-      <span className="sr-only">{checked ? 'On' : 'Off'}</span>
-    </button>
-  );
-}
-
-// ─── Main Component ───────────────────────────────────────────────────────────
+import { BladeLookSwitch } from '@/components/shared/BladeLookSwitch';
+import { ThemeDialog } from '@/components/shared/lazyParts';
+import { useAurebesh } from '@/hooks/useAurebesh';
+import { useModalDialog } from '@/hooks/useModalDialog';
+import type { AurebeshMode, AurebeshVariant } from '@/lib/aurebesh';
+import { getThemeById } from '@/lib/canvasThemes';
+import type { HelpTopicId } from '@/lib/help/topics';
+import { useAccessibilityStore, type DensityMode } from '@/stores/accessibilityStore';
+import { useTickerStore } from '@/stores/tickerStore';
+import { useUIStore } from '@/stores/uiStore';
+import { JumpList, useJumps, type Jump } from './settings/JumpList';
+import { Segments, Setting, SMALL_BUTTON, SwitchSetting } from './settings/parts';
 
 export interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Opens the list of keyboard shortcuts, after Settings has closed. Without it there is no button for it. */
+  onShortcuts?: () => void;
 }
 
-export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
-  // Modal a11y: ESC-to-close, Tab focus trap, initial + restore focus.
-  const { dialogRef } = useModalDialog<HTMLDivElement>({
-    isOpen,
-    onClose,
-  });
+const LOOK: Jump = { id: 'settings-look', title: 'Look' };
+const SEEING: Jump = { id: 'settings-seeing', title: 'Easier to see' };
+const PREVIEW: Jump = { id: 'settings-preview', title: 'Preview' };
+const KEYS: Jump = { id: 'settings-keys', title: 'Keyboard' };
+const PAGES: Jump = { id: 'settings-pages', title: 'Pages' };
+const FEEDBACK: Jump = { id: 'settings-feedback', title: 'Feedback' };
 
-  // ── Active tab + per-tab section collapse state ──
-  const [activeTab, setActiveTab] = useState<TabId>('appearance');
-  const tabRefs = useRef<Record<TabId, HTMLButtonElement | null>>({
-    appearance: null,
-    behavior: null,
-    advanced: null,
-  });
-
-  // Sections inside each tab. Multiple can be expanded simultaneously
-  // within a tab (mirrors the previous flat list's behavior).
-  const [sections, setSections] = useState({
-    // Appearance
-    theme: false,
-    aurebesh: false,
-    display: false,
-    seeing: false,
-    density: false,
-    // Behavior
-    preview: false,
-    playbackSpeed: false,
-    effects: false,
-    feedback: false,
-    // Advanced
-    layout: false,
-    experimental: false,
-  });
-
-  const toggleSection = useCallback((key: keyof typeof sections) => {
-    setSections((s) => ({ ...s, [key]: !s[key] }));
-  }, []);
-
-  // Tablist keyboard navigation: ←/→ moves between tabs, wrapping. Tab/
-  // Shift-Tab still flows naturally into the active tab body via the
-  // hook's focus trap.
-  const handleTabKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLButtonElement>, currentId: TabId) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      e.preventDefault();
-      const idx = TABS.findIndex((t) => t.id === currentId);
-      const delta = e.key === 'ArrowRight' ? 1 : -1;
-      const nextIdx = (idx + delta + TABS.length) % TABS.length;
-      const next = TABS[nextIdx].id;
-      setActiveTab(next);
-      // Move focus to the newly-selected tab so screen readers announce it.
-      tabRefs.current[next]?.focus();
-    },
-    [],
+/** One heading of the page. Jumps put the focus on it. */
+function Part({ part, help, children }: { part: Jump; help?: HelpTopicId; children: ReactNode }) {
+  return (
+    <section id={part.id} tabIndex={-1} data-help={help} aria-labelledby={`${part.id}-title`} className="scroll-mt-1 pb-7 focus:outline-none">
+      <h3 id={`${part.id}-title`} className="border-b border-border-light pb-1.5 text-ui-lg font-semibold text-text-primary">{part.title}</h3>
+      <div className="divide-y divide-border-subtle">{children}</div>
+    </section>
   );
+}
 
-  // Performance tier surface deleted from Settings per IA audit §6 (the
-  // AppPerfStrip already covers HIGH/MED/LOW). The auto-detect "Reset"
-  // affordance was deferred to a follow-up that adds a small button on
-  // AppPerfStrip itself.
+export function SettingsModal({ isOpen, onClose, onShortcuts }: SettingsModalProps) {
+  // The dialog takes the focus again when it gets another `onClose`, so it gets one for good.
+  const latestClose = useRef(onClose);
+  latestClose.current = onClose;
+  const close = useCallback(() => latestClose.current(), []);
+  const { dialogRef } = useModalDialog<HTMLDivElement>({ isOpen, onClose: close });
 
-  // ── Theme — the same picker as the Theme button in the header. ──
-  const canvasTheme = useUIStore((s) => s.canvasTheme);
-  const setCanvasTheme = useUIStore((s) => s.setCanvasTheme);
-
-  // ── Row density — §6 North Star. Flips data-density on <html> via
-  //    useAccessibilityApplier; no layout shift today (components opt in later). ──
-  const density = useAccessibilityStore((s) => s.density);
-  const setDensity = useAccessibilityStore((s) => s.setDensity);
-
-  // ── Effect auto-release (demo mode) — when enabled, sustained effects
-  //    (Lockup, Drag, Melt, Lightning, Force) automatically release after
-  //    N seconds instead of requiring an explicit second press. Default
-  //    off so advanced users keep the explicit-toggle default. ──
-  const effectAutoRelease = useAccessibilityStore((s) => s.effectAutoRelease);
-  const setEffectAutoRelease = useAccessibilityStore((s) => s.setEffectAutoRelease);
-
-  const hardwarePreview = useUIStore((s) => s.hardwarePreview);
-  const setHardwarePreview = useUIStore((s) => s.setHardwarePreview);
-  const timeScale = useUIStore((s) => s.timeScale);
-  const setTimeScale = useUIStore((s) => s.setTimeScale);
-
-  // ── Show Crystal panel (2026-04-29) — opt-in toggle for the
-  //    experimental Three.js Saber Card / Kyber Crystal panel. Off
-  //    by default; the OUTPUT sidebar entry is gated on this flag. ──
-  const showCrystal = useAccessibilityStore((s) => s.showCrystal);
-  const setShowCrystal = useAccessibilityStore((s) => s.setShowCrystal);
-
-  const showTicker = useTickerStore((s) => s.on);
-  const setShowTicker = useTickerStore((s) => s.setOn);
-
-  // ── Aurebesh mode + variant — real hook: reads/writes localStorage and applies CSS classes to <html> ──
-  const { mode: aurebeshMode, setMode: setAurebeshMode, variant: aurebeshVariant, setVariant: setAurebeshVariant } = useAurebesh();
-
-  const resetLayoutSizes = useUIStore((s) => s.resetLayoutSizes);
+  const page = useRef<HTMLDivElement>(null);
+  const hasKeys = onShortcuts !== undefined;
+  const parts = useMemo(() => [LOOK, SEEING, PREVIEW, ...(hasKeys ? [KEYS] : []), PAGES, FEEDBACK], [hasKeys]);
+  const { current, go } = useJumps(page, parts, isOpen);
 
   if (!isOpen) return null;
-
-  // ─── Section renderers ───
-  // Each renders a complete `<section>` including its `<SectionToggle>`
-  // header and collapsible body. Composed into the tab panels below.
-
-  const renderTheme = (): ReactNode => (
-    <section className="py-4">
-      <SectionToggle
-        label="Theme"
-        open={sections.theme}
-        onToggle={() => toggleSection('theme')}
-      />
-      {sections.theme && (
-        <ThemePickerPanel
-          activeThemeId={canvasTheme}
-          onSelectTheme={setCanvasTheme}
-          className="mt-3"
-        />
-      )}
-    </section>
-  );
-
-  const renderAurebesh = (): ReactNode => (
-    <section className="py-4">
-      <SectionToggle
-        label="Aurebesh"
-        open={sections.aurebesh}
-        onToggle={() => toggleSection('aurebesh')}
-      />
-      {sections.aurebesh && (
-        <div className="mt-3 space-y-3" data-help="aurebesh">
-          <p className="text-ui-xs text-text-muted">
-            Show the app’s words in Aurebesh, the alphabet of Star Wars.
-          </p>
-
-          <div className="space-y-2">
-            {(
-              [
-                { value: 'off', label: 'Off', desc: 'Plain English everywhere' },
-                {
-                  value: 'labels',
-                  label: 'Labels',
-                  desc: 'Only headings and labels',
-                },
-                {
-                  value: 'full',
-                  label: 'Full',
-                  desc: 'Every word. Hard to read; come back here to switch it off',
-                },
-              ] as Array<{ value: AurebeshMode; label: string; desc: string }>
-            ).map(({ value, label, desc }) => (
-              <label
-                key={value}
-                className={`flex items-start gap-3 px-3 py-2.5 rounded border cursor-pointer transition-colors ${
-                  aurebeshMode === value
-                    ? 'border-accent/50 bg-accent/5 text-text-primary'
-                    : 'border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="aurebesh-mode"
-                  value={value}
-                  checked={aurebeshMode === value}
-                  onChange={() => setAurebeshMode(value)}
-                  className="mt-0.5 accent-[rgb(var(--accent))]"
-                />
-                <div className="min-w-0">
-                  <div className="text-ui-sm font-medium">{label}</div>
-                  <div className="text-ui-xs text-text-muted mt-0.5">{desc}</div>
-                </div>
-              </label>
-            ))}
-          </div>
-
-          <label className="flex items-center gap-3 px-3 py-2 min-h-[44px] text-ui-sm text-text-secondary cursor-pointer">
-            <input
-              type="checkbox"
-              checked={showTicker}
-              onChange={(e) => setShowTicker(e.target.checked)}
-              className="accent-[rgb(var(--accent))]"
-            />
-            Scrolling Aurebesh strip at the bottom of the screen
-          </label>
-
-          {/* Variant picker — which Aurebesh font-face to render. Always
-              available (even when mode === 'off') so the user's preferred
-              variant is also picked up by decorative .sw-aurebesh elements. */}
-          <div className="pt-3 border-t border-border-subtle">
-            <label
-              htmlFor="aurebesh-variant"
-              className="block text-ui-xs text-text-muted mb-1.5"
-            >
-              Style of the letters
-            </label>
-            <select
-              id="aurebesh-variant"
-              value={aurebeshVariant}
-              onChange={(e) => {
-                setAurebeshVariant(e.target.value as AurebeshVariant);
-              }}
-              className="w-full bg-bg-deep border border-border-subtle rounded px-2 py-1.5 text-ui-sm text-text-primary focus:outline-none focus:border-accent/50 transition-colors"
-            >
-              <option value="canon">Canon (default)</option>
-              <option value="canon-tech">Canon Tech</option>
-              <option value="legends">Legends</option>
-              <option value="legends-tech">Legends Tech</option>
-            </select>
-            <p className="text-ui-xs text-text-muted mt-1.5">
-              Canon is the usual one. Legends has the older letter shapes, and the Tech ones look more like a machine wrote them.
-            </p>
-          </div>
-        </div>
-      )}
-    </section>
-  );
-
-  const renderDisplay = (): ReactNode => (
-    <section className="py-4">
-      <SectionToggle
-        label="Display"
-        open={sections.display}
-        onToggle={() => toggleSection('display')}
-      />
-      {sections.display && (
-        <div className="mt-3 space-y-4">
-          {/* Blade look */}
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="text-ui-sm text-text-secondary">Blade look</p>
-              <p className="text-ui-xs text-text-muted">
-                Rich color as you see it in a room, or the white core of a photo. Your export stays the same.
-              </p>
-            </div>
-            <BladeLookSwitch />
-          </div>
-        </div>
-      )}
-    </section>
-  );
-
-  const renderSeeing = (): ReactNode => (
-    <section className="py-4">
-      <SectionToggle label="Easier to see" open={sections.seeing} onToggle={() => toggleSection('seeing')} />
-      {sections.seeing && (
-        <div className="mt-3 space-y-6">
-          <AccessibilityControls />
-        </div>
-      )}
-    </section>
-  );
-
-  const renderDensity = (): ReactNode => (
-    <section className="py-4">
-      <SectionToggle
-        label="Row density"
-        open={sections.density}
-        onToggle={() => toggleSection('density')}
-      />
-      {sections.density && (
-        <div className="mt-3 space-y-3" data-help="density">
-          <p className="text-ui-xs text-text-muted">
-            The height of the rows on the Layers and Reactions pages.
-          </p>
-
-          <div className="space-y-2">
-            {(
-              [
-                {
-                  value: 'ssl',
-                  label: 'Compact',
-                  desc: 'More rows at once. Good on a large screen.',
-                },
-                {
-                  value: 'ableton',
-                  label: 'Normal',
-                  desc: 'The default.',
-                },
-                {
-                  value: 'mutable',
-                  label: 'Roomy',
-                  desc: 'Easier to hit with a finger.',
-                },
-              ] as Array<{ value: DensityMode; label: string; desc: string }>
-            ).map(({ value, label, desc }) => (
-              <label
-                key={value}
-                className={`flex items-start gap-3 px-3 py-2.5 rounded border cursor-pointer transition-colors ${
-                  density === value
-                    ? 'border-accent/50 bg-accent/5 text-text-primary'
-                    : 'border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="row-density"
-                  value={value}
-                  checked={density === value}
-                  onChange={() => setDensity(value)}
-                  className="mt-0.5 accent-[rgb(var(--accent))]"
-                />
-                <div className="min-w-0">
-                  <div className="text-ui-sm font-medium">{label}</div>
-                  <div className="text-ui-xs text-text-muted mt-0.5">{desc}</div>
-                </div>
-              </label>
-            ))}
-          </div>
-        </div>
-      )}
-    </section>
-  );
-
-  const renderPreview = (): ReactNode => (
-    <section className="py-4">
-      <SectionToggle label="Preview" open={sections.preview} onToggle={() => toggleSection('preview')} />
-      {sections.preview && (
-        <label className="mt-3 flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle cursor-pointer" data-help="exact-preview">
-          <input
-            type="checkbox"
-            checked={hardwarePreview}
-            onChange={(e) => setHardwarePreview(e.target.checked)}
-            className="mt-0.5 accent-[rgb(var(--accent))]"
-          />
-          <span className="min-w-0">
-            <span className="block text-ui-sm font-medium">Show the blade exactly as the saber will</span>
-            <span className="block text-ui-xs text-text-muted mt-0.5">
-              The preview runs the code your saber gets. Leave this on. Turned off, a simpler drawing takes its place. It leaves out some of the flicker and can differ from the saber, but it is lighter work for a slow computer.
-            </span>
-          </span>
-        </label>
-      )}
-    </section>
-  );
-
-  const renderPlaybackSpeed = (): ReactNode => (
-    <section className="py-4">
-      <SectionToggle
-        label="Playback speed"
-        open={sections.playbackSpeed}
-        onToggle={() => toggleSection('playbackSpeed')}
-      />
-      {sections.playbackSpeed && (
-        <div className="mt-3 space-y-3">
-          <p className="text-ui-xs text-text-muted">
-            Slow the preview down to look closely at an ignition or an
-            effect. The speed button next to Pause does the same.
-          </p>
-          <div className="flex items-center gap-2">
-            {[1, 0.5, 0.25].map((speed) => (
-              <button
-                key={speed}
-                onClick={() => setTimeScale(speed)}
-                className={[
-                  'flex-1 px-3 py-2 rounded border text-ui-sm font-mono font-medium transition-colors',
-                  timeScale === speed
-                    ? 'border-accent/60 text-accent bg-accent-dim'
-                    : 'border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light',
-                ].join(' ')}
-              >
-                {speed === 1 ? '1×' : speed === 0.5 ? '½×' : '¼×'}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </section>
-  );
-
-  const renderEffectAutoRelease = (): ReactNode => (
-    <section className="py-4">
-      <SectionToggle
-        label="Effect auto-release"
-        open={sections.effects}
-        onToggle={() => toggleSection('effects')}
-      />
-      {sections.effects && (
-        <div className="mt-3 space-y-3">
-          <p className="text-ui-xs text-text-muted">
-            Lockup, drag, melt, lightning and force normally stay on until
-            you press them again. Turn this on to have them end by themselves.
-          </p>
-
-          <label
-            className={`flex items-start gap-3 px-3 py-2.5 rounded border cursor-pointer transition-colors ${
-              effectAutoRelease.enabled
-                ? 'border-accent/50 bg-accent/5 text-text-primary'
-                : 'border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary'
-            }`}
-          >
-            <input
-              type="checkbox"
-              checked={effectAutoRelease.enabled}
-              onChange={(e) => {
-                setEffectAutoRelease({ enabled: e.target.checked });
-              }}
-              className="mt-0.5 accent-[rgb(var(--accent))]"
-            />
-            <div className="min-w-0">
-              <div className="text-ui-sm font-medium">
-                Enable auto-release
-              </div>
-              <div className="text-ui-xs text-text-muted mt-0.5">
-                These effects end by themselves after the time below.
-              </div>
-            </div>
-          </label>
-
-          <div
-            className={`px-3 py-2.5 rounded border transition-colors ${
-              effectAutoRelease.enabled
-                ? 'border-border-light bg-bg-deep/50'
-                : 'border-border-subtle bg-bg-deep/30 opacity-60'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-3">
-              <label
-                htmlFor="effect-auto-release-seconds"
-                className="text-ui-sm text-text-primary font-medium"
-              >
-                Release after
-              </label>
-              <span className="text-ui-sm text-text-secondary font-mono tabular-nums">
-                {effectAutoRelease.seconds.toFixed(0)}s
-              </span>
-            </div>
-            <input
-              id="effect-auto-release-seconds"
-              type="range"
-              min={1}
-              max={15}
-              step={1}
-              value={effectAutoRelease.seconds}
-              onChange={(e) =>
-                setEffectAutoRelease({
-                  seconds: parseInt(e.target.value, 10),
-                })
-              }
-              disabled={!effectAutoRelease.enabled}
-              className="w-full mt-2 accent-[rgb(var(--accent))]"
-              aria-valuetext={`${effectAutoRelease.seconds} seconds`}
-            />
-            <div className="text-ui-xs text-text-muted mt-1">
-              Range: 1–15 seconds. Default: 4s.
-            </div>
-          </div>
-        </div>
-      )}
-    </section>
-  );
-
-  const renderFeedback = (): ReactNode => (
-    <section className="py-4">
-      <SectionToggle
-        label="Feedback"
-        open={sections.feedback}
-        onToggle={() => toggleSection('feedback')}
-      />
-      {sections.feedback && (
-        <div className="mt-3 space-y-3">
-          <p className="text-ui-xs text-text-muted">
-            KyberStation is a hobby project and your feedback shapes what comes next. Reports and suggestions go to GitHub Issues. Anyone can read them; to post you need a free GitHub account.
-          </p>
-
-          <div className="space-y-2">
-            <a
-              href="https://github.com/kenkoller/KyberStation/issues/new?template=bug_report.md&labels=bug"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary transition-colors"
-            >
-              <span className="text-lg leading-none mt-0.5" aria-hidden="true">🐞</span>
-              <div className="min-w-0">
-                <div className="text-ui-sm font-medium text-text-primary">Report a bug</div>
-                <div className="text-ui-xs text-text-muted mt-0.5">Something is broken or behaving unexpectedly</div>
-              </div>
-            </a>
-
-            <a
-              href="https://github.com/kenkoller/KyberStation/issues/new?template=feature_request.md&labels=enhancement"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary transition-colors"
-            >
-              <span className="text-lg leading-none mt-0.5" aria-hidden="true">💡</span>
-              <div className="min-w-0">
-                <div className="text-ui-sm font-medium text-text-primary">Suggest a feature</div>
-                <div className="text-ui-xs text-text-muted mt-0.5">Something you'd like to see added</div>
-              </div>
-            </a>
-
-            <a
-              href="https://github.com/kenkoller/KyberStation/issues/new?template=style_request.md&labels=style-request"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary transition-colors"
-            >
-              <span className="text-lg leading-none mt-0.5" aria-hidden="true">⚔️</span>
-              <div className="min-w-0">
-                <div className="text-ui-sm font-medium text-text-primary">Request a blade style or preset</div>
-                <div className="text-ui-xs text-text-muted mt-0.5">A new style, effect, ignition, or character preset</div>
-              </div>
-            </a>
-
-            <a
-              href="https://github.com/kenkoller/KyberStation/issues/new"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-start gap-3 px-3 py-2.5 rounded border border-border-subtle bg-bg-deep/50 text-text-muted hover:border-border-light hover:text-text-secondary transition-colors"
-            >
-              <span className="text-lg leading-none mt-0.5" aria-hidden="true">💬</span>
-              <div className="min-w-0">
-                <div className="text-ui-sm font-medium text-text-primary">Ask a question</div>
-                <div className="text-ui-xs text-text-muted mt-0.5">For anything else</div>
-              </div>
-            </a>
-          </div>
-
-          <div className="pt-1 flex items-center justify-between border-t border-border-subtle pt-3">
-            <a
-              href="https://github.com/kenkoller/KyberStation"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-ui-xs text-text-muted hover:text-accent transition-colors"
-            >
-              View source on GitHub →
-            </a>
-            <span className="text-ui-xs text-text-muted">MIT licensed</span>
-          </div>
-        </div>
-      )}
-    </section>
-  );
-
-  // 2026-04-29: Experimental section — opt-in toggles for preview-quality
-  // panels we're not ready to surface for everyone yet. First entry is
-  // the Three.js Kyber Crystal page.
-  const renderExperimental = (): ReactNode => (
-    <section className="py-4">
-      <SectionToggle
-        label="Experimental"
-        open={sections.experimental}
-        onToggle={() => toggleSection('experimental')}
-      />
-      {sections.experimental && (
-        <div className="mt-3 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-ui-sm text-text-secondary">Show the crystal page</p>
-              <p className="text-ui-xs text-text-muted">
-                Adds a page under Your saber with your design as a kyber crystal in 3D. Still rough.
-              </p>
-            </div>
-            <ToggleSwitch
-              id="experimental-show-crystal"
-              checked={showCrystal}
-              onChange={setShowCrystal}
-              label="Show the crystal page"
-            />
-          </div>
-        </div>
-      )}
-    </section>
-  );
-
-  const renderLayout = (): ReactNode => (
-    <section className="py-4">
-      <SectionToggle
-        label="Layout"
-        open={sections.layout}
-        onToggle={() => toggleSection('layout')}
-      />
-      {sections.layout && (
-        <div className="mt-3 space-y-4">
-          {/* Reset */}
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-ui-sm text-text-secondary">Default layout</p>
-              <p className="text-ui-xs text-text-muted">Put all parts of the screen back to their normal size</p>
-            </div>
-            <button
-              type="button"
-              onClick={resetLayoutSizes}
-              className="min-h-6 px-3 py-1.5 rounded border border-border-subtle text-ui-xs font-medium text-text-muted hover:text-text-primary hover:border-border-light transition-colors shrink-0"
-            >
-              Reset
-            </button>
-          </div>
-        </div>
-      )}
-    </section>
-  );
-
-  // ─── Render ───
-
   return (
     <div
       ref={dialogRef}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 phone:p-0"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -701,128 +63,200 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       aria-modal="true"
       aria-labelledby="settings-modal-title"
     >
-      <div className="bg-bg-secondary border border-border-light rounded-lg shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] flex flex-col">
-        {/* ── Header ── */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border-subtle shrink-0">
+      <div className="flex h-[min(720px,100%)] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-border-light bg-bg-secondary shadow-2xl phone:h-full phone:rounded-none phone:border-0">
+        <header className="flex shrink-0 items-center justify-between gap-4 border-b border-border-subtle px-5 py-3 phone:px-4">
           <div>
-            <h2 id="settings-modal-title" className="text-ui-lg font-semibold text-text-primary tracking-wide">Settings</h2>
+            <h2 id="settings-modal-title" className="text-ui-xl font-semibold text-text-primary">Settings</h2>
+            <p className="text-ui-xs text-text-secondary">For KyberStation itself. Your blades stay as they are. Each change is saved at once.</p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded text-text-muted hover:text-text-primary hover:bg-bg-surface transition-colors text-lg"
-            aria-label="Close settings"
-          >
-            &times;
-          </button>
-        </div>
-
-        {/* ── Tabs ── */}
-        {/* Pill row matches DesignPanel's group pills (font-mono uppercase
-            text-ui-xs tracking-[0.12em], accent active state). ←/→ moves
-            between tabs and refocuses the new active tab so screen
-            readers announce it. Tab/Shift-Tab continues to flow through
-            the dialog naturally via useModalDialog's focus trap. */}
-        <div className="px-5 pt-3 pb-3 border-b border-border-subtle shrink-0">
-          <div
-            role="tablist"
-            aria-label="Settings categories"
-            data-help="settings-tabs"
-            data-testid="settings-tablist"
-            className="flex items-center gap-1 flex-wrap"
-          >
-            {TABS.map((tab) => {
-              const active = tab.id === activeTab;
-              return (
-                <button
-                  key={tab.id}
-                  ref={(el) => {
-                    tabRefs.current[tab.id] = el;
-                  }}
-                  role="tab"
-                  type="button"
-                  id={`settings-tab-${tab.id}`}
-                  aria-selected={active}
-                  aria-controls={`settings-tabpanel-${tab.id}`}
-                  tabIndex={active ? 0 : -1}
-                  data-testid={`settings-tab-${tab.id}`}
-                  onClick={() => setActiveTab(tab.id)}
-                  onKeyDown={(e) => handleTabKeyDown(e, tab.id)}
-                  className={[
-                    'px-4 py-2 rounded-lg text-ui-xs border transition-colors',
-                    active
-                      ? 'text-accent bg-accent-dim border-accent-border'
-                      : 'text-text-muted hover:text-text-secondary border-border-subtle hover:border-border-light',
-                  ].join(' ')}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+          <button type="button" onClick={onClose} className={SMALL_BUTTON}>Done</button>
+        </header>
+        <div className="flex min-h-0 flex-1 phone:flex-col">
+          <JumpList jumps={parts} current={current} go={go} />
+          <div ref={page} className="min-w-0 flex-1 overflow-y-auto px-6 pt-4 phone:px-4">
+            <Part part={LOOK}><Look /></Part>
+            <Part part={SEEING} help="seeing"><AccessibilityControls /></Part>
+            <Part part={PREVIEW}><Preview /></Part>
+            {onShortcuts && (
+              <Part part={KEYS}>
+                <Setting name="Keys for the editor" about="Everything you can do with a key, in one list. The ? key opens it too.">
+                  <button type="button" data-help="shortcuts" onClick={() => { onClose(); onShortcuts(); }} className={SMALL_BUTTON}>Keyboard shortcuts</button>
+                </Setting>
+              </Part>
+            )}
+            <Part part={PAGES}><Pages /></Part>
+            <Part part={FEEDBACK}><Feedback /></Part>
           </div>
-        </div>
-
-        {/* ── Scrollable body — one tabpanel per tab ── */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">
-          {/* Appearance: Theme → Aurebesh Mode → Display → Easier to see → Row density */}
-          <div
-            role="tabpanel"
-            id="settings-tabpanel-appearance"
-            aria-labelledby="settings-tab-appearance"
-            data-testid="settings-tabpanel-appearance"
-            hidden={activeTab !== 'appearance'}
-            className="divide-y divide-border-subtle"
-          >
-            <div className="first:[&>section]:pt-0">{renderTheme()}</div>
-            <div>{renderAurebesh()}</div>
-            <div>{renderDisplay()}</div>
-            <div>{renderSeeing()}</div>
-            <div>{renderDensity()}</div>
-          </div>
-
-          {/* Behavior: Playback speed → Preview → Effect auto-release → Feedback */}
-          <div
-            role="tabpanel"
-            id="settings-tabpanel-behavior"
-            aria-labelledby="settings-tab-behavior"
-            data-testid="settings-tabpanel-behavior"
-            hidden={activeTab !== 'behavior'}
-            className="divide-y divide-border-subtle"
-          >
-            <div>{renderPlaybackSpeed()}</div>
-            <div>{renderPreview()}</div>
-            <div>{renderEffectAutoRelease()}</div>
-            <div>{renderFeedback()}</div>
-          </div>
-
-          {/* Advanced: Layout + Experimental */}
-          <div
-            role="tabpanel"
-            id="settings-tabpanel-advanced"
-            aria-labelledby="settings-tab-advanced"
-            data-testid="settings-tabpanel-advanced"
-            hidden={activeTab !== 'advanced'}
-            className="divide-y divide-border-subtle"
-          >
-            <div className="first:[&>section]:pt-0">{renderLayout()}</div>
-            <div>{renderExperimental()}</div>
-          </div>
-        </div>
-
-        {/* ── Footer ── */}
-        <div className="shrink-0 px-5 py-3 border-t border-border-subtle flex items-center justify-between">
-          <p className="text-ui-xs text-text-muted">
-            Settings saved automatically
-          </p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-1.5 rounded border border-border-subtle text-ui-sm font-medium text-text-muted hover:text-text-primary hover:border-border-light transition-colors"
-          >
-            Done
-          </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+const SELECT = 'min-h-[32px] rounded-interactive border border-border-light bg-bg-deep px-2 text-ui-sm text-text-primary phone:min-h-[44px]';
+
+const AUREBESH: ReadonlyArray<{ id: AurebeshMode; label: string; about: string }> = [
+  { id: 'off', label: 'Off', about: 'Off: plain English everywhere.' },
+  { id: 'labels', label: 'Headings', about: 'Headings: only headings and labels change.' },
+  { id: 'full', label: 'Everything', about: 'Everything: hard to read. Come back here to switch it off.' },
+];
+
+function Look() {
+  const id = useId();
+  const [picking, setPicking] = useState(false);
+  // Always the same one, or the focus would leave the theme that was picked.
+  const donePicking = useCallback(() => setPicking(false), []);
+  const theme = getThemeById(useUIStore((s) => s.canvasTheme));
+  const { mode, setMode, variant, setVariant } = useAurebesh();
+  const strip = useTickerStore((s) => s.on);
+  const setStrip = useTickerStore((s) => s.setOn);
+  return (
+    <>
+      <Setting name="Theme" about="The colors of KyberStation.">
+        <span className="flex min-w-0 items-center gap-2.5">
+          <span aria-hidden="true" className="h-8 w-12 shrink-0 rounded border border-border-light p-1.5 phone:hidden" style={{ backgroundColor: theme.bgColor }}>
+            <span className="mt-[7px] block h-1 rounded-sm" style={{ backgroundColor: theme.ui.crystalColor }} />
+          </span>
+          <span className="truncate text-ui-sm text-text-secondary">{theme.label}</span>
+          <button type="button" aria-haspopup="dialog" data-help="theme" aria-label="Change the theme" onClick={() => setPicking(true)} className={SMALL_BUTTON}>Change</button>
+        </span>
+      </Setting>
+      <Setting name="Blade look" about="With the white core of a photo, or the rich color you see in a room.">
+        <BladeLookSwitch className="phone:[&>button]:min-h-[44px]" />
+      </Setting>
+      <Setting name="Aurebesh" about={<>The alphabet of Star Wars, for the words in the app. {AUREBESH.find((a) => a.id === mode)?.about}</>} below>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2" data-help="aurebesh">
+          <Segments label="Aurebesh" value={mode} options={AUREBESH} onPick={setMode} />
+          <span className="flex items-center gap-2 text-ui-sm text-text-secondary">
+            <label htmlFor={id}>Letters</label>
+            <select id={id} value={variant} onChange={(e) => setVariant(e.target.value as AurebeshVariant)} className={SELECT}>
+              <option value="canon">Canon, the usual ones</option>
+              <option value="canon-tech">Canon, like a machine</option>
+              <option value="legends">Legends, the older ones</option>
+              <option value="legends-tech">Legends, like a machine</option>
+            </select>
+          </span>
+        </div>
+      </Setting>
+      <SwitchSetting name="Aurebesh strip" about="A line of moving Aurebesh at the bottom of the screen." on={strip} onChange={setStrip} />
+      {picking && <ThemeDialog onClose={donePicking} />}
+    </>
+  );
+}
+
+const SPEEDS = [
+  { id: 1, label: 'Normal' },
+  { id: 0.5, label: 'Half' },
+  { id: 0.25, label: 'A quarter' },
+];
+
+function Preview() {
+  const id = useId();
+  const exact = useUIStore((s) => s.hardwarePreview);
+  const setExact = useUIStore((s) => s.setHardwarePreview);
+  const speed = useUIStore((s) => s.timeScale);
+  const setSpeed = useUIStore((s) => s.setTimeScale);
+  const release = useAccessibilityStore((s) => s.effectAutoRelease);
+  const setRelease = useAccessibilityStore((s) => s.setEffectAutoRelease);
+  return (
+    <>
+      <SwitchSetting
+        name="Show the blade exactly as the saber will"
+        about="The preview runs the code your saber gets. Leave this on. Turned off, a simpler drawing takes its place: lighter work for a slow computer, but it can differ from the saber."
+        on={exact}
+        onChange={setExact}
+        help="exact-preview"
+      />
+      <Setting name="Speed of the blade" about="Slow it down to look closely at an ignition or an effect. The speed button above the blade does the same.">
+        <Segments label="Speed of the blade" value={speed} options={SPEEDS} onPick={setSpeed} help="speed" />
+      </Setting>
+      <SwitchSetting
+        name="Long effects end by themselves"
+        about="Lockup, drag, melt, lightning and force stay on until you press them again. With this on they end after a few seconds."
+        on={release.enabled}
+        onChange={(enabled) => setRelease({ enabled })}
+      />
+      {release.enabled && (
+        <Setting name="End after" labels={id} about="How long such an effect lasts on the screen. The saber isn’t changed.">
+          <span className="flex shrink-0 items-center gap-3">
+            <input
+              id={id}
+              aria-describedby={`${id}-about`}
+              type="range"
+              min={1}
+              max={15}
+              step={1}
+              value={release.seconds}
+              onChange={(e) => setRelease({ seconds: Number(e.target.value) })}
+              aria-valuetext={`${release.seconds} seconds`}
+              className="w-40 accent-[rgb(var(--accent))] phone:w-28"
+            />
+            <span className="w-8 text-right font-mono text-ui-sm tabular-nums text-text-secondary">{release.seconds} s</span>
+          </span>
+        </Setting>
+      )}
+    </>
+  );
+}
+
+const ROWS: ReadonlyArray<{ id: DensityMode; label: string }> = [
+  { id: 'ssl', label: 'Compact' },
+  { id: 'ableton', label: 'Normal' },
+  { id: 'mutable', label: 'Roomy' },
+];
+
+function Pages() {
+  const rows = useAccessibilityStore((s) => s.density);
+  const setRows = useAccessibilityStore((s) => s.setDensity);
+  const crystal = useAccessibilityStore((s) => s.showCrystal);
+  const setCrystal = useAccessibilityStore((s) => s.setShowCrystal);
+  const resetSizes = useUIStore((s) => s.resetLayoutSizes);
+  return (
+    <>
+      <Setting name="Height of the rows" about="On the Layers and Reactions pages. Compact shows more, Roomy is easier to hit with a finger.">
+        <Segments label="Height of the rows" value={rows} options={ROWS} onPick={setRows} help="density" />
+      </Setting>
+      <Setting name="Sizes on the screen" about="Puts every part of the editor you made larger or smaller back to its normal size.">
+        <button type="button" onClick={resetSizes} title="Puts every part of the editor back to its normal size" className={SMALL_BUTTON}>Reset</button>
+      </Setting>
+      <SwitchSetting
+        name="Show the crystal page"
+        about="Adds a page under Your saber with your design as a kyber crystal in 3D. An experiment, still rough."
+        on={crystal}
+        onChange={setCrystal}
+      />
+    </>
+  );
+}
+
+const REPO = 'https://github.com/kenkoller/KyberStation';
+const ISSUES: ReadonlyArray<{ label: string; about: string; to: string }> = [
+  { label: 'Report a bug', about: 'Something is broken, or does what you don’t expect.', to: '/issues/new?template=bug_report.md&labels=bug' },
+  { label: 'Suggest a feature', about: 'Something you would like to see here.', to: '/issues/new?template=feature_request.md&labels=enhancement' },
+  { label: 'Ask for a blade style or preset', about: 'A new style, effect, ignition or character.', to: '/issues/new?template=style_request.md&labels=style-request' },
+  { label: 'Ask a question', about: 'About KyberStation, or anything else.', to: '/issues/new' },
+];
+
+function Feedback() {
+  return (
+    <div className="space-y-3 py-3">
+      <p className="text-ui-xs text-text-secondary">
+        KyberStation is a hobby project, and what you write shapes what comes next. These open GitHub in a new tab. Anyone can read what is there; to write you need a free account.
+      </p>
+      <ul className="grid grid-cols-2 gap-2 phone:grid-cols-1">
+        {ISSUES.map(({ label, about, to }) => (
+          <li key={to}>
+            <a href={REPO + to} target="_blank" rel="noopener noreferrer" className="block h-full rounded-panel border border-border-subtle bg-bg-surface px-3 py-2 transition-colors hover:border-border-light">
+              <span className="block text-ui-sm font-medium text-text-primary">{label}</span>
+              <span className="block text-ui-xs text-text-secondary">{about}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="text-ui-xs text-text-secondary">
+        The code is open to everyone, under the MIT license:{' '}
+        <a href={REPO} target="_blank" rel="noopener noreferrer" title="Opens the code of KyberStation on GitHub, in a new tab" className="text-accent underline underline-offset-2 hover:no-underline">KyberStation on GitHub</a>
+      </p>
     </div>
   );
 }

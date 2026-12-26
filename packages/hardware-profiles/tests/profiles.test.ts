@@ -81,7 +81,7 @@ describe('SABERS89_V3_9', () => {
 
   it('captures 89V3_allfont.h CONFIG_TOP values verbatim', () => {
     expect(SABERS89_V3_9.defaultVolume).toBe(1800);
-    expect(SABERS89_V3_9.clashThresholdG).toBe(4.5);
+    expect(SABERS89_V3_9.clashThresholdG).toBe(2);
     expect(SABERS89_V3_9.orientation).toBe('USB_TOWARDS_BLADE');
     expect(SABERS89_V3_9.enableSerial).toBe(true);
     expect(SABERS89_V3_9.propFile).toBe('saber_fett263_buttons.h');

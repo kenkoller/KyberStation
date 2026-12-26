@@ -48,7 +48,7 @@ export const STYLE_MORE: Readonly<Record<string, string>> = {
   tidal: 'The sea has its own blues, tinted by your blade color. A swing makes it rougher.',
   mirage: 'The quietest one after Stable: your color, never quite still.',
   painted: 'For bands, a colored tip, or a flag. The colors stand still.',
-  imageScroll: 'Swing it in front of a camera and the picture hangs in the air.',
+  inTheAir: 'It paints with light, for photos only. It stays dark until you press blast, and then the next swing paints. To the eye that is a flicker. You need a dark place and a camera with a long exposure.',
   sithFlicker: 'You set how fast it flickers and how dark it gets.',
   bladeCharge: 'Held still it is one plain color.',
   tempoLock: 'Set it to the music you perform to.',

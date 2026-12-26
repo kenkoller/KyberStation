@@ -38,7 +38,7 @@ export function BindingList() {
 
       {bindings.length === 0 ? (
         <p className="py-4 px-3 text-ui-xs text-text-muted text-center leading-relaxed">
-          No routes yet. A route makes a slider follow something the saber feels or hears.
+          No live sliders yet. A live slider follows something the saber feels or hears.
         </p>
       ) : (
         <>
@@ -47,13 +47,13 @@ export function BindingList() {
               className="text-ui-xs text-text-muted"
               aria-live="polite"
             >
-              {bindings.length} route{bindings.length !== 1 ? 's' : ''}
+              {bindings.length} live slider{bindings.length !== 1 ? 's' : ''}
             </span>
             <button
               type="button"
               onClick={clearAllBindings}
               className="min-h-[24px] text-ui-xs text-text-muted hover:text-red-400 underline transition-colors"
-              title="Remove every route on this blade"
+              title="Remove every live slider on this blade"
             >
               Clear all
             </button>
@@ -223,9 +223,9 @@ function BindingRow({ binding }: BindingRowProps) {
             ? 'rgb(var(--status-warn))'
             : 'var(--border-subtle)',
         }}
-        title={isBypassed ? 'Turn this route on' : 'Turn this route off'}
+        title={isBypassed ? 'Turn this live slider on' : 'Turn this live slider off'}
         aria-pressed={!isBypassed}
-        aria-label="Route on"
+        aria-label="Live slider on"
       >
         {isBypassed ? 'Off' : 'On'}
       </button>
@@ -235,8 +235,8 @@ function BindingRow({ binding }: BindingRowProps) {
         type="button"
         onClick={() => removeBinding(binding.id)}
         className="w-6 h-6 text-text-muted hover:text-red-400 transition-colors text-ui-sm"
-        title="Remove route"
-        aria-label="Remove route"
+        title="Remove this live slider"
+        aria-label="Remove this live slider"
       >
         ×
       </button>

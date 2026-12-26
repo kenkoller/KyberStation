@@ -181,13 +181,6 @@ export const EFFECT_PRESETS: ReadonlyArray<AudioEffectPreset> = [
 
 // ─── Display helpers ───────────────────────────────────────────────────
 
-/** Compact 3-letter format codes for the row badge. */
-export const FORMAT_LABELS: Record<string, string> = {
-  proffie: 'PRF',
-  cfx:     'CFX',
-  generic: 'GEN',
-};
-
 /**
  * Status-token backed completeness colors for the library row dot.
  * Tracks `--status-ok/warn/error` so theme + colorblind overrides flow
@@ -197,9 +190,9 @@ export const COMPLETENESS_COLORS: Record<
   string,
   { color: string; label: string }
 > = {
-  complete: { color: 'rgb(var(--status-ok))',    label: 'Complete' },
-  partial:  { color: 'rgb(var(--status-warn))',  label: 'Partial'  },
-  minimal:  { color: 'rgb(var(--status-error))', label: 'Minimal'  },
+  complete: { color: 'rgb(var(--status-ok))',    label: 'has every sound' },
+  partial:  { color: 'rgb(var(--status-warn))',  label: 'some sounds missing' },
+  minimal:  { color: 'rgb(var(--status-error))', label: 'most sounds missing' },
 };
 
 // ─── Column B sub-tabs ─────────────────────────────────────────────────

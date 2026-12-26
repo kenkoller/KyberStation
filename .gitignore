@@ -27,6 +27,9 @@ out/
 .DS_Store
 Thumbs.db
 
+# the compiler for the browser, 70 MB, made by scripts/browser-builder/make-pack.mjs
+apps/web/public/compiler/
+
 # test
 coverage/
 

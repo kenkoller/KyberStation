@@ -6,7 +6,6 @@ import { saberMilliamps } from '@/lib/batteryEstimate';
 import { allLeds, lightsOf, type LightCount } from '@/lib/saberSetup';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
-import { useUIStore } from '@/stores/uiStore';
 
 let source: (() => BladeEngine | null) | null = null;
 
@@ -22,9 +21,9 @@ function lights(): LightCount {
 /** Every LED of the saber in use, all strips counted. */
 export const saberLedCount = (): number => allLeds(useBladeStore.getState().topology, lights());
 
-/** In amps, without the board. Null while there is no blade. */
+/** In amps, without the board, at the full brightness of a saber. Null while there is no blade. */
 export function liveAmps(): number | null {
   const engine = source?.();
   if (!engine) return null;
-  return (saberMilliamps(engine, useBladeStore.getState().config.stripType, lights()) * useUIStore.getState().brightness) / 100_000;
+  return saberMilliamps(engine, useBladeStore.getState().config.stripType, lights()) / 1000;
 }

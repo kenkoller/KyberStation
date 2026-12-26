@@ -51,6 +51,15 @@ describe('parseChangelog', () => {
     expect(releases[1].anchor).toBe('v0-15-0');
   });
 
+  it('finds what each release is called, however it was written', () => {
+    const named = (body: string) => parseChangelog(`## [1.0.0] — 2026-01-01\n\n${body}\n`)[0]!.name;
+    expect(parseChangelog(SAMPLE_CHANGELOG).map((r) => r.name)).toEqual(['KyberStation v1.0 public launch', 'Modulation Routing']);
+    expect(named('**Codename:** Modulation Routing v1.1 Core. Bundles more.')).toBe('Modulation Routing v1.1 Core');
+    expect(named('**Xenopixel V3 — Full Board Support.** Text.')).toBe('Xenopixel V3: Full Board Support');
+    expect(named('### Added — Long-tail cleanup\n\n- One')).toBe('Long-tail cleanup');
+    expect(named('### Added\n\n- **One** thing')).toBeNull();
+  });
+
   it('includes section content in the body html', () => {
     const releases = parseChangelog(SAMPLE_CHANGELOG);
     expect(releases[0].bodyHtml).toContain('<h3>Added</h3>');
@@ -118,6 +127,10 @@ describe('renderMarkdown', () => {
     const html = renderMarkdown('Use <script>alert("xss")</script>.');
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
+  });
+
+  it('leaves what the file has escaped itself alone', () => {
+    expect(renderMarkdown('mobile (&lt; 600px) & more')).toBe('<p>mobile (&lt; 600px) &amp; more</p>');
   });
 
   it('renders horizontal rules as <hr>', () => {

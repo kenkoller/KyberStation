@@ -28,7 +28,6 @@ import { SavePresetButton } from '@/components/editor/SavePresetButton';
 import { HeaderButton, headerButtonClasses } from '@/components/layout/HeaderButton';
 import { FindBox } from '@/components/shared/FindBox';
 import { HelpSwitch } from '@/components/shared/HelpSwitch';
-import { ThemeButton } from '@/components/shared/ThemeButton';
 import { SaveDialog } from '@/components/simple/SaveDialog';
 import { preloadSections } from '@/components/layout/lazySections';
 import { KeyboardShortcutsModal } from '@/components/layout/KeyboardShortcutsModal';
@@ -51,16 +50,17 @@ import { useTickerStore } from '@/stores/tickerStore';
 import { CornerBrackets } from '@/components/hud/CornerBrackets';
 import { CanvasSkeleton } from '@/components/shared/Skeleton';
 import { CommandPalette } from '@/components/shared/CommandPalette';
+import { PutOnSaberButton } from '@/components/layout/PutOnSaberButton';
 import { DeliveryRail } from '@/components/layout/DeliveryRail';
 import { EditorStatus } from '@/components/layout/EditorStatus';
 import { DesignTitle } from '@/components/layout/StatusBar';
 import { BladeBar } from '@/components/editor/composition/BladeBar';
 import { RightRail } from '@/components/layout/RightRail';
-import { DesignStrip } from '@/components/editor/quick/DesignStrip';
-import { SettingsIcon } from '@/components/shared/SettingsIcon';
+import { PageBar } from '@/components/layout/PageBar';
+import { MoreMenu } from '@/components/layout/MoreMenu';
 import { ViewMenu } from '@/components/layout/ViewMenu';
 import { ResizeHandle } from '@/components/shared/ResizeHandle';
-import { REGION_LIMITS } from '@/stores/uiStore';
+import { isTallBlade, REGION_LIMITS, TALL_BLADE } from '@/stores/uiStore';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { MainContent } from '@/components/layout/MainContent';
 import { useCommandPalette, useRegisterCommands } from '@/hooks/useCommandPalette';
@@ -75,7 +75,6 @@ import { toggleOrTriggerEffect } from '@/lib/effectToggle';
 // W4 (2026-04-22): EffectChip + its SUSTAINED_EFFECT_IDS / activeEffectsStore
 // dependencies were extracted to components/editor/EffectChip.tsx so the new
 // EffectsPinDropdown can reuse the chip without a circular import.
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 // ─── HUD status messages for the data ticker strip ───
@@ -88,6 +87,8 @@ import { useRouter } from 'next/navigation';
 // repetitive to the eye (longer content → loop period stretches).
 /** Room for the blade and nine rows under it. */
 const ALL_STATES_HEIGHT = 330;
+/** Its toolbar, all that stays of the blade when it is hidden. */
+const TOOLBAR_HEIGHT = 37;
 
 const HUD_TICKER_MESSAGES = [
   'SYSTEMS NOMINAL',
@@ -171,6 +172,13 @@ export function WorkbenchLayout() {
   const section2Height = useUIStore((s) => s.section2Height);
   const setAnalysisRailWidth = useUIStore((s) => s.setAnalysisRailWidth);
   const setSection2Height = useUIStore((s) => s.setSection2Height);
+  const toggleTallBlade = useUIStore((s) => s.toggleTallBlade);
+  const showBlade = useUIStore((s) => s.showBladePanel);
+  const showGraphs = useUIStore((s) => s.showGraphs);
+  // The blade is a slim band, so the open page has the room. What someone adds gets room of its own.
+  const needsRoom = showStateGrid ? ALL_STATES_HEIGHT : bladeView3D || showGraphs ? TALL_BLADE : 0;
+  const below = useUIStore((s) => (s.showStateGrid ? 0 : (s.showPixelPanel ? s.pixelStripHeight : 0) + (s.expandedAnalysisLayerId ? s.expandedSlotHeight : 0)));
+  const bladeHeight = showBlade || needsRoom ? Math.max(section2Height, needsRoom) : TOOLBAR_HEIGHT;
 
   // Phase 1.5d: action-bar-local `isOn` moved into CanvasLayout
   // (which now renders the IGNITE/Retract toggle). Still referenced via
@@ -237,6 +245,18 @@ export function WorkbenchLayout() {
           3D
         </button>
       </div>
+      {showBlade && !needsRoom && (
+        <button
+          type="button"
+          onClick={toggleTallBlade}
+          data-help="blade-size"
+          title={isTallBlade(section2Height) ? 'A slim blade, and more room for the page below' : 'A bigger blade, and less room for the page below'}
+          className="touch-target rounded border border-border-light bg-bg-surface px-2 py-1 text-ui-xs font-medium text-text-primary transition-colors hover:border-accent-border"
+        >
+          {isTallBlade(section2Height) ? 'Smaller' : 'Bigger'}
+          <span className="sr-only"> blade</span>
+        </button>
+      )}
       <ViewMenu className="touch-target rounded border border-border-light bg-bg-surface px-2 py-1 text-ui-xs font-medium text-text-primary transition-colors hover:border-accent-border aria-expanded:border-accent-border" />
       <FullscreenButton className="h-6 w-6" />
     </>
@@ -558,6 +578,14 @@ export function WorkbenchLayout() {
         run: sound.press,
       },
       {
+        id: 'view:blade-size',
+        group: 'View and help',
+        title: 'Bigger or smaller blade',
+        subtitle: 'A slim blade leaves more room for the page below it',
+        icon: '·',
+        run: toggleTallBlade,
+      },
+      {
         id: 'view:settings',
         group: 'View and help',
         title: 'Open Settings',
@@ -584,8 +612,8 @@ export function WorkbenchLayout() {
       {
         id: 'wizard:open',
         group: 'A new blade',
-        title: 'Open Saber Wizard',
-        subtitle: 'Four steps: saber, character, color, feel',
+        title: 'Set up my saber',
+        subtitle: 'Your saber first, then a blade for it',
         icon: '✦',
         run: () => setShowWizard(true),
       },
@@ -618,6 +646,7 @@ export function WorkbenchLayout() {
     toggleWithAudio,
     handleEffectCommand,
     toggleEffectComparison,
+    toggleTallBlade,
     sound,
     openShortcutsHelp,
     setCanvasTheme,
@@ -675,12 +704,8 @@ export function WorkbenchLayout() {
   // ─── Render ───
   return (
     <div className="h-screen flex flex-col bg-bg-deep text-text-primary font-sans overflow-hidden">
-      <header className="relative flex items-center justify-between px-4 py-1.5 border-b border-border-subtle bg-bg-secondary shrink-0">
-        {/* Left cluster: logo + project name.
-            Wave 4 trim: the "Universal Saber Style Engine" subtitle and the
-            version/profile breadcrumb were removed — StatusBar now owns PROFILE
-            + BUILD identity (see W3). */}
-        <div className="flex items-center gap-3">
+      <header className="relative flex items-center justify-between gap-2 px-3 py-1.5 border-b wide:px-4 border-border-subtle bg-bg-secondary shrink-0">
+        <div className="flex min-w-0 items-center gap-2 wide:gap-3">
           <div className="flex flex-col leading-none">
             <h1 className="font-cinematic text-ui-sm font-bold tracking-[0.15em] select-none">
               <span className="text-white">KYBER</span>
@@ -688,25 +713,13 @@ export function WorkbenchLayout() {
             </h1>
           </div>
 
-          {/* Header-level nav: removed in left-rail overhaul (v0.14.0
-              PR 2). The sidebar (Sidebar.tsx) absorbs Gallery / Design /
-              Audio / Output. ⌘K palette NAVIGATE commands route via
-              `setActiveSection`. */}
-
           <DesignTitle />
           <SavePresetButton />
           <UndoRedoButtons />
         </div>
 
-        {/* Right cluster: FPS, controls, ignite.
-            Wave 4 trim: the "FX Compare" toggle moved to the ⌘K palette
-            (its keybinding + toggle logic remain wired below). */}
-        <div className="flex items-center gap-1.5 wide:gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 wide:gap-2">
           <ShareButton />
-
-          {/* PauseButton removed from header (W4 2026-04-22) — it now
-              lives in the action bar alongside Ignite/Retract so the
-              blade transport controls are co-located. */}
 
           <HeaderButton
             onClick={sound.press}
@@ -718,63 +731,18 @@ export function WorkbenchLayout() {
           </HeaderButton>
           {sound.dialog}
 
-          {/* Docs */}
-          <Link
-            href="/docs"
-            data-help="docs"
-            target="_blank"
-            title="Guides, and what every setting does. Opens in a new tab."
-            className="inline-flex items-center justify-center h-7 px-2 rounded-interactive text-ui-xs font-medium border border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light transition-colors select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-secondary hidden desktop:inline-flex"
-          >
-            Docs
-          </Link>
-
-          <FindBox className="hidden desktop:inline-flex w-7 overflow-hidden [@media(min-width:1080px)]:w-24 [@media(min-width:1200px)]:w-36 wide:w-52" />
-
-          <HeaderButton
-            onClick={() => setShowWizard(true)}
-            variant="accent"
-            title="A new blade in four steps: your saber, kind, color and mood"
-            aria-label="Open Saber Wizard"
-            data-help="wizard"
-            style={{
-              // Subtle crystal-colour glow on hover — the var is set by
-              // useCrystalAccent to match the current blade base colour.
-              boxShadow: '0 0 8px rgb(var(--crystal-accent, var(--accent)) / 0.25)',
-            }}
-          >
-            <span aria-hidden="true">✦</span>
-            <span className="hidden tablet:inline desktop:inline">Wizard</span>
-          </HeaderButton>
-
-          <ThemeButton className={headerButtonClasses()} />
+          <FindBox className="hidden desktop:inline-flex w-7 overflow-hidden [@media(min-width:1200px)]:w-32 [@media(min-width:1360px)]:w-36 wide:w-52" />
 
           <HelpSwitch className={`${headerButtonClasses()} aria-pressed:border-accent aria-pressed:text-accent`} />
 
-          <HeaderButton
-            onClick={openShortcutsHelp}
-            iconOnly
-            className="hidden [@media(min-width:1200px)]:inline-flex"
-            title="Keyboard shortcuts (?)"
-            aria-label="Keyboard shortcuts"
-            data-help="shortcuts"
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true">
-              <rect x="1" y="4" width="14" height="8.5" rx="1.5" />
-              <path d="M4 7h.01M6.7 7h.01M9.3 7h.01M12 7h.01M5 9.8h6" />
-            </svg>
-          </HeaderButton>
+          <MoreMenu
+            onSettings={() => setShowSettings(true)}
+            onShortcuts={openShortcutsHelp}
+            onSetUp={() => setShowWizard(true)}
+            className={`${headerButtonClasses()} aria-expanded:text-accent`}
+          />
 
-          <HeaderButton
-            onClick={() => setShowSettings(true)}
-            iconOnly
-            className="hidden desktop:inline-flex"
-            title="Settings"
-            aria-label="Open settings"
-            data-help="settings"
-          >
-            <SettingsIcon />
-          </HeaderButton>
+          <PutOnSaberButton className="h-7 px-3 text-ui-sm" />
 
           <EditorLevelSwitch />
         </div>
@@ -782,14 +750,13 @@ export function WorkbenchLayout() {
 
       {/* The menu keeps the left edge; the blade, what it is made of, and the open page share the rest. */}
       <div className="flex min-h-0 flex-1">
-      <Sidebar className="w-[208px]" />
+      <Sidebar withRow className="w-[208px]" />
       <div className="flex min-w-0 flex-1 flex-col">
       <section
         className="shrink-0 bg-bg-primary flex overflow-hidden"
         style={{
-          // Never so tall that the panels below are out of reach, and with
-          // "All states" on, never too low for all nine.
-          height: `min(${showStateGrid ? Math.max(section2Height, ALL_STATES_HEIGHT) : section2Height}px, calc(100vh - 220px))`,
+          // Never so tall that the page below is out of reach.
+          height: `min(${bladeHeight + below}px, calc(100vh - 300px))`,
         }}
         role="region"
         aria-label="Your blade"
@@ -856,6 +823,8 @@ export function WorkbenchLayout() {
         </CornerBrackets>
 
         {/* `invert`: the rail is to the right of the handle, so dragging right makes it smaller. */}
+        {showGraphs && (
+        <>
         <ResizeHandle
           orientation="horizontal"
           value={analysisRailWidth}
@@ -880,6 +849,8 @@ export function WorkbenchLayout() {
           className="h-full"
           style={{ width: analysisRailWidth }}
         />
+        </>
+        )}
       </section>
 
       {/* OV11 — section 2 ↔ panel-area vertical resize handle.
@@ -888,7 +859,7 @@ export function WorkbenchLayout() {
           `border-b` (the handle carries the seam). */}
       <ResizeHandle
         orientation="vertical"
-        value={section2Height}
+        value={bladeHeight}
         min={REGION_LIMITS.section2Height.min}
         max={REGION_LIMITS.section2Height.max}
         defaultValue={REGION_LIMITS.section2Height.default}
@@ -909,10 +880,10 @@ export function WorkbenchLayout() {
       </div>
 
       <BladeBar />
-      <DesignStrip />
+      <PageBar />
 
-      <div className="flex min-h-0 flex-1 overflow-hidden bg-bg-deep">
-        <MainContent editBars={false} triggerEffect={triggerEffectWithAudio} releaseEffect={releaseEffectWithAudio} />
+      <div id="main-content" tabIndex={-1} className="flex min-h-0 flex-1 overflow-hidden bg-bg-deep outline-none">
+        <MainContent bars={false} triggerEffect={triggerEffectWithAudio} releaseEffect={releaseEffectWithAudio} />
       </div>
       </div>
       </div>
@@ -968,7 +939,7 @@ export function WorkbenchLayout() {
       {/* ════════════════════════════════════════════════════
        * SETTINGS MODAL
        * ════════════════════════════════════════════════════ */}
-      {settingsOpened && <SettingsModal isOpen={showSettings} onClose={() => setShowSettings(false)} />}
+      {settingsOpened && <SettingsModal isOpen={showSettings} onClose={() => setShowSettings(false)} onShortcuts={() => setShowShortcutsHelp(true)} />}
       <KeyboardShortcutsModal
         isOpen={showShortcutsHelp}
         onClose={() => setShowShortcutsHelp(false)}

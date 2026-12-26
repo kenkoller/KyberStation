@@ -1,8 +1,9 @@
 // The blades with a second color of their own, kept in `gradientEnd` or
-// `edgeColor`. (Gradient, Painted and Image Scroll have their own editors.)
+// `edgeColor`. (Gradient and Painted have their own editors.)
 // `usual` is what the exported code uses while none is picked;
 // tests/secondColor.test.tsx compares the two.
 
+import { isAirStyle } from '@kyberstation/codegen';
 import type { BladeConfig, RGB } from '@kyberstation/engine';
 
 interface SecondColor {
@@ -12,7 +13,7 @@ interface SecondColor {
   usual: RGB | ((base: RGB) => RGB);
 }
 
-const lighter = (base: RGB, amount: number): RGB => {
+export const lighter = (base: RGB, amount: number): RGB => {
   const up = (v: number) => Math.round(v + (255 - v) * amount);
   return { r: up(base.r), g: up(base.g), b: up(base.b) };
 };
@@ -31,9 +32,14 @@ export const SECOND_COLORS: Readonly<Record<string, SecondColor>> = {
   soundMeter: { key: 'edgeColor', when: 'The color at the top of the meter', usual: (base) => lighter(base, 0.5) },
 };
 
+/** Only for words that go from one color to another. */
+const IN_THE_AIR: SecondColor = { when: 'The color your word ends in', usual: (base) => lighter(base, 0.4) };
+
 /** The blade's second color and when it shows, or null for a blade without one. */
 export function secondColor(config: BladeConfig): { key: 'gradientEnd' | 'edgeColor'; color: RGB; when: string } | null {
-  const found = config.importedRawCode ? undefined : SECOND_COLORS[config.style];
+  const found = config.importedRawCode ? undefined
+    : isAirStyle(config.style) ? (config.air?.fill === 'two' ? IN_THE_AIR : undefined)
+    : SECOND_COLORS[config.style];
   if (!found) return null;
   const { key = 'gradientEnd', usual, when } = found;
   return { key, color: config[key] ?? (typeof usual === 'function' ? usual(config.baseColor) : usual), when };

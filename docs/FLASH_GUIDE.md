@@ -21,7 +21,7 @@ arduino-cli core install --additional-urls \
 git clone https://github.com/profezzorn/ProffieOS.git ~/ProffieOS
 
 # Every time you want to flash a new config:
-# 1. Export config.h from KyberStation OUTPUT panel
+# 1. Export config.h from KyberStation (Advanced, Put it on my saber, Build it yourself instead)
 # 2. Drop it into ~/ProffieOS/config/my-config.h
 # 3. Edit ~/ProffieOS/ProffieOS.ino — point CONFIG_FILE at "config/my-config.h"
 # 4. Compile
@@ -418,11 +418,11 @@ Once the log is captured: detach `screen`, enter DFU mode again, and follow [§1
 
 ## 10. Installing from the browser
 
-The editor can write a `ProffieOS.ino.dfu` you built to the board, in Chrome or Edge (**Export**, **Install from the browser**).
+For a Proffieboard V3 the app can do everything in this guide by itself, in Chrome or Edge on a computer: **Put it on my saber**, **Connect my saber**. It builds the software, keeps a copy of the old one and puts yours on ([step by step](https://kenkoller.github.io/KyberStation/docs/on-your-saber#one-button)). It can also write a `ProffieOS.ino.dfu` you built yourself (in Advanced: **Put it on my saber**, **Install your own file**).
 
 - **What we know:** on 2026-04-20 it wrote our firmware to an 89sabers V3.9 twice, and the blade lit up after unplugging and plugging in again.
 - **The "problem finishing":** on 2026-04-29 the saber stayed dark after a write that reported success. That file was a `.iap`, which has no boot block, and it failed the same way with `dfu-util` (see [§11](#11-vendor-customized-boards)). The panel refuses such files now.
-- **What is new and untested on a saber:** it saves a backup before it writes, it can switch a working saber to DFU mode, and it restarts the saber with the same requests as `dfu-util ... :leave`.
+- **What is new, and worked on one 89sabers V3.9-BT on 2026-12-25:** it saves a backup before it writes, it can switch a working saber to DFU mode, and it restarts the saber with the same requests as `dfu-util ... :leave`.
 
 The `dfu-util` steps in this guide have worked on both of our bench boards, so they are still the way we recommend. If the browser leaves your saber dark, [§12](#12-recovery--restoring-from-backup) brings it back.
 
@@ -555,7 +555,7 @@ Yes. Open `~/ProffieOS/ProffieOS.ino` in Arduino IDE, select **Tools → Board �
 
 ### "Why not let KyberStation flash directly from the browser?"
 
-It can. It worked on one saber in April 2026, and it has been improved since but not tried again. The `dfu-util` steps have worked on both of our boards. See [§10](#10-installing-from-the-browser).
+It can, on a Proffieboard V3. The one button worked on our 89sabers V3.9-BT in December 2026, and an earlier version wrote a file we had built to our V3.9 in April 2026. The `dfu-util` steps have worked on both. See [§10](#10-installing-from-the-browser).
 
 ### "Do I really have to back up every time?"
 

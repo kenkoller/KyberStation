@@ -48,6 +48,9 @@ export function CombatEffectsAB({
         />
       }
       resizeLabel="Effect list width"
+      listName="Effects"
+      opens={selectedId}
+      browse
     />
   );
 }

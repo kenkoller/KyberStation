@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useFreeSpot } from '@/hooks/useFreeSpot';
 import { isTypingTarget } from '@/lib/keyboardTargets';
 import { CONTROL, explainAt, TITLED, type Explanation } from '@/lib/help/explain';
 import { useHelpStore } from '@/stores/helpStore';
@@ -48,6 +49,8 @@ interface Shown extends Explanation {
 
 function Helping() {
   const [shown, setShown] = useState<Shown | null>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const spot = useFreeSpot(bar);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -144,7 +147,9 @@ function Helping() {
   return (
     <>
       <div
+        ref={bar}
         data-help-free
+        style={spot}
         className="fixed bottom-[54px] right-4 z-[105] flex w-max max-w-[calc(100vw-16px)] items-center gap-3 rounded-panel border border-accent bg-bg-card py-1 pl-4 pr-1 font-sans text-ui-sm text-text-primary shadow-xl phone:right-2 phone:pl-3"
       >
         <p>
@@ -153,7 +158,7 @@ function Helping() {
         <button
           type="button"
           onClick={() => useHelpStore.getState().setOn(false)}
-          className="min-h-[32px] shrink-0 rounded-interactive border border-border-light px-3 hover:border-accent hover:text-accent"
+          className="min-h-[32px] shrink-0 rounded-interactive border border-border-light px-3 hover:border-accent hover:text-accent phone:min-h-[44px]"
         >
           Leave Help <kbd className="font-sans text-ui-xs text-text-muted phone:hidden">Esc</kbd>
         </button>

@@ -20,7 +20,7 @@ function openAfterMount<P extends { isOpen: boolean }>(Dialog: ComponentType<P>)
 
 export const SaberWizard = lazyPart(
   () => import('@/components/onboarding/SaberWizard').then((m) => m.SaberWizard),
-  { name: 'the wizard', as: 'dialog', onClose: (p) => p.onClose() },
+  { name: 'the setup', as: 'dialog', onClose: (p) => p.onClose() },
 );
 
 export const SettingsModal = lazyPart(
@@ -46,11 +46,6 @@ export const ShareDialog = lazyPart(
 export const CardWriterModal = lazyPart(
   () => import('@/components/editor/CardWriterModal').then((m) => openAfterMount(m.CardWriterModal)),
   { name: 'the export steps', as: 'dialog', onClose: (p) => p.onClose() },
-);
-
-export const FlashPanelModal = lazyPart(
-  () => import('@/components/editor/FlashPanelModal').then((m) => openAfterMount(m.FlashPanelModal)),
-  { name: 'the flash tool', as: 'dialog', onClose: (p) => p.onClose() },
 );
 
 export const ChassisPicker = lazyPart(

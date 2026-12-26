@@ -1,4 +1,4 @@
-// Routing in this design:
+// Live sliders in this design:
 //   live: twist -> blendSecondaryAmount, add 100%
 
 StylePtr<

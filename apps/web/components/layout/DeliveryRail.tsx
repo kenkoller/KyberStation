@@ -1,17 +1,14 @@
 'use client';
 
-// ─── The left end of the bottom bar: your saber, and the ways to put a blade on it ───
+// ─── The left end of the bottom bar: your saber, and the list for it ───
 //
 // It stays on every page. The card's free space and the USB connection show
 // when they matter.
 
-import { useState } from 'react';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { AddToQueueButton } from '@/components/editor/AddToQueueButton';
 import { SaberListButton } from '@/components/shared/SaberListButton';
 import { SaberProfileSwitcher } from '@/components/editor/SaberProfileSwitcher';
-import { useOpened } from '@/components/shared/lazyPart';
-import { CardWriterModal, FlashPanelModal } from '@/components/shared/lazyParts';
 import {
   useStorageBudget,
   type StorageTier,
@@ -107,71 +104,6 @@ function StorageSegment({ compact }: { compact: boolean }) {
   );
 }
 
-// ─── EXPORT / FLASH action segments ──────────────────────────────────────────
-
-interface ActionSegmentProps {
-  label: string;
-  shortLabel: string;
-  glyph: string;
-  onClick: () => void;
-  ariaLabel: string;
-  title: string;
-  compact: boolean;
-  /** Visual accent — EXPORT uses accent, FLASH uses status-warn (danger). */
-  accent?: 'accent' | 'warn';
-}
-
-function ActionSegment({
-  label,
-  shortLabel,
-  glyph,
-  onClick,
-  ariaLabel,
-  title,
-  compact,
-  accent = 'accent',
-}: ActionSegmentProps) {
-  const textColor =
-    accent === 'warn'
-      ? 'rgb(var(--status-warn) / 1)'
-      : 'rgb(var(--accent) / 1)';
-  const borderColor =
-    accent === 'warn'
-      ? 'rgb(var(--status-warn) / 0.35)'
-      : 'rgb(var(--accent) / 0.35)';
-  const hoverBg =
-    accent === 'warn'
-      ? 'rgb(var(--status-warn) / 0.10)'
-      : 'rgb(var(--accent) / 0.10)';
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={ariaLabel}
-      title={title}
-      className="flex items-center gap-1.5 px-3 h-8 rounded-chrome text-ui-xs transition-colors shrink-0"
-      style={{
-        color: textColor,
-        border: `1px solid ${borderColor}`,
-        background: 'rgb(var(--bg-deep) / 0.4)',
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.background = hoverBg;
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.background = 'rgb(var(--bg-deep) / 0.4)';
-      }}
-    >
-      <span aria-hidden="true">{glyph}</span>
-      <span>{compact ? shortLabel : label}</span>
-      <span aria-hidden="true" className="text-text-muted">
-        ▸
-      </span>
-    </button>
-  );
-}
-
 // ─── CONN segment (live from webusbStore, mirrors StatusBar CONN) ───────────
 //
 // Reads from the same global `useWebusbStore` the StatusBar consumes, so
@@ -263,11 +195,6 @@ function ConnSegment({ compact }: { compact: boolean }) {
 // ─── Main DeliveryRail ───────────────────────────────────────────────────────
 
 export function DeliveryRail() {
-  const [exportOpen, setExportOpen] = useState(false);
-  const [flashOpen, setFlashOpen] = useState(false);
-  const exportOpened = useOpened(exportOpen);
-  const flashOpened = useOpened(flashOpen);
-
   // Observe viewport — below the desktop breakpoint (1024px) the rail
   // should compact labels to short forms (per §10 responsive table).
   // `useBreakpoint()` returns { breakpoint, isMobile, isTablet, isWide };
@@ -276,64 +203,22 @@ export function DeliveryRail() {
   const compact = breakpoint === 'phone' || breakpoint === 'tablet';
 
   return (
-    <>
-      <section
-        role="region"
-        aria-label="Delivery rail"
-        className="flex h-full shrink-0 items-center"
-      >
-        <SegmentWrapper ariaLabel="Active saber profile">
-          <SaberProfileSwitcher variant="compact" glyph="🗡" />
-          <AddToQueueButton />
-          <SaberListButton className="inline-flex min-h-7 items-center whitespace-nowrap rounded-interactive border border-border-subtle px-2.5 text-ui-xs text-text-secondary hover:border-border-light hover:text-text-primary" />
-        </SegmentWrapper>
+    <section
+      role="region"
+      aria-label="Your saber"
+      className="flex h-full shrink-0 items-center"
+    >
+      <SegmentWrapper ariaLabel="Active saber profile">
+        <SaberProfileSwitcher />
+        <AddToQueueButton />
+        <SaberListButton className="inline-flex min-h-7 items-center whitespace-nowrap rounded-interactive border border-border-subtle px-2.5 text-ui-xs text-text-secondary hover:border-border-light hover:text-text-primary" />
+      </SegmentWrapper>
 
-        {/* Shown when the card is filling up. */}
-        <StorageSegment compact={compact} />
+      {/* Shown when the card is filling up. */}
+      <StorageSegment compact={compact} />
 
-        {/* EXPORT — asks which saber, then shows the way to it. */}
-        <div className="flex items-center h-full px-2">
-          <ActionSegment
-            label="Export"
-            shortLabel="EXP"
-            glyph="⬇"
-            onClick={() => setExportOpen(true)}
-            ariaLabel="Export: put it on my saber"
-            title="Choose which saber you have, and see how your design gets onto it"
-            compact={compact}
-            accent="accent"
-          />
-        </div>
-
-        {/* FLASH — opens FlashPanel modal. */}
-        <div className="flex items-center h-full px-2">
-          <ActionSegment
-            label="Flash"
-            shortLabel="FLS"
-            glyph="⚡"
-            onClick={() => setFlashOpen(true)}
-            ariaLabel="Flash: write new software to a Proffieboard"
-            title="Write new software to a Proffieboard over USB, from this browser. Nobody has confirmed this way on a real saber yet."
-            compact={compact}
-            accent="warn"
-          />
-        </div>
-
-        {/* Shown while a saber is connected. */}
-        <ConnSegment compact={compact} />
-      </section>
-
-      {exportOpened && <CardWriterModal isOpen={exportOpen} onClose={() => setExportOpen(false)} />}
-      {flashOpened && (
-        <FlashPanelModal
-          isOpen={flashOpen}
-          onClose={() => setFlashOpen(false)}
-          onOpenCardWriter={() => {
-            setFlashOpen(false);
-            setExportOpen(true);
-          }}
-        />
-      )}
-    </>
+      {/* Shown while a saber is connected. */}
+      <ConnSegment compact={compact} />
+    </section>
   );
 }

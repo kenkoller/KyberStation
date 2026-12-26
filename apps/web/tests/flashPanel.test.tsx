@@ -8,7 +8,7 @@ const usb = vi.hoisted(() => ({
   flash: vi.fn(async (_options: { firmware: Uint8Array; dryRun: boolean }) => ({ restarted: true })),
   readAll: vi.fn(async (_onProgress?: (fraction: number) => void): Promise<Uint8Array> => new Uint8Array()),
   canSwitch: vi.fn(() => true),
-  switchMode: vi.fn(async () => {}),
+  switchMode: vi.fn(async () => true),
 }));
 vi.mock('@/lib/webusb', async (original) => ({
   ...(await original<typeof import('@/lib/webusb')>()),
@@ -75,7 +75,7 @@ describe('FlashPanel', () => {
     expect(screen.queryByText(/variant/i)).toBeNull();
     // docs/HARDWARE_VALIDATION_TODO.md, Phase C: two writes on 2026-04-20.
     expect(container.textContent).toMatch(/In April 2026 it worked on one of our sabers/);
-    expect(container.textContent).toMatch(/nobody has tried the new version on a saber yet/);
+    expect(container.textContent).toMatch(/worked on our 89sabers V3\.9-BT in December 2026/);
   });
 
   it('writes only with a file, a backup and a yes', async () => {
@@ -123,8 +123,12 @@ describe('FlashPanel', () => {
   it('switches the saber over, and shows the two buttons for one that does not answer', async () => {
     render(<FlashPanel />);
     expect(screen.getByRole('img', { name: /BOOT is the right one, RESET the left one/ })).toBeTruthy();
+    usb.switchMode.mockResolvedValueOnce(true);
     fireEvent.click(button('Switch the saber to update mode'));
-    await screen.findByText(/^Sent\./);
+    await screen.findByText(/^It has switched\./);
+    usb.switchMode.mockResolvedValueOnce(false);
+    fireEvent.click(button('Switch the saber to update mode'));
+    await screen.findByText(/didn't switch\./);
     usb.switchMode.mockRejectedValueOnce(new Error('port is open'));
     fireEvent.click(button('Switch the saber to update mode'));
     await screen.findByText(/didn't answer.*two buttons/);

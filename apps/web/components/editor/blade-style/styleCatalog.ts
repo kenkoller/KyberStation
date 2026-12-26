@@ -10,6 +10,8 @@
 // own catalog colocated with its column components — the lib boundary
 // gets crossed only when a piece is actually consumed by ≥2 features.
 
+import { AIR_STYLE, isAirStyle } from '@kyberstation/codegen';
+
 export interface BladeStyleCatalogEntry {
   id: string;
   label: string;
@@ -40,7 +42,7 @@ export const INTERACTIVE_STYLES: ReadonlyArray<BladeStyleCatalogEntry & { input:
   { id: 'livingDarksaber', label: 'Living Darksaber', desc: 'Black at rest, crackles when swung', input: 'swing' },
   { id: 'dragonsBreath', label: "Dragon's Breath", desc: 'Embers that turn to fire while you swing', input: 'swing' },
   { id: 'ghost', label: 'Ghost', desc: 'Almost invisible until you swing it', input: 'swing' },
-  { id: 'lightPainter', label: 'Light Painter', desc: 'Dots that draw rainbow rings in the air', input: 'none' },
+  { id: 'lightPainter', label: 'Rainbow Rings', desc: 'Dots that draw rings of color as you swing', input: 'none' },
   { id: 'twoSpells', label: 'Two Spells', desc: 'Hold Aux and twist to freeze it or set it on fire', input: 'spells' },
   { id: 'fuelGauge', label: 'Fuel Gauge', desc: 'Point it straight down to see the battery', input: 'battery' },
   { id: 'combo', label: 'Combo', desc: 'Quick clashes climb through the colors', input: 'clash' },
@@ -76,7 +78,7 @@ export const BLADE_STYLES: ReadonlyArray<BladeStyleCatalogEntry> = [
   { id: 'tidal',          label: 'Tidal',           desc: 'Waves with bright crests' },
   { id: 'mirage',         label: 'Mirage',          desc: 'A shimmer like the air above a hot road' },
   { id: 'painted',        label: 'Painted',         desc: 'Colors that you place along the blade yourself' },
-  { id: 'imageScroll',    label: 'Image Scroll',    desc: 'Shows a picture one column at a time, for photos with a long exposure' },
+  { id: 'inTheAir',       label: 'Light Painting', desc: 'Swing it in the dark, and a photo with a long exposure shows your word or picture' },
   { id: 'sithFlicker',    label: 'Sith Flicker',    desc: 'Drops to almost dark several times a second, like an angry Sith blade' },
   { id: 'bladeCharge',    label: 'Blade Charge',    desc: 'The color gathers at the tip as you swing faster' },
   { id: 'tempoLock',      label: 'Tempo Lock',      desc: 'Pulses at a tempo you set in beats per minute' },
@@ -130,7 +132,7 @@ export const STYLE_PARAMS: Record<string, StyleParamDef[]> = {
     { key: 'flicker', label: 'Flicker Intensity', min: 0, max: 1, step: 0.05, defaultValue: 0.5, help: 'How much the blade flares and crackles. Low is a nervous blade, high looks like a cracked crystal.' },
   ],
   painted: [],
-  imageScroll: [],
+  inTheAir: [],
   sithFlicker: [
     { key: 'flickerRate',      label: 'Flickers a second', min: 3, max: 8, step: 0.5,  defaultValue: 5, help: 'Low is a slow, heavy flicker, high a nervous one.' },
     { key: 'flickerMinBright', label: 'Lowest light',    min: 0, max: 0.3, step: 0.01, defaultValue: 0.1, help: 'How dark each flicker gets. At 0 the light goes out completely.' },
@@ -151,5 +153,6 @@ export const STYLE_PARAMS: Record<string, StyleParamDef[]> = {
  * than the entire Column B going blank.
  */
 export function getBladeStyle(id: string): BladeStyleCatalogEntry | undefined {
-  return BLADE_STYLES.find((s) => s.id === id);
+  // Designs from before Light Painting have its old id.
+  return BLADE_STYLES.find((s) => s.id === (isAirStyle(id) ? AIR_STYLE : id));
 }

@@ -1,13 +1,15 @@
 'use client';
 
-// ─── Routing, left column: ways to add a route, and the list of routes ───
+// ─── Live sliders, left column: the list, more examples and the sources ───
 
 import type { SerializedBinding } from '@kyberstation/engine';
 import { useBladeStore } from '@/stores/bladeStore';
 import { getParameter } from '@/lib/parameterGroups';
 import { driverName, isFormula, sourceColor, sourceKeyOf, sourceSays } from '@/lib/routing';
 import { ModulatorPlateBar } from './ModulatorPlateBar';
-import { RecipePicker } from './RecipePicker';
+import { LIVE_SLIDER_EXAMPLES, type LiveSliderExample } from '@/lib/examples/liveSliders';
+import { Examples } from '../composition/ExampleCards';
+import { Button } from '../composition/parts';
 import { withoutRoute } from '@/lib/firmwareCost';
 import { CostBadge } from '../output/CostBadge';
 import { RouteNote, useRouteNotes } from './RouteFields';
@@ -18,11 +20,17 @@ const EMPTY_BINDINGS: readonly SerializedBinding[] = [];
 export interface RoutingColumnAProps {
   selectedBindingId: string | null;
   onSelect: (id: string | null) => void;
+  onRemoved?: () => void;
+  onExample?: (example: LiveSliderExample) => void;
+  /** Back to the page with the examples, while there is nothing in the list. */
+  onBack?: () => void;
+  /** How to see what was added last. */
+  note?: string | null;
   /** For tests: server rendering only sees the store's initial state. */
   bindings?: readonly SerializedBinding[];
 }
 
-export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindingsProp }: RoutingColumnAProps): JSX.Element {
+export function RoutingColumnA({ selectedBindingId, onSelect, onRemoved, onExample, onBack, note, bindings: bindingsProp }: RoutingColumnAProps): JSX.Element {
   const storeBindings = useBladeStore((s) => s.config.modulation?.bindings ?? EMPTY_BINDINGS);
   const bindings = bindingsProp ?? storeBindings;
   const removeBinding = useBladeStore((s) => s.removeBinding);
@@ -36,24 +44,26 @@ export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindings
           type="button"
           onClick={() => onSelect(null)}
           data-help="route-new"
+          data-opens-settings
           className={[
-            'w-full min-h-[28px] px-2 rounded text-ui-xs border transition-colors',
+            'w-full min-h-[28px] phone:min-h-[44px] px-2 rounded text-ui-xs border transition-colors',
             selectedBindingId === null
               ? 'bg-accent-dim border-accent-border text-accent'
               : 'bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light',
           ].join(' ')}
           aria-pressed={selectedBindingId === null}
         >
-          New route
+          New live slider
         </button>
       </div>
 
       {bindings.length === 0 ? (
-        <p className="px-3 py-4 text-ui-xs text-text-muted text-center leading-relaxed">
-          No routes yet. Fill in the form, or add a ready-made one.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3">
+          <p className="text-ui-xs text-text-muted">No live sliders yet.</p>
+          {onBack && <Button onClick={onBack} help="examples-back">See the examples</Button>}
+        </div>
       ) : (
-        <OptionList aria-label="Routes" data-help="route-row" className="divide-y divide-border-subtle shrink-0">
+        <OptionList aria-label="Live sliders" data-help="route-row" className="divide-y divide-border-subtle shrink-0">
           {bindings.map((binding) => (
             <RouteRow
               key={binding.id}
@@ -64,6 +74,7 @@ export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindings
               onRemove={() => {
                 if (binding.id === selectedBindingId) onSelect(null);
                 removeBinding(binding.id);
+                onRemoved?.();
               }}
               onToggle={() => toggleBindingBypass(binding.id)}
             />
@@ -71,9 +82,10 @@ export function RoutingColumnA({ selectedBindingId, onSelect, bindings: bindings
         </OptionList>
       )}
 
-      <div className="px-3 py-2 border-t border-border-subtle">
-        <RecipePicker onLoaded={onSelect} />
-      </div>
+      <p role="status" className="px-3 text-ui-xs text-text-primary [&:not(:empty)]:py-2">{note}</p>
+      {bindings.length > 0 && onExample && (
+        <div className="px-3 pb-2"><Examples folded examples={LIVE_SLIDER_EXAMPLES} onAdd={onExample} /></div>
+      )}
       <div className="px-3 py-2 border-t border-border-subtle">
         <h4 className="text-ui-xs text-text-muted mb-1.5">Sources to drag onto a slider</h4>
         <ModulatorPlateBar />
@@ -139,11 +151,11 @@ function RouteRow({ binding, report, isSelected, onSelect, onRemove, onToggle }:
             e.stopPropagation();
             onToggle();
           }}
-          className="shrink-0 min-w-[32px] h-6 px-1 rounded border border-border-subtle text-ui-xs text-text-muted hover:text-text-primary transition-colors"
+          className="shrink-0 min-w-[32px] h-6 phone:h-11 phone:min-w-[44px] px-1 rounded border border-border-subtle text-ui-xs text-text-muted hover:text-text-primary transition-colors"
           style={off ? { color: 'rgb(var(--status-warn))', borderColor: 'rgb(var(--status-warn))' } : undefined}
-          title={off ? 'Turn this route on' : 'Turn this route off'}
+          title={off ? 'Turn this live slider on' : 'Turn this live slider off'}
           aria-pressed={!off}
-          aria-label="Route on"
+          aria-label="Live slider on"
         >
           {off ? 'Off' : 'On'}
         </button>
@@ -153,10 +165,10 @@ function RouteRow({ binding, report, isSelected, onSelect, onRemove, onToggle }:
             e.stopPropagation();
             onRemove();
           }}
-          className="shrink-0 w-6 h-6 text-text-muted hover:text-red-400 transition-colors text-ui-sm leading-none"
-          title="Remove route"
+          className="shrink-0 w-6 h-6 phone:h-11 phone:w-11 text-text-muted hover:text-red-400 transition-colors text-ui-sm leading-none"
+          title="Remove this live slider"
           data-help="route-remove"
-          aria-label="Remove route"
+          aria-label="Remove this live slider"
         >
           ×
         </button>

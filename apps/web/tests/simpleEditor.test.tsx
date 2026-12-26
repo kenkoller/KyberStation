@@ -267,7 +267,7 @@ describe('SimpleEditor', () => {
       expect(screen.getByText(`${matches} ${matches === 1 ? 'blade' : 'blades'}`)).toBeTruthy();
       search('no such blade');
       expect(screen.getByText(/^No blades match/)).toBeTruthy();
-      press('Clear');
+      press('Clear filters');
       expect(cards()).toHaveLength(all);
       press('Show more');
       expect(cards().length).toBeGreaterThan(all);
@@ -309,6 +309,37 @@ describe('SimpleEditor', () => {
     press('Open the SD card');
     expect(useSaberProfileStore.getState().getActiveProfile()?.hardwareProfileId).toBe('89sabers-v3.9-bt');
     expect(screen.getByRole('dialog', { name: 'Copy to your SD card' })).toBeTruthy();
+  }, 30_000);
+
+  it('keeps the chosen saber when you look at another tab, and gives it the list', async () => {
+    render(<Editor />);
+    openTab('Put it on my saber');
+    await screen.findByRole('button', { name: '89sabers V3.9' }, { timeout: 20_000 });
+    press('89sabers V3.9-BT');
+    openTab('Pick a look');
+    openTab('Put it on my saber');
+    expect(screen.getByRole('group', { name: 'Your saber' }).textContent).toContain('89sabers V3.9-BT');
+    press(/Add to saber/);
+    const saber = useSaberProfileStore.getState().getActiveProfile()!;
+    expect(saber.hardwareProfileId).toBe('89sabers-v3.9-bt');
+    expect(saber.cardConfigs[0]!.entries).toHaveLength(1);
+  }, 30_000);
+
+  it('folds the question away once it is answered, with the next step under it', async () => {
+    render(<Editor />);
+    press('Put it on my saber');
+    expect(screen.getByRole('tab', { name: 'Put it on my saber' }).getAttribute('aria-selected')).toBe('true');
+    await screen.findByRole('button', { name: '89sabers V3.9' }, { timeout: 20_000 });
+    press('89sabers V3.9-BT');
+    expect(screen.queryByRole('button', { name: '89sabers V3.9' })).toBeNull();
+    const change = screen.getByRole('button', { name: 'Change which saber you have' });
+    expect(document.activeElement).toBe(change);
+    const next = screen.getByRole('button', { name: 'Open the SD card' });
+    const list = screen.getByRole('button', { name: /Add to saber/ });
+    expect(change.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(next.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(change);
+    expect(screen.getByRole('button', { name: '89sabers V3.9-BT' }).getAttribute('aria-pressed')).toBe('true');
   }, 30_000);
 
   it('downloads a config.h made for the chosen saber', async () => {

@@ -65,7 +65,7 @@ export const INTERACTIVE_PRESETS: Preset[] = [
     { r: 0, g: 255, b: 20 }, { ignition: 'crackle', retraction: 'fadeout', ignitionMs: 500, retractionMs: 800 }),
   interactive('ghost', 'ghost', 'Ghost', 'Almost invisible until you swing it.',
     { r: 0, g: 210, b: 255 }, { ignition: 'standard', retraction: 'fadeout', ignitionMs: 700, retractionMs: 900 }),
-  interactive('light-painter', 'lightPainter', 'Light Painter', 'Swing it in the dark. It draws rainbow rings in the air.',
+  interactive('light-painter', 'lightPainter', 'Rainbow Rings', 'Swing it in the dark. It draws rings in the air, in all the colors of the rainbow.',
     { r: 255, g: 0, b: 40 }, { ignition: 'standard', retraction: 'standard', ignitionMs: 400, retractionMs: 500 }),
   interactive('two-spells', 'twoSpells', 'Two Spells', 'Hold Aux and twist. Right freezes the blade for three seconds, left sets it on fire.',
     { r: 120, g: 0, b: 255 }, { ignition: 'standard', retraction: 'standard', ignitionMs: 300, retractionMs: 500 }),

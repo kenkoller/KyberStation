@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BladeEngine } from '@kyberstation/engine';
 import { HiltMode, HiltModeButton } from '@/components/hilt/HiltMode';
-import { HiltSensor } from '@/lib/hiltSensor';
+import { HiltSensor, topOfPhone } from '@/lib/hiltSensor';
 import { useBladeStore } from '@/stores/bladeStore';
 import { useUIStore } from '@/stores/uiStore';
 
@@ -42,6 +42,17 @@ describe('the phone as a hilt', () => {
     up.turn(0, 90, 0, 0);
     for (let a = 1; a <= 350; a++) twist = up.turn(a, 90, 0, a * 16).twist;
     expect(Math.abs(twist)).toBeCloseTo(10 / 180, 2);
+  });
+
+  it('knows where the top of the phone is on a page that turned with it', () => {
+    const at = (angle: number) => { vi.stubGlobal('screen', { orientation: { angle } }); return topOfPhone(); };
+    expect([0, 90, 180, 270].map(at)).toEqual(['up', 'left', 'down', 'right']);
+    // Older iPhones count the other way around on one side.
+    vi.stubGlobal('screen', {});
+    vi.stubGlobal('orientation', -90);
+    expect(topOfPhone()).toBe('right');
+    vi.unstubAllGlobals();
+    expect(topOfPhone()).toBe('up');
   });
 
   it('tells a knock from a thrust, and from a swing', () => {
@@ -107,12 +118,20 @@ describe('hilt mode', () => {
   it('says why nothing moves', async () => {
     vi.stubGlobal('DeviceMotionEvent', { requestPermission: () => Promise.resolve('denied') });
     await start();
-    expect(screen.getByRole('alert').textContent).toMatch(/didn't let/);
+    expect(screen.getByRole('alert').textContent).toMatch(/Open the link in Chrome or Safari itself/);
     cleanup();
     vi.stubGlobal('DeviceMotionEvent', class {});
     await start();
     act(() => { vi.advanceTimersByTime(2500); });
-    expect(screen.getByRole('alert').textContent).toMatch(/No motion sensors/);
+    expect(screen.getByRole('alert').textContent).toMatch(/keeps the motion sensors back/);
+  });
+
+  it('knows that Brave keeps the sensors back, and what to do', async () => {
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { brave: {} }));
+    vi.stubGlobal('DeviceMotionEvent', { requestPermission: () => Promise.resolve('denied') });
+    await start();
+    expect(screen.getByRole('alert').textContent).toMatch(/Brave does that until you allow them/);
+    expect(screen.getByRole('alert').textContent).not.toMatch(/Reddit/);
   });
 
   it('is only offered on touch screens', () => {

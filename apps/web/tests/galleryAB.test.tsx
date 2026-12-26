@@ -286,7 +286,7 @@ describe('GalleryColumnA — render contract', () => {
       selectedId: null,
       onSelect: () => {},
     });
-    expect(markup).toContain('No presets match');
+    expect(markup).toContain('No blades match');
   });
 
   it('exposes search input + filter rail at the top', () => {
@@ -299,8 +299,8 @@ describe('GalleryColumnA — render contract', () => {
     });
     expect(markup).toContain('data-testid="gallery-column-a-filters"');
     expect(markup).toContain('placeholder="Search by name or character"');
-    // 5 filter rows: era / faction / color / style / continuity
-    expect((markup.match(/role="group"/g) ?? []).length).toBeGreaterThanOrEqual(5);
+    for (const label of ['Color', 'Side', 'Kind']) expect(markup).toContain(`<select aria-label="${label}"`);
+    expect(markup).toContain('More filters');
   });
 });
 

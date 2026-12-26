@@ -160,10 +160,10 @@
      scrollable status-bar pinned bottom. --shell-h is the total
      fixed-chrome height; section content sizes as
      `calc(100vh - var(--shell-h) - var(--blade-rod-h) - var(--mobile-pixel-strip-h))`. */
-  --header-h: 44px;
+  --header-h: 48px;
   --actionbar-h: 56px;
-  --statusbar-h: 36px;
-  --section-tabs-h: 32px;
+  --statusbar-h: 48px;
+  --section-tabs-h: 44px;
   --mobile-pixel-strip-h: 36px;
   --blade-rod-h: 64px;
   --blade-rod-h-inspect: 200px;

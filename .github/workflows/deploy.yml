@@ -25,6 +25,9 @@ jobs:
           node-version: 24
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
+      # The compiler behind "Put it on my saber", too big for git. Without it
+      # nothing is published and the site stays as it was.
+      - run: node scripts/browser-builder/fetch-pack.mjs
       - run: pnpm build
         env:
           NEXT_PUBLIC_BASE_PATH: /KyberStation

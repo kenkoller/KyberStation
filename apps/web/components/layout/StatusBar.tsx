@@ -12,10 +12,9 @@ import { FitsYourSaber } from '@/components/shared/FitsYourSaber';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { pickBoard } from '@/lib/changeSaber';
 import { BOARD_MAX_MA } from '@/lib/powerDraw';
+import { powerVerdict } from '@/components/editor/hardware/powerVerdict';
 import { useSaberPower } from '@/hooks/useSaberPower';
 import { useStorageBudget } from '@/lib/storageBudget';
-
-const amps = (ma: number) => `${(ma / 1000).toFixed(1)} A`;
 
 const TONES = {
   plain: 'text-text-secondary',
@@ -34,13 +33,6 @@ export function StatusNote({ tone = 'plain', title, children }: {
       {children}
     </span>
   );
-}
-
-/** Estimated draw with every LED on, against the tighter of board and battery. */
-function usePower() {
-  const { stats, battery: { maxDischargeA } } = useSaberPower();
-  const battery = maxDischargeA * 1000;
-  return { draw: stats.colorMA, limit: Math.min(BOARD_MAX_MA, battery), limitedBy: battery < BOARD_MAX_MA ? 'battery' : 'board' };
 }
 
 /** The open design was changed and matches none of the saved blades. */
@@ -64,7 +56,8 @@ export function DesignTitle({ className = 'min-w-0 max-w-[280px]' }: { className
 /** What the design is called, whether it fits the saber, and anything that needs attention. */
 export function DesignStatus({ named = true, scroll = false }: { named?: boolean; scroll?: boolean }) {
   const unsaved = useUnsavedChanges();
-  const { draw, limit, limitedBy } = usePower();
+  const { stats, battery } = useSaberPower();
+  const power = powerVerdict(stats, battery);
   return (
     <>
       {named && <DesignTitle className={scroll ? 'max-w-[40vw] shrink-0' : undefined} />}
@@ -74,14 +67,8 @@ export function DesignStatus({ named = true, scroll = false }: { named?: boolean
           Not saved yet
         </StatusNote>
       )}
-      {draw > limit && (
-        <StatusNote
-          tone="warn"
-          title={`An estimate with every LED lit. Your ${limitedBy} allows ${amps(limit)}. A lower brightness or fewer LEDs brings it down.`}
-        >
-          Too much power: {amps(draw)} of {amps(limit)}
-        </StatusNote>
-      )}
+      {/* White flashes alone are for the Hardware page. */}
+      {(power.level === 'over' || stats.colorMA > BOARD_MAX_MA) && <StatusNote tone="warn" title={power.says}>{power.headline}</StatusNote>}
     </>
   );
 }
@@ -172,7 +159,7 @@ export type StatusBarMode = 'default' | 'scroll';
  * The bar under the phone and tablet editors. It names the design and the
  * board; everything else shows up only when there is something to report.
  */
-export function StatusBar({ mode = 'default' }: { mode?: StatusBarMode } = {}) {
+export function StatusBar({ mode = 'default', named = true }: { mode?: StatusBarMode; /** Off where the design's name is in the top bar. */ named?: boolean } = {}) {
   const { boardId } = useBoardProfile();
   const status = useWebusbStore((s) => s.status);
   const conn = getConnectionDisplay(status, useWebusbStore((s) => s.deviceName));
@@ -192,7 +179,7 @@ export function StatusBar({ mode = 'default' }: { mode?: StatusBarMode } = {}) {
         maskImage: scroll ? 'linear-gradient(to right, black calc(100% - 24px), transparent)' : undefined,
       }}
     >
-      <DesignStatus scroll={scroll} />
+      <DesignStatus named={named} scroll={scroll} />
       {status !== 'idle' && <span className={`shrink-0 text-ui-sm ${conn.colorClass}`}>{conn.text}</span>}
       {tier !== 'ok' && (
         <StatusNote tone={tier === 'error' ? 'error' : 'warn'}>

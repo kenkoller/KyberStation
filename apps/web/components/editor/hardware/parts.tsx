@@ -1,9 +1,9 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState, type ChangeEvent, type ReactNode } from 'react';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import type { HelpTopicId } from '@/lib/help/topics';
 
 export const control =
-  'min-h-[32px] w-full min-w-0 bg-bg-deep border border-border-subtle rounded-interactive px-2 py-1.5 text-ui-sm text-text-primary focus:outline-none focus:border-accent-border';
+  'min-h-[32px] w-full min-w-0 bg-bg-deep border border-border-subtle rounded-interactive px-2 py-1.5 text-ui-sm text-text-primary focus:outline-none focus:border-accent-border phone:min-h-[44px]';
 
 export const link = 'min-h-[24px] underline text-accent';
 
@@ -50,8 +50,42 @@ export function PickOne({ label, help, note, value, onPick, children }: {
   );
 }
 
-/** A number to type. What isn't a usable number is not taken over, and goes away on leaving the field. */
-export function NumberField({ label, help, note, value, min, max, step = 1, onChange, testId }: {
+/** Typing into a number. What isn't a usable number is not taken over, and goes away on leaving the field. */
+export function useTypedNumber({ value, min, max, step = 1, onChange }: {
+  value: number | undefined;
+  min: number;
+  max: number;
+  step?: number;
+  onChange: (value: number) => void;
+}) {
+  const [typed, setTyped] = useState<string | null>(null);
+  const usable = (text: string): number | null => {
+    const n = Number(text);
+    return text.trim() !== '' && n >= min && n <= max && (step !== 1 || Number.isInteger(n)) ? n : null;
+  };
+  const wrong = typed !== null && typed !== '' && usable(typed) === null;
+  return {
+    /** Said in place of the note while the number can't be used. */
+    problem: wrong ? `From ${min} to ${max}.` : null,
+    input: {
+      type: 'number',
+      inputMode: 'decimal',
+      min,
+      max,
+      step,
+      value: typed ?? value ?? '',
+      'aria-invalid': wrong,
+      onChange: (e: ChangeEvent<HTMLInputElement>) => {
+        setTyped(e.target.value);
+        const n = usable(e.target.value);
+        if (n !== null) onChange(n);
+      },
+      onBlur: () => setTyped(null),
+    } as const,
+  };
+}
+
+export function NumberField({ label, help, note, value, min, max, step, onChange, testId }: {
   label: string;
   help?: string;
   note?: ReactNode;
@@ -62,34 +96,10 @@ export function NumberField({ label, help, note, value, min, max, step = 1, onCh
   onChange: (value: number) => void;
   testId?: string;
 }) {
-  const [typed, setTyped] = useState<string | null>(null);
-  const usable = (text: string): number | null => {
-    const n = Number(text);
-    return text.trim() !== '' && n >= min && n <= max && (step !== 1 || Number.isInteger(n)) ? n : null;
-  };
-  const wrong = typed !== null && typed !== '' && usable(typed) === null;
+  const { input, problem } = useTypedNumber({ value, min, max, step, onChange });
   return (
-    <Field label={label} help={help} note={wrong ? `From ${min} to ${max}.` : note}>
-      {(id) => (
-        <input
-          id={id}
-          type="number"
-          inputMode="decimal"
-          min={min}
-          max={max}
-          step={step}
-          value={typed ?? value ?? ''}
-          aria-invalid={wrong}
-          data-testid={testId}
-          onChange={(e) => {
-            setTyped(e.target.value);
-            const n = usable(e.target.value);
-            if (n !== null) onChange(n);
-          }}
-          onBlur={() => setTyped(null)}
-          className={`${control} font-mono tabular-nums`}
-        />
-      )}
+    <Field label={label} help={help} note={problem ?? note}>
+      {(id) => <input id={id} {...input} data-testid={testId} className={`${control} font-mono tabular-nums`} />}
     </Field>
   );
 }

@@ -105,10 +105,10 @@ describe('MobileActionBar', () => {
         onReleaseEffect: noop,
       }),
     );
-    for (const word of ['Ignite', 'Clash', 'Blast', 'Lockup', 'Stab']) expect(html).toContain(`>${word}</span>`);
+    for (const word of ['Turn on', 'Clash', 'Blast', 'Lockup', 'Stab']) expect(html).toContain(`>${word}</span>`);
   });
 
-  it('every primary chip has aria-pressed attribute (toggle semantics)', () => {
+  it('every effect says whether it is playing', () => {
     const html = renderToStaticMarkup(
       createElement(MobileActionBar, {
         engineRef: { current: null }, onToggleIgnite: noop,
@@ -116,9 +116,9 @@ describe('MobileActionBar', () => {
         onReleaseEffect: noop,
       }),
     );
-    // 5 primary chips × aria-pressed = at least 5 occurrences.
+    // The first button lights the blade, and its name says what a press does.
     const matches = html.match(/aria-pressed="(true|false)"/g) ?? [];
-    expect(matches.length).toBeGreaterThanOrEqual(5);
+    expect(matches.length).toBeGreaterThanOrEqual(4);
   });
 
   it('non-Ignite chips render disabled when isOn=false (default store state)', () => {

@@ -64,6 +64,19 @@ export function bladeStartFor(wanted: number, behind: number): number {
 export const inchPx = (width: number, startFrac: number): number =>
   Math.max(0, (width * (AUTO_FIT_FILL - startFrac / 1000)) / MAX_BLADE_INCHES);
 
+/** Pixels kept free above and below side blades. */
+const SIDE_MARGIN = 14;
+
+/**
+ * How much of the width the saber takes, 1 for all of it. Side blades need room
+ * across the picture, so in a low one the whole saber gets smaller, in the middle.
+ */
+export function shareOfWidth(blades: readonly PlacedBlade[], startFrac: number, long: number, across: number): number {
+  const aside = 2 * inchesAside(blades) * inchPx(1, startFrac);
+  if (aside === 0 || long === 0) return 1;
+  return Math.min(1, Math.max(0, across - 2 * SIDE_MARGIN) / (aside * long));
+}
+
 /**
  * Turns a picture so that a blade with this heading points right in it, which
  * is how `BladeLight` draws. `at` says where a point of the picture is then.

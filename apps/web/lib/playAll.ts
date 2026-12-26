@@ -1,5 +1,7 @@
+import { waitsInTheDark } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import { demoActions } from '@/components/gallery/bladeDemo';
+import { waitsForBlast } from '@/lib/air/photo';
 import { useBladeStore } from '@/stores/bladeStore';
 
 /** What a layout can do to its blade, sounds included. */
@@ -36,6 +38,14 @@ const MOVES: Readonly<Record<string, Omit<PlayStep, 'label'>>> = {
   twist: { events: [[0, move({ twist: 100 })], [1300, move(REST)]], end: move(REST), ms: 2000 },
 };
 
+/** Light painting: get into place, press blast, swing. */
+const PAINT: PlayStep = {
+  label: 'Blast, then swing',
+  events: [[0, (blade) => blade.trigger('blast')], [600, move({ swing: 100 })], [1700, move({ swing: 0 })]],
+  end: move(REST),
+  ms: 2300,
+};
+
 /** Milliseconds a lockup and its kind are held. */
 const HOLD = 1700;
 
@@ -47,9 +57,12 @@ export function playAllSteps(config: BladeConfig, isOn: boolean): PlayStep[] {
   const turn = (to: 'on' | 'off'): PlayStep => ({
     label: to === 'on' ? 'Ignition' : 'Retraction', turns: to, events: [[0, (blade) => blade.toggle()]], ms: to === 'on' ? 900 : 500,
   });
-  const actions = demoActions(config);
+  const paints = waitsForBlast(config);
+  // A light painting shows nothing for a blast alone.
+  const actions = demoActions(config).filter((a) => !(a.id === 'blast' && waitsInTheDark(config)));
   const steps = [...actions.filter((a) => MOVES[a.id]), ...actions.filter((a) => !MOVES[a.id])].map((action): PlayStep => {
     const { id, label } = action;
+    if (id === 'swing' && paints) return PAINT;
     if (MOVES[id]) return { label, ...MOVES[id] };
     if (id.startsWith('spell-')) {
       return { label, events: [[0, () => useBladeStore.getState().castAbility(id === 'spell-3' ? 3 : 4)]], ms: 2500 };

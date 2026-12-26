@@ -1,3 +1,4 @@
+import { isNameFolder, splitNameFolder } from './spokenNames';
 import type { BoardId } from './zipExporter';
 
 // ─── Types ───
@@ -257,13 +258,14 @@ export async function listExistingPresets(
         const presetRegex = /\{\s*"([^"]+)"\s*,\s*"[^"]*"\s*,/g;
         let match: RegExpExecArray | null;
         while ((match = presetRegex.exec(configContent)) !== null) {
-          presets.push({ name: match[1], fontFolder: match[1] });
+          const { font } = splitNameFolder(match[1]);
+          presets.push({ name: font, fontFolder: font });
         }
       }
       if (presets.length === 0) {
         // Fallback: list directories that look like font folders
         for (const dir of dirs) {
-          if (dir !== 'common' && dir !== 'presets' && !dir.startsWith('.')) {
+          if (dir !== 'common' && dir !== 'presets' && !dir.startsWith('.') && !isNameFolder(dir)) {
             presets.push({ name: dir, fontFolder: dir });
           }
         }

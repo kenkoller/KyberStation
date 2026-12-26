@@ -7,7 +7,7 @@
 //
 // Say what it does on the blade, when someone wants it, and any limit.
 
-import { SECTION_HELP } from '@/lib/sectionHelp';
+import { SECTION_HELP, TRIED } from '@/lib/sectionHelp';
 import type { SectionId } from '@/stores/uiStore';
 
 export interface HelpTopic {
@@ -27,7 +27,10 @@ const HELP_TOPICS = {
   save: { name: 'Save', text: 'Keeps this blade in My blades, with a name you choose. Save before you try something very different. My blades are kept in this browser only, so back them up in the gallery now and then.' },
   share: { name: 'Share', text: 'Gives you a link, a QR code or a file with your whole design, for a friend or for your own phone. A file someone sent you opens here too.' },
   find: { name: 'Find anything', text: 'Type a few letters to find any page, effect or theme, and press Enter to go there. Handy when you know what you want but not where it is.' },
-  wizard: { name: 'Wizard', text: 'Makes a new blade in four steps: your saber, the kind of blade, a color and a mood. A good start when you don’t know where to begin. Undo brings back the blade you have now.' },
+  'more-menu': { name: 'More', text: 'What you need now and then: settings, the theme, the guides and setting up your saber. On a phone or tablet, sharing and the sound are here too.' },
+  speed: { name: 'Speed of the blade', text: 'Plays the blade at half or a quarter of its speed, to see a quick effect well. Your saber always plays it at normal speed.' },
+  sound: { name: 'Sound', text: 'Lets you hear the blade with your own sound font. Without a font it asks you to choose one from your computer.' },
+  wizard: { name: 'Set up my saber', text: 'Makes a new blade in four steps: your saber, the kind of blade, a color and a mood. A good start when you don’t know where to begin. Undo brings back the blade you have now.' },
   'wizard-step': { text: 'Pick what fits best. Everything can be changed later, and Undo brings back the blade you had.' },
   theme: { name: 'Theme', text: 'Changes the colors of KyberStation itself: the background, the text and the buttons. Your blade stays the same.' },
   shortcuts: { name: 'Keyboard shortcuts', text: 'The list of keys, such as Space to light the blade and C for a clash. Good to know when you try things out a lot.' },
@@ -35,16 +38,16 @@ const HELP_TOPICS = {
   'exact-preview': { text: 'With this on, the blade on the screen runs the same code your saber gets, so you see what you export. Turned off, you see a simpler drawing with less flicker. Your export is the same either way.' },
   seeing: { name: 'Easier to see and read', text: 'Larger text, stronger contrast, less glow and less motion in the app. Your saber stays the same.' },
   guide: { name: 'Guide', text: 'Opens the guide in a new tab, with steps and pictures. Your blade stays open here.' },
-  docs: { name: 'Docs', text: 'The guides, and what every setting does. They open in a new tab, so your blade stays open here.' },
-  'all-pages': { name: 'Menu', text: 'Every page of the editor: the design, how it reacts, your saber, and the export.' },
+  docs: { name: 'Guides', text: 'The guides, and what every setting does. They open in a new tab, so your blade stays open here.' },
+  'all-pages': { name: 'Pages', text: 'Every page of the editor: the design, how it reacts, your saber, and the export.' },
   gallery: { name: 'My blades and gallery', text: 'The blades you saved, and many ready-made ones to start from. Opening one takes the place of the blade you have here, and Undo brings yours back.' },
 
   // ─── The blade ───
   blade: { name: 'Your blade', text: 'Your design as the saber will play it. Light it and try the effects to see it move. Drag it to swing it. In 3D you can press the blade for a clash, and drag beside it to look around.' },
   stage: { name: 'Your blade', text: 'Drag the blade to swing it. The faster you drag, the harder the swing, so you can see how your blade reacts.' },
-  ignite: { name: 'Ignite and turn off', text: 'Lights the blade, or puts it out. Use it to see how your ignition and retraction look. Key: Space.' },
+  ignite: { name: 'Turn on or off', text: 'Lights the blade, or puts it out. Use it to see how your ignition and retraction look. Key: Space.' },
   'play-all': { name: 'Play all', text: 'Plays everything this blade does, one after another: how it comes on, swings and turns, every hit and lockup, and how it goes out. The words over the blade say what you see. Press again to stop.' },
-  pause: { name: 'Pause', text: 'Holds the blade still, sound included, until you press it again. Good when the flicker is too much, or to look closely. You can go on changing the blade. Ignite, or any effect, starts it again.' },
+  pause: { name: 'Pause', text: 'Holds the blade still, sound included, until you press it again. Good when the flicker is too much, or to look closely. You can go on changing the blade. Turn on, or any effect, starts it again.' },
   swing: { name: 'Swing', text: 'Swings the blade once. Good to see blades that change when you move them. Not every blade does.' },
   tilt: { name: 'Tilt', text: 'Points the blade up for a moment. Some blades change with the angle, such as Duality.' },
   twist: { name: 'Twist', text: 'Turns the hilt in your hand for a moment. Some blades change when you do that.' },
@@ -62,8 +65,10 @@ const HELP_TOPICS = {
   'show-hilt': { text: 'Shows or hides the hilt in this picture. Without it, the blade gets more room.' },
   'show-ruler': { text: 'Shows or hides a ruler in inches behind the blade, to see how far an effect or a band reaches.' },
   'hide-part': { text: 'Hides this part of the screen to make room for the rest. Your blade stays as it is.' },
+  'show-graphs': { text: 'Shows the states of your blade and graphs of its light, to the right of it. Handy to check a gradient or a flicker.' },
+  'blade-size': { name: 'Bigger or smaller blade', text: 'Switches between a slim blade, which leaves more room for the page below, and a bigger one. You can also drag the edge below the blade.' },
   fullscreen: { text: 'Shows only the blade, as large as the screen. Escape brings you back.' },
-  'pin-effects': { text: 'Picks which effects get a button above the blade. All of them stay in the design, with or without a button.' },
+  'pin-effects': { text: 'Every effect. Its name plays it on the blade, and the box in front gives it a button of its own above the blade.' },
 
   // ─── Simple ───
   'simple-look': { name: 'Pick a look', text: 'Ready-made blades. Pick one that comes close to what you want, then change its color, how it lights up and how it reacts.' },
@@ -74,7 +79,7 @@ const HELP_TOPICS = {
   looks: { text: 'Opens this look on the blade. It takes the place of the one you have, and Undo brings that back.' },
   'my-blades': { name: 'My blades', text: 'The blades you saved. Press one to open it again. They are kept in this browser.' },
   'browse-gallery': { name: 'Browse all blades', text: 'Every ready-made blade, with a search and filters, without leaving this page. Press one to try it, and the list stays open for the next.' },
-  'gallery-filters': { text: 'Shows only the blades that fit. You can use several filters at once, and Clear takes them all away.' },
+  'gallery-filters': { text: 'Shows only the blades that fit. You can use several filters at once, and Clear filters takes them all away.' },
   'blade-color': { text: 'The main color of your blade. Pick one of these, or any other with Any color.' },
   'second-color': { text: 'This look uses two colors. This is the other one.' },
   shimmer: { text: 'How much the light flickers. Still is an even light, Lively moves the most.' },
@@ -88,6 +93,7 @@ const HELP_TOPICS = {
   'swing-effect-color': { text: 'The color of the extra swing effect.' },
   'clash-effect': { text: 'What you see when something hits the blade. The blade plays it when you pick one.' },
   'clash-color': { text: 'The color of the flash when something hits the blade. A color far from the blade’s own shows best. White works with most.' },
+  'which-blade': { text: 'The blade in your saber: how long it is, how many LEDs it has and how thick it is. Open this when yours is different. The battery is here too, for the running time.' },
   'which-saber': { text: 'Pick the saber you have. Each kind gets a blade in another way, and this decides what we suggest.' },
   'phase-to-edit': { text: 'This design has several looks. Pick the one you want to change. The other settings on this page then belong to it.' },
 
@@ -113,16 +119,15 @@ const HELP_TOPICS = {
   // ─── Themes and settings ───
   'theme-pick': { text: 'Gives KyberStation these colors right away. Try a few, and pick Deep Space to go back to the usual one.' },
   'theme-filter': { text: 'Shows only the themes of this kind.' },
-  'settings-tabs': { text: 'Another group of settings.' },
-  'settings-fold': { text: 'Opens or closes this group of settings.' },
-  contrast: { name: 'High Contrast', text: 'White text on black, with stronger lines around things. For when the text is hard to read.' },
-  colorblind: { name: 'Colorblind Mode', text: 'Changes the colors the app uses for good, careful and wrong, so you can tell them apart. Your blade stays the same.' },
-  motion: { name: 'Reduced Motion', text: 'Stops the moving decoration in the app. The blade itself still moves.' },
+  'settings-parts': { text: 'Goes to this part of the settings.' },
+  contrast: { name: 'High contrast', text: 'White text on black, with stronger lines around things. For when the text is hard to read.' },
+  colorblind: { name: 'Colors you can tell apart', text: 'Changes the colors the app uses for good, careful and wrong, so you can tell them apart. Your blade stays the same.' },
+  motion: { name: 'Less motion', text: 'Stops the moving decoration in the app. The blade itself still moves.' },
   glow: { name: 'Less glow', text: 'Draws less than half the glow around the blade, for eyes that are sensitive to light. Your saber stays the same.' },
-  'font-size': { name: 'Font Size', text: 'Makes all the text in the editor larger or smaller.' },
+  'font-size': { name: 'Text size', text: 'Makes all the text in the editor larger or smaller.' },
   'reset-seeing': { name: 'Back to normal', text: 'Sets all of these back to how they were at the start.' },
   aurebesh: { name: 'Aurebesh', text: 'Shows the words of the app in the alphabet of Star Wars. For fun, and hard to read.' },
-  density: { name: 'Row density', text: 'The height of the rows on the Layers and Reactions pages. Compact shows more, Roomy is easier to hit with a finger.' },
+  density: { name: 'Height of the rows', text: 'The height of the rows on the Layers and Reactions pages. Compact shows more, Roomy is easier to hit with a finger.' },
 
   // ─── Advanced: the pages ───
   'page-group': { text: 'A group of pages. Press it to fold it away or open it again.' },
@@ -132,6 +137,9 @@ const HELP_TOPICS = {
   'quick-retraction': { name: 'Retraction', text: 'How the blade goes out, and how long that takes. The blade plays it when you pick one.' },
   surprise: { name: 'Surprise Me', text: 'Makes a random blade that fits your saber. Press it a few times for ideas. Undo brings back the blade you had.' },
   'reset-sliders': { text: 'Puts the sliders you moved back to where they start. Undo brings your values back.' },
+  'back-to-list': { text: 'Goes back to the list. What you set stays.' },
+  'list-settings': { text: 'Opens the settings without choosing anything new.' },
+  'next-in-list': { name: 'Next', text: 'Goes to the next one in the list, or the one before, so you can try them one after the other.' },
   filter: { text: 'Type a few letters to make the list shorter.' },
   randomizer: { text: 'Makes random designs from the colors and styles of a theme you pick. You can keep the parts you like as they are.' },
   'random-theme': { text: 'Random designs take their colors and styles from this theme.' },
@@ -154,9 +162,25 @@ const HELP_TOPICS = {
   'effect-color': { name: 'Color', text: 'The color of this effect. It shows best when it is far from the color of the blade.' },
   'try-it': { name: 'Try it', text: 'Plays this once on the blade above, so you can see what it does.' },
 
-  // Layers, reactions, phases and routing
+  // Light painting: words and pictures in the air
+  'air-swing': { name: 'Swing it', text: 'Swings the blade once, slowly, so you can see how the photo comes together. The real swing takes about half a second.' },
+  'air-show': { text: 'Whether the blade writes a text or draws a picture.' },
+  'air-text': { name: 'Text', text: 'What your photo will say, in up to 24 letters. Short words are the easiest to read.' },
+  'air-letters': { text: 'The shape of the letters. Bold ones read best from far away. Aurebesh is the alphabet of Star Wars.' },
+  'air-picture': { name: 'Choose a picture', text: 'Opens a picture from your computer or phone. It stays on your device.' },
+  'air-shape': { text: 'Puts this drawing in the air, to try it out or to keep.' },
+  'air-colors': { text: 'More colors look more like your picture and take more room on the saber. Only its shape takes the least, and then you pick what lights it up.' },
+  'air-starts': { text: 'With the blast button you can get into place first: the blade stays dark until you press it, the next swing paints, and then it is dark again. Or every swing paints.' },
+  'air-photo': { name: 'How to take the photo', text: 'What you need, the settings to start with, and which way to swing.' },
+
+  // Layers, reactions, phases and live sliders
+  'example-play': { text: 'Plays this example on the small blade, with the colors of your own. Your design stays as it is until you add it.' },
+  'example-add': { text: 'Puts this example on your blade and opens its settings, so you can change every part of it. Undo takes it off again.' },
+  'examples-more': { name: 'More examples', text: 'Shows the ready-made ones again, to put another on your blade.' },
+  'examples-back': { name: 'See the examples', text: 'Goes back to the ready-made live sliders, each with a small blade that shows what it does.' },
   'layer-add-color': { name: 'Add a color', text: 'Puts a color over a part of the blade, for a white tip or a bright band. It lies on top of your style.' },
   'layer-add-style': { name: 'Add a style', text: 'Puts a second style over the blade or a part of it, such as flames over a steady light. Each one takes memory on the saber.' },
+  'layer-add-air': { name: 'Add light painting', text: 'Writes a word or a picture in the air over your style: press the blast button, and the next swing paints it. The rest of the time only your style shows.' },
   'item-row': { text: 'Press it to open its settings, and again to close them.' },
   'item-on': { text: 'Turns it off without throwing it away, so you can see the blade without it. What is off doesn’t go to your saber.' },
   'move-up': { name: 'Move up', text: 'Moves it one place up in the list. The order matters when two of them light the same part of the blade.' },
@@ -171,17 +195,20 @@ const HELP_TOPICS = {
   for: { name: 'For', text: 'How long it has to last before the blade reacts.' },
   'phase-add': { name: 'Add a phase', text: 'Adds another look to this design. Your saber goes from one to the next when you say so, for example after a number of clashes. More phases take more memory.' },
   'phase-edit': { name: 'Edit', text: 'Shows this phase on the blade, and makes the other pages change this one.' },
-  'route-new': { name: 'New route', text: 'Lets the saber move a slider while the blade is on. For example: the faster you swing, the more it shimmers.' },
+  'route-new': { name: 'New live slider', text: 'Lets the saber move a slider while the blade is on. For example: the faster you swing, the more it shimmers.' },
   'route-source': { text: 'What moves the slider, such as your swing or the angle of the blade. Pick it, then the slider it moves.' },
-  'route-remove': { name: 'Remove route', text: 'Takes this route out. The slider stays at its own value again.' },
+  'route-remove': { name: 'Remove this live slider', text: 'Takes it out. The slider stays at its own value again.' },
   'route-row': { text: 'What the saber feels, and the slider that follows it. Press it to change it.' },
   'code-color': { text: 'A color in your code. Pick another, and the code changes with it.' },
 
   // The saber
   'saber-add': { name: 'Add your saber', text: 'Tell KyberStation which board and blade you have. Exports then get the right settings, and you can collect the blades you want on it.' },
+  'power-count': { text: 'Shows the numbers behind the power estimate, and what it takes for granted.' },
+  'saber-remove': { name: 'Remove this saber', text: 'Takes this saber and its presets out of the app. Nothing changes on the real one. Undo is there for a few seconds. To keep a copy, press Save as file first.' },
   'saber-switch': { text: 'One of your sabers. Press it to work on that one: its board, its blade and its list of presets.' },
   'saber-pick': { name: 'Pick your saber', text: 'Choose the saber you have from the list, so the export fits it.' },
   'saber-list': { name: 'Presets for your saber', text: 'The blades that go on your saber, in the order it plays them. Take one off, move it, rename it, or open it. Tick several to remove them together. Undo brings back what you took off.' },
+  'spoken-names': { name: 'Spoken names', text: 'When you switch presets, a Proffie saber plays a sound. Record the name of a preset, or choose a sound file, and it says that name instead. Quiet parts at both ends are cut off. The recordings go to your saber when you put the list on it from here, or with the SD card files. config.h alone doesn’t hold them.' },
   'add-to-saber': { name: 'Add to saber', text: 'Puts the open design on the list for your saber, or takes it off again. When you changed it since, the button puts the new one in its place.' },
   'on-saber': { name: 'On my saber', text: 'Puts this blade on the list for your saber without opening it. Press it again to take it off.' },
   'list-file': { name: 'A list from a file', text: 'Adds the presets of a list you saved here before.' },
@@ -197,6 +224,9 @@ const HELP_TOPICS = {
   'crystal-always': { text: 'Keeps the crystal lit while the blade is off. That uses your battery, so the crystal goes dark by itself after some minutes.' },
   wires: { text: 'Which data wire and power pads of the board this light is on. Leave them alone unless your saber is wired another way: on the wrong ones it stays dark.' },
   board: { name: 'Board', text: 'The electronics in your saber. It decides which files you get, and what your saber can play. The shop you bought it from can tell you which one it is.' },
+  'button-layout': { name: 'Button layout', text: 'Which rules the buttons and gestures of your saber follow. The usual one for your saber is chosen already. Another one changes the table above for every preset.' },
+  'saber-words': { text: 'Says what lockup, drag, Battle Mode and the other words on this page mean.' },
+  'gesture-group': { text: 'Shows what you can turn on here, and what is on. Press it again to close it.' },
   'number-of-buttons': { text: 'How many buttons your saber has. The list below shows what to press.' },
   'hilt-change': { name: 'Change this hilt', text: 'Makes a copy of this hilt that is yours, to swap its parts and colors. The first one stays as it is.' },
   'hilt-surprise': { name: 'Surprise me', text: 'Puts together a hilt from random parts. Press it again for another.' },
@@ -213,6 +243,26 @@ const HELP_TOPICS = {
   'audio-sequencer': { name: 'Sequencer (preview)', text: 'Plays a fight on the preview: place clashes, blasts and lockups in time. It doesn’t go to your saber.' },
   'font-folder': { name: 'Choose a font folder', text: 'Opens a sound font from your computer, such as a folder of your SD card. You then hear its own sounds with your blade. Nothing is uploaded.' },
   'export-other': { name: 'Other ways', text: 'More ways to get your design out: SD card files, the code to read or paste, and what it costs in memory. The one above is what we suggest for your saber.' },
+  'export-by-hand': { name: 'Build it yourself instead', text: 'The steps for who builds ProffieOS on their own computer, with the settings file from here.' },
+  'install-connect': { name: 'Connect my saber', text: 'Your browser shows the sabers on your USB ports. Pick yours, and it tells us which sounds are on its card. Nothing on it is changed yet.' },
+  'install-switch': { name: 'Use the saber that is connected', text: 'You have put software on this saber before, so it can say which one it is. This opens its list and its settings instead of those of the other saber.' },
+  'install-dark': { name: 'Not in the list', text: 'A saber without working software, or one that waits for an update, stays dark and doesn’t show in the first list. You can still put new software on it from here.' },
+  'install-sounds': { name: 'Sounds', text: 'Shows the sound folder of each preset, to change it. We ask your saber which ones are on its card.' },
+  'install-sound': { text: 'The sound folder this preset plays. These are the ones on your saber’s card.' },
+  'install-card': { name: 'Open its card on this computer', text: 'Your saber keeps its card to itself, so you never have to eject it for new software. This lends the card to your computer, to copy sound fonts to it. The saber takes it back when you eject it.' },
+  'install-no-drive': { name: 'No drive shows up', text: 'Gives the card back to your saber and returns to your presets. If you see the drive after all, eject it instead, or a file you were copying could get damaged.' },
+  'install-names': { name: 'Send the names again', text: 'Sends the recordings that say the names of your presets to the saber’s card, over the cable. What is there already is left out.' },
+  'install-tap': { name: 'Tap force', text: 'How hard a hit has to be before your saber flashes and plays a clash. Choose Firm if swinging it sets off clashes.' },
+  'install-go': { name: 'Put it on my saber', text: 'Builds the software with your presets, copies what is on the saber now, and puts the new one on it over the cable. In the end your saber is asked whether it runs it.' },
+  'install-choose': { name: 'Choose STM32 BOOTLOADER', text: 'Opens a window of your browser. In update mode your saber goes by the name of its chip. You pick it once, and your browser remembers it.' },
+  'install-find': { name: 'Find my saber', text: 'Opens the list of sabers on your USB ports, to ask yours whether the new software runs.' },
+  'install-go-on': { name: 'Go on without ejecting', text: 'For when you see no drive to eject. If there is one, your computer will complain that it went away, and something it was still writing to the card could be lost.' },
+  'install-stop': { name: 'Stop', text: 'Stops waiting. While we wait here, nothing is being written to your saber.' },
+  'install-again': { name: 'Change something', text: 'Goes back to the sounds and settings, to put another version on your saber.' },
+  'install-more': { name: 'More', text: 'The way back to the software your saber had, and the settings file this one is built from.' },
+  'install-back': { name: 'Put the old software back', text: 'Puts back the copy that was made before the first time. Your saber is then as it was, with its old presets.' },
+  'install-settings': { name: 'Download config.h', text: 'The settings your saber’s software is built from, for your own records or to build it yourself.' },
+  'install-lines': { name: 'What the builder said', text: 'The messages from building the software. They help when you wrote code of your own, or when you report a problem.' },
   'crystal-picture': { text: 'Saves a picture of the crystal in the color of your blade.' },
   'share-as-link': { text: 'A link, a code to scan or a file. Whoever gets it can open and change the whole design.' },
   'share-as-picture': { text: 'Your blade with its name and settings as a picture or a moving GIF, to post or send. The code on it opens the design.' },
@@ -248,7 +298,7 @@ const BY_NAME: Record<string, HelpTopicId> = {
 export function helpTopic(id: string): HelpTopic | undefined {
   if (id.startsWith('page:')) {
     const page = SECTION_HELP[id.slice(5) as SectionId];
-    return page && { name: page.label, text: `${page.about}${page.untried ? ' New, and not tried on a real saber yet.' : ''}` };
+    return page && { name: page.label, text: `${page.about}${page.tried ? ` ${TRIED[page.tried].long}` : ''}` };
   }
   return Object.hasOwn(HELP_TOPICS, id) ? HELP_TOPICS[id as HelpTopicId] : undefined;
 }

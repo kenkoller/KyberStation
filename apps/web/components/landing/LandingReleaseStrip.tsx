@@ -1,29 +1,19 @@
-import { LATEST_VERSION, LATEST_CODENAME, LATEST_DATE } from '@/lib/version';
+import Link from 'next/link';
+import { LATEST_VERSION, LATEST_CODENAME } from '@/lib/version';
 
-const REPO_RELEASES_URL =
-  'https://github.com/kenkoller/KyberStation/blob/main/CHANGELOG.md';
-
+/** One line about the newest release, and the way to all of them. */
 export function LandingReleaseStrip() {
   return (
-    <section className="border-t border-border-subtle py-6">
-      <div className="max-w-6xl mx-auto px-6 md:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="dot-matrix tabular-nums flex flex-wrap items-center gap-x-3 gap-y-1 justify-center md:justify-start">
-          <span>v{LATEST_VERSION}</span>
-          <span className="text-text-muted">·</span>
-          <span>{LATEST_CODENAME}</span>
-          <span className="text-text-muted">·</span>
-          <span>{LATEST_DATE}</span>
-        </div>
-        <a
-          href={REPO_RELEASES_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="dot-matrix inline-flex min-h-6 items-center hover:text-text-primary transition-colors"
-          style={{ color: 'rgb(var(--accent))' }}
+    <section className="border-t border-border-subtle py-4" aria-label="Newest release">
+      <p className="mx-auto max-w-6xl px-6 text-[15px] text-text-secondary md:px-8">
+        Newest release: {LATEST_VERSION}, {LATEST_CODENAME}.{' '}
+        <Link
+          href="/changelog"
+          className="inline-flex min-h-6 items-center text-accent underline underline-offset-4 phone:min-h-11 transition-colors hover:text-text-primary"
         >
-          RELEASE NOTES →
-        </a>
-      </div>
+          What’s new
+        </Link>
+      </p>
     </section>
   );
 }

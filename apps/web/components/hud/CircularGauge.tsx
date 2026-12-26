@@ -30,8 +30,8 @@ export function CircularGauge({
   const filledLength = arcLength * clamped;
   const center = size / 2;
   const displayValue = Math.round(clamped * 100);
-  const fontSize = Math.max(10, size * 0.22);
-  const labelSize = Math.max(7, size * 0.14);
+  const fontSize = Math.max(12, size * 0.22);
+  const labelSize = Math.max(12, size * 0.14);
 
   return (
     <div
@@ -86,7 +86,7 @@ export function CircularGauge({
           {unit && (
             <span
               style={{
-                fontSize: fontSize * 0.6,
+                fontSize: Math.max(12, fontSize * 0.6),
                 color: 'rgb(var(--text-muted))',
                 marginLeft: 1,
               }}
@@ -102,8 +102,6 @@ export function CircularGauge({
             fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace",
             fontSize: labelSize,
             color: 'rgb(var(--text-muted))',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
             position: 'absolute',
             bottom: 0,
             left: '50%',

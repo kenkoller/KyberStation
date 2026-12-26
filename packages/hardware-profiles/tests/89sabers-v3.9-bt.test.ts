@@ -96,7 +96,7 @@ describe('SABERS89_V3_9_BT profile shape', () => {
 
   it('captures CONFIG_TOP values matching the non-BT V3.9 chassis baseline', () => {
     expect(SABERS89_V3_9_BT.defaultVolume).toBe(1800);
-    expect(SABERS89_V3_9_BT.clashThresholdG).toBe(4.5);
+    expect(SABERS89_V3_9_BT.clashThresholdG).toBe(2);
     expect(SABERS89_V3_9_BT.orientation).toBe('USB_TOWARDS_BLADE');
     expect(SABERS89_V3_9_BT.propFile).toBe('saber_fett263_buttons.h');
     expect(SABERS89_V3_9_BT.numButtons).toBe(2);
@@ -229,9 +229,9 @@ describe('profileToConfigOptions — 89sabers-v3.9-bt', () => {
     expect(defines).not.toMatch(/BLE_NAME/);
   });
 
-  it('uses VOLUME 1800 and CLASH_THRESHOLD_G 4.5', () => {
+  it('uses VOLUME 1800 and CLASH_THRESHOLD_G 2', () => {
     expect(options.volume).toBe(1800);
-    expect(options.clashThresholdG).toBe(4.5);
+    expect(options.clashThresholdG).toBe(2);
   });
 
   it('uses Fett263 prop file (same as non-BT V3.9 — factory firmware confirmed)', () => {

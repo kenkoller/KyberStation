@@ -57,9 +57,9 @@ export function HelpTooltip({ about, text, proffie, position = 'top' }: HelpTool
         onPointerLeave={(e) => { if (e.pointerType === 'mouse') after(LEAVE_MS, 'no'); }}
         onFocus={(e) => { if (hasKeyboardFocus(e.currentTarget)) after(0, 'peek'); }}
         onBlur={close}
-        className="relative inline-flex items-center justify-center w-[18px] h-[18px] min-w-0 min-h-0 after:absolute after:-inset-[3px] rounded-full border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border focus-visible:text-accent focus-visible:border-accent-border transition-colors font-sans text-ui-xs font-bold leading-none"
+        className="group relative inline-flex h-6 w-6 min-h-0 min-w-0 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors hover:text-accent focus-visible:text-accent"
       >
-        ?
+        <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full border border-border-subtle font-sans text-ui-xs font-bold leading-none group-hover:border-accent-border group-focus-visible:border-accent-border">?</span>
       </button>
       <span id={id} hidden>{text}</span>
       {open !== 'no' && button.current && (

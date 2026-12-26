@@ -13,7 +13,7 @@ export function MotionSimPanel() {
       <div>
         <h3 className="text-ui-sm text-accent font-semibold mb-1.5 flex items-center gap-1">
           How you move it
-          <HelpTooltip about="How you move it" text="These sliders stand in for the motion sensor in your saber. Styles, layers, reactions and routes that follow motion answer right away. Nothing here is exported." proffie="SwingSpeed<>, BladeAngle<>, TwistAngle<>" />
+          <HelpTooltip about="How you move it" text="These sliders stand in for the motion sensor in your saber. Styles, layers, reactions and live sliders that follow motion answer right away. Nothing here is exported." proffie="SwingSpeed<>, BladeAngle<>, TwistAngle<>" />
         </h3>
 
         <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle space-y-2">

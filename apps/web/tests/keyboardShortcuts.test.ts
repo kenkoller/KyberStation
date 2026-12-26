@@ -76,10 +76,10 @@ describe('SUSTAINED_EFFECT_IDS', () => {
 });
 
 describe('BLADE_CONTROL_SHORTCUTS', () => {
-  it('includes the Space → Ignite/Retract binding', () => {
+  it('includes Space, which turns the blade on or off', () => {
     const space = BLADE_CONTROL_SHORTCUTS.find((r) => r.key === 'Space');
     expect(space).toBeDefined();
-    expect(space?.label).toMatch(/ignite/i);
+    expect(space?.label).toBe('Turn on or off');
   });
 });
 

@@ -1,169 +1,134 @@
-// ─── MainContentABLayout — PR A2 mobile-stacked branch ────────────────
-//
-// Pins the mobile-fallback render shape: when `useBreakpoint().isMobile`
-// is true, the component renders Column A above Column B vertically,
-// each at full viewport width, with no ResizeHandle. Replaces the
-// desktop split (280px Column A + 4px ResizeHandle + flex-1 Column B)
-// which crammed Column B into ~95px on a 380px viewport.
-//
-// Per Ken's 2026-04-30 direction: "use our A/B column layout but stack
-// them on top of each other so each column uses the full visual width
-// of the phone."
-//
-// Pattern matches `audioAB.test.tsx` — `react-dom/server` + hoisted
-// store mocks. The breakpoint hook is mocked so we can flip between
-// mobile and desktop in the same test file.
+// The list and its settings on a phone: one at a time.
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { MainContentABLayout, type MainContentABLayoutProps } from '@/components/layout/MainContentABLayout';
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderToStaticMarkup } from 'react-dom/server';
-import { createElement } from 'react';
+const NAMES = ['Stable', 'Fire', 'Pulse'];
 
-// ── Hoisted mock state ────────────────────────────────────────────────
+function Page(props: Partial<MainContentABLayoutProps>) {
+  const [chosen, setChosen] = useState('Fire');
+  const [mounted] = useState(() => ({ times: 0 }));
+  return (
+    <MainContentABLayout
+      columnA={
+        <>
+          <button type="button">Something else</button>
+          <button type="button" data-opens-settings>New one</button>
+          <ul role="listbox" aria-label="All">
+            {NAMES.map((name) => (
+              <li key={name} role="option" aria-selected={name === chosen} tabIndex={0} onClick={() => setChosen(name)}>
+                {name}
+                <button type="button" onClick={(e) => e.stopPropagation()}>Remove {name}</button>
+              </li>
+            ))}
+          </ul>
+        </>
+      }
+      columnB={<Settings of={chosen} seen={mounted} />}
+      listName="Styles"
+      {...props}
+    />
+  );
+}
+function Settings({ of, seen }: { of: string; seen: { times: number } }) {
+  const [typed, setTyped] = useState('');
+  seen.times++;
+  return (
+    <>
+      <h3>{of} settings</h3>
+      <input aria-label="Note" value={typed} onChange={(e) => setTyped(e.target.value)} />
+    </>
+  );
+}
 
-const mockState = vi.hoisted(() => ({
-  isMobile: true,
-  columnAWidth: 280,
-}));
+const showing = () => document.querySelector('[data-mainab-layout="one"]')?.getAttribute('data-showing');
+const row = (name: string) => screen.getAllByRole('option', { hidden: true }).find((o) => o.textContent!.startsWith(name))!;
+const press = (name: string) => fireEvent.click(screen.getByRole('button', { name, hidden: true }));
+const width = (px: number) => { Object.defineProperty(window, 'innerWidth', { value: px, configurable: true, writable: true }); };
 
-// ── Store + hook mocks ────────────────────────────────────────────────
+beforeEach(() => width(390));
+afterEach(() => { cleanup(); width(1024); });
 
-vi.mock('@/stores/uiStore', () => {
-  const REGION_LIMITS = {
-    columnAWidth: { min: 220, max: 400, default: 280 },
-  };
-  const useUIStore = ((selector: (s: unknown) => unknown) =>
-    selector({
-      columnAWidth: mockState.columnAWidth,
-      setColumnAWidth: (n: number) => {
-        mockState.columnAWidth = n;
-      },
-    })) as unknown as {
-    (selector: (s: unknown) => unknown): unknown;
-  };
-  return { useUIStore, REGION_LIMITS };
-});
-
-vi.mock('@/hooks/useBreakpoint', () => ({
-  useBreakpoint: () => ({
-    breakpoint: mockState.isMobile ? 'phone' : 'desktop',
-    isMobile: mockState.isMobile,
-    isTablet: false,
-    isWide: false,
-  }),
-}));
-
-vi.mock('@/components/shared/ResizeHandle', () => ({
-  ResizeHandle: () => createElement('div', { 'data-testid': 'mock-resize-handle' }),
-}));
-
-import { MainContentABLayout } from '@/components/layout/MainContentABLayout';
-
-// ── Tests ─────────────────────────────────────────────────────────────
-
-describe('MainContentABLayout — mobile branch (PR A2)', () => {
-  beforeEach(() => {
-    mockState.isMobile = true;
-    mockState.columnAWidth = 280;
+describe('a list and its settings on a phone', () => {
+  it('starts with the list, and nothing of the settings', () => {
+    render(<Page />);
+    expect(showing()).toBe('list');
+    expect(screen.queryByText('Fire settings')).toBeNull();
   });
 
-  it('renders mobile-stacked layout when isMobile is true', () => {
-    const html = renderToStaticMarkup(
-      createElement(MainContentABLayout, {
-        columnA: createElement('div', { 'data-testid': 'col-a' }, 'A'),
-        columnB: createElement('div', { 'data-testid': 'col-b' }, 'B'),
-      }),
-    );
-    expect(html).toContain('data-mainab-layout="mobile-stacked"');
-    expect(html).not.toContain('data-mainab-layout="split"');
+  it('opens the settings of the entry that was tapped, also of the chosen one', () => {
+    render(<Page />);
+    fireEvent.click(row('Pulse'));
+    expect(showing()).toBe('settings');
+    screen.getByText('Pulse settings');
+    press('Styles');
+    expect(showing()).toBe('list');
+    fireEvent.click(row('Pulse'));
+    expect(showing()).toBe('settings');
   });
 
-  it('mobile branch is a vertical flex container (flex-col)', () => {
-    const html = renderToStaticMarkup(
-      createElement(MainContentABLayout, {
-        columnA: createElement('div', { 'data-testid': 'col-a' }, 'A'),
-        columnB: createElement('div', { 'data-testid': 'col-b' }, 'B'),
-      }),
-    );
-    const m = html.match(/<div data-mainab-layout="mobile-stacked" class="([^"]*)"/);
-    expect(m).toBeTruthy();
-    expect(m![1]).toContain('flex-col');
+  it('opens them with the keyboard too, and takes the focus along both ways', () => {
+    render(<Page />);
+    fireEvent.keyDown(row('Fire'), { key: 'Enter' });
+    expect(showing()).toBe('settings');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Styles' }));
+    press('Styles');
+    expect(document.activeElement).toBe(row('Fire'));
   });
 
-  it('mobile branch renders Column A before Column B in document order', () => {
-    const html = renderToStaticMarkup(
-      createElement(MainContentABLayout, {
-        columnA: createElement('div', { 'data-testid': 'col-a' }, 'A'),
-        columnB: createElement('div', { 'data-testid': 'col-b' }, 'B'),
-      }),
-    );
-    const aIdx = html.indexOf('data-testid="col-a"');
-    const bIdx = html.indexOf('data-testid="col-b"');
-    expect(aIdx).toBeGreaterThan(0);
-    expect(bIdx).toBeGreaterThan(0);
-    expect(aIdx).toBeLessThan(bIdx);
+  it('stays on the list for its other buttons, unless they are made to open something', () => {
+    render(<Page />);
+    press('Remove Fire');
+    press('Something else');
+    expect(showing()).toBe('list');
+    press('New one');
+    expect(showing()).toBe('settings');
   });
 
-  it('mobile Column A wrapper has max-h-[40vh] cap + internal scroll', () => {
-    const html = renderToStaticMarkup(
-      createElement(MainContentABLayout, {
-        columnA: createElement('div', { 'data-testid': 'col-a' }, 'A'),
-        columnB: createElement('div', { 'data-testid': 'col-b' }, 'B'),
-      }),
-    );
-    const m = html.match(/<aside data-mainab-column="a"[^>]*class="([^"]*)"/);
-    expect(m).toBeTruthy();
-    expect(m![1]).toContain('max-h-[40vh]');
-    expect(m![1]).toContain('overflow-y-auto');
-    // No fixed-width sidebar shape.
-    expect(m![1]).not.toContain('flex-shrink-0');
+  it('keeps what was typed when going back and forth', () => {
+    render(<Page />);
+    fireEvent.click(row('Fire'));
+    fireEvent.change(screen.getByLabelText('Note'), { target: { value: 'hot' } });
+    press('Styles');
+    fireEvent.click(row('Stable'));
+    expect((screen.getByLabelText('Note') as HTMLInputElement).value).toBe('hot');
   });
 
-  it('mobile Column B wrapper fills remaining height', () => {
-    const html = renderToStaticMarkup(
-      createElement(MainContentABLayout, {
-        columnA: createElement('div', { 'data-testid': 'col-a' }, 'A'),
-        columnB: createElement('div', { 'data-testid': 'col-b' }, 'B'),
-      }),
-    );
-    const m = html.match(/<section data-mainab-column="b"[^>]*class="([^"]*)"/);
-    expect(m).toBeTruthy();
-    expect(m![1]).toContain('flex-1');
-    expect(m![1]).toContain('min-h-0');
-    expect(m![1]).toContain('overflow-y-auto');
+  it('goes through the list from the settings, round and round', () => {
+    render(<Page browse />);
+    fireEvent.click(row('Pulse'));
+    press('The next one');
+    screen.getByText('Stable settings');
+    press('The one before');
+    screen.getByText('Pulse settings');
+    expect(showing()).toBe('settings');
   });
 
-  it('mobile branch does NOT render a ResizeHandle', () => {
-    const html = renderToStaticMarkup(
-      createElement(MainContentABLayout, {
-        columnA: createElement('div', { 'data-testid': 'col-a' }, 'A'),
-        columnB: createElement('div', { 'data-testid': 'col-b' }, 'B'),
-      }),
-    );
-    expect(html).not.toContain('data-testid="mock-resize-handle"');
+  it('has a way to the settings that chooses nothing', () => {
+    render(<Page settingsName="Settings of this style" />);
+    press('Settings of this style');
+    screen.getByText('Fire settings');
   });
 
-  it('falls through to single-panel when columnA is null even on mobile', () => {
-    const html = renderToStaticMarkup(
-      createElement(MainContentABLayout, {
-        columnA: null,
-        columnB: createElement('div', { 'data-testid': 'col-b' }, 'B'),
-      }),
-    );
-    expect(html).toContain('data-mainab-layout="single"');
-    expect(html).not.toContain('data-mainab-layout="mobile-stacked"');
-    expect(html).not.toContain('data-mainab-layout="split"');
+  it('can start on the settings, and opens them when the app picks something', () => {
+    const { rerender } = render(<Page startOn="settings" opens="a" />);
+    expect(showing()).toBe('settings');
+    press('Styles');
+    rerender(<Page startOn="settings" opens={null} />);
+    expect(showing()).toBe('list');
+    rerender(<Page startOn="settings" opens="b" />);
+    expect(showing()).toBe('settings');
   });
 
-  it('desktop branch unaffected when isMobile is false', () => {
-    mockState.isMobile = false;
-    const html = renderToStaticMarkup(
-      createElement(MainContentABLayout, {
-        columnA: createElement('div', { 'data-testid': 'col-a' }, 'A'),
-        columnB: createElement('div', { 'data-testid': 'col-b' }, 'B'),
-      }),
-    );
-    expect(html).toContain('data-mainab-layout="split"');
-    expect(html).toContain('data-testid="mock-resize-handle"');
-    expect(html).not.toContain('data-mainab-layout="mobile-stacked"');
+  it('has only the page when there is no list, and both beside each other where there is room', () => {
+    render(<Page columnA={null} />);
+    expect(document.querySelector('[data-mainab-layout="single"]')).not.toBeNull();
+    cleanup();
+    width(1280);
+    render(<Page />);
+    expect(document.querySelector('[data-mainab-layout="split"]')).not.toBeNull();
+    screen.getByText('Fire settings');
   });
 });

@@ -102,6 +102,9 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+/** Ourselves, and the builder that makes software for a saber when the site has one. */
+const CONNECT_TO = ["'self'", process.env.NEXT_PUBLIC_BUILDER_URL && new URL(process.env.NEXT_PUBLIC_BUILDER_URL).origin].filter(Boolean).join(' ');
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`dark ${inter.variable} ${jetBrainsMono.variable} ${orbitron.variable} ${exo2.variable} ${aurebeshCanon.variable} ${aurebeshCanonTech.variable} ${aurebeshLegends.variable} ${aurebeshLegendsTech.variable}`}>
@@ -109,12 +112,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {process.env.NODE_ENV === 'production' && (
           <meta
             httpEquiv="Content-Security-Policy"
-            content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self' https://fonts.gstatic.com; worker-src 'self' blob:"
+            content={`default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src ${CONNECT_TO}; font-src 'self' https://fonts.gstatic.com; worker-src 'self' blob:`}
           />
         )}
       </head>
       <body className="bg-bg-primary text-text-primary font-sans antialiased min-h-screen phone:pb-[calc(56px+env(safe-area-inset-bottom))]">
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-accent focus:text-white focus:px-4 focus:py-2 focus:rounded">
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-accent focus:text-bg-deep focus:font-semibold focus:px-4 focus:py-2 focus:rounded">
           Skip to main content
         </a>
         {children}

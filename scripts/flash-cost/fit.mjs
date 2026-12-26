@@ -23,8 +23,8 @@ const folders = process.argv.slice(2);
 if (folders.length > 0) {
   const found = folders.flatMap((folder) => readFileSync(join(resolve(folder), 'sizes.jsonl'), 'utf8').trim().split('\n')).map((line) => {
     const { use, id, bytes, codes } = JSON.parse(line);
-    const { styles, uses } = flashParts(use === 'base' ? [] : codes);
-    return { use, id, bytes, styles, uses: Object.fromEntries(uses) };
+    const { styles, uses, pictures } = flashParts(use === 'base' ? [] : codes);
+    return { use, id, bytes, styles, uses: Object.fromEntries(uses), ...(pictures && { pictures }) };
   });
   const again = new Set(found.map((b) => b.id));
   builds = [...builds.filter((b) => !again.has(b.id)), ...found];
@@ -59,6 +59,8 @@ const v2 = sizeOf('board v2') - stock;
 // Each template has two numbers: once per firmware, and for each different use.
 // There are more of them than some builds can tell apart, so each is pulled
 // toward the average of its kind, and none may be below zero.
+// The dots of pictures in the air: what they take is known.
+const dataOf = (r) => 4 * (r.pictures ?? 0);
 const kindOf = (name) => codeTemplate(name)?.gives ?? 'color';
 function fit(rows, pull) {
   const names = [...new Set(rows.flatMap((r) => Object.keys(r.uses)))].sort();
@@ -73,7 +75,7 @@ function fit(rows, pull) {
   const weight = rows.map((r) => 1 / r.styles);
   const X = columns.map((c) => rows.map(c.of));
   const w = columns.map(() => 0);
-  const left = rows.map((r) => r.bytes - stock);
+  const left = rows.map((r) => r.bytes - stock - dataOf(r));
   const mean = {};
   for (let round = 0; round < 1500; round++) {
     for (const [j, x] of X.entries()) {
@@ -105,7 +107,7 @@ function fit(rows, pull) {
   return model;
 }
 const predict = (m, r) =>
-  m.first + (r.styles - 1) * m.perStyle +
+  m.first + (r.styles - 1) * m.perStyle + dataOf(r) +
   Object.entries(r.uses).reduce((sum, [n, count]) => { const [once, each] = m.templates[n] ?? m.unknown; return sum + once + each * count; }, 0);
 
 const rows = builds.filter((b) => b.use === 'fit' && b.bytes);

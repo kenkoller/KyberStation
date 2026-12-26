@@ -5,31 +5,29 @@
 // Deep editor for whichever style is active in Column A. Renders:
 //
 //   1. Header — style name + 1-line description from the catalog
-//   2. Style-specific UI — BladePainter / ImageScrollPanel / GradientEditorPanel
+//   2. Style-specific UI — BladePainter / AirPanel / GradientEditorPanel
 //      mounts conditionally on `config.style`, mirroring the legacy
 //      StylePanel block-by-block. Behavior must match exactly so users
 //      flipping the `useABLayout` flag don't see a regression.
 //   3. Style-specific parameters — per-style sliders driven by
 //      STYLE_PARAMS in `styleCatalog.ts` (mirrors the legacy table).
-//   4. Downstream-pointer hint — a compact "Color: edit in DESIGN → Color"
-//      line so users know where the dropped panels live.
-//   5. Randomizer — the existing component, for "Surprise Me" variants
-//      restricted to style + adjacent params.
+//   4. The few sliders people use most on any style. The rest are on the
+//      Fine tuning page.
 //
 // What's deliberately NOT here (per the Phase 2 prompt):
-//   - The sliders for any style: they are on the Fine tuning page.
 //   - The 4 ColorPickerRows + the 2 conditional ones — color editing now
 //     lives in the Color sidebar section (Block 1 already extracted it).
 //   - The Hardware (brightness/LED count) collapsible — that lives in
 //     the Hardware sidebar section.
 
+import { AIR_STYLE } from '@kyberstation/codegen';
 import { useMemo } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
-import { Randomizer } from '../Randomizer';
+import { QuickSliders } from '../tuning/QuickSliders';
 import { GradientEditorPanel } from '@/lib/gradient';
 import { GradientMixer } from '../GradientMixer';
 import { BladePainter } from '../BladePainter';
-import { ImageScrollPanel } from '../ImageScrollPanel';
+import { AirPanel } from '../AirPanel';
 import { CollapsibleSection } from '@/components/shared/CollapsibleSection';
 import { GoTo } from '@/components/shared/GoTo';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
@@ -78,11 +76,11 @@ export function BladeStyleColumnB(): JSX.Element {
   const params = STYLE_PARAMS[activeStyleId];
 
   // Match legacy StylePanel: GradientMixer mounts ONLY for `gradient`,
-  // BladePainter for `painted`, ImageScrollPanel for `imageScroll`. The
+  // BladePainter for `painted`, AirPanel for `inTheAir`. The
   // existing tests + visual baseline depend on this precise dispatch.
   const showGradientUI = activeStyleId === 'gradient';
   const showPainted = activeStyleId === 'painted';
-  const showImageScroll = activeStyleId === 'imageScroll';
+  const showAir = activeStyleId === AIR_STYLE;
 
   return (
     <div className="flex flex-col h-full" data-testid="blade-style-column-b">
@@ -90,11 +88,11 @@ export function BladeStyleColumnB(): JSX.Element {
           Mirrors the existing MainContent panel-header style for consistency. */}
       <header className="px-4 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
         <div className="flex items-baseline gap-3">
-          <h3 className="text-ui-sm text-text-primary">
+          <h3 className="shrink-0 text-ui-sm text-text-primary">
             {activeStyle?.label ?? activeStyleId}
           </h3>
           {activeStyle && (
-            <span className="text-ui-xs text-text-muted truncate">
+            <span className="text-ui-xs text-text-muted">
               {activeStyle.desc}
             </span>
           )}
@@ -106,7 +104,7 @@ export function BladeStyleColumnB(): JSX.Element {
       <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
         <TryMotion styleId={activeStyleId} />
 
-        {/* Style-specific custom UI (painted / imageScroll / gradient).
+        {/* Style-specific custom UI (painted / inTheAir / gradient).
             These blocks only render when the active style needs them. */}
         {showPainted && (
           <CollapsibleSection
@@ -123,25 +121,25 @@ export function BladeStyleColumnB(): JSX.Element {
           </CollapsibleSection>
         )}
 
-        {showImageScroll && (
+        {showAir && (
           <CollapsibleSection
-            title="Image Scroll"
+            title="What it writes"
             defaultOpen={true}
-            persistKey="BladeStyleColumnB.imageScroll"
+            persistKey="BladeStyleColumnB.inTheAir"
             headerAccessory={
-              <HelpTooltip about="Image Scroll" text="For photos with a long exposure: the blade shows a picture one column at a time while you move it through the air." />
+              <HelpTooltip about="What it writes" text="For photos with a long exposure, taken in the dark. The blade shows one column of dots after another as you swing, always the one for where it is, and the photo puts them together. Held still, it stays dark." />
             }
           >
             <div className="bg-bg-surface rounded-panel p-2 border border-border-subtle">
-              <ImageScrollPanel />
+              <AirPanel />
             </div>
           </CollapsibleSection>
         )}
 
         {/* Style-specific parameters. Only renders when the catalog has
-            an entry for this style. Painted and Image Scroll have no sliders:
+            an entry for this style. Painted and Light Painting have no sliders:
             their own section above is all there is to set. */}
-        {params && !((showPainted || showImageScroll) && params.length === 0) && (
+        {params && !((showPainted || showAir) && params.length === 0) && (
           <CollapsibleSection
             title="Style Parameters"
             defaultOpen={true}
@@ -174,22 +172,22 @@ export function BladeStyleColumnB(): JSX.Element {
           </CollapsibleSection>
         )}
 
-        <p className="text-ui-sm text-text-secondary">
-          Every style takes its color from <GoTo section="color" />. Sliders that work on any style, such as shimmer, noise
-          and a tip color, are under <GoTo section="fine-tuning" />.
-        </p>
-
-        {/* Closed at first: on a computer Surprise Me and its options are always under the blade. */}
         <CollapsibleSection
-          title="Random designs"
-          defaultOpen={false}
-          persistKey="BladeStyleColumnB.random"
+          title="For every style"
+          defaultOpen={true}
+          persistKey="BladeStyleColumnB.every-style"
           headerAccessory={
-            <HelpTooltip about="Random designs" text="Choose what a random design may use, keep the parts you like, change this one a little, or pick from six." />
+            <HelpTooltip about="For every style" text="The sliders people use most. They add something to whichever style you pick, and stay when you pick another." />
           }
         >
-          <div className="pt-2"><Randomizer /></div>
+          <div className="rounded-panel border border-border-subtle bg-bg-surface p-3">
+            <QuickSliders />
+          </div>
         </CollapsibleSection>
+
+        <p className="text-ui-sm text-text-secondary">
+          Every style takes its color from <GoTo section="color" />.
+        </p>
       </div>
     </div>
   );

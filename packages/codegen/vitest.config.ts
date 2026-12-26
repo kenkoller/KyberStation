@@ -19,5 +19,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
+    // Some tests go through every ignition and pace. GitHub's machine needs more than 5 s for that.
+    testTimeout: 15000,
   },
 });

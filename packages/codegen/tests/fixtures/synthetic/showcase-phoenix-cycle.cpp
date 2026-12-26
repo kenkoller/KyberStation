@@ -1,4 +1,4 @@
-// Routing in this design:
+// Live sliders in this design:
 //   live: ignition -> shimmer, replace 100%
 //   live: retraction -> shimmer, add 60%
 //   live: lockup -> shimmer, add 70%

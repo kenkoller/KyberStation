@@ -1,27 +1,29 @@
 'use client';
 
 import { useCallback, useState, type ReactNode } from 'react';
+import { airOf } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import type { Preset } from '@kyberstation/presets';
+import { SwingPhoto } from '@/components/air/SwingPhoto';
 import { OnSaberButton } from '@/components/shared/OnSaberButton';
 import { EraBadge, FactionBadge } from '@/components/shared/StatusSignal';
+import { writesInTheAir } from '@/lib/air/photo';
 import { editorShareUrl } from '@/lib/basePath';
-import { deliveryLabel } from '@/lib/deliveryLabel';
 import { ignitionName, retractionName, styleOf } from '@/lib/designNames';
 import { onScreen, toCss, toHex } from '@/lib/ledColor';
 import { readableOn } from '@/lib/readableOn';
 import { encodeGlyphFromConfig } from '@/lib/sharePack/kyberGlyph';
 import { TryOutButtons, TryOutSaber, type useBladeTryOut } from './BladeTryOut';
-import { DeliveryBadge } from './DeliveryBadge';
+import { BladeFit } from './BladeFit';
 import { FavoriteButton } from './FavoriteButton';
 import { ERA_NAMES, FACTION_NAMES, SOURCE_NAMES, presetContinuity } from './galleryAB.types';
 import { SourceBadge } from './SourceBadge';
 
 type BladeTryOut = ReturnType<typeof useBladeTryOut>;
 
-const GALLERY_BUTTON = 'inline-flex min-h-9 items-center gap-1.5 rounded border px-3 text-ui-sm transition-colors';
+const GALLERY_BUTTON = 'inline-flex min-h-9 items-center gap-1.5 rounded border px-3 text-ui-sm transition-colors phone:min-h-11';
 export const GALLERY_PLAIN = `${GALLERY_BUTTON} border-border-light text-text-secondary hover:border-accent-border hover:text-text-primary`;
-export const GALLERY_MAIN = `${GALLERY_BUTTON} border-accent-border bg-accent-dim font-medium text-accent hover:border-accent`;
+export const GALLERY_MAIN = `${GALLERY_BUTTON} border-transparent bg-accent font-semibold text-bg-deep hover:bg-accent/90`;
 
 /** The saber, lit in its own color. */
 export function BladeHero({ preset, tryOut, className }: { preset: Preset; tryOut: BladeTryOut; className: string }) {
@@ -41,7 +43,7 @@ export function BladeHero({ preset, tryOut, className }: { preset: Preset; tryOu
   );
 }
 
-/** What a blade of the gallery is called, how it reaches a saber, its effects to try, and its settings in short. */
+/** What a blade of the gallery is called, whether it fits your saber, its effects to try, and its settings in short. */
 export function BladeDetails({ preset, tryOut, titleId, actions }: {
   preset: Preset;
   tryOut: BladeTryOut;
@@ -67,15 +69,16 @@ export function BladeDetails({ preset, tryOut, titleId, actions }: {
             <SourceBadge preset={preset} />
           </div>
           <div className="flex flex-wrap items-center gap-2 text-ui-xs text-text-secondary">
-            <FavoriteButton preset={preset} />
-            <OnSaberButton name={preset.name} config={config} source={{ type: 'builtin', presetId: preset.id }} />
-            <DeliveryBadge config={config} />
-            <span>{deliveryLabel(config).detail}</span>
+            <FavoriteButton preset={preset} className="phone:h-11 phone:w-11" />
+            <OnSaberButton name={preset.name} config={config} source={{ type: 'builtin', presetId: preset.id }} className="phone:h-11 phone:w-11" />
           </div>
         </div>
         {actions}
       </header>
 
+      <BladeFit config={config} />
+
+      {writesInTheAir(config) && <SwingPhoto config={config} air={airOf(config)} className="max-w-md" />}
       <TryOutButtons tryOut={tryOut} />
 
       {preset.description && (
@@ -84,7 +87,7 @@ export function BladeDetails({ preset, tryOut, titleId, actions }: {
         </p>
       )}
 
-      <section className="grid max-w-md grid-cols-2 gap-x-6 gap-y-1" aria-label="The design in short">
+      <section className="grid max-w-md grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-x-6 gap-y-1" aria-label="The design in short">
         <Fact label="Style" value={styleOf(config)} />
         <Fact label="Detail" value={preset.tier === 'base' ? 'Simple' : 'Fully tuned'} />
         <Fact label="Source" value={SOURCE_NAMES[continuity]} />

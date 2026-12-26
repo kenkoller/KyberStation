@@ -464,7 +464,7 @@ const STYLE_LABELS: Record<string, string> = {
   gravity: 'Gravity',
   bladeCharge: 'Blade Charge',
   automata: 'Automata',
-  imageScroll: 'Image scroll',
+  inTheAir: 'Light Painting',
   rollingStar: 'Rolling Star',
   fury: 'Fury',
   kyberDial: 'Kyber Dial',
@@ -484,7 +484,7 @@ const STYLE_LABELS: Record<string, string> = {
   livingDarksaber: 'Living Darksaber',
   dragonsBreath: "Dragon's Breath",
   ghost: 'Ghost',
-  lightPainter: 'Light Painter',
+  lightPainter: 'Rainbow Rings',
   twoSpells: 'Two Spells',
   fuelGauge: 'Fuel Gauge',
   combo: 'Combo',
@@ -829,15 +829,14 @@ function mapStyle(cfg: RuntimeStyleInput): RuntimeStyleMapping {
       };
     }
 
-    case 'imageScroll': {
-      const tip = gradientEndOf(cfg);
+    case 'imageScroll':
+    case 'inTheAir':
       return {
-        styleString: advancedBlade(cfg, base, mix(base, tip, 0.5), tip),
+        styleString: advancedBlade(cfg, base, base, base),
         verb: 'advanced',
         fidelity: 'colors-only',
-        note: 'Image scroll (light painting) needs a firmware flash. The saber shows a static base → end gradient.',
+        note: 'Light painting can’t be done from the SD card. It needs new software on the saber. From the card it shows a solid blade in your base color.',
       };
-    }
 
     default: {
       const label = STYLE_LABELS[cfg.style];

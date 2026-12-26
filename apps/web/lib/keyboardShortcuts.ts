@@ -77,7 +77,7 @@ export interface BladeControlShortcut {
 }
 
 export const BLADE_CONTROL_SHORTCUTS: readonly BladeControlShortcut[] = [
-  { key: 'Space', label: 'Ignite / Retract', description: 'Turn the blade on or off' },
+  { key: 'Space', label: 'Turn on or off', description: 'Light the blade, or put it out' },
   { key: '[',     label: 'Slower',           description: 'Play the preview slower: 2×, 1×, ½×, ¼×' },
   { key: ']',     label: 'Faster',           description: 'Play the preview faster: ¼×, ½×, 1×, 2×' },
 ] as const;
@@ -91,14 +91,14 @@ export const EDITOR_SHORTCUTS: readonly BladeControlShortcut[] = [
   { key: 'H',     label: 'Help',                 description: 'Point at anything to see what it is for. Press again to stop' },
   { key: '?',     label: 'Keyboard shortcuts',   description: 'Show this list' },
   { key: 'F1',    label: 'Keyboard shortcuts',   description: 'The same list' },
-  { key: 'Esc',   label: 'Exit fullscreen / close modal' },
+  { key: 'Esc',   label: 'Close', description: 'Close a window, or leave the full screen' },
   // Left-rail overhaul (v0.14.0 PR 4): digit nav aliases added. Cmd-1
   // routes to /gallery; Cmd-2/3/4 flip uiStore.activeSection via the
   // sidebar; Cmd-5 toggles the 9-state All States takeover.
   { key: '\u23181',        label: 'Gallery',          description: 'Ready-made blades to start from' },
   { key: '\u23182',        label: 'Blade Style',      description: 'Open the Blade Style page' },
   { key: '\u23183',        label: 'Audio',            description: 'Open the Audio page' },
-  { key: '\u23184',        label: 'Export',           description: 'Open the Export page' },
+  { key: '\u23184',        label: 'Put it on my saber', description: 'Open the page with the steps for your saber' },
   { key: '\u23185',        label: 'All states',       description: 'Show the blade in all its states at once: off, lighting up, hit and so on' },
   { key: '\u2318K',        label: 'Find anything',    description: 'Type a few letters to find any page, effect or theme' },
   { key: '\u2318Z',        label: 'Undo' },

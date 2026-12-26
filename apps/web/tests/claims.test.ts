@@ -14,10 +14,8 @@ import * as howToGuide from '@/app/docs/how-to/page';
 import * as onYourSaberGuide from '@/app/docs/on-your-saber/page';
 import * as docsPage from '@/app/docs/page';
 import * as faqPage from '@/app/faq/page';
-import * as featuresPage from '@/app/features/page';
 import * as galleryPage from '@/app/gallery/page';
 import * as homePage from '@/app/page';
-import * as showcasePage from '@/app/showcase/page';
 import { INTERACTIVE_STYLES } from '@/components/editor/blade-style/styleCatalog';
 import { COUNTS } from '@/lib/marketing/counts';
 
@@ -25,10 +23,8 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {} }), usePa
 
 const PAGES: Record<string, { default: ComponentType; metadata?: unknown }> = {
   home: homePage,
-  features: featuresPage,
   FAQ: faqPage,
   community: communityPage,
-  showcase: showcasePage,
   gallery: galleryPage,
   docs: docsPage,
   'first blade guide': firstBladeGuide,
@@ -71,7 +67,7 @@ describe('how many ready-made blades there are', () => {
   /** "534 presets", "over 500 ready-made blades", "300+ designs". */
   const A_COUNT = /\b\d[\d,]*\+? (?:[a-z-]+ ){0,2}(?:presets|blades|designs)\b/gi;
   /** Decks tried on the bench, which don't grow with the library. */
-  const BENCH_DECKS = ['11 presets', '30 designs'];
+  const BENCH_DECKS = ['11 presets', '19 presets', '30 designs'];
   const countsIn = (text: string) =>
     [...(text.match(A_COUNT) ?? []), ...(text.match(new RegExp(`\\b${ALL_PRESETS.length}\\b`, 'g')) ?? [])].filter(
       (found) => !BENCH_DECKS.includes(found),

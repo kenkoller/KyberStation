@@ -18,15 +18,20 @@
 // filter, not selection state shared across columns.
 
 import { MainContentABLayout } from '@/components/layout/MainContentABLayout';
+import { useAudioFontStore } from '@/stores/audioFontStore';
 import { AudioColumnA } from './AudioColumnA';
 import { AudioColumnB } from './AudioColumnB';
 
 export function AudioAB(): JSX.Element {
+  const hasFonts = useAudioFontStore((s) => s.fontName !== null || s.libraryFonts.length > 0);
   return (
     <MainContentABLayout
       columnA={<AudioColumnA />}
       columnB={<AudioColumnB />}
       resizeLabel="Font list width"
+      listName="Sound fonts"
+      startOn={hasFonts ? 'list' : 'settings'}
+      settingsName="Sounds, swings and hum"
     />
   );
 }

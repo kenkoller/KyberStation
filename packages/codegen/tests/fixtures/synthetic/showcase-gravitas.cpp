@@ -1,4 +1,4 @@
-// Routing in this design:
+// Live sliders in this design:
 //   live: angle -> shimmer, add 50%
 //   live: swing -> shimmer, add 40%
 //   live: sin(time * 0.00025) * 0.4 + 0.4 -> baseColor.r, add 30%

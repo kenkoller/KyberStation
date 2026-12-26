@@ -74,6 +74,16 @@ export const SHELVES: ReadonlyArray<{ title: string; looks: readonly Look[] }> =
     ],
   },
   {
+    title: 'Light painting, for photos in the dark',
+    looks: [
+      gallery('air-hello-there', 'Hello There', 'Your own word, written in the air'),
+      gallery('air-rainbow-name', 'Your Name', 'In all the rainbow’s colors'),
+      gallery('air-burning-word', 'Burning Word', 'Letters made of fire'),
+      gallery('air-heart', 'Heart', 'One swing draws it'),
+      gallery('air-ringed-planet', 'Planet', 'A picture in seven colors'),
+    ],
+  },
+  {
     title: 'Elements',
     looks: [
       own('Fire', 'Flames from the hilt', 'fire', rgb(255, 80, 0)),

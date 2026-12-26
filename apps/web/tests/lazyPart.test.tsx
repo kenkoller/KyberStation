@@ -114,13 +114,13 @@ describe('useOpened', () => {
   });
 });
 
-describe('dialogs opened from the delivery bar', () => {
+describe('dialogs opened by a button', () => {
   it('take the focus and close on Escape, though they mount already open', async () => {
     vi.doMock('@/components/editor/CardWriter', () => ({ CardWriter: () => <button>Write</button> }));
     const { CardWriterModal } = await import('@/components/shared/lazyParts');
     const close = vi.fn();
     const onClose = () => close();
-    render(<CardWriterModal isOpen onClose={onClose} />);
+    render(<CardWriterModal isOpen onClose={onClose} board="xenopixel" />);
     const dialog = await screen.findByRole('dialog', {}, { timeout: 20_000 });
     await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });

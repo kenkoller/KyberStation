@@ -25,6 +25,8 @@ export function phaseCases(codegen, base) {
     ], { by: 'menu' }),
     'as long as the sound': { ...make([{}, { baseColor: red, clashColor: green, effectLooks: { blast: 'ripples' } }], { by: 'menu' }),
       matchSound: { ignition: true, retraction: true, blast: true, clash: true } },
+    'wild when hit hard': make([{}, { style: 'unstable', shimmer: 0.4 }], { by: 'hardClash' }),
+    'dim on demand': make([{}, { layers: [{ ...layer, color: { r: 0, g: 0, b: 0 }, strength: 75, from: 0, to: 100, softness: 20 }] }], { by: 'menu' }),
     'different styles': make([{ style: 'fire' }, { style: 'aurora' }, { style: 'zen' }, { style: 'comet' }], { by: 'menu' }),
     'second phase open': { ...make(three, { by: 'menu' }), baseColor: red, phase: 1 },
   };

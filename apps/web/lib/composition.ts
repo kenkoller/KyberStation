@@ -6,6 +6,9 @@ export const newId = () => `${Date.now().toString(36)}-${Math.random().toString(
 const rgb = (r: number, g: number, b: number) => ({ r, g, b });
 
 export function newLayer(kind: StyleLayer['kind']): StyleLayer {
+  if (kind === 'air') {
+    return { id: newId(), kind, air: { show: 'words', text: 'HELLO' }, color: rgb(255, 255, 255), strength: 100, softness: 0, from: 0, to: 100 };
+  }
   const place = kind === 'color' ? { from: 80, to: 100 } : { from: 50, to: 100 };
   return {
     id: newId(), kind, ...(kind === 'style' ? { style: 'aurora' } : {}),

@@ -98,7 +98,7 @@ export function FontChooser({ onOpened }: { onOpened?: () => void }) {
         <button
           type="button"
           onClick={() => folder.current?.click()}
-          className={`${button} border-accent-border bg-accent-dim text-accent hover:bg-accent/20`}
+          className={`${button} border-transparent bg-accent font-semibold text-bg-deep hover:bg-accent/90`}
         >
           Choose a font folder
         </button>

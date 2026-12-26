@@ -20,6 +20,7 @@ import {
 import { BoardButtons, ButtonOrder } from '@/components/guides/BoardButtons';
 import { guideHref } from '@/components/guides/guides';
 import { FLASH_GUIDE_URL } from '@/lib/saberPaths';
+import { saveFile } from '@/lib/saveFile';
 import { useWebusbStore } from '@/stores/webusbStore';
 import { useSaberProfileStore } from '@/stores/saberProfileStore';
 import { byId, getDeliveryGuidance } from '@kyberstation/hardware-profiles';
@@ -46,15 +47,6 @@ function connectProblem(err: unknown): string {
     return "The computer sees the saber but can't open it. Close other programs that use it. On Windows, run proffie-dfu-setup once; on Linux, add the Proffieboard USB rules. The Proffieboard setup page has both.";
   }
   return err instanceof Error ? err.message : "Couldn't connect to the saber.";
-}
-
-function saveFile(bytes: Uint8Array, name: string) {
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/octet-stream' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -172,8 +164,11 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
   const handleSwitch = useCallback(async () => {
     setHint(null);
     try {
-      await switchToUpdateMode();
-      setHint('Sent. Give the saber a few seconds, then press Connect. Nothing in the list? Use the two buttons on the board.');
+      setHint(
+        (await switchToUpdateMode())
+          ? 'It has switched. Give it a few seconds, then press Connect.'
+          : "Your saber didn't switch. Turn its power off and on and try again, or use the two buttons on the board.",
+      );
     } catch (err) {
       setHint(
         choseNothing(err)
@@ -342,7 +337,8 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
     <div className="p-4 max-w-3xl">
       <p className="text-ui-base text-text-primary mb-2 max-w-[65ch]">
         This puts software you built yourself on a Proffieboard, over USB. In April 2026 it worked on one of our sabers, an
-        89sabers V3.9. We have improved it since, and nobody has tried the new version on a saber yet. The{' '}
+        89sabers V3.9. We have improved it since. The same steps, with software the app built, worked on our 89sabers
+        V3.9-BT in December 2026. The{' '}
         <a href={FLASH_GUIDE_URL} target="_blank" rel="noreferrer" className="text-accent underline hover:no-underline">
           Flash Guide
         </a>{' '}
@@ -457,7 +453,7 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
           <Step number={3} title="Back up what is on it now">
             <p>
               Installing replaces the software on the saber, with the shop&apos;s presets. A backup is the only sure way to
-              get them back. This only reads the saber, and nobody has tried it on a real one yet.
+              get them back. This only reads the saber.
             </p>
             {hint && board && (
               <p role="alert" className="text-text-primary">
@@ -528,7 +524,7 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
 }
 
 const PRIMARY =
-  'min-h-11 px-4 py-2 rounded text-ui-base font-medium bg-accent text-bg-deep hover:bg-accent/90 transition-colors disabled:bg-bg-surface disabled:text-text-muted disabled:cursor-not-allowed';
+  'min-h-11 px-4 py-2 rounded text-ui-base font-semibold bg-accent text-bg-deep hover:bg-accent/90 transition-colors disabled:bg-bg-surface disabled:text-text-muted disabled:cursor-not-allowed';
 const SECONDARY =
   'min-h-11 px-4 py-2 rounded text-ui-base bg-bg-surface text-text-primary border border-border-light hover:border-accent transition-colors disabled:opacity-50';
 
@@ -602,7 +598,7 @@ function ChassisFlashWarning({
           <button
             type="button"
             onClick={onOpenCardWriter}
-            className="px-3 py-1.5 rounded text-ui-xs font-medium bg-accent text-bg-deep hover:bg-accent/90"
+            className="px-3 py-1.5 rounded text-ui-xs font-semibold bg-accent text-bg-deep hover:bg-accent/90"
           >
             Open Card Writer (SD card)
           </button>

@@ -506,7 +506,7 @@ export function ChassisPicker() {
                 }}
               >
                 No saber profile yet. Saving makes one named after the saber
-                you pick. You can rename it later in Saber Profiles.
+                you pick. You can rename it later in My sabers.
               </div>
             )}
 

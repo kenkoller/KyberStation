@@ -1,86 +1,26 @@
-import Link from 'next/link';
+import { HomeLink } from '@/components/shared/HomeLink';
+import { MarketingMenu, type MarketingMenuProps } from './MarketingMenu';
 
-interface NavLink {
-  href: string;
-  label: string;
+export { MarketingMenu } from './MarketingMenu';
+export { NAV_LINKS } from './siteLinks';
+
+interface MarketingHeaderProps extends Pick<MarketingMenuProps, 'active' | 'button'> {
+  /** As wide as the window, for pages that are too. */
+  wide?: boolean;
 }
 
-export const NAV_LINKS: readonly NavLink[] = [
-  { href: '/features', label: 'Features' },
-  { href: '/showcase', label: 'Showcase' },
-  { href: '/changelog', label: 'Changelog' },
-  { href: '/community', label: 'Community' },
-  { href: '/faq', label: 'FAQ' },
-  { href: '/docs', label: 'Docs' },
-] as const;
-
-interface MarketingHeaderProps {
-  /** Slug of the page that's currently active (e.g. "features"). */
-  active?: 'features' | 'showcase' | 'changelog' | 'community' | 'faq' | 'docs';
-}
-
-/**
- * Shared header for marketing pages (`/features`, `/showcase`,
- * `/changelog`, `/community`, `/faq`, `/docs`). The landing route (`/`) renders
- * its own inline hero instead.
- *
- * Visual language: matches the landing — Orbitron wordmark on the
- * left, the sub-route nav links + an "Open Editor" CTA on the right.
- * Mobile collapses the sub-route links into a horizontal scroll row
- * directly under the wordmark.
- */
-export function MarketingHeader({ active }: MarketingHeaderProps) {
+/** The top of every page around the editor. The home page has the menu above its title instead. */
+export function MarketingHeader({ active, button = true, wide = false }: MarketingHeaderProps) {
   return (
-    <header
-      className="relative border-b border-border-subtle"
-      role="banner"
-    >
-      <div className="max-w-6xl mx-auto px-6 md:px-8 py-4 md:py-5 flex flex-col lg:flex-row gap-4 lg:gap-6 lg:items-center lg:justify-between">
-        <Link
-          href="/"
+    <header className="shrink-0 border-b border-border-subtle" role="banner">
+      <div className={`flex items-center justify-between gap-4 px-4 py-2 sm:px-6 ${wide ? '' : 'mx-auto max-w-6xl md:px-8'}`}>
+        <HomeLink
           aria-label="KyberStation home"
-          className="font-cinematic text-lg md:text-xl tracking-[0.16em] text-text-primary hover:text-accent transition-colors"
+          className="inline-flex min-h-11 items-center font-cinematic text-[clamp(0.95rem,4.6vw,1.25rem)] tracking-[0.16em] text-text-primary transition-colors hover:text-accent"
         >
           KYBERSTATION
-        </Link>
-
-        <nav
-          aria-label="Marketing navigation"
-          className="flex flex-wrap items-center gap-x-5 gap-y-2 md:gap-x-6"
-        >
-          {NAV_LINKS.map((link) => {
-            const slug = link.href.slice(1);
-            const isActive = active === slug;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={isActive ? 'page' : undefined}
-                className="inline-flex min-h-6 items-center font-sans text-[13px] tracking-[0.08em] uppercase transition-colors"
-                style={{
-                  color: isActive
-                    ? 'rgb(var(--accent))'
-                    : 'rgb(var(--text-secondary))',
-                }}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-          <Link
-            href="/editor"
-            aria-label="Open KyberStation editor"
-            className="font-sans text-[13px] tracking-[0.18em] uppercase px-4 py-1.5 transition-colors"
-            style={{
-              background: 'rgb(var(--accent) / 0.10)',
-              border: '1px solid rgb(var(--accent) / 0.45)',
-              color: 'rgb(var(--accent))',
-              borderRadius: 'var(--r-chrome, 2px)',
-            }}
-          >
-            Open Editor
-          </Link>
-        </nav>
+        </HomeLink>
+        <MarketingMenu active={active} button={button} />
       </div>
     </header>
   );

@@ -10,6 +10,7 @@ const R = (x) => ({ reactions: [{ ...reaction, ...x }] });
 export const COMPOSITION_CASES = {
   'layer color': L({}),
   'layer style': L({ kind: 'style', style: 'aurora', from: 50, to: 100, softness: 40 }),
+  'layer tilt from the hilt': L({ moves: 'tilt', from: 0, to: 35, softness: 20 }),
   ...Object.fromEntries(['drift', 'up', 'down', 'tilt', 'twist', 'swing', 'sound'].map((moves) => [`layer ${moves}`, L({ moves, speed: 20 })])),
   ...Object.fromEntries(REACTION_TRIGGERS.map((w) => [`when ${w.id}`, R({ when: w.id, place: 'new' })])),
   ...Object.fromEntries(REACTION_TRIGGERS.filter((w) => w.gradual).map((w) => [`when ${w.id} grows`, R({ when: w.id, gradual: true })])),

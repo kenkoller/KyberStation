@@ -56,7 +56,7 @@ export function TapSensitivity({ id }: { id: string }) {
       </div>
       <p className="text-ui-xs text-text-muted mt-1">
         {profile ? (
-          'Lower reacts to lighter taps. Applies when you flash the exported config.'
+          'Lower reacts to lighter taps. It changes the next time you put new software on your saber.'
         ) : (
           <>
             <button type="button" onClick={() => openChassisPicker()} className="underline text-accent">

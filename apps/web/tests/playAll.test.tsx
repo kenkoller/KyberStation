@@ -48,6 +48,25 @@ describe('Play all', () => {
     expect([labels[0], labels.at(-1)]).toEqual(['Ignition', 'Retraction']);
   });
 
+  it('presses blast before the swing that paints, and the blade lights up only for that', () => {
+    const { engine, blade, settled } = saber(design('air-hello-there'));
+    const show = new PlayAll(playAllSteps(useBladeStore.getState().config, false), blade, settled);
+    const lit = new Set<string>();
+    for (let i = 0; i < 4000 && show.now; i++) {
+      const { label } = show.now;
+      show.step(16);
+      const { swing } = useBladeStore.getState().motionSim;
+      engine.motion.targetSwing = swing / 100;
+      engine.update(16, useBladeStore.getState().config);
+      if (engine.getPixels().some((v) => v > 60)) lit.add(label);
+    }
+    expect(show.now).toBeNull();
+    expect(lit).toContain('Blast, then swing');
+    for (const label of ['Ignition', 'Retraction']) expect(lit).not.toContain(label);
+    const every = playAllSteps({ ...design('air-hello-there'), air: { show: 'words', text: 'HI', starts: 'swing' } }, false).map((s) => s.label);
+    expect(every).toEqual(expect.arrayContaining(['Swing', 'Blast', 'Clash']));
+  });
+
   it('starts and ends with the blade as it was', () => {
     for (const isOn of [false, true]) {
       const turns = playAllSteps(design('interactive-duality'), isOn).flatMap((s) => s.turns ?? []);

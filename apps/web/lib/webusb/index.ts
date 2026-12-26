@@ -4,10 +4,13 @@
  */
 
 export {
+  chooseDfuDevice,
   connectProffieboardDfu,
   disconnectProffieboardDfu,
   isWebUsbSupported,
   getWebUsb,
+  knownDfuDevice,
+  openProffieboardDfu,
   WebUsbUnsupportedError,
   type ConnectedProffieboard,
 } from './connect';
@@ -41,8 +44,10 @@ export { parseDfuMemoryLayout, findInternalFlash, pagesToErase } from './memoryL
 export {
   inspectFirmwareImage,
   firmwareImageProblem,
+  flashBytesOfBoard,
   type FirmwareImage,
   type FirmwareImageKind,
 } from './firmwareImage';
 
-export { canSwitchToUpdateMode, switchToUpdateMode } from './updateMode';
+export { canSwitchToUpdateMode, restartInUpdateMode, switchToUpdateMode } from './updateMode';
+export { chooseSaber, getSerial, knownSaberPort, type SerialPort } from './serial';

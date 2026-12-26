@@ -35,8 +35,6 @@ describe('useShouldShowMobileTabBar', () => {
       '/',
       '/gallery',
       '/docs',
-      '/features',
-      '/showcase',
       '/changelog',
       '/community',
       '/faq',
@@ -50,8 +48,8 @@ describe('useShouldShowMobileTabBar', () => {
       });
     }
 
-    it('shows on a marketing sub-route', () => {
-      mockState.pathname = '/features/modulation';
+    it('shows on a guide', () => {
+      mockState.pathname = '/docs/first-blade';
       const { result } = renderHook(() => useShouldShowMobileTabBar());
       expect(result.current).toBe(true);
     });

@@ -5,20 +5,26 @@
 
 import type { SectionId } from '@/stores/uiStore';
 
+/** The short words stand under the page's name, the long ones where there is room. */
+export const TRIED = {
+  no: { short: 'New, untested', long: 'New, and not tried on a real saber yet.' },
+  little: { short: 'New, little tested', long: 'New. It works on our saber in one or two blades. The rest of it has not been tried on a real one yet.' },
+} as const;
+
 export interface SectionHelp {
   label: string;
   /** What you do here, in a sentence or two. */
   about: string;
   /** The part of the guides that explains it. */
   guide: string;
-  /** Nobody has tried it on a real saber yet. */
-  untried?: true;
+  /** How far it has been tried on a real saber. Left out when there is nothing to say. */
+  tried?: keyof typeof TRIED;
 }
 
 export const SECTION_HELP: Record<SectionId, SectionHelp> = {
   'my-saber': {
-    label: 'Saber Profiles',
-    about: 'Your sabers. Each one has its own board, sound font and list of presets.',
+    label: 'My sabers',
+    about: 'The sabers you have. Each one has its own board, sound font and list of presets.',
     guide: '/docs/how-to#sabers',
   },
   'hardware': {
@@ -55,41 +61,41 @@ export const SECTION_HELP: Record<SectionId, SectionHelp> = {
     label: 'Fine tuning',
     about: 'Sliders that add something to any style: noise, a wave, a tip in another color, a second style. At rest they add nothing.',
     guide: '/docs#parameters',
-    untried: true,
+    tried: 'no',
   },
   'layer-compositor': {
     label: 'Layers',
     about: 'Stack colors and other styles on your blade. The top of the list covers what is below it. Clashes and other effects always stay on top.',
     guide: '/docs/how-to#layers',
-    untried: true,
+    tried: 'little',
   },
   'phases': {
     label: 'Phases',
     about: 'Give one preset several looks, and switch between them while the blade is on.',
     guide: '/docs/how-to#phases',
-    untried: true,
+    tried: 'little',
   },
   'reactions': {
     label: 'Reactions',
     about: 'Decide what your blade does, and when: when this happens, do that. It works on top of any style.',
     guide: '/docs/how-to#reactions',
-    untried: true,
+    tried: 'little',
   },
   'template-tree': {
     label: 'Live code',
     about: 'The ProffieOS code of your blade, for when the controls are not enough. Change it and the blade follows as you type.',
     guide: '/docs/advanced#live-code',
-    untried: true,
+    tried: 'no',
   },
   'routing': {
-    label: 'Routing',
-    about: 'Let the saber move a slider by itself while the blade is on. For example: the faster you swing, the more it shimmers.',
+    label: 'Live sliders',
+    about: 'Sliders the saber moves by itself while the blade is on. For example: the faster you swing, the more it shimmers.',
     guide: '/docs/how-to#routing',
-    untried: true,
+    tried: 'little',
   },
   'motion-simulation': {
-    label: 'Motion Simulation',
-    about: 'Swing, tilt and twist the blade on this page to see how your design answers. Nothing here goes to the saber.',
+    label: 'Try it by hand',
+    about: 'Swing, tilt and twist the blade on screen to see how your design answers. Nothing here goes to the saber.',
     guide: '/docs/how-to#phone',
   },
   'gesture-controls': {
@@ -103,8 +109,8 @@ export const SECTION_HELP: Record<SectionId, SectionHelp> = {
     guide: '/docs/how-to#swings',
   },
   'output': {
-    label: 'Export',
-    about: 'Check that your design fits, and put it on your saber.',
+    label: 'Put it on my saber',
+    about: 'The steps for your saber. Files, code and other ways are here too.',
     guide: '/docs/on-your-saber#card-or-firmware',
   },
   'my-crystal': {

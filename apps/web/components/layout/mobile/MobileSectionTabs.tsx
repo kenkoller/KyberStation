@@ -5,7 +5,7 @@
 // Horizontal scrollable tabs that replace the drawer for shallow editing
 // navigation. Per "Claude Design Mobile handoff/HANDOFF.md" §"Section
 // tabs" verdict:
-//   - Quick (`QuickPanel`), then 6 tabs: COLOR · STYLE · MOTION · EFFECTS · HARDWARE · ROUTING
+//   - Quick (`QuickPanel`), then the 6 pages below
 //   - Active tab = accent border-bottom + tinted bg
 //   - Horizontally scrollable, replaces drawer for shallow nav
 //   - Drawer stays reserved for: profiles, presets, library
@@ -32,10 +32,10 @@ interface TabDef {
 export const MOBILE_SECTION_TABS: ReadonlyArray<TabDef> = [
   { id: 'color', label: 'Color' },
   { id: 'blade-style', label: 'Style' },
-  { id: 'motion-simulation', label: 'Motion' },
   { id: 'combat-effects', label: 'Effects' },
+  { id: 'motion-simulation', label: 'By hand' },
+  { id: 'routing', label: 'Live sliders' },
   { id: 'hardware', label: 'Hardware' },
-  { id: 'routing', label: 'Routing' },
 ];
 
 export const MOBILE_SECTION_TAB_IDS = new Set<SectionId>(
@@ -91,7 +91,7 @@ export function MobileSectionTabs({ onPick }: MobileSectionTabsProps) {
         type="button"
         role="tab"
         aria-selected={quick}
-        aria-controls="mobile-section-content"
+        aria-controls="main-content"
         data-section-id="quick"
         data-help="quick"
         data-active={quick || undefined}
@@ -111,7 +111,7 @@ export function MobileSectionTabs({ onPick }: MobileSectionTabsProps) {
             type="button"
             role="tab"
             aria-selected={active}
-            aria-controls="mobile-section-content"
+            aria-controls="main-content"
             data-section-id={tab.id}
             data-help={`page:${tab.id}`}
             data-active={active || undefined}

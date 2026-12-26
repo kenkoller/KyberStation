@@ -257,7 +257,7 @@ export function OLEDEditor() {
         </label>
         <p className="text-ui-xs text-text-secondary">
           {profile ? (
-            'Tick it only if there is one, then flash the exported config once: that turns the screen on. New pictures later need no flashing. A screen of 128 by 64 dots needs a config written by hand, and these pictures would play as two halves on it.'
+            'Tick it only if there is one, then put your blades on the saber once: new software turns the screen on. New pictures later need only the SD card. A screen of 128 by 64 dots needs a config written by hand, and these pictures would play as two halves on it.'
           ) : (
             <>
               <button type="button" onClick={() => openChassisPicker()} className="underline text-accent">

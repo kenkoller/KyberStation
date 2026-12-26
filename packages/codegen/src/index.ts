@@ -33,12 +33,18 @@ export { buildAST, DEFAULT_DRAG_COLOR, DEFAULT_LIGHTNING_COLOR, DEFAULT_MELT_COL
 export type { BladeConfig, RGB, BuildOptions } from './ASTBuilder.js';
 export { EditArgManager, STANDARD_COLOR_ARGS } from './EditArgManager.js';
 export { emitCode, EMPTY_BRACKET_TEMPLATES } from './CodeEmitter.js';
-export { IMAGE_COLUMNS, IMAGE_ROWS } from './imageScroll.js';
+export {
+  AIR_DEGREES, AIR_SMALLEST, AIR_STYLE, AIR_TEMPLATES, airBytes, airColumns, airOf, bentPicture, PICTURE_PART, DEFAULT_AIR_TEXT, HANDS_TO_BLADE, inCapitals, isAirStyle,
+  MAX_AIR_TEXT, MAX_COLORS, MAX_ROWS, missingLetters, needsDrawing, OLD_AIR_STYLE, packPicture,
+  pictureFromPixels, readPicture, readyAir, tidyText, unpackPicture, updateAir, usesAir, waitsInTheDark, withoutAirBlock,
+} from './air/index.js';
+export type { AirDesign, AirFill, AirLetters, AirPicture, AirStart, Pixels, ReadyAir } from './air/index.js';
 export { hasFineTuning } from './refinements.js';
 export {
   chosenLook, DEFAULT_FORCE_COLOR, DEFAULT_SWING_COLOR, EFFECT_LOOKS, LOOK_EFFECTS, lookSettings, PLAIN_LOOKS,
 } from './effectLooks.js';
 export type { EffectLook, EffectLooks, EffectLookSettings, LookEffect, LookSlider } from './effectLooks.js';
+export { CABLE_PIECE, withCable } from './cable.js';
 export { MAX_LAYERS, MAX_REACTIONS, REACTION_ACTIONS, REACTION_TRIGGERS } from './composition.js';
 export type { LayerMovement, Reaction, ReactionAction, ReactionTrigger, StyleLayer, TriggerInfo } from './composition.js';
 export { BUILT, buildSteps, IGNITION_STEPS, MAX_STEPS, readSteps, SHORTEST_STEP } from './ignitionBuilder.js';

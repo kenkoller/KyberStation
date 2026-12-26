@@ -83,6 +83,8 @@ export interface UIStore {
   /** Individual panel visibility toggles */
   showBladePanel: boolean;
   showPixelPanel: boolean;
+  /** The states and graphs beside the blade. Off until someone asks for them, like the LEDs. */
+  showGraphs: boolean;
   /** Engine tick pause — freezes blade state simulation. Set together
    *  with `isPaused` by PauseButton; partial-pause mode sets this to
    *  false so the realistic blade keeps rendering. */
@@ -199,8 +201,10 @@ export interface UIStore {
   // localStorage (kyberstation-ui-layout).
   /** AnalysisRail column width in CSS pixels. Default 200. */
   analysisRailWidth: number;
-  /** Section 2 (blade + viz row) height in CSS pixels. Default 320. */
+  /** Height of the blade with its toolbar, in CSS pixels. A slim band at first. */
   section2Height: number;
+  /** How high it was the last time it was tall, for the button that makes it bigger. */
+  tallBladeHeight: number;
   // ── Sidebar A/B v2 (Phase 1 — feature-flagged) ──
   /**
    * Column A width in CSS pixels for the Sidebar A/B layout. Default 280.
@@ -284,6 +288,7 @@ export interface UIStore {
   toggleShowGrid: () => void;
   toggleBladePanel: () => void;
   togglePixelPanel: () => void;
+  toggleGraphs: () => void;
   toggleAnimationPaused: () => void;
   togglePause: (scope?: 'full' | 'partial') => void;
   setPaused: (paused: boolean, scope?: 'full' | 'partial') => void;
@@ -314,6 +319,8 @@ export interface UIStore {
   // ── OV11 setters ──
   setAnalysisRailWidth: (w: number) => void;
   setSection2Height: (h: number) => void;
+  /** The slim band, or as tall as it was before. */
+  toggleTallBlade: () => void;
   setColumnAWidth: (w: number) => void;
   setUseABLayout: (enabled: boolean) => void;
   setPixelStripHeight: (h: number) => void;
@@ -344,7 +351,7 @@ export interface UIStore {
 
 export const REGION_LIMITS = {
   analysisRailWidth: { min: 140, max: 320, default: 200 },
-  section2Height:    { min: 220, max: 900, default: 320 },
+  section2Height:    { min: 140, max: 900, default: 170 },
   // Its title row takes 32; less than 48 would hide the LEDs.
   pixelStripHeight:  { min: 48, max: 300, default: 60 },
   expandedSlotHeight:{ min: 40, max: 400, default: 110 },
@@ -371,14 +378,22 @@ export const REGION_LIMITS = {
 
 const OV11_STORAGE_KEY = 'kyberstation-ui-layout';
 
+/** The height of a tall blade, until someone drags it. It was the only one until 0.25. */
+export const TALL_BLADE = 320;
+/** Whether a blade area of this height counts as tall. */
+export const isTallBlade = (height: number): boolean => height >= 240;
+
 interface PersistedLayout {
   analysisRailWidth: number;
   section2Height: number;
+  tallBladeHeight: number;
   pixelStripHeight: number;
   expandedSlotHeight: number;
   bladeStartFrac: number;
   columnAWidth: number;
   useABLayout: boolean;
+  showPixelPanel: boolean;
+  showGraphs: boolean;
 }
 
 function clampRegion(
@@ -596,7 +611,8 @@ export const useUIStore = create<UIStore>((set) => ({
   showHilt: true,
   showGrid: true,
   showBladePanel: true,
-  showPixelPanel: true,
+  showPixelPanel: storedLayout.showPixelPanel === true,
+  showGraphs: storedLayout.showGraphs === true,
   animationPaused: false,
   isPaused: false,
   pauseScope: 'full' as const,
@@ -622,8 +638,12 @@ export const useUIStore = create<UIStore>((set) => ({
   ),
   section2Height: clampRegion(
     'section2Height',
-    storedLayout.section2Height ?? REGION_LIMITS.section2Height.default,
+    // Saved together with everything else, so the old default says nothing about what someone wants.
+    storedLayout.section2Height && storedLayout.section2Height !== TALL_BLADE
+      ? storedLayout.section2Height
+      : REGION_LIMITS.section2Height.default,
   ),
+  tallBladeHeight: clampRegion('section2Height', storedLayout.tallBladeHeight ?? TALL_BLADE),
   pixelStripHeight: clampRegion(
     'pixelStripHeight',
     storedLayout.pixelStripHeight ?? REGION_LIMITS.pixelStripHeight.default,
@@ -677,7 +697,18 @@ export const useUIStore = create<UIStore>((set) => ({
   toggleShowHilt: () => set((state) => ({ showHilt: !state.showHilt })),
   toggleShowGrid: () => set((state) => ({ showGrid: !state.showGrid })),
   toggleBladePanel: () => set((state) => ({ showBladePanel: !state.showBladePanel })),
-  togglePixelPanel: () => set((state) => ({ showPixelPanel: !state.showPixelPanel })),
+  togglePixelPanel: () =>
+    set((s) => {
+      const showPixelPanel = !s.showPixelPanel;
+      savePersistedLayout({ ...snapshotLayout(s), showPixelPanel });
+      return { showPixelPanel };
+    }),
+  toggleGraphs: () =>
+    set((s) => {
+      const showGraphs = !s.showGraphs;
+      savePersistedLayout({ ...snapshotLayout(s), showGraphs });
+      return { showGraphs };
+    }),
   toggleAnimationPaused: () => set((state) => ({ animationPaused: !state.animationPaused })),
   togglePause: (scope = 'full') =>
     set((state) => {
@@ -741,6 +772,14 @@ export const useUIStore = create<UIStore>((set) => ({
       const section2Height = clampRegion('section2Height', h);
       savePersistedLayout({ ...snapshotLayout(s), section2Height });
       return { section2Height };
+    }),
+  toggleTallBlade: () =>
+    set((s) => {
+      const next = isTallBlade(s.section2Height)
+        ? { section2Height: REGION_LIMITS.section2Height.default, tallBladeHeight: s.section2Height }
+        : { section2Height: s.tallBladeHeight };
+      savePersistedLayout({ ...snapshotLayout(s), ...next });
+      return next;
     }),
   setPixelStripHeight: (h) =>
     set((s) => {
@@ -820,10 +859,13 @@ function snapshotLayout(s: UIStore): PersistedLayout {
   return {
     analysisRailWidth: s.analysisRailWidth,
     section2Height: s.section2Height,
+    tallBladeHeight: s.tallBladeHeight,
     pixelStripHeight: s.pixelStripHeight,
     expandedSlotHeight: s.expandedSlotHeight,
     bladeStartFrac: s.bladeStartFrac,
     columnAWidth: s.columnAWidth,
     useABLayout: s.useABLayout,
+    showPixelPanel: s.showPixelPanel,
+    showGraphs: s.showGraphs,
   };
 }

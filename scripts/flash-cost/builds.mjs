@@ -17,6 +17,7 @@ const dist = (path) => import(pathToFileURL(join(root, 'packages', path)).href);
 const [codegen, presets, profiles, { STYLE_REGISTRY }, { IGNITION_REGISTRY, RETRACTION_REGISTRY }] = await Promise.all(
   ['codegen/dist/index.js', 'presets/dist/index.js', 'hardware-profiles/dist/index.js', 'engine/dist/styles/index.js', 'engine/dist/ignition/index.js'].map(dist),
 );
+const { AIR_CASES, testPicture } = await import('../air-cases.mjs');
 const { COMPOSITION_CASES } = await import('../composition-cases.mjs');
 const { TUNING_CASES } = await import('../tuning-cases.mjs');
 const { STYLE_SLIDER_CASES } = await import('../style-slider-cases.mjs');
@@ -175,3 +176,17 @@ for (let i = 0; i < 4; i++) {
 }
 
 export { builds };
+
+// ─── Fourth round: words and pictures in the air ───
+// Their dots are counted by themselves, four bytes a number.
+const inTheAir = Object.entries(AIR_CASES).map(([name, extra]) => design(name, extra));
+for (const d of inTheAir) add('fit', d[0], [code(d)]);
+add('fit', 'air several words', ['YES', 'NO', 'MAYBE'].map((text) => code(design('', { style: 'inTheAir', air: { show: 'words', text } }))));
+add('fit', 'air among others', [inTheAir[0], inTheAir[5], ...several(pool, 3)].map(code));
+const unseenPicture = { show: 'picture', picture: testPicture(128, 48, [{ r: 255, g: 0, b: 0 }, { r: 0, g: 255, b: 0 }, { r: 0, g: 0, b: 255 }]) };
+add('check', 'air unseen word', [code(design('', { style: 'inTheAir', ignition: 'stutter', air: { show: 'words', text: 'OBI-WAN', fill: 'rainbow' } }))]);
+add('check', 'air unseen picture', [code(design('', { style: 'inTheAir', air: unseenPicture }))]);
+add('check', 'air unseen together', [
+  ...['SABER', 'KYBER'].map((text) => code(design('', { style: 'inTheAir', air: { show: 'words', text } }))),
+  code(design('', { style: 'inTheAir', air: unseenPicture })), ...several(unseen, 3).map(code),
+]);

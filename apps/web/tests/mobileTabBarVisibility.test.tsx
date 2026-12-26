@@ -63,8 +63,6 @@ describe('MobileTabBar — visibility', () => {
       ['/', 'landing'],
       ['/gallery', 'gallery'],
       ['/docs', 'docs'],
-      ['/features', 'marketing features'],
-      ['/showcase', 'marketing showcase'],
       ['/changelog', 'marketing changelog'],
       ['/community', 'marketing community'],
     ];
@@ -81,10 +79,7 @@ describe('MobileTabBar — visibility', () => {
     it('renders all 4 tab labels on /', () => {
       mockState.pathname = '/';
       const html = renderToStaticMarkup(createElement(MobileTabBar));
-      expect(html).toContain('Saber');
-      expect(html).toContain('Editor');
-      expect(html).toContain('Gallery');
-      expect(html).toContain('Docs');
+      for (const label of ['Gallery', 'Editor', 'Guides', 'My blades']) expect(html).toContain(label);
     });
 
     it('marks /gallery as active on /gallery', () => {
@@ -95,7 +90,7 @@ describe('MobileTabBar — visibility', () => {
   });
 
   describe('does not include the 4 tab links when hidden', () => {
-    it('on /editor, no Saber/Editor/Gallery/Docs labels in DOM', () => {
+    it('on /editor, none of the labels in DOM', () => {
       mockState.pathname = '/editor';
       const html = renderToStaticMarkup(createElement(MobileTabBar));
       // The tab labels are only emitted inside the <nav>; if <nav>
@@ -106,7 +101,7 @@ describe('MobileTabBar — visibility', () => {
 });
 
 describe('MobileTabBar — active tab', () => {
-  it('marks Docs on the guides too', () => {
+  it('marks Guides on each guide too', () => {
     mockState.pathname = '/docs/first-blade';
     const html = renderToStaticMarkup(createElement(MobileTabBar));
     expect(html).toMatch(/<a(?=[^>]*aria-current="page")[^>]*href="\/docs"/);

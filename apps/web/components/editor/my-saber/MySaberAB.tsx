@@ -29,6 +29,8 @@ export function MySaberAB(): JSX.Element {
       columnA={hasSabers ? <MySaberColumnA /> : null}
       columnB={<MySaberColumnB />}
       resizeLabel="Width of the list"
+      listName="Sabers"
+      startOn="settings"
     />
   );
 }
