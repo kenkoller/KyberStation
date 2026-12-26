@@ -48,6 +48,7 @@ import {
   validateAST,
   validateStyleCode,
   withoutAirBlock,
+  waitsInTheDark,
 } from '../src/index.js';
 import type { BladeConfig, ConfigOptions, PresetEntry } from '../src/index.js';
 import { roundTrip } from './helpers/roundTrip.js';
@@ -383,6 +384,11 @@ describe('synthetic fixtures — full preset round-trip', () => {
         }
 
         for (const field of EFFECT_COLOUR_FIELDS) {
+          if (waitsInTheDark(config) && field !== 'lockupColor') {
+            // Light painting has no flashes, so their colors aren't in the code.
+            expect(reconstructed![field], `${preset.id}.${field}`).toBeUndefined();
+            continue;
+          }
           if (drawnByLook(config, field)) {
             expect(reconstructed![field], `${preset.id}.${field} now round-trips: take it out of LOOK_DRAWS`).toBeUndefined();
             continue;

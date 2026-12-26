@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { AIR_DEGREES, AIR_SMALLEST, airBytes, DEFAULT_AIR_TEXT, isAirStyle, MAX_AIR_TEXT, MAX_COLORS, needsDrawing, readyAir, type AirDesign, type AirFill } from '@kyberstation/codegen';
+import { AIR_DEGREES, AIR_SMALLEST, airBytes, DEFAULT_AIR_TEXT, isAirStyle, MAX_AIR_TEXT, MAX_COLORS, needsDrawing, readyAir, type AirDesign, type AirFill, type AirStart } from '@kyberstation/codegen';
 import type { BladeConfig, RGB } from '@kyberstation/engine';
 import { Button, Line, Pick, Slide } from '@/components/editor/composition/parts';
 import { BLADE_STYLES } from '@/components/editor/blade-style/styleCatalog';
@@ -32,6 +32,10 @@ const COLORS = [
   { id: '15', label: '15 colors' },
 ] as const;
 type Colors = (typeof COLORS)[number]['id'];
+const STARTS: ReadonlyArray<{ id: AirStart; label: string }> = [
+  { id: 'blast', label: 'When I press blast' },
+  { id: 'swing', label: 'On every swing' },
+];
 const FILL_STYLES = BLADE_STYLES.filter((s) => !isAirStyle(s.id));
 
 /** Files don't belong in a design, so changing a picture's colors after a reload starts from its dots. */
@@ -201,6 +205,13 @@ export function AirSettings({ air: given, onAir, first, second, onFirst, onSecon
         </div>
       )}
 
+      <div className="space-y-1.5">
+        <Choices label="When it paints" help="air-starts" value={ready.starts} options={STARTS} onPick={(starts) => set({ starts })} />
+        <p className="text-ui-sm text-text-secondary">
+          {ready.starts === 'blast' ? 'Dark until you press the blast button. Then the next swing paints, once.' : 'Every swing paints, on the way back too.'}
+        </p>
+      </div>
+
       {!simple && (
         <div className="space-y-2">
           <Slide label="Width" help="How much of the swing it takes, in degrees. From straight up to level is 90. Wider is easier to read, but you have to swing further." unit="°"
@@ -216,7 +227,7 @@ export function AirSettings({ air: given, onAir, first, second, onFirst, onSecon
           Its dots take <span className="font-mono">{kilobytes(airBytes(air))}</span> on the saber. Every other word or picture on it needs room of its own.
         </p>
       )}
-      <PhotoHowTo />
+      <PhotoHowTo blast={ready.starts === 'blast'} />
       {children}
     </div>
   );

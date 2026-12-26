@@ -6,8 +6,10 @@
 #    own motion code (common/fuse.h) and the code we add to config.h. Does the
 #    word begin on the right side, however the board lies in the hilt, and how
 #    far off are the letters? BIAS=<degrees a second> makes the sensor worse.
+#    After a blast it has to paint one whole swing and then stop.
 # 2. Dots: the same designs through the templates in C++ and through the ones
-#    the app draws with. Every LED at every angle has to be the same.
+#    the app draws with. Every LED at every angle has to be the same, before a
+#    blast and after it.
 #
 # Needs built packages (pnpm build) and clang++. PROFFIEOS_REF, PROFFIEOS_SRC
 # and WORK_DIR as in ../compile-check/run.sh.
@@ -43,7 +45,7 @@ open(out, 'w').write('#include <algorithm>\n#include <array>\n#include <function
 ''')
 PY
 
-FLAGS="-O1 -std=c++17 -w -fdelayed-template-parsing -fbracket-depth=2000 -I $WORK/ProffieOS/styles -I $OUT"
+FLAGS="-O1 -std=c++17 -w -fdelayed-template-parsing -fbracket-depth=2000 -I $WORK/ProffieOS/styles -I $OUT -I $HERE"
 "${CXX:-clang++}" $FLAGS "$HERE/swings.cpp" -o "$OUT/swings" &
 "${CXX:-clang++}" $FLAGS "$HERE/dots.cpp" -o "$OUT/dots"
 wait $!

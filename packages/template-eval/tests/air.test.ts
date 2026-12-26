@@ -46,6 +46,39 @@ describe('words in the air', () => {
     expect(seen(word('100,0,100,1'), 25)).toBe('##........');
   });
 
+  it('waits for a blast, paints one whole swing and is dark again', () => {
+    const style = evaluateTemplateString(word('100,0,100,0,1'));
+    const effects = new EffectManager();
+    let timeMs = 0;
+    const at = (swingAngle?: number, isOn = true) => {
+      timeMs += 10;
+      style.run({
+        isOn, numLeds: 10, timeMs, deltaMsF: 10, swingSpeed: 0, bladeAngle: 16384, twistAngle: 16384,
+        soundLevel: 16384, batteryLevel: PROFFIE_MAX, variation: 0, swingAngle,
+      }, effects);
+      return Array.from({ length: 10 }, (_, led) => style.getColor(led)).some(({ r }) => r > 0);
+    };
+    const swing = (...angles: number[]) => angles.map((a) => at(a));
+    const dark = [false, false, false, false];
+    expect(swing(-60, -25, 25, 60)).toEqual(dark);
+    effects.triggerEffectAt('EFFECT_BLAST', timeMs, 0.5);
+    // The way out to where the word begins is only half of it.
+    expect(at()).toBe(false);
+    expect(swing(25, -25, -60)).toEqual([true, true, false]);
+    expect(swing(-60, -25, 25, 60)).toEqual([false, true, true, false]);
+    expect(swing(60, 25, -25, -60)).toEqual(dark);
+    // Stopped short of the end, but far enough.
+    effects.triggerEffectAt('EFFECT_BLAST', timeMs, 0.5);
+    expect(swing(-60, -25, 25, 45)).toEqual([false, true, true, true]);
+    expect(at()).toBe(false);
+    expect(swing(25, -25)).toEqual([false, false]);
+    // Turning the saber off forgets it.
+    effects.triggerEffectAt('EFFECT_BLAST', timeMs, 0.5);
+    expect(at(-60)).toBe(false);
+    at(undefined, false);
+    expect(swing(-25, 25)).toEqual([false, false]);
+  });
+
   it('shows the colors of a picture, over the style below it', () => {
     // One column of two dots: color 1 (red) at the hilt, nothing at the tip.
     const code = `Layers<Blue,InTheAirL<AirPicture<1,2,1,${0xff0000},1>,100,0,100>>`;

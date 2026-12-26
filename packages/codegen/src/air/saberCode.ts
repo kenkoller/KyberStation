@@ -150,15 +150,43 @@ private:
   uint32_t last_ = 0;
 };
 
+// Open from a blast until a swing has gone all the way across.
+class KyberAirOnce {
+public:
+  bool open(BladeBase* blade, float place) {
+    if (blast_.Detect(blade)) {
+      open_ = true;
+      least_ = 1;
+      most_ = 0;
+    }
+    if (!blade->is_on()) open_ = false;
+    if (!open_) return false;
+    if (kyber_air.lit) {
+      if (place < least_) least_ = place;
+      if (place > most_) most_ = place;
+      if (place >= 0 && place < 1) return true;
+    }
+    // Half a swing doesn't count, so the way to where it begins is free.
+    if (least_ < 0.1f && most_ > 0.9f) open_ = false;
+    return open_;
+  }
+private:
+  OneshotEffectDetector<EFFECT_BLAST> blast_;
+  bool open_ = false;
+  float least_ = 1;
+  float most_ = 0;
+};
+
 // The dots of one frame. FROM and TO are the part of the blade, in percent.
-template<class PICTURE, int DEGREES, int FROM, int TO, int MIRROR>
+template<class PICTURE, int DEGREES, int FROM, int TO, int MIRROR, int AFTER_BLAST>
 class KyberAirDots {
 public:
   void run(BladeBase* blade) {
     float place = place_.across(blade);
     from_ = blade->num_leds() * FROM / 100;
     leds_ = blade->num_leds() * TO / 100 - from_;
-    column_ = kyber_air.lit && place >= 0 && place < 1 ? int(place * PICTURE::COLUMNS) : -1;
+    bool open = !AFTER_BLAST || once_.open(blade, place);
+    column_ = open && kyber_air.lit && place >= 0 && place < 1 ? int(place * PICTURE::COLUMNS) : -1;
   }
   int dot(int led) {
     led -= from_;
@@ -168,25 +196,27 @@ public:
   }
 private:
   KyberAirPlace<DEGREES, MIRROR> place_;
+  KyberAirOnce once_;
   int column_ = -1;
   int from_ = 0;
   int leds_ = 1;
 };
 
-// Usage: InTheAirF<PICTURE, DEGREES, FROM, TO, MIRROR>
+// Usage: InTheAirF<PICTURE, DEGREES, FROM, TO, MIRROR, AFTER_BLAST>
 // 32768 where the picture has a dot, otherwise 0. Dark unless the blade swings.
+// With 1 for AFTER_BLAST only the first swing after a blast counts.
 // return value: FUNCTION
-template<class PICTURE, int DEGREES = 90, int FROM = 40, int TO = 98, int MIRROR = 0>
-class InTheAirF : public KyberAirDots<PICTURE, DEGREES, FROM, TO, MIRROR> {
+template<class PICTURE, int DEGREES = 90, int FROM = 40, int TO = 98, int MIRROR = 0, int AFTER_BLAST = 0>
+class InTheAirF : public KyberAirDots<PICTURE, DEGREES, FROM, TO, MIRROR, AFTER_BLAST> {
 public:
   int getInteger(int led) { return this->dot(led) ? 32768 : 0; }
 };
 
-// Usage: InTheAirL<PICTURE, DEGREES, FROM, TO, MIRROR>
+// Usage: InTheAirL<PICTURE, DEGREES, FROM, TO, MIRROR, AFTER_BLAST>
 // The picture in its own colors, see-through where it has none.
 // return value: LAYER
-template<class PICTURE, int DEGREES = 90, int FROM = 40, int TO = 98, int MIRROR = 0>
-class InTheAirL : public KyberAirDots<PICTURE, DEGREES, FROM, TO, MIRROR> {
+template<class PICTURE, int DEGREES = 90, int FROM = 40, int TO = 98, int MIRROR = 0, int AFTER_BLAST = 0>
+class InTheAirL : public KyberAirDots<PICTURE, DEGREES, FROM, TO, MIRROR, AFTER_BLAST> {
 public:
   RGBA_um_nod getColor(int led) {
     int dot = this->dot(led);

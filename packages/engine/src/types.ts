@@ -417,6 +417,7 @@ export interface AirDesign {
   from?: number;
   to?: number;
   mirror?: boolean;
+  starts?: 'blast' | 'swing';
   fill?: 'color' | 'two' | 'rainbow' | 'style';
   fillStyle?: string;
 }

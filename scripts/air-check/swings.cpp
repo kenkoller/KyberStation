@@ -1,8 +1,10 @@
 // Made-up swings, measured by a made-up sensor, through ProffieOS's own Fusor
 // and the code that finds the place in the swing. For each pass it prints how
-// many degrees the letters are off on average, and the furthest either way.
+// many degrees the letters are off on average, and the furthest either way. A
+// star is on the pass that paints a word of 100 degrees after a blast at the start.
 #include "prelude.h"
 #include "air.h"
+#include "blast.h"
 
 typedef double D;
 struct W { D x, y, z; };
@@ -86,7 +88,12 @@ int main() {
   for (auto& c : cases) {
     fusor = Fusor();
     kyber_air = KyberAir();
-    struct Shown { D t; float angle; };
+    // Cleared first: the detector in it compares with whatever was there, here the blast of the case before.
+    alignas(KyberAirOnce) char room[sizeof(KyberAirOnce)] = {};
+    KyberAirOnce& once = *new (room) KyberAirOnce;
+    BlastBlade blade;
+    on_ = true;
+    struct Shown { D t; float angle; bool painted; };
     std::vector<Shown> shown;
     const D step = 1.0 / 1660;
     D next_frame = 0, last_frame = 0;
@@ -110,12 +117,15 @@ int main() {
       if (t < next_frame) continue;
       next_frame = t + frame;
       kyber_air.run(true);
+      if (!blade.hit && t > .8) blade.blast();
+      float ahead = kyber_air.angle + kyber_air.turning * 1.5 * (t - last_frame), place = .5f + ahead / 100;
+      bool open = once.open(&blade, place);
       // Seen from one frame later until the one after that.
-      if (kyber_air.lit) shown.push_back({t + 1.5 * frame, float(kyber_air.angle + kyber_air.turning * 1.5 * (t - last_frame))});
+      if (kyber_air.lit) shown.push_back({t + 1.5 * frame, ahead, open && place >= 0 && place < 1});
       last_frame = t;
     }
 
-    struct Pass { D sum = 0, least = 1e9, most = -1e9; int n = 0, way = 0; };
+    struct Pass { D sum = 0, least = 1e9, most = -1e9, from = 1e9, to = -1e9; int n = 0, way = 0; };
     std::vector<Pass> passes;
     for (auto& s : shown) {
       D phi = c.phi(s.t), speed = (c.phi(s.t + 1e-3) - c.phi(s.t - 1e-3)) / 2e-3;
@@ -125,14 +135,23 @@ int main() {
       if (passes.empty() || passes.back().way != way) { passes.push_back(Pass()); passes.back().way = way; }
       Pass& p = passes.back();
       D off = s.angle - (phi > 90 ? 180 - phi : phi);
+      if (s.painted) { p.from = std::min(p.from, D(s.angle)); p.to = std::max(p.to, D(s.angle)); }
       p.sum += off; p.n++;
       p.least = std::min(p.least, off); p.most = std::max(p.most, off);
     }
     bool ok = !passes.empty();
+    // One whole swing, and nothing after it. Part of one may come before, on the way to where it begins.
+    int whole = 0;
+    for (auto& p : passes) {
+      bool all = p.to - p.from > 90;
+      if (whole && p.to > p.from) ok = false;
+      whole += all;
+    }
+    ok = ok && whole == 1;
     for (auto& p : passes) ok = ok && p.n > 10 && fabs(p.sum / p.n) < 10;
     if (!ok) wrong++;
     printf("%s %-31s", ok ? "right" : "WRONG", c.name.c_str());
-    for (auto& p : passes) printf(" | %s %+5.1f (%+.1f to %+.1f)", p.way > 0 ? ">" : "<", p.sum / p.n, p.least, p.most);
+    for (auto& p : passes) printf(" | %s%s %+5.1f (%+.1f to %+.1f)", p.to - p.from > 90 ? "*" : p.to > p.from ? "." : " ", p.way > 0 ? ">" : "<", p.sum / p.n, p.least, p.most);
     printf("\n");
   }
   return wrong ? 1 : 0;

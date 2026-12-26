@@ -47,16 +47,10 @@ StylePtr<
           130,
           58,
           98,
-          0
+          0,
+          1
         >
       >
-    >,
-    BlastL<
-      Rgb<255,255,255>
-    >,
-    SimpleClashL<
-      Rgb<255,255,255>,
-      40
     >,
     LockupTrL<
       AudioFlickerL<

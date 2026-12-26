@@ -165,7 +165,7 @@ describe('what a design asks for', () => {
 
 describe('the code for the saber', () => {
   it('lights the word up in one color, two, a rainbow or another style', () => {
-    expect(bare(code(words('HI')))).toMatch(/Layers<Layers<Black,AlphaL<Rgb<0,140,255>,InTheAirF<AirPicture<\d+,64,0,[\d,]+>,\d+,40,98,0>>>/);
+    expect(bare(code(words('HI')))).toMatch(/Layers<Layers<Black,AlphaL<Rgb<0,140,255>,InTheAirF<AirPicture<\d+,64,0,[\d,]+>,\d+,40,98,0,1>>>/);
     expect(bare(code({ ...words('HI', { fill: 'two' }), gradientEnd: RED }))).toMatch(/AlphaL<Mix<AcrossTheAirF<\d+,0>,Rgb<0,140,255>,Rgb<255,0,0>>,InTheAirF</);
     expect(bare(code(words('HI', { fill: 'rainbow', mirror: true })))).toMatch(/AlphaL<RotateColorsX<Scale<AcrossTheAirF<\d+,1>,.*Rgb<255,0,0>>,InTheAirF</);
     expect(bare(code(words('HI', { fill: 'style', fillStyle: 'fire' })))).toMatch(/AlphaL<StyleFire<.*InTheAirF</);
@@ -175,7 +175,7 @@ describe('the code for the saber', () => {
 
   it('gives a picture its own colors', () => {
     expect(bare(code({ ...BASE, air: { show: 'picture', picture: FLAG, degrees: 60, from: 30, to: 90 } })))
-      .toContain('Layers<Black,InTheAirL<AirPicture<4,3,2,16711680,255,11179093>,60,30,90,0>>'.replace('11179093', String(pictureNumbers(FLAG)[2])));
+      .toContain('Layers<Black,InTheAirL<AirPicture<4,3,2,16711680,255,11179093>,60,30,90,0,1>>'.replace('11179093', String(pictureNumbers(FLAG)[2])));
   });
 
   it('works as a layer and as a reaction', () => {
@@ -183,13 +183,29 @@ describe('the code for the saber', () => {
       ...BASE, style: 'stable',
       layers: [{ id: 'a', kind: 'air', color: RED, strength: 50, from: 0, to: 100, softness: 0, air: { show: 'words', text: 'HI' } }],
     }));
-    expect(layered).toMatch(/AlphaL<AlphaL<Rgb<255,0,0>,InTheAirF<AirPicture<.*?>,\d+,40,98,0>>,Int<16384>>/);
+    expect(layered).toMatch(/AlphaL<AlphaL<Rgb<255,0,0>,InTheAirF<AirPicture<.*?>,\d+,40,98,0,1>>,Int<16384>>/);
     expect(layered).not.toContain('Black,AlphaL<Rgb<255,0,0>,InTheAirF');
     const asStyle = bare(code({
       ...words('HI'), style: 'stable',
       layers: [{ id: 'a', kind: 'style', style: AIR_STYLE, color: RED, strength: 100, from: 0, to: 100, softness: 0 }],
     }));
     expect(asStyle).toMatch(/,AlphaL<Rgb<255,0,0>,InTheAirF</);
+  });
+
+  it('waits for a blast in the dark, without flashes, unless every swing paints', () => {
+    const looks = { effectLooks: { clash: 'fracture', blast: 'ricochet', stab: 'burnIn' }, unstableKylo: true };
+    for (const more of [{}, looks]) {
+      const waiting = bare(code({ ...words('HI'), ...more }));
+      expect(waiting).not.toMatch(/BlastL|SimpleClashL|EFFECT_CLASH|EFFECT_BLAST|EFFECT_STAB/);
+      // What you hold down on purpose still shows.
+      expect(waiting).toContain('LOCKUP_NORMAL');
+    }
+    const always = bare(code(words('HI', { starts: 'swing' })));
+    expect(always).toMatch(/InTheAirF<AirPicture<.*?>,\d+,40,98,0,0>/);
+    expect(always).toMatch(/BlastL<.*SimpleClashL</);
+    // Over another style, that style keeps its flashes.
+    const layer = { id: 'a', kind: 'air' as const, color: RED, strength: 100, from: 0, to: 100, softness: 0, air: { show: 'words' as const, text: 'HI' } };
+    expect(bare(code({ ...BASE, style: 'stable', layers: [layer] }))).toMatch(/InTheAirF<AirPicture<.*?>,\d+,40,98,0,1>.*BlastL<.*SimpleClashL</);
   });
 
   it('passes the checker in Live code and the validator, laid out or not', () => {
@@ -281,7 +297,8 @@ describe('code without its design', () => {
 
   it('comes back as the picture of the word', () => {
     const design = back({ ...words('HI', { mirror: true, fill: 'two', from: 30, to: 80 }), baseColor: RED, gradientEnd: BLUE });
-    expect(design).toMatchObject({ style: AIR_STYLE, baseColor: RED, gradientEnd: BLUE, air: { show: 'picture', fill: 'two', mirror: true, from: 30, to: 80 } });
+    expect(design).toMatchObject({ style: AIR_STYLE, baseColor: RED, gradientEnd: BLUE, air: { show: 'picture', fill: 'two', mirror: true, from: 30, to: 80, starts: 'blast' } });
+    expect(back(words('HI', { starts: 'swing' })).air).toMatchObject({ starts: 'swing' });
     expect(design.air!.picture).toEqual(readyAir({ show: 'words', text: 'HI', from: 30, to: 80 }).picture);
   });
 

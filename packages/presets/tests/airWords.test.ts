@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { AIR_PRESETS, ALL_PRESETS } from '../src/index.js';
-import { airOf, checkCode, generateStyleCode, readyAir, unpackPicture } from '../../codegen/src/index.js';
+import { airOf, checkCode, generateStyleCode, readyAir, unpackPicture, waitsInTheDark } from '../../codegen/src/index.js';
 import type { BladeConfig } from '../../codegen/src/types.js';
 
 const configOf = (preset: { config: unknown }) => preset.config as BladeConfig;
@@ -24,6 +24,7 @@ describe('the blades that write in the air', () => {
 
   it.each(AIR_PRESETS.map((p) => [p.name, p] as const))('%s says what it needs', (_, preset) => {
     expect(preset.description).toContain('long exposure in a dark place');
-    expect(preset.description).toContain('Held still, the blade is dark');
+    expect(preset.description).toContain('dark until you press the blast button');
+    expect(waitsInTheDark(configOf(preset))).toBe(true);
   });
 });

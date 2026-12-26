@@ -163,11 +163,13 @@ export default function HowToPage() {
             where you stand.
           </li>
           <li>
-            Face the camera. Light the blade, lean it out to your right and hold it still for a moment. It goes dark.
+            Face the camera. Turn the saber on, lean it out to your right and hold it still for a moment. The blade stays
+            dark.
           </li>
           <li>
-            Start the exposure. Swing over to your left in one smooth move of about half a second, with your hands in one
-            place, and stop.
+            Start the exposure and press the <strong>blast button</strong> on your saber, the one that blocks shots. Swing
+            over to your left in one smooth move of about half a second, with your hands in one place, and stop. Only this
+            one swing paints. For the next photo, press the button again.
           </li>
           <li>
             Too bright? Use f/11 or f/16. Too dark? Use ISO 200 or 400. If the word reads backwards, turn on{' '}
@@ -176,7 +178,7 @@ export default function HowToPage() {
         </ol>
         <p>
           <strong>Want it over your usual blade?</strong> Open <strong>Layers</strong> and press <strong>Add light painting</strong>.
-          The word then shows on every swing, on top of your style. Each word or picture takes room of its own on the saber,
+          The word then lies on top of your style, on the next swing after a blast. Each word or picture takes room of its own on the saber,
           and the page says how much. This is new: we checked it against ProffieOS on a computer, not on a real saber.
         </p>
       </GuideSection>

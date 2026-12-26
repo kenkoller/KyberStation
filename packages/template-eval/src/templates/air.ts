@@ -7,9 +7,9 @@
 // that is given, as `BladeState.swingAngle`.
 
 import { BaseStyleTemplate } from '../BaseStyle.js';
-import type { BladeState, Color, StyleTemplate } from '../types.js';
+import type { BladeState, Color, EffectSystem, StyleTemplate } from '../types.js';
 import { clamp, PROFFIE_MAX, WHITE } from '../types.js';
-import { arg, CLEAR, CLEAR_KIND, color, need, perLed, single, withKind, type Args, type Factory } from './core.js';
+import { arg, CLEAR, CLEAR_KIND, color, EffectDetector, need, perLed, single, withKind, type Args, type Factory } from './core.js';
 
 class AirPicture extends BaseStyleTemplate {
   readonly columns: number;
@@ -47,16 +47,42 @@ function across(state: BladeState, degrees: number, mirror: boolean): { place: n
   return { place: mirror ? 1 - place : place, down: upright < 0 };
 }
 
-/** Reads `PICTURE, DEGREES, FROM, TO, MIRROR` and answers which dot an LED shows. */
-function dots(args: Args, name: string): { picture: AirPicture; at: (state: BladeState, n: number) => (led: number) => number } {
+/** Open from a blast until a swing has gone all the way across. `KyberAirOnce` on the saber. */
+class Once {
+  private readonly blast = new EffectDetector('EFFECT_BLAST');
+  private isOpen = false;
+  private least = 1;
+  private most = 0;
+
+  open(state: BladeState, effects: EffectSystem, place: number | undefined): boolean {
+    if (this.blast.detect(state, effects)) {
+      this.isOpen = true;
+      [this.least, this.most] = [1, 0];
+    }
+    if (!state.isOn) this.isOpen = false;
+    if (!this.isOpen) return false;
+    if (place !== undefined) {
+      this.least = Math.min(this.least, place);
+      this.most = Math.max(this.most, place);
+      if (place >= 0 && place < 1) return true;
+    }
+    if (this.least < 0.1 && this.most > 0.9) this.isOpen = false;
+    return this.isOpen;
+  }
+}
+
+/** Reads `PICTURE, DEGREES, FROM, TO, MIRROR, AFTER_BLAST` and answers which dot an LED shows. */
+function dots(args: Args, name: string): { picture: AirPicture; at: (state: BladeState, effects: EffectSystem, n: number) => (led: number) => number } {
   const picture = need(args, 0, name);
   if (!(picture instanceof AirPicture)) throw new Error(`${name} needs an AirPicture`);
-  const [degrees, from, to, mirror] = [90, 40, 98, 0].map((usual, i) => arg(args, i + 1, usual).getInteger(0)) as [number, number, number, number];
+  const [degrees, from, to, mirror, afterBlast] = [90, 40, 98, 0, 0].map((usual, i) => arg(args, i + 1, usual).getInteger(0)) as [number, number, number, number, number];
+  const once = afterBlast !== 0 ? new Once() : null;
   return {
     picture,
-    at: (state, n) => {
+    at: (state, effects, n) => {
       const where = across(state, degrees, mirror !== 0);
-      if (!where || where.place < 0 || where.place >= 1) return () => 0;
+      const open = !once || once.open(state, effects, where?.place);
+      if (!open || !where || where.place < 0 || where.place >= 1) return () => 0;
       const column = Math.floor(where.place * picture.columns);
       const first = Math.floor((n * from) / 100);
       const leds = Math.floor((n * to) / 100) - first;
@@ -74,15 +100,15 @@ export const AIR: Record<string, Factory> = {
   AirPicture: (args) => new AirPicture(args),
   InTheAirF: (args) => {
     const { at } = dots(args, 'InTheAirF');
-    return perLed([], ({ state, n }) => {
-      const dot = at(state, n);
+    return perLed([], ({ state, effects, n }) => {
+      const dot = at(state, effects, n);
       return (led) => (dot(led) ? PROFFIE_MAX : 0);
     });
   },
   InTheAirL: (args): StyleTemplate => {
     const { picture, at } = dots(args, 'InTheAirL');
-    return withKind(color([], ({ state, n }) => {
-      const dot = at(state, n);
+    return withKind(color([], ({ state, effects, n }) => {
+      const dot = at(state, effects, n);
       return (led) => {
         const number = dot(led);
         return number === 0 ? CLEAR : picture.colors[number - 1] ?? WHITE;

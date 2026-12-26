@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import type { BladeConfig } from '@kyberstation/engine';
-import { chosenLook, editedBlade, EFFECT_LOOKS, type LookEffect } from '@kyberstation/codegen';
+import { chosenLook, editedBlade, EFFECT_LOOKS, waitsInTheDark, type LookEffect } from '@kyberstation/codegen';
 import { ALL_PRESETS } from '@kyberstation/presets';
 import { DEFAULT_FILTERS, type GalleryFilters } from '@/components/gallery/galleryAB.types';
 import { onThisBlade } from '@/lib/blades';
@@ -328,20 +328,26 @@ export function ReactPanel({ swing, clash }: ReactPanelProps) {
         )}
       </div>
       <div className={styles.half}>
-        <Group title="When blades clash" help="clash-effect" as="cards">
-          {withChosen(CLASH_CHOICES, 'clash', clashLook).map(({ id, name, about }) => (
-            <Choice key={name} name={name} about={about} selected={clashLook === id} onPick={() => pickLook('clash', id)} />
-          ))}
-        </Group>
-        <Group title="Clash color" help="clash-color">
-          <ColorPick
-            value={config.clashColor}
-            onPick={(clashColor) => {
-              edit({ clashColor });
-              clash();
-            }}
-          />
-        </Group>
+        {waitsInTheDark(config) ? (
+          <p>Light painting stays dark until it paints, so a clash shows no flash. It would be in your photo.</p>
+        ) : (
+          <>
+            <Group title="When blades clash" help="clash-effect" as="cards">
+              {withChosen(CLASH_CHOICES, 'clash', clashLook).map(({ id, name, about }) => (
+                <Choice key={name} name={name} about={about} selected={clashLook === id} onPick={() => pickLook('clash', id)} />
+              ))}
+            </Group>
+            <Group title="Clash color" help="clash-color">
+              <ColorPick
+                value={config.clashColor}
+                onPick={(clashColor) => {
+                  edit({ clashColor });
+                  clash();
+                }}
+              />
+            </Group>
+          </>
+        )}
       </div>
     </>
   );

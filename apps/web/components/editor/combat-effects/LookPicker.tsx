@@ -4,7 +4,7 @@
 // of the chosen one. The list itself is packages/codegen/src/effectLooks.ts.
 
 import { useId } from 'react';
-import { chosenLook, EFFECT_LOOKS, lookSettings, PLAIN_LOOKS, type LookEffect, type LookSlider } from '@kyberstation/codegen';
+import { chosenLook, EFFECT_LOOKS, lookSettings, PLAIN_LOOKS, waitsInTheDark, type LookEffect, type LookSlider } from '@kyberstation/codegen';
 import type { BladeConfig } from '@kyberstation/engine';
 import { ScrubField } from '@/components/shared/ScrubField';
 import { useLookTryout, type EffectHandlers } from '@/hooks/useLookTryout';
@@ -60,6 +60,9 @@ export function LookColor({ effect }: { effect: LookEffect }) {
   );
 }
 
+/** The flashes light painting goes without, unless every swing paints. */
+const HITS: ReadonlySet<LookEffect> = new Set(['clash', 'blast', 'stab']);
+
 interface LookPickerProps extends EffectHandlers {
   effect: LookEffect;
 }
@@ -67,6 +70,7 @@ interface LookPickerProps extends EffectHandlers {
 export function LookPicker({ effect, ...handlers }: LookPickerProps) {
   const chosen = useBladeStore((s) => chosenLook(s.config, effect)?.id ?? null);
   const ownLockup = useBladeStore((s) => effect === 'lockup' && s.config.style === 'meltdown');
+  const dark = useBladeStore((s) => HITS.has(effect) && waitsInTheDark(s.config));
   const { play, note } = useLookTryout(handlers);
   const name = useId();
   const rows = [{ id: null, label: 'Plain', about: PLAIN_LOOKS[effect] }, ...EFFECT_LOOKS[effect]];
@@ -77,6 +81,9 @@ export function LookPicker({ effect, ...handlers }: LookPickerProps) {
   };
   if (ownLockup) {
     return <p className="text-ui-sm text-text-secondary">The Meltdown style draws its own lockup, so it has no other looks.</p>;
+  }
+  if (dark) {
+    return <p className="text-ui-sm text-text-secondary">Light painting stays dark until it paints, so this flash is left out. It would be in your photo.</p>;
   }
   return (
     <fieldset className="min-w-0 space-y-1.5">

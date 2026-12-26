@@ -4,7 +4,7 @@ import { EFFECTS, rgb, timing, WHITE, type Look } from './originals.js';
 
 /**
  * Light painting: blades that write in the air, for photos with a long exposure. Held still
- * they are dark. `air` is AirDesign in packages/codegen/src/air/index.ts.
+ * they are dark, and the blast button starts the painting. `air` is AirDesign in packages/codegen/src/air/index.ts.
  *
  * Checked against ProffieOS's own code. Not tried on a saber yet.
  */
@@ -19,7 +19,7 @@ const inTheAir = (id: string, name: string, description: string, air: object, lo
   continuity: 'creative',
   screenAccurate: false,
   author: 'KyberStation',
-  description: `${description} For photos with a long exposure in a dark place. Held still, the blade is dark.`,
+  description: `${description} For photos with a long exposure in a dark place. The blade stays dark until you press the blast button, and then the next swing paints.`,
   config: { name, ledCount: 144, style: 'inTheAir', baseColor: WHITE, ...EFFECTS, ...look, ...timing('standard', 300, 'standard', 500), air },
 });
 

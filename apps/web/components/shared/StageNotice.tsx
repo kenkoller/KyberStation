@@ -1,5 +1,6 @@
 'use client';
 
+import { waitsInTheDark } from '@kyberstation/codegen';
 import { usePlayAllStore } from '@/hooks/usePlayAll';
 import { writesInTheAir } from '@/lib/air/photo';
 import { useBladeStore } from '@/stores/bladeStore';
@@ -11,6 +12,7 @@ export function StageNotice({ className = 'top-2' }: { className?: string }) {
   const isPaused = useUIStore((s) => s.isPaused);
   const setPaused = useUIStore((s) => s.setPaused);
   const waits = useBladeStore((s) => writesInTheAir(s.config) && s.bladeState === 'on' && s.motionSim.swing === 0);
+  const forBlast = useBladeStore((s) => waitsInTheDark(s.config));
   return (
     <div role="status" className={`pointer-events-none absolute inset-x-0 z-20 flex justify-center gap-2 ${className}`}>
       {now && (
@@ -20,7 +22,7 @@ export function StageNotice({ className = 'top-2' }: { className?: string }) {
       )}
       {waits && !now && !isPaused && (
         <span className="rounded-full border border-border-light bg-bg-deep/85 px-3 py-1 text-ui-sm text-text-primary">
-          Dark until you swing it. Drag the blade
+          {forBlast ? 'Dark for now. Press Blast, then swing it' : 'Dark until you swing it. Drag the blade'}
         </span>
       )}
       {isPaused && (

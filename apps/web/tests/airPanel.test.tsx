@@ -7,7 +7,8 @@ import type { BladeConfig } from '@kyberstation/engine';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AirPanel } from '@/components/editor/AirPanel';
 import { LayersPanel } from '@/components/editor/composition/LayersPanel';
-import { LookPanel } from '@/components/simple/panels';
+import { LookPicker } from '@/components/editor/combat-effects/LookPicker';
+import { LookPanel, ReactPanel } from '@/components/simple/panels';
 import { StageNotice } from '@/components/shared/StageNotice';
 import { validateBladeConfig } from '@/lib/bladeConfigIO';
 import { planEngineRender } from '@/lib/engineRenderMode';
@@ -45,6 +46,8 @@ describe('its settings', () => {
     changes(() => slide('Starts at', 60));
     changes(() => slide('Ends at', 90));
     changes(() => fireEvent.click(screen.getByLabelText('Mirror')));
+    changes(() => press('On every swing'));
+    changes(() => press('When I press blast'));
     changes(() => fireEvent.change(screen.getByLabelText('Color'), { target: { value: '#ff0000' } }));
     changes(() => fireEvent.change(screen.getByLabelText('Colors'), { target: { value: 'two' } }));
     changes(() => fireEvent.change(screen.getByLabelText('It ends in'), { target: { value: '#00ff00' } }));
@@ -57,7 +60,9 @@ describe('its settings', () => {
     render(<AirPanel />);
     expect(screen.getByText(/Its dots take/).textContent).toMatch(/\d(\.\d)? KB/);
     const howTo = screen.getByText('How to take the photo').closest('details')!.textContent!;
-    for (const needed of ['dark place', 'long exposure', '2 seconds', 'ISO 100', 'f/8', 'Mirror']) expect(howTo).toContain(needed);
+    for (const needed of ['dark place', 'long exposure', '2 seconds', 'ISO 100', 'f/8', 'Mirror', 'blast button']) expect(howTo).toContain(needed);
+    press('On every swing');
+    expect(screen.getByText('How to take the photo').closest('details')!.textContent).not.toContain('blast');
   });
 
   it('keep the words until there is a picture', () => {
@@ -81,6 +86,19 @@ describe('its settings', () => {
   });
 });
 
+describe('the flashes it goes without', () => {
+  it('are not offered, in either editor, until every swing paints', () => {
+    const looks = () => { cleanup(); render(<LookPicker effect="clash" />); return screen.queryAllByRole('radio').length; };
+    const simple = () => { cleanup(); render(<ReactPanel swing={() => {}} clash={() => {}} />); return screen.queryByRole('group', { name: 'Clash color' }); };
+    expect(looks()).toBe(0);
+    expect(document.body.textContent).toContain('this flash is left out');
+    expect(simple()).toBeNull();
+    open({ air: { show: 'words', starts: 'swing' } });
+    expect(looks()).toBeGreaterThan(2);
+    expect(simple()).toBeTruthy();
+  });
+});
+
 describe('as a layer', () => {
   it('writes over the style, and only its own settings count', () => {
     open({ style: 'stable' });
@@ -98,6 +116,10 @@ describe('as a layer', () => {
 describe('around it', () => {
   it('a dark blade says why it is dark', () => {
     useBladeStore.setState({ bladeState: 'on' as never, motionSim: { ...start.motionSim, swing: 0 } });
+    render(<StageNotice />);
+    expect(screen.getByRole('status').textContent).toContain('Press Blast, then swing it');
+    cleanup();
+    open({ air: { show: 'words', starts: 'swing' } });
     render(<StageNotice />);
     expect(screen.getByRole('status').textContent).toContain('Dark until you swing it');
     cleanup();

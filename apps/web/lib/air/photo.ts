@@ -9,7 +9,7 @@
 // How the light looks is decided by `blade/light.ts`, like everywhere.
 
 import { LEDArray, TemplateEvalBridge, type BladeConfig } from '@kyberstation/engine';
-import { HANDS_TO_BLADE, isAirStyle } from '@kyberstation/codegen';
+import { airOf, HANDS_TO_BLADE, isAirStyle, readyAir } from '@kyberstation/codegen';
 import { BLADE_LOOKS, lightAt, showLight, USUAL_REACH, type BladeLook } from '@/lib/blade/light';
 import { makeCanvas } from '@/lib/blade/flatRaster';
 import { planEngineRender } from '@/lib/engineRenderMode';
@@ -36,6 +36,11 @@ export interface SwingPhoto {
 /** Whether this blade is dark until it swings, so that a picture of it at rest shows nothing. */
 export const writesInTheAir = (config: BladeConfig): boolean => !config.importedRawCode && isAirStyle(config.style);
 
+/** Whether something in it waits for the blast button. */
+export const waitsForBlast = (config: BladeConfig): boolean =>
+  [...(isAirStyle(config.style) ? [airOf(config)] : []), ...(config.layers ?? []).filter((l) => l.kind === 'air').map((l) => l.air)]
+    .some((air) => readyAir(air).starts === 'blast');
+
 /** Swings the design once. Null when its code can't be played here. */
 export function takePhoto(config: BladeConfig): SwingPhoto | null {
   const plan = planEngineRender(config, { boardId: 'proffie-v3', hardwarePreview: true });
@@ -46,9 +51,14 @@ export function takePhoto(config: BladeConfig): SwingPhoto | null {
 
   const count = Math.max(1, Math.round(config.ledCount));
   const leds = new LEDArray(count);
-  const frame = (swing: number) => bridge.renderFrame(leds, FRAME_MS, true, 1, swing, 0, 0, swing / 2, 1, 0);
+  const frame = (swing: number, ms = FRAME_MS) => bridge.renderFrame(leds, ms, true, 1, swing, 0, 0, swing / 2, 1, 0);
   // Flames and the like need a moment before they burn.
   for (let i = 0; i < 80; i++) if (!frame(0)) return null;
+  if (waitsForBlast(config)) {
+    bridge.triggerEffect('blast');
+    // A layer lies over a blade that flashes for a blast. The swing comes after that.
+    for (let i = 0; i < 30; i++) frame(0, 50);
+  }
 
   const frames = Math.round((2 * SWING_REACH) / FRAME_DEGREES);
   const colors = new Uint8Array(frames * count * 3);

@@ -1,7 +1,7 @@
 // ─── AST Builder ───
 // Converts a BladeConfig into a ProffieOS style AST (StyleNode tree).
 
-import { airOf, airStyle, type AirDesign } from './air/index.js';
+import { airOf, airStyle, waitsInTheDark, type AirDesign } from './air/index.js';
 import * as motion from './motionStyles.js';
 import { customLayers, reactionLayers, type Reaction, type StyleLayer } from './composition.js';
 import { phaseLayers, type Phase, type PhaseSwitch } from './phases.js';
@@ -942,8 +942,12 @@ export const DEFAULT_MELT_COLOR: RGB = { r: 255, g: 200, b: 0 };
 
 function buildEffectLayers(config: BladeConfig): StyleNode[] {
   const layers: StyleNode[] = [];
+  // Light painting: the blast button starts it, and the jolt at the end of a
+  // swing can count as a clash. Their flashes would be in the photo.
+  const dark = waitsInTheDark(config);
   /** Adds the look chosen for this effect; false means: build the plain one. */
   const chosen = (effect: LookEffect, color: RGB): boolean => {
+    if (dark && (effect === 'blast' || effect === 'clash' || effect === 'stab')) return true;
     const look = lookLayers(config, effect, color);
     if (look) layers.push(...look);
     return look !== null;
@@ -1034,7 +1038,7 @@ function buildEffectLayers(config: BladeConfig): StyleNode[] {
   // approximation is the extended-duration white clash. The visualizer's
   // `UnstableKyloEffect` simulates the spark trajectories for richer preview
   // but the physically-flashed config is this template.
-  if (config.unstableKylo === true) {
+  if (config.unstableKylo === true && !dark) {
     layers.push(
       templateNode(
         'template',

@@ -146,8 +146,12 @@ describe('the whole blade is used at every length', () => {
 
 describe('a design that uses half of the blade', () => {
   const HALF = 0.5;
+  /** Dark until a blast, and then it takes a swing. */
+  const PAINTS = 'inTheAir';
   const everything: Array<[string, Partial<BladeConfig>, EffectType?]> = [
-    ...Object.keys(STYLE_REGISTRY).map((style): [string, Partial<BladeConfig>, EffectType] => [`style ${style}`, { style }, 'clash']),
+    ...Object.keys(STYLE_REGISTRY).map((style): [string, Partial<BladeConfig>, EffectType] => (style === PAINTS
+      ? [`style ${style}`, { style, air: { show: 'words', text: 'HI', from: 0, to: 100 } }, 'blast']
+      : [`style ${style}`, { style }, 'clash'])),
     ...Object.keys(IGNITION_REGISTRY).map((ignition): [string, Partial<BladeConfig>] => [`ignition ${ignition}`, { ignition }]),
     ...Object.keys(RETRACTION_REGISTRY).map((retraction): [string, Partial<BladeConfig>] => [`retraction ${retraction}`, { retraction }]),
     ...Object.entries(EFFECT_LOOKS).filter(([effect]) => effect !== 'swing').flatMap(([effect, looks]) =>
@@ -182,7 +186,8 @@ describe('a design that uses half of the blade', () => {
           engine.ignite(config);
           play(30);
           if (effect) engine.triggerEffect(effect, { position: 0.9 });
-          play(15);
+          if (config.style === PAINTS) engine.motion.targetSwing = 1;
+          play(config.style === PAINTS ? 60 : 15);
           engine.retract();
           play(20);
           if (outside > 0) wrong.push(`${name}, ${leds} LEDs: light up to LED ${furthest}`);

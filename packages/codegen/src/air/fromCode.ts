@@ -14,14 +14,14 @@ const whole = (node: StyleNode | undefined, usual: number) => {
   return node && Number.isInteger(value) ? value : usual;
 };
 
-function placed(node: StyleNode): Pick<AirDesign, 'show' | 'picture' | 'degrees' | 'from' | 'to' | 'mirror'> | null {
-  const [picture, degrees, from, to, mirror] = node.args;
+function placed(node: StyleNode): Pick<AirDesign, 'show' | 'picture' | 'degrees' | 'from' | 'to' | 'mirror' | 'starts'> | null {
+  const [picture, degrees, from, to, mirror, afterBlast] = node.args;
   if (picture?.name !== 'AirPicture') return null;
   const numbers = picture.args.map((a) => Number(a.name));
   if (numbers.some((n) => !Number.isInteger(n)) || pictureProblem(numbers) || numbers[0]! > MAX_COLUMNS || numbers[1]! > MAX_ROWS) return null;
   return {
     show: 'picture', picture: pictureFromNumbers(numbers), degrees: whole(degrees, 90), from: whole(from, 40), to: whole(to, 98),
-    mirror: whole(mirror, 0) !== 0,
+    mirror: whole(mirror, 0) !== 0, starts: whole(afterBlast, 0) !== 0 ? 'blast' : 'swing',
   };
 }
 

@@ -6,14 +6,14 @@
 export const AIR_SIGNATURES: Readonly<Record<string, readonly [gives: string, takes: string]>> = {
   AcrossTheAirF: ['function', 'DEGREES:number=, MIRROR:number='],
   AirPicture: ['picture', 'COLUMNS:number, ROWS:number, COLORS:number, ...NUMBERS:number'],
-  InTheAirF: ['function', 'PICTURE:picture, DEGREES:number=, FROM:number=, TO:number=, MIRROR:number='],
-  InTheAirL: ['color', 'PICTURE:picture, DEGREES:number=, FROM:number=, TO:number=, MIRROR:number='],
+  InTheAirF: ['function', 'PICTURE:picture, DEGREES:number=, FROM:number=, TO:number=, MIRROR:number=, AFTER_BLAST:number='],
+  InTheAirL: ['color', 'PICTURE:picture, DEGREES:number=, FROM:number=, TO:number=, MIRROR:number=, AFTER_BLAST:number='],
 };
 
 export const AIR_HELP: Readonly<Record<string, string>> = {
   AcrossTheAirF: 'Goes from 0 to 32768 across a swing: the degrees it covers, then 1 to start on the other side.',
   AirPicture: 'The dots of a word or a picture: columns, rows, how many colors, then the colors and dots as numbers.',
-  InTheAirF: 'Full strength where a word in the air has a dot: the picture, the degrees of the swing, from and to in percent of the blade, then 1 to start on the other side.',
+  InTheAirF: 'Full strength where a word in the air has a dot: the picture, the degrees of the swing, from and to in percent of the blade, 1 to start on the other side, then 1 to wait for a blast and paint once.',
   InTheAirL: 'A picture in the air in its own colors, see-through around it. Takes what InTheAirF takes.',
 };
 

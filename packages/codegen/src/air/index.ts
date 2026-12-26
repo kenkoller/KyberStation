@@ -15,6 +15,7 @@ import { airColumns, HANDS_TO_BLADE, MAX_COLORS, MAX_COLUMNS, MAX_ROWS, packPict
 
 export type AirFill = 'color' | 'two' | 'rainbow' | 'style';
 export type AirLetters = LetterLook | 'aurebesh';
+export type AirStart = 'blast' | 'swing';
 
 /** Part of a design, so it also comes from links and files: read it with `readAir`. */
 export interface AirDesign {
@@ -35,6 +36,8 @@ export interface AirDesign {
   to?: number;
   /** Start on the other side. */
   mirror?: boolean;
+  /** What a swing needs before it paints: a press of the blast button (when left out), or nothing. */
+  starts?: AirStart;
   /** What lights up words and one-color pictures. */
   fill?: AirFill;
   /** The blade style that lights them up, for 'style'. */
@@ -85,6 +88,7 @@ export interface ReadyAir {
   from: number;
   to: number;
   mirror: boolean;
+  starts: AirStart;
   fill: AirFill;
   fillStyle?: string;
 }
@@ -117,6 +121,7 @@ function readDesign(value: unknown): AirDesign {
     from: typeof raw.from === 'number' ? raw.from : undefined,
     to: typeof raw.to === 'number' ? raw.to : undefined,
     mirror: raw.mirror === true,
+    starts: raw.starts === 'swing' ? 'swing' : 'blast',
     fill: FILLS.find((f) => f === raw.fill) ?? 'color',
     fillStyle: typeof raw.fillStyle === 'string' ? raw.fillStyle : undefined,
   };
@@ -152,7 +157,7 @@ export function readyAir(value: unknown): ReadyAir {
   const perHeight = degreesPerHeight(low, to);
   const natural = Math.max(1, Math.round((air.show === 'picture' && air.pictureDegrees) || heights * perHeight));
   const degrees = num(air.degrees, Math.max(AIR_DEGREES.min, Math.min(AIR_DEGREES.mostByItself, natural)), AIR_DEGREES.min, AIR_DEGREES.max);
-  const rest = { degrees, naturalDegrees: natural, from: low, to, mirror: air.mirror === true, fill: air.fill!, fillStyle: air.fillStyle };
+  const rest = { degrees, naturalDegrees: natural, from: low, to, mirror: air.mirror === true, starts: air.starts!, fill: air.fill!, fillStyle: air.fillStyle };
 
   if (air.show === 'picture' && air.picture) return { ...rest, picture: air.picture, text: '' };
   if (!text) return { ...rest, picture: null, text: '', degrees: 60, naturalDegrees: 60 };
@@ -180,6 +185,12 @@ export function airOf(config: BladeConfig): unknown {
 /** The old style used the whole blade. */
 const DEFAULT_OLD = { from: 0, to: 100 };
 
+/**
+ * Whether the whole blade waits in the dark for a press of the blast button.
+ * Then nothing else may light it up: a flash would be in the photo.
+ */
+export const waitsInTheDark = (config: BladeConfig): boolean => isAirStyle(config.style) && readDesign(airOf(config)).starts === 'blast';
+
 /** An old picture design in today's form. Other designs come back as they are. */
 export function updateAir<T extends BladeConfig>(config: T): T {
   if (config.style !== OLD_AIR_STYLE) return config;
@@ -199,10 +210,10 @@ export interface AirColors {
 
 /** The picture or the words, see-through around them. Null when there is nothing to show. */
 export function airLayer(value: unknown, colors: AirColors): StyleNode | null {
-  const { picture, degrees, from, to, mirror, fill, fillStyle } = readyAir(value);
+  const { picture, degrees, from, to, mirror, starts, fill, fillStyle } = readyAir(value);
   if (!picture) return null;
   const dots = t('AirPicture', picture.columns, picture.rows, picture.colors.length, ...pictureNumbers(picture));
-  const where = [dots, degrees, from, to, mirror ? 1 : 0] as const;
+  const where = [dots, degrees, from, to, mirror ? 1 : 0, starts === 'blast' ? 1 : 0] as const;
   if (picture.colors.length > 0) return t('InTheAirL', ...where);
   const across = t('AcrossTheAirF', degrees, mirror ? 1 : 0);
   const light =

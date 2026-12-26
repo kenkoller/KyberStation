@@ -39,7 +39,7 @@ function nameOf(layer: StyleLayer): string {
   return `${what}, ${moves ? `moving, ${width}% wide` : width >= 100 ? 'whole blade' : `${Math.round(Math.min(layer.from, layer.to))} to ${Math.round(Math.max(layer.from, layer.to))}%`}`;
 }
 
-/** A word or a picture that shows whenever the blade swings. The photo has the rest of the blade in it too. */
+/** A word or a picture that shows when the blade swings. The photo has the rest of the blade in it too. */
 function AirLayer({ layer, onChange }: { layer: StyleLayer; onChange: (change: Partial<StyleLayer>) => void }) {
   const config = useBladeStore((s) => s.config);
   const design = useMemo<BladeConfig>(() => ({ ...config, phases: undefined, otherBlades: undefined }), [config]);
