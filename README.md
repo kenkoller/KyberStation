@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Feedback Welcome](https://img.shields.io/badge/feedback-welcome-brightgreen.svg)](https://github.com/kenkoller/KyberStation/issues/new/choose)
 
-**Quick links:** [🚀 Try it](https://kenkoller.github.io/KyberStation/) · [Features](https://kenkoller.github.io/KyberStation/features) · [Showcase](https://kenkoller.github.io/KyberStation/showcase) · [Changelog](https://kenkoller.github.io/KyberStation/changelog) · [FAQ](https://kenkoller.github.io/KyberStation/faq) · [Gallery](https://kenkoller.github.io/KyberStation/gallery)
+**Quick links:** [🚀 Try it](https://kenkoller.github.io/KyberStation/) · [Guides](https://kenkoller.github.io/KyberStation/docs) · [Changelog](https://kenkoller.github.io/KyberStation/changelog) · [FAQ](https://kenkoller.github.io/KyberStation/faq) · [Gallery](https://kenkoller.github.io/KyberStation/gallery)
 
 ![Twelve blade styles in the preview, Stable, Unstable, Fire, Pulse, Plasma, Aurora, and more](apps/web/public/marketing/style-grid.gif)
 
@@ -48,11 +48,11 @@ The [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and 
 - **Click-to-trigger** every effect the saber has from the action bar or the keyboard (`C`, `L`, `B`, `S` and more), each with a choice of looks
 - **Sustained effects** (Lockup, Drag, Melt) hold while the trigger is held, the visualizer shows the live held state
 - **Spatial placement**, blast position + radius, lockup pivot point, drag tail length all configurable
-- **Live routing**, let many sources (swing, tilt, twist, sound, battery, time, clash, lockup, ignition, retraction, blaster and lightning blocks, twist flick, stab and more) move the sliders and the base color on the saber itself: click, drag, or write a formula
+- **Live sliders**, let many sources (swing, tilt, twist, sound, battery, time, clash, lockup, ignition, retraction, blaster and lightning blocks, twist flick, stab and more) move the sliders and the base color on the saber itself: click, drag, or write a formula
 
 ### Build your own (Advanced)
 
-New in 0.24. It is compiled for a real board and compared with ProffieOS's own rendering, but none of it has been tried on a saber yet. The same goes for live routing above.
+New in 0.24. It is compiled for a real board and compared with ProffieOS's own rendering, but none of it has been tried on a saber yet. The same goes for live sliders above.
 
 - **Layers**, stack colors and other styles on the blade, still or moving with tilt, sound or swings
 - **Reactions**, plain sentences such as "when it points down, turn red" or "when I hold still, fill up"
@@ -71,7 +71,7 @@ New in 0.24. It is compiled for a real board and compared with ProffieOS's own r
 
 ### Boards
 
-- **Proffieboard V3.9 and V2.2**: firmware configs, routing included. A V2 has half the space of a V3
+- **Proffieboard V3.9 and V2.2**: firmware configs, live sliders included. A V2 has half the space of a V3
 - **Xenopixel V3**: pick one of 8 blade effects and 12 ignitions, set the motion controls, and download the files for the SD card. You can also open an existing `fontconfig.ini` and `config.ini`. Clash, lockup and blast colors and shimmer don't carry over. **Not tried on a real one.** Manuals we found number the effects differently from our source, so a file may pick another look on your saber
 - **CFX, Golden Harvest and others**: design here and download notes
 - **Battery warning**: pick your battery, and the Hardware panel says when the blade asks for more than it can give
@@ -119,7 +119,7 @@ This way has worked on both of our boards, an 89sabers V3.9 and a V3.9-BT. The [
 - Auto-detects format (Proffie, CFX, Generic), SmoothSwing pairs, completeness
 - Load, pair with presets, and keep the folder for the next visit
 
-### Saber Profiles & Card Presets
+### My sabers and their presets
 - Create named saber profiles with multiple card configs ("Dueling Set", "Display Set")
 - **Inline rename + private workbench notes + description** per profile, keep build journals or vendor notes attached to a saber without exposing them in the generated config
 - **Click-to-rename card presets** in the queue, quick relabel without opening a modal
@@ -135,7 +135,7 @@ This way has worked on both of our boards, an 89sabers V3.9 and a V3.9-BT. The [
 
 - **Ready-made blades** from canon, Legends and our own ideas, and from other worlds (LOTR, Marvel, DC, Zelda, mythology, anime, gaming, kids' cartoons, Power Rangers, mascots)
 - **One page**: search and filters at the top, featured blades, and the whole library below. Pick a filter and it shows the matches
-- **Try before you open it**: every blade has buttons to ignite it, retract it, and set off the effects it reacts to
+- **Try before you open it**: every blade has buttons to turn it on and off, and set off the effects it reacts to
 - A list view for those who prefer it
 - Surprise Me randomizer pulls from the full ignition + retraction + modulation catalogs
 
@@ -157,8 +157,7 @@ This way has worked on both of our boards, an 89sabers V3.9 and a V3.9-BT. The [
 - **Use as hilt** on a phone: the screen is the blade, and it follows your swings (not tried on a real phone yet)
 
 ### Marketing Pages
-- **`/features`**, what it does, with deep-link anchors and inline ProffieOS code peeks
-- **`/showcase`**, a picked tour grouped JEDI / SITH / STYLE / CROSS, click-through to editor via Kyber Code
+- **`/`**, what the app does, the editor itself, and what each saber gets
 - **`/changelog`**, auto-rendered from `CHANGELOG.md` with per-release anchors
 - **`/faq`**, common questions and answers
 
@@ -192,7 +191,7 @@ design on the saber from the browser has worked on the V3.9-BT (2026-12-25, from
 Mac).
 Everything else is checked by compiling it or by automated tests, not on a saber. That
 includes every other board, staffs, crossguards and flat blades, a crystal's own look,
-layers, reactions, phases, routing, built ignitions, the newer ignitions and effect looks,
+layers, reactions, phases, live sliders, built ignitions, the newer ignitions and effect looks,
 and Live code. The
 [compatibility matrix](docs/HARDWARE_COMPATIBILITY.md) has the details, and reports from
 other sabers are very welcome.

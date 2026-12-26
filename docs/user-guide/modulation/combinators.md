@@ -1,8 +1,8 @@
 # Combine
 
-**Combine** decides how a route and its slider meet. **Amount** says how much of the slider's range the route may use.
+**Combine** decides how a live slider meets the value you set. **Amount** says how much of the slider's range it may use.
 
-Say Shimmer is at 30%, the route is swing with an amount of 50%, and you swing at 60%. The route is worth 60% × 50% = 30%.
+Say Shimmer is at 30%, a live slider follows your swing with an amount of 50%, and you swing at 60%. It is worth 60% × 50% = 30%.
 
 | Combine | Result | Use it when |
 |---|---|---|
@@ -12,6 +12,6 @@ Say Shimmer is at 30%, the route is swing with an amount of 50%, and you swing a
 | **Lower of the two** | the lower of the two | The source sets a ceiling |
 | **Higher of the two** | the higher of the two | The source sets a floor, such as a flash on a clash |
 
-Several routes on one slider are worked out from top to bottom. **Replace** drops everything above it.
+Several signals on one slider are worked out from top to bottom. **Replace** drops everything above it.
 
 Not sure? Start with **Add** at 50%.

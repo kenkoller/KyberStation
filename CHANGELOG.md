@@ -19,8 +19,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **One way to your saber, with one name.** "Put it on my saber" is a button at the top of both editors and leads to one page. It asks which saber you have, folds the answer into one line, and shows the next step right under it. "Export" and "Install from the browser" are gone as names. On an 89sabers V3.9-BT you can still choose the SD card instead.
 - **More room in Advanced.** The blade is slim, so the page below starts higher. "Bigger" makes it large again, and View turns on the LEDs, the graphs and the states.
+- **Each thing has one place in Advanced.** The row under the blade opens Color, Style, Ignition, Retraction and Fine tuning, and its small arrows change them on the spot. The list at the side holds all other pages. Settings, theme, shortcuts, guides and "Set up my saber" share one menu.
+- **Phones and tablets have one row on top** where there were three. Undo and Save stay in view, as large as a finger, and the rest is behind the dots.
+- **"Turn on" and "Turn off"**, one button that says what it does. It was "Ignite", also while the blade was on.
+- **Plainer names.** Live sliders was Routing, Try it by hand was Motion Simulation, My sabers was Saber Profiles, and a small wave marks a slider that can move by itself. Blade lengths are written in inches, without "uncommon" and the like.
+- **The button to press next is the same bright one everywhere.**
+- **"+ More" beside the effects plays them too.** Until now it only chose which of them get a button.
+- **Audio, Hilt and Fine tuning start with what you need.** The button for your sound font stands out, the hilt's picture leaves room for the list on a laptop, and sliders in use come first.
 - **One thing at a time on phones in Advanced.** You see the list first, then the settings of what you picked, with a way back. The color controls that stood above every page are gone from there. The Color page and Quick have them.
 - **A new home page.** Two clear ways in, a menu on top, the editor itself with its three steps, and one table that says what each saber gets and whether anybody has tried it.
+- **One menu for the whole site:** Gallery, Editor, Guides and My blades, at the top on a computer and at the bottom on a phone. Everything else is in the footer. What was on Features is on the home page, and Showcase is the gallery; old links lead there.
+- **Simple shows all its looks at once** on a computer. The ways to turn on and off have small moving blades too.
+- **Setting up your saber asks one question at a time.** Say which saber you have and its blade is filled in; "Change" shows the rest. "Classic" is picked already as the first blade.
+- **The gallery has fewer filters in view:** search, color, side and kind. The rest is behind "More filters". A note appears only on blades that don't fit your saber, and My blades once you have saved one.
+- **Reactions, Layers, Phases and Live sliders start with examples.** Each has a small moving blade, one sentence and a button that adds it. "Make your own" opens the form.
+- **Buttons & Gestures is sorted** into turning on, turning off, fighting and everything else. The options of a gesture appear once you tick it.
+- **Settings are on one page**, the same on phones, tablets and computers, with a list to jump to each part.
+- **The power numbers turn red only when something needs doing**, and one line says what. They count full brightness, as on the saber. The brightness slider changes only the preview.
+- **Long pages are folded.** Older releases on this page open when you press them, and guides and reference have a list of contents.
+- **The pocket saber is a small gallery on a computer**, with buttons and arrow keys. It has 18 blades, and your own design stays as it was.
 - **The guides describe the new way**, step by step, and say what was tried on which saber. All their pictures are new.
 
 - **The Darksaber moves.** Its white ends waver, a faint light runs through the black, and it crackles when you swing or hit. Every preset with this style changes with it, the black swords from games and anime too.
@@ -30,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Advanced with the keyboard.** "Skip to main content" goes there, the list of pages is one stop with the arrow keys inside, the same link skips the menu on the other pages, and a closed menu on a phone is out of the way.
+- **The note of Help mode no longer covers the button you point at**, titles aren't cut off on tablets, and the pages no longer ask for a file that doesn't exist.
 - **Simple fits windows between 760 and 1000 pixels wide.** Its header was a little too wide there, and the page moved sideways.
 - **The saber you pick in Simple stays picked** when you look at another tab, and the list you make belongs to it.
 - **The glow in Simple no longer ends in a straight line** when the blade swings or tilts, and the edge of the mirror image under it is soft.

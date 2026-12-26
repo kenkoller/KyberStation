@@ -76,7 +76,7 @@ const PICTURES = {
       await look(p, 'Mace Windu');
       await p.press('Turn off');
       await sleep(1800);
-      await p.pressAndFreeze('Ignite', 9);
+      await p.pressAndFreeze('Turn on', 9);
     },
     keep: belowHeader(360),
   },
@@ -104,7 +104,7 @@ const PICTURES = {
       await p.open('/gallery');
       await sleep(1500);
     },
-    keep: (p) => p.part('[data-testid="gallery-yours"]', { height: 350 }),
+    keep: (p) => p.part('[data-testid="gallery-yours"]', { height: 390 }),
   },
   'on-your-saber/color': {
     ...simple(780, 720),
@@ -138,31 +138,31 @@ const PICTURES = {
       await p.choose('Next phase when', 'it has been hit a few times');
       await p.set('Every', 5);
     },
-    keep: (p) => p.part(PAGE, { height: 400 }),
+    keep: (p) => p.part(PAGE, { height: 375 }),
   },
   'how-to/reaction': {
     ...simple(1159, 1200),
-    run: async (p) => { await inAdvanced(p, 'Mace Windu', 'Reactions'); await look(p, 'Third strike'); },
+    run: async (p) => { await inAdvanced(p, 'Mace Windu', 'Reactions'); await look(p, 'Add: Third strike'); },
     keep: (p) => p.part(PAGE, { height: 500 }),
   },
   'how-to/ignition': {
     ...simple(1159, 1200),
-    run: async (p) => { await inAdvanced(p, 'Mace Windu', 'Ignition & Retraction'); await look(p, 'Build Your Own'); },
+    run: async (p) => { await inAdvanced(p, 'Mace Windu', 'Ignition'); await look(p, 'Build Your Own'); },
     keep: (p) => p.part(PAGE, { height: 500 }),
   },
   'advanced/editor': {
     ...simple(1280, 1000),
-    run: async (p) => { await inAdvanced(p, 'Duality', 'Blade Style'); await look(p, 'Duality'); },
+    run: async (p) => { await inAdvanced(p, 'Duality', 'Style'); await look(p, 'Duality'); },
   },
   'advanced/routing': {
     ...simple(1160, 1000),
-    run: (p) => inAdvanced(p, 'Duality', 'Routing'),
+    run: async (p) => { await inAdvanced(p, 'Duality', 'Live sliders'); await look(p, 'Add: Shimmers when you swing'); },
     keep: (p) => p.part(WORK_AREA, { width: 952, height: 465 }),
   },
   'advanced/fury': {
     ...simple(1096, 1000),
     run: async (p) => {
-      await inAdvanced(p, 'Duality', 'Blade Style');
+      await inAdvanced(p, 'Duality', 'Style');
       await look(p, 'Fury');
       await p.press('Bigger');
       await p.slide('try-motion-swing', 15);
