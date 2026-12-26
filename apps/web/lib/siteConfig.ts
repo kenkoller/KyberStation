@@ -14,7 +14,7 @@ export const siteConfig = {
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ||
     'https://kenkoller.github.io/KyberStation',
   name: 'KyberStation',
-  tagline: 'Universal Saber Style Engine',
+  tagline: 'Design a lightsaber blade and put it on your saber',
   description:
     'A visual editor for lightsaber blade styles. See a blade move before you build it, then export ProffieOS code for a Proffieboard. A free hobby project.',
   /**

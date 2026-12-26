@@ -1,26 +1,17 @@
 import { create } from 'zustand';
 
-const ON = 'kyberstation-help';
 const HINTED = 'kyberstation-help-hint';
 
-function read(storage: () => Storage, key: string): boolean {
+function readHinted(): boolean {
   try {
-    return typeof window !== 'undefined' && storage().getItem(key) === 'yes';
+    return typeof window !== 'undefined' && localStorage.getItem(HINTED) === 'yes';
   } catch {
     return false;
   }
 }
 
-function write(storage: () => Storage, key: string, yes: boolean): void {
-  try {
-    storage().setItem(key, yes ? 'yes' : 'no');
-  } catch {
-    // Storage blocked: the choice lasts until the page closes.
-  }
-}
-
 interface HelpStore {
-  /** Pressing something explains it instead of using it. Kept for this visit only. */
+  /** Pressing something explains it instead of using it. Off again after a reload, so nobody comes back to buttons that seem broken. */
   on: boolean;
   setOn: (on: boolean) => void;
   /** They know that Help exists, so nobody has to tell them again. */
@@ -29,15 +20,18 @@ interface HelpStore {
 }
 
 export const useHelpStore = create<HelpStore>((set, get) => ({
-  on: read(() => sessionStorage, ON),
+  on: false,
   setOn: (on) => {
     set({ on });
-    write(() => sessionStorage, ON, on);
     if (on) get().setHinted();
   },
-  hinted: read(() => localStorage, HINTED),
+  hinted: readHinted(),
   setHinted: () => {
     set({ hinted: true });
-    write(() => localStorage, HINTED, true);
+    try {
+      localStorage.setItem(HINTED, 'yes');
+    } catch {
+      // Storage blocked: the choice lasts until the page closes.
+    }
   },
 }));

@@ -273,7 +273,7 @@ export function ExpressionEditor({
             }}
             title={canSave ? 'Save this formula (⌘+Enter)' : 'This formula can’t be saved yet'}
           >
-            {existingBindingId ? 'Update' : 'Add route'}
+            {existingBindingId ? 'Update' : 'Add it'}
           </button>
         </div>
       </div>

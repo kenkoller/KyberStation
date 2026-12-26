@@ -40,15 +40,15 @@ export function HiltPage() {
       {/* Stays in view, so every change shows while you scroll through the parts. */}
       <figure className="sticky -top-3 z-10 rounded border border-border-subtle bg-bg-deep px-4 pb-2 pt-3">
         {solid ? (
-          <div className="flex h-[clamp(120px,min(24vh,32vw),240px)]">
+          <div className="flex h-[clamp(120px,min(22vh,32vw),240px)]">
             <HiltTurntable hilt={hilt} name={hilt.displayName} crystal={hasChamber ? crystal : null} />
           </div>
         ) : (
-          <div className="mx-auto flex min-h-[72px] max-w-[1040px] items-center justify-center sm:min-h-[110px]">
+          <div className="mx-auto flex min-h-[clamp(64px,13vh,140px)] max-w-[1040px] items-center justify-center">
             {/* The longest hilt fills the box, so a longer hilt looks longer. */}
             <div style={{ width: `${((size?.length ?? LENGTH_LIMITS.max) / LENGTH_LIMITS.max) * 100}%` }}>
               <HiltRenderer assembly={hilt} orientation="horizontal" longAxisSize={960} crystalLight={hasChamber ? crystal : null}
-                className="h-auto max-h-[clamp(110px,18vh,170px)] w-full" />
+                className="h-auto max-h-[clamp(64px,13vh,170px)] w-full" />
             </div>
           </div>
         )}

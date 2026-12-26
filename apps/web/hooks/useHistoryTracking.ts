@@ -45,7 +45,7 @@ const LABELS: Record<string, string> = {
   effectLookSettings: 'an effect',
   layers: 'the layers',
   reactions: 'the reactions',
-  modulation: 'the routing',
+  modulation: 'the live sliders',
   phases: 'the phases',
   phase: 'the phase',
   crystal: 'the crystal',

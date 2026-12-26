@@ -473,8 +473,7 @@ export function CodeOutput({ onFiles }: { /** Opens the page that makes files fo
           <button
             onClick={handleDownload}
             aria-label="Download generated code as .h file"
-            className="touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border
-              bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light"
+            className="touch-target px-3 py-1.5 rounded text-ui-xs font-semibold transition-colors bg-accent text-bg-deep hover:bg-accent/90"
           >
             {isMultiPreset ? 'Download config.h' : 'Download this style'}
           </button>
@@ -484,7 +483,7 @@ export function CodeOutput({ onFiles }: { /** Opens the page that makes files fo
             className={`touch-target px-3 py-1.5 rounded text-ui-xs font-medium transition-colors border ${
               copied
                 ? ''
-                : 'bg-accent-dim border-accent-border text-accent hover:bg-accent/20'
+                : 'bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light'
             }`}
             style={
               copied

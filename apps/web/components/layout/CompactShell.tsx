@@ -14,12 +14,10 @@ import { BladeCanvas } from '@/components/editor/BladeCanvas';
 import { EffectTriggerBar } from '@/components/editor/EffectTriggerBar';
 import { PlayAllButton } from '@/components/shared/PlayAllButton';
 import { StageNotice } from '@/components/shared/StageNotice';
-import { PauseButton } from '@/components/layout/PauseButton';
-import { AccessibilityPanel } from '@/components/editor/AccessibilityPanel';
 import { SaberProfileSwitcher } from '@/components/editor/SaberProfileSwitcher';
 import { HiltMode } from '@/components/hilt/HiltMode';
-import { FullscreenPreview, FullscreenButton } from '@/components/editor/FullscreenPreview';
-import { StatusBar } from '@/components/layout/StatusBar';
+import { FullscreenPreview } from '@/components/editor/FullscreenPreview';
+import { DesignTitle, StatusBar } from '@/components/layout/StatusBar';
 import { PixelStripPanel } from '@/components/editor/PixelStripPanel';
 // Left-rail overhaul (v0.14.0 PR 5c): tablet migrated off TabColumnContent
 // to Sidebar + MainContent. Mobile shell migrated to the same shell
@@ -28,10 +26,16 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { MainContent } from '@/components/layout/MainContent';
 import { preloadSections } from '@/components/layout/lazySections';
 import { MobileShell } from '@/components/layout/MobileShell';
-import { SettingsIcon } from '@/components/shared/SettingsIcon';
-import { ThemeButton } from '@/components/shared/ThemeButton';
-import { CompactDesignBar } from '@/components/layout/CompactDesignBar';
-import { SaberWizard } from '@/components/shared/lazyParts';
+import { SavePresetButton } from '@/components/editor/SavePresetButton';
+import { DesignStrip } from '@/components/editor/quick/DesignStrip';
+import { headerButtonClasses } from '@/components/layout/HeaderButton';
+import { MoreMenu } from '@/components/layout/MoreMenu';
+import { PutOnSaberButton } from '@/components/layout/PutOnSaberButton';
+import { TurnOnButton } from '@/components/layout/TurnOnButton';
+import { UndoRedoButtons } from '@/components/layout/UndoRedoButtons';
+import { EditorLevelSwitch } from '@/components/shared/EditorLevelSwitch';
+import { HelpSwitch } from '@/components/shared/HelpSwitch';
+import { SaberWizard, SettingsModal } from '@/components/shared/lazyParts';
 import { useOpened } from '@/components/shared/lazyPart';
 
 // ─── Tablet Shell ────────────────────────────────────────────────────────────
@@ -39,8 +43,7 @@ import { useOpened } from '@/components/shared/lazyPart';
 // inside AppShell, which would force conditional hook calls (rules of hooks).
 
 interface TabletShellProps {
-  showA11yPanel: boolean;
-  setShowA11yPanel: (v: boolean) => void;
+  onSettings: () => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   engineRef: React.RefObject<any>;
   isOn: boolean;
@@ -48,77 +51,48 @@ interface TabletShellProps {
   triggerEffectWithAudio: (type: string) => void;
   releaseEffect: (type: string) => void;
   sound: SoundSwitch;
+  onSetUp: () => void;
 }
 
-// Left-rail overhaul (v0.14.0 PR 5c): TabletShell migrated from the
-// 4-tab + TabColumnContent layout to the unified Sidebar + MainContent
-// pattern that desktop uses.
 function TabletShell({
-  showA11yPanel,
-  setShowA11yPanel,
+  onSettings,
   engineRef,
   isOn,
   toggleWithAudio,
   triggerEffectWithAudio,
   releaseEffect,
   sound,
+  onSetUp,
 }: TabletShellProps) {
   return (
     <div className="h-[100dvh] flex flex-col bg-bg-primary text-text-primary font-sans overflow-hidden">
 
       {/* ── Tablet Header ───────────────────────────────────────────────── */}
-      <header className="flex items-center justify-between px-3 py-2 border-b border-border-subtle bg-bg-secondary shrink-0">
-        <h1 className="sr-only [@media(min-width:830px)]:not-sr-only font-cinematic text-ui-sm font-bold tracking-[0.15em] select-none">
-          <span className="text-white">KYBER</span>
-          <span className="text-accent">STATION</span>
-        </h1>
-
-        <div className="flex items-center gap-2 ml-auto whitespace-nowrap">
-          <SaberProfileSwitcher />
-          <button
-            onClick={sound.press}
-            className={`touch-target px-2 py-1 rounded text-ui-sm font-medium border transition-colors ${
-              sound.on
-                ? 'border-accent-border text-accent bg-accent-dim'
-                : 'border-border-subtle text-text-muted hover:text-text-secondary'
-            }`}
-            title={sound.title}
-          >
-            {sound.label}
-          </button>
-          <ThemeButton className="touch-target px-2 py-1 rounded text-ui-sm font-medium border border-border-subtle text-text-muted hover:text-text-secondary transition-colors" />
-          {/* Accessibility settings */}
-          <button
-            onClick={() => setShowA11yPanel(true)}
-            className="touch-target w-7 h-7 flex items-center justify-center rounded-full border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border transition-colors text-ui-sm"
-            aria-label="Easier to see and read"
-            title="Easier to see and read"
-            data-help="seeing"
-          >
-            <SettingsIcon />
-          </button>
-          {/* Fullscreen — accessible in tablet header */}
-          <FullscreenButton className="touch-target w-8 h-8" />
-          {/* Global pause */}
-          <PauseButton />
-          {/* Ignite / Retract */}
-          <button
-            onClick={toggleWithAudio}
-            data-help="ignite"
-            className={`px-5 py-2 rounded-md text-ui-xs font-bold transition-all border ${
-              isOn
-                ? 'bg-red-900/30 border-red-700/50 text-red-400 hover:bg-red-900/50 ignite-btn-on'
-                : 'bg-accent-dim border-accent-border text-accent hover:bg-accent/20 ignite-btn-off'
-            }`}
-          >
-            {isOn ? 'Retract' : 'Ignite'}
-          </button>
+      <header className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-border-subtle bg-bg-secondary shrink-0">
+        <div className="flex min-w-0 items-center gap-2">
+          <h1 className="sr-only [@media(min-width:900px)]:not-sr-only font-cinematic text-ui-sm font-bold tracking-[0.15em] select-none">
+            <span className="text-white">KYBER</span>
+            <span className="text-accent">STATION</span>
+          </h1>
+          <DesignTitle />
+          <SavePresetButton />
+          <UndoRedoButtons />
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <HelpSwitch className={`${headerButtonClasses()} !h-10 aria-pressed:border-accent aria-pressed:text-accent`} />
+          <MoreMenu
+            compact={{ sound }}
+            onSettings={onSettings}
+            onSetUp={onSetUp}
+            className={`${headerButtonClasses()} !h-10 w-10`}
+          />
+          <PutOnSaberButton className="h-10 px-3 text-ui-sm" />
+          <EditorLevelSwitch className="h-10" />
         </div>
       </header>
-      <CompactDesignBar toSaber />
 
       {/* ── Main Content ────────────────────────────────────────────────── */}
-      <div id="main-content" className="flex-1 min-h-0 flex flex-col overflow-hidden">
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
 
         {/* ── Blade Canvas — horizontal, full width ───────────────────── */}
         <div
@@ -139,8 +113,8 @@ function TabletShell({
           <PixelStripPanel engineRef={engineRef} />
         </div>
 
-        {/* ── Effect Trigger Bar ──────────────────────────────────────── */}
-        <div className="px-3 py-1 shrink-0 flex items-center gap-2 border-b border-border-subtle">
+        <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-border-subtle px-3 py-1">
+          <TurnOnButton isOn={isOn} onClick={toggleWithAudio} className="min-h-11 px-4 text-ui-sm" />
           <PlayAllButton
             engineRef={engineRef}
             toggle={toggleWithAudio}
@@ -150,6 +124,7 @@ function TabletShell({
           />
           <EffectTriggerBar onTrigger={triggerEffectWithAudio} />
         </div>
+        <DesignStrip />
 
         {/* ── Panel Area — Sidebar + MainContent ─────────────────────── */}
         <div
@@ -157,18 +132,20 @@ function TabletShell({
           role="region"
           aria-label="Section navigation and content"
         >
-          <Sidebar style={{ width: 240 }} />
-          <MainContent triggerEffect={triggerEffectWithAudio} releaseEffect={releaseEffect} />
+          <Sidebar withRow style={{ width: 200 }} />
+          <div id="main-content" tabIndex={-1} className="flex min-w-0 flex-1 outline-none">
+            <MainContent triggerEffect={triggerEffectWithAudio} releaseEffect={releaseEffect} />
+          </div>
         </div>
       </div>
 
       {/* ── Status Bar ─────────────────────────────────────────────────── */}
-      <div className="shrink-0">
-        <StatusBar />
+      <div className="flex shrink-0 items-center border-t border-border-subtle bg-bg-secondary pl-2">
+        <SaberProfileSwitcher />
+        <div className="min-w-0 flex-1"><StatusBar named={false} /></div>
       </div>
 
       {/* Accessibility Settings Modal */}
-      {showA11yPanel && <AccessibilityPanel onClose={() => setShowA11yPanel(false)} />}
 
       {/* Fullscreen preview overlay */}
       <FullscreenPreview engineRef={engineRef} onTriggerEffect={triggerEffectWithAudio} />
@@ -187,11 +164,9 @@ function TabletShell({
 interface CompactShellProps {
   isMobile: boolean;
   audio: ReturnType<typeof useAudioEngine>;
-  showA11yPanel: boolean;
-  setShowA11yPanel: (v: boolean) => void;
 }
 
-export function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel }: CompactShellProps) {
+export function CompactShell({ isMobile, audio }: CompactShellProps) {
   const router = useRouter();
   const {
     engineRef,
@@ -218,6 +193,8 @@ export function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel 
   const [showWizard, setShowWizard] = useState(false);
   useWizardLink(() => setShowWizard(true));
   const wizardOpened = useOpened(showWizard);
+  const [showSettings, setShowSettings] = useState(false);
+  const settingsOpened = useOpened(showSettings);
   // Later clicks in the sidebar then open their section at once.
   useEffect(() => whenIdle(preloadSections), []);
 
@@ -225,28 +202,28 @@ export function CompactShell({ isMobile, audio, showA11yPanel, setShowA11yPanel 
     <>
       <HiltMode engineRef={engineRef} toggle={toggleWithAudio} trigger={triggerEffectWithAudio} release={releaseEffect} audio={{ muted: !sound.on, toggleMute: sound.press }} />
       {sound.dialog}
+      {settingsOpened && <SettingsModal isOpen={showSettings} onClose={() => setShowSettings(false)} />}
       {isMobile ? (
         <MobileShell
-          showA11yPanel={showA11yPanel}
-          setShowA11yPanel={setShowA11yPanel}
+          onSettings={() => setShowSettings(true)}
           engineRef={engineRef}
-          isOn={isOn}
           toggleWithAudio={toggleWithAudio}
           triggerEffectWithAudio={triggerEffectWithAudio}
           releaseEffect={releaseEffect}
           sound={sound}
+          onSetUp={() => setShowWizard(true)}
         />
       ) : (
         // 600-1023px
         <TabletShell
-          showA11yPanel={showA11yPanel}
-          setShowA11yPanel={setShowA11yPanel}
+          onSettings={() => setShowSettings(true)}
           engineRef={engineRef}
           isOn={isOn}
           toggleWithAudio={toggleWithAudio}
           triggerEffectWithAudio={triggerEffectWithAudio}
           releaseEffect={releaseEffect}
           sound={sound}
+          onSetUp={() => setShowWizard(true)}
         />
       )}
       {wizardOpened && <SaberWizard open={showWizard} onClose={() => setShowWizard(false)} />}

@@ -118,16 +118,16 @@ export function ButtonRoutingSubTab({ prop, defines }: ButtonRoutingSubTabProps)
       <header className="flex items-baseline justify-between gap-2 px-0.5">
         <div className="space-y-0.5">
           <h3 className="text-ui-sm text-accent font-semibold">
-            Button and gesture routes
+            Live sliders moved by buttons and gestures
           </h3>
           <p className="text-ui-xs text-text-muted leading-snug">
             Pick an event to drive Shimmer, then choose another slider on the
-            Routing page. Each row says how to set it off with the {prop.label}{' '}
+            Live sliders page. Each row says how to set it off with the {prop.label}{' '}
             prop file, two buttons and the blade on.
           </p>
         </div>
         <span className="text-ui-xs text-text-muted shrink-0" aria-live="polite">
-          {routesBySignal.size} routed
+          {routesBySignal.size} in use
         </span>
       </header>
 
@@ -137,7 +137,7 @@ export function ButtonRoutingSubTab({ prop, defines }: ButtonRoutingSubTabProps)
           className="text-ui-xs text-text-muted italic px-2 py-1.5 border border-dashed border-border-subtle rounded bg-bg-surface/30"
           data-testid="button-routing-empty-state"
         >
-          No routes yet.
+          No live sliders yet.
         </div>
       )}
 
@@ -161,7 +161,7 @@ export function ButtonRoutingSubTab({ prop, defines }: ButtonRoutingSubTabProps)
             key={signal}
             testId="event-row-silent"
             name={driverName(routed[0]!)}
-            description={`The ${prop.label} prop file, with the switches you set, never sends this. The route does nothing on the saber.`}
+            description={`The ${prop.label} prop file, with the switches you set, never sends this. The live slider does nothing on the saber.`}
             routed={routed}
             onRemoveBinding={removeBinding}
           />
@@ -239,7 +239,7 @@ function EventRow({
         <p className="text-ui-xs text-text-muted leading-snug">
           {description}
         </p>
-        {isDragOver && <p className="text-ui-xs text-accent">Drop to add a route</p>}
+        {isDragOver && <p className="text-ui-xs text-accent">Drop to add a live slider</p>}
         {hasRouting && (
           <div className="flex flex-wrap items-center gap-1">
             {routed.map((b) => {
@@ -258,8 +258,8 @@ function EventRow({
                     type="button"
                     onClick={() => onRemoveBinding(b.id)}
                     className="w-6 h-6 text-text-muted hover:text-red-400 transition-colors"
-                    aria-label={`Remove the route to ${target} on ${name}`}
-                    title="Remove this route"
+                    aria-label={`Remove the live slider for ${target} on ${name}`}
+                    title="Remove this live slider"
                   >
                     ×
                   </button>
@@ -275,9 +275,9 @@ function EventRow({
           type="button"
           onClick={onAdd}
           className="shrink-0 min-h-[24px] px-2 rounded border border-border-subtle text-ui-xs text-text-secondary hover:text-text-primary hover:border-accent transition-colors"
-          aria-label={`Add a route for ${name}`}
+          aria-label={`Add a live slider for ${name}`}
         >
-          Add route
+          Add
         </button>
       )}
     </li>

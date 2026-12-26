@@ -107,7 +107,7 @@ describe('RoutingPanel — composition', () => {
     expect(markup).toContain('data-testid="routing-panel-modulators"');
     expect(markup).toContain('data-testid="routing-panel-bindings"');
     expect(markup).toContain('aria-label="Sources"');
-    expect(markup).toContain('aria-label="Routes"');
+    expect(markup).toContain('aria-label="Live sliders"');
   });
 
   it('renders modulators first, then divider, then binding list (top-to-bottom order)', () => {
@@ -159,10 +159,10 @@ describe('RoutingPanel — divider and binding count', () => {
     expect(markup).toContain('(7)');
   });
 
-  it('divider label says Routes', () => {
+  it('divider label says Live sliders', () => {
     setBindingCount(3);
     const markup = html(createElement(RoutingPanel));
-    expect(markup).toContain('Routes');
+    expect(markup).toContain('Live sliders');
   });
 
   it('divider is hidden from assistive tech via aria-hidden on its container', () => {

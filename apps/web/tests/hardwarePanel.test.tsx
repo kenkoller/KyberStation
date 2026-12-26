@@ -352,7 +352,7 @@ describe('HardwarePanel — SSR shape', () => {
   it('offers blades from the shops, the usual lengths, and one to five strips', async () => {
     const markup = await page();
     for (const blade of ['KR Pixel Stick V2', 'Quantum', 'Saberforge Pixel Blade', 'Another blade, or not sure']) expect(markup).toContain(blade);
-    for (const length of ['Shoto / Yoda (20&quot;)', 'Combat (24&quot;)', 'Medium (32&quot;)', 'Standard (36&quot;)', 'Extra Long (40&quot;)']) expect(markup).toContain(length);
+    for (const length of ['20 inches (shoto)', '24 inches (combat)', '32 inches (medium)', '36 inches (standard)', '40 inches (extra long)']) expect(markup).toContain(length);
     for (const strips of ['1 strip', '2 strips', '3 strips', '4 strips', '5 strips']) expect(markup).toContain(strips);
     // No 3/4" pixel blade was found for sale.
     expect(markup).not.toContain('3/4&quot;');

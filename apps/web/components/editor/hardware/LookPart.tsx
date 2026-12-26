@@ -4,14 +4,17 @@ import { GoTo } from '@/components/shared/GoTo';
 import { BLADE_DIAMETERS, BLADE_SHAPES, BLADE_TIPS, DIFFUSION_TYPES } from '@/lib/blade/previewSaber';
 import { useHiltChoices, useHiltId } from '@/lib/hilts/choices';
 import { usePreviewSaberStore } from '@/stores/previewSaberStore';
+import { useUIStore } from '@/stores/uiStore';
 import { FlatBladePart } from './FlatBladePart';
-import { Part, PickOne, Tick } from './parts';
+import { Field, Part, PickOne, Tick } from './parts';
 
 const option = (o: { id: string; label: string }) => <option key={o.id} value={o.id}>{o.label}</option>;
 
 /** How the saber itself is drawn. Only for looking at: nothing here is exported. */
 export function LookPart() {
   const { hilt, tube, width, tip, shape, showTube, change } = usePreviewSaberStore();
+  const brightness = useUIStore((s) => s.brightness);
+  const setBrightness = useUIStore((s) => s.setBrightness);
   const hilts = useHiltChoices();
   const hiltId = useHiltId(hilt);
   // Nobody sells a 3/4" pixel blade that we know of; a saved saber can still have one.
@@ -41,6 +44,14 @@ export function LookPart() {
         </PickOne>
       </div>
       {shape === 'sword' && <FlatBladePart />}
+      <Field label="Brightness of the preview" help="Your saber isn’t changed: it always runs at full brightness, and the power is counted that way.">
+        {(id) => (
+          <span className="flex max-w-sm items-center gap-2">
+            <input id={id} type="range" min={0} max={100} value={brightness} onChange={(e) => setBrightness(Number(e.target.value))} className="h-6 flex-1 accent-accent" data-testid="hw-brightness" />
+            <span className="w-10 text-right font-mono text-ui-xs tabular-nums text-text-secondary">{brightness}%</span>
+          </span>
+        )}
+      </Field>
       <Tick help="show-tube" label="Plastic tube when the blade is off" checked={showTube} onChange={(on) => change({ showTube: on })} />
     </Part>
   );

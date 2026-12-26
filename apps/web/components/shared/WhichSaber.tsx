@@ -12,9 +12,11 @@ interface WhichSaberProps {
   /** The answer so far; null when nobody has said. */
   saber: SaberId | null;
   onPick: (saber: SaberId) => void;
+  /** Ask a saber on the USB cable, which may say itself which one it is. */
+  look?: boolean;
 }
 
-export function WhichSaber({ saber, onPick }: WhichSaberProps) {
+export function WhichSaber({ saber, onPick, look: mayLook = true }: WhichSaberProps) {
   const profile = useSaberProfileStore((s) => s.profiles.find((p) => p.id === s.activeProfileId));
   const look = useInstallStore((s) => s.look);
   const [changing, setChanging] = useState(false);
@@ -24,8 +26,8 @@ export function WhichSaber({ saber, onPick }: WhichSaberProps) {
 
   // One we have put software on before says itself which one it is.
   useEffect(() => {
-    if (saber === null) void look();
-  }, [saber, look]);
+    if (mayLook && saber === null) void look();
+  }, [mayLook, saber, look]);
 
   // The button that was pressed is gone, so the keyboard goes on from here.
   useEffect(() => {
@@ -52,8 +54,8 @@ export function WhichSaber({ saber, onPick }: WhichSaberProps) {
     <div role="group" aria-label="Which saber do you have?" data-help="which-saber" className="w-full">
       <h3 className="mb-2 text-ui-lg font-semibold text-text-primary">Which saber do you have?</h3>
       <div className="flex flex-wrap gap-2">
-        {sabers.map((s) => (
-          <button key={s.id} type="button" aria-pressed={saber === s.id}
+        {sabers.map((s, i) => (
+          <button key={s.id} type="button" aria-pressed={saber === s.id} data-autofocus={i === 0 || undefined}
             onClick={() => {
               answered.current = true;
               setChanging(false);

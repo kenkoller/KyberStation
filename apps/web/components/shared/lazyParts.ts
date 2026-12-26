@@ -20,7 +20,7 @@ function openAfterMount<P extends { isOpen: boolean }>(Dialog: ComponentType<P>)
 
 export const SaberWizard = lazyPart(
   () => import('@/components/onboarding/SaberWizard').then((m) => m.SaberWizard),
-  { name: 'the wizard', as: 'dialog', onClose: (p) => p.onClose() },
+  { name: 'the setup', as: 'dialog', onClose: (p) => p.onClose() },
 );
 
 export const SettingsModal = lazyPart(

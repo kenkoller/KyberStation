@@ -10,7 +10,7 @@ const EFFECT_GROUPS = [
   ],
   [
     { type: 'lockup', label: 'Lockup', key: 'L' },
-    { type: 'lightning', label: 'Ltng', key: 'N' },
+    { type: 'lightning', label: 'Lightning', key: 'N' },
   ],
   [
     { type: 'drag', label: 'Drag', key: 'D' },

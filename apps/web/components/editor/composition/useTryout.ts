@@ -20,6 +20,10 @@ export function useTryout({ triggerEffect, releaseEffect }: EffectHandlers) {
   };
   useEffect(() => finish, []);
 
+  // What was just added isn't on the blade until the preview has its code.
+  const soon = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(soon.current), []);
+
   const setMotion = (motion: Partial<Motion>) => {
     const { motionSim, setMotionSim } = useBladeStore.getState();
     const before = Object.fromEntries(Object.keys(motion).map((k) => [k, motionSim[k as keyof Motion]]));
@@ -50,5 +54,16 @@ export function useTryout({ triggerEffect, releaseEffect }: EffectHandlers) {
     undo.current = () => back.reverse().forEach((f) => f());
     timer.current = setTimeout(finish, ms);
   };
-  return { play, note, say: setNote };
+  const move = (motion: Partial<Motion>, ms: number) => {
+    finish();
+    if (!useBladeStore.getState().isOn) return setNote('Turn the blade on first.');
+    setNote(null);
+    undo.current = setMotion(motion);
+    timer.current = setTimeout(finish, ms);
+  };
+  const later = (show: () => void) => {
+    clearTimeout(soon.current);
+    soon.current = setTimeout(show, 250);
+  };
+  return { play, move, later, note, say: setNote };
 }

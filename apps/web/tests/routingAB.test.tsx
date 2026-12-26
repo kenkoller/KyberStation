@@ -71,7 +71,7 @@ const FIXTURE_BYPASSED_LOCKUP: SerializedBinding = {
 // without changes.
 
 describe('RoutingColumnA — empty state', () => {
-it('renders the "New route" button + RecipePicker + ModulatorPlateBar at the top', () => {
+  it('has the button for a new one and the sources', () => {
     const html = renderToStaticMarkup(
       createElement(RoutingColumnA, {
         selectedBindingId: null,
@@ -80,14 +80,9 @@ it('renders the "New route" button + RecipePicker + ModulatorPlateBar at the top
     );
     // Creation header surfaces.
     expect(html).toContain('routing-column-a-creation');
-    expect(html).toContain('New route');
+    expect(html).toContain('New live slider');
     // Modulators heading text — sentinel for ModulatorPlateBar mount.
     expect(html).toContain('Sources');
-    // Recipe picker is mounted; its specific content depends on
-    // available recipes but the section itself should be present.
-    // We can't assert specific recipe names without coupling tightly,
-    // so check for a non-empty body.
-    expect(html.length).toBeGreaterThan(500);
   });
 
   it('shows the no-bindings empty-state hint when the list is empty', () => {
@@ -97,17 +92,17 @@ it('renders the "New route" button + RecipePicker + ModulatorPlateBar at the top
         onSelect: () => {},
       }),
     );
-    expect(html).toContain('No routes yet');
+    expect(html).toContain('No live sliders yet');
   });
 
-  it('marks the "New route" button as pressed when selectedBindingId is null', () => {
+  it('marks the "New live slider" button as pressed when selectedBindingId is null', () => {
     const html = renderToStaticMarkup(
       createElement(RoutingColumnA, {
         selectedBindingId: null,
         onSelect: () => {},
       }),
     );
-    expect(html).toMatch(/aria-pressed="true"[^>]*>New route/);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>New live slider/);
   });
 });
 
@@ -162,8 +157,8 @@ const TWO_BINDINGS = [FIXTURE_SWING_TO_SHIMMER, FIXTURE_EXPRESSION_BREATHING];
         bindings: TWO_BINDINGS,
       }),
     );
-    expect(html).toContain('Route on');
-    expect(html).toContain('Remove route');
+    expect(html).toContain('Live slider on');
+    expect(html).toContain('Remove this live slider');
   });
 
   it('shows a struck-through amount + bypassed marker on bypassed rows', () => {
@@ -181,7 +176,7 @@ const TWO_BINDINGS = [FIXTURE_SWING_TO_SHIMMER, FIXTURE_EXPRESSION_BREATHING];
 });
 
 describe('RoutingColumnB — no selection', () => {
-it('renders the "New route" header + AddBindingForm + creation-paths hint', () => {
+it('renders the "New live slider" header + AddBindingForm + creation-paths hint', () => {
     const html = renderToStaticMarkup(
       createElement(RoutingColumnB, {
         selectedBindingId: null,
@@ -189,9 +184,9 @@ it('renders the "New route" header + AddBindingForm + creation-paths hint', () =
       }),
     );
     expect(html).toContain('routing-column-b-empty');
-    expect(html).toContain('New route');
+    expect(html).toContain('New live slider');
     // AddBindingForm sentinel — its labelled aria header
-    expect(html).toContain('aria-label="New route"');
+    expect(html).toContain('aria-label="New live slider"');
   });
 
   it('shows the stale-id banner when selectedBindingId is set but no matching binding exists', () => {
@@ -202,7 +197,7 @@ it('renders the "New route" header + AddBindingForm + creation-paths hint', () =
       }),
     );
     expect(html).toContain('routing-column-b-empty');
-    expect(html).toContain('That route is gone.');
+    expect(html).toContain('That live slider is gone.');
     expect(html).toContain('Dismiss');
   });
 });

@@ -2,11 +2,14 @@
 import { useState } from 'react';
 import { MAX_REACTIONS, REACTION_ACTIONS, REACTION_TRIGGERS } from '@kyberstation/codegen';
 import type { Reaction } from '@kyberstation/engine';
-import { AMOUNT_HELP, CONDITIONS, STARTERS, infoOf, newId, newReaction, sentence } from '@/lib/composition';
+import { AMOUNT_HELP, CONDITIONS, infoOf, newId, newReaction, sentence } from '@/lib/composition';
+import { REACTION_EXAMPLES, type ReactionExample } from '@/lib/examples/reactions';
 import { withoutReaction } from '@/lib/firmwareCost';
 import { useBladeStore } from '@/stores/bladeStore';
+import { nameNextStep } from '@/stores/pendingHistory';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { CostBadge } from '../output/CostBadge';
+import { Examples, useFocusNext } from './ExampleCards';
 import { Button, ItemRow, Pick, PickColor, PickStyle, Slide, changeItem, moveItem } from './parts';
 import { useTryout, type EffectHandlers } from './useTryout';
 
@@ -68,16 +71,29 @@ export function ReactionsPanel(props: EffectHandlers) {
   const reactions = useBladeStore((s) => s.config.reactions) ?? [];
   const updateConfig = useBladeStore((s) => s.updateConfig);
   const [open, setOpen] = useState<string | null>(null);
-  const { play, note } = useTryout(props);
+  const { play, later, note } = useTryout(props);
+  const { page, focusNext } = useFocusNext();
   const set = (next: Reaction[]) => updateConfig({ reactions: next });
   const room = MAX_REACTIONS - reactions.length;
-  const add = (added: Reaction[]) => { set([...reactions, ...added]); setOpen(added[0]!.id); };
+  const empty = reactions.length === 0;
+  const add = (added: Reaction[]) => {
+    set([...reactions, ...added]);
+    setOpen(added[0]!.id);
+    focusNext('[data-help="item-row"][aria-expanded="true"]');
+  };
+  const addExample = (example: ReactionExample) => {
+    const added = example.make();
+    nameNextStep(`Added ${example.name}`);
+    add(added);
+    later(() => play(added[0]!));
+  };
+  const own = <Button help="reaction-add" onClick={() => add([newReaction()])} disabled={room < 1}>Add a reaction</Button>;
 
   return (
-    <div className="space-y-3">
-      <Button help="reaction-add" onClick={() => add([newReaction()])} disabled={room < 1}>Add a reaction</Button>
+    <div ref={page} className="space-y-3">
+      {!empty && own}
       {room < 1 && <p className="text-ui-sm text-text-secondary">{MAX_REACTIONS} reactions is the most a design can hold.</p>}
-      <ul className="space-y-1.5" aria-label="Reactions">
+      <ul className="space-y-1.5" aria-label="Reactions" hidden={empty}>
         {reactions.map((r, i) => {
           const change = (c: Partial<Reaction>) => set(changeItem(reactions, r.id, c));
           return (
@@ -87,23 +103,16 @@ export function ReactionsPanel(props: EffectHandlers) {
               onUp={i > 0 ? () => set(moveItem(reactions, r.id, -1)) : undefined}
               onDown={i < reactions.length - 1 ? () => set(moveItem(reactions, r.id, 1)) : undefined}
               onCopy={room < 1 ? undefined : () => add([{ ...r, id: newId() }])}
-              onRemove={() => set(changeItem(reactions, r.id, null))}
+              onRemove={() => { set(changeItem(reactions, r.id, null)); focusNext('[data-help="reaction-add"]'); }}
               action={<><CostBadge id={r.id} without={withoutReaction} /><Button onClick={() => play(r)}>Try it</Button></>}>
               <Settings r={r} change={change} />
             </ItemRow>
           );
         })}
       </ul>
-      <p role="status" className="min-h-[20px] text-ui-sm text-text-secondary">{note}</p>
-      <section aria-labelledby="starters" className="space-y-2">
-        <h3 id="starters" className="text-ui-sm font-semibold text-text-primary">Start from one of these</h3>
-        <div className="flex flex-wrap gap-2">
-          {STARTERS.map((s) => (
-            <Button key={s.name} disabled={room < s.reactions.length} onClick={() => add(s.reactions.map(newReaction))}
-              title={s.reactions.map((r) => sentence(newReaction(r))).join(' ')}>{s.name}</Button>
-          ))}
-        </div>
-      </section>
+      {!empty && <p role="status" className="min-h-[20px] text-ui-sm text-text-secondary">{note}</p>}
+      <Examples folded={!empty} own={own} examples={REACTION_EXAMPLES} onAdd={addExample}
+        whyNot={(example) => (room < example.count ? 'There is no room for it any more.' : null)} />
     </div>
   );
 }

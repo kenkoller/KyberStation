@@ -68,7 +68,7 @@ export function PauseButton({ speed = true }: PauseButtonProps) {
         {/* Icon only on phones: the label pushed the header past 375px. */}
         <span className="hidden sm:inline">{activeLabel}</span>
       </button>
-      {/* No room in the phone header; Settings > Behavior has speed too. */}
+      {/* No room in the phone header; Settings has the speed too. */}
       {speed && <span className="hidden sm:inline-flex">
         <button
           onClick={handleSpeedClick}

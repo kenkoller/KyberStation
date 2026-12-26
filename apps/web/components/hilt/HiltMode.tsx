@@ -119,7 +119,7 @@ function OpenHilt({ engineRef, toggle, trigger, release, audio }: HiltModeProps)
         </div>
         {listening ? (
           <div className="pointer-events-auto flex flex-wrap justify-center gap-3">
-            <button type="button" className={BUTTON} onClick={toggle}>{isOn ? 'Turn off' : 'Ignite'}</button>
+            <button type="button" className={BUTTON} onClick={toggle}>{isOn ? 'Turn off' : 'Turn on'}</button>
             {phases && <button type="button" className={BUTTON} disabled={!isOn} onClick={() => useBladeStore.getState().changeColor()}>Next phase</button>}
             <button type="button" className={BUTTON} disabled={!isOn} onClick={() => trigger('force')}>Force</button>
           </div>

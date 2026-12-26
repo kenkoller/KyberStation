@@ -31,8 +31,8 @@ const EVENT_COLORS: Record<TimelineEventType, string> = {
 };
 
 const EVENT_LABELS: Record<TimelineEventType, string> = {
-  ignite:    'Ignite',
-  retract:   'Retract',
+  ignite:    'Turn on',
+  retract:   'Turn off',
   clash:     'Clash',
   blast:     'Blast',
   stab:      'Stab',

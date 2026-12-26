@@ -52,8 +52,6 @@ export function SegmentedBar({
               fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace",
               fontSize: 12,
               color: 'rgb(var(--text-secondary))',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
             }}
           >
             {label}

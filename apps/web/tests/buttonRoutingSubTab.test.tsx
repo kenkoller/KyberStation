@@ -279,14 +279,14 @@ describe('ButtonRoutingSubTab — event row rendering', () => {
     setBindings([]);
     const html = renderSubTab();
     expect(html).toContain('data-testid="button-routing-empty-state"');
-    expect(html).toContain('No routes yet');
-    expect(html).toContain('0 routed');
+    expect(html).toContain('No live sliders yet');
+    expect(html).toContain('0 in use');
   });
 
   it('has a button on every row, for when no source can be dragged there', () => {
     setBindings([]);
     const html = renderSubTab();
-    expect(html.match(/aria-label="Add a route for /g)).toHaveLength(rowsIn(html).length);
+    expect(html.match(/aria-label="Add a live slider for /g)).toHaveLength(rowsIn(html).length);
   });
 });
 
@@ -307,7 +307,7 @@ describe('ButtonRoutingSubTab — routed binding chips', () => {
     ]);
     const html = renderSubTab();
     expect(html).toContain('data-testid="event-binding-chip-b-1"');
-    expect(html).toContain('1 routed');
+    expect(html).toContain('1 in use');
     // Empty state must NOT be visible when at least one binding is routed
     expect(html).not.toContain('data-testid="button-routing-empty-state"');
   });
@@ -338,7 +338,7 @@ describe('ButtonRoutingSubTab — routed binding chips', () => {
     expect(html).toContain('data-testid="event-binding-chip-b-2"');
     // The routed counter on the row should say 2×
     // Total routed events = 1 (both share the same event)
-    expect(html).toContain('1 routed');
+    expect(html).toContain('1 in use');
   });
 
   it('shows a route on the row of its signal, whatever event it was saved with', () => {
@@ -355,7 +355,7 @@ describe('ButtonRoutingSubTab — routed binding chips', () => {
     expect(rowsIn(renderSubTab())).not.toContain('silent');
     const html = renderSubTab('caiwyn');
     expect(html).toMatch(/event-row-silent"(?:(?!<\/li>).)*Force(?:(?!<\/li>).)*does nothing on the saber(?:(?!<\/li>).)*event-binding-chip-b-1/s);
-    expect(html).toContain('aria-label="Remove the route to shimmer on Force"');
+    expect(html).toContain('aria-label="Remove the live slider for shimmer on Force"');
   });
 
   it('ignores bindings without triggerEvent set (regression)', () => {
@@ -499,6 +499,6 @@ describe('ButtonRoutingSubTab — header copy', () => {
 
   it('renders the heading', () => {
     const html = renderSubTab();
-    expect(html).toContain('Button and gesture routes');
+    expect(html).toContain('Live sliders moved by buttons and gestures');
   });
 });

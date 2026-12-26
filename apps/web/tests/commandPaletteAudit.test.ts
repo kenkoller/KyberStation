@@ -98,7 +98,7 @@ function buildAuditedCommands(env: MockEnv): Command[] {
     { id: 'view:help',              group: 'View and help', title: 'Keyboard shortcuts',     icon: '·', run: env.openShortcutsHelp },
 
     // WIZARD
-    { id: 'wizard:open', group: 'A new blade', title: 'Open Saber Wizard', icon: '✦', run: () => env.setShowWizard(true) },
+    { id: 'wizard:open', group: 'A new blade', title: 'Set up my saber', icon: '✦', run: () => env.setShowWizard(true) },
   ];
   return out;
 }

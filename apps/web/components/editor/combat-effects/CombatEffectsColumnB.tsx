@@ -121,10 +121,10 @@ function GeneralView(): JSX.Element {
     <div className="flex flex-col h-full" data-testid="combat-effects-column-b">
       <header className="px-4 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
         <div className="flex items-baseline gap-3">
-          <h3 className="text-ui-sm text-text-primary">
+          <h3 className="shrink-0 text-ui-sm text-text-primary">
             General
           </h3>
-          <span className="text-ui-xs text-text-muted truncate">
+          <span className="text-ui-xs text-text-muted">
             A flash before the ignition, two ignitions in one, and what you played
           </span>
         </div>
@@ -366,7 +366,7 @@ function SwingView(): JSX.Element {
     <div className="flex flex-col h-full" data-testid="combat-effects-column-b">
       <header className="px-4 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
         <div className="flex items-center gap-3 flex-wrap">
-          <h3 className="text-ui-sm text-text-primary">{SWING_ROW.label}</h3>
+          <h3 className="shrink-0 text-ui-sm text-text-primary">{SWING_ROW.label}</h3>
           <span className="text-ui-xs text-text-muted">{SWING_ROW.desc}</span>
         </div>
       </header>
@@ -446,10 +446,10 @@ function EffectView({
           >
             {effect.glyph}
           </span>
-          <h3 className="text-ui-sm text-text-primary">
+          <h3 className="shrink-0 text-ui-sm text-text-primary">
             {effect.label}
           </h3>
-          <span className="text-ui-xs text-text-muted truncate">{effect.desc}</span>
+          <span className="text-ui-xs text-text-muted">{effect.desc}</span>
           <span className="text-ui-xs px-1.5 rounded text-text-muted border border-border-subtle">
             {effect.sustained ? 'until you let go' : 'plays once'}
           </span>

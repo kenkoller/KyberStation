@@ -62,7 +62,7 @@ describe('Reactions page', () => {
   it.each(STARTERS.map((s) => [s.name, s] as const))('%s works', (name, starter) => {
     render(<ReactionsPanel />);
     const plain = code();
-    fireEvent.click(screen.getByText(name));
+    fireEvent.click(screen.getByRole('button', { name: `Add: ${name}` }));
     expect(config().reactions).toHaveLength(starter.reactions.length);
     expect(code()).not.toBe(plain);
   });

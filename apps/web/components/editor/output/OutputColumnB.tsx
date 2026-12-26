@@ -18,7 +18,7 @@ export function OutputColumnB({ activeStep, children }: OutputColumnBProps): JSX
         data-testid="output-column-b-header"
       >
         <h3 className="text-ui-base font-semibold text-text-primary shrink-0">{step.label}</h3>
-        <span className="text-ui-xs text-text-muted truncate">{step.description}</span>
+        <span className="text-ui-xs text-text-muted">{step.description}</span>
       </header>
       <div className="flex-1 min-h-0 overflow-y-auto p-3" data-testid="output-column-b-body">
         {children}

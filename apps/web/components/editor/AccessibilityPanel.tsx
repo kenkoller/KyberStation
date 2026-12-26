@@ -1,232 +1,69 @@
 'use client';
 
+import { useId } from 'react';
+import { Setting, SMALL_BUTTON, SwitchSetting } from '@/components/layout/settings/parts';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
 import type { ColorblindMode } from '@/stores/accessibilityStore';
-import { useModalDialog } from '@/hooks/useModalDialog';
 
-const COLORBLIND_OPTIONS: Array<{ value: ColorblindMode; label: string; description: string }> = [
-  { value: 'none', label: 'None', description: 'The normal colors' },
-  { value: 'deuteranopia', label: 'Deuteranopia', description: 'Red and green are hard to tell apart. The most common one' },
-  { value: 'protanopia', label: 'Protanopia', description: 'Red looks dark' },
-  { value: 'tritanopia', label: 'Tritanopia', description: 'Blue and yellow are hard to tell apart' },
+const COLORBLIND_OPTIONS: ReadonlyArray<{ value: ColorblindMode; label: string }> = [
+  { value: 'none', label: 'The normal colors' },
+  { value: 'deuteranopia', label: 'Red and green look alike (deuteranopia)' },
+  { value: 'protanopia', label: 'Red looks dark (protanopia)' },
+  { value: 'tritanopia', label: 'Blue and yellow look alike (tritanopia)' },
 ];
 
-/** The settings themselves, also under Settings on a computer. */
-export function AccessibilityControls() {
-  const highContrast = useAccessibilityStore((s) => s.highContrast);
-  const setHighContrast = useAccessibilityStore((s) => s.setHighContrast);
-  const colorblindMode = useAccessibilityStore((s) => s.colorblindMode);
-  const setColorblindMode = useAccessibilityStore((s) => s.setColorblindMode);
-  const reducedMotion = useAccessibilityStore((s) => s.reducedMotion);
-  const setReducedMotion = useAccessibilityStore((s) => s.setReducedMotion);
-  const reduceBloom = useAccessibilityStore((s) => s.reduceBloom);
-  const setReduceBloom = useAccessibilityStore((s) => s.setReduceBloom);
-  const fontScale = useAccessibilityStore((s) => s.fontScale);
-  const setFontScale = useAccessibilityStore((s) => s.setFontScale);
+const SIGNS = [['OK', '--status-ok'], ['Warning', '--status-warn'], ['Error', '--status-error'], ['Info', '--status-info']] as const;
 
+/** Part of Settings: larger text, more contrast, less motion and glow. */
+export function AccessibilityControls() {
+  const id = useId();
+  const s = useAccessibilityStore();
   return (
     <>
-      {/* High Contrast */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <label htmlFor="a11y-high-contrast" className="text-ui-base font-medium text-text-primary">
-            High Contrast
-          </label>
-          <button
-            id="a11y-high-contrast"
-            data-help="contrast"
-            role="switch"
-            aria-checked={highContrast}
-            data-autofocus
-            onClick={() => setHighContrast(!highContrast)}
-            className={`relative shrink-0 w-11 h-6 rounded-full transition-colors ${
-              highContrast ? 'bg-accent' : 'bg-bg-deep border border-border-subtle'
-            }`}
+      <Setting name="Text size" labels={`${id}-size`} about="All the text in the editor.">
+        <span className="flex shrink-0 items-center gap-3">
+          <input
+            id={`${id}-size`}
+            data-help="font-size"
+            type="range"
+            min={0.8}
+            max={1.5}
+            step={0.05}
+            value={s.fontScale}
+            onChange={(e) => s.setFontScale(Number(e.target.value))}
+            aria-valuetext={`${Math.round(s.fontScale * 100)} percent`}
+            className="w-40 accent-[rgb(var(--accent))] phone:w-28"
+          />
+          <span className="w-11 text-right font-mono text-ui-sm tabular-nums text-text-secondary">{Math.round(s.fontScale * 100)}%</span>
+        </span>
+      </Setting>
+      <SwitchSetting name="High contrast" about="Pure white text on black, with stronger lines and brighter colors." on={s.highContrast} onChange={s.setHighContrast} help="contrast" />
+      <Setting name="Colors you can tell apart" labels={`${id}-colors`} about="Changes the colors for good, careful and wrong. Your blade stays the same." below>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <select
+            id={`${id}-colors`}
+            data-help="colorblind"
+            value={s.colorblindMode}
+            onChange={(e) => s.setColorblindMode(e.target.value as ColorblindMode)}
+            className="min-h-[32px] min-w-0 max-w-full rounded-interactive border border-border-light bg-bg-deep px-2 text-ui-sm text-text-primary phone:min-h-[44px]"
           >
-            <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${
-              highContrast ? 'translate-x-5' : ''
-            }`} />
-            <span className="sr-only">{highContrast ? 'Enabled' : 'Disabled'}</span>
-          </button>
+            {COLORBLIND_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+          </select>
+          <span className="flex gap-3 text-ui-xs text-text-secondary">
+            {SIGNS.map(([name, color]) => (
+              <span key={name} className="flex items-center gap-1.5">
+                <span className="h-3 w-3 rounded-full" style={{ backgroundColor: `rgb(var(${color}))` }} />
+                {name}
+              </span>
+            ))}
+          </span>
         </div>
-        <p className="text-ui-xs text-text-muted">
-          Pure white text on black background with stronger borders and brighter accent colors.
-        </p>
-      </div>
-
-      {/* Colorblind Mode */}
-      <div className="space-y-2">
-        <label htmlFor="a11y-colorblind" className="text-ui-base font-medium text-text-primary block">
-          Colorblind Mode
-        </label>
-        <select
-          id="a11y-colorblind"
-          data-help="colorblind"
-          value={colorblindMode}
-          onChange={(e) => setColorblindMode(e.target.value as ColorblindMode)}
-          className="w-full bg-bg-deep border border-border-subtle rounded px-3 py-2 text-ui-sm text-text-secondary"
-        >
-          {COLORBLIND_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
-          ))}
-        </select>
-        <p className="text-ui-xs text-text-muted">
-          {COLORBLIND_OPTIONS.find((o) => o.value === colorblindMode)?.description}
-        </p>
-        {/* Color preview swatches */}
-        <div className="flex gap-2 mt-1">
-          <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full" style={{ backgroundColor: `rgb(var(--status-ok))` }} />
-            <span className="text-ui-xs text-text-muted">OK</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full" style={{ backgroundColor: `rgb(var(--status-warn))` }} />
-            <span className="text-ui-xs text-text-muted">Warning</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full" style={{ backgroundColor: `rgb(var(--status-error))` }} />
-            <span className="text-ui-xs text-text-muted">Error</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full" style={{ backgroundColor: `rgb(var(--status-info))` }} />
-            <span className="text-ui-xs text-text-muted">Info</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Reduced Motion */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <label htmlFor="a11y-reduced-motion" className="text-ui-base font-medium text-text-primary">
-            Reduced Motion
-          </label>
-          <button
-            id="a11y-reduced-motion"
-            data-help="motion"
-            role="switch"
-            aria-checked={reducedMotion}
-            onClick={() => setReducedMotion(!reducedMotion)}
-            className={`relative shrink-0 w-11 h-6 rounded-full transition-colors ${
-              reducedMotion ? 'bg-accent' : 'bg-bg-deep border border-border-subtle'
-            }`}
-          >
-            <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${
-              reducedMotion ? 'translate-x-5' : ''
-            }`} />
-            <span className="sr-only">{reducedMotion ? 'Enabled' : 'Disabled'}</span>
-          </button>
-        </div>
-        <p className="text-ui-xs text-text-muted">
-          No moving decoration in the app. The blade itself still moves.
-        </p>
-      </div>
-
-      {/* Less glow */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <label htmlFor="a11y-reduce-bloom" className="text-ui-base font-medium text-text-primary">
-            Less glow
-          </label>
-          <button
-            id="a11y-reduce-bloom"
-            data-help="glow"
-            role="switch"
-            aria-checked={reduceBloom}
-            onClick={() => setReduceBloom(!reduceBloom)}
-            className={`relative shrink-0 w-11 h-6 rounded-full transition-colors ${
-              reduceBloom ? 'bg-accent' : 'bg-bg-deep border border-border-subtle'
-            }`}
-          >
-            <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${
-              reduceBloom ? 'translate-x-5' : ''
-            }`} />
-            <span className="sr-only">{reduceBloom ? 'Enabled' : 'Disabled'}</span>
-          </button>
-        </div>
-        <p className="text-ui-xs text-text-muted">
-          Less than half the glow around the blade, for eyes that are sensitive to light.
-        </p>
-      </div>
-
-      {/* Font Scale */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <label htmlFor="a11y-font-scale" className="text-ui-base font-medium text-text-primary">
-            Font Size
-          </label>
-          <span className="text-ui-sm text-text-secondary tabular-nums">{Math.round(fontScale * 100)}%</span>
-        </div>
-        <input
-          id="a11y-font-scale"
-          data-help="font-size"
-          type="range"
-          min={0.8}
-          max={1.5}
-          step={0.05}
-          value={fontScale}
-          onChange={(e) => setFontScale(Number(e.target.value))}
-          className="w-full"
-          aria-label="Font size scale"
-          aria-valuemin={80}
-          aria-valuemax={150}
-          aria-valuenow={Math.round(fontScale * 100)}
-        />
-        <div className="flex justify-between text-ui-xs text-text-muted">
-          <span>80%</span>
-          <span>100%</span>
-          <span>150%</span>
-        </div>
-      </div>
+      </Setting>
+      <SwitchSetting name="Less motion" about="No moving decoration in the app. The blade itself still moves." on={s.reducedMotion} onChange={s.setReducedMotion} help="motion" />
+      <SwitchSetting name="Less glow" about="Less than half the glow around the blade, for eyes that are sensitive to light." on={s.reduceBloom} onChange={s.setReduceBloom} help="glow" />
+      <Setting name="Back to normal" about="Sets everything under this heading back to how it was at the start.">
+        <button type="button" onClick={s.reset} data-help="reset-seeing" className={SMALL_BUTTON}>Reset these</button>
+      </Setting>
     </>
-  );
-}
-
-export function AccessibilityPanel({ onClose }: { onClose: () => void }) {
-  // Modal a11y: ESC-to-close, Tab focus trap, initial + restore focus.
-  const { dialogRef } = useModalDialog<HTMLDivElement>({
-    isOpen: true,
-    onClose,
-  });
-
-  const reset = useAccessibilityStore((s) => s.reset);
-
-  return (
-    <div
-      ref={dialogRef}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="a11y-panel-title"
-    >
-      <div className="bg-bg-secondary border border-border-light rounded-lg shadow-xl w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border-subtle">
-          <h2 id="a11y-panel-title" className="text-ui-lg font-semibold text-text-primary">Easier to see and read</h2>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded text-text-muted hover:text-text-primary hover:bg-bg-surface transition-colors"
-            aria-label="Close"
-          >
-            &times;
-          </button>
-        </div>
-
-        <div className="p-5 space-y-6">
-          <AccessibilityControls />
-
-          {/* Reset */}
-          <div className="pt-2 border-t border-border-subtle">
-            <button
-              onClick={reset}
-              data-help="reset-seeing"
-              className="px-4 py-2 rounded text-ui-sm font-medium border border-border-subtle text-text-muted hover:text-text-primary hover:border-border-light transition-colors"
-            >
-              Back to normal
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
   );
 }

@@ -2,8 +2,9 @@
 
 // ─── What the blade is made of, in one row below it ───
 //
-// Each part says what it is now and opens a small window to change it, without
-// leaving the page below. The pages have everything else.
+// Each part says what it is now and opens its page below. The arrow beside it
+// opens a small window to change it without leaving the page that is open.
+// The sidebar leaves these pages out while the row is there (lib/rowPages.ts).
 
 import type { ReactNode } from 'react';
 import type { RGB } from '@kyberstation/engine';
@@ -11,6 +12,7 @@ import { DesignSourceBar } from '@/components/editor/live-code/DesignSourceBar';
 import { Randomizer } from '@/components/editor/Randomizer';
 import { surpriseMe } from '@/lib/surprise';
 import { QuickSliders } from '@/components/editor/tuning/QuickSliders';
+import { useTransitionTab, type IgnitionRetractionTab } from '@/components/editor/ignition-retraction/tabState';
 import { lazyPart } from '@/components/shared/lazyPart';
 import { MiniGalleryPicker } from '@/components/shared/MiniGalleryPicker';
 import { Popover } from '@/components/shared/Popover';
@@ -30,31 +32,53 @@ import { IGNITION_ITEMS, RETRACTION_ITEMS } from './transitionItems';
 /** Its pictures are only needed once someone opens the list. */
 const StyleCards = lazyPart(() => import('./StyleCards').then((m) => m.StyleCards), { name: 'the styles' });
 
-const part =
-  'flex w-full min-w-0 items-center gap-2 rounded-interactive border border-transparent px-1.5 py-1 text-left wide:px-2.5 transition-colors hover:border-border-light hover:bg-bg-surface aria-expanded:border-accent-border aria-expanded:bg-bg-surface';
+const main = 'flex min-w-0 flex-1 items-center gap-2 rounded-l-interactive py-1 pl-1.5 pr-1 text-left wide:pl-2.5';
+const arrow = 'flex w-6 shrink-0 items-center justify-center rounded-r-interactive text-ui-xs text-text-muted transition-colors hover:text-text-primary aria-expanded:text-accent';
 
-/** What a part is called, and what it is now. */
-function Now({ name, value, picture }: { name: string; value: ReactNode; picture?: ReactNode }) {
+/** One thing the blade is made of: its page, and a small window for a quick change. */
+function Part({ name, value, picture, title, help, section, tab, width, children }: {
+  name: string;
+  value: ReactNode;
+  picture?: ReactNode;
+  title: string;
+  help: string;
+  section: SectionId;
+  /** The half of the page for ignition and retraction, which share one. */
+  tab?: IgnitionRetractionTab;
+  width?: number;
+  children: ReactNode | ((close: () => void) => ReactNode);
+}) {
+  const openTab = useTransitionTab((s) => s.tab);
+  const here = useUIStore((s) => s.activeSection === section) && (!tab || tab === openTab);
+  const open = () => {
+    if (tab) useTransitionTab.getState().setTab(tab);
+    useUIStore.getState().setActiveSection(section);
+  };
   return (
-    <>
-      {picture}
-      <span className="min-w-0 flex-1">
-        <span className="block text-ui-xs leading-tight text-text-muted">{name}</span>
-        <span className="block truncate text-ui-sm leading-tight text-text-primary">{value}</span>
-      </span>
-      <span aria-hidden="true" className="hidden text-ui-xs text-text-muted [@media(min-width:1200px)]:inline">▾</span>
-    </>
+    <div className={`flex min-w-0 flex-1 rounded-interactive border transition-colors ${here ? 'border-accent-border bg-accent-dim' : 'border-transparent hover:border-border-light hover:bg-bg-surface has-[[aria-expanded=true]]:border-accent-border has-[[aria-expanded=true]]:bg-bg-surface'}`}>
+      <button type="button" onClick={open} aria-current={here ? 'page' : undefined} title={title} data-help={`page:${section}`} className={main}>
+        {picture}
+        <span className="min-w-0 flex-1">
+          <span className={`block text-ui-xs leading-tight ${here ? 'text-accent' : 'text-text-muted'}`}>{name}</span>
+          <span className="block truncate text-ui-sm leading-tight text-text-primary">{value}</span>
+        </span>
+      </button>
+      <Popover label={name} help={help} title={`Change the ${name.toLowerCase()} here`} width={width} wrapperClassName="flex" className={arrow}
+        button={<><span className="sr-only">Change the {name.toLowerCase()} here</span><span aria-hidden="true">▾</span></>}>
+        {children}
+      </Popover>
+    </div>
   );
 }
 
-function PageLink({ section, close, children }: { section: SectionId; close: () => void; children: ReactNode }) {
+function PageLink({ section, tab, close, children }: { section: SectionId; tab?: IgnitionRetractionTab; close: () => void; children: ReactNode }) {
   const setActiveSection = useUIStore((s) => s.setActiveSection);
   return (
     <button
       type="button"
       data-help={`page:${section}`}
       className="min-h-[28px] text-ui-sm text-accent underline underline-offset-2"
-      onClick={() => { setActiveSection(section); close(); }}
+      onClick={() => { if (tab) useTransitionTab.getState().setTab(tab); setActiveSection(section); close(); }}
     >
       {children}
     </button>
@@ -73,22 +97,17 @@ function ColorPart() {
   const known = PARTS.some(([id]) => id === channel) ? channel : 'baseColor';
   const now = (config as unknown as Record<string, RGB>)[known] ?? config.baseColor;
   return (
-    <Popover
-      label="Color"
+    <Part
+      name="Color"
+      section="color"
       help="quick-color"
-      title="Change a color"
-      className={part}
-      button={
-        <Now
-          name="Color"
-          value={second ? `${colorNameOf(config.baseColor)} and ${colorNameOf(second.color).toLowerCase()}` : colorNameOf(config.baseColor)}
-          picture={
-            <span aria-hidden="true" className="flex shrink-0 overflow-hidden rounded-full border border-white/20">
-              <span className="h-5 w-5" style={{ background: toCss(config.baseColor) }} />
-              {second && <span className="h-5 w-2.5" style={{ background: toCss(second.color) }} />}
-            </span>
-          }
-        />
+      title="Every color of this blade"
+      value={second ? `${colorNameOf(config.baseColor)} and ${colorNameOf(second.color).toLowerCase()}` : colorNameOf(config.baseColor)}
+      picture={
+        <span aria-hidden="true" className="flex shrink-0 overflow-hidden rounded-full border border-white/20">
+          <span className="h-5 w-5" style={{ background: toCss(config.baseColor) }} />
+          {second && <span className="h-5 w-2.5" style={{ background: toCss(second.color) }} />}
+        </span>
       }
     >
       {(close) => (
@@ -122,21 +141,21 @@ function ColorPart() {
           <PageLink section="color" close={close}>Everything about color</PageLink>
         </div>
       )}
-    </Popover>
+    </Part>
   );
 }
 
 function StylePart() {
   const style = useBladeStore((s) => s.config.style);
   return (
-    <Popover label="Blade style" help="page:blade-style" title="Change the style" about={aboutKey('style', style)} width={600} className={part} button={<Now name="Style" value={styleName(style)} />}>
+    <Part name="Style" section="blade-style" help="page:blade-style" title="All styles, and the sliders of this one" width={600} value={<span data-about={aboutKey('style', style)}>{styleName(style)}</span>}>
       {(close) => (
         <div className="space-y-2">
           <PageLink section="blade-style" close={close}>What each style does, and its sliders</PageLink>
           <StyleCards />
         </div>
       )}
-    </Popover>
+    </Part>
   );
 }
 
@@ -152,19 +171,19 @@ function TransitionPart({ kind }: { kind: 'ignition' | 'retraction' }) {
   const pick = useBladeStore((s) => (kind === 'ignition' ? s.setIgnition : s.setRetraction));
   const updateConfig = useBladeStore((s) => s.updateConfig);
   return (
-    <Popover label={name} help={`quick-${kind}`} title={`Change the ${kind}`} about={aboutKey(kind, id)} width={600} className={part} button={<Now name={name} value={`${nameOf(id)}, ${ms} ms`} />}>
+    <Part name={name} section="ignition-retraction" tab={kind} help={`quick-${kind}`} title={`Every ${kind}, and how to build your own`} width={600} value={<span data-about={aboutKey(kind, id)}>{nameOf(id)}, {ms} ms</span>}>
       {(close) => (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <div className="min-w-[260px] flex-1">
               <TimeField name={`${name} time`} ms={ms} onChange={(next) => updateConfig({ [time]: next })} onDone={() => showTransition(kind)} title={title} />
             </div>
-            <PageLink section="ignition-retraction" close={close}>Build your own</PageLink>
+            <PageLink section="ignition-retraction" tab={kind} close={close}>Build your own</PageLink>
           </div>
           <MiniGalleryPicker items={items} activeId={id} columns={4} ariaLabel={name} onSelect={(next) => { pick(next); showTransition(kind); }} />
         </div>
       )}
-    </Popover>
+    </Part>
   );
 }
 
@@ -173,20 +192,20 @@ const TUNING = PARAM_GROUPS.flatMap((g) => g.params);
 function TuningPart() {
   const changed = useBladeStore((s) => changedParams(TUNING, s.config));
   return (
-    <Popover label="Fine tuning" help="page:fine-tuning" title="Sliders that add something to any style" width={400} className={part}
-      button={<Now name="Fine tuning" value={changed === 0 ? 'None' : changed === 1 ? '1 slider' : `${changed} sliders`} />}>
+    <Part name="Fine tuning" section="fine-tuning" help="page:fine-tuning" title="Sliders that add something to any style" width={400}
+      value={changed === 0 ? 'None' : changed === 1 ? '1 slider' : `${changed} sliders`}>
       {(close) => <QuickSliders onLeave={close} />}
-    </Popover>
+    </Part>
   );
 }
 
-export function DesignStrip() {
+export function DesignStrip({ className = 'border-b bg-bg-secondary' }: { className?: string }) {
   const driven = useBladeStore((s) => Boolean(s.config.importedRawCode));
   const proffie = useBoardProfile().boardId.startsWith('proffie');
   // Code drives the blade, so these would do nothing.
   if (driven) return <DesignSourceBar />;
   return (
-    <div role="toolbar" aria-label="This blade" className="flex shrink-0 items-center gap-1 border-b border-border-subtle bg-bg-secondary px-2 py-1 [&>div]:min-w-0 [&>div]:flex-1">
+    <div role="toolbar" aria-label="This blade" className={`flex shrink-0 items-center gap-1 border-border-subtle px-2 py-1 ${className}`}>
       <ColorPart />
       {/* The other boards have styles and ignitions of their own, on their pages. */}
       {proffie && (
@@ -202,7 +221,7 @@ export function DesignStrip() {
         onClick={() => surpriseMe()}
         title="Make a new random blade. Undo brings the last one back."
         data-help="surprise"
-        className="ml-1 min-h-[32px] shrink-0 rounded-l-interactive border border-accent-border bg-accent-dim px-3 text-ui-sm font-medium text-accent transition-colors hover:border-accent"
+        className="ml-1 min-h-[32px] shrink-0 whitespace-nowrap rounded-l-interactive border border-accent-border bg-accent-dim px-3 text-ui-sm font-medium text-accent transition-colors hover:border-accent"
       >
         Surprise Me
       </button>

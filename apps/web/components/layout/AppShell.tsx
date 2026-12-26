@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useHistoryTracking } from '@/hooks/useHistoryTracking';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { useUIStore } from '@/stores/uiStore';
@@ -40,7 +40,6 @@ export function AppShell() {
   const setSidebarWidth = useUIStore((s) => s.setSidebarWidth);
 
   const { isMobile, isTablet } = useBreakpoint();
-  const [showA11yPanel, setShowA11yPanel] = useState(false);
 
   // ── Sidebar resize handling ──
   const sidebarDragRef = useRef<{ startX: number; startWidth: number } | null>(null);
@@ -91,12 +90,7 @@ export function AppShell() {
   // ─── Mobile / Tablet ───
   return (
     <>
-      <CompactShell
-        isMobile={isMobile}
-        audio={audio}
-        showA11yPanel={showA11yPanel}
-        setShowA11yPanel={setShowA11yPanel}
-      />
+      <CompactShell isMobile={isMobile} audio={audio} />
       {HINTS}
     </>
   );

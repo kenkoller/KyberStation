@@ -39,7 +39,7 @@ export function RoutingPanel() {
           className="flex-1 border-t border-border-subtle"
         />
         <span className="text-ui-xs text-text-muted">
-          Routes
+          Live sliders
           <span
             className="ml-1.5 tabular-nums"
             data-testid="routing-panel-binding-count"
@@ -56,7 +56,7 @@ export function RoutingPanel() {
       {/* BINDINGS — list + RecipePicker + AddBindingForm + empty state */}
       <section
         data-testid="routing-panel-bindings"
-        aria-label="Routes"
+        aria-label="Live sliders"
         className="flex flex-col gap-2"
       >
         <BindingList />

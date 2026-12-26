@@ -9,7 +9,7 @@ import { useAudioEngine } from '@/hooks/useAudioEngine';
 import { scoreFontForConfig, pairingLabel } from '@/lib/fontPairing';
 import { toast } from '@/lib/toastManager';
 import type { LibraryFontEntry } from '@kyberstation/sound';
-import { COMPLETENESS_COLORS, FORMAT_LABELS } from './audioCatalog';
+import { COMPLETENESS_COLORS } from './audioCatalog';
 import { OptionList } from '@/components/shared/OptionList';
 
 // Unified row shape — either the imported (drag-drop) font, a library
@@ -141,23 +141,24 @@ export function AudioColumnA(): JSX.Element {
   return (
     <div className="flex flex-col h-full" data-testid="audio-column-a">
       {/* Filter input — sticky at the top of A. */}
+      {(libraryHandle || libraryFonts.length > 0) && (
       <div className="px-3 py-2 border-b border-border-subtle bg-bg-deep/50 shrink-0">
-        <label htmlFor="audio-font-filter" className="sr-only">
-          Filter sound fonts
-        </label>
-        <input
-          id="audio-font-filter"
-          data-help="filter"
-          type="text"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          placeholder={
-            libraryFonts.length > 0
-              ? `Filter ${libraryFonts.length} fonts…`
-              : 'Filter fonts…'
-          }
-          className="w-full px-2 py-1 text-ui-xs bg-bg-surface border border-border-subtle rounded-chrome text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-border"
-        />
+        {libraryFonts.length > 0 && (
+          <>
+            <label htmlFor="audio-font-filter" className="sr-only">
+              Filter sound fonts
+            </label>
+            <input
+              id="audio-font-filter"
+              data-help="filter"
+              type="text"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              placeholder={`Filter ${libraryFonts.length} fonts…`}
+              className="w-full px-2 py-1 text-ui-xs bg-bg-surface border border-border-subtle rounded-chrome text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-border"
+            />
+          </>
+        )}
         {libraryHandle && (
           <div
             className="mt-1 text-ui-xs text-text-muted truncate"
@@ -169,6 +170,7 @@ export function AudioColumnA(): JSX.Element {
           </div>
         )}
       </div>
+      )}
 
       {/* Scrollable list body. */}
       <OptionList
@@ -202,14 +204,7 @@ export function AudioColumnA(): JSX.Element {
           const completenessKey =
             row.kind === 'library' ? row.entry.completeness : 'complete';
           const comp = COMPLETENESS_COLORS[completenessKey];
-          const formatKey =
-            row.kind === 'library' ? row.entry.format : 'imported';
-          const formatLabel = FORMAT_LABELS[formatKey] ?? 'IMP';
-          const sourceLabel = row.kind === 'imported' ? 'USR' : 'LIB';
-          const sourceTooltip =
-            row.kind === 'imported'
-              ? 'Imported via drag-and-drop'
-              : 'From your font library folder';
+          const forCfx = row.kind === 'library' && row.entry.format === 'cfx';
 
           return (
             <li
@@ -233,22 +228,7 @@ export function AudioColumnA(): JSX.Element {
                   : 'border-transparent text-text-secondary hover:bg-bg-surface/50 hover:text-text-primary',
               ].join(' ')}
             >
-              {/* 40×40 status well — completeness dot + format badge.
-                  Mirrors the BladeStyle thumbnail well dimension. */}
-              <div
-                className="shrink-0 bg-bg-deep rounded-chrome overflow-hidden border border-border-subtle flex flex-col items-center justify-center gap-0.5"
-                style={{ width: 40, height: 40 }}
-                aria-hidden="true"
-              >
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{ background: comp.color }}
-                  title={comp.label}
-                />
-                <span className="text-ui-xs text-text-muted">
-                  {formatLabel}
-                </span>
-              </div>
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: comp.color }} title={comp.label} aria-hidden="true" />
               <div className="flex-1 min-w-0 pt-0.5">
                 <div className="flex items-center gap-1.5">
                   <div
@@ -259,17 +239,11 @@ export function AudioColumnA(): JSX.Element {
                   >
                     {name}
                   </div>
-                  {/* Source badge (LIB / USR) — colorblind-safe via the
-                      typographic glyph, not a color-only signal. */}
-                  <span
-                    className="shrink-0 text-ui-xs px-1 py-0.5 rounded bg-bg-deep border border-border-subtle text-text-muted"
-                    title={sourceTooltip}
-                  >
-                    {sourceLabel}
-                  </span>
                 </div>
-                <div className="flex items-center gap-2 text-ui-xs text-text-muted">
+                <div className="flex flex-wrap items-center gap-x-2 text-ui-xs text-text-muted">
                   <span className="tabular-nums">{fileCount} files</span>
+                  {completenessKey !== 'complete' && <span>{comp.label}</span>}
+                  {forCfx && <span title="Its files have the names a CFX board reads">made for CFX</span>}
                   {row.kind === 'library' && row.entry.hasSmoothSwing && (
                     <span title="Its swings follow the speed of your swing (SmoothSwing)">smooth swings</span>
                   )}

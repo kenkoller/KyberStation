@@ -42,7 +42,7 @@ export function SaberVolume({ id }: { id: string }) {
       </div>
       <p className="text-ui-xs text-text-muted mt-1">
         {profile ? (
-          'Applies when you flash the exported config.'
+          'It changes the next time you put new software on your saber.'
         ) : (
           <>
             <button type="button" onClick={() => openChassisPicker()} className="underline text-accent">

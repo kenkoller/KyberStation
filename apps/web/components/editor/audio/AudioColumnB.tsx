@@ -122,7 +122,7 @@ export function AudioColumnB(): JSX.Element {
             {fontName ? fontName : 'No font loaded'}
           </h3>
           {fontName && manifest && (
-            <span className="text-ui-xs text-text-muted truncate">
+            <span className="text-ui-xs text-text-muted">
               {manifest.files.length} file
               {manifest.files.length === 1 ? '' : 's'}
               {manifest.smoothSwingPairs.length > 0 &&

@@ -1447,9 +1447,9 @@ export function CardWriter({ onlyOpenDesignFor, startOn }: CardWriterProps = {})
       <button
         onClick={outputMethod === 'zip' ? handleDownloadZip : handleWriteToCard}
         disabled={!canWrite}
-        className={`w-full py-2.5 rounded text-ui-sm font-semibold transition-colors border ${
+        className={`w-full min-h-11 rounded text-ui-sm font-semibold transition-colors border ${
           canWrite
-            ? 'bg-accent-dim border-accent-border text-accent hover:bg-accent/20 active:bg-accent/30'
+            ? 'bg-accent border-transparent text-bg-deep hover:bg-accent/90'
             : 'bg-bg-surface border-border-subtle text-text-muted cursor-not-allowed'
         }`}
       >

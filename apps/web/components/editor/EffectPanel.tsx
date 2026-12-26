@@ -323,7 +323,7 @@ export function EffectPanel(effects: EffectHandlers) {
         </h4>
         <div className="grid grid-cols-2 gap-1 text-ui-sm">
           <span className="text-text-muted">SPACE</span>
-          <span className="text-text-secondary">Ignite/Retract</span>
+          <span className="text-text-secondary">Turn on or off</span>
           <span className="text-text-muted">C</span>
           <span className="text-text-secondary">Clash</span>
           <span className="text-text-muted">L</span>

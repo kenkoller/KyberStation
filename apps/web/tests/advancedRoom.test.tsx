@@ -82,7 +82,7 @@ describe('the blade in Advanced', () => {
   it('leaves only the buttons when the blade is hidden', () => {
     act(() => useUIStore.getState().toggleBladePanel());
     expect(height()).toBeLessThan(40);
-    expect(screen.getByRole('button', { name: 'Ignite' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Turn on' })).toBeTruthy();
   });
 });
 

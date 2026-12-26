@@ -120,7 +120,7 @@ describe('ModulatorPlateBar — board gating', () => {
     const markup = html();
     // Early-return path — no toolbar, no plates.
     expect(markup).not.toContain('aria-label="Sources"');
-    expect(markup).toContain('run routes');
+    expect(markup).toContain('run live sliders');
   });
 });
 

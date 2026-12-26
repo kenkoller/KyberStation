@@ -68,11 +68,11 @@ export function IgnitionRetractionColumnB({
           <span className="text-ui-xs text-text-muted">
             {isIgnition ? 'Ignition' : 'Retraction'}
           </span>
-          <h3 className="text-ui-sm text-text-primary">
+          <h3 className="shrink-0 text-ui-sm text-text-primary">
             {activeStyle?.label ?? activeStyleId}
           </h3>
           {activeStyle && (
-            <span className="text-ui-xs text-text-muted truncate">
+            <span className="text-ui-xs text-text-muted">
               {activeStyle.desc}
             </span>
           )}

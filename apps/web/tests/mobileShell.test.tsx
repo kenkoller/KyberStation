@@ -134,9 +134,6 @@ vi.mock('@/components/layout/StatusBar', () => ({
     }),
 }));
 
-vi.mock('@/components/editor/AccessibilityPanel', () => ({
-  AccessibilityPanel: () => createElement('div', { 'data-testid': 'mock-a11y-panel' }),
-}));
 
 vi.mock('@/components/editor/FullscreenPreview', () => ({
   FullscreenPreview: () => createElement('div', { 'data-testid': 'mock-fullscreen-preview' }),
@@ -171,14 +168,13 @@ function renderShell() {
   const engineRef = createRef<BladeEngine | null>();
   return renderToStaticMarkup(
     createElement(MobileShell, {
-      showA11yPanel: false,
-      setShowA11yPanel: () => {},
+      onSettings: () => {},
       engineRef,
-      isOn: false,
       toggleWithAudio: () => {},
       triggerEffectWithAudio: () => {},
       releaseEffect: () => {},
       sound: { on: true, label: 'Sound on', title: '', press: () => {}, dialog: null },
+      onSetUp: () => {},
     }),
   );
 }
@@ -197,10 +193,10 @@ describe('MobileShell — Phase 4.2 layout shape', () => {
     expect(headerMatch![0]).toContain('height:var(--header-h)');
   });
 
-  it('hamburger button has aria-label + visible "Menu" label', () => {
+  it('the button for the pages says so', () => {
     const html = renderShell();
-    expect(html).toContain('aria-label="All pages of the editor"');
-    expect(html).toContain('>Menu<');
+    expect(html).toContain('title="All pages of the editor"');
+    expect(html).toContain('>Pages<');
   });
 
   it('only ONE hamburger button (in header) — bottom-bar copy was removed in 4.2', () => {
@@ -208,7 +204,7 @@ describe('MobileShell — Phase 4.2 layout shape', () => {
     // Phase 4.1's drilled-section bottom bar duplicated the hamburger
     // in the bottom chrome. Phase 4.2 retires the bottom bar; section
     // tabs replace it. Header is the single discoverable entry point.
-    const matches = html.match(/aria-label="All pages of the editor"/g);
+    const matches = html.match(/title="All pages of the editor"/g);
     expect(matches?.length).toBe(1);
   });
 
@@ -271,9 +267,9 @@ describe('MobileShell — Phase 4.2 layout shape', () => {
 
   // ── Scrolling body ───────────────────────────────────────────────
 
-  it('body scroll region carries id="mobile-section-content" + overflow-y-auto', () => {
+  it('body scroll region carries id="main-content" + overflow-y-auto', () => {
     const html = renderShell();
-    expect(html).toMatch(/<div id="mobile-section-content"[^>]*overflow-y-auto/);
+    expect(html).toMatch(/<div id="main-content"[^>]*overflow-y-auto/);
   });
 
   it('analysis rail (rgb-luma LayerCanvas) is NOT mounted in the mobile shell', () => {
@@ -299,7 +295,7 @@ describe('MobileShell — Phase 4.2 layout shape', () => {
     const html = renderShell();
     mockState.mobileQuick = false;
     expect(html).toMatch(
-      /<div id="mobile-section-content"[\s\S]*?data-testid="mock-quick-panel"/,
+      /<div id="main-content"[\s\S]*?data-testid="mock-quick-panel"/,
     );
     expect(html).not.toContain('data-testid="mock-main-content"');
   });
@@ -308,7 +304,7 @@ describe('MobileShell — Phase 4.2 layout shape', () => {
     mockState.activeSection = 'blade-style';
     const html = renderShell();
     expect(html).toMatch(
-      /<div id="mobile-section-content"[\s\S]*?data-testid="mock-main-content"/,
+      /<div id="main-content"[\s\S]*?data-testid="mock-main-content"/,
     );
     expect(html).not.toContain('data-testid="mock-quick-panel"');
   });

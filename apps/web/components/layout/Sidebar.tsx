@@ -8,6 +8,7 @@
 //
 // Layout: Gallery on top, then what one blade is (Design), what it does when
 // you move (Reactivity), and what counts for the whole saber (Your saber).
+// Where the row under the blade is on screen, its pages are left out here.
 //
 // Click a section → renders the matching panel in MainContent.tsx via the
 // activeSection switch. Group headers toggle their own collapse state.
@@ -17,12 +18,15 @@
 import Link from 'next/link';
 import { useUIStore, type SectionId, type SidebarGroupId } from '@/stores/uiStore';
 import { useAccessibilityStore } from '@/stores/accessibilityStore';
+import { useBladeStore } from '@/stores/bladeStore';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
+import { useOneStop } from '@/hooks/useOneStop';
 import { canBoardModulate } from '@/lib/boardProfiles';
+import { rowPages } from '@/lib/rowPages';
+import { SECTION_HELP } from '@/lib/sectionHelp';
 
 interface SectionDef {
   id: SectionId;
-  label: string;
   /** When true, hide this section on boards that can't modulate.
    *  (Was previously a group-level flag; now per-section so REACTIVITY
    *  siblings stay visible when Routing is hidden.) */
@@ -50,36 +54,36 @@ const GROUPS: GroupDef[] = [
     id: 'design',
     label: 'Design',
     sections: [
-      { id: 'blade-style',         label: 'Blade Style' },
-      { id: 'color',               label: 'Color' },
-      { id: 'ignition-retraction', label: 'Ignition & Retraction' },
-      { id: 'combat-effects',      label: 'Combat Effects' },
-      { id: 'fine-tuning',         label: 'Fine tuning', proffieOnly: true },
-      { id: 'layer-compositor',    label: 'Layers', proffieOnly: true },
-      { id: 'phases',              label: 'Phases', proffieOnly: true },
-      { id: 'template-tree',      label: 'Live code', proffieOnly: true },
+      { id: 'blade-style' },
+      { id: 'color' },
+      { id: 'ignition-retraction' },
+      { id: 'combat-effects' },
+      { id: 'fine-tuning', proffieOnly: true },
+      { id: 'layer-compositor', proffieOnly: true },
+      { id: 'phases', proffieOnly: true },
+      { id: 'template-tree', proffieOnly: true },
     ],
   },
   {
     id: 'reactivity',
     label: 'Reactivity',
     sections: [
-      { id: 'reactions',         label: 'Reactions', proffieOnly: true },
-      { id: 'routing',           label: 'Routing', modulationGated: true },
-      { id: 'motion-simulation', label: 'Motion Simulation', proffieOnly: true },
+      { id: 'reactions', proffieOnly: true },
+      { id: 'routing', modulationGated: true },
+      { id: 'motion-simulation', proffieOnly: true },
     ],
   },
   {
     id: 'saber',
     label: 'Your saber',
     sections: [
-      { id: 'my-saber',         label: 'Saber Profiles' },
-      { id: 'hardware',         label: 'Hardware' },
-      { id: 'hilt',             label: 'Hilt' },
-      { id: 'gesture-controls', label: 'Buttons & Gestures' },
-      { id: 'audio',            label: 'Audio' },
-      { id: 'output',           label: 'Put it on my saber' },
-      { id: 'my-crystal',       label: 'Kyber Crystal', crystalGated: true },
+      { id: 'my-saber' },
+      { id: 'hardware' },
+      { id: 'hilt' },
+      { id: 'gesture-controls' },
+      { id: 'audio' },
+      { id: 'output' },
+      { id: 'my-crystal', crystalGated: true },
     ],
   },
 ];
@@ -87,9 +91,12 @@ const GROUPS: GroupDef[] = [
 interface SidebarProps {
   className?: string;
   style?: React.CSSProperties;
+  /** The row under the blade is on screen, so its pages open from there. */
+  withRow?: boolean;
 }
 
-export function Sidebar({ className, style }: SidebarProps) {
+export function Sidebar({ className, style, withRow = false }: SidebarProps) {
+  const list = useOneStop<HTMLElement>('a, button', '[aria-current]');
   const activeSection = useUIStore((s) => s.activeSection);
   const setActiveSection = useUIStore((s) => s.setActiveSection);
   const sidebarGroupCollapsed = useUIStore((s) => s.sidebarGroupCollapsed);
@@ -99,6 +106,8 @@ export function Sidebar({ className, style }: SidebarProps) {
   const showCrystal = useAccessibilityStore((s) => s.showCrystal);
 
   const isProffie = boardId.startsWith('proffie');
+  const driven = useBladeStore((s) => Boolean(s.config.importedRawCode));
+  const elsewhere = withRow ? rowPages({ proffie: isProffie, driven }) : [];
 
   // Filter modulation-gated, crystal-gated, and proffieOnly sections
   // out per-group; if a group ends up with zero visible sections
@@ -108,6 +117,7 @@ export function Sidebar({ className, style }: SidebarProps) {
     .map((g) => ({
       ...g,
       sections: g.sections.filter((s) => {
+        if (elsewhere.includes(s.id)) return false;
         if (s.modulationGated && !boardSupportsModulation) return false;
         if (s.crystalGated && !showCrystal) return false;
         if (s.proffieOnly && !isProffie) return false;
@@ -122,6 +132,8 @@ export function Sidebar({ className, style }: SidebarProps) {
 
   return (
     <aside
+      ref={list.ref}
+      onKeyDown={list.onKeyDown}
       className={[
         'flex flex-col bg-bg-secondary/60 border-r border-border-subtle shrink-0 overflow-y-auto',
         className ?? '',
@@ -136,7 +148,7 @@ export function Sidebar({ className, style }: SidebarProps) {
         data-help="gallery"
         className="px-3 py-2 text-ui-xs text-text-muted hover:text-text-secondary hover:bg-bg-deep/30 border-b border-border-subtle transition-colors"
       >
-        My blades and gallery →
+        My blades and gallery
       </Link>
 
       {/* Groups */}
@@ -150,10 +162,10 @@ export function Sidebar({ className, style }: SidebarProps) {
                 onClick={() => toggleSidebarGroup(group.id)}
                 aria-expanded={!collapsed}
                 data-help="page-group"
-                className="w-full flex items-center justify-between px-3 py-1.5 text-ui-xs text-text-secondary hover:text-text-primary hover:bg-bg-deep/30 transition-colors"
+                className="w-full flex items-center justify-between px-3 py-1.5 text-ui-xs text-text-secondary hover:text-text-primary hover:bg-bg-deep/30 transition-colors phone:min-h-11 tablet:min-h-9"
               >
                 <span>{group.label}</span>
-                <span className="text-text-muted text-ui-xs">
+                <span aria-hidden="true" className="text-text-muted text-ui-xs">
                   {collapsed ? '▸' : '▾'}
                 </span>
               </button>
@@ -169,13 +181,13 @@ export function Sidebar({ className, style }: SidebarProps) {
                           aria-current={active ? 'true' : undefined}
                           data-help={`page:${section.id}`}
                           className={[
-                            'w-full text-left pl-6 pr-3 py-1 text-ui-xs transition-colors',
+                            'w-full text-left pl-6 pr-3 py-1 text-ui-xs transition-colors phone:min-h-11 phone:text-ui-sm tablet:min-h-9',
                             active
                               ? 'text-accent bg-accent-dim border-l-2 border-accent'
                               : 'text-text-secondary hover:text-text-primary hover:bg-bg-deep/30 border-l-2 border-transparent',
                           ].join(' ')}
                         >
-                          {section.label}
+                          {SECTION_HELP[section.id].label}
                           {section.beta && (
                             <span
                               className="ml-1.5 text-ui-xs tracking-wider"

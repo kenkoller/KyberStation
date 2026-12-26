@@ -150,15 +150,15 @@ describe('bladeLengthLabel', () => {
     // Captions reflect what real-world Neopixel saber vendors sell:
     // 36" is the de-facto Standard (full 1m WS2812B strip at 144 LEDs);
     // 24" is Combat-style; 20" is the Shoto/Yoda shoto-class blade.
-    expect(bladeLengthLabel(36)).toBe('Standard (36")');
-    expect(bladeLengthLabel(20)).toBe('Shoto / Yoda (20")');
-    expect(bladeLengthLabel(24)).toBe('Combat (24")');
-    expect(bladeLengthLabel(32)).toBe('Medium (32")');
-    expect(bladeLengthLabel(40)).toBe('Extra Long (40")');
+    expect(bladeLengthLabel(36)).toBe('36 inches (standard)');
+    expect(bladeLengthLabel(20)).toBe('20 inches (shoto)');
+    expect(bladeLengthLabel(24)).toBe('24 inches (combat)');
+    expect(bladeLengthLabel(32)).toBe('32 inches (medium)');
+    expect(bladeLengthLabel(40)).toBe('40 inches (extra long)');
   });
 
-  it('flags 28" as Uncommon — most Neopixel vendors skip from 24" to 32"', () => {
-    expect(bladeLengthLabel(28)).toBe('Uncommon (28")');
+  it('gives 28" no name of its own: most shops skip from 24" to 32"', () => {
+    expect(bladeLengthLabel(28)).toBe('28 inches');
   });
 
   it('falls back to inches-formatted label for unknown values', () => {
@@ -181,7 +181,7 @@ describe('BLADE_LENGTH_CAPTIONS (vendor-reality decorator)', () => {
     // full WS2812B 1m strip ships at exactly 144 LEDs/m. The pre-2026-04-29
     // mislabel was "Long (36")"; the audit moved 36" to the Standard slot
     // and 32" to "Medium" so the caption matches what users actually buy.
-    expect(BLADE_LENGTH_CAPTIONS[36]).toBe('Standard (36")');
+    expect(BLADE_LENGTH_CAPTIONS[36]).toBe('36 inches (standard)');
   });
 });
 

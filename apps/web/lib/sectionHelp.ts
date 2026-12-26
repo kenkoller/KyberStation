@@ -17,8 +17,8 @@ export interface SectionHelp {
 
 export const SECTION_HELP: Record<SectionId, SectionHelp> = {
   'my-saber': {
-    label: 'Saber Profiles',
-    about: 'Your sabers. Each one has its own board, sound font and list of presets.',
+    label: 'My sabers',
+    about: 'The sabers you have. Each one has its own board, sound font and list of presets.',
     guide: '/docs/how-to#sabers',
   },
   'hardware': {
@@ -82,14 +82,14 @@ export const SECTION_HELP: Record<SectionId, SectionHelp> = {
     untried: true,
   },
   'routing': {
-    label: 'Routing',
-    about: 'Let the saber move a slider by itself while the blade is on. For example: the faster you swing, the more it shimmers.',
+    label: 'Live sliders',
+    about: 'Sliders the saber moves by itself while the blade is on. For example: the faster you swing, the more it shimmers.',
     guide: '/docs/how-to#routing',
     untried: true,
   },
   'motion-simulation': {
-    label: 'Motion Simulation',
-    about: 'Swing, tilt and twist the blade on this page to see how your design answers. Nothing here goes to the saber.',
+    label: 'Try it by hand',
+    about: 'Swing, tilt and twist the blade on screen to see how your design answers. Nothing here goes to the saber.',
     guide: '/docs/how-to#phone',
   },
   'gesture-controls': {

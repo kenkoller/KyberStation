@@ -5,8 +5,8 @@ import { useBladeStore } from '@/stores/bladeStore';
 import { INTERACTIVE_STYLES, type MotionInput } from './styleCatalog';
 
 const NOTES = {
-  clash: 'Ignite the blade, then press C (or the C button above the preview) to clash.',
-  lockup: 'Ignite the blade, then press L (or the L button above the preview) to hold a lockup. Press it again to let go.',
+  clash: 'Turn the blade on, then press C (or the C button above the preview) to clash.',
+  lockup: 'Turn the blade on, then press L (or the L button above the preview) to hold a lockup. Press it again to let go.',
   spells: 'On the saber, hold Aux and twist: right for ice, left for fire. With one button, hold it, point straight down and twist.',
   battery: 'Tilt all the way down to see the meter.',
   none: 'Best on a real saber: swing it in the dark.',

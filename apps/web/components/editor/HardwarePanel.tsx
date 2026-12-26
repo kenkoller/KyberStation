@@ -16,6 +16,7 @@ import { PowerPart } from '@/components/editor/hardware/PowerPart';
 import { BoardClashNote } from '@/components/shared/BoardClashNote';
 import { BoardPicker } from '@/components/shared/BoardPicker';
 import { FitsYourSaber } from '@/components/shared/FitsYourSaber';
+import { GoTo } from '@/components/shared/GoTo';
 import { useBoardProfile } from '@/hooks/useBoardProfile';
 import { oldBattery } from '@/lib/batteryTypes';
 import { stripTypeOf, type BladeChoice } from '@/lib/bladeCatalogue';
@@ -95,6 +96,11 @@ export function HardwarePanel(): JSX.Element {
 
   return (
     <div className="space-y-3" data-testid="hardware-panel">
+      {saber && (
+        <p className="text-ui-sm text-text-secondary" data-testid="hw-belongs-to">
+          This belongs to: <span className="font-medium text-text-primary">{saber.name}</span>. <GoTo section="my-saber">Change saber</GoTo>
+        </p>
+      )}
       <FitsYourSaber />
 
       <div className="grid items-start gap-3 [@media(min-width:1000px)]:grid-cols-2 [@media(min-width:1360px)]:grid-cols-3">
@@ -109,7 +115,7 @@ export function HardwarePanel(): JSX.Element {
 
         <div className={column}>
           <Part title="Blade" testId="hw-blade" help="The blade you own. Its LEDs go into config.h; the rest is for the preview and the power estimate.">
-            <BladePicker blade={saber?.blade} leds={ledCount} onPick={pickBlade} />
+            <BladePicker blade={saber?.blade} leds={ledCount} usual={usualBladeLeds(saber)} onPick={pickBlade} />
             <PickOne label="LED strips side by side" value={strips} note={saber?.blade?.model && !saber.blade.strips ? 'The shop doesn’t say, so check it. Most blades have 2.' : undefined} onPick={(n) => pickBlade({ blade: { ...saber?.blade, strips: Number(n) } })}
               help="Strips side by side in the tube all show the same, so your saber needs no setting for it. It changes the glow in the preview and the power estimate.">
               {STRIPS.map(([n, label]) => <option key={n} value={n}>{label}</option>)}

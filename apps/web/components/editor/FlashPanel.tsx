@@ -521,7 +521,7 @@ export function FlashPanel({ onOpenCardWriter }: FlashPanelProps) {
 }
 
 const PRIMARY =
-  'min-h-11 px-4 py-2 rounded text-ui-base font-medium bg-accent text-bg-deep hover:bg-accent/90 transition-colors disabled:bg-bg-surface disabled:text-text-muted disabled:cursor-not-allowed';
+  'min-h-11 px-4 py-2 rounded text-ui-base font-semibold bg-accent text-bg-deep hover:bg-accent/90 transition-colors disabled:bg-bg-surface disabled:text-text-muted disabled:cursor-not-allowed';
 const SECONDARY =
   'min-h-11 px-4 py-2 rounded text-ui-base bg-bg-surface text-text-primary border border-border-light hover:border-accent transition-colors disabled:opacity-50';
 
@@ -595,7 +595,7 @@ function ChassisFlashWarning({
           <button
             type="button"
             onClick={onOpenCardWriter}
-            className="px-3 py-1.5 rounded text-ui-xs font-medium bg-accent text-bg-deep hover:bg-accent/90"
+            className="px-3 py-1.5 rounded text-ui-xs font-semibold bg-accent text-bg-deep hover:bg-accent/90"
           >
             Open Card Writer (SD card)
           </button>

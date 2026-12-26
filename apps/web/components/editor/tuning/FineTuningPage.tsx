@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useBladeStore } from '@/stores/bladeStore';
 import { changedParams, resetParams, TUNING_GROUPS, type ParamGroup } from '@/lib/quickSliders';
 import { GrayNote, ParamControl } from './ParamControl';
@@ -28,14 +29,23 @@ function Group({ group }: { group: ParamGroup }) {
   );
 }
 
+/** Groups with a slider in use, then the others. */
+const inUseFirst = () => {
+  const { config } = useBladeStore.getState();
+  const used = (g: ParamGroup) => changedParams(g.params, config) > 0;
+  return [...TUNING_GROUPS.filter(used), ...TUNING_GROUPS.filter((g) => !used(g))];
+};
+
 /** Every slider that works with any style, side by side. */
 export function FineTuningPage() {
   const changed = useBladeStore((s) => changedParams(ALL, s.config));
   const updateConfig = useBladeStore((s) => s.updateConfig);
+  // Settled when the page opens: nothing moves while someone drags a slider.
+  const [groups] = useState(inUseFirst);
   return (
     <div data-testid="fine-tuning">
       <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))]">
-        {TUNING_GROUPS.map((group) => <Group key={group.id} group={group} />)}
+        {groups.map((group) => <Group key={group.id} group={group} />)}
       </div>
       <div className="mt-3"><GrayNote params={ALL} /></div>
       {changed > 0 && (

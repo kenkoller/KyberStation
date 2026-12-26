@@ -3,10 +3,13 @@ import { useState } from 'react';
 import { MAX_LAYERS } from '@kyberstation/codegen';
 import type { StyleLayer } from '@kyberstation/engine';
 import { newId, newLayer } from '@/lib/composition';
+import { LAYER_EXAMPLES } from '@/lib/examples/layers';
 import { useBladeStore } from '@/stores/bladeStore';
+import { nameNextStep } from '@/stores/pendingHistory';
 import { withoutLayer } from '@/lib/firmwareCost';
 import { CostBadge } from '../output/CostBadge';
 import { getBladeStyle } from '../blade-style/styleCatalog';
+import { Examples, useFocusNext } from './ExampleCards';
 import { Button, ItemRow, Pick, PickColor, PickStyle, Slide, changeItem, moveItem } from './parts';
 
 const MOVES: ReadonlyArray<{ id: NonNullable<StyleLayer['moves']>; label: string }> = [
@@ -35,18 +38,31 @@ export function LayersPanel() {
   const base = useBladeStore((s) => s.config.style);
   const updateConfig = useBladeStore((s) => s.updateConfig);
   const [open, setOpen] = useState<string | null>(null);
+  const { page, focusNext } = useFocusNext();
   const set = (next: StyleLayer[]) => updateConfig({ layers: next });
   const full = layers.length >= MAX_LAYERS;
-  const add = (layer: StyleLayer) => { set([...layers, layer]); setOpen(layer.id); };
+  const empty = layers.length === 0;
+  const add = (layer: StyleLayer) => {
+    set([...layers, layer]);
+    setOpen(layer.id);
+    focusNext('[data-help="item-row"][aria-expanded="true"]');
+  };
+  const own = (
+    <>
+      <Button help="layer-add-color" onClick={() => add(newLayer('color'))} disabled={full}>Add a color</Button>
+      <Button help="layer-add-style" onClick={() => add(newLayer('style'))} disabled={full}>Add a style</Button>
+    </>
+  );
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-        <Button help="layer-add-color" onClick={() => add(newLayer('color'))} disabled={full}>Add a color</Button>
-        <Button help="layer-add-style" onClick={() => add(newLayer('style'))} disabled={full}>Add a style</Button>
-        {full && <span className="self-center text-ui-sm text-text-secondary">{MAX_LAYERS} layers is the most a design can hold.</span>}
-      </div>
-      <ul className="space-y-1.5" aria-label="Layers, top first">
+    <div ref={page} className="space-y-3">
+      {!empty && (
+        <div className="flex flex-wrap gap-2">
+          {own}
+          {full && <span className="self-center text-ui-sm text-text-secondary">{MAX_LAYERS} layers is the most a design can hold.</span>}
+        </div>
+      )}
+      <ul className="space-y-1.5" aria-label="Layers, top first" hidden={empty}>
         {[...layers].reverse().map((layer) => {
           const change = (c: Partial<StyleLayer>) => set(changeItem(layers, layer.id, c));
           const at = layers.indexOf(layer);
@@ -58,7 +74,7 @@ export function LayersPanel() {
               onUp={at < layers.length - 1 ? () => set(moveItem(layers, layer.id, 1)) : undefined}
               onDown={at > 0 ? () => set(moveItem(layers, layer.id, -1)) : undefined}
               onCopy={full ? undefined : () => add({ ...layer, id: newId() })}
-              onRemove={() => set(changeItem(layers, layer.id, null))}
+              onRemove={() => { set(changeItem(layers, layer.id, null)); focusNext('[data-help="layer-add-color"]'); }}
               action={<CostBadge id={layer.id} without={withoutLayer} />}>
               {layer.kind === 'style' && <PickStyle value={layer.style ?? 'stable'} onPick={(style) => change({ style })} />}
               <PickColor value={layer.color} onPick={(color) => change({ color })} />
@@ -81,11 +97,12 @@ export function LayersPanel() {
           {styleName(base)}, your blade style
         </li>
       </ul>
-      {layers.length === 0 && (
-        <p className="text-ui-sm text-text-secondary">
-          No layers yet. Add a color for a white tip or a bright band, or a style to put flames or sparks over your blade.
-        </p>
-      )}
+      <Examples folded={!empty} own={own} note="A layer lies on top of your blade." examples={LAYER_EXAMPLES}
+        whyNot={() => (full ? 'There is no room for it any more.' : null)}
+        onAdd={(example) => {
+          nameNextStep(`Added ${example.name}`);
+          add(example.make(useBladeStore.getState().config));
+        }} />
     </div>
   );
 }

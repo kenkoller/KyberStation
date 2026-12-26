@@ -28,7 +28,9 @@ export function PlayAllButton({ engineRef, className, short, ...controls }: Play
     >
       {short ? (
         <>
-          <span aria-hidden="true" className="text-ui-md leading-[18px]">{playing ? '■' : '▷▷'}</span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
+            <path d={playing ? 'M6 6h12v12H6z' : 'm3 6 8 6-8 6zM13 6l8 6-8 6z'} />
+          </svg>
           <span className="text-ui-xs leading-none">{playing ? 'Stop' : 'All'}</span>
         </>
       ) : name}

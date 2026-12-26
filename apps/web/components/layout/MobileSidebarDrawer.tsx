@@ -21,8 +21,7 @@
 //   · `role="dialog"` + `aria-modal="true"` while open.
 //   · `aria-hidden="true"` on the drawer wrapper while closed so screen
 //     readers don't surface unreachable nav items.
-//   · Focus trap is intentionally lightweight — relies on browser default
-//     focus order. Future polish can use useModalDialog.
+//   · `inert` while closed, so Tab doesn't walk through a menu nobody sees.
 
 import { useEffect, useRef } from 'react';
 import { useUIStore } from '@/stores/uiStore';
@@ -106,6 +105,7 @@ export function MobileSidebarDrawer({ open, onClose }: MobileSidebarDrawerProps)
         aria-modal={open ? 'true' : undefined}
         aria-label="Editor sections menu"
         aria-hidden={open ? undefined : 'true'}
+        ref={(panel) => { if (panel) panel.inert = !open; }}
         className={[
           'fixed inset-y-0 left-0 z-50 flex flex-col bg-bg-secondary border-r border-border-subtle',
           'transition-transform duration-200 ease-out',

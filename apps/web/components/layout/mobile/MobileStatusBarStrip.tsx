@@ -13,9 +13,9 @@ export function MobileStatusBarStrip() {
       </div>
       <SaberListButton
         wrapperClassName="shrink-0"
-        className="mx-1 inline-flex min-h-8 items-center whitespace-nowrap rounded-interactive border border-border-light px-2 text-ui-sm text-text-primary"
+        className="mx-1 inline-flex min-h-11 items-center whitespace-nowrap rounded-interactive border border-border-light px-2 text-ui-sm text-text-primary"
       />
-      <PutOnSaberButton short className="mr-1 min-h-9 px-3 text-ui-sm" />
+      <PutOnSaberButton short className="mr-1 min-h-11 px-3 text-ui-sm" />
     </div>
   );
 }

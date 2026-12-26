@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   FETT263_DEFINES,
-  PROP_CATEGORY_LABELS,
-  PROP_CATEGORY_ORDER,
+  PROP_GROUPS,
+  PROP_TOPICS,
   defineName,
   defineProblems,
   defineValue,
@@ -14,12 +14,25 @@ import { PROP_FILES } from '@/lib/propFiles';
 const everything = PROP_FILES.flatMap((p) => p.defines);
 
 describe('the catalog', () => {
-  it('has each define once, in a category with a name', () => {
+  it('has each define once, in a group with a name', () => {
     expect(new Set(everything.map((d) => d.define)).size).toBe(everything.length);
     for (const d of everything) {
-      expect(PROP_CATEGORY_ORDER, d.define).toContain(d.category);
-      expect(PROP_CATEGORY_LABELS[d.category]).toBeTruthy();
+      expect(PROP_GROUPS.map((g) => g.id), d.define).toContain(d.group);
+      expect(PROP_TOPICS.some((t) => t.id === d.topic), d.define).toBe(d.group === 'rest');
       expect(d.label + d.description).not.toContain('—');
+    }
+  });
+
+  it('puts an option under a switch of the same prop, where nothing gets lost', () => {
+    for (const { defines } of PROP_FILES) {
+      for (const d of defines.filter((e) => e.under)) {
+        const parent = defines.find((e) => e.define === d.under)!;
+        expect(parent.under, d.define).toBeUndefined();
+        expect(parent.group, d.define).toBe(d.group);
+        // It is hidden while the switch is off, so it must do nothing then.
+        if (d.instead) expect(d.conflicts, d.define).toEqual([parent.define]);
+        else expect(d.requiresAny, d.define).toContain(parent.define);
+      }
     }
   });
 

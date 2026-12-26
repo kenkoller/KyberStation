@@ -96,7 +96,7 @@ function FirmwareSpace() {
       ...phaseTabs(config).flatMap((phase, i) => (phase.current ? [] : [{ name: `Phase: ${phase.name}`, value: costOfPart(config, removePhase(config, i), editMode) }])),
       ...layers.map((l) => ({ name: `Layer: ${l.kind === 'style' ? getBladeStyle(l.style ?? 'stable')?.label ?? l.style : 'color'}`, value: costOfPart(config, withoutLayer(config, l.id), editMode) })),
       ...reactions.map((r) => ({ name: `Reaction: ${sentence(r)}`, value: costOfPart(config, withoutReaction(config, r.id), editMode) })),
-      ...routes.map((b) => ({ name: `Route: ${driverName(b)} to ${getParameter(b.target)?.displayName ?? b.target}`, value: costOfPart(config, withoutRoute(config, b.id), editMode) })),
+      ...routes.map((b) => ({ name: `Live slider: ${driverName(b)} to ${getParameter(b.target)?.displayName ?? b.target}`, value: costOfPart(config, withoutRoute(config, b.id), editMode) })),
     ].map((row) => ({ ...row, text: kilobytes(row.value) }));
   }, [config, editMode]);
 

@@ -2,26 +2,18 @@
 
 // ─── IgnitionRetractionAB — Phase 3 mounting wrapper ───────────────────
 //
-// Owns the local Ignition / Retraction tab state and threads it into
-// both Column A (which renders the tab buttons) and Column B (which
-// reads it to drive the speed / pace / custom-curve UI). Mounted by
-// MainContent inside MainContentABLayout when the active sidebar
-// section is `ignition-retraction` AND useABLayout is true.
+// Threads the Ignition / Retraction tab into both Column A (which renders
+// the tab buttons) and Column B (which reads it to drive the speed / pace /
+// custom-curve UI). Mounted by MainContent inside MainContentABLayout when
+// the active section is `ignition-retraction` AND useABLayout is true.
 
-import { useState } from 'react';
 import { MainContentABLayout } from '@/components/layout/MainContentABLayout';
 import { IgnitionRetractionColumnA } from './IgnitionRetractionColumnA';
 import { IgnitionRetractionColumnB } from './IgnitionRetractionColumnB';
-import {
-  DEFAULT_IGNITION_RETRACTION_TAB,
-  type IgnitionRetractionTab,
-} from './tabState';
+import { useTransitionTab } from './tabState';
 
 export function IgnitionRetractionAB(): JSX.Element {
-  const [activeTab, setActiveTab] = useState<IgnitionRetractionTab>(
-    DEFAULT_IGNITION_RETRACTION_TAB,
-  );
-
+  const { tab: activeTab, setTab: setActiveTab } = useTransitionTab();
 
   return (
     <MainContentABLayout

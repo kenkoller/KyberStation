@@ -12,12 +12,12 @@ const row = 'flex min-h-[36px] w-full items-center gap-2.5 rounded-interactive p
 export function HistoryMenu({ className, children = <>History<span aria-hidden="true" className="ml-1">▾</span></> }: { className: string; children?: ReactNode }) {
   return (
     <Popover label="History" button={children} className={className} title="Reset the blade, or go back several steps at once" help="history" width={320}>
-      {(close) => <Steps close={close} />}
+      {(close) => <HistorySteps close={close} />}
     </Popover>
   );
 }
 
-function Steps({ close }: { close: () => void }) {
+export function HistorySteps({ close }: { close: () => void }) {
   const past = useHistoryStore((s) => s.past);
   const future = useHistoryStore((s) => s.future);
   const opened = openedStep(past);

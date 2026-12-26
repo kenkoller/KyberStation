@@ -13,6 +13,7 @@ import { ResizeHandle } from '@/components/shared/ResizeHandle';
 import { PlayAllButton } from '@/components/shared/PlayAllButton';
 import { StageNotice } from '@/components/shared/StageNotice';
 import { PauseButton } from '@/components/layout/PauseButton';
+import { TurnOnButton } from '@/components/layout/TurnOnButton';
 import { PinnedEffectChips, EffectsPinDropdown } from '@/components/editor/EffectsPinDropdown';
 import { toggleOrTriggerEffect } from '@/lib/effectToggle';
 import { PreviewErrorNotice } from './PreviewErrorNotice';
@@ -153,17 +154,7 @@ export function CanvasLayout({
           role="toolbar"
           aria-label="Blade actions and effects"
         >
-          <button
-            onClick={onToggleBlade}
-            className={`px-3 py-1 rounded text-ui-xs font-semibold transition-all border ${
-              isOn
-                ? 'bg-red-900/30 border-red-700/50 text-red-400 hover:bg-red-900/50 ignite-btn-on'
-                : 'bg-accent-dim border-accent-border text-accent hover:bg-accent/20 ignite-btn-off'
-            }`}
-            title={isOn ? 'Turn the blade off. Key: Space' : 'Turn the blade on. Key: Space'}
-          >
-            {isOn ? 'Retract' : 'Ignite'}
-          </button>
+          <TurnOnButton isOn={isOn} onClick={onToggleBlade!} className="px-3 py-1 text-ui-xs" />
           <PauseButton speed={false} />
           <PlayAllButton
             engineRef={engineRef}
@@ -180,7 +171,11 @@ export function CanvasLayout({
             triggerHandler={onTriggerEffect!}
             releaseHandler={onReleaseEffect!}
           />
-          <EffectsPinDropdown />
+          <EffectsPinDropdown
+            onToggle={toggleOrTriggerEffect}
+            triggerHandler={onTriggerEffect!}
+            releaseHandler={onReleaseEffect!}
+          />
           <span className="flex-1" />
           {viewControls}
         </div>

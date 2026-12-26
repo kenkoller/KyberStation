@@ -13,6 +13,7 @@ import { ExpressionEditor } from '../routing/ExpressionEditor';
 import { toast } from '@/lib/toastManager';
 import { sourceName, whyNoRoute } from '@/lib/routing';
 import type { ColorParam, Param, SelectParam, SliderParam } from '@/lib/quickSliders';
+import { WaveIcon } from '@/components/shared/WaveIcon';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { SLIDER_HELP, whatItNeeds } from '@/lib/sliderHelp';
 import { fromHex, toHex } from '@/lib/ledColor';
@@ -143,7 +144,7 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
 
   const handleLabelClick = useCallback(() => {
     if (!armedModulatorId) return;
-    if (noRoute) toast.error(`${param.label} can’t take a route. ${noRoute}`);
+    if (noRoute) toast.error(`${param.label} can’t be a live slider. ${noRoute}`);
     else onParameterClick(param.key);
   }, [armedModulatorId, noRoute, onParameterClick, param.key, param.label]);
 
@@ -192,7 +193,7 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
     dragDepthRef.current = 0;
     setDragModulatorId(null);
     if (!modulatorId) return;
-    if (noRoute) toast.error(`${param.label} can’t take a route. ${noRoute}`);
+    if (noRoute) toast.error(`${param.label} can’t be a live slider. ${noRoute}`);
     else dragBind(modulatorId, param.key);
   }, [dragBind, noRoute, param.key, param.label]);
 
@@ -263,7 +264,7 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
         {displayValue}{param.unit || ''}
       </span>
 
-      {/* fx button — opens the expression editor for this param. Hidden
+      {/* The wave opens the expression editor for this param. Hidden
           when the board doesn't support modulation (the label tint +
           stripe feedback covers "you can't modulate here" already). */}
       {canBoardModulate(boardId) && (
@@ -284,11 +285,11 @@ function SliderControl({ param, value, onChange }: { param: SliderParam; value: 
                   borderColor: 'var(--border-subtle)',
                 }
           }
-          title={noRoute ?? 'Let a formula move this slider while the blade is on'}
+          title={noRoute ?? 'Make it a live slider: a formula moves it while the blade is on'}
           aria-pressed={showFx}
           aria-label={`Formula for ${param.label}`}
         >
-          fx
+          <WaveIcon />
         </button>
       )}
 

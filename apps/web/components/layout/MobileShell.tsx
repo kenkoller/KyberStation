@@ -41,13 +41,12 @@ import { BladeCanvas } from '@/components/editor/BladeCanvas';
 import { QuickPanel } from '@/components/editor/quick/QuickPanel';
 import { MainContent } from '@/components/layout/MainContent';
 import { PixelStripPanel } from '@/components/editor/PixelStripPanel';
-import { AccessibilityPanel } from '@/components/editor/AccessibilityPanel';
-import { FullscreenPreview, FullscreenButton } from '@/components/editor/FullscreenPreview';
+import { FullscreenPreview } from '@/components/editor/FullscreenPreview';
 import { StageNotice } from '@/components/shared/StageNotice';
-import { PauseButton } from '@/components/layout/PauseButton';
-import { SettingsIcon } from '@/components/shared/SettingsIcon';
-import { ThemeButton } from '@/components/shared/ThemeButton';
-import { CompactDesignBar } from '@/components/layout/CompactDesignBar';
+import { SavePresetButton } from '@/components/editor/SavePresetButton';
+import { MoreMenu } from '@/components/layout/MoreMenu';
+import { UndoRedoButtons } from '@/components/layout/UndoRedoButtons';
+import { EditorLevelSwitch } from '@/components/shared/EditorLevelSwitch';
 import { useNoTabBarGutter } from '@/hooks/useNoTabBarGutter';
 import { MobileSidebarDrawer } from '@/components/layout/MobileSidebarDrawer';
 import { MobileActionBar } from '@/components/layout/mobile/MobileActionBar';
@@ -58,30 +57,28 @@ import { useInspectModeStore } from '@/stores/inspectModeStore';
 import type { SoundSwitch } from '@/hooks/useSoundSwitch';
 
 interface MobileShellProps {
-  showA11yPanel: boolean;
-  setShowA11yPanel: (v: boolean) => void;
+  onSettings: () => void;
   engineRef: RefObject<BladeEngine | null>;
-  isOn: boolean;
   toggleWithAudio: () => void;
   triggerEffectWithAudio: (type: string) => void;
   releaseEffect: (type: string) => void;
   sound: SoundSwitch;
+  onSetUp: () => void;
 }
 
 export function MobileShell({
-  showA11yPanel,
-  setShowA11yPanel,
+  onSettings,
   engineRef,
-  isOn,
   toggleWithAudio,
   triggerEffectWithAudio,
   releaseEffect,
   sound,
+  onSetUp,
 }: MobileShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   // The Quick tab shows QuickPanel. Every section,
-  // Saber Profiles too, renders its MainContent panel.
+  // My sabers too, renders its MainContent panel.
   const isHome = useUIStore((s) => s.mobileQuick);
 
   const hamburgerRef = useRef<HTMLButtonElement | null>(null);
@@ -232,113 +229,39 @@ export function MobileShell({
       }}
     >
 
-      {/* ── 1. Header (44px) ────────────────────────────────────────────
-          Hamburger MENU on the left, brand wordmark center, secondary
-          chrome (sound, a11y, fullscreen, pause, ignite) on the right.
-          Per HANDOFF Q-spec the header is 44px tall; primary buttons
-          honor 44×44 touch targets. */}
+      {/* ── 1. Header ── every button is as large as a thumb needs. */}
       <header
-        className="flex items-center justify-between px-2 border-b border-border-subtle bg-bg-secondary shrink-0 min-w-0 pt-[env(safe-area-inset-top)]"
+        className="box-content flex shrink-0 min-w-0 items-center gap-1 border-b border-border-subtle bg-bg-secondary px-1.5 pt-[env(safe-area-inset-top)]"
         style={{ height: 'var(--header-h)' }}
       >
-        {/* Hamburger menu trigger — opens the drawer with all sections. */}
+        <h1 className="sr-only">KyberStation</h1>
         <button
           ref={hamburgerRef}
           type="button"
-          onClick={() => {
-            setDrawerOpen(true);
-          }}
-          aria-label="All pages of the editor"
+          onClick={() => setDrawerOpen(true)}
           title="All pages of the editor"
           data-help="all-pages"
           aria-expanded={drawerOpen}
           aria-haspopup="dialog"
-          className="flex items-center gap-1.5 px-2 border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light transition-colors rounded-interactive"
-          style={{ minHeight: 'var(--touch-target)', minWidth: 'var(--touch-target)' }}
+          className="flex h-11 shrink-0 items-center gap-1.5 rounded-interactive border border-border-subtle px-2.5 text-ui-sm text-text-secondary transition-colors hover:border-border-light hover:text-text-primary"
         >
           <span aria-hidden="true" className="flex flex-col gap-[3px]">
             <span className="block w-4 h-[2px] bg-current" />
             <span className="block w-4 h-[2px] bg-current" />
             <span className="block w-4 h-[2px] bg-current" />
           </span>
-          <span className="text-ui-xs font-medium sr-only sm:not-sr-only">
-            Menu
-          </span>
+          <span className="sr-only [@media(min-width:380px)]:not-sr-only">Pages</span>
         </button>
-
-        <ThemeButton
-          iconOnly
-          className="ml-1 mr-auto flex h-8 w-8 items-center justify-center rounded-interactive border border-border-subtle text-text-muted hover:text-text-primary"
+        <EditorLevelSwitch className="mr-auto h-11" />
+        <UndoRedoButtons phone />
+        <SavePresetButton phone />
+        <MoreMenu
+          compact={{ sound }}
+          onSettings={onSettings}
+          onSetUp={onSetUp}
+          className="flex h-11 w-11 items-center justify-center rounded-interactive border border-border-subtle text-text-secondary transition-colors hover:border-border-light hover:text-text-primary aria-expanded:text-accent"
         />
-
-        {/* The buttons leave no room for the name on a narrow phone. */}
-        <h1 className="sr-only sm:not-sr-only font-cinematic sm:px-1 sm:text-ui-sm font-bold sm:tracking-[0.15em] select-none">
-          <span className="text-white">KYBER</span>
-          <span className="text-accent">STATION</span>
-        </h1>
-
-        <div className="flex items-center gap-1 shrink-0">
-          {/* Sound mute */}
-          <button
-            type="button"
-            onClick={sound.press}
-            aria-label={sound.label}
-            title={sound.title}
-            className={[
-              'flex items-center justify-center rounded-interactive border transition-colors text-ui-xs',
-              sound.on
-                ? 'border-accent-border text-accent bg-accent-dim'
-                : 'border-border-subtle text-text-muted',
-            ].join(' ')}
-            style={{ minHeight: 32, minWidth: 32 }}
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-              <path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor" />
-              <path d={sound.on ? 'M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.5 6.5 0 0 1 0 9' : 'M10.5 6l4 4M14.5 6l-4 4'} />
-            </svg>
-          </button>
-
-          {/* Accessibility */}
-          <button
-            type="button"
-            onClick={() => setShowA11yPanel(true)}
-            aria-label="Easier to see and read"
-            title="Easier to see and read"
-            data-help="seeing"
-            className="flex items-center justify-center rounded-interactive border border-border-subtle text-text-muted hover:text-text-primary transition-colors text-ui-xs"
-            style={{ minHeight: 32, minWidth: 32 }}
-          >
-            <SettingsIcon />
-          </button>
-
-          {/* Fullscreen */}
-          <FullscreenButton className="flex items-center justify-center text-ui-xs" />
-
-          {/* Pause */}
-          <div className="flex items-center justify-center" style={{ minHeight: 32, minWidth: 32 }}>
-            <PauseButton />
-          </div>
-
-          {/* Ignite — primary action; touch-target sized */}
-          <button
-            type="button"
-            onClick={toggleWithAudio}
-            aria-label={isOn ? 'Turn the blade off' : 'Turn the blade on'}
-            title={isOn ? 'Turn the blade off' : 'Turn the blade on'}
-            data-help="ignite"
-            className={[
-              'px-3 rounded-interactive text-ui-xs font-bold transition-all border',
-              isOn
-                ? 'bg-red-900/30 border-red-700/50 text-red-400 ignite-btn-on'
-                : 'bg-accent-dim border-accent-border text-accent ignite-btn-off',
-            ].join(' ')}
-            style={{ minHeight: 'var(--touch-target)' }}
-          >
-            {isOn ? 'Off' : 'On'}
-          </button>
-        </div>
       </header>
-      <CompactDesignBar />
 
       {/* ── Slide-out Sidebar Drawer ────────────────────────────────── */}
       <MobileSidebarDrawer
@@ -432,8 +355,9 @@ export function MobileShell({
           Single scroll region; sticky chrome above + status bar below
           stay anchored. */}
       <div
-        id="mobile-section-content"
-        className="flex-1 min-h-0 flex flex-col overflow-y-auto"
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 min-h-0 flex flex-col overflow-y-auto outline-none"
       >
         {/* Analysis rail (rgb-luma waveform) removed 2026-05-02 per
             user feedback — read as visually duplicate of the sticky
@@ -468,7 +392,6 @@ export function MobileShell({
       </div>
 
       {/* Modals + overlays */}
-      {showA11yPanel && <AccessibilityPanel onClose={() => setShowA11yPanel(false)} />}
       <FullscreenPreview engineRef={engineRef} onTriggerEffect={triggerEffectWithAudio} />
     </div>
   );

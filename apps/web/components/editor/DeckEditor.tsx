@@ -49,6 +49,8 @@ const TONES: Record<Message['type'], string> = {
 const BUTTON =
   'touch-target px-2 py-1 rounded text-ui-xs border border-border-subtle bg-bg-surface text-text-secondary ' +
   'hover:text-text-primary hover:border-border-light transition-colors disabled:opacity-40';
+/** The step to take next. */
+const NEXT = 'touch-target rounded bg-accent px-3 py-1.5 text-ui-sm font-semibold text-bg-deep transition-colors hover:bg-accent/90 disabled:opacity-40';
 const FIELD =
   'bg-bg-primary border border-border-subtle rounded px-2 py-1 text-ui-xs text-text-primary ' +
   'focus:outline-none focus:border-accent disabled:opacity-50';
@@ -193,7 +195,7 @@ export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO, canEd
       </h4>
       <div className="bg-bg-surface rounded-panel border border-border-subtle p-3 space-y-3">
         {intro && <p className="text-ui-xs text-text-secondary">{intro}</p>}
-        <button type="button" className={BUTTON} onClick={openCard} disabled={locked}>
+        <button type="button" className={deck ? BUTTON : NEXT} onClick={openCard} disabled={locked}>
           {deck ? 'Open card again' : 'Open card'}
         </button>
 
@@ -316,7 +318,7 @@ export function DeckEditor({ designs, disabled, intro = CARD_WRITER_INTRO, canEd
                 Undo all changes
               </button>
               <button type="button" disabled={locked || !changed || problem !== null} onClick={save}
-                className="touch-target px-3 py-1 rounded text-ui-xs font-medium border bg-accent-dim border-accent-border text-accent disabled:opacity-40">
+                className={NEXT}>
                 Save deck to card
               </button>
             </div>

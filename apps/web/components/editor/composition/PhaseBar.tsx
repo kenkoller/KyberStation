@@ -16,7 +16,7 @@ export function PhaseBar() {
       <span className="text-ui-xs text-text-secondary">You are editing</span>
       {tabs.map((t, i) => (
         <button key={t.id} type="button" aria-pressed={t.current} onClick={() => setConfig(goToPhase(config, i) as typeof config)}
-          className={`flex min-h-[28px] max-w-[160px] items-center gap-2 rounded border px-2.5 text-ui-sm ${t.current ? 'border-accent text-accent' : 'border-border-subtle text-text-primary hover:border-accent'}`}>
+          className={`flex min-h-[28px] phone:min-h-[44px] max-w-[160px] items-center gap-2 rounded border px-2.5 text-ui-sm ${t.current ? 'border-accent text-accent' : 'border-border-subtle text-text-primary hover:border-accent'}`}>
           <span aria-hidden className="h-3 w-3 shrink-0 rounded-full border border-border-light" style={{ backgroundColor: toHex(t.color) }} />
           <span className="truncate">{t.name}</span>
         </button>

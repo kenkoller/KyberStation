@@ -91,7 +91,7 @@ export function ModulatorPlateBar() {
   if (!canBoardModulate(boardId)) {
     return (
       <div className="p-3 text-ui-xs text-text-muted text-center">
-        This board can’t run routes. Pick a Proffieboard.
+        This board can’t run live sliders. Pick a Proffieboard.
       </div>
     );
   }

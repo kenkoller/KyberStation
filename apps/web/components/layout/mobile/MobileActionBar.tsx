@@ -25,7 +25,7 @@ interface ChipDef {
 }
 
 const I_PATH = {
-  bolt: 'M13 2 4 14h7l-1 8 9-12h-7l1-8Z',
+  power: 'M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0',
   flame:
     'M12 2c1 4-3 5-3 9a3 3 0 1 0 6 0c0-2-1-3-1-5 2 2 4 4 4 7a6 6 0 1 1-12 0c0-5 4-7 6-11Z',
   target:
@@ -33,7 +33,7 @@ const I_PATH = {
   shield: 'M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5l-8-3Z',
   swords:
     'M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M15 5l4-4 2 2-4 4M18 8l3-3',
-  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  more: 'm6 9 6 6 6-6',
   zap: 'M3 12c2-2 5-2 7 0s5 2 7 0',
   flameAlt:
     'M12 2c0 4 3 6 3 9 0 2-1 3-3 3s-3-1-3-3c0-2 1-3 1-5-1 1-2 3-2 5a5 5 0 0 0 10 0c0-4-3-6-6-9Z',
@@ -42,9 +42,8 @@ const I_PATH = {
 } as const;
 
 const PRIMARY_CHIPS: ChipDef[] = [
-  // Ignite is index 0 — a synthetic "effect" that toggles the blade.
-  // We treat it specially in the click handler below.
-  { id: 'ignite', label: 'Ignite', iconPath: I_PATH.bolt },
+  // Not an effect: it lights the blade or puts it out, and its name says which.
+  { id: 'ignite', label: 'Turn on', iconPath: I_PATH.power },
   { id: 'clash', label: 'Clash', iconPath: I_PATH.flame },
   { id: 'blast', label: 'Blast', iconPath: I_PATH.target },
   { id: 'lockup', label: 'Lockup', iconPath: I_PATH.shield },
@@ -128,7 +127,7 @@ export function MobileActionBar({
   }
 
   function isChipFiring(chip: ChipDef): boolean {
-    if (chip.id === 'ignite') return isOn;
+    if (chip.id === 'ignite') return false;
     return activeSet.has(chip.id);
   }
 
@@ -142,7 +141,8 @@ export function MobileActionBar({
         type="button"
         onClick={() => handleChipClick(chip)}
         disabled={disabled}
-        aria-pressed={firing}
+        aria-pressed={chip.id === 'ignite' ? undefined : firing}
+        data-help={chip.id === 'ignite' ? 'ignite' : undefined}
         data-firing={firing || undefined}
         data-chip-id={chip.id}
         className={[
@@ -151,6 +151,8 @@ export function MobileActionBar({
           'rounded-interactive border transition-colors select-none',
           firing
             ? 'bg-[rgb(var(--accent-warm)/0.16)] border-[rgb(var(--accent-warm)/0.5)] text-[rgb(var(--accent-warm))]'
+            : chip.id === 'ignite' && !isOn
+              ? 'border-accent bg-accent-dim text-accent'
             : disabled
               ? 'bg-bg-surface border-border-subtle text-text-muted cursor-not-allowed opacity-60'
               : 'bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-light active:scale-[0.97]',
@@ -159,7 +161,7 @@ export function MobileActionBar({
         title={chip.id === 'ignite' ? (isOn ? 'Turn the blade off' : 'Turn the blade on') : effectHint(chip.id)}
       >
         <Icon d={chip.iconPath} size={18} />
-        <span className="text-ui-xs leading-none">{chip.label}</span>
+        <span className="text-ui-xs leading-none">{chip.id === 'ignite' && isOn ? 'Turn off' : chip.label}</span>
       </button>
     );
   }
@@ -193,7 +195,7 @@ export function MobileActionBar({
           aria-expanded={overflowOpen}
           aria-haspopup="menu"
           className={[
-            'flex items-center justify-center rounded-interactive border transition-colors',
+            'flex flex-col items-center justify-center gap-1 rounded-interactive border transition-colors',
             overflowOpen
               ? 'bg-accent-dim border-accent-border text-accent'
               : 'bg-bg-surface border-border-subtle text-text-secondary hover:text-text-primary',
@@ -206,6 +208,7 @@ export function MobileActionBar({
           }}
         >
           <Icon d={I_PATH.more} size={18} />
+          <span className="text-ui-xs leading-none">More</span>
         </button>
 
         {overflowOpen && (

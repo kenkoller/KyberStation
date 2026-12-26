@@ -209,7 +209,7 @@ export function DeliveryRail() {
       className="flex h-full shrink-0 items-center"
     >
       <SegmentWrapper ariaLabel="Active saber profile">
-        <SaberProfileSwitcher variant="compact" glyph="🗡" />
+        <SaberProfileSwitcher />
         <AddToQueueButton />
         <SaberListButton className="inline-flex min-h-7 items-center whitespace-nowrap rounded-interactive border border-border-subtle px-2.5 text-ui-xs text-text-secondary hover:border-border-light hover:text-text-primary" />
       </SegmentWrapper>

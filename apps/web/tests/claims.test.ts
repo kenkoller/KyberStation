@@ -14,10 +14,8 @@ import * as howToGuide from '@/app/docs/how-to/page';
 import * as onYourSaberGuide from '@/app/docs/on-your-saber/page';
 import * as docsPage from '@/app/docs/page';
 import * as faqPage from '@/app/faq/page';
-import * as featuresPage from '@/app/features/page';
 import * as galleryPage from '@/app/gallery/page';
 import * as homePage from '@/app/page';
-import * as showcasePage from '@/app/showcase/page';
 import { INTERACTIVE_STYLES } from '@/components/editor/blade-style/styleCatalog';
 import { COUNTS } from '@/lib/marketing/counts';
 
@@ -25,10 +23,8 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {} }), usePa
 
 const PAGES: Record<string, { default: ComponentType; metadata?: unknown }> = {
   home: homePage,
-  features: featuresPage,
   FAQ: faqPage,
   community: communityPage,
-  showcase: showcasePage,
   gallery: galleryPage,
   docs: docsPage,
   'first blade guide': firstBladeGuide,

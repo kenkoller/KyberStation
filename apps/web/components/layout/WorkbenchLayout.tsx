@@ -28,7 +28,6 @@ import { SavePresetButton } from '@/components/editor/SavePresetButton';
 import { HeaderButton, headerButtonClasses } from '@/components/layout/HeaderButton';
 import { FindBox } from '@/components/shared/FindBox';
 import { HelpSwitch } from '@/components/shared/HelpSwitch';
-import { ThemeButton } from '@/components/shared/ThemeButton';
 import { SaveDialog } from '@/components/simple/SaveDialog';
 import { preloadSections } from '@/components/layout/lazySections';
 import { KeyboardShortcutsModal } from '@/components/layout/KeyboardShortcutsModal';
@@ -58,7 +57,7 @@ import { DesignTitle } from '@/components/layout/StatusBar';
 import { BladeBar } from '@/components/editor/composition/BladeBar';
 import { RightRail } from '@/components/layout/RightRail';
 import { PageBar } from '@/components/layout/PageBar';
-import { SettingsIcon } from '@/components/shared/SettingsIcon';
+import { MoreMenu } from '@/components/layout/MoreMenu';
 import { ViewMenu } from '@/components/layout/ViewMenu';
 import { ResizeHandle } from '@/components/shared/ResizeHandle';
 import { isTallBlade, REGION_LIMITS, TALL_BLADE } from '@/stores/uiStore';
@@ -76,7 +75,6 @@ import { toggleOrTriggerEffect } from '@/lib/effectToggle';
 // W4 (2026-04-22): EffectChip + its SUSTAINED_EFFECT_IDS / activeEffectsStore
 // dependencies were extracted to components/editor/EffectChip.tsx so the new
 // EffectsPinDropdown can reuse the chip without a circular import.
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 // ─── HUD status messages for the data ticker strip ───
@@ -614,8 +612,8 @@ export function WorkbenchLayout() {
       {
         id: 'wizard:open',
         group: 'A new blade',
-        title: 'Open Saber Wizard',
-        subtitle: 'Four steps: saber, character, color, feel',
+        title: 'Set up my saber',
+        subtitle: 'Your saber first, then a blade for it',
         icon: '✦',
         run: () => setShowWizard(true),
       },
@@ -707,10 +705,6 @@ export function WorkbenchLayout() {
   return (
     <div className="h-screen flex flex-col bg-bg-deep text-text-primary font-sans overflow-hidden">
       <header className="relative flex items-center justify-between gap-2 px-3 py-1.5 border-b wide:px-4 border-border-subtle bg-bg-secondary shrink-0">
-        {/* Left cluster: logo + project name.
-            Wave 4 trim: the "Universal Saber Style Engine" subtitle and the
-            version/profile breadcrumb were removed — StatusBar now owns PROFILE
-            + BUILD identity (see W3). */}
         <div className="flex min-w-0 items-center gap-2 wide:gap-3">
           <div className="flex flex-col leading-none">
             <h1 className="font-cinematic text-ui-sm font-bold tracking-[0.15em] select-none">
@@ -719,25 +713,13 @@ export function WorkbenchLayout() {
             </h1>
           </div>
 
-          {/* Header-level nav: removed in left-rail overhaul (v0.14.0
-              PR 2). The sidebar (Sidebar.tsx) absorbs Gallery / Design /
-              Audio / Output. ⌘K palette NAVIGATE commands route via
-              `setActiveSection`. */}
-
           <DesignTitle />
           <SavePresetButton />
           <UndoRedoButtons />
         </div>
 
-        {/* Right cluster: FPS, controls, ignite.
-            Wave 4 trim: the "FX Compare" toggle moved to the ⌘K palette
-            (its keybinding + toggle logic remain wired below). */}
         <div className="flex shrink-0 items-center gap-1.5 wide:gap-2">
           <ShareButton />
-
-          {/* PauseButton removed from header (W4 2026-04-22) — it now
-              lives in the action bar alongside Ignite/Retract so the
-              blade transport controls are co-located. */}
 
           <HeaderButton
             onClick={sound.press}
@@ -749,63 +731,16 @@ export function WorkbenchLayout() {
           </HeaderButton>
           {sound.dialog}
 
-          {/* Docs */}
-          <Link
-            href="/docs"
-            data-help="docs"
-            target="_blank"
-            title="Guides, and what every setting does. Opens in a new tab."
-            className="inline-flex items-center justify-center h-7 px-2 rounded-interactive text-ui-xs font-medium border border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light transition-colors select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-secondary hidden [@media(min-width:1360px)]:inline-flex"
-          >
-            Docs
-          </Link>
-
           <FindBox className="hidden desktop:inline-flex w-7 overflow-hidden [@media(min-width:1200px)]:w-32 [@media(min-width:1360px)]:w-36 wide:w-52" />
-
-          <HeaderButton
-            onClick={() => setShowWizard(true)}
-            variant="accent"
-            title="A new blade in four steps: your saber, kind, color and mood"
-            aria-label="Open Saber Wizard"
-            data-help="wizard"
-            style={{
-              // Subtle crystal-colour glow on hover — the var is set by
-              // useCrystalAccent to match the current blade base colour.
-              boxShadow: '0 0 8px rgb(var(--crystal-accent, var(--accent)) / 0.25)',
-            }}
-          >
-            <span aria-hidden="true">✦</span>
-            <span className="hidden [@media(min-width:1200px)]:inline">Wizard</span>
-          </HeaderButton>
-
-          <ThemeButton className={headerButtonClasses()} />
 
           <HelpSwitch className={`${headerButtonClasses()} aria-pressed:border-accent aria-pressed:text-accent`} />
 
-          <HeaderButton
-            onClick={openShortcutsHelp}
-            iconOnly
-            className="hidden [@media(min-width:1360px)]:inline-flex"
-            title="Keyboard shortcuts (?)"
-            aria-label="Keyboard shortcuts"
-            data-help="shortcuts"
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true">
-              <rect x="1" y="4" width="14" height="8.5" rx="1.5" />
-              <path d="M4 7h.01M6.7 7h.01M9.3 7h.01M12 7h.01M5 9.8h6" />
-            </svg>
-          </HeaderButton>
-
-          <HeaderButton
-            onClick={() => setShowSettings(true)}
-            iconOnly
-            className="hidden desktop:inline-flex"
-            title="Settings"
-            aria-label="Open settings"
-            data-help="settings"
-          >
-            <SettingsIcon />
-          </HeaderButton>
+          <MoreMenu
+            onSettings={() => setShowSettings(true)}
+            onShortcuts={openShortcutsHelp}
+            onSetUp={() => setShowWizard(true)}
+            className={`${headerButtonClasses()} aria-expanded:text-accent`}
+          />
 
           <PutOnSaberButton className="h-7 px-3 text-ui-sm" />
 
@@ -815,7 +750,7 @@ export function WorkbenchLayout() {
 
       {/* The menu keeps the left edge; the blade, what it is made of, and the open page share the rest. */}
       <div className="flex min-h-0 flex-1">
-      <Sidebar className="w-[208px]" />
+      <Sidebar withRow className="w-[208px]" />
       <div className="flex min-w-0 flex-1 flex-col">
       <section
         className="shrink-0 bg-bg-primary flex overflow-hidden"
@@ -947,7 +882,7 @@ export function WorkbenchLayout() {
       <BladeBar />
       <PageBar />
 
-      <div id="main-content" className="flex min-h-0 flex-1 overflow-hidden bg-bg-deep">
+      <div id="main-content" tabIndex={-1} className="flex min-h-0 flex-1 overflow-hidden bg-bg-deep outline-none">
         <MainContent bars={false} triggerEffect={triggerEffectWithAudio} releaseEffect={releaseEffectWithAudio} />
       </div>
       </div>
@@ -1004,7 +939,7 @@ export function WorkbenchLayout() {
       {/* ════════════════════════════════════════════════════
        * SETTINGS MODAL
        * ════════════════════════════════════════════════════ */}
-      {settingsOpened && <SettingsModal isOpen={showSettings} onClose={() => setShowSettings(false)} />}
+      {settingsOpened && <SettingsModal isOpen={showSettings} onClose={() => setShowSettings(false)} onShortcuts={() => setShowShortcutsHelp(true)} />}
       <KeyboardShortcutsModal
         isOpen={showShortcutsHelp}
         onClose={() => setShowShortcutsHelp(false)}

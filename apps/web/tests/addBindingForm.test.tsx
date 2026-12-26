@@ -1,4 +1,4 @@
-// ─── New-route form ───
+// ─── The form for a new live slider ───
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -88,7 +88,7 @@ describe('AddBindingForm — board gating', () => {
   it('renders the form when the board supports modulation', () => {
     setBoardId('proffieboard-v3');
     const markup = html();
-    expect(markup).toContain('aria-label="New route"');
+    expect(markup).toContain('aria-label="New live slider"');
   });
 
   it('returns null on non-modulating boards', () => {

@@ -31,19 +31,23 @@ function About({ model, known }: { model: CatalogueBlade; known: boolean }) {
  * The blade someone owns: one that shops sell, or their own numbers. The LEDs
  * always stay theirs to type, because makers change their strips.
  */
-export function BladePicker({ blade, leds, onPick }: {
+export function BladePicker({ blade, leds, usual, onPick }: {
   blade: SaberBlade | undefined;
   /** LEDs of one strip in the main blade. */
   leds: number;
+  /** LEDs the maker of this saber counts with, if we know. They are what a blade of that length has here. */
+  usual?: number;
   onPick: (choice: BladeChoice) => void;
 }) {
   const width = usePreviewSaberStore((s) => s.width);
   const model = catalogueBlade(blade?.model);
   const inches = blade?.inches ?? inferBladeInches(leds);
   const now = { strips: blade?.strips, width };
+  const makersInches = usual === undefined ? undefined : inferBladeInches(usual);
+  const ledsAt = (b: { inches: number; ledCount: number }) => (usual !== undefined && b.inches === makersInches ? usual : b.ledCount);
   const lengths = model
     ? model.lengths.map((l) => ({ id: l.inches, label: `${l.inches}"`, about: l.leds ? `${l.leds} LEDs` : undefined }))
-    : BLADE_LENGTHS.map((b) => ({ id: b.inches, label: b.label, about: `usually ${b.ledCount} LEDs` }));
+    : BLADE_LENGTHS.map((b) => ({ id: b.inches, label: b.label, about: b.inches === makersInches ? `${usual} LEDs on your saber` : `usually ${b.ledCount} LEDs` }));
 
   const pickModel = (id: string) => {
     const next = catalogueBlade(id);
@@ -52,7 +56,10 @@ export function BladePicker({ blade, leds, onPick }: {
   const pickLength = (length: number) => {
     const known = model?.lengths.find((l) => l.inches === length);
     if (model && known) onPick(chooseBlade(model, known, now));
-    else onPick({ blade: { ...blade, inches: length }, leds: BLADE_LENGTHS.find((b) => b.inches === length)?.ledCount });
+    else {
+      const usually = BLADE_LENGTHS.find((b) => b.inches === length);
+      onPick({ blade: { ...blade, inches: length }, leds: usually && ledsAt(usually) });
+    }
   };
   const names = (blades: readonly CatalogueBlade[]) => blades.map((b) => <option key={b.id} value={b.id}>{b.name}</option>);
   const published = model?.lengths.find((l) => l.inches === inches)?.leds;

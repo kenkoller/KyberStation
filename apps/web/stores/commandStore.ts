@@ -22,6 +22,8 @@ export interface Command {
   title: string;
   /** Optional monospace hint shown after the title, e.g. `'Toggle blade on/off'`. */
   subtitle?: string;
+  /** Other words people may type for it, such as an older name. Not shown. */
+  also?: string;
   /** Optional keyboard-shortcut label, e.g. `'Space'`, `'⌘K'`, `'C'`. */
   kbd?: string;
   /** Single glyph rendered in the icon slot, e.g. `'✦'` `'◆'` `'·'`. */
@@ -139,7 +141,7 @@ export interface GroupedFilteredCommandsInput {
  * Filter semantics:
  *   - Empty / whitespace-only query → all commands.
  *   - Otherwise case-insensitive substring match against
- *     `title + ' ' + (subtitle ?? '')`.
+ *     title, subtitle and `also`.
  *
  * Group order is the order in which the first command in each group was
  * registered, which keeps the palette stable as long as registration is
@@ -153,7 +155,7 @@ export function selectGroupedFilteredCommands(
 
   for (const cmd of state.commands.values()) {
     if (needle) {
-      const haystack = (cmd.title + ' ' + (cmd.subtitle ?? '')).toLowerCase();
+      const haystack = [cmd.title, cmd.subtitle, cmd.also].filter(Boolean).join(' ').toLowerCase();
       if (!haystack.includes(needle)) continue;
     }
     const bucket = groups.get(cmd.group);

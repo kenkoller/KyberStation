@@ -67,7 +67,7 @@ export function EffectChip({
       className={[
         'px-2 py-1 rounded text-ui-xs font-medium border transition-colors disabled:opacity-50 disabled:cursor-not-allowed',
         isActive
-          ? 'border-accent-border text-accent bg-accent/15 shadow-[0_0_12px_0_rgb(var(--accent)/0.35)] ignite-btn-on'
+          ? 'border-accent-border text-accent bg-accent/15'
           : 'border-border-subtle text-text-muted hover:text-text-secondary hover:border-border-light hover:bg-bg-secondary',
       ].join(' ')}
       title={activeTitle}

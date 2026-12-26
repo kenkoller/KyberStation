@@ -7,16 +7,15 @@
 // `PinnedEffectChips` renders the user's currently pinned effects as
 // clickable `EffectChip` instances in render order.
 //
-// `EffectsPinDropdown` is the `[ + more ▼ ]` chip that opens a menu of
-// every known effect. The menu top has a "Show all" toggle that pins
-// every effect at once; individual rows are checkboxes that pin / unpin
-// single effects. Default pins are `clash / blast / lockup / stab`,
-// set in uiStore (see `pinnedEffects`).
+// `EffectsPinDropdown` lists every effect: its name plays it, and the box in
+// front of it gives it a button of its own (`pinnedEffects` in uiStore).
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo } from 'react';
 import { useUIStore } from '@/stores/uiStore';
-import { EFFECT_SHORTCUTS, type EffectShortcut } from '@/lib/keyboardShortcuts';
+import { EFFECT_SHORTCUTS, effectHint, type EffectShortcut } from '@/lib/keyboardShortcuts';
 import { EffectChip } from '@/components/editor/EffectChip';
+import { Popover } from '@/components/shared/Popover';
+import { useBladeStore } from '@/stores/bladeStore';
 
 // ─── Pure helpers (exported for tests) ──────────────────────────────────────
 
@@ -38,11 +37,7 @@ export function orderPinnedEffects(
 
 // ─── Pinned chips ────────────────────────────────────────────────────────────
 
-export function PinnedEffectChips({
-  onToggle,
-  triggerHandler,
-  releaseHandler,
-}: {
+interface PlayProps {
   /** Matches `toggleOrTriggerEffect` from `@/lib/effectToggle` — the
    *  shared trigger/release dispatcher keyboard + click paths both use. */
   onToggle: (
@@ -51,7 +46,9 @@ export function PinnedEffectChips({
   ) => void;
   triggerHandler: (type: string) => void;
   releaseHandler: (type: string) => void;
-}) {
+}
+
+export function PinnedEffectChips({ onToggle, triggerHandler, releaseHandler }: PlayProps) {
   const pinnedEffects = useUIStore((s) => s.pinnedEffects);
   const ordered = useMemo(() => orderPinnedEffects(pinnedEffects), [pinnedEffects]);
 
@@ -74,30 +71,11 @@ export function PinnedEffectChips({
 
 // ─── Dropdown ────────────────────────────────────────────────────────────────
 
-export function EffectsPinDropdown() {
+export function EffectsPinDropdown({ onToggle, triggerHandler, releaseHandler }: PlayProps) {
+  const isOn = useBladeStore((s) => s.isOn);
   const pinnedEffects = useUIStore((s) => s.pinnedEffects);
   const setPinnedEffects = useUIStore((s) => s.setPinnedEffects);
   const togglePinnedEffect = useUIStore((s) => s.togglePinnedEffect);
-
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  // Close on outside click + Escape
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
 
   const allPinned = EFFECT_SHORTCUTS.every((s) =>
     pinnedEffects.includes(s.effect),
@@ -115,64 +93,43 @@ export function EffectsPinDropdown() {
   };
 
   return (
-    <div ref={rootRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label="Choose the effect buttons"
-        className="px-2 py-1 text-ui-xs rounded border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border transition-colors"
-        title="The other effects, and which ones get a button here"
-      >
-        + More ▾
-      </button>
-      {open && (
-        <div
-          role="menu"
-          aria-label="Effect pin list"
-          data-help="pin-effects"
-          className="absolute right-0 top-full mt-1 z-40 min-w-[220px] rounded-chrome border border-border-light bg-bg-secondary shadow-lg text-ui-xs font-mono"
-        >
-          {/* Show-all toggle */}
-          <label className="flex items-center gap-2 px-2 py-1.5 border-b border-border-subtle cursor-pointer hover:bg-bg-deep/40">
-            <input
-              type="checkbox"
-              checked={allPinned}
-              onChange={onToggleShowAll}
-              className="accent-current"
-            />
-            <span className="text-text-secondary">
-              Show all effects
-            </span>
-          </label>
-          {/* Individual effect checkboxes */}
-          <div className="max-h-[280px] overflow-y-auto py-1">
-            {EFFECT_SHORTCUTS.map((s) => {
-              const pinned = pinnedEffects.includes(s.effect);
-              return (
-                <label
-                  key={s.effect}
-                  className="flex items-center justify-between gap-2 px-2 py-1 cursor-pointer hover:bg-bg-deep/40"
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <input
-                      type="checkbox"
-                      checked={pinned}
-                      onChange={() => togglePinnedEffect(s.effect)}
-                      className="accent-current"
-                    />
-                    <span className="text-text-secondary truncate">
-                      {s.label}
-                    </span>
-                  </span>
-                  <span className="text-text-muted shrink-0">{s.key}</span>
+    <Popover
+      label="All effects"
+      help="pin-effects"
+      width={290}
+      title="All effects, and which ones get a button here"
+      className="px-2 py-1 text-ui-xs rounded border border-border-subtle text-text-muted hover:text-accent hover:border-accent-border transition-colors"
+      button="+ More ▾"
+    >
+      <div className="text-ui-sm" data-help="pin-effects">
+          <p className="px-1.5 pb-1 text-ui-xs text-text-muted">
+            {isOn ? 'Press a name to play it.' : 'Turn the blade on to play them.'} Tick the ones that get a button.
+          </p>
+          <ul>
+            {EFFECT_SHORTCUTS.map((s) => (
+              <li key={s.effect} className="flex items-center rounded hover:bg-bg-surface">
+                <label className="flex h-7 w-8 cursor-pointer items-center justify-center">
+                  <span className="sr-only">A button for {s.label}</span>
+                  <input type="checkbox" checked={pinnedEffects.includes(s.effect)} onChange={() => togglePinnedEffect(s.effect)} className="accent-current" />
                 </label>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
+                <button
+                  type="button"
+                  disabled={!isOn}
+                  title={effectHint(s.effect)}
+                  onClick={() => onToggle(s.effect, { triggerEffect: triggerHandler, releaseEffect: releaseHandler })}
+                  className="flex min-h-7 min-w-0 flex-1 items-center justify-between gap-2 pr-2 text-left text-text-primary hover:text-accent disabled:text-text-muted"
+                >
+                  <span className="truncate">{s.label}</span>
+                  <kbd className="font-mono text-ui-xs text-text-muted">{s.key}</kbd>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <label className="mt-1 flex min-h-7 cursor-pointer items-center border-t border-border-subtle pt-1 text-text-secondary">
+            <span className="flex w-8 justify-center"><input type="checkbox" checked={allPinned} onChange={onToggleShowAll} className="accent-current" /></span>
+            A button for each
+          </label>
+      </div>
+    </Popover>
   );
 }
