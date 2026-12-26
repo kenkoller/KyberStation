@@ -1,4 +1,6 @@
 import { BladeEngine } from '@kyberstation/engine';
+import { paintWord } from '@/lib/air/paint';
+import { writesInTheAir } from '@/lib/air/photo';
 import { BladeLight } from '@/lib/blade/light';
 import { useBladeLookStore } from '@/stores/bladeLookStore';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
@@ -17,6 +19,19 @@ import type { CardContext } from './cardTypes';
 export function drawBlade(card: CardContext, frame?: LedBufferLike): void {
   const { ctx, options, layout, theme } = card;
   const saber = cardSaber(card);
+
+  if (writesInTheAir(options.config)) {
+    // At rest this blade is dark, so the card shows its photo where the blade would be.
+    const upright = layout.saberOrientation === 'vertical';
+    const main = saber.blades[0]!;
+    const from = saber.startX + main.x * saber.inch;
+    const length = main.length * saber.inch;
+    const box = upright
+      ? { x: layout.left / 2, width: layout.width - layout.left, y: layout.height - from - length, height: length }
+      : { x: from, width: length, y: layout.heroY, height: layout.heroH };
+    paintWord(ctx as CanvasRenderingContext2D, options.config, { look: useBladeLookStore.getState().look, ...box });
+    return;
+  }
 
   const engine = new BladeEngine();
   if (!frame) {

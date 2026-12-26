@@ -5,6 +5,7 @@
 //
 // Needs built packages (pnpm build). Imports dist/
 // by path because workspace packages aren't linked for plain Node.
+import { AIR_CASES } from '../air-cases.mjs';
 import { COMPOSITION_CASES } from '../composition-cases.mjs';
 import { effectLookCases } from '../effect-look-cases.mjs';
 import { ignitionCases } from '../ignition-cases.mjs';
@@ -243,6 +244,9 @@ for (const profile of profilesPkg.ALL_PROFILES) {
   if (VENDOR_PROPS.has(options.propFile)) options.propFile = 'saber_fett263_buttons.h';
   files[`profile-${profile.id}`] = codegen.buildConfigFile(options);
 }
+
+// Words and pictures bring their own templates and data in front of the presets.
+files.air = stockConfig(Object.entries(AIR_CASES).map(([name, extra]) => entry(name, { ...BASE, ...extra })));
 
 // Two Spells swaps one of this chassis's own prop defines for the one it needs.
 files['two-spells'] = codegen.buildConfigFile(

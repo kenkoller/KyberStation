@@ -1,6 +1,7 @@
 // ─── Template Registry ───
 // Aggregates all ProffieOS template definitions into a single lookup map.
 
+import { AIR_HELP, AIR_SIGNATURES } from '../air/signatures.js';
 import type { TemplateDefinition } from '../types.js';
 import { colorTemplates, namedColors } from './colors.js';
 import { layerTemplates } from './layers.js';
@@ -9,6 +10,12 @@ import { functionTemplates } from './functions.js';
 import { wrapperTemplates } from './wrappers.js';
 
 const allTemplates: Map<string, TemplateDefinition> = new Map();
+
+// The ones we bring along ourselves.
+for (const [name, [, takes]] of Object.entries(AIR_SIGNATURES)) {
+  const argTypes = takes.split(', ').map((text) => (text.includes(':number') ? 'INTEGER' as const : 'COLOR' as const));
+  allTemplates.set(name, { name, argTypes, description: AIR_HELP[name] });
+}
 
 // Merge all sub-maps in order
 for (const source of [

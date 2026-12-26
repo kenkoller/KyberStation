@@ -17,6 +17,8 @@ export interface FlashParts {
   styles: number;
   /** For each template: how many different uses there are of it. */
   uses: Map<string, number>;
+  /** Numbers of pictures in the air, four bytes each. A picture is kept once, however many styles show it. */
+  pictures: number;
 }
 
 const known = new Map<string, ReadonlyMap<string, string>>();
@@ -45,21 +47,23 @@ export function flashParts(codes: readonly string[]): FlashParts {
   const different = new Set(codes.map((text) => text.replace(/\/\/[^\n]*|\s+/g, '')));
   const seen = new Set<string>();
   const uses = new Map<string, number>();
+  let pictures = 0;
   for (const code of different) {
     for (const [text, name] of usesIn(code)) {
       if (seen.has(text)) continue;
       seen.add(text);
       uses.set(name, (uses.get(name) ?? 0) + 1);
+      if (name === 'AirPicture') pictures += text.split(',').length - 3;
     }
   }
-  return { styles: different.size, uses };
+  return { styles: different.size, uses, pictures };
 }
 
 /** Bytes a list of styles adds to the firmware. */
 export function flashCostOfStyles(codes: readonly string[]): number {
   if (codes.length === 0) return 0;
-  const { styles, uses } = flashParts(codes);
-  let bytes = FLASH_MODEL.first + styles * FLASH_MODEL.perStyle;
+  const { styles, uses, pictures } = flashParts(codes);
+  let bytes = FLASH_MODEL.first + styles * FLASH_MODEL.perStyle + pictures * 4;
   for (const [name, count] of uses) {
     const [once, each] = FLASH_MODEL.templates[name] ?? FLASH_MODEL.unknown;
     bytes += once + each * count;

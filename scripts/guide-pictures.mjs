@@ -145,6 +145,16 @@ const PICTURES = {
     run: async (p) => { await inAdvanced(p, 'Mace Windu', 'Reactions'); await look(p, 'Add: Third strike'); },
     keep: (p) => p.part(PAGE, { height: 500 }),
   },
+  'how-to/in-the-air': {
+    ...simple(1159, 1200),
+    run: async (p) => {
+      await inAdvanced(p, 'Hello There', 'Style');
+      await p.type('[data-help=air-text]', 'YODA');
+      await p.js(`(() => { const e = document.querySelector('main input[type=color]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, '#40ff50'); e.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+      await sleep(1000);
+    },
+    keep: (p) => p.part('[aria-label="Section detail"]', { height: 536 }),
+  },
   'how-to/ignition': {
     ...simple(1159, 1200),
     run: async (p) => { await inAdvanced(p, 'Mace Windu', 'Ignition'); await look(p, 'Build Your Own'); },

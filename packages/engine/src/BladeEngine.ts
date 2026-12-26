@@ -978,6 +978,7 @@ export class BladeEngine {
 
   /** One frame of a style, drawn on all of `leds`. */
   private runTemplate(bridge: TemplateEvalBridge, leds: LEDArray, deltaMs: number): boolean {
+    bridge.swingAngle = this.motion.swingAngle;
     return bridge.renderFrame(
       leds,
       deltaMs,

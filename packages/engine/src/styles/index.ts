@@ -12,7 +12,7 @@ import { AuroraStyle } from './AuroraStyle.js';
 import { CinderStyle } from './CinderStyle.js';
 import { PrismStyle } from './PrismStyle.js';
 import { PaintedStyle } from './PaintedStyle.js';
-import { ImageScrollStyle } from './ImageScrollStyle.js';
+import { InTheAirStyle } from './InTheAirStyle.js';
 import { DataStreamStyle } from './DataStreamStyle.js';
 import { GravityStyle } from './GravityStyle.js';
 import { EmberStyle } from './EmberStyle.js';
@@ -71,7 +71,7 @@ export { AuroraStyle } from './AuroraStyle.js';
 export { CinderStyle } from './CinderStyle.js';
 export { PrismStyle } from './PrismStyle.js';
 export { PaintedStyle } from './PaintedStyle.js';
-export { ImageScrollStyle } from './ImageScrollStyle.js';
+export { InTheAirStyle } from './InTheAirStyle.js';
 export { DataStreamStyle } from './DataStreamStyle.js';
 export { GravityStyle } from './GravityStyle.js';
 export { EmberStyle } from './EmberStyle.js';
@@ -142,7 +142,7 @@ export const STYLE_REGISTRY: Record<string, () => BladeStyle> = {
   cinder: () => new CinderStyle(),
   prism: () => new PrismStyle(),
   painted: () => new PaintedStyle(),
-  imageScroll: () => new ImageScrollStyle(),
+  inTheAir: () => new InTheAirStyle(),
   dataStream: () => new DataStreamStyle(),
   gravity: () => new GravityStyle(),
   ember: () => new EmberStyle(),
@@ -188,12 +188,15 @@ export const STYLE_REGISTRY: Record<string, () => BladeStyle> = {
   echo: () => new EchoStyle(),
 };
 
+/** Names from older designs, and the style that took over. */
+const RENAMED: Record<string, string> = { imageScroll: 'inTheAir' };
+
 /**
  * Create a blade style instance by ID.
  * @throws Error if the style ID is not found in the registry.
  */
 export function createStyle(id: string): BladeStyle {
-  const factory = STYLE_REGISTRY[id];
+  const factory = STYLE_REGISTRY[RENAMED[id] ?? id];
   if (!factory) {
     throw new Error(
       `Unknown style ID: "${id}". Available styles: ${Object.keys(STYLE_REGISTRY).join(', ')}`,

@@ -3,6 +3,7 @@
 // tree of names; `evaluate.ts` looks each one up here.
 
 import type { EffectType, LockupType, StyleTemplate } from './types.js';
+import { AIR } from './templates/air.js';
 import { COLORS, namedColor } from './templates/colors.js';
 import { FUNCTIONS } from './templates/functions.js';
 import { OTHER_COLORS, PROFFIEOS_COLORS } from './templates/namedColors.js';
@@ -32,6 +33,7 @@ const REGISTRY = new Map<string, TemplateBuilder>([
   ...Object.entries(FUNCTIONS),
   ...Object.entries(TRANSITIONS),
   ...Object.entries(STYLES),
+  ...Object.entries(AIR),
   ...EFFECTS.map((type): [string, TemplateBuilder] => [type, () => new EffectTypeTagTemplate(type)]),
   ...LOCKUPS.flatMap((type): [string, TemplateBuilder][] => {
     const build = () => new LockupTypeTagTemplate(type);

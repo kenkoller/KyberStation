@@ -13,6 +13,7 @@
 // v0.18.
 
 import type { PresetEntry } from './types.js';
+import { withoutAirBlock } from './air/index.js';
 import { buildPresetsArray } from './ConfigBuilder.js';
 import { addRequiredDefines } from './propDefines.js';
 
@@ -33,9 +34,11 @@ import { addRequiredDefines } from './propDefines.js';
  * `/* ... *\/` block comments don't fool the depth counter.
  */
 export function splicePresetsIntoConfig(
-  factoryConfig: string,
+  pastedConfig: string,
   presets: PresetEntry[],
 ): string {
+  // One of our own exports has these already; the new presets bring theirs.
+  const factoryConfig = withoutAirBlock(pastedConfig);
   const startMatch = factoryConfig.match(/Preset\s+presets\s*\[\s*\]\s*=\s*\{/);
   if (!startMatch || startMatch.index === undefined) {
     throw new Error(

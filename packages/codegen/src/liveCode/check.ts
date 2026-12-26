@@ -5,6 +5,7 @@
 // comes from ProffieOS's own headers (signatures.ts), so an error here is one
 // the compiler would report too.
 
+import { AIR_SIGNATURES, pictureProblem } from '../air/signatures.js';
 import { tokenize, type Token } from '../parser/Lexer.js';
 import {
   PROFFIE_ARGUMENTS,
@@ -15,7 +16,7 @@ import {
 } from './signatures.js';
 
 export type CodeKind =
-  | 'color' | 'function' | 'transition' | 'number' | 'effect' | 'lockup' | 'fire' | 'style' | 'argument' | 'any';
+  | 'color' | 'function' | 'transition' | 'number' | 'effect' | 'lockup' | 'fire' | 'style' | 'argument' | 'picture' | 'any';
 
 export interface CodeParameter {
   name: string;
@@ -68,7 +69,7 @@ const MAX_DEPTH = 80;
 const MAX_PROBLEMS = 20;
 
 const templates = new Map<string, CodeTemplate>(
-  Object.entries(PROFFIE_SIGNATURES).map(([name, [gives, takes]]) => [
+  Object.entries({ ...PROFFIE_SIGNATURES, ...AIR_SIGNATURES }).map(([name, [gives, takes]]) => [
     name,
     {
       name,
@@ -111,10 +112,10 @@ export function parameterAt(template: CodeTemplate, index: number): CodeParamete
 const A_KIND: Record<CodeKind, string> = {
   color: 'a color', function: 'a function', transition: 'a transition', number: 'a plain number',
   effect: 'an effect name', lockup: 'a lockup type', fire: 'FireConfig<…>', style: 'a whole style',
-  argument: 'an Edit Mode place', any: 'a value',
+  argument: 'an Edit Mode place', picture: 'a picture for the air', any: 'a value',
 };
 const EXAMPLES: Partial<Record<CodeKind, string>> = {
-  color: 'Red or Rgb<255,0,0>', transition: 'TrFade<300>', number: '300', effect: 'EFFECT_CLASH', lockup: 'SaberBase::LOCKUP_NORMAL',
+  color: 'Red or Rgb<255,0,0>', transition: 'TrFade<300>', number: '300', effect: 'EFFECT_CLASH', lockup: 'SaberBase::LOCKUP_NORMAL', picture: 'AirPicture<…>',
 };
 const values = (n: number) => (n === 1 ? '1 value' : `${n} values`);
 
@@ -328,6 +329,7 @@ function checkArguments(node: CodeNode, template: CodeTemplate, reader: Reader):
       report(node.start, node.nameEnd, missing ? `${message} The next one is ${wants(missing.kind)}.` : message);
     }
   }
+  if (node.name === 'AirPicture' && node.open !== undefined && count >= min) return checkPicture(node, reader);
   node.args.forEach((arg, i) => {
     const parameter = parameterAt(template, i);
     checkNode(arg, parameter?.kind === 'style' ? 'color' : parameter?.kind ?? 'any', reader);
@@ -335,6 +337,16 @@ function checkArguments(node: CodeNode, template: CodeTemplate, reader: Reader):
       report(arg.start, arg.end, 'Red, green and blue go from 0 to 255.');
     }
   });
+}
+
+/** All of them at once: a problem at each of hundreds of numbers helps nobody. */
+function checkPicture(node: CodeNode, reader: Reader): void {
+  const odd = node.args.find((arg) => arg.open !== undefined || !WHOLE_NUMBER.test(arg.name));
+  if (odd) reader.report(odd.start, odd.nameEnd, 'A picture takes plain whole numbers.');
+  else {
+    const problem = pictureProblem(node.args.map((arg) => Number(arg.name)));
+    if (problem) reader.report(node.start, node.nameEnd, problem);
+  }
 }
 
 const takes = (min: number, max: number) =>

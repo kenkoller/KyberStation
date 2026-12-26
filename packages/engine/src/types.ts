@@ -396,14 +396,41 @@ export type RenderMode = 'proffie' | 'xenopixel' | 'template-eval';
 
 // ─── Blade Configuration ───
 
+/** Dots for the air, packed and as base64. Same as in codegen's air/picture.ts. */
+export interface AirPicture {
+  columns: number;
+  rows: number;
+  colors: RGB[];
+  dots: string;
+}
+
+/** A word or a picture in the air. Same as in codegen's air/index.ts. */
+export interface AirDesign {
+  show: 'words' | 'picture';
+  text?: string;
+  letters?: 'bold' | 'thin' | 'aurebesh';
+  drawn?: AirPicture;
+  drawnWidth?: number;
+  picture?: AirPicture;
+  pictureDegrees?: number;
+  degrees?: number;
+  from?: number;
+  to?: number;
+  mirror?: boolean;
+  fill?: 'color' | 'two' | 'rainbow' | 'style';
+  fillStyle?: string;
+}
+
 /** A style or color stacked on the blade style. Same as in codegen's composition.ts. */
 export interface StyleLayer {
   id: string;
   name?: string;
   hidden?: boolean;
-  kind: 'color' | 'style';
+  kind: 'color' | 'style' | 'air';
   color: RGB;
   style?: string;
+  air?: AirDesign;
+  second?: RGB;
   strength: number;
   from: number;
   to: number;
@@ -695,7 +722,12 @@ export interface BladeConfig {
   emitterFlare?: number;            // Brightness boost at emitter end (0-100, default 0)
   emitterFlareWidth?: number;       // Width of emitter flare (0-50, default 5)
 
+  // ── Words and pictures in the air ──
+  // For a long exposure; see packages/codegen/src/air.
+  air?: AirDesign;
+
   // ── Image Scroll (Light Painting) ──
+  // What designs from before that hold. They open as a picture in the air.
   imageData?: ArrayLike<number>;    // RGB, 3 bytes per pixel, rows from hilt to tip
   imageWidth?: number;              // Image width in pixels (columns = scroll frames)
   imageHeight?: number;             // Image height in pixels (rows = blade LEDs)

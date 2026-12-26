@@ -1,5 +1,6 @@
 'use client';
 import { useId, type ReactNode } from 'react';
+import { isAirStyle } from '@kyberstation/codegen';
 import type { RGB } from '@kyberstation/engine';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 import { ScrubField } from '@/components/shared/ScrubField';
@@ -48,8 +49,11 @@ export function Pick<T extends string>({ label, help, value, options, onPick }: 
   );
 }
 
+/** Words in the air are a layer of their own kind, because they have settings of their own. */
+const PLAIN_STYLES = BLADE_STYLES.filter((s) => !isAirStyle(s.id));
+
 export function PickStyle({ value, onPick }: { value: string; onPick: (id: string) => void }) {
-  return <Pick label="Style" help={null} value={value} options={BLADE_STYLES} onPick={onPick} />;
+  return <Pick label="Style" help={null} value={value} options={isAirStyle(value) ? BLADE_STYLES : PLAIN_STYLES} onPick={onPick} />;
 }
 
 export function PickColor({ value, onPick }: { value: RGB; onPick: (color: RGB) => void }) {

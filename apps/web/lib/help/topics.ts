@@ -162,6 +162,16 @@ const HELP_TOPICS = {
   'effect-color': { name: 'Color', text: 'The color of this effect. It shows best when it is far from the color of the blade.' },
   'try-it': { name: 'Try it', text: 'Plays this once on the blade above, so you can see what it does.' },
 
+  // Words and pictures in the air
+  'air-swing': { name: 'Swing it', text: 'Swings the blade once, slowly, so you can see how the photo comes together. The real swing takes about half a second.' },
+  'air-show': { text: 'Whether the blade writes a text or draws a picture.' },
+  'air-text': { name: 'Text', text: 'What your photo will say, in up to 24 letters. Short words are the easiest to read.' },
+  'air-letters': { text: 'The shape of the letters. Bold ones read best from far away. Aurebesh is the alphabet of Star Wars.' },
+  'air-picture': { name: 'Choose a picture', text: 'Opens a picture from your computer or phone. It stays on your device.' },
+  'air-shape': { text: 'Puts this drawing in the air, to try it out or to keep.' },
+  'air-colors': { text: 'More colors look more like your picture and take more room on the saber. Only its shape takes the least, and then you pick what lights it up.' },
+  'air-photo': { name: 'How to take the photo', text: 'What you need, the settings to start with, and which way to swing.' },
+
   // Layers, reactions, phases and live sliders
   'example-play': { text: 'Plays this example on the small blade, with the colors of your own. Your design stays as it is until you add it.' },
   'example-add': { text: 'Puts this example on your blade and opens its settings, so you can change every part of it. Undo takes it off again.' },
@@ -169,6 +179,7 @@ const HELP_TOPICS = {
   'examples-back': { name: 'See the examples', text: 'Goes back to the ready-made live sliders, each with a small blade that shows what it does.' },
   'layer-add-color': { name: 'Add a color', text: 'Puts a color over a part of the blade, for a white tip or a bright band. It lies on top of your style.' },
   'layer-add-style': { name: 'Add a style', text: 'Puts a second style over the blade or a part of it, such as flames over a steady light. Each one takes memory on the saber.' },
+  'layer-add-air': { name: 'Add words', text: 'Writes a word or a picture in the air over your style whenever you swing. While you hold the blade still, only your style shows.' },
   'item-row': { text: 'Press it to open its settings, and again to close them.' },
   'item-on': { text: 'Turns it off without throwing it away, so you can see the blade without it. What is off doesn’t go to your saber.' },
   'move-up': { name: 'Move up', text: 'Moves it one place up in the list. The order matters when two of them light the same part of the blade.' },

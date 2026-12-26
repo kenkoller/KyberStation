@@ -538,19 +538,15 @@ export const STYLE_THUMBNAILS: Record<string, StyleThumbnailEntry> = {
     ),
   },
 
-  imageScroll: {
-    label: 'Image Scroll',
+  inTheAir: {
+    label: 'Words in the Air',
     thumbnail: (
       <Svg>
-        {/* Horizontal pixel strip with a highlighted "scrolling marker" frame
-            mid-blade — the icon for filmstrip-style image scroll mode. */}
-        <line x1="8" y1={BLADE_Y} x2="92" y2={BLADE_Y} stroke={ACCENT_DIM} strokeWidth="3" strokeLinecap="round" />
-        <rect x="20" y="22" width="6" height="16" fill={ACCENT_DIM} opacity="0.5" />
-        <rect x="30" y="22" width="6" height="16" fill={ACCENT} opacity="0.7" />
-        <rect x="40" y="20" width="6" height="20" fill={ACCENT} stroke="rgb(255 255 255)" strokeWidth="0.8" />
-        <rect x="50" y="22" width="6" height="16" fill={ACCENT} opacity="0.7" />
-        <rect x="60" y="22" width="6" height="16" fill={ACCENT_DIM} opacity="0.5" />
-        <rect x="70" y="22" width="6" height="16" fill={ACCENT_DIM} opacity="0.3" />
+        {/* A blade at the end of its swing, and the letters it left behind. */}
+        <path d="M12 44 L22 20 M18 34 L26 38 M20 48 L31 24" stroke={ACCENT} strokeWidth="4" fill="none" strokeLinecap="round" />
+        <path d="M44 14 L44 38 M44 16 L56 16 M44 26 L53 26 M44 38 L56 38" stroke={ACCENT} strokeWidth="4" fill="none" strokeLinecap="round" />
+        <path d="M68 24 L78 46" stroke={ACCENT} strokeWidth="4" fill="none" strokeLinecap="round" />
+        <path d="M58 56 L94 30" stroke={ACCENT_DIM} strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.6" />
       </Svg>
     ),
   },

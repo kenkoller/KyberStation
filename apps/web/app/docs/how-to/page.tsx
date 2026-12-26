@@ -5,7 +5,7 @@ import { pageMetadata } from '@/lib/marketing/pageMetadata';
 export const metadata = pageMetadata({
   title: 'How do I…?',
   description:
-    'Short steps for the Advanced editor: a blade that changes after five hits, a second style on top, your own ignition, sliders the saber moves, and how swings sound.',
+    'Short steps for the Advanced editor: a blade that changes after five hits, a second style on top, a word written in the air, your own ignition, sliders the saber moves, and how swings sound.',
   path: '/docs/how-to',
 });
 
@@ -124,6 +124,59 @@ export default function HowToPage() {
         <p>
           The top of the list covers what is below it. Clashes and other effects always stay on top. To mix a second
           style through the whole blade, use <strong>Blend &amp; Layer</strong> on the <strong>Fine tuning</strong> page.
+        </p>
+      </GuideSection>
+
+      <GuideSection id="in-the-air" title="Write a word in the air">
+        <p>
+          The blade writes a word or a picture while you swing it. To the eye it is only a flicker. A photo with a{' '}
+          <strong>long exposure</strong>, taken in a <strong>dark place</strong>, shows it whole. So you need a camera that
+          can keep looking for a second or two, or a phone with a mode or an app for light trails.
+        </p>
+        <ol>
+          <li>
+            Open <strong>Blade Style</strong> and choose <strong>Words in the Air</strong>. In Simple, the looks under{' '}
+            <strong>For photos in the dark</strong> are the same thing.
+          </li>
+          <li>
+            Type your text. Or press <strong>A picture</strong> and choose one of yours: simple shapes with strong colors
+            work best.
+          </li>
+          <li>
+            Choose its colors: one color, two, a rainbow, or the light of another style, such as fire.
+          </li>
+          <li>
+            The picture shows what the photo will look like. <strong>Swing it</strong> plays the swing.
+          </li>
+        </ol>
+        <GuidePicture
+          src="/guides/how-to/in-the-air.webp"
+          alt="Words in the Air on the Blade Style page. A photo shows YODA in green letters along the arc of a swing. Below it are the text, the letters and the colors."
+          width={1342}
+          height={1072}
+        />
+        <p>To take the photo:</p>
+        <ol>
+          <li>
+            Put the camera on something firm. Start with <strong>2 seconds, ISO 100 and f/8</strong>, and focus by hand on
+            where you stand.
+          </li>
+          <li>
+            Face the camera. Light the blade, lean it out to your right and hold it still for a moment. It goes dark.
+          </li>
+          <li>
+            Start the exposure. Swing over to your left in one smooth move of about half a second, with your hands in one
+            place, and stop.
+          </li>
+          <li>
+            Too bright? Use f/11 or f/16. Too dark? Use ISO 200 or 400. If the word reads backwards, turn on{' '}
+            <strong>Mirror</strong>.
+          </li>
+        </ol>
+        <p>
+          <strong>Want it over your usual blade?</strong> Open <strong>Layers</strong> and press <strong>Add words</strong>.
+          The word then shows on every swing, on top of your style. Each word or picture takes room of its own on the saber,
+          and the page says how much. This is new: we checked it against ProffieOS on a computer, not on a real saber.
         </p>
       </GuideSection>
 

@@ -1,6 +1,7 @@
 // ─── Config Builder ───
 // Generates a complete ProffieOS config.h file from structured options.
 
+import { airBlock } from './air/index.js';
 import { withRequiredDefines } from './propDefines.js';
 import type { ConfigOptions, BladeHardwareConfig, PresetEntry } from './types.js';
 
@@ -60,7 +61,8 @@ function splitTrailingComments(code: string): { style: string; trailing: string 
 }
 
 /**
- * Build just the `Preset presets[] = { ... };` block.
+ * Build just the `Preset presets[] = { ... };` block, with what its styles
+ * need that ProffieOS doesn't have in front of it.
  *
  * Used both by `buildConfigFile()` to assemble the full CONFIG_PRESETS
  * section, and by the custom-paste splicer
@@ -69,13 +71,15 @@ function splitTrailingComments(code: string): { style: string; trailing: string 
  * BladeConfig + CONFIG_TOP intact.
  */
 export function buildPresetsArray(presets: PresetEntry[]): string {
-  const lines: string[] = [];
+  const air = airBlock(presets.flatMap((preset) => preset.styleCodes));
+  const styles = air.styles.values();
+  const lines: string[] = air.block ? [air.block] : [];
   lines.push('Preset presets[] = {');
   for (const preset of presets) {
     const trackPart = preset.trackFile ? `"${sanitizeCppPath(preset.trackFile)}"` : '"tracks/track.wav"';
     lines.push(`  { "${sanitizeCppString(preset.fontName)}", ${trackPart},`);
-    for (const code of preset.styleCodes) {
-      const { style, trailing } = splitTrailingComments(code);
+    for (const _ of preset.styleCodes) {
+      const { style, trailing } = splitTrailingComments(styles.next().value!);
       // The comma goes before any comment, which would swallow it.
       lines.push(`    ${style},${trailing ? ` ${trailing}` : ''}`);
     }

@@ -9,6 +9,7 @@ export { LEGENDS_PRESETS } from './characters/legends.js';
 export { CREATIVE_COMMUNITY_PRESETS } from './characters/creative-community.js';
 export { INTERACTIVE_PRESETS } from './characters/interactive.js';
 export { ORIGINAL_PRESETS } from './characters/originals.js';
+export { AIR_PRESETS } from './characters/airWords.js';
 export { SEVERAL_BLADES_PRESETS } from './characters/several-blades.js';
 export { CODED_PRESETS, PRESET_CODE } from './characters/coded.js';
 export { SHOWCASE_PRESETS } from './characters/showcase.js';
@@ -67,6 +68,7 @@ import { LEGENDS_PRESETS } from './characters/legends.js';
 import { CREATIVE_COMMUNITY_PRESETS } from './characters/creative-community.js';
 import { INTERACTIVE_PRESETS } from './characters/interactive.js';
 import { ORIGINAL_PRESETS } from './characters/originals.js';
+import { AIR_PRESETS } from './characters/airWords.js';
 import { SEVERAL_BLADES_PRESETS } from './characters/several-blades.js';
 import { CODED_PRESETS } from './characters/coded.js';
 import { SHOWCASE_PRESETS } from './characters/showcase.js';
@@ -85,6 +87,7 @@ export const ALL_PRESETS: Preset[] = [
   ...CREATIVE_COMMUNITY_PRESETS,
   ...INTERACTIVE_PRESETS,
   ...ORIGINAL_PRESETS,
+  ...AIR_PRESETS,
   ...SEVERAL_BLADES_PRESETS,
   ...CODED_PRESETS,
   ...SHOWCASE_PRESETS,

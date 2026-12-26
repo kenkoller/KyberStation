@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { BladeEngine } from '@kyberstation/engine';
+import { BladeEngine, BladeState } from '@kyberstation/engine';
 import type { BladeConfig } from '@kyberstation/engine';
 import { HiltRenderer } from '@/components/hilt/HiltRenderer';
 import type { HiltDesign } from '@/lib/hilts';
+import { paintWord } from '@/lib/air/paint';
 import { BladeLight } from '@/lib/blade/light';
 import { applyDesign, lightUp } from '@/lib/blade/litEngine';
 import { playTrick, strikePose, trickFor } from '@/lib/blade/trick';
@@ -201,6 +202,14 @@ export function MiniSaber({
         haloScale: reduceBloom ? 0.4 : 1,
         fadeAtEdges: true,
       });
+      if (engineRef.current?.state === BladeState.ON) {
+        // Upright, beside the hilt on a standing saber's upper half.
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const tall = isVertical ? Math.min(h, w * 1.2) : h;
+        paintWord(ctx, configRef.current, {
+          look, x: 0, y: isVertical ? (hiltPosition === 'end' ? h * 0.65 : h * 0.35) - tall / 2 : 0, width: w, height: tall, haloScale: reduceBloom ? 0.4 : 1,
+        });
+      }
     };
     drawPixelsRef.current();
 

@@ -22,6 +22,15 @@ export class MotionSimulator {
   bladeAngle: number = 0;
   twistAngle: number = 0;
   soundLevel: number = 0;
+  /**
+   * Where a swing from side to side is: degrees from upright toward the side
+   * where a word in the air ends. Undefined while the blade is about still.
+   */
+  swingAngle: number | undefined;
+  /** Someone knows the angle, so it isn't made up from the speed. Null: it is. */
+  givenSwingAngle: number | null = null;
+  /** Degrees covered since the blade stood on the side where a word begins. */
+  private swung = 0;
 
   // ─── Targets (UI sets these, values smooth toward them) ───
   targetSwing: number = 0;
@@ -47,6 +56,14 @@ export class MotionSimulator {
   private static readonly AUTO_SWING_AMPLITUDE = 0.5;
   private static readonly AUTO_SWING_OFFSET = 0.5;
 
+  // ─── Side to side ───
+  /** Full `swingSpeed`, in degrees a second. As in the sound engine. */
+  private static readonly FULL_SWING = 500;
+  /** Slower than this isn't a swing; the saber's code has the same number. */
+  private static readonly SLOWEST_SWING = 40;
+  /** How far to each side. */
+  private static readonly SWING_REACH = 75;
+
   // ─── Auto-duel parameters ───
   private static readonly DUEL_MIN_INTERVAL = 800; // ms
   private static readonly DUEL_MAX_INTERVAL = 2800; // ms (800 + 2000)
@@ -71,6 +88,19 @@ export class MotionSimulator {
     this.swingSpeed += (this.targetSwing - this.swingSpeed) * share(swingRate);
     this.bladeAngle += (this.targetAngle - this.bladeAngle) * share(MotionSimulator.ANGLE_SMOOTHING);
     this.twistAngle += (this.targetTwist - this.twistAngle) * share(MotionSimulator.TWIST_SMOOTHING);
+
+    // The speed is all the app sets, so the blade goes back and forth with it.
+    const degreesPerSecond = this.swingSpeed * MotionSimulator.FULL_SWING;
+    const reach = MotionSimulator.SWING_REACH;
+    if (this.givenSwingAngle !== null) {
+      this.swingAngle = this.givenSwingAngle;
+    } else if (degreesPerSecond > MotionSimulator.SLOWEST_SWING) {
+      this.swung = (this.swung + (degreesPerSecond * deltaMs) / 1000) % (4 * reach);
+      this.swingAngle = reach - Math.abs(2 * reach - this.swung);
+    } else {
+      this.swung = 0;
+      this.swingAngle = undefined;
+    }
 
     // Auto-swing: sinusoidal oscillation for demo/preview
     if (this.autoSwing) {
@@ -107,6 +137,9 @@ export class MotionSimulator {
     this.bladeAngle = 0;
     this.twistAngle = 0;
     this.soundLevel = 0;
+    this.swingAngle = undefined;
+    this.givenSwingAngle = null;
+    this.swung = 0;
     this.targetSwing = 0;
     this.targetAngle = 0;
     this.targetTwist = 0;

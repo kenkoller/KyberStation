@@ -24,6 +24,9 @@ const whole = (base: string, ...layers: string[]) =>
     'InOutTrL<TrWipe<300>,TrWipeIn<600>>',
   ].join(',')}>>()`;
 
+/** The heart of our letters, column by column, each from the hilt up. */
+const HEART = '16,16,0,1069555456,2146467808,2147254264,1073643518,2147368958,2146992124,2145419248,520110016';
+
 export const CODE_SNIPPETS: readonly CodeSnippet[] = [
   { id: 'swing', label: 'Color when you swing', group: 'A new layer', kind: 'layer', code: 'AlphaL<Cyan,SwingSpeed<400>>' },
   { id: 'sound', label: 'Flicker with the sound', group: 'A new layer', kind: 'layer', code: 'AudioFlickerL<White>' },
@@ -35,6 +38,8 @@ export const CODE_SNIPPETS: readonly CodeSnippet[] = [
   { id: 'wave', label: 'Wave on a clash', group: 'A new layer', kind: 'layer', code: 'TransitionEffectL<TrWaveX<Orange,Int<400>,Int<100>,Int<300>,EffectPosition<>>,EFFECT_CLASH>' },
   { id: 'blast', label: 'Blaster bolt', group: 'A new layer', kind: 'layer', code: 'ResponsiveBlastL<White,Int<400>,Int<100>,Int<400>>' },
   { id: 'lockup', label: 'Lockup', group: 'A new layer', kind: 'layer', code: 'LockupTrL<AudioFlickerL<White>,TrInstant,TrFade<300>,SaberBase::LOCKUP_NORMAL>' },
+  // 16 by 16 dots: enough for a shape, and it shows how such a layer is written.
+  { id: 'air', label: 'A heart in the air when you swing', group: 'A new layer', kind: 'layer', code: `AlphaL<Red,InTheAirF<AirPicture<${HEART}>,40>>` },
   { id: 'breathe', label: 'Breathing dark', group: 'A new layer', kind: 'layer', code: 'AlphaL<Black,Scale<Sin<Int<20>>,Int<0>,Int<20000>>>' },
 
   { id: 'rgb', label: 'Your own color', group: 'A color', kind: 'color', code: 'Rgb<0,140,255>' },
