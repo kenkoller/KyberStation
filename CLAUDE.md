@@ -60,7 +60,7 @@ kyberstation/
 │   │                         #   routes.ts (live routing), refinements.ts (sliders), phases.ts,
 │   │                         #   pace.ts, effectLooks.ts, liveCode/ (checker), flashCost.ts,
 │   │                         #   parser/ (import existing ProffieOS code)
-│   ├── presets/              # 542 gallery presets (characters/ incl. originals.ts, recipes/, templates/)
+│   ├── presets/              # 548 gallery presets (characters/ incl. originals.ts, airWords.ts, recipes/, templates/)
 │   ├── sound/                # FontParser, FontPlayer, SmoothSwingEngine, filters/
 │   ├── boards/               # 16 board profiles + compatibility scoring
 │   └── hardware-profiles/    # Vendor chassis profiles (89sabers, Sabertrio, …) + codegen adapter
@@ -374,6 +374,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **Layers and Reactions** (`config.layers`, `config.reactions`) are exported by `packages/codegen/src/composition.ts`, which also holds the lists of triggers and actions the UI shows. Pages in `components/editor/composition/`. Checks: `scripts/composition-cases.mjs`. ProffieOS's `Mult` takes exactly two arguments, and `EffectPosition<EFFECT_X>`, `TimeSinceEffect<EFFECT_X>` and `WavLen<EFFECT_X>` are unsafe (they compare with unset memory); use `Trigger<>` or the empty form inside a `TransitionEffectL`.
 - **Prop file:** `config.propFileId` picks one of six 7.12 props (default: the chassis profile's) for config.h; defines per prop are in `packages/codegen/src/propDefines.ts`. Next steps for Advanced: [`docs/ADVANCED_PLAN.md`](docs/ADVANCED_PLAN.md).
 - **Routing** (`packages/codegen/src/routes.ts`) puts a live ProffieOS function where a slider's number would be. That file holds the only lists of sources and sliders, with the reason when one can't be live; the UI, docs and tests read them. Checks: `scripts/route-cases.mjs`.
+- **Words in the air** (style `inTheAir`, layer kind `air`, folder `packages/codegen/src/air/`): `config.air` holds a text or a picture. `saberCode.ts` is C++ of our own (`AirPicture`, `InTheAirL`, `InTheAirF`, `AcrossTheAirF`), written once into any config.h that uses it, between two marker lines, with each picture named once (`airBlock`); whatever reads pasted code takes it out first with `withoutAirBlock`. The angle rule is in that file and again in `packages/template-eval/src/templates/air.ts`; `scripts/air-check/run.sh` runs both on the same swings and must find no difference. A word starts where the blade leans to the swinger's right and ends on the left, upright for a camera in front; dark while it is held still (`BladeState.swingAngle` undefined). The photo is `apps/web/lib/air/photo.ts`. The old id `imageScroll` still works everywhere and `updateAir` turns such designs into this one. Not swung on a saber yet.
 - **Phases** (`phases.ts`): `config.phases` holds several looks, and the design's own fields are always those of the phase being edited. Go through `goToPhase`, never write `phases[i].look` directly.
 - **Ignitions:** `signatureTransitions.ts` (named ones), `ignitionBuilder.ts` (the user's own steps), `pace.ts` (how it gets going), `soundMatch.ts` (as long as the font's sound, through `WavLen`). **Effect looks** are in `effectLooks.ts`.
 - **Holding times:** ProffieOS's `HoldPeakF` starts its hold only at a new highest value. For "0 until, then full" causes use `timers.ts` (`quietFor`, `holdThenFade`).
@@ -404,7 +405,7 @@ repo (modulation + UI + preset work in separate worktrees, etc.):
 - **V3.9 non-BT** ("blackboard"): works. Runs KyberStation firmware as of 2026-12-23 (11 presets, all seven motion styles, tried with a blade). Its audio dropouts came from its SD card (3 of 24 light-ups; 0 of 24 with the gray board's card, same firmware). `proffie-serial.sh RebootDFU` enters DFU without buttons.
 - **Stock Hubbe boards:** untested. The first `config.h` confirmed on a saber was the blackboard's.
 
-**Tests:** 12,547 on 2026-12-25, all green (web 4,878 · codegen 4,823 · engine 1,538 · presets 475 · template-eval 288 · boards 278 · hardware-profiles 138 · sound 129). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 542 presets, 57 blade styles, 30 themes. The engine has 22 effects; the app offers the 9 a saber can play.
+**Tests:** 12,641 on 2026-12-25, all green (web 4,890 · codegen 4,879 · engine 1,545 · presets 488 · template-eval 294 · boards 278 · hardware-profiles 138 · sound 129). A full `pnpm test` under heavy machine load can time out; re-run inside the package with `npx vitest run --maxWorkers=4` before treating a failure as real. 548 presets, 57 blade styles, 30 themes. The engine has 22 effects; the app offers the 9 a saber can play.
 
 **Open, in priority order** (full list: [`docs/POST_LAUNCH_BACKLOG.md`](docs/POST_LAUNCH_BACKLOG.md)): web stack upgrade (Next 14 is past end of life); ESLint (the `lint` scripts are placeholders).
 
