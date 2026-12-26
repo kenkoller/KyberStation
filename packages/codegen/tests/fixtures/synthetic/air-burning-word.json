@@ -1,0 +1,36 @@
+{
+  "air": {
+    "fill": "style",
+    "fillStyle": "fire",
+    "show": "words",
+    "text": "SITH"
+  },
+  "baseColor": {
+    "b": 0,
+    "g": 40,
+    "r": 255
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "ignition": "standard",
+  "ignitionMs": 300,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Burning Word",
+  "retraction": "standard",
+  "retractionMs": 500,
+  "shimmer": 0,
+  "style": "inTheAir"
+}

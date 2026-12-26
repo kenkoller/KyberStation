@@ -1,6 +1,8 @@
 // ─── AST → BladeConfig Reconstructor ───
 // Pattern matching to reverse-engineer BladeConfig from a parsed AST.
 
+import { airFromCode } from '../air/fromCode.js';
+import { AIR_STYLE, type AirDesign } from '../air/index.js';
 import { NAMED_COLORS } from '../namedColors.js';
 import type { CurvePoints, Easing } from '../pace.js';
 import type { StyleNode } from '../types.js';
@@ -87,6 +89,10 @@ export interface ReconstructedConfig {
   lockupRadius?: number;
   /** Shimmer 0..1 recovered from the `AlphaL<…, Scale<BrownNoiseF<…>, …>>` layer. */
   shimmer?: number;
+  /** A word or a picture in the air; see air/fromCode.ts. */
+  air?: AirDesign;
+  /** The second color of a word that changes along the way. */
+  gradientEnd?: RGB;
   /** True when a `TransitionEffectL<..., EFFECT_PREON>` layer is present. */
   preonEnabled?: boolean;
   /** Preon colour recovered from the preon layer's Rgb node. */
@@ -435,7 +441,7 @@ function detectStyle(node: StyleNode): { style: string; confidence: number } {
 
   if (name === 'Gradient') {
     const argCount = core.args.length;
-    // imageScroll emits 2-12 colour stops; painted emits N from colorPositions.
+    // painted emits N stops from colorPositions; old exports of a picture 2-12.
     // Both are indistinguishable from each other and — at 2 args — from gradient.
     // Prefer `gradient` at 2 args, `painted` at 3+.
     if (argCount >= 3) return { style: 'painted', confidence: 0.7 };
@@ -1211,6 +1217,14 @@ function detectEffectIds(ast: StyleNode): string[] {
   return Array.from(found).sort();
 }
 
+/** The base of the blade, when it is a word or a picture in the air. */
+function findAir(node: StyleNode): ReturnType<typeof airFromCode> {
+  const first = node.args[0];
+  if (node.name === 'StylePtr') return first ? findAir(first) : null;
+  if (node.name !== 'Layers') return null;
+  return airFromCode(node, extractRGB) ?? (first ? findAir(first) : null);
+}
+
 /**
  * Reconstruct a BladeConfig from a parsed AST.
  */
@@ -1223,7 +1237,8 @@ export function reconstructConfig(ast: StyleNode): ReconstructedConfig {
 
   // Detect style — this also handles legacy StyleNormalPtr / StyleFirePtr /
   // etc. as well as ColorChange<>/ColorSelect<> wrappers via unwrapToCore.
-  const { style, confidence: styleConfidence } = detectStyle(ast);
+  const air = findAir(ast);
+  const { style, confidence: styleConfidence } = air ? { style: AIR_STYLE, confidence: 0.9 } : detectStyle(ast);
   confidence = styleConfidence;
 
   // Legacy wrapper extraction (StyleNormalPtr<C, CL, IGN, RET> etc.) takes
@@ -1233,6 +1248,7 @@ export function reconstructConfig(ast: StyleNode): ReconstructedConfig {
   // Base color: legacy wrapper > flicker wrapper > first non-effect Rgb.
   // Falls back to the canonical default blue when nothing matches.
   const baseColor =
+    air?.first ??
     legacy.baseColor ??
     resolveFlickerBaseColor(ast) ??
     findBaseColor(ast) ??
@@ -1344,6 +1360,7 @@ export function reconstructConfig(ast: StyleNode): ReconstructedConfig {
     preonColor: preon.preonColor,
     preonMs: preon.preonMs,
     ...(shimmer !== undefined ? { shimmer } : {}),
+    ...(air && { air: air.air, ...(air.second && { gradientEnd: air.second }) }),
     blastPosition: spatialBlast.blastPosition,
     blastRadius: spatialBlast.blastRadius,
     dragPosition: lockupFamily.dragPosition,

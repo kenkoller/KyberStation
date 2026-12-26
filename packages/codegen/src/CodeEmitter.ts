@@ -1,6 +1,7 @@
 // ─── Code Emitter ───
 // Recursive pretty-printer that converts a StyleNode AST into ProffieOS C++ code.
 
+import { inRows } from './air/block.js';
 import type { StyleNode, EmitOptions } from './types.js';
 
 const DEFAULT_INDENT = 2;
@@ -18,6 +19,8 @@ const COMMENT_MAP: Record<string, string> = {
   StylePtr: 'Style Definition',
   ResponsiveLightningBlockL: 'Lightning Block',
   TransitionEffectL: 'Transition Effect',
+  InTheAirF: 'Shows while you swing',
+  InTheAirL: 'Shows while you swing',
 };
 
 // Lockup type comment suffixes
@@ -37,6 +40,7 @@ const LOCKUP_COMMENTS: Record<string, string> = {
  * Taken from ProffieOS 7.12 functions/, styles/ and transitions/.
  */
 export const EMPTY_BRACKET_TEMPLATES: ReadonlySet<string> = new Set([
+  'AcrossTheAirF',
   'BladeAngle',
   'BladeAngleX',
   'BlastF',
@@ -136,6 +140,12 @@ function emitPretty(
   // No-arg templates (Rainbow, TrInstant, NoisySoundLevel, BatteryLevel, etc.)
   if (node.args.length === 0) {
     return emitWithoutArgs(node);
+  }
+
+  // Hundreds of numbers: a line each would hide the rest of the style.
+  if (node.name === 'AirPicture') {
+    const numbers = node.args.map((a) => a.name);
+    return `AirPicture<${numbers.slice(0, 3).join(', ')},\n${inRows(numbers.slice(3), childIndent)}\n${indentStr}>`;
   }
 
   // Decide if this node should be inlined (simple enough)

@@ -3,7 +3,11 @@
 // Full strength is 32768 everywhere: a function gives 0 to 32768, a place on
 // the blade goes from 0 at the hilt to 32768 at the tip.
 
+import { AIR_HELP } from '../air/signatures.js';
+
 const HELP: Readonly<Record<string, string>> = {
+  ...AIR_HELP,
+
   // The frame
   StylePtr: 'Wraps the whole style. Every style in config.h starts with it.',
   ChargingStylePtr: 'Like StylePtr, for a style that also runs while the saber charges.',

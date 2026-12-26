@@ -105,6 +105,8 @@ export class TemplateEvalBridge {
   /** Effects since the last frame. They start with the next one. */
   private pending: { type: TemplateEffectType; location?: number; soundMs?: number }[] = [];
   private wasOn = false;
+  /** Where in a swing over the top the blade is; see `BladeState.swingAngle`. */
+  swingAngle: number | undefined;
   /** Length of the sound of the next ignition or retraction, when known. */
   onOffSoundMs: number | undefined;
   /** A template that didn't build or broke while running, and why. */
@@ -249,6 +251,7 @@ export class TemplateEvalBridge {
       soundLevel: Math.round(soundLevel * PROFFIE_MAX),
       batteryLevel: Math.floor(batteryLevel * PROFFIE_MAX),
       variation,
+      swingAngle: this.swingAngle,
     };
 
     // Imported code can use shapes the interpreter doesn't know. That must

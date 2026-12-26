@@ -119,7 +119,7 @@ const STYLE_COVERAGE: readonly StyleExpectation[] = [
   // gaining an explicit mapping in the future is a deliberate change
   // and the test will fail until the table is updated.
   { styleId: 'painted',      expectedXenoId: 1, note: 'degraded' },
-  { styleId: 'imageScroll',  expectedXenoId: 1, note: 'degraded' },
+  { styleId: 'inTheAir',     expectedXenoId: 1, note: 'degraded' },
   { styleId: 'torrent',      expectedXenoId: 1, note: 'degraded' },
   { styleId: 'moire',        expectedXenoId: 1, note: 'degraded' },
   { styleId: 'cascade',      expectedXenoId: 1, note: 'degraded' },

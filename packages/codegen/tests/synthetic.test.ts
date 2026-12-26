@@ -47,6 +47,7 @@ import {
   generateStyleCode,
   validateAST,
   validateStyleCode,
+  withoutAirBlock,
 } from '../src/index.js';
 import type { BladeConfig, ConfigOptions, PresetEntry } from '../src/index.js';
 import { roundTrip } from './helpers/roundTrip.js';
@@ -152,6 +153,7 @@ const STYLES_THAT_ROUND_TRIP: ReadonlySet<string> = new Set([
   'prism',
   'darksaber',
   'vortex',
+  'inTheAir',
 ]);
 
 /**
@@ -308,6 +310,13 @@ function scrollsLikeAurora(config: BladeConfig): boolean {
   return stops.length === 4 && JSON.stringify(stops[1]!.color) === JSON.stringify(stops[3]!.color);
 }
 
+/** Words in a rainbow or in another style's light, and pictures with colors of their own, don't use baseColor. */
+function airWithItsOwnColors(config: BladeConfig): boolean {
+  if (config.style !== 'inTheAir') return false;
+  const { show, fill, picture } = config.air as { show: string; fill?: string; picture?: { colors: unknown[] } };
+  return show === 'picture' ? picture!.colors.length > 0 : fill === 'rainbow' || fill === 'style';
+}
+
 /** …so baseColor only comes back where the first stop happens to equal it. */
 function firstStopIsBase(config: BladeConfig): boolean {
   const [first] = config.gradientStops as Array<{ color: unknown }>;
@@ -359,7 +368,9 @@ describe('synthetic fixtures — full preset round-trip', () => {
           ? firstStopIsBase(config)
             ? undefined
             : 'not emitted: the gradient stops are'
-          : BASE_COLOR_NOT_RECOVERABLE[config.style];
+          : airWithItsOwnColors(config)
+            ? 'not emitted: it has colors of its own'
+            : BASE_COLOR_NOT_RECOVERABLE[config.style];
         if (baseLoss) {
           expect(
             reconstructed!.baseColor,
@@ -648,7 +659,8 @@ describe('synthetic fixtures — config.h assembly', () => {
   });
 
   it('balances braces, parentheses and angle brackets', () => {
-    expect(delimiterProblems(configH)).toEqual([]);
+    // Without the C++ for words in the air: it compares and shifts with < and >, and compile-check builds it.
+    expect(delimiterProblems(withoutAirBlock(configH))).toEqual([]);
   });
 
   it('has each section guard exactly once, each closed by #endif', () => {
@@ -663,7 +675,13 @@ describe('synthetic fixtures — config.h assembly', () => {
     expect(configH.match(/^ {2}\{ "font\d+", "tracks\/track\.wav",$/gm)).toHaveLength(
       entries.length,
     );
+    const oneLine = (code: string) => code.replace(/\s+/g, '');
     for (const entry of entries) {
+      // The dots of a word in the air have a name in config.h, and are declared once above.
+      if (entry.styleCodes[0]!.includes('AirPicture<')) {
+        expect(oneLine(withoutAirBlock(configH))).toContain(oneLine(entry.styleCodes[0]!));
+        continue;
+      }
       expect(configH).toContain(`    ${entry.styleCodes[0]},\n`);
       // The comments:false contract: no per-preset comment banners.
       expect(entry.styleCodes[0]).not.toContain('//');

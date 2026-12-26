@@ -6,11 +6,12 @@
 // once someone edits the code, the design no longer matches and the code wins.
 
 import type { BladeConfig } from './ASTBuilder.js';
+import { withoutAirBlock } from './air/index.js';
 import { wholeDesign } from './bladeLooks.js';
 
 const COMMENT = /\/\* KyberStation design ([0-9a-z]+), for pasting back in: (\{.*?\}) \*\/\n?/g;
 
-/** Image styles can carry a whole picture. */
+/** A design can carry a whole picture. */
 const MAX_LENGTH = 20_000;
 
 /** The same for code that differs only in spacing and comments. */
@@ -32,7 +33,7 @@ export function designComment(config: BladeConfig, code: string): string | undef
 }
 
 export interface SavedDesigns {
-  /** The text without its design comments. */
+  /** The text without its design comments, and without what we add for pictures in the air. */
   code: string;
   /**
    * The design saved with this style code, unless the code was edited since.
@@ -44,7 +45,7 @@ export interface SavedDesigns {
 /** Take the designs out of pasted code. They are untrusted: validate them. */
 export function readDesigns(text: string): SavedDesigns {
   const designs = new Map<string, unknown[]>();
-  const code = text.replace(COMMENT, (_, key: string, json: string) => {
+  const code = withoutAirBlock(text).replace(COMMENT, (_, key: string, json: string) => {
     try {
       designs.set(key, [...(designs.get(key) ?? []), JSON.parse(json)]);
     } catch {

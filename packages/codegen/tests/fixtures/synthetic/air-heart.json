@@ -1,0 +1,40 @@
+{
+  "air": {
+    "picture": {
+      "colors": [],
+      "columns": 86,
+      "dots": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAwP8fAAAAAAD4/38AAAAAAP7//wEAAACA////AwAAAOD///8HAAAA8P///w8AAAD8////HwAAAP7///8fAAAA/////z8AAID/////PwAAwP////8/AADg/////z8AAPD/////PwAA+P////8/AAD8/////x8AAP7/////HwAA/v////8PAAD//////wcAgP//////AwCA//////8BAMD/////fwAAwP////8fAADA/////x8AAMD/////fwAAgP//////AQCA//////8DAAD//////wcAAP7/////DwAA/v////8fAAD8/////x8AAPj/////PwAA8P////8/AADg/////z8AAMD/////PwAAgP////8/AAAA/////z8AAAD+////HwAAAPz///8fAAAA8P///w8AAADg////BwAAAID///8DAAAAAP7//wEAAAAA+P9/AAAAAADA/x8AAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "rows": 64
+    },
+    "pictureDegrees": 69,
+    "show": "picture"
+  },
+  "baseColor": {
+    "b": 20,
+    "g": 0,
+    "r": 255
+  },
+  "blastColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "clashColor": {
+    "b": 255,
+    "g": 255,
+    "r": 255
+  },
+  "ignition": "standard",
+  "ignitionMs": 300,
+  "ledCount": 144,
+  "lockupColor": {
+    "b": 80,
+    "g": 200,
+    "r": 255
+  },
+  "name": "Heart in the Air",
+  "retraction": "standard",
+  "retractionMs": 500,
+  "shimmer": 0,
+  "style": "inTheAir"
+}

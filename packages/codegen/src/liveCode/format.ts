@@ -2,6 +2,7 @@
 //
 // Works on the text's own pieces, so comments and unfinished code survive.
 
+import { inRows } from '../air/block.js';
 import { tokenize } from '../parser/Lexer.js';
 
 const WIDTH = 72;
@@ -10,11 +11,28 @@ const MAX_DEPTH = 100;
 
 type Item = { text: string; comment?: 'line' | 'block' };
 
+/** The dots of a picture as one piece, in rows: hundreds of numbers with a line each would bury the rest. */
+function withPictures(items: Item[]): Item[] {
+  const out: Item[] = [];
+  for (let i = 0; i < items.length; i++) {
+    const end = items[i]!.text === 'AirPicture' && items[i + 1]?.text === '<'
+      ? items.findIndex((item, at) => at > i + 1 && !/^(\d+|,)$/.test(item.text)) : -1;
+    if (end < 0 || items[end]!.text !== '>') {
+      out.push(items[i]!);
+      continue;
+    }
+    const numbers = items.slice(i + 2, end).filter((item) => item.text !== ',').map((item) => item.text);
+    out.push({ text: `AirPicture<${numbers.slice(0, 3).join(', ')},\n${inRows(numbers.slice(3), '  ')}>` });
+    i = end;
+  }
+  return out;
+}
+
 /** Break the code into indented lines, one value per line where it gets long. */
 export function formatCode(code: string): string {
-  const items: Item[] = tokenize(code)
+  const items: Item[] = withPictures(tokenize(code)
     .filter((t) => t.type !== 'WHITESPACE' && t.type !== 'EOF')
-    .map((t) => ({ text: t.value.trimEnd(), ...(t.type === 'COMMENT' && { comment: t.value.startsWith('//') ? 'line' as const : 'block' as const }) }));
+    .map((t) => ({ text: t.value.trimEnd(), ...(t.type === 'COMMENT' && { comment: t.value.startsWith('//') ? 'line' as const : 'block' as const }) })));
 
   // Where each `<` closes, and how long the part between is on one line.
   const closes = new Map<number, number>();
@@ -73,7 +91,7 @@ export function formatCode(code: string): string {
       else if (items[i + 1] && !items[i + 1]!.comment) line();
       else out += ' ';
     } else {
-      out += item.text;
+      out += item.text.replace(/\n/g, `\n${'  '.repeat(depth)}`);
     }
   });
   return out.replace(/[ \t]+$/gm, '').trimEnd() + '\n';
